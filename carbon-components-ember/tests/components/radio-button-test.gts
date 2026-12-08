@@ -30,6 +30,13 @@ module('Integration | Component | RadioButton', (hooks) => {
     assert.dom('.cds--radio-button__label-text').hasText('Block label');
   });
 
+  test('renders no label text without @labelText or a block, as in Carbon React', async function (assert) {
+    await render(<template><RadioButton aria-label="Pick" /></template>);
+
+    assert.dom('.cds--radio-button__label-text').doesNotExist();
+    assert.dom('.cds--radio-button__appearance').exists();
+  });
+
   test('should respect the checked argument', async function (assert) {
     await render(<template><RadioButton @checked={{true}} /></template>);
 
