@@ -25,10 +25,7 @@ export default class FormInput extends Component<FormInputSignature> {
   };
 
   <template>
-    <div
-      class="cds--form-item some-class cds--text-input-wrapper"
-      ...attributes
-    >
+    <div class="cds--form-item cds--text-input-wrapper" ...attributes>
       <div class="cds--text-input__label-wrapper">
         {{~#if @label~}}
           <label for="text-input-{{this.guid}}" class="cds--label">
