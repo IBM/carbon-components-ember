@@ -273,7 +273,7 @@ export class DataTableExpandRow extends Component<DataTableExpandRowSignature> {
   }
 
   <template>
-    {{~#if (has-block "decorator")~}}
+    {{~#if (has-block-params "decorator")~}}
       <TableExpandRow
         @ariaControls={{@table.expandedRowId @row.id}}
         @ariaLabel={{this.ariaLabel}}
@@ -286,6 +286,20 @@ export class DataTableExpandRow extends Component<DataTableExpandRowSignature> {
       >
         <:default>{{yield}}</:default>
         <:decorator as |AILabel|>{{yield AILabel to="decorator"}}</:decorator>
+      </TableExpandRow>
+    {{~else if (has-block "decorator")~}}
+      <TableExpandRow
+        @ariaControls={{@table.expandedRowId @row.id}}
+        @ariaLabel={{this.ariaLabel}}
+        @expandHeader={{@table.expandHeaderId}}
+        @expandIconDescription={{@expandIconDescription}}
+        @isExpanded={{@row.isExpanded}}
+        @isSelected={{@row.isSelected}}
+        @onExpand={{this.expand}}
+        ...attributes
+      >
+        <:default>{{yield}}</:default>
+        <:decorator></:decorator>
       </TableExpandRow>
     {{~else~}}
       <TableExpandRow

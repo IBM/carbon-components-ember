@@ -30,6 +30,13 @@ module('Integration | Component | RadioButton', (hooks) => {
     assert.dom('.cds--radio-button__label-text').hasText('Block label');
   });
 
+  test('renders no label text without @labelText or a block, as in Carbon React', async function (assert) {
+    await render(<template><RadioButton aria-label="Pick" /></template>);
+
+    assert.dom('.cds--radio-button__label-text').doesNotExist();
+    assert.dom('.cds--radio-button__appearance').exists();
+  });
+
   test('should respect the checked argument', async function (assert) {
     await render(<template><RadioButton @checked={{true}} /></template>);
 
@@ -218,6 +225,21 @@ module('Integration | Component | RadioButton', (hooks) => {
         '.cds--radio-button-wrapper-inner--decorator .cds--ai-label__button--mini',
       )
       .exists();
+  });
+
+  test('renders its AI label only with a label, as in Carbon React', async function (assert) {
+    await render(
+      <template>
+        <RadioButton aria-label="Pick">
+          <:decorator as |AILabel|><AILabel /></:decorator>
+        </RadioButton>
+      </template>,
+    );
+
+    assert
+      .dom('.cds--radio-button-wrapper')
+      .hasClass('cds--radio-button-wrapper--decorator');
+    assert.dom('.cds--radio-button-wrapper-inner--decorator').doesNotExist();
   });
 
   test('attributes and {{on "click"}} go on the <input>, @className on the wrapper', async function (assert) {

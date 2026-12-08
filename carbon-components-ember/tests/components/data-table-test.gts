@@ -796,6 +796,36 @@ module('Integration | Component | DataTable', (hooks) => {
     assert.dom('.cds--data-table-container--ai-enabled').exists();
   });
 
+  test('an expand row with an empty decorator block lines up without an AI label', async function (assert) {
+    await render(
+      <template>
+        <DataTable @rows={{ROWS}} @headers={{HEADERS}} as |table|>
+          <table.Table>
+            <TableBody>
+              {{#each table.rows as |row index|}}
+                {{#if (eq index 0)}}
+                  <table.TableExpandRow @row={{row}}>
+                    <:decorator as |AILabel|><AILabel /></:decorator>
+                    <:default><TableCell>{{row.id}}</TableCell></:default>
+                  </table.TableExpandRow>
+                {{else}}
+                  <table.TableExpandRow @row={{row}}>
+                    <:decorator></:decorator>
+                    <:default><TableCell>{{row.id}}</TableCell></:default>
+                  </table.TableExpandRow>
+                {{/if}}
+              {{/each}}
+            </TableBody>
+          </table.Table>
+        </DataTable>
+      </template>,
+    );
+
+    assert.dom('tr.cds--data-table--ai-label-row').exists({ count: 1 });
+    assert.dom('td.cds--table-column-decorator').exists({ count: 3 });
+    assert.dom('td.cds--table-column-decorator--active').exists({ count: 1 });
+  });
+
   test('a header takes its own id, and a cell its own headers', async function (assert) {
     await render(
       <template>

@@ -37,7 +37,11 @@ export interface TableExpandRowSignature {
      * **Experimental:** the row's AI label, in a cell before the expand
      * button's, as a `TableDecoratorRow` child in Carbon React. Yields an
      * `AILabel` already set up for it. The row takes Carbon's AI row
-     * styles, so put only an AI label here.
+     * styles, so put only an AI label here. The block renders only with
+     * `as |AILabel|`. Without it, the cell is empty and anything in the
+     * block is left out, as React's `<TableDecoratorRow decorator={null} />`
+     * does: `<:decorator></:decorator>` lines a row without a label up with
+     * the labelled ones.
      */
     decorator: [AILabel: WithBoundArgs<typeof AILabel, 'size'>];
   };
@@ -64,16 +68,18 @@ export default class TableExpandRow extends Component<TableExpandRowSignature> {
         {{if @isExpanded 'cds--expandable-row'}}
         {{if @isSelected 'cds--data-table--selected'}}
         {{if
-          (has-block 'decorator')
+          (has-block-params 'decorator')
           'cds--data-table--slug-row cds--data-table--ai-label-row'
         }}"
       data-parent-row="true"
       ...attributes
     >
-      {{~#if (has-block "decorator")~}}
+      {{~#if (has-block-params "decorator")~}}
         <TableDecoratorRow>
           <:decorator as |AILabel|>{{yield AILabel to="decorator"}}</:decorator>
         </TableDecoratorRow>
+      {{~else if (has-block "decorator")~}}
+        <TableDecoratorRow />
       {{~/if~}}
       <TableCell
         class="cds--table-expand"

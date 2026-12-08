@@ -100,6 +100,18 @@ module('Integration | Component | Checkbox', (hooks) => {
     assert.dom('input.cds--checkbox').isNotChecked();
   });
 
+  test('the box shows the tick when clicked, with no @checked kept in sync', async function (assert) {
+    await render(<template><Checkbox @labelText="Accept" /></template>);
+    const tick = () =>
+      getComputedStyle(find('.cds--checkbox-label')!, '::after').transform;
+    const hidden = tick();
+
+    await click('input.cds--checkbox');
+
+    assert.strictEqual(hidden, 'matrix(0, 0, 0, 0, 0, 0)', 'it was hidden');
+    assert.notStrictEqual(tick(), hidden, 'the tick shows');
+  });
+
   test('@indeterminate makes it indeterminate', async function (assert) {
     await render(
       <template>

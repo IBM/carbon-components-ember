@@ -890,16 +890,6 @@
       "path": "td > div[0] > input[0].attributes.value",
       "variant": "radio-aria-label",
       "reason": "Carbon React's RadioButton defaults `value` to an empty string and so renders `value=\"\"`; the selection cell passes no value, so this addon's RadioButton renders no `value` attribute. Nothing reads it."
-    },
-    {
-      "path": "td > div[0] > label[1] > span[1]",
-      "variant": "radio",
-      "reason": "Carbon React's RadioButton renders its label text only when `labelText` is not empty, and the selection cell passes an empty one without an `aria-label`; this addon's RadioButton always renders the (visually hidden) text span, empty. Applies to the variants with no `aria-label`."
-    },
-    {
-      "path": "td > div[0] > label[1] > span[1]",
-      "variant": "radio-checked",
-      "reason": "Carbon React's RadioButton renders its label text only when `labelText` is not empty, and the selection cell passes an empty one without an `aria-label`; this addon's RadioButton always renders the (visually hidden) text span, empty. Applies to the variants with no `aria-label`."
     }
   ],
   "TableBatchActions": [
