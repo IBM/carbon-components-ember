@@ -62,7 +62,8 @@ export interface DatePickerSignature {
     maxDate?: DateOption;
     /**
      * Flatpickr prop passthrough: whether the field(s) can be edited by
-     * typing directly, in addition to picking from the calendar.
+     * typing directly, in addition to picking from the calendar. As in
+     * Carbon React, `false` doesn't make them read-only: `@readOnly` does.
      */
     allowInput?: boolean;
     /**
@@ -386,6 +387,16 @@ export default class DatePicker extends Component<DatePickerSignature> {
       // into a shadow root. An explicit `@appendTo` still overrides this.
       const effectiveAppendTo = appendTo ?? element.parentElement ?? undefined;
 
+      // As Carbon React's `onHook`. flatpickr's range plugin takes
+      // `readonly` off both inputs when it starts, and a rebuild's
+      // `destroy()` takes it off the first, so set it again each time.
+      const onHook = (instance: FlatpickrInstance) => {
+        addCarbonCalendarClasses(instance);
+        for (const input of [start, end]) {
+          if (input) input.readOnly = readOnly && !input.disabled;
+        }
+      };
+
       const config: Partial<FlatpickrOptions> = {
         mode: datePickerType,
         dateFormat,
@@ -413,20 +424,16 @@ export default class DatePicker extends Component<DatePickerSignature> {
         onChange: (selectedDates, dateStr, instance) =>
           this.handleChange(selectedDates, dateStr, instance),
         onOpen: (selectedDates, dateStr, instance) => {
-          addCarbonCalendarClasses(instance);
+          onHook(instance);
           this.args.onOpen?.(selectedDates, dateStr, instance);
         },
         onClose: (selectedDates, dateStr, instance) => {
           this.args.onClose?.(selectedDates, dateStr, instance);
         },
-        onReady: (_selectedDates, _dateStr, instance) =>
-          addCarbonCalendarClasses(instance),
-        onMonthChange: (_selectedDates, _dateStr, instance) =>
-          addCarbonCalendarClasses(instance),
-        onYearChange: (_selectedDates, _dateStr, instance) =>
-          addCarbonCalendarClasses(instance),
-        onValueUpdate: (_selectedDates, _dateStr, instance) =>
-          addCarbonCalendarClasses(instance),
+        onReady: (_selectedDates, _dateStr, instance) => onHook(instance),
+        onMonthChange: (_selectedDates, _dateStr, instance) => onHook(instance),
+        onYearChange: (_selectedDates, _dateStr, instance) => onHook(instance),
+        onValueUpdate: (_selectedDates, _dateStr, instance) => onHook(instance),
       };
 
       const instance = flatpickr(start, config);
