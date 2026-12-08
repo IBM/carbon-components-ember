@@ -292,6 +292,13 @@ module('Integration | Component | DataTable', (hooks) => {
     );
 
     assert.dom('th .cds--checkbox-label').hasText('Select all rows');
+    for (const label of findAll('table label') as HTMLLabelElement[]) {
+      assert.strictEqual(
+        document.getElementById(label.htmlFor)?.parentElement,
+        label.parentElement,
+        'each label points at its own input',
+      );
+    }
     assert
       .dom('.cds--batch-actions')
       .doesNotHaveClass('cds--batch-actions--active');
