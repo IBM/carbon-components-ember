@@ -1,7 +1,7 @@
 {
   "component": "ActionableNotification",
-  "generatedAt": "2026-12-08T04:32:56.906Z",
-  "carbonReactVersion": "1.121.0",
+  "generatedAt": "2026-12-08T08:18:35.537Z",
+  "carbonReactVersion": "1.122.1",
   "reactVersion": "19.3.1",
   "variants": {
     "default": {

@@ -254,7 +254,8 @@ export default class Select extends Component<SelectSignature> {
             for={{this.id}}
             class="cds--label
               {{if @hideLabel 'cds--visually-hidden'}}
-              {{if this.disabled 'cds--label--disabled'}}"
+              {{if this.disabled 'cds--label--disabled'}}
+              {{if @readOnly 'cds--label--readonly'}}"
             dir="auto"
           >{{this.labelText}}</label>
         {{/unless}}

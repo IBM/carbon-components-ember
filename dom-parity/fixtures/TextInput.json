@@ -1,7 +1,7 @@
 {
   "component": "TextInput",
-  "generatedAt": "2026-11-19T07:02:48.970Z",
-  "carbonReactVersion": "1.121.0",
+  "generatedAt": "2026-12-08T08:18:35.605Z",
+  "carbonReactVersion": "1.122.1",
   "reactVersion": "19.3.1",
   "variants": {
     "default": {
@@ -650,7 +650,8 @@
                 "type": "element",
                 "tag": "label",
                 "classes": [
-                  "cds--label"
+                  "cds--label",
+                  "cds--label--readonly"
                 ],
                 "attributes": {
                   "for": "#1",

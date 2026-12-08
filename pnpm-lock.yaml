@@ -171,35 +171,35 @@ catalogs:
       specifier: ^1.12.0
       version: 1.12.0
     '@carbon/grid':
-      specifier: ^11.66.0
-      version: 11.66.0
+      specifier: ^11.67.0
+      version: 11.67.0
     '@carbon/ibm-products':
-      specifier: 2.103.0
-      version: 2.103.0
+      specifier: 2.104.0
+      version: 2.104.0
     '@carbon/ibm-products-styles':
-      specifier: 2.99.0
-      version: 2.99.0
+      specifier: 2.100.0
+      version: 2.100.0
     '@carbon/icon-helpers':
-      specifier: ^10.85.0
-      version: 10.85.0
+      specifier: ^10.86.0
+      version: 10.86.0
     '@carbon/icons':
-      specifier: ^11.92.0
-      version: 11.92.0
+      specifier: ^11.93.0
+      version: 11.93.0
     '@carbon/layout':
-      specifier: ^11.63.0
-      version: 11.63.0
+      specifier: ^11.64.0
+      version: 11.64.0
     '@carbon/react':
-      specifier: 1.121.0
-      version: 1.121.0
+      specifier: 1.122.1
+      version: 1.122.1
     '@carbon/styles':
-      specifier: ^1.120.0
-      version: 1.120.0
+      specifier: ^1.121.0
+      version: 1.121.0
     '@carbon/themes':
-      specifier: 11.86.0
-      version: 11.86.0
+      specifier: 11.87.0
+      version: 11.87.0
     '@carbon/utilities':
-      specifier: 0.30.0
-      version: 0.30.0
+      specifier: 0.31.0
+      version: 0.31.0
   typescript:
     typescript:
       specifier: 6.0.3
@@ -232,7 +232,7 @@ importers:
         version: 0.24.2(supports-color@8.1.1)
       node:
         specifier: runtime:^24
-        version: runtime:24.22.1
+        version: runtime:24.23.0
       release-plan:
         specifier: ^0.20.1
         version: 0.20.1(supports-color@8.1.1)
@@ -247,22 +247,22 @@ importers:
         version: 1.12.0
       '@carbon/grid':
         specifier: catalog:carbon
-        version: 11.66.0
+        version: 11.67.0
       '@carbon/icon-helpers':
         specifier: catalog:carbon
-        version: 10.85.0
+        version: 10.86.0
       '@carbon/icons':
         specifier: catalog:carbon
-        version: 11.92.0
+        version: 11.93.0
       '@carbon/layout':
         specifier: catalog:carbon
-        version: 11.63.0
+        version: 11.64.0
       '@carbon/styles':
         specifier: catalog:carbon
-        version: 1.120.0(sass@1.108.2)
+        version: 1.121.0(sass@1.108.2)
       '@carbon/utilities':
         specifier: catalog:carbon
-        version: 0.30.0
+        version: 0.31.0
       '@codemirror/autocomplete':
         specifier: 6.20.4
         version: 6.20.4
@@ -368,10 +368,10 @@ importers:
         version: 1.11.0(@floating-ui/dom@1.8.0)(@types/react@19.3.3)(react@19.3.1)(sass@1.108.2)
       '@carbon/ibm-products-styles':
         specifier: catalog:carbon
-        version: 2.99.0(@carbon/grid@11.66.0)(@carbon/layout@11.63.0)(@carbon/motion@11.57.0)(@carbon/themes@11.86.0)(@carbon/type@11.71.0)
+        version: 2.100.0(@carbon/grid@11.67.0)(@carbon/layout@11.64.0)(@carbon/motion@11.58.0)(@carbon/themes@11.87.0)(@carbon/type@11.72.0)
       '@carbon/themes':
         specifier: catalog:carbon
-        version: 11.86.0
+        version: 11.87.0
       '@ember/app-tsconfig':
         specifier: ^2.1.0
         version: 2.1.0
@@ -588,10 +588,10 @@ importers:
     devDependencies:
       '@carbon/ibm-products':
         specifier: catalog:carbon
-        version: 2.103.0(@carbon/grid@11.66.0)(@carbon/layout@11.63.0)(@carbon/motion@11.57.0)(@carbon/react@1.121.0(react-dom@19.3.1(react@19.3.1))(react-is@18.3.1)(react@19.3.1)(sass@1.108.2))(@carbon/themes@11.86.0)(@carbon/type@11.71.0)(react-dom@19.3.1(react@19.3.1))(react-is@18.3.1)(react@19.3.1)
+        version: 2.104.0(@carbon/grid@11.67.0)(@carbon/layout@11.64.0)(@carbon/motion@11.58.0)(@carbon/react@1.122.1(react-dom@19.3.1(react@19.3.1))(react-is@18.3.1)(react@19.3.1)(sass@1.108.2))(@carbon/themes@11.87.0)(@carbon/type@11.72.0)(react-dom@19.3.1(react@19.3.1))(react-is@18.3.1)(react@19.3.1)
       '@carbon/react':
         specifier: catalog:carbon
-        version: 1.121.0(react-dom@19.3.1(react@19.3.1))(react-is@18.3.1)(react@19.3.1)(sass@1.108.2)
+        version: 1.122.1(react-dom@19.3.1(react@19.3.1))(react-is@18.3.1)(react@19.3.1)(sass@1.108.2)
       '@eslint/js':
         specifier: ^10.0.1
         version: 10.0.1(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))
@@ -1332,17 +1332,17 @@ packages:
   '@carbon/charts@1.27.27':
     resolution: {integrity: sha512-kTaGnZh+MGSVHZ+fb1zIuDtljN0yhORrLJUTON+yr+nn41goQ/K7kbBz65QJZIn2m9M4qW3Luz3AFaj/CzbPHA==}
 
-  '@carbon/colors@11.62.0':
-    resolution: {integrity: sha512-xdOpneCuNgMDcH/38BLHmPpB4hDrMNf5+flYXGCI2KuMx+d4r6ByaKqpteaWnXzwu8CA4PBflUovoD0wTYBsHQ==}
+  '@carbon/colors@11.63.0':
+    resolution: {integrity: sha512-B3dvGRCCNuho6y1W/zWBDniFczdui9jWMpIEIs1/IBUSBjbobPgwIJv4T2knnrT1dDmaqftxVGv+rSdPIySnGQ==}
 
   '@carbon/feature-flags@1.12.0':
     resolution: {integrity: sha512-cJU8Qp6Q/THiXUCQvx20O4gq1ru5umijEPDLlaTda1CmrDxbGUnTOTVBoxNu2zzBKvADPlT3FzW6M2lvO76+0Q==}
 
-  '@carbon/grid@11.66.0':
-    resolution: {integrity: sha512-yeNsn3dnxn8cVWsT7Vfj6bgbfMUzM7+ZRCtxYq+fMnTw3LeiFBUz6eVEh7LMhUoGf+zyz/njHn1NXKtdhGGglw==}
+  '@carbon/grid@11.67.0':
+    resolution: {integrity: sha512-Y/xh/tjYRy5TBw5d6MM5MuQ1abu30d19VOQh9lokB32nc5hfuHENVzC+wAcZcwZhKp9aB4u6eR1Tj1SpWKmp/Q==}
 
-  '@carbon/ibm-products-styles@2.99.0':
-    resolution: {integrity: sha512-LxvDt03SJWqEdQ0dUykMQF1qhCVSkIYQ7cxMz1mJH6suLj7Ea+Kb5DD/kxf3OasvViK2w2gCzLYGGERpO+mNtw==}
+  '@carbon/ibm-products-styles@2.100.0':
+    resolution: {integrity: sha512-qaAs8K4jSpRUczm8EDpsgZAHucZlp/NXFTPNkhoEIMcN/75RWojIHEPmEE0r6O7JF9RgvE+ugYMjJJtVopYKdQ==}
     peerDependencies:
       '@carbon/grid': ^11.65.0
       '@carbon/layout': ^11.62.0
@@ -1350,8 +1350,8 @@ packages:
       '@carbon/themes': ^11.84.0
       '@carbon/type': ^11.70.0
 
-  '@carbon/ibm-products@2.103.0':
-    resolution: {integrity: sha512-fcKVrl7VXi+X7x+XJ6L96dQF0LRpvlkeTYQjxnBYua16u0EwDW5zL3gkSZDbVoQrFh6Buok8+vgAsGD2cbfH0g==}
+  '@carbon/ibm-products@2.104.0':
+    resolution: {integrity: sha512-xa0nRSqcLJNmAnL2KOzt7YKG8maU1YztVHa4vReLMNnPbKS2DOph9wz8ZM96yCnhT66rNxmyWpVgiSB0d4oO0Q==}
     peerDependencies:
       '@carbon/grid': ^11.65.0
       '@carbon/layout': ^11.62.0
@@ -1366,25 +1366,25 @@ packages:
   '@carbon/icon-helpers@10.47.0':
     resolution: {integrity: sha512-vv2Wkuw7lYkYVKrn5ABzlZD+6ioAYwMuyKi2XPqYY3hrHYoL4CQUnuSFDhlj0DR2HHCB0L5MGRLxHLucx5cc7g==}
 
-  '@carbon/icon-helpers@10.85.0':
-    resolution: {integrity: sha512-slX8RET9XZ0rvlXEvW8LbNM26nNo0d8/I2cva/oBX/DVdBSn6FnH7BHBPChFzbzYZjMb+YGhBafUa3sLuE3RDA==}
+  '@carbon/icon-helpers@10.86.0':
+    resolution: {integrity: sha512-ARHu9UdkoUfAcN308uoSvo6m5wxsrEcSMsDA/dn0pKCrzRjuvDwMyZaSuslI4E5Q2rtU/R/lZXu+aMxAt5qz9Q==}
 
-  '@carbon/icons-react@11.92.0':
-    resolution: {integrity: sha512-cz3P78LZ0zWEr9FOiOUvf/UaBAWVHGRd9w2wKv+LJJ0gAo9M+dktrGAEeH38NNnCFbNAMSlA6YI01/ElzAR+Vg==}
+  '@carbon/icons-react@11.93.0':
+    resolution: {integrity: sha512-vw2z7hlFLQHorqbp9cIMZYTj+7A2fzGT3r94yfZsIqyuzI6wif3LqXLV9LmTCxqtyKcpSJELiiCDq3OAecIq7A==}
     peerDependencies:
       react: '>=16'
 
-  '@carbon/icons@11.92.0':
-    resolution: {integrity: sha512-Xtb4IH/huGjbk25Un6ugDuBC4CtbbNndUGZoc4qjv2cyPAy75VwKQ802gskur/R1+ZOs+aWFK+Vqve6LntIEfg==}
+  '@carbon/icons@11.93.0':
+    resolution: {integrity: sha512-4bHefe+RadNACGH3cZuW6e8p6jOEHLV3K1SYn2LfJXXhwI9fHCQKB8n7jN/N9tFXeBier/3xU+ZQi45Ua04Oag==}
 
-  '@carbon/layout@11.63.0':
-    resolution: {integrity: sha512-crAS//pE8xmRZmz4ecx96UUScTfaipVYJNR5qOaku5PoJRjiYvqn8CY5Dmd087bjurO4pt/H33V6dv9qBnqzQg==}
+  '@carbon/layout@11.64.0':
+    resolution: {integrity: sha512-3lRwxm48grxHcBv/EF1IkJfhelX8OWvSf/K3iV86oxgaVSveayjp0s0NCF63fkcClynk5K6EXlUnI9RMfhB3hg==}
 
-  '@carbon/motion@11.57.0':
-    resolution: {integrity: sha512-SLZcF3L+7h4BBbmwm/+AuTvVo5r0Jjjpw/lUY5YzStfLP7zM8DOPTCZuYWUji3N2uJVN4EKRTO+KwAl1fCDA0A==}
+  '@carbon/motion@11.58.0':
+    resolution: {integrity: sha512-sEojebExrqSS0bsbtHsv0gERl9h/EhrmilP7+eN7z1ZP3VAWN/jL3Obn0k84FuJnTlY0y8NqwNSDOIsXdRuh9Q==}
 
-  '@carbon/react@1.121.0':
-    resolution: {integrity: sha512-nV6QfbxscQWFcAkmmn6N5BPOup8C0ksjNjv5Xcc+ioeB14HQOPdbCfaeOop2SMK6AiqPsVOjg9GZPEVEG2hfGw==}
+  '@carbon/react@1.122.1':
+    resolution: {integrity: sha512-dngzFTuWXMB4bk5P/PMcSrqg3eEIYV0PJhaZmR1lz/ObgVCNMmItU69lm9yeLo+NuwG9fmrD6txREzXZ6EUqrg==}
     peerDependencies:
       react: ^16.8.6 || ^17.0.1 || ^18.2.0 || ^19.0.0
       react-dom: ^16.8.6 || ^17.0.1 || ^18.2.0 || ^19.0.0
@@ -1394,8 +1394,8 @@ packages:
       sass:
         optional: true
 
-  '@carbon/styles@1.120.0':
-    resolution: {integrity: sha512-cfMYo8CeBIJZwKaVIkRIBEli+giVbweZXrqDivTjWAmONZpq6uFQigNrGDRGSiJcnE9wh9A8JZ9UW1ahXabwGQ==}
+  '@carbon/styles@1.121.0':
+    resolution: {integrity: sha512-a50z8Zy763zy4VD1+p/vuZVLzXXOyD1+5ipFtCd2eEqrnj7VThsIQyC+RUwMQ414OUYEACPmP1SXgWI2XVwjQw==}
     peerDependencies:
       sass: ^1.33.0
     peerDependenciesMeta:
@@ -1406,12 +1406,11 @@ packages:
     resolution: {integrity: sha512-kNWt0bkgPwGW0i5h7HFuljbKRXPvIhsKbB+1tEURAYLXoJg9iJLF1eGvWN5iVoFCS2zje4GR3OGOsvvKVe7Hlg==}
     hasBin: true
 
-  '@carbon/themes@11.86.0':
-    resolution: {integrity: sha512-hqoDEfhAhrtoVgjmsRCaIvTJ8CDdvAm4iwnA1g8LftcB1ik4IazH5NucY1f6Ttoran4obpjUTRNtOxQVAZhK1Q==}
-    engines: {node: '>=22'}
+  '@carbon/themes@11.87.0':
+    resolution: {integrity: sha512-uvYiUYLX85pkhaO4vGJ1qX/v3L5wBfTe6pcL97VMlLD7Wlz69YAZtIU+aNmOBQq6kY6aF4qsCZXKfmqyRkDMgQ==}
 
-  '@carbon/type@11.71.0':
-    resolution: {integrity: sha512-9HXTa7VWbACP9yrx4iK/OiNhW4D09KmFK0y414KNlET27ZsAoJHbyWict4HylTxnDWgUVGbd0JiCp2XDm9nwsg==}
+  '@carbon/type@11.72.0':
+    resolution: {integrity: sha512-RCya9nze6w6zWm7AgILZsMfLzdHBrOcV6q+KpbKVyborRTghyY6WCGLDqGaJWGh9HPwk6byDE+vpqq4IL5nQeA==}
 
   '@carbon/utilities-react@0.31.0':
     resolution: {integrity: sha512-Zu1/zqBHuYZ1y2+N4hO4WsOS6nwXze9YMVgd96zaRr4fjzUsPVNWDPBSLI3RoVmjTNYYin+Ndk5NF7Oyec1hfQ==}
@@ -1427,8 +1426,8 @@ packages:
   '@carbon/utilities@0.28.0':
     resolution: {integrity: sha512-I24KN06PLNAR1kGaixwVq3eJ0BkgC+KGV4wT1oNNAkP5197aIjPlUZrYLvhLOEXLBH0BLx7cUgFr8pRawkXYcw==}
 
-  '@carbon/utilities@0.30.0':
-    resolution: {integrity: sha512-DYBQB3sfPhlBKWfBQxeZglIbtel689YWGVOeY1tcTqSxQ4/e2LdVGIeBgKGVsb1LZzUHagrps9UEVs0TCbeKnQ==}
+  '@carbon/utilities@0.31.0':
+    resolution: {integrity: sha512-prLOhEOv3us1Sf9M17NFdS6En8zOEnlMURWOgSlJbjVStjmEOum3yWqDhAY4R44br5QX/XZKhhpub284PRxP3g==}
 
   '@carbon/utils-position@1.3.0':
     resolution: {integrity: sha512-bfar2dV+fQ15syIrH3n9ujY4PXd1Q+AF2VcTLJIC04IDe2f80zOnJlLNPc/RktHcWTZ7WSQm80cQo3abGcsfTA==}
@@ -2252,8 +2251,8 @@ packages:
   '@ibm/plex-sans-thai@1.1.0':
     resolution: {integrity: sha512-vk7IrjdO69eEElJpFBppCha/wvU48DFyVuDewcfIf5L6Z11s0vbROANCvKipVPRUz1LE4ron8KoitWGcl3AlfA==}
 
-  '@ibm/plex-sans@1.1.0':
-    resolution: {integrity: sha512-WPgvO6Yfj2w5YbhyAr1tv95RUz4LRJlqN+CmYvBglabXteufP1D1E9BABMde+ZIKdRbFJDoKF5eQzfhpnbgZcQ==}
+  '@ibm/plex-sans@2.0.0':
+    resolution: {integrity: sha512-iGvuyYd1nBw5ojlspC+uMKvQNd1rlbPR4LX9bzn6KsnXULPemANYmHyZPlrDGDBWaJb84crU/A4rNoH5dl3/Wg==}
 
   '@ibm/plex-serif@2.0.0':
     resolution: {integrity: sha512-xVu9JsC18tBoQF2M6fofpsWrHj5a94saxlOZbYmXoC0E3UfjgS1JlibgrnaUJjnkLlEyCpMgI2PdhkDxijw0gA==}
@@ -5168,8 +5167,8 @@ packages:
   dot-case@3.0.4:
     resolution: {integrity: sha512-Kv5nKlh6yRrdrGvxeJ2e5y2eRUpkUosIW4A2AS38zwSz27zu7ufDwQPi5Jhs3XAlGNetl3bmnGhQsMtkKJnj3w==}
 
-  downshift@9.4.0:
-    resolution: {integrity: sha512-yIwyzRYzycKwMZhvOahsn4BmRr4Ffi0JymdWOtTDhR+LGDEXCZHTcwgUbNBC/oZLT6YrR46iwJe/BrQUS5ClQQ==}
+  downshift@9.5.0:
+    resolution: {integrity: sha512-3a7DhJgV9qS30gALEXs/bS0O1MzvtUHHBrhtaNIHLp6dYE0S5e9wr26KAMzcuqWUW8JlltUR0THg4Ys3AmFs9Q==}
     peerDependencies:
       react: '>=16.12.0'
 
@@ -5707,15 +5706,18 @@ packages:
     resolution: {integrity: sha512-buRG0fpBtRHSTCOASe6hD258tEubFoRLb4ZNA6NxMVHNw2gOcwHo9wyablzMzOA5z9xA9L1KNjk/Nt6MT9aYow==}
     engines: {node: '>= 0.6'}
 
-  framer-motion@13.5.1:
-    resolution: {integrity: sha512-HeWOaeHD3kyTSIEMT6+nw7fBn4saIfxxabZyAITbycAl4xr1kzGJKIvGt/OWghSlvIA9qTnZ1zTGelHAe6S8DA==}
+  framer-motion@14.14.0:
+    resolution: {integrity: sha512-fidRX0VzkZdA9OovFiBSzJtt9/jLcJpna78Z+KCqQQZIWoIpN3tOhEXAhhAw/FObUUh+o3Y18yx1F4BP0mVJ8Q==}
     peerDependencies:
       react: ^18.0.0 || ^19.0.0
       react-dom: ^18.0.0 || ^19.0.0
+      remix: ^3.1.0
     peerDependenciesMeta:
       react:
         optional: true
       react-dom:
+        optional: true
+      remix:
         optional: true
 
   fresh@2.0.0:
@@ -6849,21 +6851,24 @@ packages:
     resolution: {integrity: sha512-Bq72L2oi/isYSy0guN9ihNhAMQOyZEwts+Bezm/1U+wh8bQ+fVQ2ZiUoJJjceOMiiKv/BUrA0NF98jFc81CB6w==}
     engines: {node: 20 || 22 || 24}
 
-  motion-dom@13.5.1:
-    resolution: {integrity: sha512-/7CVCD20Mz1KobktorpdgvowV0V41J7UxqE+qWS3GkSJqrRr5ft+2RloOYtEKv+wvBp3JaSFBclhxt4ja8ovHg==}
+  motion-dom@14.14.0:
+    resolution: {integrity: sha512-IAxcKhYkuQA2W0Tlx1AvVgImfqEoF3/t3IovbPQJlYkefmGsmrXjn967lMII5VmFmLpQEab4+ZkHo/ijJ4Esig==}
 
-  motion-utils@13.5.0:
-    resolution: {integrity: sha512-Hqe/sqjIKliPZg8sVjWAkdySDPJNIeKH+euVkDOG8ri3DUUU7ZjndmHsGqEPz2iHpiyVaV5I22iguCMHU2he+Q==}
+  motion-utils@14.7.0:
+    resolution: {integrity: sha512-woO0/Nb7ys75f94fjvQi/6leiHGvZUYkeHUPEZ3vxsV+9OpEVhkxp01x8MlRwX0zt31EqgXsKDAoBoJLC148Tw==}
 
-  motion@13.5.1:
-    resolution: {integrity: sha512-eV9SUem6KnzEa9+eT+dVBeDlhy5TTdn09YWR1WhUsKoZCJPw/n4TcYhjbxq2Gy5PTwDr//4H3r5vxkcZnNnO1w==}
+  motion@14.14.0:
+    resolution: {integrity: sha512-a306U6sV5VKq1abtzKiinB+UQjiY88jrsvQzWORP3WPv/DFANyoYVlPbdnmJPMEbusyPXB4GyQJVANaq/pSIYQ==}
     peerDependencies:
       react: ^18.0.0 || ^19.0.0
       react-dom: ^18.0.0 || ^19.0.0
+      remix: ^3.1.0
     peerDependenciesMeta:
       react:
         optional: true
       react-dom:
+        optional: true
+      remix:
         optional: true
 
   mri@1.2.0:
@@ -6938,7 +6943,7 @@ packages:
     resolution: {integrity: sha512-RinNxoz4W1cep1b928fuFhvAQ5ag/+1UlMDV7rbyGthBIgsiEouS4kvRayvvboxii4m8eolKOIBo3OjDqbc+uQ==}
     engines: {node: '>=6'}
 
-  node@runtime:24.22.1:
+  node@runtime:24.23.0:
     resolution:
       type: variations
       variants:
@@ -6946,9 +6951,9 @@ packages:
             archive: tarball
             bin:
               node: bin/node
-            integrity: sha256-9ie20HmCnmSKS4AP+oidN9viORNQcDADDbhaqGFZGiY=
+            integrity: sha256-VfZnVsG8CrPFFfUckNMVyTS3Z6Qb686IyqqdysuOl2o=
             type: binary
-            url: https://nodejs.org/download/release/v24.22.1/node-v24.22.1-aix-ppc64.tar.gz
+            url: https://nodejs.org/download/release/v24.23.0/node-v24.23.0-aix-ppc64.tar.gz
           targets:
             - cpu: ppc64
               os: aix
@@ -6956,9 +6961,9 @@ packages:
             archive: tarball
             bin:
               node: bin/node
-            integrity: sha256-icaCWT12zUQjP6U7FWMmTn3py7GJytFpE1xbT637wKc=
+            integrity: sha256-/O7r9XwfTxiqaqkhFOYOOlX6ijEhD/+sUqKIaySpV8Y=
             type: binary
-            url: https://nodejs.org/download/release/v24.22.1/node-v24.22.1-darwin-arm64.tar.gz
+            url: https://nodejs.org/download/release/v24.23.0/node-v24.23.0-darwin-arm64.tar.gz
           targets:
             - cpu: arm64
               os: darwin
@@ -6966,9 +6971,9 @@ packages:
             archive: tarball
             bin:
               node: bin/node
-            integrity: sha256-0TJVfn7iuFrwiwyMNDOOZcZDDyI40B9ydyjvQtyDsDU=
+            integrity: sha256-/qdoTtiYsgQRmoQKgoPnBi62HFoYXBllmW0uv8Nu9mY=
             type: binary
-            url: https://nodejs.org/download/release/v24.22.1/node-v24.22.1-darwin-x64.tar.gz
+            url: https://nodejs.org/download/release/v24.23.0/node-v24.23.0-darwin-x64.tar.gz
           targets:
             - cpu: x64
               os: darwin
@@ -6976,9 +6981,9 @@ packages:
             archive: tarball
             bin:
               node: bin/node
-            integrity: sha256-M8N74jS6i+4EGWEEexkWD019DxZOjiRveL3RD+/xSLM=
+            integrity: sha256-v2XaFw5DeZYYMJifKujlbMU3eX/4NlaNqVXqZqJnp/0=
             type: binary
-            url: https://nodejs.org/download/release/v24.22.1/node-v24.22.1-linux-arm64.tar.gz
+            url: https://nodejs.org/download/release/v24.23.0/node-v24.23.0-linux-arm64.tar.gz
           targets:
             - cpu: arm64
               os: linux
@@ -6986,9 +6991,9 @@ packages:
             archive: tarball
             bin:
               node: bin/node
-            integrity: sha256-nOVyhEUBaynkmtCY96M2Bhql93DRd9knJ4vCb9Ym5kM=
+            integrity: sha256-aLmIcT6CZH2xPP0VFVTEdQg5dGpbukjFI3EFHgw1jYs=
             type: binary
-            url: https://nodejs.org/download/release/v24.22.1/node-v24.22.1-linux-ppc64le.tar.gz
+            url: https://nodejs.org/download/release/v24.23.0/node-v24.23.0-linux-ppc64le.tar.gz
           targets:
             - cpu: ppc64le
               os: linux
@@ -6996,9 +7001,9 @@ packages:
             archive: tarball
             bin:
               node: bin/node
-            integrity: sha256-cZea6xw4W8jugxANODo7HsClIC4D35+ZanBAMwnK/7U=
+            integrity: sha256-dszhyX7vNtkMktEIqZ/CmHMfYSMJEvb+EyD5pYW4lLY=
             type: binary
-            url: https://nodejs.org/download/release/v24.22.1/node-v24.22.1-linux-s390x.tar.gz
+            url: https://nodejs.org/download/release/v24.23.0/node-v24.23.0-linux-s390x.tar.gz
           targets:
             - cpu: s390x
               os: linux
@@ -7006,9 +7011,9 @@ packages:
             archive: tarball
             bin:
               node: bin/node
-            integrity: sha256-myUNKdariuON0jAZ4sBKbWspFqsdrXIcX24dorKQHGo=
+            integrity: sha256-KNCq7b/HTS/7VD2Y1v4fAS0f++P6QvlnYaVmxw9Wb4A=
             type: binary
-            url: https://nodejs.org/download/release/v24.22.1/node-v24.22.1-linux-x64-musl.tar.gz
+            url: https://nodejs.org/download/release/v24.23.0/node-v24.23.0-linux-x64-musl.tar.gz
           targets:
             - cpu: x64
               os: linux
@@ -7017,9 +7022,9 @@ packages:
             archive: tarball
             bin:
               node: bin/node
-            integrity: sha256-62co53xXajUWLBIsRcyt8iTYn/AKvI2uRswol8YALXw=
+            integrity: sha256-hyRUgxZOYmvMJnEXQ11WQmCcU983omzFHZVFzJlWtJo=
             type: binary
-            url: https://nodejs.org/download/release/v24.22.1/node-v24.22.1-linux-x64.tar.gz
+            url: https://nodejs.org/download/release/v24.23.0/node-v24.23.0-linux-x64.tar.gz
           targets:
             - cpu: x64
               os: linux
@@ -7027,10 +7032,10 @@ packages:
             archive: zip
             bin:
               node: node.exe
-            integrity: sha256-oMgHMZ/t4kxKDY+EVkyCphm9MTsWsQwAfDg8JgnpkXE=
-            prefix: node-v24.22.1-win-arm64
+            integrity: sha256-quHXc230qbqNKapOFWkLBn80RNGcGYj/3cnt+n6fw0g=
+            prefix: node-v24.23.0-win-arm64
             type: binary
-            url: https://nodejs.org/download/release/v24.22.1/node-v24.22.1-win-arm64.zip
+            url: https://nodejs.org/download/release/v24.23.0/node-v24.23.0-win-arm64.zip
           targets:
             - cpu: arm64
               os: win32
@@ -7038,10 +7043,10 @@ packages:
             archive: zip
             bin:
               node: node.exe
-            integrity: sha256-0gRtKMLD3NIRrFFFwL8w4gR++d+zBmk8jG4uzNi5X6U=
-            prefix: node-v24.22.1-win-x64
+            integrity: sha256-f4y1WFs4Dlk5KJSMJflN7eqYf19ajVH7vzsqFRHMh3I=
+            prefix: node-v24.23.0-win-x64
             type: binary
-            url: https://nodejs.org/download/release/v24.22.1/node-v24.22.1-win-x64.zip
+            url: https://nodejs.org/download/release/v24.23.0/node-v24.23.0-win-x64.zip
           targets:
             - cpu: x64
               os: win32
@@ -7049,9 +7054,9 @@ packages:
             archive: tarball
             bin:
               node: bin/node
-            integrity: sha256-glQSWCWj5eg0vYomDatMgwP3IEZKdBUG7CeYm5uhdps=
+            integrity: sha256-4umCxWm/NmMsTqFYhRJoNHmCDoXluxWRjuGBfyafUOU=
             type: binary
-            url: https://unofficial-builds.nodejs.org/download/release/v24.22.1/node-v24.22.1-linux-arm64-musl.tar.gz
+            url: https://unofficial-builds.nodejs.org/download/release/v24.23.0/node-v24.23.0-linux-arm64-musl.tar.gz
           targets:
             - cpu: arm64
               os: linux
@@ -7060,14 +7065,14 @@ packages:
             archive: tarball
             bin:
               node: bin/node
-            integrity: sha256-Cp7dzi0ujzrdvpT6RtdRMlstdPf9HOYylhZNNrbfxuU=
+            integrity: sha256-tmbo8h45GyXmuIYks6kKpzqrmVqeBF9Rx8BlZLErrBg=
             type: binary
-            url: https://unofficial-builds.nodejs.org/download/release/v24.22.1/node-v24.22.1-linux-x64-musl.tar.gz
+            url: https://unofficial-builds.nodejs.org/download/release/v24.23.0/node-v24.23.0-linux-x64-musl.tar.gz
           targets:
             - cpu: x64
               os: linux
               libc: musl
-    version: 24.22.1
+    version: 24.23.0
     hasBin: true
 
   npm-install-checks@9.0.0:
@@ -10455,9 +10460,9 @@ snapshots:
 
   '@carbon/ai-chat-components@1.11.0(@floating-ui/dom@1.8.0)(@types/react@19.3.3)(react@19.3.1)(sass@1.108.2)':
     dependencies:
-      '@carbon/icon-helpers': 10.85.0
-      '@carbon/icons': 11.92.0
-      '@carbon/styles': 1.120.0(sass@1.108.2)
+      '@carbon/icon-helpers': 10.86.0
+      '@carbon/icons': 11.93.0
+      '@carbon/styles': 1.121.0(sass@1.108.2)
       '@carbon/utilities': 0.24.0
       '@carbon/web-components': 2.63.0(sass@1.108.2)
       '@codemirror/autocomplete': 6.20.4
@@ -10514,7 +10519,7 @@ snapshots:
 
   '@carbon/charts@1.27.27':
     dependencies:
-      '@carbon/colors': 11.62.0
+      '@carbon/colors': 11.63.0
       '@carbon/utils-position': 1.3.0
       '@ibm/telemetry-js': 1.11.0
       '@types/d3': 7.4.3
@@ -10529,7 +10534,7 @@ snapshots:
       topojson-client: 3.1.0
       tslib: 2.8.1
 
-  '@carbon/colors@11.62.0':
+  '@carbon/colors@11.63.0':
     dependencies:
       '@ibm/telemetry-js': 1.11.0
 
@@ -10537,33 +10542,33 @@ snapshots:
     dependencies:
       '@ibm/telemetry-js': 1.11.0
 
-  '@carbon/grid@11.66.0':
+  '@carbon/grid@11.67.0':
     dependencies:
-      '@carbon/layout': 11.63.0
+      '@carbon/layout': 11.64.0
       '@ibm/telemetry-js': 1.11.0
 
-  '@carbon/ibm-products-styles@2.99.0(@carbon/grid@11.66.0)(@carbon/layout@11.63.0)(@carbon/motion@11.57.0)(@carbon/themes@11.86.0)(@carbon/type@11.71.0)':
+  '@carbon/ibm-products-styles@2.100.0(@carbon/grid@11.67.0)(@carbon/layout@11.64.0)(@carbon/motion@11.58.0)(@carbon/themes@11.87.0)(@carbon/type@11.72.0)':
     dependencies:
-      '@carbon/grid': 11.66.0
-      '@carbon/layout': 11.63.0
-      '@carbon/motion': 11.57.0
-      '@carbon/themes': 11.86.0
-      '@carbon/type': 11.71.0
+      '@carbon/grid': 11.67.0
+      '@carbon/layout': 11.64.0
+      '@carbon/motion': 11.58.0
+      '@carbon/themes': 11.87.0
+      '@carbon/type': 11.72.0
       '@ibm/telemetry-js': 1.11.0
 
-  '@carbon/ibm-products@2.103.0(@carbon/grid@11.66.0)(@carbon/layout@11.63.0)(@carbon/motion@11.57.0)(@carbon/react@1.121.0(react-dom@19.3.1(react@19.3.1))(react-is@18.3.1)(react@19.3.1)(sass@1.108.2))(@carbon/themes@11.86.0)(@carbon/type@11.71.0)(react-dom@19.3.1(react@19.3.1))(react-is@18.3.1)(react@19.3.1)':
+  '@carbon/ibm-products@2.104.0(@carbon/grid@11.67.0)(@carbon/layout@11.64.0)(@carbon/motion@11.58.0)(@carbon/react@1.122.1(react-dom@19.3.1(react@19.3.1))(react-is@18.3.1)(react@19.3.1)(sass@1.108.2))(@carbon/themes@11.87.0)(@carbon/type@11.72.0)(react-dom@19.3.1(react@19.3.1))(react-is@18.3.1)(react@19.3.1)':
     dependencies:
       '@babel/runtime': 7.29.7
       '@carbon-labs/react-resizer': 0.25.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@carbon/feature-flags': 1.12.0
-      '@carbon/grid': 11.66.0
-      '@carbon/ibm-products-styles': 2.99.0(@carbon/grid@11.66.0)(@carbon/layout@11.63.0)(@carbon/motion@11.57.0)(@carbon/themes@11.86.0)(@carbon/type@11.71.0)
-      '@carbon/layout': 11.63.0
-      '@carbon/motion': 11.57.0
-      '@carbon/react': 1.121.0(react-dom@19.3.1(react@19.3.1))(react-is@18.3.1)(react@19.3.1)(sass@1.108.2)
+      '@carbon/grid': 11.67.0
+      '@carbon/ibm-products-styles': 2.100.0(@carbon/grid@11.67.0)(@carbon/layout@11.64.0)(@carbon/motion@11.58.0)(@carbon/themes@11.87.0)(@carbon/type@11.72.0)
+      '@carbon/layout': 11.64.0
+      '@carbon/motion': 11.58.0
+      '@carbon/react': 1.122.1(react-dom@19.3.1(react@19.3.1))(react-is@18.3.1)(react@19.3.1)(sass@1.108.2)
       '@carbon/telemetry': 0.1.0
-      '@carbon/themes': 11.86.0
-      '@carbon/type': 11.71.0
+      '@carbon/themes': 11.87.0
+      '@carbon/type': 11.72.0
       '@carbon/utilities': 0.28.0
       '@carbon/utilities-react': 0.31.0(react@19.3.1)
       '@dnd-kit/core': 6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -10582,47 +10587,47 @@ snapshots:
     dependencies:
       '@ibm/telemetry-js': 1.11.0
 
-  '@carbon/icon-helpers@10.85.0':
+  '@carbon/icon-helpers@10.86.0':
     dependencies:
       '@ibm/telemetry-js': 1.11.0
 
-  '@carbon/icons-react@11.92.0(react@19.3.1)':
+  '@carbon/icons-react@11.93.0(react@19.3.1)':
     dependencies:
-      '@carbon/icon-helpers': 10.85.0
+      '@carbon/icon-helpers': 10.86.0
       '@ibm/telemetry-js': 1.11.0
       prop-types: 15.8.1
       react: 19.3.1
 
-  '@carbon/icons@11.92.0':
+  '@carbon/icons@11.93.0':
     dependencies:
       '@ibm/telemetry-js': 1.11.0
 
-  '@carbon/layout@11.63.0':
+  '@carbon/layout@11.64.0':
     dependencies:
       '@ibm/telemetry-js': 1.11.0
 
-  '@carbon/motion@11.57.0':
+  '@carbon/motion@11.58.0':
     dependencies:
       '@ibm/telemetry-js': 1.11.0
 
-  '@carbon/react@1.121.0(react-dom@19.3.1(react@19.3.1))(react-is@18.3.1)(react@19.3.1)(sass@1.108.2)':
+  '@carbon/react@1.122.1(react-dom@19.3.1(react@19.3.1))(react-is@18.3.1)(react@19.3.1)(sass@1.108.2)':
     dependencies:
       '@babel/runtime': 8.1.5
       '@carbon/feature-flags': 1.12.0
-      '@carbon/icons-react': 11.92.0(react@19.3.1)
-      '@carbon/layout': 11.63.0
-      '@carbon/motion': 11.57.0
-      '@carbon/styles': 1.120.0(sass@1.108.2)
-      '@carbon/utilities': 0.30.0
+      '@carbon/icons-react': 11.93.0(react@19.3.1)
+      '@carbon/layout': 11.64.0
+      '@carbon/motion': 11.58.0
+      '@carbon/styles': 1.121.0(sass@1.108.2)
+      '@carbon/utilities': 0.31.0
       '@floating-ui/react': 0.27.20(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@ibm/telemetry-js': 1.11.0
       classnames: 2.5.1
       copy-to-clipboard: 4.0.2
-      downshift: 9.4.0(react@19.3.1)
+      downshift: 9.5.0(react@19.3.1)
       es-toolkit: 1.47.0
       flatpickr: 4.6.13
       invariant: 2.2.4
-      motion: 13.5.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      motion: 14.14.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       prop-types: 15.8.1
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
@@ -10631,19 +10636,21 @@ snapshots:
       tabbable: 6.4.0
     optionalDependencies:
       sass: 1.108.2
+    transitivePeerDependencies:
+      - remix
 
-  '@carbon/styles@1.120.0(sass@1.108.2)':
+  '@carbon/styles@1.121.0(sass@1.108.2)':
     dependencies:
-      '@carbon/colors': 11.62.0
+      '@carbon/colors': 11.63.0
       '@carbon/feature-flags': 1.12.0
-      '@carbon/grid': 11.66.0
-      '@carbon/layout': 11.63.0
-      '@carbon/motion': 11.57.0
-      '@carbon/themes': 11.86.0
-      '@carbon/type': 11.71.0
+      '@carbon/grid': 11.67.0
+      '@carbon/layout': 11.64.0
+      '@carbon/motion': 11.58.0
+      '@carbon/themes': 11.87.0
+      '@carbon/type': 11.72.0
       '@ibm/plex': 6.4.1
       '@ibm/plex-mono': 2.5.0
-      '@ibm/plex-sans': 1.1.0
+      '@ibm/plex-sans': 2.0.0
       '@ibm/plex-sans-arabic': 1.1.0
       '@ibm/plex-sans-devanagari': 1.1.0
       '@ibm/plex-sans-hebrew': 1.1.0
@@ -10656,18 +10663,18 @@ snapshots:
 
   '@carbon/telemetry@0.1.0': {}
 
-  '@carbon/themes@11.86.0':
+  '@carbon/themes@11.87.0':
     dependencies:
-      '@carbon/colors': 11.62.0
-      '@carbon/layout': 11.63.0
-      '@carbon/type': 11.71.0
+      '@carbon/colors': 11.63.0
+      '@carbon/layout': 11.64.0
+      '@carbon/type': 11.72.0
       '@ibm/telemetry-js': 1.11.0
       color: 4.2.3
 
-  '@carbon/type@11.71.0':
+  '@carbon/type@11.72.0':
     dependencies:
-      '@carbon/grid': 11.66.0
-      '@carbon/layout': 11.63.0
+      '@carbon/grid': 11.67.0
+      '@carbon/layout': 11.64.0
       '@ibm/telemetry-js': 1.11.0
 
   '@carbon/utilities-react@0.31.0(react@19.3.1)':
@@ -10693,7 +10700,7 @@ snapshots:
       '@internationalized/number': 3.6.8
       temporal-polyfill: 1.0.4
 
-  '@carbon/utilities@0.30.0':
+  '@carbon/utilities@0.31.0':
     dependencies:
       '@ibm/telemetry-js': 1.11.0
       '@internationalized/number': 3.6.8
@@ -10706,8 +10713,8 @@ snapshots:
   '@carbon/web-components@2.63.0(sass@1.108.2)':
     dependencies:
       '@carbon/icon-helpers': 10.47.0
-      '@carbon/icons': 11.92.0
-      '@carbon/styles': 1.120.0(sass@1.108.2)
+      '@carbon/icons': 11.93.0
+      '@carbon/styles': 1.121.0(sass@1.108.2)
       '@carbon/utilities': 0.25.0
       '@floating-ui/dom': 1.8.0
       '@ibm/telemetry-js': 1.11.0
@@ -11771,7 +11778,7 @@ snapshots:
     dependencies:
       '@ibm/telemetry-js': 1.11.0
 
-  '@ibm/plex-sans@1.1.0':
+  '@ibm/plex-sans@2.0.0':
     dependencies:
       '@ibm/telemetry-js': 1.11.0
 
@@ -14620,7 +14627,7 @@ snapshots:
       no-case: 3.0.4
       tslib: 2.8.1
 
-  downshift@9.4.0(react@19.3.1):
+  downshift@9.5.0(react@19.3.1):
     dependencies:
       '@babel/runtime': 7.29.7
       compute-scroll-into-view: 3.1.1
@@ -15493,10 +15500,10 @@ snapshots:
 
   forwarded@0.2.0: {}
 
-  framer-motion@13.5.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  framer-motion@14.14.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
-      motion-dom: 13.5.1
-      motion-utils: 13.5.0
+      motion-dom: 14.14.0
+      motion-utils: 14.7.0
       tslib: 2.8.1
     optionalDependencies:
       react: 19.3.1
@@ -16773,15 +16780,15 @@ snapshots:
 
   mktemp@2.0.3: {}
 
-  motion-dom@13.5.1:
+  motion-dom@14.14.0:
     dependencies:
-      motion-utils: 13.5.0
+      motion-utils: 14.7.0
 
-  motion-utils@13.5.0: {}
+  motion-utils@14.7.0: {}
 
-  motion@13.5.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  motion@14.14.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
-      framer-motion: 13.5.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      framer-motion: 14.14.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       tslib: 2.8.1
     optionalDependencies:
       react: 19.3.1
@@ -16843,7 +16850,7 @@ snapshots:
 
   node-watch@0.7.4: {}
 
-  node@runtime:24.22.1: {}
+  node@runtime:24.23.0: {}
 
   npm-install-checks@9.0.0:
     dependencies:

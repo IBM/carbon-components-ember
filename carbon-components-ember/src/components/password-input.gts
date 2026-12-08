@@ -164,7 +164,8 @@ export default class PasswordInput extends Component<PasswordInputSignature> {
           for={{this.id}}
           class="cds--label
             {{if @hideLabel 'cds--visually-hidden'}}
-            {{if @disabled 'cds--label--disabled'}}"
+            {{if @disabled 'cds--label--disabled'}}
+            {{if @readOnly 'cds--label--readonly'}}"
         >
           {{~#if (has-block "labelText")~}}
             {{yield to="labelText"}}

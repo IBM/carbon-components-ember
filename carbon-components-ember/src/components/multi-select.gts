@@ -685,6 +685,7 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
         for={{this.toggleId}}
         class="cds--label
           {{if @disabled 'cds--label--disabled'}}
+          {{if @readOnly 'cds--label--readonly'}}
           {{if @hideLabel 'cds--visually-hidden'}}"
       >
         {{~@titleText~}}

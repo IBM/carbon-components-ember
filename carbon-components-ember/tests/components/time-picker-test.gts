@@ -53,12 +53,15 @@ module('Integration | Component | TimePicker', (hooks) => {
 
   test('should respect the disabled and readOnly arguments', async function (assert) {
     await render(
-      <template><TimePicker @disabled={{true}} @readOnly={{true}} /></template>,
+      <template>
+        <TimePicker @labelText="Time" @disabled={{true}} @readOnly={{true}} />
+      </template>,
     );
 
     assert.dom('input.cds--time-picker__input-field').isDisabled();
     assert.dom('input.cds--time-picker__input-field').hasAttribute('readonly');
     assert.dom('.cds--time-picker').hasClass('cds--time-picker--readonly');
+    assert.dom('.cds--label').hasClass('cds--label--readonly');
   });
 
   test('should call onChange with the input event when typed into, as Carbon React does', async function (assert) {

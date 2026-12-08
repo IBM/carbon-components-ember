@@ -241,6 +241,7 @@ export default class NumberInput extends Component<NumberInputSignature> {
             for={{this.id}}
             class="cds--label
               {{if this.field.disabled 'cds--label--disabled'}}
+              {{if @readOnly 'cds--label--readonly'}}
               {{if @hideLabel 'cds--visually-hidden'}}"
             dir="auto"
           >

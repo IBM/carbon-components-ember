@@ -11,16 +11,16 @@ catalogs:
   carbon:
     '@carbon/ai-chat-components': 1.11.0
     '@carbon/feature-flags': ^1.12.0
-    '@carbon/grid': ^11.66.0
-    '@carbon/icon-helpers': ^10.85.0
-    '@carbon/ibm-products': 2.103.0
-    '@carbon/ibm-products-styles': 2.99.0
-    '@carbon/icons': ^11.92.0
-    '@carbon/layout': ^11.63.0
-    '@carbon/react': 1.121.0
-    '@carbon/styles': ^1.120.0
-    '@carbon/themes': 11.86.0
-    '@carbon/utilities': 0.30.0
+    '@carbon/grid': ^11.67.0
+    '@carbon/icon-helpers': ^10.86.0
+    '@carbon/ibm-products': 2.104.0
+    '@carbon/ibm-products-styles': 2.100.0
+    '@carbon/icons': ^11.93.0
+    '@carbon/layout': ^11.64.0
+    '@carbon/react': 1.122.1
+    '@carbon/styles': ^1.121.0
+    '@carbon/themes': 11.87.0
+    '@carbon/utilities': 0.31.0
   # Glint doesn't support TypeScript 7 yet; #948 tracks the upgrade.
   typescript:
     typescript: 6.0.3

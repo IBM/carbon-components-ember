@@ -752,7 +752,9 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
         <label
           id={{this.labelId}}
           for={{this.id}}
-          class="cds--label {{if @disabled 'cds--label--disabled'}}"
+          class="cds--label
+            {{if @disabled 'cds--label--disabled'}}
+            {{if @readOnly 'cds--label--readonly'}}"
         >{{@titleText}}</label>
       {{/if}}
       <ListBox

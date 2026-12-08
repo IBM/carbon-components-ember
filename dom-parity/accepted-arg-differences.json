@@ -102,10 +102,7 @@
   "OverflowMenu": {
     "missing": {
       "href": "The trigger opens the menu, so it's always a button: Carbon React's IconButton would render a link that can't.",
-      "id": "An id attribute reaches the trigger through ...attributes, as React's id does.",
       "light": "Deprecated in Carbon React; use Layer.",
-      "onClick": "{{on \"click\"}} on the component reaches the trigger, through ...attributes.",
-      "rel": "The trigger opens the menu, so it's always a button: Carbon React's IconButton would render a link that can't.",
       "target": "The trigger opens the menu, so it's always a button: Carbon React's IconButton would render a link that can't."
     },
     "values": {
@@ -123,6 +120,9 @@
       "externalRoute": "Ember-only, for links out of an ember-engines engine to its external routes, as LinkToExternal; outside an engine, a route of the app (#1040).",
       "models": "The models for @route's dynamic segments, as LinkTo's @models (#1040).",
       "query": "Query params for @route, as LinkTo's @query (#1040)."
+    },
+    "values": {
+      "href": "Carbon React types href per variant, undefined for a button and a string for a link, which the check reads as boolean; ours is a string."
     }
   },
   "PasswordInput": {
@@ -232,7 +232,8 @@
   },
   "HeaderGlobalAction": {
     "missing": {
-      "onClick": "{{on \"click\"}} on the component reaches the button, through ...attributes, where Carbon React puts its onClick."
+      "onClick": "{{on \"click\"}} on the component reaches the button, through ...attributes, where Carbon React puts its onClick.",
+      "id": "An id attribute reaches the button through ...attributes, as React's id does."
     },
     "extra": {
       "ariaLabel": "Carbon React's HeaderGlobalAction also reads its aria-label as the tooltip's label; a component can't read a caller's aria-label attribute, so it takes @ariaLabel."
@@ -373,6 +374,9 @@
       "externalRoute": "Ember-only, for links out of an ember-engines engine to its external routes, as LinkToExternal; outside an engine, a route of the app (#1040).",
       "models": "The models for @route's dynamic segments, as LinkTo's @models (#1040).",
       "query": "Query params for @route, as LinkTo's @query (#1040)."
+    },
+    "missing": {
+      "closeMenu": "TableToolbarMenu yields the action bound to its menu item, which closes the menu; Carbon React's OverflowMenu clones closeMenu into its children."
     }
   },
   "TableToolbarMenu": {

@@ -449,6 +449,7 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
         id={{this.labelId}}
         class="cds--label
           {{if @disabled 'cds--label--disabled'}}
+          {{if @readOnly 'cds--label--readonly'}}
           {{if @hideLabel 'cds--visually-hidden'}}"
       >{{@titleText}}</label>
       <ListBox

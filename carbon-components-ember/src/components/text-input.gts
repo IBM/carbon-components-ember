@@ -138,7 +138,8 @@ export default class TextInput extends Component<TextInputSignature> {
             for={{this.id}}
             class="cds--label
               {{if @hideLabel 'cds--visually-hidden'}}
-              {{if this.field.disabled 'cds--label--disabled'}}"
+              {{if this.field.disabled 'cds--label--disabled'}}
+              {{if @readOnly 'cds--label--readonly'}}"
             dir="auto"
           >
             {{~#if (has-block "labelText")~}}

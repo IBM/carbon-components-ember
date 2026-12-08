@@ -681,6 +681,7 @@ module('Integration | Component | MultiSelect', function (hooks) {
     await render(
       <template>
         <MultiSelect
+          @titleText="Fruit"
           @label="Choose fruit"
           @items={{items}}
           @itemToString={{itemToString}}
@@ -690,6 +691,7 @@ module('Integration | Component | MultiSelect', function (hooks) {
         />
       </template>,
     );
+    assert.dom('.cds--label').hasClass('cds--label--readonly');
 
     await click(FIELD);
     await triggerKeyEvent(FIELD, 'keydown', 'ArrowDown');

@@ -174,7 +174,8 @@ export default class TimePicker extends Component<TimePickerSignature> {
           for={{this.id}}
           class="cds--label
             {{if @hideLabel 'cds--visually-hidden'}}
-            {{if @disabled 'cds--label--disabled'}}"
+            {{if @disabled 'cds--label--disabled'}}
+            {{if @readOnly 'cds--label--readonly'}}"
         >{{@labelText}}</label>
       {{/if}}
       <div

@@ -474,6 +474,7 @@ module('Integration | Component | DatePicker', (hooks) => {
     );
 
     assert.dom('input.cds--date-picker__input').hasAttribute('readonly');
+    assert.dom('.cds--label').hasClass('cds--label--readonly');
   });
 
   test('destroys the flatpickr instance on teardown', async function (assert) {

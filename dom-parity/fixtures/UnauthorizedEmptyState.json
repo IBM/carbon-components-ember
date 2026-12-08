@@ -1,8 +1,8 @@
 {
   "component": "UnauthorizedEmptyState",
-  "generatedAt": "2026-11-24T10:42:31.408Z",
-  "carbonReactVersion": "1.121.0",
-  "ibmProductsVersion": "2.103.0",
+  "generatedAt": "2026-12-08T08:18:36.004Z",
+  "carbonReactVersion": "1.122.1",
+  "ibmProductsVersion": "2.104.0",
   "reactVersion": "19.3.1",
   "variants": {
     "light": {

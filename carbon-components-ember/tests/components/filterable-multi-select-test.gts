@@ -546,6 +546,7 @@ module('Integration | Component | FilterableMultiSelect', function (hooks) {
     await render(
       <template>
         <FilterableMultiSelect
+          @titleText="Fruit"
           @items={{items}}
           @itemToString={{itemToString}}
           @initialSelectedItems={{array apple}}
@@ -554,6 +555,7 @@ module('Integration | Component | FilterableMultiSelect', function (hooks) {
         />
       </template>,
     );
+    assert.dom('.cds--label').hasClass('cds--label--readonly');
 
     await click(INPUT);
     await triggerKeyEvent(INPUT, 'keydown', 'ArrowDown');

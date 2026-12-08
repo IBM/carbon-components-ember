@@ -841,6 +841,7 @@ module('Integration | Component | ComboBox', function (hooks) {
     await render(
       <template>
         <ComboBox
+          @titleText="Fruit"
           @items={{items}}
           @itemToString={{itemToString}}
           @initialSelectedItem={{apple}}
@@ -851,6 +852,7 @@ module('Integration | Component | ComboBox', function (hooks) {
 
     assert.dom(INPUT).hasAttribute('readonly');
     assert.dom('.cds--combo-box').hasClass('cds--combo-box--readonly');
+    assert.dom('.cds--label').hasClass('cds--label--readonly');
     assert
       .dom('.cds--list-box__selection')
       .isDisabled()

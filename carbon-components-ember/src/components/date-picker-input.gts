@@ -146,7 +146,8 @@ export default class DatePickerInput extends Component<DatePickerInputSignature>
           for={{this.id}}
           class="cds--label
             {{if @hideLabel 'cds--visually-hidden'}}
-            {{if @disabled 'cds--label--disabled'}}"
+            {{if @disabled 'cds--label--disabled'}}
+            {{if @readOnly 'cds--label--readonly'}}"
         >{{@labelText}}</label>
       {{/if}}
       <div

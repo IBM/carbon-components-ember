@@ -490,6 +490,7 @@ module('Integration | Component | Dropdown', (hooks) => {
 
     assert.dom('.cds--list-box__field').isNotDisabled();
     assert.dom('.cds--dropdown').hasClass('cds--dropdown--readonly');
+    assert.dom('.cds--label').hasClass('cds--label--readonly');
 
     await click('.cds--list-box__field');
 

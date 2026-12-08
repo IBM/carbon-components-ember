@@ -1,7 +1,7 @@
 {
   "component": "TableBatchAction",
-  "generatedAt": "2026-11-19T07:02:49.246Z",
-  "carbonReactVersion": "1.121.0",
+  "generatedAt": "2026-12-08T08:18:35.934Z",
+  "carbonReactVersion": "1.122.1",
   "reactVersion": "19.3.1",
   "variants": {
     "default": {
