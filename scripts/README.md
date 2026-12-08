@@ -11,7 +11,7 @@ Carbon repositories to identify missing components. It tracks multiple **sources
 independently (see the `SOURCES` array at the top of the script):
 
 - `react` - Carbon React (`carbon-design-system/carbon`, `packages/react/src/components`). Issue creation enabled.
-- `carbon-ai-chat` - Carbon AI Chat (`carbon-design-system/carbon-ai-chat`, `packages/ai-chat-components/src/components` - the reusable Lit widget library, i.e. the actual Ember port target, not the React application internals or the web-component shell). Issue creation is **disabled** for this source until the first Ember component under this namespace lands - with zero components implemented so far, every upstream component would otherwise show up as "missing" and flood the issue tracker on the first run. Flip `createIssues: true` for this source once that changes.
+- `carbon-ai-chat` - Carbon AI Chat (`carbon-design-system/carbon-ai-chat`, `packages/ai-chat-components/src/components` - the reusable Lit widget library, i.e. the actual Ember port target, not the React application internals or the web-component shell). Issue creation enabled.
 
 **Usage:**
 
@@ -25,11 +25,10 @@ node parity-check.mjs --source carbon-ai-chat --mark-synced Launcher   # source-
 
 **Features:**
 
-- Fetches each source's component list from its GitHub repo
+- Compares with the release `pnpm-workspace.yaml`'s catalog pins, as dom-parity and the args check do: `@carbon/react` 1.N.P (tagged v11.N.P) and `@carbon/ai-chat-components`. For Carbon React, only the folders `packages/react/src/index.ts` exports from count as components, plus any our barrel implements anyway (SidePanel); the rest are internal or wait for v12.
 - Compares each source with its own barrel (`carbon-components-ember/src/components.ts` for Carbon React, `src/ai-chat.ts` for Carbon AI Chat)
 - Generates one combined parity report with a section per source (PARITY_REPORT.md)
-- **Tracks commit SHAs** per source to detect component updates
-- **Detects outdated components** when upstream components change
+- Flags a component as outdated when its source files changed between the release it was last synced with and the pinned one. Tests, stories and docs don't count; stylesheets count for Carbon AI Chat, whose components keep their styles in `src/*.scss`.
 - Tracks per-source, per-component metadata (`.parity-check-data.json`'s `sources.<id>` object). The legacy top-level `components`/`componentMetadata` fields are kept in sync with the `react` source for backward compatibility.
 - Can create GitHub issues for missing and outdated components, gated by both the global `CREATE_ISSUES`/`--create-issues` flag and each source's own `createIssues` setting
 
@@ -118,8 +117,8 @@ Local script to investigate and fix parity issues using agent.
 The `parity-check-weekly.yml` workflow runs every Monday at 9:00 AM UTC:
 
 - Runs `parity-check.mjs` with `CREATE_ISSUES=true`
-- Creates GitHub issues for missing components
-- Commits parity data to repository
+- Creates GitHub issues for missing and outdated components
+- Opens or updates a pull request with the parity data (`chore/update-parity-data`)
 - Uploads parity report as artifact
 
 ### Local Development Workflow
@@ -183,7 +182,7 @@ node parity-check.mjs --mark-synced ComponentName
 node parity-check.mjs --mark-synced Button,Accordion,DataTable
 ```
 
-This updates `lastSyncedCommit` to the current release commit, removing them from the "outdated" list.
+This sets `lastSyncedCommit` to the pinned release's commit, removing them from the "outdated" list. A component with no record yet counts as synced with the pinned release.
 
 ### Excluding Components from Parity Tracking
 
@@ -210,28 +209,11 @@ node parity-check.mjs --list-exclusions
 
 ### How Parity Tracking Works
 
-The enhanced parity check now tracks changes at the commit level:
-
-1. **Initial Run**: Records current commit SHA for React components directory
-2. **Subsequent Runs**:
-   - Fetches latest commit SHA
-   - If changed, checks each implemented component for updates
-   - Uses GitHub API to get commit history per component
-   - Identifies components with changes since last sync
-3. **Issue Creation**:
-   - Missing components → "Investigate" issues
-   - Outdated components → "Update" issues with commit details
-4. **Metadata Storage**: `.parity-check-data.json` stores:
-   - Last checked commit SHA
-   - Per-component metadata (lastSyncedCommit, lastCheckedCommit)
-   - Change counts and update dates
-
-**Benefits:**
-
-- Detects when React components get new features/fixes
-- Creates targeted update issues with commit links
-- Tracks sync status per component
-- No manual version comparison needed
+1. **Release**: each run compares with the release `pnpm-workspace.yaml` pins, so moving the pin (a Carbon upgrade) moves the check.
+2. **Components**: the source's component folders at that release, less the exclusions; for Carbon React, only those its index exports from or our barrel implements.
+3. **Updates**: for each implemented component, the check compares the folder's source files (not tests, stories or docs) at the release it was last synced with and at the pinned one, from one tree listing per commit. A component with no record yet counts from the release the data was last checked against.
+4. **Issues**: missing components get "Investigate" issues, outdated ones "Update" issues listing the changed files and a compare link.
+5. **Metadata**: `.parity-check-data.json` stores the checked release and, per component, `lastSyncedCommit` and the changed files.
 
 ### Debugging agent Script
 
@@ -246,5 +228,4 @@ set -euo pipefail
 ## Related Documentation
 
 - [AGENTS.md](../AGENTS.md) - Component implementation patterns for AI agents
-- [PARITY_CHECK.md](../PARITY_CHECK.md) - Detailed parity maintenance strategy
 - [.github/workflows/templates/agent-prompt.md](../.github/workflows/templates/agent-prompt.md) - Structured prompt template

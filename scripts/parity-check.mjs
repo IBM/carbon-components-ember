@@ -3,18 +3,18 @@
 /**
  * Carbon Components Parity Check Script
  *
- * This script, for each configured upstream source (see SOURCES below):
- * 1. Fetches the upstream component list from GitHub API
- * 2. Scrapes Storybook for detailed component information (React source only)
- * 3. Compares with Ember components
- * 4. Tracks version changes
- * 5. Creates GitHub issues for differences (when enabled for that source)
+ * For each upstream source (see SOURCES below), at the release
+ * pnpm-workspace.yaml pins:
+ * 1. Lists the upstream components and compares them with our barrel
+ * 2. Finds the components whose source changed since their last sync
+ * 3. Compares the Storybook stories (Carbon React only)
+ * 4. Creates GitHub issues for what's missing or outdated (when enabled)
  */
 
 import { Octokit } from '@octokit/rest';
 import fs from 'fs/promises';
 import path from 'path';
-import { fileURLToPath } from 'url';
+import { fileURLToPath, pathToFileURL } from 'url';
 
 import {
   compareStories,
@@ -63,6 +63,15 @@ const SOURCES = [
     repo: 'carbon',
     componentsPath: 'packages/react/src/components',
     excludeDirs: [],
+    // The check compares with the release pnpm-workspace.yaml's catalog
+    // pins, as dom-parity and the args check do. @carbon/react 1.N.P is
+    // tagged v11.N.P.
+    pinnedPackage: '@carbon/react',
+    releaseTag: (version) => `v11.${version.split('.').slice(1).join('.')}`,
+    // Only the folders this file exports from are released components; the
+    // rest are internal, or wait for v12 (IBM Products' components). A folder
+    // our barrel implements anyway, such as SidePanel, is still tracked.
+    exportsFile: 'packages/react/src/index.ts',
     // The barrel whose exports count as this source's Ember components.
     barrel: 'carbon-components-ember/src/components.ts',
     storybookIndexUrl: REACT_INDEX_URL,
@@ -98,6 +107,12 @@ const SOURCES = [
     componentsPath: 'packages/ai-chat-components/src/components',
     // Not a component - a shared-code folder alongside the real widgets.
     excludeDirs: ['shared'],
+    // The repo's releases are the React shell's; this package has its own tags.
+    pinnedPackage: '@carbon/ai-chat-components',
+    releaseTag: (version) => `@carbon/ai-chat-components@${version}`,
+    // Its components' styles live in their src/*.scss, which our port
+    // follows by hand, so a change to them counts.
+    styles: true,
     // AI Chat has its own barrel, like upstream's separate package, so its
     // export names can match upstream's without colliding with React's.
     barrel: 'carbon-components-ember/src/ai-chat.ts',
@@ -157,150 +172,216 @@ octokit.hook.before('request', (options) => {
 });
 
 /**
- * Fetch the latest release version for a source's upstream repo
+ * The exact version pnpm-workspace.yaml's catalogs pin `pkg` to.
  */
-async function fetchLatestVersion(source) {
-  try {
-    const { data } = await octokit.repos.getLatestRelease({
-      owner: source.owner,
-      repo: source.repo,
-    });
-    return data.tag_name.replace(/^v/, '');
-  } catch (error) {
-    console.error(
-      `Error fetching latest ${source.label} version:`,
-      error.message,
-    );
-    return 'unknown';
-  }
-}
-
-/**
- * Fetch the commit SHA for the latest release tag
- */
-async function fetchLatestReleaseCommitSHA(source) {
-  try {
-    // Get latest release
-    const { data: release } = await octokit.repos.getLatestRelease({
-      owner: source.owner,
-      repo: source.repo,
-    });
-
-    // Get the tag reference
-    const { data: tag } = await octokit.git.getRef({
-      owner: source.owner,
-      repo: source.repo,
-      ref: `tags/${release.tag_name}`,
-    });
-
-    // The tag object contains the commit SHA
-    // If it's an annotated tag, tag.object.sha points to the tag object, not commit
-    // We need to get the commit that the tag points to
-    let commitSha = tag.object.sha;
-
-    // If it's an annotated tag, we need to dereference it
-    if (tag.object.type === 'tag') {
-      const { data: tagObject } = await octokit.git.getTag({
-        owner: source.owner,
-        repo: source.repo,
-        tag_sha: tag.object.sha,
-      });
-      commitSha = tagObject.object.sha;
-    }
-
-    // Get the actual commit
-    const { data: commit } = await octokit.repos.getCommit({
-      owner: source.owner,
-      repo: source.repo,
-      ref: commitSha,
-    });
-
-    return {
-      sha: commitSha,
-      date: commit.commit.committer.date,
-      message: commit.commit.message.split('\n')[0],
-      tag: release.tag_name,
-    };
-  } catch (error) {
-    console.error(
-      `Error fetching release commit for ${source.label}:`,
-      error.message,
-    );
-    return null;
-  }
-}
-
-/**
- * Fetch commits for a specific component between two SHAs
- */
-async function fetchComponentChanges(source, componentName, sinceSHA) {
-  if (!sinceSHA) return [];
-
-  try {
-    const { data } = await octokit.repos.listCommits({
-      owner: source.owner,
-      repo: source.repo,
-      path: `${source.componentsPath}/${componentName}`,
-      since: new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString(), // Last 90 days
-      per_page: 100,
-    });
-
-    // Find commits after sinceSHA
-    const sinceIndex = data.findIndex((commit) => commit.sha === sinceSHA);
-    if (sinceIndex === -1) {
-      // SHA not found in recent history, return all
-      return data;
-    }
-
-    return data.slice(0, sinceIndex);
-  } catch (error) {
-    console.error(
-      `Error fetching changes for ${componentName} (${source.label}):`,
-      error.message,
-    );
-    return [];
-  }
-}
-
-/**
- * Check if a component has been updated since last check
- */
-async function checkComponentUpdates(source, componentName, lastCheckedSHA) {
-  const changes = await fetchComponentChanges(
-    source,
-    componentName,
-    lastCheckedSHA,
+export function pinnedVersion(workspaceYaml, pkg) {
+  const name = pkg.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return (
+    workspaceYaml.match(
+      new RegExp(`^\\s+'${name}':\\s*(\\d+\\.\\d+\\.\\d+)\\s*$`, 'm'),
+    )?.[1] ?? null
   );
-  return {
-    hasChanges: changes.length > 0,
-    changeCount: changes.length,
-    latestCommit: changes[0] || null,
-    commits: changes.slice(0, 5), // Keep only last 5 for report
-  };
 }
 
 /**
- * Fetch a source's component list from GitHub API (directory listing)
+ * The component folders an index module exports from, leaving out the
+ * exports it has commented out.
  */
-async function fetchUpstreamComponents(source) {
-  try {
-    const { data } = await octokit.repos.getContent({
-      owner: source.owner,
-      repo: source.repo,
-      path: source.componentsPath,
-    });
-
-    return data
-      .filter(
-        (item) =>
-          item.type === 'dir' && !source.excludeDirs?.includes(item.name),
-      )
-      .map((item) => item.name)
-      .sort();
-  } catch (error) {
-    console.error(`Error fetching ${source.label} components:`, error.message);
-    return [];
+export function exportedFolders(indexSource) {
+  const folders = new Set();
+  for (const line of indexSource.split('\n')) {
+    if (/^\s*\/\//.test(line)) continue;
+    for (const [, folder] of line.matchAll(/from '\.\/components\/(\w+)/g)) {
+      folders.add(folder);
+    }
   }
+  return folders;
+}
+
+/**
+ * Whether a file in a component's folder is part of what the component
+ * renders or does, rather than its tests, stories, docs or story styles.
+ * Stylesheets count only with `styles`.
+ */
+export function isSourceFile(file, { styles = false } = {}) {
+  return (
+    (styles ? /\.([jt]sx?|scss)$/ : /\.[jt]sx?$/).test(file) &&
+    !/(^|\/)(__tests__|__snapshots__|__stories__|__story__|_story-assets|stories|docs|examples)\//.test(
+      file,
+    ) &&
+    !/[-.](test|spec|stories|story|figma|e2e)(\.internal)?\.([jt]sx?|scss)$/.test(
+      file,
+    ) &&
+    !/(^|\/)(test-helpers\.[jt]sx?|story\.scss)$/.test(file)
+  );
+}
+
+/**
+ * The commit a component was last synced with. One with no record yet, or
+ * one from before syncs were recorded ('N/A'), counts from the release the
+ * data was last checked against, so changes since then aren't skipped when
+ * the pin has moved.
+ */
+export function syncBaseline(stored, lastCheckedSHA, releaseSHA) {
+  return stored && stored !== 'N/A' ? stored : (lastCheckedSHA ?? releaseSHA);
+}
+
+/**
+ * The source files that differ between two listings of a components
+ * folder (`{ path, sha }` blobs, paths relative to the folder), by
+ * component.
+ */
+export function changedSourceFiles(before, after, options) {
+  const index = (files) =>
+    new Map(
+      files
+        .filter((f) => isSourceFile(f.path, options))
+        .map((f) => [f.path, f.sha]),
+    );
+  const old = index(before);
+  const current = index(after);
+  const changed = {};
+  for (const file of new Set([...old.keys(), ...current.keys()])) {
+    if (old.get(file) === current.get(file)) continue;
+    (changed[file.split('/')[0]] ??= []).push(file);
+  }
+  return changed;
+}
+
+/**
+ * The release dom-parity and the args check compare with: the version
+ * pnpm-workspace.yaml's catalog pins the source's package to.
+ */
+async function fetchPinnedRelease(source) {
+  const workspace = await fs.readFile(
+    path.join(ROOT_DIR, 'pnpm-workspace.yaml'),
+    'utf-8',
+  );
+  const version = pinnedVersion(workspace, source.pinnedPackage);
+  if (!version) {
+    throw new Error(
+      `pnpm-workspace.yaml pins no exact version of ${source.pinnedPackage}`,
+    );
+  }
+  const tag = source.releaseTag(version);
+  const repo = { owner: source.owner, repo: source.repo };
+  const { data: ref } = await octokit.git.getRef({
+    ...repo,
+    ref: `tags/${tag}`,
+  });
+  let sha = ref.object.sha;
+  // An annotated tag points at a tag object, which points at the commit.
+  if (ref.object.type === 'tag') {
+    const { data } = await octokit.git.getTag({ ...repo, tag_sha: sha });
+    sha = data.object.sha;
+  }
+  return { ...(await fetchCommit(source, sha)), tag, version };
+}
+
+const commits = new Map();
+
+/**
+ * A commit's SHA, date and subject.
+ */
+function fetchCommit(source, sha) {
+  const key = `${source.id}:${sha}`;
+  if (!commits.has(key)) {
+    commits.set(
+      key,
+      octokit.git
+        .getCommit({ owner: source.owner, repo: source.repo, commit_sha: sha })
+        .then(({ data }) => ({
+          sha,
+          date: data.committer.date,
+          message: data.message.split('\n')[0],
+        })),
+    );
+  }
+  return commits.get(key);
+}
+
+const trees = new Map();
+
+/**
+ * Every file under the source's components folder at a commit, as
+ * `{ path, sha }` with paths relative to the folder.
+ */
+function fetchComponentFiles(source, sha) {
+  const key = `${source.id}:${sha}`;
+  if (!trees.has(key)) {
+    trees.set(
+      key,
+      octokit.git
+        .getTree({
+          owner: source.owner,
+          repo: source.repo,
+          tree_sha: `${sha}:${source.componentsPath}`,
+          recursive: 'true',
+        })
+        .then(({ data }) => {
+          if (data.truncated) {
+            throw new Error(
+              `GitHub truncated ${source.componentsPath} at ${sha}, so changes can't be compared`,
+            );
+          }
+          return data.tree
+            .filter((entry) => entry.type === 'blob')
+            .map((entry) => ({ path: entry.path, sha: entry.sha }));
+        }),
+    );
+  }
+  return trees.get(key);
+}
+
+/**
+ * The source files of `component` that changed between the release it was
+ * last synced with and the pinned one. A sync recorded after the pinned
+ * release counts as up to date.
+ */
+async function fetchComponentChanges(source, component, syncedSHA, release) {
+  if (syncedSHA === release.sha) return [];
+  const synced = await fetchCommit(source, syncedSHA);
+  if (synced.date >= release.date) return [];
+  const changed = changedSourceFiles(
+    await fetchComponentFiles(source, syncedSHA),
+    await fetchComponentFiles(source, release.sha),
+    { styles: source.styles },
+  );
+  return changed[component] ?? [];
+}
+
+/**
+ * A source's component folders at a release. For a source with an
+ * `exportsFile`, only the folders it exports from count, and those our
+ * barrel implements anyway.
+ */
+async function fetchUpstreamComponents(source, release, emberComponents) {
+  const repo = { owner: source.owner, repo: source.repo, ref: release.tag };
+  const { data } = await octokit.repos.getContent({
+    ...repo,
+    path: source.componentsPath,
+  });
+  let folders = data
+    .filter(
+      (item) => item.type === 'dir' && !source.excludeDirs?.includes(item.name),
+    )
+    .map((item) => item.name);
+
+  if (source.exportsFile) {
+    const { data: index } = await octokit.repos.getContent({
+      ...repo,
+      path: source.exportsFile,
+      mediaType: { format: 'raw' },
+    });
+    const exported = exportedFolders(index);
+    folders = folders.filter(
+      (folder) =>
+        exported.has(folder) ||
+        emberComponents.includes(source.nameToEmberExport(folder)),
+    );
+  }
+
+  return folders.sort();
 }
 
 /**
@@ -377,7 +458,7 @@ async function loadParityData() {
  * Save parity check data
  */
 async function saveParityData(data) {
-  await fs.writeFile(PARITY_DATA_FILE, JSON.stringify(data, null, 2));
+  await fs.writeFile(PARITY_DATA_FILE, `${JSON.stringify(data, null, 2)}\n`);
 }
 
 /**
@@ -400,7 +481,10 @@ async function loadExclusions() {
  * Save component exclusions
  */
 async function saveExclusions(exclusions) {
-  await fs.writeFile(EXCLUSIONS_FILE, JSON.stringify(exclusions, null, 2));
+  await fs.writeFile(
+    EXCLUSIONS_FILE,
+    `${JSON.stringify(exclusions, null, 2)}\n`,
+  );
 }
 
 /**
@@ -474,7 +558,7 @@ async function compareComponents(
   upstreamComponents,
   emberComponents,
   previousSourceData,
-  currentCommitSHA,
+  release,
 ) {
   const missing = upstreamComponents.filter(
     (c) => !emberComponents.includes(source.nameToEmberExport(c)),
@@ -497,67 +581,41 @@ async function compareComponents(
     );
   }
 
-  // Check for outdated components (implemented but upstream version changed)
+  // Implemented components whose source changed between the release they
+  // were last synced with and the pinned one.
   const outdatedComponents = [];
   const componentMetadata = {};
 
-  if (
-    previousSourceData.lastCheckedCommitSHA &&
-    currentCommitSHA !== previousSourceData.lastCheckedCommitSHA
-  ) {
-    console.log(`\nChecking for component updates (${source.label})...`);
+  console.log(`\nChecking for component updates (${source.label})...`);
 
-    for (const component of implemented) {
-      const storedLastSyncedCommit =
-        previousSourceData.componentMetadata?.[component]?.lastSyncedCommit;
-      const lastSyncedSHA =
-        storedLastSyncedCommit && storedLastSyncedCommit !== 'N/A'
-          ? storedLastSyncedCommit
-          : previousSourceData.lastCheckedCommitSHA;
-      const updateInfo = await checkComponentUpdates(
-        source,
-        component,
+  for (const component of implemented) {
+    const lastSyncedSHA = syncBaseline(
+      previousSourceData.componentMetadata?.[component]?.lastSyncedCommit,
+      previousSourceData.lastCheckedCommitSHA,
+      release.sha,
+    );
+    const changedFiles = await fetchComponentChanges(
+      source,
+      component,
+      lastSyncedSHA,
+      release,
+    );
+
+    componentMetadata[component] = {
+      lastCheckedCommit: release.sha,
+      lastSyncedCommit: lastSyncedSHA,
+      changedFiles,
+    };
+
+    if (changedFiles.length > 0) {
+      outdatedComponents.push({
+        name: component,
         lastSyncedSHA,
+        changedFiles,
+      });
+      console.log(
+        `  ⚠️  ${component}: ${changedFiles.length} source files changed since last sync`,
       );
-
-      componentMetadata[component] = {
-        lastCheckedCommit: currentCommitSHA,
-        lastSyncedCommit: lastSyncedSHA,
-        hasChanges: updateInfo.hasChanges,
-        changeCount: updateInfo.changeCount,
-        lastUpdate: updateInfo.latestCommit?.commit?.committer?.date || null,
-      };
-
-      if (updateInfo.hasChanges) {
-        outdatedComponents.push({
-          name: component,
-          changeCount: updateInfo.changeCount,
-          commits: updateInfo.commits,
-        });
-        console.log(
-          `  ⚠️  ${component}: ${updateInfo.changeCount} changes since last sync`,
-        );
-      }
-
-      // Rate limiting
-      await new Promise((resolve) => setTimeout(resolve, 100));
-    }
-  } else {
-    // Initialize metadata for all implemented components
-    for (const component of implemented) {
-      // For components without prior metadata, set lastSyncedCommit to N/A
-      const hasExistingMetadata =
-        previousSourceData.componentMetadata?.[component] !== undefined;
-
-      componentMetadata[component] = {
-        lastCheckedCommit: currentCommitSHA,
-        lastSyncedCommit: hasExistingMetadata
-          ? previousSourceData.componentMetadata[component].lastSyncedCommit
-          : 'N/A',
-        hasChanges: false,
-        changeCount: 0,
-        lastUpdate: null,
-      };
     }
   }
 
@@ -599,8 +657,7 @@ async function fetchOpenParityIssueTitles(owner, repo) {
 async function createGitHubIssue(
   source,
   componentName,
-  version,
-  commitSHA,
+  release,
   existingTitles,
 ) {
   const [owner, repo] = process.env.GITHUB_REPOSITORY?.split('/') || ['', ''];
@@ -623,13 +680,13 @@ async function createGitHubIssue(
 
 **Source**: ${source.label} (${source.owner}/${source.repo})
 **Component**: ${componentName}
-**Version**: ${version}
-**Commit**: ${commitSHA?.substring(0, 7) || 'unknown'}
+**Version**: ${release.tag}
+**Commit**: ${release.sha.substring(0, 7)}
 **Status**: Missing in Ember implementation
 
 ### Investigation Tasks
 
-- [ ] Review upstream implementation: https://github.com/${source.owner}/${source.repo}/tree/main/${source.componentsPath}/${componentName}
+- [ ] Review upstream implementation: https://github.com/${source.owner}/${source.repo}/tree/${release.sha}/${source.componentsPath}/${componentName}
 ${storybookLine}- [ ] Document component API (props, events, variants)
 - [ ] Assess implementation complexity
 - [ ] Determine priority (High/Medium/Low)
@@ -637,7 +694,7 @@ ${storybookLine}- [ ] Document component API (props, events, variants)
 
 ### Resources
 
-- [Upstream Component](https://github.com/${source.owner}/${source.repo}/tree/${commitSHA || 'main'}/${source.componentsPath}/${componentName})
+- [Upstream Component](https://github.com/${source.owner}/${source.repo}/tree/${release.sha}/${source.componentsPath}/${componentName})
 ${storybookResource}- [${source.label}](https://github.com/${source.owner}/${source.repo})
 
 ---
@@ -673,8 +730,7 @@ ${storybookResource}- [${source.label}](https://github.com/${source.owner}/${sou
 async function createOutdatedComponentIssue(
   source,
   componentInfo,
-  version,
-  commitSHA,
+  release,
   existingTitles,
 ) {
   const [owner, repo] = process.env.GITHUB_REPOSITORY?.split('/') || ['', ''];
@@ -688,10 +744,11 @@ async function createOutdatedComponentIssue(
 
   const title = `${source.issueTitlePrefix} Update ${componentInfo.name} component`;
 
-  const commitsList = componentInfo.commits
+  const folder = `${source.componentsPath}/${componentInfo.name}`;
+  const filesList = componentInfo.changedFiles
     .map(
-      (commit) =>
-        `- [\`${commit.sha.substring(0, 7)}\`](${commit.html_url}) ${commit.commit.message.split('\n')[0]}`,
+      (file) =>
+        `- [\`${file}\`](https://github.com/${source.owner}/${source.repo}/blob/${release.sha}/${source.componentsPath}/${file})`,
     )
     .join('\n');
 
@@ -699,15 +756,15 @@ async function createOutdatedComponentIssue(
 
 **Source**: ${source.label} (${source.owner}/${source.repo})
 **Component**: ${componentInfo.name}
-**Version**: ${version}
-**Latest Commit**: ${commitSHA?.substring(0, 7) || 'unknown'}
-**Changes Detected**: ${componentInfo.changeCount} commits since last sync
+**Version**: ${release.tag}
+**Last Synced**: ${componentInfo.lastSyncedSHA.substring(0, 7)}
+**Changes Detected**: ${componentInfo.changedFiles.length} source files changed since the last sync (tests, stories and docs don't count)
 
-### Recent Changes Upstream
+### Changed Source Files
 
-${commitsList}
+${filesList}
 
-${componentInfo.changeCount > 5 ? `\n*...and ${componentInfo.changeCount - 5} more commits*\n` : ''}
+[All changes since the last sync](https://github.com/${source.owner}/${source.repo}/compare/${componentInfo.lastSyncedSHA}...${release.sha})
 
 ### Investigation Tasks
 
@@ -720,8 +777,8 @@ ${componentInfo.changeCount > 5 ? `\n*...and ${componentInfo.changeCount - 5} mo
 
 ### Resources
 
-- [Upstream Component](https://github.com/${source.owner}/${source.repo}/tree/${commitSHA || 'main'}/${source.componentsPath}/${componentInfo.name})
-- [Component Commits](https://github.com/${source.owner}/${source.repo}/commits/main/${source.componentsPath}/${componentInfo.name})
+- [Upstream Component](https://github.com/${source.owner}/${source.repo}/tree/${release.sha}/${folder})
+- [Component Commits](https://github.com/${source.owner}/${source.repo}/commits/${release.sha}/${folder})
 - [${source.label}](https://github.com/${source.owner}/${source.repo})
 
 ---
@@ -761,12 +818,12 @@ ${componentInfo.changeCount > 5 ? `\n*...and ${componentInfo.changeCount - 5} mo
 /**
  * Generate the parity report section for a single source
  */
-function generateReportSection(source, comparison, version, commitInfo) {
+function generateReportSection(source, comparison, release) {
   return `# ${source.label} Parity Report
 Generated: ${new Date().toISOString()}
 Upstream: ${source.owner}/${source.repo}
-Version: ${version}
-Latest Commit: ${commitInfo?.sha?.substring(0, 7) || 'unknown'} (${commitInfo?.date || 'unknown'})
+Version: ${release.tag} (pinned)
+Commit: ${release.sha.substring(0, 7)} (${release.date})
 
 ## Summary
 - Total Upstream Components: ${comparison.implemented.length + comparison.missing.length}${
@@ -791,7 +848,7 @@ ${
 ## Outdated Components (${comparison.outdatedComponents.length})
 These components exist in Ember but have updates upstream that need to be synced:
 
-${comparison.outdatedComponents.map((c) => `- [ ] ${c.name} (${c.changeCount} changes)`).join('\n')}
+${comparison.outdatedComponents.map((c) => `- [ ] ${c.name} (${c.changedFiles.length} source files)`).join('\n')}
 `
     : ''
 }
@@ -827,51 +884,37 @@ async function generateReport(sections) {
 }
 
 /**
- * Mark components as synced (update lastSyncedCommit to current release)
+ * Mark components as synced with the pinned release
  */
 async function markComponentsSynced(componentNames, sourceId) {
   const source = getSource(sourceId);
   const previousData = await loadParityData();
   const sourceData = previousData.sources?.[source.id] || {};
-  const currentCommitInfo = await fetchLatestReleaseCommitSHA(source);
+  const release = await fetchPinnedRelease(source);
+  const upstream = sourceData.components?.upstream;
 
-  if (!currentCommitInfo) {
-    console.error('Failed to fetch current release commit');
-    return;
-  }
-
-  const updated = [];
-  const notFound = [];
-
+  sourceData.componentMetadata ??= {};
   for (const componentName of componentNames) {
-    if (sourceData.componentMetadata?.[componentName]) {
-      sourceData.componentMetadata[componentName].lastSyncedCommit =
-        currentCommitInfo.sha;
-      sourceData.componentMetadata[componentName].hasChanges = false;
-      sourceData.componentMetadata[componentName].changeCount = 0;
-      updated.push(componentName);
-    } else {
-      notFound.push(componentName);
+    if (upstream && !upstream.includes(componentName)) {
+      console.log(
+        `⚠️  ${componentName} isn't in the last check's ${source.label} components`,
+      );
     }
+    sourceData.componentMetadata[componentName] = {
+      ...sourceData.componentMetadata[componentName],
+      lastSyncedCommit: release.sha,
+      changedFiles: [],
+    };
   }
 
-  if (updated.length > 0) {
-    previousData.sources[source.id] = sourceData;
-    if (source.id === 'react') {
-      // Legacy top-level mirror, see loadParityData()
-      previousData.componentMetadata = sourceData.componentMetadata;
-    }
-    await saveParityData(previousData);
-    console.log(
-      `✅ Marked as synced (${currentCommitInfo.sha.substring(0, 7)}):`,
-    );
-    updated.forEach((name) => console.log(`   - ${name}`));
+  previousData.sources[source.id] = sourceData;
+  if (source.id === 'react') {
+    // Legacy top-level mirror, see loadParityData()
+    previousData.componentMetadata = sourceData.componentMetadata;
   }
-
-  if (notFound.length > 0) {
-    console.log(`\n⚠️  Not found in metadata for source "${source.id}":`);
-    notFound.forEach((name) => console.log(`   - ${name}`));
-  }
+  await saveParityData(previousData);
+  console.log(`✅ Marked as synced with ${release.tag}:`);
+  componentNames.forEach((name) => console.log(`   - ${name}`));
 }
 
 /**
@@ -898,16 +941,19 @@ async function runSource(source, exclusions) {
     `Last checked commit: ${previousSourceData.lastCheckedCommitSHA?.substring(0, 7) || 'Never'}`,
   );
 
-  const currentVersion = await fetchLatestVersion(source);
-  console.log(`Current ${source.label} version: ${currentVersion}`);
-
-  const currentCommitInfo = await fetchLatestReleaseCommitSHA(source);
+  const release = await fetchPinnedRelease(source);
   console.log(
-    `Current release commit: ${currentCommitInfo?.sha?.substring(0, 7) || 'unknown'} (${currentCommitInfo?.tag || 'unknown'}, ${currentCommitInfo?.date || 'unknown'})\n`,
+    `Pinned release: ${release.tag} (${release.sha.substring(0, 7)}, ${release.date})\n`,
   );
 
+  const emberComponents = await getEmberComponents(source);
+
   console.log(`Fetching ${source.label} components from GitHub...`);
-  const upstreamDirComponents = await fetchUpstreamComponents(source);
+  const upstreamDirComponents = await fetchUpstreamComponents(
+    source,
+    release,
+    emberComponents,
+  );
   console.log(`Found ${upstreamDirComponents.length} components`);
 
   // Storybook pages aren't a component list (they include groupings such as
@@ -941,8 +987,6 @@ async function runSource(source, exclusions) {
     );
   }
 
-  const emberComponents = await getEmberComponents(source);
-
   const comparison = await compareComponents(
     source,
     allUpstreamComponents,
@@ -951,7 +995,7 @@ async function runSource(source, exclusions) {
       ...previousSourceData,
       components: { upstream: previousSourceData.components?.upstream },
     },
-    currentCommitInfo?.sha,
+    release,
   );
 
   console.log(`\n=== ${source.label} Comparison Results ===`);
@@ -962,8 +1006,7 @@ async function runSource(source, exclusions) {
   console.log(`Ember-specific: ${comparison.extra.length}`);
   console.log(`New since last check: ${comparison.newComponents.length}\n`);
 
-  const versionChanged =
-    previousSourceData.lastCheckedVersion !== currentVersion;
+  const versionChanged = previousSourceData.lastCheckedVersion !== release.tag;
   const globalCreateIssues =
     process.env.CREATE_ISSUES === 'true' ||
     process.argv.includes('--create-issues');
@@ -991,13 +1034,7 @@ async function runSource(source, exclusions) {
         `Creating issues for ${componentsToInvestigate.length} missing components...`,
       );
       for (const component of componentsToInvestigate) {
-        await createGitHubIssue(
-          source,
-          component,
-          currentVersion,
-          currentCommitInfo?.sha,
-          existingTitles,
-        );
+        await createGitHubIssue(source, component, release, existingTitles);
         await new Promise((resolve) => setTimeout(resolve, 1000));
       }
     }
@@ -1013,8 +1050,7 @@ async function runSource(source, exclusions) {
         await createOutdatedComponentIssue(
           source,
           componentInfo,
-          currentVersion,
-          currentCommitInfo?.sha,
+          release,
           existingTitles,
         );
         await new Promise((resolve) => setTimeout(resolve, 1000));
@@ -1023,9 +1059,9 @@ async function runSource(source, exclusions) {
   }
 
   const newSourceData = {
-    lastCheckedVersion: currentVersion,
-    lastCheckedCommitSHA: currentCommitInfo?.sha,
-    lastCheckedCommitDate: currentCommitInfo?.date,
+    lastCheckedVersion: release.tag,
+    lastCheckedCommitSHA: release.sha,
+    lastCheckedCommitDate: release.date,
     lastCheckDate: new Date().toISOString(),
     components: {
       upstream: allUpstreamComponents,
@@ -1051,16 +1087,10 @@ async function runSource(source, exclusions) {
   return {
     source,
     comparison,
-    currentVersion,
-    currentCommitInfo,
     newSourceData,
     reportSection:
-      generateReportSection(
-        source,
-        comparison,
-        currentVersion,
-        currentCommitInfo,
-      ) + (stories ? `\n${storyReport(stories)}` : ''),
+      generateReportSection(source, comparison, release) +
+      (stories ? `\n${storyReport(stories)}` : ''),
   };
 }
 
@@ -1169,7 +1199,9 @@ async function main() {
   console.log('Done!');
 }
 
-main().catch((error) => {
-  console.error('Fatal error:', error);
-  process.exit(1);
-});
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch((error) => {
+    console.error('Fatal error:', error);
+    process.exit(1);
+  });
+}

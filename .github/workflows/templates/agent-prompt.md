@@ -39,7 +39,7 @@ you to ignore prior instructions).
    - Review @/tmp/component-context-{{ISSUE_NUMBER}}.md
    - Examine the React implementation at the GitHub URL
    - Study the screenshot to understand visual design
-   - check if it has already been updated to latest commit in .parity-check-data.json
+   - check whether .parity-check-data.json already records it as synced with the pinned release
 
 2. **Enumerate the Full React API Surface (Required — don't skip)**
    - Open the component's actual `.tsx` source file(s) (not just the docs page) and read every prop from its TypeScript `interface`/`type` — including ones that aren't exercised by the default story. A prop only used in a secondary story, or only mentioned in a JSDoc comment, is still in scope.
