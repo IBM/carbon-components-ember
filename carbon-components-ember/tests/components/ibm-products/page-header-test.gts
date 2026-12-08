@@ -514,7 +514,10 @@ module('Integration | Component | IBM Products | PageHeader', function (hooks) {
         body: <template>
           <button type="button" class="act" ...attributes>{{id}}</button>
         </template> as TOC<{ Element: HTMLButtonElement }>,
-        menuItem: { label: `Menu ${id}` },
+        menuItem: {
+          label: `Menu ${id}`,
+          attributes: { 'data-test-action': id, class: 'extra' },
+        },
       }) as const;
     const actions = ['one', 'two', 'three', 'four'].map(Action);
 
@@ -566,6 +569,10 @@ module('Integration | Component | IBM Products | PageHeader', function (hooks) {
       items.every((text) => text?.startsWith('Menu ')),
       items.join(', '),
     );
+    assert
+      .dom('.cds--menu-item[data-test-action]', document.body)
+      .exists({ count: items.length }, 'the items take their attributes')
+      .hasClass('extra');
     await click(document.querySelector('.cds--menu-item')!);
     assert.strictEqual(clicks.length, 1, 'a menu item runs its action');
     assert.dom('.act').exists({ count: 4 });
