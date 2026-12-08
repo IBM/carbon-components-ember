@@ -12,10 +12,7 @@ import ErrorEmptyState from './error-empty-state.gts';
 
 import type { EmptyStateStoryArgs } from '#storybook/fixtures/empty-state.gts';
 
-// Mirrors Carbon for IBM Products' ErrorEmptyState stories. Parity gap: `@action` and
-// `@link` take the Button and Link arguments an empty state needs (`kind`,
-// `renderIcon`, `disabled`, `href` or a route, `target`), where React spreads
-// every prop onto them.
+// Mirrors Carbon for IBM Products' ErrorEmptyState stories.
 
 const meta = preview.type<{ args: EmptyStateStoryArgs }>().meta({
   title: 'IBM Products/Patterns/Prebuilt patterns/Empty states/ErrorEmptyState',

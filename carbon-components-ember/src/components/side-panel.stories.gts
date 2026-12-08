@@ -47,7 +47,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
       story: { inline: false, iframeHeight: '640px' },
       description: {
         component:
-          "Side panels keep users in context of a page while performing tasks like navigating, editing, viewing details, or configuring something new. This is the SidePanel of Carbon core, which `@carbon/react` v12 exports.\n\n`@open` shows it; closing is up to you: the close button, Escape and a click on the overlay (`@includeOverlay`) call `@onRequestClose`. A panel covers the page, or with `@slideIn` pushes the page's content (`@selectorPageContent`) aside. `@actions` and `@actionToolbarButtons` describe buttons as objects, `@currentStep` and `@onNavigationBack` make a multi-step panel, and the `decorator` block takes an AI label.",
+          "Side panels keep users in context of a page while performing tasks like navigating, editing, viewing details, or configuring something new. This is the SidePanel of Carbon core, which `@carbon/react` v12 exports.\n\n`@open` shows it; closing is up to you: the close button, Escape and a click on the overlay (`@includeOverlay`) call `@onRequestClose`. A panel covers the page, or with `@slideIn` pushes the page's content (`@selectorPageContent`) aside. `@actions` and `@actionToolbarButtons` describe buttons as objects, with their `attributes`, `@currentStep` and `@onNavigationBack` make a multi-step panel, and the `decorator` block takes an AI label.",
       },
     },
     controls: {

@@ -8,32 +8,17 @@
 import Component from '@glimmer/component';
 import { service } from '@ember/service';
 import { modifier } from 'ember-modifier';
-import type LayersService from '../../services/layers.ts';
-import type NotificationService from '../../services/notifications.ts';
-import type { Toast } from '../../services/notifications.ts';
+import setAttributes from '../../modifiers/set-attributes.ts';
 import ActionableNotification from './actionable-notification.gts';
 import ToastNotification from './toast-notification.gts';
 import './toast-notification-list.scss';
 
-// Sets a toast's attributes on its element, and takes them off again. A
-// class adds to the toast's own, and the role stays the toast's.
-const toastAttributes = modifier(
-  (
-    element: HTMLElement,
-    [attributes]: [attributes: Record<string, string> | undefined],
-  ) => {
-    const classes = (attributes?.['class'] ?? '').split(/\s+/).filter(Boolean);
-    const entries = Object.entries(attributes ?? {}).filter(
-      ([name]) => name !== 'class' && name !== 'role',
-    );
-    element.classList.add(...classes);
-    for (const [name, value] of entries) element.setAttribute(name, value);
-    return () => {
-      element.classList.remove(...classes);
-      for (const [name] of entries) element.removeAttribute(name);
-    };
-  },
-);
+import type LayersService from '../../services/layers.ts';
+import type NotificationService from '../../services/notifications.ts';
+import type { Toast } from '../../services/notifications.ts';
+
+// A toast's role is `role`'s, never its attributes'.
+const TOAST_OWN = ['role'];
 
 export interface ToastNotificationListSignature {
   Element: HTMLDivElement;
@@ -89,7 +74,8 @@ export default class ToastNotificationList extends Component<ToastNotificationLi
               @statusIconDescription={{toast.statusIconDescription}}
               @subtitle={{toast.subtitle}}
               @title={{toast.title}}
-              {{toastAttributes toast.attributes}}
+              class={{toast.attributes.class}}
+              {{setAttributes toast.attributes TOAST_OWN}}
             >{{#if toast.content}}<toast.content
                 />{{/if}}</ActionableNotification>
           {{else}}
@@ -105,7 +91,8 @@ export default class ToastNotificationList extends Component<ToastNotificationLi
               @timeout={{toast.timeout}}
               @title={{toast.title}}
               role={{or toast.role "status"}}
-              {{toastAttributes toast.attributes}}
+              class={{toast.attributes.class}}
+              {{setAttributes toast.attributes TOAST_OWN}}
             >{{#if toast.content}}<toast.content />{{/if}}</ToastNotification>
           {{/if}}
         {{/each~}}

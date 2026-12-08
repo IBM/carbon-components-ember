@@ -12,10 +12,7 @@ import UnauthorizedEmptyState from './unauthorized-empty-state.gts';
 
 import type { EmptyStateStoryArgs } from '#storybook/fixtures/empty-state.gts';
 
-// Mirrors Carbon for IBM Products' UnauthorizedEmptyState stories. Parity gap: `@action` and
-// `@link` take the Button and Link arguments an empty state needs (`kind`,
-// `renderIcon`, `disabled`, `href` or a route, `target`), where React spreads
-// every prop onto them.
+// Mirrors Carbon for IBM Products' UnauthorizedEmptyState stories.
 
 const meta = preview.type<{ args: EmptyStateStoryArgs }>().meta({
   title:
