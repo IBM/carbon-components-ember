@@ -67,6 +67,59 @@ module('Integration | Component | IBM Products | EmptyState', function (hooks) {
       .hasText('Learn more');
   });
 
+  test("a variant's action and link take their elements' attributes", async function (assert) {
+    const upload = {
+      text: 'Upload',
+      onClick: () => {},
+      attributes: { id: 'upload', type: 'submit', 'data-test-upload': '' },
+    };
+    const link = {
+      text: 'Learn more',
+      href: '/docs',
+      attributes: { id: 'docs', hreflang: 'en', class: 'extra' },
+    };
+    await render(
+      <template>
+        <NoDataEmptyState @title="No data" @action={{upload}} @link={{link}} />
+      </template>,
+    );
+
+    assert
+      .dom('#upload')
+      .hasClass('c4p--empty-state__action-button')
+      .hasAttribute('type', 'submit')
+      .hasAttribute('data-test-upload', '');
+    assert
+      .dom('#docs')
+      .hasClass('c4p--empty-state__link')
+      .hasClass('extra')
+      .hasAttribute('hreflang', 'en');
+  });
+
+  test("its link takes Link's arguments", async function (assert) {
+    let clicks = 0;
+    const link = {
+      text: 'Learn more',
+      href: '/docs',
+      inline: true,
+      visited: true,
+      onClick: (event: MouseEvent) => {
+        event.preventDefault();
+        clicks++;
+      },
+    };
+    await render(
+      <template><EmptyState @title="No assets" @link={{link}} /></template>,
+    );
+
+    assert
+      .dom('a.c4p--empty-state__link')
+      .hasClass('cds--link--inline')
+      .hasClass('cds--link--visited');
+    await click('a.c4p--empty-state__link');
+    assert.strictEqual(clicks, 1);
+  });
+
   test('a subtitle block, a heading level, and a link that can open elsewhere', async function (assert) {
     const docs = { text: 'Docs', href: '/docs', target: '_blank' };
     const nowhere = { text: 'Nowhere' };
@@ -142,8 +195,17 @@ module(
     setupRoutes(hooks);
 
     test('its action and link can go to a route', async function (assert) {
-      const toSettings = { text: 'Settings', route: 'settings' };
-      const link = { text: 'Ada', route: 'user', models: ['42'] };
+      const toSettings = {
+        text: 'Settings',
+        route: 'settings',
+        attributes: { 'data-test-settings': '', class: 'extra' },
+      };
+      const link = {
+        text: 'Ada',
+        route: 'user',
+        models: ['42'],
+        attributes: { id: 'ada' },
+      };
       await visitWith(
         this,
         <template>
@@ -155,10 +217,16 @@ module(
         </template>,
       );
 
-      assert.dom('a.c4p--empty-state__link').hasAttribute('href', '/users/42');
-      await click('.c4p--empty-state__action-button');
+      assert
+        .dom('a#ada.c4p--empty-state__link')
+        .hasAttribute('href', '/users/42');
+      await click('a[data-test-settings].c4p--empty-state__action-button');
       const router = this.owner.lookup('service:router');
       assert.strictEqual(router.currentURL, '/settings');
+      assert
+        .dom('a[data-test-settings]')
+        .hasClass('active')
+        .hasClass('extra', 'its class outlasts the link turning active');
     });
 
     test('its action and link can go to an external route', async function (assert) {

@@ -5,30 +5,56 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import type { TOC } from '@ember/component/template-only';
 import { concat } from '@ember/helper';
 import EmptyStateContent from './-empty-state-content.gts';
-import type { ButtonSignature } from '../button.gts';
-import type { RouteArgs } from '../-private/router-link.gts';
 import './empty-state.scss';
 
+import type { TOC } from '@ember/component/template-only';
+import type { ButtonSignature } from '../button.gts';
+import type { LinkSignature } from '../link.gts';
+import type { RouteArgs } from '../-private/router-link.gts';
+import type { ElementAttributes } from '../../modifiers/set-attributes.ts';
+
 /** The button an empty state offers, as Carbon for IBM Products' `action`. */
-export interface EmptyStateAction extends RouteArgs {
+export interface EmptyStateAction
+  extends
+    RouteArgs,
+    Pick<
+      ButtonSignature['Args'],
+      'disabled' | 'href' | 'iconDescription' | 'isExpressive' | 'renderIcon'
+    > {
   text: string;
   /** Defaults to `tertiary`. */
   kind?: 'primary' | 'secondary' | 'tertiary';
-  renderIcon?: ButtonSignature['Args']['renderIcon'];
-  iconDescription?: string;
-  href?: string;
-  disabled?: boolean;
   onClick?: (event: MouseEvent) => void;
+  /**
+   * Attributes for the button, such as an `id`, `type`, or `aria-` and
+   * `data-` attributes. A `class` adds to its classes.
+   */
+  attributes?: ElementAttributes;
 }
 
 /** The link an empty state offers, as Carbon for IBM Products' `link`. */
-export interface EmptyStateLink extends RouteArgs {
+export interface EmptyStateLink
+  extends
+    RouteArgs,
+    Pick<
+      LinkSignature['Args'],
+      | 'disabled'
+      | 'href'
+      | 'inline'
+      | 'onClick'
+      | 'renderIcon'
+      | 'size'
+      | 'target'
+      | 'visited'
+    > {
   text: string;
-  href?: string;
-  target?: string;
+  /**
+   * Attributes for the link, such as an `id`, `hreflang`, or `aria-` and
+   * `data-` attributes. A `class` adds to its classes.
+   */
+  attributes?: ElementAttributes;
 }
 
 export interface EmptyStateSignature {

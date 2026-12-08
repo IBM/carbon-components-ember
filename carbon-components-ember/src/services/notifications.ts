@@ -2,6 +2,7 @@ import Service from '@ember/service';
 import { tracked } from '@glimmer/tracking';
 import type { ComponentLike } from '@glint/template';
 import type { NotificationKind } from '../components/notification/-notification-icon.gts';
+import type { ElementAttributes } from '../modifiers/set-attributes.ts';
 
 /**
  * A toast for the `carbon.notifications` service, rendered by
@@ -43,7 +44,7 @@ export interface Toast {
    * attribute to find it by. A `class` adds to the toast's classes; its
    * role is `role`'s.
    */
-  attributes?: Record<string, string>;
+  attributes?: ElementAttributes;
   /**
    * A component to render in the toast, after its text, as Carbon React's
    * children: rich text, or a link in a toast with an action.
