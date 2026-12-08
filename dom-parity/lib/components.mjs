@@ -732,6 +732,21 @@ const NOTIFICATION_CONTENT = {
   subtitle: 'Notification subtitle',
 };
 
+// Renders an entry inside Carbon's `<FeatureFlags>`, for a variant with
+// flags on: `withFlags({ enableV12Release: true }, progressBar(…))`. The
+// fixture records them, and the Ember side turns the same flags on through
+// the carbon.feature-flags service.
+const withFlags = (flags, entry) => ({
+  ...entry,
+  flags,
+  createElement: (React, Carbon) =>
+    React.createElement(
+      Carbon.FeatureFlags,
+      flags,
+      entry.createElement(React, Carbon),
+    ),
+});
+
 const notification = (component) => (name, props) => ({
   name,
   props,
@@ -741,16 +756,11 @@ const notification = (component) => (name, props) => ({
 const toastNotification = notification('ToastNotification');
 const inlineNotification = notification('InlineNotification');
 const callout = notification('Callout');
-const actionableNotification = (name, props) => ({
-  name,
-  props,
-  createElement: (React, Carbon) =>
-    React.createElement(
-      Carbon.FeatureFlags,
-      { enableFocusWrapWithoutSentinels: true },
-      React.createElement(Carbon.ActionableNotification, props),
-    ),
-});
+const actionableNotification = (name, props) =>
+  withFlags(
+    { enableFocusWrapWithoutSentinels: true },
+    notification('ActionableNotification')(name, props),
+  );
 
 const tile = (name, props) => ({
   name,
@@ -1967,6 +1977,24 @@ export const COMPONENTS = [
         kind: 'ghost',
         isSelected: true,
       }),
+      withFlags(
+        { enableV12Release: true },
+        button('icon-only-v12-release', {
+          hasIconOnly: true,
+          renderIcon: 'Add',
+          iconDescription: 'Add',
+          kind: 'ghost',
+        }),
+      ),
+      withFlags(
+        { enableV12DynamicFloatingStyles: true },
+        button('icon-only-floating-styles', {
+          hasIconOnly: true,
+          renderIcon: 'Add',
+          iconDescription: 'Add',
+          kind: 'ghost',
+        }),
+      ),
     ],
   },
   {
@@ -2030,6 +2058,18 @@ export const COMPONENTS = [
       definitionTooltip('default-open', { defaultOpen: true }),
       definitionTooltip('align-top', { align: 'top' }),
       definitionTooltip('auto-align', { autoAlign: true }),
+      withFlags(
+        { enableV12Autoalign: true },
+        definitionTooltip('v12-autoalign', {}),
+      ),
+      withFlags(
+        { enableV12Release: true },
+        definitionTooltip('v12-release', {}),
+      ),
+      withFlags(
+        { enableV12DynamicFloatingStyles: true },
+        definitionTooltip('floating-styles', {}),
+      ),
       definitionTooltip('class-names', {
         className: 'custom-popover',
         triggerClassName: 'custom-trigger',
@@ -3024,6 +3064,10 @@ export const COMPONENTS = [
       // `size = 'big'`, so both sides render `cds--progress-bar--big` with
       // nothing explicit needed here.
       progressBar('default', { value: 50 }),
+      withFlags(
+        { enableV12Release: true },
+        progressBar('v12-release', { value: 50 }),
+      ),
       progressBar('size-small', { size: 'small', value: 50 }),
       progressBar('type-inline', { type: 'inline', value: 30 }),
       progressBar('type-indented', { type: 'indented', value: 30 }),
