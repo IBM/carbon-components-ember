@@ -140,7 +140,7 @@ export default class RadioButton extends Component<RadioButtonSignature> {
           </span>
         {{/if}}
       </label>
-      {{#if (has-block "decorator")}}
+      {{#if (and (has-block "decorator") (or (has-block) @labelText))}}
         <div class="cds--radio-button-wrapper-inner--decorator">
           {{~yield (component AILabel size="mini") to="decorator"~}}
         </div>
