@@ -104,7 +104,27 @@ class Save extends Component {
 
 That service shows toasts in a `ToastNotificationList`, which you render once in the application template. While a `Modal` is open, the list moves into it, so its toasts can be used over the modal. A toast's `attributes` go on its element, such as an `id` your tests find it by, and its `content` is a component rendered in it: rich text, or a link in a toast with an action.
 
-An [ember-engines](https://ember-engines.com) engine shares them with its host, as it does the router: list `carbon.layers`, `carbon.notifications` and `carbon.theme` in its `dependencies.services`.
+An [ember-engines](https://ember-engines.com) engine shares them with its host, as it does the router: list `carbon.feature-flags`, `carbon.layers`, `carbon.notifications` and `carbon.theme` in its `dependencies.services`, and `carbon.ai-chat-session` if it uses AI Chat's session shell.
+
+An app whose resolver sees only `App#modules`, without Embroider's compat layer, doesn't get the services from the package's app tree, so list them in `modules`, with `./services/carbon/ai-chat-session` too if it uses AI Chat's session shell.
+
+```ts
+import Application from '@ember/application';
+import FeatureFlagsService from 'carbon-components-ember/services/feature-flags';
+import LayersService from 'carbon-components-ember/services/layers';
+import NotificationService from 'carbon-components-ember/services/notifications';
+import ThemeService from 'carbon-components-ember/services/theme';
+
+export default class App extends Application {
+  modules = {
+    // …the app's own modules
+    './services/carbon/feature-flags': FeatureFlagsService,
+    './services/carbon/layers': LayersService,
+    './services/carbon/notifications': NotificationService,
+    './services/carbon/theme': ThemeService,
+  };
+}
+```
 
 ## Test
 
