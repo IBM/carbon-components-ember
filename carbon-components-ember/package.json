@@ -64,6 +64,7 @@
   },
   "dependencies": {
     "@carbon/charts": "^1.27.25",
+    "@carbon/feature-flags": "catalog:carbon",
     "@carbon/grid": "catalog:carbon",
     "@carbon/icon-helpers": "catalog:carbon",
     "@carbon/icons": "catalog:carbon",
@@ -92,7 +93,7 @@
     "@tiptap/pm": "3.32.2",
     "@tiptap/suggestion": "3.32.2",
     "decorator-transforms": "^2.4.0",
-    "dompurify": "3.4.17",
+    "dompurify": "3.5.0",
     "ember-concurrency": "^5.3.0",
     "ember-lifeline": "^7.1.0",
     "ember-modifier": "^4.2.2",
@@ -176,6 +177,7 @@
     "main": "addon-main.cjs",
     "app-js": {
       "./services/carbon/ai-chat-session.js": "./dist/_app_/services/carbon/ai-chat-session.js",
+      "./services/carbon/feature-flags.js": "./dist/_app_/services/carbon/feature-flags.js",
       "./services/carbon/layers.js": "./dist/_app_/services/carbon/layers.js",
       "./services/carbon/notifications.js": "./dist/_app_/services/carbon/notifications.js",
       "./services/carbon/theme.js": "./dist/_app_/services/carbon/theme.js"

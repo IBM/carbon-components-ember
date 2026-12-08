@@ -10,6 +10,7 @@ catalogs:
   # AGENTS.md says where the others' versions come from.
   carbon:
     '@carbon/ai-chat-components': 1.11.0
+    '@carbon/feature-flags': ^1.12.0
     '@carbon/grid': ^11.66.0
     '@carbon/icon-helpers': ^10.85.0
     '@carbon/ibm-products': 2.103.0
