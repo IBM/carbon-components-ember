@@ -227,6 +227,21 @@ module('Integration | Component | RadioButton', (hooks) => {
       .exists();
   });
 
+  test('renders its AI label only with a label, as in Carbon React', async function (assert) {
+    await render(
+      <template>
+        <RadioButton aria-label="Pick">
+          <:decorator as |AILabel|><AILabel /></:decorator>
+        </RadioButton>
+      </template>,
+    );
+
+    assert
+      .dom('.cds--radio-button-wrapper')
+      .hasClass('cds--radio-button-wrapper--decorator');
+    assert.dom('.cds--radio-button-wrapper-inner--decorator').doesNotExist();
+  });
+
   test('attributes and {{on "click"}} go on the <input>, @className on the wrapper', async function (assert) {
     let clicks = 0;
     const onClick = () => clicks++;
