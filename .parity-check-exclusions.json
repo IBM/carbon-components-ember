@@ -53,5 +53,45 @@
     "reason": "Deprecated in Carbon for IBM Products. Carbon v12 replaces ExpressiveCard and ProductiveCard with a composable Card in @carbon/react (IBM Products' \"Migration to Carbon (v12)\" overview), so we'll build that Card instead.",
     "excludedAt": "2026-11-17T06:25:52.030Z",
     "issue": "1207"
+  },
+  "ClassPrefix": {
+    "reason": "Carbon React's ClassPrefix is a React context that changes the cds class prefix for part of the tree. Ember has no context to scope it with, and the addon's styles.css compiles Carbon's default prefix.",
+    "excludedAt": "2026-12-08T08:30:39.528Z",
+    "issue": "416"
+  },
+  "IdPrefix": {
+    "reason": "Carbon React's IdPrefix is a React context that prefixes the ids its components generate in part of the tree. Ember has no context to scope it with; the addon's components generate unique ids with guidFor.",
+    "excludedAt": "2026-12-08T08:30:39.703Z",
+    "issue": "457"
+  },
+  "ErrorBoundary": {
+    "reason": "Carbon React's ErrorBoundary is a React error boundary for render errors. Ember has no error boundaries; an app handles errors with its routes' error substates.",
+    "excludedAt": "2026-12-08T08:30:39.853Z",
+    "issue": "431"
+  },
+  "ModalWrapper": {
+    "reason": "Deprecated in Carbon React in favour of ComposedModal and removed in v12. The addon has ComposedModal.",
+    "excludedAt": "2026-12-08T08:30:40.003Z",
+    "issue": "695"
+  },
+  "PageHeaderDeprecated": {
+    "reason": "Carbon React's preview__PageHeader, deprecated as it moved to Carbon for IBM Products. The addon has IBM Products' PageHeader in carbon-components-ember/ibm-products.",
+    "excludedAt": "2026-12-08T08:30:40.153Z",
+    "issue": "902"
+  },
+  "ToggleSmall": {
+    "reason": "The folder only exports ToggleSmallSkeleton, the skeleton of the ToggleSmall that Carbon React v11 removed in favour of Toggle's size.",
+    "excludedAt": "2026-12-08T08:30:40.303Z",
+    "issue": "703"
+  },
+  "DangerButton": {
+    "reason": "A thin wrapper (<Button kind=\"danger\" />) with no props of its own; Button's @kind=\"danger\" covers it, as for PrimaryButton and SecondaryButton.",
+    "excludedAt": "2026-12-08T08:30:40.456Z",
+    "issue": "424"
+  },
+  "AccordionItem": {
+    "reason": "The folder re-exports Accordion's AccordionItem, which the addon's Accordion yields.",
+    "excludedAt": "2026-12-08T08:30:40.612Z",
+    "issue": "408"
   }
 }
