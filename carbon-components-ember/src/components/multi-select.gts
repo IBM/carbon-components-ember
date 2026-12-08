@@ -8,6 +8,7 @@
 import Component from '@glimmer/component';
 import { cached, tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
+import { service } from '@ember/service';
 import { rawTimeout, task } from 'ember-concurrency';
 import { modifier } from 'ember-modifier';
 import type Owner from '@ember/owner';
@@ -16,6 +17,7 @@ import WarningAltFilled from './icons/warning-alt-filled.ts';
 import AILabel from './ai-label.gts';
 import ListBox from './-private/list-box/list-box.gts';
 import type {
+  ListBoxMenuArgs,
   ListBoxSize,
   ListBoxType,
 } from './-private/list-box/list-box.gts';
@@ -40,6 +42,7 @@ import {
   scrollToHighlighted,
 } from './-private/list-box/menu-modifiers.ts';
 import { afterRender } from '../utils/after-render.ts';
+import type FeatureFlagsService from '../services/feature-flags.ts';
 import { typeaheadIndex } from '../utils/roving-focus.ts';
 import type {
   CompareItems,
@@ -61,7 +64,8 @@ export interface MultiSelectChange<T> {
 
 export interface MultiSelectSignature<T> {
   Element: HTMLDivElement;
-  Args: FieldValidationArgs &
+  Args: ListBoxMenuArgs &
+    FieldValidationArgs &
     FieldHelperArgs &
     Pick<FieldLabelArgs, 'hideLabel'> & {
       /**
@@ -142,14 +146,6 @@ export interface MultiSelectSignature<T> {
       /** Show each item's text as its checkbox's tooltip. */
       useTitleInItem?: boolean;
       /**
-       * **Experimental:** position the menu with Floating UI, so it opens
-       * above the field when there's no room below, and hides when the field
-       * scrolls out of view.
-       */
-      autoAlign?: boolean;
-      /** The side of the field the menu opens on. Defaults to `bottom`. */
-      direction?: 'top' | 'bottom';
-      /**
        * The field's height. Without it, the field follows an enclosing
        * Layout's size.
        */
@@ -193,6 +189,8 @@ export interface MultiSelectSignature<T> {
  * ```
  */
 export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
+  @service('carbon.feature-flags') declare featureFlags: FeatureFlagsService;
+
   @tracked isOpen: boolean;
   @tracked highlightedIndex = -1;
   @tracked isFocused = false;
@@ -266,6 +264,10 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
   get hasSelectAll() {
     return this.availableItems.some(isSelectAllItem);
   }
+
+  // v12 separates the select-all option from the rest.
+  dividesAfter = (item: T): boolean =>
+    isSelectAllItem(item) && this.featureFlags.enabled('enable-v12-release');
 
   // The items in the order the menu lists them, which the keyboard follows.
   @cached
@@ -763,7 +765,10 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
           {{! eslint-disable-next-line ember/template-no-pointer-down-event-binding -- keeps focus on the field, see keepFocus }}
           {{on "mousedown" this.keepFocus}}
           {{scrollToHighlighted this.highlightedIndex}}
-          {{(if this.floatsMenu positionMenu) placement=this.direction}}
+          {{(if this.floatsMenu positionMenu)
+            placement=this.direction
+            fitHeight=true
+          }}
         >
           {{~#if this.isOpen~}}
             {{#each this.sortedItems as |item index|}}
@@ -799,6 +804,9 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
                   {{~/if~}}
                 </ListBoxCheckbox>
               </ListBoxMenuItem>
+              {{#if (this.dividesAfter item)}}
+                <li class="cds--list-box__menu-divider" aria-hidden="true"></li>
+              {{/if}}
             {{/each}}
           {{~/if~}}
         </ListBoxMenu>

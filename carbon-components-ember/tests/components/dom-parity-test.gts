@@ -71,6 +71,7 @@ import FileUploaderButton from '#src/components/file-uploader/file-uploader-butt
 import FileUploaderDropContainer from '#src/components/file-uploader/file-uploader-drop-container.gts';
 import FileUploader from '#src/components/file-uploader.gts';
 import FormGroup from '#src/components/form-group.gts';
+import Form from '#src/components/form.gts';
 import FormItem from '#src/components/form-item.gts';
 import FormLabel from '#src/components/form-label.gts';
 import Stack from '#src/components/stack.gts';
@@ -92,6 +93,7 @@ import StructuredListCell from '#src/components/structured-list/structured-list-
 import StructuredListHead from '#src/components/structured-list/structured-list-head.gts';
 import StructuredListWrapper from '#src/components/structured-list/structured-list-wrapper.gts';
 import Table from '#src/components/table/table.gts';
+import DataTable from '#src/components/data-table.gts';
 import TableBody from '#src/components/table/table-body.gts';
 import TableActionList from '#src/components/table/table-action-list.gts';
 import TableBatchAction from '#src/components/table/table-batch-action.gts';
@@ -175,6 +177,7 @@ import fileUploaderButtonFixture from '../../../dom-parity/fixtures/FileUploader
 import fileUploaderDropContainerFixture from '../../../dom-parity/fixtures/FileUploaderDropContainer.json';
 import fileUploaderFixture from '../../../dom-parity/fixtures/FileUploader.json';
 import formGroupFixture from '../../../dom-parity/fixtures/FormGroup.json';
+import formFixture from '../../../dom-parity/fixtures/Form.json';
 import formItemFixture from '../../../dom-parity/fixtures/FormItem.json';
 import formLabelFixture from '../../../dom-parity/fixtures/FormLabel.json';
 import stackFixture from '../../../dom-parity/fixtures/Stack.json';
@@ -194,6 +197,7 @@ import sliderFixture from '../../../dom-parity/fixtures/Slider.json';
 import accordionFixture from '../../../dom-parity/fixtures/Accordion.json';
 import structuredListFixture from '../../../dom-parity/fixtures/StructuredList.json';
 import tableActionListFixture from '../../../dom-parity/fixtures/TableActionList.json';
+import dataTableFixture from '../../../dom-parity/fixtures/DataTable.json';
 import tableBatchActionFixture from '../../../dom-parity/fixtures/TableBatchAction.json';
 import tableBatchActionsFixture from '../../../dom-parity/fixtures/TableBatchActions.json';
 import tableFixture from '../../../dom-parity/fixtures/Table.json';
@@ -285,7 +289,7 @@ function assertDomParity(
     (
       knownDifferences as Record<
         string,
-        Array<{ path: string; reason: string; variant?: string }>
+        Array<{ path: string; reason: string; variant?: string | string[] }>
       >
     )[fixture.component] ?? [];
   const unexpected = applyKnownDifferences(differences, known, variant);
@@ -645,6 +649,50 @@ module('DOM parity | Carbon React', function (hooks) {
       );
     });
 
+    test('icon-only-v12-release', async function (this: RenderingTestContext, assert) {
+      this.owner
+        .lookup('service:carbon.feature-flags')
+        .enable('enable-v12-release');
+      await render(
+        <template>
+          <Button
+            @hasIconOnly={{true}}
+            @renderIcon={{Add}}
+            @iconDescription="Add"
+            @kind="ghost"
+          >Button</Button>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        buttonFixture,
+        'icon-only-v12-release',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('icon-only-floating-styles', async function (this: RenderingTestContext, assert) {
+      this.owner
+        .lookup('service:carbon.feature-flags')
+        .enable('enable-v12-dynamic-floating-styles');
+      await render(
+        <template>
+          <Button
+            @hasIconOnly={{true}}
+            @renderIcon={{Add}}
+            @iconDescription="Add"
+            @kind="ghost"
+          >Button</Button>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        buttonFixture,
+        'icon-only-floating-styles',
+        this.element.firstElementChild,
+      );
+    });
+
     test('icon-only-selected', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
@@ -690,6 +738,8 @@ module('DOM parity | Carbon React', function (hooks) {
         'with-icon',
         'icon-only',
         'icon-only-selected',
+        'icon-only-v12-release',
+        'icon-only-floating-styles',
       ]);
     });
   });
@@ -1085,6 +1135,63 @@ module('DOM parity | Carbon React', function (hooks) {
       );
     });
 
+    test('v12-autoalign', async function (this: RenderingTestContext, assert) {
+      this.owner
+        .lookup('service:carbon.feature-flags')
+        .enable('enable-v12-autoalign');
+      await render(
+        <template>
+          <DefinitionTooltip
+            @definition="Uniform Resource Locator"
+          >URL</DefinitionTooltip>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        definitionTooltipFixture,
+        'v12-autoalign',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('v12-release', async function (this: RenderingTestContext, assert) {
+      this.owner
+        .lookup('service:carbon.feature-flags')
+        .enable('enable-v12-release');
+      await render(
+        <template>
+          <DefinitionTooltip
+            @definition="Uniform Resource Locator"
+          >URL</DefinitionTooltip>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        definitionTooltipFixture,
+        'v12-release',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('floating-styles', async function (this: RenderingTestContext, assert) {
+      this.owner
+        .lookup('service:carbon.feature-flags')
+        .enable('enable-v12-dynamic-floating-styles');
+      await render(
+        <template>
+          <DefinitionTooltip
+            @definition="Uniform Resource Locator"
+          >URL</DefinitionTooltip>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        definitionTooltipFixture,
+        'floating-styles',
+        this.element.firstElementChild,
+      );
+    });
+
     test('class-names', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
@@ -1126,6 +1233,9 @@ module('DOM parity | Carbon React', function (hooks) {
         'default-open',
         'align-top',
         'auto-align',
+        'v12-autoalign',
+        'v12-release',
+        'floating-styles',
         'class-names',
         'id',
       ]);
@@ -5036,6 +5146,58 @@ module('DOM parity | Carbon React', function (hooks) {
     });
   });
 
+  module('Form', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <Form>Form content</Form>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        formFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('custom-class', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <Form class="custom-class">Form content</Form>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        formFixture,
+        'custom-class',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('aria-label', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <Form aria-label="new project setup">Form content</Form>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        formFixture,
+        'aria-label',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, formFixture, [
+        'default',
+        'custom-class',
+        'aria-label',
+      ]);
+    });
+  });
+
   module('FormItem', function () {
     test('default', async function (this: RenderingTestContext, assert) {
       await render(
@@ -5699,6 +5861,23 @@ module('DOM parity | Carbon React', function (hooks) {
       );
     });
 
+    test('v12-release', async function (this: RenderingTestContext, assert) {
+      this.owner
+        .lookup('service:carbon.feature-flags')
+        .enable('enable-v12-release');
+      await render(
+        <template>
+          <ProgressBar @label="Uploading file" @value={{50}} />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        progressBarFixture,
+        'v12-release',
+        this.element.firstElementChild,
+      );
+    });
+
     test('size-small', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
@@ -5804,6 +5983,7 @@ module('DOM parity | Carbon React', function (hooks) {
     test('every fixture variant is covered', function (assert) {
       assertFullCoverage(assert, progressBarFixture, [
         'default',
+        'v12-release',
         'size-small',
         'type-inline',
         'type-indented',
@@ -7210,6 +7390,176 @@ module('DOM parity | Carbon React', function (hooks) {
 
     test('every fixture variant is covered', function (assert) {
       assertFullCoverage(assert, tabContentFixture, ['selected', 'hidden']);
+    });
+  });
+
+  // The whole table: the ids DataTable generates and the aria wiring between
+  // its parts, compared with Carbon React's.
+  module('DataTable', function () {
+    const headers = [
+      { key: 'name', header: 'Name' },
+      { key: 'role', header: 'Role' },
+    ];
+    const rows = [
+      { id: 'a', name: 'Ada', role: 'Engineer' },
+      { id: 'b', name: 'Grace', role: 'Admiral' },
+    ];
+    const first = (props: object) => [{ ...rows[0]!, ...props }, rows[1]!];
+
+    interface CaseArgs {
+      rows: typeof rows;
+      isSortable?: boolean;
+      radio?: boolean;
+      size?: 'sm';
+      useZebraStyles?: boolean;
+      select?: 'multi' | 'radio';
+      expand?: boolean;
+      batchActions?: boolean;
+    }
+
+    const Case: TOC<{ Args: CaseArgs }> = <template>
+      {{~! no whitespace beside the table ~}}
+      <DataTable
+        @rows={{@rows}}
+        @headers={{headers}}
+        @isSortable={{@isSortable}}
+        @radio={{@radio}}
+        @size={{@size}}
+        @useZebraStyles={{@useZebraStyles}}
+        as |table|
+      >
+        {{~! the block is the root, so no whitespace beside it ~}}
+        <table.TableContainer @title="Team" as |Table|>
+          {{#if @batchActions}}
+            <table.TableToolbar>
+              <table.TableBatchActions>
+                <TableBatchAction>Add</TableBatchAction>
+              </table.TableBatchActions>
+            </table.TableToolbar>
+          {{/if}}
+          <Table>
+            <TableHead>
+              <TableRow>
+                {{#if @expand}}
+                  <table.TableExpandHeader @enableToggle={{true}} />
+                {{/if}}
+                {{#if (eq @select "multi")}}
+                  <table.TableSelectAll />
+                {{else if (eq @select "radio")}}
+                  <th scope="col"></th>
+                {{/if}}
+                {{#each table.headers key="key" as |header|}}
+                  <table.TableHeader
+                    @header={{header}}
+                  >{{header.header}}</table.TableHeader>
+                {{/each}}
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {{#each table.rows key="id" as |row|}}
+                {{#if @expand}}
+                  <table.TableExpandRow @row={{row}}>
+                    {{#if @select}}
+                      <table.TableSelectRow @row={{row}} />
+                    {{/if}}
+                    {{#each row.cells key="id" as |cell|}}
+                      <table.TableCell
+                        @cell={{cell}}
+                      >{{cell.value}}</table.TableCell>
+                    {{/each}}
+                  </table.TableExpandRow>
+                  <table.TableExpandedRow
+                    @row={{row}}
+                    @colSpan={{if @select 4 3}}
+                  >Details</table.TableExpandedRow>
+                {{else}}
+                  <table.TableRow @row={{row}}>
+                    {{#if @select}}
+                      <table.TableSelectRow @row={{row}} />
+                    {{/if}}
+                    {{#each row.cells key="id" as |cell|}}
+                      <table.TableCell
+                        @cell={{cell}}
+                      >{{cell.value}}</table.TableCell>
+                    {{/each}}
+                  </table.TableRow>
+                {{/if}}
+              {{/each}}
+            </TableBody>
+          </Table>
+        </table.TableContainer>
+        {{~! ~}}
+      </DataTable>
+      {{~! ~}}
+    </template>;
+
+    const cases: Array<[string, CaseArgs]> = [
+      ['default', { rows }],
+      ['sortable', { rows, isSortable: true }],
+      ['size-sm-zebra', { rows, size: 'sm', useZebraStyles: true }],
+      ['selection', { rows, select: 'multi' }],
+      [
+        'selection-preselected',
+        { rows: first({ isSelected: true }), select: 'multi' },
+      ],
+      ['radio', { rows, radio: true, select: 'radio' }],
+      ['expansion', { rows, expand: true }],
+      [
+        'expansion-expanded',
+        { rows: first({ isExpanded: true }), expand: true },
+      ],
+      ['selection-and-expansion', { rows, select: 'multi', expand: true }],
+      [
+        'batch-actions',
+        {
+          rows: first({ isSelected: true }),
+          select: 'multi',
+          batchActions: true,
+        },
+      ],
+    ];
+
+    for (const [variant, args] of cases) {
+      test(variant, async function (this: RenderingTestContext, assert) {
+        const {
+          rows,
+          isSortable,
+          radio,
+          size,
+          useZebraStyles,
+          select,
+          expand,
+          batchActions,
+        } = args;
+        await render(
+          <template>
+            <Case
+              @rows={{rows}}
+              @isSortable={{isSortable}}
+              @radio={{radio}}
+              @size={{size}}
+              @useZebraStyles={{useZebraStyles}}
+              @select={{select}}
+              @expand={{expand}}
+              @batchActions={{batchActions}}
+            />
+          </template>,
+        );
+        assertDomParity(
+          assert,
+          dataTableFixture,
+          variant,
+          this.element.firstElementChild,
+        );
+      });
+    }
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(
+        assert,
+        dataTableFixture,
+        cases.map(([variant]) => variant),
+      );
     });
   });
 

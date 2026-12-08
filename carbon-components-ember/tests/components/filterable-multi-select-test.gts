@@ -399,6 +399,27 @@ module('Integration | Component | FilterableMultiSelect', function (hooks) {
     ];
     const [editor, owner] = roles as [Item, Item];
 
+    test('enable-v12-release separates it from the other items', async function (assert) {
+      this.owner
+        .lookup('service:carbon.feature-flags')
+        .enable('enable-v12-release');
+      await render(
+        <template>
+          <FilterableMultiSelect
+            @items={{roles}}
+            @itemToString={{itemToString}}
+          />
+        </template>,
+      );
+
+      await click(INPUT);
+      assert.deepEqual(listed(), ['All roles', 'Editor', 'Owner', 'Reader']);
+      assert
+        .dom(`${OPTION}[aria-label="All roles"] + .cds--list-box__menu-divider`)
+        .exists()
+        .hasAttribute('aria-hidden', 'true');
+    });
+
     test('stays first, and checks or clears every enabled item listed', async function (assert) {
       const onChange = spy<FilterableMultiSelectChange<Item>>();
       await render(
@@ -628,10 +649,13 @@ module('Integration | Component | FilterableMultiSelect', function (hooks) {
     assert.dom('label.cds--label').hasClass('cds--visually-hidden');
 
     await click(INPUT);
+    const menu = find('.cds--list-box__menu') as HTMLElement;
+    assert.strictEqual(menu.style.position, 'fixed');
     assert.strictEqual(
-      (find('.cds--list-box__menu') as HTMLElement).style.position,
-      'fixed',
+      menu.style.width,
+      `${find('.cds--multi-select')!.clientWidth}px`,
     );
+    assert.ok(parseFloat(menu.style.maxHeight) > 0, 'caps its height');
   });
 
   test('Enter confirming an IME composition checks nothing', async function (assert) {
