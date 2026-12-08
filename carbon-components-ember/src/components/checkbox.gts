@@ -110,7 +110,7 @@ export default class Checkbox extends Component<CheckboxSignature> {
   <template>
     <div
       class="cds--form-item cds--checkbox-wrapper
-        {{if @readOnly 'cds--checkbox-wrapper--readonly'}}
+        {{if this.field.readOnly 'cds--checkbox-wrapper--readonly'}}
         {{if this.field.invalid 'cds--checkbox-wrapper--invalid'}}
         {{if this.field.warn 'cds--checkbox-wrapper--warning'}}
         {{if (has-block 'decorator') 'cds--checkbox-wrapper--decorator'}}
@@ -123,7 +123,7 @@ export default class Checkbox extends Component<CheckboxSignature> {
         data-invalid={{if this.field.invalid "true"}}
         class="cds--checkbox"
         id={{this.id}}
-        aria-readonly={{if @readOnly "true"}}
+        aria-readonly={{if this.field.readOnly "true"}}
         checked={{this.checked}}
         {{indeterminate @indeterminate}}
         {{on "click" this.preventToggle}}

@@ -149,7 +149,7 @@ export default class PasswordInput extends Component<PasswordInputSignature> {
   <template>
     <div
       class="cds--form-item cds--text-input-wrapper cds--password-input-wrapper
-        {{if @readOnly 'cds--text-input-wrapper--readonly'}}
+        {{if this.field.readOnly 'cds--text-input-wrapper--readonly'}}
         {{if @light 'cds--text-input-wrapper--light'}}
         {{if @inline 'cds--text-input-wrapper--inline'}}
         {{if
@@ -164,7 +164,8 @@ export default class PasswordInput extends Component<PasswordInputSignature> {
           for={{this.id}}
           class="cds--label
             {{if @hideLabel 'cds--visually-hidden'}}
-            {{if @disabled 'cds--label--disabled'}}"
+            {{if @disabled 'cds--label--disabled'}}
+            {{if this.field.readOnly 'cds--label--readonly'}}"
         >
           {{~#if (has-block "labelText")~}}
             {{yield to="labelText"}}
@@ -198,7 +199,7 @@ export default class PasswordInput extends Component<PasswordInputSignature> {
             aria-errormessage={{if this.isInvalid this.field.invalidId}}
             placeholder={{@placeholder}}
             disabled={{@disabled}}
-            readonly={{@readOnly}}
+            readonly={{this.field.readOnly}}
             ...attributes
             id={{this.id}}
             type={{this.inputType}}

@@ -1,7 +1,7 @@
 {
   "component": "ProgressBar",
-  "generatedAt": "2026-11-17T10:36:37.789Z",
-  "carbonReactVersion": "1.119.0",
+  "generatedAt": "2026-12-08T08:18:35.810Z",
+  "carbonReactVersion": "1.122.1",
   "reactVersion": "19.3.1",
   "variants": {
     "default": {
@@ -608,7 +608,7 @@
             ],
             "attributes": {
               "role": "progressbar",
-              "aria-busy": "true",
+              "aria-busy": "false",
               "aria-invalid": "true",
               "aria-labelledby": "#1",
               "aria-valuemin": "0",

@@ -225,6 +225,11 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
     return this.isInvalid ? false : !!this.args.warn;
   }
 
+  // Disabled wins over read-only, as in Carbon React.
+  get isReadOnly() {
+    return Boolean(this.args.readOnly && !this.args.disabled);
+  }
+
   get direction() {
     return this.args.direction ?? 'bottom';
   }
@@ -271,7 +276,7 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
     }
     if (this.isInline) classes.push('cds--dropdown--inline');
     if (this.args.disabled) classes.push('cds--dropdown--disabled');
-    if (this.args.readOnly) classes.push('cds--dropdown--readonly');
+    if (this.isReadOnly) classes.push('cds--dropdown--readonly');
     if (this.args.direction === 'top') classes.push('cds--list-box--up');
     if (this.args.autoAlign) classes.push('cds--autoalign');
     return classes.join(' ');
@@ -449,6 +454,7 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
         id={{this.labelId}}
         class="cds--label
           {{if @disabled 'cds--label--disabled'}}
+          {{if this.isReadOnly 'cds--label--readonly'}}
           {{if @hideLabel 'cds--visually-hidden'}}"
       >{{@titleText}}</label>
       <ListBox

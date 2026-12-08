@@ -67,7 +67,9 @@ export default class RadioButton extends Component<RadioButtonSignature> {
   }
 
   get readOnly() {
-    return this.args.readOnly ?? this.args.group?.args.readOnly ?? false;
+    const readOnly =
+      this.args.readOnly ?? this.args.group?.args.readOnly ?? false;
+    return readOnly && !this.disabled;
   }
 
   get required() {

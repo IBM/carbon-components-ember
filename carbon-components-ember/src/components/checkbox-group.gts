@@ -74,7 +74,7 @@ export default class CheckboxGroup extends Component<CheckboxGroupSignature> {
   }
 
   get readOnlyLabel() {
-    return ariaBoolean(this.args.readOnly);
+    return this.args.disabled ? undefined : ariaBoolean(this.args.readOnly);
   }
 
   get disabledLabel() {
@@ -86,7 +86,7 @@ export default class CheckboxGroup extends Component<CheckboxGroupSignature> {
     <fieldset
       class="cds--checkbox-group
         {{if (eq @orientation 'horizontal') 'cds--checkbox-group--horizontal'}}
-        {{if @readOnly 'cds--checkbox-group--readonly'}}
+        {{if this.field.readOnly 'cds--checkbox-group--readonly'}}
         {{if this.field.invalid 'cds--checkbox-group--invalid'}}
         {{if this.field.warn 'cds--checkbox-group--warning'}}
         {{if (has-block 'decorator') 'cds--checkbox-group--decorator'}}"

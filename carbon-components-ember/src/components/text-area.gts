@@ -89,6 +89,10 @@ export default class TextArea extends Component<TextAreaSignature> {
     return this.field.warn;
   }
 
+  get isReadOnly() {
+    return !!this.args.readOnly && !this.args.disabled;
+  }
+
   // As Carbon React's: the warning, else the helper text. The invalid text
   // is the textarea's error message instead.
   get describedBy() {
@@ -157,7 +161,7 @@ export default class TextArea extends Component<TextAreaSignature> {
       <div
         class="cds--text-area__wrapper
           {{if @cols 'cds--text-area__wrapper--cols'}}
-          {{if @readOnly 'cds--text-area__wrapper--readonly'}}
+          {{if this.isReadOnly 'cds--text-area__wrapper--readonly'}}
           {{if this.isWarn 'cds--text-area__wrapper--warn'}}
           {{if (has-block 'decorator') 'cds--text-area__wrapper--decorator'}}"
         data-invalid={{if this.isInvalid "true"}}
@@ -177,7 +181,7 @@ export default class TextArea extends Component<TextAreaSignature> {
           placeholder={{@placeholder}}
           disabled={{@disabled}}
           cols={{@cols}}
-          readonly={{@readOnly}}
+          readonly={{this.isReadOnly}}
           ...attributes
           id={{this.id}}
           class="cds--text-area
@@ -186,7 +190,7 @@ export default class TextArea extends Component<TextAreaSignature> {
             {{if this.isWarn 'cds--text-area--warn'}}"
           rows={{this.rows}}
           aria-invalid={{if this.isInvalid "true" "false"}}
-          aria-readonly={{if @readOnly "true"}}
+          aria-readonly={{if this.isReadOnly "true"}}
           data-invalid={{if this.isInvalid "true"}}
           {{on "input" this.updateValue}}
           {{on "keydown" this.handleKeyDown}}

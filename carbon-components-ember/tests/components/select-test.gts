@@ -584,15 +584,22 @@ module('Integration | Component | Select', function (hooks) {
       assert.dom('.cds--select').doesNotHaveClass('cds--select--warning');
     });
 
-    test('read-only wins over disabled', async function (assert) {
+    test('disabled wins over read-only', async function (assert) {
       await render(
         <template>
           <Select @id="select" @readOnly={{true}} @disabled={{true}} />
         </template>,
       );
 
-      assert.dom(SELECT).isNotDisabled();
-      assert.dom('.cds--select').doesNotHaveClass('cds--select--disabled');
+      assert.dom(SELECT).isDisabled().doesNotHaveAttribute('aria-readonly');
+      assert
+        .dom('.cds--select')
+        .hasClass('cds--select--disabled')
+        .doesNotHaveClass('cds--select--readonly');
+      assert
+        .dom('.cds--label')
+        .hasClass('cds--label--disabled')
+        .doesNotHaveClass('cds--label--readonly');
     });
   });
 

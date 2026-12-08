@@ -68,12 +68,21 @@ module('Integration | Component | TextInput', (hooks) => {
     await render(<template><TextInput @disabled={{true}} /></template>);
     assert.dom('input.cds--text-input').isDisabled();
 
-    // Read-only wins, as in Carbon React.
+    // Disabled wins, as in Carbon React.
     await render(
-      <template><TextInput @disabled={{true}} @readOnly={{true}} /></template>,
+      <template>
+        <TextInput @labelText="Name" @disabled={{true}} @readOnly={{true}} />
+      </template>,
     );
-    assert.dom('input.cds--text-input').isNotDisabled();
-    assert.dom('input.cds--text-input').hasAttribute('readonly');
+    assert.dom('input.cds--text-input').isDisabled();
+    assert.dom('input.cds--text-input').doesNotHaveAttribute('readonly');
+    assert
+      .dom('.cds--text-input-wrapper')
+      .doesNotHaveClass('cds--text-input-wrapper--readonly');
+    assert
+      .dom('.cds--label')
+      .hasClass('cds--label--disabled')
+      .doesNotHaveClass('cds--label--readonly');
   });
 
   test('should call onChange with the input event when typed into, as Carbon React does', async function (assert) {

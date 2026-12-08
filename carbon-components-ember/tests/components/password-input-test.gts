@@ -50,8 +50,12 @@ module('Integration | Component | PasswordInput', (hooks) => {
       </template>,
     );
 
+    // Disabled wins, as in Carbon React.
     assert.dom('input.cds--text-input').isDisabled();
-    assert.dom('input.cds--text-input').hasAttribute('readonly');
+    assert.dom('input.cds--text-input').doesNotHaveAttribute('readonly');
+    assert
+      .dom('.cds--text-input-wrapper')
+      .doesNotHaveClass('cds--text-input-wrapper--readonly');
     assert
       .dom('button.cds--text-input--password__visibility__toggle')
       .isDisabled();

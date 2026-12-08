@@ -474,6 +474,26 @@ module('Integration | Component | DatePicker', (hooks) => {
     );
 
     assert.dom('input.cds--date-picker__input').hasAttribute('readonly');
+    assert.dom('.cds--label').hasClass('cds--label--readonly');
+  });
+
+  test('a disabled input is not read-only, as in Carbon React', async function (assert) {
+    await render(
+      <template>
+        <DatePicker @datePickerType="single" @readOnly={{true}} as |Input|>
+          <Input @labelText="Date" @disabled={{true}} />
+        </DatePicker>
+      </template>,
+    );
+
+    assert
+      .dom('input.cds--date-picker__input')
+      .isDisabled()
+      .doesNotHaveAttribute('readonly');
+    assert
+      .dom('.cds--label')
+      .hasClass('cds--label--disabled')
+      .doesNotHaveClass('cds--label--readonly');
   });
 
   test('destroys the flatpickr instance on teardown', async function (assert) {
