@@ -137,6 +137,27 @@ module('Integration | Component | Slider', (hooks) => {
       .hasClass('cds--slider-container--readonly');
   });
 
+  test('a disabled slider is not read-only, as in Carbon React', async function (assert) {
+    await render(
+      <template>
+        <Slider
+          @labelText="Slider label"
+          @min={{0}}
+          @max={{100}}
+          @value={{50}}
+          @disabled={{true}}
+          @readOnly={{true}}
+        />
+      </template>,
+    );
+
+    assert
+      .dom('.cds--slider-container')
+      .doesNotHaveClass('cds--slider-container--readonly');
+    assert.dom('.cds--slider').doesNotHaveClass('cds--slider--readonly');
+    assert.dom('input.cds--slider-text-input').doesNotHaveAttribute('readonly');
+  });
+
   test('renders a second thumb when @valueUpper is provided', async function (assert) {
     await render(
       <template>

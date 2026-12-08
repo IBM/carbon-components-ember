@@ -86,6 +86,11 @@ export default class Slider extends Component<SliderSignature> {
     return typeof this.args.valueUpper === 'number';
   }
 
+  // Disabled wins over read-only, as in Carbon React.
+  get isReadOnly() {
+    return !!this.args.readOnly && !this.args.disabled;
+  }
+
   get decimals() {
     return (this.step.toString().split('.')[1] ?? '').length;
   }
@@ -401,7 +406,7 @@ export default class Slider extends Component<SliderSignature> {
         class="cds--slider-container
           {{if this.twoHandles 'cds--slider-container--two-handles'}}
           {{if @disabled 'cds--slider-container--disabled'}}
-          {{if @readOnly 'cds--slider-container--readonly'}}"
+          {{if this.isReadOnly 'cds--slider-container--readonly'}}"
       >
         {{#if this.twoHandles}}
           <SliderTextInput
@@ -417,7 +422,7 @@ export default class Slider extends Component<SliderSignature> {
             @min={{@min}}
             @max={{@max}}
             @step={{this.step}}
-            @readOnly={{@readOnly}}
+            @readOnly={{this.isReadOnly}}
             @invalid={{@invalid}}
             @warn={{@warn}}
             @hideTextInput={{@hideTextInput}}
@@ -435,7 +440,7 @@ export default class Slider extends Component<SliderSignature> {
         <div
           class="cds--slider
             {{if @disabled 'cds--slider--disabled'}}
-            {{if @readOnly 'cds--slider--readonly'}}"
+            {{if this.isReadOnly 'cds--slider--readonly'}}"
           role="presentation"
           tabindex="-1"
           data-invalid={{if @invalid "true"}}
@@ -452,7 +457,7 @@ export default class Slider extends Component<SliderSignature> {
             @percent={{this.lowerPercent}}
             @id={{unless this.twoHandles this.id}}
             @disabled={{@disabled}}
-            @readOnly={{@readOnly}}
+            @readOnly={{this.isReadOnly}}
             @ariaValueText={{this.formatLabel @value}}
             @ariaValueMax={{if this.twoHandles @valueUpper @max}}
             @ariaValueMin={{@min}}
@@ -469,7 +474,7 @@ export default class Slider extends Component<SliderSignature> {
               @twoHandles={{this.twoHandles}}
               @percent={{this.upperPercent}}
               @disabled={{@disabled}}
-              @readOnly={{@readOnly}}
+              @readOnly={{this.isReadOnly}}
               @ariaValueMax={{@max}}
               @ariaValueMin={{@value}}
               @ariaValueNow={{@valueUpper}}
@@ -505,7 +510,7 @@ export default class Slider extends Component<SliderSignature> {
           @min={{@min}}
           @max={{@max}}
           @step={{this.step}}
-          @readOnly={{@readOnly}}
+          @readOnly={{this.isReadOnly}}
           @invalid={{@invalid}}
           @warn={{@warn}}
           @hideTextInput={{@hideTextInput}}

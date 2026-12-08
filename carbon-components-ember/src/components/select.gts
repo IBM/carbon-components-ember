@@ -125,10 +125,14 @@ export default class Select extends Component<SelectSignature> {
     return this.args.labelText ?? 'Select';
   }
 
-  // As Carbon normalizes them: read-only wins over disabled, and both win
+  // As Carbon normalizes them: disabled wins over read-only, and both win
   // over invalid and warn.
   get disabled() {
-    return !this.args.readOnly && !!this.args.disabled;
+    return !!this.args.disabled;
+  }
+
+  get readOnly() {
+    return !!this.args.readOnly && !this.args.disabled;
   }
 
   get invalid() {
@@ -223,16 +227,13 @@ export default class Select extends Component<SelectSignature> {
   // A read-only select takes focus, but doesn't open or change from the
   // keyboard.
   handleMouseDown = (event: MouseEvent) => {
-    if (!this.args.readOnly) return;
+    if (!this.readOnly) return;
     event.preventDefault();
     (event.currentTarget as HTMLSelectElement).focus();
   };
 
   handleKeyDown = (event: KeyboardEvent) => {
-    if (
-      this.args.readOnly &&
-      ['ArrowDown', 'ArrowUp', ' '].includes(event.key)
-    ) {
+    if (this.readOnly && ['ArrowDown', 'ArrowUp', ' '].includes(event.key)) {
       event.preventDefault();
     }
   };
@@ -244,7 +245,7 @@ export default class Select extends Component<SelectSignature> {
           {{if @inline 'cds--select--inline'}}
           {{if this.invalid 'cds--select--invalid'}}
           {{if this.disabled 'cds--select--disabled'}}
-          {{if @readOnly 'cds--select--readonly'}}
+          {{if this.readOnly 'cds--select--readonly'}}
           {{if this.warn 'cds--select--warning'}}
           {{if (has-block 'decorator') 'cds--select--decorator'}}
           {{this.sizeClasses}}"
@@ -255,7 +256,7 @@ export default class Select extends Component<SelectSignature> {
             class="cds--label
               {{if @hideLabel 'cds--visually-hidden'}}
               {{if this.disabled 'cds--label--disabled'}}
-              {{if @readOnly 'cds--label--readonly'}}"
+              {{if this.readOnly 'cds--label--readonly'}}"
             dir="auto"
           >{{this.labelText}}</label>
         {{/unless}}
@@ -275,7 +276,7 @@ export default class Select extends Component<SelectSignature> {
                 id={{this.id}}
                 class="cds--select-input"
                 aria-invalid={{if this.invalid "true"}}
-                aria-readonly={{if @readOnly "true"}}
+                aria-readonly={{if this.readOnly "true"}}
                 {{this.syncValue @value}}
                 {{on "change" this.handleChange}}
                 {{! eslint-disable-next-line ember/template-no-pointer-down-event-binding -- a select opens on mousedown, so a read-only one prevents it there }}

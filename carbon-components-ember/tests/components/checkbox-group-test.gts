@@ -131,6 +131,26 @@ module('Integration | Component | CheckboxGroup', (hooks) => {
     assert.dom('input.cds--checkbox').hasAttribute('aria-readonly', 'true');
   });
 
+  test('a disabled group is not read-only, as in Carbon React', async function (assert) {
+    await render(
+      <template>
+        <CheckboxGroup
+          @legendText="Group"
+          @disabled={{true}}
+          @readOnly={{true}}
+          as |Checkbox|
+        >
+          <Checkbox @labelText="One" />
+        </CheckboxGroup>
+      </template>,
+    );
+
+    assert
+      .dom('fieldset')
+      .doesNotHaveClass('cds--checkbox-group--readonly')
+      .doesNotHaveAttribute('aria-readonly');
+  });
+
   test('disabled disables the fieldset, which disables its checkboxes', async function (assert) {
     await render(
       <template>

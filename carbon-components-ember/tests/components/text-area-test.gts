@@ -61,8 +61,13 @@ module('Integration | Component | TextArea', (hooks) => {
       <template><TextArea @disabled={{true}} @readOnly={{true}} /></template>,
     );
 
+    // Disabled wins, as in Carbon React.
     assert.dom('textarea.cds--text-area').isDisabled();
-    assert.dom('textarea.cds--text-area').hasAttribute('readonly');
+    assert.dom('textarea.cds--text-area').doesNotHaveAttribute('readonly');
+    assert.dom('textarea.cds--text-area').doesNotHaveAttribute('aria-readonly');
+    assert
+      .dom('.cds--text-area__wrapper')
+      .doesNotHaveClass('cds--text-area__wrapper--readonly');
   });
 
   test('should apply rows and cols', async function (assert) {

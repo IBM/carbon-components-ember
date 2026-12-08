@@ -284,6 +284,11 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
     );
   }
 
+  // Disabled wins over read-only, as in Carbon React.
+  get isReadOnly() {
+    return Boolean(this.args.readOnly && !this.args.disabled);
+  }
+
   get showHelperText() {
     return Boolean(this.args.helperText) && !this.isInvalid && !this.isWarn;
   }
@@ -309,7 +314,7 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
     }
     if (this.args.direction === 'top') classes.push('cds--list-box--up');
     if (this.isWarn) classes.push('cds--combo-box--warning');
-    if (this.args.readOnly) classes.push('cds--combo-box--readonly');
+    if (this.isReadOnly) classes.push('cds--combo-box--readonly');
     if (this.args.autoAlign) classes.push('cds--autoalign');
     return classes.join(' ');
   }
@@ -754,7 +759,7 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
           for={{this.id}}
           class="cds--label
             {{if @disabled 'cds--label--disabled'}}
-            {{if @readOnly 'cds--label--readonly'}}"
+            {{if this.isReadOnly 'cds--label--readonly'}}"
         >{{@titleText}}</label>
       {{/if}}
       <ListBox
@@ -791,7 +796,7 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
             ...attributes
             id={{this.id}}
             disabled={{@disabled}}
-            readonly={{@readOnly}}
+            readonly={{this.isReadOnly}}
             aria-describedby={{this.describedBy}}
             {{on "input" this.handleInput}}
             {{on "keydown" this.handleKeydown}}

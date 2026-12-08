@@ -497,6 +497,27 @@ module('Integration | Component | Dropdown', (hooks) => {
     assert.dom('.cds--dropdown').doesNotHaveClass('cds--dropdown--open');
   });
 
+  test('@disabled wins over @readOnly, as in Carbon React', async function (assert) {
+    await render(
+      <template>
+        <Dropdown
+          @titleText="Choose an option"
+          @label="Select an option"
+          @items={{items}}
+          @disabled={{true}}
+          @readOnly={{true}}
+        />
+      </template>,
+    );
+
+    assert.dom('.cds--list-box__field').isDisabled();
+    assert.dom('.cds--dropdown').doesNotHaveClass('cds--dropdown--readonly');
+    assert
+      .dom('.cds--label')
+      .hasClass('cds--label--disabled')
+      .doesNotHaveClass('cds--label--readonly');
+  });
+
   test('reactively updates selection with a tracked value', async function (assert) {
     class State {
       @tracked selected: string | null = null;

@@ -128,7 +128,7 @@ export default class TextInput extends Component<TextInputSignature> {
   <template>
     <div
       class="cds--form-item cds--text-input-wrapper
-        {{if @readOnly 'cds--text-input-wrapper--readonly'}}
+        {{if this.field.readOnly 'cds--text-input-wrapper--readonly'}}
         {{if @light 'cds--text-input-wrapper--light'}}
         {{@className}}"
     >
@@ -139,7 +139,7 @@ export default class TextInput extends Component<TextInputSignature> {
             class="cds--label
               {{if @hideLabel 'cds--visually-hidden'}}
               {{if this.field.disabled 'cds--label--disabled'}}
-              {{if @readOnly 'cds--label--readonly'}}"
+              {{if this.field.readOnly 'cds--label--readonly'}}"
             dir="auto"
           >
             {{~#if (has-block "labelText")~}}
@@ -172,7 +172,7 @@ export default class TextInput extends Component<TextInputSignature> {
             aria-errormessage={{if this.isInvalid this.field.invalidId}}
             placeholder={{@placeholder}}
             disabled={{this.field.disabled}}
-            readonly={{@readOnly}}
+            readonly={{this.field.readOnly}}
             ...attributes
             id={{this.id}}
             type={{this.type}}

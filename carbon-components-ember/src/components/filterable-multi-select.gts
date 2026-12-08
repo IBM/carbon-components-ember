@@ -394,6 +394,11 @@ export default class FilterableMultiSelect<T> extends Component<
     );
   }
 
+  // Disabled wins over read-only, as in Carbon React.
+  get isReadOnly() {
+    return Boolean(this.args.readOnly && !this.args.disabled);
+  }
+
   get showHelperText() {
     return (
       Boolean(this.args.helperText) &&
@@ -458,7 +463,7 @@ export default class FilterableMultiSelect<T> extends Component<
     if (this.isFocused) {
       classes.push('cds--multi-select--filterable--input-focused');
     }
-    if (this.args.readOnly) classes.push('cds--multi-select--readonly');
+    if (this.isReadOnly) classes.push('cds--multi-select--readonly');
     if (this.hasSelectAll) classes.push('cds--multi-select--selectall');
     return classes.join(' ');
   }
@@ -741,7 +746,7 @@ export default class FilterableMultiSelect<T> extends Component<
           for={{this.inputId}}
           class="cds--label
             {{if @disabled 'cds--label--disabled'}}
-            {{if @readOnly 'cds--label--readonly'}}
+            {{if this.isReadOnly 'cds--label--readonly'}}
             {{if @hideLabel 'cds--visually-hidden'}}"
         >
           {{~@titleText~}}
@@ -786,7 +791,7 @@ export default class FilterableMultiSelect<T> extends Component<
             placeholder={{@placeholder}}
             value={{this.inputValue}}
             disabled={{@disabled}}
-            readonly={{@readOnly}}
+            readonly={{this.isReadOnly}}
             {{on "input" this.handleInput}}
             {{on "click" this.handleInputClick}}
             {{on "keydown" this.handleKeydown}}

@@ -362,6 +362,11 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
     );
   }
 
+  // Disabled wins over read-only, as in Carbon React.
+  get isReadOnly() {
+    return Boolean(this.args.readOnly && !this.args.disabled);
+  }
+
   get showHelperText() {
     return (
       Boolean(this.args.helperText) &&
@@ -414,7 +419,7 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
       classes.push('cds--multi-select--selected');
     }
     if (this.args.direction === 'top') classes.push('cds--list-box--up');
-    if (this.args.readOnly) classes.push('cds--multi-select--readonly');
+    if (this.isReadOnly) classes.push('cds--multi-select--readonly');
     if (this.args.autoAlign) classes.push('cds--autoalign');
     if (this.hasSelectAll) classes.push('cds--multi-select--selectall');
     return classes.join(' ');
@@ -685,7 +690,7 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
         for={{this.toggleId}}
         class="cds--label
           {{if @disabled 'cds--label--disabled'}}
-          {{if @readOnly 'cds--label--readonly'}}
+          {{if this.isReadOnly 'cds--label--readonly'}}
           {{if @hideLabel 'cds--visually-hidden'}}"
       >
         {{~@titleText~}}
@@ -742,7 +747,7 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
             aria-activedescendant={{this.activeDescendant}}
             aria-labelledby={{this.labelId}}
             aria-describedby={{this.describedBy}}
-            aria-disabled={{if (or @disabled @readOnly) "true" "false"}}
+            aria-disabled={{if @readOnly "true"}}
             disabled={{@disabled}}
             {{on "click" this.handleClick}}
             {{on "keydown" this.handleKeydown}}

@@ -867,6 +867,27 @@ module('Integration | Component | ComboBox', function (hooks) {
     assert.dom(INPUT).hasAttribute('aria-expanded', 'false');
   });
 
+  test('disabled wins over read-only, as in Carbon React', async function (assert) {
+    await render(
+      <template>
+        <ComboBox
+          @titleText="Fruit"
+          @items={{items}}
+          @itemToString={{itemToString}}
+          @disabled={{true}}
+          @readOnly={{true}}
+        />
+      </template>,
+    );
+
+    assert.dom(INPUT).isDisabled().doesNotHaveAttribute('readonly');
+    assert.dom('.cds--combo-box').doesNotHaveClass('cds--combo-box--readonly');
+    assert
+      .dom('.cds--label')
+      .hasClass('cds--label--disabled')
+      .doesNotHaveClass('cds--label--readonly');
+  });
+
   test('the invalid and warning states show, unless the field is disabled or read-only', async function (assert) {
     const state = tracked<'invalid' | 'warn' | 'helper'>('invalid');
     const readOnly = tracked(false);

@@ -670,7 +670,7 @@ module('Integration | Component | MultiSelect', function (hooks) {
       </template>,
     );
 
-    assert.dom(FIELD).isDisabled().hasAttribute('aria-disabled', 'true');
+    assert.dom(FIELD).isDisabled().doesNotHaveAttribute('aria-disabled');
     assert.dom('.cds--tag__close-icon').isDisabled();
     assert.dom('.cds--tag').hasClass('cds--tag--disabled');
     assert.dom('.cds--label').hasClass('cds--label--disabled');
@@ -705,6 +705,44 @@ module('Integration | Component | MultiSelect', function (hooks) {
       .isDisabled()
       .hasAttribute('aria-disabled', 'true');
     assert.deepEqual(onChange.calls, []);
+  });
+
+  test('disabled wins over read-only, as in Carbon React', async function (assert) {
+    await render(
+      <template>
+        <MultiSelect
+          @titleText="Fruit"
+          @label="Choose fruit"
+          @items={{items}}
+          @itemToString={{itemToString}}
+          @disabled={{true}}
+          @readOnly={{true}}
+        />
+      </template>,
+    );
+
+    assert.dom(FIELD).isDisabled();
+    assert
+      .dom('.cds--multi-select')
+      .doesNotHaveClass('cds--multi-select--readonly');
+    assert
+      .dom('.cds--label')
+      .hasClass('cds--label--disabled')
+      .doesNotHaveClass('cds--label--readonly');
+  });
+
+  test('only a read-only field is aria-disabled, as in Carbon React', async function (assert) {
+    await render(
+      <template>
+        <MultiSelect
+          @label="Choose fruit"
+          @items={{items}}
+          @itemToString={{itemToString}}
+        />
+      </template>,
+    );
+
+    assert.dom(FIELD).doesNotHaveAttribute('aria-disabled');
   });
 
   test('the invalid and warning states show, unless the field is disabled or read-only', async function (assert) {

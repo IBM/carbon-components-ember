@@ -124,6 +124,10 @@ export default class DatePickerInput extends Component<DatePickerInputSignature>
     return this.isWarn && !this.args.disabled && !this.args.readOnly;
   }
 
+  get isReadOnly() {
+    return !!this.args.readOnly && !this.args.disabled;
+  }
+
   get descriptionId() {
     return `${this.id}-description`;
   }
@@ -147,7 +151,7 @@ export default class DatePickerInput extends Component<DatePickerInputSignature>
           class="cds--label
             {{if @hideLabel 'cds--visually-hidden'}}
             {{if @disabled 'cds--label--disabled'}}
-            {{if @readOnly 'cds--label--readonly'}}"
+            {{if this.isReadOnly 'cds--label--readonly'}}"
         >{{@labelText}}</label>
       {{/if}}
       <div
@@ -172,7 +176,7 @@ export default class DatePickerInput extends Component<DatePickerInputSignature>
             placeholder={{@placeholder}}
             pattern={{this.pattern}}
             disabled={{@disabled}}
-            readonly={{@readOnly}}
+            readonly={{this.isReadOnly}}
             aria-invalid={{if this.isInvalid "true"}}
             data-invalid={{if this.isInvalid "true"}}
             aria-describedby={{if this.hasDescription this.descriptionId}}

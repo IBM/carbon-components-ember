@@ -571,6 +571,29 @@ module('Integration | Component | FilterableMultiSelect', function (hooks) {
     assert.deepEqual(onChange.calls, []);
   });
 
+  test('disabled wins over read-only, as in Carbon React', async function (assert) {
+    await render(
+      <template>
+        <FilterableMultiSelect
+          @titleText="Fruit"
+          @items={{items}}
+          @itemToString={{itemToString}}
+          @disabled={{true}}
+          @readOnly={{true}}
+        />
+      </template>,
+    );
+
+    assert.dom(INPUT).isDisabled().doesNotHaveAttribute('readonly');
+    assert
+      .dom('.cds--multi-select')
+      .doesNotHaveClass('cds--multi-select--readonly');
+    assert
+      .dom('.cds--label')
+      .hasClass('cds--label--disabled')
+      .doesNotHaveClass('cds--label--readonly');
+  });
+
   test('a disabled field is disabled throughout', async function (assert) {
     await render(
       <template>

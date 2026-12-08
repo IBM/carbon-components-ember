@@ -54,15 +54,21 @@ module('Integration | Component | NumberInput', (hooks) => {
     await render(<template><NumberInput @disabled={{true}} /></template>);
     assert.dom('input').isDisabled();
 
-    // Read-only wins, as in Carbon React; the steppers stay disabled.
+    // Disabled wins, as in Carbon React.
     await render(
       <template>
-        <NumberInput @disabled={{true}} @readOnly={{true}} />
+        <NumberInput @label="Count" @disabled={{true}} @readOnly={{true}} />
       </template>,
     );
 
-    assert.dom('input').isNotDisabled();
-    assert.dom('input').hasAttribute('readonly');
+    assert.dom('input').isDisabled();
+    assert.dom('input').doesNotHaveAttribute('readonly');
+    assert.dom('input').doesNotHaveAttribute('aria-readonly');
+    assert.dom('.cds--number').doesNotHaveClass('cds--number--readonly');
+    assert
+      .dom('.cds--label')
+      .hasClass('cds--label--disabled')
+      .doesNotHaveClass('cds--label--readonly');
     assert.dom('.cds--number__control-btn.up-icon').isDisabled();
     assert.dom('.cds--number__control-btn.down-icon').isDisabled();
   });
