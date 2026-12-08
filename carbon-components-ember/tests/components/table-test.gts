@@ -875,6 +875,32 @@ module('Integration | Component | Table expansion', (hooks) => {
       .exists();
   });
 
+  test('an empty decorator block renders an empty cell, and no AI row', async function (assert) {
+    await render(
+      <template>
+        <Table>
+          <TableBody>
+            <TableExpandRow @onExpand={{noop}} data-test-row>
+              <:decorator></:decorator>
+              <:default><TableCell>Ada</TableCell></:default>
+            </TableExpandRow>
+          </TableBody>
+        </Table>
+      </template>,
+    );
+
+    assert
+      .dom('[data-test-row]')
+      .doesNotHaveClass('cds--data-table--slug-row')
+      .doesNotHaveClass('cds--data-table--ai-label-row');
+    assert
+      .dom('[data-test-row] > :first-child')
+      .hasClass('cds--table-column-decorator')
+      .doesNotHaveClass('cds--table-column-decorator--active');
+    assert.strictEqual(find('[data-test-row] > :first-child')!.textContent, '');
+    assert.dom('[data-test-row] > td').exists({ count: 3 });
+  });
+
   test('a decorator row is active only with a decorator', async function (assert) {
     await render(
       <template>

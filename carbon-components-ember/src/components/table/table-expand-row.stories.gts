@@ -40,7 +40,7 @@ const meta = preview.meta({
       description: {
         component: `\`TableExpandRow\` is a row with a button that expands the \`TableExpandedRow\` after it, as Carbon React's \`TableExpandRow\` and \`TableExpandedRow\`. \`TableExpandHeader\` heads the button column, and with \`@enableToggle\` it adds an expand all button. They keep no state: pass \`@isExpanded\` and handle \`@onExpand\`. \`@colSpan\` on \`TableExpandedRow\` spans the table's columns, counting the button column.
 
-The row's \`decorator\` block puts its AI label in the row's first cell, which Carbon React does with a \`TableDecoratorRow\` child; it yields an \`AILabel\` set up for the cell.
+The row's \`decorator\` block puts its AI label in the row's first cell, which Carbon React does with a \`TableDecoratorRow\` child; it yields an \`AILabel\` set up for the cell. An empty \`<:decorator></:decorator>\`, without \`as |AILabel|\`, renders that cell empty, so a row without a label lines up with the labelled ones.
 
 \`\`\`gts
 <Table>
