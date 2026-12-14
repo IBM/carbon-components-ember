@@ -538,8 +538,7 @@
  * - `FormInput` is the same case as `Resizer`: no `@carbon/react` export of
  *   that name exists at all (confirmed by grepping its top-level
  *   `index.js`). Ember's `form-input.gts` is a bespoke, addon-only
- *   label+input+error widget (it even carries a literal, leftover
- *   `some-class` in its template) - the closest upstream analog is
+ *   label+input+error widget - the closest upstream analog is
  *   `TextInput`, which is already covered by its own fixture above.
  * - `TextDirection` has a real `@carbon/react` export, but it renders zero
  *   DOM nodes of its own: reading `Text/TextDirection.js` shows it's a bare
@@ -2979,6 +2978,7 @@ export const COMPONENTS = [
       passwordInput('disabled', { disabled: true }),
       passwordInput('invalid', { invalid: true, invalidText: 'Invalid value' }),
       passwordInput('warn', { warn: true, warnText: 'Warning message' }),
+      passwordInput('read-only', { readOnly: true }),
       passwordInput('size-sm', { size: 'sm' }),
     ],
   },

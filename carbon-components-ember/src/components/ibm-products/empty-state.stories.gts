@@ -13,10 +13,7 @@ import Tooltip from '../tooltip.gts';
 
 import type { EmptyStateStoryArgs } from '#storybook/fixtures/empty-state.gts';
 
-// Mirrors Carbon for IBM Products' EmptyState stories. Parity gap: `@action` and
-// `@link` take the Button and Link arguments an empty state needs (`kind`,
-// `renderIcon`, `disabled`, `href` or a route, `target`), where React spreads
-// every prop onto them.
+// Mirrors Carbon for IBM Products' EmptyState stories.
 
 type StoryArgs = EmptyStateStoryArgs & {
   illustration?: string;
@@ -30,7 +27,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
     docs: {
       description: {
         component:
-          "Tells people why a page or panel has nothing to show and what they can do about it, as Carbon for IBM Products' `EmptyState`. Import it from `carbon-components-ember/ibm-products`. Give it a `@title`, a `@subtitle` (or a `<:subtitle>` block for links or a tooltip), an optional image with `@illustration`, and an `@action` button and `@link`, which can go to a route with `route`, `models` and `query`. For a ready-made illustration, use a variant such as `NoDataEmptyState`.",
+          "Tells people why a page or panel has nothing to show and what they can do about it, as Carbon for IBM Products' `EmptyState`. Import it from `carbon-components-ember/ibm-products`. Give it a `@title`, a `@subtitle` (or a `<:subtitle>` block for links or a tooltip), an optional image with `@illustration`, and an `@action` button and `@link`, which can go to a route with `route`, `models` and `query`, and take `attributes` for their elements. For a ready-made illustration, use a variant such as `NoDataEmptyState`.",
       },
     },
   },

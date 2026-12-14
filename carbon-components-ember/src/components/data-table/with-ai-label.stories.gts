@@ -20,17 +20,9 @@ import TableRow from '../table/table-row.gts';
 import type { DataTableHeader } from '../data-table.gts';
 import type { TableArgs } from '#storybook/fixtures/data-table.gts';
 
-// Carbon React's `DataTable/WithAILabel` page: `AILabelWithSelection`,
-// `AILabelWithRadioSelection`, `ColumnAILabelWithSelectionAndExpansion`,
-// `ColumnAILabelSort` and `FullTableAI`.
+// Carbon React's `DataTable/WithAILabel` page, all its stories.
 //
 // Parity gaps:
-// - `AILabelWithSelectionAndExpansion` and `AILabelWithExpansion` are not
-//   ported. React gives the rows without an AI label an empty decorator
-//   cell (`<TableDecoratorRow decorator={null}>`) so the columns line up;
-//   `table.TableExpandRow` renders that cell only with a `<:decorator>`
-//   block, which also marks the row as an AI row. The AI label on every
-//   expandable row is `TableExpandRow`'s `AILabelWithExpansion` story.
 // - React's empty header cells over the AI label and radio columns hold
 //   visually hidden text here, which axe requires.
 // - The AI label's content leaves out React's `AILabelActions` (icon buttons
@@ -54,7 +46,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   parameters: {
     docs: {
       description: {
-        component: `A row's AI label goes in a \`TableDecoratorRow\`'s \`<:decorator>\` block, in the row's first cell. A column's goes in the \`<:decorator>\` block of its \`table.TableHeader\`; set \`decorator: true\` on that header's data so its cells take the AI column styles (\`hasAILabelHeader\`), as Carbon React's \`decorator\` and \`slug\` do. A table's goes in \`table.TableContainer\`'s \`<:decorator>\` block, with \`@aiEnabled\`.
+        component: `A row's AI label goes in a \`TableDecoratorRow\`'s \`<:decorator>\` block, in the row's first cell. An expandable row's goes in \`table.TableExpandRow\`'s \`<:decorator>\` block, and an empty \`<:decorator></:decorator>\` gives a row without one the empty cell that lines it up. A column's goes in the \`<:decorator>\` block of its \`table.TableHeader\`; set \`decorator: true\` on that header's data so its cells take the AI column styles (\`hasAILabelHeader\`), as Carbon React's \`decorator\` and \`slug\` do. A table's goes in \`table.TableContainer\`'s \`<:decorator>\` block, with \`@aiEnabled\`.
 
 \`\`\`gts
 <table.TableHeader @header={{header}}>
@@ -198,6 +190,170 @@ export const AILabelWithRadioSelection = meta.story({
     </DataTable>
   </template>,
 });
+
+export const AILabelWithSelectionAndExpansion = meta.story({
+  render: (args: StoryArgs) => <template>
+    <DataTable
+      @rows={{args.rows}}
+      @headers={{args.headers}}
+      @isSortable={{args.isSortable}}
+      @locale={{args.locale}}
+      @radio={{args.radio}}
+      @size={{args.size}}
+      @stickyHeader={{args.stickyHeader}}
+      @useStaticWidth={{args.useStaticWidth}}
+      @useZebraStyles={{args.useZebraStyles}}
+      as |table|
+    >
+      <table.TableContainer
+        @title="DataTable"
+        @description="With expansion"
+        as |Table|
+      >
+        <Table>
+          <TableHead>
+            <TableRow>
+              <th scope="col"><span class="cds--visually-hidden">AI label</span></th>
+              <table.TableExpandHeader @enableToggle={{true}}><span
+                  class="cds--visually-hidden"
+                >Expand row</span></table.TableExpandHeader>
+              <table.TableSelectAll />
+              {{#each table.headers key="key" as |header|}}
+                <table.TableHeader
+                  @header={{header}}
+                >{{header.header}}</table.TableHeader>
+              {{/each}}
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {{#each table.rows key="id" as |row index|}}
+              {{#if (hasLabel index)}}
+                <table.TableExpandRow @row={{row}}>
+                  <:decorator as |AILabel|>
+                    <AILabel as |label|>
+                      <label.Content><AIExplanation /></label.Content>
+                    </AILabel>
+                  </:decorator>
+                  <:default>
+                    <table.TableSelectRow @row={{row}} />
+                    {{#each row.cells key="id" as |cell|}}
+                      <table.TableCell
+                        @cell={{cell}}
+                      >{{cell.value}}</table.TableCell>
+                    {{/each}}
+                  </:default>
+                </table.TableExpandRow>
+              {{else}}
+                <table.TableExpandRow @row={{row}}>
+                  <:decorator></:decorator>
+                  <:default>
+                    <table.TableSelectRow @row={{row}} />
+                    {{#each row.cells key="id" as |cell|}}
+                      <table.TableCell
+                        @cell={{cell}}
+                      >{{cell.value}}</table.TableCell>
+                    {{/each}}
+                  </:default>
+                </table.TableExpandRow>
+              {{/if}}
+              <table.TableExpandedRow @row={{row}} @colSpan={{9}}>
+                <h3>Expandable row content</h3>
+                <div>Description here</div>
+              </table.TableExpandedRow>
+            {{/each}}
+          </TableBody>
+        </Table>
+      </table.TableContainer>
+    </DataTable>
+  </template>,
+});
+
+export const AILabelWithExpansion = meta.story({
+  argTypes: { radio: { control: false } },
+  render: (args: StoryArgs) => <template>
+    <DataTable
+      @rows={{args.rows}}
+      @headers={{args.headers}}
+      @isSortable={{args.isSortable}}
+      @locale={{args.locale}}
+      @radio={{args.radio}}
+      @size={{args.size}}
+      @stickyHeader={{args.stickyHeader}}
+      @useStaticWidth={{args.useStaticWidth}}
+      @useZebraStyles={{args.useZebraStyles}}
+      as |table|
+    >
+      <table.TableContainer
+        @title="DataTable"
+        @description="With expansion"
+        as |Table|
+      >
+        <Table>
+          <TableHead>
+            <TableRow>
+              <th scope="col"><span class="cds--visually-hidden">AI label</span></th>
+              <table.TableExpandHeader @enableToggle={{true}}><span
+                  class="cds--visually-hidden"
+                >Expand row</span></table.TableExpandHeader>
+              {{#each table.headers key="key" as |header|}}
+                <table.TableHeader
+                  @header={{header}}
+                >{{header.header}}</table.TableHeader>
+              {{/each}}
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {{#each table.rows key="id" as |row index|}}
+              {{#if (hasLabel index)}}
+                <table.TableExpandRow @row={{row}}>
+                  <:decorator as |AILabel|>
+                    <AILabel as |label|>
+                      <label.Content><AIExplanation /></label.Content>
+                    </AILabel>
+                  </:decorator>
+                  <:default>
+                    {{#each row.cells key="id" as |cell|}}
+                      <table.TableCell
+                        @cell={{cell}}
+                      >{{cell.value}}</table.TableCell>
+                    {{/each}}
+                  </:default>
+                </table.TableExpandRow>
+              {{else}}
+                <table.TableExpandRow @row={{row}}>
+                  <:decorator></:decorator>
+                  <:default>
+                    {{#each row.cells key="id" as |cell|}}
+                      <table.TableCell
+                        @cell={{cell}}
+                      >{{cell.value}}</table.TableCell>
+                    {{/each}}
+                  </:default>
+                </table.TableExpandRow>
+              {{/if}}
+              <table.TableExpandedRow @row={{row}} @colSpan={{8}}>
+                <h3>Expandable row content</h3>
+                <div>Description here</div>
+              </table.TableExpandedRow>
+            {{/each}}
+          </TableBody>
+        </Table>
+      </table.TableContainer>
+    </DataTable>
+  </template>,
+});
+
+AILabelWithExpansion.test(
+  'gives the rows without an AI label an empty cell',
+  async ({ canvasElement }) => {
+    await expect(
+      canvasElement.querySelectorAll('tr.cds--data-table--ai-label-row'),
+    ).toHaveLength(3);
+    await expect(
+      canvasElement.querySelectorAll('tbody td.cds--table-column-decorator'),
+    ).toHaveLength(ROWS.length);
+  },
+);
 
 export const ColumnAILabelWithSelectionAndExpansion = meta.story({
   args: { headers: COLUMN_HEADERS },

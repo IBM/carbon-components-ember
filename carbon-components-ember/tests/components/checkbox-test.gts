@@ -100,6 +100,18 @@ module('Integration | Component | Checkbox', (hooks) => {
     assert.dom('input.cds--checkbox').isNotChecked();
   });
 
+  test('the box shows the tick when clicked, with no @checked kept in sync', async function (assert) {
+    await render(<template><Checkbox @labelText="Accept" /></template>);
+    const tick = () =>
+      getComputedStyle(find('.cds--checkbox-label')!, '::after').transform;
+    const hidden = tick();
+
+    await click('input.cds--checkbox');
+
+    assert.strictEqual(hidden, 'matrix(0, 0, 0, 0, 0, 0)', 'it was hidden');
+    assert.notStrictEqual(tick(), hidden, 'the tick shows');
+  });
+
   test('@indeterminate makes it indeterminate', async function (assert) {
     await render(
       <template>
@@ -121,6 +133,22 @@ module('Integration | Component | Checkbox', (hooks) => {
       .dom('.cds--checkbox-wrapper')
       .hasClass('cds--checkbox-wrapper--readonly');
     assert.dom('input.cds--checkbox').hasAttribute('aria-readonly', 'true');
+  });
+
+  test('a disabled checkbox is not read-only, as in Carbon React', async function (assert) {
+    await render(
+      <template>
+        <Checkbox @labelText="Accept" @disabled={{true}} @readOnly={{true}} />
+      </template>,
+    );
+
+    assert
+      .dom('.cds--checkbox-wrapper')
+      .doesNotHaveClass('cds--checkbox-wrapper--readonly');
+    assert
+      .dom('input.cds--checkbox')
+      .isDisabled()
+      .doesNotHaveAttribute('aria-readonly');
   });
 
   test('@helperText shows under it', async function (assert) {

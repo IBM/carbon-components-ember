@@ -4497,6 +4497,20 @@ module('DOM parity | Carbon React', function (hooks) {
       );
     });
 
+    test('read-only', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PasswordInput @labelText="Password label" @readOnly={{true}} />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        passwordInputFixture,
+        'read-only',
+        this.element.firstElementChild,
+      );
+    });
+
     test('size-sm', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
@@ -4517,6 +4531,7 @@ module('DOM parity | Carbon React', function (hooks) {
         'disabled',
         'invalid',
         'warn',
+        'read-only',
         'size-sm',
       ]);
     });

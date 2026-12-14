@@ -514,7 +514,10 @@ module('Integration | Component | IBM Products | PageHeader', function (hooks) {
         body: <template>
           <button type="button" class="act" ...attributes>{{id}}</button>
         </template> as TOC<{ Element: HTMLButtonElement }>,
-        menuItem: { label: `Menu ${id}` },
+        menuItem: {
+          label: `Menu ${id}`,
+          attributes: { 'data-test-action': id, class: 'extra' },
+        },
       }) as const;
     const actions = ['one', 'two', 'three', 'four'].map(Action);
 
@@ -566,6 +569,10 @@ module('Integration | Component | IBM Products | PageHeader', function (hooks) {
       items.every((text) => text?.startsWith('Menu ')),
       items.join(', '),
     );
+    assert
+      .dom('.cds--menu-item[data-test-action]', document.body)
+      .exists({ count: items.length }, 'the items take their attributes')
+      .hasClass('extra');
     await click(document.querySelector('.cds--menu-item')!);
     assert.strictEqual(clicks.length, 1, 'a menu item runs its action');
     assert.dom('.act').exists({ count: 4 });
@@ -727,6 +734,40 @@ module('Integration | Component | IBM Products | PageHeader', function (hooks) {
     assert
       .dom('.c4p--page-header--tag-overflow-popover')
       .doesNotHaveClass('cds--popover--open');
+  });
+
+  test('TagOverflow takes hiddenTagsLabel, and ScrollButton the danger kinds', async function (assert) {
+    await render(
+      <template>
+        <PageHeader as |PageHeader|>
+          <PageHeader.TabBar>
+            <:default>Tabs</:default>
+            <:tags>
+              <PageHeader.TagOverflow @hiddenTagsLabel="More tags">
+                <Tag @type="blue">one</Tag>
+              </PageHeader.TagOverflow>
+            </:tags>
+            <:scroller>
+              <PageHeader.ScrollButton
+                @kind="danger--ghost"
+                @dangerDescription="Danger"
+              />
+            </:scroller>
+          </PageHeader.TabBar>
+        </PageHeader>
+      </template>,
+    );
+
+    assert
+      .dom('.c4p--page-header__tags-popover-list')
+      .hasAria('label', 'More tags');
+    assert
+      .dom('.c4p--page-header--scroller-button')
+      .hasClass('cds--btn--danger--ghost');
+    const describedBy = document
+      .querySelector('.c4p--page-header--scroller-button')
+      ?.getAttribute('aria-describedby');
+    assert.dom(`#${describedBy}`).hasText('Danger');
   });
 
   test('TabBar takes tags and a scroller, and can disable the sticky tab bar', async function (assert) {

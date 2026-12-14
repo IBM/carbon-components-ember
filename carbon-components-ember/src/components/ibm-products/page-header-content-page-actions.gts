@@ -11,9 +11,12 @@ import { createOverflowHandler } from '@carbon/utilities';
 import { modifier } from 'ember-modifier';
 import PageHeaderMenuButton from './-page-header-menu-button.gts';
 import { registerPart } from './-page-header-utils.ts';
+import setAttributes from '../../modifiers/set-attributes.ts';
+
 import type PageHeader from './page-header.gts';
 import type { MenuItemSignature } from '../menu/menu-item.gts';
 import type { ComponentLike } from '@glint/template';
+import type { ElementAttributes } from '../../modifiers/set-attributes.ts';
 
 /** One of a PageHeader's page actions: a button, and its item in the overflow menu. */
 export interface PageHeaderContentPageAction {
@@ -29,7 +32,13 @@ export interface PageHeaderContentPageAction {
     | 'dangerDescription'
     | 'renderIcon'
     | 'shortcut'
-  >;
+  > & {
+    /**
+     * Attributes for the item, such as an `id` or `data-` attributes. A
+     * `class` adds to its classes.
+     */
+    attributes?: ElementAttributes;
+  };
   onClick?: () => void;
 }
 
@@ -130,6 +139,8 @@ export default class PageHeaderContentPageActions extends Component<PageHeaderCo
                 @renderIcon={{item.menuItem.renderIcon}}
                 @shortcut={{item.menuItem.shortcut}}
                 @onClick={{item.onClick}}
+                class={{item.menuItem.attributes.class}}
+                {{setAttributes item.menuItem.attributes}}
               />
             {{/each}}
           </PageHeaderMenuButton>

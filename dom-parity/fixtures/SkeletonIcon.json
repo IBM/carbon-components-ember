@@ -1,7 +1,7 @@
 {
   "component": "SkeletonIcon",
-  "generatedAt": "2026-10-28T11:06:02.572Z",
-  "carbonReactVersion": "1.119.0",
+  "generatedAt": "2026-12-08T08:18:35.556Z",
+  "carbonReactVersion": "1.122.1",
   "reactVersion": "19.3.1",
   "variants": {
     "default": {

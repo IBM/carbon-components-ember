@@ -12,6 +12,7 @@
  * minus one entry) instead of a vendored fork, and debounces with
  * ember-concurrency tasks, which tests wait for, instead of `setTimeout`.
  */
+import { buildWaiter } from '@ember/test-waiters';
 import { task, timeout } from 'ember-concurrency';
 import type { Compartment } from '@codemirror/state';
 import { LanguageDescription } from '@codemirror/language';
@@ -37,8 +38,18 @@ interface LanguageControllerConfig {
   updateState(update: LanguageStateUpdate): void;
 }
 
-function loadLanguageSupport(langDesc: LanguageDescription) {
-  return langDesc.load();
+// For what changes the rendering after a delay: a story's screenshot waits
+// for test waiters, not for timers.
+const waiter = buildWaiter('carbon-components-ember:code-snippet-language');
+
+// Snippets share a language's pending load, so each waits with its own token.
+async function loadLanguageSupport(langDesc: LanguageDescription) {
+  const token = waiter.beginAsync();
+  try {
+    return await langDesc.load();
+  } finally {
+    waiter.endAsync(token);
+  }
 }
 
 export class LanguageController {
@@ -183,50 +194,63 @@ export class LanguageController {
   }
 
   private languageDetection = task({ restartable: true }, async () => {
-    await timeout(200);
-    this.lockDetectedLanguageFromContent();
+    const token = waiter.beginAsync();
+    try {
+      await timeout(200);
+      this.lockDetectedLanguageFromContent();
+    } finally {
+      waiter.endAsync(token);
+    }
   });
 
   private editableLanguageDetection = task(
     { restartable: true },
     async (trimmed: string) => {
-      await timeout(200);
-      const detected = detectLanguage(trimmed);
-      if (!detected) {
-        return;
-      }
+      const token = waiter.beginAsync();
+      try {
+        await timeout(200);
+        const detected = detectLanguage(trimmed);
+        if (!detected) {
+          return;
+        }
 
-      const langDesc = LanguageDescription.matchLanguageName(
-        languages,
-        detected,
-        true,
-      );
+        const langDesc = LanguageDescription.matchLanguageName(
+          languages,
+          detected,
+          true,
+        );
 
-      if (!langDesc) {
-        return;
-      }
+        if (!langDesc) {
+          return;
+        }
 
-      this.config.updateState({ detectedLanguage: detected, lockLabel: true });
+        this.config.updateState({
+          detectedLanguage: detected,
+          lockLabel: true,
+        });
 
-      if (this.config.isHighlightEnabled() && !this.pendingLanguageLoad) {
-        this.pendingLanguageLoad = loadLanguageSupport(langDesc)
-          .then((support) => {
-            const view = this.config.getEditorView();
-            if (!view) {
-              return;
-            }
-            view.dispatch({
-              effects: this.config
-                .getLanguageCompartment()
-                .reconfigure([support]),
+        if (this.config.isHighlightEnabled() && !this.pendingLanguageLoad) {
+          this.pendingLanguageLoad = loadLanguageSupport(langDesc)
+            .then((support) => {
+              const view = this.config.getEditorView();
+              if (!view) {
+                return;
+              }
+              view.dispatch({
+                effects: this.config
+                  .getLanguageCompartment()
+                  .reconfigure([support]),
+              });
+            })
+            .catch(() => {
+              console.warn(`Failed to load language support for "${detected}"`);
+            })
+            .finally(() => {
+              this.pendingLanguageLoad = null;
             });
-          })
-          .catch(() => {
-            console.warn(`Failed to load language support for "${detected}"`);
-          })
-          .finally(() => {
-            this.pendingLanguageLoad = null;
-          });
+        }
+      } finally {
+        waiter.endAsync(token);
       }
     },
   );
