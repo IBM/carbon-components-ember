@@ -2979,6 +2979,7 @@ export const COMPONENTS = [
       passwordInput('disabled', { disabled: true }),
       passwordInput('invalid', { invalid: true, invalidText: 'Invalid value' }),
       passwordInput('warn', { warn: true, warnText: 'Warning message' }),
+      passwordInput('read-only', { readOnly: true }),
       passwordInput('size-sm', { size: 'sm' }),
     ],
   },

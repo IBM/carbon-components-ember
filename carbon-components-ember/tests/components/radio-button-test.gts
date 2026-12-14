@@ -42,6 +42,21 @@ module('Integration | Component | RadioButton', (hooks) => {
     assert.dom('input.cds--radio-button').isDisabled();
   });
 
+  test('a read-only radio button is readonly, unless it is disabled', async function (assert) {
+    await render(<template><RadioButton @readOnly={{true}} /></template>);
+    assert.dom('input.cds--radio-button').hasAttribute('readonly');
+
+    await render(
+      <template>
+        <RadioButton @disabled={{true}} @readOnly={{true}} />
+      </template>,
+    );
+    assert
+      .dom('input.cds--radio-button')
+      .isDisabled()
+      .doesNotHaveAttribute('readonly');
+  });
+
   test('should hide the label visually when hideLabel is set', async function (assert) {
     await render(
       <template>

@@ -72,12 +72,12 @@ module('Integration | Component | FluidTextInput', (hooks) => {
       </template>,
     );
 
-    // Read-only wins, as in Carbon React.
-    assert.dom('input.cds--text-input').isNotDisabled();
-    assert.dom('input.cds--text-input').hasAttribute('readonly');
+    // Disabled wins, as in Carbon React.
+    assert.dom('input.cds--text-input').isDisabled();
+    assert.dom('input.cds--text-input').doesNotHaveAttribute('readonly');
     assert
       .dom('.cds--text-input-wrapper')
-      .hasClass('cds--text-input-wrapper--readonly');
+      .doesNotHaveClass('cds--text-input-wrapper--readonly');
   });
 
   test('should call onChange with the input event when typed into, as Carbon React does', async function (assert) {

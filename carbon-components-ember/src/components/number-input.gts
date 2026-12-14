@@ -226,7 +226,7 @@ export default class NumberInput extends Component<NumberInputSignature> {
     <div class="cds--form-item {{@className}}">
       <div
         class="cds--number cds--number--helpertext
-          {{if @readOnly 'cds--number--readonly'}}
+          {{if this.field.readOnly 'cds--number--readonly'}}
           {{if @light 'cds--number--light'}}
           {{if @hideLabel 'cds--number--nolabel'}}
           {{if @hideSteppers 'cds--number--nosteppers'}}
@@ -241,6 +241,7 @@ export default class NumberInput extends Component<NumberInputSignature> {
             for={{this.id}}
             class="cds--label
               {{if this.field.disabled 'cds--label--disabled'}}
+              {{if this.field.readOnly 'cds--label--readonly'}}
               {{if @hideLabel 'cds--visually-hidden'}}"
             dir="auto"
           >
@@ -258,13 +259,13 @@ export default class NumberInput extends Component<NumberInputSignature> {
           <input
             aria-describedby={{this.describedBy}}
             disabled={{this.field.disabled}}
-            readonly={{@readOnly}}
+            readonly={{this.field.readOnly}}
             ...attributes
             id={{this.id}}
             type="number"
             data-invalid={{if this.isInvalid "true"}}
             aria-invalid={{if this.isInvalid "true" "false"}}
-            aria-readonly={{if @readOnly "true"}}
+            aria-readonly={{if this.field.readOnly "true"}}
             min={{@min}}
             max={{@max}}
             step={{this.step}}

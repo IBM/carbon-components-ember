@@ -155,6 +155,10 @@ export default class TimePicker extends Component<TimePickerSignature> {
     return this.isInvalid ? false : !!this.args.warning;
   }
 
+  get isReadOnly() {
+    return !!this.args.readOnly && !this.args.disabled;
+  }
+
   handleChange = (event: Event) => {
     if (this.args.disabled || this.args.readOnly) return;
     const value = (event.target as HTMLInputElement).value;
@@ -174,7 +178,8 @@ export default class TimePicker extends Component<TimePickerSignature> {
           for={{this.id}}
           class="cds--label
             {{if @hideLabel 'cds--visually-hidden'}}
-            {{if @disabled 'cds--label--disabled'}}"
+            {{if @disabled 'cds--label--disabled'}}
+            {{if this.isReadOnly 'cds--label--readonly'}}"
         >{{@labelText}}</label>
       {{/if}}
       <div
@@ -182,7 +187,7 @@ export default class TimePicker extends Component<TimePickerSignature> {
           {{if @light 'cds--time-picker--light'}}
           {{if this.isInvalid 'cds--time-picker--invalid'}}
           {{if this.isWarn 'cds--time-picker--warning'}}
-          {{if @readOnly 'cds--time-picker--readonly'}}
+          {{if this.isReadOnly 'cds--time-picker--readonly'}}
           {{concat 'cds--time-picker--' this.size}}
           {{@pickerClassName}}"
       >
@@ -190,7 +195,7 @@ export default class TimePicker extends Component<TimePickerSignature> {
           <input
             placeholder={{this.placeholder}}
             disabled={{@disabled}}
-            readonly={{@readOnly}}
+            readonly={{this.isReadOnly}}
             ...attributes
             id={{this.id}}
             type={{this.type}}

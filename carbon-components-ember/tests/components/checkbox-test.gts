@@ -123,6 +123,22 @@ module('Integration | Component | Checkbox', (hooks) => {
     assert.dom('input.cds--checkbox').hasAttribute('aria-readonly', 'true');
   });
 
+  test('a disabled checkbox is not read-only, as in Carbon React', async function (assert) {
+    await render(
+      <template>
+        <Checkbox @labelText="Accept" @disabled={{true}} @readOnly={{true}} />
+      </template>,
+    );
+
+    assert
+      .dom('.cds--checkbox-wrapper')
+      .doesNotHaveClass('cds--checkbox-wrapper--readonly');
+    assert
+      .dom('input.cds--checkbox')
+      .isDisabled()
+      .doesNotHaveAttribute('aria-readonly');
+  });
+
   test('@helperText shows under it', async function (assert) {
     await render(
       <template>
