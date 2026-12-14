@@ -1,6 +1,12 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { render, click, waitUntil, settled } from '@ember/test-helpers';
+import {
+  render,
+  click,
+  findAll,
+  waitUntil,
+  settled,
+} from '@ember/test-helpers';
 import DatePicker from '#src/components/date-picker.gts';
 import { waitForAnimationFrame } from '../helpers';
 import { tracked } from '@glimmer/tracking';
@@ -464,6 +470,20 @@ module('Integration | Component | DatePicker', (hooks) => {
     assert.dom('input.cds--date-picker__input').hasValue('01/20/2024');
   });
 
+  test('@allowInput={{false}} does not make the input read-only, as in Carbon React', async function (assert) {
+    await render(
+      <template>
+        <DatePicker @datePickerType="single" @allowInput={{false}} as |Input|>
+          <Input @labelText="Date" />
+        </DatePicker>
+      </template>,
+    );
+
+    assert
+      .dom('input.cds--date-picker__input')
+      .doesNotHaveAttribute('readonly');
+  });
+
   test('readOnly is passed down to the yielded DatePickerInput', async function (assert) {
     await render(
       <template>
@@ -494,6 +514,42 @@ module('Integration | Component | DatePicker', (hooks) => {
       .dom('.cds--label')
       .hasClass('cds--label--disabled')
       .doesNotHaveClass('cds--label--readonly');
+  });
+
+  test('a read-only range keeps both inputs read-only once flatpickr starts', async function (assert) {
+    await render(
+      <template>
+        <DatePicker @datePickerType="range" @readOnly={{true}} as |Input|>
+          <Input @labelText="Start" />
+          <Input @labelText="End" @disabled={{true}} />
+        </DatePicker>
+      </template>,
+    );
+
+    const [start, end] = findAll('input.cds--date-picker__input');
+    assert.dom(start).hasAttribute('readonly');
+    assert.dom(end).isDisabled().doesNotHaveAttribute('readonly');
+  });
+
+  test('a read-only input stays read-only when flatpickr rebuilds', async function (assert) {
+    const minDate = tracked(new Date(2024, 0, 1));
+    await render(
+      <template>
+        <DatePicker
+          @datePickerType="single"
+          @readOnly={{true}}
+          @minDate={{minDate.value}}
+          as |Input|
+        >
+          <Input @labelText="Date" />
+        </DatePicker>
+      </template>,
+    );
+
+    minDate.value = new Date(2024, 0, 2);
+    await settled();
+
+    assert.dom('input.cds--date-picker__input').hasAttribute('readonly');
   });
 
   test('destroys the flatpickr instance on teardown', async function (assert) {
