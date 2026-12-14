@@ -8,7 +8,10 @@
 import Component from '@glimmer/component';
 import Button from '../button.gts';
 import InlineLoading from '../inline-loading.gts';
+import setAttributes from '../../modifiers/set-attributes.ts';
+
 import type { ButtonSignature } from '../button.gts';
+import type { ElementAttributes } from '../../modifiers/set-attributes.ts';
 
 export interface ActionSetAction {
   /** The button's text. */
@@ -26,6 +29,11 @@ export interface ActionSetAction {
   /** Classes added to the button. */
   className?: string;
   onClick?: (event: MouseEvent) => void;
+  /**
+   * Attributes for the button, such as an `id`, `type`, or `aria-` and
+   * `data-` attributes. A `class` adds to its classes.
+   */
+  attributes?: ElementAttributes;
 }
 
 export type ActionSetSize = 'sm' | 'md' | 'lg' | 'xl' | '2xl';
@@ -123,6 +131,7 @@ export default class ActionSet extends Component<ActionSetSignature> {
           ghost && 'cds--action-set__action-button--ghost',
           expressive && 'cds--action-set__action-button--expressive',
           action.className,
+          action.attributes?.['class'],
         ]
           .filter(Boolean)
           .join(' '),
@@ -144,6 +153,7 @@ export default class ActionSet extends Component<ActionSetSignature> {
           @disabled={{button.disabled}}
           class={{button.classes}}
           {{on "click" (fn this.click button.action)}}
+          {{setAttributes button.action.attributes}}
         >
           {{button.action.label}}
           {{#if button.action.loading}}<InlineLoading />{{/if}}

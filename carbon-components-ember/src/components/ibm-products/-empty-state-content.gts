@@ -5,9 +5,11 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import type { TOC } from '@ember/component/template-only';
 import Button from '../button.gts';
 import Link from '../link.gts';
+import setAttributes from '../../modifiers/set-attributes.ts';
+
+import type { TOC } from '@ember/component/template-only';
 import type { EmptyStateSignature } from './empty-state.gts';
 
 interface EmptyStateContentSignature {
@@ -52,10 +54,11 @@ const EmptyStateContent: TOC<EmptyStateContentSignature> = <template>
       )
     }}
       <Button
-        class="c4p--empty-state__action-button"
+        class="c4p--empty-state__action-button {{@action.attributes.class}}"
         @kind={{or @action.kind "tertiary"}}
         @renderIcon={{@action.renderIcon}}
         @iconDescription={{@action.iconDescription}}
+        @isExpressive={{@action.isExpressive}}
         @size="sm"
         @disabled={{@action.disabled}}
         @href={{@action.href}}
@@ -64,17 +67,25 @@ const EmptyStateContent: TOC<EmptyStateContentSignature> = <template>
         @models={{@action.models}}
         @query={{@action.query}}
         {{on "click" (or @action.onClick noop)}}
+        {{setAttributes @action.attributes}}
       >{{@action.text}}</Button>
     {{/if}}
     {{#if (and @link.text (or @link.href @link.route @link.externalRoute))}}
       <Link
-        class="c4p--empty-state__link"
+        class="c4p--empty-state__link {{@link.attributes.class}}"
         @href={{@link.href}}
         @route={{@link.route}}
         @externalRoute={{@link.externalRoute}}
         @models={{@link.models}}
         @query={{@link.query}}
         @target={{@link.target}}
+        @disabled={{@link.disabled}}
+        @inline={{@link.inline}}
+        @renderIcon={{@link.renderIcon}}
+        @size={{@link.size}}
+        @visited={{@link.visited}}
+        @onClick={{@link.onClick}}
+        {{setAttributes @link.attributes}}
       >{{@link.text}}</Link>
     {{/if}}
   </section>

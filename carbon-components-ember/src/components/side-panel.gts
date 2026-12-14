@@ -10,7 +10,6 @@
 // packages/react/src/components/SidePanel/SidePanel.tsx
 
 import Component from '@glimmer/component';
-import type Owner from '@ember/owner';
 import { tracked } from '@glimmer/tracking';
 import { registerDestructor } from '@ember/destroyable';
 import { waitForPromise } from '@ember/test-waiters';
@@ -28,8 +27,12 @@ import { afterRender } from '../utils/after-render.ts';
 import { mediaQuery } from '../utils/media-query.ts';
 import { tabbables } from '../utils/tabbable.ts';
 import { observeResize } from '../utils/resize-observer.ts';
+import setAttributes from '../modifiers/set-attributes.ts';
+
+import type Owner from '@ember/owner';
 import type { ActionSetAction } from './-private/action-set.gts';
 import type { ButtonSignature } from './button.gts';
+import type { ElementAttributes } from '../modifiers/set-attributes.ts';
 import type { PopoverAlignment } from './popover.gts';
 import type { TOC } from '@ember/component/template-only';
 import type { WithBoundArgs } from '@glint/template';
@@ -53,6 +56,11 @@ export interface SidePanelToolbarButton {
   /** Classes added to the button. */
   className?: string;
   onClick?: (event: MouseEvent) => void;
+  /**
+   * Attributes for the button, such as an `id`, or `aria-` and `data-`
+   * attributes. A `class` adds to its classes.
+   */
+  attributes?: ElementAttributes;
 }
 
 type SidePanelSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl';
@@ -61,13 +69,14 @@ export interface SidePanelSignature {
   Element: HTMLElement;
   Args: {
     /**
-     * Sets the action toolbar buttons, shown in the header under the title.
+     * Sets the action toolbar buttons, shown in the header under the title,
+     * each an object that describes a button, with its `attributes`.
      */
     actionToolbarButtons?: SidePanelToolbarButton[];
     /**
      * The primary actions in the footer, each an object that describes a
-     * button: `label`, `kind`, `disabled`, `loading`, `onClick`, ... At most
-     * four, one `primary` and one `ghost`.
+     * button: `label`, `kind`, `disabled`, `loading`, `onClick`, ... and the
+     * button's `attributes`. At most four, one `primary` and one `ghost`.
      */
     actions?: SidePanelAction[];
     /**
@@ -899,11 +908,13 @@ export default class SidePanel extends Component<SidePanelSignature> {
                   @disabled={{item.button.disabled}}
                   class="cds--side-panel__action-toolbar-button
                     {{item.button.className}}
+                    {{item.button.attributes.class}}
                     {{if
                       item.button.leading
                       'cds--side-panel__action-toolbar-leading-button'
                     }}"
                   {{on "click" (fn this.clickToolbarButton item.button)}}
+                  {{setAttributes item.button.attributes}}
                 >{{#if
                     item.button.leading
                   }}{{item.button.label}}{{/if}}</Button>
