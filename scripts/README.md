@@ -118,7 +118,6 @@ The `parity-check-weekly.yml` workflow runs every Monday at 9:00 AM UTC:
 
 - Runs `parity-check.mjs` with `CREATE_ISSUES=true`
 - Creates GitHub issues for missing and outdated components
-- Opens or updates a pull request with the parity data (`chore/update-parity-data`)
 - Uploads parity report as artifact
 
 ### Local Development Workflow
