@@ -1,18 +1,19 @@
 # Carbon React Parity Report
-Generated: 2026-12-08T08:30:51.879Z
+Generated: 2026-12-14T21:05:48.282Z
 Upstream: carbon-design-system/carbon
-Version: v11.119.0 (pinned)
-Commit: 571cd54 (2026-10-21T05:03:48Z)
+Version: v11.122.1 (pinned)
+Commit: a2cee90 (2026-12-03T21:55:33Z)
 
 ## Summary
-- Total Upstream Components: 109
+- Total Upstream Components: 111
 - Total Ember Components (in this namespace): 214
-- Parity: 79%
-- Outdated Components: 2
+- Parity: 77%
+- Outdated Components: 14
 - Issue creation for this source: enabled
 
-## Missing in Ember (23)
+## Missing in Ember (25)
 - [ ] ChatButton
+- [ ] Coachmark
 - [ ] ComboButton
 - [ ] ContainedList
 - [ ] ContentSwitcher
@@ -35,6 +36,7 @@ Commit: 571cd54 (2026-10-21T05:03:48Z)
 - [ ] IconButton
 - [ ] OverflowMenuV2
 - [ ] PaginationNav
+- [ ] Tearsheet
 
 ## Implemented in Both (86)
 - [x] AILabel
@@ -125,11 +127,23 @@ Commit: 571cd54 (2026-10-21T05:03:48Z)
 - [x] UnorderedList
 
 
-## Outdated Components (2)
+## Outdated Components (14)
 These components exist in Ember but have updates upstream that need to be synced:
 
+- [ ] Button (2 source files)
+- [ ] Card (9 source files)
+- [ ] ComposedModal (1 source files)
+- [ ] CopyButton (1 source files)
+- [ ] DataTable (5 source files)
+- [ ] Modal (1 source files)
+- [ ] MultiSelect (2 source files)
+- [ ] NumberInput (1 source files)
+- [ ] OverflowMenu (1 source files)
+- [ ] Search (1 source files)
+- [ ] Slider (1 source files)
 - [ ] Tag (6 source files)
 - [ ] Toggletip (1 source files)
+- [ ] UIShell (7 source files)
 
 
 
@@ -264,24 +278,17 @@ These components exist in Ember but have updates upstream that need to be synced
 - ToggletipLabel
 
 
-## New Components Since Last Check (4)
-- BreadcrumbItem
-- FlexGrid
-- Resizer
-- SidePanel
-
 
 ## Stories
 
-Matched **347 of 483** Carbon React stories (72%). 32 React pages have no page of ours.
+Matched **349 of 483** Carbon React stories (72%). 32 React pages have no page of ours.
 
-### Pages missing stories (12)
+### Pages missing stories (11)
 
 | Page | Matched | Missing |
 | --- | --- | --- |
 | Components/Accordion | 3/4 | `Controlled` |
 | Components/Button | 9/11 | `Icon Button With Badge`, `Radius` |
-| Components/DataTable/WithAILabel | 5/7 | `AI Label With Expansion`, `AI Label With Selection And Expansion` |
 | Components/Dropdown | 7/8 | `Test Invalid Text No Overlap` |
 | Components/Layer | 3/4 | `Use Layer` |
 | Components/NumberInput | 3/6 | `With Type Of Custom Validation`, `With Type Of Text`, `With Type Of Text Controlled` |
@@ -337,7 +344,7 @@ Matched **347 of 483** Carbon React stories (72%). 32 React pages have no page o
 ---
 
 # Carbon AI Chat Parity Report
-Generated: 2026-12-08T08:30:53.044Z
+Generated: 2026-12-14T21:05:49.205Z
 Upstream: carbon-design-system/carbon-ai-chat
 Version: @carbon/ai-chat-components@1.11.0 (pinned)
 Commit: 27001f3 (2026-09-21T14:44:52Z)
