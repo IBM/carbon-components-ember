@@ -1,0 +1,14 @@
+.fluid-form-story__container {
+  max-width: 40rem;
+}
+
+.fluid-form-story__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.fluid-form-story__col {
+  flex: 1 1 12rem;
+  min-width: 0;
+}

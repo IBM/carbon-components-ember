@@ -1,0 +1,124 @@
+{
+  "component": "FluidForm",
+  "generatedAt": "2026-12-15T22:28:55.336Z",
+  "carbonReactVersion": "1.122.1",
+  "reactVersion": "19.3.1",
+  "variants": {
+    "default": {
+      "props": {},
+      "dom": {
+        "type": "element",
+        "tag": "form",
+        "classes": [
+          "cds--form",
+          "cds--form--fluid"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--form-item",
+              "cds--text-input--fluid",
+              "cds--text-input-wrapper"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--text-input__label-wrapper"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "label",
+                    "classes": [
+                      "cds--label"
+                    ],
+                    "attributes": {
+                      "for": "#1",
+                      "dir": "auto"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "text",
+                        "text": "Name"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--text-input__field-outer-wrapper"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "div",
+                    "classes": [
+                      "cds--text-input__field-wrapper"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "input",
+                        "classes": [
+                          "cds--text-input"
+                        ],
+                        "attributes": {
+                          "id": "#1",
+                          "type": "text"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--text-input__counter-alert"
+                        ],
+                        "attributes": {
+                          "role": "alert",
+                          "aria-live": "assertive",
+                          "aria-atomic": "true"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "type": "element",
+                        "tag": "hr",
+                        "classes": [
+                          "cds--text-input__divider"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -374,4 +374,26 @@ module('Integration | Component | FluidTextInput', (hooks) => {
     );
     assert.dom('label.cds--label').doesNotExist();
   });
+
+  test('with @isPassword, @className goes on the <input> without the fluid class, as Carbon React does', async function (assert) {
+    await render(
+      <template>
+        <FluidTextInput
+          @id="secret"
+          @labelText="Password"
+          @isPassword={{true}}
+          @className="my-password"
+        />
+      </template>,
+    );
+
+    assert
+      .dom('input#secret')
+      .doesNotHaveClass('cds--text-input--fluid')
+      .hasClass('my-password')
+      .hasAttribute('type', 'password');
+    assert
+      .dom('.cds--password-input-wrapper')
+      .hasClass('cds--text-input--fluid');
+  });
 });

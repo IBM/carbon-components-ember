@@ -52,6 +52,11 @@ import Select from '#src/components/select.gts';
 import Pagination from '#src/components/pagination.gts';
 import type { PaginationSignature } from '#src/components/pagination.gts';
 import type { SelectSignature } from '#src/components/select.gts';
+import type { FluidSelectSignature } from '#src/components/fluid-select.gts';
+import type { FluidTextAreaSignature } from '#src/components/fluid-text-area.gts';
+import type { FluidNumberInputSignature } from '#src/components/fluid-number-input.gts';
+import type { FluidPasswordInputSignature } from '#src/components/fluid-password-input.gts';
+import type { FluidTimePickerSignature } from '#src/components/fluid-time-picker.gts';
 import Modal from '#src/components/modal.gts';
 import ComposedModal from '#src/components/composed-modal.gts';
 import type { ModalSecondaryButton } from '#src/components/modal.gts';
@@ -69,6 +74,16 @@ import FluidTextInput from '#src/components/fluid-text-input.gts';
 import Search from '#src/components/search.gts';
 import FluidSearch from '#src/components/fluid-search.gts';
 import FluidSearchSkeleton from '#src/components/fluid-search-skeleton.gts';
+import FluidSelect from '#src/components/fluid-select.gts';
+import FluidSelectSkeleton from '#src/components/fluid-select-skeleton.gts';
+import FluidTextArea from '#src/components/fluid-text-area.gts';
+import FluidTextAreaSkeleton from '#src/components/fluid-text-area-skeleton.gts';
+import FluidNumberInput from '#src/components/fluid-number-input.gts';
+import FluidNumberInputSkeleton from '#src/components/fluid-number-input-skeleton.gts';
+import FluidPasswordInput from '#src/components/fluid-password-input.gts';
+import FluidTimePicker from '#src/components/fluid-time-picker.gts';
+import FluidTimePickerSkeleton from '#src/components/fluid-time-picker-skeleton.gts';
+import FluidForm from '#src/components/fluid-form.gts';
 import FileUploaderButton from '#src/components/file-uploader/file-uploader-button.gts';
 import FileUploaderDropContainer from '#src/components/file-uploader/file-uploader-drop-container.gts';
 import FileUploader from '#src/components/file-uploader.gts';
@@ -177,6 +192,16 @@ import fluidTextInputFixture from '../../../dom-parity/fixtures/FluidTextInput.j
 import searchFixture from '../../../dom-parity/fixtures/Search.json';
 import fluidSearchFixture from '../../../dom-parity/fixtures/FluidSearch.json';
 import fluidSearchSkeletonFixture from '../../../dom-parity/fixtures/FluidSearchSkeleton.json';
+import fluidSelectFixture from '../../../dom-parity/fixtures/FluidSelect.json';
+import fluidSelectSkeletonFixture from '../../../dom-parity/fixtures/FluidSelectSkeleton.json';
+import fluidTextAreaFixture from '../../../dom-parity/fixtures/FluidTextArea.json';
+import fluidTextAreaSkeletonFixture from '../../../dom-parity/fixtures/FluidTextAreaSkeleton.json';
+import fluidNumberInputFixture from '../../../dom-parity/fixtures/FluidNumberInput.json';
+import fluidNumberInputSkeletonFixture from '../../../dom-parity/fixtures/FluidNumberInputSkeleton.json';
+import fluidPasswordInputFixture from '../../../dom-parity/fixtures/FluidPasswordInput.json';
+import fluidTimePickerFixture from '../../../dom-parity/fixtures/FluidTimePicker.json';
+import fluidTimePickerSkeletonFixture from '../../../dom-parity/fixtures/FluidTimePickerSkeleton.json';
+import fluidFormFixture from '../../../dom-parity/fixtures/FluidForm.json';
 import fileUploaderButtonFixture from '../../../dom-parity/fixtures/FileUploaderButton.json';
 import fileUploaderDropContainerFixture from '../../../dom-parity/fixtures/FileUploaderDropContainer.json';
 import fileUploaderFixture from '../../../dom-parity/fixtures/FileUploader.json';
@@ -5025,6 +5050,317 @@ module('DOM parity | Carbon React', function (hooks) {
 
     test('every fixture variant is covered', function (assert) {
       assertFullCoverage(assert, fluidSearchSkeletonFixture, ['default']);
+    });
+  });
+
+  module('FluidSelect', function () {
+    const variants: Record<string, FluidSelectSignature['Args']> = {
+      default: {},
+      disabled: { disabled: true },
+      invalid: { invalid: true, invalidText: 'Invalid selection' },
+      warn: { warn: true, warnText: 'Warning message' },
+      'read-only': { readOnly: true },
+    };
+
+    for (const [variant, props] of Object.entries(variants)) {
+      test(variant, async function (this: RenderingTestContext, assert) {
+        await render(
+          <template>
+            <FluidSelect
+              @id="fluid-select-1"
+              @labelText="Fluid select label"
+              @disabled={{props.disabled}}
+              @invalid={{props.invalid}}
+              @invalidText={{props.invalidText}}
+              @warn={{props.warn}}
+              @warnText={{props.warnText}}
+              @readOnly={{props.readOnly}}
+              as |SelectItem|
+            >
+              <SelectItem @value="option-1" @text="Option 1" />
+              <SelectItem @value="option-2" @text="Option 2" />
+            </FluidSelect>
+          </template>,
+        );
+        assertDomParity(
+          assert,
+          fluidSelectFixture,
+          variant,
+          this.element.firstElementChild,
+        );
+      });
+    }
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, fluidSelectFixture, Object.keys(variants));
+    });
+  });
+
+  module('FluidTextArea', function () {
+    const variants: Record<string, FluidTextAreaSignature['Args']> = {
+      default: {},
+      disabled: { disabled: true },
+      invalid: { invalid: true, invalidText: 'Invalid value' },
+      warn: { warn: true, warnText: 'Warning message' },
+      'read-only': { readOnly: true },
+      'helper-text': { helperText: 'Helper text' },
+      'hide-label': { hideLabel: true },
+    };
+
+    for (const [variant, props] of Object.entries(variants)) {
+      test(variant, async function (this: RenderingTestContext, assert) {
+        await render(
+          <template>
+            <FluidTextArea
+              @id="fluid-text-area-1"
+              @labelText="Fluid text area label"
+              @disabled={{props.disabled}}
+              @invalid={{props.invalid}}
+              @invalidText={{props.invalidText}}
+              @warn={{props.warn}}
+              @warnText={{props.warnText}}
+              @readOnly={{props.readOnly}}
+              @helperText={{props.helperText}}
+              @hideLabel={{props.hideLabel}}
+            />
+          </template>,
+        );
+        assertDomParity(
+          assert,
+          fluidTextAreaFixture,
+          variant,
+          this.element.firstElementChild,
+        );
+      });
+    }
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, fluidTextAreaFixture, Object.keys(variants));
+    });
+  });
+
+  module('FluidNumberInput', function () {
+    const variants: Record<string, FluidNumberInputSignature['Args']> = {
+      default: {},
+      disabled: { disabled: true },
+      invalid: { invalid: true, invalidText: 'Invalid value' },
+      warn: { warn: true, warnText: 'Warning message' },
+      'read-only': { readOnly: true },
+    };
+
+    for (const [variant, props] of Object.entries(variants)) {
+      test(variant, async function (this: RenderingTestContext, assert) {
+        await render(
+          <template>
+            <FluidNumberInput
+              @id="fluid-number-input-1"
+              @label="Fluid number label"
+              @disabled={{props.disabled}}
+              @invalid={{props.invalid}}
+              @invalidText={{props.invalidText}}
+              @warn={{props.warn}}
+              @warnText={{props.warnText}}
+              @readOnly={{props.readOnly}}
+            />
+          </template>,
+        );
+        assertDomParity(
+          assert,
+          fluidNumberInputFixture,
+          variant,
+          this.element.firstElementChild,
+        );
+      });
+    }
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(
+        assert,
+        fluidNumberInputFixture,
+        Object.keys(variants),
+      );
+    });
+  });
+
+  module('FluidPasswordInput', function () {
+    const variants: Record<string, FluidPasswordInputSignature['Args']> = {
+      default: {},
+      invalid: { invalid: true, invalidText: 'Invalid value' },
+      warn: { warn: true, warnText: 'Warning message' },
+    };
+
+    for (const [variant, props] of Object.entries(variants)) {
+      test(variant, async function (this: RenderingTestContext, assert) {
+        await render(
+          <template>
+            <FluidPasswordInput
+              @id="fluid-password-input-1"
+              @labelText="Fluid password label"
+              @invalid={{props.invalid}}
+              @invalidText={{props.invalidText}}
+              @warn={{props.warn}}
+              @warnText={{props.warnText}}
+            />
+          </template>,
+        );
+        assertDomParity(
+          assert,
+          fluidPasswordInputFixture,
+          variant,
+          this.element.firstElementChild,
+        );
+      });
+    }
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(
+        assert,
+        fluidPasswordInputFixture,
+        Object.keys(variants),
+      );
+    });
+  });
+
+  module('FluidTimePicker', function () {
+    const variants: Record<
+      string,
+      FluidTimePickerSignature['Args'] & { selects?: number }
+    > = {
+      default: {},
+      'one-select': { selects: 1 },
+      disabled: { disabled: true },
+      invalid: { invalid: true, invalidText: 'Invalid time' },
+      warn: { warn: true, warnText: 'Warning message' },
+      'read-only': { readOnly: true },
+    };
+
+    for (const [variant, props] of Object.entries(variants)) {
+      test(variant, async function (this: RenderingTestContext, assert) {
+        const twoSelects = props.selects !== 1;
+        await render(
+          <template>
+            <FluidTimePicker
+              @id="fluid-time-picker-1"
+              @labelText="Time"
+              @disabled={{props.disabled}}
+              @invalid={{props.invalid}}
+              @invalidText={{props.invalidText}}
+              @warn={{props.warn}}
+              @warnText={{props.warnText}}
+              @readOnly={{props.readOnly}}
+              as |FluidTimePickerSelect|
+            >
+              <FluidTimePickerSelect
+                @id="fluid-time-picker-select-1"
+                @labelText="Clock"
+                as |SelectItem|
+              >
+                <SelectItem @value="am" @text="AM" />
+                <SelectItem @value="pm" @text="PM" />
+              </FluidTimePickerSelect>
+              {{#if twoSelects}}
+                <FluidTimePickerSelect
+                  @id="fluid-time-picker-select-2"
+                  @labelText="Timezone"
+                  as |SelectItem|
+                >
+                  <SelectItem @value="EST" @text="EST" />
+                </FluidTimePickerSelect>
+              {{/if}}
+            </FluidTimePicker>
+          </template>,
+        );
+        assertDomParity(
+          assert,
+          fluidTimePickerFixture,
+          variant,
+          this.element.firstElementChild,
+        );
+      });
+    }
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, fluidTimePickerFixture, Object.keys(variants));
+    });
+  });
+
+  module('Fluid skeletons', function () {
+    test('FluidSelectSkeleton', async function (this: RenderingTestContext, assert) {
+      await render(<template><FluidSelectSkeleton /></template>);
+      assertDomParity(
+        assert,
+        fluidSelectSkeletonFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+      assertFullCoverage(assert, fluidSelectSkeletonFixture, ['default']);
+    });
+
+    test('FluidTextAreaSkeleton', async function (this: RenderingTestContext, assert) {
+      await render(<template><FluidTextAreaSkeleton /></template>);
+      assertDomParity(
+        assert,
+        fluidTextAreaSkeletonFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+      assertFullCoverage(assert, fluidTextAreaSkeletonFixture, ['default']);
+    });
+
+    test('FluidNumberInputSkeleton', async function (this: RenderingTestContext, assert) {
+      await render(<template><FluidNumberInputSkeleton /></template>);
+      assertDomParity(
+        assert,
+        fluidNumberInputSkeletonFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+      assertFullCoverage(assert, fluidNumberInputSkeletonFixture, ['default']);
+    });
+
+    test('FluidTimePickerSkeleton', async function (this: RenderingTestContext, assert) {
+      await render(<template><FluidTimePickerSkeleton /></template>);
+      assertDomParity(
+        assert,
+        fluidTimePickerSkeletonFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+      await render(
+        <template><FluidTimePickerSkeleton @isOnlyTwo={{true}} /></template>,
+      );
+      assertDomParity(
+        assert,
+        fluidTimePickerSkeletonFixture,
+        'only-two',
+        this.element.firstElementChild,
+      );
+      assertFullCoverage(assert, fluidTimePickerSkeletonFixture, [
+        'default',
+        'only-two',
+      ]);
+    });
+  });
+
+  module('FluidForm', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidForm>
+            <FluidTextInput @id="fluid-form-text-input" @labelText="Name" />
+          </FluidForm>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidFormFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, fluidFormFixture, ['default']);
     });
   });
 

@@ -16,6 +16,7 @@ import WarningAltFilled from './icons/warning-alt-filled.ts';
 import WarningFilled from './icons/warning-filled.ts';
 import readOnlySelect from '../modifiers/read-only-select.ts';
 import { afterRender } from '../utils/after-render.ts';
+import { FieldMessage, fieldState } from './-private/field.gts';
 import type { WithBoundArgs } from '@glint/template';
 import type {
   FieldValidationArgs,
@@ -68,6 +69,11 @@ export interface SelectSignature {
        * goes back to it after a change `@onChange` doesn't pass back.
        */
       value?: string | number;
+      /**
+       * @internal Set by FluidSelect, as Carbon React's `FormContext`: the
+       * fluid style, with the invalid or warning text inside the field.
+       */
+      isFluid?: boolean;
     };
   Blocks: {
     /**
@@ -109,6 +115,7 @@ const selectedText = (select: HTMLSelectElement) =>
 
 export default class Select extends Component<SelectSignature> {
   @tracked title?: string;
+  @tracked isFocused = false;
 
   // Toggling `@inline` renders a new <select>.
   selectElement?: HTMLSelectElement;
@@ -126,54 +133,47 @@ export default class Select extends Component<SelectSignature> {
     return this.args.labelText ?? 'Select';
   }
 
-  // As Carbon normalizes them: disabled wins over read-only, and both win
-  // over invalid and warn.
-  get disabled() {
-    return !!this.args.disabled;
-  }
-
-  get readOnly() {
-    return !!this.args.readOnly && !this.args.disabled;
-  }
-
-  get invalid() {
-    return !this.args.readOnly && !this.args.disabled && !!this.args.invalid;
-  }
-
-  get warn() {
-    return (
-      !this.args.readOnly &&
-      !this.args.invalid &&
-      !this.args.disabled &&
-      !!this.args.warn
-    );
-  }
-
-  get invalidId() {
-    return `${this.id}-error-msg`;
-  }
-
-  get warnId() {
-    return `${this.id}-warn-msg`;
-  }
-
-  get helperId() {
-    return `${this.id}-helper-text`;
-  }
-
-  // The invalid or warning text replaces the helper text, except inline,
-  // where it shows in the field's wrapper instead.
+  // The invalid or warning text replaces the helper text, except inline or
+  // fluid: it goes in the field's wrapper, and the helper stays below it.
   get showHelper() {
     return (
       !!this.args.helperText &&
-      (!!this.args.inline || (!this.invalid && !this.warn))
+      (!!this.args.inline ||
+        !!this.args.isFluid ||
+        (!this.field.invalid && !this.field.warn))
     );
   }
 
+  // Fluid, the validation text goes inside the field, under a divider.
+  get isFluid() {
+    return !!this.args.isFluid && !this.args.inline;
+  }
+
+  get fluidClasses() {
+    if (!this.isFluid) return undefined;
+    return [
+      this.field.invalid && 'cds--select--fluid--invalid',
+      this.isFocused && 'cds--select--fluid--focus',
+    ]
+      .filter(Boolean)
+      .join(' ');
+  }
+
+  get field() {
+    return fieldState(this.id, {
+      disabled: this.args.disabled,
+      readOnly: this.args.readOnly,
+      invalid: this.args.invalid,
+      warn: this.args.warn,
+    });
+  }
+
   get describedBy() {
-    if (this.invalid) return this.invalidId;
-    if (this.warn) return this.warnId;
-    if (!this.args.inline && this.args.helperText) return this.helperId;
+    if (this.field.invalid) return this.field.invalidId;
+    if (this.field.warn) return this.field.warnId;
+    if (!this.args.inline && !this.args.isFluid && this.args.helperText) {
+      return this.field.helperId;
+    }
     return undefined;
   }
 
@@ -218,6 +218,10 @@ export default class Select extends Component<SelectSignature> {
     });
   };
 
+  handleFocus = (event: FocusEvent) => {
+    this.isFocused = event.type === 'focusin';
+  };
+
   handleChange = (event: Event) => {
     const select = event.currentTarget as HTMLSelectElement;
     this.args.onChange?.(event as Event & { target: HTMLSelectElement });
@@ -230,10 +234,11 @@ export default class Select extends Component<SelectSignature> {
       <div
         class="cds--select
           {{if @inline 'cds--select--inline'}}
-          {{if this.invalid 'cds--select--invalid'}}
-          {{if this.disabled 'cds--select--disabled'}}
-          {{if this.readOnly 'cds--select--readonly'}}
-          {{if this.warn 'cds--select--warning'}}
+          {{if this.field.invalid 'cds--select--invalid'}}
+          {{if this.field.disabled 'cds--select--disabled'}}
+          {{if this.field.readOnly 'cds--select--readonly'}}
+          {{if this.field.warn 'cds--select--warning'}}
+          {{this.fluidClasses}}
           {{if (has-block 'decorator') 'cds--select--decorator'}}
           {{this.sizeClasses}}"
       >
@@ -242,8 +247,8 @@ export default class Select extends Component<SelectSignature> {
             for={{this.id}}
             class="cds--label
               {{if @hideLabel 'cds--visually-hidden'}}
-              {{if this.disabled 'cds--label--disabled'}}
-              {{if this.readOnly 'cds--label--readonly'}}"
+              {{if this.field.disabled 'cds--label--disabled'}}
+              {{if this.field.readOnly 'cds--label--readonly'}}"
             dir="auto"
           >{{this.labelText}}</label>
         {{/unless}}
@@ -252,31 +257,33 @@ export default class Select extends Component<SelectSignature> {
           <InlineWrapper class="cds--select-input--inline__wrapper">
             <div
               class="cds--select-input__wrapper"
-              data-invalid={{if this.invalid "true"}}
-              {{readOnlySelect this.readOnly}}
+              data-invalid={{if this.field.invalid "true"}}
+              {{readOnlySelect this.field.readOnly}}
+              {{on "focusin" this.handleFocus}}
+              {{on "focusout" this.handleFocus}}
             >
               {{! The title goes first, so a title attribute replaces it. }}
               <select
                 title={{this.title}}
-                disabled={{this.disabled}}
+                disabled={{this.field.disabled}}
                 aria-describedby={{this.describedBy}}
                 ...attributes
                 id={{this.id}}
                 class="cds--select-input"
-                aria-invalid={{if this.invalid "true"}}
-                aria-readonly={{if this.readOnly "true"}}
+                aria-invalid={{if this.field.invalid "true"}}
+                aria-readonly={{if this.field.readOnly "true"}}
                 {{this.syncValue @value}}
                 {{on "change" this.handleChange}}
               >
                 {{~yield (component SelectItem select=this)~}}
               </select>
               <ChevronDown @size="16" @svgClass="cds--select__arrow" />
-              {{#if this.invalid}}
+              {{#if this.field.invalid}}
                 <WarningFilled
                   @size="16"
                   @svgClass="cds--select__invalid-icon"
                 />
-              {{else if this.warn}}
+              {{else if this.field.warn}}
                 <WarningAltFilled
                   @size="16"
                   @svgClass="cds--select__invalid-icon cds--select__invalid-icon--warning"
@@ -289,27 +296,29 @@ export default class Select extends Component<SelectSignature> {
                   </div>
                 {{/unless}}
               {{/if}}
+              {{#if this.isFluid}}
+                <hr class="cds--select__divider" />
+                <FieldMessage
+                  @field={{this.field}}
+                  @invalidText={{@invalidText}}
+                  @warnText={{@warnText}}
+                />
+              {{/if}}
             </div>
-            {{#if this.invalid}}
-              <div
-                class="cds--form-requirement"
-                id={{this.invalidId}}
-                dir="auto"
-              >{{@invalidText}}</div>
-            {{else if this.warn}}
-              <div
-                class="cds--form-requirement"
-                id={{this.warnId}}
-                dir="auto"
-              >{{@warnText}}</div>
-            {{/if}}
+            {{#unless this.isFluid}}
+              <FieldMessage
+                @field={{this.field}}
+                @invalidText={{@invalidText}}
+                @warnText={{@warnText}}
+              />
+            {{/unless}}
           </InlineWrapper>
         {{/let}}
         {{#if this.showHelper}}
           <div
-            id={{this.helperId}}
+            id={{this.field.helperId}}
             class="cds--form__helper-text
-              {{if this.disabled 'cds--form__helper-text--disabled'}}"
+              {{if this.field.disabled 'cds--form__helper-text--disabled'}}"
             dir="auto"
           >{{@helperText}}</div>
         {{/if}}

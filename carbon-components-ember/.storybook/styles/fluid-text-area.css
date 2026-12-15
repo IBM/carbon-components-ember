@@ -1,0 +1,12 @@
+.fluid-text-area-story__container {
+  position: relative;
+  width: 300px;
+}
+
+/* Over the label's end, as in Carbon React's story. */
+.fluid-text-area-story__toggletip {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: var(--cds-spacing-04);
+  inset-inline-start: calc(6.75rem + var(--cds-spacing-03));
+}

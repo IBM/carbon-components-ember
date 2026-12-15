@@ -390,6 +390,59 @@
       "reason": "As Search's entry for this path: FluidSearch renders Search."
     }
   ],
+  "FluidSelect": [
+    {
+      "path": "div > div[0] > div[1] > select[0].attributes.aria-describedby",
+      "variant": "warn",
+      "reason": "As Select's entry for this path: FluidSelect renders Select."
+    }
+  ],
+  "FluidTextArea": [
+    {
+      "path": "div > div[1] > textarea[0].attributes.placeholder",
+      "reason": "As TextArea's entry for this path: FluidTextArea renders TextArea."
+    },
+    {
+      "path": "div > div[1] > textarea[0].style.width",
+      "reason": "As TextArea's entry for this path: FluidTextArea renders TextArea."
+    },
+    {
+      "path": "div > div[1] > textarea[0].attributes.data-invalid",
+      "variant": "invalid",
+      "reason": "As TextArea's entry for `textarea[1]`: FluidTextArea renders TextArea, with no icon before the `<textarea>` while fluid."
+    }
+  ],
+  "FluidNumberInput": [
+    {
+      "path": "div > div[0] > div[1] > input[0].attributes.pattern",
+      "reason": "As NumberInput's entry for this path: FluidNumberInput renders NumberInput."
+    },
+    {
+      "path": "div > div[0] > div[1] > input[0].attributes.inputmode",
+      "reason": "As NumberInput's entry for this path: FluidNumberInput renders NumberInput."
+    },
+    {
+      "path": "div > div[0] > div[1] > input[0].attributes.value",
+      "reason": "As NumberInput's entry for this path: FluidNumberInput renders NumberInput."
+    }
+  ],
+  "FluidPasswordInput": [
+    {
+      "path": "div > div[1] > div[0] > span[2]",
+      "variant": "default",
+      "reason": "As FluidTextInput's `password` entry for this path: the show/hide-password Tooltip's internals."
+    },
+    {
+      "path": "div > div[1] > div[0] > span[3]",
+      "variant": ["invalid", "warn"],
+      "reason": "As FluidTextInput's `password-invalid` entry for this path: the show/hide-password Tooltip's internals, after the invalid or warning icon."
+    },
+    {
+      "path": "div > div[1] > div[0] > input[1].attributes.aria-describedby",
+      "variant": "invalid",
+      "reason": "As FluidTextInput's `password-invalid` entry for this path: a deliberate a11y divergence."
+    }
+  ],
   "FileUploaderDropContainer": [
     {
       "path": "div > input[2].attributes.accept",
