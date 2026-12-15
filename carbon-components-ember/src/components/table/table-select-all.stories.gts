@@ -19,7 +19,7 @@ import TableSelectRow from './table-select-row.gts';
 const meta = preview.meta({
   title: 'Components/Table/TableSelectAll',
   component: TableSelectAll,
-  args: { onSelect: spy() },
+  args: { id: 'select-all', name: 'select-all', onSelect: spy() },
   parameters: {
     docs: {
       description: {
@@ -62,8 +62,8 @@ const meta = preview.meta({
         <TableHead>
           <TableRow>
             <TableSelectAll
-              @id="select-all"
-              @name="select-all"
+              @id={{args.id}}
+              @name={{args.name}}
               @checked={{(all)}}
               @indeterminate={{(some)}}
               @onSelect={{toggleAll}}
