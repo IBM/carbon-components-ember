@@ -214,7 +214,6 @@
     "missing": [
       "inputType",
       "onInputKeyUp",
-      "translateWithId",
       "unstable_ariaLabelInputUpper",
       "unstable_nameUpper",
       "unstable_valueUpper"

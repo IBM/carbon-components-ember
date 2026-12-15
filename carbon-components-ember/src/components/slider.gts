@@ -16,6 +16,15 @@ import type {
 
 export type HandlePosition = 'lower' | 'upper';
 
+/** The messages of a Slider, as Carbon React's. */
+export type SliderTranslationId = 'carbon.slider.auto-correct-announcement';
+
+const defaultTranslateWithId = (
+  _id: SliderTranslationId,
+  { correctedValue = '' }: { correctedValue?: string } = {},
+) =>
+  `The inputted value "${correctedValue}" was corrected to the nearest allowed digit.`;
+
 export interface SliderSignature {
   Args: FieldValidationArgs &
     Pick<FieldHelperArgs, 'readOnly'> &
@@ -46,6 +55,14 @@ export interface SliderSignature {
       required?: boolean;
       step?: number;
       stepMultiplier?: number;
+      /**
+       * Returns the text for each message: what it says when it corrects a
+       * value typed in its input.
+       */
+      translateWithId?: (
+        id: SliderTranslationId,
+        args?: { correctedValue?: string },
+      ) => string;
       value: number;
       valueUpper?: number;
     };
@@ -56,6 +73,9 @@ export default class Slider extends Component<SliderSignature> {
   @tracked activeHandle: HandlePosition = 'lower';
   @tracked editingLower: string | null = null;
   @tracked editingUpper: string | null = null;
+  // A value typed in an input that it corrected, and with two handles, which.
+  @tracked correctedValue: string | null = null;
+  @tracked correctedPosition: HandlePosition | null = null;
 
   trackElement?: HTMLElement;
   lowerThumbElement?: HTMLElement;
@@ -288,6 +308,7 @@ export default class Slider extends Component<SliderSignature> {
     if (typeof clientX === 'undefined') return;
     const value = this.roundToStep(this.calcValueFromClientX(clientX));
     this.updateValueForHandle(this.activeHandle, value);
+    this.clearCorrection();
   };
 
   onDragStop = () => {
@@ -298,6 +319,18 @@ export default class Slider extends Component<SliderSignature> {
       valueUpper: this.args.valueUpper,
     });
   };
+
+  get correctionMessage() {
+    return (this.args.translateWithId ?? defaultTranslateWithId)(
+      'carbon.slider.auto-correct-announcement',
+      { correctedValue: this.correctedValue ?? '' },
+    );
+  }
+
+  clearCorrection() {
+    this.correctedValue = null;
+    this.correctedPosition = null;
+  }
 
   onKeyDown = (event: KeyboardEvent) => {
     if (this.args.disabled || this.args.readOnly) return;
@@ -325,6 +358,7 @@ export default class Slider extends Component<SliderSignature> {
         : this.args.value;
     const newValue = this.clampValue(this.roundToStep(current + delta));
     this.updateValueForHandle(handle, newValue);
+    this.clearCorrection();
   };
 
   onLowerFocus = () => {
@@ -349,6 +383,7 @@ export default class Slider extends Component<SliderSignature> {
     if (this.isValidForHandle(handle, num)) {
       if (handle === 'lower') this.editingLower = null;
       else this.editingUpper = null;
+      this.clearCorrection();
       this.updateValueForHandle(handle, this.roundToStep(num));
     } else {
       if (handle === 'lower') this.editingLower = raw;
@@ -360,6 +395,7 @@ export default class Slider extends Component<SliderSignature> {
     const num = Number.parseFloat(raw);
     if (handle === 'lower') this.editingLower = null;
     else this.editingUpper = null;
+    this.clearCorrection();
 
     if (Number.isNaN(num)) return;
 
@@ -371,6 +407,12 @@ export default class Slider extends Component<SliderSignature> {
       if (handle === 'upper') {
         adjusted = Math.max(adjusted, this.args.value);
       }
+    }
+    // As Carbon React, which says so when the value is out of bounds, not
+    // when it only rounds it to a step.
+    if (adjusted !== num) {
+      this.correctedValue = String(num);
+      this.correctedPosition = this.twoHandles ? handle : null;
     }
     this.updateValueForHandle(handle, this.roundToStep(adjusted));
   }
@@ -424,7 +466,7 @@ export default class Slider extends Component<SliderSignature> {
             @step={{this.step}}
             @readOnly={{this.isReadOnly}}
             @invalid={{@invalid}}
-            @warn={{@warn}}
+            @warn={{or @warn (eq this.correctedPosition "lower")}}
             @hideTextInput={{@hideTextInput}}
             @onChange={{this.onInputChange}}
             @onBlur={{this.onInputBlur}}
@@ -512,7 +554,7 @@ export default class Slider extends Component<SliderSignature> {
           @step={{this.step}}
           @readOnly={{this.isReadOnly}}
           @invalid={{@invalid}}
-          @warn={{@warn}}
+          @warn={{or @warn (eq this.correctedPosition "upper")}}
           @hideTextInput={{@hideTextInput}}
           @onChange={{this.onInputChange}}
           @onBlur={{this.onInputBlur}}
@@ -532,6 +574,15 @@ export default class Slider extends Component<SliderSignature> {
           dir="auto"
         >
           {{~@warnText~}}
+        </div>
+      {{/if}}
+      {{#if this.correctedValue}}
+        <div
+          class="cds--slider__status-msg cds--form-requirement"
+          role="alert"
+          dir="auto"
+        >
+          {{~this.correctionMessage~}}
         </div>
       {{/if}}
     </div>
