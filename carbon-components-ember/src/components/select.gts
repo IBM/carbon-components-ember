@@ -14,6 +14,7 @@ import SelectItem from './select-item.gts';
 import ChevronDown from './icons/chevron-down.ts';
 import WarningAltFilled from './icons/warning-alt-filled.ts';
 import WarningFilled from './icons/warning-filled.ts';
+import readOnlySelect from '../modifiers/read-only-select.ts';
 import { afterRender } from '../utils/after-render.ts';
 import type { WithBoundArgs } from '@glint/template';
 import type {
@@ -224,20 +225,6 @@ export default class Select extends Component<SelectSignature> {
     this.title = selectedText(select);
   };
 
-  // A read-only select takes focus, but doesn't open or change from the
-  // keyboard.
-  handleMouseDown = (event: MouseEvent) => {
-    if (!this.readOnly) return;
-    event.preventDefault();
-    (event.currentTarget as HTMLSelectElement).focus();
-  };
-
-  handleKeyDown = (event: KeyboardEvent) => {
-    if (this.readOnly && ['ArrowDown', 'ArrowUp', ' '].includes(event.key)) {
-      event.preventDefault();
-    }
-  };
-
   <template>
     <div class="cds--form-item {{@className}}">
       <div
@@ -266,6 +253,7 @@ export default class Select extends Component<SelectSignature> {
             <div
               class="cds--select-input__wrapper"
               data-invalid={{if this.invalid "true"}}
+              {{readOnlySelect this.readOnly}}
             >
               {{! The title goes first, so a title attribute replaces it. }}
               <select
@@ -279,9 +267,6 @@ export default class Select extends Component<SelectSignature> {
                 aria-readonly={{if this.readOnly "true"}}
                 {{this.syncValue @value}}
                 {{on "change" this.handleChange}}
-                {{! eslint-disable-next-line ember/template-no-pointer-down-event-binding -- a select opens on mousedown, so a read-only one prevents it there }}
-                {{on "mousedown" this.handleMouseDown}}
-                {{on "keydown" this.handleKeyDown}}
               >
                 {{~yield (component SelectItem select=this)~}}
               </select>

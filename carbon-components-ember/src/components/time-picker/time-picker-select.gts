@@ -11,6 +11,7 @@ import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
 import { modifier } from 'ember-modifier';
 import ChevronDown from '../icons/chevron-down.ts';
+import readOnlySelect from '../../modifiers/read-only-select.ts';
 
 import type TimePicker from '../time-picker.gts';
 
@@ -105,22 +106,11 @@ export default class TimePickerSelect extends Component<TimePickerSelectSignatur
     if (this.args.value !== undefined) select.value = this.args.value;
   };
 
-  // A read-only select takes focus, but doesn't open or change from the
-  // keyboard.
-  handleMouseDown = (event: MouseEvent) => {
-    if (!this.readOnly) return;
-    event.preventDefault();
-    (event.currentTarget as HTMLSelectElement).focus();
-  };
-
-  handleKeyDown = (event: KeyboardEvent) => {
-    if (this.readOnly && ['ArrowDown', 'ArrowUp', ' '].includes(event.key)) {
-      event.preventDefault();
-    }
-  };
-
   <template>
-    <div class="cds--select cds--time-picker__select {{@className}}">
+    <div
+      class="cds--select cds--time-picker__select {{@className}}"
+      {{readOnlySelect this.readOnly}}
+    >
       <select
         aria-label="open list of options"
         class="cds--select-input"
@@ -130,9 +120,6 @@ export default class TimePickerSelect extends Component<TimePickerSelectSignatur
         ...attributes
         {{this.syncValue this.value}}
         {{on "change" this.handleChange}}
-        {{! eslint-disable-next-line ember/template-no-pointer-down-event-binding -- a select opens on mousedown, so a read-only one prevents it there }}
-        {{on "mousedown" this.handleMouseDown}}
-        {{on "keydown" this.handleKeyDown}}
       >
         {{~yield~}}
       </select>

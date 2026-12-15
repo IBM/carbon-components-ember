@@ -417,6 +417,48 @@ module('Integration | Component | Select', function (hooks) {
       assert.false(prevented(keyDown('ArrowDown')));
     });
 
+    test('a read-only select keeps its option, whatever changes it, and fires no change', async function (assert) {
+      const onChange = valueSpy();
+      const heard = spy<string>();
+      const hear = (event: Event) => heard.call(event.type);
+
+      await render(
+        <template>
+          <Select
+            @id="select"
+            @readOnly={{true}}
+            @defaultValue="option-1"
+            @onChange={{onChange.call}}
+            {{on "input" hear}}
+            {{on "change" hear}}
+            as |SelectItem|
+          >
+            <SelectItem @text="Option 1" @value="option-1" />
+            <SelectItem @text="Option 2" @value="option-2" />
+            <SelectItem @text="Option 3" @value="option-3" />
+          </Select>
+        </template>,
+      );
+
+      // Picked, as from a touch screen's list: focused, then changed.
+      await select(SELECT, 'option-3');
+      assert.dom(SELECT).hasValue('option-1');
+      assert.dom(SELECT).hasAttribute('title', 'Option 1');
+
+      // Changed by a key, as type-ahead does: it goes back to the option it
+      // had as the key went down.
+      const element = find(SELECT) as HTMLSelectElement;
+      element.value = 'option-2';
+      element.dispatchEvent(keyDown('o'));
+      element.value = 'option-3';
+      element.dispatchEvent(new Event('input', { bubbles: true }));
+      element.dispatchEvent(new Event('change', { bubbles: true }));
+      assert.dom(SELECT).hasValue('option-2');
+
+      assert.deepEqual(onChange.calls, []);
+      assert.deepEqual(heard.calls, []);
+    });
+
     test('should respect @size', async function (assert) {
       await render(<template><Select @id="select" @size="sm" /></template>);
 

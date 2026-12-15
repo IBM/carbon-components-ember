@@ -183,10 +183,14 @@ module('Integration | Component | TimePicker', (hooks) => {
   });
 
   test('the TimePickerSelect it yields is read-only unless disabled, and keeps its value', async function (assert) {
+    const changes: string[] = [];
+    const onChange = (event: Event & { target: HTMLSelectElement }) =>
+      void changes.push(event.target.value);
+
     await render(
       <template>
         <TimePicker @labelText="Select a time" @readOnly={{true}} as |Select|>
-          <Select @id="read-only">
+          <Select @id="read-only" @onChange={{onChange}}>
             <option value="AM">AM</option>
             <option value="PM">PM</option>
           </Select>
@@ -220,6 +224,11 @@ module('Integration | Component | TimePicker', (hooks) => {
       ),
     );
     assert.dom('#read-only').isFocused();
+
+    // Changed another way, such as type-ahead, it goes back.
+    await select('#read-only', 'PM');
+    assert.dom('#read-only').hasValue('AM');
+    assert.deepEqual(changes, []);
   });
 
   test('TimePickerSelect should call onChange with the change event when a new option is selected', async function (assert) {
