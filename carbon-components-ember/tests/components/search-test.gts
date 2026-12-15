@@ -77,6 +77,35 @@ module('Integration | Component | Search', (hooks) => {
     assert.dom('.cds--search').hasClass('cds--search--sm');
   });
 
+  test("keeps Carbon's border, with the table toolbar's classes only when @expandable is set", async function (assert) {
+    const expandable = tracked<boolean | undefined>(undefined);
+    await render(
+      <template>
+        <Search @labelText="Search" @expandable={{expandable.value}} />
+      </template>,
+    );
+
+    assert
+      .dom('.cds--search')
+      .doesNotHaveClass('cds--toolbar-search-container-persistent')
+      .doesNotHaveClass('cds--toolbar-search-container-expandable');
+    assert
+      .dom('.cds--search-input')
+      .hasStyle({ borderBottomWidth: '1px', borderBottomStyle: 'solid' });
+
+    expandable.value = false;
+    await settled();
+    assert
+      .dom('.cds--search')
+      .hasClass('cds--toolbar-search-container-persistent');
+
+    expandable.value = true;
+    await settled();
+    assert
+      .dom('.cds--search')
+      .hasClass('cds--toolbar-search-container-expandable');
+  });
+
   test('calls onChange with the input event, as Carbon React does', async function (assert) {
     let received: (Event & { target: HTMLInputElement }) | undefined;
     const onChange = (event: Event & { target: HTMLInputElement }) => {

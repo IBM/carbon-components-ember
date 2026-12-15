@@ -354,10 +354,6 @@
   ],
   "Search": [
     {
-      "path": "div.classes[cds--toolbar-search-container-persistent]",
-      "reason": "Ember-only class (search.gts always renders either `--expandable` or `--persistent` depending on `@expandable`) with no counterpart in @carbon/react's plain `Search` - that behavior belongs entirely to a separate upstream component, `ExpandableSearch`, not exercised by this fixture. Applies to every variant."
-    },
-    {
       "path": "div.attributes.data-search",
       "reason": "Ember-only marker attribute (see search.gts's `data-search`) with no React counterpart - used internally, not part of the rendered-markup contract this harness checks. Applies to every variant."
     },
@@ -933,10 +929,6 @@
     }
   ],
   "TableToolbarSearch": [
-    {
-      "path": "div.classes[cds--toolbar-search-container-persistent]",
-      "reason": "Ember-only class (search.gts always renders either `--expandable` or `--persistent` depending on `@expandable`) with no counterpart in @carbon/react's plain `Search` - that behavior belongs entirely to a separate upstream component, `ExpandableSearch`, not exercised by this fixture. Applies to every variant."
-    },
     {
       "path": "div.attributes.data-search",
       "reason": "Ember-only marker attribute (see search.gts's `data-search`) with no React counterpart - used internally, not part of the rendered-markup contract this harness checks. Applies to every variant."
