@@ -6,12 +6,15 @@
  */
 
 import Component from '@glimmer/component';
-import type Owner from '@ember/owner';
 import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
 import { concat } from '@ember/helper';
 import WarningFilled from './icons/warning-filled.ts';
 import WarningAltFilled from './icons/warning-alt-filled.ts';
+import TimePickerSelect from './time-picker/time-picker-select.gts';
+
+import type Owner from '@ember/owner';
+import type { WithBoundArgs } from '@glint/template';
 import type {
   FieldValidationArgs,
   FieldHelperArgs,
@@ -103,9 +106,13 @@ export interface TimePickerSignature {
   Element: HTMLInputElement;
   Blocks: {
     /**
-     * Pass in `TimePickerSelect` components to render next to the `<input>`
+     * Render `TimePickerSelect`s next to the `<input>` with the one it yields.
+     * As in Carbon React, it takes the picker's `@disabled` unless given its
+     * own, and is read-only while the picker is, unless it's disabled.
      */
-    default: [];
+    default: [
+      TimePickerSelect: WithBoundArgs<typeof TimePickerSelect, 'picker'>,
+    ];
   };
 }
 
@@ -228,7 +235,7 @@ export default class TimePicker extends Component<TimePickerSignature> {
             </div>
           {{/if}}
         </div>
-        {{~yield~}}
+        {{~yield (component TimePickerSelect picker=this)~}}
       </div>
       {{#if this.isInvalid}}
         <div class="cds--form-requirement">{{@invalidText}}</div>

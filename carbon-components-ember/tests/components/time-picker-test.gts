@@ -1,6 +1,13 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { render, fillIn, click, select, settled } from '@ember/test-helpers';
+import {
+  render,
+  fillIn,
+  find,
+  click,
+  select,
+  settled,
+} from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
 import TimePicker from '#src/components/time-picker.gts';
 import TimePickerSelect from '#src/components/time-picker/time-picker-select.gts';
@@ -153,6 +160,66 @@ module('Integration | Component | TimePicker', (hooks) => {
     assert.dom('.cds--time-picker__select').exists();
     assert.dom('select#time-picker-select-1').exists();
     assert.dom('select#time-picker-select-1 option').exists({ count: 2 });
+  });
+
+  test('the TimePickerSelect it yields takes its disabled state, unless given its own', async function (assert) {
+    await render(
+      <template>
+        <TimePicker @labelText="Select a time" @disabled={{true}} as |Select|>
+          <Select @id="inherits"><option value="AM">AM</option></Select>
+          <Select @id="own" @disabled={{false}}>
+            <option value="AM">AM</option>
+          </Select>
+          <Select @id="undefined" @disabled={{undefined}}>
+            <option value="AM">AM</option>
+          </Select>
+        </TimePicker>
+      </template>,
+    );
+
+    assert.dom('#inherits').isDisabled();
+    assert.dom('#own').isNotDisabled();
+    assert.dom('#undefined').isDisabled();
+  });
+
+  test('the TimePickerSelect it yields is read-only unless disabled, and keeps its value', async function (assert) {
+    await render(
+      <template>
+        <TimePicker @labelText="Select a time" @readOnly={{true}} as |Select|>
+          <Select @id="read-only">
+            <option value="AM">AM</option>
+            <option value="PM">PM</option>
+          </Select>
+          <Select @id="disabled" @disabled={{true}}>
+            <option value="AM">AM</option>
+          </Select>
+          <Select @id="opts-out" @readOnly={{false}}>
+            <option value="AM">AM</option>
+          </Select>
+        </TimePicker>
+      </template>,
+    );
+
+    assert.dom('#read-only').hasAria('readonly', 'true');
+    assert.dom('#disabled').doesNotHaveAria('readonly');
+    assert.dom('#opts-out').hasAria('readonly', 'true');
+
+    const prevented = (event: Event) => {
+      find('#read-only')!.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    const keyDown = (key: string) =>
+      new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+    assert.true(prevented(keyDown('ArrowDown')));
+    assert.true(prevented(keyDown('ArrowUp')));
+    assert.true(prevented(keyDown(' ')));
+    assert.false(prevented(keyDown('Tab')));
+    assert.true(
+      prevented(
+        new MouseEvent('mousedown', { bubbles: true, cancelable: true }),
+      ),
+    );
+    assert.dom('#read-only').isFocused();
   });
 
   test('TimePickerSelect should call onChange with the change event when a new option is selected', async function (assert) {

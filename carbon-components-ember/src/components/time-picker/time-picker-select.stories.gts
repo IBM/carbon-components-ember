@@ -15,22 +15,24 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          'A compact native `<select>` rendered next to the `TimePicker` field, e.g. for AM/PM or a time zone. Pass it, filled with `<option>`s, as the `TimePicker` block, and name it with `aria-label` (it defaults to "open list of options"). Pass `@defaultValue` for an uncontrolled select, or `@value` with `@onChange` to control it.',
+          'A compact native `<select>` rendered next to the `TimePicker` field, e.g. for AM/PM or a time zone. Render it, filled with `<option>`s, with the one `TimePicker` yields (`<TimePicker as |TimePickerSelect|>`), which takes the picker\'s `@disabled` and `@readOnly`, and name it with `aria-label` (it defaults to "open list of options"). Pass `@defaultValue` for an uncontrolled select, or `@value` with `@onChange` to control it.',
       },
     },
   },
   args: {
     defaultValue: 'PM',
     disabled: false,
+    readOnly: false,
     onChange: fn(),
   },
   render: (args) => <template>
-    <TimePicker @labelText="Select a time">
+    <TimePicker @labelText="Select a time" as |TimePickerSelect|>
       <TimePickerSelect
         @id={{args.id}}
         @defaultValue={{args.defaultValue}}
         @value={{args.value}}
         @disabled={{args.disabled}}
+        @readOnly={{args.readOnly}}
         @onChange={{args.onChange}}
         aria-label="Period"
       >

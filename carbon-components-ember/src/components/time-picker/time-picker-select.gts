@@ -12,6 +12,8 @@ import { guidFor } from '@ember/object/internals';
 import { modifier } from 'ember-modifier';
 import ChevronDown from '../icons/chevron-down.ts';
 
+import type TimePicker from '../time-picker.gts';
+
 export interface TimePickerSelectSignature {
   Args: {
     /**
@@ -28,6 +30,11 @@ export interface TimePickerSelectSignature {
      */
     disabled?: boolean;
     /**
+     * Specify whether the `<select>` is read-only. One a read-only
+     * `TimePicker` yields always is, unless it's disabled.
+     */
+    readOnly?: boolean;
+    /**
      * Specify the value of the `<select>`
      */
     value?: string;
@@ -40,6 +47,8 @@ export interface TimePickerSelectSignature {
      * `onChange`; the value is `event.target.value`.
      */
     onChange?: (event: Event & { target: HTMLSelectElement }) => void;
+    /** Bound by the `TimePicker` that yields this select. */
+    picker?: TimePicker;
   };
   Element: HTMLSelectElement;
   Blocks: {
@@ -68,6 +77,18 @@ export default class TimePickerSelect extends Component<TimePickerSelectSignatur
     return this.args.value ?? this.internalValue;
   }
 
+  // As Carbon React's TimePicker passes them to its selects.
+  get disabled() {
+    return this.args.disabled ?? this.args.picker?.args.disabled;
+  }
+
+  get readOnly() {
+    return (
+      !!(this.args.readOnly || this.args.picker?.args.readOnly) &&
+      !this.disabled
+    );
+  }
+
   // Glimmer sets a <select>'s value before its options render, so a value
   // attribute would select nothing. Select it once they're in.
   syncValue = modifier(
@@ -84,16 +105,34 @@ export default class TimePickerSelect extends Component<TimePickerSelectSignatur
     if (this.args.value !== undefined) select.value = this.args.value;
   };
 
+  // A read-only select takes focus, but doesn't open or change from the
+  // keyboard.
+  handleMouseDown = (event: MouseEvent) => {
+    if (!this.readOnly) return;
+    event.preventDefault();
+    (event.currentTarget as HTMLSelectElement).focus();
+  };
+
+  handleKeyDown = (event: KeyboardEvent) => {
+    if (this.readOnly && ['ArrowDown', 'ArrowUp', ' '].includes(event.key)) {
+      event.preventDefault();
+    }
+  };
+
   <template>
     <div class="cds--select cds--time-picker__select {{@className}}">
       <select
         aria-label="open list of options"
         class="cds--select-input"
         id={{this.id}}
-        disabled={{@disabled}}
+        disabled={{this.disabled}}
+        aria-readonly={{if this.readOnly "true"}}
         ...attributes
         {{this.syncValue this.value}}
         {{on "change" this.handleChange}}
+        {{! eslint-disable-next-line ember/template-no-pointer-down-event-binding -- a select opens on mousedown, so a read-only one prevents it there }}
+        {{on "mousedown" this.handleMouseDown}}
+        {{on "keydown" this.handleKeyDown}}
       >
         {{~yield~}}
       </select>
