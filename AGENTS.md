@@ -353,7 +353,7 @@ Adding a component, or aligning one with Carbon React? Follow [.claude/skills/im
 
 ## Issues, Pull Requests and the Roadmap
 
-Every PR gets one release label (release-plan needs it), `Closes #N` and a roadmap item; work before the stable release also gets the `Stable` milestone. Issues go under their epic, with "blocked by" links for order. Follow [.claude/skills/track-work/SKILL.md](.claude/skills/track-work/SKILL.md).
+Every PR gets one release label (release-plan needs it), `Closes #N` and a roadmap item. The `Stable` milestone holds what the stable release waits for, so internal tooling that can ship after it gets none. Issues go under their epic, with "blocked by" links for order. Follow [.claude/skills/track-work/SKILL.md](.claude/skills/track-work/SKILL.md).
 
 ## Guidelines for Updating This Document
 
