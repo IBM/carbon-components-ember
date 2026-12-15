@@ -1208,6 +1208,17 @@ const search = (name, props) => ({
     React.createElement(Carbon.Search, { labelText: 'Search label', ...props }),
 });
 
+const fluidSearch = (name, props) => ({
+  name,
+  props,
+  createElement: (React, Carbon) =>
+    React.createElement(Carbon.FluidSearch, {
+      id: 'fluid-search-1',
+      labelText: 'Fluid search label',
+      ...props,
+    }),
+});
+
 // Upstream renders a Fragment of 3 sibling elements (the visible `<button>`,
 // a visually-hidden `<label>`, and a visually-hidden file `<input>`) rather
 // than one wrapping element. Ember's `file-uploader-button.gts` root (per
@@ -3040,6 +3051,25 @@ export const COMPONENTS = [
       search('light', { light: true }),
       search('size-sm', { size: 'sm' }),
       search('size-lg', { size: 'lg' }),
+    ],
+  },
+  {
+    name: 'FluidSearch',
+    variants: [
+      fluidSearch('default', {}),
+      fluidSearch('with-value', { value: 'Search term' }),
+      fluidSearch('disabled', { disabled: true }),
+    ],
+  },
+  {
+    name: 'FluidSearchSkeleton',
+    variants: [
+      {
+        name: 'default',
+        props: {},
+        createElement: (React, Carbon) =>
+          React.createElement(Carbon.FluidSearchSkeleton, {}),
+      },
     ],
   },
   {
