@@ -281,4 +281,47 @@ module('Integration | Component | NumberInput', (hooks) => {
 
     assert.dom('input[type="number"]').hasAttribute('readonly').isDisabled();
   });
+  test('labels the steppers with @translateWithId, and with @iconDescription only when it gives none', async function (assert) {
+    const translate = (id: string) => `t:${id}`;
+    const none = () => '';
+    await render(
+      <template>
+        <div id="translated">
+          <NumberInput @label="Quantity" @translateWithId={{translate}} />
+        </div>
+        <div id="described">
+          <NumberInput
+            @label="Quantity"
+            @iconDescription="Step"
+            @translateWithId={{none}}
+          />
+        </div>
+      </template>,
+    );
+
+    assert
+      .dom('#translated .up-icon')
+      .hasAttribute('aria-label', 't:increment.number')
+      .hasAttribute('title', 't:increment.number');
+    assert
+      .dom('#translated .down-icon')
+      .hasAttribute('aria-label', 't:decrement.number');
+    assert.dom('#described .up-icon').hasAttribute('aria-label', 'Step');
+    assert.dom('#described .down-icon').hasAttribute('aria-label', 'Step');
+  });
+
+  test('labels the steppers as Carbon React does, whatever @iconDescription says', async function (assert) {
+    await render(
+      <template>
+        <NumberInput @label="Quantity" @iconDescription="Step" />
+      </template>,
+    );
+
+    assert
+      .dom('.cds--number__control-btn.up-icon')
+      .hasAttribute('aria-label', 'Increment number');
+    assert
+      .dom('.cds--number__control-btn.down-icon')
+      .hasAttribute('aria-label', 'Decrement number');
+  });
 });
