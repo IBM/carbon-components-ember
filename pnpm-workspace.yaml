@@ -21,9 +21,9 @@ catalogs:
     '@carbon/styles': ^1.121.0
     '@carbon/themes': 11.87.0
     '@carbon/utilities': 0.31.0
-  # TypeScript 7 type-checks through ember-content-mapper; tools that load
-  # TypeScript's JS API (typescript-eslint, the build, ember-tsc's declarations)
-  # stay on 6 until they support 7.
+  # TypeScript 7 type-checks through ember-content-mapper. `typescript` stays on
+  # 6 for typescript-eslint and the build, which load its JS API, and for
+  # ember-tsc's declarations until the mapper emits them.
   typescript:
     typescript: 6.0.3
     typescript-7: npm:typescript@7.1.1-rc
