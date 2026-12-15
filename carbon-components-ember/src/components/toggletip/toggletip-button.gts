@@ -35,7 +35,6 @@ export default class ToggletipButton extends Component<ToggletipButtonSignature>
       aria-label={{this.label}}
       aria-expanded={{if @open "true" "false"}}
       aria-controls={{@id}}
-      aria-describedby={{if @open @id}}
       {{on "click" @toggle}}
       {{@trigger}}
       ...attributes

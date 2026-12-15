@@ -227,6 +227,43 @@ module('Integration | Component | Tag', (hooks) => {
     assert.dom('.cds--tag > .cds--tag__label').hasText('Tag content');
   });
 
+  test('@tabIndex goes on the tooltip trigger while the label is cut off', async function (assert) {
+    const label = tracked(
+      'Tag content with a long text description that goes on',
+    );
+    await render(
+      <template>
+        <Tag @type="red" @tabIndex={{0}}>{{label.value}}</Tag>
+      </template>,
+    );
+    await waitUntil(() => find('.cds--definition--tooltip--tag'));
+
+    assert.dom('.cds--tag').doesNotHaveAttribute('tabindex');
+    assert.dom('.cds--definition-term').hasAttribute('tabindex', '0');
+
+    label.value = 'Tag content';
+    await settled();
+    await waitUntil(() => !find('.cds--definition--tooltip--tag'));
+    assert.dom('.cds--tag').hasAttribute('tabindex', '0');
+  });
+
+  test('@tabIndex stays on a cut-off tag once it links, as its label gets no tooltip', async function (assert) {
+    const href = tracked<string | undefined>(undefined);
+    await render(
+      <template>
+        <Tag @type="red" @tabIndex={{0}} @href={{href.value}}>
+          Tag content with a long text description that goes on
+        </Tag>
+      </template>,
+    );
+    await waitUntil(() => find('.cds--definition--tooltip--tag'));
+
+    href.value = '#tags';
+    await settled();
+    assert.dom('.cds--definition--tooltip--tag').doesNotExist();
+    assert.dom('.cds--tag').hasAttribute('tabindex', '0');
+  });
+
   test('the tooltip shows the block, and follows it while it stays cut off', async function (assert) {
     const label = tracked(
       'Tag content with a long text description that goes on',

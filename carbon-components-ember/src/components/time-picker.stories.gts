@@ -22,7 +22,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          '`TimePicker` renders a text `<input>` for entering a time, optionally paired with one or more `TimePickerSelect` components (e.g. for AM/PM and time zone) rendered next to it, passed as the block.\n\nPass `@defaultValue` for an uncontrolled field, or `@value` with `@onChange` to make the `<input>` fully controlled.',
+          '`TimePicker` renders a text `<input>` for entering a time, optionally paired with one or more `TimePickerSelect` components (e.g. for AM/PM and time zone) rendered next to it: the block yields one that takes `@disabled` and `@readOnly` from the picker.\n\nPass `@defaultValue` for an uncontrolled field, or `@value` with `@onChange` to make the `<input>` fully controlled.',
       },
     },
   },
@@ -52,12 +52,13 @@ const meta = preview.meta({
       @warning={{args.warning}}
       @warningText={{args.warningText}}
       @onChange={{args.onChange}}
+      as |TimePickerSelect|
     >
-      <TimePickerSelect @disabled={{args.disabled}}>
+      <TimePickerSelect>
         <option value="AM">AM</option>
         <option value="PM">PM</option>
       </TimePickerSelect>
-      <TimePickerSelect @disabled={{args.disabled}}>
+      <TimePickerSelect>
         <option value="Time zone 1">Time zone 1</option>
         <option value="Time zone 2">Time zone 2</option>
       </TimePickerSelect>
@@ -177,15 +178,29 @@ export const ReadOnly = meta.story({
       @labelText={{args.labelText}}
       @readOnly={{args.readOnly}}
       @value={{args.value}}
-    />
+      as |TimePickerSelect|
+    >
+      <TimePickerSelect aria-label="Period">
+        <option value="AM">AM</option>
+        <option value="PM">PM</option>
+      </TimePickerSelect>
+    </TimePicker>
   </template>,
 });
 
-ReadOnly.test('cannot be typed into', async ({ canvas, userEvent }) => {
-  const input = canvas.getByRole('textbox', { name: 'Select a time' });
-  await userEvent.type(input, '2');
-  await expect(input).toHaveValue('11:00');
-});
+ReadOnly.test(
+  'cannot be typed into or changed',
+  async ({ canvas, userEvent }) => {
+    const input = canvas.getByRole('textbox', { name: 'Select a time' });
+    await userEvent.type(input, '2');
+    await expect(input).toHaveValue('11:00');
+
+    const select = canvas.getByRole('combobox', { name: 'Period' });
+    select.focus();
+    await userEvent.keyboard('{ArrowDown}');
+    await expect(select).toHaveValue('AM');
+  },
+);
 
 export const HiddenLabel = meta.story({
   args: {
