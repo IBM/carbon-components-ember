@@ -184,13 +184,13 @@ module('Integration | Component | TimePicker', (hooks) => {
 
   test('the TimePickerSelect it yields is read-only unless disabled, and keeps its value', async function (assert) {
     const changes: string[] = [];
-    const onChange = (event: Event & { target: HTMLSelectElement }) =>
-      void changes.push(event.target.value);
+    const onChange = (event: Event) =>
+      void changes.push((event.target as HTMLSelectElement).value);
 
     await render(
       <template>
         <TimePicker @labelText="Select a time" @readOnly={{true}} as |Select|>
-          <Select @id="read-only" @onChange={{onChange}}>
+          <Select @id="read-only" {{on "change" onChange}}>
             <option value="AM">AM</option>
             <option value="PM">PM</option>
           </Select>
