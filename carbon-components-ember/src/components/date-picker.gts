@@ -117,6 +117,11 @@ export interface DatePickerSignature {
      * Called when the calendar dropdown closes.
      */
     onClose?: DatePickerChangeHandler;
+    /**
+     * @internal Set by FluidDatePicker, as Carbon React's `FormContext`: the
+     * calendar gets the fluid style.
+     */
+    isFluid?: boolean;
   };
   Blocks: {
     /**
@@ -233,10 +238,17 @@ function positionCalendarWithinAppendTo(
 // has to re-run on every `onReady`/`onMonthChange`/`onYearChange`/
 // `onValueUpdate`, since paging the calendar creates new day nodes that
 // never picked up the `cds--` classes otherwise.
-function addCarbonCalendarClasses(instance: FlatpickrInstance) {
+function addCarbonCalendarClasses(
+  instance: FlatpickrInstance,
+  isFluid: boolean,
+) {
   const { calendarContainer, days } = instance;
   if (!calendarContainer || !days) return;
   calendarContainer.classList.add('cds--date-picker__calendar');
+  calendarContainer.classList.toggle(
+    'cds--date-picker__calendar--fluid',
+    isFluid,
+  );
   calendarContainer
     .querySelector('.flatpickr-month')
     ?.classList.add('cds--date-picker__month');
@@ -322,6 +334,10 @@ export default class DatePicker extends Component<DatePickerSignature> {
     return this.args.closeOnSelect ?? true;
   }
 
+  get isFluid() {
+    return !!this.args.isFluid;
+  }
+
   get readOnly() {
     return !!this.args.readOnly;
   }
@@ -383,6 +399,7 @@ export default class DatePicker extends Component<DatePickerSignature> {
         nextMonthAriaLabel: string;
         prevMonthAriaLabel: string;
         appendTo?: HTMLElement;
+        isFluid: boolean;
       };
     };
   }>(
@@ -400,6 +417,7 @@ export default class DatePicker extends Component<DatePickerSignature> {
         nextMonthAriaLabel,
         prevMonthAriaLabel,
         appendTo,
+        isFluid,
       },
     ) => {
       const inputs = element.querySelectorAll<HTMLInputElement>(
@@ -447,7 +465,7 @@ export default class DatePicker extends Component<DatePickerSignature> {
       // `readonly` off both inputs when it starts, and a rebuild's
       // `destroy()` takes it off the first, so set it again each time.
       const onHook = (instance: FlatpickrInstance) => {
-        addCarbonCalendarClasses(instance);
+        addCarbonCalendarClasses(instance, isFluid);
         for (const input of [start, end]) {
           if (input) input.readOnly = readOnly && !input.disabled;
         }
@@ -581,6 +599,7 @@ export default class DatePicker extends Component<DatePickerSignature> {
           nextMonthAriaLabel=this.nextMonthAriaLabel
           prevMonthAriaLabel=this.prevMonthAriaLabel
           appendTo=@appendTo
+          isFluid=this.isFluid
         }}
         {{this.syncValue @value}}
         {{(if this.hasCalendar closeOnOutsideClick)

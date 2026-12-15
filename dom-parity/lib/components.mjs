@@ -1361,6 +1361,57 @@ const fluidListBoxVariants = (factory, selection) => [
   }),
 ];
 
+// Carbon React's FluidDatePicker story spreads the same props onto the picker
+// and its inputs; a `range` picker has two inputs, a `simple` or `single` one.
+// The picker's `invalidText` and `warnText` only land on its wrapper <div> as
+// unknown attributes, so the fixtures give the texts to the inputs.
+const fluidDatePicker = (name, datePickerType, props) => ({
+  name,
+  props: { datePickerType, ...props },
+  createElement: (React, Carbon) => {
+    const { readOnly, invalid, invalidText, warn, warnText, ...inputProps } =
+      props;
+    const shared = { readOnly, invalid, invalidText, warn, warnText };
+    const input = (id, labelText) =>
+      React.createElement(Carbon.FluidDatePickerInput, {
+        id,
+        labelText,
+        placeholder: 'mm/dd/yyyy',
+        ...shared,
+        ...inputProps,
+      });
+    return React.createElement(
+      Carbon.FluidDatePicker,
+      { datePickerType, readOnly, invalid, warn },
+      datePickerType === 'range'
+        ? [
+            input('fluid-date-picker-start', 'Start date'),
+            input('fluid-date-picker-end', 'End date'),
+          ]
+        : input('fluid-date-picker-1', 'Fluid date picker label'),
+    );
+  },
+});
+
+const fluidDatePickerInput = (name, props) => ({
+  name,
+  props,
+  createElement: (React, Carbon) =>
+    React.createElement(Carbon.FluidDatePickerInput, {
+      id: 'fluid-date-picker-input-1',
+      labelText: 'Fluid date picker input label',
+      placeholder: 'mm/dd/yyyy',
+      ...props,
+    }),
+});
+
+const fluidDatePickerSkeleton = (name, props) => ({
+  name,
+  props,
+  createElement: (React, Carbon) =>
+    React.createElement(Carbon.FluidDatePickerSkeleton, props),
+});
+
 // Upstream renders a Fragment of 3 sibling elements (the visible `<button>`,
 // a visually-hidden `<label>`, and a visually-hidden file `<input>`) rather
 // than one wrapping element. Ember's `file-uploader-button.gts` root (per
@@ -3369,6 +3420,66 @@ export const COMPONENTS = [
         createElement: (React, Carbon) =>
           React.createElement(Carbon.FluidMultiSelectSkeleton, {}),
       },
+    ],
+  },
+  {
+    name: 'FluidDatePicker',
+    variants: [
+      fluidDatePicker('simple', 'simple', {}),
+      fluidDatePicker('single', 'single', {}),
+      fluidDatePicker('range', 'range', {}),
+      fluidDatePicker('simple-invalid', 'simple', {
+        invalid: true,
+        invalidText: 'Invalid date',
+      }),
+      fluidDatePicker('single-invalid', 'single', {
+        invalid: true,
+        invalidText: 'Invalid date',
+      }),
+      fluidDatePicker('single-warn', 'single', {
+        warn: true,
+        warnText: 'Warning message',
+      }),
+      fluidDatePicker('single-disabled', 'single', { disabled: true }),
+      fluidDatePicker('single-read-only', 'single', { readOnly: true }),
+      fluidDatePicker('single-read-only-invalid', 'single', {
+        readOnly: true,
+        invalid: true,
+        invalidText: 'Invalid date',
+      }),
+      fluidDatePicker('single-disabled-invalid', 'single', {
+        disabled: true,
+        invalid: true,
+        invalidText: 'Invalid date',
+      }),
+      fluidDatePicker('range-invalid', 'range', {
+        invalid: true,
+        invalidText: 'Invalid date',
+      }),
+      fluidDatePicker('range-warn', 'range', {
+        warn: true,
+        warnText: 'Warning message',
+      }),
+    ],
+  },
+  {
+    name: 'FluidDatePickerInput',
+    variants: [
+      fluidDatePickerInput('default', {}),
+      fluidDatePickerInput('invalid', {
+        invalid: true,
+        invalidText: 'Invalid date',
+      }),
+      fluidDatePickerInput('warn', { warn: true, warnText: 'Warning message' }),
+      fluidDatePickerInput('disabled', { disabled: true }),
+    ],
+  },
+  {
+    name: 'FluidDatePickerSkeleton',
+    variants: [
+      fluidDatePickerSkeleton('default', {}),
+      fluidDatePickerSkeleton('simple', { datePickerType: 'simple' }),
+      fluidDatePickerSkeleton('range', { datePickerType: 'range' }),
     ],
   },
   {

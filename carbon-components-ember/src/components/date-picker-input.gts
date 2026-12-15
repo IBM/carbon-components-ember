@@ -8,11 +8,15 @@
 import Component from '@glimmer/component';
 import { guidFor } from '@ember/object/internals';
 import { concat } from '@ember/helper';
+import { service } from '@ember/service';
 import Calendar from './icons/calendar.ts';
 import WarningFilled from './icons/warning-filled.ts';
 import WarningAltFilled from './icons/warning-alt-filled.ts';
 import AILabel from './ai-label.gts';
+import { fieldState } from './-private/field.gts';
+
 import type { WithBoundArgs } from '@glint/template';
+import type FeatureFlagsService from '../services/feature-flags.ts';
 import type {
   FieldValidationArgs,
   FieldHelperArgs,
@@ -53,8 +57,8 @@ export interface DatePickerInputSignature {
        */
       size?: 'sm' | 'md' | 'lg';
       /**
-       * Set by the parent `DatePicker` (`simple` renders no calendar icon
-       * unless `@invalid`/`@warn` is set).
+       * Set by the parent `DatePicker`. A `simple` picker renders no calendar
+       * icon unless it's fluid, invalid or warning.
        */
       datePickerType?: 'simple' | 'single' | 'range';
       /**
@@ -67,6 +71,12 @@ export interface DatePickerInputSignature {
        * this is for consumers that want the raw text as the user types it.
        */
       onChange?: (event: Event) => void;
+      /**
+       * @internal Set by FluidDatePickerInput, as Carbon React's
+       * `FormContext`: the fluid style, with a divider above the invalid or
+       * warning text when the `enable-v12-release` flag is on.
+       */
+      isFluid?: boolean;
       // Carbon React requires it, unlike the other fields' label.
       labelText: string;
     };
@@ -80,6 +90,8 @@ export interface DatePickerInputSignature {
  * flatpickr; pass `@value` to `DatePicker` instead.
  */
 export default class DatePickerInput extends Component<DatePickerInputSignature> {
+  @service('carbon.feature-flags') declare featureFlags: FeatureFlagsService;
+
   guid = guidFor(this);
 
   get id() {
@@ -98,34 +110,56 @@ export default class DatePickerInput extends Component<DatePickerInputSignature>
     return this.args.size ?? 'md';
   }
 
+  // As Carbon React normalizes them: disabled or read-only clears invalid
+  // and warn.
+  get field() {
+    return fieldState(this.id, {
+      disabled: this.args.disabled,
+      readOnly: this.args.readOnly,
+      invalid: this.args.invalid,
+      warn: this.args.warn,
+    });
+  }
+
   get isInvalid() {
-    return !!this.args.invalid;
+    return this.field.invalid;
   }
 
   get isWarn() {
-    return this.isInvalid ? false : !!this.args.warn;
+    return this.field.warn;
   }
 
   get showCalendarIcon() {
     // A `simple` picker has no calendar, so no calendar icon either, unless
-    // there's an invalid/warn icon to show in its place.
+    // it's fluid or there's an invalid/warn icon to show in its place.
     return (
-      this.args.datePickerType !== 'simple' || this.isInvalid || this.isWarn
+      this.args.datePickerType !== 'simple' ||
+      !!this.args.isFluid ||
+      this.isInvalid ||
+      this.isWarn
     );
   }
 
-  // Disabled/read-only fields always show the plain calendar icon, even when
-  // invalid/warn, matching Carbon React's `DatePickerIcon` precedence.
-  get calendarIconIsInvalid() {
-    return this.isInvalid && !this.args.disabled && !this.args.readOnly;
+  get fluidInvalid() {
+    return !!this.args.isFluid && this.isInvalid;
   }
 
-  get calendarIconIsWarn() {
-    return this.isWarn && !this.args.disabled && !this.args.readOnly;
+  get fluidWarn() {
+    return !!this.args.isFluid && this.isWarn;
+  }
+
+  // As Carbon React, a fluid field's invalid or warning text has a divider
+  // above it with the v12 flag.
+  get showDivider() {
+    return (
+      !!this.args.isFluid &&
+      (this.isInvalid || this.isWarn) &&
+      this.featureFlags.enabled('enable-v12-release')
+    );
   }
 
   get isReadOnly() {
-    return !!this.args.readOnly && !this.args.disabled;
+    return this.field.readOnly;
   }
 
   get descriptionId() {
@@ -143,11 +177,14 @@ export default class DatePickerInput extends Component<DatePickerInputSignature>
   <template>
     <div
       class="cds--date-picker-container
-        {{unless @labelText 'cds--date-picker--nolabel'}}"
+        {{unless @labelText 'cds--date-picker--nolabel'}}
+        {{if this.fluidInvalid 'cds--date-picker--fluid--invalid'}}
+        {{if this.fluidWarn 'cds--date-picker--fluid--warn'}}"
     >
       {{#if @labelText}}
         <label
           for={{this.id}}
+          dir="auto"
           class="cds--label
             {{if @hideLabel 'cds--visually-hidden'}}
             {{if @disabled 'cds--label--disabled'}}
@@ -162,7 +199,6 @@ export default class DatePickerInput extends Component<DatePickerInputSignature>
             (has-block 'decorator')
             'cds--date-picker-input__wrapper--decorator'
           }}"
-        data-invalid={{if this.isInvalid "true"}}
       >
         <span>
           <input
@@ -188,12 +224,12 @@ export default class DatePickerInput extends Component<DatePickerInputSignature>
             </div>
           {{/if}}
           {{#if this.showCalendarIcon}}
-            {{#if this.calendarIconIsInvalid}}
+            {{#if this.isInvalid}}
               <WarningFilled
                 @size="16"
                 @svgClass="cds--date-picker__icon cds--date-picker__icon--invalid"
               />
-            {{else if this.calendarIconIsWarn}}
+            {{else if this.isWarn}}
               <WarningAltFilled
                 @size="16"
                 @svgClass="cds--date-picker__icon cds--date-picker__icon--warn"
@@ -204,21 +240,27 @@ export default class DatePickerInput extends Component<DatePickerInputSignature>
           {{/if}}
         </span>
       </div>
+      {{#if this.showDivider}}
+        <hr class="cds--date-picker__divider" />
+      {{/if}}
       {{#if this.isInvalid}}
         <div
           id={{this.descriptionId}}
           class="cds--form-requirement"
+          dir="auto"
         >{{@invalidText}}</div>
       {{else if this.isWarn}}
         <div
           id={{this.descriptionId}}
           class="cds--form-requirement"
+          dir="auto"
         >{{@warnText}}</div>
       {{else if @helperText}}
         <div
           id={{this.descriptionId}}
           class="cds--form__helper-text
             {{if @disabled 'cds--form__helper-text--disabled'}}"
+          dir="auto"
         >{{@helperText}}</div>
       {{/if}}
     </div>

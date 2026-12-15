@@ -51,9 +51,17 @@
       "ariaLabel": "Carbon React's Copy reads its aria-label prop as the tooltip's label; a component can't read a caller's aria-label attribute, so it takes @ariaLabel."
     }
   },
+  "DatePicker": {
+    "extra": {
+      "isFluid": "Stands in for Carbon React's FormContext, through which its FluidDatePicker turns on the fluid style. Marked @internal."
+    }
+  },
   "DatePickerInput": {
     "missing": {
       "onClick": "{{on \"click\"}} on the component reaches the <input>, through ...attributes, where Carbon React puts its onClick."
+    },
+    "extra": {
+      "isFluid": "Stands in for Carbon React's FormContext, through which its FluidDatePicker turns on the fluid style. Marked @internal."
     }
   },
   "Dropdown": {
@@ -106,6 +114,29 @@
   "FluidPasswordInput": {
     "missing": {
       "isPassword": "Has no effect on Carbon React's FluidPasswordInput, which passes it to a PasswordInput that ignores it. It's FluidTextInput's switch to this component, and FluidTextInput takes it."
+    }
+  },
+  "FluidDatePicker": {
+    "extra": {
+      "allowInput": "Carbon React's FluidDatePicker passes the rest of its props to DatePicker without typing them; its stories and docs use these.",
+      "appendTo": "Carbon React's FluidDatePicker passes the rest of its props to DatePicker without typing them; its stories and docs use these.",
+      "closeOnSelect": "Carbon React's FluidDatePicker passes the rest of its props to DatePicker without typing them; its stories and docs use these.",
+      "dateFormat": "Carbon React's FluidDatePicker passes the rest of its props to DatePicker without typing them; its stories and docs use these.",
+      "datePickerType": "Carbon React's FluidDatePicker passes the rest of its props to DatePicker without typing them; its stories and docs use these.",
+      "maxDate": "Carbon React's FluidDatePicker passes the rest of its props to DatePicker without typing them; its stories and docs use these.",
+      "minDate": "Carbon React's FluidDatePicker passes the rest of its props to DatePicker without typing them; its stories and docs use these.",
+      "nextMonthAriaLabel": "Carbon React's FluidDatePicker passes the rest of its props to DatePicker without typing them; its stories and docs use these.",
+      "onChange": "Carbon React's FluidDatePicker passes the rest of its props to DatePicker without typing them; its stories and docs use these.",
+      "onClose": "Carbon React's FluidDatePicker passes the rest of its props to DatePicker without typing them; its stories and docs use these.",
+      "onOpen": "Carbon React's FluidDatePicker passes the rest of its props to DatePicker without typing them; its stories and docs use these.",
+      "prevMonthAriaLabel": "Carbon React's FluidDatePicker passes the rest of its props to DatePicker without typing them; its stories and docs use these.",
+      "short": "Carbon React's FluidDatePicker passes the rest of its props to DatePicker without typing them; its stories and docs use these.",
+      "value": "Carbon React's FluidDatePicker passes the rest of its props to DatePicker without typing them; its stories and docs use these."
+    }
+  },
+  "FluidDatePickerInput": {
+    "missing": {
+      "onClick": "{{on \"click\"}} on the component reaches the <input>, through ...attributes, where Carbon React puts its onClick."
     }
   },
   "InlineNotification": {
