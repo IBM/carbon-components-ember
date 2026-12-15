@@ -21,9 +21,12 @@ catalogs:
     '@carbon/styles': ^1.121.0
     '@carbon/themes': 11.87.0
     '@carbon/utilities': 0.31.0
-  # Glint doesn't support TypeScript 7 yet; #948 tracks the upgrade.
+  # TypeScript 7 type-checks through ember-content-mapper; tools that load
+  # TypeScript's JS API (typescript-eslint, the build, ember-tsc's declarations)
+  # stay on 6 until they support 7.
   typescript:
     typescript: 6.0.3
+    typescript-7: npm:typescript@7.1.1-rc
 
 allowBuilds:
   '@carbon-labs/react-resizer': false
