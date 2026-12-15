@@ -6,13 +6,47 @@ import WarningFilled from './icons/warning-filled.ts';
 import WarningAltFilled from './icons/warning-alt-filled.ts';
 import AILabel from './ai-label.gts';
 import { FieldMessage, fieldState } from './-private/field.gts';
-import type { WithBoundArgs } from '@glint/template';
+import CounterAlert, {
+  counterAnnouncement,
+} from './-private/counter-alert.gts';
 import './text-area.scss';
+
+import type { WithBoundArgs } from '@glint/template';
 import type {
   FieldValidationArgs,
   FieldHelperArgs,
   FieldLabelArgs,
 } from './-private/field.gts';
+import type { CounterTranslationArgs } from './-private/counter-alert.gts';
+
+/** The messages of a TextArea's counter, as Carbon React's. */
+export type TextAreaTranslationId =
+  | 'carbon.text-area.counter.characters.remaining'
+  | 'carbon.text-area.counter.words.remaining'
+  | 'carbon.text-area.counter.characters.max-reached'
+  | 'carbon.text-area.counter.words.max-reached'
+  | 'carbon.text-area.counter.characters.limit'
+  | 'carbon.text-area.counter.words.limit';
+
+const defaultTranslateWithId = (
+  id: TextAreaTranslationId,
+  { count = 0, maxCount = 0 }: Partial<CounterTranslationArgs> = {},
+) => {
+  switch (id) {
+    case 'carbon.text-area.counter.characters.remaining':
+      return `${count} ${count === 1 ? 'character' : 'characters'} left.`;
+    case 'carbon.text-area.counter.words.remaining':
+      return `${count} ${count === 1 ? 'word' : 'words'} left.`;
+    case 'carbon.text-area.counter.characters.max-reached':
+      return 'Maximum characters reached.';
+    case 'carbon.text-area.counter.words.max-reached':
+      return 'Maximum words reached.';
+    case 'carbon.text-area.counter.characters.limit':
+      return `Character limit ${maxCount}`;
+    case 'carbon.text-area.counter.words.limit':
+      return `Word limit ${maxCount}`;
+  }
+};
 
 export interface TextAreaSignature {
   Args: FieldValidationArgs &
@@ -30,10 +64,17 @@ export interface TextAreaSignature {
       rows?: number;
       cols?: number;
       disabled?: boolean;
+      /** Shows the count against `@maxCount`. */
       enableCounter?: boolean;
+      /** The most characters or words, announced as the value nears it. */
       maxCount?: number;
       counterMode?: 'character' | 'word';
       light?: boolean;
+      /** Returns the text for each message: what the counter says and announces. */
+      translateWithId?: (
+        id: TextAreaTranslationId,
+        args?: CounterTranslationArgs,
+      ) => string;
       /**
        * Called with the `input` event on each change, as Carbon React's
        * `onChange`; the value is `event.target.value`.
@@ -93,12 +134,16 @@ export default class TextArea extends Component<TextAreaSignature> {
     return !!this.args.readOnly && !this.args.disabled;
   }
 
-  // As Carbon React's: the warning, else the helper text. The invalid text
-  // is the textarea's error message instead.
+  // As Carbon React's: the warning, else the helper text and the counter's
+  // limit. The invalid text is the textarea's error message instead.
   get describedBy() {
     if (this.isInvalid) return undefined;
     if (this.isWarn) return this.field.warnId;
-    return this.args.helperText ? this.field.helperId : undefined;
+    const ids = [
+      this.args.helperText ? this.field.helperId : undefined,
+      this.counterDescriptionId,
+    ].filter(Boolean);
+    return ids.length > 0 ? ids.join(' ') : undefined;
   }
 
   get wordCount() {
@@ -116,8 +161,39 @@ export default class TextArea extends Component<TextAreaSignature> {
     return !!this.args.enableCounter && this.args.maxCount !== undefined;
   }
 
-  get isOverCountLimit() {
-    return this.showCounter && this.count > (this.args.maxCount as number);
+  get counterDescriptionId() {
+    return this.showCounter ? `${this.id}-counter-desc` : undefined;
+  }
+
+  t(id: TextAreaTranslationId, args: CounterTranslationArgs) {
+    return (this.args.translateWithId ?? defaultTranslateWithId)(id, args);
+  }
+
+  get counterDescription() {
+    const maxCount = this.args.maxCount ?? 0;
+    return this.t(
+      this.args.counterMode === 'word'
+        ? 'carbon.text-area.counter.words.limit'
+        : 'carbon.text-area.counter.characters.limit',
+      { count: maxCount, maxCount },
+    );
+  }
+
+  get announcement() {
+    return counterAnnouncement(
+      this.count,
+      this.args.maxCount,
+      this.args.counterMode === 'word'
+        ? {
+            remaining: 'carbon.text-area.counter.words.remaining',
+            maxReached: 'carbon.text-area.counter.words.max-reached',
+          }
+        : {
+            remaining: 'carbon.text-area.counter.characters.remaining',
+            maxReached: 'carbon.text-area.counter.characters.max-reached',
+          },
+      (id, args) => this.t(id, args),
+    );
   }
 
   get maxLength() {
@@ -151,13 +227,21 @@ export default class TextArea extends Component<TextAreaSignature> {
           </label>
         {{/if}}
         {{#if this.showCounter}}
-          <label
-            class="cds--label cds--text-area__label-counter"
-            aria-live="polite"
-            aria-atomic="true"
-          >{{this.count}}/{{@maxCount}}</label>
+          <div
+            class="cds--label
+              {{if @disabled 'cds--label--disabled'}}
+              cds--text-area__label-counter"
+            dir="auto"
+            aria-hidden="true"
+          >{{this.count}}/{{@maxCount}}</div>
         {{/if}}
       </div>
+      {{#if this.showCounter}}
+        <span
+          id={{this.counterDescriptionId}}
+          class="cds--visually-hidden"
+        >{{this.counterDescription}}</span>
+      {{/if}}
       <div
         class="cds--text-area__wrapper
           {{if @cols 'cds--text-area__wrapper--cols'}}
@@ -200,14 +284,11 @@ export default class TextArea extends Component<TextAreaSignature> {
             {{~yield (component AILabel size="mini") to="decorator"~}}
           </div>
         {{/if}}
-        <span
+        <CounterAlert
           class="cds--text-area__counter-alert"
-          role="alert"
-          aria-live="assertive"
-          aria-atomic="true"
-        >
-          {{~#if this.isOverCountLimit}}{{this.count}}/{{@maxCount}}{{/if~}}
-        </span>
+          @message={{this.announcement}}
+          @delay={{if (eq @counterMode "word") 2000 1000}}
+        />
       </div>
       <FieldMessage
         @field={{this.field}}

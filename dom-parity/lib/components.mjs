@@ -2781,6 +2781,8 @@ export const COMPONENTS = [
       textInput('size-sm', { size: 'sm' }),
       textInput('size-lg', { size: 'lg' }),
       textInput('helper-text', { helperText: 'Helper text' }),
+      // Far enough from the limit that nothing is announced.
+      textInput('counter', { enableCounter: true, maxCount: 100 }),
     ],
   },
   {
@@ -2969,6 +2971,17 @@ export const COMPONENTS = [
       textArea('read-only', { readOnly: true }),
       textArea('light', { light: true }),
       textArea('helper-text', { helperText: 'Helper text' }),
+      // Far enough from the limit that nothing is announced.
+      textArea('counter', {
+        enableCounter: true,
+        maxCount: 100,
+        helperText: 'Helper text',
+      }),
+      textArea('counter-words', {
+        enableCounter: true,
+        maxCount: 100,
+        counterMode: 'word',
+      }),
     ],
   },
   {

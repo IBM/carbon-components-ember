@@ -41,6 +41,8 @@ export interface FluidTextInputSignature {
        */
       onChange?: (event: Event & { target: HTMLInputElement }) => void;
       onTogglePasswordVisibility?: (event: MouseEvent) => void;
+      /** Returns the text for each message: what the counter announces. */
+      translateWithId?: TextInputSignature['Args']['translateWithId'];
     };
   Blocks: {
     /**
@@ -108,6 +110,7 @@ const FluidTextInput: TOC<FluidTextInputSignature> = <template>
         warnText=@warnText
         enableCounter=@enableCounter
         maxCount=@maxCount
+        translateWithId=@translateWithId
         onChange=@onChange
       )
       as |Input|

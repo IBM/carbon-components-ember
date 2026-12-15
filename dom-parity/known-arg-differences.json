@@ -91,9 +91,6 @@
     ]
   },
   "FluidTextInput": {
-    "missing": [
-      "translateWithId"
-    ],
     "extra": [
       "hidePasswordLabel",
       "onTogglePasswordVisibility",
@@ -258,15 +255,9 @@
       "as"
     ]
   },
-  "TextArea": {
-    "missing": [
-      "translateWithId"
-    ]
-  },
   "TextInput": {
     "missing": [
-      "inline",
-      "translateWithId"
+      "inline"
     ],
     "values": [
       "size"

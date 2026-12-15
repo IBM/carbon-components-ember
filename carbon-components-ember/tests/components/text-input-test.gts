@@ -1,7 +1,9 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
 import { click, render, fillIn, find } from '@ember/test-helpers';
+import { rawTimeout } from 'ember-concurrency';
 import TextInput from '#src/components/text-input.gts';
+import { waitForAnnouncement } from '../helpers';
 
 module('Integration | Component | TextInput', (hooks) => {
   setupRenderingTest(hooks);
@@ -275,5 +277,73 @@ module('Integration | Component | TextInput', (hooks) => {
       </template>,
     );
     assert.dom('.cds--form-requirement').doesNotExist();
+  });
+  test('announces how many characters are left, then that the limit is reached, as Carbon React does', async function (assert) {
+    await render(
+      <template>
+        <TextInput @labelText="Name" @enableCounter={{true}} @maxCount={{15}} />
+      </template>,
+    );
+    const alert = '.cds--text-input__counter-alert';
+
+    assert.dom('input').hasAttribute('maxlength', '15');
+    assert.dom(alert).hasNoText();
+
+    await fillIn('input', 'hello');
+    // Emptied first and announced a second later, so screen readers read it.
+    assert.dom(alert).hasNoText();
+    const left = await waitForAnnouncement(alert);
+    assert.strictEqual(left.text, '10 characters left.');
+    assert.true(left.elapsed > 900, `announced after ${left.elapsed}ms`);
+
+    await fillIn('input', 'hello world!!!');
+    assert.strictEqual(
+      (await waitForAnnouncement(alert)).text,
+      '1 character left.',
+    );
+
+    await fillIn('input', 'hello world!!!!');
+    assert.strictEqual(
+      (await waitForAnnouncement(alert)).text,
+      'Maximum characters reached.',
+    );
+
+    await fillIn('input', 'hi');
+    assert.dom(alert).hasNoText();
+  });
+
+  test('drops an announcement the count leaves behind before it is made', async function (assert) {
+    await render(
+      <template><TextInput @labelText="Name" @maxCount={{15}} /></template>,
+    );
+    const alert = '.cds--text-input__counter-alert';
+
+    await fillIn('input', 'hello');
+    await fillIn('input', 'hi');
+    await rawTimeout(1200);
+    assert.dom(alert).hasNoText();
+  });
+
+  test('@translateWithId gives the counter its messages', async function (assert) {
+    const translate = (
+      id: string,
+      args?: { count: number; maxCount: number },
+    ) => `${id} ${args?.count}/${args?.maxCount}`;
+    await render(
+      <template>
+        <TextInput
+          @labelText="Name"
+          @defaultValue="abc"
+          @maxCount={{5}}
+          @translateWithId={{translate}}
+        />
+      </template>,
+    );
+
+    assert.strictEqual(
+      (await waitForAnnouncement('.cds--text-input__counter-alert')).text,
+      'carbon.text-input.counter.characters.remaining 2/5',
+    );
+    assert.dom('input').doesNotHaveAttribute('maxlength');
   });
 });
