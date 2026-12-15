@@ -143,6 +143,11 @@ export interface ComboBoxSignature<T> {
       disabled?: boolean;
       /** Returns the text for each message. */
       translateWithId?: (id: ComboBoxTranslationId) => string;
+      /**
+       * @internal Set by the Fluid wrappers, as Carbon React's `FormContext`:
+       * the fluid style, with a divider under the field.
+       */
+      isFluid?: boolean;
     };
   Blocks: {
     /**
@@ -298,7 +303,12 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
   }
 
   get showHelperText() {
-    return Boolean(this.args.helperText) && !this.isInvalid && !this.isWarn;
+    return (
+      Boolean(this.args.helperText) &&
+      !this.args.isFluid &&
+      !this.isInvalid &&
+      !this.isWarn
+    );
   }
 
   get describedBy() {
@@ -759,6 +769,10 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
     <div
       class="cds--list-box__wrapper
         {{if (has-block 'decorator') 'cds--list-box__wrapper--decorator'}}
+        {{if
+          (and @isFluid this.isInvalid)
+          'cds--list-box__wrapper--fluid--invalid'
+        }}
         {{@className}}"
     >
       {{#if @titleText}}
@@ -774,6 +788,7 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
         class={{this.comboBoxClasses}}
         @size={{@size}}
         @disabled={{@disabled}}
+        @isFluid={{@isFluid}}
         @isOpen={{this.isOpen}}
         @invalid={{this.isInvalid}}
         @invalidText={{@invalidText}}

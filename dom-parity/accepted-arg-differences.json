@@ -41,6 +41,9 @@
       "downshiftProps": "It isn't built on downshift, so there's nothing to pass them to.",
       "inputProps": "Attributes on the component go to the input, through ...attributes.",
       "itemToElement": "The default block renders each item."
+    },
+    "extra": {
+      "isFluid": "Stands in for Carbon React's FormContext, through which its Fluid components turn on the fluid style. Marked @internal."
     }
   },
   "Copy": {
@@ -57,6 +60,9 @@
     "missing": {
       "downshiftProps": "It isn't built on downshift, so there's nothing to pass them to.",
       "itemToElement": "The default block renders each item."
+    },
+    "extra": {
+      "isFluid": "Stands in for Carbon React's FormContext, through which its Fluid components turn on the fluid style. Marked @internal."
     }
   },
   "FileUploaderDropContainer": {
@@ -68,6 +74,33 @@
     "missing": {
       "downshiftProps": "It isn't built on downshift, so there's nothing to pass them to.",
       "itemToElement": "The default block renders each item."
+    },
+    "extra": {
+      "isFluid": "Stands in for Carbon React's FormContext, through which its Fluid components turn on the fluid style. Marked @internal."
+    }
+  },
+  "FluidComboBox": {
+    "missing": {
+      "downshiftProps": "It isn't built on downshift, so there's nothing to pass them to.",
+      "inputProps": "Attributes on the component go to the input, through ...attributes.",
+      "itemToElement": "The default block renders each item.",
+      "label": "Carbon React's FluidComboBox declares it, but its ComboBox never reads it; it would only reach the input as an attribute."
+    }
+  },
+  "FluidDropdown": {
+    "missing": {
+      "downshiftProps": "It isn't built on downshift, so there's nothing to pass them to.",
+      "itemToElement": "The default block renders each item."
+    }
+  },
+  "FluidMultiSelect": {
+    "missing": {
+      "downshiftProps": "It isn't built on downshift, so there's nothing to pass them to.",
+      "itemToElement": "The default block renders each item."
+    },
+    "extra": {
+      "filterItems": "Carbon React's FluidMultiSelect passes the rest of its props to FilterableMultiSelect with isFilterable, without typing them.",
+      "placeholder": "Carbon React's FluidMultiSelect passes the rest of its props to FilterableMultiSelect with isFilterable, without typing them."
     }
   },
   "FluidPasswordInput": {
@@ -97,6 +130,9 @@
     "missing": {
       "downshiftProps": "It isn't built on downshift, so there's nothing to pass them to.",
       "itemToElement": "The default block renders each item."
+    },
+    "extra": {
+      "isFluid": "Stands in for Carbon React's FormContext, through which its Fluid components turn on the fluid style. Marked @internal."
     }
   },
   "NotificationButton": {

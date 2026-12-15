@@ -84,6 +84,12 @@ import FluidPasswordInput from '#src/components/fluid-password-input.gts';
 import FluidTimePicker from '#src/components/fluid-time-picker.gts';
 import FluidTimePickerSkeleton from '#src/components/fluid-time-picker-skeleton.gts';
 import FluidForm from '#src/components/fluid-form.gts';
+import FluidDropdown from '#src/components/fluid-dropdown.gts';
+import FluidDropdownSkeleton from '#src/components/fluid-dropdown-skeleton.gts';
+import FluidComboBox from '#src/components/fluid-combo-box.gts';
+import FluidComboBoxSkeleton from '#src/components/fluid-combo-box-skeleton.gts';
+import FluidMultiSelect from '#src/components/fluid-multi-select.gts';
+import FluidMultiSelectSkeleton from '#src/components/fluid-multi-select-skeleton.gts';
 import FileUploaderButton from '#src/components/file-uploader/file-uploader-button.gts';
 import FileUploaderDropContainer from '#src/components/file-uploader/file-uploader-drop-container.gts';
 import FileUploader from '#src/components/file-uploader.gts';
@@ -202,6 +208,12 @@ import fluidPasswordInputFixture from '../../../dom-parity/fixtures/FluidPasswor
 import fluidTimePickerFixture from '../../../dom-parity/fixtures/FluidTimePicker.json';
 import fluidTimePickerSkeletonFixture from '../../../dom-parity/fixtures/FluidTimePickerSkeleton.json';
 import fluidFormFixture from '../../../dom-parity/fixtures/FluidForm.json';
+import fluidDropdownFixture from '../../../dom-parity/fixtures/FluidDropdown.json';
+import fluidDropdownSkeletonFixture from '../../../dom-parity/fixtures/FluidDropdownSkeleton.json';
+import fluidComboBoxFixture from '../../../dom-parity/fixtures/FluidComboBox.json';
+import fluidComboBoxSkeletonFixture from '../../../dom-parity/fixtures/FluidComboBoxSkeleton.json';
+import fluidMultiSelectFixture from '../../../dom-parity/fixtures/FluidMultiSelect.json';
+import fluidMultiSelectSkeletonFixture from '../../../dom-parity/fixtures/FluidMultiSelectSkeleton.json';
 import fileUploaderButtonFixture from '../../../dom-parity/fixtures/FileUploaderButton.json';
 import fileUploaderDropContainerFixture from '../../../dom-parity/fixtures/FileUploaderDropContainer.json';
 import fileUploaderFixture from '../../../dom-parity/fixtures/FileUploader.json';
@@ -353,6 +365,9 @@ function assertFullCoverage(
 // Bound once and passed by identifier - an inline arrow function isn't valid
 // inside a `{{ }}` mustache in a real .gts template (see AGENTS.md).
 const noop = () => {};
+
+const fluidItems = ['Option 1', 'Option 2', 'Option 3'];
+const fluidSelection = ['Option 2'];
 
 module('DOM parity | Carbon React', function (hooks) {
   setupRenderingTest(hooks);
@@ -5361,6 +5376,578 @@ module('DOM parity | Carbon React', function (hooks) {
 
     test('every fixture variant is covered', function (assert) {
       assertFullCoverage(assert, fluidFormFixture, ['default']);
+    });
+  });
+
+  module('FluidDropdown', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidDropdown
+            @id="fluid-dropdown-1"
+            @titleText="Label"
+            @label="Choose an option"
+            @items={{fluidItems}}
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidDropdownFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('condensed', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidDropdown
+            @id="fluid-dropdown-1"
+            @titleText="Label"
+            @label="Choose an option"
+            @items={{fluidItems}}
+            @isCondensed={{true}}
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidDropdownFixture,
+        'condensed',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('invalid', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidDropdown
+            @id="fluid-dropdown-1"
+            @titleText="Label"
+            @label="Choose an option"
+            @items={{fluidItems}}
+            @invalid={{true}}
+            @invalidText="Invalid value"
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidDropdownFixture,
+        'invalid',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('warn', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidDropdown
+            @id="fluid-dropdown-1"
+            @titleText="Label"
+            @label="Choose an option"
+            @items={{fluidItems}}
+            @warn={{true}}
+            @warnText="Warning message"
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidDropdownFixture,
+        'warn',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('disabled', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidDropdown
+            @id="fluid-dropdown-1"
+            @titleText="Label"
+            @label="Choose an option"
+            @items={{fluidItems}}
+            @disabled={{true}}
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidDropdownFixture,
+        'disabled',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('read-only', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidDropdown
+            @id="fluid-dropdown-1"
+            @titleText="Label"
+            @label="Choose an option"
+            @items={{fluidItems}}
+            @readOnly={{true}}
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidDropdownFixture,
+        'read-only',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('selected', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidDropdown
+            @id="fluid-dropdown-1"
+            @titleText="Label"
+            @label="Choose an option"
+            @items={{fluidItems}}
+            @initialSelectedItem="Option 2"
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidDropdownFixture,
+        'selected',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, fluidDropdownFixture, [
+        'default',
+        'condensed',
+        'invalid',
+        'warn',
+        'disabled',
+        'read-only',
+        'selected',
+      ]);
+    });
+  });
+
+  module('FluidDropdownSkeleton', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(<template><FluidDropdownSkeleton /></template>);
+      assertDomParity(
+        assert,
+        fluidDropdownSkeletonFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, fluidDropdownSkeletonFixture, ['default']);
+    });
+  });
+
+  module('FluidComboBox', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidComboBox
+            @id="fluid-combo-box-1"
+            @titleText="Label"
+            @items={{fluidItems}}
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidComboBoxFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('condensed', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidComboBox
+            @id="fluid-combo-box-1"
+            @titleText="Label"
+            @items={{fluidItems}}
+            @isCondensed={{true}}
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidComboBoxFixture,
+        'condensed',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('invalid', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidComboBox
+            @id="fluid-combo-box-1"
+            @titleText="Label"
+            @items={{fluidItems}}
+            @invalid={{true}}
+            @invalidText="Invalid value"
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidComboBoxFixture,
+        'invalid',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('warn', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidComboBox
+            @id="fluid-combo-box-1"
+            @titleText="Label"
+            @items={{fluidItems}}
+            @warn={{true}}
+            @warnText="Warning message"
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidComboBoxFixture,
+        'warn',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('disabled', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidComboBox
+            @id="fluid-combo-box-1"
+            @titleText="Label"
+            @items={{fluidItems}}
+            @disabled={{true}}
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidComboBoxFixture,
+        'disabled',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('read-only', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidComboBox
+            @id="fluid-combo-box-1"
+            @titleText="Label"
+            @items={{fluidItems}}
+            @readOnly={{true}}
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidComboBoxFixture,
+        'read-only',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('selected', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidComboBox
+            @id="fluid-combo-box-1"
+            @titleText="Label"
+            @items={{fluidItems}}
+            @initialSelectedItem="Option 2"
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidComboBoxFixture,
+        'selected',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, fluidComboBoxFixture, [
+        'default',
+        'condensed',
+        'invalid',
+        'warn',
+        'disabled',
+        'read-only',
+        'selected',
+      ]);
+    });
+  });
+
+  module('FluidComboBoxSkeleton', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(<template><FluidComboBoxSkeleton /></template>);
+      assertDomParity(
+        assert,
+        fluidComboBoxSkeletonFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, fluidComboBoxSkeletonFixture, ['default']);
+    });
+  });
+
+  module('FluidMultiSelect', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidMultiSelect
+            @id="fluid-multi-select-1"
+            @titleText="Label"
+            @label="Choose an option"
+            @items={{fluidItems}}
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidMultiSelectFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('condensed', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidMultiSelect
+            @id="fluid-multi-select-1"
+            @titleText="Label"
+            @label="Choose an option"
+            @items={{fluidItems}}
+            @isCondensed={{true}}
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidMultiSelectFixture,
+        'condensed',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('invalid', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidMultiSelect
+            @id="fluid-multi-select-1"
+            @titleText="Label"
+            @label="Choose an option"
+            @items={{fluidItems}}
+            @invalid={{true}}
+            @invalidText="Invalid value"
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidMultiSelectFixture,
+        'invalid',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('warn', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidMultiSelect
+            @id="fluid-multi-select-1"
+            @titleText="Label"
+            @label="Choose an option"
+            @items={{fluidItems}}
+            @warn={{true}}
+            @warnText="Warning message"
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidMultiSelectFixture,
+        'warn',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('disabled', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidMultiSelect
+            @id="fluid-multi-select-1"
+            @titleText="Label"
+            @label="Choose an option"
+            @items={{fluidItems}}
+            @disabled={{true}}
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidMultiSelectFixture,
+        'disabled',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('read-only', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidMultiSelect
+            @id="fluid-multi-select-1"
+            @titleText="Label"
+            @label="Choose an option"
+            @items={{fluidItems}}
+            @readOnly={{true}}
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidMultiSelectFixture,
+        'read-only',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('selected', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidMultiSelect
+            @id="fluid-multi-select-1"
+            @titleText="Label"
+            @label="Choose an option"
+            @items={{fluidItems}}
+            @initialSelectedItems={{fluidSelection}}
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidMultiSelectFixture,
+        'selected',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('filterable', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidMultiSelect
+            @id="fluid-multi-select-1"
+            @titleText="Label"
+            @label="Choose an option"
+            @items={{fluidItems}}
+            @isFilterable={{true}}
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidMultiSelectFixture,
+        'filterable',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('filterable-invalid', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidMultiSelect
+            @id="fluid-multi-select-1"
+            @titleText="Label"
+            @label="Choose an option"
+            @items={{fluidItems}}
+            @isFilterable={{true}}
+            @invalid={{true}}
+            @invalidText="Invalid value"
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidMultiSelectFixture,
+        'filterable-invalid',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('filterable-selected', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidMultiSelect
+            @id="fluid-multi-select-1"
+            @titleText="Label"
+            @label="Choose an option"
+            @items={{fluidItems}}
+            @isFilterable={{true}}
+            @initialSelectedItems={{fluidSelection}}
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidMultiSelectFixture,
+        'filterable-selected',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, fluidMultiSelectFixture, [
+        'default',
+        'condensed',
+        'invalid',
+        'warn',
+        'disabled',
+        'read-only',
+        'selected',
+        'filterable',
+        'filterable-invalid',
+        'filterable-selected',
+      ]);
+    });
+  });
+
+  module('FluidMultiSelectSkeleton', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(<template><FluidMultiSelectSkeleton /></template>);
+      assertDomParity(
+        assert,
+        fluidMultiSelectSkeletonFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, fluidMultiSelectSkeletonFixture, ['default']);
     });
   });
 

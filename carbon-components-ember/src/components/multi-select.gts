@@ -162,6 +162,11 @@ export interface MultiSelectSignature<T> {
       translateWithId?: (id: MultiSelectTranslationId) => string;
       /** `inline` lays the field out next to its label. */
       type?: ListBoxType;
+      /**
+       * @internal Set by the Fluid wrappers, as Carbon React's `FormContext`:
+       * the fluid style, with a divider under the field.
+       */
+      isFluid?: boolean;
     };
   Blocks: {
     /** Renders each item's text in the menu. Defaults to `@itemToString`. */
@@ -410,6 +415,9 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
           'cds--list-box__wrapper--inline--invalid',
         );
       }
+    }
+    if (this.args.isFluid && this.isInvalid) {
+      classes.push('cds--list-box__wrapper--fluid--invalid');
     }
     return classes.join(' ');
   }
@@ -712,6 +720,7 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
         @size={{@size}}
         @type={{if this.isInline "inline" "default"}}
         @disabled={{@disabled}}
+        @isFluid={{@isFluid}}
         @isOpen={{this.isOpen}}
         @invalid={{this.isInvalid}}
         @invalidText={{@invalidText}}

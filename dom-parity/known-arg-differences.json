@@ -88,6 +88,16 @@
       "inputProps"
     ]
   },
+  "FluidComboBox": {
+    "missing": [
+      "downshiftActions"
+    ]
+  },
+  "FluidDropdown": {
+    "missing": [
+      "renderSelectedItem"
+    ]
+  },
   "FluidNumberInput": {
     "missing": [
       "disableWheel",
