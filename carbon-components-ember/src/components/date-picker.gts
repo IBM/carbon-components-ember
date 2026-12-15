@@ -7,18 +7,24 @@
 
 import Component from '@glimmer/component';
 import { modifier } from 'ember-modifier';
-import type Owner from '@ember/owner';
-import type { WithBoundArgs } from '@glint/template';
+import { animationFrame, task } from 'ember-concurrency';
 import flatpickr from 'flatpickr';
 import rangePlugin from 'flatpickr/dist/plugins/rangePlugin';
+import chevronLeft16 from '@carbon/icons/es/chevron--left/16';
+import chevronRight16 from '@carbon/icons/es/chevron--right/16';
+import DatePickerInput from './date-picker-input.gts';
+import {
+  bindKeyboard,
+  fixEventsPlugin,
+} from './-private/date-picker-keyboard.ts';
+
+import type Owner from '@ember/owner';
+import type { WithBoundArgs } from '@glint/template';
 import type {
   DateOption,
   Options as FlatpickrOptions,
 } from 'flatpickr/dist/types/options';
 import type { Instance as FlatpickrInstance } from 'flatpickr/dist/types/instance';
-import chevronLeft16 from '@carbon/icons/es/chevron--left/16';
-import chevronRight16 from '@carbon/icons/es/chevron--right/16';
-import DatePickerInput from './date-picker-input.gts';
 
 export type DatePickerType = 'simple' | 'single' | 'range';
 export type DatePickerValue = DateOption | DateOption[];
@@ -325,6 +331,14 @@ export default class DatePicker extends Component<DatePickerSignature> {
     return classes.join(' ');
   }
 
+  closeAfterFrame = task(
+    { restartable: true },
+    async (calendar: FlatpickrInstance) => {
+      await animationFrame();
+      calendar.close();
+    },
+  );
+
   handleChange = (
     selectedDates: Date[],
     dateStr: string,
@@ -447,7 +461,17 @@ export default class DatePicker extends Component<DatePickerSignature> {
           : {}),
         prevArrow: prevMonthArrow,
         nextArrow: nextMonthArrow,
-        plugins: end ? [rangePlugin({ input: end })] : [],
+        plugins: [
+          ...(end ? [rangePlugin({ input: end })] : []),
+          fixEventsPlugin({
+            start,
+            end,
+            readOnly,
+            closeAfterFrame: (calendar) => {
+              void this.closeAfterFrame.perform(calendar);
+            },
+          }),
+        ],
         onChange: (selectedDates, dateStr, instance) =>
           this.handleChange(selectedDates, dateStr, instance),
         onOpen: (selectedDates, dateStr, instance) => {
@@ -465,8 +489,17 @@ export default class DatePicker extends Component<DatePickerSignature> {
 
       const instance = flatpickr(start, config);
       this.calendar = instance;
+      const unbindKeyboard = bindKeyboard(instance, {
+        start,
+        end,
+        datePickerType,
+        readOnly,
+        closeOnSelect,
+      });
 
       return () => {
+        void this.closeAfterFrame.cancelAll();
+        unbindKeyboard();
         instance.destroy();
         this.calendar = null;
       };
