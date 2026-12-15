@@ -9,14 +9,15 @@ import Component from '@glimmer/component';
 import { modifier } from 'ember-modifier';
 import { animationFrame, task } from 'ember-concurrency';
 import flatpickr from 'flatpickr';
-import rangePlugin from 'flatpickr/dist/plugins/rangePlugin';
 import chevronLeft16 from '@carbon/icons/es/chevron--left/16';
 import chevronRight16 from '@carbon/icons/es/chevron--right/16';
 import DatePickerInput from './date-picker-input.gts';
+import closeOnOutsideClick from '../modifiers/close-on-outside-click.ts';
 import {
-  bindKeyboard,
+  bindEvents,
   fixEventsPlugin,
-} from './-private/date-picker-keyboard.ts';
+  rangePlugin,
+} from './-private/date-picker-events.ts';
 
 import type Owner from '@ember/owner';
 import type { WithBoundArgs } from '@glint/template';
@@ -296,6 +297,10 @@ export default class DatePicker extends Component<DatePickerSignature> {
     return this.args.datePickerType ?? 'simple';
   }
 
+  get hasCalendar() {
+    return this.datePickerType !== 'simple';
+  }
+
   get dateFormat() {
     return this.args.dateFormat ?? 'm/d/Y';
   }
@@ -338,6 +343,16 @@ export default class DatePicker extends Component<DatePickerSignature> {
       calendar.close();
     },
   );
+
+  // As Carbon React, a click outside closes the calendar even when
+  // something stops it before flatpickr's own listener.
+  closeCalendar = () => {
+    if (this.calendar?.isOpen) this.calendar.close();
+  };
+
+  // The calendar can be appended outside the picker.
+  isInCalendar = (node: Node) =>
+    Boolean(this.calendar?.calendarContainer.contains(node));
 
   handleChange = (
     selectedDates: Date[],
@@ -462,7 +477,7 @@ export default class DatePicker extends Component<DatePickerSignature> {
         prevArrow: prevMonthArrow,
         nextArrow: nextMonthArrow,
         plugins: [
-          ...(end ? [rangePlugin({ input: end })] : []),
+          ...(end ? [rangePlugin(end)] : []),
           fixEventsPlugin({
             start,
             end,
@@ -489,7 +504,7 @@ export default class DatePicker extends Component<DatePickerSignature> {
 
       const instance = flatpickr(start, config);
       this.calendar = instance;
-      const unbindKeyboard = bindKeyboard(instance, {
+      const unbindEvents = bindEvents(instance, {
         start,
         end,
         datePickerType,
@@ -499,7 +514,7 @@ export default class DatePicker extends Component<DatePickerSignature> {
 
       return () => {
         void this.closeAfterFrame.cancelAll();
-        unbindKeyboard();
+        unbindEvents();
         instance.destroy();
         this.calendar = null;
       };
@@ -521,18 +536,8 @@ export default class DatePicker extends Component<DatePickerSignature> {
     this.currentValue = value;
     if (this.calendar) {
       this.calendar.setDate(value ?? [], false);
-      // `setDate(..., false)` writes `self.input.value` itself (flatpickr's
-      // `updateValue`) - for `range` mode with two `selectedDates` that's a
-      // single "<start> to <end>" joined string on the *first* input, since
-      // the per-input split only happens in the stock `rangePlugin`'s
-      // (imported above) `onValueUpdate` hook, which flatpickr only fires
-      // when `triggerChange` is truthy. Carbon React avoids this by
-      // wrapping `rangePlugin` in its own patched version for exactly this
-      // reason; this replicates the fix directly instead of vendoring the
-      // whole plugin - re-format and write both inputs ourselves so a
-      // controlled `@value` update (including the very first one, at
-      // mount) doesn't leave the start field showing the joined string or
-      // the end field showing a stale date.
+      // Without `triggerChange`, flatpickr writes a range joined into the start
+      // input; Carbon React's patched range plugin writes each input, as here.
       if (this.datePickerType === 'range') {
         const [start, end] = element.querySelectorAll<HTMLInputElement>(
           '.cds--date-picker__input',
@@ -578,6 +583,11 @@ export default class DatePicker extends Component<DatePickerSignature> {
           appendTo=@appendTo
         }}
         {{this.syncValue @value}}
+        {{(if this.hasCalendar closeOnOutsideClick)
+          this.closeCalendar
+          capture=true
+          inside=this.isInCalendar
+        }}
       >
         {{~yield
           (component

@@ -6,6 +6,8 @@ import {
   fillIn,
   findAll,
   focus,
+  triggerEvent,
+  triggerKeyEvent,
   waitUntil,
   settled,
 } from '@ember/test-helpers';
@@ -40,6 +42,24 @@ async function openCalendar() {
 
 function ariaLabelFor(date: Date) {
   return `${date.toLocaleDateString('en-US', { month: 'long' })} ${date.getDate()}, ${date.getFullYear()}`;
+}
+
+const inputs = () =>
+  Array.from(
+    document.querySelectorAll<HTMLInputElement>(
+      'input.cds--date-picker__input',
+    ),
+  );
+const isOpen = () => !!flatpickrCalendar()?.classList.contains('open');
+
+// Focuses an input, which opens the calendar. Carbon's days transition
+// their visibility, and a hidden day can't take focus.
+async function focusInput(input: HTMLInputElement) {
+  await focus(input);
+  await waitUntil(() => {
+    const day = flatpickrCalendar()?.querySelector('.flatpickr-day');
+    return day && getComputedStyle(day).visibility === 'visible';
+  });
 }
 
 function mdyFor(date: Date) {
@@ -746,24 +766,6 @@ module('Integration | Component | DatePicker', (hooks) => {
   });
 
   module('keyboard', function () {
-    const inputs = () =>
-      Array.from(
-        document.querySelectorAll<HTMLInputElement>(
-          'input.cds--date-picker__input',
-        ),
-      );
-    const isOpen = () => !!flatpickrCalendar()?.classList.contains('open');
-
-    // Focuses an input, which opens the calendar. Carbon's days transition
-    // their visibility, and a hidden day can't take focus.
-    async function focusInput(input: HTMLInputElement) {
-      await focus(input);
-      await waitUntil(() => {
-        const day = flatpickrCalendar()?.querySelector('.flatpickr-day');
-        return day && getComputedStyle(day).visibility === 'visible';
-      });
-    }
-
     // flatpickr reads keyCode.
     const keyCodes: Record<string, number> = {
       Backspace: 8,
@@ -891,6 +893,23 @@ module('Integration | Component | DatePicker', (hooks) => {
       );
     });
 
+    test('range: Tab from the end date leaves the picker when the start date is disabled', async function (assert) {
+      await render(
+        <template>
+          <DatePicker @datePickerType="range" as |Input|>
+            <Input @labelText="Start date" @disabled={{true}} />
+            <Input @labelText="End date" />
+          </DatePicker>
+        </template>,
+      );
+      const [, end] = inputs();
+      await focus(end!);
+      assert.false(isOpen(), 'flatpickr opens no calendar');
+
+      assert.false(await press(end!, 'Tab'), 'the browser moves on');
+      assert.false(isOpen());
+    });
+
     test('range: Tab in the calendar goes to the end date, and closes it only when coming from there', async function (assert) {
       const value = [new Date(2024, 0, 10), new Date(2024, 0, 20)];
       await render(
@@ -964,6 +983,26 @@ module('Integration | Component | DatePicker', (hooks) => {
       assert.false(isOpen());
       assert.true(await press(input!, 'ArrowDown'));
       assert.true(isOpen());
+    });
+
+    test('Tab after Escape opens the calendar, so a click outside closes it', async function (assert) {
+      await render(
+        <template>
+          <div id="outside"></div>
+          <DatePicker @datePickerType="single" as |Input|>
+            <Input @labelText="Date" />
+          </DatePicker>
+        </template>,
+      );
+      const [input] = inputs();
+      await focusInput(input!);
+      await press(input!, 'Escape');
+
+      await press(input!, 'Tab');
+      assert.true(isOpen());
+
+      await click('#outside');
+      assert.false(isOpen());
     });
 
     test('Escape closes only the calendar in a Modal', async function (assert) {
@@ -1289,6 +1328,164 @@ module('Integration | Component | DatePicker', (hooks) => {
         .dom(flatpickrCalendar())
         .hasAttribute('role', 'application')
         .hasAria('label', 'calendar-container');
+    });
+  });
+
+  module('closing', function () {
+    test('a click outside closes the calendar, even one stopped on its way or with no press', async function (assert) {
+      await render(
+        <template>
+          <div id="stops"></div>
+          <div id="plain"></div>
+          <DatePicker @datePickerType="single" as |Input|>
+            <Input @labelText="Date" />
+          </DatePicker>
+        </template>,
+      );
+      const stop = (event: Event) => event.stopPropagation();
+      const stops = document.querySelector('#stops')!;
+      stops.addEventListener('mousedown', stop);
+      stops.addEventListener('click', stop);
+      const [input] = inputs();
+
+      await focusInput(input!);
+      await click(stops);
+      assert.false(isOpen(), 'its mousedown stopped');
+
+      await focusInput(input!);
+      await triggerEvent('#plain', 'click');
+      assert.false(isOpen(), 'no press, as from the keyboard');
+    });
+
+    test('a press that starts in the picker leaves it open, as does a click in a calendar appended elsewhere', async function (assert) {
+      const elsewhere = document.createElement('div');
+      document.body.append(elsewhere);
+
+      try {
+        await render(
+          <template>
+            <div id="outside"></div>
+            <DatePicker
+              @datePickerType="single"
+              @appendTo={{elsewhere}}
+              as |Input|
+            >
+              <Input @labelText="Date" />
+            </DatePicker>
+          </template>,
+        );
+        const [input] = inputs();
+        await focusInput(input!);
+
+        // A drag fires its click on the common ancestor.
+        const outside = document.querySelector('#outside')!;
+        await triggerEvent(input!, 'pointerdown');
+        await triggerEvent(input!, 'mousedown');
+        await triggerEvent(outside, 'mouseup');
+        await triggerEvent(outside.parentElement!, 'click', { detail: 1 });
+        assert.true(isOpen(), 'a press that ends outside');
+
+        await click(
+          flatpickrCalendar()!.querySelector<HTMLElement>(
+            '.flatpickr-next-month',
+          )!,
+        );
+        assert.true(isOpen(), 'a click in the calendar');
+      } finally {
+        elsewhere.remove();
+      }
+    });
+
+    test('range: a click outside keeps the typed dates', async function (assert) {
+      let received: Date[] = [];
+      const handleChange = (dates: Date[]) => void (received = dates);
+      await render(
+        <template>
+          <button id="outside" type="button">Outside</button>
+          <DatePicker
+            @datePickerType="range"
+            @onChange={{handleChange}}
+            as |Input|
+          >
+            <Input @labelText="Start date" />
+            <Input @labelText="End date" />
+          </DatePicker>
+        </template>,
+      );
+      const [start, end] = inputs();
+      await focusInput(start!);
+      await fillIn(start!, '01/10/2024');
+      await focusInput(end!);
+      await fillIn(end!, '01/20/2024');
+
+      await click('#outside');
+      await waitForAnimationFrame();
+
+      assert.false(isOpen());
+      assert.dom('#outside').isFocused();
+      assert.deepEqual(
+        [start!.value, end!.value],
+        ['01/10/2024', '01/20/2024'],
+      );
+      assert.deepEqual(received.map(mdyFor), ['01/10/2024', '01/20/2024']);
+    });
+
+    test('range: focus leaving a typed end date stays where it went', async function (assert) {
+      let received: Date[] = [];
+      const handleChange = (dates: Date[]) => void (received = dates);
+      const value = [new Date(2024, 0, 10), new Date(2024, 0, 20)];
+      await render(
+        <template>
+          <DatePicker
+            @datePickerType="range"
+            @value={{value}}
+            @onChange={{handleChange}}
+            as |Input|
+          >
+            <Input @labelText="Start date" />
+            <Input @labelText="End date" />
+          </DatePicker>
+        </template>,
+      );
+      const [start, end] = inputs();
+      await focusInput(end!);
+      await fillIn(end!, '01/25/2024');
+
+      await focus(start!);
+      await waitForAnimationFrame();
+
+      assert.strictEqual(document.activeElement, start);
+      assert.deepEqual(received.map(mdyFor), ['01/10/2024', '01/25/2024']);
+    });
+
+    test('range: Tab from a typed end date keeps focus in the picker', async function (assert) {
+      let received: Date[] = [];
+      const handleChange = (dates: Date[]) => void (received = dates);
+      const value = [new Date(2024, 0, 10), new Date(2024, 0, 20)];
+      await render(
+        <template>
+          <DatePicker
+            @datePickerType="range"
+            @value={{value}}
+            @onChange={{handleChange}}
+            as |Input|
+          >
+            <Input @labelText="Start date" />
+            <Input @labelText="End date" />
+          </DatePicker>
+        </template>,
+      );
+      const [, end] = inputs();
+      await focusInput(end!);
+      await fillIn(end!, '01/25/2024');
+
+      // Setting the date redraws the day focus went to.
+      await triggerKeyEvent(end!, 'keydown', 'Tab');
+      await waitForAnimationFrame();
+
+      assert.notStrictEqual(document.activeElement, document.body);
+      assert.true(document.activeElement!.isConnected);
+      assert.deepEqual(received.map(mdyFor), ['01/10/2024', '01/25/2024']);
     });
   });
 });
