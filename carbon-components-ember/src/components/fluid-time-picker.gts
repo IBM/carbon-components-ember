@@ -37,6 +37,8 @@ export interface FluidTimePickerSignature {
         'picker'
       >,
     ];
+    /** The field's label, in place of `@labelText`, as FluidTextInput's. */
+    labelText: FluidTextInputSignature['Blocks']['labelText'];
   };
   Element: FluidTextInputSignature['Element'];
 }
@@ -85,21 +87,32 @@ export default class FluidTimePicker extends Component<FluidTimePickerSignature>
     <div class={{this.classes}}>
       <div class="cds--time-picker--fluid__wrapper">
         <div class="cds--time-picker__input">
-          <FluidTextInput
-            @defaultValue={{@defaultValue}}
-            @disabled={{@disabled}}
-            @enableCounter={{@enableCounter}}
-            @id={{@id}}
-            @isPassword={{@isPassword}}
-            @labelText={{@labelText}}
-            @maxCount={{@maxCount}}
-            @onChange={{@onChange}}
-            @placeholder={{@placeholder}}
-            @readOnly={{@readOnly}}
-            @translateWithId={{@translateWithId}}
-            @value={{@value}}
-            ...attributes
-          />
+          {{#let
+            (component
+              FluidTextInput
+              defaultValue=@defaultValue
+              disabled=@disabled
+              enableCounter=@enableCounter
+              id=@id
+              isPassword=@isPassword
+              labelText=@labelText
+              maxCount=@maxCount
+              onChange=@onChange
+              placeholder=@placeholder
+              readOnly=@readOnly
+              translateWithId=@translateWithId
+              value=@value
+            )
+            as |Input|
+          ~}}
+            {{#if (has-block "labelText")~}}
+              <Input ...attributes>
+                <:labelText>{{yield to="labelText"}}</:labelText>
+              </Input>
+            {{~else~}}
+              <Input ...attributes />
+            {{~/if}}
+          {{~/let}}
         </div>
         {{yield (component FluidTimePickerSelect picker=this)}}
       </div>

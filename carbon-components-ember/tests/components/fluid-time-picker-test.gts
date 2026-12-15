@@ -148,6 +148,25 @@ module('Integration | Component | FluidTimePicker', (hooks) => {
     assert.deepEqual(values, ['pm']);
   });
 
+  test('takes the label as a block, beside the selects it yields', async function (assert) {
+    await render(
+      <template>
+        <FluidTimePicker @id="time">
+          <:labelText>Time <strong>(required)</strong></:labelText>
+          <:default as |Select|>
+            <Select @id="period" @labelText="Clock" as |SelectItem|>
+              <SelectItem @value="am" @text="AM" />
+            </Select>
+          </:default>
+        </FluidTimePicker>
+      </template>,
+    );
+
+    assert.dom('label[for="time"]').hasText('Time (required)');
+    assert.dom('label[for="time"] strong').hasText('(required)');
+    assert.dom('select#period').exists();
+  });
+
   test('the skeleton renders a field and one or two selects', async function (assert) {
     await render(
       <template>
