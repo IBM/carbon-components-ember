@@ -371,6 +371,25 @@
       "reason": "@carbon/react's Search always renders the clear `<button>`, toggling a `cds--search-close--hidden` modifier class when there's no content to clear; Ember's `{{#if this.hasInput}}` in search.gts omits the element from the DOM entirely instead. Visually equivalent (both hide the button when there's nothing to clear), but a real structural difference. Applies to every variant without a value (default, disabled, light, size-sm, size-lg)."
     }
   ],
+  "FluidSearch": [
+    {
+      "path": "div.attributes.data-search",
+      "reason": "As Search's entry for this path: FluidSearch renders Search."
+    },
+    {
+      "path": "div > div[0].attributes.tabindex",
+      "reason": "As Search's entry for this path: FluidSearch renders Search."
+    },
+    {
+      "path": "div > input[2].attributes.value",
+      "variant": "with-value",
+      "reason": "As Search's entry for this path: FluidSearch renders Search."
+    },
+    {
+      "path": "div > button[3]",
+      "reason": "As Search's entry for this path: FluidSearch renders Search."
+    }
+  ],
   "FileUploaderDropContainer": [
     {
       "path": "div > input[2].attributes.accept",

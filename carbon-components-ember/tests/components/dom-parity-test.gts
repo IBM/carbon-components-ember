@@ -67,6 +67,8 @@ import PasswordInput from '#src/components/password-input.gts';
 import NumberInput from '#src/components/number-input.gts';
 import FluidTextInput from '#src/components/fluid-text-input.gts';
 import Search from '#src/components/search.gts';
+import FluidSearch from '#src/components/fluid-search.gts';
+import FluidSearchSkeleton from '#src/components/fluid-search-skeleton.gts';
 import FileUploaderButton from '#src/components/file-uploader/file-uploader-button.gts';
 import FileUploaderDropContainer from '#src/components/file-uploader/file-uploader-drop-container.gts';
 import FileUploader from '#src/components/file-uploader.gts';
@@ -173,6 +175,8 @@ import passwordInputFixture from '../../../dom-parity/fixtures/PasswordInput.jso
 import numberInputFixture from '../../../dom-parity/fixtures/NumberInput.json';
 import fluidTextInputFixture from '../../../dom-parity/fixtures/FluidTextInput.json';
 import searchFixture from '../../../dom-parity/fixtures/Search.json';
+import fluidSearchFixture from '../../../dom-parity/fixtures/FluidSearch.json';
+import fluidSearchSkeletonFixture from '../../../dom-parity/fixtures/FluidSearchSkeleton.json';
 import fileUploaderButtonFixture from '../../../dom-parity/fixtures/FileUploaderButton.json';
 import fileUploaderDropContainerFixture from '../../../dom-parity/fixtures/FileUploaderDropContainer.json';
 import fileUploaderFixture from '../../../dom-parity/fixtures/FileUploader.json';
@@ -4945,6 +4949,82 @@ module('DOM parity | Carbon React', function (hooks) {
         'size-sm',
         'size-lg',
       ]);
+    });
+  });
+
+  module('FluidSearch', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidSearch @id="fluid-search-1" @labelText="Fluid search label" />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidSearchFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('with-value', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidSearch
+            @id="fluid-search-1"
+            @labelText="Fluid search label"
+            @value="Search term"
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidSearchFixture,
+        'with-value',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('disabled', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidSearch
+            @id="fluid-search-1"
+            @labelText="Fluid search label"
+            @disabled={{true}}
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidSearchFixture,
+        'disabled',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, fluidSearchFixture, [
+        'default',
+        'with-value',
+        'disabled',
+      ]);
+    });
+  });
+
+  module('FluidSearchSkeleton', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(<template><FluidSearchSkeleton /></template>);
+      assertDomParity(
+        assert,
+        fluidSearchSkeletonFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, fluidSearchSkeletonFixture, ['default']);
     });
   });
 
