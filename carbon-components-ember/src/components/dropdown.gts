@@ -32,6 +32,10 @@ import type {
   FieldHelperArgs,
   FieldLabelArgs,
 } from './-private/field.gts';
+import type { ListBoxMenuIconTranslationId } from './-private/list-box/list-box-menu-icon.gts';
+
+/** The messages of a Dropdown, as Carbon React's. */
+export type DropdownTranslationId = ListBoxMenuIconTranslationId;
 
 export interface DropdownSignature<T> {
   Element: HTMLDivElement;
@@ -94,6 +98,8 @@ export interface DropdownSignature<T> {
        * visually hide it.
        */
       type?: ListBoxType;
+      /** Returns the text for each message. */
+      translateWithId?: (id: DropdownTranslationId) => string;
     };
   Blocks: {
     /**
@@ -498,7 +504,10 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
           {{on "blur" this.handleBlur}}
         >
           <span class="cds--list-box__label">{{this.triggerText}}</span>
-          <ListBoxMenuIcon @isOpen={{this.isOpen}} />
+          <ListBoxMenuIcon
+            @isOpen={{this.isOpen}}
+            @translateWithId={{@translateWithId}}
+          />
         </button>
         {{#if (has-block "decorator")}}
           <div class="cds--list-box__inner-wrapper--decorator">

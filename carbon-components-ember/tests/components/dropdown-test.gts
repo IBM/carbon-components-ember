@@ -1148,4 +1148,25 @@ module('Integration | Component | Dropdown', (hooks) => {
       'Option 1',
     );
   });
+  test('@translateWithId labels the menu icon', async function (assert) {
+    const translate = (id: string) => `t:${id}`;
+    await render(
+      <template>
+        <Dropdown
+          @titleText="Choose an option"
+          @label="Select an option"
+          @items={{items}}
+          @translateWithId={{translate}}
+        />
+      </template>,
+    );
+    assert
+      .dom('.cds--list-box__menu-icon svg')
+      .hasAttribute('aria-label', 't:open.menu');
+
+    await click('.cds--list-box__field');
+    assert
+      .dom('.cds--list-box__menu-icon svg')
+      .hasAttribute('aria-label', 't:close.menu');
+  });
 });

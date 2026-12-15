@@ -8,6 +8,9 @@
 import Close from '../../icons/close.ts';
 import type { TOC } from '@ember/component/template-only';
 
+/** The messages of a list box's clear button, as Carbon React's `ListBoxSelectionTranslationKey`. */
+export type ListBoxSelectionTranslationId = 'clear.all' | 'clear.selection';
+
 export interface ListBoxSelectionSignature {
   Element: HTMLButtonElement;
   Args: {
@@ -19,6 +22,8 @@ export interface ListBoxSelectionSignature {
     selectionCount?: number;
     disabled?: boolean;
     readOnly?: boolean;
+    /** Returns the text for each message. */
+    translateWithId?: (id: ListBoxSelectionTranslationId) => string;
   };
 }
 
@@ -28,12 +33,22 @@ const clear = (clearSelection: (event: MouseEvent) => void, event: Event) => {
   clearSelection(event as MouseEvent);
 };
 
-const descriptionFor = (selectionCount: number | undefined) =>
-  (selectionCount ?? 0) > 1 ? 'Clear selected items' : 'Clear selected item';
+const defaultTranslations: Record<ListBoxSelectionTranslationId, string> = {
+  'clear.all': 'Clear selected items',
+  'clear.selection': 'Clear selected item',
+};
+
+const descriptionFor = (
+  selectionCount: number | undefined,
+  translateWithId: ListBoxSelectionSignature['Args']['translateWithId'],
+) =>
+  (translateWithId ?? ((id) => defaultTranslations[id]))(
+    (selectionCount ?? 0) > 1 ? 'clear.all' : 'clear.selection',
+  );
 
 /** The button that clears a list box field, as Carbon React's `ListBoxSelection`. */
 const ListBoxSelection: TOC<ListBoxSelectionSignature> = <template>
-  {{#let (descriptionFor @selectionCount) as |description|}}
+  {{#let (descriptionFor @selectionCount @translateWithId) as |description|}}
     {{#if @selectionCount~}}
       <div
         class="cds--tag cds--tag--filter cds--tag--high-contrast

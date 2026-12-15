@@ -904,4 +904,24 @@ module('Integration | Component | MultiSelect', function (hooks) {
       )
       .exists();
   });
+  test('@translateWithId labels the menu icon and the clear button', async function (assert) {
+    const translate = (id: string) => `t:${id}`;
+    await render(
+      <template>
+        <MultiSelect
+          @label="Choose fruit"
+          @items={{items}}
+          @itemToString={{itemToString}}
+          @initialSelectedItems={{array apple date}}
+          @translateWithId={{translate}}
+        />
+      </template>,
+    );
+    assert
+      .dom('.cds--tag__close-icon')
+      .hasAttribute('aria-label', 't:clear.all');
+    assert
+      .dom('.cds--list-box__menu-icon svg')
+      .hasAttribute('aria-label', 't:open.menu');
+  });
 });

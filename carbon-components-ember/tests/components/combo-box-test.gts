@@ -1108,4 +1108,30 @@ module('Integration | Component | ComboBox', function (hooks) {
     assert.dom('.cds--list-box__wrapper').hasClass('my-field');
     assert.dom(INPUT).hasAttribute('name', 'fruit');
   });
+  test('@translateWithId labels the trigger and the clear button', async function (assert) {
+    const translate = (id: string) => `t:${id}`;
+    await render(
+      <template>
+        <ComboBox
+          @items={{items}}
+          @itemToString={{itemToString}}
+          @initialSelectedItem={{cherry}}
+          @translateWithId={{translate}}
+        />
+      </template>,
+    );
+    assert
+      .dom('.cds--list-box__selection')
+      .hasAttribute('aria-label', 't:clear.selection')
+      .hasAttribute('title', 't:clear.selection');
+    assert
+      .dom('button.cds--list-box__menu-icon')
+      .hasAttribute('aria-label', 't:open.menu');
+
+    await click('button.cds--list-box__menu-icon');
+    assert
+      .dom('button.cds--list-box__menu-icon')
+      .hasAttribute('aria-label', 't:close.menu')
+      .hasAttribute('title', 't:close.menu');
+  });
 });

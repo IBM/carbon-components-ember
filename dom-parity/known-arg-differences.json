@@ -34,8 +34,7 @@
   },
   "ComboBox": {
     "missing": [
-      "downshiftActions",
-      "translateWithId"
+      "downshiftActions"
     ]
   },
   "CopyButton": {
@@ -73,8 +72,7 @@
   },
   "Dropdown": {
     "missing": [
-      "renderSelectedItem",
-      "translateWithId"
+      "renderSelectedItem"
     ]
   },
   "FileUploaderButton": {
@@ -89,8 +87,7 @@
   },
   "FilterableMultiSelect": {
     "missing": [
-      "inputProps",
-      "translateWithId"
+      "inputProps"
     ]
   },
   "FluidTextInput": {
@@ -118,11 +115,6 @@
     "missing": [
       "dangerDescription",
       "kind"
-    ]
-  },
-  "MultiSelect": {
-    "missing": [
-      "translateWithId"
     ]
   },
   "NotificationActionButton": {
