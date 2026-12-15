@@ -65,8 +65,6 @@
     "missing": [
       "invalid",
       "locale",
-      "nextMonthAriaLabel",
-      "prevMonthAriaLabel",
       "warn"
     ]
   },
