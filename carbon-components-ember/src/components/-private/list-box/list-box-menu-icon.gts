@@ -8,12 +8,30 @@
 import ChevronDown from '../../icons/chevron-down.ts';
 import type { TOC } from '@ember/component/template-only';
 
+/** The messages of a list box's menu icon or trigger, as Carbon React's `ListBoxMenuIconTranslationKey`. */
+export type ListBoxMenuIconTranslationId = 'close.menu' | 'open.menu';
+
 export interface ListBoxMenuIconSignature {
   Element: HTMLDivElement;
   Args: {
     isOpen?: boolean;
+    /** Returns the text for each message. */
+    translateWithId?: (id: ListBoxMenuIconTranslationId) => string;
   };
 }
+
+const defaultTranslations: Record<ListBoxMenuIconTranslationId, string> = {
+  'close.menu': 'Close menu',
+  'open.menu': 'Open menu',
+};
+
+const descriptionFor = (
+  isOpen: boolean | undefined,
+  translateWithId: ListBoxMenuIconSignature['Args']['translateWithId'],
+) =>
+  (translateWithId ?? ((id) => defaultTranslations[id]))(
+    isOpen ? 'close.menu' : 'open.menu',
+  );
 
 const ListBoxMenuIcon: TOC<ListBoxMenuIconSignature> = <template>
   <div
@@ -21,7 +39,7 @@ const ListBoxMenuIcon: TOC<ListBoxMenuIconSignature> = <template>
       {{if @isOpen 'cds--list-box__menu-icon--open'}}"
     ...attributes
   >
-    {{#let (if @isOpen "Close menu" "Open menu") as |description|}}
+    {{#let (descriptionFor @isOpen @translateWithId) as |description|}}
       <ChevronDown
         @size="16"
         @title={{description}}

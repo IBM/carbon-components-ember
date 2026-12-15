@@ -109,6 +109,7 @@ export async function waitForAnimationFrame() {
   });
 }
 
+export { waitForAnnouncement } from './announcement.ts';
 export { failOnCspViolations, nonce, takeCspViolations } from './csp.ts';
 export { setupClipboard } from './clipboard.ts';
 export { findButton } from './find-button.ts';

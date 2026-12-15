@@ -51,11 +51,17 @@ import type {
   FieldHelperArgs,
   FieldLabelArgs,
 } from './-private/field.gts';
+import type { ListBoxMenuIconTranslationId } from './-private/list-box/list-box-menu-icon.gts';
+import type { ListBoxSelectionTranslationId } from './-private/list-box/list-box-selection.gts';
 
 export interface FilterableMultiSelectChange<T> {
   /** The selected items, without a select-all option. */
   selectedItems: T[];
 }
+
+/** The messages of a FilterableMultiSelect, as Carbon React's. */
+export type FilterableMultiSelectTranslationId =
+  ListBoxMenuIconTranslationId | ListBoxSelectionTranslationId;
 
 export interface FilterableMultiSelectSignature<T> {
   Element: HTMLDivElement;
@@ -153,6 +159,8 @@ export interface FilterableMultiSelectSignature<T> {
       size?: ListBoxSize;
       /** Specify if the control should be disabled, or not. */
       disabled?: boolean;
+      /** Returns the text for each message. */
+      translateWithId?: (id: FilterableMultiSelectTranslationId) => string;
       /** `inline` lays the field out next to its label. */
       type?: ListBoxType;
     };
@@ -770,6 +778,7 @@ export default class FilterableMultiSelect<T> extends Component<
         <div class="cds--list-box__field">
           {{#if this.selectedItems.length}}
             <ListBoxSelection
+              @translateWithId={{@translateWithId}}
               @selectionCount={{this.selectionCount}}
               @clearSelection={{this.clearSelectionAndFocus}}
               @disabled={{@disabled}}
@@ -810,6 +819,7 @@ export default class FilterableMultiSelect<T> extends Component<
           {{/if}}
           {{#if this.inputValue}}
             <ListBoxSelection
+              @translateWithId={{@translateWithId}}
               @clearSelection={{this.clearInput}}
               @disabled={{@disabled}}
               @readOnly={{@readOnly}}
@@ -818,6 +828,7 @@ export default class FilterableMultiSelect<T> extends Component<
             />
           {{/if}}
           <ListBoxTrigger
+            @translateWithId={{@translateWithId}}
             id={{this.toggleId}}
             aria-controls={{this.menuId}}
             aria-expanded={{if this.isOpen "true" "false"}}

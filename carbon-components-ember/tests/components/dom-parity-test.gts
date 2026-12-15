@@ -3785,6 +3785,24 @@ module('DOM parity | Carbon React', function (hooks) {
       );
     });
 
+    test('counter', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <TextInput
+            @labelText="Text input label"
+            @enableCounter={{true}}
+            @maxCount={{100}}
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        textInputFixture,
+        'counter',
+        this.element.firstElementChild,
+      );
+    });
+
     test('every fixture variant is covered', function (assert) {
       assertFullCoverage(assert, textInputFixture, [
         'default',
@@ -3797,6 +3815,7 @@ module('DOM parity | Carbon React', function (hooks) {
         'size-sm',
         'size-lg',
         'helper-text',
+        'counter',
       ]);
     });
   });
@@ -4420,6 +4439,44 @@ module('DOM parity | Carbon React', function (hooks) {
       );
     });
 
+    test('counter', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <TextArea
+            @labelText="Text area label"
+            @enableCounter={{true}}
+            @maxCount={{100}}
+            @helperText="Helper text"
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        textAreaFixture,
+        'counter',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('counter-words', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <TextArea
+            @labelText="Text area label"
+            @enableCounter={{true}}
+            @maxCount={{100}}
+            @counterMode="word"
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        textAreaFixture,
+        'counter-words',
+        this.element.firstElementChild,
+      );
+    });
+
     test('every fixture variant is covered', function (assert) {
       assertFullCoverage(assert, textAreaFixture, [
         'default',
@@ -4430,6 +4487,8 @@ module('DOM parity | Carbon React', function (hooks) {
         'read-only',
         'light',
         'helper-text',
+        'counter',
+        'counter-words',
       ]);
     });
   });

@@ -279,6 +279,16 @@
       "path": "div > div[1] > textarea[1].attributes.data-invalid",
       "variant": "invalid",
       "reason": "Ember-only marker attribute (`data-invalid={{if this.isInvalid 'true'}}` on the `<textarea>` itself, in addition to the wrapper div's own `data-invalid`) with no React counterpart - used internally, not part of the rendered-markup contract this harness checks."
+    },
+    {
+      "path": "div > div[2] > textarea[0].attributes.placeholder",
+      "variant": ["counter", "counter-words"],
+      "reason": "Same default-`placeholder=\"\"` gap as the `div > div[1] > textarea[0]` entry above, at the index the wrapper takes once the counter's visually hidden description renders before it."
+    },
+    {
+      "path": "div > div[2] > textarea[0].style.width",
+      "variant": ["counter", "counter-words"],
+      "reason": "Same imperative `width: 100%` gap as the `div > div[1] > textarea[0]` entry above, at the index the wrapper takes once the counter's visually hidden description renders before it."
     }
   ],
   "PasswordInput": [

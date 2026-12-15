@@ -183,6 +183,49 @@ module('Integration | Component | DatePicker', (hooks) => {
     );
   });
 
+  test('single: labels the month arrows as Carbon React does, or with @nextMonthAriaLabel and @prevMonthAriaLabel', async function (assert) {
+    const labels = {
+      next: tracked<string | undefined>(undefined),
+      prev: tracked<string | undefined>(undefined),
+    };
+    await render(
+      <template>
+        <DatePicker
+          @datePickerType="single"
+          @nextMonthAriaLabel={{labels.next.value}}
+          @prevMonthAriaLabel={{labels.prev.value}}
+          as |Input|
+        >
+          <Input @labelText="Date" />
+        </DatePicker>
+      </template>,
+    );
+    await openCalendar();
+
+    const arrow = (which: string) =>
+      document.querySelector(`.flatpickr-${which}-month svg`);
+    assert.strictEqual(arrow('next')?.getAttribute('aria-label'), 'Next month');
+    assert.strictEqual(arrow('next')?.getAttribute('role'), 'img');
+    assert.strictEqual(
+      arrow('prev')?.getAttribute('aria-label'),
+      'Previous month',
+    );
+
+    labels.next.value = 'Mois "suivant"';
+    labels.prev.value = 'Mois précédent';
+    await settled();
+    await openCalendar();
+
+    assert.strictEqual(
+      arrow('next')?.getAttribute('aria-label'),
+      'Mois "suivant"',
+    );
+    assert.strictEqual(
+      arrow('prev')?.getAttribute('aria-label'),
+      'Mois précédent',
+    );
+  });
+
   test("single: without @appendTo, the calendar dropdown defaults into the picker's own container instead of document.body", async function (assert) {
     await render(
       <template>

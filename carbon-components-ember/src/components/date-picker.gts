@@ -94,6 +94,10 @@ export interface DatePickerSignature {
      * instead.
      */
     light?: boolean;
+    /** The calendar's next month button's label. Defaults to "Next month". */
+    nextMonthAriaLabel?: string;
+    /** The calendar's previous month button's label. Defaults to "Previous month". */
+    prevMonthAriaLabel?: string;
     /**
      * Called whenever the selection changes.
      */
@@ -147,15 +151,17 @@ type ChevronIcon = {
   attrs: { xmlns: string; viewBox: string; width: number; height: number };
   content: [{ attrs: { d: string } }];
 };
-function chevronArrowSvg(icon: ChevronIcon): string {
+// Labelled as Carbon React labels them, since flatpickr's own locales don't
+// name these buttons.
+function chevronArrowSvg(icon: ChevronIcon, label: string): string {
   const { xmlns, viewBox, width, height } = icon.attrs;
   const path = icon.content[0].attrs.d;
-  return `<svg xmlns="${xmlns}" viewBox="${viewBox}" width="${width}" height="${height}"><path d="${path}" /></svg>`;
+  const ariaLabel = label
+    .replaceAll('&', '&amp;')
+    .replaceAll('"', '&quot;')
+    .replaceAll('<', '&lt;');
+  return `<svg xmlns="${xmlns}" viewBox="${viewBox}" width="${width}" height="${height}" aria-label="${ariaLabel}" role="img"><path d="${path}" /></svg>`;
 }
-const prevMonthArrow = chevronArrowSvg(chevronLeft16 as unknown as ChevronIcon);
-const nextMonthArrow = chevronArrowSvg(
-  chevronRight16 as unknown as ChevronIcon,
-);
 
 // flatpickr's own `positionCalendar` computes the calendar's `top`/`left`
 // as absolute **document** coordinates on a `position: absolute`
@@ -288,6 +294,15 @@ export default class DatePicker extends Component<DatePickerSignature> {
     return this.args.dateFormat ?? 'm/d/Y';
   }
 
+  // As Carbon React's defaults, which only stand in for undefined.
+  get nextMonthAriaLabel() {
+    return this.args.nextMonthAriaLabel ?? 'Next month';
+  }
+
+  get prevMonthAriaLabel() {
+    return this.args.prevMonthAriaLabel ?? 'Previous month';
+  }
+
   get allowInput() {
     return this.args.allowInput ?? true;
   }
@@ -336,6 +351,8 @@ export default class DatePicker extends Component<DatePickerSignature> {
         allowInput: boolean;
         readOnly: boolean;
         closeOnSelect: boolean;
+        nextMonthAriaLabel: string;
+        prevMonthAriaLabel: string;
         appendTo?: HTMLElement;
       };
     };
@@ -351,6 +368,8 @@ export default class DatePicker extends Component<DatePickerSignature> {
         allowInput,
         readOnly,
         closeOnSelect,
+        nextMonthAriaLabel,
+        prevMonthAriaLabel,
         appendTo,
       },
     ) => {
@@ -386,6 +405,14 @@ export default class DatePicker extends Component<DatePickerSignature> {
       // so it isn't left behind if the whole picker is later re-parented
       // into a shadow root. An explicit `@appendTo` still overrides this.
       const effectiveAppendTo = appendTo ?? element.parentElement ?? undefined;
+      const prevMonthArrow = chevronArrowSvg(
+        chevronLeft16 as unknown as ChevronIcon,
+        prevMonthAriaLabel,
+      );
+      const nextMonthArrow = chevronArrowSvg(
+        chevronRight16 as unknown as ChevronIcon,
+        nextMonthAriaLabel,
+      );
 
       // As Carbon React's `onHook`. flatpickr's range plugin takes
       // `readonly` off both inputs when it starts, and a rebuild's
@@ -513,6 +540,8 @@ export default class DatePicker extends Component<DatePickerSignature> {
           allowInput=this.allowInput
           readOnly=this.readOnly
           closeOnSelect=this.closeOnSelect
+          nextMonthAriaLabel=this.nextMonthAriaLabel
+          prevMonthAriaLabel=this.prevMonthAriaLabel
           appendTo=@appendTo
         }}
         {{this.syncValue @value}}

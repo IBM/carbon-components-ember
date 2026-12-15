@@ -107,6 +107,10 @@ Use the built-in `element` keyword (Ember 7.1+); it needs no import:
 </template>
 ```
 
+### 7. Translatable Text
+
+A string the component renders or announces is one callers can change wherever Carbon React lets them: a text prop (`iconDescription`, `closeButtonLabel`) or `translateWithId`. Check for both when building or aligning a component, and never hard-code text React takes. `@translateWithId` gets React's message ids and the arguments it passes, falls back to its English defaults, and is typed with an exported `<Name>TranslationId`, as `components/number-input.gts` does. A component that renders a part with messages passes it on (Dropdown to `ListBoxMenuIcon`).
+
 ---
 
 ## Idiomatic Ember Patterns (Prefer These Over Transliterating React)

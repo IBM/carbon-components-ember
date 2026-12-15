@@ -5,6 +5,7 @@ import { tracked } from '@glimmer/tracking';
 import { trackedObject } from '@ember/reactive/collections';
 import FluidTextInput from '#src/components/fluid-text-input.gts';
 import Toggletip from '#src/components/toggletip.gts';
+import { waitForAnnouncement } from '../helpers';
 
 module('Integration | Component | FluidTextInput', (hooks) => {
   setupRenderingTest(hooks);
@@ -222,7 +223,7 @@ module('Integration | Component | FluidTextInput', (hooks) => {
     assert.dom('.cds--text-input__label-counter').hasText('5/10');
   });
 
-  test('should show the counter alert when over the maxCount limit', async function (assert) {
+  test('announces that the limit is reached, as Carbon React does', async function (assert) {
     await render(
       <template>
         <FluidTextInput
@@ -233,7 +234,28 @@ module('Integration | Component | FluidTextInput', (hooks) => {
       </template>,
     );
 
-    assert.dom('.cds--text-input__counter-alert').hasText('11/5');
+    assert.strictEqual(
+      (await waitForAnnouncement('.cds--text-input__counter-alert')).text,
+      'Maximum characters reached.',
+    );
+  });
+
+  test('passes @translateWithId to the counter', async function (assert) {
+    const translate = (id: string) => `t:${id}`;
+    await render(
+      <template>
+        <FluidTextInput
+          @defaultValue="hello"
+          @maxCount={{5}}
+          @translateWithId={{translate}}
+        />
+      </template>,
+    );
+
+    assert.strictEqual(
+      (await waitForAnnouncement('.cds--text-input__counter-alert')).text,
+      't:carbon.text-input.counter.characters.max-reached',
+    );
   });
 
   test('should render a password toggle when isPassword is set', async function (assert) {

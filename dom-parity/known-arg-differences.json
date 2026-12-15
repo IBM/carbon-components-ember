@@ -34,8 +34,7 @@
   },
   "ComboBox": {
     "missing": [
-      "downshiftActions",
-      "translateWithId"
+      "downshiftActions"
     ]
   },
   "CopyButton": {
@@ -66,15 +65,12 @@
     "missing": [
       "invalid",
       "locale",
-      "nextMonthAriaLabel",
-      "prevMonthAriaLabel",
       "warn"
     ]
   },
   "Dropdown": {
     "missing": [
-      "renderSelectedItem",
-      "translateWithId"
+      "renderSelectedItem"
     ]
   },
   "FileUploaderButton": {
@@ -89,14 +85,10 @@
   },
   "FilterableMultiSelect": {
     "missing": [
-      "inputProps",
-      "translateWithId"
+      "inputProps"
     ]
   },
   "FluidTextInput": {
-    "missing": [
-      "translateWithId"
-    ],
     "extra": [
       "hidePasswordLabel",
       "onTogglePasswordVisibility",
@@ -118,11 +110,6 @@
     "missing": [
       "dangerDescription",
       "kind"
-    ]
-  },
-  "MultiSelect": {
-    "missing": [
-      "translateWithId"
     ]
   },
   "NotificationActionButton": {
@@ -154,7 +141,6 @@
       "locale",
       "onStepperBlur",
       "pattern",
-      "translateWithId",
       "type",
       "validate"
     ]
@@ -226,7 +212,6 @@
     "missing": [
       "inputType",
       "onInputKeyUp",
-      "translateWithId",
       "unstable_ariaLabelInputUpper",
       "unstable_nameUpper",
       "unstable_valueUpper"
@@ -267,15 +252,9 @@
       "as"
     ]
   },
-  "TextArea": {
-    "missing": [
-      "translateWithId"
-    ]
-  },
   "TextInput": {
     "missing": [
-      "inline",
-      "translateWithId"
+      "inline"
     ],
     "values": [
       "size"

@@ -23,6 +23,14 @@ import type {
   FieldLabelArgs,
 } from './-private/field.gts';
 
+/** The messages of a NumberInput, as Carbon React's. */
+export type NumberInputTranslationId = 'increment.number' | 'decrement.number';
+
+const defaultTranslations: Record<NumberInputTranslationId, string> = {
+  'increment.number': 'Increment number',
+  'decrement.number': 'Decrement number',
+};
+
 export interface NumberInputSignature {
   Args: FieldValidationArgs &
     FieldHelperArgs &
@@ -45,7 +53,13 @@ export interface NumberInputSignature {
       hideSteppers?: boolean;
       size?: 'xs' | 'sm' | 'md' | 'lg';
       light?: boolean;
+      /**
+       * The steppers' label, used only when `@translateWithId` returns none
+       * for theirs, as in Carbon React.
+       */
       iconDescription?: string;
+      /** Returns the text for each message: the steppers' labels. */
+      translateWithId?: (id: NumberInputTranslationId) => string;
       /**
        * Called on each change, as Carbon React's `onChange`: with the `input`
        * event when typing, or the stepper's `click` event, and the new value
@@ -138,12 +152,16 @@ export default class NumberInput extends Component<NumberInputSignature> {
     return this.field.warn;
   }
 
+  t(id: NumberInputTranslationId) {
+    return (this.args.translateWithId ?? ((i) => defaultTranslations[i]))(id);
+  }
+
   get incrementLabel() {
-    return this.args.iconDescription ?? 'Increment number';
+    return this.t('increment.number') || this.args.iconDescription;
   }
 
   get decrementLabel() {
-    return this.args.iconDescription ?? 'Decrement number';
+    return this.t('decrement.number') || this.args.iconDescription;
   }
 
   setValue(newValue: number | '', event: Event, direction: 'up' | 'down') {

@@ -39,6 +39,8 @@ import type {
   FieldValidationArgs,
   FieldHelperArgs,
 } from './-private/field.gts';
+import type { ListBoxMenuIconTranslationId } from './-private/list-box/list-box-menu-icon.gts';
+import type { ListBoxSelectionTranslationId } from './-private/list-box/list-box-selection.gts';
 
 export interface ComboBoxChange<T> {
   /**
@@ -52,6 +54,10 @@ export interface ComboBoxChange<T> {
    */
   inputValue?: string;
 }
+
+/** The messages of a ComboBox, as Carbon React's. */
+export type ComboBoxTranslationId =
+  ListBoxMenuIconTranslationId | ListBoxSelectionTranslationId;
 
 export interface ComboBoxSignature<T> {
   Element: HTMLInputElement;
@@ -135,6 +141,8 @@ export interface ComboBoxSignature<T> {
       size?: ListBoxSize;
       /** Specify if the control should be disabled, or not. */
       disabled?: boolean;
+      /** Returns the text for each message. */
+      translateWithId?: (id: ComboBoxTranslationId) => string;
     };
   Blocks: {
     /**
@@ -816,6 +824,7 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
           {{/if}}
           {{#if this.inputValue}}
             <ListBoxSelection
+              @translateWithId={{@translateWithId}}
               @clearSelection={{this.clearSelection}}
               @disabled={{@disabled}}
               @readOnly={{@readOnly}}
@@ -824,6 +833,7 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
             />
           {{/if}}
           <ListBoxTrigger
+            @translateWithId={{@translateWithId}}
             id={{this.toggleId}}
             aria-controls={{this.menuId}}
             aria-expanded={{if this.isOpen "true" "false"}}

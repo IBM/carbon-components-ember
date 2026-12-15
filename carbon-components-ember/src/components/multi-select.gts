@@ -54,6 +54,8 @@ import type {
   FieldHelperArgs,
   FieldLabelArgs,
 } from './-private/field.gts';
+import type { ListBoxMenuIconTranslationId } from './-private/list-box/list-box-menu-icon.gts';
+import type { ListBoxSelectionTranslationId } from './-private/list-box/list-box-selection.gts';
 
 export type { CompareItems, SortItemsOptions };
 
@@ -61,6 +63,10 @@ export interface MultiSelectChange<T> {
   /** The selected items, without a select-all option. */
   selectedItems: T[];
 }
+
+/** The messages of a MultiSelect, as Carbon React's. */
+export type MultiSelectTranslationId =
+  ListBoxMenuIconTranslationId | ListBoxSelectionTranslationId;
 
 export interface MultiSelectSignature<T> {
   Element: HTMLDivElement;
@@ -152,6 +158,8 @@ export interface MultiSelectSignature<T> {
       size?: ListBoxSize;
       /** Specify if the control should be disabled, or not. */
       disabled?: boolean;
+      /** Returns the text for each message. */
+      translateWithId?: (id: MultiSelectTranslationId) => string;
       /** `inline` lays the field out next to its label. */
       type?: ListBoxType;
     };
@@ -729,6 +737,7 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
         >
           {{#if this.selectedItems.length}}
             <ListBoxSelection
+              @translateWithId={{@translateWithId}}
               @selectionCount={{this.selectionCount}}
               @clearSelection={{this.clearSelection}}
               @disabled={{@disabled}}
@@ -756,7 +765,10 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
             {{this.syncOpen @open}}
           >
             <span class="cds--list-box__label">{{@label}}</span>
-            <ListBoxMenuIcon @isOpen={{this.isOpen}} />
+            <ListBoxMenuIcon
+              @isOpen={{this.isOpen}}
+              @translateWithId={{@translateWithId}}
+            />
           </button>
           {{#if (has-block "decorator")}}
             <div class="cds--list-box__inner-wrapper--decorator">
