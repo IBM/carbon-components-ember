@@ -29,9 +29,15 @@ export interface SearchSignature {
     value?: string;
     /** The field's initial value, when it isn't controlled by `@value`. */
     defaultValue?: string;
+    /** Defaults to "Search"; an empty one shows none. */
     placeholder?: string;
     size?: 'xs' | 'sm' | 'md' | 'lg';
     isLoading?: boolean;
+    /**
+     * Gives the search the table toolbar's styles, as TableToolbarSearch
+     * does: expandable when true, persistent when false. Leave it out for a
+     * plain search.
+     */
     expandable?: boolean;
     /**
      * Whether the search is expanded. Collapsed, it hides its clear button,
@@ -44,6 +50,7 @@ export interface SearchSignature {
     light?: boolean;
     disabled?: boolean;
     id?: string;
+    /** The clear button's label. Defaults to "Clear search input". */
     closeButtonLabelText?: string;
     autoComplete?: string;
     type?: string;
@@ -75,6 +82,19 @@ export default class Search extends Component<SearchSignature> {
 
   get isExpanded() {
     return this.args.isExpanded ?? this.isActive;
+  }
+
+  // The table toolbar's classes, for a search that sets `@expandable`.
+  // Carbon React's Search renders none: their styles take its border away.
+  get toolbarClasses() {
+    const { expandable } = this.args;
+    if (expandable === undefined) return undefined;
+    const container = expandable
+      ? 'cds--toolbar-search-container-expandable'
+      : 'cds--toolbar-search-container-persistent';
+    return this.isExpanded
+      ? `${container} cds--toolbar-search-container-active`
+      : container;
   }
 
   get hasInput() {
@@ -171,12 +191,7 @@ export default class Search extends Component<SearchSignature> {
         {{if @light 'cds--search--light'}}
         {{if @isLoading 'cds--skeleton'}}
         {{if @disabled 'cds--search--disabled'}}
-        {{if
-          @expandable
-          'cds--toolbar-search-container-expandable'
-          'cds--toolbar-search-container-persistent'
-        }}
-        {{if this.isExpanded 'cds--toolbar-search-container-active'}}
+        {{this.toolbarClasses}}
         {{@className}}"
     >
       <div class="cds--search-magnifier">
