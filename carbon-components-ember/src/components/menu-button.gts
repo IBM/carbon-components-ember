@@ -8,6 +8,7 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
+import { service } from '@ember/service';
 import { modifier } from 'ember-modifier';
 import { flip, size } from '@floating-ui/dom';
 import Button from './button.gts';
@@ -17,6 +18,7 @@ import { float } from '../utils/floating.ts';
 
 import type { Middleware } from '@floating-ui/dom';
 import type { MenuSignature } from './menu.gts';
+import type FeatureFlagsService from '../services/feature-flags.ts';
 
 export interface MenuButtonSignature {
   Element: HTMLDivElement;
@@ -57,6 +59,8 @@ const preventDefault = (event: Event) => event.preventDefault();
  * A button that opens a menu of actions, as Carbon React's MenuButton.
  */
 export default class MenuButton extends Component<MenuButtonSignature> {
+  @service('carbon.feature-flags') declare featureFlags: FeatureFlagsService;
+
   @tracked open = false;
 
   id = guidFor(this);
@@ -90,12 +94,16 @@ export default class MenuButton extends Component<MenuButtonSignature> {
   });
 
   // Carbon React's MenuButton positions its Menu with Floating UI, the menu
-  // as wide as the button when it opens above or below it.
+  // as wide as the button when it opens above or below it. It doesn't flip
+  // with enable-v12-dynamic-floating-styles.
   position = modifier((menu: HTMLElement) => {
     const trigger = this.trigger;
     if (!trigger) return;
     const alignment = this.alignment;
-    const middleware: Middleware[] = [flip({ crossAxis: false })];
+    const middleware: Middleware[] = [];
+    if (!this.featureFlags.enabled('enable-v12-dynamic-floating-styles')) {
+      middleware.push(flip({ crossAxis: false }));
+    }
     if (alignment === 'bottom' || alignment === 'top') {
       middleware.push(
         size({
