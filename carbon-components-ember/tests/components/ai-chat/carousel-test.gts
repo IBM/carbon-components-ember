@@ -183,13 +183,12 @@ module('Integration | Component | ai-chat/Carousel', (hooks) => {
 
     await render(<template><Host /></template>);
     await waitForInit();
-    await new Promise((r) => setTimeout(r, 400));
     assert.dom('.cds-aichat-carousel__indicator').hasText('3 / 3');
+    assert.deepEqual(changes, [], 'a set index is not reported back');
 
     await click('.back');
     assert.dom('.cds-aichat-carousel__indicator').hasText('1 / 3');
-    await new Promise((r) => setTimeout(r, 400));
-    changes.length = 0;
+    assert.deepEqual(changes, [], 'a set index is not reported back');
 
     await click('.cds-aichat-carousel__next-btn');
     assert.deepEqual(changes, [1], 'a move by the user is reported');

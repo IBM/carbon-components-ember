@@ -6,13 +6,9 @@
  */
 
 import { Editor, Extension } from '@tiptap/core';
-import type { JSONContent } from '@tiptap/core';
 import { closeHistory } from '@tiptap/pm/history';
 import { Plugin, TextSelection } from '@tiptap/pm/state';
-import type { EditorState, EditorStateConfig } from '@tiptap/pm/state';
 import { Fragment, Slice } from '@tiptap/pm/model';
-import type { Node as ProseMirrorNode, Schema } from '@tiptap/pm/model';
-import type { EditorView } from '@tiptap/pm/view';
 import DocumentNode from '@tiptap/extension-document';
 import HardBreakNode from '@tiptap/extension-hard-break';
 import ParagraphNode from '@tiptap/extension-paragraph';
@@ -20,17 +16,22 @@ import Placeholder from '@tiptap/extension-placeholder';
 import TextNode from '@tiptap/extension-text';
 import { UndoRedo } from '@tiptap/extensions';
 import { getRawText, textToDoc } from './text-utils.ts';
-import type {
-  EditingSurfaceController,
-  EditingSurfaceInit,
-} from './controller.ts';
 import {
   dismissActiveSuggestion,
   hasActiveSuggestion,
   selectActiveSuggestion,
 } from './tiptap/active-suggestion.ts';
 import { setHostOriginMeta } from './tiptap/origin-meta.ts';
+
+import type { JSONContent } from '@tiptap/core';
+import type { Node as ProseMirrorNode, Schema } from '@tiptap/pm/model';
+import type { EditorView } from '@tiptap/pm/view';
+import type {
+  EditingSurfaceController,
+  EditingSurfaceInit,
+} from './controller.ts';
 import type { SuggestionItem } from './tiptap/types.ts';
+import type { EditorState, EditorStateConfig } from '@tiptap/pm/state';
 
 /**
  * The **only** module in the prompt-line stack that imports `@tiptap/*` —

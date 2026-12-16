@@ -11,9 +11,10 @@ import { rawTimeout, task } from 'ember-concurrency';
 import Copy from '../icons/copy.ts';
 import Button from '../button.gts';
 import ButtonBase from '../-private/button-base.gts';
-import type { ButtonSignature } from '../button.gts';
 import Tooltip from '../tooltip.gts';
 import RouterLink from '../-private/router-link.gts';
+
+import type { ButtonSignature } from '../button.gts';
 import type { TooltipSignature } from '../tooltip.gts';
 import type { ToolbarAction } from './toolbar.gts';
 
