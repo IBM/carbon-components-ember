@@ -367,10 +367,6 @@
   ],
   "FluidComboBox": [
     {
-      "path": "div > label[0].attributes.dir",
-      "reason": "Carbon React renders the label through Text, which sets `dir=\"auto\"`; the label here has none."
-    },
-    {
       "path": "div > div[1] > div[0] > input[0].attributes.aria-activedescendant",
       "reason": "React renders an empty `aria-activedescendant` while nothing is highlighted; here it's left out, which is the same to assistive technology."
     },
@@ -380,7 +376,7 @@
     },
     {
       "path": "div > div[1] > div[0] > input[0].attributes.title",
-      "reason": "This addon's ComboBox sets `title` to the input's text, so a long value shows in full on hover; Carbon React's has none."
+      "reason": "Carbon React's ComboBox sets `title` from the input's value as it reads it during render, so its first render has none and later ones show the text from before; here it's the input's text from the start."
     },
     {
       "path": "div > div[1] > div[0] > input[0].attributes.value",
