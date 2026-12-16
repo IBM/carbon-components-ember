@@ -44,6 +44,7 @@ module('Integration | Component | ai-chat/PromptLineAutocomplete', (hooks) => {
       insertContent: () => undefined,
       setTextSelection: () => undefined,
       selectAll: () => undefined,
+      resetHistory: () => undefined,
       undo: () => false,
       redo: () => false,
       selectSuggestion: () => false,
@@ -181,13 +182,19 @@ module('Integration | Component | ai-chat/PromptLineAutocomplete', (hooks) => {
         .doesNotExist('the stale queued event does not reopen it');
     });
 
-    test('hovering moves the active option without re-rendering the list', async function (assert) {
+    test('hovering leaves no option active and does not re-render the list', async function (assert) {
       await renderWithContainer();
 
       dispatch({ type: 'mention', query: '', triggerOffset: 0 });
       await settled();
       const [alice, bob] = findAll('.cds-aichat-autocomplete-item');
-      assert.dom(alice).hasAttribute('aria-selected', 'true');
+      assert
+        .dom(alice)
+        .hasAttribute(
+          'aria-selected',
+          'false',
+          'nothing is active until the user navigates',
+        );
 
       bob!.dispatchEvent(new MouseEvent('mouseenter'));
       await settled();
@@ -196,7 +203,7 @@ module('Integration | Component | ai-chat/PromptLineAutocomplete', (hooks) => {
       assert.strictEqual(aliceAfter, alice, 'keeps the first option node');
       assert.strictEqual(bobAfter, bob, 'keeps the second option node');
       assert.dom(alice).hasAttribute('aria-selected', 'false');
-      assert.dom(bob).hasAttribute('aria-selected', 'true');
+      assert.dom(bob).hasAttribute('aria-selected', 'false');
     });
   });
 
@@ -558,14 +565,16 @@ module('Integration | Component | ai-chat/PromptLineAutocomplete', (hooks) => {
 
     const pmContent = '.cds-aichat-prompt-line__pm-content';
     assert
+      .dom('.cds-aichat-autocomplete-item--active')
+      .doesNotExist('nothing is active until the user navigates');
+
+    await triggerKeyEvent(pmContent, 'keydown', 'ArrowDown');
+    assert
       .dom(findAll('.cds-aichat-autocomplete-item')[0])
       .hasClass('cds-aichat-autocomplete-item--active');
     assert
       .dom(findAll('.cds-aichat-autocomplete-item')[0])
       .hasAttribute('aria-selected', 'true');
-    assert
-      .dom(findAll('.cds-aichat-autocomplete-item')[2])
-      .hasAttribute('aria-selected', 'false');
 
     await triggerKeyEvent(pmContent, 'keydown', 'ArrowDown');
     // Bob is disabled - Carol (index 2) should become active, not Bob.
@@ -708,5 +717,115 @@ module('Integration | Component | ai-chat/PromptLineAutocomplete', (hooks) => {
       ['Bare', 'Alice', 'widget'],
       'ungrouped items render first, then groups in first-occurrence order',
     );
+  });
+
+  module('keyboard navigation', () => {
+    const items = [
+      { id: '1', label: 'Alice' },
+      { id: '2', label: 'Bob', disabled: true },
+      { id: '3', label: 'Carol' },
+    ];
+    const pmContent = '.cds-aichat-prompt-line__pm-content';
+
+    let sends = 0;
+    const onSendIntent = () => sends++;
+
+    async function openList(query = '@') {
+      sends = 0;
+      const { handle: api, onReady } = apiHandle();
+      const mentionConfig = { trigger: '@', items };
+      const extensions = buildCarbonExtensions({ mention: mentionConfig });
+      await render(
+        <template>
+          <div class="cds-aichat-prompt-line-shell" data-test-shell>
+            <PromptLine
+              @rich={{true}}
+              @extensions={{extensions}}
+              @onSendIntent={{onSendIntent}}
+              @onReady={{onReady}}
+            />
+            <PromptLineAutocomplete
+              @promptLine={{api.value}}
+              @mention={{mentionConfig}}
+            />
+          </div>
+        </template>,
+      );
+      await api.value!.ensureEditor();
+      api.value!.getEditor()!.commands.insertContent(query);
+      await settled();
+      return api;
+    }
+
+    const activeLabel = () =>
+      find('.cds-aichat-autocomplete-item--active')?.textContent?.trim();
+
+    test('Tab, Home and End start from nothing active', async function (assert) {
+      await openList();
+      await triggerKeyEvent(pmContent, 'keydown', 'Tab');
+      assert.strictEqual(activeLabel(), 'Alice', 'Tab goes to the first');
+
+      await openList();
+      await triggerKeyEvent(pmContent, 'keydown', 'End');
+      assert.strictEqual(
+        activeLabel(),
+        'Carol',
+        'End skips to the last enabled',
+      );
+      await triggerKeyEvent(pmContent, 'keydown', 'Home');
+      assert.strictEqual(activeLabel(), 'Alice', 'Home goes back to the first');
+    });
+
+    test('Enter before navigating picks nothing and closes the list', async function (assert) {
+      const api = await openList();
+      assert.dom('.cds-aichat-autocomplete-item--active').doesNotExist();
+
+      await triggerKeyEvent(pmContent, 'keydown', 'Enter');
+
+      assert.dom('.cds-aichat-autocomplete').doesNotExist();
+      assert
+        .dom('.cds-aichat--token[data-token-type="mention"]')
+        .doesNotExist();
+      assert.strictEqual(api.value!.getEditor()!.getText(), '@');
+      assert.strictEqual(sends, 1, 'the typed text is sent');
+    });
+
+    test('navigating fires cds-aichat-autocomplete-navigated', async function (assert) {
+      await openList();
+      const seen: boolean[] = [];
+      find('[data-test-shell]')!.addEventListener(
+        'cds-aichat-autocomplete-navigated',
+        (event) =>
+          seen.push(
+            (event as CustomEvent<{ navigated: boolean }>).detail.navigated,
+          ),
+      );
+
+      await triggerKeyEvent(pmContent, 'keydown', 'ArrowDown');
+      await triggerKeyEvent(pmContent, 'keydown', 'Escape');
+
+      assert.deepEqual(seen, [true, false]);
+    });
+
+    test('a changed result count is announced after a pause, not per key', async function (assert) {
+      const api = await openList();
+      const announced = () =>
+        findAll('.cds-aichat-autocomplete__live-region')
+          .map((region) => region.textContent?.trim())
+          .join(' ');
+      assert.true(announced().includes('3 suggestions'), 'the opening count');
+
+      api.value!.getEditor()!.commands.insertContent('Al');
+      assert.false(
+        announced().includes('1 '),
+        'nothing is announced while typing',
+      );
+      await settled();
+
+      assert.true(
+        /\b1\b/.test(announced()),
+        `the new count is announced: ${announced()}`,
+      );
+    });
   });
 });

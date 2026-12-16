@@ -62,31 +62,30 @@ export function carbonAutocomplete(
             if (!text || text.length === 0) {
               return null;
             }
+            // Stand down for an excluded trigger when it starts the trailing word.
             const trailing = /\S+$/.exec(text);
-            if (!trailing) {
-              return null;
+            if (trailing) {
+              const trailingWord = trailing[0];
+              for (const excluded of excludeTriggers) {
+                if (!trailingWord.startsWith(excluded.char)) {
+                  continue;
+                }
+                if (excluded.position === 'anywhere') {
+                  return null;
+                }
+                if (text === trailingWord) {
+                  return null;
+                }
+              }
             }
-            const query = trailing[0];
-            for (const excluded of excludeTriggers) {
-              if (!query.startsWith(excluded.char)) {
-                continue;
-              }
-              if (excluded.position === 'anywhere') {
-                return null;
-              }
-              if (text === query) {
-                return null;
-              }
-            }
-            const matchStart =
-              $position.start() + $position.parentOffset - query.length;
+            // The whole paragraph is the query, so spaces are included.
             return {
               range: {
-                from: matchStart,
+                from: $position.start(),
                 to: $position.start() + $position.parentOffset,
               },
-              query,
-              text: query,
+              query: text,
+              text,
             };
           },
           items: ({ query }) => resolveItems(config, query),
@@ -124,7 +123,7 @@ export function carbonAutocomplete(
             onExit: (props) => {
               lastQuery = null;
               unregisterSuggestionCommand(props.editor, pluginKey);
-              dispatchTriggerChange(props.editor, null);
+              dispatchTriggerChange(props.editor, null, 'autocomplete');
             },
             onKeyDown: () => false,
           }),

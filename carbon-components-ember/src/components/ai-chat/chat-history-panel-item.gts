@@ -6,17 +6,20 @@
  */
 
 import Component from '@glimmer/component';
-import type Owner from '@ember/owner';
 import { tracked } from '@glimmer/tracking';
 import { modifier } from 'ember-modifier';
-import type { IconComponent } from '../icon.gts';
 import OverflowMenu from '../overflow-menu.gts';
 import ChatHistoryPanelItemInput from './chat-history-panel-item-input.gts';
 import './chat-history.scss';
 
+import type Owner from '@ember/owner';
+import type { IconComponent } from '../icon.gts';
+
 export type ChatHistoryItemAction = {
   text: string;
   icon?: IconComponent;
+  /** Renders the option disabled in the overflow menu. */
+  disabled?: boolean;
   /** Renders as a destructive option in the overflow menu. */
   delete?: boolean;
   /** Renders a divider above this item in the overflow menu. */
@@ -147,7 +150,58 @@ export default class ChatHistoryPanelItem extends Component<ChatHistoryPanelItem
     Args: { Positional: [boolean | undefined] };
   }>((_element, [rename]) => {
     this.internalRename = Boolean(rename);
+    if (rename) {
+      // Entering rename tears the menu down without an `onClose`.
+      this.#menuIsOpen = false;
+      this.#focusedAction = undefined;
+      this.menuOpen = false;
+    }
   });
+
+  // Plain, so the modifier below reads them without re-running on every open.
+  #menuIsOpen = false;
+  // The action that has focus in the open menu, by position and text.
+  #focusedAction: { index: number; text: string } | undefined;
+  @tracked menuOpen = false;
+
+  handleMenuOpen = () => {
+    this.#menuIsOpen = true;
+    this.menuOpen = true;
+  };
+
+  handleMenuClose = () => {
+    this.#menuIsOpen = false;
+    this.#focusedAction = undefined;
+    this.menuOpen = false;
+  };
+
+  rememberFocusedAction = (event: FocusEvent) => {
+    const option = (event.target as HTMLElement).closest(
+      '.cds--overflow-menu-options__option',
+    );
+    const index = option
+      ? [...(option.parentElement?.children ?? [])].indexOf(option)
+      : -1;
+    const text = this.args.actions?.[index]?.text;
+    this.#focusedAction = text === undefined ? undefined : { index, text };
+  };
+
+  // As upstream's willUpdate: an action that becomes disabled under focus
+  // drops it to the page, so the open menu closes and the trigger has it.
+  // A different action changing leaves the menu alone.
+  watchActions = modifier(
+    (
+      element: HTMLElement,
+      [actions]: [ChatHistoryItemAction[] | undefined],
+    ) => {
+      const focused = this.#focusedAction;
+      if (!this.#menuIsOpen || !focused) return;
+      const action = actions?.[focused.index];
+      if (!action?.disabled || action.text !== focused.text) return;
+      this.menuOpen = false;
+      element.querySelector<HTMLElement>('button[aria-haspopup]')?.focus();
+    },
+  );
 
   handleClick = () => {
     this.args.onSelect?.({ itemId: this.args.id, itemName: this.args.name });
@@ -204,6 +258,8 @@ export default class ChatHistoryPanelItem extends Component<ChatHistoryPanelItem
           <span class="cds--side-nav__link-text">{{@name}}</span>
         </button>
         <span
+          {{this.watchActions @actions}}
+          {{on "focusin" this.rememberFocusedAction}}
           class="cds-aichat-history-panel-item__actions
             {{if
               @showActions
@@ -213,10 +269,14 @@ export default class ChatHistoryPanelItem extends Component<ChatHistoryPanelItem
           <OverflowMenu
             @iconDescription={{or @overflowMenuLabel "Options"}}
             @flipped={{true}}
+            @open={{this.menuOpen}}
+            @onOpen={{this.handleMenuOpen}}
+            @onClose={{this.handleMenuClose}}
             as |Item|
           >
-            {{#each @actions as |menuAction|}}
+            {{#each @actions key="@index" as |menuAction|}}
               <Item
+                @disabled={{menuAction.disabled}}
                 @isDelete={{menuAction.delete}}
                 @hasDivider={{menuAction.divider}}
                 {{on "click" (fn this.handleMenuAction menuAction.text)}}

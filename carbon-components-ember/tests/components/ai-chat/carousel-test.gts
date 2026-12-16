@@ -160,4 +160,37 @@ module('Integration | Component | ai-chat/Carousel', (hooks) => {
 
     assert.dom('.carousel__itemsWrapper > div').exists({ count: 3 });
   });
+
+  test('@currentIndex moves to a view, and follows later changes', async function (assert) {
+    const changes: number[] = [];
+    class Host extends Component {
+      @tracked index = 2;
+      back = () => (this.index = 0);
+      onChange = (data: CarouselResponse) => changes.push(data.currentIndex);
+      <template>
+        <Carousel @currentIndex={{this.index}} @onChange={{this.onChange}}>
+          <div>View 1</div>
+          <div>View 2</div>
+          <div>View 3</div>
+        </Carousel>
+        <button
+          type="button"
+          class="back"
+          {{on "click" this.back}}
+        >back</button>
+      </template>
+    }
+
+    await render(<template><Host /></template>);
+    await waitForInit();
+    assert.dom('.cds-aichat-carousel__indicator').hasText('3 / 3');
+    assert.deepEqual(changes, [], 'a set index is not reported back');
+
+    await click('.back');
+    assert.dom('.cds-aichat-carousel__indicator').hasText('1 / 3');
+    assert.deepEqual(changes, [], 'a set index is not reported back');
+
+    await click('.cds-aichat-carousel__next-btn');
+    assert.deepEqual(changes, [1], 'a move by the user is reported');
+  });
 });

@@ -26,6 +26,11 @@ export interface CarouselSignature {
     nextBtnText?: string;
     /** Tooltip/assistive text for the "previous" button. */
     previousBtnText?: string;
+    /**
+     * The view to show, moved to without reporting it through `@onChange`.
+     * Leave it out for a carousel the user alone steps through.
+     */
+    currentIndex?: number;
     /** Called whenever the active view finishes transitioning. */
     onChange?: (data: CarouselResponse) => void;
   };
@@ -85,6 +90,14 @@ export default class Carousel extends Component<CarouselSignature> {
 
   carousel?: InitCarousel;
 
+  // Plain fields, read only when the user or a `@currentIndex` change moves
+  // the carousel. While a programmatic move steps through slides, their ends
+  // fire no `@onChange`; `pendingIndex` holds the end still due for the move.
+  private stepping = false;
+  private pendingIndex: number | undefined;
+  private reducedMotion = false;
+  private starting = false;
+
   // Upstream's own indicator ("N / M") is 1-based; `currentIndex`/
   // `lastIndex` above stay 0-based, matching `CarouselResponse`'s own
   // shape, so the +1 lives only in these display getters.
@@ -97,24 +110,67 @@ export default class Carousel extends Component<CarouselSignature> {
   }
 
   handleViewChangeEnd = (data: CarouselResponse) => {
+    if (this.stepping) return;
+    const pending = this.pendingIndex;
+    this.pendingIndex = undefined;
+    // Any other end comes from the user, including a swipe while the move's
+    // transitionend is still due or never comes.
+    if (data.currentIndex === pending) return;
     this.currentIndex = data.currentIndex;
-    this.lastIndex = data.lastIndex;
+    // initCarousel reports the first slide synchronously.
+    if (this.starting && this.args.currentIndex !== undefined) return;
     this.args.onChange?.(data);
   };
 
   prev = () => {
+    // The user's step may land on a pending move's own slide; report it.
+    this.pendingIndex = undefined;
     this.carousel?.prev();
   };
 
   next = () => {
+    this.pendingIndex = undefined;
     this.carousel?.next();
   };
 
+  // Steps one slide at a time: prev pops the library's history, so jumping
+  // straight to a slide would send a later prev back to where the jump began.
+  moveTo(target: number) {
+    const carousel = this.carousel;
+    if (!carousel) return;
+    const index = Math.max(0, Math.min(target, this.lastIndex));
+    let current = carousel.getActiveItem().index;
+    if (index === current) return;
+    this.currentIndex = index;
+    this.stepping = true;
+    try {
+      for (; current < index; current++) carousel.next();
+      for (; current > index; current--) carousel.prev();
+    } finally {
+      this.stepping = false;
+    }
+    this.pendingIndex = this.reducedMotion ? undefined : index;
+  }
+
+  // Moves to `@currentIndex` whenever it changes, once the carousel exists.
+  syncIndex = modifier((_element: Element, [index]: [number | undefined]) => {
+    if (index !== undefined) this.moveTo(index);
+  });
+
   mountCarousel = task(async (element: HTMLDivElement) => {
     await timeout(100);
+    this.reducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches;
+    this.starting = true;
     this.carousel = initCarousel(element, {
       onViewChangeEnd: (data) => this.handleViewChangeEnd(data),
     });
+    this.starting = false;
+    this.lastIndex = Object.keys(this.carousel.allViews).length - 1;
+    if (this.args.currentIndex !== undefined) {
+      this.moveTo(this.args.currentIndex);
+    }
   });
 
   // Deliberately takes no named args: `initCarousel` fully owns the DOM it's
@@ -134,7 +190,7 @@ export default class Carousel extends Component<CarouselSignature> {
 
   <template>
     <div class="cds-aichat-carousel" ...attributes>
-      <div {{this.attachCarousel}}>
+      <div {{this.attachCarousel}} {{this.syncIndex @currentIndex}}>
         <div class="carousel__itemsWrapper">{{yield}}</div>
       </div>
       <div class="cds-aichat-carousel__controls">

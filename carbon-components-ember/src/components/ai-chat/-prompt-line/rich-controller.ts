@@ -6,11 +6,9 @@
  */
 
 import { Editor, Extension } from '@tiptap/core';
-import type { JSONContent } from '@tiptap/core';
+import { closeHistory } from '@tiptap/pm/history';
 import { Plugin, TextSelection } from '@tiptap/pm/state';
 import { Fragment, Slice } from '@tiptap/pm/model';
-import type { Node as ProseMirrorNode, Schema } from '@tiptap/pm/model';
-import type { EditorView } from '@tiptap/pm/view';
 import DocumentNode from '@tiptap/extension-document';
 import HardBreakNode from '@tiptap/extension-hard-break';
 import ParagraphNode from '@tiptap/extension-paragraph';
@@ -18,17 +16,22 @@ import Placeholder from '@tiptap/extension-placeholder';
 import TextNode from '@tiptap/extension-text';
 import { UndoRedo } from '@tiptap/extensions';
 import { getRawText, textToDoc } from './text-utils.ts';
-import type {
-  EditingSurfaceController,
-  EditingSurfaceInit,
-} from './controller.ts';
 import {
   dismissActiveSuggestion,
   hasActiveSuggestion,
   selectActiveSuggestion,
 } from './tiptap/active-suggestion.ts';
 import { setHostOriginMeta } from './tiptap/origin-meta.ts';
+
+import type { JSONContent } from '@tiptap/core';
+import type { Node as ProseMirrorNode, Schema } from '@tiptap/pm/model';
+import type { EditorView } from '@tiptap/pm/view';
+import type {
+  EditingSurfaceController,
+  EditingSurfaceInit,
+} from './controller.ts';
 import type { SuggestionItem } from './tiptap/types.ts';
+import type { EditorState, EditorStateConfig } from '@tiptap/pm/state';
 
 /**
  * The **only** module in the prompt-line stack that imports `@tiptap/*` —
@@ -88,13 +91,8 @@ function createChatKeymap(onSendIntent: () => void) {
           onSendIntent();
           return true;
         },
-        Escape: ({ editor }) => {
-          if (hasActiveSuggestion(editor)) {
-            return false;
-          }
-          editor.view.dom.blur();
-          return true;
-        },
+        // Not handled, so a host dialog or Modal sees the Escape.
+        Escape: () => false,
       };
     },
   });
@@ -244,6 +242,15 @@ const PlainTextPaste = Extension.create({
   },
 });
 
+/** The parts of ProseMirror's history plugin that `resetHistory` reads. */
+interface HistoryPluginLike {
+  key: string;
+  spec: {
+    config: EditorStateConfig;
+    state: { init(config: EditorStateConfig, state: EditorState): unknown };
+  };
+}
+
 const PM_CONTENT_CLASS = 'cds-aichat-prompt-line__pm-content';
 
 class RichController implements EditingSurfaceController {
@@ -350,6 +357,8 @@ class RichController implements EditingSurfaceController {
       .chain()
       .command(({ tr }) => {
         setHostOriginMeta(tr);
+        // The clear gets its own undo step, keeping earlier edits reachable.
+        closeHistory(tr);
         return true;
       })
       .clearContent(true)
@@ -360,8 +369,13 @@ class RichController implements EditingSurfaceController {
     return this.editor;
   }
 
-  focus() {
-    this.editor?.commands.focus();
+  focus(synchronous = false) {
+    if (synchronous) {
+      // Focus restored after a disable must not queue focus that lands later.
+      this.editor?.view.focus();
+    } else {
+      this.editor?.commands.focus();
+    }
   }
 
   blur() {
@@ -389,6 +403,11 @@ class RichController implements EditingSurfaceController {
 
   setEditable(editable: boolean) {
     this.disabled = !editable;
+    if (this.disabled && this.hasFocus()) {
+      // Blur now: Tiptap's `blur` command waits a frame, which would land after
+      // a re-enable in the same frame and take back the restored focus.
+      this.editor?.view.dom.blur();
+    }
     // See the `emitUpdate: false` comment in `createEditor`'s caller above -
     // toggling editability isn't a content change.
     this.editor?.setEditable(editable, false);
@@ -446,6 +465,30 @@ class RichController implements EditingSurfaceController {
     }
   }
 
+  /** Drops the undo and redo history, keeping the editor, its focus and its content. */
+  resetHistory() {
+    const editor = this.editor;
+    if (!editor || editor.isDestroyed) {
+      return;
+    }
+    // The history plugin's key isn't exported; its `key` string is "history$".
+    const plugin = (
+      editor.state.plugins as unknown as HistoryPluginLike[]
+    ).find((p) => p.key.startsWith('history$'));
+    const historyState = plugin?.spec.state.init(
+      plugin.spec.config,
+      editor.state,
+    );
+    if (!plugin || !historyState) {
+      return;
+    }
+    editor.view.dispatch(
+      setHostOriginMeta(
+        editor.state.tr.setMeta(plugin as unknown as Plugin, { historyState }),
+      ),
+    );
+  }
+
   undo(): boolean {
     return Boolean(this.editor?.commands.undo());
   }
@@ -469,7 +512,11 @@ class RichController implements EditingSurfaceController {
       TextNode,
       HardBreakNode,
       UndoRedo.configure({ ...HISTORY_DEFAULTS }),
-      Placeholder.configure({ placeholder: () => this.placeholder }),
+      // Visible while disabled too, so it matches the textarea.
+      Placeholder.configure({
+        placeholder: () => this.placeholder,
+        showOnlyWhenEditable: false,
+      }),
       PlainTextPaste,
       createChatKeymap(() => this.onSendIntent()),
       createChatEnter(() => this.onSendIntent()),
@@ -526,6 +573,11 @@ class RichController implements EditingSurfaceController {
     dom.classList.add(PM_CONTENT_CLASS);
     dom.setAttribute('role', 'textbox');
     dom.setAttribute('aria-multiline', 'true');
+    if (this.placeholder) {
+      dom.setAttribute('aria-placeholder', this.placeholder);
+    } else {
+      dom.removeAttribute('aria-placeholder');
+    }
     if (this.ariaLabel) {
       dom.setAttribute('aria-label', this.ariaLabel);
     } else {

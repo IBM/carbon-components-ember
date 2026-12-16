@@ -31,6 +31,8 @@
 .cds-aichat-file-uploads__gradient-wrapper {
   position: relative;
   z-index: 0;
+  inline-size: 100%;
+  min-inline-size: 0;
 }
 
 .cds-aichat-file-uploads__gradient-wrapper--overflow::after {
@@ -74,6 +76,40 @@
   max-inline-size: 12rem;
 }
 
+// The chip is focusable, so a keyboard user can land on it and hear its state.
+.cds-aichat-file-upload-item:focus {
+  outline: none;
+}
+
+.cds-aichat-file-upload-item:focus-visible {
+  outline: 2px solid theme.$focus;
+  outline-offset: -2px;
+}
+
+// A failed chip draws its outline above the content; the message is in its name.
+.cds-aichat-file-upload-item[aria-invalid="true"] {
+  position: relative;
+  outline: none;
+
+  &::after {
+    position: absolute;
+    border-radius: layout.$spacing-03;
+    content: "";
+    inset: 0;
+    outline: 2px solid theme.$support-error;
+    outline-offset: -2px;
+    pointer-events: none;
+
+    @media screen and (prefers-contrast) {
+      outline-style: dotted;
+    }
+  }
+
+  &:focus-visible::after {
+    outline-color: theme.$focus;
+  }
+}
+
 .cds-aichat-file-upload-item--read-only {
   background: transparent;
 }
@@ -82,7 +118,13 @@
   position: relative;
   display: inline-block;
   overflow: hidden;
+  padding: 0;
+  border: 0;
   border-radius: 6px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  text-decoration: none;
   block-size: 36px;
   inline-size: 36px;
   margin-inline-end: layout.$spacing-03;
@@ -90,11 +132,18 @@
   flex-shrink: 0;
 }
 
-.cds-aichat-file-upload-item__video-preview-wrapper {
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
+// An SVG file's preview isn't a link (FileUploadItem's `previewHref`).
+span.cds-aichat-file-upload-item__preview-wrapper {
+  cursor: default;
+}
+
+.cds-aichat-file-upload-item__preview-wrapper:focus {
+  outline: none;
+}
+
+.cds-aichat-file-upload-item__preview-wrapper:focus-visible {
+  outline: 2px solid theme.$focus;
+  outline-offset: -2px;
 }
 
 .cds-aichat-file-upload-item__play-badge {
@@ -156,7 +205,9 @@
 }
 
 // Carbon hides a form requirement outside a form field (display and max-block-size).
-.cds-aichat-file-upload-item .cds--form-requirement:not([hidden]) {
+// A failed chip keeps it hidden, as upstream does.
+.cds-aichat-file-upload-item:not([aria-invalid="true"])
+  .cds--form-requirement:not([hidden]) {
   display: block;
   overflow: visible;
   margin: 0;

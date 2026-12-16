@@ -1,17 +1,17 @@
 # Carbon React Parity Report
-Generated: 2026-12-14T21:05:48.282Z
+Generated: 2026-12-16T06:33:58.370Z
 Upstream: carbon-design-system/carbon
 Version: v11.122.1 (pinned)
 Commit: a2cee90 (2026-12-03T21:55:33Z)
 
 ## Summary
 - Total Upstream Components: 111
-- Total Ember Components (in this namespace): 214
-- Parity: 77%
-- Outdated Components: 14
+- Total Ember Components (in this namespace): 236
+- Parity: 88%
+- Outdated Components: 12
 - Issue creation for this source: enabled
 
-## Missing in Ember (25)
+## Missing in Ember (13)
 - [ ] ChatButton
 - [ ] Coachmark
 - [ ] ComboButton
@@ -20,25 +20,13 @@ Commit: a2cee90 (2026-12-03T21:55:33Z)
 - [ ] ContextMenu
 - [ ] Dialog
 - [ ] ExpandableSearch
-- [ ] FluidComboBox
-- [ ] FluidDatePicker
-- [ ] FluidDatePickerInput
-- [ ] FluidDropdown
-- [ ] FluidForm
-- [ ] FluidMultiSelect
-- [ ] FluidNumberInput
-- [ ] FluidSearch
-- [ ] FluidSelect
-- [ ] FluidTextArea
-- [ ] FluidTimePicker
-- [ ] FluidTimePickerSelect
 - [ ] Heading
 - [ ] IconButton
 - [ ] OverflowMenuV2
 - [ ] PaginationNav
 - [ ] Tearsheet
 
-## Implemented in Both (86)
+## Implemented in Both (98)
 - [x] AILabel
 - [x] Accordion
 - [x] AspectRatio
@@ -61,7 +49,19 @@ Commit: a2cee90 (2026-12-03T21:55:33Z)
 - [x] Dropdown
 - [x] FileUploader
 - [x] FlexGrid
+- [x] FluidComboBox
+- [x] FluidDatePicker
+- [x] FluidDatePickerInput
+- [x] FluidDropdown
+- [x] FluidForm
+- [x] FluidMultiSelect
+- [x] FluidNumberInput
+- [x] FluidSearch
+- [x] FluidSelect
+- [x] FluidTextArea
 - [x] FluidTextInput
+- [x] FluidTimePicker
+- [x] FluidTimePickerSelect
 - [x] Form
 - [x] FormGroup
 - [x] FormItem
@@ -127,7 +127,7 @@ Commit: a2cee90 (2026-12-03T21:55:33Z)
 - [x] UnorderedList
 
 
-## Outdated Components (14)
+## Outdated Components (12)
 These components exist in Ember but have updates upstream that need to be synced:
 
 - [ ] Button (2 source files)
@@ -141,13 +141,11 @@ These components exist in Ember but have updates upstream that need to be synced
 - [ ] OverflowMenu (1 source files)
 - [ ] Search (1 source files)
 - [ ] Slider (1 source files)
-- [ ] Tag (6 source files)
-- [ ] Toggletip (1 source files)
 - [ ] UIShell (7 source files)
 
 
 
-## Ember-Specific (128)
+## Ember-Specific (138)
 - AISkeletonIcon
 - AISkeletonPlaceholder
 - AISkeletonText
@@ -179,7 +177,17 @@ These components exist in Ember but have updates upstream that need to be synced
 - FileUploaderItem
 - FileUploaderSkeleton
 - FilterableMultiSelect
+- FluidComboBoxSkeleton
+- FluidDatePickerSkeleton
+- FluidDropdownSkeleton
+- FluidMultiSelectSkeleton
+- FluidNumberInputSkeleton
+- FluidPasswordInput
+- FluidSearchSkeleton
+- FluidSelectSkeleton
+- FluidTextAreaSkeleton
 - FluidTextInputSkeleton
+- FluidTimePickerSkeleton
 - FormInput
 - GridSettings
 - Header
@@ -281,15 +289,16 @@ These components exist in Ember but have updates upstream that need to be synced
 
 ## Stories
 
-Matched **349 of 483** Carbon React stories (72%). 32 React pages have no page of ours.
+Matched **381 of 483** Carbon React stories (79%). 21 React pages have no page of ours.
 
-### Pages missing stories (11)
+### Pages missing stories (12)
 
 | Page | Matched | Missing |
 | --- | --- | --- |
 | Components/Accordion | 3/4 | `Controlled` |
 | Components/Button | 9/11 | `Icon Button With Badge`, `Radius` |
 | Components/Dropdown | 7/8 | `Test Invalid Text No Overlap` |
+| Components/Fluid Components/FluidDatePicker | 3/4 | `Skeleton` |
 | Components/Layer | 3/4 | `Use Layer` |
 | Components/NumberInput | 3/6 | `With Type Of Custom Validation`, `With Type Of Text`, `With Type Of Text Controlled` |
 | Components/Pagination | 6/7 | `Tooltip Hover` |
@@ -299,24 +308,13 @@ Matched **349 of 483** Carbon React stories (72%). 32 React pages have no page o
 | Preview/preview__Card | 16/17 | `With Densities` |
 | Preview/preview_Text | 3/4 | `Usage Examples` |
 
-### React pages with no page of ours (32)
+### React pages with no page of ours (21)
 
 - Components/ClassPrefix (1)
 - Components/ComboButton (4)
 - Components/ContainedList (11)
 - Components/ContentSwitcher (6)
 - Components/ErrorBoundary (2)
-- Components/Fluid Components/FluidComboBox (4)
-- Components/Fluid Components/FluidDatePicker (4)
-- Components/Fluid Components/FluidDropdown (4)
-- Components/Fluid Components/FluidForm (1)
-- Components/Fluid Components/FluidMultiSelect (6)
-- Components/Fluid Components/FluidNumberInput (2)
-- Components/Fluid Components/FluidPasswordInput (1)
-- Components/Fluid Components/FluidSearch (2)
-- Components/Fluid Components/FluidSelect (3)
-- Components/Fluid Components/FluidTextArea (4)
-- Components/Fluid Components/FluidTimePicker (2)
 - Components/Heading (2)
 - Components/IconButton (2)
 - Components/IdPrefix (1)
@@ -344,19 +342,26 @@ Matched **349 of 483** Carbon React stories (72%). 32 React pages have no page o
 ---
 
 # Carbon AI Chat Parity Report
-Generated: 2026-12-14T21:05:49.205Z
+Generated: 2026-12-16T06:33:59.675Z
 Upstream: carbon-design-system/carbon-ai-chat
-Version: @carbon/ai-chat-components@1.11.0 (pinned)
-Commit: 27001f3 (2026-09-21T14:44:52Z)
+Version: @carbon/ai-chat-components@1.16.0 (pinned)
+Commit: 7e494b9 (2026-12-07T20:37:37Z)
 
 ## Summary
-- Total Upstream Components: 20
-- Parity: 100%
-- Outdated Components: 0
+- Total Upstream Components: 28
+- Parity: 71%
+- Outdated Components: 13
 - Issue creation for this source: enabled
 
-## Missing in Ember (0)
-
+## Missing in Ember (8)
+- [ ] conversational-search
+- [ ] inline-error
+- [ ] message-byline
+- [ ] message-item-shell
+- [ ] messages-shell
+- [ ] system-message
+- [ ] user-avatar
+- [ ] user-message-content
 
 ## Implemented in Both (20)
 - [x] audio-player
@@ -381,6 +386,33 @@ Commit: 27001f3 (2026-09-21T14:44:52Z)
 - [x] workspace-shell
 
 
+## Outdated Components (13)
+These components exist in Ember but have updates upstream that need to be synced:
+
+- [ ] carousel (1 source files)
+- [ ] chat-button (1 source files)
+- [ ] chat-history (4 source files)
+- [ ] chat-shell (4 source files)
+- [ ] code-snippet (4 source files)
+- [ ] file-uploads (4 source files)
+- [ ] markdown (13 source files)
+- [ ] prompt-line (28 source files)
+- [ ] reasoning-steps (3 source files)
+- [ ] table (2 source files)
+- [ ] toolbar (1 source files)
+- [ ] video-player (1 source files)
+- [ ] workspace-shell (2 source files)
 
 
+
+
+## New Components Since Last Check (8)
+- conversational-search
+- inline-error
+- message-byline
+- message-item-shell
+- messages-shell
+- system-message
+- user-avatar
+- user-message-content
 

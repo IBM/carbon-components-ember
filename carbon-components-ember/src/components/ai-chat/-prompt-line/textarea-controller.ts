@@ -19,7 +19,7 @@ import type {
  * uses (`prompt-line.scss`'s `157px`), so the textarea→rich swap is
  * imperceptible. Enter-to-send matches the rich editor's keymap: plain Enter
  * sends on a non-empty field, Mod-Enter always sends, Shift-Enter inserts a
- * newline, Escape blurs.
+ * newline.
  */
 export class TextareaController implements EditingSurfaceController {
   private wrap: HTMLDivElement | null = null;
@@ -45,10 +45,6 @@ export class TextareaController implements EditingSurfaceController {
       }
       return;
     }
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      this.textarea?.blur();
-    }
   };
 
   mount(host: HTMLElement, init: EditingSurfaceInit) {
@@ -65,7 +61,7 @@ export class TextareaController implements EditingSurfaceController {
     textarea.spellcheck = true;
     textarea.placeholder = init.placeholder;
     textarea.value = init.value;
-    textarea.readOnly = init.disabled;
+    textarea.disabled = init.disabled;
     if (init.ariaLabel) {
       textarea.setAttribute('aria-label', init.ariaLabel);
     }
@@ -189,9 +185,15 @@ export class TextareaController implements EditingSurfaceController {
   }
 
   setEditable(editable: boolean) {
-    if (this.textarea) {
-      this.textarea.readOnly = !editable;
+    const textarea = this.textarea;
+    if (!textarea) {
+      return;
     }
+    // A disabled textarea can't hold focus.
+    if (!editable && this.hasFocus()) {
+      textarea.blur();
+    }
+    textarea.disabled = !editable;
   }
 
   setPlaceholder(placeholder: string) {
@@ -229,6 +231,10 @@ export class TextareaController implements EditingSurfaceController {
 
   setComposing() {
     // Textarea mode never rebuilds its DOM; nothing to withhold.
+  }
+
+  resetHistory() {
+    // The browser's own undo stack.
   }
 
   undo() {

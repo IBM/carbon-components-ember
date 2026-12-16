@@ -240,7 +240,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
 
 Mention and command items always insert into the editor as a chip (a \`data-token-type="mention"\`/\`"command"\` node — \`disableDirectSend\` is forced \`true\` for these two regardless of config). Autocomplete and starter items default to **sending directly**: clicking one fires \`@onItemSend\` with its \`value ?? label\` and never touches the editor at all — the host owns actually sending it (this component carries no chat-domain logic, matching \`PromptLineShell\`). Set \`disableDirectSend: true\` on an autocomplete/starters config to switch that trigger's items to the "insert into the editor" path instead, firing \`@onItemSelected\` (and, for starters specifically, \`@onStarterSelected\` with the editor's full text) rather than \`@onItemSend\`.
 
-Use the arrow keys, Home/End, Enter and Escape from the editor; disabled items are skipped.`,
+Use the arrow keys, Tab, Home/End and Escape from the editor; disabled items are skipped. Enter picks the active item only after the user has navigated (arrow keys, Tab or Home/End); before that it sends what is typed.`,
       },
     },
   },
@@ -274,10 +274,13 @@ Default.test(
     await userEvent.keyboard('sun');
 
     await waitFor(() => expect(canvas.getAllByRole('option')).toHaveLength(2));
+    // Nothing is active until the user moves through the list.
+    await expect(canvas.queryByRole('option', { selected: true })).toBe(null);
+
+    await userEvent.keyboard('{ArrowDown}');
     await expect(activeOption(canvasElement)).toHaveTextContent(
       'When is the sun rising today?',
     );
-
     await userEvent.keyboard('{ArrowDown}');
     await expect(activeOption(canvasElement)).toHaveTextContent(
       'When is the sun setting today?',
@@ -365,6 +368,7 @@ WithDisabledItems.test(
     // Disabled items can't be clicked at all.
     await expect(getComputedStyle(disabled).pointerEvents).toBe('none');
 
+    await userEvent.keyboard('{ArrowDown}');
     await expect(activeOption(canvasElement)).toHaveTextContent(
       'When is the best time to eat?',
     );

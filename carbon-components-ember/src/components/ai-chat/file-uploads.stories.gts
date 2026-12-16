@@ -110,16 +110,20 @@ Default.test(
   'removes a file and announces it',
   async ({ canvas, canvasElement, userEvent, args }) => {
     await userEvent.click(
-      canvas.getByRole('button', { name: 'Remove file - data.csv' }),
+      canvas.getByRole('button', { name: 'Remove data.csv' }),
     );
     await expect(args.onRemove).toHaveBeenCalledWith({ fileId: '2' });
     await waitFor(() =>
       expect(canvas.queryByText('data.csv')).not.toBeInTheDocument(),
     );
-    const regions = [
-      ...canvasElement.querySelectorAll('[aria-live="polite"]'),
-    ].map((region) => region.textContent);
-    await expect(regions).toContain('File removed.');
+    // Announced after a pause, as upstream's announcer does.
+    await waitFor(() =>
+      expect(
+        [...canvasElement.querySelectorAll('[aria-live="polite"]')].map(
+          (region) => region.textContent,
+        ),
+      ).toContain('File removed.'),
+    );
   },
 );
 
@@ -145,10 +149,14 @@ CustomLabels.test(
     await userEvent.click(
       canvas.getByRole('button', { name: 'Delete attachment - data.csv' }),
     );
-    const regions = [
-      ...canvasElement.querySelectorAll('[aria-live="polite"]'),
-    ].map((region) => region.textContent);
-    await expect(regions).toContain('Attachment deleted.');
+    // Announced after a pause, as upstream's announcer does.
+    await waitFor(() =>
+      expect(
+        [...canvasElement.querySelectorAll('[aria-live="polite"]')].map(
+          (region) => region.textContent,
+        ),
+      ).toContain('Attachment deleted.'),
+    );
   },
 );
 

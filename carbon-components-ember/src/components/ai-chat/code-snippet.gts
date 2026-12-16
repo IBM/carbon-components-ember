@@ -68,6 +68,10 @@ export interface CodeSnippetSignature {
     showLessText?: string;
     showMoreText?: string;
     copyButtonTooltipContent?: string;
+    /** Feedback text shown after copying. Defaults to `'Copied!'`. */
+    feedback?: string;
+    /** How long the feedback stays, in milliseconds. Defaults to `2000`. */
+    feedbackTimeout?: number;
     foldCollapseLabel?: string;
     foldExpandLabel?: string;
     /** Aria-label for the editable surface. `{language}` is replaced with the detected/declared language once locked in. Defaults to `'Code editor'`. */
@@ -250,6 +254,8 @@ export default class CodeSnippet extends Component<CodeSnippetSignature> {
       {
         text: this.args.copyButtonTooltipContent ?? 'Copy to clipboard',
         icon: Copy,
+        feedback: this.args.feedback ?? 'Copied!',
+        feedbackTimeout: this.args.feedbackTimeout ?? 2000,
         onClick: () => void this.handleCopyClick(),
       },
       ...extra,
