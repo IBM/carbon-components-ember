@@ -340,32 +340,9 @@
   ],
   "FluidDropdown": [
     {
-      "path": "div > label[0].attributes.for",
-      "reason": "Carbon React's Dropdown ties the label to the field with `for`; here the button names itself with `aria-labelledby`, and the label has no `for`."
-    },
-    {
-      "path": "div > div[1].attributes.id",
-      "reason": "Carbon React's Dropdown puts its `id` on the list box <div> and lets downshift generate the button's id; here `@id` is the button's id and the list box has none."
-    },
-    {
       "path": "div > div[1] > button[0].attributes.aria-activedescendant",
       "variant": ["default", "condensed", "disabled", "read-only", "selected"],
       "reason": "React renders an empty `aria-activedescendant` while nothing is highlighted; here it's left out, which is the same to assistive technology."
-    },
-    {
-      "path": "div > div[1] > button[0].attributes.aria-controls",
-      "variant": ["default", "condensed", "disabled", "read-only", "selected"],
-      "reason": "Follows from the list box <div>'s `id` (see the entry for `div > div[1].attributes.id`): ids are numbered in order of first appearance, so the ones after it shift."
-    },
-    {
-      "path": "div > div[1] > button[0].attributes.id",
-      "variant": ["default", "condensed", "disabled", "read-only", "selected"],
-      "reason": "Follows from the list box <div>'s `id` (see the entry for `div > div[1].attributes.id`): ids are numbered in order of first appearance, so the ones after it shift."
-    },
-    {
-      "path": "div > div[1] > button[0].attributes.tabindex",
-      "variant": ["default", "condensed", "disabled", "read-only", "selected"],
-      "reason": "Carbon React's downshift-driven button sets `tabindex=\"0\"`; a button is focusable already."
     },
     {
       "path": "div > div[1] > button[0] > div[1] > svg[0].attributes.name",
@@ -373,34 +350,9 @@
       "reason": "Carbon React's ListBoxMenuIcon passes `name` to the chevron, which its icon renders as an attribute; this one is only decorative."
     },
     {
-      "path": "div > div[1] > ul[1].attributes.id",
-      "variant": ["default", "condensed", "disabled", "read-only", "selected"],
-      "reason": "Follows from the list box <div>'s `id` (see the entry for `div > div[1].attributes.id`): ids are numbered in order of first appearance, so the ones after it shift."
-    },
-    {
-      "path": "div > div[1] > button[1].attributes.aria-describedby",
-      "variant": ["invalid", "warn"],
-      "reason": "Follows from the list box <div>'s `id` (see the entry for `div > div[1].attributes.id`): ids are numbered in order of first appearance, so the ones after it shift."
-    },
-    {
       "path": "div > div[1] > button[1].attributes.aria-activedescendant",
       "variant": ["invalid", "warn"],
       "reason": "React renders an empty `aria-activedescendant` while nothing is highlighted; here it's left out, which is the same to assistive technology."
-    },
-    {
-      "path": "div > div[1] > button[1].attributes.aria-controls",
-      "variant": ["invalid", "warn"],
-      "reason": "Follows from the list box <div>'s `id` (see the entry for `div > div[1].attributes.id`): ids are numbered in order of first appearance, so the ones after it shift."
-    },
-    {
-      "path": "div > div[1] > button[1].attributes.id",
-      "variant": ["invalid", "warn"],
-      "reason": "Follows from the list box <div>'s `id` (see the entry for `div > div[1].attributes.id`): ids are numbered in order of first appearance, so the ones after it shift."
-    },
-    {
-      "path": "div > div[1] > button[1].attributes.tabindex",
-      "variant": ["invalid", "warn"],
-      "reason": "Carbon React's downshift-driven button sets `tabindex=\"0\"`; a button is focusable already."
     },
     {
       "path": "div > div[1] > button[1] > div[1] > svg[0].attributes.name",
@@ -408,19 +360,9 @@
       "reason": "Carbon React's ListBoxMenuIcon passes `name` to the chevron, which its icon renders as an attribute; this one is only decorative."
     },
     {
-      "path": "div > div[1] > ul[2].attributes.id",
-      "variant": ["invalid", "warn"],
-      "reason": "Follows from the list box <div>'s `id` (see the entry for `div > div[1].attributes.id`): ids are numbered in order of first appearance, so the ones after it shift."
-    },
-    {
-      "path": "div > div[3].attributes.id",
-      "variant": ["invalid", "warn"],
-      "reason": "Follows from the list box <div>'s `id` (see the entry for `div > div[1].attributes.id`): ids are numbered in order of first appearance, so the ones after it shift."
-    },
-    {
       "path": "div > div[1].classes[cds--list-box--disabled]",
       "variant": "disabled",
-      "reason": "This addon's Dropdown gives its list box `disabled`, which adds this class; Carbon React's Dropdown adds only `cds--dropdown--disabled`."
+      "reason": "Carbon React's Dropdown doesn't pass `disabled` to its ListBox, as its ComboBox does, so an inline disabled Dropdown takes `cds--list-box--inline`'s hover background. With the class, it stays transparent."
     }
   ],
   "FluidComboBox": [

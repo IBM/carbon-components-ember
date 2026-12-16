@@ -148,12 +148,12 @@ module('Integration | Component | FluidDropdown', (hooks) => {
       </template>,
     );
 
-    assert.dom('#field').hasAttribute('title', 'Option 2');
-    await click('#field');
+    assert.dom('#field button').hasAttribute('title', 'Option 2');
+    await click('#field button');
     assert.dom('[role="option"]').exists({ count: 3 });
     await click('[role="option"]:nth-child(3)');
     assert.deepEqual(changes, ['Option 3']);
-    assert.dom('#field').hasAttribute('title', 'Option 3');
+    assert.dom('#field button').hasAttribute('title', 'Option 3');
   });
 
   test('@disabled and @readOnly reach the field', async function (assert) {
@@ -176,8 +176,8 @@ module('Integration | Component | FluidDropdown', (hooks) => {
       </template>,
     );
 
-    assert.dom('#off').isDisabled();
-    assert.dom('#locked').hasAttribute('aria-disabled', 'true');
+    assert.dom('#off button').isDisabled();
+    assert.dom('#locked button').hasAttribute('aria-disabled', 'true');
   });
 
   test('yields each item to the block, and the AI label to :decorator', async function (assert) {
@@ -212,9 +212,9 @@ module('Integration | Component | FluidDropdown', (hooks) => {
       )
       .exists();
 
-    await click('#plain');
+    await click('#plain button');
     assert
-      .dom('#plain ~ [role="listbox"] [role="option"]:nth-child(1)')
+      .dom('#plain [role="listbox"] [role="option"]:nth-child(1)')
       .hasText('Custom Option 1');
   });
 
