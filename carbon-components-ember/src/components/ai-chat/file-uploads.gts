@@ -27,8 +27,12 @@ export interface FileUploadsSignature {
     fileRemovedLabel?: string;
     /** Announced when a file finishes uploading successfully. */
     uploadSuccessLabel?: string;
-    /** Announced when a file fails to upload. */
+    /** Announced when a file fails to upload, ahead of the host's own reasons. */
     uploadFailureLabel?: string;
+    /** Names one file's remove button, so each has its own name. A file with no name falls back to `@removeFileLabel`. */
+    getRemoveFileLabel?: (args: { name?: string }) => string;
+    /** The announcement made when uploads fail. Receives one reason per failed file. Also states a failed chip's failure in its name. */
+    getFileUploadFailureText?: (args: { messages: string[] }) => string;
     /** Announcement made when one or more files are added in the same frame. Receives the batch count. */
     getFilesAddedText?: (args: { count: number }) => string;
     /** Announcement made when one or more files begin uploading in the same frame. Receives the batch count. */
@@ -40,6 +44,7 @@ export interface FileUploadsSignature {
 interface UploadSnapshot {
   status: FileStatusValue;
   isError: boolean;
+  errorMessage?: string;
 }
 
 /**
@@ -57,8 +62,10 @@ interface UploadSnapshot {
  */
 export default class FileUploads extends Component<FileUploadsSignature> {
   @tracked hasOverflow = false;
-  @tracked regionA = '';
-  @tracked regionB = '';
+  @tracked politeA = '';
+  @tracked politeB = '';
+  @tracked assertiveA = '';
+  @tracked assertiveB = '';
 
   // Plain (untracked) bookkeeping, deliberately not @tracked: several
   // transitions can be announced synchronously within one
@@ -67,7 +74,13 @@ export default class FileUploads extends Component<FileUploadsSignature> {
   // that a *previous* call in the same computation already wrote trips
   // Ember's backtracking-rerender assertion - this value is never read by
   // the template, so there's no reactivity to lose by keeping it plain.
-  private activeRegion: 0 | 1 = 0;
+  private activeRegion: Record<'polite' | 'assertive', 0 | 1> = {
+    polite: 0,
+    assertive: 0,
+  };
+  // Reordering chips moves their DOM nodes, and moving a focused node drops
+  // its focus: the loss is noted here and undone once the move is done.
+  private lostFocus: { element: HTMLElement; at: number } | null = null;
 
   private snapshots = new Map<string, UploadSnapshot>();
   private hasSeededSnapshots = false;
@@ -76,22 +89,82 @@ export default class FileUploads extends Component<FileUploadsSignature> {
     return this.args.uploads ?? [];
   }
 
-  announce(text: string) {
-    if (this.activeRegion === 0) {
-      this.regionA = text;
-      this.regionB = '';
+  /** Errored uploads first, then the rest, each alphabetical by name. */
+  get sortedUploads() {
+    const byName = (a: FileUpload, b: FileUpload) =>
+      (a.file?.name ?? '').localeCompare(b.file?.name ?? '', undefined, {
+        sensitivity: 'base',
+      });
+    const errored = this.uploads.filter((upload) => upload.isError);
+    const healthy = this.uploads.filter((upload) => !upload.isError);
+    return [...errored.sort(byName), ...healthy.sort(byName)];
+  }
+
+  announce(text: string, priority: 'polite' | 'assertive' = 'polite') {
+    const first = this.activeRegion[priority] === 0;
+    if (priority === 'polite') {
+      this.politeA = first ? text : '';
+      this.politeB = first ? '' : text;
     } else {
-      this.regionB = text;
-      this.regionA = '';
+      this.assertiveA = first ? text : '';
+      this.assertiveB = first ? '' : text;
     }
-    this.activeRegion = this.activeRegion === 0 ? 1 : 0;
+    this.activeRegion[priority] = first ? 1 : 0;
+  }
+
+  // As upstream's default, "Remove <name>"; a custom `@removeFileLabel` leads
+  // the name instead, so it isn't lost.
+  removeLabel = (name: string | undefined) => {
+    if (this.args.getRemoveFileLabel) {
+      return this.args.getRemoveFileLabel({ name });
+    }
+    if (!name) return this.args.removeFileLabel;
+    const label = this.args.removeFileLabel;
+    return label ? `${label} - ${name}` : `Remove ${name}`;
+  };
+
+  failureText = (messages: string[]) =>
+    this.args.getFileUploadFailureText
+      ? this.args.getFileUploadFailureText({ messages })
+      : [
+          this.args.uploadFailureLabel ??
+            'There was an error uploading the file.',
+          ...messages,
+        ].join(' ');
+
+  errorDescription = (upload: FileUpload) =>
+    upload.isError
+      ? this.failureText(upload.errorMessage ? [upload.errorMessage] : [])
+      : undefined;
+
+  rememberFocusLoss = (event: FocusEvent) => {
+    if (!event.relatedTarget && event.target instanceof HTMLElement) {
+      this.lostFocus = { element: event.target, at: Date.now() };
+    }
+  };
+
+  restoreFocus() {
+    const lost = this.lostFocus;
+    this.lostFocus = null;
+    if (
+      lost &&
+      Date.now() - lost.at < 100 &&
+      lost.element.isConnected &&
+      document.activeElement !== lost.element
+    ) {
+      lost.element.focus();
+    }
   }
 
   snapshotOf(uploads: FileUpload[]): Map<string, UploadSnapshot> {
     return new Map(
       uploads.map((upload) => [
         upload.id,
-        { status: upload.status, isError: Boolean(upload.isError) },
+        {
+          status: upload.status,
+          isError: Boolean(upload.isError),
+          errorMessage: upload.errorMessage,
+        },
       ]),
     );
   }
@@ -113,11 +186,16 @@ export default class FileUploads extends Component<FileUploadsSignature> {
     (_element: Element, positional: [FileUpload[]]) => {
       const uploads = positional[0];
       if (!this.hasSeededSnapshots) {
-        this.snapshots = this.snapshotOf(uploads);
+        // Failures stay unseeded so the first diff still reports them: a blocking
+        // failure must not be swallowed when the input is hidden and re-shown.
+        this.snapshots = this.snapshotOf(
+          uploads.filter((upload) => !upload.isError),
+        );
         this.hasSeededSnapshots = true;
         return;
       }
       this.announceTransitions();
+      this.restoreFocus();
     },
   );
 
@@ -133,19 +211,9 @@ export default class FileUploads extends Component<FileUploadsSignature> {
       if (!before) {
         if (upload.status === FileStatusValue.UPLOADING) {
           uploadingCount += 1;
-        } else if (isError) {
-          this.announce(
-            this.args.uploadFailureLabel ??
-              'There was an error uploading the file.',
-          );
-        } else {
+        } else if (!isError) {
           addedCount += 1;
         }
-      } else if (!before.isError && isError) {
-        this.announce(
-          this.args.uploadFailureLabel ??
-            'There was an error uploading the file.',
-        );
       } else if (
         before.status === FileStatusValue.UPLOADING &&
         upload.status !== FileStatusValue.UPLOADING &&
@@ -179,6 +247,27 @@ export default class FileUploads extends Component<FileUploadsSignature> {
       this.announce(text);
     }
 
+    // Failures are diffed as a set, so uploads that fail one at a time don't
+    // repeat the title for each, and a failure with no reason still announces.
+    const key = (id: string, message: string | undefined) =>
+      `${id}:${message ?? ''}`;
+    const failed = this.uploads.filter((upload) => upload.isError);
+    const signature = failed
+      .map((upload) => key(upload.id, upload.errorMessage))
+      .join('\n');
+    const previousSignature = [...previous.entries()]
+      .filter(([, snapshot]) => snapshot.isError)
+      .map(([id, snapshot]) => key(id, snapshot.errorMessage))
+      .join('\n');
+    if (failed.length > 0 && signature !== previousSignature) {
+      this.announce(
+        this.failureText(
+          failed.map((upload) => upload.errorMessage ?? '').filter(Boolean),
+        ),
+        'assertive',
+      );
+    }
+
     this.snapshots = this.snapshotOf(this.uploads);
   }
 
@@ -193,15 +282,27 @@ export default class FileUploads extends Component<FileUploadsSignature> {
   // missed by only starting to watch once the list first becomes
   // non-empty.
   <template>
-    <div ...attributes {{this.watchUploadsAction this.uploads}}>
+    <div
+      ...attributes
+      {{on "focusout" this.rememberFocusLoss}}
+      {{this.watchUploadsAction this.uploads}}
+    >
       <div
         class="cds-aichat-file-uploads__live-region"
         aria-live="polite"
-      >{{this.regionA}}</div>
+      >{{this.politeA}}</div>
       <div
         class="cds-aichat-file-uploads__live-region"
         aria-live="polite"
-      >{{this.regionB}}</div>
+      >{{this.politeB}}</div>
+      <div
+        class="cds-aichat-file-uploads__live-region"
+        aria-live="assertive"
+      >{{this.assertiveA}}</div>
+      <div
+        class="cds-aichat-file-uploads__live-region"
+        aria-live="assertive"
+      >{{this.assertiveB}}</div>
 
       {{#if this.uploads.length}}
         <div
@@ -215,10 +316,12 @@ export default class FileUploads extends Component<FileUploadsSignature> {
             class="cds-aichat-file-uploads__container"
             {{this.watchOverflow}}
           >
-            {{#each this.uploads key="id" as |upload|}}
+            {{#each this.sortedUploads key="id" as |upload|}}
               <FileUploadItem
                 @upload={{upload}}
                 @removeFileLabel={{@removeFileLabel}}
+                @removeFileNamedLabel={{this.removeLabel upload.file.name}}
+                @errorDescription={{this.errorDescription upload}}
                 @uploadingFileLabel={{@uploadingFileLabel}}
                 @onRemove={{this.handleRemove}}
               />

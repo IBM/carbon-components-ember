@@ -68,13 +68,28 @@
   ],
   "AiChatFileUploads": [
     {
-      "path": "div > div[2] > div[0] > div[0] > span[1] > button[0].attributes.aria-label",
-      "reason": "Our remove button is the shared FileUploaderStatusIcon, which names it \"<description> - <file name>\" as Carbon React's Filename does, so each chip's button has its own name. Upstream's cds-file-uploader-item uses the bare description.",
-      "variant": "one-upload"
+      "path": "div > div[4] > div[0] > div[0].attributes.role",
+      "reason": "Harness limitation, not a real gap: upstream's `cds-aichat-file-upload-item` sets this on its own host element, which `flattenComposedTree` does not merge onto its shadow content, so only the port's copy (on the chip's root) shows up as extra.",
+      "variant": ["one-upload", "one-upload-error"]
     },
     {
-      "path": "div > div[2] > div[0] > div[0] > span[1] > button[1].attributes.aria-label",
-      "reason": "Same remove button name as one-upload's, after the warning icon an invalid item draws.",
+      "path": "div > div[4] > div[0] > div[0].attributes.aria-label",
+      "reason": "Same as the role entry above: the chip's name (the file name, and the failure when it failed).",
+      "variant": ["one-upload", "one-upload-error"]
+    },
+    {
+      "path": "div > div[4] > div[0] > div[0].attributes.tabindex",
+      "reason": "Same as the role entry above: the chip takes focus.",
+      "variant": ["one-upload", "one-upload-error"]
+    },
+    {
+      "path": "div > div[4] > div[0] > div[0].attributes.aria-invalid",
+      "reason": "Same as the role entry above: a failed chip is invalid.",
+      "variant": "one-upload-error"
+    },
+    {
+      "path": "div > div[4] > div[0] > div[0] > span[1] > svg[0].attributes.data-error-icon",
+      "reason": "A marker upstream sets on the ErrorFilled icon it swaps in for Carbon's warning icon, so repeat swaps skip it. The port renders ErrorFilled directly.",
       "variant": "one-upload-error"
     }
   ],

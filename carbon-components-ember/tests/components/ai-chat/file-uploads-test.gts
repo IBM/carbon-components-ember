@@ -6,6 +6,8 @@ import { tracked } from '@glimmer/tracking';
 import Component from '@glimmer/component';
 import FileUploads from '#src/components/ai-chat/file-uploads.gts';
 
+import type { FileUpload } from '#src/components/ai-chat/-file-uploads/types.ts';
+
 module('Integration | Component | ai-chat/FileUploads', (hooks) => {
   setupRenderingTest(hooks);
 
@@ -34,7 +36,7 @@ module('Integration | Component | ai-chat/FileUploads', (hooks) => {
     await render(<template><FileUploads @uploads={{uploads}} /></template>);
 
     assert.dom('.cds-aichat-file-uploads__gradient-wrapper').doesNotExist();
-    assert.dom('.cds-aichat-file-uploads__live-region').exists({ count: 2 });
+    assert.dom('.cds-aichat-file-uploads__live-region').exists({ count: 4 });
   });
 
   test('seeding the initial uploads does not produce an "added" announcement', async function (assert) {
@@ -129,5 +131,75 @@ module('Integration | Component | ai-chat/FileUploads', (hooks) => {
       text.includes('removed'),
       `expected a "removed" announcement, got: "${text}"`,
     );
+  });
+
+  test('a failed upload is listed first and announced assertively, with its reason', async function (assert) {
+    class Demo extends Component {
+      @tracked uploads: FileUpload[] = [
+        {
+          id: '1',
+          file: new File(['a'], 'a.txt', { type: 'text/plain' }),
+          status: FileStatusValue.EDIT,
+        },
+        {
+          id: '2',
+          file: new File(['b'], 'b.txt', { type: 'text/plain' }),
+          status: FileStatusValue.EDIT,
+        },
+      ];
+
+      fail = () => {
+        this.uploads = this.uploads.map((upload) =>
+          upload.id === '2'
+            ? { ...upload, isError: true, errorMessage: 'Too large' }
+            : upload,
+        );
+      };
+
+      <template>
+        <FileUploads @uploads={{this.uploads}} />
+        <button
+          type="button"
+          class="fail"
+          {{on "click" this.fail}}
+        >fail</button>
+      </template>
+    }
+
+    await render(<template><Demo /></template>);
+    await click('.fail');
+
+    assert
+      .dom('.cds-aichat-file-upload-item:first-child')
+      .hasAttribute('aria-invalid', 'true')
+      .hasAttribute(
+        'aria-label',
+        'b.txt. There was an error uploading the file. Too large',
+      );
+    assert
+      .dom('[aria-live="assertive"]:not(:empty)')
+      .hasText('There was an error uploading the file. Too large');
+  });
+
+  test('@getRemoveFileLabel names each remove button', async function (assert) {
+    const uploads = [
+      {
+        id: '1',
+        file: new File(['a'], 'a.txt', { type: 'text/plain' }),
+        status: FileStatusValue.EDIT,
+      },
+    ];
+    const getRemoveFileLabel = ({ name }: { name?: string }) => `Drop ${name}`;
+
+    await render(
+      <template>
+        <FileUploads
+          @uploads={{uploads}}
+          @getRemoveFileLabel={{getRemoveFileLabel}}
+        />
+      </template>,
+    );
+
+    assert.dom('.cds--file-close').hasAttribute('aria-label', 'Drop a.txt');
   });
 });

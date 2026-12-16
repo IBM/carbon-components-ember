@@ -110,7 +110,7 @@ Default.test(
   'removes a file and announces it',
   async ({ canvas, canvasElement, userEvent, args }) => {
     await userEvent.click(
-      canvas.getByRole('button', { name: 'Remove file - data.csv' }),
+      canvas.getByRole('button', { name: 'Remove data.csv' }),
     );
     await expect(args.onRemove).toHaveBeenCalledWith({ fileId: '2' });
     await waitFor(() =>

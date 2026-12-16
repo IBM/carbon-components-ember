@@ -207,7 +207,7 @@ module('Integration | Component | ai-chat/FileUploadItem', (hooks) => {
 
     await render(<template><FileUploadItem @upload={{upload}} /></template>);
 
-    assert.dom('.cds-aichat-file-upload-item__video-preview-wrapper').exists();
+    assert.dom('.cds-aichat-file-upload-item__preview-wrapper').exists();
     const src = find('.cds-aichat-file-upload-item__preview')?.getAttribute(
       'src',
     );
