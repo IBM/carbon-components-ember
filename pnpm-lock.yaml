@@ -217,6 +217,7 @@ overrides:
   ws@8: ^8.21.0
 
 patchedDependencies:
+  '@embroider/addon-dev@8.6.0': dd99e5417a75604aa2c00d8feeffa538a7796f8d027b6364b80c01d1bea442f8
   ember-storybook@0.5.1: 5f6e3c300cf6dbdbc9e810dabee8f73e5916aabaed6d9895c7ad537434f7f5ad
   vite@8.3.7: 3a1e5f3b0b80e8d8683595b2d70fa6d59c9c7e2dfc3507ed0b8ed0f73d09967a
 
@@ -383,7 +384,7 @@ importers:
         version: 5.8.1(@babel/core@8.1.7)
       '@embroider/addon-dev':
         specifier: ^8.6.0
-        version: 8.6.0(@glint/template@1.11.2)(rollup@4.70.2)(supports-color@8.1.1)
+        version: 8.6.0(patch_hash=dd99e5417a75604aa2c00d8feeffa538a7796f8d027b6364b80c01d1bea442f8)(@glint/template@1.11.2)(rollup@4.70.2)(supports-color@8.1.1)
       '@embroider/core':
         specifier: ^4.6.11
         version: 4.6.11(@glint/template@1.11.2)(supports-color@8.1.1)
@@ -10951,7 +10952,7 @@ snapshots:
     dependencies:
       '@embroider/addon-shim': 1.11.0
 
-  '@embroider/addon-dev@8.6.0(@glint/template@1.11.2)(rollup@4.70.2)(supports-color@8.1.1)':
+  '@embroider/addon-dev@8.6.0(patch_hash=dd99e5417a75604aa2c00d8feeffa538a7796f8d027b6364b80c01d1bea442f8)(@glint/template@1.11.2)(rollup@4.70.2)(supports-color@8.1.1)':
     dependencies:
       '@embroider/core': 4.6.11(@glint/template@1.11.2)(supports-color@8.1.1)
       '@rollup/pluginutils': 5.6.1(rollup@4.70.2)

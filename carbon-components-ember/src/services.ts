@@ -5,8 +5,9 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-const services = import.meta.glob<{ default: unknown }>('./services/*.ts', {
+const services = import.meta.glob('./services/*.ts', {
   eager: true,
+  import: 'default',
 });
 
 const name = (path: string) => path.slice('./services/'.length, -'.ts'.length);
@@ -17,9 +18,9 @@ const name = (path: string) => path.slice('./services/'.length, -'.ts'.length);
  * `modules = { ...serviceModules }`.
  */
 export const serviceModules = Object.fromEntries(
-  Object.entries(services).map(([path, module]) => [
+  Object.entries(services).map(([path, service]) => [
     `./services/carbon/${name(path)}`,
-    module,
+    service,
   ]),
 );
 
