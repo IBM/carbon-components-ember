@@ -6,6 +6,7 @@ import type { TOC } from '@ember/component/template-only';
 import type { RenderingTestContext } from '@ember/test-helpers/setup-rendering-context';
 import Button from '#src/components/button.gts';
 import IconButton from '#src/components/icon-button.gts';
+import PaginationNav from '#src/components/pagination-nav.gts';
 import Add from '#src/components/icons/add.ts';
 import Tag from '#src/components/tag.gts';
 import DismissibleTag from '#src/components/dismissible-tag.gts';
@@ -149,6 +150,7 @@ import {
 import knownDifferences from '../../../dom-parity/known-differences.json';
 import buttonFixture from '../../../dom-parity/fixtures/Button.json';
 import iconButtonFixture from '../../../dom-parity/fixtures/IconButton.json';
+import paginationNavFixture from '../../../dom-parity/fixtures/PaginationNav.json';
 import tagFixture from '../../../dom-parity/fixtures/Tag.json';
 import dismissibleTagFixture from '../../../dom-parity/fixtures/DismissibleTag.json';
 import operationalTagFixture from '../../../dom-parity/fixtures/OperationalTag.json';
@@ -834,6 +836,157 @@ module('DOM parity | Carbon React', function (hooks) {
         'icon-only-badge',
         'icon-only-v12-release',
         'icon-only-floating-styles',
+      ]);
+    });
+  });
+
+  module('PaginationNav', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(<template><PaginationNav @totalItems={{25}} /></template>);
+      assertDomParity(
+        assert,
+        paginationNavFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('page-12', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template><PaginationNav @totalItems={{25}} @page={{12}} /></template>,
+      );
+      assertDomParity(
+        assert,
+        paginationNavFixture,
+        'page-12',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('last-page', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template><PaginationNav @totalItems={{25}} @page={{24}} /></template>,
+      );
+      assertDomParity(
+        assert,
+        paginationNavFixture,
+        'last-page',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('few-items', async function (this: RenderingTestContext, assert) {
+      await render(<template><PaginationNav @totalItems={{4}} /></template>);
+      assertDomParity(
+        assert,
+        paginationNavFixture,
+        'few-items',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('items-shown-4', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PaginationNav @totalItems={{10}} @itemsShown={{4}} />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        paginationNavFixture,
+        'items-shown-4',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('size-sm', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PaginationNav @totalItems={{25}} @size="sm" @itemsShown={{6}} />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        paginationNavFixture,
+        'size-sm',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('size-md', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template><PaginationNav @totalItems={{25}} @size="md" /></template>,
+      );
+      assertDomParity(
+        assert,
+        paginationNavFixture,
+        'size-md',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('disable-overflow', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PaginationNav
+            @totalItems={{25}}
+            @page={{12}}
+            @disableOverflow={{true}}
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        paginationNavFixture,
+        'disable-overflow',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('loop', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PaginationNav @totalItems={{10}} @loop={{true}} />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        paginationNavFixture,
+        'loop',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('tooltip-alignment', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PaginationNav
+            @totalItems={{10}}
+            @tooltipAlignment="end"
+            @tooltipPosition="right"
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        paginationNavFixture,
+        'tooltip-alignment',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, paginationNavFixture, [
+        'default',
+        'page-12',
+        'last-page',
+        'few-items',
+        'items-shown-4',
+        'size-sm',
+        'size-md',
+        'disable-overflow',
+        'loop',
+        'tooltip-alignment',
       ]);
     });
   });

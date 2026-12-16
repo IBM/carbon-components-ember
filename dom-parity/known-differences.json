@@ -157,6 +157,62 @@
       "reason": "Same Tooltip internals as Button's entries: Ember's `Tooltip` puts `role=\"tooltip\"`, the `id` and `aria-hidden` on the popover's content span, where @carbon/react's puts them on the popover span."
     }
   ],
+  "PaginationNav": [
+    {
+      "path": "nav > ul[0] > li[0] > span[0] > div[0]",
+      "reason": "Same Tooltip internals as IconButton's entries, on the previous and next buttons: Ember's `Tooltip` wraps the button in a `<span class=\"cds--tooltip-trigger__wrapper\">`, where @carbon/react's uses a `<div>` (#1460)."
+    },
+    {
+      "path": "nav > ul[0] > li[0] > span[0] > span[1]",
+      "reason": "Same Tooltip internals as IconButton's entries, on the previous and next buttons: Ember's `Tooltip` puts `role=\"tooltip\"`, the `id` and `aria-hidden` on the popover's content span, where @carbon/react's puts them on the popover span (#1460)."
+    },
+    {
+      "path": "nav > ul[0] > li[11] > span[0] > div[0]",
+      "reason": "Same Tooltip internals as IconButton's entries, on the previous and next buttons: Ember's `Tooltip` wraps the button in a `<span class=\"cds--tooltip-trigger__wrapper\">`, where @carbon/react's uses a `<div>` (#1460).",
+      "variant": [
+        "default",
+        "disable-overflow",
+        "last-page",
+        "loop",
+        "page-12",
+        "size-md",
+        "tooltip-alignment"
+      ]
+    },
+    {
+      "path": "nav > ul[0] > li[11] > span[0] > span[1]",
+      "reason": "Same Tooltip internals as IconButton's entries, on the previous and next buttons: Ember's `Tooltip` puts `role=\"tooltip\"`, the `id` and `aria-hidden` on the popover's content span, where @carbon/react's puts them on the popover span (#1460).",
+      "variant": [
+        "default",
+        "disable-overflow",
+        "last-page",
+        "loop",
+        "page-12",
+        "size-md",
+        "tooltip-alignment"
+      ]
+    },
+    {
+      "path": "nav > ul[0] > li[5] > span[0] > div[0]",
+      "reason": "Same Tooltip internals as IconButton's entries, on the previous and next buttons: Ember's `Tooltip` wraps the button in a `<span class=\"cds--tooltip-trigger__wrapper\">`, where @carbon/react's uses a `<div>` (#1460).",
+      "variant": ["few-items", "items-shown-4"]
+    },
+    {
+      "path": "nav > ul[0] > li[5] > span[0] > span[1]",
+      "reason": "Same Tooltip internals as IconButton's entries, on the previous and next buttons: Ember's `Tooltip` puts `role=\"tooltip\"`, the `id` and `aria-hidden` on the popover's content span, where @carbon/react's puts them on the popover span (#1460).",
+      "variant": ["few-items", "items-shown-4"]
+    },
+    {
+      "path": "nav > ul[0] > li[7] > span[0] > div[0]",
+      "reason": "Same Tooltip internals as IconButton's entries, on the previous and next buttons: Ember's `Tooltip` wraps the button in a `<span class=\"cds--tooltip-trigger__wrapper\">`, where @carbon/react's uses a `<div>` (#1460).",
+      "variant": ["size-sm"]
+    },
+    {
+      "path": "nav > ul[0] > li[7] > span[0] > span[1]",
+      "reason": "Same Tooltip internals as IconButton's entries, on the previous and next buttons: Ember's `Tooltip` puts `role=\"tooltip\"`, the `id` and `aria-hidden` on the popover's content span, where @carbon/react's puts them on the popover span (#1460).",
+      "variant": ["size-sm"]
+    }
+  ],
   "RadioTile": [
     {
       "path": "div > input[0].attributes.checked",
