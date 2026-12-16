@@ -94,6 +94,9 @@ patchedDependencies:
   #   component's block is (ember-integrations/ember-storybook#117)
   # - Storybook's docgen server, off unless its feature flag is set
   #   (ember-integrations/ember-storybook#122)
+  # - "Show code" and the manifest leave out attributes and arguments bound to
+  #   args a story leaves unset, and the manifest reads the args of stories
+  #   with multi-word names (not upstream yet)
   # Drop once all are released.
   ember-storybook@0.5.1: patches/ember-storybook@0.5.1.patch
   # Vite's dependency optimizer hashes every discovered dependency again each

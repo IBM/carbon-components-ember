@@ -3490,10 +3490,10 @@ index cc05140..49bd7f7 100644
 \ No newline at end of file
 diff --git a/dist/provider-BbziwkSc.mjs b/dist/provider-BbziwkSc.mjs
 new file mode 100644
-index 0000000..371db45
+index 0000000..e90a46b
 --- /dev/null
 +++ b/dist/provider-BbziwkSc.mjs
-@@ -0,0 +1,1575 @@
+@@ -0,0 +1,1598 @@
 +import { r as buildArgTypes, t as unwrapBlockParams$1 } from "./block-params-c1BiQCEC.mjs";
 +import { n as resolveTemplateArgs, t as componentSource } from "./source-code-CDIq8m7g.mjs";
 +import { createRequire } from "node:module";
@@ -4539,6 +4539,21 @@ index 0000000..371db45
 +	}
 +	return result;
 +}
++/**
++* The names of an object literal's properties, static or not; undefined when a
++* spread or a computed key hides some.
++*/
++function propertyNames(node) {
++	if (node === void 0) return [];
++	if (!isNode(node) || node.type !== "ObjectExpression") return void 0;
++	const names = [];
++	for (const property of node.properties) {
++		const key = property.type === "ObjectProperty" || property.type === "ObjectMethod" ? propertyKey(property) : void 0;
++		if (key === void 0) return void 0;
++		names.push(key);
++	}
++	return names;
++}
 +function staticPropertyNode(node, name) {
 +	if (!isNode(node) || node.type !== "ObjectExpression") return void 0;
 +	for (const property of node.properties) if (property.type === "ObjectProperty" && propertyKey(property) === name) return property.value;
@@ -4756,12 +4771,13 @@ index 0000000..371db45
 +		subcomponentNames = readSubcomponentNames(csf._metaAnnotations.subcomponents);
 +		docs = {
 +			args: staticProperties(csf._metaAnnotations.args),
++			argNames: propertyNames(csf._metaAnnotations.args),
 +			description: docsDescription(csf._metaAnnotations.parameters, "component"),
-+			stories: Object.fromEntries(stories.map((story) => {
-+				const exportName = story.localName ?? story.name;
-+				const annotations = exportName ? csf._storyAnnotations[exportName] ?? {} : {};
++			stories: Object.fromEntries(Object.entries(csf._stories).map(([exportName, story]) => {
++				const annotations = csf._storyAnnotations[exportName] ?? {};
 +				return [story.id, {
 +					args: staticProperties(annotations.args),
++					argNames: propertyNames(annotations.args),
 +					description: docsDescription(annotations.parameters, "story")
 +				}];
 +			}))
@@ -4972,16 +4988,24 @@ index 0000000..371db45
 +		signature
 +	};
 +}
++const passedThrough = Symbol("passed through");
++function argsOf(docs) {
++	return {
++		...Object.fromEntries((docs?.argNames ?? []).map((name) => [name, passedThrough])),
++		...docs?.args
++	};
++}
 +/** Each story's example: its own template, else the component invoked with its args. */
 +function storyExamples(parsed, component, entries) {
 +	return entries.filter((entry) => entry.type === "story" && entry.subtype !== "test").map((entry) => {
 +		const story = parsed?.stories.find((candidate) => candidate.id === entry.id);
 +		const docs = parsed?.docs.stories[entry.id];
 +		const args = {
-+			...parsed?.docs.args,
-+			...docs?.args
++			...argsOf(parsed?.docs),
++			...argsOf(docs)
 +		};
-+		const snippet = story?.inlineTemplate ? resolveTemplateArgs(story.inlineTemplate, args) : componentSource(component.name, component.signature, args, {});
++		const omitUnset = parsed?.docs.argNames !== void 0 && docs?.argNames !== void 0;
++		const snippet = story?.inlineTemplate ? resolveTemplateArgs(story.inlineTemplate, args, { omitUnset }) : componentSource(component.name, component.signature, args, {});
 +		return {
 +			id: entry.id,
 +			name: entry.name,
@@ -5068,13 +5092,12 @@ index 0000000..371db45
 +}
 +//#endregion
 +export { describeComponent as a, parseStoryFile as c, addStoryFileListener as d, getStoryFiles as f, registerStoryFile as g, normalizeFilePath as h, componentFileOf as i, runTypeDoc as l, isStoryFile as m, emberStoryFileOf as n, storyExamples as o, isComponentFile as p, buildComponentsManifest as r, parseComponentFile as s, createDocgenProvider as t, PROJECT_ROOT as u };
-+
 diff --git a/dist/source-code-CDIq8m7g.mjs b/dist/source-code-CDIq8m7g.mjs
 new file mode 100644
-index 0000000..b8972db
+index 0000000..f963295
 --- /dev/null
 +++ b/dist/source-code-CDIq8m7g.mjs
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,60 @@
 +import { n as unwrapBlockParamsShallow } from "./block-params-c1BiQCEC.mjs";
 +//#region src/client/docs/source-code.ts
 +function toArgument(key, value, argTypes) {
@@ -5107,14 +5130,17 @@ index 0000000..b8972db
 +}
 +/**
 +* Fill a story template's `{{args.name}}` with the story's values: as an
-+* attribute or argument value (`@name="Ada"`) or as text (`Hello, Ada`).
++* attribute or argument value (`@name="Ada"`) or as text (`Hello, Ada`). A
++* value it can't print passes through as `{{@name}}`. An attribute or argument
++* bound to an arg without a value is left out, unless `omitUnset` is false.
 +*/
-+function resolveTemplateArgs(template, args) {
-+	return template.replaceAll(/(=)?\{\{args\.(\w+)\}\}/g, (_match, assign, key) => {
++function resolveTemplateArgs(template, args, { omitUnset = true } = {}) {
++	return template.replaceAll(/(\s+@?[\w:-]+=)?\{\{args\.(\w+)\}\}/g, (_match, binding, key) => {
 +		const value = args[key];
-+		if (typeof value === "string") return assign ? `=${JSON.stringify(value)}` : value;
-+		if (typeof value === "number" || typeof value === "boolean") return assign ? `={{${String(value)}}}` : String(value);
-+		return `${assign ?? ""}{{@${key}}}`;
++		if (typeof value === "string") return binding ? `${binding}${JSON.stringify(value)}` : value;
++		if (typeof value === "number" || typeof value === "boolean") return binding ? `${binding}{{${String(value)}}}` : String(value);
++		if (binding && omitUnset && (value === void 0 || value === null)) return "";
++		return `${binding ?? ""}{{@${key}}}`;
 +	});
 +}
 +/** An invocation of the component with the given args, for a story without its own template. */
@@ -5132,7 +5158,6 @@ index 0000000..b8972db
 +}
 +//#endregion
 +export { resolveTemplateArgs as n, componentSource as t };
-+
 diff --git a/package.json b/package.json
 index b07c731..58decd0 100644
 --- a/package.json
