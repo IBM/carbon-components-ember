@@ -54,9 +54,30 @@ module('Integration | Component | ai-chat/Toolbar', (hooks) => {
     assert.dom(copy!.querySelector('svg')).exists('a copy icon by default');
 
     await click(copy!);
+    const tooltip = copy!
+      .closest('.cds--tooltip')!
+      .querySelector('.cds--tooltip-content');
+    assert.dom(tooltip).hasAttribute('aria-hidden', 'false');
+    assert.dom(tooltip).hasText('Copied!');
     assert
-      .dom(copy!.closest('.cds-aichat-toolbar__actions-container'))
-      .includesText('Copied!');
+      .dom(copy!.closest('.cds--tooltip')!.querySelector('[aria-live]'))
+      .hasText('Copied!');
+  });
+
+  test('an action with feedback ignores href, as upstream', async function (assert) {
+    const actions = [
+      {
+        text: 'Copy',
+        feedback: 'Copied!',
+        href: '#nowhere',
+        onClick: () => {},
+      },
+    ];
+
+    await render(<template><Toolbar @actions={{actions}} /></template>);
+
+    assert.dom('.cds-aichat-toolbar__actions-container a').doesNotExist();
+    assert.dom('.cds-aichat-toolbar__actions-container button').exists();
   });
 
   test('a navigation block renders in the leading area', async function (assert) {
