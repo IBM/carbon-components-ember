@@ -26,9 +26,7 @@ export interface FluidTextAreaSignature {
     | 'light'
     | 'maxCount'
     | 'onChange'
-    | 'placeholder'
     | 'readOnly'
-    | 'rows'
     | 'translateWithId'
     | 'value'
     | 'warn'
@@ -61,9 +59,7 @@ const FluidTextArea: TOC<FluidTextAreaSignature> = <template>
     @light={{@light}}
     @maxCount={{@maxCount}}
     @onChange={{@onChange}}
-    @placeholder={{@placeholder}}
     @readOnly={{@readOnly}}
-    @rows={{@rows}}
     @translateWithId={{@translateWithId}}
     @value={{@value}}
     @warn={{@warn}}

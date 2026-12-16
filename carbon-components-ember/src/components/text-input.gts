@@ -43,8 +43,6 @@ export interface TextInputSignature {
       id?: string;
       value?: string;
       defaultValue?: string;
-      placeholder?: string;
-      type?: string;
       size?: 'sm' | 'md' | 'lg';
       disabled?: boolean;
       /** Shows the count against `@maxCount`, and stops typing at it. */
@@ -105,10 +103,6 @@ export default class TextInput extends Component<TextInputSignature> {
 
   get id() {
     return this.args.id ?? `text-input-${this.guid}`;
-  }
-
-  get type() {
-    return this.args.type ?? 'text';
   }
 
   get field() {
@@ -208,12 +202,11 @@ export default class TextInput extends Component<TextInputSignature> {
             maxlength={{this.maxLength}}
             aria-describedby={{this.describedBy}}
             aria-errormessage={{if this.isInvalid this.field.invalidId}}
-            placeholder={{@placeholder}}
+            type="text"
             disabled={{this.field.disabled}}
             readonly={{this.field.readOnly}}
             ...attributes
             id={{this.id}}
-            type={{this.type}}
             class="cds--text-input
               {{if @size (concat 'cds--text-input--' @size)}}
               {{if @size (concat 'cds--layout--size-' @size)}}

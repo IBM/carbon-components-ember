@@ -16,7 +16,7 @@ module('Integration | Component | FluidTimePicker', (hooks) => {
         <FluidTimePicker
           @id="time"
           @labelText="Time"
-          @placeholder="hh:mm"
+          placeholder="hh:mm"
           @className="my-picker"
           as |FluidTimePickerSelect|
         >

@@ -54,8 +54,8 @@ module('Integration | Component | TextInput', (hooks) => {
     assert.dom('input.cds--text-input').hasAttribute('type', 'text');
   });
 
-  test('should apply the type argument', async function (assert) {
-    await render(<template><TextInput @type="password" /></template>);
+  test('takes a type attribute over its default', async function (assert) {
+    await render(<template><TextInput type="password" /></template>);
 
     assert.dom('input.cds--text-input').hasAttribute('type', 'password');
   });

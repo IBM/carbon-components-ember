@@ -26,20 +26,30 @@ module('Integration | Component | Search', (hooks) => {
   test('defaults to a type="search" input with a "Search" placeholder', async function (assert) {
     await render(<template><Search @labelText="Search" /></template>);
 
-    assert.dom('input.cds--search-input').hasAttribute('type', 'search');
-    assert.dom('input.cds--search-input').hasAttribute('placeholder', 'Search');
+    assert
+      .dom('input.cds--search-input')
+      .hasAttribute('type', 'search')
+      .hasAttribute('placeholder', 'Search')
+      .hasAttribute('autocomplete', 'off');
   });
 
-  test('respects the placeholder argument', async function (assert) {
+  test('takes placeholder, type and autocomplete attributes over its defaults', async function (assert) {
     await render(
       <template>
-        <Search @labelText="Search" @placeholder="Find something" />
+        <Search
+          @labelText="Search"
+          placeholder="Find something"
+          type="text"
+          autocomplete="on"
+        />
       </template>,
     );
 
     assert
       .dom('input.cds--search-input')
-      .hasAttribute('placeholder', 'Find something');
+      .hasAttribute('placeholder', 'Find something')
+      .hasAttribute('type', 'text')
+      .hasAttribute('autocomplete', 'on');
   });
 
   test('respects the value argument', async function (assert) {

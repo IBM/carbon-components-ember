@@ -20,7 +20,10 @@ import '#storybook/styles/fluid-combo-box.css';
 
 // FluidComboBox is generic over its item type, which signature inference
 // can't follow, so declare the story's args explicitly.
-type StoryArgs = FluidComboBoxSignature<FluidListBoxItem>['Args'];
+type StoryArgs = FluidComboBoxSignature<FluidListBoxItem>['Args'] & {
+  /** Story-only: the `<input>`'s `placeholder` attribute. */
+  placeholder?: string;
+};
 
 const meta = preview.type<{ args: StoryArgs }>().meta({
   title: 'Components/Fluid Components/FluidComboBox',
@@ -73,7 +76,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
       @items={{args.items}}
       @itemToString={{args.itemToString}}
       @initialSelectedItem={{args.initialSelectedItem}}
-      @placeholder={{args.placeholder}}
+      placeholder={{args.placeholder}}
       @direction={{args.direction}}
       @autoAlign={{args.autoAlign}}
       @isCondensed={{args.isCondensed}}

@@ -60,8 +60,6 @@ export interface TextAreaSignature {
       id?: string;
       value?: string;
       defaultValue?: string;
-      placeholder?: string;
-      rows?: number;
       cols?: number;
       disabled?: boolean;
       /** Shows the count against `@maxCount`. */
@@ -113,10 +111,6 @@ export default class TextArea extends Component<TextAreaSignature> {
 
   get id() {
     return this.args.id ?? `text-area-${this.guid}`;
-  }
-
-  get rows() {
-    return this.args.rows ?? 4;
   }
 
   // Carbon React's TextArea leaves disabled and read-only out of it.
@@ -274,7 +268,7 @@ export default class TextArea extends Component<TextAreaSignature> {
           maxlength={{this.maxLength}}
           aria-describedby={{this.describedBy}}
           aria-errormessage={{if this.isInvalid this.field.invalidId}}
-          placeholder={{@placeholder}}
+          rows="4"
           disabled={{@disabled}}
           cols={{@cols}}
           readonly={{this.isReadOnly}}
@@ -284,7 +278,6 @@ export default class TextArea extends Component<TextAreaSignature> {
             {{if @light 'cds--text-area--light'}}
             {{if this.isInvalid 'cds--text-area--invalid'}}
             {{if this.isWarn 'cds--text-area--warn'}}"
-          rows={{this.rows}}
           aria-invalid={{if this.isInvalid "true" "false"}}
           aria-readonly={{if this.isReadOnly "true"}}
           data-invalid={{if this.isInvalid "true"}}

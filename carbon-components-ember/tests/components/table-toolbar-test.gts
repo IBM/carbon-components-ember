@@ -179,7 +179,7 @@ module('Integration | Component | TableToolbar', (hooks) => {
     await render(
       <template>
         <TableToolbarSearch @translateWithId={{translate}} />
-        <TableToolbarSearch @labelText="Mine" @placeholder="Find" />
+        <TableToolbarSearch @labelText="Mine" placeholder="Find" />
       </template>,
     );
 
@@ -188,6 +188,7 @@ module('Integration | Component | TableToolbar', (hooks) => {
       .dom('input')
       .hasAttribute('placeholder', 't:carbon.table.toolbar.search.placeholder');
     assert.dom(findAll('label')[1]).hasText('Mine');
+    assert.dom(findAll('input')[1]).hasAttribute('placeholder', 'Find');
   });
 
   test('the menu opens, runs an action and closes', async function (assert) {

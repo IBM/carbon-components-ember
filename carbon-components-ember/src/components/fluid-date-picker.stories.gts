@@ -24,10 +24,11 @@ type InputArgs = FluidDatePickerInputSignature['Args'];
 
 // The input args are story-only: they go to the inputs the picker yields.
 type StoryArgs = FluidDatePickerSignature['Args'] &
-  Pick<
-    InputArgs,
-    'labelText' | 'placeholder' | 'size' | 'disabled' | 'helperText'
-  > & { defaultWidth: number };
+  Pick<InputArgs, 'labelText' | 'size' | 'disabled' | 'helperText'> & {
+    defaultWidth: number;
+    /** Story-only: the `<input>`'s `placeholder` attribute. */
+    placeholder?: string;
+  };
 
 const widthStyle = (width: number) => ({ 'inline-size': `${width}px` });
 
@@ -111,7 +112,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
     >
       <Input
         @labelText={{args.labelText}}
-        @placeholder={{args.placeholder}}
+        placeholder={{args.placeholder}}
         @size={{args.size}}
         @disabled={{args.disabled}}
         @helperText={{args.helperText}}
@@ -119,7 +120,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
       {{#if (isRange args.datePickerType)}}
         <Input
           @labelText="End date"
-          @placeholder={{args.placeholder}}
+          placeholder={{args.placeholder}}
           @size={{args.size}}
           @disabled={{args.disabled}}
           @helperText={{args.helperText}}

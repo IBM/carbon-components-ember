@@ -12,12 +12,17 @@ import type { FluidTextAreaSignature } from './fluid-text-area.gts';
 
 import '#storybook/styles/fluid-text-area.css';
 
-type Args = FluidTextAreaSignature['Args'];
+type Args = FluidTextAreaSignature['Args'] & {
+  /** Story-only: the `<textarea>`'s `placeholder` attribute. */
+  placeholder?: string;
+  /** Story-only: the `<textarea>`'s `rows` attribute. */
+  rows?: number;
+};
 
 // Carbon React parity gaps (Components/Fluid Components/FluidTextArea):
 // Its `defaultWidth` control is the container's width here, fixed at 300px.
 
-const meta = preview.meta({
+const meta = preview.type<{ args: Args }>().meta({
   title: 'Components/Fluid Components/FluidTextArea',
   component: FluidTextArea,
   subcomponents: { FluidTextAreaSkeleton },
@@ -53,6 +58,31 @@ const meta = preview.meta({
       </div>
     </template>,
   ],
+  render: (args: Args) => <template>
+    <FluidTextArea
+      @id={{args.id}}
+      @className={{args.className}}
+      @labelText={{args.labelText}}
+      @hideLabel={{args.hideLabel}}
+      @helperText={{args.helperText}}
+      @value={{args.value}}
+      @defaultValue={{args.defaultValue}}
+      @cols={{args.cols}}
+      @disabled={{args.disabled}}
+      @readOnly={{args.readOnly}}
+      @invalid={{args.invalid}}
+      @invalidText={{args.invalidText}}
+      @warn={{args.warn}}
+      @warnText={{args.warnText}}
+      @enableCounter={{args.enableCounter}}
+      @maxCount={{args.maxCount}}
+      @light={{args.light}}
+      @translateWithId={{args.translateWithId}}
+      @onChange={{args.onChange}}
+      placeholder={{args.placeholder}}
+      rows={{args.rows}}
+    />
+  </template>,
 });
 
 export const Default = meta.story();
@@ -88,9 +118,9 @@ export const DefaultWithToggletip = meta.story({
       @invalidText={{args.invalidText}}
       @labelText="Text Area label"
       @maxCount={{args.maxCount}}
-      @placeholder={{args.placeholder}}
+      placeholder={{args.placeholder}}
       @readOnly={{args.readOnly}}
-      @rows={{args.rows}}
+      rows={{args.rows}}
       @warn={{args.warn}}
       @warnText={{args.warnText}}
       @onChange={{args.onChange}}

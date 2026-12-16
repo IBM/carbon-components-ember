@@ -71,8 +71,8 @@ module('Integration | Component | TextArea', (hooks) => {
       .doesNotHaveClass('cds--text-area__wrapper--readonly');
   });
 
-  test('should apply rows and cols', async function (assert) {
-    await render(<template><TextArea @rows={{8}} @cols={{50}} /></template>);
+  test('takes a rows attribute over its default, and @cols', async function (assert) {
+    await render(<template><TextArea rows={{8}} @cols={{50}} /></template>);
 
     assert.dom('textarea.cds--text-area').hasAttribute('rows', '8');
     assert.dom('textarea.cds--text-area').hasAttribute('cols', '50');

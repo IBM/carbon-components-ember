@@ -56,6 +56,10 @@ export interface ChatHistoryToolbarSignature {
  * upstream's own documented preference for the newer prop.
  */
 export default class ChatHistoryToolbar extends Component<ChatHistoryToolbarSignature> {
+  get searchPlaceholder() {
+    return this.args.searchAttributes?.placeholder ?? 'Search';
+  }
+
   search = (event: Event & { target: HTMLInputElement }) => {
     this.args.onSearch?.(event.target.value);
   };
@@ -69,7 +73,6 @@ export default class ChatHistoryToolbar extends Component<ChatHistoryToolbarSign
         <Search
           @className="cds-aichat-history-toolbar__search"
           @labelText={{@searchAttributes.labelText}}
-          @placeholder={{@searchAttributes.placeholder}}
           @disabled={{@searchAttributes.disabled}}
           @value={{@searchAttributes.value}}
           @closeButtonLabelText={{or
@@ -78,6 +81,7 @@ export default class ChatHistoryToolbar extends Component<ChatHistoryToolbarSign
           }}
           @onChange={{this.search}}
           @onClear={{@onSearchClear}}
+          placeholder={{this.searchPlaceholder}}
         />
       {{/unless}}
       {{yield to="actionsEnd"}}

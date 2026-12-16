@@ -98,7 +98,6 @@ export default class FluidTimePicker extends Component<FluidTimePickerSignature>
               labelText=@labelText
               maxCount=@maxCount
               onChange=@onChange
-              placeholder=@placeholder
               readOnly=@readOnly
               translateWithId=@translateWithId
               value=@value

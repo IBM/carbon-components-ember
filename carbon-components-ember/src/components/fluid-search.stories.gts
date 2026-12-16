@@ -5,14 +5,24 @@ import preview from '#storybook/preview.ts';
 import FluidSearch from './fluid-search.gts';
 import FluidSearchSkeleton from './fluid-search-skeleton.gts';
 
+import type { FluidSearchSignature } from './fluid-search.gts';
 import '#storybook/styles/fluid-search.css';
+
+type Args = FluidSearchSignature['Args'] & {
+  /** Story-only: the `<input>`'s `autocomplete` attribute. */
+  autoComplete?: string;
+  /** Story-only: the `<input>`'s `placeholder` attribute. */
+  placeholder?: string;
+  /** Story-only: the `<input>`'s `type` attribute. */
+  type?: string;
+};
 
 // Carbon React parity gaps (Components/Fluid Components/FluidSearch):
 // - No `role` control: it's an attribute on the `<input>` here, and Carbon
 //   React's Search deprecates it.
 // Its `defaultWidth` control is the container's width here, fixed at 400px.
 
-const meta = preview.meta({
+const meta = preview.type<{ args: Args }>().meta({
   title: 'Components/Fluid Components/FluidSearch',
   component: FluidSearch,
   subcomponents: { FluidSearchSkeleton },
@@ -41,6 +51,22 @@ const meta = preview.meta({
       </div>
     </template>,
   ],
+  render: (args: Args) => <template>
+    <FluidSearch
+      @id={{args.id}}
+      @className={{args.className}}
+      @labelText={{args.labelText}}
+      @value={{args.value}}
+      @defaultValue={{args.defaultValue}}
+      @disabled={{args.disabled}}
+      @closeButtonLabelText={{args.closeButtonLabelText}}
+      @onChange={{args.onChange}}
+      @onClear={{args.onClear}}
+      autocomplete={{args.autoComplete}}
+      placeholder={{args.placeholder}}
+      type={{args.type}}
+    />
+  </template>,
 });
 
 export const Skeleton = meta.story({

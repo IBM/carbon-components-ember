@@ -11,9 +11,12 @@ import type { FluidTimePickerSignature } from './fluid-time-picker.gts';
 
 import '#storybook/styles/fluid-time-picker.css';
 
-type Args = FluidTimePickerSignature['Args'];
+type Args = FluidTimePickerSignature['Args'] & {
+  /** Story-only: the `<input>`'s `placeholder` attribute. */
+  placeholder?: string;
+};
 
-const meta = preview.meta({
+const meta = preview.type<{ args: Args }>().meta({
   title: 'Components/Fluid Components/FluidTimePicker',
   component: FluidTimePicker,
   subcomponents: { FluidTimePickerSelect, FluidTimePickerSkeleton },
@@ -73,7 +76,7 @@ export const Default = meta.story({
           @invalid={{args.invalid}}
           @invalidText={{args.invalidText}}
           @labelText={{args.labelText}}
-          @placeholder={{args.placeholder}}
+          placeholder={{args.placeholder}}
           @readOnly={{args.readOnly}}
           @warn={{args.warn}}
           @warnText={{args.warnText}}
@@ -111,7 +114,7 @@ export const Default = meta.story({
           @invalid={{args.invalid}}
           @invalidText={{args.invalidText}}
           @labelText={{args.labelText}}
-          @placeholder={{args.placeholder}}
+          placeholder={{args.placeholder}}
           @readOnly={{args.readOnly}}
           @warn={{args.warn}}
           @warnText={{args.warnText}}

@@ -116,7 +116,7 @@ const Fields: TOC<{
       <Search
         @id="search-members"
         @labelText="Search members"
-        @placeholder="e.g. Jane Smith"
+        placeholder="e.g. Jane Smith"
         @size={{@args.size}}
         @disabled={{@args.disabled}}
       />
@@ -128,7 +128,7 @@ const Fields: TOC<{
               @id="project-name"
               @labelText="Project name"
               @helperText="Short, descriptive project name."
-              @placeholder="e.g. Carbon Design System"
+              placeholder="e.g. Carbon Design System"
               @size={{inSize}}
               @disabled={{@args.disabled}}
               @readOnly={{@args.readOnly}}
@@ -149,7 +149,7 @@ const Fields: TOC<{
               @id="project-name"
               @labelText="Project name"
               @helperText="Short, descriptive project name."
-              @placeholder="e.g. Carbon Design System"
+              placeholder="e.g. Carbon Design System"
               @size={{inSize}}
               @disabled={{@args.disabled}}
               @readOnly={{@args.readOnly}}
@@ -166,7 +166,7 @@ const Fields: TOC<{
               @id="project-id"
               @labelText="Project ID"
               @helperText="Lowercase letters, numbers, hyphens only."
-              @placeholder="e.g. carbon-design-system"
+              placeholder="e.g. carbon-design-system"
               @size={{inSize}}
               @disabled={{@args.disabled}}
               @readOnly={{@args.readOnly}}
@@ -187,7 +187,7 @@ const Fields: TOC<{
               @id="project-id"
               @labelText="Project ID"
               @helperText="Lowercase letters, numbers, hyphens only."
-              @placeholder="e.g. carbon-design-system"
+              placeholder="e.g. carbon-design-system"
               @size={{inSize}}
               @disabled={{@args.disabled}}
               @readOnly={{@args.readOnly}}
@@ -253,7 +253,7 @@ const Fields: TOC<{
               @itemToString={{itemText}}
               @titleText="Project lead"
               @helperText="Start typing to find a team member."
-              @placeholder="Search members..."
+              placeholder="Search members..."
               @size={{lbSize}}
               @disabled={{@args.disabled}}
               @readOnly={{@args.readOnly}}
@@ -276,7 +276,7 @@ const Fields: TOC<{
               @itemToString={{itemText}}
               @titleText="Project lead"
               @helperText="Start typing to find a team member."
-              @placeholder="Search members..."
+              placeholder="Search members..."
               @size={{lbSize}}
               @disabled={{@args.disabled}}
               @readOnly={{@args.readOnly}}
@@ -342,7 +342,7 @@ const Fields: TOC<{
             {{#if @args.aiLabel}}
               <Input
                 @id="start-date"
-                @placeholder="mm/dd/yyyy"
+                placeholder="mm/dd/yyyy"
                 @labelText="Start date"
                 @helperText="Active work begins."
                 @size={{inSize}}
@@ -361,7 +361,7 @@ const Fields: TOC<{
               </Input>
               <Input
                 @id="end-date"
-                @placeholder="mm/dd/yyyy"
+                placeholder="mm/dd/yyyy"
                 @labelText="End date"
                 @helperText="Active work ends."
                 @size={{inSize}}
@@ -381,7 +381,7 @@ const Fields: TOC<{
             {{else}}
               <Input
                 @id="start-date"
-                @placeholder="mm/dd/yyyy"
+                placeholder="mm/dd/yyyy"
                 @labelText="Start date"
                 @helperText="Active work begins."
                 @size={{inSize}}
@@ -393,7 +393,7 @@ const Fields: TOC<{
               />
               <Input
                 @id="end-date"
-                @placeholder="mm/dd/yyyy"
+                placeholder="mm/dd/yyyy"
                 @labelText="End date"
                 @helperText="Active work ends."
                 @size={{inSize}}
@@ -415,7 +415,7 @@ const Fields: TOC<{
             {{#if @args.aiLabel}}
               <Input
                 @id="deadline"
-                @placeholder="mm/dd/yyyy"
+                placeholder="mm/dd/yyyy"
                 @labelText="Deadline"
                 @helperText="Final delivery date."
                 @size={{inSize}}
@@ -435,7 +435,7 @@ const Fields: TOC<{
             {{else}}
               <Input
                 @id="deadline"
-                @placeholder="mm/dd/yyyy"
+                placeholder="mm/dd/yyyy"
                 @labelText="Deadline"
                 @helperText="Final delivery date."
                 @size={{inSize}}
@@ -686,8 +686,8 @@ const Fields: TOC<{
           @id="project-description"
           @labelText="Description"
           @helperText="Goals and scope of this project."
-          @placeholder="What is this project about?"
-          @rows={{4}}
+          placeholder="What is this project about?"
+          rows={{4}}
           @disabled={{@args.disabled}}
           @readOnly={{@args.readOnly}}
           @invalid={{@args.invalid}}
@@ -706,7 +706,7 @@ const Fields: TOC<{
           @id="repo-url"
           @labelText="Repository URL"
           @helperText="Link to an existing Git repository."
-          @placeholder="https://github.com/org/repo"
+          placeholder="https://github.com/org/repo"
           @size={{inSize}}
           @disabled={{@args.disabled}}
           @readOnly={{@args.readOnly}}
@@ -727,8 +727,8 @@ const Fields: TOC<{
           @id="project-description"
           @labelText="Description"
           @helperText="Goals and scope of this project."
-          @placeholder="What is this project about?"
-          @rows={{4}}
+          placeholder="What is this project about?"
+          rows={{4}}
           @disabled={{@args.disabled}}
           @readOnly={{@args.readOnly}}
           @invalid={{@args.invalid}}
@@ -740,7 +740,7 @@ const Fields: TOC<{
           @id="repo-url"
           @labelText="Repository URL"
           @helperText="Link to an existing Git repository."
-          @placeholder="https://github.com/org/repo"
+          placeholder="https://github.com/org/repo"
           @size={{inSize}}
           @disabled={{@args.disabled}}
           @readOnly={{@args.readOnly}}
@@ -755,7 +755,7 @@ const Fields: TOC<{
         @id="repo-password"
         @labelText="Password"
         @helperText="Must be at least 6 characters and include an uppercase letter, a lowercase letter, and a number."
-        @placeholder="Enter password"
+        placeholder="Enter password"
         @size={{@args.size}}
         @disabled={{@args.disabled}}
         @readOnly={{@args.readOnly}}

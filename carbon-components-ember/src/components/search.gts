@@ -1,6 +1,6 @@
 import Component from '@glimmer/component';
 import { guidFor } from '@ember/object/internals';
-import { cached, tracked } from '@glimmer/tracking';
+import { tracked } from '@glimmer/tracking';
 import { concat } from '@ember/helper';
 import { registerDestructor } from '@ember/destroyable';
 import type Owner from '@ember/owner';
@@ -29,8 +29,6 @@ export interface SearchSignature {
     value?: string;
     /** The field's initial value, when it isn't controlled by `@value`. */
     defaultValue?: string;
-    /** Defaults to "Search"; an empty one shows none. */
-    placeholder?: string;
     size?: 'xs' | 'sm' | 'md' | 'lg';
     isLoading?: boolean;
     /**
@@ -52,8 +50,6 @@ export interface SearchSignature {
     id?: string;
     /** The clear button's label. Defaults to "Clear search input". */
     closeButtonLabelText?: string;
-    autoComplete?: string;
-    type?: string;
   };
   Element: HTMLInputElement;
 }
@@ -99,13 +95,6 @@ export default class Search extends Component<SearchSignature> {
 
   get hasInput() {
     return this.value !== '';
-  }
-
-  @cached
-  // An explicit empty `@placeholder` means no placeholder, as in Carbon
-  // React, so only fall back to the default when it's undefined.
-  get placeholder() {
-    return this.args.placeholder ?? 'Search';
   }
 
   get guid() {
@@ -205,13 +194,13 @@ export default class Search extends Component<SearchSignature> {
         {{~@labelText~}}
       </label>
       <input
-        placeholder={{this.placeholder}}
+        placeholder="Search"
+        type="search"
+        autocomplete="off"
         disabled={{@disabled}}
         ...attributes
         class="cds--search-input"
-        type={{or @type "search"}}
         id={{this.inputId}}
-        autocomplete={{or @autoComplete "off"}}
         value={{this.boundValue}}
         {{this.registerInput}}
         {{this.followValue @value}}

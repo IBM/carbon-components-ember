@@ -280,7 +280,7 @@ function addCarbonCalendarClasses(
  *
  * <template>
  *   <DatePicker @datePickerType='single' @onChange={{this.handleChange}} as |Input|>
- *     <Input @labelText='Date' @placeholder='mm/dd/yyyy' />
+ *     <Input @labelText='Date' placeholder='mm/dd/yyyy' />
  *   </DatePicker>
  * </template>
  * ```

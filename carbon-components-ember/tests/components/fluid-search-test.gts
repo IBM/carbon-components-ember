@@ -13,7 +13,7 @@ module('Integration | Component | FluidSearch', (hooks) => {
         <FluidSearch
           @labelText="Search"
           @className="my-search"
-          @placeholder="Prompt text"
+          placeholder="Prompt text"
           role="searchbox"
         />
       </template>,

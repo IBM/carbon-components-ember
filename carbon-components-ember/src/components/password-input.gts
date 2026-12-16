@@ -30,7 +30,6 @@ export interface PasswordInputSignature {
       id?: string;
       value?: string;
       defaultValue?: string;
-      placeholder?: string;
       type?: 'password' | 'text';
       size?: 'xs' | 'sm' | 'md' | 'lg';
       disabled?: boolean;
@@ -197,7 +196,6 @@ export default class PasswordInput extends Component<PasswordInputSignature> {
           <input
             aria-describedby={{this.describedBy}}
             aria-errormessage={{if this.isInvalid this.field.invalidId}}
-            placeholder={{@placeholder}}
             disabled={{@disabled}}
             readonly={{this.field.readOnly}}
             ...attributes

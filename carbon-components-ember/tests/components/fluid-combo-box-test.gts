@@ -126,7 +126,7 @@ module('Integration | Component | FluidComboBox', (hooks) => {
           @id="field"
           @titleText="Label"
           @items={{items}}
-          @placeholder="Filter"
+          placeholder="Filter"
           @initialSelectedItem="Option 2"
           @onChange={{onChange}}
           data-test-field

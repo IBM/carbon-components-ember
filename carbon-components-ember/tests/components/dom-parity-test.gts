@@ -5964,7 +5964,7 @@ module('DOM parity | Carbon React', function (hooks) {
           <FluidDatePicker @datePickerType="simple" as |Input|>
             <Input
               @labelText="Fluid date picker label"
-              @placeholder="mm/dd/yyyy"
+              placeholder="mm/dd/yyyy"
             />
           </FluidDatePicker>
         </template>,
@@ -5983,7 +5983,7 @@ module('DOM parity | Carbon React', function (hooks) {
           <FluidDatePicker @datePickerType="single" as |Input|>
             <Input
               @labelText="Fluid date picker label"
-              @placeholder="mm/dd/yyyy"
+              placeholder="mm/dd/yyyy"
             />
           </FluidDatePicker>
         </template>,
@@ -6000,8 +6000,8 @@ module('DOM parity | Carbon React', function (hooks) {
       await render(
         <template>
           <FluidDatePicker @datePickerType="range" as |Input|>
-            <Input @labelText="Start date" @placeholder="mm/dd/yyyy" />
-            <Input @labelText="End date" @placeholder="mm/dd/yyyy" />
+            <Input @labelText="Start date" placeholder="mm/dd/yyyy" />
+            <Input @labelText="End date" placeholder="mm/dd/yyyy" />
           </FluidDatePicker>
         </template>,
       );
@@ -6023,7 +6023,7 @@ module('DOM parity | Carbon React', function (hooks) {
           >
             <Input
               @labelText="Fluid date picker label"
-              @placeholder="mm/dd/yyyy"
+              placeholder="mm/dd/yyyy"
               @invalidText="Invalid date"
             />
           </FluidDatePicker>
@@ -6047,7 +6047,7 @@ module('DOM parity | Carbon React', function (hooks) {
           >
             <Input
               @labelText="Fluid date picker label"
-              @placeholder="mm/dd/yyyy"
+              placeholder="mm/dd/yyyy"
               @invalidText="Invalid date"
             />
           </FluidDatePicker>
@@ -6067,7 +6067,7 @@ module('DOM parity | Carbon React', function (hooks) {
           <FluidDatePicker @datePickerType="single" @warn={{true}} as |Input|>
             <Input
               @labelText="Fluid date picker label"
-              @placeholder="mm/dd/yyyy"
+              placeholder="mm/dd/yyyy"
               @warnText="Warning message"
             />
           </FluidDatePicker>
@@ -6092,7 +6092,7 @@ module('DOM parity | Carbon React', function (hooks) {
           >
             <Input
               @labelText="Fluid date picker label"
-              @placeholder="mm/dd/yyyy"
+              placeholder="mm/dd/yyyy"
               @invalidText="Invalid date"
             />
           </FluidDatePicker>
@@ -6116,7 +6116,7 @@ module('DOM parity | Carbon React', function (hooks) {
           >
             <Input
               @labelText="Fluid date picker label"
-              @placeholder="mm/dd/yyyy"
+              placeholder="mm/dd/yyyy"
               @disabled={{true}}
               @invalidText="Invalid date"
             />
@@ -6137,7 +6137,7 @@ module('DOM parity | Carbon React', function (hooks) {
           <FluidDatePicker @datePickerType="single" as |Input|>
             <Input
               @labelText="Fluid date picker label"
-              @placeholder="mm/dd/yyyy"
+              placeholder="mm/dd/yyyy"
               @disabled={{true}}
             />
           </FluidDatePicker>
@@ -6161,7 +6161,7 @@ module('DOM parity | Carbon React', function (hooks) {
           >
             <Input
               @labelText="Fluid date picker label"
-              @placeholder="mm/dd/yyyy"
+              placeholder="mm/dd/yyyy"
             />
           </FluidDatePicker>
         </template>,
@@ -6180,12 +6180,12 @@ module('DOM parity | Carbon React', function (hooks) {
           <FluidDatePicker @datePickerType="range" @invalid={{true}} as |Input|>
             <Input
               @labelText="Start date"
-              @placeholder="mm/dd/yyyy"
+              placeholder="mm/dd/yyyy"
               @invalidText="Invalid date"
             />
             <Input
               @labelText="End date"
-              @placeholder="mm/dd/yyyy"
+              placeholder="mm/dd/yyyy"
               @invalidText="Invalid date"
             />
           </FluidDatePicker>
@@ -6205,12 +6205,12 @@ module('DOM parity | Carbon React', function (hooks) {
           <FluidDatePicker @datePickerType="range" @warn={{true}} as |Input|>
             <Input
               @labelText="Start date"
-              @placeholder="mm/dd/yyyy"
+              placeholder="mm/dd/yyyy"
               @warnText="Warning message"
             />
             <Input
               @labelText="End date"
-              @placeholder="mm/dd/yyyy"
+              placeholder="mm/dd/yyyy"
               @warnText="Warning message"
             />
           </FluidDatePicker>
@@ -6248,7 +6248,7 @@ module('DOM parity | Carbon React', function (hooks) {
         <template>
           <FluidDatePickerInput
             @labelText="Fluid date picker input label"
-            @placeholder="mm/dd/yyyy"
+            placeholder="mm/dd/yyyy"
           />
         </template>,
       );
@@ -6265,7 +6265,7 @@ module('DOM parity | Carbon React', function (hooks) {
         <template>
           <FluidDatePickerInput
             @labelText="Fluid date picker input label"
-            @placeholder="mm/dd/yyyy"
+            placeholder="mm/dd/yyyy"
             @invalid={{true}}
             @invalidText="Invalid date"
           />
@@ -6284,7 +6284,7 @@ module('DOM parity | Carbon React', function (hooks) {
         <template>
           <FluidDatePickerInput
             @labelText="Fluid date picker input label"
-            @placeholder="mm/dd/yyyy"
+            placeholder="mm/dd/yyyy"
             @warn={{true}}
             @warnText="Warning message"
           />
@@ -6303,7 +6303,7 @@ module('DOM parity | Carbon React', function (hooks) {
         <template>
           <FluidDatePickerInput
             @labelText="Fluid date picker input label"
-            @placeholder="mm/dd/yyyy"
+            placeholder="mm/dd/yyyy"
             @disabled={{true}}
           />
         </template>,
@@ -10268,7 +10268,10 @@ module('DOM parity | Carbon React', function (hooks) {
     module('TableToolbarSearch', function () {
       const variants: Record<
         string,
-        TableToolbarSearchSignature['Args'] & { toolbar?: boolean }
+        TableToolbarSearchSignature['Args'] & {
+          placeholder?: string;
+          toolbar?: boolean;
+        }
       > = {
         default: {},
         persistent: { persistent: true },
@@ -10291,19 +10294,31 @@ module('DOM parity | Carbon React', function (hooks) {
           await render(
             <template>
               <TableToolbar @size={{size}} as |Content|>
-                <Content as |Search|><Search
-                    @className={{props.className}}
-                    @defaultExpanded={{props.defaultExpanded}}
-                    @defaultValue={{props.defaultValue}}
-                    @disabled={{props.disabled}}
-                    @expanded={{props.expanded}}
-                    @id={{props.id}}
-                    @labelText={{props.labelText}}
-                    @persistent={{props.persistent}}
-                    @placeholder={{props.placeholder}}
-                    @searchContainerClass={{props.searchContainerClass}}
-                    @size={{props.size}}
-                  /></Content>
+                <Content as |Search|>
+                  {{~#let
+                    (component
+                      Search
+                      className=props.className
+                      defaultExpanded=props.defaultExpanded
+                      defaultValue=props.defaultValue
+                      disabled=props.disabled
+                      expanded=props.expanded
+                      id=props.id
+                      labelText=props.labelText
+                      persistent=props.persistent
+                      searchContainerClass=props.searchContainerClass
+                      size=props.size
+                    )
+                    as |ToolbarSearch|
+                  ~}}
+                    {{! Without a placeholder, keep the search's own. }}
+                    {{~#if props.placeholder~}}
+                      <ToolbarSearch placeholder={{props.placeholder}} />
+                    {{~else~}}
+                      <ToolbarSearch />
+                    {{~/if~}}
+                  {{~/let~}}
+                </Content>
               </TableToolbar>
             </template>,
           );

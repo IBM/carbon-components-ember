@@ -23,7 +23,7 @@ module('Integration | Component | FluidDatePicker', (hooks) => {
           data-test-picker
           as |Input|
         >
-          <Input @labelText="Date" @placeholder="mm/dd/yyyy" />
+          <Input @labelText="Date" placeholder="mm/dd/yyyy" />
         </FluidDatePicker>
       </template>,
     );
@@ -326,7 +326,7 @@ module('Integration | Component | FluidDatePickerInput', (hooks) => {
         <FluidDatePickerInput
           @id="start"
           @labelText="Start"
-          @placeholder="mm/dd/yyyy"
+          placeholder="mm/dd/yyyy"
           @helperText="Helper"
           @size="lg"
           @disabled={{true}}

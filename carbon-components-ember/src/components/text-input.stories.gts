@@ -9,7 +9,10 @@ import TextInputSkeleton from './text-input-skeleton.gts';
 
 import type { TextInputSignature } from './text-input.gts';
 
-type Args = TextInputSignature['Args'];
+type Args = TextInputSignature['Args'] & {
+  /** Story-only: the `<input>`'s `placeholder` attribute. */
+  placeholder?: string;
+};
 
 // Carbon React parity gaps (Components/TextInput):
 // - `Inline`: no `inline` arg.
@@ -17,9 +20,7 @@ type Args = TextInputSignature['Args'];
 //   PasswordInput and FluidTextInput are their own components with their
 //   own stories.
 
-// No `render`: every arg is passed straight through as a named argument
-// (`@labelText`, `@placeholder`, ...).
-const meta = preview.meta({
+const meta = preview.type<{ args: Args }>().meta({
   title: 'Components/TextInput',
   component: TextInput,
   parameters: {
@@ -38,6 +39,30 @@ const meta = preview.meta({
     placeholder: 'Placeholder text',
     onChange: fn(),
   },
+  render: (args: Args) => <template>
+    <TextInput
+      @id={{args.id}}
+      @className={{args.className}}
+      @labelText={{args.labelText}}
+      @hideLabel={{args.hideLabel}}
+      @helperText={{args.helperText}}
+      @value={{args.value}}
+      @defaultValue={{args.defaultValue}}
+      @size={{args.size}}
+      @disabled={{args.disabled}}
+      @readOnly={{args.readOnly}}
+      @invalid={{args.invalid}}
+      @invalidText={{args.invalidText}}
+      @warn={{args.warn}}
+      @warnText={{args.warnText}}
+      @enableCounter={{args.enableCounter}}
+      @maxCount={{args.maxCount}}
+      @light={{args.light}}
+      @translateWithId={{args.translateWithId}}
+      @onChange={{args.onChange}}
+      placeholder={{args.placeholder}}
+    />
+  </template>,
 });
 
 export const Default = meta.story();
@@ -97,7 +122,7 @@ export const Controlled = meta.story({
     return <template>
       <TextInput
         @labelText={{args.labelText}}
-        @placeholder={{args.placeholder}}
+        placeholder={{args.placeholder}}
         @value={{state.value}}
         @onChange={{onChange}}
       />
@@ -163,12 +188,12 @@ export const Disabled = meta.story({
 });
 
 export const WithAILabel = meta.story({
-  render: (args: TextInputSignature['Args']) => <template>
+  render: (args: Args) => <template>
     <TextInput
       @labelText={{args.labelText}}
       @hideLabel={{args.hideLabel}}
       @defaultValue={{args.defaultValue}}
-      @placeholder={{args.placeholder}}
+      placeholder={{args.placeholder}}
       @helperText={{args.helperText}}
       @size={{args.size}}
       @disabled={{args.disabled}}

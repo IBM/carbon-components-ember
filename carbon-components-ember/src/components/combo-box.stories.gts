@@ -46,7 +46,10 @@ const itemToString = (item: StoryItem) =>
 
 // ComboBox is generic over its item type, which signature inference can't
 // follow, so declare the story's args explicitly.
-type StoryArgs = ComboBoxSignature<StoryItem>['Args'];
+type StoryArgs = ComboBoxSignature<StoryItem>['Args'] & {
+  /** Story-only: the `<input>`'s `placeholder` attribute. */
+  placeholder?: string;
+};
 
 const meta = preview.type<{ args: StoryArgs }>().meta({
   title: 'Components/ComboBox',
@@ -90,7 +93,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
     <ComboBox
       @titleText={{args.titleText}}
       @helperText={{args.helperText}}
-      @placeholder={{args.placeholder}}
+      placeholder={{args.placeholder}}
       @items={{args.items}}
       @itemToString={{args.itemToString}}
       @allowCustomValue={{args.allowCustomValue}}

@@ -43,7 +43,6 @@ const meta = preview.meta({
       @hideLabel={{args.hideLabel}}
       @value={{args.value}}
       @defaultValue={{args.defaultValue}}
-      @placeholder={{args.placeholder}}
       @size={{args.size}}
       @disabled={{args.disabled}}
       @readOnly={{args.readOnly}}

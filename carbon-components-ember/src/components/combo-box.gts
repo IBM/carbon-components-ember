@@ -91,8 +91,6 @@ export interface ComboBoxSignature<T> {
        * set `aria-label` on the component to change that.
        */
       titleText?: string;
-      /** Text shown in the input while it's empty. */
-      placeholder?: string;
       /**
        * The selected item, for full control of the selection: pair it with
        * `@onChange`. Wins over internal state whenever it's defined.
@@ -814,7 +812,6 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
             aria-label={{unless @titleText "Choose an item"}}
             autocomplete="off"
             title={{this.inputValue}}
-            placeholder={{@placeholder}}
             value={{this.inputValue}}
             ...attributes
             id={{this.id}}

@@ -55,7 +55,6 @@ export default class FluidComboBox<T> extends Component<
         onChange=@onChange
         onInputChange=@onInputChange
         onToggleClick=@onToggleClick
-        placeholder=@placeholder
         readOnly=@readOnly
         selectedItem=@selectedItem
         shouldFilterItem=@shouldFilterItem

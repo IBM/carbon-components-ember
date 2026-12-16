@@ -4,9 +4,15 @@ import { expect, fn } from 'storybook/test';
 import preview from '#storybook/preview.ts';
 import FluidPasswordInput from './fluid-password-input.gts';
 
+import type { FluidPasswordInputSignature } from './fluid-password-input.gts';
 import '#storybook/styles/fluid-password-input.css';
 
-const meta = preview.meta({
+type Args = FluidPasswordInputSignature['Args'] & {
+  /** Story-only: the `<input>`'s `placeholder` attribute. */
+  placeholder?: string;
+};
+
+const meta = preview.type<{ args: Args }>().meta({
   title: 'Components/Fluid Components/FluidPasswordInput',
   component: FluidPasswordInput,
   parameters: {
@@ -43,6 +49,26 @@ const meta = preview.meta({
       </div>
     </template>,
   ],
+  render: (args: Args) => <template>
+    <FluidPasswordInput
+      @id={{args.id}}
+      @className={{args.className}}
+      @labelText={{args.labelText}}
+      @value={{args.value}}
+      @defaultValue={{args.defaultValue}}
+      @disabled={{args.disabled}}
+      @readOnly={{args.readOnly}}
+      @invalid={{args.invalid}}
+      @invalidText={{args.invalidText}}
+      @warn={{args.warn}}
+      @warnText={{args.warnText}}
+      @hidePasswordLabel={{args.hidePasswordLabel}}
+      @showPasswordLabel={{args.showPasswordLabel}}
+      @onChange={{args.onChange}}
+      @onTogglePasswordVisibility={{args.onTogglePasswordVisibility}}
+      placeholder={{args.placeholder}}
+    />
+  </template>,
 });
 
 export const Default = meta.story();

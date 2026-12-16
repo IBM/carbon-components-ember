@@ -23,7 +23,7 @@ module('Integration | Component | FluidTextInput', (hooks) => {
   test('should support a labelText block for rich label content', async function (assert) {
     await render(
       <template>
-        <FluidTextInput @placeholder="Placeholder text">
+        <FluidTextInput placeholder="Placeholder text">
           <:labelText>Custom Label</:labelText>
         </FluidTextInput>
       </template>,
@@ -35,7 +35,7 @@ module('Integration | Component | FluidTextInput', (hooks) => {
   test('should open a Toggletip rendered in the labelText block when its button is clicked', async function (assert) {
     await render(
       <template>
-        <FluidTextInput @placeholder="Placeholder text">
+        <FluidTextInput placeholder="Placeholder text">
           <:labelText>
             <Toggletip as |t|>
               <t.Button @label="Show information">i</t.Button>
@@ -364,12 +364,12 @@ module('Integration | Component | FluidTextInput', (hooks) => {
   });
 
   test('renders no label without one, as Carbon React', async function (assert) {
-    await render(<template><FluidTextInput @placeholder="Name" /></template>);
+    await render(<template><FluidTextInput placeholder="Name" /></template>);
     assert.dom('label.cds--label').doesNotExist();
 
     await render(
       <template>
-        <FluidTextInput @placeholder="Password" @isPassword={{true}} />
+        <FluidTextInput placeholder="Password" @isPassword={{true}} />
       </template>,
     );
     assert.dom('label.cds--label').doesNotExist();

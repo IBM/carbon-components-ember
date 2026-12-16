@@ -93,6 +93,10 @@ const PAGE_SIZE_OPTIONS = [5, 10, 15, 20, 50];
  * nothing in this port provides that outer shell context.
  */
 export default class Table extends Component<TableSignature> {
+  get filterPlaceholder() {
+    return this.args.filterPlaceholderText ?? 'Search';
+  }
+
   @tracked filterTerm = '';
   @tracked sortColumnIndex: number | null = null;
   @tracked sortDirection: 'ascending' | 'descending' = 'ascending';
@@ -255,9 +259,9 @@ export default class Table extends Component<TableSignature> {
             <div class="cds--toolbar-content">
               <Search
                 @labelText={{@filterPlaceholderText}}
-                @placeholder={{@filterPlaceholderText}}
                 @onChange={{this.search}}
                 @expandable={{false}}
+                placeholder={{this.filterPlaceholder}}
               />
               <Button
                 @kind="ghost"
