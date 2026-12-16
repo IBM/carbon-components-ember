@@ -748,6 +748,25 @@ module('Integration | Component | Dialog', function (hooks) {
       assert.dom(DIALOG).hasAttribute('aria-labelledby', 'external');
     });
 
+    test('an empty aria-label or aria-labelledby leaves the title to name it', async function (assert) {
+      const empty = '';
+      await render(
+        <template>
+          <Dialog
+            @open={{true}}
+            aria-label={{empty}}
+            aria-labelledby={{empty}}
+            as |D|
+          >
+            <D.Title>Title</D.Title>
+          </Dialog>
+        </template>,
+      );
+      const titleId = find('.cds--dialog-header__heading')!.id;
+
+      assert.dom(DIALOG).hasAttribute('aria-labelledby', titleId);
+    });
+
     test('the title names it whenever it has no name of its own', async function (assert) {
       const label = tracked<string | undefined>(undefined);
       const labelledBy = tracked<string | undefined>(undefined);

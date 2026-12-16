@@ -164,8 +164,8 @@ export default class Dialog extends Component<DialogSignature> {
     },
   );
 
-  // As in Carbon React, the title names the dialog, unless the dialog has an
-  // `aria-label` or `aria-labelledby` of its own. Those come through
+  // As in Carbon React, the title names the dialog, unless the dialog has a
+  // nonempty `aria-label` or `aria-labelledby` of its own. Those come through
   // `...attributes`, whose changes no modifier sees, so it watches them.
   nameFromTitle = modifier(
     (dialog: HTMLDialogElement, [titleId]: [titleId: string | undefined]) => {
@@ -174,7 +174,7 @@ export default class Dialog extends Component<DialogSignature> {
         const current = dialog.getAttribute('aria-labelledby');
         const own = set !== undefined && current === set;
         const named =
-          dialog.hasAttribute('aria-label') || (current !== null && !own);
+          !!dialog.getAttribute('aria-label') || (!!current && !own);
         if (titleId && !named) {
           if (!own) dialog.setAttribute('aria-labelledby', titleId);
           set = titleId;
