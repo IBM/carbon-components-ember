@@ -1305,6 +1305,62 @@ const skeleton = (component, name = 'default', props = {}) => ({
     React.createElement(Carbon[component], props),
 });
 
+const fluidItems = ['Option 1', 'Option 2', 'Option 3'];
+
+const fluidDropdown = (name, props) => ({
+  name,
+  props,
+  createElement: (React, Carbon) =>
+    React.createElement(Carbon.FluidDropdown, {
+      id: 'fluid-dropdown-1',
+      titleText: 'Label',
+      label: 'Choose an option',
+      items: fluidItems,
+      ...props,
+    }),
+});
+
+const fluidComboBox = (name, props) => ({
+  name,
+  props,
+  createElement: (React, Carbon) =>
+    React.createElement(Carbon.FluidComboBox, {
+      id: 'fluid-combo-box-1',
+      titleText: 'Label',
+      label: 'Choose an option',
+      items: fluidItems,
+      onChange: () => {},
+      ...props,
+    }),
+});
+
+const fluidMultiSelect = (name, props) => ({
+  name,
+  props,
+  createElement: (React, Carbon) =>
+    React.createElement(Carbon.FluidMultiSelect, {
+      id: 'fluid-multi-select-1',
+      titleText: 'Label',
+      label: 'Choose an option',
+      items: fluidItems,
+      ...props,
+    }),
+});
+
+// The same variants, as the stories of Carbon React's three list boxes.
+const fluidListBoxVariants = (factory, selection) => [
+  factory('default', {}),
+  factory('condensed', { isCondensed: true }),
+  factory('invalid', { invalid: true, invalidText: 'Invalid value' }),
+  factory('warn', { warn: true, warnText: 'Warning message' }),
+  factory('disabled', { disabled: true }),
+  factory('read-only', { readOnly: true }),
+  factory('selected', {
+    [selection]:
+      selection === 'initialSelectedItem' ? 'Option 2' : ['Option 2'],
+  }),
+];
+
 // Upstream renders a Fragment of 3 sibling elements (the visible `<button>`,
 // a visually-hidden `<label>`, and a visually-hidden file `<input>`) rather
 // than one wrapping element. Ember's `file-uploader-button.gts` root (per
@@ -3255,6 +3311,63 @@ export const COMPONENTS = [
               labelText: 'Name',
             }),
           ),
+      },
+    ],
+  },
+  {
+    name: 'FluidDropdown',
+    variants: fluidListBoxVariants(fluidDropdown, 'initialSelectedItem'),
+  },
+  {
+    name: 'FluidDropdownSkeleton',
+    variants: [
+      {
+        name: 'default',
+        props: {},
+        createElement: (React, Carbon) =>
+          React.createElement(Carbon.FluidDropdownSkeleton, {}),
+      },
+    ],
+  },
+  {
+    name: 'FluidComboBox',
+    variants: fluidListBoxVariants(fluidComboBox, 'initialSelectedItem'),
+  },
+  {
+    name: 'FluidComboBoxSkeleton',
+    variants: [
+      {
+        name: 'default',
+        props: {},
+        createElement: (React, Carbon) =>
+          React.createElement(Carbon.FluidComboBoxSkeleton, {}),
+      },
+    ],
+  },
+  {
+    name: 'FluidMultiSelect',
+    variants: [
+      ...fluidListBoxVariants(fluidMultiSelect, 'initialSelectedItems'),
+      fluidMultiSelect('filterable', { isFilterable: true }),
+      fluidMultiSelect('filterable-invalid', {
+        isFilterable: true,
+        invalid: true,
+        invalidText: 'Invalid value',
+      }),
+      fluidMultiSelect('filterable-selected', {
+        isFilterable: true,
+        initialSelectedItems: ['Option 2'],
+      }),
+    ],
+  },
+  {
+    name: 'FluidMultiSelectSkeleton',
+    variants: [
+      {
+        name: 'default',
+        props: {},
+        createElement: (React, Carbon) =>
+          React.createElement(Carbon.FluidMultiSelectSkeleton, {}),
       },
     ],
   },

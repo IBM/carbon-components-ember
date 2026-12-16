@@ -100,6 +100,11 @@ export interface DropdownSignature<T> {
       type?: ListBoxType;
       /** Returns the text for each message. */
       translateWithId?: (id: DropdownTranslationId) => string;
+      /**
+       * @internal Set by the Fluid wrappers, as Carbon React's `FormContext`:
+       * the fluid style, with a divider under the field.
+       */
+      isFluid?: boolean;
     };
   Blocks: {
     /**
@@ -208,6 +213,7 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
     return !!(
       this.args.helperText &&
       !this.isInline &&
+      !this.args.isFluid &&
       !this.isInvalid &&
       !this.isWarn
     );
@@ -263,6 +269,9 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
           'cds--list-box__wrapper--inline--invalid',
         );
       }
+    }
+    if (this.args.isFluid && this.isInvalid) {
+      classes.push('cds--list-box__wrapper--fluid--invalid');
     }
     return classes.join(' ');
   }
@@ -468,6 +477,7 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
         @size={{@size}}
         @type={{if this.isInline "inline" "default"}}
         @disabled={{@disabled}}
+        @isFluid={{@isFluid}}
         @isOpen={{this.isOpen}}
         @invalid={{this.isInvalid}}
         @invalidText={{@invalidText}}

@@ -163,6 +163,11 @@ export interface FilterableMultiSelectSignature<T> {
       translateWithId?: (id: FilterableMultiSelectTranslationId) => string;
       /** `inline` lays the field out next to its label. */
       type?: ListBoxType;
+      /**
+       * @internal Set by the Fluid wrappers, as Carbon React's `FormContext`:
+       * the fluid style, with a divider under the field.
+       */
+      isFluid?: boolean;
     };
   Blocks: {
     /** Renders each item's text in the menu. Defaults to `@itemToString`. */
@@ -449,6 +454,9 @@ export default class FilterableMultiSelect<T> extends Component<
     }
     if (this.args.direction === 'top') classes.push('cds--list-box--up');
     if (this.args.autoAlign) classes.push('cds--autoalign');
+    if (this.args.isFluid && this.isInvalid) {
+      classes.push('cds--list-box__wrapper--fluid--invalid');
+    }
     return classes.join(' ');
   }
 
@@ -767,6 +775,7 @@ export default class FilterableMultiSelect<T> extends Component<
         @size={{@size}}
         @type={{if this.isInline "inline" "default"}}
         @disabled={{@disabled}}
+        @isFluid={{@isFluid}}
         @isOpen={{and (not @readOnly) this.isOpen}}
         @invalid={{this.isInvalid}}
         @invalidText={{@invalidText}}
