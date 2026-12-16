@@ -12,14 +12,14 @@ function spy<T>() {
   return { calls, call: (value: T) => void calls.push(value) };
 }
 
-// Records the select's value with each @onChange call: the event's target is
+// Records the select's value with each event it hears: the event's target is
 // the live select, so its value is read when the call happens.
 function valueSpy() {
   const calls: string[] = [];
   return {
     calls,
-    call: (event: Event & { target: HTMLSelectElement }) =>
-      void calls.push(event.target.value),
+    call: (event: Event) =>
+      void calls.push((event.target as HTMLSelectElement).value),
   };
 }
 
@@ -365,7 +365,7 @@ module('Integration | Component | Select', function (hooks) {
             @id="select"
             @labelText="Select label"
             @readOnly={{true}}
-            @onChange={{onChange.call}}
+            {{on "change" onChange.call}}
             {{on "click" onClick.call}}
             as |SelectItem|
           >
@@ -428,7 +428,7 @@ module('Integration | Component | Select', function (hooks) {
             @id="select"
             @readOnly={{true}}
             @defaultValue="option-1"
-            @onChange={{onChange.call}}
+            {{on "change" onChange.call}}
             {{on "input" hear}}
             {{on "change" hear}}
             as |SelectItem|
@@ -646,12 +646,12 @@ module('Integration | Component | Select', function (hooks) {
   });
 
   module('behaves as expected', function () {
-    test('should call @onChange with the change event', async function (assert) {
+    test('a change handler hears the change event', async function (assert) {
       const onChange = valueSpy();
 
       await render(
         <template>
-          <Select @id="select" @onChange={{onChange.call}} as |SelectItem|>
+          <Select @id="select" {{on "change" onChange.call}} as |SelectItem|>
             <SelectItem @value="option-1" @text="Option 1" />
             <SelectItem @value="option-2" @text="Option 2" />
           </Select>
@@ -765,17 +765,17 @@ module('Integration | Component | Select', function (hooks) {
       assert.dom(SELECT).hasAttribute('title', 'Three');
     });
 
-    test('a change @onChange passes back to @value sticks', async function (assert) {
+    test('a change passed back to @value sticks', async function (assert) {
       const value = tracked('option-1');
-      const onChange = (event: Event & { target: HTMLSelectElement }) =>
-        (value.value = event.target.value);
+      const onChange = (event: Event) =>
+        (value.value = (event.target as HTMLSelectElement).value);
 
       await render(
         <template>
           <Select
             @id="select"
             @value={{value.value}}
-            @onChange={{onChange}}
+            {{on "change" onChange}}
             as |SelectItem|
           >
             <SelectItem @value="option-1" @text="Option 1" />
@@ -789,7 +789,7 @@ module('Integration | Component | Select', function (hooks) {
       assert.strictEqual(value.value, 'option-2');
     });
 
-    test('a change @onChange does not pass back to @value is undone', async function (assert) {
+    test('a change not passed back to @value is undone', async function (assert) {
       const onChange = valueSpy();
 
       await render(
@@ -797,7 +797,7 @@ module('Integration | Component | Select', function (hooks) {
           <Select
             @id="select"
             @value="option-1"
-            @onChange={{onChange.call}}
+            {{on "change" onChange.call}}
             as |SelectItem|
           >
             <SelectItem @value="option-1" @text="Option 1" />

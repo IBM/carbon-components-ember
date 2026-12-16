@@ -169,8 +169,8 @@ export default class Table extends Component<TableSignature> {
     return Array.from({ length: this.currentSlice.itemsPerPage }, (_, i) => i);
   }
 
-  search = (event: Event & { target: HTMLInputElement }) => {
-    this.filterTerm = event.target.value;
+  search = (event: Event) => {
+    this.filterTerm = (event.target as HTMLInputElement).value;
     this.currentSlice = {
       ...this.currentSlice,
       page: 1,
@@ -259,9 +259,9 @@ export default class Table extends Component<TableSignature> {
             <div class="cds--toolbar-content">
               <Search
                 @labelText={{@filterPlaceholderText}}
-                @onChange={{this.search}}
                 @expandable={{false}}
                 placeholder={{this.filterPlaceholder}}
+                {{on "input" this.search}}
               />
               <Button
                 @kind="ghost"

@@ -1,6 +1,7 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { click, render, fillIn, find } from '@ember/test-helpers';
+import { click, render, fillIn, find, settled } from '@ember/test-helpers';
+import { tracked } from '@glimmer/tracking';
 import { rawTimeout } from 'ember-concurrency';
 import TextInput from '#src/components/text-input.gts';
 import { waitForAnnouncement } from '../helpers';
@@ -87,17 +88,44 @@ module('Integration | Component | TextInput', (hooks) => {
       .doesNotHaveClass('cds--label--readonly');
   });
 
-  test('should call onChange with the input event when typed into, as Carbon React does', async function (assert) {
-    let received: (Event & { target: HTMLInputElement }) | undefined;
-    const handleChange = (event: Event & { target: HTMLInputElement }) =>
-      (received = event);
+  test('an input handler hears the input event when typed into', async function (assert) {
+    let received: Event | undefined;
+    const handleInput = (event: Event) => (received = event);
 
-    await render(<template><TextInput @onChange={{handleChange}} /></template>);
+    await render(<template><TextInput {{on "input" handleInput}} /></template>);
 
     await fillIn('input.cds--text-input', 'new value');
 
     assert.strictEqual(received?.type, 'input');
-    assert.strictEqual(received?.target.value, 'new value');
+    assert.strictEqual(
+      (received?.target as HTMLInputElement).value,
+      'new value',
+    );
+  });
+
+  test('a controlled @value follows an input handler', async function (assert) {
+    const value = tracked('');
+    const update = (event: Event) =>
+      (value.value = (event.target as HTMLInputElement).value);
+
+    await render(
+      <template>
+        <TextInput
+          @id="name"
+          @labelText="Name"
+          @value={{value.value}}
+          {{on "input" update}}
+        />
+      </template>,
+    );
+
+    await fillIn('#name', 'typed');
+    assert.strictEqual(value.value, 'typed');
+    assert.dom('#name').hasValue('typed');
+
+    value.value = 'set from outside';
+    await settled();
+    assert.dom('#name').hasValue('set from outside');
   });
 
   test('should show the invalid state and message', async function (assert) {

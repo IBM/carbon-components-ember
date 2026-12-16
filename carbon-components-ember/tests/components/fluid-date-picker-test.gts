@@ -330,7 +330,7 @@ module('Integration | Component | FluidDatePickerInput', (hooks) => {
           @helperText="Helper"
           @size="lg"
           @disabled={{true}}
-          @onChange={{onChange}}
+          {{on "change" onChange}}
           data-test-input
         >
           <:decorator as |AILabel|><AILabel @aiText="AI" /></:decorator>

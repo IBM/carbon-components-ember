@@ -21,7 +21,6 @@ export interface FluidDatePickerInputSignature {
     | 'id'
     | 'invalid'
     | 'invalidText'
-    | 'onChange'
     | 'readOnly'
     | 'size'
     | 'warn'
@@ -88,7 +87,6 @@ export default class FluidDatePickerInput extends Component<FluidDatePickerInput
         warn=this.warn
         warnText=this.warnText
         helperText=@helperText
-        onChange=@onChange
       )
       as |Input|
     }}

@@ -281,15 +281,15 @@ export default class Pagination extends Component<PaginationSignature> {
     });
   }
 
-  changePageSize = (event: Event & { target: HTMLSelectElement }) => {
-    const pageSize = Number(event.target.value);
+  changePageSize = (event: Event) => {
+    const pageSize = Number((event.target as HTMLSelectElement).value);
     this.setPage(1);
     this.setPageSize(pageSize);
     this.args.onChange?.({ page: 1, pageSize });
   };
 
-  changePage = (event: Event & { target: HTMLSelectElement }) => {
-    const page = Number(event.target.value);
+  changePage = (event: Event) => {
+    const page = Number((event.target as HTMLSelectElement).value);
     const { totalItems } = this.args;
     if (page > 0 && totalItems && page <= this.totalPages) {
       this.setPage(page);
@@ -446,7 +446,7 @@ export default class Pagination extends Component<PaginationSignature> {
             @inline={{true}}
             @disabled={{or @pageSizeInputDisabled @disabled}}
             @value={{this.pageSize}}
-            @onChange={{this.changePageSize}}
+            {{on "change" this.changePageSize}}
             as |SelectItem|
           >
             {{#each this.pageSizes as |size|}}
@@ -497,7 +497,7 @@ export default class Pagination extends Component<PaginationSignature> {
               @hideLabel={{true}}
               @disabled={{or @pageInputDisabled @disabled}}
               @value={{this.page}}
-              @onChange={{this.changePage}}
+              {{on "change" this.changePage}}
               as |SelectItem|
             >
               {{#each this.pageNumbers as |number|}}

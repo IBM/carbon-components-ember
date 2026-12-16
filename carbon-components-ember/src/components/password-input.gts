@@ -39,11 +39,6 @@ export interface PasswordInputSignature {
       showPasswordLabel?: string;
       tooltipPosition?: 'top' | 'right' | 'bottom' | 'left';
       tooltipAlignment?: 'start' | 'center' | 'end';
-      /**
-       * Called with the `input` event on each change, as Carbon React's
-       * `onChange`; the value is `event.target.value`.
-       */
-      onChange?: (event: Event & { target: HTMLInputElement }) => void;
       onTogglePasswordVisibility?: (event: MouseEvent) => void;
       /**
        * @internal Set by FluidTextInput, as Carbon React's `FormContext`: the
@@ -148,9 +143,7 @@ export default class PasswordInput extends Component<PasswordInputSignature> {
   }
 
   updateValue = (event: Event) => {
-    const value = (event.target as HTMLInputElement).value;
-    this.internalValue = value;
-    this.args.onChange?.(event as Event & { target: HTMLInputElement });
+    this.internalValue = (event.target as HTMLInputElement).value;
   };
 
   toggleVisibility = (event: MouseEvent) => {

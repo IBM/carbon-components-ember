@@ -73,6 +73,7 @@
   },
   "DatePickerInput": {
     "missing": {
+      "onChange": "{{on \"input\"}} on the component reaches the <input>, through ...attributes, where Carbon React puts its onChange, which fires on each input.",
       "onClick": "{{on \"click\"}} on the component reaches the <input>, through ...attributes, where Carbon React puts its onClick.",
       "pattern": "An attribute: it reaches the <input> through ...attributes, after the component's default, so a caller's wins.",
       "placeholder": "An attribute: it reaches the <input> through ...attributes.",
@@ -156,6 +157,7 @@
   },
   "FluidDatePickerInput": {
     "missing": {
+      "onChange": "{{on \"input\"}} on the component reaches the <input>, through ...attributes, where Carbon React puts its onChange, which fires on each input.",
       "onClick": "{{on \"click\"}} on the component reaches the <input>, through ...attributes, where Carbon React puts its onClick.",
       "pattern": "An attribute: it reaches the <input> through ...attributes, after the component's default, so a caller's wins.",
       "placeholder": "An attribute: it reaches the <input> through ...attributes.",
@@ -278,6 +280,9 @@
       "autoComplete": "An attribute: it reaches the <input> through ...attributes, after the component's default, so a caller's wins.",
       "placeholder": "An attribute: it reaches the <input> through ...attributes, after the component's default, so a caller's wins.",
       "type": "An attribute: it reaches the <input> through ...attributes, after the component's default, so a caller's wins."
+    },
+    "extra": {
+      "light": "Carbon React's Search takes the deprecated `light` at runtime and sets cds--search--light, though its types leave it out."
     }
   },
   "Select": {

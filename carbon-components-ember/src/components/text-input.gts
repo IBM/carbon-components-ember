@@ -56,11 +56,6 @@ export interface TextInputSignature {
         args?: CounterTranslationArgs,
       ) => string;
       /**
-       * Called with the `input` event on each change, as Carbon React's
-       * `onChange`; the value is `event.target.value`.
-       */
-      onChange?: (event: Event & { target: HTMLInputElement }) => void;
-      /**
        * @internal Set by FluidTextInput, as Carbon React's `FormContext`: the
        * fluid style, with the invalid or warning text inside the field.
        */
@@ -150,9 +145,7 @@ export default class TextInput extends Component<TextInputSignature> {
   }
 
   updateValue = (event: Event) => {
-    const value = (event.target as HTMLInputElement).value;
-    this.internalValue = value;
-    this.args.onChange?.(event as Event & { target: HTMLInputElement });
+    this.internalValue = (event.target as HTMLInputElement).value;
   };
 
   <template>

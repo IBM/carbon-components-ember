@@ -102,19 +102,18 @@ module('Integration | Component | TimePicker', (hooks) => {
       .doesNotHaveClass('cds--label--readonly');
   });
 
-  test('should call onChange with the input event when typed into, as Carbon React does', async function (assert) {
-    let received: (Event & { target: HTMLInputElement }) | undefined;
-    const handleChange = (event: Event & { target: HTMLInputElement }) =>
-      (received = event);
+  test('an input handler hears the input event when typed into', async function (assert) {
+    let received: Event | undefined;
+    const handleInput = (event: Event) => (received = event);
 
     await render(
-      <template><TimePicker @onChange={{handleChange}} /></template>,
+      <template><TimePicker {{on "input" handleInput}} /></template>,
     );
 
     await fillIn('input.cds--time-picker__input-field', '11:00');
 
     assert.strictEqual(received?.type, 'input');
-    assert.strictEqual(received?.target.value, '11:00');
+    assert.strictEqual((received?.target as HTMLInputElement).value, '11:00');
   });
 
   test('a click handler goes on the input', async function (assert) {
@@ -254,14 +253,13 @@ module('Integration | Component | TimePicker', (hooks) => {
     assert.deepEqual(changes, []);
   });
 
-  test('TimePickerSelect should call onChange with the change event when a new option is selected', async function (assert) {
-    let received: (Event & { target: HTMLSelectElement }) | undefined;
-    const handleChange = (event: Event & { target: HTMLSelectElement }) =>
-      (received = event);
+  test('a change handler hears the change event when a new TimePickerSelect option is selected', async function (assert) {
+    let received: Event | undefined;
+    const handleChange = (event: Event) => (received = event);
 
     await render(
       <template>
-        <TimePickerSelect @id="tp-select" @onChange={{handleChange}}>
+        <TimePickerSelect @id="tp-select" {{on "change" handleChange}}>
           <option value="AM">AM</option>
           <option value="PM">PM</option>
         </TimePickerSelect>
@@ -271,7 +269,30 @@ module('Integration | Component | TimePicker', (hooks) => {
     await select('#tp-select', 'PM');
 
     assert.strictEqual(received?.type, 'change');
-    assert.strictEqual(received?.target.value, 'PM');
+    assert.strictEqual((received?.target as HTMLSelectElement).value, 'PM');
+  });
+
+  test('a TimePickerSelect @value follows a change handler', async function (assert) {
+    const value = tracked('PM');
+    const update = (event: Event) =>
+      (value.value = (event.target as HTMLSelectElement).value);
+
+    await render(
+      <template>
+        <TimePickerSelect
+          @id="tp-select"
+          @value={{value.value}}
+          {{on "change" update}}
+        >
+          <option value="AM">AM</option>
+          <option value="PM">PM</option>
+        </TimePickerSelect>
+      </template>,
+    );
+
+    await select('#tp-select', 'AM');
+    assert.strictEqual(value.value, 'AM');
+    assert.dom('#tp-select').hasValue('AM');
   });
 
   test('TimePickerSelect should respect the disabled argument', async function (assert) {
@@ -317,7 +338,7 @@ module('Integration | Component | TimePicker', (hooks) => {
     assert.dom('#tp-select').hasValue('AM');
   });
 
-  test('TimePickerSelect goes back to @value after a change @onChange does not pass back', async function (assert) {
+  test('TimePickerSelect goes back to @value after a change that is not passed back', async function (assert) {
     await render(
       <template>
         <TimePickerSelect @id="tp-select" @value="PM">

@@ -3,12 +3,18 @@ import { expect, fn } from 'storybook/test';
 import preview from '#storybook/preview.ts';
 import FluidTimePickerSelect from './fluid-time-picker-select.gts';
 
+import type { FluidTimePickerSelectSignature } from './fluid-time-picker-select.gts';
 import '#storybook/styles/fluid-time-picker-select.css';
+
+type Args = FluidTimePickerSelectSignature['Args'] & {
+  /** Story-only: called on each `change`, through `{{on "change"}}`. */
+  onChange: (event: Event) => void;
+};
 
 // Carbon React has no stories of its own for FluidTimePickerSelect: it
 // appears in Components/Fluid Components/FluidTimePicker's.
 
-const meta = preview.meta({
+const meta = preview.type<{ args: Args }>().meta({
   title: 'Components/Fluid Components/FluidTimePicker/FluidTimePickerSelect',
   component: FluidTimePickerSelect,
   parameters: {
@@ -25,14 +31,14 @@ const meta = preview.meta({
     readOnly: false,
     onChange: fn(),
   },
-  render: (args) => <template>
+  render: (args: Args) => <template>
     <div class="fluid-time-picker-select-story__container">
       <FluidTimePickerSelect
         @id="select-1"
         @disabled={{args.disabled}}
         @labelText={{args.labelText}}
         @readOnly={{args.readOnly}}
-        @onChange={{args.onChange}}
+        {{on "change" args.onChange}}
         as |SelectItem|
       >
         <SelectItem @value="am" @text="AM" />

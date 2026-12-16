@@ -11,6 +11,8 @@ import '#storybook/styles/password-input.css';
 type Args = PasswordInputSignature['Args'] & {
   /** Story-only: the `<input>`'s `placeholder` attribute. */
   placeholder?: string;
+  /** Story-only: called on each `input`, through `{{on "input"}}`. */
+  onInput: (event: Event) => void;
 };
 
 // Carbon React parity: Components/PasswordInput only has a `Default`
@@ -24,7 +26,7 @@ const meta = preview.type<{ args: Args }>().meta({
     docs: {
       description: {
         component:
-          'PasswordInput allows the user to enter a single line of text that is masked by default, with a toggle button to reveal or hide the value.\n\nPass `@defaultValue` for an uncontrolled field, or `@value` with `@onChange` to control it. `@type="text"` starts with the value shown.',
+          'PasswordInput allows the user to enter a single line of text that is masked by default, with a toggle button to reveal or hide the value.\n\nPass `@defaultValue` for an uncontrolled field, or `@value` and update it from `{{on "input"}}` to control it. `@type="text"` starts with the value shown.',
       },
     },
   },
@@ -47,7 +49,7 @@ const meta = preview.type<{ args: Args }>().meta({
     hidePasswordLabel: 'Hide password',
     showPasswordLabel: 'Show password',
     size: 'md',
-    onChange: fn(),
+    onInput: fn(),
     onTogglePasswordVisibility: fn(),
   },
   decorators: [
@@ -80,9 +82,9 @@ const meta = preview.type<{ args: Args }>().meta({
       @showPasswordLabel={{args.showPasswordLabel}}
       @tooltipPosition={{args.tooltipPosition}}
       @tooltipAlignment={{args.tooltipAlignment}}
-      @onChange={{args.onChange}}
       @onTogglePasswordVisibility={{args.onTogglePasswordVisibility}}
       placeholder={{args.placeholder}}
+      {{on "input" args.onInput}}
     />
   </template>,
 });
@@ -96,7 +98,7 @@ Default.test(
     await expect(input).toHaveAttribute('type', 'password');
 
     await userEvent.type(input, 'hunter22');
-    await expect(args.onChange).toHaveBeenLastCalledWith(
+    await expect(args.onInput).toHaveBeenLastCalledWith(
       expect.objectContaining({ target: input }),
     );
 
@@ -122,22 +124,22 @@ export const Controlled = meta.story({
     docs: {
       description: {
         story:
-          'With `@value`, the field shows exactly that value; the story keeps it in tracked state and updates it from `@onChange`.',
+          'With `@value`, the field shows exactly that value; the story keeps it in tracked state and updates it from `{{on "input"}}`.',
       },
     },
   },
   render: (args: Args) => {
     const state = trackedObject({ value: args.value });
-    const onChange = (event: Event & { target: HTMLInputElement }) => {
-      state.value = event.target.value;
-      args.onChange?.(event);
+    const onInput = (event: Event) => {
+      state.value = (event.target as HTMLInputElement).value;
+      args.onInput(event);
     };
 
     return <template>
       <PasswordInput
         @labelText={{args.labelText}}
         @value={{state.value}}
-        @onChange={{onChange}}
+        {{on "input" onInput}}
       />
       <p>value: {{state.value}}</p>
     </template>;

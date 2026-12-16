@@ -19,7 +19,6 @@ export interface FluidSearchSignature {
     | 'defaultValue'
     | 'disabled'
     | 'id'
-    | 'onChange'
     | 'onClear'
     | 'value'
   > & {
@@ -38,7 +37,6 @@ const FluidSearch: TOC<FluidSearchSignature> = <template>
     @disabled={{@disabled}}
     @id={{@id}}
     @labelText={{@labelText}}
-    @onChange={{@onChange}}
     @onClear={{@onClear}}
     @value={{@value}}
     ...attributes

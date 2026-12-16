@@ -56,17 +56,12 @@ export interface SelectSignature {
        */
       noLabel?: boolean;
       /**
-       * Called with the `change` event on each change, as Carbon React's
-       * `onChange`; the value is `event.target.value`.
-       */
-      onChange?: (event: Event & { target: HTMLSelectElement }) => void;
-      /**
        * Specify the size of the Select Input.
        */
       size?: 'xs' | 'sm' | 'md' | 'lg';
       /**
        * The value of the `<select>`. While it's set, the select shows it, and
-       * goes back to it after a change `@onChange` doesn't pass back.
+       * goes back to it after a change that isn't passed back to `@value`.
        */
       value?: string | number;
       /**
@@ -224,7 +219,6 @@ export default class Select extends Component<SelectSignature> {
 
   handleChange = (event: Event) => {
     const select = event.currentTarget as HTMLSelectElement;
-    this.args.onChange?.(event as Event & { target: HTMLSelectElement });
     if (this.args.value !== undefined) selectValue(select, this.args.value);
     this.title = selectedText(select);
   };

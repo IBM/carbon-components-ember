@@ -15,6 +15,8 @@ type Args = FluidSearchSignature['Args'] & {
   placeholder?: string;
   /** Story-only: the `<input>`'s `type` attribute. */
   type?: string;
+  /** Story-only: called on each `input`, through `{{on "input"}}`. */
+  onInput: (event: Event) => void;
 };
 
 // Carbon React parity gaps (Components/Fluid Components/FluidSearch):
@@ -30,7 +32,7 @@ const meta = preview.type<{ args: Args }>().meta({
     docs: {
       description: {
         component:
-          'FluidSearch is a Search in the fluid style, for fluid forms: it fills its container and puts its label inside the field.\n\n`@onChange` is called with the `input` event on every change, so the term is `event.target.value`. Clearing the field with its close button or Escape calls it once more with the empty value, then calls `@onClear`. Pass `@defaultValue` for an uncontrolled field, or `@value` to set it.',
+          'FluidSearch is a Search in the fluid style, for fluid forms: it fills its container and puts its label inside the field.\n\nAttributes go to the `<input>`, so `{{on "input"}}` hears every change, and the term is `event.target.value`. Clearing the field with its close button or Escape fires one more `input` event with the empty value, then calls `@onClear`. Pass `@defaultValue` for an uncontrolled field, or `@value` to set it.',
       },
     },
   },
@@ -41,7 +43,7 @@ const meta = preview.type<{ args: Args }>().meta({
     labelText: 'Search',
     placeholder: 'Prompt text',
     type: 'search',
-    onChange: fn(),
+    onInput: fn(),
     onClear: fn(),
   },
   decorators: [
@@ -60,11 +62,11 @@ const meta = preview.type<{ args: Args }>().meta({
       @defaultValue={{args.defaultValue}}
       @disabled={{args.disabled}}
       @closeButtonLabelText={{args.closeButtonLabelText}}
-      @onChange={{args.onChange}}
       @onClear={{args.onClear}}
       autocomplete={{args.autoComplete}}
       placeholder={{args.placeholder}}
       type={{args.type}}
+      {{on "input" args.onInput}}
     />
   </template>,
 });
@@ -89,7 +91,7 @@ Default.test(
   async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole('searchbox', { name: 'Search' });
     await userEvent.type(input, 'carbon');
-    await expect(args.onChange).toHaveBeenCalledTimes(6);
+    await expect(args.onInput).toHaveBeenCalledTimes(6);
 
     await userEvent.click(
       canvas.getByRole('button', { name: 'Clear search input' }),

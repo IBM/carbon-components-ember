@@ -1,6 +1,6 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { click, render, waitUntil, findAll } from '@ember/test-helpers';
+import { click, fillIn, render, waitUntil, findAll } from '@ember/test-helpers';
 import List from '#src/components/list.gts';
 
 module('Integration | Component | List', (hooks) => {
@@ -30,6 +30,62 @@ module('Integration | Component | List', (hooks) => {
     });
 
     assert.dom('.cds--structured-list-row').exists({ count: 3 });
+  });
+
+  test('the SearchInput filters the items as it is typed into', async function (assert) {
+    await render(
+      <template>
+        <List
+          @items={{array
+            (hash name="apple")
+            (hash name="banana")
+            (hash name="cherry")
+          }}
+          as |list|
+        >
+          <list.SearchInput @labelText="Filter" />
+          <list.BodyRows as |row|>
+            <row.Row>
+              <list.Column>{{row.item.name}}</list.Column>
+            </row.Row>
+          </list.BodyRows>
+        </List>
+      </template>,
+    );
+
+    await fillIn('.cds--search-input', 'an');
+
+    assert.dom('.cds--structured-list-row').exists({ count: 1 });
+    assert.dom('.cds--structured-list-row').hasText('banana');
+    assert.dom('.cds--search-input').hasValue('an');
+
+    await click('.cds--search-close');
+
+    assert.dom('.cds--structured-list-row').exists({ count: 3 });
+    assert.dom('.cds--search-input').hasValue('');
+  });
+
+  test("the SearchInput takes Search's arguments", async function (assert) {
+    let cleared = 0;
+    const onClear = () => cleared++;
+
+    await render(
+      <template>
+        <List @items={{array (hash name="apple")}} as |list|>
+          <list.SearchInput @light={{false}} @size="lg" @onClear={{onClear}} />
+        </List>
+      </template>,
+    );
+
+    assert
+      .dom('.cds--search')
+      .hasClass('cds--search--lg')
+      .doesNotHaveClass('cds--search--light');
+
+    await fillIn('.cds--search-input', 'ap');
+    await click('.cds--search-close');
+
+    assert.strictEqual(cleared, 1);
   });
 
   test('yields a SearchInput and Pagination that render inside the structured list section', async function (assert) {

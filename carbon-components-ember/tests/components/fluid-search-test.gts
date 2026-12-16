@@ -35,8 +35,8 @@ module('Integration | Component | FluidSearch', (hooks) => {
   test('reports the term and clears it', async function (assert) {
     const changes: string[] = [];
     let cleared = 0;
-    const onChange = (event: Event & { target: HTMLInputElement }) => {
-      changes.push(event.target.value);
+    const onInput = (event: Event) => {
+      changes.push((event.target as HTMLInputElement).value);
     };
     const onClear = () => cleared++;
     await render(
@@ -44,8 +44,8 @@ module('Integration | Component | FluidSearch', (hooks) => {
         <FluidSearch
           @labelText="Search"
           @closeButtonLabelText="Clear"
-          @onChange={{onChange}}
           @onClear={{onClear}}
+          {{on "input" onInput}}
         />
       </template>,
     );

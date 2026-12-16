@@ -1,6 +1,6 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { render, rerender, select } from '@ember/test-helpers';
+import { fillIn, render, rerender, select } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
 import FluidTimePicker from '#src/components/fluid-time-picker.gts';
 import FluidTimePickerSelect from '#src/components/fluid-time-picker-select.gts';
@@ -127,15 +127,29 @@ module('Integration | Component | FluidTimePicker', (hooks) => {
     assert.dom('#read-only-select').hasAria('readonly', 'true');
   });
 
+  test('the field reports its input events', async function (assert) {
+    const values: string[] = [];
+    const onInput = (event: Event) =>
+      void values.push((event.target as HTMLInputElement).value);
+    await render(
+      <template>
+        <FluidTimePicker @id="time" @labelText="Time" {{on "input" onInput}} />
+      </template>,
+    );
+
+    await fillIn('#time', '10:30');
+    assert.deepEqual(values, ['10:30']);
+  });
+
   test('a select reports its changes', async function (assert) {
     const values: string[] = [];
-    const onChange = (event: Event & { target: HTMLSelectElement }) =>
-      void values.push(event.target.value);
+    const onChange = (event: Event) =>
+      void values.push((event.target as HTMLSelectElement).value);
     await render(
       <template>
         <FluidTimePickerSelect
           @labelText="Clock"
-          @onChange={{onChange}}
+          {{on "change" onChange}}
           as |SelectItem|
         >
           <SelectItem @value="am" @text="AM" />

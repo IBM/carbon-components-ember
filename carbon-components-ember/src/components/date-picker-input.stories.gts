@@ -12,6 +12,8 @@ import '#storybook/styles/date-picker-input.css';
 type Args = DatePickerInputSignature['Args'] & {
   /** Story-only: the `<input>`'s `placeholder` attribute. */
   placeholder?: string;
+  /** Story-only: called on each `input`, through `{{on "input"}}`. */
+  onInput: (event: Event) => void;
   /** Story-only: called on click, through `{{on "click"}}`. */
   onClick: () => void;
 };
@@ -59,7 +61,7 @@ const meta = preview.type<{ args: Args }>().meta({
     warn: false,
     warnText: 'Warning message that is really long can wrap to more lines',
     helperText: 'Optional helper text',
-    onChange: fn(),
+    onInput: fn(),
     onClick: fn(),
   },
   render: (args: Args) => <template>
@@ -80,7 +82,7 @@ const meta = preview.type<{ args: Args }>().meta({
         @warn={{args.warn}}
         @warnText={{args.warnText}}
         @helperText={{args.helperText}}
-        @onChange={{args.onChange}}
+        {{on "input" args.onInput}}
         {{on "click" args.onClick}}
       />
     </DatePicker>

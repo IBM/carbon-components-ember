@@ -17,6 +17,8 @@ type Args = FluidTextAreaSignature['Args'] & {
   placeholder?: string;
   /** Story-only: the `<textarea>`'s `rows` attribute. */
   rows?: number;
+  /** Story-only: called on each `input`, through `{{on "input"}}`. */
+  onInput: (event: Event) => void;
 };
 
 // Carbon React parity gaps (Components/Fluid Components/FluidTextArea):
@@ -30,7 +32,7 @@ const meta = preview.type<{ args: Args }>().meta({
     docs: {
       description: {
         component:
-          'FluidTextArea is a TextArea in the fluid style, for fluid forms: it fills its container, and its label and any invalid or warning text sit inside the field. As in Carbon React, it shows no helper text, and `@hideLabel` leaves the label visible.\n\nPass `@defaultValue` for an uncontrolled field, or `@value` to set it. `@onChange` is called with the `input` event, so the text is `event.target.value`.',
+          'FluidTextArea is a TextArea in the fluid style, for fluid forms: it fills its container, and its label and any invalid or warning text sit inside the field. As in Carbon React, it shows no helper text, and `@hideLabel` leaves the label visible.\n\nPass `@defaultValue` for an uncontrolled field, or `@value` to set it. Attributes go to the `<textarea>`, so `{{on "input"}}` hears each change, and the text is `event.target.value`.',
       },
     },
   },
@@ -49,7 +51,7 @@ const meta = preview.type<{ args: Args }>().meta({
     rows: 4,
     warn: false,
     warnText: 'This is a warning message.',
-    onChange: fn(),
+    onInput: fn(),
   },
   decorators: [
     (Story, context) => <template>
@@ -78,9 +80,9 @@ const meta = preview.type<{ args: Args }>().meta({
       @maxCount={{args.maxCount}}
       @light={{args.light}}
       @translateWithId={{args.translateWithId}}
-      @onChange={{args.onChange}}
       placeholder={{args.placeholder}}
       rows={{args.rows}}
+      {{on "input" args.onInput}}
     />
   </template>,
 });
@@ -91,7 +93,7 @@ Default.test('reports typed text', async ({ canvas, userEvent, args }) => {
   const textarea = canvas.getByRole('textbox', { name: 'Text Area label' });
   await userEvent.type(textarea, 'Hello');
   await expect(textarea).toHaveValue('Hello');
-  await expect(args.onChange).toHaveBeenCalledTimes(5);
+  await expect(args.onInput).toHaveBeenCalledTimes(5);
 });
 
 export const DefaultWithLayers = meta.story({ decorators: [withLayer] });
@@ -123,7 +125,7 @@ export const DefaultWithToggletip = meta.story({
       rows={{args.rows}}
       @warn={{args.warn}}
       @warnText={{args.warnText}}
-      @onChange={{args.onChange}}
+      {{on "input" args.onInput}}
     />
   </template>,
 });

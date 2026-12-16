@@ -2,13 +2,13 @@ import { modifier } from 'ember-modifier';
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { task, timeout } from 'ember-concurrency';
-import SearchComponent from '../components/search.gts';
 import type { WithBoundArgs } from '@glint/template';
 import ItemsPagination from './-private/items-pagination.gts';
 import type { ItemsSlice } from './-private/items-pagination.gts';
 import ListColumnComponent from '../components/list/-column.gts';
 import ListBodyComponent from '../components/list/-body.gts';
 import ListHeaderComponent from '../components/list/-header.gts';
+import ListSearchInputComponent from '../components/list/-search-input.gts';
 import ListSkeletonComponent from '../components/list/-skeleton.gts';
 import './list.scss';
 
@@ -24,10 +24,7 @@ export interface ListSignature<T> {
     default: [
       {
         items: T[];
-        SearchInput: WithBoundArgs<
-          typeof SearchComponent,
-          'value' | 'onChange' | 'light' | 'size'
-        >;
+        SearchInput: WithBoundArgs<typeof ListSearchInputComponent<T>, 'list'>;
         Pagination: WithBoundArgs<
           typeof ItemsPagination,
           'totalItems' | 'slice' | 'onSliceChange'
@@ -78,8 +75,8 @@ export default class List<T> extends Component<ListSignature<T>> {
     return this.args.items?.length ?? 0;
   }
 
-  setCurrentSearch = (event: Event & { target: HTMLInputElement }) => {
-    this.currentSearch = event.target.value;
+  setCurrentSearch = (event: Event) => {
+    this.currentSearch = (event.target as HTMLInputElement).value;
   };
 
   setCurrentItemsSlice = (slice: ItemsSlice) => {
@@ -121,13 +118,7 @@ export default class List<T> extends Component<ListSignature<T>> {
         {{~yield
           (hash
             items=this.currentItems
-            SearchInput=(component
-              SearchComponent
-              value=this.currentSearch
-              onChange=this.setCurrentSearch
-              light=true
-              size="sm"
-            )
+            SearchInput=(component ListSearchInputComponent list=this)
             Pagination=(component
               ItemsPagination
               totalItems=this.totalItems

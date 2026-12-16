@@ -43,11 +43,6 @@ export interface TimePickerSelectSignature {
      * Optionally provide the default value of the `<select>`
      */
     defaultValue?: string;
-    /**
-     * Called with the `change` event on each change, as Carbon React's
-     * `onChange`; the value is `event.target.value`.
-     */
-    onChange?: (event: Event & { target: HTMLSelectElement }) => void;
     /** Bound by the `TimePicker` that yields this select. */
     picker?: TimePicker;
   };
@@ -101,7 +96,6 @@ export default class TimePickerSelect extends Component<TimePickerSelectSignatur
   handleChange = (event: Event) => {
     const select = event.currentTarget as HTMLSelectElement;
     this.internalValue = select.value;
-    this.args.onChange?.(event as Event & { target: HTMLSelectElement });
     // A controlled select goes back to `@value` if the change didn't update it.
     if (this.args.value !== undefined) select.value = this.args.value;
   };

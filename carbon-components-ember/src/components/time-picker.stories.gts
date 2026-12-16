@@ -8,13 +8,16 @@ import TimePickerSelect from './time-picker/time-picker-select.gts';
 
 import type { TimePickerSignature } from './time-picker.gts';
 
-type Args = TimePickerSignature['Args'];
+type Args = TimePickerSignature['Args'] & {
+  /** Story-only: called on each `input`, through `{{on "input"}}`. */
+  onInput: (event: Event) => void;
+};
 
 // Carbon React parity: Components/TimePicker only has a `Default` story,
 // mirrored here (React fills TimePickerSelect with SelectItems; plain
 // `<option>`s work the same). No gaps in the story's args.
 
-const meta = preview.meta({
+const meta = preview.type<{ args: Args }>().meta({
   title: 'Components/TimePicker',
   component: TimePicker,
   subcomponents: { TimePickerSelect },
@@ -22,7 +25,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          '`TimePicker` renders a text `<input>` for entering a time, optionally paired with one or more `TimePickerSelect` components (e.g. for AM/PM and time zone) rendered next to it: the block yields one that takes `@disabled` and `@readOnly` from the picker.\n\nPass `@defaultValue` for an uncontrolled field, or `@value` with `@onChange` to make the `<input>` fully controlled.',
+          '`TimePicker` renders a text `<input>` for entering a time, optionally paired with one or more `TimePickerSelect` components (e.g. for AM/PM and time zone) rendered next to it: the block yields one that takes `@disabled` and `@readOnly` from the picker.\n\nPass `@defaultValue` for an uncontrolled field, or `@value` and update it from `{{on "input"}}` to make the `<input>` fully controlled.',
       },
     },
   },
@@ -35,7 +38,7 @@ const meta = preview.meta({
     hideLabel: false,
     invalid: false,
     warning: false,
-    onChange: fn(),
+    onInput: fn(),
   },
   render: (args: Args) => <template>
     <TimePicker
@@ -50,7 +53,7 @@ const meta = preview.meta({
       @invalidText={{args.invalidText}}
       @warning={{args.warning}}
       @warningText={{args.warningText}}
-      @onChange={{args.onChange}}
+      {{on "input" args.onInput}}
       as |TimePickerSelect|
     >
       <TimePickerSelect>
@@ -73,7 +76,7 @@ Default.test(
     const input = canvas.getByRole('textbox', { name: 'Select a time' });
     await userEvent.type(input, '11:30');
     await expect(input).toHaveValue('11:30');
-    await expect(args.onChange).toHaveBeenLastCalledWith(
+    await expect(args.onInput).toHaveBeenLastCalledWith(
       expect.objectContaining({ target: input }),
     );
 
@@ -91,22 +94,22 @@ export const Controlled = meta.story({
     docs: {
       description: {
         story:
-          'Passing `@value` alongside `@onChange` makes the `<input>` fully controlled.',
+          'Passing `@value` and updating it from `{{on "input"}}` makes the `<input>` fully controlled.',
       },
     },
   },
   render: (args: Args) => {
     const state = trackedObject({ value: args.value });
-    const onChange = (event: Event & { target: HTMLInputElement }) => {
-      state.value = event.target.value;
-      args.onChange?.(event);
+    const onInput = (event: Event) => {
+      state.value = (event.target as HTMLInputElement).value;
+      args.onInput(event);
     };
 
     return <template>
       <TimePicker
         @labelText={{args.labelText}}
         @value={{state.value}}
-        @onChange={{onChange}}
+        {{on "input" onInput}}
       />
       <p>value: {{state.value}}</p>
     </template>;

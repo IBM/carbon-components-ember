@@ -16,13 +16,7 @@ import type { FluidSelectSignature } from './fluid-select.gts';
 export interface FluidTimePickerSelectSignature {
   Args: Pick<
     FluidSelectSignature['Args'],
-    | 'className'
-    | 'defaultValue'
-    | 'disabled'
-    | 'id'
-    | 'labelText'
-    | 'onChange'
-    | 'readOnly'
+    'className' | 'defaultValue' | 'disabled' | 'id' | 'labelText' | 'readOnly'
   > & {
     /** Bound by the `FluidTimePicker` that yields this select. */
     picker?: FluidTimePicker;
@@ -67,7 +61,6 @@ export default class FluidTimePickerSelect extends Component<FluidTimePickerSele
       @disabled={{this.disabled}}
       @id={{@id}}
       @labelText={{@labelText}}
-      @onChange={{@onChange}}
       @readOnly={{this.readOnly}}
       ...attributes
       as |SelectItem|

@@ -4,7 +4,6 @@ import {
   render,
   fillIn,
   click,
-  find,
   settled,
   triggerEvent,
   triggerKeyEvent,
@@ -116,21 +115,21 @@ module('Integration | Component | Search', (hooks) => {
       .hasClass('cds--toolbar-search-container-expandable');
   });
 
-  test('calls onChange with the input event, as Carbon React does', async function (assert) {
-    let received: (Event & { target: HTMLInputElement }) | undefined;
-    const onChange = (event: Event & { target: HTMLInputElement }) => {
+  test('an input handler hears the input event', async function (assert) {
+    let received: Event | undefined;
+    const onInput = (event: Event) => {
       received = event;
     };
 
     await render(
       <template>
-        <Search @labelText="Search" @onChange={{onChange}} />
+        <Search @labelText="Search" {{on "input" onInput}} />
       </template>,
     );
     await fillIn('input.cds--search-input', 'carbon');
 
     assert.strictEqual(received?.type, 'input');
-    assert.strictEqual(received?.target.value, 'carbon');
+    assert.strictEqual((received?.target as HTMLInputElement).value, 'carbon');
   });
 
   test('a new @value replaces what was typed, even one it had before', async function (assert) {
@@ -200,10 +199,10 @@ module('Integration | Component | Search', (hooks) => {
     assert.true(cleared);
   });
 
-  test('clicking the clear button calls onChange with the empty value, then onClear, and keeps focus in the field', async function (assert) {
+  test('clicking the clear button fires an input event with the empty value, then calls onClear, and keeps focus in the field', async function (assert) {
     const calls: string[] = [];
-    const onChange = (event: Event & { target: HTMLInputElement }) => {
-      calls.push(`change:${event.target.value}`);
+    const onInput = (event: Event) => {
+      calls.push(`input:${(event.target as HTMLInputElement).value}`);
     };
     const onClear = () => {
       calls.push('clear');
@@ -214,15 +213,39 @@ module('Integration | Component | Search', (hooks) => {
         <Search
           @labelText="Search"
           @value="abc"
-          @onChange={{onChange}}
           @onClear={{onClear}}
+          {{on "input" onInput}}
         />
       </template>,
     );
     await click('.cds--search-close');
 
-    assert.deepEqual(calls, ['change:', 'clear']);
+    assert.deepEqual(calls, ['input:', 'clear']);
     assert.dom('input.cds--search-input').isFocused();
+  });
+
+  test('a controlled value follows an input handler, including the clear', async function (assert) {
+    const value = tracked('');
+    const onInput = (event: Event) => {
+      value.value = (event.target as HTMLInputElement).value;
+    };
+
+    await render(
+      <template>
+        <Search
+          @labelText="Search"
+          @value={{value.value}}
+          {{on "input" onInput}}
+        />
+      </template>,
+    );
+    await fillIn('input.cds--search-input', 'carbon');
+    assert.strictEqual(value.value, 'carbon');
+    assert.dom('input.cds--search-input').hasValue('carbon');
+
+    await click('.cds--search-close');
+    assert.strictEqual(value.value, '');
+    assert.dom('input.cds--search-input').hasValue('');
   });
 
   test('Escape clears the field, and goes no further', async function (assert) {
@@ -252,26 +275,6 @@ module('Integration | Component | Search', (hooks) => {
     assert.dom('input.cds--search-input').hasValue('');
     assert.true(cleared);
     assert.strictEqual(escapes, 0, 'the event stops at the field');
-  });
-
-  test('ignores change events, so a change after an input calls onChange once', async function (assert) {
-    let calls = 0;
-    const onChange = () => {
-      calls++;
-    };
-
-    await render(
-      <template>
-        <Search @labelText="Search" @onChange={{onChange}} />
-      </template>,
-    );
-
-    const input = find('input.cds--search-input') as HTMLInputElement;
-    input.value = 'carbon';
-    await triggerEvent(input, 'input');
-    await triggerEvent(input, 'change');
-
-    assert.strictEqual(calls, 1);
   });
 
   test('uses the closeButtonLabelText argument for the clear button', async function (assert) {
