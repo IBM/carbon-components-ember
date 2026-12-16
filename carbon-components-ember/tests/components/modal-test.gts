@@ -543,6 +543,31 @@ module('Integration | Component | Modal', function (hooks) {
       assert.strictEqual(onRequestClose.calls.length, 1);
     });
 
+    test('an Escape that brought no cancel leaves the next one to the modal', async function (assert) {
+      const onRequestClose = spy();
+      // As a Menu does, which keeps the browser from asking to close.
+      const useEscape = (event: KeyboardEvent) => {
+        if (event.key !== 'Escape') return;
+        event.stopPropagation();
+        event.preventDefault();
+      };
+      await render(
+        <template>
+          <Modal @open={{true}} @onRequestClose={{onRequestClose.call}}>
+            <button type="button" id="menu" {{on "keydown" useEscape}}>
+              Menu
+            </button>
+          </Modal>
+        </template>,
+      );
+
+      await triggerKeyEvent('#menu', 'keydown', 'Escape');
+      await triggerKeyEvent('#menu', 'keyup', 'Escape');
+      // A cancel with no Escape behind it, as requestClose() fires.
+      cancel();
+      assert.strictEqual(onRequestClose.calls.length, 1);
+    });
+
     test('an Escape a tooltip in it closed on does not ask to close', async function (assert) {
       const onRequestClose = spy();
       await render(
