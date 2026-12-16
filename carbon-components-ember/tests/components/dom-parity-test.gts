@@ -72,6 +72,9 @@ import PasswordInput from '#src/components/password-input.gts';
 import NumberInput from '#src/components/number-input.gts';
 import FluidTextInput from '#src/components/fluid-text-input.gts';
 import Search from '#src/components/search.gts';
+import FluidDatePicker from '#src/components/fluid-date-picker.gts';
+import FluidDatePickerInput from '#src/components/fluid-date-picker-input.gts';
+import FluidDatePickerSkeleton from '#src/components/fluid-date-picker-skeleton.gts';
 import FluidSearch from '#src/components/fluid-search.gts';
 import FluidSearchSkeleton from '#src/components/fluid-search-skeleton.gts';
 import FluidSelect from '#src/components/fluid-select.gts';
@@ -196,6 +199,9 @@ import passwordInputFixture from '../../../dom-parity/fixtures/PasswordInput.jso
 import numberInputFixture from '../../../dom-parity/fixtures/NumberInput.json';
 import fluidTextInputFixture from '../../../dom-parity/fixtures/FluidTextInput.json';
 import searchFixture from '../../../dom-parity/fixtures/Search.json';
+import fluidDatePickerFixture from '../../../dom-parity/fixtures/FluidDatePicker.json';
+import fluidDatePickerInputFixture from '../../../dom-parity/fixtures/FluidDatePickerInput.json';
+import fluidDatePickerSkeletonFixture from '../../../dom-parity/fixtures/FluidDatePickerSkeleton.json';
 import fluidSearchFixture from '../../../dom-parity/fixtures/FluidSearch.json';
 import fluidSearchSkeletonFixture from '../../../dom-parity/fixtures/FluidSearchSkeleton.json';
 import fluidSelectFixture from '../../../dom-parity/fixtures/FluidSelect.json';
@@ -5948,6 +5954,423 @@ module('DOM parity | Carbon React', function (hooks) {
 
     test('every fixture variant is covered', function (assert) {
       assertFullCoverage(assert, fluidMultiSelectSkeletonFixture, ['default']);
+    });
+  });
+
+  module('FluidDatePicker', function () {
+    test('simple', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidDatePicker @datePickerType="simple" as |Input|>
+            <Input
+              @labelText="Fluid date picker label"
+              @placeholder="mm/dd/yyyy"
+            />
+          </FluidDatePicker>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidDatePickerFixture,
+        'simple',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('single', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidDatePicker @datePickerType="single" as |Input|>
+            <Input
+              @labelText="Fluid date picker label"
+              @placeholder="mm/dd/yyyy"
+            />
+          </FluidDatePicker>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidDatePickerFixture,
+        'single',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('range', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidDatePicker @datePickerType="range" as |Input|>
+            <Input @labelText="Start date" @placeholder="mm/dd/yyyy" />
+            <Input @labelText="End date" @placeholder="mm/dd/yyyy" />
+          </FluidDatePicker>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidDatePickerFixture,
+        'range',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('simple-invalid', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidDatePicker
+            @datePickerType="simple"
+            @invalid={{true}}
+            as |Input|
+          >
+            <Input
+              @labelText="Fluid date picker label"
+              @placeholder="mm/dd/yyyy"
+              @invalidText="Invalid date"
+            />
+          </FluidDatePicker>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidDatePickerFixture,
+        'simple-invalid',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('single-invalid', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidDatePicker
+            @datePickerType="single"
+            @invalid={{true}}
+            as |Input|
+          >
+            <Input
+              @labelText="Fluid date picker label"
+              @placeholder="mm/dd/yyyy"
+              @invalidText="Invalid date"
+            />
+          </FluidDatePicker>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidDatePickerFixture,
+        'single-invalid',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('single-warn', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidDatePicker @datePickerType="single" @warn={{true}} as |Input|>
+            <Input
+              @labelText="Fluid date picker label"
+              @placeholder="mm/dd/yyyy"
+              @warnText="Warning message"
+            />
+          </FluidDatePicker>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidDatePickerFixture,
+        'single-warn',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('single-read-only-invalid', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidDatePicker
+            @datePickerType="single"
+            @readOnly={{true}}
+            @invalid={{true}}
+            as |Input|
+          >
+            <Input
+              @labelText="Fluid date picker label"
+              @placeholder="mm/dd/yyyy"
+              @invalidText="Invalid date"
+            />
+          </FluidDatePicker>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidDatePickerFixture,
+        'single-read-only-invalid',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('single-disabled-invalid', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidDatePicker
+            @datePickerType="single"
+            @invalid={{true}}
+            as |Input|
+          >
+            <Input
+              @labelText="Fluid date picker label"
+              @placeholder="mm/dd/yyyy"
+              @disabled={{true}}
+              @invalidText="Invalid date"
+            />
+          </FluidDatePicker>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidDatePickerFixture,
+        'single-disabled-invalid',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('single-disabled', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidDatePicker @datePickerType="single" as |Input|>
+            <Input
+              @labelText="Fluid date picker label"
+              @placeholder="mm/dd/yyyy"
+              @disabled={{true}}
+            />
+          </FluidDatePicker>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidDatePickerFixture,
+        'single-disabled',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('single-read-only', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidDatePicker
+            @datePickerType="single"
+            @readOnly={{true}}
+            as |Input|
+          >
+            <Input
+              @labelText="Fluid date picker label"
+              @placeholder="mm/dd/yyyy"
+            />
+          </FluidDatePicker>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidDatePickerFixture,
+        'single-read-only',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('range-invalid', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidDatePicker @datePickerType="range" @invalid={{true}} as |Input|>
+            <Input
+              @labelText="Start date"
+              @placeholder="mm/dd/yyyy"
+              @invalidText="Invalid date"
+            />
+            <Input
+              @labelText="End date"
+              @placeholder="mm/dd/yyyy"
+              @invalidText="Invalid date"
+            />
+          </FluidDatePicker>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidDatePickerFixture,
+        'range-invalid',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('range-warn', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidDatePicker @datePickerType="range" @warn={{true}} as |Input|>
+            <Input
+              @labelText="Start date"
+              @placeholder="mm/dd/yyyy"
+              @warnText="Warning message"
+            />
+            <Input
+              @labelText="End date"
+              @placeholder="mm/dd/yyyy"
+              @warnText="Warning message"
+            />
+          </FluidDatePicker>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidDatePickerFixture,
+        'range-warn',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, fluidDatePickerFixture, [
+        'simple',
+        'single',
+        'range',
+        'simple-invalid',
+        'single-invalid',
+        'single-warn',
+        'single-disabled',
+        'single-read-only',
+        'single-read-only-invalid',
+        'single-disabled-invalid',
+        'range-invalid',
+        'range-warn',
+      ]);
+    });
+  });
+
+  module('FluidDatePickerInput', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidDatePickerInput
+            @labelText="Fluid date picker input label"
+            @placeholder="mm/dd/yyyy"
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidDatePickerInputFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('invalid', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidDatePickerInput
+            @labelText="Fluid date picker input label"
+            @placeholder="mm/dd/yyyy"
+            @invalid={{true}}
+            @invalidText="Invalid date"
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidDatePickerInputFixture,
+        'invalid',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('warn', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidDatePickerInput
+            @labelText="Fluid date picker input label"
+            @placeholder="mm/dd/yyyy"
+            @warn={{true}}
+            @warnText="Warning message"
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidDatePickerInputFixture,
+        'warn',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('disabled', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidDatePickerInput
+            @labelText="Fluid date picker input label"
+            @placeholder="mm/dd/yyyy"
+            @disabled={{true}}
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidDatePickerInputFixture,
+        'disabled',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, fluidDatePickerInputFixture, [
+        'default',
+        'invalid',
+        'warn',
+        'disabled',
+      ]);
+    });
+  });
+
+  module('FluidDatePickerSkeleton', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(<template><FluidDatePickerSkeleton /></template>);
+      assertDomParity(
+        assert,
+        fluidDatePickerSkeletonFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('simple', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidDatePickerSkeleton @datePickerType="simple" />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidDatePickerSkeletonFixture,
+        'simple',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('range', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidDatePickerSkeleton @datePickerType="range" />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidDatePickerSkeletonFixture,
+        'range',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, fluidDatePickerSkeletonFixture, [
+        'default',
+        'simple',
+        'range',
+      ]);
     });
   });
 

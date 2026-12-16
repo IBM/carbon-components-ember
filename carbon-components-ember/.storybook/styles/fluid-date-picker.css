@@ -1,0 +1,11 @@
+.fluid-date-picker-story {
+  position: relative;
+  min-block-size: 22rem;
+}
+
+.fluid-date-picker-story__toggletip {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: 0.8125rem;
+  inset-inline-start: calc(3rem + var(--cds-spacing-03, 0.5rem));
+}

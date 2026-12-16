@@ -5,6 +5,8 @@ import { items, itemToString } from '#storybook/fixtures/fluid-list-box.ts';
 import Checkbox from './checkbox.gts';
 import FluidComboBox from './fluid-combo-box.gts';
 import FluidComboBoxSkeleton from './fluid-combo-box-skeleton.gts';
+import FluidDatePicker from './fluid-date-picker.gts';
+import FluidDatePickerSkeleton from './fluid-date-picker-skeleton.gts';
 import FluidDropdown from './fluid-dropdown.gts';
 import FluidDropdownSkeleton from './fluid-dropdown-skeleton.gts';
 import FluidMultiSelect from './fluid-multi-select.gts';
@@ -40,7 +42,6 @@ type Args = {
 // Carbon React parity gaps (Components/Fluid Components/FluidForm):
 // - A plain TextInput, Select, TextArea or NumberInput inside it isn't fluid:
 //   Carbon React's FluidForm makes them fluid through a context.
-// - No start, end or deadline dates: FluidDatePicker isn't in the addon yet.
 // - No `showInModal`, `aiLabel` or `revertActive` controls.
 // - The Visibility group has no helper text: RadioButtonGroup has no
 //   `@helperText` yet.
@@ -87,6 +88,16 @@ export const Default = meta.story({
               <FluidComboBoxSkeleton class="fluid-form-story__col" />
             </div>
             <FluidMultiSelectSkeleton />
+            <div class="fluid-form-story__row fluid-form-story__row--dates">
+              <FluidDatePickerSkeleton
+                @datePickerType="range"
+                class="fluid-form-story__col--wide"
+              />
+              <FluidDatePickerSkeleton
+                @datePickerType="simple"
+                class="fluid-form-story__col--narrow"
+              />
+            </div>
             <div class="fluid-form-story__row">
               <FluidNumberInputSkeleton class="fluid-form-story__col" />
               <FluidSelectSkeleton class="fluid-form-story__col" />
@@ -182,6 +193,57 @@ export const Default = meta.story({
               @warn={{args.warn}}
               @warnText={{args.warnText}}
             />
+            <div class="fluid-form-story__row fluid-form-story__row--dates">
+              <div class="fluid-form-story__date">
+                <FluidDatePicker
+                  @datePickerType="range"
+                  @readOnly={{args.readOnly}}
+                  as |Input|
+                >
+                  <Input
+                    @id="start-date"
+                    @placeholder="mm/dd/yyyy"
+                    @labelText="Start date"
+                    @disabled={{args.disabled}}
+                    @readOnly={{args.readOnly}}
+                    @invalid={{args.invalid}}
+                    @invalidText={{args.invalidText}}
+                    @warn={{args.warn}}
+                    @warnText={{args.warnText}}
+                  />
+                  <Input
+                    @id="end-date"
+                    @placeholder="mm/dd/yyyy"
+                    @labelText="End date"
+                    @disabled={{args.disabled}}
+                    @readOnly={{args.readOnly}}
+                    @invalid={{args.invalid}}
+                    @invalidText={{args.invalidText}}
+                    @warn={{args.warn}}
+                    @warnText={{args.warnText}}
+                  />
+                </FluidDatePicker>
+              </div>
+              <div class="fluid-form-story__date">
+                <FluidDatePicker
+                  @datePickerType="simple"
+                  @readOnly={{args.readOnly}}
+                  as |Input|
+                >
+                  <Input
+                    @id="deadline"
+                    @placeholder="mm/dd/yyyy"
+                    @labelText="Deadline"
+                    @disabled={{args.disabled}}
+                    @readOnly={{args.readOnly}}
+                    @invalid={{args.invalid}}
+                    @invalidText={{args.invalidText}}
+                    @warn={{args.warn}}
+                    @warnText={{args.warnText}}
+                  />
+                </FluidDatePicker>
+              </div>
+            </div>
             <div class="fluid-form-story__row">
               <div class="fluid-form-story__col">
                 <FluidNumberInput
