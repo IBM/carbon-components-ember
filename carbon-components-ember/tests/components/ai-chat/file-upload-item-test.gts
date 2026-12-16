@@ -334,4 +334,21 @@ module('Integration | Component | ai-chat/FileUploadItem', (hooks) => {
         find('.cds-aichat-file-upload-item__preview')!.getAttribute('src')!,
       );
   });
+
+  test("an SVG file's preview isn't a link, as its blob URL would run its scripts in the app's origin", async function (assert) {
+    const upload = {
+      id: '1',
+      file: new File(['<svg/>'], 'logo.svg', { type: 'image/svg+xml' }),
+      status: 'edit' as const,
+    };
+
+    await render(<template><FileUploadItem @upload={{upload}} /></template>);
+
+    assert.dom('a.cds-aichat-file-upload-item__preview-wrapper').doesNotExist();
+    assert
+      .dom(
+        'span.cds-aichat-file-upload-item__preview-wrapper .cds-aichat-file-upload-item__preview',
+      )
+      .exists();
+  });
 });

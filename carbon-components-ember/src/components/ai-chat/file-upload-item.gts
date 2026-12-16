@@ -8,18 +8,20 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { registerDestructor } from '@ember/destroyable';
-import type Owner from '@ember/owner';
 import FileUploaderStatusIcon from '../file-uploader/-status-icon.gts';
 import ErrorFilled from '../icons/error-filled.ts';
 import PlayFilledAlt from '../icons/play-filled-alt.ts';
 import { pickFileTypeIcon } from './-file-uploads/file-type-icon.ts';
 import { FileStatusValue } from './-file-uploads/types.ts';
+import './file-uploads.scss';
+
+import type { TOC } from '@ember/component/template-only';
+import type Owner from '@ember/owner';
 import type {
   FileAttachment,
   FileRemoveEventDetail,
   FileUpload,
 } from './-file-uploads/types.ts';
-import './file-uploads.scss';
 
 export interface FileUploadItemSignature {
   Element: HTMLDivElement;
@@ -43,6 +45,24 @@ export interface FileUploadItemSignature {
 function isUpload(value: FileUpload | FileAttachment): value is FileUpload {
   return typeof (value as FileUpload).status === 'string';
 }
+
+interface PreviewImageSignature {
+  Element: HTMLImageElement;
+  Args: { src: string | null; onError: () => void };
+}
+
+const PreviewImage: TOC<PreviewImageSignature> = <template>
+  <img
+    class="cds-aichat-file-upload-item__preview"
+    src={{@src}}
+    width="36"
+    height="36"
+    alt=""
+    aria-hidden="true"
+    ...attributes
+    {{on "error" @onError}}
+  />
+</template>;
 
 /**
  * A single file chip with an optional media preview or file-type icon.
@@ -166,6 +186,14 @@ export default class FileUploadItem extends Component<FileUploadItemSignature> {
     return this.canPreviewURL(resolved.url) && type.startsWith('image/');
   }
 
+  // A file opens from a blob URL in the app's origin, served as its own type,
+  // where an SVG would run its scripts. Upstream links any image.
+  get previewHref() {
+    const file = this.resolved?.file;
+    if (file && !/^image\/(?!svg)/.test(file.type)) return null;
+    return this.previewURL;
+  }
+
   get hasVideoPreview() {
     const resolved = this.resolved;
     return Boolean(
@@ -223,23 +251,27 @@ export default class FileUploadItem extends Component<FileUploadItemSignature> {
     >
       <p class="cds--file-filename">
         {{#if this.hasImagePreview}}
-          <a
-            class="cds-aichat-file-upload-item__preview-wrapper"
-            href={{this.previewURL}}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Open image"
-          >
-            <img
-              class="cds-aichat-file-upload-item__preview"
-              src={{this.previewURL}}
-              width="36"
-              height="36"
-              alt=""
-              aria-hidden="true"
-              {{on "error" this.handleImageError}}
-            />
-          </a>
+          {{#if this.previewHref}}
+            <a
+              class="cds-aichat-file-upload-item__preview-wrapper"
+              href={{this.previewHref}}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Open image"
+            >
+              <PreviewImage
+                @src={{this.previewURL}}
+                @onError={{this.handleImageError}}
+              />
+            </a>
+          {{else}}
+            <span class="cds-aichat-file-upload-item__preview-wrapper">
+              <PreviewImage
+                @src={{this.previewURL}}
+                @onError={{this.handleImageError}}
+              />
+            </span>
+          {{/if}}
         {{else if this.hasVideoPreview}}
           <button
             type="button"

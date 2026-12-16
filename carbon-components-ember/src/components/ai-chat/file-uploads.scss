@@ -136,6 +136,11 @@
   flex-shrink: 0;
 }
 
+// An SVG file's preview isn't a link (FileUploadItem's `previewHref`).
+span.cds-aichat-file-upload-item__preview-wrapper {
+  cursor: default;
+}
+
 .cds-aichat-file-upload-item__preview-wrapper:focus {
   outline: none;
 }
