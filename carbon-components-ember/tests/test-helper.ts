@@ -6,6 +6,7 @@ import { setup } from 'qunit-dom';
 import { start as qunitStart, setupEmberOnerrorValidation } from 'ember-qunit';
 import { setTesting } from '@embroider/macros';
 import { setupSnapshot } from './setup-snapshot.ts';
+import { serviceModules } from '#src/services.ts';
 
 import {
   enableCarbonStyles,
@@ -29,24 +30,11 @@ class Router extends EmberRouter {
   rootURL = '/';
 }
 
-// Apps get the addon's services through its app-tree re-exports, which
-// namespace them under `carbon/` (e.g. `service:carbon.notifications`).
-// Register them the same way here.
-const services = Object.fromEntries(
-  Object.entries(
-    import.meta.glob<{ default: unknown }>('../src/services/*.ts', {
-      eager: true,
-    }),
-  ).map(([path, module]) => [
-    path.replace('../src/services/', './services/carbon/'),
-    module,
-  ]),
-);
-
 class TestApp extends EmberApp {
   modules = {
     './router': Router,
-    ...services,
+    // As an app without Embroider's compat layer registers them.
+    ...serviceModules,
   };
 }
 
