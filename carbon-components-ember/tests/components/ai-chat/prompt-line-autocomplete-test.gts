@@ -727,7 +727,11 @@ module('Integration | Component | ai-chat/PromptLineAutocomplete', (hooks) => {
     ];
     const pmContent = '.cds-aichat-prompt-line__pm-content';
 
+    let sends = 0;
+    const onSendIntent = () => sends++;
+
     async function openList(query = '@') {
+      sends = 0;
       const { handle: api, onReady } = apiHandle();
       const mentionConfig = { trigger: '@', items };
       const extensions = buildCarbonExtensions({ mention: mentionConfig });
@@ -737,6 +741,7 @@ module('Integration | Component | ai-chat/PromptLineAutocomplete', (hooks) => {
             <PromptLine
               @rich={{true}}
               @extensions={{extensions}}
+              @onSendIntent={{onSendIntent}}
               @onReady={{onReady}}
             />
             <PromptLineAutocomplete
@@ -782,6 +787,7 @@ module('Integration | Component | ai-chat/PromptLineAutocomplete', (hooks) => {
         .dom('.cds-aichat--token[data-token-type="mention"]')
         .doesNotExist();
       assert.strictEqual(api.value!.getEditor()!.getText(), '@');
+      assert.strictEqual(sends, 1, 'the typed text is sent');
     });
 
     test('navigating fires cds-aichat-autocomplete-navigated', async function (assert) {
