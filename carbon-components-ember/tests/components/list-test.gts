@@ -65,6 +65,32 @@ module('Integration | Component | List', (hooks) => {
     assert.dom('.cds--search-input').hasValue('');
   });
 
+  test('the SearchInput filters by its @defaultValue from the start', async function (assert) {
+    await render(
+      <template>
+        <List
+          @items={{array
+            (hash name="apple")
+            (hash name="banana")
+            (hash name="cherry")
+          }}
+          as |list|
+        >
+          <list.SearchInput @defaultValue="an" />
+          <list.BodyRows as |row|>
+            <row.Row>
+              <list.Column>{{row.item.name}}</list.Column>
+            </row.Row>
+          </list.BodyRows>
+        </List>
+      </template>,
+    );
+
+    assert.dom('.cds--structured-list-row').exists({ count: 1 });
+    assert.dom('.cds--structured-list-row').hasText('banana');
+    assert.dom('.cds--search-input').hasValue('an');
+  });
+
   test("the SearchInput takes Search's arguments", async function (assert) {
     let cleared = 0;
     const onClear = () => cleared++;
