@@ -165,8 +165,8 @@ settings:
 catalogs:
   carbon:
     '@carbon/ai-chat-components':
-      specifier: 1.11.0
-      version: 1.11.0
+      specifier: 1.16.0
+      version: 1.16.0
     '@carbon/feature-flags':
       specifier: ^1.12.0
       version: 1.12.0
@@ -365,7 +365,7 @@ importers:
         version: 8.1.7
       '@carbon/ai-chat-components':
         specifier: catalog:carbon
-        version: 1.11.0(@floating-ui/dom@1.8.0)(@types/react@19.3.3)(react@19.3.1)(sass@1.109.0)
+        version: 1.16.0(@floating-ui/dom@1.8.0)(@types/react@19.3.3)(react@19.3.1)(sass@1.109.0)
       '@carbon/ibm-products-styles':
         specifier: catalog:carbon
         version: 2.100.0(@carbon/grid@11.67.0)(@carbon/layout@11.64.0)(@carbon/motion@11.58.0)(@carbon/themes@11.87.0)(@carbon/type@11.72.0)
@@ -1324,8 +1324,8 @@ packages:
       react: ^16.8.6 || ^17.0.1 || ^18.2.0 || ^19.0.0
       react-dom: ^16.8.6 || ^17.0.1 || ^18.2.0 || ^19.0.0
 
-  '@carbon/ai-chat-components@1.11.0':
-    resolution: {integrity: sha512-jZpaNtLjdERwWgYIlAq4Lrnnv3+t+RTn8YhRpr21W1J+aGCjMMPSBdPCLol3dvzdrMMZcvbMROp3rqCd5eUebw==}
+  '@carbon/ai-chat-components@1.16.0':
+    resolution: {integrity: sha512-KYxLWc49d/yveXR7OywmU8F3F91RqI0nX7dtrpvZhMWgkdZ4uLSKxUXkn6Y4cR+FSN2VLRbgrTQILRwui9Pozw==}
     peerDependencies:
       react: '>=17.0.0 <20.0.0'
 
@@ -1417,14 +1417,14 @@ packages:
     peerDependencies:
       react: ^16.8.6 || ^17.0.1 || ^18.2.0 || ^19.0.0
 
-  '@carbon/utilities@0.24.0':
-    resolution: {integrity: sha512-tEA0kcLAns9PsYk/ey9EgXzIhli+zeBHLOAfrwTpmt20uw3jmot5CyGAbb8waRqajYtoa9WLa78BpfpzFYYV1g==}
-
   '@carbon/utilities@0.25.0':
     resolution: {integrity: sha512-00zsQ3ldFKQUb1CrQ47pMZHDDigY9gR5OiusxdugyGBJmZUMg2FhycHQD94W35YYv28sG7ILNQJQ/x1tehDQzQ==}
 
   '@carbon/utilities@0.28.0':
     resolution: {integrity: sha512-I24KN06PLNAR1kGaixwVq3eJ0BkgC+KGV4wT1oNNAkP5197aIjPlUZrYLvhLOEXLBH0BLx7cUgFr8pRawkXYcw==}
+
+  '@carbon/utilities@0.30.0':
+    resolution: {integrity: sha512-DYBQB3sfPhlBKWfBQxeZglIbtel689YWGVOeY1tcTqSxQ4/e2LdVGIeBgKGVsb1LZzUHagrps9UEVs0TCbeKnQ==}
 
   '@carbon/utilities@0.31.0':
     resolution: {integrity: sha512-prLOhEOv3us1Sf9M17NFdS6En8zOEnlMURWOgSlJbjVStjmEOum3yWqDhAY4R44br5QX/XZKhhpub284PRxP3g==}
@@ -2260,8 +2260,8 @@ packages:
   '@ibm/plex@6.4.1':
     resolution: {integrity: sha512-fnsipQywHt3zWvsnlyYKMikcVI7E2fEwpiPnIHFqlbByXVfQfANAAeJk1IV4mNnxhppUIDlhU0TzwYwL++Rn2g==}
 
-  '@ibm/telemetry-js@1.11.0':
-    resolution: {integrity: sha512-RO/9j+URJnSfseWg9ZkEX9p+a3Ousd33DBU7rOafoZB08RqdzxFVYJ2/iM50dkBuD0o7WX7GYt1sLbNgCoE+pA==}
+  '@ibm/telemetry-js@1.12.0':
+    resolution: {integrity: sha512-tNgmk2k8loNDTnPInlu7yMP9YOCr9UMwSnXN7SCEsGIV8xHfTawhXlDnp1PV0Lbv+2GoLQKSgkShlJeGPi4jTg==}
     hasBin: true
 
   '@internationalized/number@3.6.8':
@@ -10439,7 +10439,7 @@ snapshots:
   '@carbon-labs/react-resizer@0.25.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@carbon-labs/utilities': 0.28.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@ibm/telemetry-js': 1.11.0
+      '@ibm/telemetry-js': 1.12.0
     transitivePeerDependencies:
       - react
       - react-dom
@@ -10449,12 +10449,12 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@carbon/ai-chat-components@1.11.0(@floating-ui/dom@1.8.0)(@types/react@19.3.3)(react@19.3.1)(sass@1.109.0)':
+  '@carbon/ai-chat-components@1.16.0(@floating-ui/dom@1.8.0)(@types/react@19.3.3)(react@19.3.1)(sass@1.109.0)':
     dependencies:
       '@carbon/icon-helpers': 10.86.0
       '@carbon/icons': 11.93.0
       '@carbon/styles': 1.121.0(sass@1.109.0)
-      '@carbon/utilities': 0.24.0
+      '@carbon/utilities': 0.30.0
       '@carbon/web-components': 2.63.0(sass@1.109.0)
       '@codemirror/autocomplete': 6.20.4
       '@codemirror/commands': 6.11.2
@@ -10484,7 +10484,7 @@ snapshots:
       '@codemirror/lint': 6.9.8
       '@codemirror/state': 6.7.6
       '@codemirror/view': 6.44.3
-      '@ibm/telemetry-js': 1.11.0
+      '@ibm/telemetry-js': 1.12.0
       '@lezer/highlight': 1.2.5
       '@lit/react': 1.0.8(@types/react@19.3.3)
       '@tiptap/core': 3.35.2(@tiptap/pm@3.35.2)
@@ -10512,7 +10512,7 @@ snapshots:
     dependencies:
       '@carbon/colors': 11.63.0
       '@carbon/utils-position': 1.3.0
-      '@ibm/telemetry-js': 1.11.0
+      '@ibm/telemetry-js': 1.12.0
       '@types/d3': 7.4.3
       '@types/topojson': 3.2.6
       d3: 7.9.0
@@ -10527,16 +10527,16 @@ snapshots:
 
   '@carbon/colors@11.63.0':
     dependencies:
-      '@ibm/telemetry-js': 1.11.0
+      '@ibm/telemetry-js': 1.12.0
 
   '@carbon/feature-flags@1.12.0':
     dependencies:
-      '@ibm/telemetry-js': 1.11.0
+      '@ibm/telemetry-js': 1.12.0
 
   '@carbon/grid@11.67.0':
     dependencies:
       '@carbon/layout': 11.64.0
-      '@ibm/telemetry-js': 1.11.0
+      '@ibm/telemetry-js': 1.12.0
 
   '@carbon/ibm-products-styles@2.100.0(@carbon/grid@11.67.0)(@carbon/layout@11.64.0)(@carbon/motion@11.58.0)(@carbon/themes@11.87.0)(@carbon/type@11.72.0)':
     dependencies:
@@ -10545,7 +10545,7 @@ snapshots:
       '@carbon/motion': 11.58.0
       '@carbon/themes': 11.87.0
       '@carbon/type': 11.72.0
-      '@ibm/telemetry-js': 1.11.0
+      '@ibm/telemetry-js': 1.12.0
 
   '@carbon/ibm-products@2.104.0(@carbon/grid@11.67.0)(@carbon/layout@11.64.0)(@carbon/motion@11.58.0)(@carbon/react@1.122.1(react-dom@19.3.1(react@19.3.1))(react-is@18.3.1)(react@19.3.1)(sass@1.109.0))(@carbon/themes@11.87.0)(@carbon/type@11.72.0)(react-dom@19.3.1(react@19.3.1))(react-is@18.3.1)(react@19.3.1)':
     dependencies:
@@ -10566,7 +10566,7 @@ snapshots:
       '@dnd-kit/modifiers': 9.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       '@dnd-kit/sortable': 10.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       '@dnd-kit/utilities': 3.2.2(react@19.3.1)
-      '@ibm/telemetry-js': 1.11.0
+      '@ibm/telemetry-js': 1.12.0
       prop-types: 15.8.1
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
@@ -10576,30 +10576,30 @@ snapshots:
 
   '@carbon/icon-helpers@10.47.0':
     dependencies:
-      '@ibm/telemetry-js': 1.11.0
+      '@ibm/telemetry-js': 1.12.0
 
   '@carbon/icon-helpers@10.86.0':
     dependencies:
-      '@ibm/telemetry-js': 1.11.0
+      '@ibm/telemetry-js': 1.12.0
 
   '@carbon/icons-react@11.93.0(react@19.3.1)':
     dependencies:
       '@carbon/icon-helpers': 10.86.0
-      '@ibm/telemetry-js': 1.11.0
+      '@ibm/telemetry-js': 1.12.0
       prop-types: 15.8.1
       react: 19.3.1
 
   '@carbon/icons@11.93.0':
     dependencies:
-      '@ibm/telemetry-js': 1.11.0
+      '@ibm/telemetry-js': 1.12.0
 
   '@carbon/layout@11.64.0':
     dependencies:
-      '@ibm/telemetry-js': 1.11.0
+      '@ibm/telemetry-js': 1.12.0
 
   '@carbon/motion@11.58.0':
     dependencies:
-      '@ibm/telemetry-js': 1.11.0
+      '@ibm/telemetry-js': 1.12.0
 
   '@carbon/react@1.122.1(react-dom@19.3.1(react@19.3.1))(react-is@18.3.1)(react@19.3.1)(sass@1.109.0)':
     dependencies:
@@ -10611,7 +10611,7 @@ snapshots:
       '@carbon/styles': 1.121.0(sass@1.109.0)
       '@carbon/utilities': 0.31.0
       '@floating-ui/react': 0.27.20(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@ibm/telemetry-js': 1.11.0
+      '@ibm/telemetry-js': 1.12.0
       classnames: 2.5.1
       copy-to-clipboard: 4.0.2
       downshift: 9.5.0(react@19.3.1)
@@ -10648,7 +10648,7 @@ snapshots:
       '@ibm/plex-sans-thai': 1.1.0
       '@ibm/plex-sans-thai-looped': 1.1.0
       '@ibm/plex-serif': 2.0.0
-      '@ibm/telemetry-js': 1.11.0
+      '@ibm/telemetry-js': 1.12.0
     optionalDependencies:
       sass: 1.109.0
 
@@ -10659,47 +10659,48 @@ snapshots:
       '@carbon/colors': 11.63.0
       '@carbon/layout': 11.64.0
       '@carbon/type': 11.72.0
-      '@ibm/telemetry-js': 1.11.0
+      '@ibm/telemetry-js': 1.12.0
       color: 4.2.3
 
   '@carbon/type@11.72.0':
     dependencies:
       '@carbon/grid': 11.67.0
       '@carbon/layout': 11.64.0
-      '@ibm/telemetry-js': 1.11.0
+      '@ibm/telemetry-js': 1.12.0
 
   '@carbon/utilities-react@0.31.0(react@19.3.1)':
     dependencies:
       '@carbon/utilities': 0.28.0
-      '@ibm/telemetry-js': 1.11.0
+      '@ibm/telemetry-js': 1.12.0
       react: 19.3.1
-
-  '@carbon/utilities@0.24.0':
-    dependencies:
-      '@ibm/telemetry-js': 1.11.0
-      '@internationalized/number': 3.6.8
 
   '@carbon/utilities@0.25.0':
     dependencies:
-      '@ibm/telemetry-js': 1.11.0
+      '@ibm/telemetry-js': 1.12.0
       '@internationalized/number': 3.6.8
       temporal-polyfill: 1.0.4
 
   '@carbon/utilities@0.28.0':
     dependencies:
-      '@ibm/telemetry-js': 1.11.0
+      '@ibm/telemetry-js': 1.12.0
+      '@internationalized/number': 3.6.8
+      temporal-polyfill: 1.0.4
+
+  '@carbon/utilities@0.30.0':
+    dependencies:
+      '@ibm/telemetry-js': 1.12.0
       '@internationalized/number': 3.6.8
       temporal-polyfill: 1.0.4
 
   '@carbon/utilities@0.31.0':
     dependencies:
-      '@ibm/telemetry-js': 1.11.0
+      '@ibm/telemetry-js': 1.12.0
       '@internationalized/number': 3.6.8
       temporal-polyfill: 1.0.4
 
   '@carbon/utils-position@1.3.0':
     dependencies:
-      '@ibm/telemetry-js': 1.11.0
+      '@ibm/telemetry-js': 1.12.0
 
   '@carbon/web-components@2.63.0(sass@1.109.0)':
     dependencies:
@@ -10708,7 +10709,7 @@ snapshots:
       '@carbon/styles': 1.121.0(sass@1.109.0)
       '@carbon/utilities': 0.25.0
       '@floating-ui/dom': 1.8.0
-      '@ibm/telemetry-js': 1.11.0
+      '@ibm/telemetry-js': 1.12.0
       '@lit-labs/signals': 0.3.0
       '@lit/context': 1.1.6
       lit: 3.3.3
@@ -11747,41 +11748,41 @@ snapshots:
 
   '@ibm/plex-mono@2.5.0':
     dependencies:
-      '@ibm/telemetry-js': 1.11.0
+      '@ibm/telemetry-js': 1.12.0
 
   '@ibm/plex-sans-arabic@1.1.0':
     dependencies:
-      '@ibm/telemetry-js': 1.11.0
+      '@ibm/telemetry-js': 1.12.0
 
   '@ibm/plex-sans-devanagari@1.1.0':
     dependencies:
-      '@ibm/telemetry-js': 1.11.0
+      '@ibm/telemetry-js': 1.12.0
 
   '@ibm/plex-sans-hebrew@1.1.0':
     dependencies:
-      '@ibm/telemetry-js': 1.11.0
+      '@ibm/telemetry-js': 1.12.0
 
   '@ibm/plex-sans-thai-looped@1.1.0':
     dependencies:
-      '@ibm/telemetry-js': 1.11.0
+      '@ibm/telemetry-js': 1.12.0
 
   '@ibm/plex-sans-thai@1.1.0':
     dependencies:
-      '@ibm/telemetry-js': 1.11.0
+      '@ibm/telemetry-js': 1.12.0
 
   '@ibm/plex-sans@2.0.0':
     dependencies:
-      '@ibm/telemetry-js': 1.11.0
+      '@ibm/telemetry-js': 1.12.0
 
   '@ibm/plex-serif@2.0.0':
     dependencies:
-      '@ibm/telemetry-js': 1.11.0
+      '@ibm/telemetry-js': 1.12.0
 
   '@ibm/plex@6.4.1':
     dependencies:
-      '@ibm/telemetry-js': 1.11.0
+      '@ibm/telemetry-js': 1.12.0
 
-  '@ibm/telemetry-js@1.11.0': {}
+  '@ibm/telemetry-js@1.12.0': {}
 
   '@internationalized/number@3.6.8':
     dependencies:

@@ -2,7 +2,7 @@
   "lastCheckedVersion": "v11.122.1",
   "lastCheckedCommitSHA": "a2cee90e7ac2c531ba390be017ba1dcbb110ae21",
   "lastCheckedCommitDate": "2026-12-03T21:55:33Z",
-  "lastCheckDate": "2026-12-14T21:05:49.207Z",
+  "lastCheckDate": "2026-12-16T06:33:59.675Z",
   "components": {
     "react": [
       "AILabel",
@@ -171,8 +171,30 @@
       "FileUploaderSkeleton",
       "FilterableMultiSelect",
       "FlexGrid",
+      "FluidComboBox",
+      "FluidComboBoxSkeleton",
+      "FluidDatePicker",
+      "FluidDatePickerInput",
+      "FluidDatePickerSkeleton",
+      "FluidDropdown",
+      "FluidDropdownSkeleton",
+      "FluidForm",
+      "FluidMultiSelect",
+      "FluidMultiSelectSkeleton",
+      "FluidNumberInput",
+      "FluidNumberInputSkeleton",
+      "FluidPasswordInput",
+      "FluidSearch",
+      "FluidSearchSkeleton",
+      "FluidSelect",
+      "FluidSelectSkeleton",
+      "FluidTextArea",
+      "FluidTextAreaSkeleton",
       "FluidTextInput",
       "FluidTextInputSkeleton",
+      "FluidTimePicker",
+      "FluidTimePickerSelect",
+      "FluidTimePickerSkeleton",
       "Form",
       "FormGroup",
       "FormInput",
@@ -339,18 +361,6 @@
       "ContextMenu",
       "Dialog",
       "ExpandableSearch",
-      "FluidComboBox",
-      "FluidDatePicker",
-      "FluidDatePickerInput",
-      "FluidDropdown",
-      "FluidForm",
-      "FluidMultiSelect",
-      "FluidNumberInput",
-      "FluidSearch",
-      "FluidSelect",
-      "FluidTextArea",
-      "FluidTimePicker",
-      "FluidTimePickerSelect",
       "Heading",
       "IconButton",
       "OverflowMenuV2",
@@ -380,7 +390,19 @@
       "Dropdown",
       "FileUploader",
       "FlexGrid",
+      "FluidComboBox",
+      "FluidDatePicker",
+      "FluidDatePickerInput",
+      "FluidDropdown",
+      "FluidForm",
+      "FluidMultiSelect",
+      "FluidNumberInput",
+      "FluidSearch",
+      "FluidSelect",
+      "FluidTextArea",
       "FluidTextInput",
+      "FluidTimePicker",
+      "FluidTimePickerSelect",
       "Form",
       "FormGroup",
       "FormItem",
@@ -457,8 +479,6 @@
       "OverflowMenu",
       "Search",
       "Slider",
-      "Tag",
-      "Toggletip",
       "UIShell"
     ]
   },
@@ -596,9 +616,69 @@
       "lastSyncedCommit": "571cd549545dd156e11f06fd046eb14efa6a61c3",
       "changedFiles": []
     },
+    "FluidComboBox": {
+      "lastCheckedCommit": "a2cee90e7ac2c531ba390be017ba1dcbb110ae21",
+      "lastSyncedCommit": "a2cee90e7ac2c531ba390be017ba1dcbb110ae21",
+      "changedFiles": []
+    },
+    "FluidDatePicker": {
+      "lastCheckedCommit": "a2cee90e7ac2c531ba390be017ba1dcbb110ae21",
+      "lastSyncedCommit": "a2cee90e7ac2c531ba390be017ba1dcbb110ae21",
+      "changedFiles": []
+    },
+    "FluidDatePickerInput": {
+      "lastCheckedCommit": "a2cee90e7ac2c531ba390be017ba1dcbb110ae21",
+      "lastSyncedCommit": "a2cee90e7ac2c531ba390be017ba1dcbb110ae21",
+      "changedFiles": []
+    },
+    "FluidDropdown": {
+      "lastCheckedCommit": "a2cee90e7ac2c531ba390be017ba1dcbb110ae21",
+      "lastSyncedCommit": "a2cee90e7ac2c531ba390be017ba1dcbb110ae21",
+      "changedFiles": []
+    },
+    "FluidForm": {
+      "lastCheckedCommit": "a2cee90e7ac2c531ba390be017ba1dcbb110ae21",
+      "lastSyncedCommit": "a2cee90e7ac2c531ba390be017ba1dcbb110ae21",
+      "changedFiles": []
+    },
+    "FluidMultiSelect": {
+      "lastCheckedCommit": "a2cee90e7ac2c531ba390be017ba1dcbb110ae21",
+      "lastSyncedCommit": "a2cee90e7ac2c531ba390be017ba1dcbb110ae21",
+      "changedFiles": []
+    },
+    "FluidNumberInput": {
+      "lastCheckedCommit": "a2cee90e7ac2c531ba390be017ba1dcbb110ae21",
+      "lastSyncedCommit": "a2cee90e7ac2c531ba390be017ba1dcbb110ae21",
+      "changedFiles": []
+    },
+    "FluidSearch": {
+      "lastCheckedCommit": "a2cee90e7ac2c531ba390be017ba1dcbb110ae21",
+      "lastSyncedCommit": "a2cee90e7ac2c531ba390be017ba1dcbb110ae21",
+      "changedFiles": []
+    },
+    "FluidSelect": {
+      "lastCheckedCommit": "a2cee90e7ac2c531ba390be017ba1dcbb110ae21",
+      "lastSyncedCommit": "a2cee90e7ac2c531ba390be017ba1dcbb110ae21",
+      "changedFiles": []
+    },
+    "FluidTextArea": {
+      "lastCheckedCommit": "a2cee90e7ac2c531ba390be017ba1dcbb110ae21",
+      "lastSyncedCommit": "a2cee90e7ac2c531ba390be017ba1dcbb110ae21",
+      "changedFiles": []
+    },
     "FluidTextInput": {
       "lastCheckedCommit": "a2cee90e7ac2c531ba390be017ba1dcbb110ae21",
       "lastSyncedCommit": "571cd549545dd156e11f06fd046eb14efa6a61c3",
+      "changedFiles": []
+    },
+    "FluidTimePicker": {
+      "lastCheckedCommit": "a2cee90e7ac2c531ba390be017ba1dcbb110ae21",
+      "lastSyncedCommit": "a2cee90e7ac2c531ba390be017ba1dcbb110ae21",
+      "changedFiles": []
+    },
+    "FluidTimePickerSelect": {
+      "lastCheckedCommit": "a2cee90e7ac2c531ba390be017ba1dcbb110ae21",
+      "lastSyncedCommit": "a2cee90e7ac2c531ba390be017ba1dcbb110ae21",
       "changedFiles": []
     },
     "Form": {
@@ -943,7 +1023,7 @@
       "lastCheckedVersion": "v11.122.1",
       "lastCheckedCommitSHA": "a2cee90e7ac2c531ba390be017ba1dcbb110ae21",
       "lastCheckedCommitDate": "2026-12-03T21:55:33Z",
-      "lastCheckDate": "2026-12-14T21:05:48.281Z",
+      "lastCheckDate": "2026-12-16T06:33:58.369Z",
       "components": {
         "upstream": [
           "AILabel",
@@ -1112,8 +1192,30 @@
           "FileUploaderSkeleton",
           "FilterableMultiSelect",
           "FlexGrid",
+          "FluidComboBox",
+          "FluidComboBoxSkeleton",
+          "FluidDatePicker",
+          "FluidDatePickerInput",
+          "FluidDatePickerSkeleton",
+          "FluidDropdown",
+          "FluidDropdownSkeleton",
+          "FluidForm",
+          "FluidMultiSelect",
+          "FluidMultiSelectSkeleton",
+          "FluidNumberInput",
+          "FluidNumberInputSkeleton",
+          "FluidPasswordInput",
+          "FluidSearch",
+          "FluidSearchSkeleton",
+          "FluidSelect",
+          "FluidSelectSkeleton",
+          "FluidTextArea",
+          "FluidTextAreaSkeleton",
           "FluidTextInput",
           "FluidTextInputSkeleton",
+          "FluidTimePicker",
+          "FluidTimePickerSelect",
+          "FluidTimePickerSkeleton",
           "Form",
           "FormGroup",
           "FormInput",
@@ -1280,18 +1382,6 @@
           "ContextMenu",
           "Dialog",
           "ExpandableSearch",
-          "FluidComboBox",
-          "FluidDatePicker",
-          "FluidDatePickerInput",
-          "FluidDropdown",
-          "FluidForm",
-          "FluidMultiSelect",
-          "FluidNumberInput",
-          "FluidSearch",
-          "FluidSelect",
-          "FluidTextArea",
-          "FluidTimePicker",
-          "FluidTimePickerSelect",
           "Heading",
           "IconButton",
           "OverflowMenuV2",
@@ -1321,7 +1411,19 @@
           "Dropdown",
           "FileUploader",
           "FlexGrid",
+          "FluidComboBox",
+          "FluidDatePicker",
+          "FluidDatePickerInput",
+          "FluidDropdown",
+          "FluidForm",
+          "FluidMultiSelect",
+          "FluidNumberInput",
+          "FluidSearch",
+          "FluidSelect",
+          "FluidTextArea",
           "FluidTextInput",
+          "FluidTimePicker",
+          "FluidTimePickerSelect",
           "Form",
           "FormGroup",
           "FormItem",
@@ -1398,8 +1500,6 @@
           "OverflowMenu",
           "Search",
           "Slider",
-          "Tag",
-          "Toggletip",
           "UIShell"
         ]
       },
@@ -1537,9 +1637,69 @@
           "lastSyncedCommit": "571cd549545dd156e11f06fd046eb14efa6a61c3",
           "changedFiles": []
         },
+        "FluidComboBox": {
+          "lastCheckedCommit": "a2cee90e7ac2c531ba390be017ba1dcbb110ae21",
+          "lastSyncedCommit": "a2cee90e7ac2c531ba390be017ba1dcbb110ae21",
+          "changedFiles": []
+        },
+        "FluidDatePicker": {
+          "lastCheckedCommit": "a2cee90e7ac2c531ba390be017ba1dcbb110ae21",
+          "lastSyncedCommit": "a2cee90e7ac2c531ba390be017ba1dcbb110ae21",
+          "changedFiles": []
+        },
+        "FluidDatePickerInput": {
+          "lastCheckedCommit": "a2cee90e7ac2c531ba390be017ba1dcbb110ae21",
+          "lastSyncedCommit": "a2cee90e7ac2c531ba390be017ba1dcbb110ae21",
+          "changedFiles": []
+        },
+        "FluidDropdown": {
+          "lastCheckedCommit": "a2cee90e7ac2c531ba390be017ba1dcbb110ae21",
+          "lastSyncedCommit": "a2cee90e7ac2c531ba390be017ba1dcbb110ae21",
+          "changedFiles": []
+        },
+        "FluidForm": {
+          "lastCheckedCommit": "a2cee90e7ac2c531ba390be017ba1dcbb110ae21",
+          "lastSyncedCommit": "a2cee90e7ac2c531ba390be017ba1dcbb110ae21",
+          "changedFiles": []
+        },
+        "FluidMultiSelect": {
+          "lastCheckedCommit": "a2cee90e7ac2c531ba390be017ba1dcbb110ae21",
+          "lastSyncedCommit": "a2cee90e7ac2c531ba390be017ba1dcbb110ae21",
+          "changedFiles": []
+        },
+        "FluidNumberInput": {
+          "lastCheckedCommit": "a2cee90e7ac2c531ba390be017ba1dcbb110ae21",
+          "lastSyncedCommit": "a2cee90e7ac2c531ba390be017ba1dcbb110ae21",
+          "changedFiles": []
+        },
+        "FluidSearch": {
+          "lastCheckedCommit": "a2cee90e7ac2c531ba390be017ba1dcbb110ae21",
+          "lastSyncedCommit": "a2cee90e7ac2c531ba390be017ba1dcbb110ae21",
+          "changedFiles": []
+        },
+        "FluidSelect": {
+          "lastCheckedCommit": "a2cee90e7ac2c531ba390be017ba1dcbb110ae21",
+          "lastSyncedCommit": "a2cee90e7ac2c531ba390be017ba1dcbb110ae21",
+          "changedFiles": []
+        },
+        "FluidTextArea": {
+          "lastCheckedCommit": "a2cee90e7ac2c531ba390be017ba1dcbb110ae21",
+          "lastSyncedCommit": "a2cee90e7ac2c531ba390be017ba1dcbb110ae21",
+          "changedFiles": []
+        },
         "FluidTextInput": {
           "lastCheckedCommit": "a2cee90e7ac2c531ba390be017ba1dcbb110ae21",
           "lastSyncedCommit": "571cd549545dd156e11f06fd046eb14efa6a61c3",
+          "changedFiles": []
+        },
+        "FluidTimePicker": {
+          "lastCheckedCommit": "a2cee90e7ac2c531ba390be017ba1dcbb110ae21",
+          "lastSyncedCommit": "a2cee90e7ac2c531ba390be017ba1dcbb110ae21",
+          "changedFiles": []
+        },
+        "FluidTimePickerSelect": {
+          "lastCheckedCommit": "a2cee90e7ac2c531ba390be017ba1dcbb110ae21",
+          "lastSyncedCommit": "a2cee90e7ac2c531ba390be017ba1dcbb110ae21",
           "changedFiles": []
         },
         "Form": {
@@ -1880,7 +2040,7 @@
         }
       },
       "stories": {
-        "matched": 349,
+        "matched": 381,
         "total": 483,
         "missing": {
           "Components/Accordion": [
@@ -1927,59 +2087,7 @@
             "Default",
             "with custom context"
           ],
-          "Components/Fluid Components/FluidComboBox": [
-            "Default",
-            "Condensed",
-            "Skeleton",
-            "With AI Label"
-          ],
           "Components/Fluid Components/FluidDatePicker": [
-            "Range With Calendar",
-            "Simple",
-            "Single",
-            "Skeleton"
-          ],
-          "Components/Fluid Components/FluidDropdown": [
-            "Default",
-            "Condensed",
-            "Skeleton",
-            "With AI Label"
-          ],
-          "Components/Fluid Components/FluidForm": [
-            "Default"
-          ],
-          "Components/Fluid Components/FluidMultiSelect": [
-            "Default",
-            "Condensed",
-            "Filterable",
-            "Filterable With Layer",
-            "Skeleton",
-            "With AI Label"
-          ],
-          "Components/Fluid Components/FluidNumberInput": [
-            "Default",
-            "Skeleton"
-          ],
-          "Components/Fluid Components/FluidPasswordInput": [
-            "Default"
-          ],
-          "Components/Fluid Components/FluidSearch": [
-            "Default",
-            "Skeleton"
-          ],
-          "Components/Fluid Components/FluidSelect": [
-            "Default",
-            "Skeleton",
-            "With AI Label"
-          ],
-          "Components/Fluid Components/FluidTextArea": [
-            "Default",
-            "Default With Layers",
-            "Default With Toggletip",
-            "Skeleton"
-          ],
-          "Components/Fluid Components/FluidTimePicker": [
-            "Default",
             "Skeleton"
           ],
           "Components/Heading": [
@@ -2107,10 +2215,10 @@
       }
     },
     "carbon-ai-chat": {
-      "lastCheckedVersion": "@carbon/ai-chat-components@1.11.0",
-      "lastCheckedCommitSHA": "27001f31bd5bc3d286e672818c4214156366f603",
-      "lastCheckedCommitDate": "2026-09-21T14:44:52Z",
-      "lastCheckDate": "2026-12-14T21:05:49.205Z",
+      "lastCheckedVersion": "@carbon/ai-chat-components@1.16.0",
+      "lastCheckedCommitSHA": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
+      "lastCheckedCommitDate": "2026-12-07T20:37:37Z",
+      "lastCheckDate": "2026-12-16T06:33:59.675Z",
       "components": {
         "upstream": [
           "audio-player",
@@ -2121,16 +2229,24 @@
           "chat-history",
           "chat-shell",
           "code-snippet",
+          "conversational-search",
           "feedback",
           "file-uploads",
+          "inline-error",
           "launcher",
           "markdown",
+          "message-byline",
+          "message-item-shell",
+          "messages-shell",
           "processing",
           "prompt-line",
           "reasoning-steps",
+          "system-message",
           "table",
           "toolbar",
           "truncated-text",
+          "user-avatar",
+          "user-message-content",
           "video-player",
           "workspace-shell"
         ],
@@ -2180,7 +2296,16 @@
           "WorkspaceShellFooter",
           "WorkspaceShellHeader"
         ],
-        "missing": [],
+        "missing": [
+          "conversational-search",
+          "inline-error",
+          "message-byline",
+          "message-item-shell",
+          "messages-shell",
+          "system-message",
+          "user-avatar",
+          "user-message-content"
+        ],
         "implemented": [
           "audio-player",
           "card",
@@ -2203,108 +2328,203 @@
           "video-player",
           "workspace-shell"
         ],
-        "outdated": []
+        "outdated": [
+          "carousel",
+          "chat-button",
+          "chat-history",
+          "chat-shell",
+          "code-snippet",
+          "file-uploads",
+          "markdown",
+          "prompt-line",
+          "reasoning-steps",
+          "table",
+          "toolbar",
+          "video-player",
+          "workspace-shell"
+        ]
       },
       "componentMetadata": {
         "audio-player": {
-          "lastCheckedCommit": "27001f31bd5bc3d286e672818c4214156366f603",
+          "lastCheckedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
           "lastSyncedCommit": "27001f31bd5bc3d286e672818c4214156366f603",
           "changedFiles": []
         },
         "card": {
-          "lastCheckedCommit": "27001f31bd5bc3d286e672818c4214156366f603",
+          "lastCheckedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
           "lastSyncedCommit": "27001f31bd5bc3d286e672818c4214156366f603",
           "changedFiles": []
         },
         "carousel": {
-          "lastCheckedCommit": "27001f31bd5bc3d286e672818c4214156366f603",
+          "lastCheckedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
           "lastSyncedCommit": "27001f31bd5bc3d286e672818c4214156366f603",
-          "changedFiles": []
+          "changedFiles": [
+            "carousel/src/carousel.ts"
+          ]
         },
         "chain-of-thought": {
-          "lastCheckedCommit": "27001f31bd5bc3d286e672818c4214156366f603",
+          "lastCheckedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
           "lastSyncedCommit": "27001f31bd5bc3d286e672818c4214156366f603",
           "changedFiles": []
         },
         "chat-button": {
-          "lastCheckedCommit": "27001f31bd5bc3d286e672818c4214156366f603",
+          "lastCheckedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
           "lastSyncedCommit": "27001f31bd5bc3d286e672818c4214156366f603",
-          "changedFiles": []
+          "changedFiles": [
+            "chat-button/src/chat-button.scss"
+          ]
         },
         "chat-history": {
-          "lastCheckedCommit": "27001f31bd5bc3d286e672818c4214156366f603",
+          "lastCheckedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
           "lastSyncedCommit": "27001f31bd5bc3d286e672818c4214156366f603",
-          "changedFiles": []
+          "changedFiles": [
+            "chat-history/src/history-header.ts",
+            "chat-history/src/history-panel-item-input.ts",
+            "chat-history/src/history-panel-item.ts",
+            "chat-history/src/history-toolbar.ts"
+          ]
         },
         "chat-shell": {
-          "lastCheckedCommit": "27001f31bd5bc3d286e672818c4214156366f603",
+          "lastCheckedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
           "lastSyncedCommit": "27001f31bd5bc3d286e672818c4214156366f603",
-          "changedFiles": []
+          "changedFiles": [
+            "chat-shell/src/chat-header.ts",
+            "chat-shell/src/panel-manager.ts",
+            "chat-shell/src/panel.ts",
+            "chat-shell/src/shell.ts"
+          ]
         },
         "code-snippet": {
-          "lastCheckedCommit": "27001f31bd5bc3d286e672818c4214156366f603",
+          "lastCheckedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
           "lastSyncedCommit": "27001f31bd5bc3d286e672818c4214156366f603",
-          "changedFiles": []
+          "changedFiles": [
+            "code-snippet/src/code-snippet.ts",
+            "code-snippet/src/codemirror/language-controller.ts",
+            "code-snippet/src/codemirror/theme.ts",
+            "code-snippet/src/layout-utils.ts"
+          ]
         },
         "feedback": {
-          "lastCheckedCommit": "27001f31bd5bc3d286e672818c4214156366f603",
+          "lastCheckedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
           "lastSyncedCommit": "27001f31bd5bc3d286e672818c4214156366f603",
           "changedFiles": []
         },
         "file-uploads": {
-          "lastCheckedCommit": "27001f31bd5bc3d286e672818c4214156366f603",
+          "lastCheckedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
           "lastSyncedCommit": "27001f31bd5bc3d286e672818c4214156366f603",
-          "changedFiles": []
+          "changedFiles": [
+            "file-uploads/src/file-upload-item.scss",
+            "file-uploads/src/file-upload-item.ts",
+            "file-uploads/src/file-uploads.scss",
+            "file-uploads/src/file-uploads.ts"
+          ]
         },
         "launcher": {
-          "lastCheckedCommit": "27001f31bd5bc3d286e672818c4214156366f603",
+          "lastCheckedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
           "lastSyncedCommit": "27001f31bd5bc3d286e672818c4214156366f603",
           "changedFiles": []
         },
         "markdown": {
-          "lastCheckedCommit": "27001f31bd5bc3d286e672818c4214156366f603",
+          "lastCheckedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
           "lastSyncedCommit": "27001f31bd5bc3d286e672818c4214156366f603",
-          "changedFiles": []
+          "changedFiles": [
+            "markdown/index.ts",
+            "markdown/src/markdown-renderer-types.ts",
+            "markdown/src/markdown-renderer.ts",
+            "markdown/src/markdown-token-tree.ts",
+            "markdown/src/markdown.scss",
+            "markdown/src/markdown.ts",
+            "markdown/src/utils/plugin-fallback.ts",
+            "markdown/src/utils/plugin-host-container.ts",
+            "markdown/src/inline-markdown.scss",
+            "markdown/src/inline-markdown.ts",
+            "markdown/src/inline-run-projection.scss",
+            "markdown/src/utils/inline-run-projection.ts",
+            "markdown/src/utils/inline-validation.ts"
+          ]
         },
         "processing": {
-          "lastCheckedCommit": "27001f31bd5bc3d286e672818c4214156366f603",
+          "lastCheckedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
           "lastSyncedCommit": "27001f31bd5bc3d286e672818c4214156366f603",
           "changedFiles": []
         },
         "prompt-line": {
-          "lastCheckedCommit": "27001f31bd5bc3d286e672818c4214156366f603",
+          "lastCheckedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
           "lastSyncedCommit": "27001f31bd5bc3d286e672818c4214156366f603",
-          "changedFiles": []
+          "changedFiles": [
+            "prompt-line/autocomplete/index.ts",
+            "prompt-line/autocomplete/src/autocomplete.ts",
+            "prompt-line/index.ts",
+            "prompt-line/src/autocomplete-controller.ts",
+            "prompt-line/src/prompt-line-controller.ts",
+            "prompt-line/src/prompt-line-rich-loader.ts",
+            "prompt-line/src/prompt-line-rich-runtime.ts",
+            "prompt-line/src/prompt-line-shell.scss",
+            "prompt-line/src/prompt-line-shell.ts",
+            "prompt-line/src/prompt-line-textarea-runtime.ts",
+            "prompt-line/src/prompt-line.scss",
+            "prompt-line/src/prompt-line.ts",
+            "prompt-line/src/send-control.ts",
+            "prompt-line/src/tiptap/build-extensions.ts",
+            "prompt-line/src/tiptap/carbon-autocomplete.ts",
+            "prompt-line/src/tiptap/carbon-mention.ts",
+            "prompt-line/src/tiptap/carbon-starter-trigger.ts",
+            "prompt-line/src/tiptap/chat-enter.ts",
+            "prompt-line/src/tiptap/editor-styles.ts",
+            "prompt-line/src/tiptap/index.ts",
+            "prompt-line/src/tiptap/keymap.ts",
+            "prompt-line/src/tiptap/plain-text-paste.ts",
+            "prompt-line/src/tiptap/render-token-chip.ts",
+            "prompt-line/src/tiptap/trigger-utils.ts",
+            "prompt-line/src/tiptap/types.ts",
+            "prompt-line/src/autocomplete-controller-element.ts",
+            "prompt-line/src/tiptap/resolve-config-items.ts",
+            "prompt-line/src/tiptap/strip-presentation-fields.ts"
+          ]
         },
         "reasoning-steps": {
-          "lastCheckedCommit": "27001f31bd5bc3d286e672818c4214156366f603",
+          "lastCheckedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
           "lastSyncedCommit": "27001f31bd5bc3d286e672818c4214156366f603",
-          "changedFiles": []
+          "changedFiles": [
+            "reasoning-steps/src/reasoning-step.scss",
+            "reasoning-steps/src/reasoning-step.ts",
+            "reasoning-steps/src/reasoning-steps.ts"
+          ]
         },
         "table": {
-          "lastCheckedCommit": "27001f31bd5bc3d286e672818c4214156366f603",
+          "lastCheckedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
           "lastSyncedCommit": "27001f31bd5bc3d286e672818c4214156366f603",
-          "changedFiles": []
+          "changedFiles": [
+            "table/src/table.scss",
+            "table/src/table.ts"
+          ]
         },
         "toolbar": {
-          "lastCheckedCommit": "27001f31bd5bc3d286e672818c4214156366f603",
+          "lastCheckedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
           "lastSyncedCommit": "27001f31bd5bc3d286e672818c4214156366f603",
-          "changedFiles": []
+          "changedFiles": [
+            "toolbar/src/toolbar.ts"
+          ]
         },
         "truncated-text": {
-          "lastCheckedCommit": "27001f31bd5bc3d286e672818c4214156366f603",
+          "lastCheckedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
           "lastSyncedCommit": "27001f31bd5bc3d286e672818c4214156366f603",
           "changedFiles": []
         },
         "video-player": {
-          "lastCheckedCommit": "27001f31bd5bc3d286e672818c4214156366f603",
+          "lastCheckedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
           "lastSyncedCommit": "27001f31bd5bc3d286e672818c4214156366f603",
-          "changedFiles": []
+          "changedFiles": [
+            "video-player/src/providers/vimeo-provider.ts"
+          ]
         },
         "workspace-shell": {
-          "lastCheckedCommit": "27001f31bd5bc3d286e672818c4214156366f603",
+          "lastCheckedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
           "lastSyncedCommit": "27001f31bd5bc3d286e672818c4214156366f603",
-          "changedFiles": []
+          "changedFiles": [
+            "workspace-shell/src/workspace-shell.scss",
+            "workspace-shell/src/workspace-shell.ts"
+          ]
         }
       }
     }
