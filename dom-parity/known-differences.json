@@ -69,7 +69,7 @@
   "AiChatFileUploads": [
     {
       "path": "div > div[2] > text(\"There was an error uploading the file. Too large\")[0]",
-      "reason": "The failure announced at mount. Upstream announces it too, but its announcer writes the region 250 ms later (an NVDA workaround), after the harness's snapshot; the port writes it at once.",
+      "reason": "Timing, not a gap: both announce the failure present at mount 250 ms after rendering, but the harness snapshots upstream at once, while `render()` waits for the port's ember-concurrency timer to finish.",
       "variant": "one-upload-error"
     },
     {

@@ -8,6 +8,7 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { modifier } from 'ember-modifier';
+import { task, timeout } from 'ember-concurrency';
 import FileUploadItem from './file-upload-item.gts';
 import { FileStatusValue } from './-file-uploads/types.ts';
 import type {
@@ -82,6 +83,12 @@ export default class FileUploads extends Component<FileUploadsSignature> {
   // its focus. The sort notes the focused chip part before the DOM moves.
   private root: HTMLElement | null = null;
   private focusedBeforeMove: HTMLElement | null = null;
+  private focusRecordedFor: FileUpload[] | null = null;
+  private pending: Record<'polite' | 'assertive', string[]> = {
+    polite: [],
+    assertive: [],
+  };
+  private scheduled = { polite: false, assertive: false };
 
   private snapshots = new Map<string, UploadSnapshot>();
   private hasSeededSnapshots = false;
@@ -92,13 +99,21 @@ export default class FileUploads extends Component<FileUploadsSignature> {
 
   /** Errored uploads first, then the rest, each alphabetical by name. */
   get sortedUploads() {
-    const active = document.activeElement;
-    // A plain field no template reads, set before this render moves the DOM.
-    // eslint-disable-next-line ember/no-side-effects
-    this.focusedBeforeMove =
-      active instanceof HTMLElement && this.root?.contains(active)
-        ? active
-        : null;
+    // Noted once per @uploads array, as upstream's changedProperties.has('uploads'):
+    // a render for something else (a file's name) must not leave a stale record.
+    if (this.focusRecordedFor !== this.uploads) {
+      const active = (
+        this.root?.getRootNode() as Document | ShadowRoot | undefined
+      )?.activeElement;
+      // Plain fields no template reads, set before this render moves the DOM.
+      // eslint-disable-next-line ember/no-side-effects
+      this.focusRecordedFor = this.uploads;
+      // eslint-disable-next-line ember/no-side-effects
+      this.focusedBeforeMove =
+        active instanceof HTMLElement && this.root?.contains(active)
+          ? active
+          : null;
+    }
     const byName = (a: FileUpload, b: FileUpload) =>
       (a.file?.name ?? '').localeCompare(b.file?.name ?? '', undefined, {
         sensitivity: 'base',
@@ -108,7 +123,22 @@ export default class FileUploads extends Component<FileUploadsSignature> {
     return [...errored.sort(byName), ...healthy.sort(byName)];
   }
 
+  // As upstream's announcer: messages in one window are joined, and written
+  // 250 ms later, since a live region written as it is inserted, or with a
+  // focus change, can be dropped (an NVDA bug).
   announce(text: string, priority: 'polite' | 'assertive' = 'polite') {
+    if (!text) return;
+    this.pending[priority].push(text);
+    if (this.scheduled[priority]) return;
+    this.scheduled[priority] = true;
+    void this.flush.perform(priority);
+  }
+
+  flush = task(async (priority: 'polite' | 'assertive') => {
+    await timeout(250);
+    this.scheduled[priority] = false;
+    const text = this.pending[priority].join(' ');
+    this.pending[priority] = [];
     const first = this.activeRegion[priority] === 0;
     if (priority === 'polite') {
       this.politeA = first ? text : '';
@@ -118,7 +148,7 @@ export default class FileUploads extends Component<FileUploadsSignature> {
       this.assertiveB = first ? '' : text;
     }
     this.activeRegion[priority] = first ? 1 : 0;
-  }
+  });
 
   // As upstream's default, "Remove <name>"; a custom `@removeFileLabel` leads
   // the name instead, so it isn't lost.
@@ -151,11 +181,10 @@ export default class FileUploads extends Component<FileUploadsSignature> {
   restoreFocus() {
     const element = this.focusedBeforeMove;
     this.focusedBeforeMove = null;
-    if (
-      element?.isConnected &&
-      (document.activeElement === document.body ||
-        document.activeElement === null)
-    ) {
+    const active = (
+      this.root?.getRootNode() as Document | ShadowRoot | undefined
+    )?.activeElement;
+    if (element?.isConnected && (!active || active === document.body)) {
       element.focus();
     }
   }
