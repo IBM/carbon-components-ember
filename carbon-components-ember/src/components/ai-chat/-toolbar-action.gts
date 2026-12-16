@@ -10,7 +10,7 @@ import { tracked } from '@glimmer/tracking';
 import { rawTimeout, task } from 'ember-concurrency';
 import Copy from '../icons/copy.ts';
 import Button from '../button.gts';
-import ButtonBase from '../-private/button-base.gts';
+import CopyTrigger from '../-private/copy-trigger.gts';
 import Tooltip from '../tooltip.gts';
 import RouterLink from '../-private/router-link.gts';
 
@@ -28,7 +28,9 @@ export interface ToolbarActionButtonSignature {
 /**
  * A single toolbar action rendered as an icon-only ghost button (or, when
  * `href` or `route` is set, a matching-styled link), with a tooltip showing
- * its label.
+ * its label. An action with `feedback` is a copy button instead, as upstream
+ * renders one, and ignores `href` and `route`: its tooltip stays open to show
+ * the feedback, which a live region announces.
  * Shared between `Toolbar`'s visible row and its offscreen measurement row -
  * see `toolbar.gts`.
  */
@@ -103,33 +105,25 @@ export default class ToolbarActionButton extends Component<ToolbarActionButtonSi
         </RouterLink>
       </Tooltip>
     {{~else if this.hasFeedback~}}
-      {{! As Carbon React's Copy: the tooltip stays open on a click to show the feedback. }}
-      <Tooltip
-        class="cds--icon-tooltip
-          {{if @action.disabled 'cds--icon-tooltip--disabled'}}"
-        @label={{this.label}}
+      {{! As upstream's cds-copy-button: the tooltip stays open to show the feedback. }}
+      <CopyTrigger
         @align="bottom"
-        @closeOnActivation={{false}}
+        @kind="ghost"
+        @size={{or @action.size "md"}}
+        @disabled={{@action.disabled}}
+        @label={{this.label}}
         @leaveDelayMs={{if
           this.showingFeedback
           (or @action.feedbackTimeout 2000)
           100
         }}
-      ><ButtonBase
-          @kind="ghost"
-          @hasIconOnly={{true}}
-          @size={{or @action.size "md"}}
-          @isSelected={{@action.isSelected}}
-          @disabled={{@action.disabled}}
-          data-testid={{@action.testId}}
-          ...attributes
-          {{on "click" this.handleClick}}
-        >
-          {{#if this.icon}}<this.icon @size={{16}} />{{/if}}
-        </ButtonBase>
-        <span class="cds--visually-hidden" aria-live="polite">
-          {{~#if this.showingFeedback}}{{@action.feedback}}{{/if~}}
-        </span></Tooltip>
+        @announce={{if this.showingFeedback @action.feedback ""}}
+        data-testid={{@action.testId}}
+        ...attributes
+        {{on "click" this.handleClick}}
+      >
+        {{#if this.icon}}<this.icon @size={{16}} />{{/if}}
+      </CopyTrigger>
     {{~else~}}
       <Button
         @kind="ghost"

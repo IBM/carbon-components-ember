@@ -17,6 +17,8 @@ export interface CopyTriggerSignature {
     label: string;
     /** How long the tooltip stays after the pointer leaves. */
     leaveDelayMs: number;
+    /** Text a live region announces, for feedback only the tooltip shows. */
+    announce?: string;
     size?: ButtonSignature['Args']['size'];
   };
   Blocks: {
@@ -44,7 +46,10 @@ const CopyTrigger: TOC<CopyTriggerSignature> = <template>
       ...attributes
     >
       {{~yield~}}
-    </ButtonBase>
+    </ButtonBase>{{#unless (eq @announce undefined)}}<span
+        class="cds--visually-hidden"
+        aria-live="polite"
+      >{{@announce}}</span>{{/unless}}
   </Tooltip>
 </template>;
 

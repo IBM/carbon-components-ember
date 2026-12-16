@@ -45,7 +45,7 @@ export type ToolbarAction = RouteArgs & {
    * `undefined` is distinct from `false`.
    */
   isSelected?: boolean;
-  /** Shows this text in the tooltip after the action is clicked, as a copy button does ("Copied!"). */
+  /** Shows this text in the tooltip after the action is clicked, as a copy button does ("Copied!"). Wins over `href` and `route`: the action renders as a copy button. */
   feedback?: string;
   /** How long the `feedback` stays, in milliseconds. Defaults to 2000. */
   feedbackTimeout?: number;
