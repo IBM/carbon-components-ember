@@ -165,18 +165,35 @@ export default class Dialog extends Component<DialogSignature> {
   );
 
   // As in Carbon React, the title names the dialog, unless the dialog has an
-  // `aria-label` or `aria-labelledby` of its own.
+  // `aria-label` or `aria-labelledby` of its own. Those come through
+  // `...attributes`, whose changes no modifier sees, so it watches them.
   nameFromTitle = modifier(
     (dialog: HTMLDialogElement, [titleId]: [titleId: string | undefined]) => {
-      if (
-        !titleId ||
-        dialog.hasAttribute('aria-label') ||
-        dialog.hasAttribute('aria-labelledby')
-      ) {
-        return;
-      }
-      dialog.setAttribute('aria-labelledby', titleId);
-      return () => dialog.removeAttribute('aria-labelledby');
+      let set: string | undefined;
+      const sync = () => {
+        const current = dialog.getAttribute('aria-labelledby');
+        const own = set !== undefined && current === set;
+        const named =
+          dialog.hasAttribute('aria-label') || (current !== null && !own);
+        if (titleId && !named) {
+          if (!own) dialog.setAttribute('aria-labelledby', titleId);
+          set = titleId;
+        } else if (own) {
+          dialog.removeAttribute('aria-labelledby');
+          set = undefined;
+        }
+      };
+      sync();
+      const observer = new MutationObserver(sync);
+      observer.observe(dialog, {
+        attributeFilter: ['aria-label', 'aria-labelledby'],
+      });
+      return () => {
+        observer.disconnect();
+        // Only its own: the caller may have named the dialog since.
+        if (set !== undefined && dialog.getAttribute('aria-labelledby') === set)
+          dialog.removeAttribute('aria-labelledby');
+      };
     },
   );
 

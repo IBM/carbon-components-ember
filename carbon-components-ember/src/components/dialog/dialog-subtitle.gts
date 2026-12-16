@@ -48,9 +48,9 @@ export default class DialogSubtitle extends Component<DialogSubtitleSignature> {
   <template>
     <Text
       @as="h2"
-      id={{this.id}}
       class="cds--dialog-header__label"
       ...attributes
+      id={{this.id}}
       {{this.register this.id}}
     >{{yield}}</Text>
   </template>

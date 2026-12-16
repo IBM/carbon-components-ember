@@ -53,6 +53,7 @@ const STYLES = `
   .dialog-test__body { block-size: 100px; }
   .dialog-test__body--tall { block-size: 500px; }
   .dialog-test__tall { block-size: 3000px; }
+  .dialog-test__body--fit { max-block-size: 300px; }
 `;
 
 // The browser closing the dialog, as Escape does: no synthetic keydown
@@ -747,6 +748,64 @@ module('Integration | Component | Dialog', function (hooks) {
       assert.dom(DIALOG).hasAttribute('aria-labelledby', 'external');
     });
 
+    test('the title names it whenever it has no name of its own', async function (assert) {
+      const label = tracked<string | undefined>(undefined);
+      const labelledBy = tracked<string | undefined>(undefined);
+      const show = tracked(true);
+      await render(
+        <template>
+          <Dialog
+            @open={{true}}
+            aria-label={{label.value}}
+            aria-labelledby={{labelledBy.value}}
+            as |D|
+          >
+            {{#if show.value}}<D.Title>Title</D.Title>{{/if}}
+          </Dialog>
+        </template>,
+      );
+      const titleId = find('.cds--dialog-header__heading')!.id;
+
+      label.value = 'Settings';
+      await settled();
+      assert.dom(DIALOG).doesNotHaveAttribute('aria-labelledby', 'labelled');
+
+      label.value = undefined;
+      await settled();
+      assert.dom(DIALOG).hasAttribute('aria-labelledby', titleId, 'unlabelled');
+
+      labelledBy.value = 'external';
+      await settled();
+      assert.dom(DIALOG).hasAttribute('aria-labelledby', 'external');
+
+      show.value = false;
+      await settled();
+      assert
+        .dom(DIALOG)
+        .hasAttribute('aria-labelledby', 'external', 'title removed');
+    });
+
+    test('an id attribute on the title or subtitle leaves what names them intact', async function (assert) {
+      await render(
+        <template>
+          <Dialog @open={{true}} as |D|>
+            <D.Header>
+              <D.Subtitle id="settings-subtitle">Subtitle</D.Subtitle>
+              <D.Title id="settings-title">Title</D.Title>
+            </D.Header>
+            <D.Body @hasScrollingContent={{true}}>Body</D.Body>
+          </Dialog>
+        </template>,
+      );
+
+      const title = dialog().getAttribute('aria-labelledby')!;
+      const subtitle = find('.cds--dialog-content')!.getAttribute(
+        'aria-labelledby',
+      )!;
+      assert.dom(`#${title}`).hasText('Title');
+      assert.dom(`#${subtitle}`).hasText('Subtitle');
+    });
+
     test('aria-describedby and role reach the dialog', async function (assert) {
       await render(
         <template>
@@ -948,6 +1007,38 @@ module('Integration | Component | Dialog', function (hooks) {
         body.classList.contains('cds--dialog-scroll-content--no-fade'),
       );
       assert.dom(body).hasClass('cds--dialog-scroll-content');
+    });
+
+    test('content that fits again stops scrolling', async function (assert) {
+      const tall = tracked(true);
+      await render(
+        <template>
+          <style nonce={{nonce}}>{{STYLES}}</style>
+          <Dialog @open={{true}} class="dialog-test__dialog" as |D|>
+            <D.Title>Title</D.Title>
+            <D.Body class="dialog-test__body--fit">
+              {{#if tall.value}}
+                <div class="dialog-test__tall">Tall</div>
+              {{else}}
+                Short
+              {{/if}}
+            </D.Body>
+          </Dialog>
+        </template>,
+      );
+      const body = find('.cds--dialog-content') as HTMLElement;
+      await waitUntil(() =>
+        body.classList.contains('cds--dialog-scroll-content'),
+      );
+
+      tall.value = false;
+      await waitUntil(
+        () => !body.classList.contains('cds--dialog-scroll-content'),
+      );
+      assert
+        .dom(body)
+        .doesNotHaveAttribute('role')
+        .doesNotHaveAttribute('tabindex');
     });
   });
 
