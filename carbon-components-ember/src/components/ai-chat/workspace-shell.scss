@@ -149,6 +149,18 @@
   &.cds-aichat-workspace-shell__footer--three-buttons {
     grid-template-columns: 50% 25% 25%;
   }
+
+  // Upstream's buttons fill their cells, as its `cds-button` hosts do.
+  > .cds--btn {
+    inline-size: auto;
+    max-inline-size: none;
+  }
+
+  // The footer can't query its own width, so it stacks from `data-stacked`.
+  &[data-stacked] {
+    display: flex;
+    flex-direction: column;
+  }
 }
 
 @container (max-width: 671px) {
