@@ -1,8 +1,8 @@
 diff --git a/dist/node/chunks/node.js b/dist/node/chunks/node.js
-index 121ef458164ab3687690f0e6d14c23ffe4c5d4a3..a35ce2199049a8156040bcf5fd4b9b05068fb826 100644
+index 51580d61df0c53a2cd8ae7edc8f92545a5a9cd9c..ca3f7e88243b5ae724eb08bc696201cba4bcc611 100644
 --- a/dist/node/chunks/node.js
 +++ b/dist/node/chunks/node.js
-@@ -35846,7 +35846,13 @@ function createDepsOptimizer(environment) {
+@@ -35886,7 +35886,13 @@ function createDepsOptimizer(environment) {
  						}
  						const manuallyIncluded = Object.keys(manuallyIncludedDepsInfo);
  						discoveredDepsWhileScanning.push(...Object.keys(metadata.discovered).filter((dep) => !deps[dep] && !manuallyIncluded.includes(dep)));
@@ -17,7 +17,7 @@ index 121ef458164ab3687690f0e6d14c23ffe4c5d4a3..a35ce2199049a8156040bcf5fd4b9b05
  						const knownDeps = prepareKnownDeps();
  						startNextDiscoveredBatch();
  						optimizationResult = runOptimizeDeps(environment, knownDeps);
-@@ -36001,13 +36007,13 @@ function createDepsOptimizer(environment) {
+@@ -36041,13 +36047,13 @@ function createDepsOptimizer(environment) {
  		if (depsOptimizer.initState === "initialized" && !waitingForCrawlEnd) debouncedProcessing();
  		return missing;
  	}
