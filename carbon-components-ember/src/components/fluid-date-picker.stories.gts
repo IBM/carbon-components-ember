@@ -110,11 +110,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
       as |Input|
     >
       <Input
-        @labelText={{if
-          (isRange args.datePickerType)
-          "Start date"
-          args.labelText
-        }}
+        @labelText={{args.labelText}}
         @placeholder={{args.placeholder}}
         @size={{args.size}}
         @disabled={{args.disabled}}
