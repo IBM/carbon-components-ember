@@ -1,6 +1,6 @@
 {
   "component": "Button",
-  "generatedAt": "2026-12-08T08:18:35.412Z",
+  "generatedAt": "2026-12-16T06:37:35.859Z",
   "carbonReactVersion": "1.122.1",
   "reactVersion": "19.3.1",
   "variants": {
@@ -423,6 +423,48 @@
         ]
       }
     },
+    "danger-primary-description": {
+      "props": {
+        "kind": "danger--primary",
+        "dangerDescription": "Deletes the project"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "button",
+        "classes": [
+          "cds--btn",
+          "cds--btn--danger--primary"
+        ],
+        "attributes": {
+          "type": "button",
+          "aria-describedby": "#1"
+        },
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [
+              "cds--visually-hidden"
+            ],
+            "attributes": {
+              "id": "#1"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "Deletes the project"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "Button"
+          }
+        ]
+      }
+    },
     "expressive": {
       "props": {
         "isExpressive": true,
@@ -804,6 +846,149 @@
             "attributes": {
               "aria-hidden": "true",
               "id": "#1",
+              "role": "tooltip"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--popover-content",
+                  "cds--tooltip-content"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Add"
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--popover-caret"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "icon-only-badge": {
+      "props": {
+        "hasIconOnly": true,
+        "renderIcon": "Add",
+        "iconDescription": "Add",
+        "kind": "ghost",
+        "size": "lg",
+        "badgeCount": 4
+      },
+      "dom": {
+        "type": "element",
+        "tag": "span",
+        "classes": [
+          "cds--icon-tooltip",
+          "cds--popover--caret",
+          "cds--popover--high-contrast",
+          "cds--popover--top",
+          "cds--popover-container",
+          "cds--tooltip"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--tooltip-trigger__wrapper"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "button",
+                "classes": [
+                  "cds--btn",
+                  "cds--btn--ghost",
+                  "cds--btn--icon-only",
+                  "cds--btn--lg",
+                  "cds--layout--size-lg"
+                ],
+                "attributes": {
+                  "aria-describedby": "#1",
+                  "aria-labelledby": "#2",
+                  "type": "button"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "svg",
+                    "classes": [],
+                    "attributes": {
+                      "focusable": "false",
+                      "preserveAspectRatio": "xMidYMid meet",
+                      "fill": "currentColor",
+                      "width": "16",
+                      "height": "16",
+                      "viewBox": "0 0 32 32",
+                      "aria-hidden": "true",
+                      "xmlns": "http://www.w3.org/2000/svg"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "path",
+                        "classes": [],
+                        "attributes": {
+                          "d": "M17 15 17 8 15 8 15 15 8 15 8 17 15 17 15 24 17 24 17 17 24 17 24 15z"
+                        },
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "div",
+                    "classes": [
+                      "cds--badge-indicator",
+                      "cds--badge-indicator--count"
+                    ],
+                    "attributes": {
+                      "id": "#1"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "text",
+                        "text": "4"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [
+              "cds--popover"
+            ],
+            "attributes": {
+              "aria-hidden": "true",
+              "id": "#2",
               "role": "tooltip"
             },
             "style": {},

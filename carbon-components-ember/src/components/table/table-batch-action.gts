@@ -32,6 +32,7 @@ export default class TableBatchAction extends Component<TableBatchActionSignatur
     <Button
       @as={{@as}}
       @autoAlign={{@autoAlign}}
+      @badgeCount={{@badgeCount}}
       @dangerDescription={{@dangerDescription}}
       @disabled={{@disabled}}
       @externalRoute={{@externalRoute}}

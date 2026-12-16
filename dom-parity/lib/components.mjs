@@ -601,6 +601,17 @@ const button = (name, props) => ({
     ),
 });
 
+const iconButton = (name, props) => ({
+  name,
+  props,
+  createElement: (React, Carbon) =>
+    React.createElement(
+      Carbon.IconButton,
+      { label: 'Add', ...props },
+      React.createElement(Add),
+    ),
+});
+
 const tag = (name, props) => ({
   name,
   props,
@@ -2272,6 +2283,10 @@ export const COMPONENTS = [
         kind: 'danger',
         dangerDescription: 'Deletes the project',
       }),
+      button('danger-primary-description', {
+        kind: 'danger--primary',
+        dangerDescription: 'Deletes the project',
+      }),
       button('expressive', { isExpressive: true, size: 'lg' }),
       button('href', { href: '#docs' }),
       button('href-disabled', { href: '#docs', disabled: true }),
@@ -2294,6 +2309,14 @@ export const COMPONENTS = [
         kind: 'ghost',
         isSelected: true,
       }),
+      button('icon-only-badge', {
+        hasIconOnly: true,
+        renderIcon: 'Add',
+        iconDescription: 'Add',
+        kind: 'ghost',
+        size: 'lg',
+        badgeCount: 4,
+      }),
       withFlags(
         { enableV12Release: true },
         button('icon-only-v12-release', {
@@ -2312,6 +2335,36 @@ export const COMPONENTS = [
           kind: 'ghost',
         }),
       ),
+    ],
+  },
+  {
+    name: 'IconButton',
+    variants: [
+      iconButton('default', {}),
+      iconButton('ghost-selected', { kind: 'ghost', isSelected: true }),
+      iconButton('size-sm', { size: 'sm' }),
+      iconButton('disabled', { disabled: true }),
+      iconButton('align-bottom', { align: 'bottom' }),
+      iconButton('wrapper-classes', { wrapperClasses: 'custom-wrapper' }),
+      iconButton('default-open', { defaultOpen: true }),
+      iconButton('danger-description', {
+        kind: 'danger--primary',
+        dangerDescription: 'Deletes the item',
+      }),
+      iconButton('href', { href: '#docs' }),
+      iconButton('badge', { kind: 'ghost', size: 'lg', badgeCount: 4 }),
+      iconButton('badge-truncated', {
+        kind: 'ghost',
+        size: 'lg',
+        badgeCount: 1000,
+      }),
+      iconButton('badge-dot', { kind: 'ghost', size: 'lg', badgeCount: 0 }),
+      iconButton('href-badge', {
+        href: '#docs',
+        kind: 'ghost',
+        size: 'lg',
+        badgeCount: 4,
+      }),
     ],
   },
   {
