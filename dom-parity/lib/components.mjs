@@ -1502,6 +1502,17 @@ const menuButton = (name, props) => ({
     ),
 });
 
+const comboButton = (name, props) => ({
+  name,
+  props,
+  createElement: (React, Carbon) =>
+    React.createElement(
+      Carbon.ComboButton,
+      { label: 'Primary action', ...props },
+      React.createElement(Carbon.MenuItem, { label: 'Second action' }),
+    ),
+});
+
 // Listed in Carbon's order, which a fluid set sorts them into: ours
 // renders them as written.
 const buttonSet = (name, props) => ({
@@ -3603,6 +3614,19 @@ export const COMPONENTS = [
       menuButton('size-sm', { size: 'sm' }),
       menuButton('size-md', { size: 'md' }),
       menuButton('disabled', { disabled: true }),
+    ],
+  },
+  {
+    name: 'ComboButton',
+    variants: [
+      comboButton('default', {}),
+      comboButton('size-sm', { size: 'sm' }),
+      comboButton('size-md', { size: 'md' }),
+      comboButton('disabled', { disabled: true }),
+      comboButton('tooltip-alignment', { tooltipAlignment: 'bottom' }),
+      comboButton('translate-with-id', {
+        translateWithId: () => 'More actions',
+      }),
     ],
   },
   {
