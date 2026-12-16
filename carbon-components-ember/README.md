@@ -88,6 +88,8 @@ Components don't render `style` attributes, which a Content Security Policy with
 
 AI Chat's `CodeSnippet` adds the editor's styles as `<style>` elements, which a policy without `'unsafe-inline'` only allows with its nonce. Put the nonce in a `<meta property="csp-nonce" nonce="…">` tag, the one Vite emits when you set `html.cspNonce`; in a classic build, add the tag to `app/index.html`. Either way, your server fills in each response's nonce. The tests run under `style-src-elem 'self' 'nonce-…'` too.
 
+### Services
+
 Unlike components, services are looked up by name, under `carbon.`:
 
 ```ts
@@ -104,24 +106,34 @@ class Save extends Component {
 
 That service shows toasts in a `ToastNotificationList`, which you render once in the application template. While a `Modal` is open, the list moves into it, so its toasts can be used over the modal. A toast's `attributes` go on its element, such as an `id` your tests find it by, and its `content` is a component rendered in it: rich text, or a link in a toast with an action.
 
-An [ember-engines](https://ember-engines.com) engine shares them with its host, as it does the router: list `carbon.feature-flags`, `carbon.layers`, `carbon.notifications` and `carbon.theme` in its `dependencies.services`, and `carbon.ai-chat-session` if it uses AI Chat's session shell.
+An [ember-engines](https://ember-engines.com) engine shares them with its host, as it does the router: list them in the engine's `dependencies` and in the host's `engines` entry for it. `serviceNames` names them all, so an upgrade that adds one needs no change:
 
-An app whose resolver sees only `App#modules`, without Embroider's compat layer, doesn't get the services from the package's app tree, so list them in `modules`, with `./services/carbon/ai-chat-session` too if it uses AI Chat's session shell.
+```ts
+import { serviceNames } from 'carbon-components-ember/services';
+
+// The engine
+export default class Admin extends Engine {
+  dependencies = { services: ['router', ...serviceNames] };
+}
+
+// The host app
+export default class App extends Application {
+  engines = {
+    admin: { dependencies: { services: ['router', ...serviceNames] } },
+  };
+}
+```
+
+An app whose resolver sees only `App#modules`, without Embroider's compat layer, doesn't get the services from the package's app tree, so add them to `modules` with `serviceModules`:
 
 ```ts
 import Application from '@ember/application';
-import FeatureFlagsService from 'carbon-components-ember/services/feature-flags';
-import LayersService from 'carbon-components-ember/services/layers';
-import NotificationService from 'carbon-components-ember/services/notifications';
-import ThemeService from 'carbon-components-ember/services/theme';
+import { serviceModules } from 'carbon-components-ember/services';
 
 export default class App extends Application {
   modules = {
     // …the app's own modules
-    './services/carbon/feature-flags': FeatureFlagsService,
-    './services/carbon/layers': LayersService,
-    './services/carbon/notifications': NotificationService,
-    './services/carbon/theme': ThemeService,
+    ...serviceModules,
   };
 }
 ```

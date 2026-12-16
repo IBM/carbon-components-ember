@@ -81,6 +81,10 @@ overrides:
   ws@8: ^8.21.0
 
 patchedDependencies:
+  # import.meta.glob's `import` option, so src/services.ts imports only each
+  # service's default export: as namespaces, rollup moves the services into
+  # hashed chunks. Drop once embroider-build/embroider#2886 is released.
+  '@embroider/addon-dev@8.6.0': patches/@embroider__addon-dev@8.6.0.patch
   # Unreleased ember-storybook fixes: a build of upstream main (0.5.1 and
   # dependency updates) with these merged, diffed against the published 0.5.1
   # (dist/**/*.mjs, and package.json's `docgen-worker` export):
