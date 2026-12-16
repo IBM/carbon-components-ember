@@ -386,44 +386,19 @@
   ],
   "FluidMultiSelect": [
     {
-      "path": "div > div[1] > div[0] > button[0].attributes.aria-controls",
-      "variant": ["default", "condensed", "disabled", "read-only"],
-      "reason": "Follows from the label <span>'s `id` (see the entry for `span[0].attributes.id`): ids are numbered in order of first appearance, so the ones after it shift."
-    },
-    {
-      "path": "div > div[1] > div[0] > button[0] > span[0].attributes.id",
-      "variant": ["default", "condensed", "disabled", "read-only"],
-      "reason": "Carbon React's MultiSelect gives the field's label <span> an id; here it has none."
-    },
-    {
       "path": "div > div[1] > div[0] > button[0] > div[1] > svg[0].attributes.name",
       "variant": ["default", "condensed", "disabled", "read-only"],
       "reason": "Carbon React's ListBoxMenuIcon passes `name` to the chevron, which its icon renders as an attribute; this one is only decorative."
     },
     {
-      "path": "div > div[1] > ul[1].attributes.id",
-      "variant": ["default", "condensed", "disabled", "read-only", "selected"],
-      "reason": "Follows from the label <span>'s `id` (see the entry for `span[0].attributes.id`): ids are numbered in order of first appearance, so the ones after it shift."
-    },
-    {
       "path": "div > div[1] > span[2]",
       "variant": ["default", "condensed", "disabled", "read-only", "selected"],
-      "reason": "This addon's MultiSelect adds a visually hidden <span> in the list box (its selection announcement); Carbon React's has none."
-    },
-    {
-      "path": "div > div[1] > div[1] > button[0].attributes.aria-controls",
-      "variant": ["invalid", "warn"],
-      "reason": "Follows from the label <span>'s `id` (see the entry for `span[0].attributes.id`): ids are numbered in order of first appearance, so the ones after it shift."
+      "reason": "MultiSelect's live region, there from the start so a screen reader reads \"all items have been cleared\" when it fills in. Carbon React adds its own only once the items are cleared, with the message as an `aria-label`, which isn't announced."
     },
     {
       "path": "div > div[1] > div[1] > button[0].attributes.aria-describedby",
       "variant": ["invalid", "warn"],
-      "reason": "This addon's MultiSelect points the field's `aria-describedby` at the invalid or warning text; Carbon React's only points it at the helper text."
-    },
-    {
-      "path": "div > div[1] > div[1] > button[0] > span[0].attributes.id",
-      "variant": ["invalid", "warn"],
-      "reason": "Carbon React's MultiSelect gives the field's label <span> an id; here it has none."
+      "reason": "As Carbon React's Dropdown and ComboBox do, MultiSelect points the field's `aria-describedby` at the invalid or warning text, so the error is read with the field. Carbon React's MultiSelect only points it at the helper text."
     },
     {
       "path": "div > div[1] > div[1] > button[0] > div[1] > svg[0].attributes.name",
@@ -431,14 +406,9 @@
       "reason": "Carbon React's ListBoxMenuIcon passes `name` to the chevron, which its icon renders as an attribute; this one is only decorative."
     },
     {
-      "path": "div > div[1] > ul[2].attributes.id",
-      "variant": ["invalid", "warn"],
-      "reason": "Follows from the label <span>'s `id` (see the entry for `span[0].attributes.id`): ids are numbered in order of first appearance, so the ones after it shift."
-    },
-    {
       "path": "div > div[1] > span[3]",
       "variant": ["invalid", "warn"],
-      "reason": "This addon's MultiSelect adds a visually hidden <span> in the list box (its selection announcement); Carbon React's has none."
+      "reason": "MultiSelect's live region, there from the start so a screen reader reads \"all items have been cleared\" when it fills in. Carbon React adds its own only once the items are cleared, with the message as an `aria-label`, which isn't announced."
     },
     {
       "path": "div > div[3].attributes.id",
@@ -448,22 +418,12 @@
     {
       "path": "div > label[0] > span[1] > text(\"Total items selected: 1 ,To clear selection, press Delete or Backspace\")[0]",
       "variant": "selected",
-      "reason": "This addon's visually hidden selection summary also lists the selected items' text; Carbon React's only counts them."
+      "reason": "The visually hidden selection summary lists the selected items with `itemToString`, separated by commas. Carbon React's lists each item's `text` property run together, and nothing for items without one, as this fixture's strings."
     },
     {
       "path": "div > div[1] > div[0] > div[0] > div[1]",
       "variant": "selected",
-      "reason": "Carbon React's selection badge clears with a <div role=\"button\">; here it's a <button>."
-    },
-    {
-      "path": "div > div[1] > div[0] > button[1].attributes.aria-controls",
-      "variant": "selected",
-      "reason": "Follows from the label <span>'s `id` (see the entry for `span[0].attributes.id`): ids are numbered in order of first appearance, so the ones after it shift."
-    },
-    {
-      "path": "div > div[1] > div[0] > button[1] > span[0].attributes.id",
-      "variant": "selected",
-      "reason": "Carbon React's MultiSelect gives the field's label <span> an id; here it has none."
+      "reason": "Carbon React's selection badge clears with a <div role=\"button\">; here it's a <button>, which takes `disabled` and activates on Enter and Space itself."
     },
     {
       "path": "div > div[1] > div[0] > button[1] > div[1] > svg[0].attributes.name",
@@ -478,7 +438,7 @@
     {
       "path": "div > div[1] > div[0] > input[0].attributes.aria-describedby",
       "variant": "filterable-invalid",
-      "reason": "This addon's MultiSelect points the field's `aria-describedby` at the invalid or warning text; Carbon React's only points it at the helper text."
+      "reason": "As Carbon React's Dropdown and ComboBox do, MultiSelect points the field's `aria-describedby` at the invalid or warning text, so the error is read with the field. Carbon React's MultiSelect only points it at the helper text."
     },
     {
       "path": "div > div[1] > div[0] > input[1].attributes.aria-activedescendant",
