@@ -4,6 +4,7 @@ import {
   render,
   click,
   fillIn,
+  focus,
   settled,
   triggerKeyEvent,
 } from '@ember/test-helpers';
@@ -380,6 +381,42 @@ module('Integration | Component | ai-chat/ChatHistoryPanelItem', (hooks) => {
     await settled();
     assert.dom('.cds--overflow-menu-options').exists('another action disabled');
     assert.dom(first()).isFocused();
+  });
+
+  test('the menu closes and the trigger takes focus when the focused action is replaced or removed', async function (assert) {
+    class State {
+      @tracked actions: ChatHistoryItemAction[] = [
+        { text: 'Rename' },
+        { text: 'Delete' },
+      ];
+    }
+    const state = new State();
+
+    await render(
+      <template>
+        <ChatHistoryPanelItem
+          @id="chat-1"
+          @name="My chat"
+          @actions={{state.actions}}
+        />
+      </template>,
+    );
+    await click('.cds--overflow-menu');
+
+    // Enter on the focused button would otherwise run Delete.
+    state.actions = [{ text: 'Delete' }, { text: 'Rename' }];
+    await settled();
+
+    assert.dom('.cds--overflow-menu-options').doesNotExist();
+    assert.dom('.cds--overflow-menu').isFocused();
+
+    await click('.cds--overflow-menu');
+    await focus('.cds--overflow-menu-options__option:last-child button');
+    state.actions = [{ text: 'Delete' }];
+    await settled();
+
+    assert.dom('.cds--overflow-menu-options').doesNotExist();
+    assert.dom('.cds--overflow-menu').isFocused();
   });
 
   test('entering rename mode while the menu is open does not reopen it afterwards', async function (assert) {
