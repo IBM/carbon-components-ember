@@ -22,11 +22,8 @@ export interface FluidDatePickerInputSignature {
     | 'invalid'
     | 'invalidText'
     | 'onChange'
-    | 'pattern'
-    | 'placeholder'
     | 'readOnly'
     | 'size'
-    | 'type'
     | 'warn'
     | 'warnText'
   > & {
@@ -82,9 +79,6 @@ export default class FluidDatePickerInput extends Component<FluidDatePickerInput
         id=@id
         labelText=@labelText
         hideLabel=@hideLabel
-        placeholder=@placeholder
-        pattern=@pattern
-        type=@type
         size=@size
         datePickerType=@datePickerType
         disabled=@disabled

@@ -29,7 +29,6 @@ export interface FluidTextInputSignature {
       id?: string;
       value?: string;
       defaultValue?: string;
-      placeholder?: string;
       disabled?: boolean;
       enableCounter?: boolean;
       maxCount?: number;
@@ -69,7 +68,6 @@ const FluidTextInput: TOC<FluidTextInputSignature> = <template>
         labelText=@labelText
         value=@value
         defaultValue=@defaultValue
-        placeholder=@placeholder
         disabled=@disabled
         readOnly=@readOnly
         invalid=@invalid
@@ -102,7 +100,6 @@ const FluidTextInput: TOC<FluidTextInputSignature> = <template>
         labelText=@labelText
         value=@value
         defaultValue=@defaultValue
-        placeholder=@placeholder
         disabled=@disabled
         readOnly=@readOnly
         invalid=@invalid

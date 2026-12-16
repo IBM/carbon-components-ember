@@ -75,7 +75,7 @@ module('Integration | Component | DatePicker', (hooks) => {
     await render(
       <template>
         <DatePicker @datePickerType="simple" as |Input|>
-          <Input @labelText="Date" @placeholder="mm/dd/yyyy" />
+          <Input @labelText="Date" placeholder="mm/dd/yyyy" />
         </DatePicker>
       </template>,
     );
@@ -86,6 +86,30 @@ module('Integration | Component | DatePicker', (hooks) => {
       .dom('input.cds--date-picker__input')
       .hasAttribute('placeholder', 'mm/dd/yyyy');
     assert.notOk(flatpickrCalendar(), 'no flatpickr calendar is created');
+  });
+
+  test('its input takes type and pattern attributes over its defaults', async function (assert) {
+    await render(
+      <template>
+        <DatePicker @datePickerType="simple" as |Input|>
+          <Input @labelText="Default" />
+        </DatePicker>
+        <DatePicker @datePickerType="simple" as |Input|>
+          <Input @labelText="Mine" type="tel" pattern="[0-9/]+" />
+        </DatePicker>
+      </template>,
+    );
+
+    const [byDefault, mine] = findAll('input.cds--date-picker__input');
+    assert
+      .dom(byDefault)
+      .hasAttribute('type', 'text')
+      .hasAttribute('pattern', '\\d{1,2}\\/\\d{1,2}\\/\\d{4}')
+      .doesNotHaveAttribute('placeholder');
+    assert
+      .dom(mine)
+      .hasAttribute('type', 'tel')
+      .hasAttribute('pattern', '[0-9/]+');
   });
 
   test('simple: seeds the input from @value', async function (assert) {

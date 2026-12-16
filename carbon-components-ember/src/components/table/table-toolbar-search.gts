@@ -26,8 +26,6 @@ export type TableToolbarSearchHandleExpand = (
 export interface TableToolbarSearchSignature {
   Element: SearchSignature['Element'];
   Args: {
-    /** The input's `autocomplete`. Defaults to `off`. */
-    autoComplete?: SearchSignature['Args']['autoComplete'];
     /** Classes for the search's wrapper. `class` and other attributes go on the `<input>`. */
     className?: string;
     /** Names the clear button. Defaults to "Clear search input". */
@@ -68,8 +66,6 @@ export interface TableToolbarSearchSignature {
     ) => void;
     /** Keeps the search open, rather than expanding on focus. */
     persistent?: boolean;
-    /** The input's placeholder. Defaults to "Filter table". */
-    placeholder?: string;
     /** More classes for the search's wrapper. */
     searchContainerClass?: string;
     /** The search's size. Defaults to the toolbar's. */
@@ -81,8 +77,6 @@ export interface TableToolbarSearchSignature {
     toolbarSize?: TableToolbarSignature['Args']['size'];
     /** Returns the text for each message. */
     translateWithId?: (id: TableToolbarSearchTranslationId) => string;
-    /** The input's `type`. Defaults to `search`. */
-    type?: SearchSignature['Args']['type'];
     /** The field's value. A new one replaces what was typed. */
     value?: SearchSignature['Args']['value'];
   };
@@ -143,9 +137,7 @@ export default class TableToolbarSearch extends Component<TableToolbarSearchSign
   }
 
   get placeholder() {
-    return (
-      this.args.placeholder || this.t('carbon.table.toolbar.search.placeholder')
-    );
+    return this.t('carbon.table.toolbar.search.placeholder');
   }
 
   handleExpand: TableToolbarSearchHandleExpand = (
@@ -176,7 +168,6 @@ export default class TableToolbarSearch extends Component<TableToolbarSearchSign
 
   <template>
     <Search
-      @autoComplete={{@autoComplete}}
       @className={{this.classes}}
       @closeButtonLabelText={{@closeButtonLabelText}}
       @defaultValue={{@defaultValue}}
@@ -187,10 +178,9 @@ export default class TableToolbarSearch extends Component<TableToolbarSearchSign
       @labelText={{this.labelText}}
       @onChange={{this.handleChange}}
       @onClear={{@onClear}}
-      @placeholder={{this.placeholder}}
       @size={{this.size}}
-      @type={{@type}}
       @value={{@value}}
+      placeholder={{this.placeholder}}
       tabindex="0"
       {{on "focus" this.handleFocus}}
       {{on "blur" this.handleBlur}}

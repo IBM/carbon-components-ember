@@ -31,7 +31,30 @@ module('Integration | Component | TimePicker', (hooks) => {
 
     assert
       .dom('input.cds--time-picker__input-field')
-      .hasAttribute('placeholder', 'hh:mm');
+      .hasAttribute('placeholder', 'hh:mm')
+      .hasAttribute('type', 'text')
+      .hasAttribute('maxlength', '5')
+      .hasAttribute('pattern', '(1[012]|[1-9]):[0-5][0-9](\\s)?');
+  });
+
+  test('takes type, pattern, maxlength and placeholder attributes over its defaults', async function (assert) {
+    await render(
+      <template>
+        <TimePicker
+          type="tel"
+          pattern="[0-9:]+"
+          maxlength="8"
+          placeholder="HH:MM"
+        />
+      </template>,
+    );
+
+    assert
+      .dom('input.cds--time-picker__input-field')
+      .hasAttribute('type', 'tel')
+      .hasAttribute('pattern', '[0-9:]+')
+      .hasAttribute('maxlength', '8')
+      .hasAttribute('placeholder', 'HH:MM');
   });
 
   test('should hide the label visually when hideLabel is set', async function (assert) {

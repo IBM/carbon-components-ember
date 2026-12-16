@@ -10,6 +10,13 @@ import SearchSkeleton from './search-skeleton.gts';
 import type { SearchSignature } from './search.gts';
 import '#storybook/styles/search.css';
 
+type Args = SearchSignature['Args'] & {
+  /** Story-only: the `<input>`'s `placeholder` attribute. */
+  placeholder?: string;
+  /** Story-only: the `<input>`'s `type` attribute. */
+  type?: string;
+};
+
 // Carbon React parity gaps (Components/Search):
 // - `Expandable`: there is no separate ExpandableSearch; `@expandable`
 //   only switches to the expandable toolbar styling, so the field doesn't
@@ -22,20 +29,20 @@ import '#storybook/styles/search.css';
 const SearchOnLayer = <template>
   <Search
     @labelText="{{@args.labelText}} ({{@layer}})"
-    @placeholder={{@args.placeholder}}
+    placeholder={{@args.placeholder}}
     @closeButtonLabelText={{@args.closeButtonLabelText}}
     @size={{@args.size}}
-    @type={{@args.type}}
+    type={{@args.type}}
     @expandable={{@args.expandable}}
     @disabled={{@args.disabled}}
     @onChange={{@args.onChange}}
     @onClear={{@args.onClear}}
   />
 </template> satisfies TOC<{
-  Args: { args: SearchSignature['Args']; layer: string };
+  Args: { args: Args; layer: string };
 }>;
 
-const renderOnLayers = (args: SearchSignature['Args']) => <template>
+const renderOnLayers = (args: Args) => <template>
   <div class="search-story__padded">
     <SearchOnLayer @args={{args}} @layer="background" />
   </div>
@@ -47,7 +54,7 @@ const renderOnLayers = (args: SearchSignature['Args']) => <template>
   </Layer>
 </template>;
 
-const meta = preview.meta({
+const meta = preview.type<{ args: Args }>().meta({
   title: 'Components/Search',
   component: Search,
   parameters: {

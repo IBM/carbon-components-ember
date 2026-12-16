@@ -41,18 +41,6 @@ export interface DatePickerInputSignature {
        */
       id?: string;
       /**
-       * Placeholder text shown in the field when it is empty.
-       */
-      placeholder?: string;
-      /**
-       * A regular expression pattern the input's value must match.
-       */
-      pattern?: string;
-      /**
-       * The `<input>` element's `type` attribute.
-       */
-      type?: string;
-      /**
        * Specify the size of the field.
        */
       size?: 'sm' | 'md' | 'lg';
@@ -96,14 +84,6 @@ export default class DatePickerInput extends Component<DatePickerInputSignature>
 
   get id() {
     return this.args.id ?? `date-picker-input-${this.guid}`;
-  }
-
-  get type() {
-    return this.args.type ?? 'text';
-  }
-
-  get pattern() {
-    return this.args.pattern ?? '\\d{1,2}\\/\\d{1,2}\\/\\d{4}';
   }
 
   get size() {
@@ -202,15 +182,14 @@ export default class DatePickerInput extends Component<DatePickerInputSignature>
       >
         <span>
           <input
+            type="text"
+            pattern="\d{1,2}\/\d{1,2}\/\d{4}"
             ...attributes
             id={{this.id}}
-            type={{this.type}}
             class="cds--date-picker__input
               {{concat 'cds--date-picker__input--' this.size}}
               {{if this.isInvalid 'cds--date-picker__input--invalid'}}
               {{if this.isWarn 'cds--date-picker__input--warn'}}"
-            placeholder={{@placeholder}}
-            pattern={{this.pattern}}
             disabled={{@disabled}}
             readonly={{this.isReadOnly}}
             aria-invalid={{if this.isInvalid "true"}}

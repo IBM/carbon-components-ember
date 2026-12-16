@@ -14,7 +14,6 @@ import type { SearchSignature } from './search.gts';
 export interface FluidSearchSignature {
   Args: Pick<
     SearchSignature['Args'],
-    | 'autoComplete'
     | 'className'
     | 'closeButtonLabelText'
     | 'defaultValue'
@@ -22,8 +21,6 @@ export interface FluidSearchSignature {
     | 'id'
     | 'onChange'
     | 'onClear'
-    | 'placeholder'
-    | 'type'
     | 'value'
   > & {
     /** The field's label, shown inside it. */
@@ -36,7 +33,6 @@ export interface FluidSearchSignature {
 const FluidSearch: TOC<FluidSearchSignature> = <template>
   <Search
     @className={{concat "cds--search--fluid " @className}}
-    @autoComplete={{@autoComplete}}
     @closeButtonLabelText={{@closeButtonLabelText}}
     @defaultValue={{@defaultValue}}
     @disabled={{@disabled}}
@@ -44,8 +40,6 @@ const FluidSearch: TOC<FluidSearchSignature> = <template>
     @labelText={{@labelText}}
     @onChange={{@onChange}}
     @onClear={{@onClear}}
-    @placeholder={{@placeholder}}
-    @type={{@type}}
     @value={{@value}}
     ...attributes
   />

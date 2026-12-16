@@ -9,7 +9,12 @@ import TextAreaSkeleton from './text-area-skeleton.gts';
 
 import type { TextAreaSignature } from './text-area.gts';
 
-type Args = TextAreaSignature['Args'];
+type Args = TextAreaSignature['Args'] & {
+  /** Story-only: the `<textarea>`'s `placeholder` attribute. */
+  placeholder?: string;
+  /** Story-only: the `<textarea>`'s `rows` attribute. */
+  rows?: number;
+};
 
 const disabledContrast = {
   a11y: {
@@ -21,9 +26,7 @@ const disabledContrast = {
   },
 };
 
-// No `render`: TextArea takes no blocks, so every arg is passed straight
-// through as a named argument.
-const meta = preview.meta({
+const meta = preview.type<{ args: Args }>().meta({
   title: 'Components/TextArea',
   component: TextArea,
   subcomponents: { TextAreaSkeleton },
@@ -46,6 +49,33 @@ const meta = preview.meta({
     maxCount: 500,
     onChange: fn(),
   },
+  render: (args: Args) => <template>
+    <TextArea
+      @id={{args.id}}
+      @className={{args.className}}
+      @labelText={{args.labelText}}
+      @hideLabel={{args.hideLabel}}
+      @helperText={{args.helperText}}
+      @value={{args.value}}
+      @defaultValue={{args.defaultValue}}
+      @cols={{args.cols}}
+      @disabled={{args.disabled}}
+      @readOnly={{args.readOnly}}
+      @invalid={{args.invalid}}
+      @invalidText={{args.invalidText}}
+      @warn={{args.warn}}
+      @warnText={{args.warnText}}
+      @enableCounter={{args.enableCounter}}
+      @maxCount={{args.maxCount}}
+      @counterMode={{args.counterMode}}
+      @light={{args.light}}
+      @translateWithId={{args.translateWithId}}
+      @onChange={{args.onChange}}
+      @onKeyDown={{args.onKeyDown}}
+      placeholder={{args.placeholder}}
+      rows={{args.rows}}
+    />
+  </template>,
 });
 
 export const Default = meta.story({
@@ -126,7 +156,7 @@ export const Controlled = meta.story({
       <TextArea
         @labelText={{args.labelText}}
         @helperText={{args.helperText}}
-        @rows={{args.rows}}
+        rows={{args.rows}}
         @value={{state.value}}
         @onChange={{onChange}}
       />

@@ -12,14 +12,17 @@ import ToggletipLabel from './toggletip/toggletip-label.gts';
 import type { FluidTextInputSignature } from './fluid-text-input.gts';
 import '#storybook/styles/fluid-text-input.css';
 
-type Args = FluidTextInputSignature['Args'];
+type Args = FluidTextInputSignature['Args'] & {
+  /** Story-only: the `<input>`'s `placeholder` attribute. */
+  placeholder?: string;
+};
 
 // Carbon React parity gaps (Components/Fluid Components/FluidTextInput):
 // - `DefaultWithToggletip`: the `labelText` block renders inside the
 //   `<label>`, so the toggletip ends up in the label (React keeps it next
 //   to the label, since interactive content is invalid in labels).
 
-const meta = preview.meta({
+const meta = preview.type<{ args: Args }>().meta({
   title: 'Components/Fluid Components/FluidTextInput',
   component: FluidTextInput,
   parameters: {
@@ -66,7 +69,7 @@ Default.test(
 export const DefaultWithToggletip = meta.story({
   render: (args: Args) => <template>
     <FluidTextInput
-      @placeholder={{args.placeholder}}
+      placeholder={{args.placeholder}}
       @onChange={{args.onChange}}
     >
       <:labelText>

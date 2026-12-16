@@ -10,6 +10,8 @@ import type { DatePickerInputSignature } from './date-picker-input.gts';
 import '#storybook/styles/date-picker-input.css';
 
 type Args = DatePickerInputSignature['Args'] & {
+  /** Story-only: the `<input>`'s `placeholder` attribute. */
+  placeholder?: string;
   /** Story-only: called on click, through `{{on "click"}}`. */
   onClick: () => void;
 };
@@ -70,9 +72,7 @@ const meta = preview.type<{ args: Args }>().meta({
         @id={{args.id}}
         @labelText={{args.labelText}}
         @hideLabel={{args.hideLabel}}
-        @placeholder={{args.placeholder}}
-        @pattern={{args.pattern}}
-        @type={{args.type}}
+        placeholder={{args.placeholder}}
         @size={{args.size}}
         @disabled={{args.disabled}}
         @invalid={{args.invalid}}

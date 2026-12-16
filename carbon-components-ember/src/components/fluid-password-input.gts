@@ -21,7 +21,6 @@ export interface FluidPasswordInputSignature {
     | 'labelText'
     | 'onChange'
     | 'onTogglePasswordVisibility'
-    | 'placeholder'
     | 'readOnly'
     | 'showPasswordLabel'
     | 'value'
@@ -53,7 +52,6 @@ const FluidPasswordInput: TOC<FluidPasswordInputSignature> = <template>
       labelText=@labelText
       onChange=@onChange
       onTogglePasswordVisibility=@onTogglePasswordVisibility
-      placeholder=@placeholder
       readOnly=@readOnly
       showPasswordLabel=@showPasswordLabel
       value=@value

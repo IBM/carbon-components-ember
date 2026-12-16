@@ -40,7 +40,8 @@
     "missing": {
       "downshiftProps": "It isn't built on downshift, so there's nothing to pass them to.",
       "inputProps": "Attributes on the component go to the input, through ...attributes.",
-      "itemToElement": "The default block renders each item."
+      "itemToElement": "The default block renders each item.",
+      "placeholder": "An attribute: it reaches the <input> through ...attributes."
     },
     "extra": {
       "isFluid": "Stands in for Carbon React's FormContext, through which its Fluid components turn on the fluid style. Marked @internal."
@@ -58,7 +59,10 @@
   },
   "DatePickerInput": {
     "missing": {
-      "onClick": "{{on \"click\"}} on the component reaches the <input>, through ...attributes, where Carbon React puts its onClick."
+      "onClick": "{{on \"click\"}} on the component reaches the <input>, through ...attributes, where Carbon React puts its onClick.",
+      "pattern": "An attribute: it reaches the <input> through ...attributes, after the component's default, so a caller's wins.",
+      "placeholder": "An attribute: it reaches the <input> through ...attributes.",
+      "type": "An attribute: it reaches the <input> through ...attributes, after the component's default, so a caller's wins."
     },
     "extra": {
       "isFluid": "Stands in for Carbon React's FormContext, through which its FluidDatePicker turns on the fluid style. Marked @internal."
@@ -92,7 +96,8 @@
       "downshiftProps": "It isn't built on downshift, so there's nothing to pass them to.",
       "inputProps": "Attributes on the component go to the input, through ...attributes.",
       "itemToElement": "The default block renders each item.",
-      "label": "Carbon React's FluidComboBox declares it, but its ComboBox never reads it; it would only reach the input as an attribute."
+      "label": "Carbon React's FluidComboBox declares it, but its ComboBox never reads it; it would only reach the input as an attribute.",
+      "placeholder": "An attribute: it reaches the <input> through ...attributes."
     }
   },
   "FluidDropdown": {
@@ -113,7 +118,8 @@
   },
   "FluidPasswordInput": {
     "missing": {
-      "isPassword": "Has no effect on Carbon React's FluidPasswordInput, which passes it to a PasswordInput that ignores it. It's FluidTextInput's switch to this component, and FluidTextInput takes it."
+      "isPassword": "Has no effect on Carbon React's FluidPasswordInput, which passes it to a PasswordInput that ignores it. It's FluidTextInput's switch to this component, and FluidTextInput takes it.",
+      "placeholder": "An attribute: it reaches the <input> through ...attributes."
     }
   },
   "FluidDatePicker": {
@@ -136,7 +142,33 @@
   },
   "FluidDatePickerInput": {
     "missing": {
-      "onClick": "{{on \"click\"}} on the component reaches the <input>, through ...attributes, where Carbon React puts its onClick."
+      "onClick": "{{on \"click\"}} on the component reaches the <input>, through ...attributes, where Carbon React puts its onClick.",
+      "pattern": "An attribute: it reaches the <input> through ...attributes, after the component's default, so a caller's wins.",
+      "placeholder": "An attribute: it reaches the <input> through ...attributes.",
+      "type": "An attribute: it reaches the <input> through ...attributes, after the component's default, so a caller's wins."
+    }
+  },
+  "FluidSearch": {
+    "missing": {
+      "autoComplete": "An attribute: it reaches the <input> through ...attributes, after the component's default, so a caller's wins.",
+      "placeholder": "An attribute: it reaches the <input> through ...attributes, after the component's default, so a caller's wins.",
+      "type": "An attribute: it reaches the <input> through ...attributes, after the component's default, so a caller's wins."
+    }
+  },
+  "FluidTextArea": {
+    "missing": {
+      "placeholder": "An attribute: it reaches the <textarea> through ...attributes.",
+      "rows": "An attribute: it reaches the <textarea> through ...attributes, after the component's default, so a caller's wins."
+    }
+  },
+  "FluidTextInput": {
+    "missing": {
+      "placeholder": "An attribute: it reaches the <input> through ...attributes."
+    }
+  },
+  "FluidTimePicker": {
+    "missing": {
+      "placeholder": "An attribute: it reaches the <input> through ...attributes."
     }
   },
   "InlineNotification": {
@@ -203,8 +235,18 @@
     }
   },
   "PasswordInput": {
+    "missing": {
+      "placeholder": "An attribute: it reaches the <input> through ...attributes."
+    },
     "extra": {
       "isFluid": "Stands in for Carbon React's FormContext, through which its FluidTextInput turns on the fluid style. Marked @internal."
+    }
+  },
+  "Search": {
+    "missing": {
+      "autoComplete": "An attribute: it reaches the <input> through ...attributes, after the component's default, so a caller's wins.",
+      "placeholder": "An attribute: it reaches the <input> through ...attributes, after the component's default, so a caller's wins.",
+      "type": "An attribute: it reaches the <input> through ...attributes, after the component's default, so a caller's wins."
     }
   },
   "Select": {
@@ -263,13 +305,29 @@
     }
   },
   "TextArea": {
+    "missing": {
+      "placeholder": "An attribute: it reaches the <textarea> through ...attributes.",
+      "rows": "An attribute: it reaches the <textarea> through ...attributes, after the component's default, so a caller's wins."
+    },
     "extra": {
       "isFluid": "Stands in for Carbon React's FormContext, through which its FluidTextArea turns on the fluid style. Marked @internal."
     }
   },
   "TextInput": {
+    "missing": {
+      "placeholder": "An attribute: it reaches the <input> through ...attributes.",
+      "type": "An attribute: it reaches the <input> through ...attributes, after the component's default, so a caller's wins."
+    },
     "extra": {
       "isFluid": "Stands in for Carbon React's FormContext, through which its FluidTextInput turns on the fluid style. Marked @internal."
+    }
+  },
+  "TimePicker": {
+    "missing": {
+      "maxLength": "An attribute: it reaches the <input> through ...attributes, after the component's default, so a caller's wins.",
+      "pattern": "An attribute: it reaches the <input> through ...attributes, after the component's default, so a caller's wins.",
+      "placeholder": "An attribute: it reaches the <input> through ...attributes, after the component's default, so a caller's wins.",
+      "type": "An attribute: it reaches the <input> through ...attributes, after the component's default, so a caller's wins."
     }
   },
   "Tile": {
@@ -477,6 +535,13 @@
     },
     "values": {
       "direction": "Carbon React's OverflowMenu only supports top and bottom: its default menuOffset throws for left and right, which its type allows."
+    }
+  },
+  "TableToolbarSearch": {
+    "missing": {
+      "autoComplete": "An attribute: it reaches the <input> through ...attributes, after the component's default, so a caller's wins.",
+      "placeholder": "An attribute: it reaches the <input> through ...attributes, after the component's default, so a caller's wins.",
+      "type": "An attribute: it reaches the <input> through ...attributes, after the component's default, so a caller's wins."
     }
   },
   "ComposedModal": {

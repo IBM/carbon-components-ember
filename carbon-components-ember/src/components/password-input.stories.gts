@@ -8,13 +8,16 @@ import PasswordInput from './password-input.gts';
 import type { PasswordInputSignature } from './password-input.gts';
 import '#storybook/styles/password-input.css';
 
-type Args = PasswordInputSignature['Args'];
+type Args = PasswordInputSignature['Args'] & {
+  /** Story-only: the `<input>`'s `placeholder` attribute. */
+  placeholder?: string;
+};
 
 // Carbon React parity: Components/PasswordInput only has a `Default`
 // story, mirrored here. Gaps: no `decorator`/`slug` or
 // `onTogglePasswordVisibility` that can cancel the toggle.
 
-const meta = preview.meta({
+const meta = preview.type<{ args: Args }>().meta({
   title: 'Components/PasswordInput',
   component: PasswordInput,
   parameters: {
@@ -55,6 +58,33 @@ const meta = preview.meta({
       </div>
     </template>,
   ],
+  render: (args: Args) => <template>
+    <PasswordInput
+      @id={{args.id}}
+      @labelText={{args.labelText}}
+      @hideLabel={{args.hideLabel}}
+      @helperText={{args.helperText}}
+      @value={{args.value}}
+      @defaultValue={{args.defaultValue}}
+      @type={{args.type}}
+      @size={{args.size}}
+      @disabled={{args.disabled}}
+      @readOnly={{args.readOnly}}
+      @invalid={{args.invalid}}
+      @invalidText={{args.invalidText}}
+      @warn={{args.warn}}
+      @warnText={{args.warnText}}
+      @inline={{args.inline}}
+      @light={{args.light}}
+      @hidePasswordLabel={{args.hidePasswordLabel}}
+      @showPasswordLabel={{args.showPasswordLabel}}
+      @tooltipPosition={{args.tooltipPosition}}
+      @tooltipAlignment={{args.tooltipAlignment}}
+      @onChange={{args.onChange}}
+      @onTogglePasswordVisibility={{args.onTogglePasswordVisibility}}
+      placeholder={{args.placeholder}}
+    />
+  </template>,
 });
 
 export const Default = meta.story();

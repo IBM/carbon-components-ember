@@ -115,7 +115,7 @@ export const Default = meta.story({
             <FluidSearch
               @id="search-members"
               @labelText="Search members"
-              @placeholder="e.g. Jane Smith"
+              placeholder="e.g. Jane Smith"
               @disabled={{args.disabled}}
             />
             <div class="fluid-form-story__row">
@@ -123,7 +123,7 @@ export const Default = meta.story({
                 <FluidTextInput
                   @id="project-name"
                   @labelText="Project name"
-                  @placeholder="e.g. Carbon Design System"
+                  placeholder="e.g. Carbon Design System"
                   @disabled={{args.disabled}}
                   @readOnly={{args.readOnly}}
                   @invalid={{args.invalid}}
@@ -136,7 +136,7 @@ export const Default = meta.story({
                 <FluidTextInput
                   @id="project-id"
                   @labelText="Project ID"
-                  @placeholder="e.g. carbon-design-system"
+                  placeholder="e.g. carbon-design-system"
                   @disabled={{args.disabled}}
                   @readOnly={{args.readOnly}}
                   @invalid={{args.invalid}}
@@ -169,7 +169,7 @@ export const Default = meta.story({
                   @items={{items}}
                   @itemToString={{itemToString}}
                   @titleText="Project lead"
-                  @placeholder="Search members..."
+                  placeholder="Search members..."
                   @disabled={{args.disabled}}
                   @readOnly={{args.readOnly}}
                   @invalid={{args.invalid}}
@@ -202,7 +202,7 @@ export const Default = meta.story({
                 >
                   <Input
                     @id="start-date"
-                    @placeholder="mm/dd/yyyy"
+                    placeholder="mm/dd/yyyy"
                     @labelText="Start date"
                     @disabled={{args.disabled}}
                     @readOnly={{args.readOnly}}
@@ -213,7 +213,7 @@ export const Default = meta.story({
                   />
                   <Input
                     @id="end-date"
-                    @placeholder="mm/dd/yyyy"
+                    placeholder="mm/dd/yyyy"
                     @labelText="End date"
                     @disabled={{args.disabled}}
                     @readOnly={{args.readOnly}}
@@ -232,7 +232,7 @@ export const Default = meta.story({
                 >
                   <Input
                     @id="deadline"
-                    @placeholder="mm/dd/yyyy"
+                    placeholder="mm/dd/yyyy"
                     @labelText="Deadline"
                     @disabled={{args.disabled}}
                     @readOnly={{args.readOnly}}
@@ -359,8 +359,8 @@ export const Default = meta.story({
             <FluidTextArea
               @id="project-description"
               @labelText="Description"
-              @placeholder="What is this project about?"
-              @rows={{4}}
+              placeholder="What is this project about?"
+              rows={{4}}
               @disabled={{args.disabled}}
               @readOnly={{args.readOnly}}
               @invalid={{args.invalid}}
@@ -371,7 +371,7 @@ export const Default = meta.story({
             <FluidTextInput
               @id="repo-url"
               @labelText="Repository URL"
-              @placeholder="https://github.com/org/repo"
+              placeholder="https://github.com/org/repo"
               @disabled={{args.disabled}}
               @readOnly={{args.readOnly}}
               @invalid={{args.invalid}}

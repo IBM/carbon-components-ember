@@ -78,7 +78,7 @@ const ROW =
 const DomainForm: TOC<{ Args: { spaced?: boolean } }> = <template>
   <TextInput
     @labelText="Domain name"
-    @placeholder="e.g. github.com"
+    placeholder="e.g. github.com"
     class="composed-modal-story__field"
     data-modal-primary-focus
   />
