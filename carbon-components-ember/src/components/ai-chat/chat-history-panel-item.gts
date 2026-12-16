@@ -17,6 +17,8 @@ import './chat-history.scss';
 export type ChatHistoryItemAction = {
   text: string;
   icon?: IconComponent;
+  /** Renders the option disabled in the overflow menu. */
+  disabled?: boolean;
   /** Renders as a destructive option in the overflow menu. */
   delete?: boolean;
   /** Renders a divider above this item in the overflow menu. */
@@ -217,6 +219,7 @@ export default class ChatHistoryPanelItem extends Component<ChatHistoryPanelItem
           >
             {{#each @actions as |menuAction|}}
               <Item
+                @disabled={{menuAction.disabled}}
                 @isDelete={{menuAction.delete}}
                 @hasDivider={{menuAction.divider}}
                 {{on "click" (fn this.handleMenuAction menuAction.text)}}
