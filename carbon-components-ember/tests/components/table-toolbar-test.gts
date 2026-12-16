@@ -47,6 +47,22 @@ module('Integration | Component | TableToolbar', (hooks) => {
       .hasClass('cds--toolbar-action');
   });
 
+  test("the menu passes IconButton's @badgeCount on to its trigger", async function (assert) {
+    await render(
+      <template>
+        <TableToolbar as |Content|>
+          <Content as |_Search Menu|>
+            <Menu @badgeCount={{4}} @size="lg" as |Action|>
+              <Action>Refresh</Action>
+            </Menu>
+          </Content>
+        </TableToolbar>
+      </template>,
+    );
+
+    assert.dom('button.cds--toolbar-action .cds--badge-indicator').hasText('4');
+  });
+
   test('a part takes its own size over the toolbar', async function (assert) {
     await render(
       <template>
@@ -338,5 +354,20 @@ module('Integration | Component | TableToolbar', (hooks) => {
 
     assert.dom('.cds--action-list > button.cds--btn--primary').hasText('Add');
     assert.dom('.cds--action-list svg.cds--btn__icon').exists();
+  });
+
+  test('an icon-only batch action takes a badge', async function (assert) {
+    await render(
+      <template>
+        <TableActionList><TableBatchAction
+            @hasIconOnly={{true}}
+            @kind="ghost"
+            @size="lg"
+            @badgeCount={{4}}
+          >Add</TableBatchAction></TableActionList>
+      </template>,
+    );
+
+    assert.dom('.cds--action-list button .cds--badge-indicator').hasText('4');
   });
 });

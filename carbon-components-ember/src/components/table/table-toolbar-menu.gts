@@ -54,7 +54,9 @@ export default class TableToolbarMenu extends Component<TableToolbarMenuSignatur
       @align={{@align}}
       @ariaLabel={{@ariaLabel}}
       @autoAlign={{@autoAlign}}
+      @badgeCount={{@badgeCount}}
       @closeOnActivation={{@closeOnActivation}}
+      @dangerDescription={{@dangerDescription}}
       @defaultOpen={{@defaultOpen}}
       @direction={{@direction}}
       @disabled={{@disabled}}
@@ -64,6 +66,7 @@ export default class TableToolbarMenu extends Component<TableToolbarMenuSignatur
       @highContrast={{@highContrast}}
       @iconClass={{@iconClass}}
       @iconDescription={{this.iconDescription}}
+      @isSelected={{@isSelected}}
       @leaveDelayMs={{@leaveDelayMs}}
       @menuOffset={{@menuOffset}}
       @menuOffsetFlip={{@menuOffsetFlip}}

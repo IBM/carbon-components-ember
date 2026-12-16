@@ -5,6 +5,8 @@ import { concat } from '@ember/helper';
 import type { TOC } from '@ember/component/template-only';
 import type { RenderingTestContext } from '@ember/test-helpers/setup-rendering-context';
 import Button from '#src/components/button.gts';
+import IconButton from '#src/components/icon-button.gts';
+import PaginationNav from '#src/components/pagination-nav.gts';
 import Add from '#src/components/icons/add.ts';
 import Tag from '#src/components/tag.gts';
 import DismissibleTag from '#src/components/dismissible-tag.gts';
@@ -59,6 +61,7 @@ import type { FluidPasswordInputSignature } from '#src/components/fluid-password
 import type { FluidTimePickerSignature } from '#src/components/fluid-time-picker.gts';
 import Modal from '#src/components/modal.gts';
 import ComposedModal from '#src/components/composed-modal.gts';
+import Dialog from '#src/components/dialog.gts';
 import type { ModalSecondaryButton } from '#src/components/modal.gts';
 import type { ModalSignature } from '#src/components/modal.gts';
 import OverflowMenu from '#src/components/overflow-menu.gts';
@@ -103,6 +106,7 @@ import FormLabel from '#src/components/form-label.gts';
 import Stack from '#src/components/stack.gts';
 import ButtonSet from '#src/components/button-set.gts';
 import MenuButton from '#src/components/menu-button.gts';
+import ComboButton from '#src/components/combo-button.gts';
 import Layer from '#src/components/layer.gts';
 import Theme from '#src/components/theme.gts';
 import Text from '#src/components/text.gts';
@@ -138,7 +142,10 @@ import TableSelectAll from '#src/components/table/table-select-all.gts';
 import TableSelectRow from '#src/components/table/table-select-row.gts';
 import Tabs from '#src/components/tabs.gts';
 import TabContent from '#src/components/tab-content.gts';
-import { normalizeElement } from '../../../dom-parity/lib/normalize-dom.mjs';
+import {
+  liftTooltipAttributes,
+  normalizeElement,
+} from '../../../dom-parity/lib/normalize-dom.mjs';
 import type { NormalizedNode } from '../../../dom-parity/lib/normalize-dom.mjs';
 import {
   diffNormalized,
@@ -146,6 +153,8 @@ import {
 } from '../../../dom-parity/lib/diff-normalized.mjs';
 import knownDifferences from '../../../dom-parity/known-differences.json';
 import buttonFixture from '../../../dom-parity/fixtures/Button.json';
+import iconButtonFixture from '../../../dom-parity/fixtures/IconButton.json';
+import paginationNavFixture from '../../../dom-parity/fixtures/PaginationNav.json';
 import tagFixture from '../../../dom-parity/fixtures/Tag.json';
 import dismissibleTagFixture from '../../../dom-parity/fixtures/DismissibleTag.json';
 import operationalTagFixture from '../../../dom-parity/fixtures/OperationalTag.json';
@@ -193,6 +202,7 @@ import selectFixture from '../../../dom-parity/fixtures/Select.json';
 import paginationFixture from '../../../dom-parity/fixtures/Pagination.json';
 import modalFixture from '../../../dom-parity/fixtures/Modal.json';
 import composedModalFixture from '../../../dom-parity/fixtures/ComposedModal.json';
+import dialogFixture from '../../../dom-parity/fixtures/Dialog.json';
 import overflowMenuFixture from '../../../dom-parity/fixtures/OverflowMenu.json';
 import textAreaFixture from '../../../dom-parity/fixtures/TextArea.json';
 import passwordInputFixture from '../../../dom-parity/fixtures/PasswordInput.json';
@@ -230,6 +240,7 @@ import formLabelFixture from '../../../dom-parity/fixtures/FormLabel.json';
 import stackFixture from '../../../dom-parity/fixtures/Stack.json';
 import buttonSetFixture from '../../../dom-parity/fixtures/ButtonSet.json';
 import menuButtonFixture from '../../../dom-parity/fixtures/MenuButton.json';
+import comboButtonFixture from '../../../dom-parity/fixtures/ComboButton.json';
 import layerFixture from '../../../dom-parity/fixtures/Layer.json';
 import themeFixture from '../../../dom-parity/fixtures/Theme.json';
 import textFixture from '../../../dom-parity/fixtures/Text.json';
@@ -327,7 +338,9 @@ function assertDomParity(
     return;
   }
 
-  const emberTree = normalizeElement(rootElement, scope ?? rootElement);
+  const emberTree = liftTooltipAttributes(
+    normalizeElement(rootElement, scope ?? rootElement),
+  );
   const differences = diffNormalized(
     variantFixture.dom as NormalizedNode | null,
     emberTree,
@@ -606,6 +619,23 @@ module('DOM parity | Carbon React', function (hooks) {
       );
     });
 
+    test('danger-primary-description', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <Button
+            @kind="danger--primary"
+            @dangerDescription="Deletes the project"
+          >Button</Button>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        buttonFixture,
+        'danger-primary-description',
+        this.element.firstElementChild,
+      );
+    });
+
     test('expressive', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
@@ -763,6 +793,27 @@ module('DOM parity | Carbon React', function (hooks) {
       );
     });
 
+    test('icon-only-badge', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <Button
+            @hasIconOnly={{true}}
+            @renderIcon={{Add}}
+            @iconDescription="Add"
+            @kind="ghost"
+            @size="lg"
+            @badgeCount={{4}}
+          >Button</Button>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        buttonFixture,
+        'icon-only-badge',
+        this.element.firstElementChild,
+      );
+    });
+
     test('every fixture variant is covered', function (assert) {
       assertFullCoverage(assert, buttonFixture, [
         'primary-lg',
@@ -781,6 +832,7 @@ module('DOM parity | Carbon React', function (hooks) {
         'danger-tertiary',
         'danger-ghost',
         'danger-description',
+        'danger-primary-description',
         'expressive',
         'href',
         'href-disabled',
@@ -788,8 +840,389 @@ module('DOM parity | Carbon React', function (hooks) {
         'with-icon',
         'icon-only',
         'icon-only-selected',
+        'icon-only-badge',
         'icon-only-v12-release',
         'icon-only-floating-styles',
+      ]);
+    });
+  });
+
+  module('PaginationNav', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(<template><PaginationNav @totalItems={{25}} /></template>);
+      assertDomParity(
+        assert,
+        paginationNavFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('page-12', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template><PaginationNav @totalItems={{25}} @page={{12}} /></template>,
+      );
+      assertDomParity(
+        assert,
+        paginationNavFixture,
+        'page-12',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('last-page', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template><PaginationNav @totalItems={{25}} @page={{24}} /></template>,
+      );
+      assertDomParity(
+        assert,
+        paginationNavFixture,
+        'last-page',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('few-items', async function (this: RenderingTestContext, assert) {
+      await render(<template><PaginationNav @totalItems={{4}} /></template>);
+      assertDomParity(
+        assert,
+        paginationNavFixture,
+        'few-items',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('items-shown-4', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PaginationNav @totalItems={{10}} @itemsShown={{4}} />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        paginationNavFixture,
+        'items-shown-4',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('size-sm', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PaginationNav @totalItems={{25}} @size="sm" @itemsShown={{6}} />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        paginationNavFixture,
+        'size-sm',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('size-md', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template><PaginationNav @totalItems={{25}} @size="md" /></template>,
+      );
+      assertDomParity(
+        assert,
+        paginationNavFixture,
+        'size-md',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('disable-overflow', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PaginationNav
+            @totalItems={{25}}
+            @page={{12}}
+            @disableOverflow={{true}}
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        paginationNavFixture,
+        'disable-overflow',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('loop', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PaginationNav @totalItems={{10}} @loop={{true}} />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        paginationNavFixture,
+        'loop',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('tooltip-alignment', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PaginationNav
+            @totalItems={{10}}
+            @tooltipAlignment="end"
+            @tooltipPosition="right"
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        paginationNavFixture,
+        'tooltip-alignment',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, paginationNavFixture, [
+        'default',
+        'page-12',
+        'last-page',
+        'few-items',
+        'items-shown-4',
+        'size-sm',
+        'size-md',
+        'disable-overflow',
+        'loop',
+        'tooltip-alignment',
+      ]);
+    });
+  });
+
+  module('IconButton', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <IconButton @label="Add"><Add /></IconButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        iconButtonFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('ghost-selected', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <IconButton @label="Add" @kind="ghost" @isSelected={{true}}><Add
+            /></IconButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        iconButtonFixture,
+        'ghost-selected',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('size-sm', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <IconButton @label="Add" @size="sm"><Add /></IconButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        iconButtonFixture,
+        'size-sm',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('disabled', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <IconButton @label="Add" @disabled={{true}}><Add /></IconButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        iconButtonFixture,
+        'disabled',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('align-bottom', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <IconButton @label="Add" @align="bottom"><Add /></IconButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        iconButtonFixture,
+        'align-bottom',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('wrapper-classes', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <IconButton @label="Add" @wrapperClasses="custom-wrapper"><Add
+            /></IconButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        iconButtonFixture,
+        'wrapper-classes',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('default-open', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <IconButton @label="Add" @defaultOpen={{true}}><Add /></IconButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        iconButtonFixture,
+        'default-open',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('danger-description', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <IconButton
+            @label="Add"
+            @kind="danger--primary"
+            @dangerDescription="Deletes the item"
+          ><Add /></IconButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        iconButtonFixture,
+        'danger-description',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('href', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <IconButton @label="Add" @href="#docs"><Add /></IconButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        iconButtonFixture,
+        'href',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('badge', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <IconButton
+            @label="Add"
+            @kind="ghost"
+            @size="lg"
+            @badgeCount={{4}}
+          ><Add /></IconButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        iconButtonFixture,
+        'badge',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('badge-truncated', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <IconButton
+            @label="Add"
+            @kind="ghost"
+            @size="lg"
+            @badgeCount={{1000}}
+          ><Add /></IconButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        iconButtonFixture,
+        'badge-truncated',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('badge-dot', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <IconButton
+            @label="Add"
+            @kind="ghost"
+            @size="lg"
+            @badgeCount={{0}}
+          ><Add /></IconButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        iconButtonFixture,
+        'badge-dot',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('href-badge', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <IconButton
+            @label="Add"
+            @href="#docs"
+            @kind="ghost"
+            @size="lg"
+            @badgeCount={{4}}
+          ><Add /></IconButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        iconButtonFixture,
+        'href-badge',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, iconButtonFixture, [
+        'default',
+        'ghost-selected',
+        'size-sm',
+        'disabled',
+        'align-bottom',
+        'wrapper-classes',
+        'default-open',
+        'danger-description',
+        'href',
+        'badge',
+        'badge-truncated',
+        'badge-dot',
+        'href-badge',
       ]);
     });
   });
@@ -4294,6 +4727,158 @@ module('DOM parity | Carbon React', function (hooks) {
     });
   });
 
+  module('Dialog', function () {
+    // The props dom-parity/lib/components.mjs renders each variant with: the
+    // dialog's, and its parts'. A `header` or `footer` of `null` leaves it out.
+    type Variant = {
+      open?: boolean;
+      modal?: boolean;
+      role?: 'alertdialog';
+      ariaLabel?: string;
+      ariaLabelledby?: string;
+      ariaDescribedby?: string;
+      className?: string;
+      header?: {
+        subtitle?: null;
+        subtitleId?: string;
+        titleId?: string;
+      } | null;
+      body?: { hasScrollingContent?: boolean; className?: string };
+      footer?: {
+        custom?: boolean;
+        danger?: boolean;
+        dangerDescription?: string;
+        loadingStatus?: 'active' | 'finished' | 'error';
+        loadingDescription?: string;
+        loadingIconDescription?: string;
+        primaryButtonDisabled?: boolean;
+        primaryButtonText?: string;
+        secondaryButtonText?: string;
+        secondaryButtons?: { buttonText: string; onClick: () => void }[];
+      } | null;
+    };
+    const variants: Record<string, Variant> = {
+      closed: { open: false },
+      'non-modal': {},
+      modal: { modal: true },
+      alertdialog: { role: 'alertdialog' },
+      'aria-label': { ariaLabel: 'Settings' },
+      'aria-labelledby': { ariaLabelledby: 'external-heading' },
+      'aria-describedby': { ariaDescribedby: 'external-text' },
+      'class-name': { className: 'custom-class' },
+      'title-only': { header: { subtitle: null } },
+      'custom-ids': {
+        header: { subtitleId: 'custom-subtitle', titleId: 'custom-title' },
+      },
+      'no-header': { header: null },
+      scrolling: { body: { hasScrollingContent: true } },
+      'scrolling-with-aria-label': {
+        ariaLabel: 'Settings',
+        body: { hasScrollingContent: true, className: 'custom-body' },
+      },
+      passive: { footer: null },
+      'footer-text': {
+        footer: { primaryButtonText: 'Add', secondaryButtonText: 'Back' },
+      },
+      'footer-no-secondary': { footer: { secondaryButtonText: '' } },
+      'footer-secondary-buttons': {
+        footer: {
+          secondaryButtons: [
+            { buttonText: 'Keep both', onClick: noop },
+            { buttonText: 'Cancel', onClick: noop },
+          ],
+        },
+      },
+      'footer-primary-disabled': { footer: { primaryButtonDisabled: true } },
+      'footer-danger': {
+        footer: { danger: true, primaryButtonText: 'Delete' },
+      },
+      'footer-danger-description': {
+        footer: {
+          danger: true,
+          primaryButtonText: 'Delete',
+          dangerDescription: 'Deletes the domain',
+        },
+      },
+      'footer-loading-active': {
+        footer: {
+          loadingStatus: 'active',
+          loadingDescription: 'Saving',
+          loadingIconDescription: 'Saving icon',
+        },
+      },
+      'footer-loading-finished': {
+        footer: { loadingStatus: 'finished', loadingDescription: 'Saved' },
+      },
+      'footer-loading-error': {
+        footer: { loadingStatus: 'error', loadingDescription: 'Failed' },
+      },
+      'footer-custom': { footer: { custom: true } },
+    };
+
+    for (const [variant, props] of Object.entries(variants)) {
+      test(variant, async function (this: RenderingTestContext, assert) {
+        const open = props.open ?? true;
+        await render(
+          <template>
+            <Dialog
+              @open={{open}}
+              @modal={{props.modal}}
+              role={{props.role}}
+              aria-label={{props.ariaLabel}}
+              aria-labelledby={{props.ariaLabelledby}}
+              aria-describedby={{props.ariaDescribedby}}
+              class={{props.className}}
+              as |D|
+            >
+              {{#unless (eq props.header null)}}
+                <D.Header>
+                  {{#unless (eq props.header.subtitle null)}}
+                    <D.Subtitle @id={{props.header.subtitleId}}>Configure dialog
+                      settings</D.Subtitle>
+                  {{/unless}}
+                  <D.Title @id={{props.header.titleId}}>Add a custom domain</D.Title>
+                  <D.Controls><D.CloseButton /></D.Controls>
+                </D.Header>
+              {{/unless}}
+              <D.Body
+                @hasScrollingContent={{props.body.hasScrollingContent}}
+                class={{props.body.className}}
+              ><p>Content</p></D.Body>
+              {{#unless (eq props.footer null)}}
+                {{#if props.footer.custom}}
+                  <D.Footer><button type="button">Custom action</button></D.Footer>
+                {{else}}
+                  <D.Footer
+                    @danger={{props.footer.danger}}
+                    @dangerDescription={{props.footer.dangerDescription}}
+                    @loadingStatus={{props.footer.loadingStatus}}
+                    @loadingDescription={{props.footer.loadingDescription}}
+                    @loadingIconDescription={{props.footer.loadingIconDescription}}
+                    @primaryButtonDisabled={{props.footer.primaryButtonDisabled}}
+                    @primaryButtonText={{props.footer.primaryButtonText}}
+                    @secondaryButtonText={{props.footer.secondaryButtonText}}
+                    @secondaryButtons={{props.footer.secondaryButtons}}
+                  />
+                {{/if}}
+              {{/unless}}
+            </Dialog>
+          </template>,
+        );
+        assertDomParity(
+          assert,
+          dialogFixture,
+          variant,
+          this.element.firstElementChild,
+        );
+      });
+    }
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, dialogFixture, Object.keys(variants));
+    });
+  });
+
   module('OverflowMenu', function () {
     // The props dom-parity/lib/components.mjs renders each variant with;
     // `trigger` variants compare the button and `menu` ones the open menu,
@@ -6749,6 +7334,125 @@ module('DOM parity | Carbon React', function (hooks) {
 
     test('every fixture variant is covered', function (assert) {
       assertFullCoverage(assert, formLabelFixture, ['default', 'with-id']);
+    });
+  });
+
+  module('ComboButton', function () {
+    const moreActions = () => 'More actions';
+
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <ComboButton @label="Primary action" as |MenuItem|>
+            <MenuItem @label="Second action" />
+          </ComboButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        comboButtonFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('size-sm', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <ComboButton @label="Primary action" @size="sm" as |MenuItem|>
+            <MenuItem @label="Second action" />
+          </ComboButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        comboButtonFixture,
+        'size-sm',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('size-md', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <ComboButton @label="Primary action" @size="md" as |MenuItem|>
+            <MenuItem @label="Second action" />
+          </ComboButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        comboButtonFixture,
+        'size-md',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('disabled', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <ComboButton @label="Primary action" @disabled={{true}} as |MenuItem|>
+            <MenuItem @label="Second action" />
+          </ComboButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        comboButtonFixture,
+        'disabled',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('tooltip-alignment', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <ComboButton
+            @label="Primary action"
+            @tooltipAlignment="bottom"
+            as |MenuItem|
+          >
+            <MenuItem @label="Second action" />
+          </ComboButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        comboButtonFixture,
+        'tooltip-alignment',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('translate-with-id', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <ComboButton
+            @label="Primary action"
+            @translateWithId={{moreActions}}
+            as |MenuItem|
+          >
+            <MenuItem @label="Second action" />
+          </ComboButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        comboButtonFixture,
+        'translate-with-id',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, comboButtonFixture, [
+        'default',
+        'size-sm',
+        'size-md',
+        'disabled',
+        'tooltip-alignment',
+        'translate-with-id',
+      ]);
     });
   });
 

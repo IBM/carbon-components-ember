@@ -84,6 +84,11 @@ recorded per component.
    value, like `cds--btn--lg`, only needs one entry per distinct value, not
    one per variant that happens to use that value).
 
+One deliberate difference is handled in the test instead, as it's in every
+component with a tooltip: `liftTooltipAttributes` (`lib/normalize-dom.mjs`)
+moves the `id`, `role` and `aria-hidden` our Tooltip keeps on its content
+span to the `.cds--popover` span, where Carbon React puts them.
+
 ## Argument parity
 
 `arg-parity.mjs` compares each component's arguments with the props of the
@@ -95,7 +100,8 @@ first (a few seconds).
 
 A component `@carbon/ibm-products` exports under a namespace
 (`preview__PageHeader`) is compared through `ibm-products-types.ts`, which
-re-exports it under its own name.
+re-exports it under its own name, and so is one `@carbon/react` exports only
+that way (`preview__Dialog`) through `react-types.ts`.
 
 ```sh
 pnpm --filter dom-parity args                     # components that differ

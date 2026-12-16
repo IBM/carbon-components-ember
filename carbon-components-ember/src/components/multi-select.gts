@@ -255,6 +255,10 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
     return `multiselect-helper-text-${this.guid}`;
   }
 
+  get fieldLabelId() {
+    return `multiselect-field-label-${this.guid}`;
+  }
+
   get invalidId() {
     return `${this.id}-error-msg`;
   }
@@ -773,7 +777,10 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
             {{on "blur" this.handleBlur}}
             {{this.syncOpen @open}}
           >
-            <span class="cds--list-box__label">{{@label}}</span>
+            <span
+              id={{this.fieldLabelId}}
+              class="cds--list-box__label"
+            >{{@label}}</span>
             <ListBoxMenuIcon
               @isOpen={{this.isOpen}}
               @translateWithId={{@translateWithId}}

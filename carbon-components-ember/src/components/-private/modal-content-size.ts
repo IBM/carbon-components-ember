@@ -16,14 +16,12 @@ export default class ModalContentSize {
 
   @tracked height = 0;
 
-  // Content taller than its box scrolls, which Carbon marks with a fade. A
-  // dead zone keeps the 2px border the class adds from flipping it back.
+  // Content taller than its box scrolls, which Carbon marks with a fade. The
+  // class adds room below the content, so it can't flip back and forth.
   measure = modifier((content: HTMLElement) =>
-    observeResize(content, () => {
-      const overflow = content.scrollHeight - content.clientHeight;
-      if (overflow > 5) this.scrollable = true;
-      else if (overflow < -5) this.scrollable = false;
-      this.height = content.getBoundingClientRect().height;
+    observeResize(content, (entry) => {
+      this.scrollable = content.scrollHeight > content.clientHeight;
+      this.height = entry.contentRect.height;
     }),
   );
 }

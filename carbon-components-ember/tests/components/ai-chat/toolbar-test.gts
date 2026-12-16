@@ -60,7 +60,8 @@ module('Integration | Component | ai-chat/Toolbar', (hooks) => {
     assert.dom(tooltip).hasAttribute('aria-hidden', 'false');
     assert.dom(tooltip).hasText('Copied!');
     assert
-      .dom(copy!.closest('.cds--tooltip')!.querySelector('[aria-live]'))
+      .dom(copy!.closest('.cds--tooltip')!.nextElementSibling)
+      .hasAttribute('aria-live', 'polite')
       .hasText('Copied!');
   });
 

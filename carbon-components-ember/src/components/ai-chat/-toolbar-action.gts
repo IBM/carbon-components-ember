@@ -82,7 +82,12 @@ export default class ToolbarActionButton extends Component<ToolbarActionButtonSi
 
   <template>
     {{#if this.isLink~}}
-      <Tooltip @label={{@action.text}} @align="bottom" ...attributes>
+      <Tooltip
+        @label={{@action.text}}
+        @align="bottom"
+        ...attributes
+        as |trigger|
+      >
         {{! Disabled, it's a link to nowhere. }}
         <RouterLink
           @href={{unless @action.disabled @action.href}}
@@ -100,6 +105,7 @@ export default class ToolbarActionButton extends Component<ToolbarActionButtonSi
           aria-disabled={{if @action.disabled "true"}}
           data-testid={{@action.testId}}
           {{on "click" this.handleLinkClick}}
+          {{trigger}}
         >
           {{#if this.icon}}<this.icon @size={{16}} />{{/if}}
         </RouterLink>

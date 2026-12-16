@@ -1,0 +1,191 @@
+import { expect, fn as spy, within } from 'storybook/test';
+
+import preview from '#storybook/preview.ts';
+import ComboButton from './combo-button.gts';
+import MenuItemDivider from './menu/menu-item-divider.gts';
+import CopyFile from './icons/copy-file.ts';
+import Export from './icons/export.ts';
+
+import type { ComboButtonSignature } from './combo-button.gts';
+import type { MenuItemSignature } from './menu/menu-item.gts';
+
+import '#storybook/styles/combo-button.css';
+
+// Mirrors Carbon React's ComboButton stories.
+//
+// Parity gaps:
+// - No "Feature Flag" page: `enable-v12-dynamic-floating-styles` is app-wide,
+//   set through the carbon.feature-flags service.
+
+type StoryArgs = ComboButtonSignature['Args'] & {
+  onItemClick: NonNullable<MenuItemSignature['Args']['onClick']>;
+};
+
+const meta = preview.type<{ args: StoryArgs }>().meta({
+  title: 'Components/ComboButton',
+  component: ComboButton,
+  parameters: {
+    layout: 'centered',
+    docs: {
+      description: {
+        component:
+          'A primary action with a menu of additional actions. `@label` is the primary action, and `@onClick` gets its clicks. The block lists the other actions with the `MenuItem`, `MenuItemSelectable` and `MenuItemRadioGroup` it yields, as Menu does (`<ComboButton @label="Save" as |MenuItem|>`); separate them with `MenuItemDivider`, which you import. `@menuAlignment` places the menu against the ComboButton (`bottom` by default, as wide as it when it opens straight above or below), and `@tooltipAlignment` places the menu trigger\'s tooltip.',
+      },
+    },
+  },
+  args: {
+    disabled: false,
+    label: 'Primary action',
+    menuAlignment: 'bottom',
+    size: 'lg',
+    tooltipAlignment: 'top',
+    onClick: spy(),
+    onItemClick: spy(),
+  },
+  argTypes: {
+    menuAlignment: {
+      control: 'select',
+      options: [
+        'top',
+        'top-start',
+        'top-end',
+        'bottom',
+        'bottom-start',
+        'bottom-end',
+      ],
+    },
+    size: { control: 'radio', options: ['xs', 'sm', 'md', 'lg'] },
+    tooltipAlignment: {
+      control: 'select',
+      options: [
+        'top',
+        'top-start',
+        'top-end',
+        'bottom',
+        'bottom-start',
+        'bottom-end',
+        'left',
+        'left-start',
+        'left-end',
+        'right',
+        'right-start',
+        'right-end',
+      ],
+    },
+    translateWithId: { control: false },
+    onItemClick: { table: { category: 'story controls' } },
+  },
+});
+
+export const Default = meta.story({
+  render: (args: StoryArgs) => <template>
+    <ComboButton
+      @label={{args.label}}
+      @disabled={{args.disabled}}
+      @menuAlignment={{args.menuAlignment}}
+      @size={{args.size}}
+      @tooltipAlignment={{args.tooltipAlignment}}
+      @onClick={{args.onClick}}
+      as |MenuItem|
+    >
+      <MenuItem
+        @label="Second action with a long label description"
+        @onClick={{args.onItemClick}}
+      />
+      <MenuItem @label="Third action" @onClick={{args.onItemClick}} />
+      <MenuItem
+        @label="Fourth action"
+        @disabled={{true}}
+        @onClick={{args.onItemClick}}
+      />
+      <MenuItemDivider />
+      <MenuItem
+        @label="Danger action"
+        @kind="danger"
+        @onClick={{args.onItemClick}}
+      />
+    </ComboButton>
+  </template>,
+});
+
+Default.test(
+  'runs the primary action, and the others from its menu',
+  async ({ canvas, userEvent, args }) => {
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Primary action' }),
+    );
+    await expect(args.onClick).toHaveBeenCalledOnce();
+
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Additional actions' }),
+    );
+    // The menu renders outside the story, in the page's layer root.
+    const menu = await within(document.body).findByRole('menu', {
+      name: 'Additional actions',
+    });
+    await userEvent.click(
+      menu.querySelector<HTMLElement>('[role="menuitem"]')!,
+    );
+    await expect(args.onItemClick).toHaveBeenCalledOnce();
+  },
+);
+
+export const ExperimentalAutoAlign = meta.story({
+  render: (args: StoryArgs) => <template>
+    <div class="combo-button-story__auto-align">
+      <div class="combo-button-story__auto-align-anchor">
+        <ComboButton
+          @label={{args.label}}
+          @disabled={{args.disabled}}
+          @menuAlignment={{args.menuAlignment}}
+          @size={{args.size}}
+          @tooltipAlignment={{args.tooltipAlignment}}
+          @onClick={{args.onClick}}
+          as |MenuItem|
+        >
+          <MenuItem @label="Second action with a long label description" />
+          <MenuItem @label="Third action" />
+          <MenuItem @label="Fourth action" @disabled={{true}} />
+        </ComboButton>
+      </div>
+    </div>
+  </template>,
+});
+
+export const WithDanger = meta.story({
+  render: (args: StoryArgs) => <template>
+    <ComboButton
+      @label={{args.label}}
+      @disabled={{args.disabled}}
+      @menuAlignment={{args.menuAlignment}}
+      @size={{args.size}}
+      @tooltipAlignment={{args.tooltipAlignment}}
+      @onClick={{args.onClick}}
+      as |MenuItem|
+    >
+      <MenuItem @label="Second action with a long label description" />
+      <MenuItem @label="Third action" />
+      <MenuItem @label="Fourth action" />
+      <MenuItemDivider />
+      <MenuItem @label="Danger action" @kind="danger" />
+    </ComboButton>
+  </template>,
+});
+
+export const WithIcons = meta.story({
+  args: { label: 'Save record' },
+  render: (args: StoryArgs) => <template>
+    <ComboButton
+      @label={{args.label}}
+      @disabled={{args.disabled}}
+      @menuAlignment={{args.menuAlignment}}
+      @size={{args.size}}
+      @tooltipAlignment={{args.tooltipAlignment}}
+      @onClick={{args.onClick}}
+      as |MenuItem|
+    >
+      <MenuItem @label="Save as a copy" @renderIcon={{CopyFile}} />
+      <MenuItem @label="Export" @renderIcon={{Export}} />
+    </ComboButton>
+  </template>,
+});

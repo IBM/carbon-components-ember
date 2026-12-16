@@ -185,7 +185,7 @@ export default class TruncatedText extends Component<TruncatedTextSignature> {
     <div ...attributes>
       {{#if this.showTooltip}}
         <Tooltip @align={{@align}} @autoAlign={{@autoalign}}>
-          <:default>
+          <:default as |trigger|>
             <div
               id={{this.contentId}}
               class="cds-aichat-truncated-text__content
@@ -196,6 +196,7 @@ export default class TruncatedText extends Component<TruncatedTextSignature> {
               {{style this.contentStyles}}
               {{this.observeContent}}
               {{this.remeasure this.lines @value}}
+              {{trigger}}
             >
               {{~#if (has-block)~}}
                 {{yield}}

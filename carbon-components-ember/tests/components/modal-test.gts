@@ -18,6 +18,8 @@ import Portal from '#src/components/portal.gts';
 import Toggletip from '#src/components/toggletip.gts';
 import Tooltip from '#src/components/tooltip.gts';
 
+import type { RenderingTestContext } from '@ember/test-helpers';
+
 const DIALOG = 'dialog.cds--modal';
 
 function spy<T = Event>() {
@@ -106,6 +108,17 @@ module('Integration | Component | Modal', function (hooks) {
 
       assert.dom('.cds--modal-close__icon').hasAttribute('aria-hidden', 'true');
       assert.dom('.cds--modal-close').hasAttribute('aria-label', 'Close');
+    });
+
+    test('the close button is md with the v12 flag, as in Carbon React', async function (this: RenderingTestContext, assert) {
+      await render(<template><Modal @open={{true}} /></template>);
+      assert.dom('.cds--modal-close').doesNotHaveClass('cds--btn--md');
+
+      this.owner
+        .lookup('service:carbon.feature-flags')
+        .enable('enable-v12-release');
+      await render(<template><Modal @open={{true}} /></template>);
+      assert.dom('.cds--modal-close').hasClass('cds--btn--md');
     });
 
     test('@closeButtonLabel names the close button', async function (assert) {
@@ -539,6 +552,31 @@ module('Integration | Component | Modal', function (hooks) {
 
       // The next Escape, with nothing to close, reaches the modal.
       await triggerKeyEvent('.cds--toggletip-button', 'keydown', 'Escape');
+      cancel();
+      assert.strictEqual(onRequestClose.calls.length, 1);
+    });
+
+    test('an Escape that brought no cancel leaves the next one to the modal', async function (assert) {
+      const onRequestClose = spy();
+      // As a Menu does, which keeps the browser from asking to close.
+      const useEscape = (event: KeyboardEvent) => {
+        if (event.key !== 'Escape') return;
+        event.stopPropagation();
+        event.preventDefault();
+      };
+      await render(
+        <template>
+          <Modal @open={{true}} @onRequestClose={{onRequestClose.call}}>
+            <button type="button" id="menu" {{on "keydown" useEscape}}>
+              Menu
+            </button>
+          </Modal>
+        </template>,
+      );
+
+      await triggerKeyEvent('#menu', 'keydown', 'Escape');
+      await triggerKeyEvent('#menu', 'keyup', 'Escape');
+      // A cancel with no Escape behind it, as requestClose() fires.
       cancel();
       assert.strictEqual(onRequestClose.calls.length, 1);
     });

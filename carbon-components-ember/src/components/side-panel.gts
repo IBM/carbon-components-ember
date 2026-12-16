@@ -15,12 +15,11 @@ import { registerDestructor } from '@ember/destroyable';
 import { waitForPromise } from '@ember/test-waiters';
 import { modifier } from 'ember-modifier';
 import AILabel from './ai-label.gts';
-import ButtonBase from './-private/button-base.gts';
 import ActionSet from './-private/action-set.gts';
 import Button from './button.gts';
 import Layer from './layer.gts';
 import Resizer from './resizer.gts';
-import Tooltip from './tooltip.gts';
+import IconButton from './icon-button.gts';
 import ArrowLeft from './icons/arrow-left.ts';
 import Close from './icons/close.ts';
 import { afterRender } from '../utils/after-render.ts';
@@ -32,9 +31,9 @@ import setAttributes from '../modifiers/set-attributes.ts';
 import type Owner from '@ember/owner';
 import type { ActionSetAction } from './-private/action-set.gts';
 import type { ButtonSignature } from './button.gts';
+import type { IconButtonSignature } from './icon-button.gts';
 import type { ElementAttributes } from '../modifiers/set-attributes.ts';
 import type { PopoverAlignment } from './popover.gts';
-import type { TOC } from '@ember/component/template-only';
 import type { WithBoundArgs } from '@glint/template';
 
 export type SidePanelAction = ActionSetAction;
@@ -191,37 +190,6 @@ function percentOfScreen(width: number) {
   return Math.round((width / window.innerWidth) * 100);
 }
 
-// Carbon React's IconButton: the button in a tooltip naming it.
-const IconButton: TOC<{
-  Element: ButtonSignature['Element'];
-  Args: {
-    align: PopoverAlignment;
-    kind?: ButtonSignature['Args']['kind'];
-    label: string;
-    onClick: (event: MouseEvent) => void;
-    size: ButtonSignature['Args']['size'];
-  };
-  Blocks: { default: [] };
-}> = <template>
-  <Tooltip
-    class="cds--icon-tooltip"
-    @align={{@align}}
-    @label={{@label}}
-    @closeOnActivation={{true}}
-    @leaveDelayMs={{100}}
-  >
-    <ButtonBase
-      @hasIconOnly={{true}}
-      @kind={{@kind}}
-      @size={{@size}}
-      ...attributes
-      {{on "click" @onClick}}
-    >
-      {{~yield~}}
-    </ButtonBase>
-  </Tooltip>
-</template>;
-
 /**
  * Side panels keep users in context of a page while performing tasks like
  * navigating, editing, viewing details, or configuring something new.
@@ -329,7 +297,7 @@ export default class SidePanel extends Component<SidePanelSignature> {
     return !this.doAnimateTitle && !this.animateTitle;
   }
 
-  get closeSize(): ButtonSignature['Args']['size'] {
+  get closeSize(): IconButtonSignature['Args']['size'] {
     return this.args.actions?.length && /l/.test(this.size) ? 'md' : 'sm';
   }
 
@@ -830,8 +798,8 @@ export default class SidePanel extends Component<SidePanelSignature> {
                 @navigationBackIconDescription
                 "Back"
               }}
-              @onClick={{this.goBack}}
               class="cds--side-panel__navigation-back-button"
+              {{on "click" this.goBack}}
             >
               <ArrowLeft />
             </IconButton>
@@ -860,7 +828,6 @@ export default class SidePanel extends Component<SidePanelSignature> {
               {{/if}}
               {{#unless @hideCloseButton}}
                 <IconButton
-                  @size={{this.closeSize}}
                   @align={{if
                     @closeIconTooltipAlignment
                     @closeIconTooltipAlignment
@@ -871,8 +838,8 @@ export default class SidePanel extends Component<SidePanelSignature> {
                     @closeIconDescription
                     "Close"
                   }}
-                  @onClick={{this.requestClose}}
                   class="cds--side-panel__close-button"
+                  {{on "click" this.requestClose}}
                 >
                   <Close @size={{16}} @svgClass="cds--side-panel--btn__icon" />
                 </IconButton>
