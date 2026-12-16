@@ -18,7 +18,7 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 import prettier from 'eslint-config-prettier';
 import ember from 'eslint-plugin-ember/recommended';
 import emberTemplateLintMigration from 'eslint-plugin-ember/configs/template-lint-migration';
-import importPlugin from 'eslint-plugin-import';
+import { importX } from 'eslint-plugin-import-x';
 import n from 'eslint-plugin-n';
 import qunit from 'eslint-plugin-qunit';
 import globals from 'globals';
@@ -131,7 +131,7 @@ export default defineConfig([
       ember.configs.gts,
     ],
     plugins: {
-      import: importPlugin,
+      'import-x': importX,
     },
     rules: {
       // Type-only imports must be erased from the build; otherwise rollup
@@ -141,7 +141,7 @@ export default defineConfig([
         'error',
         { fixStyle: 'separate-type-imports', disallowTypeAnnotations: false },
       ],
-      'import/consistent-type-specifier-style': ['error', 'prefer-top-level'],
+      'import-x/consistent-type-specifier-style': ['error', 'prefer-top-level'],
       'ember/template-no-deprecated': 'error',
       // Signature conventions; see AGENTS.md.
       'no-restricted-syntax': [
@@ -191,11 +191,11 @@ export default defineConfig([
   {
     files: ['src/**/*'],
     plugins: {
-      import: importPlugin,
+      'import-x': importX,
     },
     rules: {
       // require relative imports use full extensions
-      'import/extensions': [
+      'import-x/extensions': [
         'error',
         'always',
         { ignorePackages: true, checkTypeImports: true },
@@ -224,10 +224,10 @@ export default defineConfig([
     // effects, so bundlers drop a module that is only imported for them.
     files: ['src/**/*', '.storybook/**/*'],
     plugins: {
-      import: importPlugin,
+      'import-x': importX,
     },
     rules: {
-      'import/no-unassigned-import': [
+      'import-x/no-unassigned-import': [
         'error',
         // `**` skips dot directories.
         { allow: ['**/*.{css,scss}', '**/.storybook/**/*.{css,scss}'] },
