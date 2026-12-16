@@ -346,6 +346,52 @@ module('Integration | Component | ai-chat/PromptLineAutocomplete', (hooks) => {
     );
   });
 
+  test('autocomplete gets a chip as its text in the query', async function (assert) {
+    const { handle: api, onReady } = apiHandle();
+    const queries: string[] = [];
+    // A chip's text is its value, as the prompt sends it.
+    const mentionConfig = {
+      trigger: '@',
+      items: [{ id: '1', label: 'Alice', value: 'alice' }],
+    };
+    const autocompleteConfig = {
+      items: (query: string) => {
+        queries.push(query);
+        return [];
+      },
+    };
+    const extensions = buildCarbonExtensions({
+      mention: mentionConfig,
+      autocomplete: autocompleteConfig,
+    });
+
+    await render(
+      <template>
+        <div class="cds-aichat-prompt-line-shell">
+          <PromptLine
+            @rich={{true}}
+            @extensions={{extensions}}
+            @onReady={{onReady}}
+          />
+          <PromptLineAutocomplete
+            @promptLine={{api.value}}
+            @mention={{mentionConfig}}
+            @autocomplete={{autocompleteConfig}}
+          />
+        </div>
+      </template>,
+    );
+    await api.value!.ensureEditor();
+    api.value!.getEditor()!.commands.insertContent('@');
+    await settled();
+    await click('.cds-aichat-autocomplete-item');
+    // The chip comes with a space after it.
+    api.value!.getEditor()!.commands.insertContent('wid');
+    await settled();
+
+    assert.strictEqual(queries.at(-1), 'alice wid');
+  });
+
   test('clicking an autocomplete item (default disableDirectSend: false) fires onItemSend and never touches the editor', async function (assert) {
     const { handle: api, onReady } = apiHandle();
     const sent: string[] = [];

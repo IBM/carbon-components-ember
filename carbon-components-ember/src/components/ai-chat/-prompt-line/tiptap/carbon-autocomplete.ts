@@ -12,12 +12,14 @@ import {
   registerSuggestionCommand,
   unregisterSuggestionCommand,
 } from './active-suggestion.ts';
+import { getRawText } from '../text-utils.ts';
 import { dispatchTriggerChange } from './trigger-utils.ts';
+import type { JSONContent } from '@tiptap/core';
 import type { AutocompleteConfig, SuggestionItem } from './types.ts';
 
 /**
- * Ported from `@carbon/ai-chat-components`' `tiptap/carbon-autocomplete.ts`,
- * unchanged in substance. Wraps `@tiptap/suggestion` directly (no `Mention`
+ * Ported from `@carbon/ai-chat-components`' `tiptap/carbon-autocomplete.ts`.
+ * Its query gives a chip its text, where upstream's has `\0`. Wraps `@tiptap/suggestion` directly (no `Mention`
  * node) — selection inserts plain text rather than a schema node. Activates
  * whenever the input has any non-empty trailing word.
  */
@@ -78,14 +80,20 @@ export function carbonAutocomplete(
                 }
               }
             }
-            // The whole paragraph is the query, so spaces are included.
+            // The whole paragraph is the query, so spaces are included. A chip
+            // in it is its text, where upstream passes on textBetween's `\0`.
+            const query = getRawText(
+              $position.parent
+                .cut(0, $position.parentOffset)
+                .toJSON() as JSONContent,
+            );
             return {
               range: {
                 from: $position.start(),
                 to: $position.start() + $position.parentOffset,
               },
-              query: text,
-              text,
+              query,
+              text: query,
             };
           },
           items: ({ query }) => resolveItems(config, query),

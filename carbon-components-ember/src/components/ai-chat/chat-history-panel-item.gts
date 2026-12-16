@@ -188,7 +188,10 @@ export default class ChatHistoryPanelItem extends Component<ChatHistoryPanelItem
 
   // As upstream's willUpdate: an action that becomes disabled under focus
   // drops it to the page, so the open menu closes and the trigger has it.
-  // A different action changing leaves the menu alone.
+  // So does another action taking the focused one's place, which upstream
+  // leaves focused: Enter would run it. Actions have no id, so relabelling
+  // the focused one counts as that too. A different action changing leaves
+  // the menu alone.
   watchActions = modifier(
     (
       element: HTMLElement,
@@ -197,7 +200,7 @@ export default class ChatHistoryPanelItem extends Component<ChatHistoryPanelItem
       const focused = this.#focusedAction;
       if (!this.#menuIsOpen || !focused) return;
       const action = actions?.[focused.index];
-      if (!action?.disabled || action.text !== focused.text) return;
+      if (action && !action.disabled && action.text === focused.text) return;
       this.menuOpen = false;
       element.querySelector<HTMLElement>('button[aria-haspopup]')?.focus();
     },
