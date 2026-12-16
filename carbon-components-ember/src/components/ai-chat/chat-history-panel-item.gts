@@ -151,6 +151,41 @@ export default class ChatHistoryPanelItem extends Component<ChatHistoryPanelItem
     this.internalRename = Boolean(rename);
   });
 
+  // Plain, so the modifier below reads it without re-running on every open.
+  #menuIsOpen = false;
+  @tracked menuOpen = false;
+
+  handleMenuOpen = () => {
+    this.#menuIsOpen = true;
+    this.menuOpen = true;
+  };
+
+  handleMenuClose = () => {
+    this.#menuIsOpen = false;
+    this.menuOpen = false;
+  };
+
+  // As upstream's willUpdate: an action that becomes disabled under focus
+  // drops it to the page, so the open menu closes and the trigger has it.
+  watchActions = modifier(
+    (
+      element: HTMLElement,
+      [actions]: [ChatHistoryItemAction[] | undefined],
+    ) => {
+      void actions;
+      if (!this.#menuIsOpen) return;
+      const active = document.activeElement;
+      const dropped =
+        !active ||
+        active === document.body ||
+        (element.contains(active) &&
+          active.closest('.cds--overflow-menu-options__option--disabled'));
+      if (!dropped) return;
+      this.menuOpen = false;
+      element.querySelector<HTMLElement>('button[aria-haspopup]')?.focus();
+    },
+  );
+
   handleClick = () => {
     this.args.onSelect?.({ itemId: this.args.id, itemName: this.args.name });
   };
@@ -206,6 +241,7 @@ export default class ChatHistoryPanelItem extends Component<ChatHistoryPanelItem
           <span class="cds--side-nav__link-text">{{@name}}</span>
         </button>
         <span
+          {{this.watchActions @actions}}
           class="cds-aichat-history-panel-item__actions
             {{if
               @showActions
@@ -215,6 +251,9 @@ export default class ChatHistoryPanelItem extends Component<ChatHistoryPanelItem
           <OverflowMenu
             @iconDescription={{or @overflowMenuLabel "Options"}}
             @flipped={{true}}
+            @open={{this.menuOpen}}
+            @onOpen={{this.handleMenuOpen}}
+            @onClose={{this.handleMenuClose}}
             as |Item|
           >
             {{#each @actions as |menuAction|}}
