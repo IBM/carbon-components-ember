@@ -125,9 +125,22 @@ export default class PasswordInput extends Component<PasswordInputSignature> {
       : this.showPasswordLabel;
   }
 
+  get tooltipPosition() {
+    return this.args.tooltipPosition ?? 'bottom';
+  }
+
+  get tooltipAlignment() {
+    return this.args.tooltipAlignment ?? 'end';
+  }
+
+  // Carbon's old tooltip classes, which Carbon React still puts on it.
+  get toggleClasses() {
+    return `cds--tooltip--${this.tooltipPosition} cds--tooltip--align-${this.tooltipAlignment}`;
+  }
+
   get tooltipAlign(): NewPopoverAlignment {
-    const position = this.args.tooltipPosition ?? 'bottom';
-    const alignment = this.args.tooltipAlignment ?? 'end';
+    const position = this.tooltipPosition;
+    const alignment = this.tooltipAlignment;
     if (position === 'top' || position === 'bottom') {
       return alignment === 'center' ? position : `${position}-${alignment}`;
     }
@@ -223,12 +236,15 @@ export default class PasswordInput extends Component<PasswordInputSignature> {
             @label={{this.toggleLabel}}
             @align={{this.tooltipAlign}}
             class="cds--toggle-password-tooltip cds--icon-tooltip"
+            as |trigger|
           >
             <button
               type="button"
-              class="cds--text-input--password__visibility__toggle cds--btn cds--btn--icon-only cds--tooltip__trigger cds--tooltip--a11y"
+              class="cds--text-input--password__visibility__toggle cds--btn cds--tooltip__trigger cds--tooltip--a11y
+                {{this.toggleClasses}}"
               disabled={{@disabled}}
               {{on "click" this.toggleVisibility}}
+              {{trigger}}
             >
               {{#if this.passwordVisible}}
                 <ViewOff @size="16" @svgClass="cds--icon-visibility-off" />

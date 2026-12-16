@@ -162,7 +162,10 @@ module('Integration | Component | SidePanel', function (hooks) {
         </template>,
       );
 
-      assert.dom('.cds--side-panel__close-button').exists();
+      assert
+        .dom('.cds--side-panel__close-button')
+        .doesNotHaveClass('cds--btn--sm', 'no size, as in Carbon React')
+        .doesNotHaveClass('cds--btn--md');
       assert.dom(PANEL).includesText('Dismiss');
 
       await render(

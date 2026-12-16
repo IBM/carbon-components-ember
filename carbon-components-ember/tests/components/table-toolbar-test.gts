@@ -47,6 +47,22 @@ module('Integration | Component | TableToolbar', (hooks) => {
       .hasClass('cds--toolbar-action');
   });
 
+  test("the menu passes IconButton's @badgeCount on to its trigger", async function (assert) {
+    await render(
+      <template>
+        <TableToolbar as |Content|>
+          <Content as |_Search Menu|>
+            <Menu @badgeCount={{4}} @size="lg" as |Action|>
+              <Action>Refresh</Action>
+            </Menu>
+          </Content>
+        </TableToolbar>
+      </template>,
+    );
+
+    assert.dom('button.cds--toolbar-action .cds--badge-indicator').hasText('4');
+  });
+
   test('a part takes its own size over the toolbar', async function (assert) {
     await render(
       <template>

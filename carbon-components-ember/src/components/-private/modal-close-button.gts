@@ -5,9 +5,12 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import Tooltip from '../tooltip.gts';
+import Component from '@glimmer/component';
+import { service } from '@ember/service';
+import IconButton from '../icon-button.gts';
 import Close from '../icons/close.ts';
-import type { TOC } from '@ember/component/template-only';
+
+import type FeatureFlagsService from '../../services/feature-flags.ts';
 
 export interface ModalCloseButtonSignature {
   Element: HTMLDivElement;
@@ -21,24 +24,30 @@ export interface ModalCloseButtonSignature {
   };
 }
 
-// A modal header's close button: Carbon React's IconButton, with its tooltip.
-const ModalCloseButton: TOC<ModalCloseButtonSignature> = <template>
-  <div class="cds--modal-close-button" ...attributes>
-    <Tooltip @label={{@label}} @align="left" class="cds--icon-tooltip">
-      <button
-        class="cds--modal-close cds--btn cds--btn--primary cds--btn--icon-only
-          {{@className}}"
-        type="button"
+// A modal header's close button, as Carbon React's Modal and ModalHeader
+// render it.
+export default class ModalCloseButton extends Component<ModalCloseButtonSignature> {
+  @service('carbon.feature-flags') declare featureFlags: FeatureFlagsService;
+
+  get size() {
+    return this.featureFlags.enabled('enable-v12-release') ? 'md' : undefined;
+  }
+
+  <template>
+    <div class="cds--modal-close-button" ...attributes>
+      <IconButton
+        class="cds--modal-close {{@className}}"
         aria-label={{@label}}
+        @label={{@label}}
+        @align="left"
+        @size={{this.size}}
         {{on "click" @onClick}}
       >
         <Close
           @size="20"
           @svgClass="cds--modal-close__icon {{@iconClassName}}"
         />
-      </button>
-    </Tooltip>
-  </div>
-</template>;
-
-export default ModalCloseButton;
+      </IconButton>
+    </div>
+  </template>
+}

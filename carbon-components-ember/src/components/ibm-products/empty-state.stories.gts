@@ -58,8 +58,14 @@ export const WithTooltipInSubtitle = meta.story({
         to upload your data
         <Tooltip
           @label="Facts and statistics collected together for reference or analysis"
+          as |trigger|
         >
-          <button type="button" class="cds--btn--ghost" aria-label="Data">
+          <button
+            {{trigger}}
+            type="button"
+            class="cds--btn--ghost"
+            aria-label="Data"
+          >
             <Information />
           </button>
         </Tooltip>

@@ -111,12 +111,17 @@ export default class Launcher extends Component<LauncherSignature> {
 
   <template>
     <div class="cds-aichat-launcher" ...attributes>
-      <Tooltip @label={{this.ariaLabel}} @align={{@tooltipPosition}}>
+      <Tooltip
+        @label={{this.ariaLabel}}
+        @align={{@tooltipPosition}}
+        as |trigger|
+      >
         <button
           type="button"
           class="cds--btn cds--btn--primary cds-aichat-launcher__button"
           aria-label={{this.ariaLabel}}
           {{on "click" this.handleClick}}
+          {{trigger}}
         >
           <span class="cds-aichat-launcher__wrapper">
             <span class="cds-aichat-launcher__icon-holder">

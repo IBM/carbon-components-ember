@@ -35,7 +35,6 @@
   "CopyButton": {
     "missing": [
       "as",
-      "badgeCount",
       "dangerDescription",
       "hasIconOnly",
       "href",
@@ -127,27 +126,6 @@
       "kind"
     ]
   },
-  "NotificationActionButton": {
-    "missing": [
-      "as",
-      "badgeCount",
-      "dangerDescription",
-      "hasIconOnly",
-      "href",
-      "iconDescription",
-      "isExpressive",
-      "isSelected",
-      "kind",
-      "rel",
-      "renderIcon",
-      "size",
-      "target",
-      "tooltipAlignment",
-      "tooltipDropShadow",
-      "tooltipHighContrast",
-      "tooltipPosition"
-    ]
-  },
   "NumberInput": {
     "missing": [
       "disableWheel",
@@ -162,10 +140,6 @@
   },
   "OverflowMenu": {
     "missing": [
-      "badgeCount",
-      "dangerDescription",
-      "isSelected",
-      "label",
       "menuAlignment",
       "menuTarget",
       "tooltipAlignment",
@@ -241,13 +215,6 @@
     "missing": [
       "ariaLabel",
       "unstable_ariaLabelHandleUpper"
-    ]
-  },
-  "TableToolbarMenu": {
-    "missing": [
-      "badgeCount",
-      "dangerDescription",
-      "isSelected"
     ]
   },
   "TableToolbarSearch": {

@@ -30,3 +30,11 @@ export function normalizeElement(
   root: Node,
   scope?: Node,
 ): NormalizedNode | null;
+
+/**
+ * Moves the `id`, `role` and `aria-hidden` our Tooltip puts on its content
+ * span to the `.cds--popover` span, where Carbon React puts them.
+ */
+export function liftTooltipAttributes(
+  node: NormalizedNode | null,
+): NormalizedNode | null;

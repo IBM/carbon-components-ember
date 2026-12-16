@@ -212,6 +212,22 @@
       "isFluid": "Stands in for Carbon React's FormContext, through which its Fluid components turn on the fluid style. Marked @internal."
     }
   },
+  "NotificationActionButton": {
+    "missing": {
+      "rel": "A plain attribute, through `...attributes`, as on a native `<a>`.",
+      "target": "A plain attribute, through `...attributes`, as on a native `<a>`."
+    },
+    "extra": {
+      "autoAlign": "Button's `@autoAlign`, which Carbon React's NotificationActionButton passes on to Button at runtime, though Button's types leave it out.",
+      "route": "Ember-only, for links within the app, as on Button (#1040).",
+      "externalRoute": "Ember-only, for links out of an ember-engines engine to its external routes, as on Button (#1040).",
+      "models": "The models for @route's dynamic segments, as on Button (#1040).",
+      "query": "Query params for @route, as on Button (#1040)."
+    },
+    "values": {
+      "as": "Button's `@as`: Carbon React's NotificationActionButton passes it on to Button, which takes any element, though its `ButtonProps<'button'>` type narrows it to a button."
+    }
+  },
   "NotificationButton": {
     "missing": {
       "name": "React only passes it to the icon, which renders it as an attribute of the svg."
@@ -225,6 +241,7 @@
   "OverflowMenu": {
     "missing": {
       "href": "The trigger opens the menu, so it's always a button: Carbon React's IconButton would render a link that can't.",
+      "label": "Carbon React's OverflowMenu passes `iconDescription` as its IconButton's `label`, after the rest of its props, so a `label` does nothing.",
       "light": "Deprecated in Carbon React; use Layer.",
       "target": "The trigger opens the menu, so it's always a button: Carbon React's IconButton would render a link that can't."
     },
