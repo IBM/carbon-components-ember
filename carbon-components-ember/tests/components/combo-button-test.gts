@@ -8,18 +8,14 @@ import {
   triggerKeyEvent,
 } from '@ember/test-helpers';
 import ComboButton from '#src/components/combo-button.gts';
+import { setupCarbon } from '#src/test-support.ts';
 import { nonce, waitForAnimationFrame } from '../helpers';
 
 import type { RenderingTestContext } from '@ember/test-helpers/setup-rendering-context';
 
 module('Integration | Component | ComboButton', function (hooks) {
   setupRenderingTest(hooks);
-
-  // The menu renders in the carbon.layers service's root, here the test root.
-  hooks.beforeEach(function (this: RenderingTestContext) {
-    this.owner.lookup('service:carbon.layers').root =
-      document.querySelector('#ember-testing');
-  });
+  setupCarbon(hooks);
 
   test('it renders a primary action and a trigger for the menu', async function (assert) {
     await render(

@@ -20,8 +20,8 @@ export default class LayersService extends Service {
 
   /**
    * Where layers render while no modal is open, instead of `document.body`.
-   * An app's tests set it to their root, `#ember-testing`, so `click`,
-   * `find` and `assert.dom` find an open menu.
+   * `setupCarbon` from `carbon-components-ember/test-support` sets it to the
+   * test root, so `click`, `find` and `assert.dom` find an open menu.
    */
   @tracked root: Element | null = null;
 

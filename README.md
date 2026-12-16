@@ -140,15 +140,24 @@ export default class App extends Application {
 
 ## Test
 
-Menus and portals render into `document.body`, outside your tests' root, so `click`, `find` and `assert.dom` don't find them. Point the `carbon.layers` service at that root before each test, in the `setupRenderingTest` and `setupApplicationTest` of `tests/helpers/index.ts`, after they call ember-qunit's own:
+Menus and portals render into `document.body`, outside your tests' root, so `click`, `find` and `assert.dom` don't find them. Call `setupCarbon` in the `setupRenderingTest` and `setupApplicationTest` of `tests/helpers/index.ts`, after they call ember-qunit's own, and it renders them in the test root:
 
 ```ts
-import type LayersService from 'carbon-components-ember/services/layers';
+import { setupRenderingTest as upstreamSetupRenderingTest } from 'ember-qunit';
+import { setupCarbon } from 'carbon-components-ember/test-support';
 
-hooks.beforeEach(function () {
-  const layers = this.owner.lookup('service:carbon.layers') as LayersService;
-  layers.root = document.querySelector('#ember-testing');
-});
+export function setupRenderingTest(hooks: NestedHooks) {
+  upstreamSetupRenderingTest(hooks);
+  setupCarbon(hooks);
+}
+```
+
+`selectItem` picks an item by its text in a Dropdown, ComboBox, MultiSelect or FilterableMultiSelect, fluid or not, opening its menu first. It fails when the menu doesn't open or the item is missing or disabled:
+
+```ts
+import { selectItem } from 'carbon-components-ember/test-support';
+
+await selectItem('[data-test-region]', 'Europe');
 ```
 
 ## Use with AI agents
