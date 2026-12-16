@@ -98,11 +98,13 @@ export default class TruncatedText extends Component<TruncatedTextSignature> {
           @align={{or @align "top"}}
           @autoAlign={{@autoAlign}}
           @label={{@value}}
+          as |trigger|
         >
           <button
             type="button"
             class="c4p--truncated-text__tooltip-trigger"
             aria-label={{@value}}
+            {{trigger}}
           >
             <span
               class="c4p--truncated-text__text-content"

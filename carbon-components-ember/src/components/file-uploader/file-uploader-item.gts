@@ -117,8 +117,9 @@ export default class FileUploaderItem extends Component<FileUploaderItemSignatur
             @align={{or @align "bottom"}}
             @autoAlign={{@autoAlign}}
             class="cds--file-filename-tooltip"
+            as |trigger|
           >
-            <button type="button" class="cds--file-filename-button">
+            <button type="button" class="cds--file-filename-button" {{trigger}}>
               <p
                 title={{@name}}
                 class="cds--file-filename-button"

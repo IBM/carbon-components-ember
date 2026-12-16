@@ -142,6 +142,7 @@ export default class IconButton extends Component<IconButtonSignature> {
       @highContrast={{@highContrast}}
       @label={{@label}}
       @leaveDelayMs={{this.leaveDelayMs}}
+      as |trigger|
     ><ButtonBase
         @as={{@as}}
         @dangerDescription={{@dangerDescription}}
@@ -158,6 +159,7 @@ export default class IconButton extends Component<IconButtonSignature> {
         @kind={{@kind}}
         @size={{@size}}
         ...attributes
+        {{trigger}}
       >
         {{~yield~}}
         {{~#if this.badgeId~}}

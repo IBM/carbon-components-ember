@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { JSDOM } from 'jsdom';
 
 import { diffNormalized } from './diff-normalized.mjs';
-import { normalizeElement } from './normalize-dom.mjs';
+import { liftTooltipAttributes, normalizeElement } from './normalize-dom.mjs';
 
 // Glimmer renders a template's whitespace as text nodes of its own.
 const render = (...nodes) => {
@@ -89,4 +89,23 @@ test('reports whitespace React has no counterpart for', () => {
       detail: { react: 'none', ember: 'trailing' },
     },
   ]);
+});
+
+test('moves the id, role and aria-hidden on tooltip content to its popover', () => {
+  const { document } = new JSDOM('<!doctype html><body></body>').window;
+  document.body.innerHTML =
+    '<span class="cds--popover-container"><span class="cds--popover">' +
+    '<span class="cds--popover-content cds--tooltip-content" id="t" role="tooltip" aria-hidden="true">Close</span>' +
+    '</span></span>';
+  const tree = liftTooltipAttributes(
+    normalizeElement(document.body.firstElementChild),
+  );
+  const popover = tree.children[0];
+
+  assert.deepEqual(popover.attributes, {
+    id: '#1',
+    role: 'tooltip',
+    'aria-hidden': 'true',
+  });
+  assert.deepEqual(popover.children[0].attributes, {});
 });

@@ -142,7 +142,10 @@ import TableSelectAll from '#src/components/table/table-select-all.gts';
 import TableSelectRow from '#src/components/table/table-select-row.gts';
 import Tabs from '#src/components/tabs.gts';
 import TabContent from '#src/components/tab-content.gts';
-import { normalizeElement } from '../../../dom-parity/lib/normalize-dom.mjs';
+import {
+  liftTooltipAttributes,
+  normalizeElement,
+} from '../../../dom-parity/lib/normalize-dom.mjs';
 import type { NormalizedNode } from '../../../dom-parity/lib/normalize-dom.mjs';
 import {
   diffNormalized,
@@ -335,7 +338,9 @@ function assertDomParity(
     return;
   }
 
-  const emberTree = normalizeElement(rootElement, scope ?? rootElement);
+  const emberTree = liftTooltipAttributes(
+    normalizeElement(rootElement, scope ?? rootElement),
+  );
   const differences = diffNormalized(
     variantFixture.dom as NormalizedNode | null,
     emberTree,

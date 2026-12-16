@@ -195,6 +195,27 @@ module('Integration | Component | IconButton', function (hooks) {
       .hasAttribute('href', '#docs');
   });
 
+  test('a link that becomes a button while disabled stays named by its tooltip', async function (assert) {
+    const disabled = tracked(false);
+    await render(
+      <template>
+        <IconButton @label="Docs" @href="#docs" @disabled={{disabled.value}}>
+          <Edit />
+        </IconButton>
+      </template>,
+    );
+    const id = find('.cds--tooltip-content')!.id;
+    assert.dom('a.cds--btn').hasAttribute('aria-labelledby', id);
+
+    disabled.value = true;
+    await rerender();
+    assert.dom('button.cds--btn').hasAttribute('aria-labelledby', id);
+
+    disabled.value = false;
+    await rerender();
+    assert.dom('a.cds--btn').hasAttribute('aria-labelledby', id);
+  });
+
   test('a link is described by its badge', async function (assert) {
     await render(
       <template>

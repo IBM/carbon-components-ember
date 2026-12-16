@@ -150,12 +150,14 @@ export default class DismissibleTag extends Component<DismissibleTagSignature> {
             @closeOnActivation={{true}}
             @label={{this.dismissLabel}}
             @leaveDelayMs={{0}}
+            as |trigger|
           ><button
               aria-label={{this.dismissLabel}}
               class="cds--tag__close-icon"
               disabled={{@disabled}}
               type="button"
               {{on "click" this.close}}
+              {{trigger}}
             ><Close /></button></Tooltip></div></span></div>
   </template>
 }

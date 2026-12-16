@@ -27,7 +27,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          'Tooltips display additional information upon hover or focus. The information should be contextual, useful, and nonessential. A tooltip is attached to the element yielded in its default block and shows after a short delay on hover, or immediately on keyboard focus. Pressing `Escape` dismisses it.\n\nUse `@label` when the tooltip names the trigger (exposed as `aria-labelledby`), or `@description` when it adds extra information (exposed as `aria-describedby`). For rich content, use the `:content` block instead. Placement is controlled with `@align`.',
+          "Tooltips display additional information upon hover or focus. The information should be contextual, useful, and nonessential. A tooltip is attached to the element yielded in its default block and shows after a short delay on hover, or immediately on keyboard focus. Pressing `Escape` dismisses it.\n\nUse `@label` when the tooltip names the trigger (exposed as `aria-labelledby`), or `@description` when it adds extra information (exposed as `aria-describedby`). Put the block's `trigger` modifier on the trigger, so the name follows it if the element is replaced; without it, the first element in the block gets it. For rich content, use the `:content` block instead. Placement is controlled with `@align`.",
       },
     },
   },
@@ -53,8 +53,9 @@ const meta = preview.meta({
       @defaultOpen={{args.defaultOpen}}
       @highContrast={{args.highContrast}}
       @dropShadow={{args.dropShadow}}
+      as |trigger|
     >
-      <button class="cds--btn cds--btn--primary" type="button">
+      <button {{trigger}} class="cds--btn cds--btn--primary" type="button">
         Hover or focus me
       </button>
     </Tooltip>
@@ -105,8 +106,10 @@ export const IconTrigger = meta.story({
       @label={{args.label}}
       @align={{args.align}}
       @closeOnActivation={{args.closeOnActivation}}
+      as |trigger|
     >
       <button
+        {{trigger}}
         class="cds--btn cds--btn--ghost cds--btn--icon-only"
         type="button"
       >
@@ -122,8 +125,8 @@ export const Alignment = meta.story({
     align: 'bottom-left',
   },
   render: (args: TooltipSignature['Args']) => <template>
-    <Tooltip @label={{args.label}} @align={{args.align}}>
-      <Button @kind="secondary">This button has a tooltip</Button>
+    <Tooltip @label={{args.label}} @align={{args.align}} as |trigger|>
+      <Button {{trigger}} @kind="secondary">This button has a tooltip</Button>
     </Tooltip>
   </template>,
 });
@@ -137,8 +140,12 @@ export const Description = meta.story({
       'Occasionally, services are updated in a specified time window to ensure no down time for customers.',
   },
   render: (args: TooltipSignature['Args']) => <template>
-    <Tooltip @description={{args.description}} @align={{args.align}}>
-      <Button @kind="secondary">Large text</Button>
+    <Tooltip
+      @description={{args.description}}
+      @align={{args.align}}
+      as |trigger|
+    >
+      <Button {{trigger}} @kind="secondary">Large text</Button>
     </Tooltip>
   </template>,
 });
@@ -156,7 +163,7 @@ export const CustomContent = meta.story({
       @dropShadow={{args.dropShadow}}
       @highContrast={{args.highContrast}}
     >
-      <:default><Button @kind="secondary">Low contrast</Button></:default>
+      <:default as |trigger|><Button {{trigger}} @kind="secondary">Low contrast</Button></:default>
       <:content><strong>Custom</strong> content</:content>
     </Tooltip>
   </template>,
@@ -180,8 +187,9 @@ export const ExperimentalAutoAlign = meta.story({
         @label={{args.label}}
         @align={{args.align}}
         @autoAlign={{args.autoAlign}}
+        as |trigger|
       >
-        <Button {{scrollIntoView}}>This button has a tooltip</Button>
+        <Button {{trigger}} {{scrollIntoView}}>This button has a tooltip</Button>
       </Tooltip>
     </div>
   </template>,
@@ -201,8 +209,9 @@ export const Duration = meta.story({
       @align={{args.align}}
       @enterDelayMs={{args.enterDelayMs}}
       @leaveDelayMs={{args.leaveDelayMs}}
+      as |trigger|
     >
-      <Button>This button has a tooltip</Button>
+      <Button {{trigger}}>This button has a tooltip</Button>
     </Tooltip>
   </template>,
 });

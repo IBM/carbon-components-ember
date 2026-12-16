@@ -173,7 +173,7 @@ module('Integration | Component | Tooltip', (hooks) => {
     assert.dom('.cds--tooltip-content').hasText('Closes the dialog');
   });
 
-  test('the trigger keeps its own aria attribute once the tooltip is removed', async function (assert) {
+  test("a trigger's own aria-describedby wins, as in Carbon React", async function (assert) {
     const state = trackedObject({ withTooltip: true });
 
     await render(
@@ -191,17 +191,104 @@ module('Integration | Component | Tooltip', (hooks) => {
       </template>,
     );
 
-    const content = document.querySelector('.cds--tooltip-content')!;
-    const trigger = document.querySelector('.trigger')!;
-    assert.strictEqual(trigger.getAttribute('aria-describedby'), content.id);
+    const trigger = find('.trigger')!;
+    assert.dom(trigger).hasAttribute('aria-describedby', 'own-description');
 
     state.withTooltip = false;
     await settled();
     assert.strictEqual(
       trigger.getAttribute('aria-describedby'),
       'own-description',
-      'the original value is restored on teardown',
+      'left as it was',
     );
+  });
+
+  test('the wrapper is a div, as in Carbon React', async function (assert) {
+    await render(
+      <template>
+        <Tooltip @label="Close">
+          <button type="button">Trigger</button>
+        </Tooltip>
+      </template>,
+    );
+
+    assert.dom('div.cds--tooltip-trigger__wrapper > button').exists();
+  });
+
+  test('the yielded trigger follows a trigger that is replaced', async function (assert) {
+    const state = trackedObject({ link: true });
+
+    await render(
+      <template>
+        <Tooltip @label="Close" @closeOnActivation={{true}} as |trigger|>
+          {{#if state.link}}
+            <a href="#" class="trigger" {{trigger}}>Link</a>
+          {{else}}
+            <button type="button" class="trigger" {{trigger}}>Button</button>
+          {{/if}}
+        </Tooltip>
+      </template>,
+    );
+    const id = find('.cds--tooltip-content')!.id;
+    assert.dom('a.trigger').hasAttribute('aria-labelledby', id);
+
+    state.link = false;
+    await settled();
+    assert.dom('button.trigger').hasAttribute('aria-labelledby', id);
+
+    await focus('button.trigger');
+    assert.dom('.cds--tooltip').hasClass('cds--popover--open');
+    await click('button.trigger');
+    assert
+      .dom('.cds--tooltip')
+      .doesNotHaveClass('cds--popover--open', 'a click on it still closes it');
+  });
+
+  test('the yielded trigger can be any element in the block', async function (assert) {
+    const state = trackedObject({ shown: true });
+    await render(
+      <template>
+        <Tooltip @label="Close" as |trigger|>
+          <span class="icon"></span>
+          {{#if state.shown}}
+            <button type="button" class="trigger" {{trigger}}>x</button>
+          {{/if}}
+        </Tooltip>
+      </template>,
+    );
+    const id = find('.cds--tooltip-content')!.id;
+    assert.dom('.icon').doesNotHaveAttribute('aria-labelledby');
+    assert.dom('.trigger').hasAttribute('aria-labelledby', id);
+
+    state.shown = false;
+    await settled();
+    state.shown = true;
+    await settled();
+    assert.dom('.icon').doesNotHaveAttribute('aria-labelledby');
+    assert.dom('.trigger').hasAttribute('aria-labelledby', id);
+  });
+
+  test('a trigger that renders late takes over from the first element', async function (assert) {
+    const state = trackedObject({ shown: false });
+    await render(
+      <template>
+        <Tooltip @label="Close" as |trigger|>
+          <span class="icon"></span>
+          {{#if state.shown}}
+            <button type="button" class="trigger" {{trigger}}>x</button>
+          {{/if}}
+        </Tooltip>
+      </template>,
+    );
+    const id = find('.cds--tooltip-content')!.id;
+    assert
+      .dom('.icon')
+      .hasAttribute('aria-labelledby', id, 'until then, the first element');
+
+    state.shown = true;
+    await settled();
+    assert.dom('.icon').doesNotHaveAttribute('aria-labelledby');
+    assert.dom('.trigger').hasAttribute('aria-labelledby', id);
   });
 
   test('opens on focus and closes on blur', async function (assert) {
