@@ -184,6 +184,47 @@ module('Integration | Component | ai-chat/Toolbar', (hooks) => {
     );
   });
 
+  test('@overflow measures an action with feedback once', async function (assert) {
+    const actions = (feedback?: string) =>
+      ['1', '2', '3', '4'].map((n) => ({
+        text: `Copy ${n}`,
+        icon: Add,
+        feedback,
+        testId: `action-${n}`,
+        onClick: () => {},
+      }));
+    const plain = actions();
+    const withFeedback = actions('Copied!');
+
+    await render(
+      <template>
+        <div class="plain" {{style maxInlineSize="300px"}}>
+          <Toolbar @overflow={{true}} @actions={{plain}} />
+        </div>
+        <div class="feedback" {{style maxInlineSize="300px"}}>
+          <Toolbar @overflow={{true}} @actions={{withFeedback}} />
+        </div>
+      </template>,
+    );
+    await waitUntil(
+      () =>
+        find('.plain .cds--overflow-menu') &&
+        find('.feedback .cds--overflow-menu'),
+    );
+
+    const visible = (root: string) =>
+      document.querySelectorAll(
+        `${root} .cds-aichat-toolbar__actions-container [data-testid]`,
+      ).length;
+    const fit = visible('.plain');
+    assert.true(fit > 0 && fit < 4, 'some actions fit, not all');
+    assert.strictEqual(
+      visible('.feedback'),
+      visible('.plain'),
+      'as many fit with feedback as without',
+    );
+  });
+
   test('@overflow renders the current @actions after they change (no stale measurement)', async function (assert) {
     const calls: string[] = [];
     const state = trackedObject({

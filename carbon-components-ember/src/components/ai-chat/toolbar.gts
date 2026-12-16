@@ -198,7 +198,10 @@ export default class Toolbar extends Component<ToolbarSignature> {
       (OVERFLOW_MENU_ICON_WIDTH + fixedActionsWidth + decoratorWidth);
 
     const sorted = this.sortedActions;
-    const measureChildren = Array.from(measureRow.children) as HTMLElement[];
+    // A feedback action's live region sits beside its button: count actions.
+    const measureChildren = Array.from(measureRow.children).filter(
+      (el) => !el.hasAttribute('aria-live'),
+    ) as HTMLElement[];
 
     let currentWidth = 0;
     let idx = 0;
