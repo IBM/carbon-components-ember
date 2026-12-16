@@ -108,10 +108,6 @@
   &:focus-visible::after {
     outline-color: theme.$focus;
   }
-
-  .cds--form-requirement {
-    display: none;
-  }
 }
 
 .cds-aichat-file-upload-item--read-only {
@@ -209,7 +205,9 @@ span.cds-aichat-file-upload-item__preview-wrapper {
 }
 
 // Carbon hides a form requirement outside a form field (display and max-block-size).
-.cds-aichat-file-upload-item .cds--form-requirement:not([hidden]) {
+// A failed chip keeps it hidden, as upstream does.
+.cds-aichat-file-upload-item:not([aria-invalid="true"])
+  .cds--form-requirement:not([hidden]) {
   display: block;
   overflow: visible;
   margin: 0;

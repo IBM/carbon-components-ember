@@ -108,7 +108,7 @@ module('Integration | Component | ai-chat/FileUploadItem', (hooks) => {
     assert.dom('.cds--file-loading').doesNotExist();
   });
 
-  test('an error message renders in the form requirement block', async function (assert) {
+  test('a failed chip names its error and hides the form requirement block', async function (assert) {
     const upload = {
       id: '1',
       file: new File(['x'], 'a.txt', { type: 'text/plain' }),
@@ -119,13 +119,13 @@ module('Integration | Component | ai-chat/FileUploadItem', (hooks) => {
 
     await render(<template><FileUploadItem @upload={{upload}} /></template>);
 
-    assert.dom('.cds--form-requirement').isVisible();
+    assert
+      .dom('.cds-aichat-file-upload-item')
+      .hasAttribute('aria-invalid', 'true')
+      .hasAttribute('aria-label', 'a.txt. Too large');
+    assert.dom('.cds--form-requirement').isNotVisible();
     assert.dom('.cds--form-requirement__title').hasText('Too large');
     assert.dom('.cds--file-invalid + .cds--file-close').exists();
-    // Carbon collapses a form requirement outside a form field.
-    assert.true(
-      find('.cds--form-requirement__title')!.getBoundingClientRect().height > 0,
-    );
   });
 
   test('the form requirement block is hidden without an error', async function (assert) {
@@ -160,6 +160,10 @@ module('Integration | Component | ai-chat/FileUploadItem', (hooks) => {
     upload.value = { ...upload.value, errorMessage: 'Too large' };
     await rerender();
     assert.dom('.cds--form-requirement').isVisible();
+    // Carbon collapses a form requirement outside a form field.
+    assert.true(
+      find('.cds--form-requirement__title')!.getBoundingClientRect().height > 0,
+    );
   });
 
   test('a FileAttachment with no live File uses its stated name/type', async function (assert) {

@@ -122,9 +122,17 @@ export const WithError = meta.story({
   },
 });
 
-// FileUploads' live regions announce the failure, as upstream's do.
-WithError.test('shows the error message', async ({ canvas }) => {
-  await expect(canvas.getByText('File exceeds the 10MB limit')).toBeVisible();
+// As upstream, a failed chip's name carries the failure in place of the
+// inline message, and FileUploads' live regions announce it.
+WithError.test('names the failure on the chip', async ({ canvas }) => {
+  await expect(
+    canvas.getByRole('group', {
+      name: 'notes.txt. File exceeds the 10MB limit',
+    }),
+  ).toHaveAttribute('aria-invalid', 'true');
+  await expect(
+    canvas.getByText('File exceeds the 10MB limit'),
+  ).not.toBeVisible();
 });
 
 export const ImagePreview = meta.story({
