@@ -186,11 +186,15 @@ export default class FileUploadItem extends Component<FileUploadItemSignature> {
     return this.canPreviewURL(resolved.url) && type.startsWith('image/');
   }
 
-  // A file opens from a blob URL in the app's origin, served as its own type,
-  // where an SVG would run its scripts. Upstream links any image.
+  // A blob URL opens in the app's origin, served as the blob's own type, where
+  // an SVG would run its scripts. A file's is its type; another blob's we can't
+  // know. Upstream links any image.
   get previewHref() {
-    const file = this.resolved?.file;
-    if (file && !/^image\/(?!svg)/.test(file.type)) return null;
+    const resolved = this.resolved;
+    if (resolved?.file && !/^image\/(?!svg)/.test(resolved.file.type)) {
+      return null;
+    }
+    if (resolved?.url?.startsWith('blob:')) return null;
     return this.previewURL;
   }
 

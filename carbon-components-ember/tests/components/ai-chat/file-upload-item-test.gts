@@ -351,4 +351,47 @@ module('Integration | Component | ai-chat/FileUploadItem', (hooks) => {
       )
       .exists();
   });
+
+  test("an attachment's preview is a link, unless its URL is a blob URL, whose type it can't know", async function (assert) {
+    const blobURL = URL.createObjectURL(
+      new Blob(
+        ['<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>'],
+        {
+          type: 'image/svg+xml',
+        },
+      ),
+    );
+    const dataURL =
+      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
+    const remote = {
+      id: '1',
+      name: 'photo.png',
+      mimeType: 'image/png',
+      url: dataURL,
+    };
+    const blob = {
+      id: '2',
+      name: 'photo.png',
+      mimeType: 'image/png',
+      url: blobURL,
+    };
+
+    await render(
+      <template>
+        <FileUploadItem class="remote" @upload={{remote}} />
+        <FileUploadItem class="blob" @upload={{blob}} />
+      </template>,
+    );
+
+    assert
+      .dom('.remote a.cds-aichat-file-upload-item__preview-wrapper')
+      .hasAttribute('href', dataURL);
+    assert
+      .dom('.blob a.cds-aichat-file-upload-item__preview-wrapper')
+      .doesNotExist();
+    assert
+      .dom('.blob .cds-aichat-file-upload-item__preview')
+      .hasAttribute('src', blobURL);
+    URL.revokeObjectURL(blobURL);
+  });
 });
