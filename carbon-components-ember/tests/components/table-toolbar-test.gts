@@ -339,4 +339,19 @@ module('Integration | Component | TableToolbar', (hooks) => {
     assert.dom('.cds--action-list > button.cds--btn--primary').hasText('Add');
     assert.dom('.cds--action-list svg.cds--btn__icon').exists();
   });
+
+  test('an icon-only batch action takes a badge', async function (assert) {
+    await render(
+      <template>
+        <TableActionList><TableBatchAction
+            @hasIconOnly={{true}}
+            @kind="ghost"
+            @size="lg"
+            @badgeCount={{4}}
+          >Add</TableBatchAction></TableActionList>
+      </template>,
+    );
+
+    assert.dom('.cds--action-list button .cds--badge-indicator').hasText('4');
+  });
 });

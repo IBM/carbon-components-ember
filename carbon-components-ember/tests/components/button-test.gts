@@ -222,7 +222,7 @@ module('Integration | Component | Button', (hooks) => {
   });
 
   test('@dangerDescription describes a danger button only', async function (assert) {
-    const kind = tracked<'danger' | 'primary'>('danger');
+    const kind = tracked<'danger' | 'danger--primary' | 'primary'>('danger');
     await render(
       <template>
         <Button @kind={{kind.value}} @dangerDescription="Deletes the project">
@@ -237,10 +237,35 @@ module('Integration | Component | Button', (hooks) => {
       .hasClass('cds--visually-hidden')
       .hasText('Deletes the project');
 
+    kind.value = 'danger--primary';
+    await rerender();
+    assert
+      .dom(`[id="${find('button')?.getAttribute('aria-describedby')}"]`)
+      .hasText('Deletes the project');
+
     kind.value = 'primary';
     await rerender();
     assert.dom('button').doesNotHaveAttribute('aria-describedby');
     assert.dom('.cds--visually-hidden').doesNotExist();
+  });
+
+  test('@badgeCount shows a badge on an icon-only button, which it describes', async function (assert) {
+    await render(
+      <template>
+        <Button
+          @hasIconOnly={{true}}
+          @renderIcon={{Add}}
+          @iconDescription="Add"
+          @kind="ghost"
+          @size="lg"
+          @badgeCount={{4}}
+        />
+      </template>,
+    );
+
+    const badge = find('button .cds--badge-indicator');
+    assert.dom(badge).hasText('4');
+    assert.dom('button').hasAttribute('aria-describedby', badge?.id ?? '');
   });
 
   test('@renderIcon shows the icon after the label', async function (assert) {

@@ -27,11 +27,6 @@
       "ariaLabel"
     ]
   },
-  "Button": {
-    "missing": [
-      "badgeCount"
-    ]
-  },
   "ComboBox": {
     "missing": [
       "downshiftActions"

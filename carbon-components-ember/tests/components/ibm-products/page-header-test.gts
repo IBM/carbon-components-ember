@@ -736,7 +736,7 @@ module('Integration | Component | IBM Products | PageHeader', function (hooks) {
       .doesNotHaveClass('cds--popover--open');
   });
 
-  test('TagOverflow takes hiddenTagsLabel, and ScrollButton the danger kinds', async function (assert) {
+  test("TagOverflow takes hiddenTagsLabel, and ScrollButton the danger kinds and its tooltip's arguments", async function (assert) {
     await render(
       <template>
         <PageHeader as |PageHeader|>
@@ -751,6 +751,8 @@ module('Integration | Component | IBM Products | PageHeader', function (hooks) {
               <PageHeader.ScrollButton
                 @kind="danger--ghost"
                 @dangerDescription="Danger"
+                @align="left"
+                @wrapperClasses="custom-wrapper"
               />
             </:scroller>
           </PageHeader.TabBar>
@@ -768,6 +770,10 @@ module('Integration | Component | IBM Products | PageHeader', function (hooks) {
       .querySelector('.c4p--page-header--scroller-button')
       ?.getAttribute('aria-describedby');
     assert.dom(`#${describedBy}`).hasText('Danger');
+    assert
+      .dom('.cds--icon-tooltip:has(.c4p--page-header--scroller-button)')
+      .hasClass('custom-wrapper')
+      .hasClass('cds--popover--left');
   });
 
   test('TabBar takes tags and a scroller, and can disable the sticky tab bar', async function (assert) {

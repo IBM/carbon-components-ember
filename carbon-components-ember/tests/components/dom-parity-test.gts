@@ -5,6 +5,7 @@ import { concat } from '@ember/helper';
 import type { TOC } from '@ember/component/template-only';
 import type { RenderingTestContext } from '@ember/test-helpers/setup-rendering-context';
 import Button from '#src/components/button.gts';
+import IconButton from '#src/components/icon-button.gts';
 import Add from '#src/components/icons/add.ts';
 import Tag from '#src/components/tag.gts';
 import DismissibleTag from '#src/components/dismissible-tag.gts';
@@ -146,6 +147,7 @@ import {
 } from '../../../dom-parity/lib/diff-normalized.mjs';
 import knownDifferences from '../../../dom-parity/known-differences.json';
 import buttonFixture from '../../../dom-parity/fixtures/Button.json';
+import iconButtonFixture from '../../../dom-parity/fixtures/IconButton.json';
 import tagFixture from '../../../dom-parity/fixtures/Tag.json';
 import dismissibleTagFixture from '../../../dom-parity/fixtures/DismissibleTag.json';
 import operationalTagFixture from '../../../dom-parity/fixtures/OperationalTag.json';
@@ -606,6 +608,23 @@ module('DOM parity | Carbon React', function (hooks) {
       );
     });
 
+    test('danger-primary-description', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <Button
+            @kind="danger--primary"
+            @dangerDescription="Deletes the project"
+          >Button</Button>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        buttonFixture,
+        'danger-primary-description',
+        this.element.firstElementChild,
+      );
+    });
+
     test('expressive', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
@@ -763,6 +782,27 @@ module('DOM parity | Carbon React', function (hooks) {
       );
     });
 
+    test('icon-only-badge', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <Button
+            @hasIconOnly={{true}}
+            @renderIcon={{Add}}
+            @iconDescription="Add"
+            @kind="ghost"
+            @size="lg"
+            @badgeCount={{4}}
+          >Button</Button>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        buttonFixture,
+        'icon-only-badge',
+        this.element.firstElementChild,
+      );
+    });
+
     test('every fixture variant is covered', function (assert) {
       assertFullCoverage(assert, buttonFixture, [
         'primary-lg',
@@ -781,6 +821,7 @@ module('DOM parity | Carbon React', function (hooks) {
         'danger-tertiary',
         'danger-ghost',
         'danger-description',
+        'danger-primary-description',
         'expressive',
         'href',
         'href-disabled',
@@ -788,8 +829,238 @@ module('DOM parity | Carbon React', function (hooks) {
         'with-icon',
         'icon-only',
         'icon-only-selected',
+        'icon-only-badge',
         'icon-only-v12-release',
         'icon-only-floating-styles',
+      ]);
+    });
+  });
+
+  module('IconButton', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <IconButton @label="Add"><Add /></IconButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        iconButtonFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('ghost-selected', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <IconButton @label="Add" @kind="ghost" @isSelected={{true}}><Add
+            /></IconButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        iconButtonFixture,
+        'ghost-selected',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('size-sm', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <IconButton @label="Add" @size="sm"><Add /></IconButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        iconButtonFixture,
+        'size-sm',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('disabled', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <IconButton @label="Add" @disabled={{true}}><Add /></IconButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        iconButtonFixture,
+        'disabled',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('align-bottom', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <IconButton @label="Add" @align="bottom"><Add /></IconButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        iconButtonFixture,
+        'align-bottom',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('wrapper-classes', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <IconButton @label="Add" @wrapperClasses="custom-wrapper"><Add
+            /></IconButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        iconButtonFixture,
+        'wrapper-classes',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('default-open', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <IconButton @label="Add" @defaultOpen={{true}}><Add /></IconButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        iconButtonFixture,
+        'default-open',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('danger-description', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <IconButton
+            @label="Add"
+            @kind="danger--primary"
+            @dangerDescription="Deletes the item"
+          ><Add /></IconButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        iconButtonFixture,
+        'danger-description',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('href', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <IconButton @label="Add" @href="#docs"><Add /></IconButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        iconButtonFixture,
+        'href',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('badge', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <IconButton
+            @label="Add"
+            @kind="ghost"
+            @size="lg"
+            @badgeCount={{4}}
+          ><Add /></IconButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        iconButtonFixture,
+        'badge',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('badge-truncated', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <IconButton
+            @label="Add"
+            @kind="ghost"
+            @size="lg"
+            @badgeCount={{1000}}
+          ><Add /></IconButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        iconButtonFixture,
+        'badge-truncated',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('badge-dot', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <IconButton
+            @label="Add"
+            @kind="ghost"
+            @size="lg"
+            @badgeCount={{0}}
+          ><Add /></IconButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        iconButtonFixture,
+        'badge-dot',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('href-badge', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <IconButton
+            @label="Add"
+            @href="#docs"
+            @kind="ghost"
+            @size="lg"
+            @badgeCount={{4}}
+          ><Add /></IconButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        iconButtonFixture,
+        'href-badge',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, iconButtonFixture, [
+        'default',
+        'ghost-selected',
+        'size-sm',
+        'disabled',
+        'align-bottom',
+        'wrapper-classes',
+        'default-open',
+        'danger-description',
+        'href',
+        'badge',
+        'badge-truncated',
+        'badge-dot',
+        'href-badge',
       ]);
     });
   });
