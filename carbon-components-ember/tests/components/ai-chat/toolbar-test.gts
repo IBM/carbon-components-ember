@@ -64,6 +64,53 @@ module('Integration | Component | ai-chat/Toolbar', (hooks) => {
       .hasText('Copied!');
   });
 
+  test('feedback reverts to the label after @feedbackTimeout', async function (assert) {
+    const actions = [
+      { text: 'Copy', feedback: 'Copied!', feedbackTimeout: 20 },
+    ];
+
+    await render(<template><Toolbar @actions={{actions}} /></template>);
+    const content = () =>
+      find('.cds-aichat-toolbar .cds--tooltip-content')?.textContent?.trim();
+    assert.strictEqual(content(), 'Copy');
+
+    await click('.cds-aichat-toolbar__actions-container button');
+    assert.strictEqual(content(), 'Copied!');
+
+    await waitUntil(() => content() === 'Copy');
+    assert.strictEqual(content(), 'Copy', 'reverted');
+  });
+
+  test('in the overflow menu a toggle is a menuitemcheckbox with aria-checked', async function (assert) {
+    const actions = [
+      { text: 'Pin', icon: Add, isSelected: true, onClick: () => {} },
+      { text: 'Star', icon: Add, isSelected: false, onClick: () => {} },
+      { text: 'Settings', icon: Settings, onClick: () => {} },
+      { text: 'Settings 2', icon: Settings, onClick: () => {} },
+    ];
+
+    await render(
+      <template>
+        <div {{style maxInlineSize="40px"}}>
+          <Toolbar @overflow={{true}} @actions={{actions}} />
+        </div>
+      </template>,
+    );
+    await waitUntil(() => find('.cds-aichat-toolbar .cds--overflow-menu'));
+    await click('.cds-aichat-toolbar .cds--overflow-menu');
+
+    const items = [
+      ...document.querySelectorAll('.cds--overflow-menu-options__btn'),
+    ];
+    assert.strictEqual(items.length, 4, 'every action is in the menu');
+    assert.dom(items[0]).hasAttribute('role', 'menuitemcheckbox');
+    assert.dom(items[0]).hasAttribute('aria-checked', 'true');
+    assert.dom(items[1]).hasAttribute('role', 'menuitemcheckbox');
+    assert.dom(items[1]).hasAttribute('aria-checked', 'false');
+    assert.dom(items[2]).hasAttribute('role', 'menuitem');
+    assert.dom(items[2]).doesNotHaveAttribute('aria-checked');
+  });
+
   test('an action with feedback ignores href, as upstream', async function (assert) {
     const actions = [
       {

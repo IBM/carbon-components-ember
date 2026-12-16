@@ -641,6 +641,94 @@ module('Integration | Component | ai-chat/PromptLine', (hooks) => {
     );
   });
 
+  test('api.clearContent() is its own undo step, so the earlier text can be undone back', async function (assert) {
+    let api!: PromptLineApi;
+    const onReady = (fn: PromptLineApi) => (api = fn);
+
+    await render(
+      <template><PromptLine @rich={{true}} @onReady={{onReady}} /></template>,
+    );
+    await api.ensureEditor();
+
+    api.getEditor()!.commands.insertContent('abc');
+    api.clearContent();
+    assert.strictEqual(api.getValue(), '');
+
+    assert.true(api.undo());
+    assert.strictEqual(api.getValue(), 'abc');
+  });
+
+  test('api.resetHistory() drops undo and redo but keeps the content', async function (assert) {
+    let api!: PromptLineApi;
+    const onReady = (fn: PromptLineApi) => (api = fn);
+
+    await render(
+      <template><PromptLine @rich={{true}} @onReady={{onReady}} /></template>,
+    );
+    await api.ensureEditor();
+
+    api.getEditor()!.commands.insertContent('typed');
+    api.resetHistory();
+
+    assert.strictEqual(api.getValue(), 'typed');
+    assert.false(api.undo(), 'nothing left to undo');
+    assert.strictEqual(api.getValue(), 'typed');
+  });
+
+  module('rich editor focus across @disabled', () => {
+    async function renderDisableable() {
+      let api!: PromptLineApi;
+      const onReady = (fn: PromptLineApi) => (api = fn);
+      const disabled = tracked(false);
+      await render(
+        <template>
+          <PromptLine
+            @rich={{true}}
+            @disabled={{disabled.value}}
+            @onReady={{onReady}}
+          />
+          <button type="button" class="elsewhere">elsewhere</button>
+        </template>,
+      );
+      await api.ensureEditor();
+      return { api, disabled };
+    }
+
+    test('a focused editor takes focus back when enabled again', async function (assert) {
+      const { api, disabled } = await renderDisableable();
+      api.focus();
+      await settled();
+      await waitForAnimationFrame();
+      assert.true(api.getEditor()!.view.hasFocus(), 'focused to begin with');
+
+      disabled.value = true;
+      await settled();
+      assert.false(api.getEditor()!.view.hasFocus(), 'focus left');
+
+      disabled.value = false;
+      await settled();
+      assert.true(api.getEditor()!.view.hasFocus(), 'focus came back');
+    });
+
+    test('a user who clicked elsewhere in between does not get focus back (click on unfocusable content)', async function (assert) {
+      const { api, disabled } = await renderDisableable();
+      api.focus();
+      await settled();
+      await waitForAnimationFrame();
+      assert.true(api.getEditor()!.view.hasFocus(), 'focused to begin with');
+
+      disabled.value = true;
+      await settled();
+      find('.elsewhere')!.dispatchEvent(
+        new PointerEvent('pointerdown', { bubbles: true, composed: true }),
+      );
+
+      disabled.value = false;
+      await settled();
+      assert.false(api.getEditor()!.view.hasFocus());
+    });
+  });
+
   test('api.insertContent() inserts at an explicit position, independent of the current selection', async function (assert) {
     let api!: PromptLineApi;
     const onReady = (fn: PromptLineApi) => (api = fn);

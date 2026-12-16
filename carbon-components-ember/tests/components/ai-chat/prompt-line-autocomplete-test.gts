@@ -718,4 +718,105 @@ module('Integration | Component | ai-chat/PromptLineAutocomplete', (hooks) => {
       'ungrouped items render first, then groups in first-occurrence order',
     );
   });
+
+  module('keyboard navigation', () => {
+    const items = [
+      { id: '1', label: 'Alice' },
+      { id: '2', label: 'Bob', disabled: true },
+      { id: '3', label: 'Carol' },
+    ];
+    const pmContent = '.cds-aichat-prompt-line__pm-content';
+
+    async function openList(query = '@') {
+      const { handle: api, onReady } = apiHandle();
+      const mentionConfig = { trigger: '@', items };
+      const extensions = buildCarbonExtensions({ mention: mentionConfig });
+      await render(
+        <template>
+          <div class="cds-aichat-prompt-line-shell" data-test-shell>
+            <PromptLine
+              @rich={{true}}
+              @extensions={{extensions}}
+              @onReady={{onReady}}
+            />
+            <PromptLineAutocomplete
+              @promptLine={{api.value}}
+              @mention={{mentionConfig}}
+            />
+          </div>
+        </template>,
+      );
+      await api.value!.ensureEditor();
+      api.value!.getEditor()!.commands.insertContent(query);
+      await settled();
+      return api;
+    }
+
+    const activeLabel = () =>
+      find('.cds-aichat-autocomplete-item--active')?.textContent?.trim();
+
+    test('Tab, Home and End start from nothing active', async function (assert) {
+      await openList();
+      await triggerKeyEvent(pmContent, 'keydown', 'Tab');
+      assert.strictEqual(activeLabel(), 'Alice', 'Tab goes to the first');
+
+      await openList();
+      await triggerKeyEvent(pmContent, 'keydown', 'End');
+      assert.strictEqual(
+        activeLabel(),
+        'Carol',
+        'End skips to the last enabled',
+      );
+      await triggerKeyEvent(pmContent, 'keydown', 'Home');
+      assert.strictEqual(activeLabel(), 'Alice', 'Home goes back to the first');
+    });
+
+    test('Enter before navigating picks nothing and closes the list', async function (assert) {
+      const api = await openList();
+      assert.dom('.cds-aichat-autocomplete-item--active').doesNotExist();
+
+      await triggerKeyEvent(pmContent, 'keydown', 'Enter');
+
+      assert.dom('.cds-aichat-autocomplete').doesNotExist();
+      assert
+        .dom('.cds-aichat--token[data-token-type="mention"]')
+        .doesNotExist();
+      assert.strictEqual(api.value!.getEditor()!.getText(), '@');
+    });
+
+    test('navigating fires cds-aichat-autocomplete-navigated', async function (assert) {
+      await openList();
+      const seen: boolean[] = [];
+      find('[data-test-shell]')!.addEventListener(
+        'cds-aichat-autocomplete-navigated',
+        (event) => seen.push((event as CustomEvent).detail.navigated),
+      );
+
+      await triggerKeyEvent(pmContent, 'keydown', 'ArrowDown');
+      await triggerKeyEvent(pmContent, 'keydown', 'Escape');
+
+      assert.deepEqual(seen, [true, false]);
+    });
+
+    test('a changed result count is announced after a pause, not per key', async function (assert) {
+      const api = await openList();
+      const announced = () =>
+        findAll('.cds-aichat-autocomplete__live-region')
+          .map((region) => region.textContent?.trim())
+          .join(' ');
+      assert.true(announced().includes('3 suggestions'), 'the opening count');
+
+      api.value!.getEditor()!.commands.insertContent('Al');
+      assert.false(
+        announced().includes('1 '),
+        'nothing is announced while typing',
+      );
+      await settled();
+
+      assert.true(
+        /\b1\b/.test(announced()),
+        `the new count is announced: ${announced()}`,
+      );
+    });
+  });
 });

@@ -265,4 +265,73 @@ module('Integration | Component | ai-chat/FileUploadItem', (hooks) => {
       URL.revokeObjectURL = originalRevoke;
     }
   });
+
+  test('@removeFileNamedLabel names the remove button, and an unnamed file reads "Remove file"', async function (assert) {
+    const named = {
+      id: '1',
+      file: new File(['x'], 'notes.txt', { type: 'text/plain' }),
+      status: 'edit' as const,
+    };
+    const unnamed = {
+      id: '2',
+      file: new File(['x'], '', { type: 'text/plain' }),
+      status: 'edit' as const,
+    };
+
+    await render(
+      <template>
+        <FileUploadItem
+          @upload={{named}}
+          @removeFileNamedLabel="Drop notes.txt"
+        />
+        <FileUploadItem @upload={{unnamed}} />
+      </template>,
+    );
+
+    const [first, second] = [...document.querySelectorAll('.cds--file-close')];
+    assert.dom(first).hasAttribute('aria-label', 'Drop notes.txt');
+    assert.dom(second).hasAttribute('aria-label', 'Remove file');
+  });
+
+  test('@errorDescription is the failure in the chip name and marks it invalid', async function (assert) {
+    const upload = {
+      id: '1',
+      file: new File(['x'], 'notes.txt', { type: 'text/plain' }),
+      status: 'edit' as const,
+      isError: true,
+    };
+
+    await render(
+      <template>
+        <FileUploadItem @upload={{upload}} @errorDescription="Too large" />
+      </template>,
+    );
+
+    assert
+      .dom('.cds-aichat-file-upload-item')
+      .hasAttribute('aria-invalid', 'true')
+      .hasAttribute('aria-label', 'notes.txt. Too large');
+  });
+
+  test('an image preview is a link that opens the image in a new tab', async function (assert) {
+    const upload = {
+      id: '1',
+      file: new File(['x'], 'photo.png', { type: 'image/png' }),
+      status: 'edit' as const,
+    };
+
+    await render(<template><FileUploadItem @upload={{upload}} /></template>);
+
+    assert
+      .dom('a.cds-aichat-file-upload-item__preview-wrapper')
+      .hasAttribute('aria-label', 'Open image')
+      .hasAttribute('target', '_blank')
+      .hasAttribute('rel', 'noopener noreferrer');
+    assert
+      .dom('a.cds-aichat-file-upload-item__preview-wrapper')
+      .hasAttribute(
+        'href',
+        find('.cds-aichat-file-upload-item__preview')!.getAttribute('src')!,
+      );
+  });
 });
