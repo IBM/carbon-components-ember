@@ -254,6 +254,11 @@
       "isFluid": "Stands in for Carbon React's FormContext, through which its FluidSelect turns on the fluid style. Marked @internal."
     }
   },
+  "SelectItem": {
+    "missing": {
+      "hidden": "An attribute: it reaches the <option> through ...attributes."
+    }
+  },
   "Tab": {
     "missing": {
       "renderButton": "Carbon React's Tab declares it but never calls it; @href and @route link a tab."

@@ -45,11 +45,11 @@ module('Integration | Component | SelectItem', (hooks) => {
     assert.dom('option').doesNotHaveAttribute('disabled');
   });
 
-  test('should support the hidden argument', async function (assert) {
+  test('takes the hidden attribute', async function (assert) {
     await render(
       <template>
         <select>
-          <SelectItem @value="option-1" @text="Option 1" @hidden={{true}} />
+          <SelectItem @value="option-1" @text="Option 1" hidden />
         </select>
       </template>,
     );

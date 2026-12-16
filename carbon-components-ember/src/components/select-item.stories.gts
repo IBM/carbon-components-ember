@@ -5,10 +5,17 @@ import Select from './select.gts';
 import SelectItem from './select-item.gts';
 import SelectItemGroup from './select-item-group.gts';
 
+import type { SelectItemSignature } from './select-item.gts';
+
+type Args = SelectItemSignature['Args'] & {
+  /** Story-only: the `<option>`'s `hidden` attribute. */
+  hidden?: boolean;
+};
+
 // Carbon React has no stories of its own for SelectItem: it's a
 // subcomponent of Components/Select.
 
-const meta = preview.meta({
+const meta = preview.type<{ args: Args }>().meta({
   title: 'Components/SelectItem',
   component: SelectItem,
   parameters: {
@@ -23,14 +30,14 @@ const meta = preview.meta({
     value: 'option-2',
     text: 'Option 2',
   },
-  render: (args) => <template>
+  render: (args: Args) => <template>
     <Select as |SelectItem|>
       <SelectItem @value="option-1" @text="Option 1" />
       <SelectItem
         @value={{args.value}}
         @text={{args.text}}
         @disabled={{args.disabled}}
-        @hidden={{args.hidden}}
+        hidden={{args.hidden}}
       />
       <SelectItem @value="option-3" @text="Option 3" />
     </Select>
