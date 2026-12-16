@@ -87,7 +87,7 @@ export interface PromptLineSignature {
     rich?: boolean;
     /**
      * Host-supplied Tiptap `Extension`s, appended to the base Carbon bundle
-     * (schema, undo/redo, placeholder, plain-text paste, the Enter/Mod-Enter/
+     * (schema, undo/redo, placeholder, plain-text paste, the Enter/Mod-Enter
      * keymap) when the rich editor (re)builds. Ignored in textarea
      * mode — setting these alone does not trigger the upgrade. Compared by
      * reference: a fresh array every render rebuilds the live editor

@@ -434,7 +434,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
 
 \`@content\` is always-controlled: typing only fires \`@onChange\`, so the host keeps the text and hands it back. Press Enter to send (Shift+Enter inserts a newline instead).
 
-\`@extensions\` accepts plain Tiptap \`Extension\`s appended to the base Carbon bundle (schema, undo/redo, placeholder, plain-text paste, the Enter/Mod-Enter/Escape keymap) — memoize the array you pass, since a fresh one every render rebuilds the live editor (content, selection, and focus survive; undo history doesn't).
+\`@extensions\` accepts plain Tiptap \`Extension\`s appended to the base Carbon bundle (schema, undo/redo, placeholder, plain-text paste, the Enter/Mod-Enter keymap) — memoize the array you pass, since a fresh one every render rebuilds the live editor (content, selection, and focus survive; undo history doesn't).
 
 ### Mention, command, autocomplete, and starter triggers
 
