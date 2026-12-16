@@ -46,12 +46,12 @@ class State {
 }
 
 // A body of a set height, so what it measures doesn't depend on the window.
-// The test root is scaled by half, which the measure shows: 1400px is 700.
+// Its content box is measured, which the test root's scale doesn't shrink.
 const STYLES = `
   .dialog-test__dialog { max-block-size: none; }
   .dialog-test__dialog .cds--dialog-container { max-block-size: none; }
   .dialog-test__body { block-size: 100px; }
-  .dialog-test__body--tall { block-size: 1400px; }
+  .dialog-test__body--tall { block-size: 500px; }
   .dialog-test__tall { block-size: 3000px; }
 `;
 
