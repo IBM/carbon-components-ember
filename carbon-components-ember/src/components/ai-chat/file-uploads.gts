@@ -79,8 +79,9 @@ export default class FileUploads extends Component<FileUploadsSignature> {
     assertive: 0,
   };
   // Reordering chips moves their DOM nodes, and moving a focused node drops
-  // its focus: the loss is noted here and undone once the move is done.
-  private lostFocus: { element: HTMLElement; at: number } | null = null;
+  // its focus. The sort notes the focused chip part before the DOM moves.
+  private root: HTMLElement | null = null;
+  private focusedBeforeMove: HTMLElement | null = null;
 
   private snapshots = new Map<string, UploadSnapshot>();
   private hasSeededSnapshots = false;
@@ -91,6 +92,13 @@ export default class FileUploads extends Component<FileUploadsSignature> {
 
   /** Errored uploads first, then the rest, each alphabetical by name. */
   get sortedUploads() {
+    const active = document.activeElement;
+    // A plain field no template reads, set before this render moves the DOM.
+    // eslint-disable-next-line ember/no-side-effects
+    this.focusedBeforeMove =
+      active instanceof HTMLElement && this.root?.contains(active)
+        ? active
+        : null;
     const byName = (a: FileUpload, b: FileUpload) =>
       (a.file?.name ?? '').localeCompare(b.file?.name ?? '', undefined, {
         sensitivity: 'base',
@@ -130,29 +138,25 @@ export default class FileUploads extends Component<FileUploadsSignature> {
           this.args.uploadFailureLabel ??
             'There was an error uploading the file.',
           ...messages,
-        ].join(' ');
+        ]
+          .filter(Boolean)
+          .join(' ');
 
   errorDescription = (upload: FileUpload) =>
     upload.isError
       ? this.failureText(upload.errorMessage ? [upload.errorMessage] : [])
       : undefined;
 
-  rememberFocusLoss = (event: FocusEvent) => {
-    if (!event.relatedTarget && event.target instanceof HTMLElement) {
-      this.lostFocus = { element: event.target, at: Date.now() };
-    }
-  };
-
+  // As upstream's willUpdate: give back the focus the move dropped.
   restoreFocus() {
-    const lost = this.lostFocus;
-    this.lostFocus = null;
+    const element = this.focusedBeforeMove;
+    this.focusedBeforeMove = null;
     if (
-      lost &&
-      Date.now() - lost.at < 100 &&
-      lost.element.isConnected &&
-      document.activeElement !== lost.element
+      element?.isConnected &&
+      (document.activeElement === document.body ||
+        document.activeElement === null)
     ) {
-      lost.element.focus();
+      element.focus();
     }
   }
 
@@ -183,15 +187,18 @@ export default class FileUploads extends Component<FileUploadsSignature> {
   // array reference on each real change, same as every other tracked-array
   // arg in this addon).
   watchUploadsAction = modifier(
-    (_element: Element, positional: [FileUpload[]]) => {
+    (element: HTMLElement, positional: [FileUpload[]]) => {
       const uploads = positional[0];
+      this.root = element;
       if (!this.hasSeededSnapshots) {
-        // Failures stay unseeded so the first diff still reports them: a blocking
-        // failure must not be swallowed when the input is hidden and re-shown.
+        // Failures stay unseeded, so the diff below announces those present at
+        // mount: a blocking failure must not be swallowed when the input is
+        // hidden and re-shown.
         this.snapshots = this.snapshotOf(
           uploads.filter((upload) => !upload.isError),
         );
         this.hasSeededSnapshots = true;
+        this.announceTransitions();
         return;
       }
       this.announceTransitions();
@@ -282,11 +289,7 @@ export default class FileUploads extends Component<FileUploadsSignature> {
   // missed by only starting to watch once the list first becomes
   // non-empty.
   <template>
-    <div
-      ...attributes
-      {{on "focusout" this.rememberFocusLoss}}
-      {{this.watchUploadsAction this.uploads}}
-    >
+    <div ...attributes {{this.watchUploadsAction this.uploads}}>
       <div
         class="cds-aichat-file-uploads__live-region"
         aria-live="polite"

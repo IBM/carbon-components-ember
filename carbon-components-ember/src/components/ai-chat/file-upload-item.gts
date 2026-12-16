@@ -275,7 +275,7 @@ export default class FileUploadItem extends Component<FileUploadItemSignature> {
         {{#if this.iconStatus}}
           <FileUploaderStatusIcon
             @status={{this.iconStatus}}
-            @name={{unless @removeFileNamedLabel this.displayName}}
+            @name={{unless @removeFileNamedLabel this.resolved.name}}
             @invalid={{this.invalid}}
             @invalidIcon={{ErrorFilled}}
             @iconDescription={{if
