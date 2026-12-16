@@ -35,7 +35,6 @@
   "CopyButton": {
     "missing": [
       "as",
-      "badgeCount",
       "dangerDescription",
       "hasIconOnly",
       "href",
