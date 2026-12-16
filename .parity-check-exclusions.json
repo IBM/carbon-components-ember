@@ -93,5 +93,10 @@
     "reason": "The folder re-exports Accordion's AccordionItem, which the addon's Accordion yields.",
     "excludedAt": "2026-12-08T08:30:40.612Z",
     "issue": "408"
+  },
+  "OverflowMenuV2": {
+    "reason": "Deprecated, and exported only as unstable_OverflowMenuV2 and preview_OverflowMenuV2: it just renders OverflowMenu under a scoped FeatureFlags with enable-v12-overflowmenu on. The addon's flags are app-wide, so it can't scope one; the Menu-based OverflowMenu that flag turns on is tracked in #1363.",
+    "excludedAt": "2026-12-16T06:59:30.000Z",
+    "issue": "471"
   }
 }
