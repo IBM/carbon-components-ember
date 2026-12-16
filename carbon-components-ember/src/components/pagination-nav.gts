@@ -282,7 +282,12 @@ export default class PaginationNav extends Component<PaginationNavSignature> {
   // The hidden ranges depend on how the page moved, so they're kept between
   // renders instead of derived: they're recalculated when what's shown
   // changes, and moved only when the page would be hidden.
-  #memo: { key?: string; page: number; cuts: Cuts } = {
+  #memo: {
+    key?: string;
+    page: number;
+    cuts: Cuts;
+    picked?: PaginationNav['picked'];
+  } = {
     page: 0,
     cuts: { front: 0, back: 0 },
   };
@@ -345,10 +350,26 @@ export default class PaginationNav extends Component<PaginationNavSignature> {
     const total = this.totalItems;
     const key = `${total}:${this.args.itemsShown ?? 10}:${this.#sm.matches}:${this.size}`;
     const state = this.#memo;
+    const { picked } = this;
     if (state.key === undefined) {
       state.key = key;
+      state.picked = picked;
       state.cuts = calculateCuts(page, total, items);
       return this.#move(state, page, 0);
+    }
+    // React renders a pick with whatever its `onChange` changed, before any
+    // new `@page`, so the cuts move to it first.
+    const fresh = picked === state.picked ? undefined : picked;
+    state.picked = picked;
+    if (fresh && fresh.index !== state.page) {
+      if (state.key === key) {
+        this.#move(state, fresh.index, state.page);
+      } else {
+        state.key = key;
+        const shown = state.cuts;
+        state.cuts = calculateCuts(fresh.index, total, items);
+        this.#move(state, fresh.index, state.page, shown);
+      }
     }
     // As React's effects: recalculated around the page last shown, then
     // moved to a new one.
@@ -360,10 +381,15 @@ export default class PaginationNav extends Component<PaginationNavSignature> {
     return state.cuts;
   }
 
-  #move(state: { page: number; cuts: Cuts }, page: number, previous: number) {
+  #move(
+    state: { page: number; cuts: Cuts },
+    page: number,
+    previous: number,
+    shown = state.cuts,
+  ) {
     const items = this.itemsDisplayedOnPage;
     state.page = page;
-    if (this.pageWouldBeHidden(page, state.cuts)) {
+    if (this.pageWouldBeHidden(page, shown)) {
       state.cuts =
         page - previous > 0
           ? calculateCuts(page, this.totalItems, items, items - 3)

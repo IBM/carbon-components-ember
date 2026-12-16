@@ -255,6 +255,27 @@ module('Integration | Component | PaginationNav', function (hooks) {
     assert.strictEqual(shown(), '1 2 3 4 …(5-11) 12*');
   });
 
+  test('a page picked as @onChange changes @totalItems is worked out around it', async function (assert) {
+    const state = trackedObject({ totalItems: 25, page: 3 });
+    const onChange = (page: number) => {
+      state.page = page;
+      state.totalItems = 26;
+    };
+    await render(
+      <template>
+        <PaginationNav
+          @totalItems={{state.totalItems}}
+          @page={{state.page}}
+          @onChange={{onChange}}
+        />
+      </template>,
+    );
+    assert.strictEqual(shown(), '1 2 3 4* 5 6 7 8 …(9-24) 25');
+
+    await click('[data-page="8"]');
+    assert.strictEqual(shown(), '1 …(2-5) 6 7 8* 9 10 11 …(12-25) 26');
+  });
+
   test('the overflow select jumps to a page', async function (assert) {
     const changes: number[] = [];
     const onChange = (page: number) => changes.push(page);
