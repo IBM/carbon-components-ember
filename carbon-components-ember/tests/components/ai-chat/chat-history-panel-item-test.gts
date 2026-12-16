@@ -10,6 +10,7 @@ import {
 import ChatHistoryPanelItem from '#src/components/ai-chat/chat-history-panel-item.gts';
 import { Delete } from '#src/icons.ts';
 import { tracked } from '@glimmer/tracking';
+
 import type { ChatHistoryItemAction } from '#src/components/ai-chat/chat-history-panel-item.gts';
 
 module('Integration | Component | ai-chat/ChatHistoryPanelItem', (hooks) => {
@@ -338,5 +339,74 @@ module('Integration | Component | ai-chat/ChatHistoryPanelItem', (hooks) => {
 
     assert.dom('.cds--overflow-menu-options').doesNotExist();
     assert.dom('.cds--overflow-menu').isFocused();
+  });
+
+  test('replacing the actions, or disabling a different one, leaves the open menu and its focus alone', async function (assert) {
+    class State {
+      @tracked actions: ChatHistoryItemAction[] = [
+        { text: 'Rename' },
+        { text: 'Share' },
+        { text: 'Delete' },
+      ];
+    }
+    const state = new State();
+
+    await render(
+      <template>
+        <ChatHistoryPanelItem
+          @id="chat-1"
+          @name="My chat"
+          @actions={{state.actions}}
+        />
+      </template>,
+    );
+    await click('.cds--overflow-menu');
+    const first = () =>
+      document.querySelector(
+        '.cds--overflow-menu-options__option:first-child .cds--overflow-menu-options__btn',
+      );
+    assert.dom(first()).isFocused();
+
+    state.actions = state.actions.map((action) => ({ ...action }));
+    await settled();
+    assert.dom('.cds--overflow-menu-options').exists('fresh objects');
+    assert.dom(first()).isFocused();
+
+    state.actions = [
+      { text: 'Rename' },
+      { text: 'Share', disabled: true },
+      { text: 'Delete' },
+    ];
+    await settled();
+    assert.dom('.cds--overflow-menu-options').exists('another action disabled');
+    assert.dom(first()).isFocused();
+  });
+
+  test('entering rename mode while the menu is open does not reopen it afterwards', async function (assert) {
+    class State {
+      @tracked rename = false;
+    }
+    const state = new State();
+
+    await render(
+      <template>
+        <ChatHistoryPanelItem
+          @id="chat-1"
+          @name="My chat"
+          @rename={{state.rename}}
+          @actions={{array (hash text="Rename")}}
+        />
+      </template>,
+    );
+    await click('.cds--overflow-menu');
+    assert.dom('.cds--overflow-menu-options').exists();
+
+    state.rename = true;
+    await settled();
+    state.rename = false;
+    await settled();
+
+    assert.dom('.cds--overflow-menu').exists();
+    assert.dom('.cds--overflow-menu-options').doesNotExist();
   });
 });
