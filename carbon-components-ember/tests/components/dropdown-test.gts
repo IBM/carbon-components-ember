@@ -929,6 +929,84 @@ module('Integration | Component | Dropdown', (hooks) => {
       .exists();
   });
 
+  test('@id goes on the list box, and the label is for the button, as in Carbon React', async function (assert) {
+    await render(
+      <template>
+        <Dropdown
+          @id="dd"
+          @titleText="Choose an option"
+          @label="Select an option"
+          @items={{items}}
+          @disabled={{true}}
+        />
+      </template>,
+    );
+
+    assert
+      .dom('#dd')
+      .hasClass('cds--list-box')
+      .hasClass('cds--dropdown--disabled')
+      .hasClass('cds--list-box--disabled', 'so an inline one has no hover');
+    const button = find('#dd button')!;
+    assert.dom('label').hasAttribute('for', button.id);
+    assert.dom(button).hasAttribute('aria-labelledby', find('label')!.id);
+  });
+
+  test('clicking the label opens the menu, unless read-only, as in Carbon React', async function (assert) {
+    const readOnly = tracked(false);
+    await render(
+      <template>
+        <Dropdown
+          @titleText="Choose an option"
+          @label="Select an option"
+          @items={{items}}
+          @readOnly={{readOnly.value}}
+        />
+      </template>,
+    );
+
+    await click('label');
+    assert.dom('.cds--list-box__field').hasAttribute('aria-expanded', 'true');
+    assert.dom('.cds--list-box__field').isFocused();
+    await click('.cds--list-box__field');
+
+    readOnly.value = true;
+    await settled();
+    await click('label');
+    assert.dom('.cds--list-box__field').hasAttribute('aria-expanded', 'false');
+  });
+
+  test('a disabled or read-only Dropdown is neither invalid nor warning, as in Carbon React', async function (assert) {
+    await render(
+      <template>
+        <Dropdown
+          class="disabled"
+          @titleText="Disabled"
+          @label="Select an option"
+          @items={{items}}
+          @disabled={{true}}
+          @invalid={{true}}
+          @invalidText="Required"
+        />
+        <Dropdown
+          class="read-only"
+          @titleText="Read-only"
+          @label="Select an option"
+          @items={{items}}
+          @readOnly={{true}}
+          @warn={{true}}
+          @warnText="Careful"
+        />
+      </template>,
+    );
+
+    assert.dom('.disabled .cds--list-box').doesNotHaveAttribute('data-invalid');
+    assert.dom('.disabled .cds--dropdown--invalid').doesNotExist();
+    assert.dom('.read-only .cds--dropdown--warning').doesNotExist();
+    assert.dom('.cds--form-requirement').doesNotExist();
+    assert.dom('.cds--list-box__invalid-icon').doesNotExist();
+  });
+
   test('describes the field with its invalid, warning or helper text', async function (assert) {
     const state = tracked<'invalid' | 'warn' | 'helper'>('invalid');
 
@@ -947,13 +1025,13 @@ module('Integration | Component | Dropdown', (hooks) => {
         />
       </template>,
     );
-    assert.dom('#dd').hasAttribute('aria-describedby', 'dd-error-msg');
+    assert.dom('#dd button').hasAttribute('aria-describedby', 'dd-error-msg');
     assert.dom('#dd-error-msg').hasText('Required');
     assert.dom('#dd-helper-text').doesNotExist('the error replaces the helper');
 
     state.value = 'warn';
     await settled();
-    assert.dom('#dd').hasAttribute('aria-describedby', 'dd-warn-msg');
+    assert.dom('#dd button').hasAttribute('aria-describedby', 'dd-warn-msg');
     assert.dom('#dd-warn-msg').hasText('Careful');
     assert
       .dom('#dd-helper-text')
@@ -961,7 +1039,7 @@ module('Integration | Component | Dropdown', (hooks) => {
 
     state.value = 'helper';
     await settled();
-    assert.dom('#dd').hasAttribute('aria-describedby', 'dd-helper-text');
+    assert.dom('#dd button').hasAttribute('aria-describedby', 'dd-helper-text');
     assert.dom('#dd-helper-text').hasText('Pick one');
   });
 
