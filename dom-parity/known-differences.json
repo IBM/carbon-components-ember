@@ -2,13 +2,38 @@
   "Breadcrumb": [
     {
       "path": "nav > ol[0] > li[1] > span[0] > span[0] > div[0]",
-      "reason": "The item's OverflowMenu trigger has this addon's Tooltip, whose markup differs from Carbon React's (see OverflowMenu's entries). The comparison stops at that tag, so breadcrumb-test checks the trigger's icon instead.",
+      "reason": "The item's OverflowMenu trigger has this addon's Tooltip, whose markup differs from Carbon React's (see OverflowMenu's entries). The trigger icon is also checked in breadcrumb-test.",
       "variant": "overflow-menu"
     },
     {
-      "path": "nav > ol[0] > li[1] > span[0] > span[0] > span[1]",
-      "reason": "Same Tooltip markup difference as the `nav > ol[0] > li[1] > span[0] > span[0] > div[0]` entry.",
-      "variant": "overflow-menu"
+      "path": "nav > ol[0] > li[1] > span[0] > span[0] > span[1].attributes.aria-hidden",
+      "variant": "overflow-menu",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "nav > ol[0] > li[1] > span[0] > span[0] > span[1].attributes.id",
+      "variant": "overflow-menu",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "nav > ol[0] > li[1] > span[0] > span[0] > span[1].attributes.role",
+      "variant": "overflow-menu",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "nav > ol[0] > li[1] > span[0] > span[0] > span[1] > span[0].attributes.id",
+      "variant": "overflow-menu",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "nav > ol[0] > li[1] > span[0] > span[0] > span[1] > span[0].attributes.role",
+      "variant": "overflow-menu",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "nav > ol[0] > li[1] > span[0] > span[0] > span[1] > span[0].attributes.aria-hidden",
+      "variant": "overflow-menu",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
     }
   ],
   "Button": [
@@ -27,8 +52,89 @@
       "reason": "Same Tooltip internals as PasswordInput's entries: Ember's `Tooltip` wraps an icon-only button in a `<span class=\"cds--tooltip-trigger__wrapper\">`, where @carbon/react's uses a `<div>`."
     },
     {
-      "path": "span > span[1]",
-      "reason": "Same Tooltip internals as PasswordInput's entries: Ember's `Tooltip` puts `role=\"tooltip\"`, the `id` and `aria-hidden` on the popover's content span, where @carbon/react's puts them on the popover span."
+      "path": "span > span[1].attributes.aria-hidden",
+      "variant": [
+        "icon-only",
+        "icon-only-floating-styles",
+        "icon-only-selected",
+        "icon-only-v12-release"
+      ],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "span > span[1].attributes.id",
+      "variant": [
+        "icon-only",
+        "icon-only-floating-styles",
+        "icon-only-selected",
+        "icon-only-v12-release"
+      ],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "span > span[1].attributes.role",
+      "variant": [
+        "icon-only",
+        "icon-only-floating-styles",
+        "icon-only-selected",
+        "icon-only-v12-release"
+      ],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "span > span[1] > span[0].attributes.id",
+      "variant": [
+        "icon-only",
+        "icon-only-floating-styles",
+        "icon-only-selected",
+        "icon-only-v12-release"
+      ],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "span > span[1] > span[0].attributes.role",
+      "variant": [
+        "icon-only",
+        "icon-only-floating-styles",
+        "icon-only-selected",
+        "icon-only-v12-release"
+      ],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "span > span[1] > span[0].attributes.aria-hidden",
+      "variant": [
+        "icon-only",
+        "icon-only-floating-styles",
+        "icon-only-selected",
+        "icon-only-v12-release"
+      ],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "span > span[1] > span[0].style.position",
+      "variant": ["icon-only-floating-styles", "icon-only-v12-release"],
+      "reason": "With v12 floating styles, React writes this position/visibility property on the closed tooltip content. The addon positions its floating content only while open, so the closed snapshot has no counterpart."
+    },
+    {
+      "path": "span > span[1] > span[0].style.left",
+      "variant": ["icon-only-floating-styles", "icon-only-v12-release"],
+      "reason": "With v12 floating styles, React writes this position/visibility property on the closed tooltip content. The addon positions its floating content only while open, so the closed snapshot has no counterpart."
+    },
+    {
+      "path": "span > span[1] > span[0].style.top",
+      "variant": ["icon-only-floating-styles", "icon-only-v12-release"],
+      "reason": "With v12 floating styles, React writes this position/visibility property on the closed tooltip content. The addon positions its floating content only while open, so the closed snapshot has no counterpart."
+    },
+    {
+      "path": "span > span[1] > span[0].style.visibility",
+      "variant": ["icon-only-floating-styles", "icon-only-v12-release"],
+      "reason": "With v12 floating styles, React writes this position/visibility property on the closed tooltip content. The addon positions its floating content only while open, so the closed snapshot has no counterpart."
+    },
+    {
+      "path": "span > span[1] > span[0].style.transform",
+      "variant": ["icon-only-floating-styles", "icon-only-v12-release"],
+      "reason": "With v12 floating styles, React writes this position/visibility property on the closed tooltip content. The addon positions its floating content only while open, so the closed snapshot has no counterpart."
     }
   ],
   "Copy": [
@@ -37,8 +143,34 @@
       "reason": "Same Tooltip internals as Button's entries: Ember's `Tooltip` wraps the button in a `<span class=\"cds--tooltip-trigger__wrapper\">`, where @carbon/react's uses a `<div>`."
     },
     {
-      "path": "span > span[1]",
-      "reason": "Same Tooltip internals as Button's entries: Ember's `Tooltip` puts `role=\"tooltip\"`, the `id` and `aria-hidden` on the popover's content span, where @carbon/react's puts them on the popover span."
+      "path": "span > span[1].attributes.aria-hidden",
+      "variant": ["align-top", "default", "disabled"],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "span > span[1].attributes.id",
+      "variant": ["align-top", "default", "disabled"],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "span > span[1].attributes.role",
+      "variant": ["align-top", "default", "disabled"],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "span > span[1] > span[0].attributes.id",
+      "variant": ["align-top", "default", "disabled"],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "span > span[1] > span[0].attributes.role",
+      "variant": ["align-top", "default", "disabled"],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "span > span[1] > span[0].attributes.aria-hidden",
+      "variant": ["align-top", "default", "disabled"],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
     }
   ],
   "CodeSnippet": [
@@ -47,16 +179,122 @@
       "reason": "Same Tooltip internals as Button's entries: Ember's `Tooltip` wraps the copy button in a `<span class=\"cds--tooltip-trigger__wrapper\">`, where @carbon/react's uses a `<div>`. The button inside matches."
     },
     {
-      "path": "div > div[1] > span[0] > span[1]",
-      "reason": "Same Tooltip internals as Button's entries: Ember's `Tooltip` puts `role=\"tooltip\"`, the `id` and `aria-hidden` on the popover's content span, where @carbon/react's puts them on the popover span."
+      "path": "div > div[1] > span[0] > span[1].attributes.aria-hidden",
+      "variant": [
+        "align",
+        "aria-label",
+        "copy-button-description",
+        "disabled",
+        "multi",
+        "multi-disabled",
+        "single",
+        "wrap-text"
+      ],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[1] > span[0] > span[1].attributes.id",
+      "variant": [
+        "align",
+        "aria-label",
+        "copy-button-description",
+        "disabled",
+        "multi",
+        "multi-disabled",
+        "single",
+        "wrap-text"
+      ],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[1] > span[0] > span[1].attributes.role",
+      "variant": [
+        "align",
+        "aria-label",
+        "copy-button-description",
+        "disabled",
+        "multi",
+        "multi-disabled",
+        "single",
+        "wrap-text"
+      ],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[1] > span[0] > span[1] > span[0].attributes.id",
+      "variant": [
+        "align",
+        "aria-label",
+        "copy-button-description",
+        "disabled",
+        "multi",
+        "multi-disabled",
+        "single",
+        "wrap-text"
+      ],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[1] > span[0] > span[1] > span[0].attributes.role",
+      "variant": [
+        "align",
+        "aria-label",
+        "copy-button-description",
+        "disabled",
+        "multi",
+        "multi-disabled",
+        "single",
+        "wrap-text"
+      ],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[1] > span[0] > span[1] > span[0].attributes.aria-hidden",
+      "variant": [
+        "align",
+        "aria-label",
+        "copy-button-description",
+        "disabled",
+        "multi",
+        "multi-disabled",
+        "single",
+        "wrap-text"
+      ],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
     },
     {
       "path": "span > div[0]",
       "reason": "Same Tooltip internals as Button's entries: Ember's `Tooltip` wraps the copy button in a `<span class=\"cds--tooltip-trigger__wrapper\">`, where @carbon/react's uses a `<div>`. The button inside matches."
     },
     {
-      "path": "span > span[1]",
-      "reason": "Same Tooltip internals as Button's entries: Ember's `Tooltip` puts `role=\"tooltip\"`, the `id` and `aria-hidden` on the popover's content span, where @carbon/react's puts them on the popover span."
+      "path": "span > span[1].attributes.aria-hidden",
+      "variant": ["inline", "inline-disabled"],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "span > span[1].attributes.id",
+      "variant": ["inline", "inline-disabled"],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "span > span[1].attributes.role",
+      "variant": ["inline", "inline-disabled"],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "span > span[1] > span[0].attributes.id",
+      "variant": ["inline", "inline-disabled"],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "span > span[1] > span[0].attributes.role",
+      "variant": ["inline", "inline-disabled"],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "span > span[1] > span[0].attributes.aria-hidden",
+      "variant": ["inline", "inline-disabled"],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
     }
   ],
   "Link": [
@@ -109,32 +347,304 @@
       "reason": "Same Tooltip internals as Button's entries: Ember's `Tooltip` wraps the button in a `<span class=\"cds--tooltip-trigger__wrapper\">`, where @carbon/react's uses a `<div>`. The button inside is checked in pagination-test."
     },
     {
-      "path": "div > div[1] > div[2] > span[0] > span[1]",
-      "reason": "Same Tooltip internals as Button's entries: Ember's `Tooltip` puts `role=\"tooltip\"`, the `id` and `aria-hidden` on the popover's content span, where @carbon/react's puts them on the popover span."
+      "path": "div > div[1] > div[2] > span[0] > span[1].attributes.aria-hidden",
+      "variant": [
+        "custom-page-sizes",
+        "custom-texts",
+        "default",
+        "disabled",
+        "last-page",
+        "no-items",
+        "no-page-sizes",
+        "page-2",
+        "page-input-disabled",
+        "page-size-20",
+        "page-size-input-disabled",
+        "size-lg",
+        "size-sm"
+      ],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[1] > div[2] > span[0] > span[1].attributes.id",
+      "variant": [
+        "custom-page-sizes",
+        "custom-texts",
+        "default",
+        "disabled",
+        "last-page",
+        "no-items",
+        "no-page-sizes",
+        "page-2",
+        "page-input-disabled",
+        "page-size-20",
+        "page-size-input-disabled",
+        "size-lg",
+        "size-sm"
+      ],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[1] > div[2] > span[0] > span[1].attributes.role",
+      "variant": [
+        "custom-page-sizes",
+        "custom-texts",
+        "default",
+        "disabled",
+        "last-page",
+        "no-items",
+        "no-page-sizes",
+        "page-2",
+        "page-input-disabled",
+        "page-size-20",
+        "page-size-input-disabled",
+        "size-lg",
+        "size-sm"
+      ],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[1] > div[2] > span[0] > span[1] > span[0].attributes.id",
+      "variant": [
+        "custom-page-sizes",
+        "custom-texts",
+        "default",
+        "disabled",
+        "last-page",
+        "no-items",
+        "no-page-sizes",
+        "page-2",
+        "page-input-disabled",
+        "page-size-20",
+        "page-size-input-disabled",
+        "size-lg",
+        "size-sm"
+      ],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[1] > div[2] > span[0] > span[1] > span[0].attributes.role",
+      "variant": [
+        "custom-page-sizes",
+        "custom-texts",
+        "default",
+        "disabled",
+        "last-page",
+        "no-items",
+        "no-page-sizes",
+        "page-2",
+        "page-input-disabled",
+        "page-size-20",
+        "page-size-input-disabled",
+        "size-lg",
+        "size-sm"
+      ],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[1] > div[2] > span[0] > span[1] > span[0].attributes.aria-hidden",
+      "variant": [
+        "custom-page-sizes",
+        "custom-texts",
+        "default",
+        "disabled",
+        "last-page",
+        "no-items",
+        "no-page-sizes",
+        "page-2",
+        "page-input-disabled",
+        "page-size-20",
+        "page-size-input-disabled",
+        "size-lg",
+        "size-sm"
+      ],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
     },
     {
       "path": "div > div[1] > div[2] > span[1] > div[0]",
       "reason": "Same Tooltip internals as Button's entries: Ember's `Tooltip` wraps the button in a `<span class=\"cds--tooltip-trigger__wrapper\">`, where @carbon/react's uses a `<div>`. The button inside is checked in pagination-test."
     },
     {
-      "path": "div > div[1] > div[2] > span[1] > span[1]",
-      "reason": "Same Tooltip internals as Button's entries: Ember's `Tooltip` puts `role=\"tooltip\"`, the `id` and `aria-hidden` on the popover's content span, where @carbon/react's puts them on the popover span."
+      "path": "div > div[1] > div[2] > span[1] > span[1].attributes.aria-hidden",
+      "variant": [
+        "custom-page-sizes",
+        "custom-texts",
+        "default",
+        "disabled",
+        "last-page",
+        "no-items",
+        "no-page-sizes",
+        "page-2",
+        "page-input-disabled",
+        "page-size-20",
+        "page-size-input-disabled",
+        "size-lg",
+        "size-sm"
+      ],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[1] > div[2] > span[1] > span[1].attributes.id",
+      "variant": [
+        "custom-page-sizes",
+        "custom-texts",
+        "default",
+        "disabled",
+        "last-page",
+        "no-items",
+        "no-page-sizes",
+        "page-2",
+        "page-input-disabled",
+        "page-size-20",
+        "page-size-input-disabled",
+        "size-lg",
+        "size-sm"
+      ],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[1] > div[2] > span[1] > span[1].attributes.role",
+      "variant": [
+        "custom-page-sizes",
+        "custom-texts",
+        "default",
+        "disabled",
+        "last-page",
+        "no-items",
+        "no-page-sizes",
+        "page-2",
+        "page-input-disabled",
+        "page-size-20",
+        "page-size-input-disabled",
+        "size-lg",
+        "size-sm"
+      ],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[1] > div[2] > span[1] > span[1] > span[0].attributes.id",
+      "variant": [
+        "custom-page-sizes",
+        "custom-texts",
+        "default",
+        "disabled",
+        "last-page",
+        "no-items",
+        "no-page-sizes",
+        "page-2",
+        "page-input-disabled",
+        "page-size-20",
+        "page-size-input-disabled",
+        "size-lg",
+        "size-sm"
+      ],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[1] > div[2] > span[1] > span[1] > span[0].attributes.role",
+      "variant": [
+        "custom-page-sizes",
+        "custom-texts",
+        "default",
+        "disabled",
+        "last-page",
+        "no-items",
+        "no-page-sizes",
+        "page-2",
+        "page-input-disabled",
+        "page-size-20",
+        "page-size-input-disabled",
+        "size-lg",
+        "size-sm"
+      ],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[1] > div[2] > span[1] > span[1] > span[0].attributes.aria-hidden",
+      "variant": [
+        "custom-page-sizes",
+        "custom-texts",
+        "default",
+        "disabled",
+        "last-page",
+        "no-items",
+        "no-page-sizes",
+        "page-2",
+        "page-input-disabled",
+        "page-size-20",
+        "page-size-input-disabled",
+        "size-lg",
+        "size-sm"
+      ],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
     },
     {
       "path": "div > div[1] > div[1] > span[0] > div[0]",
       "reason": "Same Tooltip internals as Button's entries: Ember's `Tooltip` wraps the button in a `<span class=\"cds--tooltip-trigger__wrapper\">`, where @carbon/react's uses a `<div>`. The button inside is checked in pagination-test."
     },
     {
-      "path": "div > div[1] > div[1] > span[0] > span[1]",
-      "reason": "Same Tooltip internals as Button's entries: Ember's `Tooltip` puts `role=\"tooltip\"`, the `id` and `aria-hidden` on the popover's content span, where @carbon/react's puts them on the popover span."
+      "path": "div > div[1] > div[1] > span[0] > span[1].attributes.aria-hidden",
+      "variant": ["is-last-page", "pages-unknown"],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[1] > div[1] > span[0] > span[1].attributes.id",
+      "variant": ["is-last-page", "pages-unknown"],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[1] > div[1] > span[0] > span[1].attributes.role",
+      "variant": ["is-last-page", "pages-unknown"],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[1] > div[1] > span[0] > span[1] > span[0].attributes.id",
+      "variant": ["is-last-page", "pages-unknown"],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[1] > div[1] > span[0] > span[1] > span[0].attributes.role",
+      "variant": ["is-last-page", "pages-unknown"],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[1] > div[1] > span[0] > span[1] > span[0].attributes.aria-hidden",
+      "variant": ["is-last-page", "pages-unknown"],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
     },
     {
       "path": "div > div[1] > div[1] > span[1] > div[0]",
       "reason": "Same Tooltip internals as Button's entries: Ember's `Tooltip` wraps the button in a `<span class=\"cds--tooltip-trigger__wrapper\">`, where @carbon/react's uses a `<div>`. The button inside is checked in pagination-test."
     },
     {
-      "path": "div > div[1] > div[1] > span[1] > span[1]",
-      "reason": "Same Tooltip internals as Button's entries: Ember's `Tooltip` puts `role=\"tooltip\"`, the `id` and `aria-hidden` on the popover's content span, where @carbon/react's puts them on the popover span."
+      "path": "div > div[1] > div[1] > span[1] > span[1].attributes.aria-hidden",
+      "variant": ["is-last-page", "pages-unknown"],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[1] > div[1] > span[1] > span[1].attributes.id",
+      "variant": ["is-last-page", "pages-unknown"],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[1] > div[1] > span[1] > span[1].attributes.role",
+      "variant": ["is-last-page", "pages-unknown"],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[1] > div[1] > span[1] > span[1] > span[0].attributes.id",
+      "variant": ["is-last-page", "pages-unknown"],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[1] > div[1] > span[1] > span[1] > span[0].attributes.role",
+      "variant": ["is-last-page", "pages-unknown"],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[1] > div[1] > span[1] > span[1] > span[0].attributes.aria-hidden",
+      "variant": ["is-last-page", "pages-unknown"],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
     }
   ],
   "RadioTile": [
@@ -146,9 +656,34 @@
   ],
   "TableDecoratorRow": [
     {
-      "path": "td > div[0]",
-      "reason": "The cell's AI label is this addon's AILabel, whose popover markup and button label differ from Carbon React's (auto-align classes, the generated id and the label's wording). The comparison stops at that tag; ai-label-test checks the label.",
-      "variant": "ai-label"
+      "path": "td > div[0] > span[0].classes[cds--autoalign]",
+      "variant": "ai-label",
+      "reason": "AILabel currently opens to the top without React's default bottom auto-alignment classes. This records only the affected class; the surrounding component still compares the label's other markup."
+    },
+    {
+      "path": "td > div[0] > span[0].classes[cds--popover--auto-align]",
+      "variant": "ai-label",
+      "reason": "AILabel currently opens to the top without React's default bottom auto-alignment classes. This records only the affected class; the surrounding component still compares the label's other markup."
+    },
+    {
+      "path": "td > div[0] > span[0].classes[cds--popover--bottom]",
+      "variant": "ai-label",
+      "reason": "AILabel currently opens to the top without React's default bottom auto-alignment classes. This records only the affected class; the surrounding component still compares the label's other markup."
+    },
+    {
+      "path": "td > div[0] > span[0].classes[cds--popover--top]",
+      "variant": "ai-label",
+      "reason": "AILabel currently opens to the top without React's default bottom auto-alignment classes. This records only the affected class; the surrounding component still compares the label's other markup."
+    },
+    {
+      "path": "td > div[0] > span[0] > button[0].attributes.aria-controls",
+      "variant": "ai-label",
+      "reason": "The closed AI label has no content target in this fixture's normalized subtree, so its generated aria-controls id remains framework-specific rather than becoming a canonical id token."
+    },
+    {
+      "path": "td > div[0] > span[0] > button[0].attributes.aria-label",
+      "variant": "ai-label",
+      "reason": "The cell's AILabel currently labels the button 'AI AI', while Carbon React uses 'AI Show information'; this is a known label-text gap, not a reason to omit other button attributes."
     }
   ],
   "TileGroup": [
@@ -189,9 +724,29 @@
   ],
   "CheckboxGroup": [
     {
-      "path": "fieldset > div[1] > div[0] > span[0]",
+      "path": "fieldset > div[1] > div[0] > span[0].classes[cds--autoalign]",
       "variant": "decorator",
-      "reason": "The AI label's popover classes: Carbon React's AILabel opens to the bottom and auto-aligns by default, the addon's to the top. The label is AILabel's to align, not the group's."
+      "reason": "AILabel currently opens to the top without React's default bottom auto-alignment classes. This records only the affected class; the surrounding component still compares the label's other markup."
+    },
+    {
+      "path": "fieldset > div[1] > div[0] > span[0].classes[cds--popover--auto-align]",
+      "variant": "decorator",
+      "reason": "AILabel currently opens to the top without React's default bottom auto-alignment classes. This records only the affected class; the surrounding component still compares the label's other markup."
+    },
+    {
+      "path": "fieldset > div[1] > div[0] > span[0].classes[cds--popover--bottom]",
+      "variant": "decorator",
+      "reason": "AILabel currently opens to the top without React's default bottom auto-alignment classes. This records only the affected class; the surrounding component still compares the label's other markup."
+    },
+    {
+      "path": "fieldset > div[1] > div[0] > span[0].classes[cds--popover--top]",
+      "variant": "decorator",
+      "reason": "AILabel currently opens to the top without React's default bottom auto-alignment classes. This records only the affected class; the surrounding component still compares the label's other markup."
+    },
+    {
+      "path": "fieldset > div[1] > div[0] > span[0] > button[0].attributes.aria-controls",
+      "variant": "decorator",
+      "reason": "The closed AI label has no content target in this fixture's normalized subtree, so its generated aria-controls id remains framework-specific rather than becoming a canonical id token."
     }
   ],
   "RadioButton": [
@@ -293,12 +848,104 @@
   ],
   "PasswordInput": [
     {
-      "path": "div > div[1] > div[0] > span[1]",
-      "reason": "Structural: the show/hide-password toggle's `Tooltip` differs from @carbon/react's inside: the trigger wrapper is a `<span>` (React: `<div class=\"cds--tooltip-trigger__wrapper\">`), and `role=\"tooltip\"`/`id`/`aria-hidden` sit on `.cds--popover-content` rather than React's outer `.cds--popover` span, because `PopoverContent` spreads `...attributes` on the inner span. This single entry (scoped to wherever the tooltip is the second child of the field wrapper, i.e. no invalid/warn icon precedes it) swallows the whole internal-structure comparison rather than matching it element by element; Tooltip's own tests cover its markup. Applies to the default, disabled, and size-sm variants."
+      "path": "div > div[1] > div[0] > span[1] > div[0]",
+      "variant": ["default", "disabled", "read-only", "size-sm"],
+      "reason": "Tooltip's trigger wrapper is a <span> here, where Carbon React renders a <div>; attributes and children are still compared."
     },
     {
-      "path": "div > div[1] > div[0] > span[2]",
-      "reason": "Same structural Tooltip-internals difference as the `span[1]` entry above, at the index the tooltip occupies once an invalid/warn icon renders before it. Applies to the invalid and warn variants."
+      "path": "div > div[1] > div[0] > span[1] > div[0] > button[0].classes[cds--tooltip--align-end]",
+      "variant": ["default", "disabled", "read-only", "size-sm"],
+      "reason": "Known password-toggle class gap: the toggle still has Button's icon-only treatment and lacks React's tooltip alignment classes. Record the specific class while keeping the rest of the toggle checked."
+    },
+    {
+      "path": "div > div[1] > div[0] > span[1] > div[0] > button[0].classes[cds--tooltip--bottom]",
+      "variant": ["default", "disabled", "read-only", "size-sm"],
+      "reason": "Known password-toggle class gap: the toggle still has Button's icon-only treatment and lacks React's tooltip alignment classes. Record the specific class while keeping the rest of the toggle checked."
+    },
+    {
+      "path": "div > div[1] > div[0] > span[1] > div[0] > button[0].classes[cds--btn--icon-only]",
+      "variant": ["default", "disabled", "read-only", "size-sm"],
+      "reason": "Known password-toggle class gap: the toggle still has Button's icon-only treatment and lacks React's tooltip alignment classes. Record the specific class while keeping the rest of the toggle checked."
+    },
+    {
+      "path": "div > div[1] > div[0] > span[1] > span[1].attributes.aria-hidden",
+      "variant": ["default", "disabled", "read-only", "size-sm"],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[1] > div[0] > span[1] > span[1].attributes.id",
+      "variant": ["default", "disabled", "read-only", "size-sm"],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[1] > div[0] > span[1] > span[1].attributes.role",
+      "variant": ["default", "disabled", "read-only", "size-sm"],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[1] > div[0] > span[1] > span[1] > span[0].attributes.id",
+      "variant": ["default", "disabled", "read-only", "size-sm"],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[1] > div[0] > span[1] > span[1] > span[0].attributes.role",
+      "variant": ["default", "disabled", "read-only", "size-sm"],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[1] > div[0] > span[1] > span[1] > span[0].attributes.aria-hidden",
+      "variant": ["default", "disabled", "read-only", "size-sm"],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[1] > div[0] > span[2] > div[0]",
+      "variant": ["invalid", "warn"],
+      "reason": "Tooltip's trigger wrapper is a <span> here, where Carbon React renders a <div>; attributes and children are still compared."
+    },
+    {
+      "path": "div > div[1] > div[0] > span[2] > div[0] > button[0].classes[cds--tooltip--align-end]",
+      "variant": ["invalid", "warn"],
+      "reason": "Known password-toggle class gap: the toggle still has Button's icon-only treatment and lacks React's tooltip alignment classes. Record the specific class while keeping the rest of the toggle checked."
+    },
+    {
+      "path": "div > div[1] > div[0] > span[2] > div[0] > button[0].classes[cds--tooltip--bottom]",
+      "variant": ["invalid", "warn"],
+      "reason": "Known password-toggle class gap: the toggle still has Button's icon-only treatment and lacks React's tooltip alignment classes. Record the specific class while keeping the rest of the toggle checked."
+    },
+    {
+      "path": "div > div[1] > div[0] > span[2] > div[0] > button[0].classes[cds--btn--icon-only]",
+      "variant": ["invalid", "warn"],
+      "reason": "Known password-toggle class gap: the toggle still has Button's icon-only treatment and lacks React's tooltip alignment classes. Record the specific class while keeping the rest of the toggle checked."
+    },
+    {
+      "path": "div > div[1] > div[0] > span[2] > span[1].attributes.aria-hidden",
+      "variant": ["invalid", "warn"],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[1] > div[0] > span[2] > span[1].attributes.id",
+      "variant": ["invalid", "warn"],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[1] > div[0] > span[2] > span[1].attributes.role",
+      "variant": ["invalid", "warn"],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[1] > div[0] > span[2] > span[1] > span[0].attributes.id",
+      "variant": ["invalid", "warn"],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[1] > div[0] > span[2] > span[1] > span[0].attributes.role",
+      "variant": ["invalid", "warn"],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[1] > div[0] > span[2] > span[1] > span[0].attributes.aria-hidden",
+      "variant": ["invalid", "warn"],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
     },
     {
       "path": "div.classes[cds--layout--size-sm]",
@@ -342,14 +989,104 @@
       "reason": "Deliberate a11y divergence, as PasswordInput's and TextInput's entries of the same name: @carbon/react points `aria-errormessage` at the invalid text but nothing announces it; the Ember port also describes the input with it."
     },
     {
-      "path": "div > div[1] > div[0] > span[2]",
+      "path": "div > div[1] > div[0] > span[2] > div[0]",
       "variant": "password",
-      "reason": "Same structural Tooltip-internals difference already documented for PasswordInput's `span[1]`/`span[2]` entries (the trigger wrapper's element, and where the tooltip's ARIA attributes sit) - swallows the whole internal-structure comparison in one entry, at the index the tooltip occupies here."
+      "reason": "Tooltip's trigger wrapper is a <span> here, where Carbon React renders a <div>; attributes and children are still compared."
     },
     {
-      "path": "div > div[1] > div[0] > span[3]",
+      "path": "div > div[1] > div[0] > span[2] > div[0] > button[0].classes[cds--tooltip--align-end]",
+      "variant": "password",
+      "reason": "Known password-toggle class gap: the toggle still has Button's icon-only treatment and lacks React's tooltip alignment classes. Record the specific class while keeping the rest of the toggle checked."
+    },
+    {
+      "path": "div > div[1] > div[0] > span[2] > div[0] > button[0].classes[cds--tooltip--bottom]",
+      "variant": "password",
+      "reason": "Known password-toggle class gap: the toggle still has Button's icon-only treatment and lacks React's tooltip alignment classes. Record the specific class while keeping the rest of the toggle checked."
+    },
+    {
+      "path": "div > div[1] > div[0] > span[2] > div[0] > button[0].classes[cds--btn--icon-only]",
+      "variant": "password",
+      "reason": "Known password-toggle class gap: the toggle still has Button's icon-only treatment and lacks React's tooltip alignment classes. Record the specific class while keeping the rest of the toggle checked."
+    },
+    {
+      "path": "div > div[1] > div[0] > span[2] > span[1].attributes.aria-hidden",
+      "variant": "password",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[1] > div[0] > span[2] > span[1].attributes.id",
+      "variant": "password",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[1] > div[0] > span[2] > span[1].attributes.role",
+      "variant": "password",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[1] > div[0] > span[2] > span[1] > span[0].attributes.id",
+      "variant": "password",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[1] > div[0] > span[2] > span[1] > span[0].attributes.role",
+      "variant": "password",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[1] > div[0] > span[2] > span[1] > span[0].attributes.aria-hidden",
+      "variant": "password",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[1] > div[0] > span[3] > div[0]",
       "variant": "password-invalid",
-      "reason": "Same structural Tooltip-internals difference already documented for the `password` variant's `span[2]` entry above, at the index the tooltip occupies once the invalid icon precedes it."
+      "reason": "Tooltip's trigger wrapper is a <span> here, where Carbon React renders a <div>; attributes and children are still compared."
+    },
+    {
+      "path": "div > div[1] > div[0] > span[3] > div[0] > button[0].classes[cds--tooltip--align-end]",
+      "variant": "password-invalid",
+      "reason": "Known password-toggle class gap: the toggle still has Button's icon-only treatment and lacks React's tooltip alignment classes. Record the specific class while keeping the rest of the toggle checked."
+    },
+    {
+      "path": "div > div[1] > div[0] > span[3] > div[0] > button[0].classes[cds--tooltip--bottom]",
+      "variant": "password-invalid",
+      "reason": "Known password-toggle class gap: the toggle still has Button's icon-only treatment and lacks React's tooltip alignment classes. Record the specific class while keeping the rest of the toggle checked."
+    },
+    {
+      "path": "div > div[1] > div[0] > span[3] > div[0] > button[0].classes[cds--btn--icon-only]",
+      "variant": "password-invalid",
+      "reason": "Known password-toggle class gap: the toggle still has Button's icon-only treatment and lacks React's tooltip alignment classes. Record the specific class while keeping the rest of the toggle checked."
+    },
+    {
+      "path": "div > div[1] > div[0] > span[3] > span[1].attributes.aria-hidden",
+      "variant": "password-invalid",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[1] > div[0] > span[3] > span[1].attributes.id",
+      "variant": "password-invalid",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[1] > div[0] > span[3] > span[1].attributes.role",
+      "variant": "password-invalid",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[1] > div[0] > span[3] > span[1] > span[0].attributes.id",
+      "variant": "password-invalid",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[1] > div[0] > span[3] > span[1] > span[0].attributes.role",
+      "variant": "password-invalid",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[1] > div[0] > span[3] > span[1] > span[0].attributes.aria-hidden",
+      "variant": "password-invalid",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
     }
   ],
   "Search": [
@@ -428,14 +1165,104 @@
   ],
   "FluidPasswordInput": [
     {
-      "path": "div > div[1] > div[0] > span[2]",
+      "path": "div > div[1] > div[0] > span[2] > div[0]",
       "variant": "default",
-      "reason": "As FluidTextInput's `password` entry for this path: the show/hide-password Tooltip's internals."
+      "reason": "Tooltip's trigger wrapper is a <span> here, where Carbon React renders a <div>; attributes and children are still compared."
     },
     {
-      "path": "div > div[1] > div[0] > span[3]",
+      "path": "div > div[1] > div[0] > span[2] > div[0] > button[0].classes[cds--tooltip--align-end]",
+      "variant": "default",
+      "reason": "Known password-toggle class gap: the toggle still has Button's icon-only treatment and lacks React's tooltip alignment classes. Record the specific class while keeping the rest of the toggle checked."
+    },
+    {
+      "path": "div > div[1] > div[0] > span[2] > div[0] > button[0].classes[cds--tooltip--bottom]",
+      "variant": "default",
+      "reason": "Known password-toggle class gap: the toggle still has Button's icon-only treatment and lacks React's tooltip alignment classes. Record the specific class while keeping the rest of the toggle checked."
+    },
+    {
+      "path": "div > div[1] > div[0] > span[2] > div[0] > button[0].classes[cds--btn--icon-only]",
+      "variant": "default",
+      "reason": "Known password-toggle class gap: the toggle still has Button's icon-only treatment and lacks React's tooltip alignment classes. Record the specific class while keeping the rest of the toggle checked."
+    },
+    {
+      "path": "div > div[1] > div[0] > span[2] > span[1].attributes.aria-hidden",
+      "variant": "default",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[1] > div[0] > span[2] > span[1].attributes.id",
+      "variant": "default",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[1] > div[0] > span[2] > span[1].attributes.role",
+      "variant": "default",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[1] > div[0] > span[2] > span[1] > span[0].attributes.id",
+      "variant": "default",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[1] > div[0] > span[2] > span[1] > span[0].attributes.role",
+      "variant": "default",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[1] > div[0] > span[2] > span[1] > span[0].attributes.aria-hidden",
+      "variant": "default",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[1] > div[0] > span[3] > div[0]",
       "variant": ["invalid", "warn"],
-      "reason": "As FluidTextInput's `password-invalid` entry for this path: the show/hide-password Tooltip's internals, after the invalid or warning icon."
+      "reason": "Tooltip's trigger wrapper is a <span> here, where Carbon React renders a <div>; attributes and children are still compared."
+    },
+    {
+      "path": "div > div[1] > div[0] > span[3] > div[0] > button[0].classes[cds--tooltip--align-end]",
+      "variant": ["invalid", "warn"],
+      "reason": "Known password-toggle class gap: the toggle still has Button's icon-only treatment and lacks React's tooltip alignment classes. Record the specific class while keeping the rest of the toggle checked."
+    },
+    {
+      "path": "div > div[1] > div[0] > span[3] > div[0] > button[0].classes[cds--tooltip--bottom]",
+      "variant": ["invalid", "warn"],
+      "reason": "Known password-toggle class gap: the toggle still has Button's icon-only treatment and lacks React's tooltip alignment classes. Record the specific class while keeping the rest of the toggle checked."
+    },
+    {
+      "path": "div > div[1] > div[0] > span[3] > div[0] > button[0].classes[cds--btn--icon-only]",
+      "variant": ["invalid", "warn"],
+      "reason": "Known password-toggle class gap: the toggle still has Button's icon-only treatment and lacks React's tooltip alignment classes. Record the specific class while keeping the rest of the toggle checked."
+    },
+    {
+      "path": "div > div[1] > div[0] > span[3] > span[1].attributes.aria-hidden",
+      "variant": ["invalid", "warn"],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[1] > div[0] > span[3] > span[1].attributes.id",
+      "variant": ["invalid", "warn"],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[1] > div[0] > span[3] > span[1].attributes.role",
+      "variant": ["invalid", "warn"],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[1] > div[0] > span[3] > span[1] > span[0].attributes.id",
+      "variant": ["invalid", "warn"],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[1] > div[0] > span[3] > span[1] > span[0].attributes.role",
+      "variant": ["invalid", "warn"],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[1] > div[0] > span[3] > span[1] > span[0].attributes.aria-hidden",
+      "variant": ["invalid", "warn"],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
     },
     {
       "path": "div > div[1] > div[0] > input[1].attributes.aria-describedby",
@@ -620,7 +1447,17 @@
     {
       "path": "div > div[1] > div[0] > div[0] > div[1]",
       "variant": "selected",
-      "reason": "Carbon React's selection badge clears with a <div role=\"button\">; here it's a <button>."
+      "reason": "The selection badge clears with a native <button>, rather than React's <div role=\"button\">."
+    },
+    {
+      "path": "div > div[1] > div[0] > div[0] > div[1].attributes.role",
+      "variant": "selected",
+      "reason": "The selection badge clears with a native <button type=\"button\"> here; React uses a <div role=\"button\">. The native button supplies the role implicitly."
+    },
+    {
+      "path": "div > div[1] > div[0] > div[0] > div[1].attributes.type",
+      "variant": "selected",
+      "reason": "The selection badge clears with a native <button type=\"button\"> here; React uses a <div role=\"button\">. The native button supplies the role implicitly."
     },
     {
       "path": "div > div[1] > div[0] > button[1].attributes.aria-controls",
@@ -752,11 +1589,111 @@
     },
     {
       "path": "div > div[1] > div[0] > input[1]",
-      "reason": "Deliberate a11y divergence (axe aria-required-children/aria-required-parent): @carbon/react puts each row's visually hidden selection <input> directly inside role=\"row\", which may only own cells. The Ember port wraps it in an out-of-flow, visually hidden role=\"cell\" <div>, so the row only owns cells and no visible column is added. The input itself, its attributes and its behaviour are unchanged (see structured-list-test.gts)."
+      "reason": "The selection input is wrapped in a visually hidden role=\"cell\" <div>, so a role=\"row\" owns only cells. Its individual attribute and child differences are recorded separately."
+    },
+    {
+      "path": "div > div[1] > div[0] > input[1].classes[cds--structured-list-input]",
+      "variant": ["selection", "selection-initial-row"],
+      "reason": "The selection input is inside a visually hidden role=\"cell\" wrapper so the row owns only cells. This position compares React's input with that wrapper; the radio input and its attributes remain on the nested input, covered in structured-list-test.gts."
+    },
+    {
+      "path": "div > div[1] > div[0] > input[1].classes[cds--ember-structured-list-input]",
+      "variant": ["selection", "selection-initial-row"],
+      "reason": "The selection input is inside a visually hidden role=\"cell\" wrapper so the row owns only cells. This position compares React's input with that wrapper; the radio input and its attributes remain on the nested input, covered in structured-list-test.gts."
+    },
+    {
+      "path": "div > div[1] > div[0] > input[1].attributes.tabindex",
+      "variant": ["selection", "selection-initial-row"],
+      "reason": "The selection input is inside a visually hidden role=\"cell\" wrapper so the row owns only cells. This position compares React's input with that wrapper; the radio input and its attributes remain on the nested input, covered in structured-list-test.gts."
+    },
+    {
+      "path": "div > div[1] > div[0] > input[1].attributes.id",
+      "variant": ["selection", "selection-initial-row"],
+      "reason": "The selection input is inside a visually hidden role=\"cell\" wrapper so the row owns only cells. This position compares React's input with that wrapper; the radio input and its attributes remain on the nested input, covered in structured-list-test.gts."
+    },
+    {
+      "path": "div > div[1] > div[0] > input[1].attributes.title",
+      "variant": ["selection", "selection-initial-row"],
+      "reason": "The selection input is inside a visually hidden role=\"cell\" wrapper so the row owns only cells. This position compares React's input with that wrapper; the radio input and its attributes remain on the nested input, covered in structured-list-test.gts."
+    },
+    {
+      "path": "div > div[1] > div[0] > input[1].attributes.type",
+      "variant": ["selection", "selection-initial-row"],
+      "reason": "The selection input is inside a visually hidden role=\"cell\" wrapper so the row owns only cells. This position compares React's input with that wrapper; the radio input and its attributes remain on the nested input, covered in structured-list-test.gts."
+    },
+    {
+      "path": "div > div[1] > div[0] > input[1].attributes.value",
+      "variant": ["selection", "selection-initial-row"],
+      "reason": "The selection input is inside a visually hidden role=\"cell\" wrapper so the row owns only cells. This position compares React's input with that wrapper; the radio input and its attributes remain on the nested input, covered in structured-list-test.gts."
+    },
+    {
+      "path": "div > div[1] > div[0] > input[1].attributes.name",
+      "variant": ["selection", "selection-initial-row"],
+      "reason": "The selection input is inside a visually hidden role=\"cell\" wrapper so the row owns only cells. This position compares React's input with that wrapper; the radio input and its attributes remain on the nested input, covered in structured-list-test.gts."
+    },
+    {
+      "path": "div > div[1] > div[0] > input[1].attributes.role",
+      "variant": ["selection", "selection-initial-row"],
+      "reason": "The selection input is inside a visually hidden role=\"cell\" wrapper so the row owns only cells. This position compares React's input with that wrapper; the radio input and its attributes remain on the nested input, covered in structured-list-test.gts."
+    },
+    {
+      "path": "div > div[1] > div[0] > input[1] > input[0]",
+      "variant": ["selection", "selection-initial-row"],
+      "reason": "The selection input is inside a visually hidden role=\"cell\" wrapper so the row owns only cells. This position compares React's input with that wrapper; the radio input and its attributes remain on the nested input, covered in structured-list-test.gts."
     },
     {
       "path": "div > div[1] > div[1] > input[1]",
-      "reason": "Deliberate a11y divergence (axe aria-required-children/aria-required-parent): @carbon/react puts each row's visually hidden selection <input> directly inside role=\"row\", which may only own cells. The Ember port wraps it in an out-of-flow, visually hidden role=\"cell\" <div>, so the row only owns cells and no visible column is added. The input itself, its attributes and its behaviour are unchanged (see structured-list-test.gts)."
+      "reason": "The selection input is wrapped in a visually hidden role=\"cell\" <div>, so a role=\"row\" owns only cells. Its individual attribute and child differences are recorded separately."
+    },
+    {
+      "path": "div > div[1] > div[1] > input[1].classes[cds--structured-list-input]",
+      "variant": ["selection", "selection-initial-row"],
+      "reason": "The selection input is inside a visually hidden role=\"cell\" wrapper so the row owns only cells. This position compares React's input with that wrapper; the radio input and its attributes remain on the nested input, covered in structured-list-test.gts."
+    },
+    {
+      "path": "div > div[1] > div[1] > input[1].classes[cds--ember-structured-list-input]",
+      "variant": ["selection", "selection-initial-row"],
+      "reason": "The selection input is inside a visually hidden role=\"cell\" wrapper so the row owns only cells. This position compares React's input with that wrapper; the radio input and its attributes remain on the nested input, covered in structured-list-test.gts."
+    },
+    {
+      "path": "div > div[1] > div[1] > input[1].attributes.tabindex",
+      "variant": ["selection", "selection-initial-row"],
+      "reason": "The selection input is inside a visually hidden role=\"cell\" wrapper so the row owns only cells. This position compares React's input with that wrapper; the radio input and its attributes remain on the nested input, covered in structured-list-test.gts."
+    },
+    {
+      "path": "div > div[1] > div[1] > input[1].attributes.id",
+      "variant": ["selection", "selection-initial-row"],
+      "reason": "The selection input is inside a visually hidden role=\"cell\" wrapper so the row owns only cells. This position compares React's input with that wrapper; the radio input and its attributes remain on the nested input, covered in structured-list-test.gts."
+    },
+    {
+      "path": "div > div[1] > div[1] > input[1].attributes.title",
+      "variant": ["selection", "selection-initial-row"],
+      "reason": "The selection input is inside a visually hidden role=\"cell\" wrapper so the row owns only cells. This position compares React's input with that wrapper; the radio input and its attributes remain on the nested input, covered in structured-list-test.gts."
+    },
+    {
+      "path": "div > div[1] > div[1] > input[1].attributes.type",
+      "variant": ["selection", "selection-initial-row"],
+      "reason": "The selection input is inside a visually hidden role=\"cell\" wrapper so the row owns only cells. This position compares React's input with that wrapper; the radio input and its attributes remain on the nested input, covered in structured-list-test.gts."
+    },
+    {
+      "path": "div > div[1] > div[1] > input[1].attributes.value",
+      "variant": ["selection", "selection-initial-row"],
+      "reason": "The selection input is inside a visually hidden role=\"cell\" wrapper so the row owns only cells. This position compares React's input with that wrapper; the radio input and its attributes remain on the nested input, covered in structured-list-test.gts."
+    },
+    {
+      "path": "div > div[1] > div[1] > input[1].attributes.name",
+      "variant": ["selection", "selection-initial-row"],
+      "reason": "The selection input is inside a visually hidden role=\"cell\" wrapper so the row owns only cells. This position compares React's input with that wrapper; the radio input and its attributes remain on the nested input, covered in structured-list-test.gts."
+    },
+    {
+      "path": "div > div[1] > div[1] > input[1].attributes.role",
+      "variant": ["selection", "selection-initial-row"],
+      "reason": "The selection input is inside a visually hidden role=\"cell\" wrapper so the row owns only cells. This position compares React's input with that wrapper; the radio input and its attributes remain on the nested input, covered in structured-list-test.gts."
+    },
+    {
+      "path": "div > div[1] > div[1] > input[1] > input[0]",
+      "variant": ["selection", "selection-initial-row"],
+      "reason": "The selection input is inside a visually hidden role=\"cell\" wrapper so the row owns only cells. This position compares React's input with that wrapper; the radio input and its attributes remain on the nested input, covered in structured-list-test.gts."
     }
   ],
   "Modal": [
@@ -777,18 +1714,119 @@
       "reason": "Deliberate: this addon's overlay is the native <dialog> itself (opened with showModal()), so the dialog role, its label and modality are the <dialog>'s, not the container's. Carbon React's default Modal puts role=\"dialog\", aria-label, aria-modal and tabindex=-1 on this container <div>."
     },
     {
-      "path": "div > div[0] > div[1] > span[0]",
-      "reason": "The close button's tooltip is this addon's Tooltip, whose markup differs from Carbon React's (a <span> trigger wrapper, and the tooltip's id and role on its content rather than the .cds--popover). Tooltip's own; its move onto Popover reworks this markup."
+      "path": "div > div[0] > div[1] > span[0].classes[cds--popover--open]",
+      "variant": ["default", "full-width", "scrolling", "size-sm"],
+      "reason": "The native dialog focuses its close button in the browser, opening that button's Tooltip; React's jsdom fixture does not perform the same native focus transition."
     },
     {
-      "path": "div > div[0] > div[2] > span[0]",
+      "path": "div > div[0] > div[1] > span[0] > div[0]",
+      "variant": ["danger", "default", "full-width", "scrolling", "size-sm"],
+      "reason": "Tooltip's trigger wrapper is a <span> here, where Carbon React renders a <div>; attributes and children are still compared."
+    },
+    {
+      "path": "div > div[0] > div[1] > span[0] > span[1].attributes.aria-hidden",
+      "variant": ["danger", "default", "full-width", "scrolling", "size-sm"],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[0] > div[1] > span[0] > span[1].attributes.id",
+      "variant": ["danger", "default", "full-width", "scrolling", "size-sm"],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[0] > div[1] > span[0] > span[1].attributes.role",
+      "variant": ["danger", "default", "full-width", "scrolling", "size-sm"],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[0] > div[1] > span[0] > span[1] > span[0].attributes.id",
+      "variant": ["danger", "default", "full-width", "scrolling", "size-sm"],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[0] > div[1] > span[0] > span[1] > span[0].attributes.role",
+      "variant": ["danger", "default", "full-width", "scrolling", "size-sm"],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[0] > div[1] > span[0] > span[1] > span[0].attributes.aria-hidden",
+      "variant": ["danger", "default", "full-width", "scrolling", "size-sm"],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[0] > div[2] > span[0].classes[cds--popover--open]",
       "variant": "label",
-      "reason": "The close button's tooltip is this addon's Tooltip, whose markup differs from Carbon React's (a <span> trigger wrapper, and the tooltip's id and role on its content rather than the .cds--popover). Tooltip's own; its move onto Popover reworks this markup."
+      "reason": "The native dialog focuses its close button in the browser, opening that button's Tooltip; React's jsdom fixture does not perform the same native focus transition."
     },
     {
-      "path": "div > div[0] > div[0] > span[0]",
+      "path": "div > div[0] > div[2] > span[0] > div[0]",
+      "variant": "label",
+      "reason": "Tooltip's trigger wrapper is a <span> here, where Carbon React renders a <div>; attributes and children are still compared."
+    },
+    {
+      "path": "div > div[0] > div[2] > span[0] > span[1].attributes.aria-hidden",
+      "variant": "label",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[0] > div[2] > span[0] > span[1].attributes.id",
+      "variant": "label",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[0] > div[2] > span[0] > span[1].attributes.role",
+      "variant": "label",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[0] > div[2] > span[0] > span[1] > span[0].attributes.id",
+      "variant": "label",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[0] > div[2] > span[0] > span[1] > span[0].attributes.role",
+      "variant": "label",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[0] > div[2] > span[0] > span[1] > span[0].attributes.aria-hidden",
+      "variant": "label",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[0] > div[0] > span[0] > div[0]",
       "variant": "passive",
-      "reason": "The close button's tooltip is this addon's Tooltip, whose markup differs from Carbon React's (a <span> trigger wrapper, and the tooltip's id and role on its content rather than the .cds--popover). Tooltip's own; its move onto Popover reworks this markup. A passive modal's close button comes first in its header, as in Carbon React."
+      "reason": "Tooltip's trigger wrapper is a <span> here, where Carbon React renders a <div>; attributes and children are still compared."
+    },
+    {
+      "path": "div > div[0] > div[0] > span[0] > span[1].attributes.aria-hidden",
+      "variant": "passive",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[0] > div[0] > span[0] > span[1].attributes.id",
+      "variant": "passive",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[0] > div[0] > span[0] > span[1].attributes.role",
+      "variant": "passive",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[0] > div[0] > span[0] > span[1] > span[0].attributes.id",
+      "variant": "passive",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[0] > div[0] > span[0] > span[1] > span[0].attributes.role",
+      "variant": "passive",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[0] > div[0] > span[0] > span[1] > span[0].attributes.aria-hidden",
+      "variant": "passive",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
     }
   ],
   "ComposedModal": [
@@ -805,13 +1843,137 @@
       "reason": "Deliberate: this addon's overlay is the native <dialog> itself (opened with showModal()), so the dialog role, its label and modality are the <dialog>'s, not the container's. Carbon React's default ComposedModal puts role=\"dialog\", aria-label and aria-modal on this container <div>."
     },
     {
-      "path": "div > div[0] > div[0] > div[2] > span[0]",
-      "reason": "The close button's tooltip is this addon's Tooltip, whose markup differs from Carbon React's (a <span> trigger wrapper, and the tooltip's id and role on its content rather than the .cds--popover). Tooltip's own; its move onto Popover reworks this markup."
+      "path": "div > div[0] > div[0] > div[2] > span[0] > div[0]",
+      "variant": [
+        "danger",
+        "default",
+        "form",
+        "full-width",
+        "passive",
+        "scrolling",
+        "size-sm",
+        "three-buttons"
+      ],
+      "reason": "Tooltip's trigger wrapper is a <span> here, where Carbon React renders a <div>; attributes and children are still compared."
     },
     {
-      "path": "div > div[0] > div[0] > div[1] > span[0]",
+      "path": "div > div[0] > div[0] > div[2] > span[0] > span[1].attributes.aria-hidden",
+      "variant": [
+        "danger",
+        "default",
+        "form",
+        "full-width",
+        "passive",
+        "scrolling",
+        "size-sm",
+        "three-buttons"
+      ],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[2] > span[0] > span[1].attributes.id",
+      "variant": [
+        "danger",
+        "default",
+        "form",
+        "full-width",
+        "passive",
+        "scrolling",
+        "size-sm",
+        "three-buttons"
+      ],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[2] > span[0] > span[1].attributes.role",
+      "variant": [
+        "danger",
+        "default",
+        "form",
+        "full-width",
+        "passive",
+        "scrolling",
+        "size-sm",
+        "three-buttons"
+      ],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[2] > span[0] > span[1] > span[0].attributes.id",
+      "variant": [
+        "danger",
+        "default",
+        "form",
+        "full-width",
+        "passive",
+        "scrolling",
+        "size-sm",
+        "three-buttons"
+      ],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[2] > span[0] > span[1] > span[0].attributes.role",
+      "variant": [
+        "danger",
+        "default",
+        "form",
+        "full-width",
+        "passive",
+        "scrolling",
+        "size-sm",
+        "three-buttons"
+      ],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[2] > span[0] > span[1] > span[0].attributes.aria-hidden",
+      "variant": [
+        "danger",
+        "default",
+        "form",
+        "full-width",
+        "passive",
+        "scrolling",
+        "size-sm",
+        "three-buttons"
+      ],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[1] > span[0] > div[0]",
       "variant": "title-only",
-      "reason": "The close button's tooltip is this addon's Tooltip, whose markup differs from Carbon React's (a <span> trigger wrapper, and the tooltip's id and role on its content rather than the .cds--popover). Tooltip's own; its move onto Popover reworks this markup."
+      "reason": "Tooltip's trigger wrapper is a <span> here, where Carbon React renders a <div>; attributes and children are still compared."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[1] > span[0] > span[1].attributes.aria-hidden",
+      "variant": "title-only",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[1] > span[0] > span[1].attributes.id",
+      "variant": "title-only",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[1] > span[0] > span[1].attributes.role",
+      "variant": "title-only",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[1] > span[0] > span[1] > span[0].attributes.id",
+      "variant": "title-only",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[1] > span[0] > span[1] > span[0].attributes.role",
+      "variant": "title-only",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[1] > span[0] > span[1] > span[0].attributes.aria-hidden",
+      "variant": "title-only",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
     }
   ],
   "OverflowMenu": [
@@ -820,16 +1982,93 @@
       "reason": "The trigger's tooltip is this addon's Tooltip, whose markup differs from Carbon React's (a <span> trigger wrapper, and the tooltip's id, role and aria-hidden on its content rather than the .cds--popover)."
     },
     {
-      "path": "span > span[0] > span[1]",
-      "reason": "Same Tooltip markup difference as the `span > span[0] > div[0]` entry."
+      "path": "span > span[0] > span[1].attributes.aria-hidden",
+      "variant": "default",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "span > span[0] > span[1].attributes.id",
+      "variant": "default",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "span > span[0] > span[1].attributes.role",
+      "variant": "default",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "span > span[0] > span[1] > span[0].attributes.id",
+      "variant": "default",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "span > span[0] > span[1] > span[0].attributes.role",
+      "variant": "default",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "span > span[0] > span[1] > span[0].attributes.aria-hidden",
+      "variant": "default",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
     },
     {
       "path": "ul.attributes.popover",
       "reason": "Deliberate: the menu shows in the top layer (popover=\"manual\"), positioned by Floating UI, rather than as FloatingMenu's absolutely positioned portal."
     },
     {
-      "path": "ul.style",
-      "reason": "Same as the `ul.attributes.popover` entry: Floating UI writes a fixed position with left and top, where FloatingMenu writes absolute offsets (hidden in jsdom, which it can't measure)."
+      "path": "ul.style.visibility",
+      "variant": [
+        "open",
+        "open-flipped",
+        "open-menu-options-class",
+        "open-size-sm",
+        "open-top"
+      ],
+      "reason": "The top-layer menu uses Floating UI's fixed positioning in the browser; React's FloatingMenu records absolute offsets and hidden/unmeasured state in jsdom. Only this positioning property is excluded."
+    },
+    {
+      "path": "ul.style.top",
+      "variant": [
+        "open",
+        "open-flipped",
+        "open-menu-options-class",
+        "open-size-sm",
+        "open-top"
+      ],
+      "reason": "The top-layer menu uses Floating UI's fixed positioning in the browser; React's FloatingMenu records absolute offsets and hidden/unmeasured state in jsdom. Only this positioning property is excluded."
+    },
+    {
+      "path": "ul.style.position",
+      "variant": [
+        "open",
+        "open-flipped",
+        "open-menu-options-class",
+        "open-size-sm",
+        "open-top"
+      ],
+      "reason": "The top-layer menu uses Floating UI's fixed positioning in the browser; React's FloatingMenu records absolute offsets and hidden/unmeasured state in jsdom. Only this positioning property is excluded."
+    },
+    {
+      "path": "ul.style.opacity",
+      "variant": [
+        "open",
+        "open-flipped",
+        "open-menu-options-class",
+        "open-size-sm",
+        "open-top"
+      ],
+      "reason": "The top-layer menu uses Floating UI's fixed positioning in the browser; React's FloatingMenu records absolute offsets and hidden/unmeasured state in jsdom. Only this positioning property is excluded."
+    },
+    {
+      "path": "ul.style.left",
+      "variant": [
+        "open",
+        "open-flipped",
+        "open-menu-options-class",
+        "open-size-sm",
+        "open-top"
+      ],
+      "reason": "The top-layer menu uses Floating UI's fixed positioning in the browser; React's FloatingMenu records absolute offsets and hidden/unmeasured state in jsdom. Only this positioning property is excluded."
     }
   ],
   "EmptyState": [
@@ -891,7 +2130,7 @@
       "reason": "The gradient refers to another with SVG 2's `href` here, which Glint types, where Carbon for IBM Products uses the deprecated `xlink:href` (and declares `xmlns:xlink`)."
     },
     {
-      "path": "div > section[1] > h2[0]",
+      "path": "div > section[1] > h2[0] > text(\"Start by adding data assets\")[0]",
       "variant": "light",
       "reason": "Carbon for IBM Products' NoTagsEmptyState passes `title={(title = '')}`, which blanks the title; ours shows it."
     },
@@ -931,7 +2170,7 @@
       "reason": "The gradient refers to another with SVG 2's `href` here, which Glint types, where Carbon for IBM Products uses the deprecated `xlink:href` (and declares `xmlns:xlink`)."
     },
     {
-      "path": "div > section[1] > h2[0]",
+      "path": "div > section[1] > h2[0] > text(\"Start by adding data assets\")[0]",
       "variant": "dark-small",
       "reason": "Carbon for IBM Products' NoTagsEmptyState passes `title={(title = '')}`, which blanks the title; ours shows it."
     }
@@ -1051,14 +2290,139 @@
       "reason": "Same Tooltip internals as Button's entries: Ember's `Tooltip` wraps an icon-only button in a `<span class=\"cds--tooltip-trigger__wrapper\">`, where @carbon/react's uses a `<div>`."
     },
     {
-      "path": "div > span[0] > span[1]",
+      "path": "div > span[0] > span[1].attributes.aria-hidden",
       "variant": "scroll-button",
-      "reason": "Same Tooltip internals as Button's entries: Ember's `Tooltip` puts `role=\"tooltip\"`, the `id` and `aria-hidden` on the popover's content span, where @carbon/react's puts them on the popover span."
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > span[0] > span[1].attributes.id",
+      "variant": "scroll-button",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > span[0] > span[1].attributes.role",
+      "variant": "scroll-button",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > span[0] > span[1] > span[0].attributes.id",
+      "variant": "scroll-button",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > span[0] > span[1] > span[0].attributes.role",
+      "variant": "scroll-button",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > span[0] > span[1] > span[0].attributes.aria-hidden",
+      "variant": "scroll-button",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > span[0] > span[1] > span[0].style.position",
+      "variant": "scroll-button",
+      "reason": "With v12 floating styles, React writes this position/visibility property on the closed tooltip content. The addon positions its floating content only while open, so the closed snapshot has no counterpart."
+    },
+    {
+      "path": "div > span[0] > span[1] > span[0].style.left",
+      "variant": "scroll-button",
+      "reason": "With v12 floating styles, React writes this position/visibility property on the closed tooltip content. The addon positions its floating content only while open, so the closed snapshot has no counterpart."
+    },
+    {
+      "path": "div > span[0] > span[1] > span[0].style.top",
+      "variant": "scroll-button",
+      "reason": "With v12 floating styles, React writes this position/visibility property on the closed tooltip content. The addon positions its floating content only while open, so the closed snapshot has no counterpart."
+    },
+    {
+      "path": "div > span[0] > span[1] > span[0].style.visibility",
+      "variant": "scroll-button",
+      "reason": "With v12 floating styles, React writes this position/visibility property on the closed tooltip content. The addon positions its floating content only while open, so the closed snapshot has no counterpart."
+    },
+    {
+      "path": "div > span[0] > span[1] > span[0].style.transform",
+      "variant": "scroll-button",
+      "reason": "With v12 floating styles, React writes this position/visibility property on the closed tooltip content. The addon positions its floating content only while open, so the closed snapshot has no counterpart."
     },
     {
       "path": "div > div[0] > div[0] > div[0] > div[0] > div[1] > ul[1] > li[0] > div[0]",
       "variant": "breadcrumb-page-actions",
-      "reason": "Carbon for IBM Products renders the overflow menu with the v12 OverflowMenu (the `enableV12Overflowmenu` flag), a Menu in a `<div>`. This addon's OverflowMenu is the v11 one, a `<span>`; the comparison stops at that tag."
+      "reason": "Carbon for IBM Products renders the overflow menu with the v12 OverflowMenu (the `enableV12Overflowmenu` flag), a Menu in a `<div>`. This addon's OverflowMenu is the v11 one, a `<span>`; attributes and children are compared separately."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[0] > div[1] > ul[1] > li[0] > div[0].classes[cds--overflow-menu__container]",
+      "variant": "breadcrumb-page-actions",
+      "reason": "Carbon for IBM Products uses the v12 OverflowMenu container and trigger here; this addon still uses its v11 OverflowMenu, with a Tooltip wrapper, a small button and a labelled icon. This records one part of that known v11/v12 markup gap."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[0] > div[1] > ul[1] > li[0] > div[0].classes[cds--overflow-menu__wrapper]",
+      "variant": "breadcrumb-page-actions",
+      "reason": "Carbon for IBM Products uses the v12 OverflowMenu container and trigger here; this addon still uses its v11 OverflowMenu, with a Tooltip wrapper, a small button and a labelled icon. This records one part of that known v11/v12 markup gap."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[0] > div[1] > ul[1] > li[0] > div[0].attributes.aria-label",
+      "variant": "breadcrumb-page-actions",
+      "reason": "Carbon for IBM Products uses the v12 OverflowMenu container and trigger here; this addon still uses its v11 OverflowMenu, with a Tooltip wrapper, a small button and a labelled icon. This records one part of that known v11/v12 markup gap."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[0] > div[1] > ul[1] > li[0] > div[0] > span[0] > div[0]",
+      "variant": "breadcrumb-page-actions",
+      "reason": "Carbon for IBM Products uses the v12 OverflowMenu container and trigger here; this addon still uses its v11 OverflowMenu, with a Tooltip wrapper, a small button and a labelled icon. This records one part of that known v11/v12 markup gap."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[0] > div[1] > ul[1] > li[0] > div[0] > span[0] > div[0] > button[0].classes[cds--btn--sm]",
+      "variant": "breadcrumb-page-actions",
+      "reason": "Carbon for IBM Products uses the v12 OverflowMenu container and trigger here; this addon still uses its v11 OverflowMenu, with a Tooltip wrapper, a small button and a labelled icon. This records one part of that known v11/v12 markup gap."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[0] > div[1] > ul[1] > li[0] > div[0] > span[0] > div[0] > button[0].attributes.tabindex",
+      "variant": "breadcrumb-page-actions",
+      "reason": "Carbon for IBM Products uses the v12 OverflowMenu container and trigger here; this addon still uses its v11 OverflowMenu, with a Tooltip wrapper, a small button and a labelled icon. This records one part of that known v11/v12 markup gap."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[0] > div[1] > ul[1] > li[0] > div[0] > span[0] > div[0] > button[0] > svg[0].attributes.aria-hidden",
+      "variant": "breadcrumb-page-actions",
+      "reason": "Carbon for IBM Products uses the v12 OverflowMenu container and trigger here; this addon still uses its v11 OverflowMenu, with a Tooltip wrapper, a small button and a labelled icon. This records one part of that known v11/v12 markup gap."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[0] > div[1] > ul[1] > li[0] > div[0] > span[0] > div[0] > button[0] > svg[0].attributes.aria-label",
+      "variant": "breadcrumb-page-actions",
+      "reason": "Carbon for IBM Products uses the v12 OverflowMenu container and trigger here; this addon still uses its v11 OverflowMenu, with a Tooltip wrapper, a small button and a labelled icon. This records one part of that known v11/v12 markup gap."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[0] > div[1] > ul[1] > li[0] > div[0] > span[0] > div[0] > button[0] > svg[0].attributes.role",
+      "variant": "breadcrumb-page-actions",
+      "reason": "Carbon for IBM Products uses the v12 OverflowMenu container and trigger here; this addon still uses its v11 OverflowMenu, with a Tooltip wrapper, a small button and a labelled icon. This records one part of that known v11/v12 markup gap."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[0] > div[1] > ul[1] > li[0] > div[0] > span[0] > span[1].attributes.aria-hidden",
+      "variant": "breadcrumb-page-actions",
+      "reason": "Carbon for IBM Products uses the v12 OverflowMenu container and trigger here; this addon still uses its v11 OverflowMenu, with a Tooltip wrapper, a small button and a labelled icon. This records one part of that known v11/v12 markup gap."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[0] > div[1] > ul[1] > li[0] > div[0] > span[0] > span[1].attributes.id",
+      "variant": "breadcrumb-page-actions",
+      "reason": "Carbon for IBM Products uses the v12 OverflowMenu container and trigger here; this addon still uses its v11 OverflowMenu, with a Tooltip wrapper, a small button and a labelled icon. This records one part of that known v11/v12 markup gap."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[0] > div[1] > ul[1] > li[0] > div[0] > span[0] > span[1].attributes.role",
+      "variant": "breadcrumb-page-actions",
+      "reason": "Carbon for IBM Products uses the v12 OverflowMenu container and trigger here; this addon still uses its v11 OverflowMenu, with a Tooltip wrapper, a small button and a labelled icon. This records one part of that known v11/v12 markup gap."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[0] > div[1] > ul[1] > li[0] > div[0] > span[0] > span[1] > span[0].attributes.id",
+      "variant": "breadcrumb-page-actions",
+      "reason": "Carbon for IBM Products uses the v12 OverflowMenu container and trigger here; this addon still uses its v11 OverflowMenu, with a Tooltip wrapper, a small button and a labelled icon. This records one part of that known v11/v12 markup gap."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[0] > div[1] > ul[1] > li[0] > div[0] > span[0] > span[1] > span[0].attributes.role",
+      "variant": "breadcrumb-page-actions",
+      "reason": "Carbon for IBM Products uses the v12 OverflowMenu container and trigger here; this addon still uses its v11 OverflowMenu, with a Tooltip wrapper, a small button and a labelled icon. This records one part of that known v11/v12 markup gap."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[0] > div[1] > ul[1] > li[0] > div[0] > span[0] > span[1] > span[0].attributes.aria-hidden",
+      "variant": "breadcrumb-page-actions",
+      "reason": "Carbon for IBM Products uses the v12 OverflowMenu container and trigger here; this addon still uses its v11 OverflowMenu, with a Tooltip wrapper, a small button and a labelled icon. This records one part of that known v11/v12 markup gap."
     }
   ],
   "TruncatedText": [
@@ -1125,8 +2489,34 @@
       "reason": "Same Tooltip internals as Button's entries: Ember's `Tooltip` wraps the dismiss button in a `<span class=\"cds--tooltip-trigger__wrapper\">`, where @carbon/react's uses a `<div>`. The button inside matches."
     },
     {
-      "path": "div > span[0] > div[0] > span[1] > span[1]",
-      "reason": "Same Tooltip internals as Button's entries: Ember's `Tooltip` puts `role=\"tooltip\"`, the `id` and `aria-hidden` on the popover's content span, where @carbon/react's puts them on the popover span."
+      "path": "div > span[0] > div[0] > span[1] > span[1].attributes.aria-hidden",
+      "variant": ["custom-title", "default", "disabled", "size-sm"],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > span[0] > div[0] > span[1] > span[1].attributes.id",
+      "variant": ["custom-title", "default", "disabled", "size-sm"],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > span[0] > div[0] > span[1] > span[1].attributes.role",
+      "variant": ["custom-title", "default", "disabled", "size-sm"],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > span[0] > div[0] > span[1] > span[1] > span[0].attributes.id",
+      "variant": ["custom-title", "default", "disabled", "size-sm"],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > span[0] > div[0] > span[1] > span[1] > span[0].attributes.role",
+      "variant": ["custom-title", "default", "disabled", "size-sm"],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > span[0] > div[0] > span[1] > span[1] > span[0].attributes.aria-hidden",
+      "variant": ["custom-title", "default", "disabled", "size-sm"],
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
     },
     {
       "path": "div > span[1] > div[0] > span[1] > div[0]",
@@ -1134,9 +2524,34 @@
       "reason": "The `div > span[0] > div[0] > span[1] > div[0]` entry, after the icon."
     },
     {
-      "path": "div > span[1] > div[0] > span[1] > span[1]",
+      "path": "div > span[1] > div[0] > span[1] > span[1].attributes.aria-hidden",
       "variant": "with-icon",
-      "reason": "The `div > span[0] > div[0] > span[1] > span[1]` entry, after the icon."
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > span[1] > div[0] > span[1] > span[1].attributes.id",
+      "variant": "with-icon",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > span[1] > div[0] > span[1] > span[1].attributes.role",
+      "variant": "with-icon",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > span[1] > div[0] > span[1] > span[1] > span[0].attributes.id",
+      "variant": "with-icon",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > span[1] > div[0] > span[1] > span[1] > span[0].attributes.role",
+      "variant": "with-icon",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "div > span[1] > div[0] > span[1] > span[1] > span[0].attributes.aria-hidden",
+      "variant": "with-icon",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
     }
   ],
   "InlineCheckbox": [
@@ -1205,9 +2620,34 @@
       "reason": "Same Tooltip internals as Button's entries: Ember's `Tooltip` wraps an icon-only button in a `<span class=\"cds--tooltip-trigger__wrapper\">`, where @carbon/react's uses a `<div>`."
     },
     {
-      "path": "span > span[1]",
+      "path": "span > span[1].attributes.aria-hidden",
       "variant": "icon-description",
-      "reason": "Same Tooltip internals as Button's entries: Ember's `Tooltip` puts `role=\"tooltip\"`, the `id` and `aria-hidden` on the popover's content span, where @carbon/react's puts them on the popover span."
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "span > span[1].attributes.id",
+      "variant": "icon-description",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "span > span[1].attributes.role",
+      "variant": "icon-description",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "span > span[1] > span[0].attributes.id",
+      "variant": "icon-description",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "span > span[1] > span[0].attributes.role",
+      "variant": "icon-description",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
+    },
+    {
+      "path": "span > span[1] > span[0].attributes.aria-hidden",
+      "variant": "icon-description",
+      "reason": "Tooltip's ARIA attributes are on the inner content span instead of React's outer popover span."
     }
   ],
   "TableToolbarSearch": [
@@ -1234,15 +2674,51 @@
       "reason": "Deliberate: the menu shows in the top layer (popover=\"manual\"), positioned by Floating UI, rather than as FloatingMenu's absolutely positioned portal."
     },
     {
-      "path": "ul.style",
-      "reason": "Same as the `ul.attributes.popover` entry: Floating UI writes a fixed position with left and top, where FloatingMenu writes absolute offsets (hidden in jsdom, which it can't measure)."
+      "path": "ul.style.visibility",
+      "variant": ["open", "open-menu-options-class"],
+      "reason": "The top-layer menu uses Floating UI's fixed positioning in the browser; React's FloatingMenu records absolute offsets and hidden/unmeasured state in jsdom. Only this positioning property is excluded."
+    },
+    {
+      "path": "ul.style.top",
+      "variant": ["open", "open-menu-options-class"],
+      "reason": "The top-layer menu uses Floating UI's fixed positioning in the browser; React's FloatingMenu records absolute offsets and hidden/unmeasured state in jsdom. Only this positioning property is excluded."
+    },
+    {
+      "path": "ul.style.position",
+      "variant": ["open", "open-menu-options-class"],
+      "reason": "The top-layer menu uses Floating UI's fixed positioning in the browser; React's FloatingMenu records absolute offsets and hidden/unmeasured state in jsdom. Only this positioning property is excluded."
+    },
+    {
+      "path": "ul.style.opacity",
+      "variant": ["open", "open-menu-options-class"],
+      "reason": "The top-layer menu uses Floating UI's fixed positioning in the browser; React's FloatingMenu records absolute offsets and hidden/unmeasured state in jsdom. Only this positioning property is excluded."
+    },
+    {
+      "path": "ul.style.left",
+      "variant": ["open", "open-menu-options-class"],
+      "reason": "The top-layer menu uses Floating UI's fixed positioning in the browser; React's FloatingMenu records absolute offsets and hidden/unmeasured state in jsdom. Only this positioning property is excluded."
     }
   ],
   "TableHeader": [
     {
-      "path": "th > div[0] > div[1] > div[0] > span[0]",
+      "path": "th > div[0] > div[1] > div[0] > span[0].classes[cds--autoalign]",
       "variant": "decorator",
-      "reason": "The AI label's popover classes: Carbon React's AILabel opens to the bottom and auto-aligns by default, the addon's to the top. The label is AILabel's to align, not the header's."
+      "reason": "AILabel currently opens to the top without React's default bottom auto-alignment classes. This records only the affected class; the surrounding component still compares the label's other markup."
+    },
+    {
+      "path": "th > div[0] > div[1] > div[0] > span[0].classes[cds--popover--auto-align]",
+      "variant": "decorator",
+      "reason": "AILabel currently opens to the top without React's default bottom auto-alignment classes. This records only the affected class; the surrounding component still compares the label's other markup."
+    },
+    {
+      "path": "th > div[0] > div[1] > div[0] > span[0].classes[cds--popover--bottom]",
+      "variant": "decorator",
+      "reason": "AILabel currently opens to the top without React's default bottom auto-alignment classes. This records only the affected class; the surrounding component still compares the label's other markup."
+    },
+    {
+      "path": "th > div[0] > div[1] > div[0] > span[0].classes[cds--popover--top]",
+      "variant": "decorator",
+      "reason": "AILabel currently opens to the top without React's default bottom auto-alignment classes. This records only the affected class; the surrounding component still compares the label's other markup."
     },
     {
       "path": "th > div[0] > div[1] > div[0] > span[0] > button[0].attributes.aria-controls",
@@ -1250,9 +2726,24 @@
       "reason": "The AI label's own toggletip id, which differs per render."
     },
     {
-      "path": "th > div[2] > div[0] > span[0]",
+      "path": "th > div[2] > div[0] > span[0].classes[cds--autoalign]",
       "variant": "sortable-decorator",
-      "reason": "The AI label's popover classes: Carbon React's AILabel opens to the bottom and auto-aligns by default, the addon's to the top. The label is AILabel's to align, not the header's."
+      "reason": "AILabel currently opens to the top without React's default bottom auto-alignment classes. This records only the affected class; the surrounding component still compares the label's other markup."
+    },
+    {
+      "path": "th > div[2] > div[0] > span[0].classes[cds--popover--auto-align]",
+      "variant": "sortable-decorator",
+      "reason": "AILabel currently opens to the top without React's default bottom auto-alignment classes. This records only the affected class; the surrounding component still compares the label's other markup."
+    },
+    {
+      "path": "th > div[2] > div[0] > span[0].classes[cds--popover--bottom]",
+      "variant": "sortable-decorator",
+      "reason": "AILabel currently opens to the top without React's default bottom auto-alignment classes. This records only the affected class; the surrounding component still compares the label's other markup."
+    },
+    {
+      "path": "th > div[2] > div[0] > span[0].classes[cds--popover--top]",
+      "variant": "sortable-decorator",
+      "reason": "AILabel currently opens to the top without React's default bottom auto-alignment classes. This records only the affected class; the surrounding component still compares the label's other markup."
     },
     {
       "path": "th > div[2] > div[0] > span[0] > button[0].attributes.aria-controls",

@@ -2,7 +2,7 @@
  * Diffs two trees produced by `normalizeElement` (see normalize-dom.mjs)
  * and returns a flat list of differences. Each difference carries a `path`
  * (e.g. `div > svg[1].classes`) so a known, accepted gap can be silenced by
- * an exact or prefix match in the known-differences allowlist rather than
+ * an exact match in the known-differences allowlist rather than
  * by skipping the whole component.
  */
 
@@ -112,7 +112,6 @@ function diffNode(react, ember, path, out) {
       kind: 'tag',
       detail: { react: react.tag, ember: ember.tag },
     });
-    return;
   }
 
   if (react.whitespaceAround !== ember.whitespaceAround) {
@@ -156,22 +155,16 @@ export function diffNormalized(reactTree, emberTree) {
 
 /**
  * Filters out differences matched by the known-differences allowlist for a
- * given component/variant. An entry matches when its `path` is an exact
- * match or a prefix (`path + " "` or `path + "."`) of the difference's
- * path, and either carries no `variant` (applies to every variant of the
- * component) or names this `variant`, alone or in a list.
+ * given component/variant. An entry matches only the exact difference path,
+ * and either carries no `variant` (applies to every variant of the component)
+ * or names this `variant`, alone or in a list. A documented tag difference
+ * must not hide attributes or children below that node.
  */
 export function applyKnownDifferences(differences, knownDifferences, variant) {
   const applicable = knownDifferences.filter(
     (known) => !known.variant || [known.variant].flat().includes(variant),
   );
-  return differences.filter((diff) => {
-    return !applicable.some((known) => {
-      if (known.path === diff.path) return true;
-      return (
-        diff.path.startsWith(`${known.path} `) ||
-        diff.path.startsWith(`${known.path}.`)
-      );
-    });
-  });
+  return differences.filter(
+    (diff) => !applicable.some((known) => known.path === diff.path),
+  );
 }
