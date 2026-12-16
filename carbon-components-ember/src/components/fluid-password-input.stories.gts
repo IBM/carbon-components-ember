@@ -1,0 +1,62 @@
+import { RenderStory } from 'ember-storybook';
+import { expect, fn } from 'storybook/test';
+
+import preview from '#storybook/preview.ts';
+import FluidPasswordInput from './fluid-password-input.gts';
+
+import '#storybook/styles/fluid-password-input.css';
+
+const meta = preview.meta({
+  title: 'Components/Fluid Components/FluidPasswordInput',
+  component: FluidPasswordInput,
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'FluidPasswordInput is a PasswordInput in the fluid style, for fluid forms: it fills its container, puts its label inside the field, and masks the value behind a show/hide toggle. `FluidTextInput` renders it with `@isPassword`.\n\nPass `@defaultValue` for an uncontrolled field, or `@value` to set it. `@onChange` is called with the `input` event.',
+      },
+    },
+  },
+  args: {
+    className: 'test-class',
+    defaultValue: '',
+    disabled: false,
+    hidePasswordLabel: 'Hide password',
+    id: 'input-1',
+    invalid: false,
+    invalidText:
+      'Error message that is really long can wrap to more lines but should not be excessively long.',
+    labelText: 'Label',
+    placeholder: 'Placeholder text',
+    readOnly: false,
+    showPasswordLabel: 'Show password',
+    warn: false,
+    warnText:
+      'Warning message that is really long can wrap to more lines but should not be excessively long.',
+    onChange: fn(),
+    onTogglePasswordVisibility: fn(),
+  },
+  decorators: [
+    (Story, context) => <template>
+      <div class="fluid-password-input-story__container">
+        <RenderStory @story={{Story}} @args={{context.args}} />
+      </div>
+    </template>,
+  ],
+});
+
+export const Default = meta.story();
+
+Default.test(
+  'shows and hides the password',
+  async ({ canvas, userEvent, args }) => {
+    const input = canvas.getByLabelText('Label');
+    await userEvent.type(input, 'secret');
+    await expect(input).toHaveAttribute('type', 'password');
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Show password' }),
+    );
+    await expect(input).toHaveAttribute('type', 'text');
+    await expect(args.onTogglePasswordVisibility).toHaveBeenCalledOnce();
+  },
+);

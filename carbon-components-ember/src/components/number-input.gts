@@ -71,6 +71,11 @@ export interface NumberInputSignature {
       ) => void;
       onClick?: (event: MouseEvent) => void;
       onBlur?: (event: FocusEvent) => void;
+      /**
+       * @internal Set by FluidNumberInput, as Carbon React's `FormContext`:
+       * the fluid style, with a divider above the invalid or warning text.
+       */
+      isFluid?: boolean;
     };
   Element: HTMLInputElement;
   Blocks: {
@@ -93,6 +98,7 @@ function clamp(value: number, min: number, max: number): number {
 
 export default class NumberInput extends Component<NumberInputSignature> {
   @tracked internalValue: number | '';
+  @tracked isFocused = false;
 
   guid = guidFor(this);
 
@@ -236,12 +242,34 @@ export default class NumberInput extends Component<NumberInputSignature> {
     this.args.onClick?.(event);
   };
 
+  // As Carbon React's: the steppers don't count as focusing the field.
+  handleFocus = (event: FocusEvent) => {
+    this.isFocused =
+      event.type === 'focusin' &&
+      (event.target as HTMLElement).tagName !== 'BUTTON';
+  };
+
+  get fluidClasses() {
+    if (!this.args.isFluid) return undefined;
+    return [
+      this.isInvalid && 'cds--number-input--fluid--invalid',
+      this.isFocused && 'cds--number-input--fluid--focus',
+      this.args.disabled && 'cds--number-input--fluid--disabled',
+    ]
+      .filter(Boolean)
+      .join(' ');
+  }
+
   handleBlur = (event: FocusEvent) => {
     this.args.onBlur?.(event);
   };
 
   <template>
-    <div class="cds--form-item {{@className}}">
+    <div
+      class="cds--form-item {{@className}} {{this.fluidClasses}}"
+      {{on "focusin" this.handleFocus}}
+      {{on "focusout" this.handleFocus}}
+    >
       <div
         class="cds--number cds--number--helpertext
           {{if this.field.readOnly 'cds--number--readonly'}}
@@ -334,6 +362,9 @@ export default class NumberInput extends Component<NumberInputSignature> {
             </div>
           {{/unless}}
         </div>
+        {{#if @isFluid}}
+          <hr class="cds--number-input__divider" />
+        {{/if}}
         <FieldMessage
           @field={{this.field}}
           @invalidText={{@invalidText}}

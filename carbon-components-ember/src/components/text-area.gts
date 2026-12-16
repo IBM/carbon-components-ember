@@ -81,6 +81,11 @@ export interface TextAreaSignature {
        */
       onChange?: (event: Event & { target: HTMLTextAreaElement }) => void;
       onKeyDown?: (event: KeyboardEvent) => void;
+      /**
+       * @internal Set by FluidTextArea, as Carbon React's `FormContext`: the
+       * fluid style, with the invalid or warning text inside the field.
+       */
+      isFluid?: boolean;
     };
   Element: HTMLTextAreaElement;
   Blocks: {
@@ -138,9 +143,11 @@ export default class TextArea extends Component<TextAreaSignature> {
   // limit. The invalid text is the textarea's error message instead.
   get describedBy() {
     if (this.isInvalid) return undefined;
-    if (this.isWarn) return this.field.warnId;
+    if (this.isWarn && !this.args.isFluid) return this.field.warnId;
     const ids = [
-      this.args.helperText ? this.field.helperId : undefined,
+      this.args.helperText && !this.args.isFluid
+        ? this.field.helperId
+        : undefined,
       this.counterDescriptionId,
     ].filter(Boolean);
     return ids.length > 0 ? ids.join(' ') : undefined;
@@ -219,7 +226,7 @@ export default class TextArea extends Component<TextAreaSignature> {
           <label
             for={{this.id}}
             class="cds--label
-              {{if @hideLabel 'cds--visually-hidden'}}
+              {{if (if @isFluid false @hideLabel) 'cds--visually-hidden'}}
               {{if @disabled 'cds--label--disabled'}}"
             dir="auto"
           >
@@ -250,14 +257,19 @@ export default class TextArea extends Component<TextAreaSignature> {
           {{if (has-block 'decorator') 'cds--text-area__wrapper--decorator'}}"
         data-invalid={{if this.isInvalid "true"}}
       >
-        {{#if this.isInvalid}}
-          <WarningFilled @size="16" @svgClass="cds--text-area__invalid-icon" />
-        {{else if this.isWarn}}
-          <WarningAltFilled
-            @size="16"
-            @svgClass="cds--text-area__invalid-icon cds--text-area__invalid-icon--warning"
-          />
-        {{/if}}
+        {{#unless @isFluid}}
+          {{#if this.isInvalid}}
+            <WarningFilled
+              @size="16"
+              @svgClass="cds--text-area__invalid-icon"
+            />
+          {{else if this.isWarn}}
+            <WarningAltFilled
+              @size="16"
+              @svgClass="cds--text-area__invalid-icon cds--text-area__invalid-icon--warning"
+            />
+          {{/if}}
+        {{/unless}}
         <textarea
           maxlength={{this.maxLength}}
           aria-describedby={{this.describedBy}}
@@ -289,15 +301,42 @@ export default class TextArea extends Component<TextAreaSignature> {
           @message={{this.announcement}}
           @delay={{if (eq @counterMode "word") 2000 1000}}
         />
+        {{#if @isFluid}}
+          <hr class="cds--text-area__divider" />
+          {{! Fluid, the icon follows the text inside it. }}
+          {{#if this.isInvalid}}
+            <div
+              class="cds--form-requirement"
+              id={{this.field.invalidId}}
+              role="alert"
+              dir="auto"
+            >{{@invalidText}}<WarningFilled
+                @size="16"
+                @svgClass="cds--text-area__invalid-icon"
+              /></div>
+          {{else if this.isWarn}}
+            <div
+              class="cds--form-requirement"
+              id={{this.field.warnId}}
+              role="alert"
+              dir="auto"
+            >{{@warnText}}<WarningAltFilled
+                @size="16"
+                @svgClass="cds--text-area__invalid-icon cds--text-area__invalid-icon--warning"
+              /></div>
+          {{/if}}
+        {{/if}}
       </div>
-      <FieldMessage
-        @field={{this.field}}
-        @invalidText={{@invalidText}}
-        @warnText={{@warnText}}
-        @helperText={{@helperText}}
-        @disabled={{@disabled}}
-        @role="alert"
-      />
+      {{#unless @isFluid}}
+        <FieldMessage
+          @field={{this.field}}
+          @invalidText={{@invalidText}}
+          @warnText={{@warnText}}
+          @helperText={{@helperText}}
+          @disabled={{@disabled}}
+          @role="alert"
+        />
+      {{/unless}}
     </div>
   </template>
 }

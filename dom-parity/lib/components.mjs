@@ -1186,10 +1186,6 @@ const fluidTextInput = (name, props) => ({
     }),
 });
 
-// Ember's `<FluidTextInput @isPassword={{true}}>` maps to a *separate*
-// upstream component, `FluidPasswordInput` - not `FluidTextInput` with
-// `isPassword` passed through (upstream's own `FluidTextInput` only reads
-// `isPassword` to pick which of the two to render internally).
 const fluidPasswordInput = (name, props) => ({
   name,
   props,
@@ -1217,6 +1213,96 @@ const fluidSearch = (name, props) => ({
       labelText: 'Fluid search label',
       ...props,
     }),
+});
+
+const fluidSelect = (name, props) => ({
+  name,
+  props,
+  createElement: (React, Carbon) =>
+    React.createElement(
+      Carbon.FluidSelect,
+      { id: 'fluid-select-1', labelText: 'Fluid select label', ...props },
+      React.createElement(Carbon.SelectItem, {
+        key: 'option-1',
+        value: 'option-1',
+        text: 'Option 1',
+      }),
+      React.createElement(Carbon.SelectItem, {
+        key: 'option-2',
+        value: 'option-2',
+        text: 'Option 2',
+      }),
+    ),
+});
+
+const fluidTextArea = (name, props) => ({
+  name,
+  props,
+  createElement: (React, Carbon) =>
+    React.createElement(Carbon.FluidTextArea, {
+      id: 'fluid-text-area-1',
+      labelText: 'Fluid text area label',
+      ...props,
+    }),
+});
+
+const fluidNumberInput = (name, props) => ({
+  name,
+  props,
+  createElement: (React, Carbon) =>
+    React.createElement(Carbon.FluidNumberInput, {
+      id: 'fluid-number-input-1',
+      label: 'Fluid number label',
+      ...props,
+    }),
+});
+
+// The time field, then an AM/PM select and, unless `selects` is 1, a time
+// zone select, as in Carbon React's FluidTimePicker story.
+const fluidTimePicker = (name, { selects = 2, ...props }) => ({
+  name,
+  props: { selects, ...props },
+  createElement: (React, Carbon) =>
+    React.createElement(
+      Carbon.FluidTimePicker,
+      { id: 'fluid-time-picker-1', labelText: 'Time', ...props },
+      React.createElement(
+        Carbon.FluidTimePickerSelect,
+        { key: 'period', id: 'fluid-time-picker-select-1', labelText: 'Clock' },
+        React.createElement(Carbon.SelectItem, {
+          key: 'am',
+          value: 'am',
+          text: 'AM',
+        }),
+        React.createElement(Carbon.SelectItem, {
+          key: 'pm',
+          value: 'pm',
+          text: 'PM',
+        }),
+      ),
+      selects === 2
+        ? React.createElement(
+            Carbon.FluidTimePickerSelect,
+            {
+              key: 'zone',
+              id: 'fluid-time-picker-select-2',
+              labelText: 'Timezone',
+            },
+            React.createElement(Carbon.SelectItem, {
+              key: 'est',
+              value: 'EST',
+              text: 'EST',
+            }),
+          )
+        : null,
+    ),
+});
+
+const skeleton = (component, name = 'default', props = {}) => ({
+  name,
+  props,
+  createElement: (React, Carbon) =>
+    React.createElement(Carbon[component], props),
 });
 
 // Upstream renders a Fragment of 3 sibling elements (the visible `<button>`,
@@ -3020,11 +3106,6 @@ export const COMPONENTS = [
     ],
   },
   {
-    // Ember's `<FluidTextInput @isPassword={{true}}>` is conflated the same
-    // way Loading's `@inline` is - see the `fluidPasswordInput` factory's
-    // own comment above for why the `password*` variants below render
-    // `Carbon.FluidPasswordInput`, a different upstream component, rather
-    // than `Carbon.FluidTextInput` with `isPassword` passed through.
     name: 'FluidTextInput',
     variants: [
       fluidTextInput('default', {}),
@@ -3035,8 +3116,13 @@ export const COMPONENTS = [
       }),
       fluidTextInput('warn', { warn: true, warnText: 'Warning message' }),
       fluidTextInput('read-only', { readOnly: true }),
-      fluidPasswordInput('password', {}),
-      fluidPasswordInput('password-invalid', {
+      fluidTextInput('password', {
+        isPassword: true,
+        labelText: 'Fluid password label',
+      }),
+      fluidTextInput('password-invalid', {
+        isPassword: true,
+        labelText: 'Fluid password label',
         invalid: true,
         invalidText: 'Invalid value',
       }),
@@ -3069,6 +3155,106 @@ export const COMPONENTS = [
         props: {},
         createElement: (React, Carbon) =>
           React.createElement(Carbon.FluidSearchSkeleton, {}),
+      },
+    ],
+  },
+  {
+    name: 'FluidSelect',
+    variants: [
+      fluidSelect('default', {}),
+      fluidSelect('disabled', { disabled: true }),
+      fluidSelect('invalid', {
+        invalid: true,
+        invalidText: 'Invalid selection',
+      }),
+      fluidSelect('warn', { warn: true, warnText: 'Warning message' }),
+      fluidSelect('read-only', { readOnly: true }),
+    ],
+  },
+  {
+    name: 'FluidSelectSkeleton',
+    variants: [skeleton('FluidSelectSkeleton')],
+  },
+  {
+    name: 'FluidTextArea',
+    variants: [
+      fluidTextArea('default', {}),
+      fluidTextArea('disabled', { disabled: true }),
+      fluidTextArea('invalid', { invalid: true, invalidText: 'Invalid value' }),
+      fluidTextArea('warn', { warn: true, warnText: 'Warning message' }),
+      fluidTextArea('read-only', { readOnly: true }),
+      fluidTextArea('helper-text', { helperText: 'Helper text' }),
+      fluidTextArea('hide-label', { hideLabel: true }),
+    ],
+  },
+  {
+    name: 'FluidTextAreaSkeleton',
+    variants: [skeleton('FluidTextAreaSkeleton')],
+  },
+  {
+    name: 'FluidNumberInput',
+    variants: [
+      fluidNumberInput('default', {}),
+      fluidNumberInput('disabled', { disabled: true }),
+      fluidNumberInput('invalid', {
+        invalid: true,
+        invalidText: 'Invalid value',
+      }),
+      fluidNumberInput('warn', { warn: true, warnText: 'Warning message' }),
+      fluidNumberInput('read-only', { readOnly: true }),
+    ],
+  },
+  {
+    name: 'FluidNumberInputSkeleton',
+    variants: [skeleton('FluidNumberInputSkeleton')],
+  },
+  {
+    name: 'FluidPasswordInput',
+    variants: [
+      fluidPasswordInput('default', {}),
+      fluidPasswordInput('invalid', {
+        invalid: true,
+        invalidText: 'Invalid value',
+      }),
+      fluidPasswordInput('warn', { warn: true, warnText: 'Warning message' }),
+    ],
+  },
+  {
+    name: 'FluidTimePicker',
+    variants: [
+      fluidTimePicker('default', {}),
+      fluidTimePicker('one-select', { selects: 1 }),
+      fluidTimePicker('disabled', { disabled: true }),
+      fluidTimePicker('invalid', {
+        invalid: true,
+        invalidText: 'Invalid time',
+      }),
+      fluidTimePicker('warn', { warn: true, warnText: 'Warning message' }),
+      fluidTimePicker('read-only', { readOnly: true }),
+    ],
+  },
+  {
+    name: 'FluidTimePickerSkeleton',
+    variants: [
+      skeleton('FluidTimePickerSkeleton'),
+      skeleton('FluidTimePickerSkeleton', 'only-two', { isOnlyTwo: true }),
+    ],
+  },
+  {
+    name: 'FluidForm',
+    variants: [
+      {
+        name: 'default',
+        props: {},
+        createElement: (React, Carbon) =>
+          React.createElement(
+            Carbon.FluidForm,
+            {},
+            React.createElement(Carbon.FluidTextInput, {
+              id: 'fluid-form-text-input',
+              labelText: 'Name',
+            }),
+          ),
       },
     ],
   },

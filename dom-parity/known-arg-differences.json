@@ -88,6 +88,16 @@
       "inputProps"
     ]
   },
+  "FluidNumberInput": {
+    "missing": [
+      "disableWheel",
+      "formatOptions",
+      "inputMode",
+      "locale",
+      "pattern",
+      "type"
+    ]
+  },
   "FluidTextInput": {
     "extra": [
       "hidePasswordLabel",

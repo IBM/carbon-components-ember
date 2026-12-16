@@ -70,6 +70,11 @@
       "itemToElement": "The default block renders each item."
     }
   },
+  "FluidPasswordInput": {
+    "missing": {
+      "isPassword": "Has no effect on Carbon React's FluidPasswordInput, which passes it to a PasswordInput that ignores it. It's FluidTextInput's switch to this component, and FluidTextInput takes it."
+    }
+  },
   "InlineNotification": {
     "extra": {
       "ariaLabel": "React's aria-label labels the close button; an aria-label attribute would label the notification."
@@ -97,6 +102,11 @@
   "NotificationButton": {
     "missing": {
       "name": "React only passes it to the icon, which renders it as an attribute of the svg."
+    }
+  },
+  "NumberInput": {
+    "extra": {
+      "isFluid": "Stands in for Carbon React's FormContext, through which its FluidNumberInput turns on the fluid style. Marked @internal."
     }
   },
   "OverflowMenu": {
@@ -128,6 +138,11 @@
   "PasswordInput": {
     "extra": {
       "isFluid": "Stands in for Carbon React's FormContext, through which its FluidTextInput turns on the fluid style. Marked @internal."
+    }
+  },
+  "Select": {
+    "extra": {
+      "isFluid": "Stands in for Carbon React's FormContext, through which its FluidSelect turns on the fluid style. Marked @internal."
     }
   },
   "Tab": {
@@ -178,6 +193,11 @@
       "models": "The models for @route's dynamic segments, as LinkTo's @models (#1040).",
       "query": "Query params for @route, as LinkTo's @query (#1040).",
       "href": "Carbon React's Tag takes `as` (a router Link, or `a` with `href`), which Ember can't take; @href links the tag's icon and label, keeping a decorator's button out of the link."
+    }
+  },
+  "TextArea": {
+    "extra": {
+      "isFluid": "Stands in for Carbon React's FormContext, through which its FluidTextArea turns on the fluid style. Marked @internal."
     }
   },
   "TextInput": {

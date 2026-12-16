@@ -1,0 +1,12 @@
+.fluid-number-input-story__container {
+  position: relative;
+  width: 400px;
+}
+
+/* Over the label's end, as in Carbon React's story. */
+.fluid-number-input-story__toggletip {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: 0.8125rem;
+  inset-inline-start: calc(3rem + var(--cds-spacing-03));
+}

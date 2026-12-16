@@ -1,0 +1,115 @@
+import { RenderStory } from 'ember-storybook';
+import { expect, fn } from 'storybook/test';
+
+import preview from '#storybook/preview.ts';
+import FluidNumberInput from './fluid-number-input.gts';
+import FluidNumberInputSkeleton from './fluid-number-input-skeleton.gts';
+import Information from './icons/information.ts';
+import Toggletip from './toggletip.gts';
+
+import type { FluidNumberInputSignature } from './fluid-number-input.gts';
+
+import '#storybook/styles/fluid-number-input.css';
+
+type Args = FluidNumberInputSignature['Args'];
+
+// Carbon React parity gaps (Components/Fluid Components/FluidNumberInput):
+// - No `disableWheel`, `inputMode`, `locale`, `placeholder` or `type`
+//   controls: NumberInput doesn't take them yet.
+// Its `defaultWidth` control is the container's width here, fixed at 400px.
+
+const meta = preview.meta({
+  title: 'Components/Fluid Components/FluidNumberInput',
+  component: FluidNumberInput,
+  subcomponents: { FluidNumberInputSkeleton },
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'FluidNumberInput is a NumberInput in the fluid style, for fluid forms: it fills its container and puts its label inside the field.\n\n`@onChange` is called with the event and `{ value, direction }`, whether typing or stepping. Pass `@defaultValue` for an uncontrolled field, or `@value` to set it.',
+      },
+    },
+  },
+  args: {
+    allowEmpty: false,
+    className: '',
+    defaultValue: 50,
+    disabled: false,
+    iconDescription: 'Adjust number',
+    id: 'input-default',
+    invalid: false,
+    invalidText:
+      'Error message that is really long can wrap to more lines but should not be excessively long.',
+    label: 'Label',
+    max: 100,
+    min: 0,
+    readOnly: false,
+    step: 10,
+    warn: false,
+    warnText:
+      'Warning message that is really long can wrap to more lines but should not be excessively long.',
+    onChange: fn(),
+  },
+  decorators: [
+    (Story, context) => <template>
+      <div class="fluid-number-input-story__container">
+        <RenderStory @story={{Story}} @args={{context.args}} />
+      </div>
+    </template>,
+  ],
+});
+
+export const Default = meta.story({
+  render: (args: Args) => <template>
+    {{! Outside the label: interactive content is invalid in labels. }}
+    <span class="fluid-number-input-story__toggletip">
+      <Toggletip @align="top-start" as |t|>
+        <t.Button @label="Show information">
+          <Information />
+        </t.Button>
+        <t.Content>
+          <p>Additional field information here.</p>
+        </t.Content>
+      </Toggletip>
+    </span>
+    <FluidNumberInput
+      @allowEmpty={{args.allowEmpty}}
+      @className={{args.className}}
+      @defaultValue={{args.defaultValue}}
+      @disabled={{args.disabled}}
+      @iconDescription={{args.iconDescription}}
+      @id={{args.id}}
+      @invalid={{args.invalid}}
+      @invalidText={{args.invalidText}}
+      @label={{args.label}}
+      @max={{args.max}}
+      @min={{args.min}}
+      @readOnly={{args.readOnly}}
+      @step={{args.step}}
+      @warn={{args.warn}}
+      @warnText={{args.warnText}}
+      @onChange={{args.onChange}}
+    />
+  </template>,
+});
+
+Default.test('steps by its step', async ({ canvas, userEvent, args }) => {
+  await userEvent.click(canvas.getByRole('button', { name: /increment/i }));
+  await expect(canvas.getByRole('spinbutton', { name: 'Label' })).toHaveValue(
+    60,
+  );
+  await expect(args.onChange).toHaveBeenCalledOnce();
+});
+
+export const Skeleton = meta.story({
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          '`FluidNumberInputSkeleton` stands in for the component while its content loads.',
+      },
+    },
+  },
+  render: () => <template><FluidNumberInputSkeleton /></template>,
+});

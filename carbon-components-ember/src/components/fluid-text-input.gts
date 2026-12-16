@@ -8,6 +8,7 @@
 import { concat } from '@ember/helper';
 import PasswordInput from './password-input.gts';
 import TextInput from './text-input.gts';
+
 import type { TextInputSignature } from './text-input.gts';
 import type { TOC } from '@ember/component/template-only';
 import type {
@@ -55,8 +56,8 @@ export interface FluidTextInputSignature {
 }
 
 /**
- * Carbon React's FluidTextInput: a TextInput, or with `@isPassword` a
- * PasswordInput, in the fluid style.
+ * Carbon React's FluidTextInput: a TextInput in the fluid style, or with
+ * `@isPassword` a PasswordInput.
  */
 const FluidTextInput: TOC<FluidTextInputSignature> = <template>
   {{#if @isPassword}}
@@ -82,13 +83,13 @@ const FluidTextInput: TOC<FluidTextInputSignature> = <template>
       )
       as |Input|
     }}
-      {{! As Carbon React's FluidPasswordInput: the fluid class on the input. }}
+      {{! As Carbon React's: without the class FluidPasswordInput adds. }}
       {{#if (has-block "labelText")~}}
-        <Input class="cds--text-input--fluid {{@className}}" ...attributes>
+        <Input class={{@className}} ...attributes>
           <:labelText>{{yield to="labelText"}}</:labelText>
         </Input>
       {{~else~}}
-        <Input class="cds--text-input--fluid {{@className}}" ...attributes />
+        <Input class={{@className}} ...attributes />
       {{~/if}}
     {{/let}}
   {{else}}
