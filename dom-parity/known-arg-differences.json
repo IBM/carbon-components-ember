@@ -162,10 +162,6 @@
   },
   "OverflowMenu": {
     "missing": [
-      "badgeCount",
-      "dangerDescription",
-      "isSelected",
-      "label",
       "menuAlignment",
       "menuTarget",
       "tooltipAlignment",
@@ -241,13 +237,6 @@
     "missing": [
       "ariaLabel",
       "unstable_ariaLabelHandleUpper"
-    ]
-  },
-  "TableToolbarMenu": {
-    "missing": [
-      "badgeCount",
-      "dangerDescription",
-      "isSelected"
     ]
   },
   "TableToolbarSearch": {

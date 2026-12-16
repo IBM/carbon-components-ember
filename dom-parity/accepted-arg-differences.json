@@ -225,6 +225,7 @@
   "OverflowMenu": {
     "missing": {
       "href": "The trigger opens the menu, so it's always a button: Carbon React's IconButton would render a link that can't.",
+      "label": "Carbon React's OverflowMenu passes `iconDescription` as its IconButton's `label`, after the rest of its props, so a `label` does nothing.",
       "light": "Deprecated in Carbon React; use Layer.",
       "target": "The trigger opens the menu, so it's always a button: Carbon React's IconButton would render a link that can't."
     },
