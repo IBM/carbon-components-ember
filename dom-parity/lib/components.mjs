@@ -612,6 +612,13 @@ const iconButton = (name, props) => ({
     ),
 });
 
+const paginationNav = (name, props) => ({
+  name,
+  props,
+  createElement: (React, Carbon) =>
+    React.createElement(Carbon.PaginationNav, props),
+});
+
 const tag = (name, props) => ({
   name,
   props,
@@ -2346,6 +2353,29 @@ export const COMPONENTS = [
           kind: 'ghost',
         }),
       ),
+    ],
+  },
+  {
+    name: 'PaginationNav',
+    variants: [
+      paginationNav('default', { totalItems: 25 }),
+      paginationNav('page-12', { totalItems: 25, page: 12 }),
+      paginationNav('last-page', { totalItems: 25, page: 24 }),
+      paginationNav('few-items', { totalItems: 4 }),
+      paginationNav('items-shown-4', { totalItems: 10, itemsShown: 4 }),
+      paginationNav('size-sm', { totalItems: 25, size: 'sm', itemsShown: 6 }),
+      paginationNav('size-md', { totalItems: 25, size: 'md' }),
+      paginationNav('disable-overflow', {
+        totalItems: 25,
+        page: 12,
+        disableOverflow: true,
+      }),
+      paginationNav('loop', { totalItems: 10, loop: true }),
+      paginationNav('tooltip-alignment', {
+        totalItems: 10,
+        tooltipAlignment: 'end',
+        tooltipPosition: 'right',
+      }),
     ],
   },
   {
