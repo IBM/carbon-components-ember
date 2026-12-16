@@ -303,14 +303,16 @@ export function liftTooltipAttributes(node) {
   if (!node.classes.includes('cds--popover') || !content) {
     return { ...node, children };
   }
+  // One the popover has too stays on both, so the difference shows.
+  const names = TOOLTIP_ATTRIBUTES.filter(
+    (name) => name in content.attributes && !(name in node.attributes),
+  );
   const lifted = Object.fromEntries(
-    TOOLTIP_ATTRIBUTES.filter((name) => name in content.attributes).map(
-      (name) => [name, content.attributes[name]],
-    ),
+    names.map((name) => [name, content.attributes[name]]),
   );
   const rest = Object.fromEntries(
     Object.entries(content.attributes).filter(
-      ([name]) => !TOOLTIP_ATTRIBUTES.includes(name),
+      ([name]) => !names.includes(name),
     ),
   );
   return {

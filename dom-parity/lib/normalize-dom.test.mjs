@@ -109,3 +109,18 @@ test('moves the id, role and aria-hidden on tooltip content to its popover', () 
   });
   assert.deepEqual(popover.children[0].attributes, {});
 });
+
+test('leaves a tooltip attribute its popover has too on both', () => {
+  const { document } = new JSDOM('<!doctype html><body></body>').window;
+  document.body.innerHTML =
+    '<span class="cds--popover-container"><span class="cds--popover" role="dialog">' +
+    '<span class="cds--popover-content cds--tooltip-content" id="t" role="tooltip">Close</span>' +
+    '</span></span>';
+  const tree = liftTooltipAttributes(
+    normalizeElement(document.body.firstElementChild),
+  );
+  const popover = tree.children[0];
+
+  assert.deepEqual(popover.attributes, { role: 'dialog', id: '#1' });
+  assert.deepEqual(popover.children[0].attributes, { role: 'tooltip' });
+});

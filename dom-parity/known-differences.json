@@ -996,18 +996,6 @@
       "reason": "The `style.position` entry above."
     }
   ],
-  "DismissibleTag": [
-    {
-      "path": "div > span[1] > div[0] > span[1] > div[0]",
-      "variant": "with-icon",
-      "reason": "The `div > span[0] > div[0] > span[1] > div[0]` entry, after the icon."
-    },
-    {
-      "path": "div > span[1] > div[0] > span[1] > span[1]",
-      "variant": "with-icon",
-      "reason": "The `div > span[0] > div[0] > span[1] > span[1]` entry, after the icon."
-    }
-  ],
   "InlineCheckbox": [
     {
       "path": "div > input[0].attributes.checked",
