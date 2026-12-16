@@ -50,7 +50,7 @@ function describe(
  * still closes the tooltip.
  */
 const onClickFirst = modifier(
-  (wrapper: HTMLElement, [onClick]: [() => void]) => {
+  (wrapper: HTMLElement, [onClick]: [(event: MouseEvent) => void]) => {
     wrapper.addEventListener('click', onClick, { capture: true });
     return () =>
       wrapper.removeEventListener('click', onClick, { capture: true });
@@ -133,18 +133,19 @@ export default class Tooltip extends Component<TooltipSignature> {
     return this.args.label ? 'aria-labelledby' : 'aria-describedby';
   }
 
-  // How many triggers the yielded modifier is on.
-  #triggers = 0;
+  // The elements the yielded modifier is on.
+  #triggers = new Set<Element>();
   #wrapper?: HTMLElement;
+  #fallback?: Element;
   #undoFallback?: () => void;
 
   trigger = modifier((element: Element) => {
-    this.#triggers++;
+    this.#triggers.add(element);
     // A trigger that renders after the first element takes over from it.
     this.#undoFallback?.();
     const undo = describe(element, this.triggerAttribute, this.id);
     return () => {
-      this.#triggers--;
+      this.#triggers.delete(element);
       undo();
       // Once the last one goes, the first element is the trigger again.
       afterRender(this, () =>
@@ -171,12 +172,20 @@ export default class Tooltip extends Component<TooltipSignature> {
     id: string,
   ) {
     const first = this.#wrapper?.firstElementChild;
-    if (this.#triggers > 0 || this.#undoFallback || !first) return;
+    if (this.#triggers.size > 0 || this.#undoFallback || !first) return;
     const undo = describe(first, attribute, id);
+    this.#fallback = first;
     this.#undoFallback = () => {
-      this.#undoFallback = undefined;
+      this.#undoFallback = this.#fallback = undefined;
       undo();
     };
+  }
+
+  #isTrigger(node: EventTarget | null) {
+    return (
+      node instanceof Node &&
+      [...this.#triggers, this.#fallback].some((el) => el?.contains(node))
+    );
   }
 
   setOpen = task(
@@ -243,8 +252,9 @@ export default class Tooltip extends Component<TooltipSignature> {
     }
   };
 
-  onClick = () => {
-    if (this.args.closeOnActivation) {
+  // Only a click on the trigger, as React handles it on the trigger.
+  onClick = (event: MouseEvent) => {
+    if (this.args.closeOnActivation && this.#isTrigger(event.target)) {
       void this.setOpen.cancelAll();
       this.open = false;
     }

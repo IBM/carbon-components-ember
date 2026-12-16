@@ -455,6 +455,37 @@ module('Integration | Component | Tooltip', (hooks) => {
     assert.dom('.cds--tooltip').doesNotHaveClass('cds--popover--open');
   });
 
+  test('@closeOnActivation closes the tooltip only on a click on the trigger', async function (assert) {
+    await render(
+      <template>
+        <Tooltip
+          class="yielded"
+          @label="Close"
+          @closeOnActivation={{true}}
+          as |trigger|
+        >
+          <span class="other">Other</span>
+          <button type="button" {{trigger}}>Trigger</button>
+        </Tooltip>
+        <Tooltip class="first" @label="Close" @closeOnActivation={{true}}>
+          <button type="button">Trigger</button>
+          <span class="other">Other</span>
+        </Tooltip>
+      </template>,
+    );
+
+    for (const tooltip of ['.yielded', '.first']) {
+      await focus(`${tooltip} button`);
+      await triggerEvent(`${tooltip} .other`, 'click');
+      assert
+        .dom(tooltip)
+        .hasClass('cds--popover--open', 'a click beside the trigger');
+
+      await click(`${tooltip} button`);
+      assert.dom(tooltip).doesNotHaveClass('cds--popover--open');
+    }
+  });
+
   test('renders custom content via the content block', async function (assert) {
     await render(
       <template>
