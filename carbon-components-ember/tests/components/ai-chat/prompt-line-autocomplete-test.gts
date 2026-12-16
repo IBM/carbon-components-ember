@@ -789,7 +789,10 @@ module('Integration | Component | ai-chat/PromptLineAutocomplete', (hooks) => {
       const seen: boolean[] = [];
       find('[data-test-shell]')!.addEventListener(
         'cds-aichat-autocomplete-navigated',
-        (event) => seen.push((event as CustomEvent).detail.navigated),
+        (event) =>
+          seen.push(
+            (event as CustomEvent<{ navigated: boolean }>).detail.navigated,
+          ),
       );
 
       await triggerKeyEvent(pmContent, 'keydown', 'ArrowDown');

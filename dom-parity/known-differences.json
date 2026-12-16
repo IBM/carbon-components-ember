@@ -68,6 +68,11 @@
   ],
   "AiChatFileUploads": [
     {
+      "path": "div > div[2] > text(\"There was an error uploading the file. Too large\")[0]",
+      "reason": "The failure announced at mount. Upstream announces it too, but its announcer writes the region 250 ms later (an NVDA workaround), after the harness's snapshot; the port writes it at once.",
+      "variant": "one-upload-error"
+    },
+    {
       "path": "div > div[4] > div[0] > div[0].attributes.role",
       "reason": "Harness limitation, not a real gap: upstream's `cds-aichat-file-upload-item` sets this on its own host element, which `flattenComposedTree` does not merge onto its shadow content, so only the port's copy (on the chip's root) shows up as extra.",
       "variant": ["one-upload", "one-upload-error"]
