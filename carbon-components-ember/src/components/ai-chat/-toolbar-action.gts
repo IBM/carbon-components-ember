@@ -6,6 +6,9 @@
  */
 
 import Component from '@glimmer/component';
+import { tracked } from '@glimmer/tracking';
+import { rawTimeout, task } from 'ember-concurrency';
+import Copy from '../icons/copy.ts';
 import Button from '../button.gts';
 import type { ButtonSignature } from '../button.gts';
 import Tooltip from '../tooltip.gts';
@@ -28,8 +31,29 @@ export interface ToolbarActionButtonSignature {
  * see `toolbar.gts`.
  */
 export default class ToolbarActionButton extends Component<ToolbarActionButtonSignature> {
+  @tracked showingFeedback = false;
+
+  get icon() {
+    const { icon, feedback } = this.args.action;
+    return icon ?? (feedback === undefined ? undefined : Copy);
+  }
+
+  get label() {
+    const { text, feedback } = this.args.action;
+    return this.showingFeedback && feedback !== undefined ? feedback : text;
+  }
+
+  hideFeedback = task({ restartable: true }, async () => {
+    await rawTimeout(this.args.action.feedbackTimeout ?? 2000);
+    this.showingFeedback = false;
+  });
+
   handleClick = () => {
     this.args.action.onClick?.();
+    if (this.args.action.feedback !== undefined) {
+      this.showingFeedback = true;
+      void this.hideFeedback.perform();
+    }
   };
 
   // As upstream's, a link action calls its onClick too.
@@ -63,22 +87,23 @@ export default class ToolbarActionButton extends Component<ToolbarActionButtonSi
           data-testid={{@action.testId}}
           {{on "click" this.handleLinkClick}}
         >
-          <@action.icon @size={{16}} />
+          {{#if this.icon}}<this.icon @size={{16}} />{{/if}}
         </RouterLink>
       </Tooltip>
     {{~else~}}
       <Button
         @kind="ghost"
         @hasIconOnly={{true}}
-        @iconDescription={{@action.text}}
+        @iconDescription={{this.label}}
         @tooltipPosition="bottom"
         @size={{or @action.size "md"}}
+        @isSelected={{@action.isSelected}}
         @disabled={{@action.disabled}}
         data-testid={{@action.testId}}
         ...attributes
         {{on "click" this.handleClick}}
       >
-        <@action.icon @size={{16}} />
+        {{#if this.icon}}<this.icon @size={{16}} />{{/if}}
       </Button>
     {{~/if}}
   </template>

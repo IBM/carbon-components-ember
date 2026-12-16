@@ -20,8 +20,8 @@ import type { RouteArgs } from '../-private/router-link.gts';
 export type ToolbarAction = RouteArgs & {
   /** Display text - also used as the tooltip label / overflow menu item text. */
   text: string;
-  /** Icon component rendered for the action. */
-  icon: IconComponent;
+  /** Icon component rendered for the action. Optional with `feedback`, which defaults it to the copy icon. */
+  icon?: IconComponent;
   onClick?: () => void;
   /**
    * Renders the action as a link instead of a button; `route` links it to
@@ -39,6 +39,16 @@ export type ToolbarAction = RouteArgs & {
   /** Forces this action to stay out of the overflow menu. */
   fixed?: boolean;
   testId?: string;
+  /**
+   * Renders the action as a two-state toggle with `aria-pressed` (a
+   * `menuitemcheckbox` in the overflow menu). Leave it out for a plain button:
+   * `undefined` is distinct from `false`.
+   */
+  isSelected?: boolean;
+  /** Shows this text in the tooltip after the action is clicked, as a copy button does ("Copied!"). */
+  feedback?: string;
+  /** How long the `feedback` stays, in milliseconds. Defaults to 2000. */
+  feedbackTimeout?: number;
 };
 
 export interface ToolbarSignature {
@@ -72,6 +82,10 @@ export interface ToolbarSignature {
 }
 
 const OVERFLOW_MENU_ICON_WIDTH = 40;
+
+function isToggle(action: ToolbarAction) {
+  return action.isSelected !== undefined;
+}
 
 function sortByFixed(actions: ToolbarAction[]) {
   return [...actions].sort((a, b) => {
@@ -273,6 +287,16 @@ export default class Toolbar extends Component<ToolbarSignature> {
                   @isDelete={{toolbarAction.danger}}
                   @dangerDescription={{toolbarAction.dangerDescription}}
                   @hasDivider={{toolbarAction.divider}}
+                  role={{if
+                    (isToggle toolbarAction)
+                    "menuitemcheckbox"
+                    "menuitem"
+                  }}
+                  aria-checked={{if
+                    (isToggle toolbarAction)
+                    (if toolbarAction.isSelected "true" "false")
+                  }}
+                  data-selected={{if toolbarAction.isSelected ""}}
                   {{on "click" (fn this.runAction toolbarAction)}}
                 />
               {{/each}}

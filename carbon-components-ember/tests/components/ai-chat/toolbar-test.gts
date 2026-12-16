@@ -36,6 +36,29 @@ module('Integration | Component | ai-chat/Toolbar', (hooks) => {
     assert.strictEqual(clicks, 1);
   });
 
+  test('isSelected makes an action a toggle, and feedback shows after a click', async function (assert) {
+    const actions = [
+      { text: 'Pin', icon: Add, isSelected: true },
+      { text: 'Copy', feedback: 'Copied!', onClick: () => {} },
+    ];
+
+    await render(<template><Toolbar @actions={{actions}} /></template>);
+
+    const [pin, copy] = [
+      ...document.querySelectorAll(
+        '.cds-aichat-toolbar__actions-container button',
+      ),
+    ];
+    assert.dom(pin).hasAttribute('aria-pressed', 'true');
+    assert.dom(copy).doesNotHaveAttribute('aria-pressed');
+    assert.dom(copy!.querySelector('svg')).exists('a copy icon by default');
+
+    await click(copy!);
+    assert
+      .dom(copy!.closest('.cds-aichat-toolbar__actions-container'))
+      .includesText('Copied!');
+  });
+
   test('a navigation block renders in the leading area', async function (assert) {
     await render(
       <template>
