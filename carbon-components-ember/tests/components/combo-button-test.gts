@@ -230,22 +230,61 @@ module('Integration | Component | ComboButton', function (hooks) {
   });
 
   test('@menuAlignment places the menu, and only top and bottom set its width', async function (assert) {
-    await render(
-      <template>
-        <ComboButton @label="Save" @menuAlignment="top-end" as |MenuItem|>
-          <MenuItem @label="Save as" />
-        </ComboButton>
-      </template>,
-    );
+    const renderWithRoomAbove = async (alignment: 'top' | 'top-end') => {
+      await render(
+        <template>
+          <style nonce={{nonce}}>
+            .combo-button-test__room-above {
+              padding-block-start: 400px;
+            }
+          </style>
+          <div class="combo-button-test__room-above">
+            <ComboButton
+              @label="Save"
+              @menuAlignment={{alignment}}
+              as |MenuItem|
+            >
+              <MenuItem @label="Save as" />
+            </ComboButton>
+          </div>
+        </template>,
+      );
+      await click('.cds--combo-button__trigger');
+      await waitForAnimationFrame();
+      return {
+        menu: find('[role="menu"]') as HTMLElement,
+        container: find(
+          '.cds--combo-button__container',
+        )!.getBoundingClientRect(),
+      };
+    };
 
-    await click('.cds--combo-button__trigger');
-    await waitForAnimationFrame();
-
+    // Carbon's top classes also move the menu up, which it mustn't add to
+    // where Floating UI puts it.
+    let { menu, container } = await renderWithRoomAbove('top');
     assert
-      .dom('[role="menu"]')
-      .hasClass('cds--combo-button__top-end')
+      .dom(menu)
+      .hasClass('cds--combo-button__top')
       .hasClass('cds--menu--box-shadow-top');
-    assert.strictEqual((find('[role="menu"]') as HTMLElement).style.width, '');
+    assert.strictEqual(
+      Math.round(menu.getBoundingClientRect().bottom),
+      Math.round(container.top),
+      'it sits right above the ComboButton',
+    );
+    assert.notStrictEqual(menu.style.width, '');
+
+    ({ menu, container } = await renderWithRoomAbove('top-end'));
+    assert.dom(menu).hasClass('cds--combo-button__top-end');
+    assert.strictEqual(
+      Math.round(menu.getBoundingClientRect().bottom),
+      Math.round(container.top),
+    );
+    assert.strictEqual(
+      Math.round(menu.getBoundingClientRect().right),
+      Math.round(container.right),
+      'it lines up with the end',
+    );
+    assert.strictEqual(menu.style.width, '');
   });
 
   test('@translateWithId names the trigger and the menu', async function (assert) {

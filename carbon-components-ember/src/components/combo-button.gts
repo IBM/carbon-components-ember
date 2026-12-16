@@ -128,6 +128,9 @@ export default class ComboButton extends Component<ComboButtonSignature> {
         }),
       );
     }
+    // Carbon's `cds--combo-button__top*` classes move the menu up for legacy
+    // positioning; React's inline Floating UI transform replaces theirs.
+    menu.style.transform = 'none';
     const teardown = float(container, menu, {
       placement: alignment,
       middleware,
@@ -135,6 +138,7 @@ export default class ComboButton extends Component<ComboButtonSignature> {
     return () => {
       teardown();
       menu.style.removeProperty('width');
+      menu.style.removeProperty('transform');
     };
   });
 
