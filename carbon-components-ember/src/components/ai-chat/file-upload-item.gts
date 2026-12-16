@@ -194,7 +194,10 @@ export default class FileUploadItem extends Component<FileUploadItemSignature> {
     if (resolved?.file && !/^image\/(?!svg)/.test(resolved.file.type)) {
       return null;
     }
-    if (resolved?.url?.startsWith('blob:')) return null;
+    const url = resolved?.url;
+    if (url && URL.parse(url, document.baseURI)?.protocol === 'blob:') {
+      return null;
+    }
     return this.previewURL;
   }
 

@@ -375,11 +375,14 @@ module('Integration | Component | ai-chat/FileUploadItem', (hooks) => {
       mimeType: 'image/png',
       url: blobURL,
     };
+    // Parsed, it's the same blob URL.
+    const spelled = { ...blob, id: '3', url: ` BLOB:${blobURL.slice(5)}` };
 
     await render(
       <template>
         <FileUploadItem class="remote" @upload={{remote}} />
         <FileUploadItem class="blob" @upload={{blob}} />
+        <FileUploadItem class="spelled" @upload={{spelled}} />
       </template>,
     );
 
@@ -392,6 +395,12 @@ module('Integration | Component | ai-chat/FileUploadItem', (hooks) => {
     assert
       .dom('.blob .cds-aichat-file-upload-item__preview')
       .hasAttribute('src', blobURL);
+    assert
+      .dom('.spelled a.cds-aichat-file-upload-item__preview-wrapper')
+      .doesNotExist();
+    assert
+      .dom('.spelled .cds-aichat-file-upload-item__preview')
+      .hasAttribute('src', spelled.url);
     URL.revokeObjectURL(blobURL);
   });
 });
