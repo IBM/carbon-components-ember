@@ -203,6 +203,46 @@ module('Integration | Component | Tooltip', (hooks) => {
     );
   });
 
+  test("the tooltip names the trigger once the trigger's own label goes, as in Carbon React", async function (assert) {
+    const state = trackedObject<{ label?: string }>({ label: 'own-label' });
+
+    await render(
+      <template>
+        <Tooltip @label="Close" as |trigger|>
+          <button
+            type="button"
+            class="yielded"
+            aria-labelledby={{state.label}}
+            {{trigger}}
+          >x</button>
+        </Tooltip>
+        <Tooltip @label="Close">
+          <button
+            type="button"
+            class="first"
+            aria-labelledby={{state.label}}
+          >x</button>
+        </Tooltip>
+        <span id="own-label">Own</span>
+      </template>,
+    );
+    const [yielded, first] = [
+      ...document.querySelectorAll('.cds--tooltip-content'),
+    ].map((content) => content.id);
+    assert.dom('.yielded').hasAttribute('aria-labelledby', 'own-label');
+    assert.dom('.first').hasAttribute('aria-labelledby', 'own-label');
+
+    state.label = undefined;
+    await settled();
+    assert.dom('.yielded').hasAttribute('aria-labelledby', yielded!);
+    assert.dom('.first').hasAttribute('aria-labelledby', first!);
+
+    state.label = 'own-label';
+    await settled();
+    assert.dom('.yielded').hasAttribute('aria-labelledby', 'own-label');
+    assert.dom('.first').hasAttribute('aria-labelledby', 'own-label');
+  });
+
   test('the wrapper is a div, as in Carbon React', async function (assert) {
     await render(
       <template>
@@ -245,10 +285,13 @@ module('Integration | Component | Tooltip', (hooks) => {
   });
 
   test('the yielded trigger can be any element in the block', async function (assert) {
-    const state = trackedObject({ shown: true });
+    const state = trackedObject<{ shown: boolean; label?: string }>({
+      shown: true,
+      label: 'Close',
+    });
     await render(
       <template>
-        <Tooltip @label="Close" as |trigger|>
+        <Tooltip @label={{state.label}} @description="Close" as |trigger|>
           <span class="icon"></span>
           {{#if state.shown}}
             <button type="button" class="trigger" {{trigger}}>x</button>
@@ -262,6 +305,18 @@ module('Integration | Component | Tooltip', (hooks) => {
 
     state.shown = false;
     await settled();
+    assert
+      .dom('.icon')
+      .hasAttribute('aria-labelledby', id, 'without it, the first element');
+
+    state.label = undefined;
+    await settled();
+    assert
+      .dom('.icon')
+      .doesNotHaveAttribute('aria-labelledby')
+      .hasAttribute('aria-describedby', id);
+
+    state.label = 'Close';
     state.shown = true;
     await settled();
     assert.dom('.icon').doesNotHaveAttribute('aria-labelledby');

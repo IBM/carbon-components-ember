@@ -13,6 +13,7 @@ import { task, timeout } from 'ember-concurrency';
 import { scheduleTask } from 'ember-lifeline';
 import Popover from './popover.gts';
 import { isActivationKey } from '../utils/keyboard.ts';
+import { afterRender } from '../utils/after-render.ts';
 
 import type Owner from '@ember/owner';
 import type { ModifierLike } from '@glint/template';
@@ -20,16 +21,23 @@ import type { PopoverAlignment, PopoverSignature } from './popover.gts';
 
 /**
  * Names or describes the trigger, as Carbon React does by cloning it with
- * `aria-labelledby` or `aria-describedby`. A value of the trigger's own wins.
+ * `aria-labelledby` or `aria-describedby`. A value of the trigger's own wins
+ * while it has one. That comes from the caller's template, whose changes no
+ * modifier sees, so it watches the attribute.
  */
 function describe(
   trigger: Element,
   attribute: 'aria-labelledby' | 'aria-describedby',
   id: string,
 ) {
-  if (trigger.hasAttribute(attribute)) return;
-  trigger.setAttribute(attribute, id);
+  const sync = () => {
+    if (!trigger.hasAttribute(attribute)) trigger.setAttribute(attribute, id);
+  };
+  sync();
+  const observer = new MutationObserver(sync);
+  observer.observe(trigger, { attributeFilter: [attribute] });
   return () => {
+    observer.disconnect();
     if (trigger.getAttribute(attribute) === id)
       trigger.removeAttribute(attribute);
   };
@@ -88,8 +96,8 @@ export interface TooltipSignature {
   Blocks: {
     /**
      * The trigger element the tooltip is attached to. Put `trigger` on it to
-     * name or describe it; until it renders, the tooltip does that to the
-     * first element in the block.
+     * name or describe it, as a trigger that comes, goes or changes needs;
+     * without it, the tooltip does that to the first element in the block.
      */
     default: [trigger: ModifierLike<{ Element: Element }>];
     /** Custom tooltip content, used instead of @label/@description */
@@ -127,6 +135,7 @@ export default class Tooltip extends Component<TooltipSignature> {
 
   // How many triggers the yielded modifier is on.
   #triggers = 0;
+  #wrapper?: HTMLElement;
   #undoFallback?: () => void;
 
   trigger = modifier((element: Element) => {
@@ -136,7 +145,11 @@ export default class Tooltip extends Component<TooltipSignature> {
     const undo = describe(element, this.triggerAttribute, this.id);
     return () => {
       this.#triggers--;
-      undo?.();
+      undo();
+      // Once the last one goes, the first element is the trigger again.
+      afterRender(this, () =>
+        this.#describeFallback(this.triggerAttribute, this.id),
+      );
     };
   });
 
@@ -147,19 +160,24 @@ export default class Tooltip extends Component<TooltipSignature> {
       wrapper: HTMLElement,
       [attribute, id]: ['aria-labelledby' | 'aria-describedby', string],
     ) => {
-      const trigger = wrapper.firstElementChild;
-      if (this.#triggers > 0 || !trigger) return;
-      const undo = describe(trigger, attribute, id);
-      if (!undo) return;
-      const once = () => {
-        if (this.#undoFallback !== once) return;
-        this.#undoFallback = undefined;
-        undo();
-      };
-      this.#undoFallback = once;
-      return once;
+      this.#wrapper = wrapper;
+      this.#describeFallback(attribute, id);
+      return () => this.#undoFallback?.();
     },
   );
+
+  #describeFallback(
+    attribute: 'aria-labelledby' | 'aria-describedby',
+    id: string,
+  ) {
+    const first = this.#wrapper?.firstElementChild;
+    if (this.#triggers > 0 || this.#undoFallback || !first) return;
+    const undo = describe(first, attribute, id);
+    this.#undoFallback = () => {
+      this.#undoFallback = undefined;
+      undo();
+    };
+  }
 
   setOpen = task(
     { restartable: true },
