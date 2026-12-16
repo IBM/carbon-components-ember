@@ -95,7 +95,8 @@ first (a few seconds).
 
 A component `@carbon/ibm-products` exports under a namespace
 (`preview__PageHeader`) is compared through `ibm-products-types.ts`, which
-re-exports it under its own name.
+re-exports it under its own name, and so is one `@carbon/react` exports only
+that way (`preview__Dialog`) through `react-types.ts`.
 
 ```sh
 pnpm --filter dom-parity args                     # components that differ

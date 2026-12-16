@@ -61,6 +61,7 @@ import type { FluidPasswordInputSignature } from '#src/components/fluid-password
 import type { FluidTimePickerSignature } from '#src/components/fluid-time-picker.gts';
 import Modal from '#src/components/modal.gts';
 import ComposedModal from '#src/components/composed-modal.gts';
+import Dialog from '#src/components/dialog.gts';
 import type { ModalSecondaryButton } from '#src/components/modal.gts';
 import type { ModalSignature } from '#src/components/modal.gts';
 import OverflowMenu from '#src/components/overflow-menu.gts';
@@ -198,6 +199,7 @@ import selectFixture from '../../../dom-parity/fixtures/Select.json';
 import paginationFixture from '../../../dom-parity/fixtures/Pagination.json';
 import modalFixture from '../../../dom-parity/fixtures/Modal.json';
 import composedModalFixture from '../../../dom-parity/fixtures/ComposedModal.json';
+import dialogFixture from '../../../dom-parity/fixtures/Dialog.json';
 import overflowMenuFixture from '../../../dom-parity/fixtures/OverflowMenu.json';
 import textAreaFixture from '../../../dom-parity/fixtures/TextArea.json';
 import passwordInputFixture from '../../../dom-parity/fixtures/PasswordInput.json';
@@ -4717,6 +4719,158 @@ module('DOM parity | Carbon React', function (hooks) {
 
     test('every fixture variant is covered', function (assert) {
       assertFullCoverage(assert, composedModalFixture, Object.keys(variants));
+    });
+  });
+
+  module('Dialog', function () {
+    // The props dom-parity/lib/components.mjs renders each variant with: the
+    // dialog's, and its parts'. A `header` or `footer` of `null` leaves it out.
+    type Variant = {
+      open?: boolean;
+      modal?: boolean;
+      role?: 'alertdialog';
+      ariaLabel?: string;
+      ariaLabelledby?: string;
+      ariaDescribedby?: string;
+      className?: string;
+      header?: {
+        subtitle?: null;
+        subtitleId?: string;
+        titleId?: string;
+      } | null;
+      body?: { hasScrollingContent?: boolean; className?: string };
+      footer?: {
+        custom?: boolean;
+        danger?: boolean;
+        dangerDescription?: string;
+        loadingStatus?: 'active' | 'finished' | 'error';
+        loadingDescription?: string;
+        loadingIconDescription?: string;
+        primaryButtonDisabled?: boolean;
+        primaryButtonText?: string;
+        secondaryButtonText?: string;
+        secondaryButtons?: { buttonText: string; onClick: () => void }[];
+      } | null;
+    };
+    const variants: Record<string, Variant> = {
+      closed: { open: false },
+      'non-modal': {},
+      modal: { modal: true },
+      alertdialog: { role: 'alertdialog' },
+      'aria-label': { ariaLabel: 'Settings' },
+      'aria-labelledby': { ariaLabelledby: 'external-heading' },
+      'aria-describedby': { ariaDescribedby: 'external-text' },
+      'class-name': { className: 'custom-class' },
+      'title-only': { header: { subtitle: null } },
+      'custom-ids': {
+        header: { subtitleId: 'custom-subtitle', titleId: 'custom-title' },
+      },
+      'no-header': { header: null },
+      scrolling: { body: { hasScrollingContent: true } },
+      'scrolling-with-aria-label': {
+        ariaLabel: 'Settings',
+        body: { hasScrollingContent: true, className: 'custom-body' },
+      },
+      passive: { footer: null },
+      'footer-text': {
+        footer: { primaryButtonText: 'Add', secondaryButtonText: 'Back' },
+      },
+      'footer-no-secondary': { footer: { secondaryButtonText: '' } },
+      'footer-secondary-buttons': {
+        footer: {
+          secondaryButtons: [
+            { buttonText: 'Keep both', onClick: noop },
+            { buttonText: 'Cancel', onClick: noop },
+          ],
+        },
+      },
+      'footer-primary-disabled': { footer: { primaryButtonDisabled: true } },
+      'footer-danger': {
+        footer: { danger: true, primaryButtonText: 'Delete' },
+      },
+      'footer-danger-description': {
+        footer: {
+          danger: true,
+          primaryButtonText: 'Delete',
+          dangerDescription: 'Deletes the domain',
+        },
+      },
+      'footer-loading-active': {
+        footer: {
+          loadingStatus: 'active',
+          loadingDescription: 'Saving',
+          loadingIconDescription: 'Saving icon',
+        },
+      },
+      'footer-loading-finished': {
+        footer: { loadingStatus: 'finished', loadingDescription: 'Saved' },
+      },
+      'footer-loading-error': {
+        footer: { loadingStatus: 'error', loadingDescription: 'Failed' },
+      },
+      'footer-custom': { footer: { custom: true } },
+    };
+
+    for (const [variant, props] of Object.entries(variants)) {
+      test(variant, async function (this: RenderingTestContext, assert) {
+        const open = props.open ?? true;
+        await render(
+          <template>
+            <Dialog
+              @open={{open}}
+              @modal={{props.modal}}
+              role={{props.role}}
+              aria-label={{props.ariaLabel}}
+              aria-labelledby={{props.ariaLabelledby}}
+              aria-describedby={{props.ariaDescribedby}}
+              class={{props.className}}
+              as |D|
+            >
+              {{#unless (eq props.header null)}}
+                <D.Header>
+                  {{#unless (eq props.header.subtitle null)}}
+                    <D.Subtitle @id={{props.header.subtitleId}}>Configure dialog
+                      settings</D.Subtitle>
+                  {{/unless}}
+                  <D.Title @id={{props.header.titleId}}>Add a custom domain</D.Title>
+                  <D.Controls><D.CloseButton /></D.Controls>
+                </D.Header>
+              {{/unless}}
+              <D.Body
+                @hasScrollingContent={{props.body.hasScrollingContent}}
+                class={{props.body.className}}
+              ><p>Content</p></D.Body>
+              {{#unless (eq props.footer null)}}
+                {{#if props.footer.custom}}
+                  <D.Footer><button type="button">Custom action</button></D.Footer>
+                {{else}}
+                  <D.Footer
+                    @danger={{props.footer.danger}}
+                    @dangerDescription={{props.footer.dangerDescription}}
+                    @loadingStatus={{props.footer.loadingStatus}}
+                    @loadingDescription={{props.footer.loadingDescription}}
+                    @loadingIconDescription={{props.footer.loadingIconDescription}}
+                    @primaryButtonDisabled={{props.footer.primaryButtonDisabled}}
+                    @primaryButtonText={{props.footer.primaryButtonText}}
+                    @secondaryButtonText={{props.footer.secondaryButtonText}}
+                    @secondaryButtons={{props.footer.secondaryButtons}}
+                  />
+                {{/if}}
+              {{/unless}}
+            </Dialog>
+          </template>,
+        );
+        assertDomParity(
+          assert,
+          dialogFixture,
+          variant,
+          this.element.firstElementChild,
+        );
+      });
+    }
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, dialogFixture, Object.keys(variants));
     });
   });
 

@@ -46,6 +46,16 @@ globalThis.addEventListener = dom.window.addEventListener.bind(dom.window);
 globalThis.removeEventListener = dom.window.removeEventListener.bind(
   dom.window,
 );
+// jsdom's <dialog> has no show(), showModal() or close(), which Dialog calls
+// to open and close it: they set and clear the `open` attribute, as a browser
+// does.
+const dialogPrototype = dom.window.HTMLDialogElement.prototype;
+dialogPrototype.show = dialogPrototype.showModal = function () {
+  this.setAttribute('open', '');
+};
+dialogPrototype.close = function () {
+  this.removeAttribute('open');
+};
 globalThis.requestAnimationFrame = (callback) => setTimeout(callback, 0);
 globalThis.cancelAnimationFrame = (handle) => clearTimeout(handle);
 globalThis.getComputedStyle = dom.window.getComputedStyle.bind(dom.window);
