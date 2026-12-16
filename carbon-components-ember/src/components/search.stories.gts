@@ -77,6 +77,26 @@ const meta = preview.type<{ args: Args }>().meta({
     onChange: fn(),
     onClear: fn(),
   },
+  render: (args: Args) => <template>
+    <Search
+      @id={{args.id}}
+      @className={{args.className}}
+      @labelText={{args.labelText}}
+      @value={{args.value}}
+      @defaultValue={{args.defaultValue}}
+      @size={{args.size}}
+      @isLoading={{args.isLoading}}
+      @expandable={{args.expandable}}
+      @isExpanded={{args.isExpanded}}
+      @light={{args.light}}
+      @disabled={{args.disabled}}
+      @closeButtonLabelText={{args.closeButtonLabelText}}
+      @onChange={{args.onChange}}
+      @onClear={{args.onClear}}
+      placeholder={{args.placeholder}}
+      type={{args.type}}
+    />
+  </template>,
   decorators: [
     (Story, context) => <template>
       <div class="search-story__container">

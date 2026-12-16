@@ -58,6 +58,31 @@ const meta = preview.type<{ args: Args }>().meta({
       </div>
     </template>,
   ],
+  render: (args: Args) => <template>
+    <FluidTextArea
+      @id={{args.id}}
+      @className={{args.className}}
+      @labelText={{args.labelText}}
+      @hideLabel={{args.hideLabel}}
+      @helperText={{args.helperText}}
+      @value={{args.value}}
+      @defaultValue={{args.defaultValue}}
+      @cols={{args.cols}}
+      @disabled={{args.disabled}}
+      @readOnly={{args.readOnly}}
+      @invalid={{args.invalid}}
+      @invalidText={{args.invalidText}}
+      @warn={{args.warn}}
+      @warnText={{args.warnText}}
+      @enableCounter={{args.enableCounter}}
+      @maxCount={{args.maxCount}}
+      @light={{args.light}}
+      @translateWithId={{args.translateWithId}}
+      @onChange={{args.onChange}}
+      placeholder={{args.placeholder}}
+      rows={{args.rows}}
+    />
+  </template>,
 });
 
 export const Default = meta.story();

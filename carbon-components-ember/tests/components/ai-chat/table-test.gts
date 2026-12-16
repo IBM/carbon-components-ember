@@ -1,6 +1,6 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { render, click, fillIn } from '@ember/test-helpers';
+import { render, click, fillIn, findAll } from '@ember/test-helpers';
 import AiChatTable from '#src/components/ai-chat/table.gts';
 import type {
   AiChatTableRow,
@@ -52,6 +52,25 @@ module('Integration | Component | ai-chat/AiChatTable', (hooks) => {
     assert.dom('[data-loading]').exists();
     assert.dom('tbody tr').exists({ count: 5 });
     assert.dom('.cds--search').doesNotExist();
+  });
+
+  test("its search field shows @filterPlaceholderText, or Search's own placeholder", async function (assert) {
+    const rows = rowsOf(1);
+
+    await render(
+      <template>
+        <AiChatTable @headers={{headers}} @rows={{rows}} />
+        <AiChatTable
+          @headers={{headers}}
+          @rows={{rows}}
+          @filterPlaceholderText="Filter rows"
+        />
+      </template>,
+    );
+
+    const [byDefault, mine] = findAll('input.cds--search-input');
+    assert.dom(byDefault).hasAttribute('placeholder', 'Search');
+    assert.dom(mine).hasAttribute('placeholder', 'Filter rows');
   });
 
   test('it filters rows by any cell text', async function (assert) {

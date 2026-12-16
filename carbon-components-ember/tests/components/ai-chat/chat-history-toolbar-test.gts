@@ -11,6 +11,7 @@ module('Integration | Component | ai-chat/ChatHistoryToolbar', (hooks) => {
 
     assert.dom('.cds-aichat-history-toolbar__search').exists();
     assert.dom('.cds-aichat-history-toolbar__new-chat').exists();
+    assert.dom('input.cds--search-input').hasAttribute('placeholder', 'Search');
   });
 
   test('@searchOff hides the search field', async function (assert) {

@@ -50,6 +50,30 @@ const meta = preview.type<{ args: Args }>().meta({
       </div>
     </template>,
   ],
+  render: (args: Args) => <template>
+    <FluidTextInput
+      @id={{args.id}}
+      @className={{args.className}}
+      @labelText={{args.labelText}}
+      @value={{args.value}}
+      @defaultValue={{args.defaultValue}}
+      @disabled={{args.disabled}}
+      @readOnly={{args.readOnly}}
+      @invalid={{args.invalid}}
+      @invalidText={{args.invalidText}}
+      @warn={{args.warn}}
+      @warnText={{args.warnText}}
+      @enableCounter={{args.enableCounter}}
+      @maxCount={{args.maxCount}}
+      @isPassword={{args.isPassword}}
+      @hidePasswordLabel={{args.hidePasswordLabel}}
+      @showPasswordLabel={{args.showPasswordLabel}}
+      @translateWithId={{args.translateWithId}}
+      @onChange={{args.onChange}}
+      @onTogglePasswordVisibility={{args.onTogglePasswordVisibility}}
+      placeholder={{args.placeholder}}
+    />
+  </template>,
 });
 
 export const Default = meta.story();
