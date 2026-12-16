@@ -383,11 +383,17 @@ export default class PaginationNav extends Component<PaginationNavSignature> {
     );
   }
 
+  // React slices every page index; only the shown ones are built here.
   get middlePages() {
     const { front, back } = this.cuts;
-    return Array.from({ length: this.totalItems }, (_, i) => i).slice(
-      this.startOffset + front,
-      (1 + back) * -1,
+    const total = this.totalItems;
+    const bound = (i: number) =>
+      i < 0 ? Math.max(total + i, 0) : Math.min(i, total);
+    const start = bound(this.startOffset + front);
+    const end = bound(-(1 + back));
+    return Array.from(
+      { length: Math.max(end - start, 0) },
+      (_, i) => start + i,
     );
   }
 
