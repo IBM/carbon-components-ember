@@ -168,6 +168,14 @@
     "vite": "8.3.7",
     "vitest": "^5.1.2"
   },
+  "peerDependencies": {
+    "@ember/test-helpers": ">=4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@ember/test-helpers": {
+      "optional": true
+    }
+  },
   "ember": {
     "edition": "octane"
   },
