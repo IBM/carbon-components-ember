@@ -182,6 +182,31 @@ module('Integration | Component | ai-chat/FileUploads', (hooks) => {
       .hasText('There was an error uploading the file. Too large');
   });
 
+  test('the same failures in a new order are not announced again', async function (assert) {
+    const failure = (id: string): FileUpload => ({
+      id,
+      file: new File([id], `${id}.txt`, { type: 'text/plain' }),
+      status: FileStatusValue.EDIT,
+      isError: true,
+      errorMessage: `${id} is too large`,
+    });
+    const uploads = tracked<FileUpload[]>([failure('a'), failure('b')]);
+    await render(
+      <template><FileUploads @uploads={{uploads.value}} /></template>,
+    );
+    const regions = () =>
+      [...document.querySelectorAll('[aria-live="assertive"]')].map(
+        (region) => region.textContent,
+      );
+    const announced = regions();
+    assert.true(announced.some(Boolean), 'announced at mount');
+
+    uploads.value = [...uploads.value].reverse();
+    await settled();
+
+    assert.deepEqual(regions(), announced);
+  });
+
   test('@getRemoveFileLabel names each remove button', async function (assert) {
     const uploads = [
       {

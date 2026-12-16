@@ -288,12 +288,15 @@ export default class FileUploads extends Component<FileUploadsSignature> {
     const key = (id: string, message: string | undefined) =>
       `${id}:${message ?? ''}`;
     const failed = this.uploads.filter((upload) => upload.isError);
+    // Sorted, unlike upstream's, so reordering the same failures is silent.
     const signature = failed
       .map((upload) => key(upload.id, upload.errorMessage))
+      .sort()
       .join('\n');
     const previousSignature = [...previous.entries()]
       .filter(([, snapshot]) => snapshot.isError)
       .map(([id, snapshot]) => key(id, snapshot.errorMessage))
+      .sort()
       .join('\n');
     if (failed.length > 0 && signature !== previousSignature) {
       this.announce(
