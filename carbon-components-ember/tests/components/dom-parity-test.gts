@@ -104,6 +104,7 @@ import FormLabel from '#src/components/form-label.gts';
 import Stack from '#src/components/stack.gts';
 import ButtonSet from '#src/components/button-set.gts';
 import MenuButton from '#src/components/menu-button.gts';
+import ComboButton from '#src/components/combo-button.gts';
 import Layer from '#src/components/layer.gts';
 import Theme from '#src/components/theme.gts';
 import Text from '#src/components/text.gts';
@@ -232,6 +233,7 @@ import formLabelFixture from '../../../dom-parity/fixtures/FormLabel.json';
 import stackFixture from '../../../dom-parity/fixtures/Stack.json';
 import buttonSetFixture from '../../../dom-parity/fixtures/ButtonSet.json';
 import menuButtonFixture from '../../../dom-parity/fixtures/MenuButton.json';
+import comboButtonFixture from '../../../dom-parity/fixtures/ComboButton.json';
 import layerFixture from '../../../dom-parity/fixtures/Layer.json';
 import themeFixture from '../../../dom-parity/fixtures/Theme.json';
 import textFixture from '../../../dom-parity/fixtures/Text.json';
@@ -7020,6 +7022,125 @@ module('DOM parity | Carbon React', function (hooks) {
 
     test('every fixture variant is covered', function (assert) {
       assertFullCoverage(assert, formLabelFixture, ['default', 'with-id']);
+    });
+  });
+
+  module('ComboButton', function () {
+    const moreActions = () => 'More actions';
+
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <ComboButton @label="Primary action" as |MenuItem|>
+            <MenuItem @label="Second action" />
+          </ComboButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        comboButtonFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('size-sm', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <ComboButton @label="Primary action" @size="sm" as |MenuItem|>
+            <MenuItem @label="Second action" />
+          </ComboButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        comboButtonFixture,
+        'size-sm',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('size-md', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <ComboButton @label="Primary action" @size="md" as |MenuItem|>
+            <MenuItem @label="Second action" />
+          </ComboButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        comboButtonFixture,
+        'size-md',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('disabled', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <ComboButton @label="Primary action" @disabled={{true}} as |MenuItem|>
+            <MenuItem @label="Second action" />
+          </ComboButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        comboButtonFixture,
+        'disabled',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('tooltip-alignment', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <ComboButton
+            @label="Primary action"
+            @tooltipAlignment="bottom"
+            as |MenuItem|
+          >
+            <MenuItem @label="Second action" />
+          </ComboButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        comboButtonFixture,
+        'tooltip-alignment',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('translate-with-id', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <ComboButton
+            @label="Primary action"
+            @translateWithId={{moreActions}}
+            as |MenuItem|
+          >
+            <MenuItem @label="Second action" />
+          </ComboButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        comboButtonFixture,
+        'translate-with-id',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, comboButtonFixture, [
+        'default',
+        'size-sm',
+        'size-md',
+        'disabled',
+        'tooltip-alignment',
+        'translate-with-id',
+      ]);
     });
   });
 

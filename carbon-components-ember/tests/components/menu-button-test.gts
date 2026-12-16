@@ -1,8 +1,16 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { click, focus, render, triggerKeyEvent } from '@ember/test-helpers';
+import {
+  click,
+  find,
+  focus,
+  render,
+  triggerKeyEvent,
+} from '@ember/test-helpers';
 import MenuButton from '#src/components/menu-button.gts';
-import { waitForAnimationFrame } from '../helpers';
+import { nonce, waitForAnimationFrame } from '../helpers';
+
+import type { RenderingTestContext } from '@ember/test-helpers/setup-rendering-context';
 
 module('Integration | Component | MenuButton', (hooks) => {
   setupRenderingTest(hooks);
@@ -201,5 +209,45 @@ module('Integration | Component | MenuButton', (hooks) => {
       Math.round(menu.getBoundingClientRect().bottom),
       Math.round(trigger.getBoundingClientRect().top),
     );
+  });
+
+  test('the menu flips above without room below, unless enable-v12-dynamic-floating-styles is on', async function (this: RenderingTestContext, assert) {
+    // The menu renders in the carbon.layers service's root, here the test root.
+    this.owner.lookup('service:carbon.layers').root =
+      document.querySelector('#ember-testing');
+    const renderAtBottom = () =>
+      render(
+        <template>
+          <style nonce={{nonce}}>
+            .menu-button-test__bottom {
+              position: absolute;
+              inset-block-end: 0;
+              inset-inline-start: 0;
+            }
+          </style>
+          <div class="menu-button-test__bottom">
+            <MenuButton @label="Actions" as |MenuItem|>
+              <MenuItem @label="First action" />
+              <MenuItem @label="Second action" />
+            </MenuButton>
+          </div>
+        </template>,
+      );
+    const menuIsAbove = () =>
+      find('[role="menu"]')!.getBoundingClientRect().bottom <=
+      find('.cds--menu-button__trigger')!.getBoundingClientRect().top + 1;
+
+    await renderAtBottom();
+    await click('.cds--menu-button__trigger');
+    await waitForAnimationFrame();
+    assert.true(menuIsAbove(), 'it flips');
+
+    this.owner
+      .lookup('service:carbon.feature-flags')
+      .enable('enable-v12-dynamic-floating-styles');
+    await renderAtBottom();
+    await click('.cds--menu-button__trigger');
+    await waitForAnimationFrame();
+    assert.false(menuIsAbove(), 'it stays below with the flag');
   });
 });

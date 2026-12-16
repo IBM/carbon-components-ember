@@ -41,6 +41,16 @@
       "reason": "Same Tooltip internals as Button's icon-only entries: Ember's `Tooltip` puts `role=\"tooltip\"`, the `id` and `aria-hidden` on the popover's content span, where @carbon/react's puts them on the popover span."
     }
   ],
+  "ComboButton": [
+    {
+      "path": "div > span[1] > div[0]",
+      "reason": "Same Tooltip internals as IconButton's entries, on the menu trigger: Ember's `Tooltip` wraps the button in a `<span class=\"cds--tooltip-trigger__wrapper\">`, where @carbon/react's uses a `<div>` (#1460)."
+    },
+    {
+      "path": "div > span[1] > span[1]",
+      "reason": "Same Tooltip internals as IconButton's entries, on the menu trigger: Ember's `Tooltip` puts `role=\"tooltip\"`, the `id` and `aria-hidden` on the popover's content span, where @carbon/react's puts them on the popover span (#1460)."
+    }
+  ],
   "Copy": [
     {
       "path": "span > div[0]",
