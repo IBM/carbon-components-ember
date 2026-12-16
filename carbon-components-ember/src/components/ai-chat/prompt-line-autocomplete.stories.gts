@@ -274,10 +274,13 @@ Default.test(
     await userEvent.keyboard('sun');
 
     await waitFor(() => expect(canvas.getAllByRole('option')).toHaveLength(2));
+    // Nothing is active until the user moves through the list.
+    await expect(canvas.queryByRole('option', { selected: true })).toBe(null);
+
+    await userEvent.keyboard('{ArrowDown}');
     await expect(activeOption(canvasElement)).toHaveTextContent(
       'When is the sun rising today?',
     );
-
     await userEvent.keyboard('{ArrowDown}');
     await expect(activeOption(canvasElement)).toHaveTextContent(
       'When is the sun setting today?',
@@ -365,6 +368,7 @@ WithDisabledItems.test(
     // Disabled items can't be clicked at all.
     await expect(getComputedStyle(disabled).pointerEvents).toBe('none');
 
+    await userEvent.keyboard('{ArrowDown}');
     await expect(activeOption(canvasElement)).toHaveTextContent(
       'When is the best time to eat?',
     );

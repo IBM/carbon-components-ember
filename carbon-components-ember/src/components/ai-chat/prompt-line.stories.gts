@@ -721,7 +721,7 @@ CommandsAndMentions.test(
     await userEvent.keyboard('/tr');
 
     await canvas.findByRole('option', { name: /translate/ });
-    await userEvent.keyboard('{Enter}');
+    await userEvent.keyboard('{ArrowDown}{Enter}');
 
     await waitFor(() =>
       expect(
@@ -929,7 +929,9 @@ FileUploads.test(
     // A file alone is valid input.
     await expect(canvas.getByRole('button', { name: 'Send' })).toBeEnabled();
 
-    await userEvent.click(canvas.getByRole('button', { name: /Remove file/ }));
+    await userEvent.click(
+      canvas.getByRole('button', { name: /Remove report.txt/ }),
+    );
     await expect(args.onFileRemove).toHaveBeenCalledWith({
       fileId: 'file-0',
     });

@@ -42,6 +42,8 @@ export interface PromptLineApi {
   insertContent(text: string, opts?: { at?: number }): void;
   setTextSelection(pos: number | { from: number; to: number }): void;
   selectAll(): void;
+  /** Drops the undo and redo history, keeping the content and focus. A no-op in textarea mode. */
+  resetHistory(): void;
   undo(): boolean;
   redo(): boolean;
   /**
@@ -86,7 +88,7 @@ export interface PromptLineSignature {
     /**
      * Host-supplied Tiptap `Extension`s, appended to the base Carbon bundle
      * (schema, undo/redo, placeholder, plain-text paste, the Enter/Mod-Enter/
-     * Escape keymap) when the rich editor (re)builds. Ignored in textarea
+     * keymap) when the rich editor (re)builds. Ignored in textarea
      * mode — setting these alone does not trigger the upgrade. Compared by
      * reference: a fresh array every render rebuilds the live editor
      * (preserving content/selection/focus but resetting undo history), so
@@ -219,6 +221,56 @@ export default class PromptLine extends Component<PromptLineSignature> {
     return this.args.ariaLabel ?? 'Message';
   }
 
+  /**
+   * Set when `@disabled` took focus away, so enabling the surface again can
+   * give it back, unless the user has moved on since.
+   */
+  private hadFocusBeforeDisable = false;
+
+  private readonly onPointerDownWhileDisabled = (event: PointerEvent) => {
+    // A click on text or other unfocusable content leaves focus on the body,
+    // which reads the same as no move at all.
+    if (!this.editorHost || !event.composedPath().includes(this.editorHost)) {
+      this.forgetFocusBeforeDisable();
+    }
+  };
+
+  private forgetFocusBeforeDisable() {
+    if (this.hadFocusBeforeDisable) {
+      document.removeEventListener(
+        'pointerdown',
+        this.onPointerDownWhileDisabled,
+        true,
+      );
+    }
+    this.hadFocusBeforeDisable = false;
+  }
+
+  private syncEditable(
+    controller: EditingSurfaceController,
+    disabled: boolean,
+  ) {
+    if (disabled) {
+      if (controller.hasFocus()) {
+        this.hadFocusBeforeDisable = true;
+        document.addEventListener(
+          'pointerdown',
+          this.onPointerDownWhileDisabled,
+          true,
+        );
+      }
+      controller.setEditable(false);
+      return;
+    }
+    controller.setEditable(true);
+    const restore = this.hadFocusBeforeDisable;
+    this.forgetFocusBeforeDisable();
+    const active = document.activeElement;
+    if (restore && (!active || active === document.body)) {
+      controller.focus(true);
+    }
+  }
+
   private handleChange = (value: string) => {
     this.args.onChange?.(value);
   };
@@ -232,12 +284,16 @@ export default class PromptLine extends Component<PromptLineSignature> {
     ensureEditor: () => this.ensureEditor(),
     getValue: () => this.controller?.getValue() ?? '',
     focus: () => this.controller?.focus(),
-    blur: () => this.controller?.blur(),
+    blur: () => {
+      this.forgetFocusBeforeDisable();
+      this.controller?.blur();
+    },
     hasFocus: () => this.controller?.hasFocus() ?? false,
     clearContent: () => this.controller?.clearContent(),
     insertContent: (text, opts) => this.controller?.insertContent(text, opts),
     setTextSelection: (pos) => this.controller?.setTextSelection(pos),
     selectAll: () => this.controller?.selectAll(),
+    resetHistory: () => this.controller?.resetHistory(),
     undo: () => this.controller?.undo() ?? false,
     redo: () => this.controller?.redo() ?? false,
     selectSuggestion: (item) =>
@@ -411,6 +467,7 @@ export default class PromptLine extends Component<PromptLineSignature> {
           ),
         );
       }
+      this.forgetFocusBeforeDisable();
       this.controller?.destroy();
       this.controller = null;
       this.editorHost = null;
@@ -468,7 +525,7 @@ export default class PromptLine extends Component<PromptLineSignature> {
         return;
       }
       controller.setContent(content ?? '');
-      controller.setEditable(!disabled);
+      this.syncEditable(controller, disabled);
       controller.setPlaceholder(placeholder);
       controller.setAriaLabel(ariaLabel);
       controller.setTestId(testId);
@@ -476,7 +533,11 @@ export default class PromptLine extends Component<PromptLineSignature> {
   );
 
   <template>
-    <div class="cds-aichat-prompt-line" ...attributes>
+    <div
+      class="cds-aichat-prompt-line
+        {{if this.isDisabled 'cds-aichat-prompt-line--disabled'}}"
+      ...attributes
+    >
       <div
         class="frame"
         {{this.mountSurface}}

@@ -44,6 +44,7 @@ module('Integration | Component | ai-chat/PromptLineAutocomplete', (hooks) => {
       insertContent: () => undefined,
       setTextSelection: () => undefined,
       selectAll: () => undefined,
+      resetHistory: () => undefined,
       undo: () => false,
       redo: () => false,
       selectSuggestion: () => false,
@@ -181,13 +182,19 @@ module('Integration | Component | ai-chat/PromptLineAutocomplete', (hooks) => {
         .doesNotExist('the stale queued event does not reopen it');
     });
 
-    test('hovering moves the active option without re-rendering the list', async function (assert) {
+    test('hovering leaves no option active and does not re-render the list', async function (assert) {
       await renderWithContainer();
 
       dispatch({ type: 'mention', query: '', triggerOffset: 0 });
       await settled();
       const [alice, bob] = findAll('.cds-aichat-autocomplete-item');
-      assert.dom(alice).hasAttribute('aria-selected', 'true');
+      assert
+        .dom(alice)
+        .hasAttribute(
+          'aria-selected',
+          'false',
+          'nothing is active until the user navigates',
+        );
 
       bob!.dispatchEvent(new MouseEvent('mouseenter'));
       await settled();
@@ -196,7 +203,7 @@ module('Integration | Component | ai-chat/PromptLineAutocomplete', (hooks) => {
       assert.strictEqual(aliceAfter, alice, 'keeps the first option node');
       assert.strictEqual(bobAfter, bob, 'keeps the second option node');
       assert.dom(alice).hasAttribute('aria-selected', 'false');
-      assert.dom(bob).hasAttribute('aria-selected', 'true');
+      assert.dom(bob).hasAttribute('aria-selected', 'false');
     });
   });
 
@@ -558,14 +565,16 @@ module('Integration | Component | ai-chat/PromptLineAutocomplete', (hooks) => {
 
     const pmContent = '.cds-aichat-prompt-line__pm-content';
     assert
+      .dom('.cds-aichat-autocomplete-item--active')
+      .doesNotExist('nothing is active until the user navigates');
+
+    await triggerKeyEvent(pmContent, 'keydown', 'ArrowDown');
+    assert
       .dom(findAll('.cds-aichat-autocomplete-item')[0])
       .hasClass('cds-aichat-autocomplete-item--active');
     assert
       .dom(findAll('.cds-aichat-autocomplete-item')[0])
       .hasAttribute('aria-selected', 'true');
-    assert
-      .dom(findAll('.cds-aichat-autocomplete-item')[2])
-      .hasAttribute('aria-selected', 'false');
 
     await triggerKeyEvent(pmContent, 'keydown', 'ArrowDown');
     // Bob is disabled - Carol (index 2) should become active, not Bob.

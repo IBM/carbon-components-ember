@@ -178,7 +178,7 @@ module('Integration | Component | ai-chat/PromptLine', (hooks) => {
     assert.strictEqual(sent, 1);
   });
 
-  test('Escape blurs the field', async function (assert) {
+  test('Escape leaves the field focused, for a host dialog to handle', async function (assert) {
     await render(<template><PromptLine /></template>);
 
     const field = find('.cds-aichat-prompt-line__field') as HTMLTextAreaElement;
@@ -191,12 +191,37 @@ module('Integration | Component | ai-chat/PromptLine', (hooks) => {
       'Escape',
     );
 
-    assert.notStrictEqual(document.activeElement, field);
+    assert.strictEqual(document.activeElement, field);
   });
 
-  test('@disabled renders the field readonly', async function (assert) {
+  test('@disabled disables the field', async function (assert) {
     await render(<template><PromptLine @disabled={{true}} /></template>);
-    assert.dom('.cds-aichat-prompt-line__field').hasAttribute('readonly');
+    assert.dom('.cds-aichat-prompt-line__field').isDisabled();
+  });
+
+  test('a field that was focused when disabled takes focus back when enabled', async function (assert) {
+    class Demo extends Component {
+      @tracked disabled = false;
+      toggle = () => (this.disabled = !this.disabled);
+      <template>
+        <PromptLine @disabled={{this.disabled}} />
+        <button type="button" class="toggle" {{on "click" this.toggle}}>
+          toggle
+        </button>
+      </template>
+    }
+    await render(<template><Demo /></template>);
+
+    const field = find('.cds-aichat-prompt-line__field') as HTMLTextAreaElement;
+    field.focus();
+    find('.toggle')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await settled();
+    assert.dom('.cds-aichat-prompt-line__field').isDisabled();
+    assert.notStrictEqual(document.activeElement, field);
+
+    find('.toggle')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await settled();
+    assert.strictEqual(document.activeElement, field);
   });
 
   // -------------------------------------------------------------------------
