@@ -1126,6 +1126,75 @@ const composedModal = (name, { header, body, footer, ...props } = {}) => ({
   },
 });
 
+// Carbon React exports Dialog only as `preview__Dialog`, a namespace of it and
+// its parts. `header`, `body` and `footer` hold its parts' props, and a
+// `header` or `footer` of `null` leaves it out; `header.subtitle` of `null`
+// leaves out the subtitle, and a footer's `custom` puts a button of its own in
+// it. Opened, as an open dialog is what a page shows.
+const dialog = (name, { header, body, footer, ...props } = {}) => ({
+  name,
+  props: { ...props, header, body, footer },
+  createElement: (React, Carbon) => {
+    const {
+      Dialog,
+      DialogBody,
+      DialogCloseButton,
+      DialogControls,
+      DialogFooter,
+      DialogHeader,
+      DialogSubtitle,
+      DialogTitle,
+    } = Carbon.preview__Dialog;
+    const { subtitle, subtitleId, title, titleId } = {
+      subtitle: 'Configure dialog settings',
+      title: 'Add a custom domain',
+      ...header,
+    };
+    const { custom, ...footerProps } = footer ?? {};
+    return React.createElement(
+      Dialog,
+      { open: true, ...props },
+      header === null
+        ? null
+        : React.createElement(
+            DialogHeader,
+            null,
+            subtitle === null
+              ? null
+              : React.createElement(
+                  DialogSubtitle,
+                  { id: subtitleId },
+                  subtitle,
+                ),
+            React.createElement(DialogTitle, { id: titleId }, title),
+            React.createElement(
+              DialogControls,
+              null,
+              React.createElement(DialogCloseButton),
+            ),
+          ),
+      React.createElement(
+        DialogBody,
+        body,
+        React.createElement('p', null, 'Content'),
+      ),
+      footer === null
+        ? null
+        : React.createElement(
+            DialogFooter,
+            footerProps,
+            custom
+              ? React.createElement(
+                  'button',
+                  { type: 'button' },
+                  'Custom action',
+                )
+              : undefined,
+          ),
+    );
+  },
+});
+
 // Two items, the second a danger item after a divider. `trigger` variants
 // compare the button, which the tooltip's wrapper would hide (its tag
 // differs), and `menu` ones the open menu, which FloatingMenu portals out of
@@ -3256,6 +3325,69 @@ export const COMPONENTS = [
       composedModal('full-width', { isFullWidth: true }),
       composedModal('form', { body: { hasForm: true } }),
       composedModal('scrolling', { body: { hasScrollingContent: true } }),
+    ],
+  },
+  {
+    name: 'Dialog',
+    variants: [
+      dialog('closed', { open: false }),
+      dialog('non-modal', {}),
+      dialog('modal', { modal: true }),
+      dialog('alertdialog', { role: 'alertdialog' }),
+      dialog('aria-label', { 'aria-label': 'Settings' }),
+      dialog('aria-labelledby', { 'aria-labelledby': 'external-heading' }),
+      dialog('aria-describedby', { 'aria-describedby': 'external-text' }),
+      dialog('class-name', { className: 'custom-class' }),
+      dialog('title-only', { header: { subtitle: null } }),
+      dialog('custom-ids', {
+        header: { subtitleId: 'custom-subtitle', titleId: 'custom-title' },
+      }),
+      dialog('no-header', { header: null }),
+      dialog('scrolling', { body: { hasScrollingContent: true } }),
+      dialog('scrolling-with-aria-label', {
+        'aria-label': 'Settings',
+        body: { hasScrollingContent: true, className: 'custom-body' },
+      }),
+      dialog('passive', { footer: null }),
+      dialog('footer-text', {
+        footer: { primaryButtonText: 'Add', secondaryButtonText: 'Back' },
+      }),
+      dialog('footer-no-secondary', { footer: { secondaryButtonText: '' } }),
+      dialog('footer-secondary-buttons', {
+        footer: {
+          secondaryButtons: [
+            { buttonText: 'Keep both' },
+            { buttonText: 'Cancel' },
+          ],
+        },
+      }),
+      dialog('footer-primary-disabled', {
+        footer: { primaryButtonDisabled: true },
+      }),
+      dialog('footer-danger', {
+        footer: { danger: true, primaryButtonText: 'Delete' },
+      }),
+      dialog('footer-danger-description', {
+        footer: {
+          danger: true,
+          primaryButtonText: 'Delete',
+          dangerDescription: 'Deletes the domain',
+        },
+      }),
+      dialog('footer-loading-active', {
+        footer: {
+          loadingStatus: 'active',
+          loadingDescription: 'Saving',
+          loadingIconDescription: 'Saving icon',
+        },
+      }),
+      dialog('footer-loading-finished', {
+        footer: { loadingStatus: 'finished', loadingDescription: 'Saved' },
+      }),
+      dialog('footer-loading-error', {
+        footer: { loadingStatus: 'error', loadingDescription: 'Failed' },
+      }),
+      dialog('footer-custom', { footer: { custom: true } }),
     ],
   },
   {

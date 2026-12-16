@@ -1492,5 +1492,16 @@
       "variant": "range",
       "reason": "The calendar icon: @carbon/icons-react's Calendar, given `role=\"img\"` with `aria-hidden=\"true\"` by Carbon React's DatePickerIcon. Ember's Icon sets `role=\"img\"` only with an `@ariaLabel`, which would drop `aria-hidden`; the icon is hidden from assistive technology either way."
     }
+  ],
+  "Dialog": [
+    {
+      "path": "dialog > div[0] > div[0] > div[2] > span[0]",
+      "reason": "The close button's tooltip is this addon's Tooltip, whose markup differs from Carbon React's (a <span> trigger wrapper, and the tooltip's id and role on its content rather than the .cds--popover). Tooltip's own; its move onto Popover reworks this markup. In a browser an open dialog also focuses that button, which opens its tooltip, where jsdom focuses nothing."
+    },
+    {
+      "path": "dialog > div[0] > div[0] > div[1] > span[0]",
+      "variant": "title-only",
+      "reason": "The close button's tooltip is this addon's Tooltip, whose markup differs from Carbon React's (a <span> trigger wrapper, and the tooltip's id and role on its content rather than the .cds--popover). Tooltip's own; its move onto Popover reworks this markup. In a browser an open dialog also focuses that button, which opens its tooltip, where jsdom focuses nothing."
+    }
   ]
 }

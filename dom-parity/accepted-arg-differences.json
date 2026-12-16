@@ -564,5 +564,16 @@
     "missing": {
       "inputref": "A ref to the primary button, which ComposedModal passes so it can focus it when it opens; ours finds it itself."
     }
+  },
+  "Dialog": {
+    "missing": {
+      "onCancel": "{{on \"cancel\"}} on the component reaches the <dialog>, through ...attributes, where Carbon React puts its onCancel.",
+      "onClose": "{{on \"close\"}} on the component reaches the <dialog>, through ...attributes, where Carbon React puts its onClose."
+    }
+  },
+  "DialogCloseButton": {
+    "extra": {
+      "label": "Carbon React's DialogCloseButton sets `label` to \"Close\" before spreading its rest props, so a label overrides it at runtime, though its types leave it out."
+    }
   }
 }
