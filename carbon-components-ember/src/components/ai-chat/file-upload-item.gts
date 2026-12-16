@@ -169,9 +169,10 @@ export default class FileUploadItem extends Component<FileUploadItemSignature> {
   /** The chip's name, which also states a failure: a screen reader reads it when the chip takes focus. */
   get chipLabel() {
     if (this.args.readOnly) return undefined;
-    const name = this.resolved?.name;
+    // Upstream names an unnamed file's chip nothing, failure included.
+    const name = this.displayName;
     const failure = this.args.errorDescription || this.uploadError.message;
-    return this.invalid && failure && name ? `${name}. ${failure}` : name;
+    return this.invalid && failure ? `${name}. ${failure}` : name;
   }
 
   get displayName() {

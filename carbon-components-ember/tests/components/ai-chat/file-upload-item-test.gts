@@ -317,6 +317,22 @@ module('Integration | Component | ai-chat/FileUploadItem', (hooks) => {
       .hasAttribute('aria-label', 'notes.txt. Too large');
   });
 
+  test('a failed chip for an unnamed file still states its failure', async function (assert) {
+    const upload = {
+      id: '1',
+      file: new File(['x'], '', { type: 'text/plain' }),
+      status: 'edit' as const,
+      isError: true,
+      errorMessage: 'Too large',
+    };
+
+    await render(<template><FileUploadItem @upload={{upload}} /></template>);
+
+    assert
+      .dom('.cds-aichat-file-upload-item')
+      .hasAttribute('aria-label', 'Attachment. Too large');
+  });
+
   test('an image preview is a link that opens the image in a new tab', async function (assert) {
     const upload = {
       id: '1',
