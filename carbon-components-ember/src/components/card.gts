@@ -16,10 +16,8 @@ import CardBody from './card/card-body.gts';
 import CardContent from './card/-card-content.gts';
 import CardFooter from './card/card-footer.gts';
 import CardHeader from './card/card-header.gts';
-import CardHeaderMedia from './card/card-header-media.gts';
 import CardMedia from './card/card-media.gts';
 import CardTitle from './card/card-title.gts';
-import CardTitleMedia from './card/card-title-media.gts';
 
 import type { WithBoundArgs } from '@glint/template';
 import type { IconComponent } from './icon.gts';
@@ -64,10 +62,8 @@ export interface CardSignature {
         Header: WithBoundArgs<typeof CardHeader, 'card'>;
         Body: typeof CardBody;
         Footer: WithBoundArgs<typeof CardFooter, 'clickable'>;
-        HeaderMedia: typeof CardHeaderMedia;
         Media: WithBoundArgs<typeof CardMedia, 'horizontal'>;
         Title: typeof CardTitle;
-        TitleMedia: typeof CardTitleMedia;
         Actions: typeof CardActions;
         Action: typeof CardAction;
         /**
@@ -166,10 +162,8 @@ export default class Card extends Component<CardSignature> {
         Header=(component CardHeader card=this)
         Body=CardBody
         Footer=(component CardFooter clickable=this.isClickable)
-        HeaderMedia=CardHeaderMedia
         Media=(component CardMedia horizontal=@horizontal)
         Title=CardTitle
-        TitleMedia=CardTitleMedia
         Actions=CardActions
         Action=CardAction
         Content=(component CardContent horizontal=@horizontal)

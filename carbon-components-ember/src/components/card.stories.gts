@@ -1219,8 +1219,8 @@ export const WithTitleMedia = meta.story({
             </card.Title>
           </card.Header>
           <card.Body>
-            CardTitleMedia provides a media slot positioned to the left of the
-            card title. The media adapts to the heading area height (min 48px,
+            The title's media block puts media to the left of the card
+            title. The media adapts to the heading area height (min 48px,
             max 64px).
           </card.Body>
         </Card>
@@ -1242,8 +1242,8 @@ export const WithTitleMedia = meta.story({
             </card.Title>
           </card.Header>
           <card.Body>
-            CardTitleMedia provides a media slot positioned to the left of the
-            card title. The media adapts to the heading area height (min 48px,
+            The title's media block puts media to the left of the card
+            title. The media adapts to the heading area height (min 48px,
             max 64px).
           </card.Body>
         </Card>
@@ -1293,8 +1293,8 @@ export const WithTitleMedia = meta.story({
             </:actions>
           </card.Header>
           <card.Body>
-            CardTitleMedia provides a media slot positioned to the left of the
-            card title. The media adapts to the heading area height (min 48px,
+            The title's media block puts media to the left of the card
+            title. The media adapts to the heading area height (min 48px,
             max 64px).
           </card.Body>
         </Card>
@@ -1356,8 +1356,8 @@ export const WithTitleMedia = meta.story({
             </:actions>
           </card.Header>
           <card.Body>
-            CardTitleMedia provides a media slot positioned to the left of the
-            card title. The media adapts to the heading area height (min 48px,
+            The title's media block puts media to the left of the card
+            title. The media adapts to the heading area height (min 48px,
             max 64px).
           </card.Body>
         </Card>
