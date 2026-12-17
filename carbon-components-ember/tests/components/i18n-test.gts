@@ -358,6 +358,41 @@ module('Integration | i18n', function (hooks) {
     assert.strictEqual(await month(), 'January', 'and without one');
   });
 
+  test("a DatePicker keeps its date and what's typed when the app's locale changes", async function (assert) {
+    const locale = tracked<string | undefined>('en-US');
+    this.owner
+      .lookup('service:carbon.i18n')
+      .configure({ locale: () => locale.value });
+
+    await render(
+      <template>
+        <DatePicker
+          @datePickerType="single"
+          @dateFormat="F j, Y"
+          @value="January 10, 2024"
+          as |Input|
+        >
+          <Input @id="single" @labelText="Date" />
+        </DatePicker>
+        <DatePicker @value="01/10/2024" as |Input|>
+          <Input @id="simple" @labelText="Date" />
+        </DatePicker>
+      </template>,
+    );
+    await fillIn('#simple', '02/20/2024');
+
+    locale.value = 'fr-FR';
+    await settled();
+    await click('#single');
+    await waitUntil(() => document.querySelector('.flatpickr-calendar.open'));
+
+    assert
+      .dom('.flatpickr-calendar .flatpickr-day.selected')
+      .hasText('10', 'the date, which the English string no longer parses as');
+    assert.dom('#single').hasValue('janvier 10, 2024');
+    assert.dom('#simple').hasValue('02/20/2024', "what's typed");
+  });
+
   test("a DatePicker locale object extends the app's locale", async function (assert) {
     this.owner
       .lookup('service:carbon.i18n')

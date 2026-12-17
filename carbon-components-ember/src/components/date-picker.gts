@@ -372,6 +372,8 @@ function addCarbonCalendarClasses(
  * </template>
  * ```
  */
+const UNSYNCED = Symbol('unsynced');
+
 export default class DatePicker extends Component<DatePickerSignature> {
   #appLocale = appLocale(this);
 
@@ -388,6 +390,10 @@ export default class DatePicker extends Component<DatePickerSignature> {
   // `@value`) most recently set. `attachFlatpickr` deliberately never
   // tracks `@value` itself - see the `syncValue` doc comment.
   currentValue: DatePickerSignature['Args']['value'];
+  // The `simple` inputs seeded from `@value`, which a rebuild (such as for a
+  // new locale) mustn't overwrite with what the user typed since.
+  #seeded = new WeakSet<HTMLInputElement>();
+  #syncedValue: unknown = UNSYNCED;
 
   constructor(owner: Owner, args: DatePickerSignature['Args']) {
     super(owner, args);
@@ -538,8 +544,11 @@ export default class DatePicker extends Component<DatePickerSignature> {
         const raw = Array.isArray(this.currentValue)
           ? this.currentValue[0]
           : this.currentValue;
-        if (start && raw !== undefined && raw !== null) {
-          start.value = formatSimpleValue(raw, dateFormat, locale);
+        if (start && !this.#seeded.has(start)) {
+          this.#seeded.add(start);
+          if (raw !== undefined && raw !== null) {
+            start.value = formatSimpleValue(raw, dateFormat, locale);
+          }
         }
         return;
       }
@@ -639,6 +648,9 @@ export default class DatePicker extends Component<DatePickerSignature> {
       return () => {
         void this.closeAfterFrame.cancelAll();
         unbindEvents();
+        // The rebuild gets parsed dates: a string `@value` may not parse in a
+        // new locale.
+        this.currentValue = [...instance.selectedDates];
         instance.destroy();
         this.calendar = null;
       };
@@ -657,6 +669,10 @@ export default class DatePicker extends Component<DatePickerSignature> {
     Element: HTMLDivElement;
     Args: { Positional: [DatePickerSignature['Args']['value']] };
   }>((element, [value]) => {
+    // It reads the locale and format too, so it runs again when they change:
+    // write only a new `@value`, not over the user's.
+    if (value === this.#syncedValue) return;
+    this.#syncedValue = value;
     this.currentValue = value;
     if (this.calendar) {
       this.calendar.setDate(value ?? [], false);
