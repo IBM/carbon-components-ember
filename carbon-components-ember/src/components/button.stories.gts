@@ -180,6 +180,7 @@ export const IconButtonWithBadge = meta.story({
     size: 'lg',
   },
   parameters: {
+    // As Carbon React's: the badge's count shows in the button its label names.
     a11y: skipLabelInName,
     docs: {
       description: {

@@ -212,6 +212,7 @@ Default.test('renders the title, body and media', async ({ canvas }) => {
 });
 
 export const Clickable = meta.story({
+  // As Carbon React's: the title names each card, whose body text shows too.
   parameters: { ...noControls, a11y: skipLabelInName },
   render: (args: StoryArgs) => <template>
     <Grid @mode="css-grid" @withRowGap={{true}} as |g|>

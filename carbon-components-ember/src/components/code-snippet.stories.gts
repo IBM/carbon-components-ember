@@ -111,6 +111,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
 });
 
 export const Inline = meta.story({
+  // As Carbon React's: the code is the button's text, and its label names it.
   parameters: { a11y: skipLabelInName },
   args: {
     type: 'inline',
@@ -194,6 +195,7 @@ export const InlineInText = meta.story({
     code: 'inline code',
   },
   parameters: {
+    // As Carbon React's: the code is the button's text, and its label names it.
     a11y: skipLabelInName,
     docs: {
       description: {
