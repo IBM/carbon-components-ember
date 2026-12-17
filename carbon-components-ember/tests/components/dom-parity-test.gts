@@ -7603,9 +7603,10 @@ module('DOM parity | Carbon React', function (hooks) {
     test('fluid', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
-          <ButtonSet @fluid={{true}}>
-            <Button @kind="secondary">Cancel</Button>
-            <Button>Save</Button>
+          {{! Written primary first: the set sorts it last, as React's does. }}
+          <ButtonSet @fluid={{true}} as |SetButton|>
+            <SetButton>Save</SetButton>
+            <SetButton @kind="secondary">Cancel</SetButton>
           </ButtonSet>
         </template>,
       );

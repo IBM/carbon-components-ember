@@ -9,6 +9,7 @@ import Component from '@glimmer/component';
 import { modifier } from 'ember-modifier';
 import { animationFrame, task } from 'ember-concurrency';
 import flatpickr from 'flatpickr';
+import l10n from 'flatpickr/dist/l10n/index.js';
 import chevronLeft16 from '@carbon/icons/es/chevron--left/16';
 import chevronRight16 from '@carbon/icons/es/chevron--right/16';
 import DatePickerInput from './date-picker-input.gts';
@@ -18,6 +19,10 @@ import {
   fixEventsPlugin,
   rangePlugin,
 } from './-private/date-picker-events.ts';
+import {
+  monthTextPlugin,
+  updateCurrentMonth,
+} from './-private/date-picker-month.ts';
 
 import type Owner from '@ember/owner';
 import type { WithBoundArgs } from '@glint/template';
@@ -26,9 +31,20 @@ import type {
   Options as FlatpickrOptions,
 } from 'flatpickr/dist/types/options';
 import type { Instance as FlatpickrInstance } from 'flatpickr/dist/types/instance';
+import type {
+  CustomLocale,
+  key as LocaleKey,
+  Locale,
+} from 'flatpickr/dist/types/locale';
 
 export type DatePickerType = 'simple' | 'single' | 'range';
 export type DatePickerValue = DateOption | DateOption[];
+/**
+ * A flatpickr locale's code, or a locale object, which extends the one its
+ * `locale` names (English by default).
+ */
+export type DatePickerLocale =
+  LocaleKey | (Partial<CustomLocale> & { locale?: LocaleKey });
 export type DatePickerChangeHandler = (
   selectedDates: Date[],
   dateStr: string,
@@ -59,6 +75,11 @@ export interface DatePickerSignature {
      * or - for `range` - an array of two).
      */
     value?: DatePickerValue;
+    /**
+     * The calendar's language: its month and weekday names, and whether
+     * the month comes before the year. Defaults to `'en'`.
+     */
+    locale?: DatePickerLocale;
     /**
      * The minimum selectable date.
      */
@@ -138,15 +159,48 @@ export interface DatePickerSignature {
   };
 }
 
+// As Carbon React's: English weekdays read S M T W Th F S, in `default` too,
+// which shares them.
+const english: CustomLocale = {
+  ...l10n.en,
+  weekdays: {
+    ...l10n.en.weekdays,
+    shorthand: l10n.en.weekdays.shorthand.map((day) =>
+      day === 'Thu' ? 'Th' : day.charAt(0),
+    ) as CustomLocale['weekdays']['shorthand'],
+  },
+};
+const localeFor = (key: LocaleKey) =>
+  key === 'en' || key === 'default' ? english : l10n[key];
+
+// As Carbon React: a locale object extends the locale it names.
+function localeData(locale: DatePickerLocale) {
+  return typeof locale === 'object'
+    ? { ...localeFor(locale.locale ?? 'en'), ...locale }
+    : localeFor(locale);
+}
+
 // Formats a `simple`-mode `@value` (a `Date`/timestamp accepted the same
 // way `single`/`range` accept theirs) through flatpickr's own formatter
 // against `dateFormat`. A string is assumed to already be formatted and is
 // passed through as-is. Shared between `attachFlatpickr`'s construction-time
 // seed and `syncValue`'s post-mount re-sync so the two don't drift.
-function formatSimpleValue(raw: DateOption, dateFormat: string): string {
+function formatSimpleValue(
+  raw: DateOption,
+  dateFormat: string,
+  locale: DatePickerLocale,
+): string {
   if (typeof raw === 'string') return raw;
   const parsed = flatpickr.parseDate(raw, dateFormat);
-  return parsed ? flatpickr.formatDate(parsed, dateFormat) : String(raw);
+  // Its formatter takes a locale third, which its types leave out.
+  const format = flatpickr.formatDate as (
+    date: Date,
+    format: string,
+    locale: Partial<Locale>,
+  ) => string;
+  return parsed
+    ? format(parsed, dateFormat, { ...l10n.default, ...localeData(locale) })
+    : String(raw);
 }
 
 // Flatpickr's stock prev/next month arrows are a raw `viewBox='0 0 17 17'`
@@ -338,6 +392,10 @@ export default class DatePicker extends Component<DatePickerSignature> {
     return !!this.args.isFluid;
   }
 
+  get locale() {
+    return this.args.locale ?? 'en';
+  }
+
   get readOnly() {
     return !!this.args.readOnly;
   }
@@ -400,6 +458,7 @@ export default class DatePicker extends Component<DatePickerSignature> {
         prevMonthAriaLabel: string;
         appendTo?: HTMLElement;
         isFluid: boolean;
+        locale: DatePickerLocale;
       };
     };
   }>(
@@ -418,6 +477,7 @@ export default class DatePicker extends Component<DatePickerSignature> {
         prevMonthAriaLabel,
         appendTo,
         isFluid,
+        locale,
       },
     ) => {
       const inputs = element.querySelectorAll<HTMLInputElement>(
@@ -437,7 +497,7 @@ export default class DatePicker extends Component<DatePickerSignature> {
           ? this.currentValue[0]
           : this.currentValue;
         if (start && raw !== undefined && raw !== null) {
-          start.value = formatSimpleValue(raw, dateFormat);
+          start.value = formatSimpleValue(raw, dateFormat, locale);
         }
         return;
       }
@@ -479,6 +539,7 @@ export default class DatePicker extends Component<DatePickerSignature> {
         minDate,
         maxDate,
         closeOnSelect,
+        locale: localeData(locale),
         clickOpens: !readOnly,
         noCalendar: readOnly,
         disableMobile: true,
@@ -496,6 +557,9 @@ export default class DatePicker extends Component<DatePickerSignature> {
         nextArrow: nextMonthArrow,
         plugins: [
           ...(end ? [rangePlugin(end)] : []),
+          monthTextPlugin(
+            typeof locale === 'object' ? (locale.locale ?? 'en') : locale,
+          ),
           fixEventsPlugin({
             start,
             end,
@@ -554,6 +618,7 @@ export default class DatePicker extends Component<DatePickerSignature> {
     this.currentValue = value;
     if (this.calendar) {
       this.calendar.setDate(value ?? [], false);
+      updateCurrentMonth(this.calendar);
       // Without `triggerChange`, flatpickr writes a range joined into the start
       // input; Carbon React's patched range plugin writes each input, as here.
       if (this.datePickerType === 'range') {
@@ -563,12 +628,12 @@ export default class DatePicker extends Component<DatePickerSignature> {
         const [startDate, endDate] = this.calendar.selectedDates;
         if (start) {
           start.value = startDate
-            ? flatpickr.formatDate(startDate, this.dateFormat)
+            ? this.calendar.formatDate(startDate, this.dateFormat)
             : '';
         }
         if (end) {
           end.value = endDate
-            ? flatpickr.formatDate(endDate, this.dateFormat)
+            ? this.calendar.formatDate(endDate, this.dateFormat)
             : '';
         }
       }
@@ -580,7 +645,7 @@ export default class DatePicker extends Component<DatePickerSignature> {
       '.cds--date-picker__input',
     );
     if (start) {
-      start.value = formatSimpleValue(raw, this.dateFormat);
+      start.value = formatSimpleValue(raw, this.dateFormat, this.locale);
     }
   });
 
@@ -600,6 +665,7 @@ export default class DatePicker extends Component<DatePickerSignature> {
           prevMonthAriaLabel=this.prevMonthAriaLabel
           appendTo=@appendTo
           isFluid=this.isFluid
+          locale=this.locale
         }}
         {{this.syncValue @value}}
         {{(if this.hasCalendar closeOnOutsideClick)

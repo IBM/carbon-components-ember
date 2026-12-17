@@ -2,7 +2,6 @@ import { fn as spy } from 'storybook/test';
 import style from 'ember-style-modifier';
 
 import preview from '#storybook/preview.ts';
-import Button from './button.gts';
 import ButtonSet from './button-set.gts';
 
 import type { ButtonSignature } from './button.gts';
@@ -10,9 +9,7 @@ import type { ButtonSetSignature } from './button-set.gts';
 import '#storybook/styles/button-set.css';
 
 // Mirrors Carbon React's `Components/Button/Set Of Buttons` stories,
-// including the hidden fluid ones its screenshots cover. Parity gap: the
-// buttons keep the order they're written in, so where React's narrow fluid
-// sets stack with the primary button on top, ours keep it at the bottom.
+// including the hidden fluid ones its screenshots cover.
 
 type Kind = ButtonSignature['Args']['kind'];
 
@@ -81,7 +78,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
     docs: {
       description: {
         component:
-          "Buttons side by side, flush against each other, or stacked with `@stacked`. With `@fluid`, the set grows with its container, up to a width set by the number of buttons, and stacks the buttons when the container is too narrow for them. The buttons keep the order they're written in: list the primary button last side by side, and first with `@stacked`. Unlike Carbon React's, a fluid set doesn't sort them by kind, so when it stacks the primary button stays at the bottom instead of moving to the top.",
+          "Buttons side by side, flush against each other, or stacked with `@stacked`. With `@fluid`, the set grows with its container, up to a width set by the number of buttons, and stacks the buttons when the container is too narrow for them. Render the buttons with the `Button` it yields. A fluid set sorts them by kind, ghost buttons first and the primary button last, and puts the primary button on top when it stacks them. Other sets keep the order they're written in: list the primary button last side by side, and first with `@stacked`.",
       },
     },
   },
@@ -117,7 +114,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
         {{if args.containerVisible 'button-set-story__frame--visible'}}"
       {{style (widthStyle args.containerWidth)}}
     >
-      <ButtonSet @fluid={{args.fluid}} @stacked={{args.stacked}}>
+      <ButtonSet @fluid={{args.fluid}} @stacked={{args.stacked}} as |Button|>
         {{#each (buttonsFor args.buttons) as |button|}}
           <Button @kind={{button.kind}} {{on "click" args.onClick}}>
             {{button.label}}

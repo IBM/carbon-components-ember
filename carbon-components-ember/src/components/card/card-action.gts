@@ -6,9 +6,17 @@
  */
 
 import type { TOC } from '@ember/component/template-only';
+import type CardActions from './card-actions.gts';
 
 export interface CardActionSignature {
   Element: HTMLDivElement;
+  Args: {
+    /**
+     * @internal Set by the `Actions` that yields it, which moves it into its
+     * overflow menu when it doesn't fit.
+     */
+    actions?: CardActions;
+  };
   Blocks: {
     default: [];
   };
@@ -19,7 +27,11 @@ export interface CardActionSignature {
  * one in a clickable card, which shouldn't hold controls.
  */
 const CardAction: TOC<CardActionSignature> = <template>
-  <div class="cds--card__action" ...attributes>{{yield}}</div>
+  <div
+    class="cds--card__action"
+    ...attributes
+    {{(if @actions @actions.registerAction)}}
+  >{{yield}}</div>
 </template>;
 
 export default CardAction;

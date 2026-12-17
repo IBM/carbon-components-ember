@@ -8,8 +8,12 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { modifier } from 'ember-modifier';
+import ButtonSetButton from './button-set/-button-set-button.gts';
 import { afterRender } from '../utils/after-render.ts';
 import { observeResize } from '../utils/resize-observer.ts';
+
+import type { WithBoundArgs } from '@glint/template';
+import type { ButtonSignature } from './button.gts';
 
 export interface ButtonSetSignature {
   Element: HTMLDivElement;
@@ -23,22 +27,70 @@ export interface ButtonSetSignature {
     stacked?: boolean;
   };
   Blocks: {
-    default: [];
+    /**
+     * Yields a Button. A fluid set sorts the ones it yields by kind, as
+     * Carbon React's does, after anything else in the block.
+     */
+    default: [Button: WithBoundArgs<typeof ButtonSetButton, 'set'>];
   };
 }
 
+// Carbon React's order: ghost buttons first, primary last.
+const ORDER: Partial<Record<string, number>> = {
+  ghost: 1,
+  'danger--ghost': 2,
+  tertiary: 3,
+  danger: 5,
+  primary: 6,
+};
+const order = (kind: ButtonSignature['Args']['kind']) =>
+  ORDER[kind ?? 'primary'] ?? 4;
+
+// Buttons of a kind keep the order they're written in.
+const written = (
+  { marker: a }: ButtonSetButton,
+  { marker: b }: ButtonSetButton,
+) =>
+  a && b && a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING
+    ? -1
+    : 1;
+
 /**
- * Buttons side by side, or stacked. They keep the order they're written in:
- * where Carbon React's fluid set sorts them by kind and moves the primary
- * button to the top when it stacks, ours keeps it where it's written. List
- * the primary button last side by side, and first with `@stacked`.
+ * Buttons side by side, or stacked. A fluid set sorts the buttons it yields
+ * by kind, and puts the primary button first when it stacks them.
  */
 export default class ButtonSet extends Component<ButtonSetSignature> {
   // Whether a fluid set's container queries have stacked its buttons.
   @tracked fluidStacked = false;
+  @tracked fluidInner?: HTMLElement;
+  @tracked buttons: ButtonSetButton[] = [];
+
+  get fluid() {
+    return !!this.args.fluid;
+  }
 
   get isStacked() {
     return this.args.fluid ? this.fluidStacked : !!this.args.stacked;
+  }
+
+  register(button: ButtonSetButton) {
+    this.buttons = [...this.buttons, button];
+  }
+
+  unregister(button: ButtonSetButton) {
+    this.buttons = this.buttons.filter((other) => other !== button);
+  }
+
+  // Reversed when stacked, as Carbon React's.
+  get sortedNodes() {
+    const direction = this.isStacked ? -1 : 1;
+    return this.buttons
+      .toSorted(
+        (a, b) =>
+          (order(a.args.kind) - order(b.args.kind)) * direction ||
+          written(a, b),
+      )
+      .flatMap((button) => (button.node ? [button.node] : []));
   }
 
   watchStacking = modifier((element: HTMLElement) => {
@@ -57,6 +109,34 @@ export default class ButtonSet extends Component<ButtonSetSignature> {
     };
   });
 
+  captureInner = modifier((element: HTMLElement) => {
+    const cancel = afterRender(this, () => (this.fluidInner = element));
+    return () => {
+      cancel();
+      afterRender(this, () => {
+        if (this.fluidInner === element) this.fluidInner = undefined;
+      });
+    };
+  });
+
+  // Moves the buttons into order, and gives focus back to one it took it
+  // from, as React does after a commit.
+  sortButtons = modifier((inner: HTMLElement, [nodes]: [Element[]]) => {
+    const sorted = nodes.filter((node) => node.parentElement === inner);
+    const placed = [...inner.children].filter((node) => sorted.includes(node));
+    if (placed.every((node, i) => node === sorted[i])) return;
+    const root = inner.getRootNode() as Document | ShadowRoot;
+    const focused = root.activeElement;
+    inner.append(...sorted);
+    if (
+      focused instanceof HTMLElement &&
+      focused !== root.activeElement &&
+      inner.contains(focused)
+    ) {
+      focused.focus({ preventScroll: true });
+    }
+  });
+
   <template>
     <div
       class="cds--btn-set
@@ -68,9 +148,11 @@ export default class ButtonSet extends Component<ButtonSetSignature> {
         <div
           class="cds--btn-set__fluid-inner cds--btn-set__fluid-inner--auto-stack"
           {{this.watchStacking}}
-        >{{yield}}</div>
+          {{this.captureInner}}
+          {{this.sortButtons this.sortedNodes}}
+        >{{yield (component ButtonSetButton set=this)}}</div>
       {{else}}
-        {{yield}}
+        {{yield (component ButtonSetButton set=this)}}
       {{/if}}
     </div>
   </template>

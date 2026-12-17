@@ -16,6 +16,8 @@ import Modal from '#src/components/modal.gts';
 import { waitForAnimationFrame } from '../helpers';
 import { tracked } from '@glimmer/tracking';
 
+import type { DatePickerLocale } from '#src/components/date-picker.gts';
+
 // `DatePicker` defaults flatpickr's calendar to append inside its own
 // container (so it can't escape a shadow root - see `appendTo`'s doc
 // comment on the component), but that's still a sibling subtree flatpickr
@@ -271,6 +273,152 @@ module('Integration | Component | DatePicker', (hooks) => {
       arrow('prev')?.getAttribute('aria-label'),
       'Mois précédent',
     );
+  });
+
+  test("single: the calendar's header shows the month as text, as Carbon React does", async function (assert) {
+    const value = tracked(new Date(2024, 0, 10));
+    await render(
+      <template>
+        <DatePicker @datePickerType="single" @value={{value.value}} as |Input|>
+          <Input @labelText="Date" />
+        </DatePicker>
+      </template>,
+    );
+    await openCalendar();
+
+    const header = document.querySelector('.flatpickr-current-month')!;
+    const month = () => header.querySelector('.cur-month')?.textContent;
+    assert.dom('select', header).doesNotExist();
+    assert.deepEqual(
+      [...header.children].map((child) => child.className),
+      ['cur-month', 'numInputWrapper'],
+    );
+    assert.strictEqual(month(), 'January');
+    assert.deepEqual(
+      findAll('.flatpickr-weekday').map((day) => day.textContent?.trim()),
+      ['S', 'M', 'T', 'W', 'Th', 'F', 'S'],
+      'English weekdays, shortened as Carbon React shortens them',
+    );
+
+    await click('.flatpickr-next-month');
+    assert.strictEqual(month(), 'February');
+
+    value.value = new Date(2024, 5, 1);
+    await settled();
+    assert.strictEqual(month(), 'June');
+  });
+
+  test("@locale names the calendar's months and days, and puts the month where the locale does", async function (assert) {
+    const locale = tracked<DatePickerLocale>('fr');
+    const date = new Date(2024, 0, 10);
+    await render(
+      <template>
+        <DatePicker
+          @datePickerType="single"
+          @locale={{locale.value}}
+          @value={{date}}
+          as |Input|
+        >
+          <Input @labelText="Date" />
+        </DatePicker>
+      </template>,
+    );
+
+    const header = () => document.querySelector('.flatpickr-current-month')!;
+    const parts = () => [...header().children].map((child) => child.className);
+    const month = () => header().querySelector('.cur-month')?.textContent;
+    const firstDay = () =>
+      document.querySelector('.flatpickr-weekday')?.textContent?.trim();
+
+    await openCalendar();
+    assert.strictEqual(month(), 'janvier');
+    assert.strictEqual(firstDay(), 'lun');
+    assert.deepEqual(parts(), ['cur-month', 'numInputWrapper']);
+
+    locale.value = 'ja';
+    await settled();
+    await openCalendar();
+    assert.strictEqual(month(), '1月');
+    assert.deepEqual(
+      parts(),
+      ['numInputWrapper', 'cur-month'],
+      'the month follows the year',
+    );
+
+    locale.value = { locale: 'fr', firstDayOfWeek: 0 };
+    await settled();
+    await openCalendar();
+    assert.strictEqual(month(), 'janvier', 'an object extends its locale');
+    assert.strictEqual(firstDay(), 'dim');
+
+    locale.value = 'default';
+    await settled();
+    await openCalendar();
+    assert.strictEqual(firstDay(), 'S', "English's short weekdays");
+
+    locale.value = 'zh_tw';
+    await settled();
+    await openCalendar();
+    assert.strictEqual(month(), '一月', "a key that isn't a language tag");
+    assert.deepEqual(parts(), ['numInputWrapper', 'cur-month']);
+  });
+
+  test('@locale formats the dates in range and simple pickers', async function (assert) {
+    const range = [new Date(2024, 0, 10), new Date(2024, 1, 5)];
+    const day = new Date(2024, 0, 10);
+    await render(
+      <template>
+        <DatePicker
+          @datePickerType="range"
+          @locale="fr"
+          @dateFormat="F j, Y"
+          @value={{range}}
+          as |Input|
+        >
+          <Input @labelText="Start" />
+          <Input @labelText="End" />
+        </DatePicker>
+        <DatePicker
+          @datePickerType="simple"
+          @locale="fr"
+          @dateFormat="F j, Y"
+          @value={{day}}
+          as |Input|
+        >
+          <Input @labelText="Day" />
+        </DatePicker>
+      </template>,
+    );
+
+    assert.deepEqual(
+      findAll('input.cds--date-picker__input').map(
+        (input) => (input as HTMLInputElement).value,
+      ),
+      ['janvier 10, 2024', 'février 5, 2024', 'janvier 10, 2024'],
+    );
+  });
+
+  test("a year past @maxDate moves the header's month with it", async function (assert) {
+    const value = new Date(2024, 5, 15);
+    const max = new Date(2025, 2, 31);
+    await render(
+      <template>
+        <DatePicker
+          @datePickerType="single"
+          @value={{value}}
+          @maxDate={{max}}
+          as |Input|
+        >
+          <Input @labelText="Date" />
+        </DatePicker>
+      </template>,
+    );
+    await openCalendar();
+
+    const year = document.querySelector<HTMLInputElement>('.cur-year')!;
+    year.value = '2025';
+    await triggerEvent(year, 'keyup');
+    assert.dom('.flatpickr-current-month .cur-month').hasText('March');
   });
 
   test("single: without @appendTo, the calendar dropdown defaults into the picker's own container instead of document.body", async function (assert) {

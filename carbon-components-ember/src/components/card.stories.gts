@@ -30,9 +30,8 @@ import type { CardSignature } from './card.gts';
 import '#storybook/styles/card.css';
 
 // Parity gaps with Carbon React's Card stories:
-// - `CardActions` has no overflow menu yet: React collapses the actions into
-//   one menu past half the header's width, so `Default` with `actionCount`
-//   and the ten actions in `WithHeaderActions` all stay in the header.
+// - The header's overflow menu is the classic `OverflowMenu`: React's is the
+//   menu-based one, which comes with the v12 flags (#1363).
 // - `WithVideo`: the first card plays a local sample clip, since React's
 //   YouTube watch URL isn't a video file. The iframe cards load YouTube, so
 //   the story is excluded from the test run and from screenshots.
@@ -77,7 +76,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
     docs: {
       description: {
         component:
-          "A card holds content and actions about one subject. `Card` yields its parts: `Header` (with a `Title`, media in its `<:headerMedia>` block, `Actions` in its `<:actions>` block and an AI label in its `<:decorator>` block), `Media`, `Body` and `Footer`, each action in an `Action`. `Title` takes media beside it in its `<:titleMedia>` block. `@density` picks the `productive` or `expressive` title, `@clickable` (or `@href`) makes the whole card clickable, and `@horizontal` puts the media beside a `Content` holding the header, body and footer. Don't put controls in a clickable card.",
+          "A card holds content and actions about one subject. `Card` yields its parts: `Header` (with a `Title`, media in its `<:headerMedia>` block, `Actions` in its `<:actions>` block and an AI label in its `<:decorator>` block), `Media`, `Body` and `Footer`. Each action goes in an `Action`: the one `Actions` yields in the header, the card's in the footer. Header actions that don't fit move into an overflow menu. `Title` takes media beside it in its `<:titleMedia>` block. `@density` picks the `productive` or `expressive` title, `@clickable` (or `@href`) makes the whole card clickable, and `@horizontal` puts the media beside a `Content` holding the header, body and footer. Don't put controls in a clickable card.",
       },
     },
   },
@@ -153,9 +152,9 @@ export const Default = meta.story({
                   >{{args.title}}</card.Title>
                 </:default>
                 <:actions>
-                  <card.Actions>
+                  <card.Actions as |Action|>
                     {{#each (actionsFor args.actionCount) as |item|}}
-                      <card.Action>
+                      <Action>
                         <Button
                           @kind="ghost"
                           @hasIconOnly={{true}}
@@ -163,7 +162,7 @@ export const Default = meta.story({
                           @renderIcon={{item.icon}}
                           @size="sm"
                         />
-                      </card.Action>
+                      </Action>
                     {{/each}}
                   </card.Actions>
                 </:actions>
@@ -506,8 +505,8 @@ export const WithAILabel = meta.story({
               <card.Title>Smart Recommendations Long title</card.Title>
             </:default>
             <:actions>
-              <card.Actions>
-                <card.Action>
+              <card.Actions as |Action|>
+                <Action>
                   <Button
                     @kind="ghost"
                     @hasIconOnly={{true}}
@@ -517,8 +516,8 @@ export const WithAILabel = meta.story({
                     {{on "click" stopPropagation}}
                     {{on "click" args.onActionClick}}
                   />
-                </card.Action>
-                <card.Action>
+                </Action>
+                <Action>
                   <Button
                     @kind="ghost"
                     @hasIconOnly={{true}}
@@ -528,7 +527,7 @@ export const WithAILabel = meta.story({
                     {{on "click" stopPropagation}}
                     {{on "click" args.onActionClick}}
                   />
-                </card.Action>
+                </Action>
               </card.Actions>
             </:actions>
             <:decorator as |AILabel|>
@@ -590,8 +589,8 @@ export const WithHeaderActions = meta.story({
                 Redesign</card.Title>
             </:default>
             <:actions>
-              <card.Actions>
-                <card.Action>
+              <card.Actions as |Action|>
+                <Action>
                   <Button
                     @kind="ghost"
                     @hasIconOnly={{true}}
@@ -601,8 +600,8 @@ export const WithHeaderActions = meta.story({
                     {{on "click" stopPropagation}}
                     {{on "click" args.onActionClick}}
                   />
-                </card.Action>
-                <card.Action>
+                </Action>
+                <Action>
                   <Button
                     @kind="ghost"
                     @hasIconOnly={{true}}
@@ -612,7 +611,7 @@ export const WithHeaderActions = meta.story({
                     {{on "click" stopPropagation}}
                     {{on "click" args.onActionClick}}
                   />
-                </card.Action>
+                </Action>
               </card.Actions>
             </:actions>
           </card.Header>
@@ -655,9 +654,9 @@ export const WithHeaderActions = meta.story({
               >Project dashboard</card.Title>
             </:default>
             <:actions>
-              <card.Actions>
+              <card.Actions as |Action|>
                 {{#each (actionsFor 8) as |item|}}
-                  <card.Action>
+                  <Action>
                     <Button
                       @kind="ghost"
                       @hasIconOnly={{true}}
@@ -665,9 +664,9 @@ export const WithHeaderActions = meta.story({
                       @renderIcon={{item.icon}}
                       @size="sm"
                     />
-                  </card.Action>
+                  </Action>
                 {{/each}}
-                <card.Action>
+                <Action>
                   <Button
                     @kind="ghost"
                     @hasIconOnly={{true}}
@@ -675,8 +674,8 @@ export const WithHeaderActions = meta.story({
                     @renderIcon={{Notification}}
                     @size="sm"
                   />
-                </card.Action>
-                <card.Action>
+                </Action>
+                <Action>
                   <Button
                     @kind="ghost"
                     @hasIconOnly={{true}}
@@ -684,7 +683,7 @@ export const WithHeaderActions = meta.story({
                     @renderIcon={{Analytics}}
                     @size="sm"
                   />
-                </card.Action>
+                </Action>
               </card.Actions>
             </:actions>
           </card.Header>
@@ -702,10 +701,10 @@ export const WithHeaderActions = meta.story({
               <card.Title>Usage metrics</card.Title>
             </:default>
             <:actions>
-              <card.Actions>
-                <card.Action>
+              <card.Actions as |Action|>
+                <Action>
                   <Button @kind="tertiary" @size="sm">Action</Button>
-                </card.Action>
+                </Action>
               </card.Actions>
             </:actions>
           </card.Header>
@@ -722,16 +721,16 @@ export const WithHeaderActions = meta.story({
               <card.Title>Usage metrics</card.Title>
             </:default>
             <:actions>
-              <card.Actions>
-                <card.Action>
+              <card.Actions as |Action|>
+                <Action>
                   <Button @kind="tertiary" @size="sm">Export</Button>
-                </card.Action>
-                <card.Action>
+                </Action>
+                <Action>
                   <Button @kind="tertiary" @size="sm">Share</Button>
-                </card.Action>
-                <card.Action>
+                </Action>
+                <Action>
                   <Button @kind="tertiary" @size="sm">View report</Button>
-                </card.Action>
+                </Action>
               </card.Actions>
             </:actions>
           </card.Header>
@@ -752,8 +751,8 @@ export const WithHeaderActions = meta.story({
                 in a narrow container</card.Title>
             </:default>
             <:actions>
-              <card.Actions>
-                <card.Action>
+              <card.Actions as |Action|>
+                <Action>
                   <Button
                     @kind="ghost"
                     @hasIconOnly={{true}}
@@ -761,8 +760,8 @@ export const WithHeaderActions = meta.story({
                     @renderIcon={{Edit}}
                     @size="sm"
                   />
-                </card.Action>
-                <card.Action>
+                </Action>
+                <Action>
                   <Button
                     @kind="ghost"
                     @hasIconOnly={{true}}
@@ -770,8 +769,8 @@ export const WithHeaderActions = meta.story({
                     @renderIcon={{Favorite}}
                     @size="sm"
                   />
-                </card.Action>
-                <card.Action>
+                </Action>
+                <Action>
                   <Button
                     @kind="ghost"
                     @hasIconOnly={{true}}
@@ -779,7 +778,7 @@ export const WithHeaderActions = meta.story({
                     @renderIcon={{Share}}
                     @size="sm"
                   />
-                </card.Action>
+                </Action>
               </card.Actions>
             </:actions>
           </card.Header>
@@ -805,8 +804,8 @@ export const WithHeaderMedia = meta.story({
             </:default>
             <:headerMedia><Analytics /></:headerMedia>
             <:actions>
-              <card.Actions>
-                <card.Action>
+              <card.Actions as |Action|>
+                <Action>
                   <Button
                     @kind="ghost"
                     @hasIconOnly={{true}}
@@ -816,8 +815,8 @@ export const WithHeaderMedia = meta.story({
                     {{on "click" stopPropagation}}
                     {{on "click" args.onActionClick}}
                   />
-                </card.Action>
-                <card.Action>
+                </Action>
+                <Action>
                   <Button
                     @kind="ghost"
                     @hasIconOnly={{true}}
@@ -827,7 +826,7 @@ export const WithHeaderMedia = meta.story({
                     {{on "click" stopPropagation}}
                     {{on "click" args.onActionClick}}
                   />
-                </card.Action>
+                </Action>
               </card.Actions>
             </:actions>
           </card.Header>
@@ -1267,8 +1266,8 @@ export const WithTitleMedia = meta.story({
               </card.Title>
             </:default>
             <:actions>
-              <card.Actions>
-                <card.Action>
+              <card.Actions as |Action|>
+                <Action>
                   <Button
                     @kind="ghost"
                     @hasIconOnly={{true}}
@@ -1278,8 +1277,8 @@ export const WithTitleMedia = meta.story({
                     {{on "click" stopPropagation}}
                     {{on "click" args.onActionClick}}
                   />
-                </card.Action>
-                <card.Action>
+                </Action>
+                <Action>
                   <Button
                     @kind="ghost"
                     @hasIconOnly={{true}}
@@ -1289,7 +1288,7 @@ export const WithTitleMedia = meta.story({
                     {{on "click" stopPropagation}}
                     {{on "click" args.onActionClick}}
                   />
-                </card.Action>
+                </Action>
               </card.Actions>
             </:actions>
           </card.Header>
@@ -1330,8 +1329,8 @@ export const WithTitleMedia = meta.story({
                 @label="Succeeded"
               /></:headerMedia>
             <:actions>
-              <card.Actions>
-                <card.Action>
+              <card.Actions as |Action|>
+                <Action>
                   <Button
                     @kind="ghost"
                     @hasIconOnly={{true}}
@@ -1341,8 +1340,8 @@ export const WithTitleMedia = meta.story({
                     {{on "click" stopPropagation}}
                     {{on "click" args.onActionClick}}
                   />
-                </card.Action>
-                <card.Action>
+                </Action>
+                <Action>
                   <Button
                     @kind="ghost"
                     @hasIconOnly={{true}}
@@ -1352,7 +1351,7 @@ export const WithTitleMedia = meta.story({
                     {{on "click" stopPropagation}}
                     {{on "click" args.onActionClick}}
                   />
-                </card.Action>
+                </Action>
               </card.Actions>
             </:actions>
           </card.Header>

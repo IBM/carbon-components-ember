@@ -41,6 +41,26 @@ module('Integration | Component | FluidDatePicker', (hooks) => {
     assert.dom('label').hasText('Date');
   });
 
+  test('@locale reaches the calendar', async function (assert) {
+    const value = new Date(2026, 0, 15);
+    await render(
+      <template>
+        <FluidDatePicker
+          @datePickerType="single"
+          @locale="fr"
+          @value={{value}}
+          as |Input|
+        >
+          <Input @labelText="Date" />
+        </FluidDatePicker>
+      </template>,
+    );
+    await click('input');
+    await waitUntil(() => document.querySelector('.flatpickr-calendar.open'));
+
+    assert.dom('.flatpickr-current-month .cur-month').hasText('janvier');
+  });
+
   test('a simple picker shows the calendar icon, as Carbon React does fluid', async function (assert) {
     await render(
       <template>

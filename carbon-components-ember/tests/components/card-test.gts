@@ -3,15 +3,19 @@ import { setupApplicationTest, setupRenderingTest } from 'ember-qunit';
 import {
   click,
   find,
+  findAll,
   render,
   rerender,
+  settled,
   triggerKeyEvent,
 } from '@ember/test-helpers';
 import { trackedObject } from '@ember/reactive/collections';
+import styleModifier from 'ember-style-modifier';
+import Button from '#src/components/button.gts';
 import Card from '#src/components/card.gts';
 import ErrorIcon from '#src/components/icons/error.ts';
 import Share from '#src/components/icons/share.ts';
-import { setupRoutes, visitWith } from '../helpers';
+import { setupRoutes, visitWith, waitForAnimationFrame } from '../helpers';
 
 module('Integration | Component | Card', function (hooks) {
   setupRenderingTest(hooks);
@@ -29,8 +33,8 @@ module('Integration | Component | Card', function (hooks) {
               </card.Title>
             </:default>
             <:actions>
-              <card.Actions>
-                <card.Action><button type="button">Edit</button></card.Action>
+              <card.Actions as |Action|>
+                <Action><button type="button">Edit</button></Action>
               </card.Actions>
             </:actions>
           </card.Header>
@@ -338,6 +342,204 @@ module('Integration | Component | Card', function (hooks) {
     state.decorated = false;
     await rerender();
     assert.dom('.cds--card').doesNotHaveClass('cds--card--has-ai-label');
+  });
+
+  test("the header's actions that don't fit move into an overflow menu", async function (assert) {
+    const state = trackedObject({ width: '640px', count: 6, disabled: 'Copy' });
+    const clicked: string[] = [];
+    let cardClicks = 0;
+    const clickCard = () => cardClicks++;
+    const record = (label: string) => () => clicked.push(label);
+    const labels = ['Edit', 'Download', 'Settings', 'Delete', 'Share', 'Copy'];
+    const widthStyle = (width: string) => ({ 'inline-size': width });
+    const shown = (count: number) => labels.slice(0, count);
+    const resize = async () => {
+      await rerender();
+      await waitForAnimationFrame();
+      await settled();
+    };
+    await render(
+      <template>
+        <div {{styleModifier (widthStyle state.width)}}>
+          <Card @clickable={{true}} {{on "click" clickCard}} as |card|>
+            <card.Header>
+              <:default><card.Title>Project</card.Title></:default>
+              <:actions>
+                <card.Actions as |Action|>
+                  {{#each (shown state.count) as |label|}}
+                    <Action>
+                      <Button
+                        @kind="ghost"
+                        @hasIconOnly={{true}}
+                        @iconDescription={{label}}
+                        @renderIcon={{Share}}
+                        @size="sm"
+                        disabled={{eq label state.disabled}}
+                        {{on "click" (record label)}}
+                      />
+                    </Action>
+                  {{/each}}
+                </card.Actions>
+              </:actions>
+            </card.Header>
+          </Card>
+        </div>
+      </template>,
+    );
+    await resize();
+    assert.dom('.cds--card__action[data-hidden]').doesNotExist();
+    assert.dom('.cds--card__actions [data-offset]').hasAttribute('data-hidden');
+
+    // The rendering root is scaled to 50%, which getBoundingClientRect sees
+    // and clientWidth doesn't, so the actions measure half as wide as they
+    // are: the card has to be narrower than in an app to overflow.
+    state.width = '150px';
+    await resize();
+    const hidden = findAll('.cds--card__action[data-hidden]');
+    assert.ok(hidden.length > 0, 'some actions are hidden');
+    assert
+      .dom('.cds--card__actions [data-offset]')
+      .doesNotHaveAttribute('data-hidden');
+
+    await click('.cds--card__actions [data-offset] .cds--overflow-menu');
+    const items = findAll('.cds--overflow-menu-options__btn');
+    assert.deepEqual(
+      items.map((item) => item.textContent?.trim()),
+      labels.slice(labels.length - hidden.length),
+      'the hidden actions, named as their buttons are',
+    );
+    assert.dom(items.at(-1)).isDisabled('a disabled action stays disabled');
+
+    cardClicks = 0;
+    await click(items[0]!);
+    assert.deepEqual(
+      clicked,
+      [labels[labels.length - hidden.length]],
+      "the menu item clicks the action's button",
+    );
+    assert.strictEqual(cardClicks, 1, 'the card gets the click once, from it');
+
+    state.disabled = labels[labels.length - hidden.length]!;
+    await settled();
+    await click('.cds--card__actions [data-offset] .cds--overflow-menu');
+    assert
+      .dom('.cds--overflow-menu-options__btn')
+      .isDisabled('the menu reads the actions as it opens');
+    await triggerKeyEvent('.cds--overflow-menu-options', 'keydown', 'Escape');
+
+    state.count = 0;
+    await resize();
+    assert
+      .dom('.cds--card__actions [data-offset]')
+      .hasAttribute('data-hidden', 'true', 'no menu without actions');
+
+    state.count = 2;
+    await resize();
+    assert.dom('.cds--card__action[data-hidden]').doesNotExist();
+    assert.dom('.cds--card__actions [data-offset]').hasAttribute('data-hidden');
+  });
+
+  test('the menu names a header action as Carbon React does, and the actions are measured again when one changes', async function (assert) {
+    const state = trackedObject({ width: '640px', label: 'Edit' });
+    const widthStyle = (width: string) => ({ 'inline-size': width });
+    const naturalSize = () =>
+      parseFloat(
+        (find('.cds--card__actions') as HTMLElement).style.getPropertyValue(
+          '--cds--card--actions-inline-size',
+        ),
+      );
+    const resize = async () => {
+      await rerender();
+      await waitForAnimationFrame();
+      await settled();
+    };
+    await render(
+      <template>
+        <div {{styleModifier (widthStyle state.width)}}>
+          <Card as |card|>
+            <card.Header>
+              <:default><card.Title>Project</card.Title></:default>
+              <:actions>
+                <card.Actions as |Action|>
+                  <Action><button
+                      type="button"
+                    >{{state.label}}</button></Action>
+                  <Action><button type="button"></button></Action>
+                  <Action><button
+                      type="button"
+                      aria-label="Share"
+                    >S</button></Action>
+                </card.Actions>
+              </:actions>
+            </card.Header>
+          </Card>
+        </div>
+      </template>,
+    );
+    await resize();
+    const before = naturalSize();
+
+    state.label = 'Edit the project at some length';
+    await resize();
+    assert.ok(naturalSize() > before, 'a wider action widens the actions');
+
+    state.width = '40px';
+    await resize();
+    await click('.cds--card__actions [data-offset] .cds--overflow-menu');
+    assert.deepEqual(
+      findAll('.cds--overflow-menu-options__btn').map((item) =>
+        item.textContent?.trim(),
+      ),
+      ['Edit the project at some length', 'Action 2', 'Share'],
+    );
+  });
+
+  test('the menu names hidden icon-only actions in a shadow root', async function (assert) {
+    const host = document.createElement('div');
+    document.body.append(host);
+    const root = host.attachShadow({ mode: 'open' });
+    try {
+      // Without Carbon's styles in the shadow root, the actions are blocks
+      // as wide as their container, so neither fits beside the menu.
+      await render(
+        <template>
+          {{#in-element root insertBefore=null}}
+            <Card as |card|>
+              <card.Header>
+                <:default><card.Title>Project</card.Title></:default>
+                <:actions>
+                  <card.Actions as |Action|>
+                    {{#each (array "Edit" "Share") as |label|}}
+                      <Action>
+                        <Button
+                          @kind="ghost"
+                          @hasIconOnly={{true}}
+                          @iconDescription={{label}}
+                          @renderIcon={{Share}}
+                          @size="sm"
+                        />
+                      </Action>
+                    {{/each}}
+                  </card.Actions>
+                </:actions>
+              </card.Header>
+            </Card>
+          {{/in-element}}
+        </template>,
+      );
+      await waitForAnimationFrame();
+      await settled();
+
+      await click(root.querySelector('[data-offset] .cds--overflow-menu')!);
+      assert.deepEqual(
+        [...root.querySelectorAll('.cds--overflow-menu-options__btn')].map(
+          (item) => item.textContent?.trim(),
+        ),
+        ['Edit', 'Share'],
+      );
+    } finally {
+      host.remove();
+    }
   });
 });
 
