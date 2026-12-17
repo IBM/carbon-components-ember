@@ -360,6 +360,7 @@ module('Integration | i18n', function (hooks) {
 
   test("a DatePicker keeps its date and what's typed when the app's locale changes", async function (assert) {
     const locale = tracked<string | undefined>('en-US');
+    const date = new Date(2024, 0, 10);
     this.owner
       .lookup('service:carbon.i18n')
       .configure({ locale: () => locale.value });
@@ -377,6 +378,9 @@ module('Integration | i18n', function (hooks) {
         <DatePicker @value="01/10/2024" as |Input|>
           <Input @id="simple" @labelText="Date" />
         </DatePicker>
+        <DatePicker @dateFormat="F j, Y" @value={{date}} as |Input|>
+          <Input @id="untouched" @labelText="Date" />
+        </DatePicker>
       </template>,
     );
     await fillIn('#simple', '02/20/2024');
@@ -391,6 +395,9 @@ module('Integration | i18n', function (hooks) {
       .hasText('10', 'the date, which the English string no longer parses as');
     assert.dom('#single').hasValue('janvier 10, 2024');
     assert.dom('#simple').hasValue('02/20/2024', "what's typed");
+    assert
+      .dom('#untouched')
+      .hasValue('janvier 10, 2024', 'but reformats what it wrote');
   });
 
   test("a DatePicker locale object extends the app's locale", async function (assert) {

@@ -390,9 +390,9 @@ export default class DatePicker extends Component<DatePickerSignature> {
   // `@value`) most recently set. `attachFlatpickr` deliberately never
   // tracks `@value` itself - see the `syncValue` doc comment.
   currentValue: DatePickerSignature['Args']['value'];
-  // The `simple` inputs seeded from `@value`, which a rebuild (such as for a
-  // new locale) mustn't overwrite with what the user typed since.
-  #seeded = new WeakSet<HTMLInputElement>();
+  // What we last wrote into each `simple` input: a rebuild (such as for a new
+  // locale) reformats it, but never what the user typed since.
+  #written = new WeakMap<HTMLInputElement, string>();
   #syncedValue: unknown = UNSYNCED;
 
   constructor(owner: Owner, args: DatePickerSignature['Args']) {
@@ -544,11 +544,12 @@ export default class DatePicker extends Component<DatePickerSignature> {
         const raw = Array.isArray(this.currentValue)
           ? this.currentValue[0]
           : this.currentValue;
-        if (start && !this.#seeded.has(start)) {
-          this.#seeded.add(start);
+        const written = start && this.#written.get(start);
+        if (start && (written === undefined || written === start.value)) {
           if (raw !== undefined && raw !== null) {
             start.value = formatSimpleValue(raw, dateFormat, locale);
           }
+          this.#written.set(start, start.value);
         }
         return;
       }
@@ -648,9 +649,14 @@ export default class DatePicker extends Component<DatePickerSignature> {
       return () => {
         void this.closeAfterFrame.cancelAll();
         unbindEvents();
-        // The rebuild gets parsed dates: a string `@value` may not parse in a
-        // new locale.
-        this.currentValue = [...instance.selectedDates];
+        // The rebuild gets parsed dates, as a string `@value` may not parse in
+        // a new locale, unless there are none, as for an `@value` the old
+        // `@minDate` ruled out.
+        if (instance.selectedDates.length) {
+          this.currentValue = [...instance.selectedDates];
+        }
+        // The range plugin would add the end input's date to them.
+        if (end) end.value = '';
         instance.destroy();
         this.calendar = null;
       };
@@ -704,6 +710,7 @@ export default class DatePicker extends Component<DatePickerSignature> {
     );
     if (start) {
       start.value = formatSimpleValue(raw, this.dateFormat, this.locale);
+      this.#written.set(start, start.value);
     }
   });
 
