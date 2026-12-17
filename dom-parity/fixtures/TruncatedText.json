@@ -1,7 +1,7 @@
 {
   "component": "TruncatedText",
-  "generatedAt": "2026-12-17T03:38:08.778Z",
-  "carbonReactVersion": "1.122.1",
+  "generatedAt": "2026-12-17T17:07:22.239Z",
+  "carbonReactVersion": "1.123.0",
   "reactVersion": "19.3.1",
   "variants": {
     "default": {

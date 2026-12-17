@@ -1,7 +1,7 @@
 {
   "component": "Dialog",
-  "generatedAt": "2026-12-16T07:46:46.569Z",
-  "carbonReactVersion": "1.122.1",
+  "generatedAt": "2026-12-17T17:07:21.819Z",
+  "carbonReactVersion": "1.123.0",
   "reactVersion": "19.3.1",
   "variants": {
     "closed": {
