@@ -393,7 +393,7 @@ module('Integration | Component | ai-chat/PromptLineAutocomplete', (hooks) => {
   });
 
   // `@` picks the mention, which comes with a space after it.
-  for (const { typed, suggestion, expected, when } of [
+  for (const { typed, suggestion, expected, when, chip = 'alice' } of [
     {
       when: 'for the text after them',
       typed: ['Ask ', '@', 'wid'],
@@ -413,6 +413,20 @@ module('Integration | Component | ai-chat/PromptLineAutocomplete', (hooks) => {
       expected: ['<alice>', ' and ', '<alice>', ' widget'],
     },
     {
+      when: 'after a hard break',
+      typed: ['@', '\n', ' wid'],
+      suggestion: 'widget',
+      expected: ['<alice>', ' ', '<>', ' widget'],
+    },
+    {
+      // Lowercased, `İ` is two characters, so this isn't the chip's text.
+      when: 'whose lowercase changes length',
+      chip: 'İpek',
+      typed: ['@', 'wid'],
+      suggestion: 'i\u0307pek widget',
+      expected: ['<İpek>', ' i\u0307pek widget'],
+    },
+    {
       when: 'that is only their text',
       typed: ['@', 'wid'],
       suggestion: 'alice',
@@ -423,7 +437,7 @@ module('Integration | Component | ai-chat/PromptLineAutocomplete', (hooks) => {
       const { handle: api, onReady } = apiHandle();
       const mentionConfig = {
         trigger: '@',
-        items: [{ id: '1', label: 'Alice', value: 'alice' }],
+        items: [{ id: '1', label: chip, value: chip }],
       };
       const autocompleteConfig = {
         items: () => [{ id: 'w', label: suggestion }],
@@ -453,7 +467,8 @@ module('Integration | Component | ai-chat/PromptLineAutocomplete', (hooks) => {
       await api.value!.ensureEditor();
       const editor = api.value!.getEditor()!;
       for (const text of typed) {
-        editor.commands.insertContent(text);
+        if (text === '\n') editor.commands.setHardBreak();
+        else editor.commands.insertContent(text);
         await settled();
         if (text === '@') await click('.cds-aichat-autocomplete-item');
       }

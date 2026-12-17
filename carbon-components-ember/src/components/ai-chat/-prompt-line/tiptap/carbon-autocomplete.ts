@@ -180,14 +180,16 @@ function afterChips(
       .parent.cut(0, chipEnd - range.from)
       .toJSON() as JSONContent,
   );
-  if (text.toLowerCase().startsWith(before.toLowerCase())) {
+  // Lowercasing can change a string's length, so compare the same length.
+  if (text.slice(0, before.length).toLowerCase() === before.toLowerCase()) {
     return {
       range: { from: chipEnd, to: range.to },
       text: text.slice(before.length),
     };
   }
-  // Keep the space between the chip and the text it replaces.
-  const space = doc.textBetween(chipEnd, range.to).search(/\S|$/);
+  // Keep the space between the chip and the text it replaces. A hard break
+  // takes a position, so it needs a character here.
+  const space = doc.textBetween(chipEnd, range.to, '\n', '\n').search(/\S|$/);
   return { range: { from: chipEnd + space, to: range.to }, text };
 }
 
