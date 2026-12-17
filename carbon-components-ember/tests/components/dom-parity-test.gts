@@ -5953,8 +5953,8 @@ module('DOM parity | Carbon React', function (hooks) {
     test('default', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
-          <FluidForm>
-            <FluidTextInput @id="fluid-form-text-input" @labelText="Name" />
+          <FluidForm as |form|>
+            <form.TextInput @id="fluid-form-text-input" @labelText="Name" />
           </FluidForm>
         </template>,
       );

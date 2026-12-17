@@ -3,25 +3,15 @@ import { expect } from 'storybook/test';
 import preview from '#storybook/preview.ts';
 import { items, itemToString } from '#storybook/fixtures/fluid-list-box.ts';
 import Checkbox from './checkbox.gts';
-import FluidComboBox from './fluid-combo-box.gts';
 import FluidComboBoxSkeleton from './fluid-combo-box-skeleton.gts';
-import FluidDatePicker from './fluid-date-picker.gts';
 import FluidDatePickerSkeleton from './fluid-date-picker-skeleton.gts';
-import FluidDropdown from './fluid-dropdown.gts';
 import FluidDropdownSkeleton from './fluid-dropdown-skeleton.gts';
-import FluidMultiSelect from './fluid-multi-select.gts';
 import FluidMultiSelectSkeleton from './fluid-multi-select-skeleton.gts';
 import FluidForm from './fluid-form.gts';
-import FluidNumberInput from './fluid-number-input.gts';
 import FluidNumberInputSkeleton from './fluid-number-input-skeleton.gts';
-import FluidPasswordInput from './fluid-password-input.gts';
-import FluidSearch from './fluid-search.gts';
 import FluidSearchSkeleton from './fluid-search-skeleton.gts';
-import FluidSelect from './fluid-select.gts';
 import FluidSelectSkeleton from './fluid-select-skeleton.gts';
-import FluidTextArea from './fluid-text-area.gts';
 import FluidTextAreaSkeleton from './fluid-text-area-skeleton.gts';
-import FluidTextInput from './fluid-text-input.gts';
 import FluidTextInputSkeleton from './fluid-text-input-skeleton.gts';
 import FormGroup from './form-group.gts';
 import RadioButtonGroup from './radio-button/radio-button-group.gts';
@@ -40,8 +30,8 @@ type Args = {
 };
 
 // Carbon React parity gaps (Components/Fluid Components/FluidForm):
-// - A plain TextInput, Select, TextArea or NumberInput inside it isn't fluid:
-//   Carbon React's FluidForm makes them fluid through a context.
+// - A plain input inside it isn't fluid, as Ember has no context: use the
+//   ones it yields (form.TextInput).
 // - No `showInModal`, `aiLabel` or `revertActive` controls.
 // - The Visibility group has no helper text: RadioButtonGroup has no
 //   `@helperText` yet.
@@ -55,7 +45,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          "FluidForm is a Form in the fluid style. Fill it with the fluid components, such as `FluidTextInput`, `FluidSelect` and `FluidTextArea`: Carbon React's FluidForm also makes its plain inputs fluid, through a React context Ember has no equivalent of.",
+          "FluidForm is a Form in the fluid style. It yields the inputs Carbon React's FluidForm makes fluid, as their Fluid components: `<FluidForm as |form|>` gives `form.TextInput`, `form.PasswordInput`, `form.TextArea`, `form.NumberInput`, `form.Search`, `form.Select`, `form.Dropdown`, `form.ComboBox`, `form.MultiSelect` (with `@isFilterable` for a FilterableMultiSelect) and `form.DatePicker`. Carbon React makes plain inputs inside it fluid through a context, which Ember has no equivalent of.",
       },
     },
   },
@@ -110,9 +100,9 @@ export const Default = meta.story({
           </Stack>
         </FluidForm>
       {{else}}
-        <FluidForm aria-label="new project setup">
+        <FluidForm aria-label="new project setup" as |form|>
           <Stack @gap={{5}}>
-            <FluidSearch
+            <form.Search
               @id="search-members"
               @labelText="Search members"
               placeholder="e.g. Jane Smith"
@@ -120,7 +110,7 @@ export const Default = meta.story({
             />
             <div class="fluid-form-story__row">
               <div class="fluid-form-story__col">
-                <FluidTextInput
+                <form.TextInput
                   @id="project-name"
                   @labelText="Project name"
                   placeholder="e.g. Carbon Design System"
@@ -133,7 +123,7 @@ export const Default = meta.story({
                 />
               </div>
               <div class="fluid-form-story__col">
-                <FluidTextInput
+                <form.TextInput
                   @id="project-id"
                   @labelText="Project ID"
                   placeholder="e.g. carbon-design-system"
@@ -148,7 +138,7 @@ export const Default = meta.story({
             </div>
             <div class="fluid-form-story__row">
               <div class="fluid-form-story__col">
-                <FluidDropdown
+                <form.Dropdown
                   @id="workspace"
                   @titleText="Workspace"
                   @initialSelectedItem={{workspace}}
@@ -164,7 +154,7 @@ export const Default = meta.story({
                 />
               </div>
               <div class="fluid-form-story__col">
-                <FluidComboBox
+                <form.ComboBox
                   @id="project-lead"
                   @items={{items}}
                   @itemToString={{itemToString}}
@@ -179,7 +169,7 @@ export const Default = meta.story({
                 />
               </div>
             </div>
-            <FluidMultiSelect
+            <form.MultiSelect
               @id="team-members"
               @titleText="Team members"
               @label="Select members"
@@ -195,7 +185,7 @@ export const Default = meta.story({
             />
             <div class="fluid-form-story__row fluid-form-story__row--dates">
               <div class="fluid-form-story__date">
-                <FluidDatePicker
+                <form.DatePicker
                   @datePickerType="range"
                   @readOnly={{args.readOnly}}
                   as |Input|
@@ -222,10 +212,10 @@ export const Default = meta.story({
                     @warn={{args.warn}}
                     @warnText={{args.warnText}}
                   />
-                </FluidDatePicker>
+                </form.DatePicker>
               </div>
               <div class="fluid-form-story__date">
-                <FluidDatePicker
+                <form.DatePicker
                   @datePickerType="simple"
                   @readOnly={{args.readOnly}}
                   as |Input|
@@ -241,12 +231,12 @@ export const Default = meta.story({
                     @warn={{args.warn}}
                     @warnText={{args.warnText}}
                   />
-                </FluidDatePicker>
+                </form.DatePicker>
               </div>
             </div>
             <div class="fluid-form-story__row">
               <div class="fluid-form-story__col">
-                <FluidNumberInput
+                <form.NumberInput
                   @id="budget"
                   @label="Budget"
                   @defaultValue={{10000}}
@@ -261,7 +251,7 @@ export const Default = meta.story({
                 />
               </div>
               <div class="fluid-form-story__col">
-                <FluidSelect
+                <form.Select
                   @id="currency"
                   @labelText="Currency"
                   @disabled={{args.disabled}}
@@ -275,7 +265,7 @@ export const Default = meta.story({
                   <SelectItem @value="usd" @text="USD" />
                   <SelectItem @value="eur" @text="EUR" />
                   <SelectItem @value="gbp" @text="GBP" />
-                </FluidSelect>
+                </form.Select>
               </div>
             </div>
             <RadioButtonGroup
@@ -302,7 +292,7 @@ export const Default = meta.story({
                 @labelText="Public – anyone with the link"
               />
             </RadioButtonGroup>
-            <FluidDropdown
+            <form.Dropdown
               @id="project-type"
               @titleText="Project type"
               @initialSelectedItem={{projectType}}
@@ -316,7 +306,7 @@ export const Default = meta.story({
               @warn={{args.warn}}
               @warnText={{args.warnText}}
             />
-            <FluidMultiSelect
+            <form.MultiSelect
               @id="tags"
               @isFilterable={{true}}
               @titleText="Tags"
@@ -356,7 +346,7 @@ export const Default = meta.story({
                 @disabled={{args.disabled}}
               />
             </FormGroup>
-            <FluidTextArea
+            <form.TextArea
               @id="project-description"
               @labelText="Description"
               placeholder="What is this project about?"
@@ -368,7 +358,7 @@ export const Default = meta.story({
               @warn={{args.warn}}
               @warnText={{args.warnText}}
             />
-            <FluidTextInput
+            <form.TextInput
               @id="repo-url"
               @labelText="Repository URL"
               placeholder="https://github.com/org/repo"
@@ -379,7 +369,7 @@ export const Default = meta.story({
               @warn={{args.warn}}
               @warnText={{args.warnText}}
             />
-            <FluidPasswordInput
+            <form.PasswordInput
               @id="repo-password"
               @labelText="Password"
               @disabled={{args.disabled}}
