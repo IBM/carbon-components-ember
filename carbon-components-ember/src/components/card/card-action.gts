@@ -23,8 +23,9 @@ export interface CardActionSignature {
 }
 
 /**
- * Holds one button in a `Card`'s header `Actions` or its footer. Don't put
- * one in a clickable card, which shouldn't hold controls.
+ * Holds one button in a `Card`'s header `Actions` or its footer. Avoid one
+ * in a clickable card, a button that shouldn't hold controls; where you need
+ * one, stop its click, or the card gets it too.
  */
 const CardAction: TOC<CardActionSignature> = <template>
   <div

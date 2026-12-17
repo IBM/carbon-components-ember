@@ -168,6 +168,49 @@ module('Integration | Component | Card', function (hooks) {
     assert.strictEqual(clicks, 3);
   });
 
+  test('a clickable card leaves the controls inside it their keys', async function (assert) {
+    let cardClicks = 0;
+    const clickCard = () => cardClicks++;
+    await render(
+      <template>
+        <Card
+          @clickable={{true}}
+          aria-label="Project"
+          {{on "click" clickCard}}
+          as |card|
+        >
+          <card.Header>
+            <:default><card.Title>Project</card.Title></:default>
+            <:actions>
+              <card.Actions as |Action|>
+                <Action><button type="button">Edit</button></Action>
+              </card.Actions>
+            </:actions>
+          </card.Header>
+        </Card>
+      </template>,
+    );
+
+    assert.dom('.cds--card__action button').exists();
+    // A button presses itself on a key whose default nothing prevented.
+    const presses = (key: string) => {
+      const event = new KeyboardEvent('keydown', {
+        key,
+        bubbles: true,
+        cancelable: true,
+      });
+      find('.cds--card__action button')?.dispatchEvent(event);
+      return !event.defaultPrevented;
+    };
+    assert.true(presses('Enter'), 'Enter presses the button');
+    assert.true(presses(' '), 'Space presses the button');
+    assert.strictEqual(
+      cardClicks,
+      0,
+      "and the card doesn't click in its place",
+    );
+  });
+
   test('a disabled card is not clickable', async function (assert) {
     let clicks = 0;
     const onClick = () => clicks++;
