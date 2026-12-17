@@ -28,12 +28,12 @@ export default modifier(
       ([name]) => name !== 'class' && !except?.includes(name),
     );
     const previous = entries.map(
-      ([name]) => [name, element.getAttribute(name)] as const,
+      ([name, value]) => [name, element.getAttribute(name), value] as const,
     );
     for (const [name, value] of entries) element.setAttribute(name, value);
     return () => {
-      for (const [name, value] of previous) {
-        if (element.getAttribute(name) !== attributes?.[name]) continue;
+      for (const [name, value, set] of previous) {
+        if (element.getAttribute(name) !== set) continue;
         if (value === null) element.removeAttribute(name);
         else element.setAttribute(name, value);
       }
