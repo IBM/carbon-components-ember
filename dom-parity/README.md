@@ -66,7 +66,10 @@ recorded per component.
    `lib/components.mjs`, describing how to render the `@carbon/react`
    component for that variant. A Carbon for IBM Products component is marked
    `ibmProducts: true` and rendered from `@carbon/ibm-products`, the third
-   argument `createElement` gets; its fixture records that version too.
+   argument `createElement` gets; its fixture records that version too. One
+   that Carbon v12 moves into Carbon React, before Carbon React has it, is
+   also marked `movesToCarbonReact`: its fixture gets the `cds--` prefix and
+   `data-component-name` that v12 gives it.
    A variant with Carbon's feature flags on is wrapped in `withFlags()`;
    its fixture records the flags.
 2. Run `pnpm --filter dom-parity generate` to (re)write its fixture.
@@ -98,10 +101,10 @@ TypeScript types: `@carbon/react`'s and `@carbon/ibm-products`'
 declarations, and the addon's signatures, which it emits with `ember-tsc`
 first (a few seconds).
 
-A component `@carbon/ibm-products` exports under a namespace
-(`preview__PageHeader`) is compared through `ibm-products-types.ts`, which
-re-exports it under its own name, and so is one `@carbon/react` exports only
-that way (`preview__Dialog`) through `react-types.ts`.
+A component `@carbon/react` exports only under a namespace (`preview__Dialog`)
+is compared through `react-types.ts`, which re-exports it under its own name.
+So is one it doesn't export yet but v12 does: its own copy (TruncatedText), or
+Carbon for IBM Products' (FullPageError).
 
 ```sh
 pnpm --filter dom-parity args                     # components that differ
