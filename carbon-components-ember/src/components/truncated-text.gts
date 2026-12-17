@@ -10,11 +10,11 @@ import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
 import { modifier } from 'ember-modifier';
 import style from 'ember-style-modifier';
-import Tooltip from '../tooltip.gts';
-import { observeResize } from '../../utils/resize-observer.ts';
-import { isActivationKey } from '../../utils/keyboard.ts';
+import Tooltip from './tooltip.gts';
+import { observeResize } from '../utils/resize-observer.ts';
+import { isActivationKey } from '../utils/keyboard.ts';
 
-import type { TooltipSignature } from '../tooltip.gts';
+import type { TooltipSignature } from './tooltip.gts';
 
 export interface TruncatedTextSignature {
   Element: HTMLDivElement;
@@ -27,7 +27,7 @@ export interface TruncatedTextSignature {
     collapseLabel?: string;
     /** The expand variant's toggle label while the text is truncated. */
     expandLabel?: string;
-    /** The text's id. Defaults to the block class, `-default-id-` and a unique suffix. */
+    /** The text's id. Defaults to `cds--truncated-text-default-id-` and a unique suffix. */
     id?: string;
     /** The lines to show before truncating. Defaults to 2. */
     lines?: number;
@@ -39,20 +39,16 @@ export interface TruncatedTextSignature {
 }
 
 /**
- * Carbon React's TruncatedText, which its PageHeader uses and it doesn't
- * export yet. Carbon for IBM Products' (`ibm-products/truncated-text.gts`)
- * renders the same with its own classes.
+ * Text cut off after a number of lines, as Carbon React's TruncatedText,
+ * which its PageHeader uses and v12 exports.
  */
 export default class TruncatedText extends Component<TruncatedTextSignature> {
-  blockClass = 'cds--truncated-text';
-  componentName?: string = 'TruncatedText';
-
   @tracked expanded = false;
   @tracked truncated = false;
 
   // Upstream's default id is fixed; one per text keeps two on a page apart.
   get id() {
-    return this.args.id ?? `${this.blockClass}-default-id-${guidFor(this)}`;
+    return this.args.id ?? `cds--truncated-text-default-id-${guidFor(this)}`;
   }
 
   get lines() {
@@ -71,7 +67,7 @@ export default class TruncatedText extends Component<TruncatedTextSignature> {
   }
 
   get textContentClass() {
-    const block = `${this.blockClass}__text-content`;
+    const block = 'cds--truncated-text__text-content';
     return this.expanded ? `${block} ${block}--expanded` : block;
   }
 
@@ -106,9 +102,9 @@ export default class TruncatedText extends Component<TruncatedTextSignature> {
 
   <template>
     <div
-      class={{this.blockClass}}
-      data-component-name={{this.componentName}}
+      class="cds--truncated-text"
       ...attributes
+      data-component-name="TruncatedText"
     >
       {{#if (and this.truncated (not this.isExpand))}}
         <Tooltip
@@ -119,7 +115,7 @@ export default class TruncatedText extends Component<TruncatedTextSignature> {
         >
           <button
             type="button"
-            class="{{this.blockClass}}__tooltip-trigger"
+            class="cds--truncated-text__tooltip-trigger"
             aria-label={{@value}}
             {{trigger}}
           >
@@ -142,7 +138,7 @@ export default class TruncatedText extends Component<TruncatedTextSignature> {
           <span
             aria-controls={{this.id}}
             aria-expanded={{if this.expanded "true" "false"}}
-            class="{{this.blockClass}}__expand-toggle"
+            class="cds--truncated-text__expand-toggle"
             role="button"
             tabindex="0"
             {{on "click" this.toggle}}

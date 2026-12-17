@@ -1,5 +1,2 @@
-// What arg-parity.mjs compares the `ibm-products` barrel with: everything
-// @carbon/ibm-products exports, with `preview__TruncatedText` as
-// `TruncatedText`.
+// What arg-parity.mjs compares the `ibm-products` barrel with.
 export * from '@carbon/ibm-products';
-export { preview__TruncatedText as TruncatedText } from '@carbon/ibm-products';

@@ -20,7 +20,7 @@ import Grid from './grid.gts';
 import OperationalTag from './operational-tag.gts';
 import Tag from './tag.gts';
 import PageHeader from './page-header.gts';
-import TruncatedText from './-private/truncated-text.gts';
+import TruncatedText from './truncated-text.gts';
 
 import type { PageHeaderStoryArgs } from '#storybook/fixtures/page-header.gts';
 import '#storybook/styles/page-header.css';

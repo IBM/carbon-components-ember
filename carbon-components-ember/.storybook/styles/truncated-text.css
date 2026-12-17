@@ -1,5 +1,5 @@
-/* Carbon for IBM Products' story frame: body-01 text, at most 900px wide. */
-.ibm-products-truncated-text-story__viewport {
+/* Carbon's story frame: body-01 text, at most 900px wide. */
+.truncated-text-story__viewport {
   max-inline-size: 900px;
   inline-size: 100%;
   font-size: var(--cds-body-01-font-size);

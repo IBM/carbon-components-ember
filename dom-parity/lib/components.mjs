@@ -582,6 +582,8 @@
 // generate.mjs, so this doesn't end up mixing two separate module
 // instances of the same component family.
 import { LayoutConstraint as CarbonLayoutConstraint } from '@carbon/react/lib/components/Layout/index.js';
+// Carbon React's TruncatedText, which its PageHeader renders and v12 exports.
+import { TruncatedText as CarbonTruncatedText } from '@carbon/react/lib/components/TruncatedText/TruncatedText.js';
 import { createRequire } from 'node:module';
 
 // `@carbon/icons-react` is `@carbon/react`'s dependency, not this package's.
@@ -4512,6 +4514,34 @@ export const COMPONENTS = [
         ),
       ),
     ],
+  },
+  {
+    name: 'TruncatedText',
+    variants: [
+      { name: 'default', props: { value: 'Virtual machine' } },
+      { name: 'lines', props: { value: 'Virtual machine', lines: 3 } },
+      {
+        name: 'expand',
+        props: {
+          value: 'Virtual machine',
+          type: 'expand',
+          expandLabel: 'View more',
+          collapseLabel: 'View less',
+        },
+      },
+      {
+        name: 'id-and-class',
+        props: {
+          value: 'Virtual machine',
+          id: 'example-id',
+          className: 'custom-class',
+        },
+      },
+    ].map((variant) => ({
+      ...variant,
+      createElement: (React) =>
+        React.createElement(CarbonTruncatedText, variant.props),
+    })),
   }, // Carbon for IBM Products (`ibmProducts`), rendered from
   // @carbon/ibm-products.
   {
@@ -4572,29 +4602,5 @@ export const COMPONENTS = [
         description: 'The page you requested has moved or is unavailable.',
       }),
     ),
-  },
-  {
-    name: 'TruncatedText',
-    ibmProducts: true,
-    variants: [
-      ibmProducts('preview__TruncatedText', 'default', {
-        value: 'Virtual machine',
-      }),
-      ibmProducts('preview__TruncatedText', 'lines', {
-        value: 'Virtual machine',
-        lines: 3,
-      }),
-      ibmProducts('preview__TruncatedText', 'expand', {
-        value: 'Virtual machine',
-        type: 'expand',
-        expandLabel: 'View more',
-        collapseLabel: 'View less',
-      }),
-      ibmProducts('preview__TruncatedText', 'id-and-class', {
-        value: 'Virtual machine',
-        id: 'example-id',
-        className: 'custom-class',
-      }),
-    ],
   },
 ];

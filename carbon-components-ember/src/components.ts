@@ -224,6 +224,7 @@ export { default as ToggletipContent } from './components/toggletip/toggletip-co
 export { default as ToggletipLabel } from './components/toggletip/toggletip-label.gts'
 export { default as Tooltip } from './components/tooltip.gts'
 export { default as TreeView } from './components/tree-view.gts'
+export { default as TruncatedText } from './components/truncated-text.gts'
 export { default as Content } from './components/ui-shell/content.gts'
 export { default as HeaderContainer } from './components/ui-shell/header-container.gts'
 export { default as HeaderGlobalAction } from './components/ui-shell/header-global-action.gts'

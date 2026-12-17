@@ -5,5 +5,4 @@ export { default as NoDataEmptyState } from './components/ibm-products/no-data-e
 export { default as NoTagsEmptyState } from './components/ibm-products/no-tags-empty-state.gts'
 export { default as NotFoundEmptyState } from './components/ibm-products/not-found-empty-state.gts'
 export { default as NotificationsEmptyState } from './components/ibm-products/notifications-empty-state.gts'
-export { default as TruncatedText } from './components/ibm-products/truncated-text.gts'
 export { default as UnauthorizedEmptyState } from './components/ibm-products/unauthorized-empty-state.gts'

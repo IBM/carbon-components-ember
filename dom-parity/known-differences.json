@@ -855,12 +855,6 @@
       "reason": "Popover positions floating content (the v12 flags) only while it is open. Carbon React's `useFloating` also writes its initial styles on a closed one, which Carbon's CSS hides either way. As DefinitionTooltip's `style.position` entry."
     }
   ],
-  "TruncatedText": [
-    {
-      "path": "div.attributes.data-carbon-devtools-id",
-      "reason": "Carbon for IBM Products marks its components for its React devtools; nothing else reads it."
-    }
-  ],
   "DefinitionTooltip": [
     {
       "path": "span > span[1] > span[0].style.position",

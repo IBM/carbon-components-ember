@@ -1,21 +1,21 @@
 import preview from '#storybook/preview.ts';
 import TruncatedText from './truncated-text.gts';
-import { PopoverAlignments } from '../popover.gts';
+import { PopoverAlignments } from './popover.gts';
 
 import type { TruncatedTextSignature } from './truncated-text.gts';
-import '#storybook/styles/ibm-products/truncated-text.css';
+import '#storybook/styles/truncated-text.css';
 
-// Mirrors Carbon for IBM Products' TruncatedText stories.
+// Mirrors Carbon React's TruncatedText stories, which v12 publishes.
 
 const meta = preview.type<{ args: TruncatedTextSignature['Args'] }>().meta({
-  title: 'IBM Products/Utilities/TruncatedText',
+  title: 'Utilities/TruncatedText',
   component: TruncatedText,
   parameters: {
     layout: 'centered',
     docs: {
       description: {
         component:
-          "Text cut off after a number of lines, as Carbon for IBM Products' `TruncatedText`. Import it from `carbon-components-ember/ibm-products`. Give it the text as `@value` and the lines to show as `@lines` (2 by default). Once the text is cut off, the `tooltip` type, the default, shows all of it in a tooltip, and the `expand` type adds a toggle labelled `@expandLabel` and `@collapseLabel` that shows all of it in place.",
+          "Text cut off after a number of lines, as Carbon React's `TruncatedText`, which it exports from v12. Import it from `carbon-components-ember/components`. Give it the text as `@value` and the lines to show as `@lines` (2 by default). Once the text is cut off, the `tooltip` type, the default, shows all of it in a tooltip, and the `expand` type adds a toggle labelled `@expandLabel` and `@collapseLabel` that shows all of it in place.",
       },
     },
   },
@@ -35,7 +35,7 @@ const meta = preview.type<{ args: TruncatedTextSignature['Args'] }>().meta({
     type: 'tooltip',
   },
   render: (args: TruncatedTextSignature['Args']) => <template>
-    <div class="ibm-products-truncated-text-story__viewport">
+    <div class="truncated-text-story__viewport">
       <TruncatedText
         @align={{args.align}}
         @autoAlign={{args.autoAlign}}

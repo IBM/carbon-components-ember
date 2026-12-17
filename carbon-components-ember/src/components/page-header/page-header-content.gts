@@ -7,7 +7,7 @@
 
 import { concat, uniqueId } from '@ember/helper';
 import Grid from '../grid.gts';
-import TruncatedText from '../-private/truncated-text.gts';
+import TruncatedText from '../truncated-text.gts';
 import { registerPart, setFlag } from './-page-header-utils.ts';
 
 import type PageHeader from '../page-header.gts';
