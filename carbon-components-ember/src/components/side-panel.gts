@@ -12,6 +12,7 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { registerDestructor } from '@ember/destroyable';
+import { service } from '@ember/service';
 import { waitForPromise } from '@ember/test-waiters';
 import { modifier } from 'ember-modifier';
 import AILabel from './ai-label.gts';
@@ -33,6 +34,7 @@ import type { ActionSetAction } from './-private/action-set.gts';
 import type { ButtonSignature } from './button.gts';
 import type { IconButtonSignature } from './icon-button.gts';
 import type { ElementAttributes } from '../modifiers/set-attributes.ts';
+import type FeatureFlagsService from '../services/feature-flags.ts';
 import type { PopoverAlignment } from './popover.gts';
 import type { WithBoundArgs } from '@glint/template';
 
@@ -206,6 +208,8 @@ function percentOfScreen(width: number) {
  * ```
  */
 export default class SidePanel extends Component<SidePanelSignature> {
+  @service('carbon.feature-flags') declare featureFlags: FeatureFlagsService;
+
   #wide = mediaQuery(this, `(min-width: ${RESIZABLE_MIN_WIDTH + 1}px)`);
 
   #reducedMotion = mediaQuery(this, '(prefers-reduced-motion: reduce)');
@@ -297,8 +301,18 @@ export default class SidePanel extends Component<SidePanelSignature> {
     return !this.doAnimateTitle && !this.animateTitle;
   }
 
+  // As Carbon React's: v12 makes the back and toolbar buttons medium.
   get closeSize(): IconButtonSignature['Args']['size'] {
+    if (this.v12) return 'md';
     return this.args.actions?.length && /l/.test(this.size) ? 'md' : 'sm';
+  }
+
+  get toolbarButtonSize() {
+    return this.v12 ? 'md' : 'sm';
+  }
+
+  get v12() {
+    return this.featureFlags.enabled('enable-v12-release');
   }
 
   // Resizing is for wide screens, as in Carbon React.
@@ -866,7 +880,7 @@ export default class SidePanel extends Component<SidePanelSignature> {
               {{#each this.toolbarButtons as |item|}}
                 <Button
                   @kind={{item.kind}}
-                  @size="sm"
+                  @size={{this.toolbarButtonSize}}
                   @renderIcon={{item.renderIcon}}
                   @iconDescription={{item.button.label}}
                   @hasIconOnly={{item.hasIconOnly}}

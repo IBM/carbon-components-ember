@@ -136,6 +136,40 @@ module('Integration | Component | TextArea', (hooks) => {
     assert.dom('.cds--form-requirement').hasText('Invalid');
   });
 
+  test('a read-only or disabled textarea is neither invalid nor warning', async function (assert) {
+    await render(
+      <template>
+        <div id="read-only">
+          <TextArea
+            @readOnly={{true}}
+            @invalid={{true}}
+            @invalidText="Invalid"
+            @helperText="Helper"
+          />
+        </div>
+        <div id="disabled">
+          <TextArea
+            @disabled={{true}}
+            @warn={{true}}
+            @warnText="Warn"
+            @helperText="Helper"
+          />
+        </div>
+      </template>,
+    );
+
+    for (const id of ['read-only', 'disabled']) {
+      assert
+        .dom(`#${id} textarea`)
+        .doesNotHaveClass('cds--text-area--invalid')
+        .doesNotHaveClass('cds--text-area--warn')
+        .hasAttribute('aria-invalid', 'false');
+      assert.dom(`#${id} .cds--text-area__invalid-icon`).doesNotExist();
+      assert.dom(`#${id} .cds--form-requirement`).doesNotExist();
+      assert.dom(`#${id} .cds--form__helper-text`).hasText('Helper');
+    }
+  });
+
   test('should show the helper text when not invalid or warn', async function (assert) {
     await render(
       <template><TextArea @helperText="Optional field" /></template>,

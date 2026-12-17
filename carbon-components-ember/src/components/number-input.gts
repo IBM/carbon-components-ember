@@ -202,7 +202,7 @@ export default class NumberInput extends Component<NumberInputSignature> {
     const current = value === '' ? NaN : value;
 
     let rawValue: number;
-    if (Number.isNaN(current) || !current) {
+    if (Number.isNaN(current)) {
       if (stepStartValue) {
         rawValue = stepStartValue;
       } else if (

@@ -110,6 +110,25 @@ module('Integration | Component | NumberInput', (hooks) => {
     assert.dom('input').hasValue('7');
   });
 
+  test('steps from 0, and from @stepStartValue only when empty', async function (assert) {
+    await render(
+      <template>
+        <NumberInput
+          @defaultValue={{0}}
+          @stepStartValue={{10}}
+          @allowEmpty={{true}}
+        />
+      </template>,
+    );
+
+    await click('.cds--number__control-btn.up-icon');
+    assert.dom('input').hasValue('1');
+
+    await fillIn('input', '');
+    await click('.cds--number__control-btn.up-icon');
+    assert.dom('input').hasValue('10');
+  });
+
   test('should clamp stepped values to min and max', async function (assert) {
     await render(
       <template>
