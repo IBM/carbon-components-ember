@@ -363,7 +363,8 @@ module('Integration | i18n', function (hooks) {
       .lookup('service:carbon.i18n')
       .configure({ locale: () => 'de-DE' });
     const date = new Date(2024, 0, 10);
-    const sundayFirst = { firstDayOfWeek: 0 };
+    // An unset `locale` too, as a wrapper forwarding its own optional one.
+    const sundayFirst = { locale: undefined, firstDayOfWeek: 0 };
 
     await render(
       <template>

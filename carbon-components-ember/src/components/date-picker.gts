@@ -433,7 +433,7 @@ export default class DatePicker extends Component<DatePickerSignature> {
     const { locale } = this.args;
     const app = flatpickrLocale(this.#appLocale());
     if (typeof locale === 'object') {
-      return locale.locale || !app ? locale : { locale: app, ...locale };
+      return locale.locale || !app ? locale : { ...locale, locale: app };
     }
     return locale ?? app ?? 'en';
   }
