@@ -34,6 +34,7 @@ import type { Instance as FlatpickrInstance } from 'flatpickr/dist/types/instanc
 import type {
   CustomLocale,
   key as LocaleKey,
+  Locale,
 } from 'flatpickr/dist/types/locale';
 
 export type DatePickerType = 'simple' | 'single' | 'range';
@@ -184,10 +185,22 @@ function localeData(locale: DatePickerLocale) {
 // against `dateFormat`. A string is assumed to already be formatted and is
 // passed through as-is. Shared between `attachFlatpickr`'s construction-time
 // seed and `syncValue`'s post-mount re-sync so the two don't drift.
-function formatSimpleValue(raw: DateOption, dateFormat: string): string {
+function formatSimpleValue(
+  raw: DateOption,
+  dateFormat: string,
+  locale: DatePickerLocale,
+): string {
   if (typeof raw === 'string') return raw;
   const parsed = flatpickr.parseDate(raw, dateFormat);
-  return parsed ? flatpickr.formatDate(parsed, dateFormat) : String(raw);
+  // Its formatter takes a locale third, which its types leave out.
+  const format = flatpickr.formatDate as (
+    date: Date,
+    format: string,
+    locale: Partial<Locale>,
+  ) => string;
+  return parsed
+    ? format(parsed, dateFormat, { ...l10n.default, ...localeData(locale) })
+    : String(raw);
 }
 
 // Flatpickr's stock prev/next month arrows are a raw `viewBox='0 0 17 17'`
@@ -484,7 +497,7 @@ export default class DatePicker extends Component<DatePickerSignature> {
           ? this.currentValue[0]
           : this.currentValue;
         if (start && raw !== undefined && raw !== null) {
-          start.value = formatSimpleValue(raw, dateFormat);
+          start.value = formatSimpleValue(raw, dateFormat, locale);
         }
         return;
       }
@@ -615,12 +628,12 @@ export default class DatePicker extends Component<DatePickerSignature> {
         const [startDate, endDate] = this.calendar.selectedDates;
         if (start) {
           start.value = startDate
-            ? flatpickr.formatDate(startDate, this.dateFormat)
+            ? this.calendar.formatDate(startDate, this.dateFormat)
             : '';
         }
         if (end) {
           end.value = endDate
-            ? flatpickr.formatDate(endDate, this.dateFormat)
+            ? this.calendar.formatDate(endDate, this.dateFormat)
             : '';
         }
       }
@@ -632,7 +645,7 @@ export default class DatePicker extends Component<DatePickerSignature> {
       '.cds--date-picker__input',
     );
     if (start) {
-      start.value = formatSimpleValue(raw, this.dateFormat);
+      start.value = formatSimpleValue(raw, this.dateFormat, this.locale);
     }
   });
 

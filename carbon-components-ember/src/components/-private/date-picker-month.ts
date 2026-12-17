@@ -65,6 +65,9 @@ export function monthTextPlugin(locale: string): Plugin {
       },
     ],
     onMonthChange: () => updateCurrentMonth(fp),
+    // A year past @minDate or @maxDate moves the month too, without
+    // onMonthChange.
+    onYearChange: () => updateCurrentMonth(fp),
     onValueUpdate: () => updateCurrentMonth(fp),
     onOpen: () => updateCurrentMonth(fp),
   });

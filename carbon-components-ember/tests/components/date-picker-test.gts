@@ -363,6 +363,64 @@ module('Integration | Component | DatePicker', (hooks) => {
     assert.deepEqual(parts(), ['numInputWrapper', 'cur-month']);
   });
 
+  test('@locale formats the dates in range and simple pickers', async function (assert) {
+    const range = [new Date(2024, 0, 10), new Date(2024, 1, 5)];
+    const day = new Date(2024, 0, 10);
+    await render(
+      <template>
+        <DatePicker
+          @datePickerType="range"
+          @locale="fr"
+          @dateFormat="F j, Y"
+          @value={{range}}
+          as |Input|
+        >
+          <Input @labelText="Start" />
+          <Input @labelText="End" />
+        </DatePicker>
+        <DatePicker
+          @datePickerType="simple"
+          @locale="fr"
+          @dateFormat="F j, Y"
+          @value={{day}}
+          as |Input|
+        >
+          <Input @labelText="Day" />
+        </DatePicker>
+      </template>,
+    );
+
+    assert.deepEqual(
+      findAll('input.cds--date-picker__input').map(
+        (input) => (input as HTMLInputElement).value,
+      ),
+      ['janvier 10, 2024', 'février 5, 2024', 'janvier 10, 2024'],
+    );
+  });
+
+  test("a year past @maxDate moves the header's month with it", async function (assert) {
+    const value = new Date(2024, 5, 15);
+    const max = new Date(2025, 2, 31);
+    await render(
+      <template>
+        <DatePicker
+          @datePickerType="single"
+          @value={{value}}
+          @maxDate={{max}}
+          as |Input|
+        >
+          <Input @labelText="Date" />
+        </DatePicker>
+      </template>,
+    );
+    await openCalendar();
+
+    const year = document.querySelector<HTMLInputElement>('.cur-year')!;
+    year.value = '2025';
+    await triggerEvent(year, 'keyup');
+    assert.dom('.flatpickr-current-month .cur-month').hasText('March');
+  });
+
   test("single: without @appendTo, the calendar dropdown defaults into the picker's own container instead of document.body", async function (assert) {
     await render(
       <template>
