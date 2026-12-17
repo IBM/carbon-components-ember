@@ -1033,7 +1033,7 @@ export const TypeaheadInsert = Typeahead.extend({
     docs: {
       description: {
         story:
-          'With `disableDirectSend: true` on the autocomplete config, picking a suggestion inserts it into the editor (`@onItemSelected`) instead of sending it (`@onItemSend`).',
+          'With `disableDirectSend: true` on the autocomplete config, picking a suggestion inserts it into the editor (`@onItemSelected`) instead of sending it (`@onItemSend`). It replaces the text after the last mention or command chip, so the chips stay.',
       },
     },
   },

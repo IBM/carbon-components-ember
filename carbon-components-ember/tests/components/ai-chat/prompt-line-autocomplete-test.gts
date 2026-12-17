@@ -392,6 +392,91 @@ module('Integration | Component | ai-chat/PromptLineAutocomplete', (hooks) => {
     assert.strictEqual(queries.at(-1), 'alice wid');
   });
 
+  // `@` picks the mention, which comes with a space after it.
+  for (const { typed, suggestion, expected, when } of [
+    {
+      when: 'for the text after them',
+      typed: ['Ask ', '@', 'wid'],
+      suggestion: 'widget',
+      expected: ['Ask ', '<alice>', ' widget'],
+    },
+    {
+      when: 'repeating their text, in any case',
+      typed: ['Ask ', '@', 'wid'],
+      suggestion: 'ask ALICE widget',
+      expected: ['Ask ', '<alice>', ' widget'],
+    },
+    {
+      when: 'after the last of two',
+      typed: ['@', 'and ', '@', 'wid'],
+      suggestion: 'widget',
+      expected: ['<alice>', ' and ', '<alice>', ' widget'],
+    },
+    {
+      when: 'that is only their text',
+      typed: ['@', 'wid'],
+      suggestion: 'alice',
+      expected: ['<alice>'],
+    },
+  ]) {
+    test(`picking a suggestion keeps the chips before it, ${when}`, async function (assert) {
+      const { handle: api, onReady } = apiHandle();
+      const mentionConfig = {
+        trigger: '@',
+        items: [{ id: '1', label: 'Alice', value: 'alice' }],
+      };
+      const autocompleteConfig = {
+        items: () => [{ id: 'w', label: suggestion }],
+        disableDirectSend: true,
+      };
+      const extensions = buildCarbonExtensions({
+        mention: mentionConfig,
+        autocomplete: autocompleteConfig,
+      });
+
+      await render(
+        <template>
+          <div class="cds-aichat-prompt-line-shell">
+            <PromptLine
+              @rich={{true}}
+              @extensions={{extensions}}
+              @onReady={{onReady}}
+            />
+            <PromptLineAutocomplete
+              @promptLine={{api.value}}
+              @mention={{mentionConfig}}
+              @autocomplete={{autocompleteConfig}}
+            />
+          </div>
+        </template>,
+      );
+      await api.value!.ensureEditor();
+      const editor = api.value!.getEditor()!;
+      for (const text of typed) {
+        editor.commands.insertContent(text);
+        await settled();
+        if (text === '@') await click('.cds-aichat-autocomplete-item');
+      }
+      // Tiptap warns, and falls back, on content ProseMirror rejects.
+      const warnings: unknown[] = [];
+      const { warn } = console;
+      console.warn = (...args: unknown[]) => warnings.push(args);
+      try {
+        await click('.cds-aichat-autocomplete-item');
+      } finally {
+        console.warn = warn;
+      }
+      assert.deepEqual(warnings, [], 'no warnings');
+
+      const parts: string[] = [];
+      editor.state.doc.firstChild?.forEach((node) => {
+        const { value = '' } = node.attrs as { value?: string };
+        parts.push(node.isText ? (node.text ?? '') : `<${value}>`);
+      });
+      assert.deepEqual(parts, expected);
+    });
+  }
+
   test('clicking an autocomplete item (default disableDirectSend: false) fires onItemSend and never touches the editor', async function (assert) {
     const { handle: api, onReady } = apiHandle();
     const sent: string[] = [];

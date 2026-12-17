@@ -115,7 +115,12 @@ export interface TriggerSuggestionConfig extends Omit<
   showTriggerInChip?: boolean;
 }
 
-/** Live autocomplete config. Selection inserts plain text (no token chip). */
+/**
+ * Live autocomplete config. Selection inserts plain text (no token chip) over
+ * the text after the last chip before the cursor, so the chips stay. A
+ * suggestion that repeats the chips' text, as the query has it, inserts only
+ * what follows it.
+ */
 export type AutocompleteConfig = BaseSuggestionConfig;
 
 /**
