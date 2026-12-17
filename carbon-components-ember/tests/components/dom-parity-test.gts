@@ -354,9 +354,10 @@ function assertDomParity(
     )[fixture.component] ?? [];
   const unexpected = applyKnownDifferences(differences, known, variant);
 
-  assert.deepEqual(
-    unexpected,
-    [],
+  // As JSON: CI's TAP output prints objects as [object Object].
+  assert.strictEqual(
+    JSON.stringify(unexpected, null, 2),
+    '[]',
     `${fixture.component}/${variant} should render the same tag/classes/attributes/style as ` +
       `@carbon/react@${fixture.carbonReactVersion}, modulo the documented gaps in ` +
       `dom-parity/known-differences.json`,
@@ -11255,7 +11256,25 @@ module('DOM parity | Carbon React', function (hooks) {
     });
   });
 
-  module('PageHeader', function () {
+  module('PageHeader', function (hooks) {
+    // No observer reports anything clipped, as in the fixtures' generator:
+    // here that depends on when its callback lands.
+    let original: typeof IntersectionObserver;
+    hooks.beforeEach(function () {
+      original = window.IntersectionObserver;
+      window.IntersectionObserver = class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+        takeRecords() {
+          return [];
+        }
+      } as unknown as typeof IntersectionObserver;
+    });
+    hooks.afterEach(function () {
+      window.IntersectionObserver = original;
+    });
+
     const noActions: never[] = [];
     const OverflowBreadcrumb: TOC<{
       Element: HTMLLIElement;
