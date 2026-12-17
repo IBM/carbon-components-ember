@@ -142,9 +142,11 @@ export default class Card extends Component<CardSignature> {
     event.stopImmediatePropagation();
   };
 
-  // As Carbon React's: a clickable card clicks on Enter and Space.
+  // A clickable card clicks on Enter and Space, as Carbon React's does, but
+  // leaves the controls inside it their keys (carbon#24510).
   clickOnKey = (event: KeyboardEvent) => {
     if (!this.args.clickable || this.args.disabled) return;
+    if (event.target !== event.currentTarget) return;
     if (event.key !== 'Enter' && event.key !== ' ') return;
     event.preventDefault();
     (event.currentTarget as HTMLElement).click();

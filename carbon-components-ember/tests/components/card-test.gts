@@ -17,6 +17,20 @@ import ErrorIcon from '#src/components/icons/error.ts';
 import Share from '#src/components/icons/share.ts';
 import { setupRoutes, visitWith, waitForAnimationFrame } from '../helpers';
 
+// Whether a keydown on the element keeps its default, with which a button
+// presses itself.
+const keepsDefault = (selector: string, key: string) => {
+  const element = find(selector);
+  if (!element) throw new Error(`Nothing matches ${selector}`);
+  const event = new KeyboardEvent('keydown', {
+    key,
+    bubbles: true,
+    cancelable: true,
+  });
+  element.dispatchEvent(event);
+  return !event.defaultPrevented;
+};
+
 module('Integration | Component | Card', function (hooks) {
   setupRenderingTest(hooks);
 
@@ -166,6 +180,39 @@ module('Integration | Component | Card', function (hooks) {
     await triggerKeyEvent('.cds--card', 'keydown', 'Enter');
     await triggerKeyEvent('.cds--card', 'keydown', ' ');
     assert.strictEqual(clicks, 3);
+  });
+
+  test('a clickable card leaves the controls inside it their keys', async function (assert) {
+    let cardClicks = 0;
+    const clickCard = () => cardClicks++;
+    await render(
+      <template>
+        <Card
+          @clickable={{true}}
+          aria-label="Project"
+          {{on "click" clickCard}}
+          as |card|
+        >
+          <card.Header>
+            <:default><card.Title>Project</card.Title></:default>
+            <:actions>
+              <card.Actions as |Action|>
+                <Action><button type="button">Edit</button></Action>
+              </card.Actions>
+            </:actions>
+          </card.Header>
+        </Card>
+      </template>,
+    );
+
+    const action = '.cds--card__action button';
+    assert.true(keepsDefault(action, 'Enter'), 'Enter presses the button');
+    assert.true(keepsDefault(action, ' '), 'Space presses the button');
+    assert.strictEqual(
+      cardClicks,
+      0,
+      "and the card doesn't click in its place",
+    );
   });
 
   test('a disabled card is not clickable', async function (assert) {
@@ -401,7 +448,16 @@ module('Integration | Component | Card', function (hooks) {
       .dom('.cds--card__actions [data-offset]')
       .doesNotHaveAttribute('data-hidden');
 
-    await click('.cds--card__actions [data-offset] .cds--overflow-menu');
+    const trigger = '.cds--card__actions [data-offset] .cds--overflow-menu';
+    assert.true(keepsDefault(trigger, 'Enter'), 'Enter presses the trigger');
+    assert.true(keepsDefault(trigger, ' '), 'Space presses the trigger');
+    assert.strictEqual(
+      cardClicks,
+      0,
+      "and the card doesn't click in its place",
+    );
+
+    await click(trigger);
     const items = findAll('.cds--overflow-menu-options__btn');
     assert.deepEqual(
       items.map((item) => item.textContent?.trim()),
