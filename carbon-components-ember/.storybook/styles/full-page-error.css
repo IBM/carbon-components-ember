@@ -1,0 +1,4 @@
+/* A page-sized frame, as Carbon's story gives it. */
+.full-page-error-story__viewport {
+  block-size: 100vh;
+}

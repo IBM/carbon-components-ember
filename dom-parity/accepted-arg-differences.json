@@ -397,9 +397,13 @@
   },
   "PageHeaderScrollButton": {
     "missing": {
-      "label": "PageHeaderScrollButton ignores it: the label is `collapseText` or `expandText`.",
       "rel": "A plain attribute, through `...attributes`, as on a native `<a>`.",
       "target": "A plain attribute, through `...attributes`, as on a native `<a>`."
+    }
+  },
+  "PageHeaderTagOverflow": {
+    "extra": {
+      "hiddenTagsLabel": "Carbon React hard-codes the hidden tags list's aria-label as `Hidden tags`; Carbon for IBM Products' `hiddenTagsLabel`, kept here, lets apps translate it."
     }
   },
   "HeaderContainer": {

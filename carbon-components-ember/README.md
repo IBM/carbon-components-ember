@@ -16,7 +16,7 @@ pnpm 12 stops the first install at dependencies' build scripts. Carbon's package
 
 ## Set Up
 
-Load Carbon's styles, then the addon's own, once in your app's entry point:
+Load Carbon's styles (`@carbon/styles` 1.121 or later), then the addon's own, once in your app's entry point:
 
 ```ts
 import '@carbon/styles/css/styles.css';
@@ -77,7 +77,7 @@ import Add from 'carbon-components-ember/components/icons/add';
 </template>
 ```
 
-Icons are components too: import each one from `carbon-components-ember/components/icons/<name>`. They're 16px unless given a `@size`, as in `@carbon/icons-react`. The [Carbon AI Chat](https://github.com/carbon-design-system/carbon-ai-chat) components come from `carbon-components-ember/ai-chat`, under upstream's names (`ChatShell`, `CodeSnippet`), the charts from `carbon-components-ember/charts`, under [`@carbon/charts-react`](https://charts.carbondesignsystem.com/react)'s names (`SimpleBarChart`, `LineChart`, `PieChart`), and [Carbon for IBM Products](https://github.com/carbon-design-system/ibm-products)' components from `carbon-components-ember/ibm-products`, under its names (`EmptyState`, `FullPageError`). Their styles are in `styles.css` too.
+Icons are components too: import each one from `carbon-components-ember/components/icons/<name>`. They're 16px unless given a `@size`, as in `@carbon/icons-react`. The [Carbon AI Chat](https://github.com/carbon-design-system/carbon-ai-chat) components come from `carbon-components-ember/ai-chat`, under upstream's names (`ChatShell`, `CodeSnippet`), the charts from `carbon-components-ember/charts`, under [`@carbon/charts-react`](https://charts.carbondesignsystem.com/react)'s names (`SimpleBarChart`, `LineChart`, `PieChart`), and [Carbon for IBM Products](https://github.com/carbon-design-system/ibm-products)' components from `carbon-components-ember/ibm-products`, under its names (`EmptyState`, `NoDataEmptyState`). Their styles are in `styles.css` too. The ones Carbon v12 moves into Carbon React, such as `PageHeader` and `FullPageError`, come from `carbon-components-ember/components`.
 
 > [!IMPORTANT]
 > **Strict mode only.** Import components, icons and modifiers as above. Loose-mode `.hbs` templates can't resolve them by name: `<Carbon::TextInput>` and `{{component "carbon/text-input"}}` don't work. Write the templates that use them as `.gts` or `.gjs`.

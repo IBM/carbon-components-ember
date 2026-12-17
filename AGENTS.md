@@ -347,13 +347,14 @@ The port target is the Lit-based framework-agnostic widget library `@carbon/ai-c
 
 ## Carbon for IBM Products
 
-Components Carbon for IBM Products (`@carbon/ibm-products`) defines live in `src/components/ibm-products/` and are exported from `carbon-components-ember/ibm-products` under upstream's names.
+Carbon v12 moves most Carbon for IBM Products (`@carbon/ibm-products`) components into `@carbon/react`, and IBM Products goes into maintenance; its [migration page](https://github.com/carbon-design-system/ibm-products/blob/main/packages/ibm-products/.storybook/MigrationToCarbon/MigrationToCarbon.mdx) says which. Don't build what it deprecates.
 
-- Render IBM Products' markup and `c4p--` classes.
-- Each component imports a stylesheet that `@use`s its component's SCSS from `@carbon/ibm-products-styles` (`@use '@carbon/ibm-products-styles/scss/components/EmptyStates';`). The build compiles that into `styles.css`, so apps load nothing new.
-- Their DOM-parity fixtures render `@carbon/ibm-products` (entries marked `ibmProducts: true` in `dom-parity/lib/components.mjs`), and the argument check compares them with its props.
-- A component upstream exports under a namespace (`preview__PageHeader`) keeps its name here (`PageHeader`, `PageHeaderContent`). `dom-parity/ibm-products-types.ts` points the argument check at the namespace, and its fixtures render `IBMProducts.preview__PageHeader`.
-- Story titles are upstream's, prefixed with `IBM Products/`.
+- **A component v12 moves** is Carbon React's: it lives in `src/components/` and the `/components` barrel, with `cds--` classes, `@carbon/styles`' CSS and v12's story title. Until Carbon React has it, its DOM-parity fixtures render IBM Products' with v12's prefix (`movesToCarbonReact` in `dom-parity/lib/components.mjs`), and `dom-parity/react-types.ts` points the argument check at it (FullPageError).
+- **A component that stays in IBM Products** (the EmptyStates) lives in `src/components/ibm-products/` and the `carbon-components-ember/ibm-products` barrel, under upstream's name:
+  - Render IBM Products' markup and `c4p--` classes.
+  - Import a stylesheet that `@use`s its SCSS from `@carbon/ibm-products-styles` (`@use '@carbon/ibm-products-styles/scss/components/EmptyStates';`). The build compiles that into `styles.css`, so apps load nothing new.
+  - Its DOM-parity fixtures render `@carbon/ibm-products` (entries marked `ibmProducts: true`), and the argument check compares it with its props.
+  - Story titles are upstream's, prefixed with `IBM Products/`.
 
 ## Component Implementation Checklist
 
