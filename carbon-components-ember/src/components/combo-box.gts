@@ -139,8 +139,11 @@ export interface ComboBoxSignature<T> {
       size?: ListBoxSize;
       /** Specify if the control should be disabled, or not. */
       disabled?: boolean;
-      /** Returns the text for each message. */
-      translateWithId?: (id: ComboBoxTranslationId) => string;
+      /**
+       * Returns the text for each message, or `undefined` for the app's
+       * translation (`carbon.i18n`), else Carbon's English.
+       */
+      translateWithId?: (id: ComboBoxTranslationId) => string | undefined;
       /**
        * @internal Set by the Fluid wrappers, as Carbon React's `FormContext`:
        * the fluid style, with a divider under the field.

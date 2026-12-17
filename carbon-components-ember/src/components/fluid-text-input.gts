@@ -36,7 +36,11 @@ export interface FluidTextInputSignature {
       showPasswordLabel?: string;
       hidePasswordLabel?: string;
       onTogglePasswordVisibility?: (event: MouseEvent) => void;
-      /** Returns the text for each message: what the counter announces. */
+      /**
+       * Returns the text for each message: what the counter announces, or
+       * `undefined` for the app's translation (`carbon.i18n`), else Carbon's
+       * English.
+       */
       translateWithId?: TextInputSignature['Args']['translateWithId'];
     };
   Blocks: {

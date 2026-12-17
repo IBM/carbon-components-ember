@@ -5,8 +5,9 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import Component from '@glimmer/component';
 import ChevronDown from '../../icons/chevron-down.ts';
-import type { TOC } from '@ember/component/template-only';
+import { translator } from '../../../utils/translator.ts';
 
 /** The messages of a list box's menu icon or trigger, as Carbon React's `ListBoxMenuIconTranslationKey`. */
 export type ListBoxMenuIconTranslationId = 'close.menu' | 'open.menu';
@@ -15,8 +16,11 @@ export interface ListBoxMenuIconSignature {
   Element: HTMLDivElement;
   Args: {
     isOpen?: boolean;
-    /** Returns the text for each message. */
-    translateWithId?: (id: ListBoxMenuIconTranslationId) => string;
+    /**
+     * Returns the text for each message, or `undefined` for the app's
+     * translation (`carbon.i18n`), else Carbon's English.
+     */
+    translateWithId?: (id: ListBoxMenuIconTranslationId) => string | undefined;
   };
 }
 
@@ -25,28 +29,29 @@ const defaultTranslations: Record<ListBoxMenuIconTranslationId, string> = {
   'open.menu': 'Open menu',
 };
 
-const descriptionFor = (
-  isOpen: boolean | undefined,
-  translateWithId: ListBoxMenuIconSignature['Args']['translateWithId'],
-) =>
-  (translateWithId ?? ((id) => defaultTranslations[id]))(
-    isOpen ? 'close.menu' : 'open.menu',
+export default class ListBoxMenuIcon extends Component<ListBoxMenuIconSignature> {
+  t = translator(
+    this,
+    'list-box-menu-icon',
+    () => this.args.translateWithId,
+    defaultTranslations,
   );
 
-const ListBoxMenuIcon: TOC<ListBoxMenuIconSignature> = <template>
-  <div
-    class="cds--list-box__menu-icon
-      {{if @isOpen 'cds--list-box__menu-icon--open'}}"
-    ...attributes
-  >
-    {{#let (descriptionFor @isOpen @translateWithId) as |description|}}
+  get description() {
+    return this.t(this.args.isOpen ? 'close.menu' : 'open.menu');
+  }
+
+  <template>
+    <div
+      class="cds--list-box__menu-icon
+        {{if @isOpen 'cds--list-box__menu-icon--open'}}"
+      ...attributes
+    >
       <ChevronDown
         @size="16"
-        @title={{description}}
-        @ariaLabel={{description}}
+        @title={{this.description}}
+        @ariaLabel={{this.description}}
       />
-    {{/let}}
-  </div>
-</template>;
-
-export default ListBoxMenuIcon;
+    </div>
+  </template>
+}

@@ -11,16 +11,10 @@ import { guidFor } from '@ember/object/internals';
 import { service } from '@ember/service';
 import { rawTimeout, task } from 'ember-concurrency';
 import { modifier } from 'ember-modifier';
-import type Owner from '@ember/owner';
 import WarningFilled from './icons/warning-filled.ts';
 import WarningAltFilled from './icons/warning-alt-filled.ts';
 import AILabel from './ai-label.gts';
 import ListBox from './-private/list-box/list-box.gts';
-import type {
-  ListBoxMenuArgs,
-  ListBoxSize,
-  ListBoxType,
-} from './-private/list-box/list-box.gts';
 import ListBoxCheckbox from './-private/list-box/list-box-checkbox.gts';
 import ListBoxMenu from './-private/list-box/list-box-menu.gts';
 import ListBoxMenuIcon from './-private/list-box/list-box-menu-icon.gts';
@@ -42,8 +36,16 @@ import {
   scrollToHighlighted,
 } from './-private/list-box/menu-modifiers.ts';
 import { afterRender } from '../utils/after-render.ts';
-import type FeatureFlagsService from '../services/feature-flags.ts';
+import { appLocale } from '../utils/translator.ts';
 import { typeaheadIndex } from '../utils/roving-focus.ts';
+
+import type Owner from '@ember/owner';
+import type {
+  ListBoxMenuArgs,
+  ListBoxSize,
+  ListBoxType,
+} from './-private/list-box/list-box.gts';
+import type FeatureFlagsService from '../services/feature-flags.ts';
 import type {
   CompareItems,
   SortItemsOptions,
@@ -132,7 +134,10 @@ export interface MultiSelectSignature<T> {
        * `localeCompare` in `@locale`, with numbers compared by value.
        */
       compareItems?: CompareItems;
-      /** The locale the default `@compareItems` sorts in. Defaults to `en`. */
+      /**
+       * The locale the default `@compareItems` sorts in. Defaults to the
+       * app's (`carbon.i18n`), else `en`.
+       */
       locale?: string;
       /**
        * Read to assistive technology before the number selected. Defaults to
@@ -158,8 +163,11 @@ export interface MultiSelectSignature<T> {
       size?: ListBoxSize;
       /** Specify if the control should be disabled, or not. */
       disabled?: boolean;
-      /** Returns the text for each message. */
-      translateWithId?: (id: MultiSelectTranslationId) => string;
+      /**
+       * Returns the text for each message, or `undefined` for the app's
+       * translation (`carbon.i18n`), else Carbon's English.
+       */
+      translateWithId?: (id: MultiSelectTranslationId) => string | undefined;
       /** `inline` lays the field out next to its label. */
       type?: ListBoxType;
       /**
@@ -203,6 +211,7 @@ export interface MultiSelectSignature<T> {
  */
 export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
   @service('carbon.feature-flags') declare featureFlags: FeatureFlagsService;
+  #appLocale = appLocale(this);
 
   @tracked isOpen: boolean;
   @tracked highlightedIndex = -1;
@@ -300,7 +309,7 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
       selectedItems,
       itemToString: this.itemToString,
       compareItems: this.args.compareItems ?? defaultCompareItems,
-      locale: this.args.locale ?? 'en',
+      locale: this.args.locale ?? this.#appLocale() ?? 'en',
     });
   }
 

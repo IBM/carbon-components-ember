@@ -12,6 +12,7 @@ import CaretLeft from './icons/caret-left.ts';
 import CaretRight from './icons/caret-right.ts';
 import OverflowMenuHorizontal from './icons/overflow-menu-horizontal.ts';
 import { maxWidth, mediaQuery } from '../utils/media-query.ts';
+import { translator } from '../utils/translator.ts';
 
 import type { TOC } from '@ember/component/template-only';
 import type { ButtonSignature } from './button.gts';
@@ -259,9 +260,10 @@ export interface PaginationNavSignature {
     totalItems?: number;
     /**
      * Translates the component's strings: it gets Carbon React's message ids,
-     * and falls back to its English defaults.
+     * and `undefined` falls back to the app's translations (`carbon.i18n`),
+     * else its English defaults.
      */
-    translateWithId?: (id: PaginationNavTranslationId) => string;
+    translateWithId?: (id: PaginationNavTranslationId) => string | undefined;
   };
 }
 
@@ -448,8 +450,12 @@ export default class PaginationNav extends Component<PaginationNavSignature> {
     return `${this.t('carbon.pagination-nav.item')} ${this.currentPage + 1} ${this.t('carbon.pagination-nav.of')} ${this.totalItems}`;
   }
 
-  t: Translate = (id) =>
-    (this.args.translateWithId ?? ((i) => defaultTranslations[i]))(id);
+  t: Translate = translator(
+    this,
+    'pagination-nav',
+    () => this.args.translateWithId,
+    defaultTranslations,
+  );
 
   jumpToItem = (index: number) => {
     if (index >= 0 && index < this.totalItems) {

@@ -10,6 +10,8 @@ import { guidFor } from '@ember/object/internals';
 import { tracked } from '@glimmer/tracking';
 import Search from '../search.gts';
 import { afterRender } from '../../utils/after-render.ts';
+import { translator } from '../../utils/translator.ts';
+
 import type { SearchSignature } from '../search.gts';
 import type { TableToolbarSignature } from './table-toolbar.gts';
 
@@ -75,8 +77,11 @@ export interface TableToolbarSearchSignature {
      * the `TableToolbarContent` that yields it.
      */
     toolbarSize?: TableToolbarSignature['Args']['size'];
-    /** Returns the text for each message. */
-    translateWithId?: (id: TableToolbarSearchTranslationId) => string;
+    /**
+     * Returns the text for each message, or `undefined` for the app's
+     * translation (`carbon.i18n`), else Carbon's English.
+     */
+    translateWithId?: (id: TableToolbarSearchTranslationId) => string | undefined;
     /** The field's value. A new one replaces what was typed. */
     value?: SearchSignature['Args']['value'];
   };
@@ -128,9 +133,12 @@ export default class TableToolbarSearch extends Component<TableToolbarSearchSign
       .join(' ');
   }
 
-  private t(id: TableToolbarSearchTranslationId) {
-    return (this.args.translateWithId ?? ((i) => defaultTranslations[i]))(id);
-  }
+  private t = translator(
+    this,
+    'table-toolbar-search',
+    () => this.args.translateWithId,
+    defaultTranslations,
+  );
 
   get labelText() {
     return this.args.labelText || this.t('carbon.table.toolbar.search.label');

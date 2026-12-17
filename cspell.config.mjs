@@ -23,6 +23,8 @@ export default {
     'carbonv',
     'CSSOM',
     'emberjs',
+    // The ICU message tools ember-intl builds on.
+    'formatjs',
     'pipefail',
     // GitHub's project item ids start with it.
     'PVTI',

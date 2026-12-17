@@ -1,5 +1,4 @@
 import Component from '@glimmer/component';
-import type Owner from '@ember/owner';
 import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
 import { registerDestructor } from '@ember/destroyable';
@@ -8,6 +7,9 @@ import style from 'ember-style-modifier';
 import captureElement from '../modifiers/capture-element.ts';
 import SliderThumb from './slider/-thumb.gts';
 import SliderTextInput from './slider/-text-input.gts';
+import { translator } from '../utils/translator.ts';
+
+import type Owner from '@ember/owner';
 import type {
   FieldValidationArgs,
   FieldHelperArgs,
@@ -56,13 +58,14 @@ export interface SliderSignature {
       step?: number;
       stepMultiplier?: number;
       /**
-       * Returns the text for each message: what it says when it corrects a
-       * value typed in its input.
+       * Returns the text for each message, what it says when it corrects a
+       * value typed in its input, or `undefined` for the app's translation
+       * (`carbon.i18n`), else Carbon's English.
        */
       translateWithId?: (
         id: SliderTranslationId,
         args?: { correctedValue?: string },
-      ) => string;
+      ) => string | undefined;
       value: number;
       valueUpper?: number;
     };
@@ -320,11 +323,17 @@ export default class Slider extends Component<SliderSignature> {
     });
   };
 
+  t = translator<SliderTranslationId, { correctedValue?: string }>(
+    this,
+    'slider',
+    () => this.args.translateWithId,
+    defaultTranslateWithId,
+  );
+
   get correctionMessage() {
-    return (this.args.translateWithId ?? defaultTranslateWithId)(
-      'carbon.slider.auto-correct-announcement',
-      { correctedValue: this.correctedValue ?? '' },
-    );
+    return this.t('carbon.slider.auto-correct-announcement', {
+      correctedValue: this.correctedValue ?? '',
+    });
   }
 
   clearCorrection() {
