@@ -168,7 +168,9 @@ export interface FilterableMultiSelectSignature<T> {
        * Returns the text for each message, or `undefined` for the app's
        * translation (`carbon.i18n`), else Carbon's English.
        */
-      translateWithId?: (id: FilterableMultiSelectTranslationId) => string | undefined;
+      translateWithId?: (
+        id: FilterableMultiSelectTranslationId,
+      ) => string | undefined;
       /** `inline` lays the field out next to its label. */
       type?: ListBoxType;
       /**

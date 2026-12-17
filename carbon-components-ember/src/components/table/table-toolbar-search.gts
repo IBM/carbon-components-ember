@@ -81,7 +81,9 @@ export interface TableToolbarSearchSignature {
      * Returns the text for each message, or `undefined` for the app's
      * translation (`carbon.i18n`), else Carbon's English.
      */
-    translateWithId?: (id: TableToolbarSearchTranslationId) => string | undefined;
+    translateWithId?: (
+      id: TableToolbarSearchTranslationId,
+    ) => string | undefined;
     /** The field's value. A new one replaces what was typed. */
     value?: SearchSignature['Args']['value'];
   };
