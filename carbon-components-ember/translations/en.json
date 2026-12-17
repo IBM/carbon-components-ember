@@ -15,6 +15,10 @@
     "defaultMessage": "Breadcrumb",
     "description": "Names Breadcrumb's navigation landmark."
   },
+  "carbon.card-actions.action": {
+    "defaultMessage": "Action {number}",
+    "description": "A Card's hidden action in its overflow menu, when the action has no name of its own."
+  },
   "carbon.card-actions.overflow-menu-label": {
     "defaultMessage": "More actions",
     "description": "The overflow menu of a Card's actions."
@@ -82,6 +86,10 @@
   "carbon.dismissible-tag.title": {
     "defaultMessage": "Dismiss",
     "description": "DismissibleTag's dismiss button."
+  },
+  "carbon.file-uploader-button.files": {
+    "defaultMessage": "{count} files",
+    "description": "FileUploaderButton's label once more than one file is chosen."
   },
   "carbon.file-uploader-button.label-text": {
     "defaultMessage": "Add file",
@@ -259,6 +267,38 @@
     "defaultMessage": "Show password",
     "description": "PasswordInput's button while the password is hidden."
   },
+  "carbon.progress-bar.done": {
+    "defaultMessage": "Done",
+    "description": "ProgressBar's status for screen readers once it's finished."
+  },
+  "carbon.progress-bar.error": {
+    "defaultMessage": "Error",
+    "description": "ProgressBar's status for screen readers after an error."
+  },
+  "carbon.progress-bar.loading": {
+    "defaultMessage": "Loading",
+    "description": "ProgressBar's status for screen readers while it runs."
+  },
+  "carbon.progress-step.complete": {
+    "defaultMessage": "Complete",
+    "description": "A ProgressStep's state for screen readers, once it's complete."
+  },
+  "carbon.progress-step.current": {
+    "defaultMessage": "Current",
+    "description": "A ProgressStep's state for screen readers while it's the current step."
+  },
+  "carbon.progress-step.incomplete": {
+    "defaultMessage": "Incomplete",
+    "description": "A ProgressStep's state for screen readers before it's reached."
+  },
+  "carbon.progress-step.invalid": {
+    "defaultMessage": "Invalid",
+    "description": "A ProgressStep's state for screen readers when it's invalid."
+  },
+  "carbon.resizer.instructions": {
+    "defaultMessage": "Use arrow keys to resize, hold Shift for larger steps. Double-click to reset.",
+    "description": "Resizer's instructions for screen readers."
+  },
   "carbon.search.close-button-label-text": {
     "defaultMessage": "Clear search input",
     "description": "Search's clear button."
@@ -283,6 +323,10 @@
     "defaultMessage": "Back",
     "description": "SidePanel's back button, on a step after the first."
   },
+  "carbon.side-panel.resizer-label": {
+    "defaultMessage": "side panel is covering {percent}% of screen",
+    "description": "A resizable SidePanel's resize handle, with the share of the screen it covers."
+  },
   "carbon.skip-to-content.children": {
     "defaultMessage": "Skip to main content",
     "description": "SkipToContent's link."
@@ -291,9 +335,29 @@
     "defaultMessage": "The inputted value \"{correctedValue}\" was corrected to the nearest allowed digit.",
     "description": "Announced when a Slider corrects a typed value. correctedValue: the value it set."
   },
+  "carbon.structured-list-row.selection-heading": {
+    "defaultMessage": "Selection",
+    "description": "The heading of a selectable StructuredList's selection column, for screen readers."
+  },
   "carbon.structured-list-wrapper.aria-label": {
     "defaultMessage": "Structured list section",
     "description": "Names a StructuredList."
+  },
+  "carbon.tab-list.scroll-left": {
+    "defaultMessage": "Scroll left",
+    "description": "TabList's overflow button that scrolls the tabs left."
+  },
+  "carbon.tab-list.scroll-right": {
+    "defaultMessage": "Scroll right",
+    "description": "TabList's overflow button that scrolls the tabs right."
+  },
+  "carbon.tab.remove-label": {
+    "defaultMessage": "Press delete to remove {label} tab",
+    "description": "A dismissable tab's close icon, with the tab's label, which is empty unless the tab's content is plain text."
+  },
+  "carbon.tab.remove-title": {
+    "defaultMessage": "Remove {label} tab",
+    "description": "A dismissable tab's close button, with the tab's label, which is empty unless the tab's content is plain text."
   },
   "carbon.table-batch-action.icon-description": {
     "defaultMessage": "Add",

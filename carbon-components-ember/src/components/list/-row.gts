@@ -29,6 +29,8 @@ export default class ListRow<T> extends Component<ListRowSignature<T>> {
       {{yield}}
       {{#if @list.args.selectable}}
         <input
+          {{! The radio should name its row (#1505). }}
+          {{! eslint-disable-next-line ember/template-no-bare-strings }}
           aria-label="none"
           type="radio"
           checked={{eq @list.currentItem @item}}

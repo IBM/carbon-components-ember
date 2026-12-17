@@ -8,12 +8,14 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
-import type { WithBoundArgs } from '@glint/template';
 import StructuredListCell from './structured-list-cell.gts';
 import StructuredListInput from './structured-list-input.gts';
 import RadioButtonChecked from '../icons/radio-button-checked.ts';
 import RadioButton from '../icons/radio-button.ts';
 import closeOnOutsideClick from '../../modifiers/close-on-outside-click.ts';
+import { textDefaults } from '../../utils/translator.ts';
+
+import type { WithBoundArgs } from '@glint/template';
 import type StructuredListWrapper from './structured-list-wrapper.gts';
 
 export interface StructuredListRowSignature {
@@ -46,6 +48,10 @@ export interface StructuredListRowSignature {
  */
 export default class StructuredListRow extends Component<StructuredListRowSignature> {
   @tracked hasFocusWithin = false;
+
+  defaultText = textDefaults(this, 'structured-list-row', {
+    'selection-heading': 'Selection',
+  });
 
   get rowId() {
     return this.args.id ?? `${guidFor(this)}-grid-input`;
@@ -89,7 +95,9 @@ export default class StructuredListRow extends Component<StructuredListRowSignat
         {{#if @selection}}
           {{! Carbon React leaves this heading empty, which axe flags (empty-table-header). }}
           <StructuredListCell @head={{true}}>
-            <span class="cds--visually-hidden">Selection</span>
+            <span class="cds--visually-hidden">
+              {{~this.defaultText "selection-heading"~}}
+            </span>
           </StructuredListCell>
         {{/if}}
         {{yield (component StructuredListInput row=this)}}

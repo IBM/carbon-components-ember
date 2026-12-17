@@ -8,6 +8,7 @@ import {
   findAll,
   render,
   settled,
+  triggerEvent,
   triggerKeyEvent,
   waitUntil,
 } from '@ember/test-helpers';
@@ -43,12 +44,17 @@ import PageHeader from '#src/components/page-header.gts';
 import Pagination from '#src/components/pagination.gts';
 import PaginationNav from '#src/components/pagination-nav.gts';
 import PasswordInput from '#src/components/password-input.gts';
+import ProgressIndicator from '#src/components/progress-indicator.gts';
+import ProgressBar from '#src/components/progress-bar.gts';
+import Resizer from '#src/components/resizer.gts';
 import Search from '#src/components/search.gts';
 import Select from '#src/components/select.gts';
 import SidePanel from '#src/components/side-panel.gts';
 import SideNavFooter from '#src/components/ui-shell/side-nav-footer.gts';
 import SkipToContent from '#src/components/ui-shell/skip-to-content.gts';
 import Slider from '#src/components/slider.gts';
+import StructuredListCell from '#src/components/structured-list/structured-list-cell.gts';
+import StructuredListHead from '#src/components/structured-list/structured-list-head.gts';
 import StructuredListWrapper from '#src/components/structured-list/structured-list-wrapper.gts';
 import Add from '#src/components/icons/add.ts';
 import TableBody from '#src/components/table/table-body.gts';
@@ -62,12 +68,14 @@ import TableToolbarMenu from '#src/components/table/table-toolbar-menu.gts';
 import Tag from '#src/components/tag.gts';
 import TextArea from '#src/components/text-area.gts';
 import TextInput from '#src/components/text-input.gts';
+import Tabs from '#src/components/tabs.gts';
 import Tile from '#src/components/tile.gts';
 import TimePicker from '#src/components/time-picker.gts';
 import Toggle from '#src/components/toggle.gts';
 import Toggletip from '#src/components/toggletip.gts';
+import styleModifier from 'ember-style-modifier';
 import catalog from '../../translations/en.json';
-import { nonce, setupClipboard } from '../helpers';
+import { nonce, setInputFiles, setupClipboard } from '../helpers';
 
 import type { TOC } from '@ember/component/template-only';
 import type { MessageValues } from '#src/services/i18n.ts';
@@ -105,6 +113,7 @@ const BREADCRUMB_ACTIONS = ['one', 'two', 'three'].map((id) => ({
 }));
 const PAGE_SIZES = [10, 20];
 const TAGS = ['a', 'b', 'c', 'd', 'e', 'f'];
+const NARROW = { 'inline-size': '40px' };
 
 module('Integration | i18n', function (hooks) {
   setupRenderingTest(hooks);
@@ -326,7 +335,13 @@ module('Integration | i18n', function (hooks) {
         </Select>
         <SideNavFooter @expanded={{false}} @onToggle={{noop}} />
         <SkipToContent />
-        <StructuredListWrapper />
+        <StructuredListWrapper @selection={{true}} as |StructuredListRow|>
+          <StructuredListHead>
+            <StructuredListRow @head={{true}} @selection={{true}}>
+              <StructuredListCell @head={{true}}>Name</StructuredListCell>
+            </StructuredListRow>
+          </StructuredListHead>
+        </StructuredListWrapper>
         <TableBatchAction @hasIconOnly={{true}} />
         <TableSelectAll @id="all" @name="all" @onSelect={{noop}} />
         <TableToolbarMenu />
@@ -369,8 +384,44 @@ module('Integration | i18n', function (hooks) {
 
     await render(
       <template>
-        <SidePanel @open={{true}} @title="Steps" @currentStep={{1}} />
+        <SidePanel
+          @open={{true}}
+          @title="Steps"
+          @currentStep={{1}}
+          @resizable={{true}}
+        />
+        <div {{styleModifier NARROW}}>
+          <CardActions data-test-hidden-actions as |Action|>
+            {{#each TAGS}}<Action><Add /></Action>{{/each}}
+          </CardActions>
+        </div>
+        <ProgressIndicator @currentIndex={{1}} as |ProgressStep|>
+          <ProgressStep @label="Done" />
+          <ProgressStep @label="Now" />
+          <ProgressStep @label="Next" />
+          <ProgressStep @label="Broken" @invalid={{true}} />
+        </ProgressIndicator>
+        <FileUploaderButton data-test-files />
+        <ProgressBar @label="Upload" @helperText="Uploading" />
+        <ProgressBar @label="Upload" @helperText="Done" @status="finished" />
+        <ProgressBar @label="Upload" @helperText="Failed" @status="error" />
+        <Resizer @orientation="horizontal" />
+        <Tabs @dismissable={{true}} as |TabList TabPanels|>
+          <TabList aria-label="Tabs" as |Tab|>
+            <Tab>One</Tab>
+          </TabList>
+          <TabPanels as |TabPanel|><TabPanel>Content</TabPanel></TabPanels>
+        </Tabs>
       </template>,
+    );
+    const files = find('[data-test-files] ~ input') as HTMLInputElement;
+    setInputFiles(files, [new File(['x'], 'a.pdf'), new File(['y'], 'b.pdf')]);
+    await triggerEvent(files, 'change');
+    await click('[data-test-hidden-actions] [data-offset] .cds--overflow-menu');
+    await waitUntil(() =>
+      find('.cds--tabs__nav-item--close-icon')
+        ?.getAttribute('title')
+        ?.includes('One'),
     );
 
     const messages = catalog as Catalog;
@@ -446,7 +497,7 @@ module('Integration | i18n', function (hooks) {
     assert.strictEqual(label('own', 'down-icon'), 'Verringern');
   });
 
-  test("the text arguments' defaults come from the app, and the arguments still win", async function (assert) {
+  test('the English defaults come from the app, and the arguments still win', async function (assert) {
     const language = tracked('de');
     const german: Record<string, (values?: MessageValues) => string> = {
       'carbon.search.placeholder': () => 'Suchen',
@@ -454,9 +505,15 @@ module('Integration | i18n', function (hooks) {
       'carbon.pagination.backward-text': () => 'Vorherige Seite',
       'carbon.pagination.item-range-text': (values) =>
         `${values?.min}–${values?.max} von ${values?.total} Einträgen`,
+      'carbon.tab.remove-title': (values) => `${values?.label} entfernen`,
+      'carbon.file-uploader-button.files': (values) =>
+        `${values?.count} Dateien`,
+      'carbon.progress-step.current': () => 'Aktuell',
     };
     const ownRange = (min: number, max: number, total: number) =>
       `${min} to ${max} of ${total}`;
+    const ownStep = (id: string) =>
+      id === 'carbon.progress-step.current' ? 'Now' : undefined;
     this.owner.lookup('service:carbon.i18n').configure({
       translate: (id, values) =>
         language.value === 'de' ? german[id]?.(values) : undefined,
@@ -480,8 +537,29 @@ module('Integration | i18n', function (hooks) {
           @itemRangeText={{ownRange}}
           data-test-own-pagination
         />
+        <Tabs @dismissable={{true}} as |TabList TabPanels|>
+          <TabList aria-label="Tabs" as |Tab|><Tab>Eins</Tab></TabList>
+          <TabPanels as |TabPanel|><TabPanel>Inhalt</TabPanel></TabPanels>
+        </Tabs>
+        <FileUploaderButton data-test-files />
+        <ProgressIndicator as |ProgressStep|>
+          <ProgressStep @label="App" />
+        </ProgressIndicator>
+        <ProgressIndicator as |ProgressStep|>
+          <ProgressStep @label="Own" @translateWithId={{ownStep}} />
+          <ProgressStep @label="Later" @translateWithId={{ownStep}} />
+        </ProgressIndicator>
       </template>,
     );
+    const files = find('[data-test-files] ~ input') as HTMLInputElement;
+    setInputFiles(files, [new File(['x'], 'a.pdf'), new File(['y'], 'b.pdf')]);
+    await triggerEvent(files, 'change');
+    const CLOSE = '.cds--tabs__nav-item--close-icon';
+    await waitUntil(() => find(CLOSE)?.getAttribute('title')?.includes('Eins'));
+    const stepText = () =>
+      findAll('.cds--progress-step .cds--assistive-text').map(
+        (element) => element.textContent,
+      );
 
     const toggleText = (which: string) =>
       find(`[data-test-${which}-toggle]`)
@@ -505,6 +583,13 @@ module('Integration | i18n', function (hooks) {
     assert
       .dom(`${OWN} .cds--pagination__button--backward`)
       .hasAria('label', 'Back a page');
+    assert.dom(CLOSE).hasAttribute('title', 'Eins entfernen', 'with its label');
+    assert.dom('[data-test-files]').hasText('2 Dateien');
+    assert.deepEqual(
+      stepText(),
+      ['Aktuell', 'Now', 'Incomplete'],
+      "a ProgressStep's @translateWithId wins where it returns text",
+    );
 
     language.value = 'en';
     await settled();
@@ -516,6 +601,10 @@ module('Integration | i18n', function (hooks) {
     assert
       .dom(`${APP} .cds--pagination__button--backward`)
       .hasAria('label', 'Previous page');
+    assert.dom(CLOSE).hasAttribute('title', 'Remove Eins tab');
+    assert
+      .dom('[data-test-files]')
+      .hasText('2 files', 'the chosen files follow the language');
   });
 
   test("DatePicker, MultiSelect and DataTable default their locale to the app's", async function (assert) {

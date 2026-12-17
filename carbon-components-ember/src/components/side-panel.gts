@@ -239,6 +239,12 @@ export default class SidePanel extends Component<SidePanelSignature> {
     'navigation-back-icon-description': 'Back',
   });
 
+  resizerText = textDefaults<'resizer-label', { percent: number }>(
+    this,
+    'side-panel',
+    (_, { percent }) => `side panel is covering ${percent}% of screen`,
+  );
+
   get closeIconDescription() {
     return (
       this.args.closeIconDescription ||
@@ -361,7 +367,7 @@ export default class SidePanel extends Component<SidePanelSignature> {
   }
 
   get resizerLabel() {
-    return `side panel is covering ${this.percent}% of screen`;
+    return this.resizerText('resizer-label', { percent: this.percent });
   }
 
   get toolbarButtons() {

@@ -10,11 +10,9 @@ import {
 } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
 import FileUploaderButton from '#src/components/file-uploader/file-uploader-button.gts';
-import type { FileUploaderButtonSignature } from '#src/components/file-uploader/file-uploader-button.gts';
+import { setInputFiles } from '../helpers';
 
-function setInputFiles(input: HTMLInputElement, files: File[]) {
-  Object.defineProperty(input, 'files', { value: files, configurable: true });
-}
+import type { FileUploaderButtonSignature } from '#src/components/file-uploader/file-uploader-button.gts';
 
 module('Integration | Component | FileUploaderButton', (hooks) => {
   setupRenderingTest(hooks);

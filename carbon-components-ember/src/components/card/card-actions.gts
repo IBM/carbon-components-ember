@@ -71,6 +71,13 @@ export default class CardActions extends Component<CardActionsSignature> {
   defaultText = textDefaults(this, 'card-actions', {
     'overflow-menu-label': 'More actions',
   });
+
+  // Names a hidden action that has no name of its own.
+  actionText = textDefaults<'action', { number: number }>(
+    this,
+    'card-actions',
+    (_, { number }) => `Action ${number}`,
+  );
   // What the handler last reported, read without tracking.
   #reported: HTMLElement[] = [];
 
@@ -90,7 +97,9 @@ export default class CardActions extends Component<CardActionsSignature> {
         element,
       );
       return {
-        label: nameOf(control ?? element) || `Action ${index + 1}`,
+        label:
+          nameOf(control ?? element) ||
+          this.actionText('action', { number: index + 1 }),
         disabled:
           (control instanceof HTMLButtonElement && control.disabled) ||
           control?.getAttribute('aria-disabled') === 'true',

@@ -58,7 +58,7 @@ export interface FileUploaderButtonSignature {
  */
 export default class FileUploaderButton extends Component<FileUploaderButtonSignature> {
   // The chosen files' label, until `@labelText` changes, as in Carbon React.
-  @tracked chosen?: { files: string; labelText: string | undefined };
+  @tracked chosen?: { count: number; name: string; labelText?: string };
 
   guid = guidFor(this);
   inputElement?: HTMLInputElement;
@@ -67,6 +67,12 @@ export default class FileUploaderButton extends Component<FileUploaderButtonSign
   defaultText = textDefaults(this, 'file-uploader-button', {
     'label-text': 'Add file',
   });
+
+  filesText = textDefaults<'files', { count: number }>(
+    this,
+    'file-uploader-button',
+    (_, { count }) => `${count} files`,
+  );
 
   get inputId() {
     return this.args.id ?? `file-uploader-button-${this.guid}`;
@@ -79,7 +85,8 @@ export default class FileUploaderButton extends Component<FileUploaderButtonSign
       chosen &&
       chosen.labelText === this.args.labelText
     ) {
-      return chosen.files;
+      const { count, name } = chosen;
+      return count > 1 ? this.filesText('files', { count }) : name;
     }
     return this.args.labelText ?? this.defaultText('label-text');
   }
@@ -137,10 +144,8 @@ export default class FileUploaderButton extends Component<FileUploaderButtonSign
     const files = (event.target as HTMLInputElement).files;
     if (files && !this.args.disableLabelChanges) {
       const { labelText } = this.args;
-      if (files.length > 1) {
-        this.chosen = { files: `${files.length} files`, labelText };
-      } else if (files.length === 1) {
-        this.chosen = { files: files[0]!.name, labelText };
+      if (files.length > 0) {
+        this.chosen = { count: files.length, name: files[0]!.name, labelText };
       }
     }
     this.args.onChange?.(event);
