@@ -40,10 +40,11 @@ interface HiddenAction {
 
 // An action's name, from its control as Carbon React reads it from its props.
 function nameOf(element: HTMLElement) {
+  const root = element.getRootNode() as Document | ShadowRoot;
   const labelledBy = element
     .getAttribute('aria-labelledby')
     ?.split(' ')
-    .map((id) => document.getElementById(id)?.textContent ?? '')
+    .map((id) => root.getElementById(id)?.textContent ?? '')
     .join(' ');
   return (
     element.getAttribute('aria-label') ||
@@ -135,11 +136,15 @@ export default class CardActions extends Component<CardActionsSignature> {
       };
       let previousHiddenItems = this.#reported;
       const update = () => {
+        // In the order they're in now, which a keyed {{#each}} can change.
+        const ordered = ([...container.children] as HTMLElement[]).filter(
+          (child) => child !== offset,
+        );
         previousHiddenItems = updateOverflowHandler({
           container,
-          items,
+          items: ordered,
           offset,
-          sizes: items.map((item) => getSize(item, 'width', gap)),
+          sizes: ordered.map((item) => getSize(item, 'width', gap)),
           fixedSizes: [],
           offsetSize: getSize(offset, 'width', gap),
           dimension: 'width',

@@ -489,6 +489,54 @@ module('Integration | Component | Card', function (hooks) {
       ['Edit the project at some length', 'Action 2', 'Share'],
     );
   });
+
+  test('the menu names hidden icon-only actions in a shadow root', async function (assert) {
+    const host = document.createElement('div');
+    document.body.append(host);
+    const root = host.attachShadow({ mode: 'open' });
+    try {
+      // Without Carbon's styles in the shadow root, the actions are blocks
+      // as wide as their container, so neither fits beside the menu.
+      await render(
+        <template>
+          {{#in-element root insertBefore=null}}
+            <Card as |card|>
+              <card.Header>
+                <:default><card.Title>Project</card.Title></:default>
+                <:actions>
+                  <card.Actions as |Action|>
+                    {{#each (array "Edit" "Share") as |label|}}
+                      <Action>
+                        <Button
+                          @kind="ghost"
+                          @hasIconOnly={{true}}
+                          @iconDescription={{label}}
+                          @renderIcon={{Share}}
+                          @size="sm"
+                        />
+                      </Action>
+                    {{/each}}
+                  </card.Actions>
+                </:actions>
+              </card.Header>
+            </Card>
+          {{/in-element}}
+        </template>,
+      );
+      await waitForAnimationFrame();
+      await settled();
+
+      await click(root.querySelector('[data-offset] .cds--overflow-menu')!);
+      assert.deepEqual(
+        [...root.querySelectorAll('.cds--overflow-menu-options__btn')].map(
+          (item) => item.textContent?.trim(),
+        ),
+        ['Edit', 'Share'],
+      );
+    } finally {
+      host.remove();
+    }
+  });
 });
 
 module('Integration | Component | Card > with @route', function (hooks) {
