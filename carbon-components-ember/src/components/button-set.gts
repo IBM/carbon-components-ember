@@ -125,11 +125,12 @@ export default class ButtonSet extends Component<ButtonSetSignature> {
     const sorted = nodes.filter((node) => node.parentElement === inner);
     const placed = [...inner.children].filter((node) => sorted.includes(node));
     if (placed.every((node, i) => node === sorted[i])) return;
-    const focused = document.activeElement;
+    const root = inner.getRootNode() as Document | ShadowRoot;
+    const focused = root.activeElement;
     inner.append(...sorted);
     if (
       focused instanceof HTMLElement &&
-      focused !== document.activeElement &&
+      focused !== root.activeElement &&
       inner.contains(focused)
     ) {
       focused.focus({ preventScroll: true });

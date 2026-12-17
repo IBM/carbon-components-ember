@@ -180,6 +180,41 @@ module('Integration | Component | ButtonSet', function (hooks) {
     assert.dom(last).hasText('Save');
   });
 
+  test('a fluid set in a shadow root gives focus back to the button it moves', async function (assert) {
+    const showHelp = tracked(false);
+    const host = document.createElement('div');
+    document.body.append(host);
+    const root = host.attachShadow({ mode: 'open' });
+    try {
+      await render(
+        <template>
+          {{#in-element root insertBefore=null}}
+            <ButtonSet @fluid={{true}} as |SetButton|>
+              <SetButton class="save">Save</SetButton>
+              {{#if showHelp.value}}
+                <SetButton @kind="ghost">Help</SetButton>
+              {{/if}}
+            </ButtonSet>
+          {{/in-element}}
+        </template>,
+      );
+      const save = root.querySelector<HTMLElement>('.save')!;
+      save.focus();
+
+      showHelp.value = true;
+      await settled();
+      assert.deepEqual(
+        [...root.querySelectorAll('.cds--btn')].map((button) =>
+          button.textContent?.trim(),
+        ),
+        ['Help', 'Save'],
+      );
+      assert.strictEqual(root.activeElement, save);
+    } finally {
+      host.remove();
+    }
+  });
+
   test('a set that is not fluid keeps its buttons in the order they are written', async function (assert) {
     await render(
       <template>

@@ -45,6 +45,12 @@ export default class ButtonSetButton extends Component<ButtonSetButtonSignature>
     });
   }
 
+  // Where a fluid set sorts it. Until the set has it, and on the server, the
+  // button renders where it's written.
+  get inner() {
+    return this.args.set.fluid ? this.args.set.fluidInner : undefined;
+  }
+
   captureNode = modifier((element: Element, [inner]: [Element]) => {
     let node = element;
     while (node.parentElement && node.parentElement !== inner) {
@@ -81,17 +87,15 @@ export default class ButtonSetButton extends Component<ButtonSetButtonSignature>
       )
       as |SetButton|
     ~}}
-      {{~#if @set.fluid~}}
-        {{~#if @set.fluidInner~}}
-          {{~this.marker~}}
-          {{~! One node, so the set can move it. ~}}
-          {{~#in-element @set.fluidInner insertBefore=null~}}
-            <SetButton
-              ...attributes
-              {{this.captureNode @set.fluidInner}}
-            >{{yield}}</SetButton>
-          {{~/in-element~}}
-        {{~/if~}}
+      {{~#if this.inner~}}
+        {{~this.marker~}}
+        {{~! One node, so the set can move it. ~}}
+        {{~#in-element this.inner insertBefore=null~}}
+          <SetButton
+            ...attributes
+            {{this.captureNode this.inner}}
+          >{{yield}}</SetButton>
+        {{~/in-element~}}
       {{~else~}}
         <SetButton ...attributes>{{yield}}</SetButton>
       {{~/if~}}
