@@ -829,12 +829,6 @@
       "reason": "The gradient refers to another with SVG 2's `href` here, which Glint types, where Carbon for IBM Products uses the deprecated `xlink:href` (and declares `xmlns:xlink`)."
     }
   ],
-  "FullPageError": [
-    {
-      "path": "div.attributes.data-carbon-devtools-id",
-      "reason": "Carbon for IBM Products marks its components for its React devtools; nothing else reads it."
-    }
-  ],
   "PageHeader": [
     {
       "path": "div.style.--cds-page-header-header-top",

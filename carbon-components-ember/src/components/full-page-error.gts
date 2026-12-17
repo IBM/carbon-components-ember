@@ -5,10 +5,10 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import Grid from './grid.gts';
+import FullPageErrorIllustration from './-private/full-page-error-illustration.gts';
+
 import type { TOC } from '@ember/component/template-only';
-import Grid from '../grid.gts';
-import FullPageErrorIllustration from './-full-page-error-illustration.gts';
-import './full-page-error.scss';
 
 export interface FullPageErrorSignature {
   Element: HTMLDivElement;
@@ -29,34 +29,39 @@ export interface FullPageErrorSignature {
 
 /**
  * A whole page telling people the page they asked for isn't available, as
- * Carbon for IBM Products' `FullPageError`: usually a wrong URL (`404`) or
+ * Carbon React's, which it exports from v12: usually a wrong URL (`404`) or
  * missing permissions (`403`).
  */
 const FullPageError: TOC<FullPageErrorSignature> = <template>
-  <div class="c4p--full-page-error" ...attributes role="main">
-    <div class="c4p--full-page-error__container">
-      <Grid @mode="css-grid" class="c4p--full-page-error__grid" as |grid|>
+  <div
+    class="cds--full-page-error"
+    ...attributes
+    data-component-name="FullPageError"
+    role="main"
+  >
+    <div class="cds--full-page-error__container">
+      <Grid @mode="css-grid" class="cds--full-page-error__grid" as |grid|>
         <grid.Column
           @sm={{4}}
           @md={{3}}
           @lg={{6}}
-          class="c4p--full-page-error__column"
+          class="cds--full-page-error__column"
         >
-          <h1 class="c4p--full-page-error__title">
-            <span class="c4p--full-page-error__label">
+          <h1 class="cds--full-page-error__title">
+            <span class="cds--full-page-error__label">
               <span aria-hidden="true">↳ </span>
               {{~@label~}}
             </span>
             <span>{{@title}}</span>
           </h1>
-          <p class="c4p--full-page-error__description">{{@description}}</p>
-          <div class="c4p--full-page-error__body">{{yield}}</div>
+          <p class="cds--full-page-error__description">{{@description}}</p>
+          <div class="cds--full-page-error__body">{{yield}}</div>
         </grid.Column>
         <grid.Column @sm={{4}} @md={{5}} @lg={{10}}>
-          <div class="c4p--full-page-error__svg-container">
+          <div class="cds--full-page-error__svg-container">
             <FullPageErrorIllustration
               @kind={{@kind}}
-              class="c4p--full-page-error__svg c4p--full-page-error__{{or
+              class="cds--full-page-error__svg cds--full-page-error__{{or
                   @kind
                   'custom'
                 }}"

@@ -277,7 +277,7 @@ import tableSelectRowFixture from '../../../dom-parity/fixtures/TableSelectRow.j
 import tabsFixture from '../../../dom-parity/fixtures/Tabs.json';
 import tabContentFixture from '../../../dom-parity/fixtures/TabContent.json';
 import EmptyState from '#src/components/ibm-products/empty-state.gts';
-import FullPageError from '#src/components/ibm-products/full-page-error.gts';
+import FullPageError from '#src/components/full-page-error.gts';
 import PageHeader from '#src/components/page-header.gts';
 import TruncatedText from '#src/components/truncated-text.gts';
 import truncatedTextFixture from '../../../dom-parity/fixtures/TruncatedText.json';

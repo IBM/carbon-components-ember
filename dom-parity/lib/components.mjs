@@ -4594,6 +4594,8 @@ export const COMPONENTS = [
   {
     name: 'FullPageError',
     ibmProducts: true,
+    // Carbon v12 moves it into Carbon React, which renders it with `cds--`.
+    movesToCarbonReact: true,
     variants: ['custom', '403', '404'].map((kind) =>
       ibmProducts('FullPageError', kind, {
         kind,

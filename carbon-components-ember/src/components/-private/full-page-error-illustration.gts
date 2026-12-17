@@ -6,7 +6,7 @@
  */
 
 import type { TOC } from '@ember/component/template-only';
-import type { FullPageErrorSignature } from './full-page-error.gts';
+import type { FullPageErrorSignature } from '../full-page-error.gts';
 
 export interface FullPageErrorIllustrationSignature {
   Element: SVGSVGElement;
@@ -15,7 +15,7 @@ export interface FullPageErrorIllustrationSignature {
   };
 }
 
-// Carbon for IBM Products' FullPageError illustrations, from its assets.
+// FullPageError's illustrations, from the assets v12 moves into Carbon React.
 const FullPageErrorIllustration: TOC<FullPageErrorIllustrationSignature> =
   <template>
     {{#if (eq @kind "403")~}}

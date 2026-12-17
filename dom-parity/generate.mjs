@@ -125,6 +125,19 @@ const reactVersion = JSON.parse(
   readFileSync(join(__dirname, 'node_modules/react/package.json'), 'utf8'),
 ).version;
 
+// Carbon v12 moves some Carbon for IBM Products components into Carbon React
+// with the same markup, Carbon's prefix and its `data-component-name` in place
+// of IBM Products' devtools id.
+const asCarbonReact = (node) =>
+  JSON.parse(
+    JSON.stringify(node)
+      .replaceAll(
+        /"data-carbon-devtools-id":"c4p--([^"]+)"/g,
+        '"data-component-name":"$1"',
+      )
+      .replaceAll('c4p--', 'cds--'),
+  );
+
 for (const component of COMPONENTS) {
   const variants = {};
 
@@ -161,10 +174,13 @@ for (const component of COMPONENTS) {
 
     const scope = variant.idScope ? variant.idScope(container) : root;
 
+    const normalized = normalizeElement(root, scope);
     variants[variant.name] = {
       props: variant.props,
       ...(variant.flags && { flags: variant.flags }),
-      dom: normalizeElement(root, scope),
+      dom: component.movesToCarbonReact
+        ? asCarbonReact(normalized)
+        : normalized,
     };
 
     act(() => {
