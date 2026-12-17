@@ -188,8 +188,12 @@ export default class CardActions extends Component<CardActionsSignature> {
   // An action can change while it's hidden.
   refresh = () => this.opened++;
 
-  // A click on the hidden action's control runs the caller's `{{on}}`.
-  activate = (control: HTMLElement | null) => control?.click();
+  // A click on the hidden action's control runs the caller's `{{on}}`, and
+  // the action decides whether it reaches the card, as React's onClick does.
+  activate = (control: HTMLElement | null, event: Event) => {
+    event.stopPropagation();
+    control?.click();
+  };
 
   <template>
     <div

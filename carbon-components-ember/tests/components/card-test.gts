@@ -347,6 +347,8 @@ module('Integration | Component | Card', function (hooks) {
   test("the header's actions that don't fit move into an overflow menu", async function (assert) {
     const state = trackedObject({ width: '640px', count: 6, disabled: 'Copy' });
     const clicked: string[] = [];
+    let cardClicks = 0;
+    const clickCard = () => cardClicks++;
     const record = (label: string) => () => clicked.push(label);
     const labels = ['Edit', 'Download', 'Settings', 'Delete', 'Share', 'Copy'];
     const widthStyle = (width: string) => ({ 'inline-size': width });
@@ -359,7 +361,7 @@ module('Integration | Component | Card', function (hooks) {
     await render(
       <template>
         <div {{styleModifier (widthStyle state.width)}}>
-          <Card as |card|>
+          <Card @clickable={{true}} {{on "click" clickCard}} as |card|>
             <card.Header>
               <:default><card.Title>Project</card.Title></:default>
               <:actions>
@@ -408,12 +410,14 @@ module('Integration | Component | Card', function (hooks) {
     );
     assert.dom(items.at(-1)).isDisabled('a disabled action stays disabled');
 
+    cardClicks = 0;
     await click(items[0]!);
     assert.deepEqual(
       clicked,
       [labels[labels.length - hidden.length]],
       "the menu item clicks the action's button",
     );
+    assert.strictEqual(cardClicks, 1, 'the card gets the click once, from it');
 
     state.disabled = labels[labels.length - hidden.length]!;
     await settled();
