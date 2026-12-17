@@ -17,6 +17,20 @@ import ErrorIcon from '#src/components/icons/error.ts';
 import Share from '#src/components/icons/share.ts';
 import { setupRoutes, visitWith, waitForAnimationFrame } from '../helpers';
 
+// Whether a keydown on the element keeps its default, with which a button
+// presses itself.
+const keepsDefault = (selector: string, key: string) => {
+  const element = find(selector);
+  if (!element) throw new Error(`Nothing matches ${selector}`);
+  const event = new KeyboardEvent('keydown', {
+    key,
+    bubbles: true,
+    cancelable: true,
+  });
+  element.dispatchEvent(event);
+  return !event.defaultPrevented;
+};
+
 module('Integration | Component | Card', function (hooks) {
   setupRenderingTest(hooks);
 
@@ -191,19 +205,9 @@ module('Integration | Component | Card', function (hooks) {
       </template>,
     );
 
-    assert.dom('.cds--card__action button').exists();
-    // A button presses itself on a key whose default nothing prevented.
-    const presses = (key: string) => {
-      const event = new KeyboardEvent('keydown', {
-        key,
-        bubbles: true,
-        cancelable: true,
-      });
-      find('.cds--card__action button')?.dispatchEvent(event);
-      return !event.defaultPrevented;
-    };
-    assert.true(presses('Enter'), 'Enter presses the button');
-    assert.true(presses(' '), 'Space presses the button');
+    const action = '.cds--card__action button';
+    assert.true(keepsDefault(action, 'Enter'), 'Enter presses the button');
+    assert.true(keepsDefault(action, ' '), 'Space presses the button');
     assert.strictEqual(
       cardClicks,
       0,
@@ -444,7 +448,16 @@ module('Integration | Component | Card', function (hooks) {
       .dom('.cds--card__actions [data-offset]')
       .doesNotHaveAttribute('data-hidden');
 
-    await click('.cds--card__actions [data-offset] .cds--overflow-menu');
+    const trigger = '.cds--card__actions [data-offset] .cds--overflow-menu';
+    assert.true(keepsDefault(trigger, 'Enter'), 'Enter presses the trigger');
+    assert.true(keepsDefault(trigger, ' '), 'Space presses the trigger');
+    assert.strictEqual(
+      cardClicks,
+      0,
+      "and the card doesn't click in its place",
+    );
+
+    await click(trigger);
     const items = findAll('.cds--overflow-menu-options__btn');
     assert.deepEqual(
       items.map((item) => item.textContent?.trim()),
