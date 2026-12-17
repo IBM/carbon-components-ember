@@ -107,9 +107,10 @@ export default class TextArea extends Component<TextAreaSignature> {
     return this.args.id ?? `text-area-${this.guid}`;
   }
 
-  // Carbon React's TextArea leaves disabled and read-only out of it.
   get field() {
     return fieldState(this.id, {
+      disabled: this.args.disabled,
+      readOnly: this.args.readOnly,
       invalid: this.args.invalid,
       warn: this.args.warn,
     });
@@ -124,7 +125,7 @@ export default class TextArea extends Component<TextAreaSignature> {
   }
 
   get isReadOnly() {
-    return !!this.args.readOnly && !this.args.disabled;
+    return this.field.readOnly;
   }
 
   // As Carbon React's: the warning, else the helper text and the counter's

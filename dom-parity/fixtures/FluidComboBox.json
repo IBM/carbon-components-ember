@@ -1,7 +1,7 @@
 {
   "component": "FluidComboBox",
-  "generatedAt": "2026-12-15T22:24:47.003Z",
-  "carbonReactVersion": "1.122.1",
+  "generatedAt": "2026-12-17T17:07:21.904Z",
+  "carbonReactVersion": "1.123.0",
   "reactVersion": "19.3.1",
   "variants": {
     "default": {

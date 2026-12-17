@@ -1,7 +1,7 @@
 {
   "component": "TableDecoratorRow",
-  "generatedAt": "2026-12-08T08:18:35.957Z",
-  "carbonReactVersion": "1.122.1",
+  "generatedAt": "2026-12-17T17:07:22.198Z",
+  "carbonReactVersion": "1.123.0",
   "reactVersion": "19.3.1",
   "variants": {
     "ai-label": {
@@ -55,8 +55,8 @@
                     ],
                     "attributes": {
                       "aria-expanded": "false",
-                      "aria-controls": "id-_r_qm_",
-                      "aria-label": "AI Show information",
+                      "aria-controls": "id-_r_1c9_",
+                      "aria-label": "AI AI",
                       "type": "button"
                     },
                     "style": {},

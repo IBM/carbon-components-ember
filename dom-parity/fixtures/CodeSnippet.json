@@ -1,7 +1,7 @@
 {
   "component": "CodeSnippet",
-  "generatedAt": "2026-12-08T08:18:35.489Z",
-  "carbonReactVersion": "1.122.1",
+  "generatedAt": "2026-12-17T17:07:21.543Z",
+  "carbonReactVersion": "1.123.0",
   "reactVersion": "19.3.1",
   "variants": {
     "single": {

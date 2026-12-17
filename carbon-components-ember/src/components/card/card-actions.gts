@@ -203,6 +203,7 @@ export default class CardActions extends Component<CardActionsSignature> {
     >
       {{~yield (component CardAction actions=this)~}}
       <div
+        class="cds--card__actions-overflow"
         data-offset="true"
         data-hidden="true"
         data-floating-menu-container="true"

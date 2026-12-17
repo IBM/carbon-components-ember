@@ -69,6 +69,14 @@ export default class RadioTile extends Component<RadioTileSignature> {
     this.args.onChange?.(this.args.value, this.name, event);
   };
 
+  // As Carbon React's: the radio is hidden, so it brings its tile into view.
+  revealTile = (event: FocusEvent) => {
+    (event.currentTarget as HTMLElement).nextElementSibling?.scrollIntoView({
+      block: 'nearest',
+      inline: 'nearest',
+    });
+  };
+
   <template>
     <div class="cds--radio-tile__wrapper">
       <input
@@ -86,6 +94,7 @@ export default class RadioTile extends Component<RadioTileSignature> {
         aria-describedby={{@aria-describedby}}
         aria-labelledby={{@aria-labelledby}}
         {{on "change" this.handleChange}}
+        {{on "focus" this.revealTile}}
       />
       <label
         ...attributes

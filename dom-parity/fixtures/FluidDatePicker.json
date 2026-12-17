@@ -1,7 +1,7 @@
 {
   "component": "FluidDatePicker",
-  "generatedAt": "2026-12-15T23:14:31.204Z",
-  "carbonReactVersion": "1.122.1",
+  "generatedAt": "2026-12-17T17:07:22.045Z",
+  "carbonReactVersion": "1.123.0",
   "reactVersion": "19.3.1",
   "variants": {
     "simple": {

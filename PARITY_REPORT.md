@@ -1,32 +1,27 @@
 # Carbon React Parity Report
-Generated: 2026-12-16T06:33:58.370Z
+Generated: 2026-12-17T17:13:48.808Z
 Upstream: carbon-design-system/carbon
-Version: v11.122.1 (pinned)
-Commit: a2cee90 (2026-12-03T21:55:33Z)
+Version: v11.123.0 (pinned)
+Commit: 472442b (2026-12-16T15:04:45Z)
 
 ## Summary
-- Total Upstream Components: 111
-- Total Ember Components (in this namespace): 236
-- Parity: 88%
-- Outdated Components: 12
+- Total Upstream Components: 113
+- Total Ember Components (in this namespace): 259
+- Parity: 93%
+- Outdated Components: 10
 - Issue creation for this source: enabled
 
-## Missing in Ember (13)
+## Missing in Ember (8)
 - [ ] ChatButton
 - [ ] Coachmark
-- [ ] ComboButton
 - [ ] ContainedList
 - [ ] ContentSwitcher
 - [ ] ContextMenu
-- [ ] Dialog
 - [ ] ExpandableSearch
 - [ ] Heading
-- [ ] IconButton
-- [ ] OverflowMenuV2
-- [ ] PaginationNav
 - [ ] Tearsheet
 
-## Implemented in Both (98)
+## Implemented in Both (105)
 - [x] AILabel
 - [x] Accordion
 - [x] AspectRatio
@@ -39,6 +34,7 @@ Commit: a2cee90 (2026-12-03T21:55:33Z)
 - [x] CheckboxGroup
 - [x] CodeSnippet
 - [x] ComboBox
+- [x] ComboButton
 - [x] ComposedModal
 - [x] Copy
 - [x] CopyButton
@@ -46,6 +42,7 @@ Commit: a2cee90 (2026-12-03T21:55:33Z)
 - [x] DataTableSkeleton
 - [x] DatePicker
 - [x] DatePickerInput
+- [x] Dialog
 - [x] Dropdown
 - [x] FileUploader
 - [x] FlexGrid
@@ -66,8 +63,10 @@ Commit: a2cee90 (2026-12-03T21:55:33Z)
 - [x] FormGroup
 - [x] FormItem
 - [x] FormLabel
+- [x] FullPageError
 - [x] Grid
 - [x] Icon
+- [x] IconButton
 - [x] IconIndicator
 - [x] InlineCheckbox
 - [x] InlineLoading
@@ -86,7 +85,9 @@ Commit: a2cee90 (2026-12-03T21:55:33Z)
 - [x] OrderedList
 - [x] OverflowMenu
 - [x] OverflowMenuItem
+- [x] PageHeader
 - [x] Pagination
+- [x] PaginationNav
 - [x] PasswordInput
 - [x] Popover
 - [x] Portal
@@ -123,21 +124,20 @@ Commit: a2cee90 (2026-12-03T21:55:33Z)
 - [x] Toggletip
 - [x] Tooltip
 - [x] TreeView
+- [x] TruncatedText
 - [x] UIShell
 - [x] UnorderedList
 
 
-## Outdated Components (12)
+## Outdated Components (10)
 These components exist in Ember but have updates upstream that need to be synced:
 
 - [ ] Button (2 source files)
-- [ ] Card (9 source files)
 - [ ] ComposedModal (1 source files)
 - [ ] CopyButton (1 source files)
 - [ ] DataTable (5 source files)
 - [ ] Modal (1 source files)
 - [ ] MultiSelect (2 source files)
-- [ ] NumberInput (1 source files)
 - [ ] OverflowMenu (1 source files)
 - [ ] Search (1 source files)
 - [ ] Slider (1 source files)
@@ -145,7 +145,7 @@ These components exist in Ember but have updates upstream that need to be synced
 
 
 
-## Ember-Specific (138)
+## Ember-Specific (154)
 - AISkeletonIcon
 - AISkeletonPlaceholder
 - AISkeletonText
@@ -159,10 +159,8 @@ These components exist in Ember but have updates upstream that need to be synced
 - CardBody
 - CardFooter
 - CardHeader
-- CardHeaderMedia
 - CardMedia
 - CardTitle
-- CardTitleMedia
 - CheckboxSkeleton
 - CodeSnippetSkeleton
 - Column
@@ -170,6 +168,13 @@ These components exist in Ember but have updates upstream that need to be synced
 - Content
 - DatePickerSkeleton
 - DefinitionTooltip
+- DialogBody
+- DialogCloseButton
+- DialogControls
+- DialogFooter
+- DialogHeader
+- DialogSubtitle
+- DialogTitle
 - DismissibleTag
 - DropdownSkeleton
 - FileUploaderButton
@@ -215,6 +220,17 @@ These components exist in Ember but have updates upstream that need to be synced
 - NotificationButton
 - NumberInputSkeleton
 - OperationalTag
+- PageHeaderBreadcrumbBar
+- PageHeaderBreadcrumbOverflow
+- PageHeaderBreadcrumbPageActions
+- PageHeaderContent
+- PageHeaderContentPageActions
+- PageHeaderContentText
+- PageHeaderHeroImage
+- PageHeaderScrollButton
+- PageHeaderTabBar
+- PageHeaderTagOverflow
+- PageHeaderTitleBreadcrumb
 - PaginationSkeleton
 - ProgressIndicatorSkeleton
 - RadioButtonSkeleton
@@ -289,14 +305,14 @@ These components exist in Ember but have updates upstream that need to be synced
 
 ## Stories
 
-Matched **381 of 483** Carbon React stories (79%). 21 React pages have no page of ours.
+Matched **403 of 502** Carbon React stories (80%). 17 React pages have no page of ours.
 
 ### Pages missing stories (12)
 
 | Page | Matched | Missing |
 | --- | --- | --- |
 | Components/Accordion | 3/4 | `Controlled` |
-| Components/Button | 9/11 | `Icon Button With Badge`, `Radius` |
+| Components/Button | 10/11 | `Radius` |
 | Components/Dropdown | 7/8 | `Test Invalid Text No Overlap` |
 | Components/Fluid Components/FluidDatePicker | 3/4 | `Skeleton` |
 | Components/Layer | 3/4 | `Use Layer` |
@@ -308,28 +324,24 @@ Matched **381 of 483** Carbon React stories (79%). 21 React pages have no page o
 | Preview/preview__Card | 16/17 | `With Densities` |
 | Preview/preview_Text | 3/4 | `Usage Examples` |
 
-### React pages with no page of ours (21)
+### React pages with no page of ours (17)
 
 - Components/ClassPrefix (1)
-- Components/ComboButton (4)
 - Components/ContainedList (11)
 - Components/ContentSwitcher (6)
 - Components/ErrorBoundary (2)
 - Components/Heading (2)
-- Components/IconButton (2)
 - Components/IdPrefix (1)
 - Components/Onboarding/Coachmark (2)
-- Components/PageHeader (9)
-- Components/PaginationNav (1)
 - Components/Tearsheet (10)
 - Elements/IBM Plex (8)
 - Elements/Icons (2)
-- Examples/EmptyState (3)
+- Examples/EmptyState (10)
 - Helpers/HideAtBreakpoint (1)
 - Preview/preview__ChatButton (2)
 - Preview/preview__DatePicker (9)
-- Preview/preview__Dialog (5)
 - Preview/preview__OverflowMenuV2 (1)
+- Preview/preview__SidePanel (12)
 - Utilities/OverflowHandler (1)
 
 ### Not tracked
@@ -342,7 +354,7 @@ Matched **381 of 483** Carbon React stories (79%). 21 React pages have no page o
 ---
 
 # Carbon AI Chat Parity Report
-Generated: 2026-12-16T06:33:59.675Z
+Generated: 2026-12-17T17:13:50.381Z
 Upstream: carbon-design-system/carbon-ai-chat
 Version: @carbon/ai-chat-components@1.16.0 (pinned)
 Commit: 7e494b9 (2026-12-07T20:37:37Z)
@@ -405,14 +417,4 @@ These components exist in Ember but have updates upstream that need to be synced
 
 
 
-
-## New Components Since Last Check (8)
-- conversational-search
-- inline-error
-- message-byline
-- message-item-shell
-- messages-shell
-- system-message
-- user-avatar
-- user-message-content
 

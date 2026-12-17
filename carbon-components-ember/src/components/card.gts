@@ -7,10 +7,7 @@
 
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import type { WithBoundArgs } from '@glint/template';
-import type { IconComponent } from './icon.gts';
 import RouterLink from './-private/router-link.gts';
-import type { RouteArgs } from './-private/router-link.gts';
 import ArrowRight from './icons/arrow-right.ts';
 import ErrorIcon from './icons/error.ts';
 import CardAction from './card/card-action.gts';
@@ -19,10 +16,14 @@ import CardBody from './card/card-body.gts';
 import CardContent from './card/-card-content.gts';
 import CardFooter from './card/card-footer.gts';
 import CardHeader from './card/card-header.gts';
-import CardHeaderMedia from './card/card-header-media.gts';
 import CardMedia from './card/card-media.gts';
 import CardTitle from './card/card-title.gts';
-import CardTitleMedia from './card/card-title-media.gts';
+import setAttributes from '../modifiers/set-attributes.ts';
+
+import type { WithBoundArgs } from '@glint/template';
+import type { IconComponent } from './icon.gts';
+import type { RouteArgs } from './-private/router-link.gts';
+import type { ElementAttributes } from '../modifiers/set-attributes.ts';
 
 export interface CardSignature {
   Element: HTMLDivElement | HTMLAnchorElement;
@@ -33,7 +34,11 @@ export interface CardSignature {
      * Name the card with `aria-label` or `aria-labelledby`.
      */
     clickable?: boolean;
-    /** Disables the card. Disable the controls inside it too. */
+    /**
+     * Disables the card and tells assistive technology it is. Disable the
+     * controls inside it too. A disabled card that isn't clickable or a link
+     * is a group: name it with `aria-label` or `aria-labelledby`.
+     */
     disabled?: boolean;
     /**
      * The title's type style: `productive` (the default) for
@@ -59,10 +64,8 @@ export interface CardSignature {
         Header: WithBoundArgs<typeof CardHeader, 'card'>;
         Body: typeof CardBody;
         Footer: WithBoundArgs<typeof CardFooter, 'clickable'>;
-        HeaderMedia: typeof CardHeaderMedia;
         Media: WithBoundArgs<typeof CardMedia, 'horizontal'>;
         Title: typeof CardTitle;
-        TitleMedia: typeof CardTitleMedia;
         Actions: typeof CardActions;
         Action: typeof CardAction;
         /**
@@ -117,11 +120,20 @@ export default class Card extends Component<CardSignature> {
       .join(' ');
   }
 
-  // A disabled link card stays a link, without its URL, as Link does.
+  // A disabled link card stays a link, without its URL, as Link does. As
+  // Carbon React's, a disabled static card is a group, so assistive
+  // technology reads it as disabled. A caller's role wins only there:
+  // `ownRole` puts a clickable or link card's back over it.
   get role() {
     if (this.args.href || this.args.route || this.args.externalRoute)
       return 'link';
-    return this.args.clickable ? 'button' : undefined;
+    if (this.args.clickable) return 'button';
+    return this.args.disabled ? 'group' : undefined;
+  }
+
+  get ownRole(): ElementAttributes | undefined {
+    const { role } = this;
+    return this.isClickable && role ? { role } : undefined;
   }
 
   get tabIndex(): '0' | '-1' | undefined {
@@ -158,10 +170,8 @@ export default class Card extends Component<CardSignature> {
         Header=(component CardHeader card=this)
         Body=CardBody
         Footer=(component CardFooter clickable=this.isClickable)
-        HeaderMedia=CardHeaderMedia
         Media=(component CardMedia horizontal=@horizontal)
         Title=CardTitle
-        TitleMedia=CardTitleMedia
         Actions=CardActions
         Action=CardAction
         Content=(component CardContent horizontal=@horizontal)
@@ -186,11 +196,12 @@ export default class Card extends Component<CardSignature> {
       {{~else~}}
         <div
           class={{this.classes}}
-          ...attributes
           role={{this.role}}
+          ...attributes
           {{! eslint-disable-next-line ember/template-no-positive-tabindex -- the getter returns 0 or -1 }}
           tabindex={{this.tabIndex}}
           aria-disabled={{this.ariaDisabled}}
+          {{setAttributes this.ownRole}}
           {{on "click" this.stopDisabledClick capture=true}}
           {{on "keydown" this.clickOnKey}}
         >
