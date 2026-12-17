@@ -26,6 +26,7 @@ import Close from './icons/close.ts';
 import { afterRender } from '../utils/after-render.ts';
 import { mediaQuery } from '../utils/media-query.ts';
 import { tabbables } from '../utils/tabbable.ts';
+import { textDefaults } from '../utils/translator.ts';
 import { observeResize } from '../utils/resize-observer.ts';
 import setAttributes from '../modifiers/set-attributes.ts';
 
@@ -233,6 +234,31 @@ export default class SidePanel extends Component<SidePanelSignature> {
 
   noActions: SidePanelAction[] = [];
 
+  defaultText = textDefaults(this, 'side-panel', {
+    'close-icon-description': 'Close',
+    'navigation-back-icon-description': 'Back',
+  });
+
+  resizerText = textDefaults<'resizer-label', { percent: number }>(
+    this,
+    'side-panel',
+    (_, { percent }) => `side panel is covering ${percent}% of screen`,
+  );
+
+  get closeIconDescription() {
+    return (
+      this.args.closeIconDescription ||
+      this.defaultText('close-icon-description')
+    );
+  }
+
+  get navigationBackIconDescription() {
+    return (
+      this.args.navigationBackIconDescription ||
+      this.defaultText('navigation-back-icon-description')
+    );
+  }
+
   wasOpen = false;
   scrollAnimationDistance = 0;
   labelTextHeight = 0;
@@ -341,7 +367,7 @@ export default class SidePanel extends Component<SidePanelSignature> {
   }
 
   get resizerLabel() {
-    return `side panel is covering ${this.percent}% of screen`;
+    return this.resizerText('resizer-label', { percent: this.percent });
   }
 
   get toolbarButtons() {
@@ -807,11 +833,7 @@ export default class SidePanel extends Component<SidePanelSignature> {
               @kind="ghost"
               @size={{this.closeSize}}
               @align="bottom"
-              @label={{if
-                @navigationBackIconDescription
-                @navigationBackIconDescription
-                "Back"
-              }}
+              @label={{this.navigationBackIconDescription}}
               class="cds--side-panel__navigation-back-button"
               {{on "click" this.goBack}}
             >
@@ -847,11 +869,7 @@ export default class SidePanel extends Component<SidePanelSignature> {
                     @closeIconTooltipAlignment
                     "left"
                   }}
-                  @label={{if
-                    @closeIconDescription
-                    @closeIconDescription
-                    "Close"
-                  }}
+                  @label={{this.closeIconDescription}}
                   class="cds--side-panel__close-button"
                   {{on "click" this.requestClose}}
                 >

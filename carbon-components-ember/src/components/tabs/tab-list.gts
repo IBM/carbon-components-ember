@@ -8,7 +8,6 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { concat } from '@ember/helper';
-import type { WithBoundArgs } from '@glint/template';
 import { modifier } from 'ember-modifier';
 import { animationFrame, task, timeout } from 'ember-concurrency';
 import Tab from './tab.gts';
@@ -16,6 +15,9 @@ import { afterRender } from '../../utils/after-render.ts';
 import { mediaQuery, minWidth } from '../../utils/media-query.ts';
 import { observeResize } from '../../utils/resize-observer.ts';
 import { RovingFocus } from '../../utils/roving-focus.ts';
+import { textDefaults } from '../../utils/translator.ts';
+
+import type { WithBoundArgs } from '@glint/template';
 import type Tabs from '../tabs.gts';
 
 // The width of the scroll buttons, which tabs scroll clear of.
@@ -93,6 +95,19 @@ export default class TabList extends Component<TabListSignature> {
       }
     },
   });
+
+  defaultText = textDefaults(this, 'tab-list', {
+    'scroll-left': 'Scroll left',
+    'scroll-right': 'Scroll right',
+  });
+
+  get previousButtonLabel() {
+    return this.defaultText(this.rtl ? 'scroll-right' : 'scroll-left');
+  }
+
+  get nextButtonLabel() {
+    return this.defaultText(this.rtl ? 'scroll-left' : 'scroll-right');
+  }
 
   get contained() {
     return !!this.args.contained;
@@ -295,7 +310,7 @@ export default class TabList extends Component<TabListSignature> {
       <button
         aria-hidden="true"
         tabindex="-1"
-        aria-label={{if this.rtl "Scroll right" "Scroll left"}}
+        aria-label={{this.previousButtonLabel}}
         class="cds--tab--overflow-nav-button cds--tab--overflow-nav-button--previous
           {{unless
             this.isPreviousVisible
@@ -334,7 +349,7 @@ export default class TabList extends Component<TabListSignature> {
       <button
         aria-hidden="true"
         tabindex="-1"
-        aria-label={{if this.rtl "Scroll left" "Scroll right"}}
+        aria-label={{this.nextButtonLabel}}
         class="cds--tab--overflow-nav-button cds--tab--overflow-nav-button--next
           {{unless this.isNextVisible 'cds--tab--overflow-nav-button--hidden'}}"
         type="button"

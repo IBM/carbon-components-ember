@@ -5,7 +5,8 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import type { TOC } from '@ember/component/template-only';
+import Component from '@glimmer/component';
+import { textDefaults } from '../../utils/translator.ts';
 
 export interface SkipToContentSignature {
   Element: HTMLAnchorElement;
@@ -19,15 +20,21 @@ export interface SkipToContentSignature {
  * The `Header`'s first link, shown only while focused, to `#main-content`:
  * give the `Content` that `id`, or the link another `href`.
  */
-const SkipToContent: TOC<SkipToContentSignature> = <template>
-  <a
-    href="#main-content"
-    tabindex="0"
-    ...attributes
-    class="cds--skip-to-content"
-  >
-    {{~#if (has-block)}}{{yield}}{{else}}Skip to main content{{/if~}}
-  </a>
-</template>;
+export default class SkipToContent extends Component<SkipToContentSignature> {
+  defaultText = textDefaults(this, 'skip-to-content', {
+    children: 'Skip to main content',
+  });
 
-export default SkipToContent;
+  <template>
+    <a
+      href="#main-content"
+      tabindex="0"
+      ...attributes
+      class="cds--skip-to-content"
+    >
+      {{~#if (has-block)}}{{yield}}{{else}}{{this.defaultText
+          "children"
+        }}{{/if~}}
+    </a>
+  </template>
+}

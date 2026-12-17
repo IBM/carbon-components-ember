@@ -34,6 +34,7 @@ import {
   nextEnabledIndex,
 } from './-private/list-box/items.ts';
 import { afterRender } from '../utils/after-render.ts';
+import { textDefaults } from '../utils/translator.ts';
 import type { WithBoundArgs } from '@glint/template';
 import type {
   FieldValidationArgs,
@@ -198,6 +199,10 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
 
   guid = guidFor(this);
 
+  defaultText = textDefaults(this, 'combo-box', {
+    'aria-label': 'Choose an item',
+  });
+
   #input?: HTMLInputElement;
   // The selection this field last reported, so @selectedItem changing to
   // anything else is reported too, as Carbon React does.
@@ -213,6 +218,11 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
       args.selectedItem !== undefined
         ? args.selectedItem
         : this.internalSelectedItem;
+  }
+
+  // Names the input and the menu without a `@titleText` to label them.
+  get ariaLabel() {
+    return this.args.titleText ? undefined : this.defaultText('aria-label');
   }
 
   get id() {
@@ -813,7 +823,7 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
             aria-controls={{this.menuId}}
             aria-activedescendant={{this.activeDescendant}}
             aria-labelledby={{if @titleText this.labelId}}
-            aria-label={{unless @titleText "Choose an item"}}
+            aria-label={{this.ariaLabel}}
             autocomplete="off"
             title={{this.inputValue}}
             value={{this.inputValue}}
@@ -868,7 +878,7 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
         <ListBoxMenu
           @id={{this.menuId}}
           aria-labelledby={{if @titleText this.labelId}}
-          aria-label={{unless @titleText "Choose an item"}}
+          aria-label={{this.ariaLabel}}
           {{! eslint-disable-next-line ember/template-no-pointer-down-event-binding -- keeps focus in the input, see keepFocus }}
           {{on "mousedown" this.keepFocus}}
           {{scrollToHighlighted this.highlightedIndex}}

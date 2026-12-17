@@ -14,6 +14,7 @@ import Tooltip from './tooltip.gts';
 import Close from './icons/close.ts';
 import { tagClasses } from './-private/tag-classes.ts';
 import { observeTruncation } from '../utils/truncation.ts';
+import { textDefaults } from '../utils/translator.ts';
 
 import type { IconComponent } from './icon.gts';
 import type { PopoverAlignment } from './popover.gts';
@@ -80,6 +81,11 @@ export interface DismissibleTagSignature {
 export default class DismissibleTag extends Component<DismissibleTagSignature> {
   guid = guidFor(this);
 
+  defaultText = textDefaults(this, 'dismissible-tag', {
+    'dismiss-tooltip-label': 'Dismiss tag',
+    title: 'Dismiss',
+  });
+
   // While the text is cut off, the button's label is `@dismissTooltipLabel`.
   @tracked truncated = false;
 
@@ -97,8 +103,9 @@ export default class DismissibleTag extends Component<DismissibleTagSignature> {
 
   get dismissLabel() {
     return this.truncated
-      ? (this.args.dismissTooltipLabel ?? 'Dismiss tag')
-      : (this.args.title ?? 'Dismiss');
+      ? (this.args.dismissTooltipLabel ??
+          this.defaultText('dismiss-tooltip-label'))
+      : (this.args.title ?? this.defaultText('title'));
   }
 
   close = (event: MouseEvent) => {

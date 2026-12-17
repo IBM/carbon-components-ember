@@ -20,6 +20,11 @@ const messageValues = (values: object | undefined) =>
     Object.entries(values).filter(([, value]) => typeof value !== 'object'),
   );
 
+// A message's values are required unless its values type allows none.
+type MessageArgs<Values> = undefined extends Values
+  ? [values?: Values]
+  : [values: Values];
+
 /**
  * A component's text for each of its messages: what its `@translateWithId`
  * returns, else the app's translation from the `carbon.i18n` service, else
@@ -37,7 +42,7 @@ export function translator<
   english: Record<Id, string> | ((id: Id, values: Values) => string),
 ) {
   const i18n = i18nFor(context);
-  return (id: Id, values?: Values): string => {
+  return (id: Id, ...[values]: MessageArgs<Values>): string => {
     const own = translateWithId()?.(id, values as Values);
     if (own !== undefined) return own;
     const defaultMessage =
@@ -51,6 +56,24 @@ export function translator<
       defaultMessage,
     );
   };
+}
+
+/**
+ * The defaults of a component's text arguments, keyed by the argument's name
+ * in kebab case: the app's translation of `carbon.<component>.<key>` from the
+ * `carbon.i18n` service, else Carbon's English. The argument still wins:
+ * `this.args.closeButtonLabel ?? this.defaultText('close-button-label')`.
+ * Text that isn't an argument is keyed by what it is (`scroll-left`).
+ */
+export function textDefaults<
+  Id extends string,
+  Values extends object | undefined = undefined,
+>(
+  context: object,
+  component: string,
+  english: Record<Id, string> | ((id: Id, values: Values) => string),
+) {
+  return translator<Id, Values>(context, component, () => undefined, english);
 }
 
 /**

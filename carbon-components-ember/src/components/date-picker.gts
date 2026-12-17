@@ -15,7 +15,7 @@ import chevronLeft16 from '@carbon/icons/es/chevron--left/16';
 import chevronRight16 from '@carbon/icons/es/chevron--right/16';
 import DatePickerInput from './date-picker-input.gts';
 import closeOnOutsideClick from '../modifiers/close-on-outside-click.ts';
-import { appLocale } from '../utils/translator.ts';
+import { appLocale, textDefaults } from '../utils/translator.ts';
 import {
   bindEvents,
   fixEventsPlugin,
@@ -376,6 +376,10 @@ const UNSYNCED = Symbol('unsynced');
 
 export default class DatePicker extends Component<DatePickerSignature> {
   #appLocale = appLocale(this);
+  defaultText = textDefaults(this, 'date-picker', {
+    'next-month-aria-label': 'Next month',
+    'prev-month-aria-label': 'Previous month',
+  });
 
   // Plain instance state, not `@tracked` - both live only inside the two
   // modifiers below and are never read from the template.
@@ -394,6 +398,9 @@ export default class DatePicker extends Component<DatePickerSignature> {
   // locale) reformats it, but never what the user typed since.
   #written = new WeakMap<HTMLInputElement, string>();
   #syncedValue: unknown = UNSYNCED;
+  // The month arrows' labels, which change on the open calendar rather than
+  // rebuild it.
+  #monthLabels = { next: '', prev: '' };
 
   constructor(owner: Owner, args: DatePickerSignature['Args']) {
     super(owner, args);
@@ -414,11 +421,15 @@ export default class DatePicker extends Component<DatePickerSignature> {
 
   // As Carbon React's defaults, which only stand in for undefined.
   get nextMonthAriaLabel() {
-    return this.args.nextMonthAriaLabel ?? 'Next month';
+    return (
+      this.args.nextMonthAriaLabel ?? this.defaultText('next-month-aria-label')
+    );
   }
 
   get prevMonthAriaLabel() {
-    return this.args.prevMonthAriaLabel ?? 'Previous month';
+    return (
+      this.args.prevMonthAriaLabel ?? this.defaultText('prev-month-aria-label')
+    );
   }
 
   get allowInput() {
@@ -502,8 +513,6 @@ export default class DatePicker extends Component<DatePickerSignature> {
         allowInput: boolean;
         readOnly: boolean;
         closeOnSelect: boolean;
-        nextMonthAriaLabel: string;
-        prevMonthAriaLabel: string;
         appendTo?: HTMLElement;
         isFluid: boolean;
         locale: DatePickerLocale;
@@ -521,8 +530,6 @@ export default class DatePicker extends Component<DatePickerSignature> {
         allowInput,
         readOnly,
         closeOnSelect,
-        nextMonthAriaLabel,
-        prevMonthAriaLabel,
         appendTo,
         isFluid,
         locale,
@@ -566,11 +573,11 @@ export default class DatePicker extends Component<DatePickerSignature> {
       const effectiveAppendTo = appendTo ?? element.parentElement ?? undefined;
       const prevMonthArrow = chevronArrowSvg(
         chevronLeft16 as unknown as ChevronIcon,
-        prevMonthAriaLabel,
+        this.#monthLabels.prev,
       );
       const nextMonthArrow = chevronArrowSvg(
         chevronRight16 as unknown as ChevronIcon,
-        nextMonthAriaLabel,
+        this.#monthLabels.next,
       );
 
       // As Carbon React's `onHook`. flatpickr's range plugin takes
@@ -664,6 +671,21 @@ export default class DatePicker extends Component<DatePickerSignature> {
   );
 
   // Syncs a controlled `@value` after mount without rebuilding
+  labelMonthArrows = modifier(
+    (_element: HTMLElement, [next, prev]: [string, string]) => {
+      this.#monthLabels = { next, prev };
+      const { calendar } = this;
+      // A read-only picker's calendar has no arrows.
+      if (!calendar || calendar.config.noCalendar) return;
+      calendar.nextMonthNav
+        .querySelector('svg')
+        ?.setAttribute('aria-label', next);
+      calendar.prevMonthNav
+        .querySelector('svg')
+        ?.setAttribute('aria-label', prev);
+    },
+  );
+
   // `attachFlatpickr` (which deliberately never reads `@value` for that
   // reason - see its doc comment). For `single`/`range`, writes through the
   // live flatpickr instance. `simple` mode never has a flatpickr instance
@@ -726,13 +748,15 @@ export default class DatePicker extends Component<DatePickerSignature> {
           allowInput=this.allowInput
           readOnly=this.readOnly
           closeOnSelect=this.closeOnSelect
-          nextMonthAriaLabel=this.nextMonthAriaLabel
-          prevMonthAriaLabel=this.prevMonthAriaLabel
           appendTo=@appendTo
           isFluid=this.isFluid
           locale=this.locale
         }}
         {{this.syncValue @value}}
+        {{this.labelMonthArrows
+          this.nextMonthAriaLabel
+          this.prevMonthAriaLabel
+        }}
         {{(if this.hasCalendar closeOnOutsideClick)
           this.closeCalendar
           capture=true

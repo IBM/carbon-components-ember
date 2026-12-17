@@ -14,6 +14,7 @@ import CardAction from './card-action.gts';
 import OverflowMenu from '../overflow-menu.gts';
 import { afterRender } from '../../utils/after-render.ts';
 import { observeResize } from '../../utils/resize-observer.ts';
+import { textDefaults } from '../../utils/translator.ts';
 
 import type { WithBoundArgs } from '@glint/template';
 
@@ -66,11 +67,24 @@ export default class CardActions extends Component<CardActionsSignature> {
   @tracked hidden: HTMLElement[] = [];
   // Bumped as the menu opens, to read the hidden actions again.
   @tracked opened = 0;
+
+  defaultText = textDefaults(this, 'card-actions', {
+    'overflow-menu-label': 'More actions',
+  });
+
+  // Names a hidden action that has no name of its own.
+  actionText = textDefaults<'action', { number: number }>(
+    this,
+    'card-actions',
+    (_, { number }) => `Action ${number}`,
+  );
   // What the handler last reported, read without tracking.
   #reported: HTMLElement[] = [];
 
   get overflowMenuLabel() {
-    return this.args.overflowMenuLabel ?? 'More actions';
+    return (
+      this.args.overflowMenuLabel ?? this.defaultText('overflow-menu-label')
+    );
   }
 
   get hiddenActions(): HiddenAction[] {
@@ -83,7 +97,9 @@ export default class CardActions extends Component<CardActionsSignature> {
         element,
       );
       return {
-        label: nameOf(control ?? element) || `Action ${index + 1}`,
+        label:
+          nameOf(control ?? element) ||
+          this.actionText('action', { number: index + 1 }),
         disabled:
           (control instanceof HTMLButtonElement && control.disabled) ||
           control?.getAttribute('aria-disabled') === 'true',

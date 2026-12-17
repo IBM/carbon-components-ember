@@ -12,6 +12,7 @@ import { guidFor } from '@ember/object/internals';
 import { modifier } from 'ember-modifier';
 import ChevronDown from '../icons/chevron-down.ts';
 import readOnlySelect from '../../modifiers/read-only-select.ts';
+import { textDefaults } from '../../utils/translator.ts';
 
 import type TimePicker from '../time-picker.gts';
 
@@ -60,6 +61,10 @@ export default class TimePickerSelect extends Component<TimePickerSelectSignatur
 
   guid = guidFor(this);
 
+  defaultText = textDefaults(this, 'time-picker-select', {
+    'aria-label': 'open list of options',
+  });
+
   constructor(owner: Owner, args: TimePickerSelectSignature['Args']) {
     super(owner, args);
     this.internalValue = args.defaultValue;
@@ -106,7 +111,7 @@ export default class TimePickerSelect extends Component<TimePickerSelectSignatur
       {{readOnlySelect this.readOnly}}
     >
       <select
-        aria-label="open list of options"
+        aria-label={{this.defaultText "aria-label"}}
         class="cds--select-input"
         id={{this.id}}
         disabled={{this.disabled}}

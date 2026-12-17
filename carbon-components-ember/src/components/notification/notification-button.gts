@@ -5,9 +5,11 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import type { TOC } from '@ember/component/template-only';
-import type { IconComponent } from '../icon.gts';
+import Component from '@glimmer/component';
 import Close from '../icons/close.ts';
+import { textDefaults } from '../../utils/translator.ts';
+
+import type { IconComponent } from '../icon.gts';
 
 export interface NotificationButtonSignature {
   Element: HTMLButtonElement;
@@ -35,31 +37,36 @@ export interface NotificationButtonSignature {
  * The close button of the notification components. Use it to build a custom
  * notification.
  */
-const NotificationButton: TOC<NotificationButtonSignature> = <template>
-  {{#let
-    (or @notificationType "toast") (or @ariaLabel "close notification")
-    as |type label|
-  ~}}
-    <button
-      type="button"
-      aria-label={{label}}
-      title={{label}}
-      class="cds--{{type}}-notification__close-button"
-      ...attributes
-    >
-      {{#if @renderIcon}}
-        <@renderIcon
-          @size={{16}}
-          @svgClass="cds--{{type}}-notification__close-icon"
-        />
-      {{else}}
-        <Close
-          @size={{16}}
-          @svgClass="cds--{{type}}-notification__close-icon"
-        />
-      {{/if}}
-    </button>
-  {{~/let}}
-</template>;
+export default class NotificationButton extends Component<NotificationButtonSignature> {
+  defaultText = textDefaults(this, 'notification-button', {
+    'aria-label': 'close notification',
+  });
 
-export default NotificationButton;
+  get ariaLabel() {
+    return this.args.ariaLabel || this.defaultText('aria-label');
+  }
+
+  <template>
+    {{#let (or @notificationType "toast") this.ariaLabel as |type label|~}}
+      <button
+        type="button"
+        aria-label={{label}}
+        title={{label}}
+        class="cds--{{type}}-notification__close-button"
+        ...attributes
+      >
+        {{#if @renderIcon}}
+          <@renderIcon
+            @size={{16}}
+            @svgClass="cds--{{type}}-notification__close-icon"
+          />
+        {{else}}
+          <Close
+            @size={{16}}
+            @svgClass="cds--{{type}}-notification__close-icon"
+          />
+        {{/if}}
+      </button>
+    {{~/let}}
+  </template>
+}

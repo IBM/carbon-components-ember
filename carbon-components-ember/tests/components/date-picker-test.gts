@@ -232,7 +232,7 @@ module('Integration | Component | DatePicker', (hooks) => {
     );
   });
 
-  test('single: labels the month arrows as Carbon React does, or with @nextMonthAriaLabel and @prevMonthAriaLabel', async function (assert) {
+  test('single: labels the month arrows as Carbon React does, or with @nextMonthAriaLabel and @prevMonthAriaLabel, without rebuilding the calendar', async function (assert) {
     const labels = {
       next: tracked<string | undefined>(undefined),
       prev: tracked<string | undefined>(undefined),
@@ -263,8 +263,10 @@ module('Integration | Component | DatePicker', (hooks) => {
     labels.next.value = 'Mois "suivant"';
     labels.prev.value = 'Mois précédent';
     await settled();
-    await openCalendar();
 
+    assert
+      .dom('.flatpickr-calendar')
+      .hasClass('open', 'the open calendar keeps its state');
     assert.strictEqual(
       arrow('next')?.getAttribute('aria-label'),
       'Mois "suivant"',

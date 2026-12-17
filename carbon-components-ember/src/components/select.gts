@@ -16,6 +16,7 @@ import WarningAltFilled from './icons/warning-alt-filled.ts';
 import WarningFilled from './icons/warning-filled.ts';
 import readOnlySelect from '../modifiers/read-only-select.ts';
 import { afterRender } from '../utils/after-render.ts';
+import { textDefaults } from '../utils/translator.ts';
 import { FieldMessage, fieldState } from './-private/field.gts';
 import type { WithBoundArgs } from '@glint/template';
 import type {
@@ -120,12 +121,14 @@ export default class Select extends Component<SelectSignature> {
 
   resyncing = false;
 
+  defaultText = textDefaults(this, 'select', { 'label-text': 'Select' });
+
   get id() {
     return this.args.id ?? `select-${guidFor(this)}`;
   }
 
   get labelText() {
-    return this.args.labelText ?? 'Select';
+    return this.args.labelText ?? this.defaultText('label-text');
   }
 
   // The invalid or warning text replaces the helper text, except inline or

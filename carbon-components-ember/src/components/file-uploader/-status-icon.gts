@@ -10,6 +10,7 @@ import Loading from '../loading.gts';
 import Close from '../icons/close.ts';
 import CheckmarkFilled from '../icons/checkmark-filled.ts';
 import WarningFilled from '../icons/warning-filled.ts';
+import { textDefaults } from '../../utils/translator.ts';
 import type { LoadingSignature } from '../loading.gts';
 import type { IconComponent } from '../icon.gts';
 
@@ -36,12 +37,16 @@ export interface FileUploaderStatusIconSignature {
  * as an implementation detail of `FileUploader`/`FileUploaderItem`).
  */
 export default class FileUploaderStatusIcon extends Component<FileUploaderStatusIconSignature> {
+  defaultText = textDefaults(this, 'file-uploader-status-icon', {
+    'icon-description': 'Uploading file',
+  });
+
   get status() {
     return this.args.status ?? 'uploading';
   }
 
   get iconDescription() {
-    return this.args.iconDescription ?? 'Uploading file';
+    return this.args.iconDescription ?? this.defaultText('icon-description');
   }
 
   /** Names the button after the file when the file's name is given; an exact description otherwise. */

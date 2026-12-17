@@ -36,7 +36,7 @@ import {
   scrollToHighlighted,
 } from './-private/list-box/menu-modifiers.ts';
 import { afterRender } from '../utils/after-render.ts';
-import { appLocale } from '../utils/translator.ts';
+import { appLocale, textDefaults } from '../utils/translator.ts';
 import { typeaheadIndex } from '../utils/roving-focus.ts';
 
 import type Owner from '@ember/owner';
@@ -212,6 +212,11 @@ export interface MultiSelectSignature<T> {
 export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
   @service('carbon.feature-flags') declare featureFlags: FeatureFlagsService;
   #appLocale = appLocale(this);
+  defaultText = textDefaults(this, 'multi-select', {
+    'clear-announcement': 'all items have been cleared',
+    'clear-selection-description': 'Total items selected: ',
+    'clear-selection-text': 'To clear selection, press Delete or Backspace',
+  });
 
   @tracked isOpen: boolean;
   @tracked highlightedIndex = -1;
@@ -347,8 +352,10 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
   // What assistive technology reads with the label while items are chosen.
   get selectionSummary() {
     const {
-      clearSelectionDescription = 'Total items selected: ',
-      clearSelectionText = 'To clear selection, press Delete or Backspace',
+      clearSelectionDescription = this.defaultText(
+        'clear-selection-description',
+      ),
+      clearSelectionText = this.defaultText('clear-selection-text'),
     } = this.args;
     const texts = this.selectedItems
       .map((item) => this.itemToString(item))
@@ -357,7 +364,9 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
   }
 
   get clearAnnouncement() {
-    return this.args.clearAnnouncement ?? 'all items have been cleared';
+    return (
+      this.args.clearAnnouncement ?? this.defaultText('clear-announcement')
+    );
   }
 
   get direction() {

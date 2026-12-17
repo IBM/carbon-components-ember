@@ -16,6 +16,7 @@ import WarningFilled from './icons/warning-filled.ts';
 import WarningAltFilled from './icons/warning-alt-filled.ts';
 import Tooltip from './tooltip.gts';
 import { FieldMessage, fieldState } from './-private/field.gts';
+import { textDefaults } from '../utils/translator.ts';
 import type { NewPopoverAlignment } from './popover.gts';
 import type {
   FieldValidationArgs,
@@ -62,6 +63,11 @@ export default class PasswordInput extends Component<PasswordInputSignature> {
 
   guid = guidFor(this);
 
+  defaultText = textDefaults(this, 'password-input', {
+    'hide-password-label': 'Hide password',
+    'show-password-label': 'Show password',
+  });
+
   constructor(owner: Owner, args: PasswordInputSignature['Args']) {
     super(owner, args);
     this.internalValue = args.defaultValue ?? '';
@@ -107,11 +113,15 @@ export default class PasswordInput extends Component<PasswordInputSignature> {
   }
 
   get hidePasswordLabel() {
-    return this.args.hidePasswordLabel ?? 'Hide password';
+    return (
+      this.args.hidePasswordLabel ?? this.defaultText('hide-password-label')
+    );
   }
 
   get showPasswordLabel() {
-    return this.args.showPasswordLabel ?? 'Show password';
+    return (
+      this.args.showPasswordLabel ?? this.defaultText('show-password-label')
+    );
   }
 
   get toggleLabel() {

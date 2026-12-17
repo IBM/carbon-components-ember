@@ -5,12 +5,13 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import Component from '@glimmer/component';
 import Grid from '../grid.gts';
 import PageHeaderContentPageActions from './page-header-content-page-actions.gts';
+import { textDefaults } from '../../utils/translator.ts';
 
 import type PageHeader from '../page-header.gts';
 import type { PageHeaderObserverState } from './-page-header-utils.ts';
-import type { TOC } from '@ember/component/template-only';
 import type { WithBoundArgs } from '@glint/template';
 import type { IconComponent } from '../icon.gts';
 
@@ -57,7 +58,15 @@ export interface PageHeaderBreadcrumbBarSignature {
 }
 
 /** The bar of breadcrumbs, and actions, a PageHeader sticks to the top. */
-const PageHeaderBreadcrumbBar: TOC<PageHeaderBreadcrumbBarSignature> =
+export default class PageHeaderBreadcrumbBar extends Component<PageHeaderBreadcrumbBarSignature> {
+  defaultText = textDefaults(this, 'page-header-breadcrumb-bar', {
+    'actions-aria-label': 'Page header actions',
+  });
+
+  get actionsAriaLabel() {
+    return this.args.actionsAriaLabel || this.defaultText('actions-aria-label');
+  }
+
   <template>
     <div
       class="cds--page-header__breadcrumb-bar
@@ -88,7 +97,7 @@ const PageHeaderBreadcrumbBar: TOC<PageHeaderBreadcrumbBarSignature> =
               <div
                 class="cds--page-header__breadcrumb__actions"
                 role="toolbar"
-                aria-label={{or @actionsAriaLabel "Page header actions"}}
+                aria-label={{this.actionsAriaLabel}}
               >
                 <div
                   class="{{unless
@@ -129,6 +138,5 @@ const PageHeaderBreadcrumbBar: TOC<PageHeaderBreadcrumbBarSignature> =
         </grid.Column>
       </Grid>
     </div>
-  </template>;
-
-export default PageHeaderBreadcrumbBar;
+  </template>
+}

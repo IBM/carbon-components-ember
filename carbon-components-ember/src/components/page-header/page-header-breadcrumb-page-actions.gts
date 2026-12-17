@@ -11,6 +11,7 @@ import { createOverflowHandler } from '@carbon/utilities';
 import { modifier } from 'ember-modifier';
 import Button from '../button.gts';
 import OverflowMenu from '../overflow-menu.gts';
+import { textDefaults } from '../../utils/translator.ts';
 
 import type { ButtonSignature } from '../button.gts';
 
@@ -44,6 +45,16 @@ const noop = () => {};
 /** Icon buttons beside a PageHeader's breadcrumbs, with the ones that don't fit in an overflow menu. */
 export default class PageHeaderBreadcrumbPageActions extends Component<PageHeaderBreadcrumbPageActionsSignature> {
   @tracked hiddenItems: PageHeaderBreadcrumbPageActionItem[] = [];
+
+  defaultText = textDefaults(this, 'page-header-breadcrumb-page-actions', {
+    'overflow-menu-label': 'More page actions',
+  });
+
+  get overflowMenuLabel() {
+    return (
+      this.args.overflowMenuLabel || this.defaultText('overflow-menu-label')
+    );
+  }
 
   manage = modifier(
     (
@@ -91,7 +102,7 @@ export default class PageHeaderBreadcrumbPageActions extends Component<PageHeade
         <OverflowMenu
           @flipped={{true}}
           @size={{or @buttonSize "md"}}
-          @ariaLabel={{or @overflowMenuLabel "More page actions"}}
+          @ariaLabel={{this.overflowMenuLabel}}
           as |OverflowMenuItem|
         >
           {{#each this.hiddenItems key="id" as |item|}}

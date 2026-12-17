@@ -14,6 +14,7 @@ import closeOnOutsideClick from '../modifiers/close-on-outside-click.ts';
 import { afterRender } from '../utils/after-render.ts';
 import { clippingBoundary, float } from '../utils/floating.ts';
 import { RovingFocus } from '../utils/roving-focus.ts';
+import { textDefaults } from '../utils/translator.ts';
 import OverflowMenuItem from './overflow-menu/overflow-menu-item.gts';
 import IconButton from './icon-button.gts';
 import OverflowMenuVertical from './icons/overflow-menu-vertical.ts';
@@ -128,6 +129,9 @@ export default class OverflowMenu extends Component<OverflowMenuSignature> {
   @tracked placement?: Placement;
   rovingFocus = new RovingFocus({ loop: true, followFocus: false });
   menuId = `${guidFor(this)}__menu-body`;
+  defaultText = textDefaults(this, 'overflow-menu', {
+    'icon-description': 'Options',
+  });
   trigger?: OverflowMenuSignature['Element'];
   #lastOpenArg: boolean;
 
@@ -142,7 +146,7 @@ export default class OverflowMenu extends Component<OverflowMenuSignature> {
   }
 
   get iconDescription() {
-    return this.args.iconDescription ?? 'Options';
+    return this.args.iconDescription ?? this.defaultText('icon-description');
   }
 
   get renderIcon() {

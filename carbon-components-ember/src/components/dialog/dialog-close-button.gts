@@ -5,10 +5,11 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import Component from '@glimmer/component';
 import IconButton from '../icon-button.gts';
 import Close from '../icons/close.ts';
+import { textDefaults } from '../../utils/translator.ts';
 
-import type { TOC } from '@ember/component/template-only';
 import type { IconButtonSignature } from '../icon-button.gts';
 
 export interface DialogCloseButtonSignature {
@@ -26,18 +27,24 @@ export interface DialogCloseButtonSignature {
  * A `Dialog`'s close button. It doesn't close the dialog: a click on it, as
  * on any button, is a plain `{{on "click"}}`.
  */
-const DialogCloseButton: TOC<DialogCloseButtonSignature> = <template>
-  <IconButton
-    @kind="ghost"
-    @label={{if @label @label "Close"}}
-    @align="left"
-    class="cds--dialog__close"
-    title={{if @label @label "Close"}}
-    aria-label={{if @label @label "Close"}}
-    ...attributes
-  >
-    <Close @size={{20}} @svgClass="cds--icon__close" />
-  </IconButton>
-</template>;
+export default class DialogCloseButton extends Component<DialogCloseButtonSignature> {
+  defaultText = textDefaults(this, 'dialog-close-button', { label: 'Close' });
 
-export default DialogCloseButton;
+  get label() {
+    return this.args.label || this.defaultText('label');
+  }
+
+  <template>
+    <IconButton
+      @kind="ghost"
+      @label={{this.label}}
+      @align="left"
+      class="cds--dialog__close"
+      title={{this.label}}
+      aria-label={{this.label}}
+      ...attributes
+    >
+      <Close @size={{20}} @svgClass="cds--icon__close" />
+    </IconButton>
+  </template>
+}

@@ -264,6 +264,38 @@ export default defineConfig([
       'ember/template-require-splattributes': 'error',
     },
   },
+  // Text a component renders goes through `carbon.i18n`, so apps can
+  // translate it (utils/translator.ts). The rule doesn't see literals passed
+  // to a helper inside an attribute, nor JavaScript. AI Chat's are #1493.
+  {
+    files: ['src/**/*.gts'],
+    ignores: ['**/*.stories.gts', 'src/components/ai-chat/**'],
+    rules: {
+      'ember/template-no-bare-strings': [
+        'error',
+        {
+          allowlist: ['↳'],
+          globalAttributes: [
+            '@ariaLabel',
+            '@closeButtonLabel',
+            '@description',
+            '@helperText',
+            '@iconDescription',
+            '@invalidText',
+            '@label',
+            '@labelText',
+            '@placeholder',
+            '@primaryButtonText',
+            '@secondaryButtonText',
+            '@text',
+            '@title',
+            '@titleText',
+            '@warnText',
+          ],
+        },
+      ],
+    },
+  },
   {
     files: ['**/*.stories.{gjs,gts}', '.storybook/**/*.{gjs,gts}'],
     rules: {

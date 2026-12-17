@@ -1,4 +1,5 @@
 import Component from '@glimmer/component';
+import { textDefaults } from '../../utils/translator.ts';
 import type { PopoverSignature } from '../popover.gts';
 
 export interface ToggletipButtonSignature {
@@ -24,8 +25,12 @@ export interface ToggletipButtonSignature {
  * interactions. Yielded by `Toggletip` as `t.Button`.
  */
 export default class ToggletipButton extends Component<ToggletipButtonSignature> {
+  defaultText = textDefaults(this, 'toggletip-button', {
+    label: 'Show information',
+  });
+
   get label() {
-    return this.args.label ?? 'Show information';
+    return this.args.label ?? this.defaultText('label');
   }
 
   <template>

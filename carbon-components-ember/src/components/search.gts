@@ -6,6 +6,7 @@ import { registerDestructor } from '@ember/destroyable';
 import type Owner from '@ember/owner';
 import { modifier } from 'ember-modifier';
 import { afterRender } from '../utils/after-render.ts';
+import { textDefaults } from '../utils/translator.ts';
 import Close from './icons/close.ts';
 import SearchIcon from './icons/search.ts';
 
@@ -55,6 +56,18 @@ export default class Search extends Component<SearchSignature> {
   @tracked typed?: string;
   #input?: HTMLInputElement;
   #stopListening?: () => void;
+
+  defaultText = textDefaults(this, 'search', {
+    'close-button-label-text': 'Clear search input',
+    placeholder: 'Search',
+  });
+
+  get closeButtonLabelText() {
+    return (
+      this.args.closeButtonLabelText ||
+      this.defaultText('close-button-label-text')
+    );
+  }
 
   constructor(owner: Owner, args: SearchSignature['Args']) {
     super(owner, args);
@@ -187,7 +200,7 @@ export default class Search extends Component<SearchSignature> {
         {{~@labelText~}}
       </label>
       <input
-        placeholder="Search"
+        placeholder={{this.defaultText "placeholder"}}
         type="search"
         autocomplete="off"
         disabled={{@disabled}}
@@ -206,8 +219,8 @@ export default class Search extends Component<SearchSignature> {
         <button
           class="cds--search-close
             {{if (eq @isExpanded false) 'cds--search-close--hidden'}}"
-          title={{or @closeButtonLabelText "Clear search input"}}
-          aria-label={{or @closeButtonLabelText "Clear search input"}}
+          title={{this.closeButtonLabelText}}
+          aria-label={{this.closeButtonLabelText}}
           type="button"
           disabled={{@disabled}}
           {{on "click" this.clear}}

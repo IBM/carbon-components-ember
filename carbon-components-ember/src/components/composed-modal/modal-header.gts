@@ -11,6 +11,7 @@ import { guidFor } from '@ember/object/internals';
 import type Owner from '@ember/owner';
 import ModalCloseButton from '../-private/modal-close-button.gts';
 import { afterRender } from '../../utils/after-render.ts';
+import { textDefaults } from '../../utils/translator.ts';
 import type ComposedModal from '../composed-modal.gts';
 
 export interface ModalHeaderSignature {
@@ -46,6 +47,14 @@ export interface ModalHeaderSignature {
 /** ComposedModal's header: its label, its title and a close button. */
 export default class ModalHeader extends Component<ModalHeaderSignature> {
   guid = guidFor(this);
+
+  defaultText = textDefaults(this, 'modal-header', {
+    'icon-description': 'Close',
+  });
+
+  get iconDescription() {
+    return this.args.iconDescription || this.defaultText('icon-description');
+  }
 
   constructor(owner: Owner, args: ModalHeaderSignature['Args']) {
     super(owner, args);
@@ -89,7 +98,7 @@ export default class ModalHeader extends Component<ModalHeaderSignature> {
       {{~/if~}}
       {{~yield~}}
       <ModalCloseButton
-        @label={{if @iconDescription @iconDescription "Close"}}
+        @label={{this.iconDescription}}
         @onClick={{this.handleCloseClick}}
         @className={{@closeClassName}}
         @iconClassName={{@closeIconClassName}}
