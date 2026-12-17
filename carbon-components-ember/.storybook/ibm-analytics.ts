@@ -1,4 +1,4 @@
-// IBM's Tealium/GA set up (ibm-common.js), shared by the manager
+// IBM's Tealium/GA setup (ibm-common.js), shared by the manager
 // (index.html) and the preview (iframe.html) through `managerHead` and
 // `previewHead` in main.ts. The values match other Carbon Storybooks
 // (@carbon/react, carbon-components-vue, carbon-components-angular).
@@ -46,10 +46,12 @@ export function getIbmAnalyticsHeads(siteName: string) {
   `;
 
   // The preview loads ibm-common.js only when opened on its own: inside the
-  // manager, the manager has already loaded it.
+  // manager, the manager has already loaded it. Not in automated browsers,
+  // where its "Your privacy choices" control fails the axe check
+  // (carbon-design-system/carbon#24052).
   const previewAnalyticsHead = `
     <script type="text/javascript">
-      if (window.self === window.top) {${setGlobals}
+      if (window.self === window.top && !navigator.webdriver) {${setGlobals}
         var ibmCommonScript = document.createElement('script');
         ibmCommonScript.type = 'text/javascript';
         ibmCommonScript.async = true;
