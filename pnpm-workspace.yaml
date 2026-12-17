@@ -110,5 +110,4 @@ patchedDependencies:
 
 # Newer than pnpm's minimum release age when we moved to it; drop once it's older.
 minimumReleaseAgeExclude:
-  - ember-storybook@0.5.1
   - '@embroider/addon-dev@8.7.0'
