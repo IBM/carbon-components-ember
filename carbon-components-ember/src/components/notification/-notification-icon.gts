@@ -38,15 +38,19 @@ export interface NotificationIconSignature {
 }
 
 export default class NotificationIcon extends Component<NotificationIconSignature> {
-  defaultText = textDefaults<'icon-description', { kind: NotificationKind }>(
+  // An ICU message can't select on a hyphen, so it gets `info_square`.
+  defaultText = textDefaults<'icon-description', { kind: string }>(
     this,
     'notification-icon',
-    (_, { kind }) => `${kind} icon`,
+    (_, { kind }) => `${kind.replace('_', '-')} icon`,
   );
 
   get description() {
     const { kind, iconDescription } = this.args;
-    return iconDescription || this.defaultText('icon-description', { kind });
+    return (
+      iconDescription ||
+      this.defaultText('icon-description', { kind: kind.replace('-', '_') })
+    );
   }
 
   // eslint-disable-next-line ember/template-require-splattributes -- renders an icon component, which takes no attributes

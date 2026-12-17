@@ -112,7 +112,7 @@
     "description": "Read with FilterableMultiSelect's label while items are selected."
   },
   "carbon.inline-loading.icon-description": {
-    "defaultMessage": "{status, select, active {loading} other {{status}}}",
+    "defaultMessage": "{status, select, active {loading} finished {finished} error {error} other {{status}}}",
     "description": "Names InlineLoading's icon. status: active, finished or error."
   },
   "carbon.list-box-menu-icon.close.menu": {
@@ -168,8 +168,8 @@
     "description": "A notification's close button."
   },
   "carbon.notification-icon.icon-description": {
-    "defaultMessage": "{kind} icon",
-    "description": "Names a notification's status icon. kind: error, info, info-square, success, warning or warning-alt."
+    "defaultMessage": "{kind, select, error {error icon} info {info icon} info_square {info-square icon} success {success icon} warning {warning icon} warning_alt {warning-alt icon} other {{kind} icon}}",
+    "description": "Names a notification's status icon. kind: error, info, info_square, success, warning or warning_alt."
   },
   "carbon.number-input.decrement.number": {
     "defaultMessage": "Decrement number",
@@ -230,6 +230,10 @@
   "carbon.pagination.backward-text": {
     "defaultMessage": "Previous page",
     "description": "Pagination's previous button."
+  },
+  "carbon.pagination.current-page-range-text": {
+    "defaultMessage": "{current} of {total} {total, plural, one {page} other {pages}}",
+    "description": "Pagination's page range when its custom page select renders nothing, with the current page."
   },
   "carbon.pagination.forward-text": {
     "defaultMessage": "Next page",

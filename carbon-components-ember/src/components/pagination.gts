@@ -24,6 +24,7 @@ const DEFAULT_PAGE_SIZE = 10;
 
 type PaginationText =
   | 'backward-text'
+  | 'current-page-range-text'
   | 'forward-text'
   | 'item-range-text'
   | 'item-text'
@@ -49,6 +50,8 @@ const ENGLISH: Record<
   (values: PaginationTextValues) => string
 > = {
   'backward-text': () => 'Previous page',
+  'current-page-range-text': ({ current, total }) =>
+    `${current} of ${pages(total)}`,
   'forward-text': () => 'Next page',
   'item-range-text': ({ min, max, total }) => `${min}–${max} of ${total} items`,
   'item-text': ({ min, max }) => `${min}–${max} items`,
@@ -311,16 +314,17 @@ export default class Pagination extends Component<PaginationSignature> {
   }
 
   get pageRangeText() {
-    const text = (
-      this.args.pageRangeText ??
-      ((current: number, total: number) =>
-        this.defaultText('page-range-text', { current, total }))
-    )(this.page, this.totalPages);
+    const { page: current, totalPages: total } = this;
     // As in React, a custom page select that renders nothing leaves the
     // range to say which page it is.
-    return this.args.renderPageSelect && this.customSelectEmpty
-      ? `${this.page} ${text}`
-      : text;
+    const withPage = this.args.renderPageSelect && this.customSelectEmpty;
+    if (this.args.pageRangeText) {
+      const text = this.args.pageRangeText(current, total);
+      return withPage ? `${current} ${text}` : text;
+    }
+    return withPage
+      ? this.defaultText('current-page-range-text', { current, total })
+      : this.defaultText('page-range-text', { current, total });
   }
 
   setPage(page: number) {
