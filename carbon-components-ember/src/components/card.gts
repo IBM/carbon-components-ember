@@ -18,10 +18,12 @@ import CardFooter from './card/card-footer.gts';
 import CardHeader from './card/card-header.gts';
 import CardMedia from './card/card-media.gts';
 import CardTitle from './card/card-title.gts';
+import setAttributes from '../modifiers/set-attributes.ts';
 
 import type { WithBoundArgs } from '@glint/template';
 import type { IconComponent } from './icon.gts';
 import type { RouteArgs } from './-private/router-link.gts';
+import type { ElementAttributes } from '../modifiers/set-attributes.ts';
 
 export interface CardSignature {
   Element: HTMLDivElement | HTMLAnchorElement;
@@ -120,12 +122,18 @@ export default class Card extends Component<CardSignature> {
 
   // A disabled link card stays a link, without its URL, as Link does. As
   // Carbon React's, a disabled static card is a group, so assistive
-  // technology reads it as disabled. A caller's role wins only there.
+  // technology reads it as disabled. A caller's role wins only there:
+  // `ownRole` puts a clickable or link card's back over it.
   get role() {
     if (this.args.href || this.args.route || this.args.externalRoute)
       return 'link';
     if (this.args.clickable) return 'button';
     return this.args.disabled ? 'group' : undefined;
+  }
+
+  get ownRole(): ElementAttributes | undefined {
+    const { role } = this;
+    return this.isClickable && role ? { role } : undefined;
   }
 
   get tabIndex(): '0' | '-1' | undefined {
@@ -185,30 +193,24 @@ export default class Card extends Component<CardSignature> {
             <this.footerIcon />
           </div>
         </RouterLink>
-      {{~else if this.isClickable~}}
-        <div
-          class={{this.classes}}
-          ...attributes
-          role={{this.role}}
-          {{! eslint-disable-next-line ember/template-no-positive-tabindex -- the getter returns 0 or -1 }}
-          tabindex={{this.tabIndex}}
-          aria-disabled={{this.ariaDisabled}}
-          {{on "click" this.stopDisabledClick capture=true}}
-          {{on "keydown" this.clickOnKey}}
-        >
-          {{yield parts}}
-          <div class="cds--card__clickable-footer" aria-hidden="true">
-            <this.footerIcon />
-          </div>
-        </div>
       {{~else~}}
         <div
           class={{this.classes}}
           role={{this.role}}
           ...attributes
+          {{! eslint-disable-next-line ember/template-no-positive-tabindex -- the getter returns 0 or -1 }}
+          tabindex={{this.tabIndex}}
           aria-disabled={{this.ariaDisabled}}
+          {{setAttributes this.ownRole}}
+          {{on "click" this.stopDisabledClick capture=true}}
+          {{on "keydown" this.clickOnKey}}
         >
           {{yield parts}}
+          {{#if this.isClickable}}
+            <div class="cds--card__clickable-footer" aria-hidden="true">
+              <this.footerIcon />
+            </div>
+          {{/if}}
         </div>
       {{~/if}}
     {{/let}}

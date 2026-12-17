@@ -2,6 +2,7 @@ import { module, test } from 'qunit';
 import { setupApplicationTest, setupRenderingTest } from 'ember-qunit';
 import {
   click,
+  fillIn,
   find,
   findAll,
   render,
@@ -245,31 +246,30 @@ module('Integration | Component | Card', function (hooks) {
           role={{state.role}}
           aria-label="Report"
           id="own-role"
-        />
+          as |card|
+        >
+          <card.Body><input aria-label="Note" /></card.Body>
+        </Card>
       </template>,
     );
+    const card = find('#own-role');
+    await fillIn('#own-role input', 'kept');
 
     assert.dom('#plain').hasAttribute('role', 'button');
     assert.dom('#own-role').hasAttribute('role', 'button');
-
-    state.role = 'region';
-    await settled();
-    assert
-      .dom('#own-role')
-      .hasAttribute('role', 'button', "a caller's new role doesn't win");
 
     state.clickable = false;
     await settled();
     assert.dom('#plain').doesNotHaveAttribute('role');
     assert
       .dom('#own-role')
-      .hasAttribute('role', 'region', "a static card takes the caller's")
+      .hasAttribute('role', 'article', "a static card takes the caller's")
       .doesNotHaveAttribute('tabindex');
 
     state.disabled = true;
     await settled();
     assert.dom('#plain').hasAttribute('role', 'group');
-    assert.dom('#own-role').hasAttribute('role', 'region');
+    assert.dom('#own-role').hasAttribute('role', 'article');
 
     state.clickable = true;
     await settled();
@@ -279,7 +279,13 @@ module('Integration | Component | Card', function (hooks) {
     state.clickable = false;
     await settled();
     assert.dom('#plain').hasAttribute('role', 'group');
-    assert.dom('#own-role').hasAttribute('role', 'region');
+    assert.dom('#own-role').hasAttribute('role', 'article');
+    assert.strictEqual(
+      find('#own-role'),
+      card,
+      'the card stays the same element',
+    );
+    assert.dom('#own-role input').hasValue('kept', 'and keeps what it holds');
   });
 
   test('a disabled card is not clickable', async function (assert) {

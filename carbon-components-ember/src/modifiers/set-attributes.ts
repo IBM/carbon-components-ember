@@ -12,7 +12,8 @@ export type ElementAttributes = Record<string, string>;
 
 /**
  * Sets attributes the component doesn't bind itself (`id`, `type`, `aria-`,
- * `data-`) on an element the caller can't reach, and puts back what was there.
+ * `data-`) on an element the caller can't reach, or over the caller's own, and
+ * puts back what was there unless the template has rewritten it since.
  * Glimmer rewrites `class`, so templates bind `attributes.class` instead.
  */
 export default modifier(
@@ -32,6 +33,7 @@ export default modifier(
     for (const [name, value] of entries) element.setAttribute(name, value);
     return () => {
       for (const [name, value] of previous) {
+        if (element.getAttribute(name) !== attributes?.[name]) continue;
         if (value === null) element.removeAttribute(name);
         else element.setAttribute(name, value);
       }
