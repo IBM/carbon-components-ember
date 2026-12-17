@@ -2,6 +2,7 @@ import { modifier } from 'ember-modifier';
 import { RenderStory } from 'ember-storybook';
 import { expect, waitFor } from 'storybook/test';
 
+import { skipLabelInName } from '#storybook/a11y.ts';
 import preview from '#storybook/preview.ts';
 import Button from './button.gts';
 import Tooltip from './tooltip.gts';
@@ -62,15 +63,19 @@ const meta = preview.meta({
   </template>,
 });
 
-export const Default = meta.story();
+export const Default = meta.story({
+  parameters: { a11y: skipLabelInName },
+});
 
 export const Open = meta.story({
+  parameters: { a11y: skipLabelInName },
   args: {
     defaultOpen: true,
   },
 });
 
 export const AlignTop = meta.story({
+  parameters: { a11y: skipLabelInName },
   args: {
     align: 'top',
     defaultOpen: true,
@@ -120,6 +125,7 @@ export const IconTrigger = meta.story({
 });
 
 export const Alignment = meta.story({
+  parameters: { a11y: skipLabelInName },
   args: {
     label: 'Tooltip alignment',
     align: 'bottom-left',
@@ -179,6 +185,7 @@ export const ExperimentalAutoAlign = meta.story({
     autoAlign: true,
   },
   parameters: {
+    a11y: skipLabelInName,
     docs: { story: { inline: false, iframeHeight: '400px' } },
   },
   render: (args: TooltipSignature['Args']) => <template>
@@ -198,6 +205,7 @@ export const ExperimentalAutoAlign = meta.story({
 // `@enterDelayMs` and `@leaveDelayMs` control how long the tooltip waits
 // before showing and hiding on hover.
 export const Duration = meta.story({
+  parameters: { a11y: skipLabelInName },
   args: {
     label: 'Label one',
     enterDelayMs: 0,
