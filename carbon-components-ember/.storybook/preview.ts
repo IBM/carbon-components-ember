@@ -12,6 +12,7 @@ import { definePreview } from 'ember-storybook';
 import { configure } from 'storybook/test';
 
 import { createApp } from './app.ts';
+import { configureLocale, localeGlobalType } from './locale.ts';
 import theme from './theme.ts';
 
 import type Owner from '@ember/owner';
@@ -34,6 +35,13 @@ DecoratorHelpers.initializeThemeState(Object.keys(THEMES), 'White');
 export default definePreview({
   addons: [addonDocs(), addonA11y(), addonThemes(), addonVitest()],
 
+  globalTypes: {
+    locale: localeGlobalType,
+  },
+  initialGlobals: {
+    locale: 'en',
+  },
+
   parameters: {
     // Accessibility violations (axe) fail the story tests.
     a11y: {
@@ -46,10 +54,11 @@ export default definePreview({
     ember: {
       app: createApp,
       // The toolbar's theme is the app's, as Carbon React's Storybook wraps
-      // stories in its `GlobalTheme`.
+      // stories in its `GlobalTheme`, and so is its locale.
       updateGlobals: (globals: Record<string, unknown>, owner: Owner) => {
         const service = owner.lookup('service:carbon.theme');
         service.theme = THEMES[globals.theme as string] ?? 'white';
+        configureLocale(owner, globals.locale);
       },
     },
   },
