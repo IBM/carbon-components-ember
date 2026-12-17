@@ -7,7 +7,7 @@
 
 import { observeResize } from '../../utils/resize-observer.ts';
 
-// Carbon for IBM Products' copy of @carbon/utilities' overflow handler, which
+// Carbon React's PageHeader copy of @carbon/utilities' overflow handler, which
 // adds the items' margins to their sizes. Items in `container` that fit stay;
 // the rest get `data-hidden`, and `onChange` hears which. A child with
 // `data-offset` (the overflow trigger) shows only while something is hidden;

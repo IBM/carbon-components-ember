@@ -2316,17 +2316,13 @@ const ibmProducts = (component, name, props) => ({
     React.createElement(IBMProducts[component], props),
 });
 
-// A variant of Carbon for IBM Products' `preview__PageHeader`, whose parts
-// `build` puts together from `{ h: React.createElement, PageHeader, Carbon }`.
+// A variant of Carbon React's PageHeader, whose parts `build` puts together
+// from `{ h: React.createElement, PageHeader, Carbon }`.
 const pageHeader = (name, build) => ({
   name,
   props: {},
-  createElement: (React, Carbon, IBMProducts) =>
-    build({
-      h: React.createElement,
-      PageHeader: IBMProducts.preview__PageHeader,
-      Carbon,
-    }),
+  createElement: (React, Carbon) =>
+    build({ h: React.createElement, PageHeader: Carbon.PageHeader, Carbon }),
 });
 
 // The breadcrumbs of most PageHeader variants.
@@ -4367,94 +4363,9 @@ export const COMPONENTS = [
       tabContent('selected', { selected: true }),
       tabContent('hidden', { selected: false }),
     ],
-  }, // Carbon for IBM Products (`ibmProducts`), rendered from
-  // @carbon/ibm-products.
-  {
-    name: 'EmptyState',
-    ibmProducts: true,
-    variants: [
-      ibmProducts('EmptyState', 'default', {
-        title: 'Start by adding data assets',
-        subtitle: 'Click Upload assets to upload your data',
-      }),
-      ibmProducts('EmptyState', 'illustration', {
-        title: 'Start by adding data assets',
-        illustration: 'empty.svg',
-        illustrationDescription: 'Empty',
-        illustrationPosition: 'right',
-      }),
-      ibmProducts('EmptyState', 'small-with-action-and-link', {
-        title: 'Start by adding data assets',
-        subtitle: 'Click Upload assets to upload your data',
-        size: 'sm',
-        headingAs: 'h3',
-        action: { text: 'Create new', kind: 'secondary', onClick: () => {} },
-        link: { text: 'View documentation', href: '/docs' },
-      }),
-    ],
-  },
-  ...[
-    'ErrorEmptyState',
-    'NoDataEmptyState',
-    'NoTagsEmptyState',
-    'NotFoundEmptyState',
-    'NotificationsEmptyState',
-    'UnauthorizedEmptyState',
-  ].map((name) => ({
-    name,
-    ibmProducts: true,
-    variants: [
-      ibmProducts(name, 'light', {
-        title: 'Start by adding data assets',
-        subtitle: 'Click Upload assets to upload your data',
-      }),
-      ibmProducts(name, 'dark-small', {
-        title: 'Start by adding data assets',
-        illustrationTheme: 'dark',
-        illustrationPosition: 'left',
-        size: 'sm',
-      }),
-    ],
-  })),
-  {
-    name: 'FullPageError',
-    ibmProducts: true,
-    variants: ['custom', '403', '404'].map((kind) =>
-      ibmProducts('FullPageError', kind, {
-        kind,
-        label: 'Error 404',
-        title: 'Page not found',
-        description: 'The page you requested has moved or is unavailable.',
-      }),
-    ),
-  },
-  {
-    name: 'TruncatedText',
-    ibmProducts: true,
-    variants: [
-      ibmProducts('preview__TruncatedText', 'default', {
-        value: 'Virtual machine',
-      }),
-      ibmProducts('preview__TruncatedText', 'lines', {
-        value: 'Virtual machine',
-        lines: 3,
-      }),
-      ibmProducts('preview__TruncatedText', 'expand', {
-        value: 'Virtual machine',
-        type: 'expand',
-        expandLabel: 'View more',
-        collapseLabel: 'View less',
-      }),
-      ibmProducts('preview__TruncatedText', 'id-and-class', {
-        value: 'Virtual machine',
-        id: 'example-id',
-        className: 'custom-class',
-      }),
-    ],
   },
   {
     name: 'PageHeader',
-    ibmProducts: true,
     variants: [
       pageHeader('content', ({ h, PageHeader }) =>
         h(
@@ -4600,6 +4511,90 @@ export const COMPONENTS = [
           ),
         ),
       ),
+    ],
+  }, // Carbon for IBM Products (`ibmProducts`), rendered from
+  // @carbon/ibm-products.
+  {
+    name: 'EmptyState',
+    ibmProducts: true,
+    variants: [
+      ibmProducts('EmptyState', 'default', {
+        title: 'Start by adding data assets',
+        subtitle: 'Click Upload assets to upload your data',
+      }),
+      ibmProducts('EmptyState', 'illustration', {
+        title: 'Start by adding data assets',
+        illustration: 'empty.svg',
+        illustrationDescription: 'Empty',
+        illustrationPosition: 'right',
+      }),
+      ibmProducts('EmptyState', 'small-with-action-and-link', {
+        title: 'Start by adding data assets',
+        subtitle: 'Click Upload assets to upload your data',
+        size: 'sm',
+        headingAs: 'h3',
+        action: { text: 'Create new', kind: 'secondary', onClick: () => {} },
+        link: { text: 'View documentation', href: '/docs' },
+      }),
+    ],
+  },
+  ...[
+    'ErrorEmptyState',
+    'NoDataEmptyState',
+    'NoTagsEmptyState',
+    'NotFoundEmptyState',
+    'NotificationsEmptyState',
+    'UnauthorizedEmptyState',
+  ].map((name) => ({
+    name,
+    ibmProducts: true,
+    variants: [
+      ibmProducts(name, 'light', {
+        title: 'Start by adding data assets',
+        subtitle: 'Click Upload assets to upload your data',
+      }),
+      ibmProducts(name, 'dark-small', {
+        title: 'Start by adding data assets',
+        illustrationTheme: 'dark',
+        illustrationPosition: 'left',
+        size: 'sm',
+      }),
+    ],
+  })),
+  {
+    name: 'FullPageError',
+    ibmProducts: true,
+    variants: ['custom', '403', '404'].map((kind) =>
+      ibmProducts('FullPageError', kind, {
+        kind,
+        label: 'Error 404',
+        title: 'Page not found',
+        description: 'The page you requested has moved or is unavailable.',
+      }),
+    ),
+  },
+  {
+    name: 'TruncatedText',
+    ibmProducts: true,
+    variants: [
+      ibmProducts('preview__TruncatedText', 'default', {
+        value: 'Virtual machine',
+      }),
+      ibmProducts('preview__TruncatedText', 'lines', {
+        value: 'Virtual machine',
+        lines: 3,
+      }),
+      ibmProducts('preview__TruncatedText', 'expand', {
+        value: 'Virtual machine',
+        type: 'expand',
+        expandLabel: 'View more',
+        collapseLabel: 'View less',
+      }),
+      ibmProducts('preview__TruncatedText', 'id-and-class', {
+        value: 'Virtual machine',
+        id: 'example-id',
+        className: 'custom-class',
+      }),
     ],
   },
 ];

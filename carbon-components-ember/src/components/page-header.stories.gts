@@ -16,21 +16,20 @@ import {
   tagFor,
 } from '#storybook/fixtures/page-header.gts';
 import preview from '#storybook/preview.ts';
-import Button from '../button.gts';
-import Grid from '../grid.gts';
-import Tag from '../tag.gts';
+import Grid from './grid.gts';
+import OperationalTag from './operational-tag.gts';
+import Tag from './tag.gts';
 import PageHeader from './page-header.gts';
-import TruncatedText from './truncated-text.gts';
+import TruncatedText from './-private/truncated-text.gts';
 
 import type { PageHeaderStoryArgs } from '#storybook/fixtures/page-header.gts';
-import '#storybook/styles/ibm-products/page-header.css';
+import '#storybook/styles/page-header.css';
 
-// Mirrors Carbon for IBM Products' preview PageHeader stories. Parity gaps:
+// Mirrors Carbon React's PageHeader stories. Parity gaps:
 // - Tabs: this addon's Tabs renders its tab list with its panels, so the
 //   stories show a tab list of empty tabs, with the tall page content below
 //   it, where React wraps the header and its panels in one Tabs.
 // - `TabBarWithTabsAndTags` has no UI Shell header above it, as React's does.
-// - The tag overflow trigger is a Button: there is no OperationalTag yet.
 // - The images are gradients: React's are photographs.
 // - The page actions' `pageActionButtonItems` are this file's own buttons.
 
@@ -44,14 +43,14 @@ const actions = pageActionButtonItems();
 const breadcrumbActions = breadcrumbPageActionItems();
 
 const meta = preview.type<{ args: StoryArgs }>().meta({
-  title: 'IBM Products/Preview/PageHeader',
+  title: 'Components/PageHeader',
   component: PageHeader,
   parameters: {
     layout: 'fullscreen',
     docs: {
       description: {
         component:
-          "A page's heading, as Carbon for IBM Products' `preview__PageHeader`: breadcrumbs, title, actions and tabs that collapse and stick to the top of the page as it scrolls. Import it and its parts from `carbon-components-ember/ibm-products`. `PageHeader` yields its parts, bound to it: `BreadcrumbBar`, `BreadcrumbOverflow`, `BreadcrumbPageActions`, `Content`, `ContentPageActions`, `ContentText`, `HeroImage`, `ScrollButton`, `TabBar`, `TagOverflow` and `TitleBreadcrumb`. Where React takes a node as a prop (`contentActions`, `pageActions`, `contextualActions`, `tags`, `scroller`), a part takes a named block of that name; a block that takes a param is given the header's observer state, as React's function props are. The breadcrumb bar's `contentActions` and `pageActions` blocks also yield a `ContentPageActions` that knows it's in the bar: use it there, and it shows once the content's own actions scroll out of view. `BreadcrumbOverflow` yields a `BreadcrumbItem` and a `TitleBreadcrumb` to use for its breadcrumbs, and takes `@renderOverflowBreadcrumb`, a component that renders the breadcrumb for the hidden ones.",
+          "A page's heading, as Carbon React's PageHeader: breadcrumbs, title, actions and tabs that collapse and stick to the top of the page as it scrolls. Import it from `carbon-components-ember/components`. `PageHeader` yields its parts, bound to it: `BreadcrumbBar`, `BreadcrumbOverflow`, `BreadcrumbPageActions`, `Content`, `ContentPageActions`, `ContentText`, `HeroImage`, `ScrollButton`, `TabBar`, `TagOverflow` and `TitleBreadcrumb`. Where React takes a node as a prop (`contentActions`, `pageActions`, `contextualActions`, `tags`, `scroller`), a part takes a named block of that name; a block that takes a param is given the header's observer state, as React's function props are. The breadcrumb bar's `contentActions` and `pageActions` blocks also yield a `ContentPageActions` that knows it's in the bar: use it there, and it shows once the content's own actions scroll out of view. `BreadcrumbOverflow` yields a `BreadcrumbItem` and a `TitleBreadcrumb` to use for its breadcrumbs, and takes `@renderOverflowBreadcrumb`, a component that renders the breadcrumb for the hidden ones.",
       },
     },
   },
@@ -205,17 +204,11 @@ export const ContentWithHeroImage = meta.story({
         <grid.Column @lg={{8}} @md={{4}} @sm={{0}}>
           <PageHeader.HeroImage @objectFit="cover">
             <picture>
-              <source
-                srcset="ibm-products/page-header-2x1.svg"
-                media="(min-width: 66rem)"
-              />
-              <source
-                srcset="ibm-products/page-header-3x2.svg"
-                media="(max-width: 66rem)"
-              />
+              <source srcset="page-header-2x1.svg" media="(min-width: 66rem)" />
+              <source srcset="page-header-3x2.svg" media="(max-width: 66rem)" />
               <img
-                class="ibm-products-page-header-story__hero"
-                src="ibm-products/page-header-2x1.svg"
+                class="page-header-story__hero"
+                src="page-header-2x1.svg"
                 alt="A gradient"
               />
             </picture>
@@ -266,7 +259,7 @@ export const ContentWithContextualActionsAndPageActions = meta.story({
 
 export const TabBarWithTabsAndTags = meta.story({
   render: (args: StoryArgs) => <template>
-    <div class="ibm-products-page-header-story__wrapper">
+    <div class="page-header-story__wrapper">
       <PageHeader as |PageHeader|>
         <PageHeader.BreadcrumbBar
           @border={{args.border}}
@@ -325,14 +318,13 @@ export const TabBarWithTabsAndTags = meta.story({
                 {{/each}}
               </:default>
               <:renderOverflowTag as |hidden toggle open triggerId|>
-                <Button
-                  id={{triggerId}}
-                  @kind="ghost"
-                  @size="sm"
+                <OperationalTag
+                  @id={{triggerId}}
+                  @text="+{{hidden.length}}"
                   aria-expanded={{if open "true" "false"}}
                   aria-label="Show {{hidden.length}} more tags"
                   {{on "click" toggle}}
-                >+{{hidden.length}}</Button>
+                />
               </:renderOverflowTag>
               <:renderPopoverContent as |hidden|>
                 {{#each hidden as |element|}}
@@ -397,14 +389,13 @@ export const Compact = meta.story({
               {{/each}}
             </:default>
             <:renderOverflowTag as |hidden toggle open triggerId|>
-              <Button
-                id={{triggerId}}
-                @kind="ghost"
-                @size="sm"
+              <OperationalTag
+                @id={{triggerId}}
+                @text="+{{hidden.length}}"
                 aria-expanded={{if open "true" "false"}}
                 aria-label="Show {{hidden.length}} more tags"
                 {{on "click" toggle}}
-              >+{{hidden.length}}</Button>
+              />
             </:renderOverflowTag>
             <:renderPopoverContent as |hidden|>
               {{#each hidden as |element|}}

@@ -14,7 +14,7 @@ interface OverflowBreadcrumbSignature {
   };
 }
 
-// The breadcrumb of the ones that don't fit, which Carbon for IBM Products
+// The breadcrumb of the ones that don't fit, which Carbon React
 // clones to give it `data-fixed` and its classes.
 // eslint-disable-next-line ember/template-require-splattributes -- renders the app's component, which takes the attributes
 const OverflowBreadcrumb: TOC<OverflowBreadcrumbSignature> = <template>
@@ -22,10 +22,10 @@ const OverflowBreadcrumb: TOC<OverflowBreadcrumbSignature> = <template>
     <@overflow.args.renderOverflowBreadcrumb
       @hiddenBreadcrumbs={{@overflow.hiddenBreadcrumbs}}
       data-fixed="true"
-      class="c4p--page-header-breadcrumb-overflow-item
+      class="cds--page-header-breadcrumb-overflow-item
         {{if
           @overflow.hiddenBreadcrumbs.length
-          'c4p--page-header-overflow-breadcrumb-item-with-items'
+          'cds--page-header-overflow-breadcrumb-item-with-items'
         }}"
     />
   {{~/if}}

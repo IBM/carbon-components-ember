@@ -2,11 +2,11 @@ import { module, test } from 'qunit';
 import { trackedObject } from '@ember/reactive/collections';
 import { setupRenderingTest } from 'ember-qunit';
 import { click, render, settled, waitUntil } from '@ember/test-helpers';
-import PageHeader from '#src/components/ibm-products/page-header.gts';
+import PageHeader from '#src/components/page-header.gts';
 import BreadcrumbItem from '#src/components/breadcrumb/breadcrumb-item.gts';
 import Tag from '#src/components/tag.gts';
 import Add from '#src/components/icons/add.ts';
-import { nonce } from '../../helpers';
+import { nonce } from '../helpers';
 
 import type { TOC } from '@ember/component/template-only';
 import type { RenderingTestContext } from '@ember/test-helpers/setup-rendering-context';
@@ -30,7 +30,10 @@ class FakeIntersectionObserver {
   static instances: FakeIntersectionObserver[] = [];
   static disconnected = 0;
   targets = new Set<Element>();
-  constructor(readonly callback: IntersectionObserverCallback) {
+  constructor(
+    readonly callback: IntersectionObserverCallback,
+    readonly options: IntersectionObserverInit = {},
+  ) {
     FakeIntersectionObserver.instances.push(this);
   }
   observe(target: Element) {
@@ -60,7 +63,7 @@ class FakeIntersectionObserver {
   }
 }
 
-module('Integration | Component | IBM Products | PageHeader', function (hooks) {
+module('Integration | Component | PageHeader', function (hooks) {
   setupRenderingTest(hooks);
 
   let original: typeof IntersectionObserver;
@@ -85,26 +88,86 @@ module('Integration | Component | IBM Products | PageHeader', function (hooks) {
     );
 
     assert
-      .dom('.c4p--page-header')
+      .dom('.cds--page-header')
       .hasClass('extra')
-      .hasClass('c4p--page-header__next')
-      .hasClass('c4p--page-header--width--xl');
-    await waitUntil(() =>
-      document
-        .querySelector<HTMLElement>('.c4p--page-header')
-        ?.style.getPropertyValue('--c4p-page-header-header-top'),
+      .hasClass('cds--page-header__next')
+      .hasClass('cds--page-header--width--xl');
+    // Set as it renders, not once the header is first resized.
+    const header = document.querySelector<HTMLElement>('.cds--page-header')!;
+    const content = document.querySelector<HTMLElement>(
+      '.cds--page-header__content',
+    )!;
+    const offset = parseFloat(
+      header.style.getPropertyValue('--cds-page-header-breadcrumb-top'),
     );
-    const header = document.querySelector<HTMLElement>('.c4p--page-header')!;
-    assert.ok(
-      header.style
-        .getPropertyValue('--c4p-page-header-header-top')
-        .endsWith('px'),
+    assert.false(Number.isNaN(offset));
+    assert.strictEqual(
+      header.style.getPropertyValue('--cds-page-header-header-top'),
+      `${(Math.round(content.offsetHeight) - offset) * -1}px`,
     );
-    assert.ok(
-      header.style
-        .getPropertyValue('--c4p-page-header-breadcrumb-top')
-        .endsWith('px'),
+  });
+
+  test("a scrolling wrapper is the observers' root, and they stop under the sticky bars", async function (assert) {
+    await render(
+      <template>
+        <style nonce={{nonce}}>
+          .scroller {
+            overflow: auto;
+            height: 200px;
+          }
+        </style>
+        <div class="scroller">
+          <PageHeader as |PageHeader|>
+            <PageHeader.BreadcrumbBar />
+            <PageHeader.Content @title="Title" />
+            <PageHeader.TabBar>Tabs</PageHeader.TabBar>
+          </PageHeader>
+        </div>
+      </template>,
     );
+
+    const bars = ['breadcrumb-bar', 'tab-bar'].map(
+      (part) =>
+        document.querySelector<HTMLElement>(`.cds--page-header__${part}`)!
+          .offsetHeight,
+    );
+    const observers = FakeIntersectionObserver.instances.filter(
+      (observer) => observer.targets.size > 0,
+    );
+    assert.strictEqual(observers.length, 2, 'the content and its title');
+    for (const { options } of observers) {
+      assert.strictEqual(options.root, document.querySelector('.scroller'));
+      assert.strictEqual(
+        options.rootMargin,
+        `-${bars[0]! + bars[1]! + 4}px 0px 0px 0px`,
+      );
+      assert.strictEqual(options.threshold, 0);
+    }
+  });
+
+  test("a wrapper that only clips is not the observers' root", async function (assert) {
+    await render(
+      <template>
+        <style nonce={{nonce}}>
+          .clipper {
+            overflow: hidden;
+          }
+        </style>
+        <div class="clipper">
+          <PageHeader as |PageHeader|>
+            <PageHeader.Content @title="Title" />
+          </PageHeader>
+        </div>
+      </template>,
+    );
+
+    const observers = FakeIntersectionObserver.instances.filter(
+      (observer) => observer.targets.size > 0,
+    );
+    assert.true(observers.length > 0);
+    for (const { options } of observers) {
+      assert.notStrictEqual(options.root, document.querySelector('.clipper'));
+    }
   });
 
   test('fullWidthGrid and narrowGrid reach the grids of its parts', async function (assert) {
@@ -124,13 +187,13 @@ module('Integration | Component | IBM Products | PageHeader', function (hooks) {
 
     for (const part of ['breadcrumb-bar', 'content', 'tab-bar']) {
       assert
-        .dom(`.c4p--page-header__${part} .cds--css-grid`)
+        .dom(`.cds--page-header__${part} .cds--css-grid`)
         .hasClass('cds--css-grid--full-width')
         .hasClass('cds--css-grid--narrow');
     }
     assert
-      .dom('.c4p--page-header')
-      .doesNotHaveClass('c4p--page-header--width--xl');
+      .dom('.cds--page-header')
+      .doesNotHaveClass('cds--page-header--width--xl');
   });
 
   test('Content truncates a text title and lets a block replace it', async function (assert) {
@@ -149,31 +212,31 @@ module('Integration | Component | IBM Products | PageHeader', function (hooks) {
     );
 
     const titles = document.querySelectorAll(
-      '.c4p--page-header__content__title',
+      '.cds--page-header__content__title',
     );
     assert.strictEqual(titles[0]?.tagName, 'H3');
     assert
-      .dom('.c4p--truncated-text__text-content', titles[0])
+      .dom('.cds--truncated-text__text-content', titles[0])
       .hasText('Plain');
     assert.strictEqual(
       titles[0]
-        ?.querySelector<HTMLElement>('.c4p--truncated-text__text-content')
+        ?.querySelector<HTMLElement>('.cds--truncated-text__text-content')
         ?.style.getPropertyValue('-webkit-line-clamp'),
       '2',
       'two lines without contextual actions',
     );
     assert.strictEqual(
       titles[1]
-        ?.querySelector<HTMLElement>('.c4p--truncated-text__text-content')
+        ?.querySelector<HTMLElement>('.cds--truncated-text__text-content')
         ?.style.getPropertyValue('-webkit-line-clamp'),
       '4',
       'titleTruncate wins',
     );
     assert
-      .dom('.c4p--page-header__content__contextual-actions .cds--tag')
+      .dom('.cds--page-header__content__contextual-actions .cds--tag')
       .exists();
     assert.dom('em', titles[2]).hasText('Rich');
-    assert.dom('.c4p--truncated-text', titles[2]).doesNotExist();
+    assert.dom('.cds--truncated-text', titles[2]).doesNotExist();
   });
 
   test('Content shows an icon before the title', async function (assert) {
@@ -187,10 +250,10 @@ module('Integration | Component | IBM Products | PageHeader', function (hooks) {
     );
 
     assert
-      .dom('.c4p--page-header__content__icon')
+      .dom('.cds--page-header__content__icon')
       .hasAttribute('aria-hidden', 'true');
-    assert.dom('.c4p--page-header__content__icon .icon').exists();
-    assert.dom('.c4p--page-header__breadcrumb__icon .icon').exists();
+    assert.dom('.cds--page-header__content__icon .icon').exists();
+    assert.dom('.cds--page-header__breadcrumb__icon .icon').exists();
   });
 
   test('the observers tell the callbacks, the parts and the scroll button what scrolled out of view', async function (assert) {
@@ -236,55 +299,55 @@ module('Integration | Component | IBM Products | PageHeader', function (hooks) {
     );
 
     assert
-      .dom('.c4p--page-header-title-breadcrumb')
+      .dom('.cds--page-header-title-breadcrumb')
       .hasAttribute('aria-hidden', 'true', 'hidden while the title shows')
       .hasAttribute('tabindex', '-1')
-      .hasClass('c4p--page-header-title-breadcrumb-show__with-content-element')
-      .doesNotHaveClass('c4p--page-header-title-breadcrumb-show');
+      .hasClass('cds--page-header-title-breadcrumb-show__with-content-element')
+      .doesNotHaveClass('cds--page-header-title-breadcrumb-show');
     assert
-      .dom('.c4p--page-header__breadcrumb__content-actions-with-global-actions')
+      .dom('.cds--page-header__breadcrumb__content-actions-with-global-actions')
       .exists('with page actions in the content')
       .doesNotHaveClass(
-        'c4p--page-header__breadcrumb__content-actions-with-global-actions--show',
+        'cds--page-header__breadcrumb__content-actions-with-global-actions--show',
       );
     assert
       .dom(
-        '.c4p--page-header__breadcrumb .c4p--page-header__content__page-actions',
+        '.cds--page-header__breadcrumb .cds--page-header__content__page-actions',
       )
       .doesNotExist();
     assert
       .dom(
-        '.c4p--page-header__breadcrumb__content-actions .c4p--page-header__content__page-actions',
+        '.cds--page-header__breadcrumb__content-actions .cds--page-header__content__page-actions',
       )
-      .hasClass('c4p--page-header__content__page-actions--clipped');
+      .hasClass('cds--page-header__content__page-actions--clipped');
     assert
-      .dom('.c4p--page-header--scroller-button')
+      .dom('.cds--page-header--scroller-button')
       .hasAttribute('aria-labelledby');
 
-    FakeIntersectionObserver.report('.c4p--page-header__content__title', true);
-    FakeIntersectionObserver.report('.c4p--page-header__content', true);
+    FakeIntersectionObserver.report('.cds--page-header__content__title', true);
+    FakeIntersectionObserver.report('.cds--page-header__content', true);
     FakeIntersectionObserver.report(
-      '.c4p--page-header__content__page-actions',
+      '.cds--page-header__content__page-actions',
       true,
     );
     await settled();
     assert
-      .dom('.c4p--page-header-title-breadcrumb')
+      .dom('.cds--page-header-title-breadcrumb')
       .hasAttribute('aria-hidden', 'true');
 
-    FakeIntersectionObserver.report('.c4p--page-header__content__title', false);
+    FakeIntersectionObserver.report('.cds--page-header__content__title', false);
     await settled();
     assert
-      .dom('.c4p--page-header-title-breadcrumb')
+      .dom('.cds--page-header-title-breadcrumb')
       .doesNotHaveAttribute('aria-hidden')
       .doesNotHaveAttribute('tabindex')
-      .hasClass('c4p--page-header-title-breadcrumb-show');
+      .hasClass('cds--page-header-title-breadcrumb-show');
 
-    FakeIntersectionObserver.report('.c4p--page-header__content', false);
+    FakeIntersectionObserver.report('.cds--page-header__content', false);
     await settled();
     assert
-      .dom('.c4p--page-header--scroller-button-icon')
-      .hasClass('c4p--page-header--scroller-button-icon-collapsed');
+      .dom('.cds--page-header--scroller-button-icon')
+      .hasClass('cds--page-header--scroller-button-icon-collapsed');
     assert.dom('.cds--popover-content').hasText('Expand');
 
     assert.true(calls.includes('title true'));
@@ -313,20 +376,20 @@ module('Integration | Component | IBM Products | PageHeader', function (hooks) {
     );
 
     const inBar =
-      '.c4p--page-header__breadcrumb__content-actions-with-global-actions';
+      '.cds--page-header__breadcrumb__content-actions-with-global-actions';
     assert.dom(inBar).doesNotHaveClass(`${inBar.slice(1)}--show`);
 
     FakeIntersectionObserver.report(
-      '.c4p--page-header__content__page-actions',
+      '.cds--page-header__content__page-actions',
       false,
     );
     await settled();
     assert.dom(inBar).hasClass(`${inBar.slice(1)}--show`);
     assert
       .dom(
-        '.c4p--page-header__breadcrumb-bar .c4p--page-header__content__page-actions',
+        '.cds--page-header__breadcrumb-bar .cds--page-header__content__page-actions',
       )
-      .doesNotHaveClass('c4p--page-header__content__page-actions--clipped');
+      .doesNotHaveClass('cds--page-header__content__page-actions--clipped');
   });
 
   test("the contentActions block gets the state and the bar's ContentPageActions", async function (assert) {
@@ -344,23 +407,23 @@ module('Integration | Component | IBM Products | PageHeader', function (hooks) {
     );
 
     assert
-      .dom('.c4p--page-header__breadcrumb__content-actions')
+      .dom('.cds--page-header__breadcrumb__content-actions')
       .doesNotHaveClass(
-        'c4p--page-header__breadcrumb__content-actions-with-global-actions--show',
+        'cds--page-header__breadcrumb__content-actions-with-global-actions--show',
       )
       .doesNotHaveClass(
-        'c4p--page-header__breadcrumb__content-actions-with-global-actions',
+        'cds--page-header__breadcrumb__content-actions-with-global-actions',
         'no page actions in the content',
       );
     assert.dom('.state').hasText('false');
     assert
-      .dom('.c4p--page-header__content__page-actions')
+      .dom('.cds--page-header__content__page-actions')
       .hasClass(
-        'c4p--page-header__content__page-actions--clipped',
+        'cds--page-header__content__page-actions--clipped',
         'hidden until the content actions scroll away',
       );
     assert
-      .dom('.c4p--page-header__breadcrumb__actions')
+      .dom('.cds--page-header__breadcrumb__actions')
       .hasAttribute('role', 'toolbar')
       .hasAttribute('aria-label', 'Page header actions');
   });
@@ -382,14 +445,14 @@ module('Integration | Component | IBM Products | PageHeader', function (hooks) {
     );
 
     assert
-      .dom('.c4p--page-header__breadcrumb-bar')
-      .doesNotHaveClass('c4p--page-header__breadcrumb-bar-border')
-      .hasClass('c4p--page-header__breadcrumb__actions-flush');
+      .dom('.cds--page-header__breadcrumb-bar')
+      .doesNotHaveClass('cds--page-header__breadcrumb-bar-border')
+      .hasClass('cds--page-header__breadcrumb__actions-flush');
     assert
-      .dom('.c4p--page-header__breadcrumb__actions')
+      .dom('.cds--page-header__breadcrumb__actions')
       .hasAttribute('aria-label', 'Actions');
     assert
-      .dom('.c4p--page-header__breadcrumb__content-actions')
+      .dom('.cds--page-header__breadcrumb__content-actions')
       .doesNotExist('flush');
 
     await render(
@@ -398,9 +461,9 @@ module('Integration | Component | IBM Products | PageHeader', function (hooks) {
       </template>,
     );
     assert
-      .dom('.c4p--page-header__breadcrumb-bar')
-      .hasClass('c4p--page-header__breadcrumb-bar-border');
-    assert.dom('.c4p--page-header__breadcrumb__actions').doesNotExist();
+      .dom('.cds--page-header__breadcrumb-bar')
+      .hasClass('cds--page-header__breadcrumb-bar-border');
+    assert.dom('.cds--page-header__breadcrumb__actions').doesNotExist();
   });
 
   test('TitleBreadcrumb shows without content, as in compact mode', async function (assert) {
@@ -418,10 +481,10 @@ module('Integration | Component | IBM Products | PageHeader', function (hooks) {
     );
 
     assert
-      .dom('.c4p--page-header-title-breadcrumb')
-      .hasClass('c4p--page-header-title-breadcrumb-show')
+      .dom('.cds--page-header-title-breadcrumb')
+      .hasClass('cds--page-header-title-breadcrumb-show')
       .hasClass(
-        'c4p--page-header-title-breadcrumb-show__without-content-element',
+        'cds--page-header-title-breadcrumb-show__without-content-element',
       )
       .doesNotHaveAttribute('aria-hidden')
       .hasClass('cds--breadcrumb-item--current');
@@ -456,19 +519,19 @@ module('Integration | Component | IBM Products | PageHeader', function (hooks) {
     );
     await waitUntil(() =>
       document.querySelector(
-        '.c4p--page-header-overflow-breadcrumb-item-with-items',
+        '.cds--page-header-overflow-breadcrumb-item-with-items',
       ),
     );
 
     const items = [...document.querySelectorAll('.bc .cds--breadcrumb > li')];
     assert.strictEqual(items.length, 5);
-    assert.dom('.c4p--page-header-breadcrumb-overflow').hasClass('bc');
+    assert.dom('.cds--page-header-breadcrumb-overflow').hasClass('bc');
     assert.true(
-      items[3]?.classList.contains('c4p--page-header-breadcrumb-overflow-item'),
+      items[3]?.classList.contains('cds--page-header-breadcrumb-overflow-item'),
       'second to last',
     );
     assert.true(
-      items[4]?.classList.contains('c4p--page-header-title-breadcrumb'),
+      items[4]?.classList.contains('cds--page-header-title-breadcrumb'),
       'before the title',
     );
     assert.dom(items[3]).hasAttribute('data-fixed', 'true');
@@ -498,11 +561,11 @@ module('Integration | Component | IBM Products | PageHeader', function (hooks) {
 
     assert.dom('.hidden-count').hasText('0');
     assert
-      .dom('.c4p--page-header-breadcrumb-overflow-item')
-      .doesNotHaveClass('c4p--page-header-overflow-breadcrumb-item-with-items');
+      .dom('.cds--page-header-breadcrumb-overflow-item')
+      .doesNotHaveClass('cds--page-header-overflow-breadcrumb-item-with-items');
     assert
       .dom('.cds--breadcrumb > li:nth-child(2)')
-      .hasClass('c4p--page-header-breadcrumb-overflow-item', 'before the last');
+      .hasClass('cds--page-header-breadcrumb-overflow-item', 'before the last');
   });
 
   test('ContentPageActions moves the actions that do not fit into a menu', async function (assert) {
@@ -547,13 +610,13 @@ module('Integration | Component | IBM Products | PageHeader', function (hooks) {
     );
     await waitUntil(() =>
       document.querySelector(
-        '.c4p--page-header__content__page-actions [data-hidden]:not([data-offset])',
+        '.cds--page-header__content__page-actions [data-hidden]:not([data-offset])',
       ),
     );
 
     assert.dom('.act').exists({ count: 4 });
     assert
-      .dom('.c4p--page-header__content__page-actions li[data-offset]')
+      .dom('.cds--page-header__content__page-actions li[data-offset]')
       .doesNotHaveAttribute('data-hidden', 'the menu button shows')
       .hasText('More');
     await click('.cds--menu-button__trigger');
@@ -606,7 +669,7 @@ module('Integration | Component | IBM Products | PageHeader', function (hooks) {
 
     assert.strictEqual(clicked, 1);
     assert
-      .dom('.c4p--page-header__content__page-actions li[data-offset]')
+      .dom('.cds--page-header__content__page-actions li[data-offset]')
       .hasAttribute('data-hidden', 'true', 'no menu while everything fits');
   });
 
@@ -625,7 +688,9 @@ module('Integration | Component | IBM Products | PageHeader', function (hooks) {
           .narrow {
             width: 140px;
           }
-          .narrow .c4p--page-header__breadcrumb-page-actions {
+          .narrow
+            .cds--page-header__next
+            .cds--page-header__breadcrumb-page-actions {
             /* The rendering root is zoomed to 50%, which clientWidth ignores. */
             inline-size: 40px;
           }
@@ -647,17 +712,23 @@ module('Integration | Component | IBM Products | PageHeader', function (hooks) {
     );
     await waitUntil(() =>
       document.querySelector(
-        '.c4p--page-header__breadcrumb-page-actions li[data-id][data-hidden]',
+        '.cds--page-header__breadcrumb-page-actions li[data-id][data-hidden]',
       ),
     );
 
     assert
-      .dom('.c4p--page-header__breadcrumb-page-actions__overflow-item')
+      .dom('.cds--page-header__breadcrumb-page-actions__overflow-item')
       .doesNotHaveAttribute('data-hidden');
     await click(
-      '.c4p--page-header__breadcrumb-page-actions__overflow-item button',
+      '.cds--page-header__breadcrumb-page-actions__overflow-item button',
     );
     assert.dom('.cds--overflow-menu-options__option').exists();
+    assert
+      .dom('.cds--overflow-menu-options')
+      .hasClass(
+        'cds--overflow-menu--flip',
+        "lines up with the button's end, as Carbon React's bottom-end",
+      );
     await click('.cds--overflow-menu-options__btn');
     assert.strictEqual(clicks.length, 1);
   });
@@ -707,32 +778,32 @@ module('Integration | Component | IBM Products | PageHeader', function (hooks) {
     await waitUntil(
       () =>
         !document.querySelector(
-          '.c4p--page-header--tag-overflow-container__has-no-hidden-items',
+          '.cds--page-header--tag-overflow-container__has-no-hidden-items',
         ),
     );
 
     assert
-      .dom('.c4p--page-header--tag-overflow-popover')
-      .doesNotHaveClass('c4p--page-header--tag-overflow-popover__hidden')
+      .dom('.cds--page-header--tag-overflow-popover')
+      .doesNotHaveClass('cds--page-header--tag-overflow-popover__hidden')
       .hasAttribute('aria-labelledby', document.querySelector('.trigger')!.id)
       .doesNotHaveClass('cds--popover--open');
     assert
       .dom('.trigger')
-      .hasAttribute('id', /^c4p--page-header--tag-overflow-btn-/);
+      .hasAttribute('id', /^cds--page-header--tag-overflow-btn-/);
     assert
-      .dom('.c4p--page-header__tags-popover-list')
+      .dom('.cds--page-header__tags-popover-list')
       .hasAttribute('aria-label', 'Hidden tags');
     assert.dom('.listed').exists();
 
     await click('.trigger');
     assert
-      .dom('.c4p--page-header--tag-overflow-popover')
+      .dom('.cds--page-header--tag-overflow-popover')
       .hasClass('cds--popover--open');
     assert.dom('.trigger').hasAttribute('aria-expanded', 'true');
 
     await click('.trigger');
     assert
-      .dom('.c4p--page-header--tag-overflow-popover')
+      .dom('.cds--page-header--tag-overflow-popover')
       .doesNotHaveClass('cds--popover--open');
   });
 
@@ -761,19 +832,39 @@ module('Integration | Component | IBM Products | PageHeader', function (hooks) {
     );
 
     assert
-      .dom('.c4p--page-header__tags-popover-list')
+      .dom('.cds--page-header__tags-popover-list')
       .hasAria('label', 'More tags');
     assert
-      .dom('.c4p--page-header--scroller-button')
+      .dom('.cds--page-header--scroller-button')
       .hasClass('cds--btn--danger--ghost');
     const describedBy = document
-      .querySelector('.c4p--page-header--scroller-button')
+      .querySelector('.cds--page-header--scroller-button')
       ?.getAttribute('aria-describedby');
     assert.dom(`#${describedBy}`).hasText('Danger');
     assert
-      .dom('.cds--icon-tooltip:has(.c4p--page-header--scroller-button)')
+      .dom('.cds--icon-tooltip:has(.cds--page-header--scroller-button)')
       .hasClass('custom-wrapper')
-      .hasClass('cds--popover--left');
+      .hasClass('cds--popover--left')
+      .doesNotHaveClass('cds--autoalign', 'autoAlign stays off by default');
+  });
+
+  test('ScrollButton takes autoAlign', async function (assert) {
+    await render(
+      <template>
+        <PageHeader as |PageHeader|>
+          <PageHeader.TabBar>
+            <:default>Tabs</:default>
+            <:scroller><PageHeader.ScrollButton
+                @autoAlign={{true}}
+              /></:scroller>
+          </PageHeader.TabBar>
+        </PageHeader>
+      </template>,
+    );
+
+    assert
+      .dom('.cds--icon-tooltip:has(.cds--page-header--scroller-button)')
+      .hasClass('cds--autoalign');
   });
 
   test('TabBar takes tags and a scroller, and can disable the sticky tab bar', async function (assert) {
@@ -791,14 +882,14 @@ module('Integration | Component | IBM Products | PageHeader', function (hooks) {
     );
 
     assert
-      .dom('.c4p--page-header')
-      .hasClass('c4p--page-header--disable-sticky-tab-bar');
+      .dom('.cds--page-header')
+      .hasClass('cds--page-header--disable-sticky-tab-bar');
     assert
-      .dom('.c4p--page-header__tab-bar--tablist')
-      .hasClass('c4p--page-header__tab-bar--with-scroller');
-    assert.dom('.c4p--page-header__tab-bar--tablist .tags').exists();
+      .dom('.cds--page-header__tab-bar--tablist')
+      .hasClass('cds--page-header__tab-bar--with-scroller');
+    assert.dom('.cds--page-header__tab-bar--tablist .tags').exists();
     assert
-      .dom('.c4p--page-header--scroller-button-container .scroller')
+      .dom('.cds--page-header--scroller-button-container .scroller')
       .exists();
   });
 
@@ -816,19 +907,19 @@ module('Integration | Component | IBM Products | PageHeader', function (hooks) {
       </template>,
     );
 
-    const sticky = 'c4p--page-header--disable-sticky-tab-bar';
-    assert.dom('.c4p--page-header').hasClass(sticky);
+    const sticky = 'cds--page-header--disable-sticky-tab-bar';
+    assert.dom('.cds--page-header').hasClass(sticky);
 
     state.disable = false;
     await settled();
-    assert.dom('.c4p--page-header').doesNotHaveClass(sticky);
+    assert.dom('.cds--page-header').doesNotHaveClass(sticky);
 
     state.disable = true;
     await settled();
-    assert.dom('.c4p--page-header').hasClass(sticky);
+    assert.dom('.cds--page-header').hasClass(sticky);
     state.shown = false;
     await settled();
-    assert.dom('.c4p--page-header').doesNotHaveClass(sticky);
+    assert.dom('.cds--page-header').doesNotHaveClass(sticky);
   });
 
   test('its observers disconnect when the header goes', async function (assert) {
@@ -883,7 +974,7 @@ module('Integration | Component | IBM Products | PageHeader', function (hooks) {
     );
     const order = () =>
       [...document.querySelectorAll('.cds--breadcrumb > li')].map((li) =>
-        li.classList.contains('c4p--page-header-breadcrumb-overflow-item')
+        li.classList.contains('cds--page-header-breadcrumb-overflow-item')
           ? 'overflow'
           : li.textContent?.trim(),
       );
@@ -909,7 +1000,7 @@ module('Integration | Component | IBM Products | PageHeader', function (hooks) {
     await settled();
     assert.deepEqual(order(), ['One', 'Mid', 'overflow', 'Two']);
     assert
-      .dom('.c4p--page-header-breadcrumb-overflow-item')
+      .dom('.cds--page-header-breadcrumb-overflow-item')
       .exists({ count: 1 });
   });
 
@@ -931,7 +1022,7 @@ module('Integration | Component | IBM Products | PageHeader', function (hooks) {
       </template>,
     );
     assert
-      .dom('.c4p--page-header-title-breadcrumb')
+      .dom('.cds--page-header-title-breadcrumb')
       .hasAttribute('aria-hidden', 'true')
       .hasAttribute('tabindex', '-1')
       .doesNotHaveClass('cds--breadcrumb-item--current');
@@ -949,7 +1040,7 @@ module('Integration | Component | IBM Products | PageHeader', function (hooks) {
       </template>,
     );
     const ids = [
-      ...document.querySelectorAll('.c4p--truncated-text__text-content'),
+      ...document.querySelectorAll('.cds--truncated-text__text-content'),
     ].map((element) => element.id);
     assert.strictEqual(ids.length, 2);
     assert.notStrictEqual(ids[0], ids[1]);
@@ -986,7 +1077,7 @@ module('Integration | Component | IBM Products | PageHeader', function (hooks) {
         </div>
       </template>,
     );
-    const offset = '.c4p--page-header__content__page-actions li[data-offset]';
+    const offset = '.cds--page-header__content__page-actions li[data-offset]';
     await waitUntil(
       () => !document.querySelector(offset)?.hasAttribute('data-hidden'),
     );
@@ -998,7 +1089,7 @@ module('Integration | Component | IBM Products | PageHeader', function (hooks) {
     assert.dom('.act').exists({ count: 1 });
     assert
       .dom(
-        '.c4p--page-header__content__page-actions li[data-hidden]:not([data-offset])',
+        '.cds--page-header__content__page-actions li[data-hidden]:not([data-offset])',
       )
       .doesNotExist();
   });
@@ -1013,7 +1104,9 @@ module('Integration | Component | IBM Products | PageHeader', function (hooks) {
           .narrow {
             width: 140px;
           }
-          .narrow .c4p--page-header__breadcrumb-page-actions {
+          .narrow
+            .cds--page-header__next
+            .cds--page-header__breadcrumb-page-actions {
             /* The rendering root is zoomed to 50%, which clientWidth ignores. */
             inline-size: 40px;
           }
@@ -1029,7 +1122,7 @@ module('Integration | Component | IBM Products | PageHeader', function (hooks) {
         </div>
       </template>,
     );
-    const offset = '.c4p--page-header__breadcrumb-page-actions__overflow-item';
+    const offset = '.cds--page-header__breadcrumb-page-actions__overflow-item';
     await waitUntil(
       () => !document.querySelector(offset)?.hasAttribute('data-hidden'),
     );
@@ -1074,19 +1167,19 @@ module('Integration | Component | IBM Products | PageHeader', function (hooks) {
 
     const scroller = document.querySelector<HTMLElement>('.scroller')!;
     const content = document.querySelector<HTMLElement>(
-      '.c4p--page-header__content',
+      '.cds--page-header__content',
     )!;
 
     assert.dom('.cds--popover-content').hasText('Shrink');
-    await click('.c4p--page-header--scroller-button');
+    await click('.cds--page-header--scroller-button');
     await waitUntil(() => scroller.scrollTop > 0, { timeout: 3000 });
     assert.true(scroller.scrollTop > 0, 'scrolled past the content');
     assert.true(scroller.scrollTop <= content.offsetHeight + 1);
 
-    FakeIntersectionObserver.report('.c4p--page-header__content', false);
+    FakeIntersectionObserver.report('.cds--page-header__content', false);
     await settled();
     assert.dom('.cds--popover-content').hasText('Grow');
-    await click('.c4p--page-header--scroller-button');
+    await click('.cds--page-header--scroller-button');
     await waitUntil(() => scroller.scrollTop === 0, { timeout: 3000 });
     assert.strictEqual(scroller.scrollTop, 0);
   });
@@ -1121,12 +1214,12 @@ module('Integration | Component | IBM Products | PageHeader', function (hooks) {
       </template>,
     );
 
-    assert.dom('.c4p--page-header__content__body.x').includesText('Body');
-    assert.dom('h4.c4p--page-header__content__subtitle').hasText('Sub');
+    assert.dom('.cds--page-header__content__body.x').includesText('Body');
+    assert.dom('h4.cds--page-header__content__subtitle').hasText('Sub');
     assert
-      .dom('.c4p--page-header__hero-image')
+      .dom('.cds--page-header__hero-image')
       .hasClass('cds--aspect-ratio')
-      .hasClass('c4p--page-header__hero-image--object-fit-fill')
+      .hasClass('cds--page-header__hero-image--object-fit-fill')
       .hasClass(
         window.matchMedia('(min-width: 66rem)').matches
           ? 'cds--aspect-ratio--2x1'

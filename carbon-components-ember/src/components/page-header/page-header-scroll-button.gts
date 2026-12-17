@@ -10,7 +10,7 @@ import IconButton from '../icon-button.gts';
 import ChevronUp from '../icons/chevron-up.ts';
 import { scrollableAncestor } from './-page-header-utils.ts';
 
-import type PageHeader from './page-header.gts';
+import type PageHeader from '../page-header.gts';
 import type { RouteArgs } from '../-private/router-link.gts';
 import type { IconButtonSignature } from '../icon-button.gts';
 
@@ -18,18 +18,10 @@ export interface PageHeaderScrollButtonSignature {
   Element: IconButtonSignature['Element'];
   Args: Omit<
     IconButtonSignature['Args'],
-    | 'as'
-    | 'autoAlign'
-    | 'isExpressive'
-    | 'kind'
-    | 'label'
-    | 'size'
-    | keyof RouteArgs
+    'as' | 'isExpressive' | 'kind' | 'label' | 'size' | keyof RouteArgs
   > & {
     /** The page header it's in: `PageHeader` yields this part bound to itself. */
     pageHeader: PageHeader;
-    /** Lets the tooltip stay in view. Defaults to `true`. */
-    autoAlign?: boolean;
     /** Defaults to `ghost`. */
     kind?: IconButtonSignature['Args']['kind'];
     /** Defaults to `md`. */
@@ -59,9 +51,9 @@ export default class PageHeaderScrollButton extends Component<PageHeaderScrollBu
 
   <template>
     <IconButton
-      class="c4p--page-header--scroller-button"
+      class="cds--page-header--scroller-button"
       @align={{@align}}
-      @autoAlign={{if (eq @autoAlign false) false true}}
+      @autoAlign={{@autoAlign}}
       @badgeCount={{@badgeCount}}
       @closeOnActivation={{@closeOnActivation}}
       @dangerDescription={{@dangerDescription}}
@@ -84,10 +76,10 @@ export default class PageHeaderScrollButton extends Component<PageHeaderScrollBu
       {{on "click" this.scroll}}
       ...attributes
     ><ChevronUp
-        @svgClass="c4p--page-header--scroller-button-icon
+        @svgClass="cds--page-header--scroller-button-icon
           {{if
           this.fullyCollapsed
-          'c4p--page-header--scroller-button-icon-collapsed'
+          'cds--page-header--scroller-button-icon-collapsed'
         }}"
       /></IconButton>
   </template>

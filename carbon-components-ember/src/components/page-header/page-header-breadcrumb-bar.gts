@@ -7,7 +7,8 @@
 
 import Grid from '../grid.gts';
 import PageHeaderContentPageActions from './page-header-content-page-actions.gts';
-import type PageHeader from './page-header.gts';
+
+import type PageHeader from '../page-header.gts';
 import type { PageHeaderObserverState } from './-page-header-utils.ts';
 import type { TOC } from '@ember/component/template-only';
 import type { WithBoundArgs } from '@glint/template';
@@ -59,9 +60,9 @@ export interface PageHeaderBreadcrumbBarSignature {
 const PageHeaderBreadcrumbBar: TOC<PageHeaderBreadcrumbBarSignature> =
   <template>
     <div
-      class="c4p--page-header__breadcrumb-bar
-        {{unless (eq @border false) 'c4p--page-header__breadcrumb-bar-border'}}
-        {{if @pageActionsFlush 'c4p--page-header__breadcrumb__actions-flush'}}"
+      class="cds--page-header__breadcrumb-bar
+        {{unless (eq @border false) 'cds--page-header__breadcrumb-bar-border'}}
+        {{if @pageActionsFlush 'cds--page-header__breadcrumb__actions-flush'}}"
       ...attributes
     >
       <Grid
@@ -71,11 +72,11 @@ const PageHeaderBreadcrumbBar: TOC<PageHeaderBreadcrumbBarSignature> =
         as |grid|
       >
         <grid.Column @lg={{16}} @md={{8}} @sm={{4}}>
-          <div class="c4p--page-header__breadcrumb-container">
-            <div class="c4p--page-header__breadcrumb-wrapper">
+          <div class="cds--page-header__breadcrumb-container">
+            <div class="cds--page-header__breadcrumb-wrapper">
               {{~#if @renderIcon~}}
                 <div
-                  class="c4p--page-header__breadcrumb__icon"
+                  class="cds--page-header__breadcrumb__icon"
                   aria-hidden="true"
                 >
                   <@renderIcon />
@@ -85,22 +86,22 @@ const PageHeaderBreadcrumbBar: TOC<PageHeaderBreadcrumbBarSignature> =
             </div>
             {{#if (or (has-block "contentActions") (has-block "pageActions"))}}
               <div
-                class="c4p--page-header__breadcrumb__actions"
+                class="cds--page-header__breadcrumb__actions"
                 role="toolbar"
                 aria-label={{or @actionsAriaLabel "Page header actions"}}
               >
                 <div
                   class="{{unless
                       @contentActionsFlush
-                      'c4p--page-header__breadcrumb__content-actions'
+                      'cds--page-header__breadcrumb__content-actions'
                     }}
                     {{if
                       @pageHeader.hasPageActions
-                      'c4p--page-header__breadcrumb__content-actions-with-global-actions'
+                      'cds--page-header__breadcrumb__content-actions-with-global-actions'
                     }}
                     {{if
                       @pageHeader.contentActionsClipped
-                      'c4p--page-header__breadcrumb__content-actions-with-global-actions--show'
+                      'cds--page-header__breadcrumb__content-actions-with-global-actions--show'
                     }}"
                 >
                   {{~yield

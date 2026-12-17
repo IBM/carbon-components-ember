@@ -11,6 +11,7 @@ import { createOverflowHandler } from '@carbon/utilities';
 import { modifier } from 'ember-modifier';
 import Button from '../button.gts';
 import OverflowMenu from '../overflow-menu.gts';
+
 import type { ButtonSignature } from '../button.gts';
 
 /** One of the page actions beside a PageHeader's breadcrumbs. */
@@ -64,7 +65,7 @@ export default class PageHeaderBreadcrumbPageActions extends Component<PageHeade
 
   <template>
     <ul
-      class="c4p--page-header__breadcrumb-page-actions"
+      class="cds--page-header__breadcrumb-page-actions"
       {{this.manage @actions}}
       ...attributes
     >
@@ -84,9 +85,11 @@ export default class PageHeaderBreadcrumbPageActions extends Component<PageHeade
         data-offset="true"
         data-hidden="true"
         data-floating-menu-container="true"
-        class="c4p--page-header__breadcrumb-page-actions__overflow-item"
+        class="cds--page-header__breadcrumb-page-actions__overflow-item"
       >
+        {{! Carbon React aligns the menu's end with the button ("bottom-end"). }}
         <OverflowMenu
+          @flipped={{true}}
           @size={{or @buttonSize "md"}}
           @ariaLabel={{or @overflowMenuLabel "More page actions"}}
           as |OverflowMenuItem|

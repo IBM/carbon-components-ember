@@ -7,7 +7,8 @@
 
 import Grid from '../grid.gts';
 import { setFlag } from './-page-header-utils.ts';
-import type PageHeader from './page-header.gts';
+
+import type PageHeader from '../page-header.gts';
 import type { TOC } from '@ember/component/template-only';
 
 export interface PageHeaderTabBarSignature {
@@ -31,7 +32,7 @@ export interface PageHeaderTabBarSignature {
 /** The tabs of a PageHeader, which stick to the top of the page as it scrolls. */
 const PageHeaderTabBar: TOC<PageHeaderTabBarSignature> = <template>
   <div
-    class="c4p--page-header__tab-bar"
+    class="cds--page-header__tab-bar"
     {{setFlag @pageHeader "disableStickyTabBar" (eq @disableStickyTabBar true)}}
     ...attributes
   >
@@ -45,10 +46,10 @@ const PageHeaderTabBar: TOC<PageHeaderTabBarSignature> = <template>
       <grid.Column @lg={{16}} @md={{8}} @sm={{4}}>
         {{#if (has-block "tags")}}
           <div
-            class="c4p--page-header__tab-bar--tablist
+            class="cds--page-header__tab-bar--tablist
               {{if
                 (has-block 'scroller')
-                'c4p--page-header__tab-bar--with-scroller'
+                'cds--page-header__tab-bar--with-scroller'
               }}"
           >
             {{yield}}
@@ -60,7 +61,7 @@ const PageHeaderTabBar: TOC<PageHeaderTabBarSignature> = <template>
       </grid.Column>
     </Grid>
     {{#if (has-block "scroller")}}
-      <div class="c4p--page-header--scroller-button-container">
+      <div class="cds--page-header--scroller-button-container">
         {{~yield to="scroller"~}}
       </div>
     {{/if}}

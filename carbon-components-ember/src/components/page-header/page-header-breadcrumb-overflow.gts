@@ -12,7 +12,8 @@ import Breadcrumb from '../breadcrumb.gts';
 import PageHeaderOverflowBreadcrumbItem from './-page-header-overflow-breadcrumb-item.gts';
 import PageHeaderTitleBreadcrumb from './page-header-title-breadcrumb.gts';
 import { createOverflowHandler } from './-overflow-handler.ts';
-import type PageHeader from './page-header.gts';
+
+import type PageHeader from '../page-header.gts';
 import type { BreadcrumbSignature } from '../breadcrumb.gts';
 import type { ComponentLike, WithBoundArgs } from '@glint/template';
 
@@ -111,7 +112,7 @@ export default class PageHeaderBreadcrumbOverflow extends Component<PageHeaderBr
 
   <template>
     <Breadcrumb
-      class="c4p--page-header-breadcrumb-overflow"
+      class="cds--page-header-breadcrumb-overflow"
       @noTrailingSlash={{@noTrailingSlash}}
       @size={{@size}}
       {{this.manage this.last}}

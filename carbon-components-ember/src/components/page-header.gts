@@ -8,24 +8,26 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { modifier } from 'ember-modifier';
-import { afterRender } from '../../utils/after-render.ts';
-import { observeResize } from '../../utils/resize-observer.ts';
-import PageHeaderBreadcrumbBar from './page-header-breadcrumb-bar.gts';
-import PageHeaderBreadcrumbOverflow from './page-header-breadcrumb-overflow.gts';
-import PageHeaderBreadcrumbPageActions from './page-header-breadcrumb-page-actions.gts';
-import PageHeaderContent from './page-header-content.gts';
-import PageHeaderContentPageActions from './page-header-content-page-actions.gts';
-import PageHeaderContentText from './page-header-content-text.gts';
-import PageHeaderHeroImage from './page-header-hero-image.gts';
-import PageHeaderScrollButton from './page-header-scroll-button.gts';
-import PageHeaderTabBar from './page-header-tab-bar.gts';
-import PageHeaderTagOverflow from './page-header-tag-overflow.gts';
-import PageHeaderTitleBreadcrumb from './page-header-title-breadcrumb.gts';
-import { getHeaderOffset } from './-page-header-utils.ts';
-import './page-header.scss';
+import { afterRender } from '../utils/after-render.ts';
+import { observeResize } from '../utils/resize-observer.ts';
+import PageHeaderBreadcrumbBar from './page-header/page-header-breadcrumb-bar.gts';
+import PageHeaderBreadcrumbOverflow from './page-header/page-header-breadcrumb-overflow.gts';
+import PageHeaderBreadcrumbPageActions from './page-header/page-header-breadcrumb-page-actions.gts';
+import PageHeaderContent from './page-header/page-header-content.gts';
+import PageHeaderContentPageActions from './page-header/page-header-content-page-actions.gts';
+import PageHeaderContentText from './page-header/page-header-content-text.gts';
+import PageHeaderHeroImage from './page-header/page-header-hero-image.gts';
+import PageHeaderScrollButton from './page-header/page-header-scroll-button.gts';
+import PageHeaderTabBar from './page-header/page-header-tab-bar.gts';
+import PageHeaderTagOverflow from './page-header/page-header-tag-overflow.gts';
+import PageHeaderTitleBreadcrumb from './page-header/page-header-title-breadcrumb.gts';
+import {
+  getHeaderOffset,
+  scrollableAncestor,
+} from './page-header/-page-header-utils.ts';
 
 import type { WithBoundArgs } from '@glint/template';
-import type { PageHeaderObserverState } from './-page-header-utils.ts';
+import type { PageHeaderObserverState } from './page-header/-page-header-utils.ts';
 
 export type { PageHeaderObserverState };
 
@@ -87,12 +89,9 @@ export interface PageHeaderSignature {
   };
 }
 
-// The space around the content that counts as still being in view.
-const CONTENT_PADDING = 24;
-
 /**
  * A page's heading: breadcrumbs, title, actions and tabs that collapse and
- * stick as the page scrolls, as Carbon for IBM Products' `preview__PageHeader`.
+ * stick as the page scrolls, as Carbon React's.
  * It yields its parts, bound to it.
  */
 export default class PageHeader extends Component<PageHeaderSignature> {
@@ -161,25 +160,43 @@ export default class PageHeader extends Component<PageHeaderSignature> {
   // Sets the CSS custom properties the parts stick to the top of the page by.
   trackSize = modifier((root: HTMLElement) => {
     this.rootElement = root;
-    return observeResize(root, () => {
+    const update = () => {
       const contentHeight = this.contentElement?.offsetHeight ?? 0;
       const totalHeaderOffset = getHeaderOffset(root);
       root.style.setProperty(
-        '--c4p-page-header-header-top',
+        '--cds-page-header-header-top',
         `${(Math.round(contentHeight) - totalHeaderOffset) * -1}px`,
       );
       root.style.setProperty(
-        '--c4p-page-header-breadcrumb-top',
+        '--cds-page-header-breadcrumb-top',
         `${totalHeaderOffset}px`,
       );
-    });
+    };
+    update();
+    return observeResize(root, update);
   });
 
-  // Tracks whether the content, its title and its actions have scrolled out
-  // of view, so the scroll button knows whether to expand or collapse, the
-  // title shows in the breadcrumbs and the actions in the breadcrumb bar.
+  // Tracks whether the content, its title and its actions have scrolled under
+  // the sticky breadcrumb and tab bars, so the scroll button knows whether to
+  // expand or collapse, the title shows in the breadcrumbs and the actions in
+  // the breadcrumb bar.
   observeVisibility = modifier((root: HTMLElement) => {
-    const totalHeaderOffset = getHeaderOffset(root);
+    // A scrolling wrapper is the observers' root; the page's is the viewport.
+    const container = scrollableAncestor(root);
+    const ioRoot =
+      container instanceof Element && container !== document.scrollingElement
+        ? container
+        : null;
+    const totalHeaderOffset = ioRoot ? 0 : getHeaderOffset(root);
+    const breadcrumbBarHeight =
+      root.querySelector<HTMLElement>('.cds--page-header__breadcrumb-bar')
+        ?.offsetHeight ?? 40;
+    const tabBarHeight =
+      root.querySelector<HTMLElement>('.cds--page-header__tab-bar')
+        ?.offsetHeight ?? 0;
+    // 4px more, so the exact boundary doesn't count as clipped.
+    const stickyTopHeight =
+      totalHeaderOffset + breadcrumbBarHeight + tabBarHeight + 4;
     const observers: IntersectionObserver[] = [];
 
     const observe = (
@@ -194,9 +211,9 @@ export default class PageHeader extends Component<PageHeaderSignature> {
           }
         },
         {
-          root: null,
-          rootMargin: `${(CONTENT_PADDING + (target.offsetHeight || 0) + totalHeaderOffset + 24) * -1}px 0px 0px 0px`,
-          threshold: 0.1,
+          root: ioRoot,
+          rootMargin: `${stickyTopHeight * -1}px 0px 0px 0px`,
+          threshold: 0,
         },
       );
       observer.observe(target);
@@ -221,12 +238,12 @@ export default class PageHeader extends Component<PageHeaderSignature> {
 
   <template>
     <div
-      class="c4p--page-header c4p--page-header__next
+      class="cds--page-header cds--page-header__next
         {{if
           this.disableStickyTabBar
-          'c4p--page-header--disable-sticky-tab-bar'
+          'cds--page-header--disable-sticky-tab-bar'
         }}
-        {{if (eq @fullWidthGrid 'xl') 'c4p--page-header--width--xl'}}"
+        {{if (eq @fullWidthGrid 'xl') 'cds--page-header--width--xl'}}"
       {{this.trackSize}}
       {{this.observeVisibility}}
       ...attributes

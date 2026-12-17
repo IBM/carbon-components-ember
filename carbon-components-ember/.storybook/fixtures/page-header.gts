@@ -10,12 +10,12 @@ import CloudFoundry1 from '../../src/components/icons/cloud-foundry_1.ts';
 import Tabs from '../../src/components/tabs.gts';
 import Tag from '../../src/components/tag.gts';
 
-import type { PageHeaderBreadcrumbPageActionItem } from '../../src/components/ibm-products/page-header-breadcrumb-page-actions.gts';
-import type { PageHeaderContentPageAction } from '../../src/components/ibm-products/page-header-content-page-actions.gts';
+import type { PageHeaderBreadcrumbPageActionItem } from '../../src/components/page-header/page-header-breadcrumb-page-actions.gts';
+import type { PageHeaderContentPageAction } from '../../src/components/page-header/page-header-content-page-actions.gts';
 import type { ButtonSignature } from '../../src/components/button.gts';
 import type { TOC } from '@ember/component/template-only';
 
-// What Carbon for IBM Products' PageHeader stories share.
+// What Carbon React's PageHeader stories share.
 
 export const LONG_TITLE =
   'Virtual-Machine-DAL-really-long-title-example-that-goes-at-least-2-lines-long';
@@ -192,7 +192,7 @@ export const StoryTabs: TOC<{ Element: HTMLDivElement }> = <template>
 
 /** Content tall enough for the page to scroll. */
 export const StoryTallPanel: TOC<{ Element: HTMLDivElement }> = <template>
-  <div class="ibm-products-page-header-story__tall-panel" ...attributes>
+  <div class="page-header-story__tall-panel" ...attributes>
     Tab Panel 1
   </div>
 </template>;

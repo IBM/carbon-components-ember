@@ -44,7 +44,7 @@ export default class PageHeaderTagOverflow extends Component<PageHeaderTagOverfl
   @tracked hiddenTags: HTMLElement[] = [];
 
   // Upstream's id is fixed; one per header keeps two on a page apart.
-  triggerId = `c4p--page-header--tag-overflow-btn-${guidFor(this)}`;
+  triggerId = `cds--page-header--tag-overflow-btn-${guidFor(this)}`;
 
   handleOverflowClick = (event: MouseEvent) => {
     event.stopPropagation();
@@ -79,20 +79,20 @@ export default class PageHeaderTagOverflow extends Component<PageHeaderTagOverfl
 
   <template>
     <div
-      class="c4p--page-header--tag-overflow-container
+      class="cds--page-header--tag-overflow-container
         {{unless
           this.hiddenTags.length
-          'c4p--page-header--tag-overflow-container__has-no-hidden-items'
+          'cds--page-header--tag-overflow-container__has-no-hidden-items'
         }}"
       {{this.manage}}
       ...attributes
     >
       {{yield}}
       <Popover
-        class="c4p--page-header--tag-overflow-popover
+        class="cds--page-header--tag-overflow-popover
           {{unless
             this.hiddenTags.length
-            'c4p--page-header--tag-overflow-popover__hidden'
+            'cds--page-header--tag-overflow-popover__hidden'
           }}"
         @open={{this.openPopover}}
         @onRequestClose={{this.close}}
@@ -109,7 +109,7 @@ export default class PageHeaderTagOverflow extends Component<PageHeaderTagOverfl
         }}
         <PopoverContent>
           <ul
-            class="c4p--page-header__tags-popover-list"
+            class="cds--page-header__tags-popover-list"
             aria-label={{or @hiddenTagsLabel "Hidden tags"}}
           >
             {{~yield this.hiddenTags to="renderPopoverContent"~}}

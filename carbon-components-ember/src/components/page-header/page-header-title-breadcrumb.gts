@@ -8,7 +8,8 @@
 import BreadcrumbItem from '../breadcrumb/breadcrumb-item.gts';
 import PageHeaderOverflowBreadcrumb from './-page-header-overflow-breadcrumb.gts';
 import PageHeaderBreadcrumbPart from './-page-header-breadcrumb-part.ts';
-import type PageHeader from './page-header.gts';
+
+import type PageHeader from '../page-header.gts';
 import type PageHeaderBreadcrumbOverflow from './page-header-breadcrumb-overflow.gts';
 import type { BreadcrumbItemSignature } from '../breadcrumb/breadcrumb-item.gts';
 
@@ -61,12 +62,12 @@ export default class PageHeaderTitleBreadcrumb extends PageHeaderBreadcrumbPart<
       @externalRoute={{@externalRoute}}
       @models={{@models}}
       @query={{@query}}
-      class="c4p--page-header-title-breadcrumb
-        {{if this.shouldShow 'c4p--page-header-title-breadcrumb-show'}}
+      class="cds--page-header-title-breadcrumb
+        {{if this.shouldShow 'cds--page-header-title-breadcrumb-show'}}
         {{if
           this.hasContentElement
-          'c4p--page-header-title-breadcrumb-show__with-content-element'
-          'c4p--page-header-title-breadcrumb-show__without-content-element'
+          'cds--page-header-title-breadcrumb-show__with-content-element'
+          'cds--page-header-title-breadcrumb-show__without-content-element'
         }}"
       {{this.captureElement}}
       ...attributes

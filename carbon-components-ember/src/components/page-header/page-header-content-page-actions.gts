@@ -9,11 +9,11 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { createOverflowHandler } from '@carbon/utilities';
 import { modifier } from 'ember-modifier';
-import PageHeaderMenuButton from './-page-header-menu-button.gts';
+import MenuButton from '../menu-button.gts';
 import { registerPart } from './-page-header-utils.ts';
 import setAttributes from '../../modifiers/set-attributes.ts';
 
-import type PageHeader from './page-header.gts';
+import type PageHeader from '../page-header.gts';
 import type { MenuItemSignature } from '../menu/menu-item.gts';
 import type { ComponentLike } from '@glint/template';
 import type { ElementAttributes } from '../../modifiers/set-attributes.ts';
@@ -88,7 +88,7 @@ export default class PageHeaderContentPageActions extends Component<PageHeaderCo
     if (!visible) return;
     const width = element.offsetWidth;
     (this.args.pageHeader.rootElement ?? element).style.setProperty(
-      '--c4p-page-header-title-grid-width',
+      '--cds-page-header-title-grid-width',
       `${width}px`,
     );
   });
@@ -111,8 +111,8 @@ export default class PageHeaderContentPageActions extends Component<PageHeaderCo
 
   <template>
     <ul
-      class="c4p--page-header__content__page-actions
-        {{if this.clipped 'c4p--page-header__content__page-actions--clipped'}}"
+      class="cds--page-header__content__page-actions
+        {{if this.clipped 'cds--page-header__content__page-actions--clipped'}}"
       {{registerPart @pageHeader this.part}}
       {{this.manageOverflow @actions}}
       ...attributes
@@ -126,8 +126,10 @@ export default class PageHeaderContentPageActions extends Component<PageHeaderCo
           data-hidden="true"
           {{this.sizeTitleGrid this.menuButtonVisible}}
         >
-          <PageHeaderMenuButton
+          <MenuButton
+            @menuAlignment="bottom-end"
             @label={{or @menuButtonLabel "Actions"}}
+            @size="md"
             as |MenuItem|
           >
             {{#each this.menuItems key="id" as |item|}}
@@ -143,7 +145,7 @@ export default class PageHeaderContentPageActions extends Component<PageHeaderCo
                 {{setAttributes item.menuItem.attributes}}
               />
             {{/each}}
-          </PageHeaderMenuButton>
+          </MenuButton>
         </li>
       {{/if}}
     </ul>

@@ -8,6 +8,7 @@
 import BreadcrumbItem from '../breadcrumb/breadcrumb-item.gts';
 import PageHeaderOverflowBreadcrumb from './-page-header-overflow-breadcrumb.gts';
 import PageHeaderBreadcrumbPart from './-page-header-breadcrumb-part.ts';
+
 import type PageHeaderBreadcrumbOverflow from './page-header-breadcrumb-overflow.gts';
 import type { BreadcrumbItemSignature } from '../breadcrumb/breadcrumb-item.gts';
 

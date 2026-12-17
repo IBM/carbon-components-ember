@@ -7,9 +7,10 @@
 
 import { concat, uniqueId } from '@ember/helper';
 import Grid from '../grid.gts';
-import TruncatedText from './truncated-text.gts';
+import TruncatedText from '../-private/truncated-text.gts';
 import { registerPart, setFlag } from './-page-header-utils.ts';
-import type PageHeader from './page-header.gts';
+
+import type PageHeader from '../page-header.gts';
 import type { PageHeaderObserverState } from './-page-header-utils.ts';
 import type { TOC } from '@ember/component/template-only';
 import type { IconComponent } from '../icon.gts';
@@ -52,7 +53,7 @@ export interface PageHeaderContentSignature {
 /** The title, actions and text of a PageHeader, which collapse as the page scrolls. */
 const PageHeaderContent: TOC<PageHeaderContentSignature> = <template>
   <div
-    class="c4p--page-header__content"
+    class="cds--page-header__content"
     {{registerPart @pageHeader "content"}}
     {{setFlag @pageHeader "hasPageActions" (has-block "pageActions")}}
     ...attributes
@@ -64,31 +65,30 @@ const PageHeaderContent: TOC<PageHeaderContentSignature> = <template>
       as |grid|
     >
       <grid.Column @lg={{16}} @md={{8}} @sm={{4}}>
-        <div class="c4p--page-header__content__title-wrapper">
-          <div class="c4p--page-header__content__start">
-            <div class="c4p--page-header__content__title-container">
+        <div class="cds--page-header__content__title-wrapper">
+          <div class="cds--page-header__content__start">
+            <div class="cds--page-header__content__title-container">
               {{#if @renderIcon}}
-                <div class="c4p--page-header__content__icon" aria-hidden="true">
+                <div class="cds--page-header__content__icon" aria-hidden="true">
                   <@renderIcon />
                 </div>
               {{/if}}
               {{#let (element (or @titleAs "h1")) as |TitleTag|}}
                 <TitleTag
-                  class="c4p--page-header__content__title"
+                  class="cds--page-header__content__title"
                   {{registerPart @pageHeader "title"}}
                 >
                   {{#if (has-block "title")}}
-                    <span class="c4p--page-header__content__title-text">{{yield
+                    <span class="cds--page-header__content__title-text">{{yield
                         to="title"
                       }}</span>
                   {{else}}
-                    {{! Upstream's id is fixed; one per title keeps two headers on a page apart. }}
                     <TruncatedText
                       @id={{concat
-                        "c4p--page-header__content__title__truncatedText-"
+                        "cds--page-header__content__title__truncatedText-"
                         (uniqueId)
                       }}
-                      class="c4p--page-header__content__title-text"
+                      class="cds--page-header__content__title-text"
                       @align="bottom"
                       @value={{or @title ""}}
                       @lines={{or
@@ -101,7 +101,7 @@ const PageHeaderContent: TOC<PageHeaderContentSignature> = <template>
               {{/let}}
             </div>
             {{#if (has-block "contextualActions")}}
-              <div class="c4p--page-header__content__contextual-actions">
+              <div class="cds--page-header__content__contextual-actions">
                 {{~yield to="contextualActions"~}}
               </div>
             {{/if}}

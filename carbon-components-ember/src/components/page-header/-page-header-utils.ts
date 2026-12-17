@@ -6,8 +6,9 @@
  */
 
 import { modifier } from 'ember-modifier';
-import type PageHeader from './page-header.gts';
-import type { PageHeaderPart } from './page-header.gts';
+
+import type PageHeader from '../page-header.gts';
+import type { PageHeaderPart } from '../page-header.gts';
 
 /**
  * How far `element` sits from the top of the page, or of its scrollable
@@ -27,16 +28,10 @@ export function getHeaderOffset(element: HTMLElement): number {
   return offset >= 0 ? offset : 0;
 }
 
+// Only auto and scroll make an element scroll; hidden only clips.
 function isScrollable(target: HTMLElement): boolean {
-  const { overflow } = window.getComputedStyle(target);
-  const tagName = target.tagName.toLowerCase();
-
-  // Modals set overflow: hidden on the body.
-  if (tagName === 'body' || tagName === 'html') {
-    return /(auto|scroll)/.test(overflow);
-  }
-  // Elsewhere hidden may be intentional.
-  return /(auto|scroll|hidden)/.test(overflow);
+  const { overflow, overflowX, overflowY } = window.getComputedStyle(target);
+  return /(auto|scroll)/.test(`${overflowY} ${overflowX} ${overflow}`);
 }
 
 function scrollableAncestorInner(target: HTMLElement): Element | null {
@@ -58,7 +53,7 @@ export function scrollableAncestor(target: HTMLElement): Element | null {
   return scrollableAncestorInner(target);
 }
 
-/** What a PageHeader's parts tell it about, as Carbon for IBM Products' context. */
+/** What a PageHeader's parts tell it about, as Carbon React's context. */
 export interface PageHeaderObserverState {
   fullyCollapsed: boolean;
   titleClipped: boolean;

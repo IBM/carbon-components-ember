@@ -7,8 +7,9 @@
 
 import Component from '@glimmer/component';
 import AspectRatio from '../aspect-ratio.gts';
-import type { AspectRatioSignature } from '../aspect-ratio.gts';
 import { mediaQuery, minWidth } from '../../utils/media-query.ts';
+
+import type { AspectRatioSignature } from '../aspect-ratio.gts';
 
 export interface PageHeaderHeroImageSignature {
   Element: AspectRatioSignature['Element'];
@@ -36,7 +37,7 @@ export default class PageHeaderHeroImage extends Component<PageHeaderHeroImageSi
 
   <template>
     <AspectRatio
-      class="c4p--page-header__hero-image c4p--page-header__hero-image--object-fit-{{this.objectFit}}"
+      class="cds--page-header__hero-image cds--page-header__hero-image--object-fit-{{this.objectFit}}"
       @ratio={{this.ratio}}
       ...attributes
     >{{yield}}</AspectRatio>

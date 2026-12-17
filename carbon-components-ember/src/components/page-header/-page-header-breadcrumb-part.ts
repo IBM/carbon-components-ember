@@ -10,6 +10,7 @@ import { tracked } from '@glimmer/tracking';
 import { modifier } from 'ember-modifier';
 import { registerDestructor } from '@ember/destroyable';
 import { afterRender } from '../../utils/after-render.ts';
+
 import type Owner from '@ember/owner';
 import type PageHeaderBreadcrumbOverflow from './page-header-breadcrumb-overflow.gts';
 

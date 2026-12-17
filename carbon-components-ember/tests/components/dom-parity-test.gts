@@ -278,7 +278,7 @@ import tabsFixture from '../../../dom-parity/fixtures/Tabs.json';
 import tabContentFixture from '../../../dom-parity/fixtures/TabContent.json';
 import EmptyState from '#src/components/ibm-products/empty-state.gts';
 import FullPageError from '#src/components/ibm-products/full-page-error.gts';
-import PageHeader from '#src/components/ibm-products/page-header.gts';
+import PageHeader from '#src/components/page-header.gts';
 import TruncatedText from '#src/components/ibm-products/truncated-text.gts';
 import truncatedTextFixture from '../../../dom-parity/fixtures/TruncatedText.json';
 import BreadcrumbItem from '#src/components/breadcrumb/breadcrumb-item.gts';
@@ -11253,6 +11253,258 @@ module('DOM parity | Carbon React', function (hooks) {
       });
     });
   });
+
+  module('PageHeader', function () {
+    const noActions: never[] = [];
+    const OverflowBreadcrumb: TOC<{
+      Element: HTMLLIElement;
+      Args: { hiddenBreadcrumbs: HTMLElement[] };
+    }> = <template>
+      <BreadcrumbItem
+        data-floating-menu-container="true"
+        ...attributes
+      >Overflow</BreadcrumbItem>
+    </template>;
+    const Icon16: TOC<{ Element: SVGSVGElement }> = <template>
+      <svg width="16" height="16" ...attributes></svg>
+    </template>;
+    const Icon32: TOC<{ Element: SVGSVGElement }> = <template>
+      <svg width="32" height="32" ...attributes></svg>
+    </template>;
+    const actions = ['one', 'two'].map((id) => ({
+      id,
+      onClick: noop,
+      body: <template>
+        <button type="button" class="cds--btn" ...attributes>{{id}}</button>
+      </template> as TOC<{ Element: HTMLButtonElement }>,
+      menuItem: { label: id },
+    }));
+
+    test('content', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PageHeader as |PageHeader|>
+            <PageHeader.Content @title="Virtual machine">
+              <PageHeader.ContentText @subtitle="Subtitle">Some text</PageHeader.ContentText>
+            </PageHeader.Content>
+          </PageHeader>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        pageHeaderFixture,
+        'content',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('breadcrumb-bar', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PageHeader @fullWidthGrid="xl" @narrowGrid={{true}} as |PageHeader|>
+            <PageHeader.BreadcrumbBar
+              @border={{false}}
+              @renderIcon={{Icon16}}
+              @pageActionsFlush={{true}}
+            >
+              <:default>
+                <PageHeader.BreadcrumbOverflow
+                  @noTrailingSlash={{true}}
+                  @renderOverflowBreadcrumb={{OverflowBreadcrumb}}
+                  as |BreadcrumbItem TitleBreadcrumb|
+                >
+                  <BreadcrumbItem @href="/1">Breadcrumb 1</BreadcrumbItem>
+                  <BreadcrumbItem @href="/2">Breadcrumb 2</BreadcrumbItem>
+                  <TitleBreadcrumb data-fixed="true">Virtual machine</TitleBreadcrumb>
+                </PageHeader.BreadcrumbOverflow>
+              </:default>
+              <:pageActions><div>Page actions</div></:pageActions>
+            </PageHeader.BreadcrumbBar>
+            <PageHeader.Content
+              @title="Virtual machine"
+              @titleAs="h2"
+              @renderIcon={{Icon32}}
+            >
+              <:contextualActions><Tag
+                  @type="blue"
+                >Tag</Tag></:contextualActions>
+            </PageHeader.Content>
+          </PageHeader>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        pageHeaderFixture,
+        'breadcrumb-bar',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('tab-bar', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PageHeader as |PageHeader|>
+            <PageHeader.Content @title="Virtual machine" @titleTruncate={{1}} />
+            <PageHeader.TabBar @disableStickyTabBar={{true}}>
+              <:default><div class="tabs">Tabs</div></:default>
+              <:tags><div class="tags">Tags</div></:tags>
+              <:scroller><div class="scroller">Scroller</div></:scroller>
+            </PageHeader.TabBar>
+          </PageHeader>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        pageHeaderFixture,
+        'tab-bar',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('tab-bar-without-tags', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PageHeader as |PageHeader|>
+            <PageHeader.TabBar><div class="tabs">Tabs</div></PageHeader.TabBar>
+          </PageHeader>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        pageHeaderFixture,
+        'tab-bar-without-tags',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('hero-image', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PageHeader as |PageHeader|>
+            <PageHeader.HeroImage @objectFit="contain">
+              <img src="hero.jpg" alt="Hero" />
+            </PageHeader.HeroImage>
+          </PageHeader>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        pageHeaderFixture,
+        'hero-image',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('scroll-button', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PageHeader as |PageHeader|><PageHeader.ScrollButton /></PageHeader>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        pageHeaderFixture,
+        'scroll-button',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('content-page-actions', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PageHeader as |PageHeader|>
+            <PageHeader.Content @title="Virtual machine">
+              <:pageActions>
+                <PageHeader.ContentPageActions
+                  @menuButtonLabel="Actions"
+                  @actions={{actions}}
+                />
+              </:pageActions>
+            </PageHeader.Content>
+          </PageHeader>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        pageHeaderFixture,
+        'content-page-actions',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('breadcrumb-page-actions', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PageHeader as |PageHeader|>
+            <PageHeader.BreadcrumbBar>
+              <:pageActions>
+                <PageHeader.BreadcrumbPageActions
+                  @actions={{noActions}}
+                  @buttonSize="sm"
+                  @overflowMenuLabel="More"
+                />
+              </:pageActions>
+            </PageHeader.BreadcrumbBar>
+          </PageHeader>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        pageHeaderFixture,
+        'breadcrumb-page-actions',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('tag-overflow', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PageHeader as |PageHeader|>
+            <PageHeader.TabBar>
+              <:default><div class="tabs">Tabs</div></:default>
+              <:tags>
+                <PageHeader.TagOverflow>
+                  <:default>
+                    <span id="tag-1">Tag 1</span>
+                    <span id="tag-2">Tag 2</span>
+                  </:default>
+                  <:renderOverflowTag as |hidden toggle open triggerId|>
+                    <button
+                      id={{triggerId}}
+                      type="button"
+                      aria-expanded={{if open "true" "false"}}
+                      {{on "click" toggle}}
+                    >{{concat "+" hidden.length}}</button>
+                  </:renderOverflowTag>
+                  <:renderPopoverContent></:renderPopoverContent>
+                </PageHeader.TagOverflow>
+              </:tags>
+            </PageHeader.TabBar>
+          </PageHeader>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        pageHeaderFixture,
+        'tag-overflow',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, pageHeaderFixture, [
+        'content',
+        'breadcrumb-bar',
+        'tab-bar',
+        'tab-bar-without-tags',
+        'hero-image',
+        'scroll-button',
+        'content-page-actions',
+        'breadcrumb-page-actions',
+        'tag-overflow',
+      ]);
+    });
+  });
 });
 
 module('DOM parity | Carbon for IBM Products', function (hooks) {
@@ -11703,258 +11955,6 @@ module('DOM parity | Carbon for IBM Products', function (hooks) {
         'lines',
         'expand',
         'id-and-class',
-      ]);
-    });
-  });
-
-  module('PageHeader', function () {
-    const noActions: never[] = [];
-    const OverflowBreadcrumb: TOC<{
-      Element: HTMLLIElement;
-      Args: { hiddenBreadcrumbs: HTMLElement[] };
-    }> = <template>
-      <BreadcrumbItem
-        data-floating-menu-container="true"
-        ...attributes
-      >Overflow</BreadcrumbItem>
-    </template>;
-    const Icon16: TOC<{ Element: SVGSVGElement }> = <template>
-      <svg width="16" height="16" ...attributes></svg>
-    </template>;
-    const Icon32: TOC<{ Element: SVGSVGElement }> = <template>
-      <svg width="32" height="32" ...attributes></svg>
-    </template>;
-    const actions = ['one', 'two'].map((id) => ({
-      id,
-      onClick: noop,
-      body: <template>
-        <button type="button" class="cds--btn" ...attributes>{{id}}</button>
-      </template> as TOC<{ Element: HTMLButtonElement }>,
-      menuItem: { label: id },
-    }));
-
-    test('content', async function (this: RenderingTestContext, assert) {
-      await render(
-        <template>
-          <PageHeader as |PageHeader|>
-            <PageHeader.Content @title="Virtual machine">
-              <PageHeader.ContentText @subtitle="Subtitle">Some text</PageHeader.ContentText>
-            </PageHeader.Content>
-          </PageHeader>
-        </template>,
-      );
-      assertDomParity(
-        assert,
-        pageHeaderFixture,
-        'content',
-        this.element.firstElementChild,
-      );
-    });
-
-    test('breadcrumb-bar', async function (this: RenderingTestContext, assert) {
-      await render(
-        <template>
-          <PageHeader @fullWidthGrid="xl" @narrowGrid={{true}} as |PageHeader|>
-            <PageHeader.BreadcrumbBar
-              @border={{false}}
-              @renderIcon={{Icon16}}
-              @pageActionsFlush={{true}}
-            >
-              <:default>
-                <PageHeader.BreadcrumbOverflow
-                  @noTrailingSlash={{true}}
-                  @renderOverflowBreadcrumb={{OverflowBreadcrumb}}
-                  as |BreadcrumbItem TitleBreadcrumb|
-                >
-                  <BreadcrumbItem @href="/1">Breadcrumb 1</BreadcrumbItem>
-                  <BreadcrumbItem @href="/2">Breadcrumb 2</BreadcrumbItem>
-                  <TitleBreadcrumb data-fixed="true">Virtual machine</TitleBreadcrumb>
-                </PageHeader.BreadcrumbOverflow>
-              </:default>
-              <:pageActions><div>Page actions</div></:pageActions>
-            </PageHeader.BreadcrumbBar>
-            <PageHeader.Content
-              @title="Virtual machine"
-              @titleAs="h2"
-              @renderIcon={{Icon32}}
-            >
-              <:contextualActions><Tag
-                  @type="blue"
-                >Tag</Tag></:contextualActions>
-            </PageHeader.Content>
-          </PageHeader>
-        </template>,
-      );
-      assertDomParity(
-        assert,
-        pageHeaderFixture,
-        'breadcrumb-bar',
-        this.element.firstElementChild,
-      );
-    });
-
-    test('tab-bar', async function (this: RenderingTestContext, assert) {
-      await render(
-        <template>
-          <PageHeader as |PageHeader|>
-            <PageHeader.Content @title="Virtual machine" @titleTruncate={{1}} />
-            <PageHeader.TabBar @disableStickyTabBar={{true}}>
-              <:default><div class="tabs">Tabs</div></:default>
-              <:tags><div class="tags">Tags</div></:tags>
-              <:scroller><div class="scroller">Scroller</div></:scroller>
-            </PageHeader.TabBar>
-          </PageHeader>
-        </template>,
-      );
-      assertDomParity(
-        assert,
-        pageHeaderFixture,
-        'tab-bar',
-        this.element.firstElementChild,
-      );
-    });
-
-    test('tab-bar-without-tags', async function (this: RenderingTestContext, assert) {
-      await render(
-        <template>
-          <PageHeader as |PageHeader|>
-            <PageHeader.TabBar><div class="tabs">Tabs</div></PageHeader.TabBar>
-          </PageHeader>
-        </template>,
-      );
-      assertDomParity(
-        assert,
-        pageHeaderFixture,
-        'tab-bar-without-tags',
-        this.element.firstElementChild,
-      );
-    });
-
-    test('hero-image', async function (this: RenderingTestContext, assert) {
-      await render(
-        <template>
-          <PageHeader as |PageHeader|>
-            <PageHeader.HeroImage @objectFit="contain">
-              <img src="hero.jpg" alt="Hero" />
-            </PageHeader.HeroImage>
-          </PageHeader>
-        </template>,
-      );
-      assertDomParity(
-        assert,
-        pageHeaderFixture,
-        'hero-image',
-        this.element.firstElementChild,
-      );
-    });
-
-    test('scroll-button', async function (this: RenderingTestContext, assert) {
-      await render(
-        <template>
-          <PageHeader as |PageHeader|><PageHeader.ScrollButton /></PageHeader>
-        </template>,
-      );
-      assertDomParity(
-        assert,
-        pageHeaderFixture,
-        'scroll-button',
-        this.element.firstElementChild,
-      );
-    });
-
-    test('content-page-actions', async function (this: RenderingTestContext, assert) {
-      await render(
-        <template>
-          <PageHeader as |PageHeader|>
-            <PageHeader.Content @title="Virtual machine">
-              <:pageActions>
-                <PageHeader.ContentPageActions
-                  @menuButtonLabel="Actions"
-                  @actions={{actions}}
-                />
-              </:pageActions>
-            </PageHeader.Content>
-          </PageHeader>
-        </template>,
-      );
-      assertDomParity(
-        assert,
-        pageHeaderFixture,
-        'content-page-actions',
-        this.element.firstElementChild,
-      );
-    });
-
-    test('breadcrumb-page-actions', async function (this: RenderingTestContext, assert) {
-      await render(
-        <template>
-          <PageHeader as |PageHeader|>
-            <PageHeader.BreadcrumbBar>
-              <:pageActions>
-                <PageHeader.BreadcrumbPageActions
-                  @actions={{noActions}}
-                  @buttonSize="sm"
-                  @overflowMenuLabel="More"
-                />
-              </:pageActions>
-            </PageHeader.BreadcrumbBar>
-          </PageHeader>
-        </template>,
-      );
-      assertDomParity(
-        assert,
-        pageHeaderFixture,
-        'breadcrumb-page-actions',
-        this.element.firstElementChild,
-      );
-    });
-
-    test('tag-overflow', async function (this: RenderingTestContext, assert) {
-      await render(
-        <template>
-          <PageHeader as |PageHeader|>
-            <PageHeader.TabBar>
-              <:default><div class="tabs">Tabs</div></:default>
-              <:tags>
-                <PageHeader.TagOverflow>
-                  <:default>
-                    <span id="tag-1">Tag 1</span>
-                    <span id="tag-2">Tag 2</span>
-                  </:default>
-                  <:renderOverflowTag as |hidden toggle open triggerId|>
-                    <button
-                      id={{triggerId}}
-                      type="button"
-                      aria-expanded={{if open "true" "false"}}
-                      {{on "click" toggle}}
-                    >{{concat "+" hidden.length}}</button>
-                  </:renderOverflowTag>
-                  <:renderPopoverContent></:renderPopoverContent>
-                </PageHeader.TagOverflow>
-              </:tags>
-            </PageHeader.TabBar>
-          </PageHeader>
-        </template>,
-      );
-      assertDomParity(
-        assert,
-        pageHeaderFixture,
-        'tag-overflow',
-        this.element.firstElementChild,
-      );
-    });
-
-    test('every fixture variant is covered', function (assert) {
-      assertFullCoverage(assert, pageHeaderFixture, [
-        'content',
-        'breadcrumb-bar',
-        'tab-bar',
-        'tab-bar-without-tags',
-        'hero-image',
-        'scroll-button',
-        'content-page-actions',
-        'breadcrumb-page-actions',
-        'tag-overflow',
       ]);
     });
   });
