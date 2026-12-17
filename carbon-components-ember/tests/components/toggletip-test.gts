@@ -55,7 +55,7 @@ module('Integration | Component | Toggletip', (hooks) => {
     assert.dom(`#${id}`).exists();
     assert
       .dom('.cds--toggletip-button')
-      .hasAttribute('aria-describedby', id as string);
+      .doesNotHaveAttribute('aria-describedby');
 
     await click('.cds--toggletip-button');
     assert

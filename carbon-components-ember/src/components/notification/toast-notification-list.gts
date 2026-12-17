@@ -8,12 +8,17 @@
 import Component from '@glimmer/component';
 import { service } from '@ember/service';
 import { modifier } from 'ember-modifier';
-import type LayersService from '../../services/layers.ts';
-import type NotificationService from '../../services/notifications.ts';
-import type { Toast } from '../../services/notifications.ts';
+import setAttributes from '../../modifiers/set-attributes.ts';
 import ActionableNotification from './actionable-notification.gts';
 import ToastNotification from './toast-notification.gts';
 import './toast-notification-list.scss';
+
+import type LayersService from '../../services/layers.ts';
+import type NotificationService from '../../services/notifications.ts';
+import type { Toast } from '../../services/notifications.ts';
+
+// A toast's role is `role`'s, never its attributes'.
+const TOAST_OWN = ['role'];
 
 export interface ToastNotificationListSignature {
   Element: HTMLDivElement;
@@ -69,7 +74,10 @@ export default class ToastNotificationList extends Component<ToastNotificationLi
               @statusIconDescription={{toast.statusIconDescription}}
               @subtitle={{toast.subtitle}}
               @title={{toast.title}}
-            />
+              class={{toast.attributes.class}}
+              {{setAttributes toast.attributes TOAST_OWN}}
+            >{{#if toast.content}}<toast.content
+                />{{/if}}</ActionableNotification>
           {{else}}
             <ToastNotification
               @ariaLabel={{toast.ariaLabel}}
@@ -83,7 +91,9 @@ export default class ToastNotificationList extends Component<ToastNotificationLi
               @timeout={{toast.timeout}}
               @title={{toast.title}}
               role={{or toast.role "status"}}
-            />
+              class={{toast.attributes.class}}
+              {{setAttributes toast.attributes TOAST_OWN}}
+            >{{#if toast.content}}<toast.content />{{/if}}</ToastNotification>
           {{/if}}
         {{/each~}}
       </div></div>

@@ -9,6 +9,7 @@ import type { TOC } from '@ember/component/template-only';
 
 export interface FieldState {
   disabled: boolean;
+  readOnly: boolean;
   invalid: boolean;
   warn: boolean;
   invalidId: string;
@@ -18,10 +19,9 @@ export interface FieldState {
 
 /**
  * A form control's state, as Carbon React's `useNormalizedInputProps`
- * works it out: a read-only control is neither disabled, invalid nor
- * warning, a disabled one neither invalid nor warning, and invalid wins
- * over warn. The ids are for the texts `FieldMessage` renders, which the
- * control's `aria-*` attributes point at.
+ * works it out: a disabled control isn't read-only, neither is invalid or
+ * warning, and invalid wins over warn. The ids are for the texts
+ * `FieldMessage` renders, which the control's `aria-*` attributes point at.
  */
 export function fieldState(
   id: string,
@@ -38,7 +38,8 @@ export function fieldState(
   },
 ): FieldState {
   return {
-    disabled: !readOnly && disabled,
+    disabled,
+    readOnly: readOnly && !disabled,
     invalid: !readOnly && !disabled && invalid,
     warn: !readOnly && !disabled && !invalid && warn,
     invalidId: `${id}-error-msg`,

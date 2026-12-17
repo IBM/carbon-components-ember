@@ -10,6 +10,15 @@ import SearchSkeleton from './search-skeleton.gts';
 import type { SearchSignature } from './search.gts';
 import '#storybook/styles/search.css';
 
+type Args = SearchSignature['Args'] & {
+  /** Story-only: the `<input>`'s `placeholder` attribute. */
+  placeholder?: string;
+  /** Story-only: the `<input>`'s `type` attribute. */
+  type?: string;
+  /** Story-only: called on each `input`, through `{{on "input"}}`. */
+  onInput: (event: Event) => void;
+};
+
 // Carbon React parity gaps (Components/Search):
 // - `Expandable`: there is no separate ExpandableSearch; `@expandable`
 //   only switches to the expandable toolbar styling, so the field doesn't
@@ -22,20 +31,20 @@ import '#storybook/styles/search.css';
 const SearchOnLayer = <template>
   <Search
     @labelText="{{@args.labelText}} ({{@layer}})"
-    @placeholder={{@args.placeholder}}
+    placeholder={{@args.placeholder}}
     @closeButtonLabelText={{@args.closeButtonLabelText}}
     @size={{@args.size}}
-    @type={{@args.type}}
+    type={{@args.type}}
     @expandable={{@args.expandable}}
     @disabled={{@args.disabled}}
-    @onChange={{@args.onChange}}
     @onClear={{@args.onClear}}
+    {{on "input" @args.onInput}}
   />
 </template> satisfies TOC<{
-  Args: { args: SearchSignature['Args']; layer: string };
+  Args: { args: Args; layer: string };
 }>;
 
-const renderOnLayers = (args: SearchSignature['Args']) => <template>
+const renderOnLayers = (args: Args) => <template>
   <div class="search-story__padded">
     <SearchOnLayer @args={{args}} @layer="background" />
   </div>
@@ -47,14 +56,14 @@ const renderOnLayers = (args: SearchSignature['Args']) => <template>
   </Layer>
 </template>;
 
-const meta = preview.meta({
+const meta = preview.type<{ args: Args }>().meta({
   title: 'Components/Search',
   component: Search,
   parameters: {
     docs: {
       description: {
         component:
-          "Search allows users to enter a term to be used to find specific content, filtering out results that don't match.\n\n`@onChange` is called with the `input` event on every change, as in Carbon React, so the term is `event.target.value`; debounce it yourself for an expensive search. Clearing the field with its close button or Escape calls it once more with the empty value, then calls `@onClear`. Pass `@defaultValue` for an uncontrolled field, or `@value` to set it.",
+          'Search allows users to enter a term to be used to find specific content, filtering out results that don\'t match.\n\nAttributes go to the `<input>`, so `{{on "input"}}` hears every change with the `input` event, and the term is `event.target.value`; debounce it yourself for an expensive search. Clearing the field with its close button or Escape fires one more `input` event with the empty value, then calls `@onClear`. Pass `@defaultValue` for an uncontrolled field, or `@value` to set it.',
       },
     },
   },
@@ -67,9 +76,29 @@ const meta = preview.meta({
     placeholder: 'Placeholder text',
     size: 'md',
     type: 'search',
-    onChange: fn(),
+    onInput: fn(),
     onClear: fn(),
   },
+  render: (args: Args) => <template>
+    <Search
+      @id={{args.id}}
+      @className={{args.className}}
+      @labelText={{args.labelText}}
+      @value={{args.value}}
+      @defaultValue={{args.defaultValue}}
+      @size={{args.size}}
+      @isLoading={{args.isLoading}}
+      @expandable={{args.expandable}}
+      @isExpanded={{args.isExpanded}}
+      @light={{args.light}}
+      @disabled={{args.disabled}}
+      @closeButtonLabelText={{args.closeButtonLabelText}}
+      @onClear={{args.onClear}}
+      placeholder={{args.placeholder}}
+      type={{args.type}}
+      {{on "input" args.onInput}}
+    />
+  </template>,
   decorators: [
     (Story, context) => <template>
       <div class="search-story__container">
@@ -87,8 +116,8 @@ Default.test(
     const input = canvas.getByRole('searchbox', { name: 'Site search' });
     await userEvent.type(input, 'carbon');
     // One call per keystroke, as in Carbon React.
-    await expect(args.onChange).toHaveBeenCalledTimes(6);
-    await expect(args.onChange).toHaveBeenLastCalledWith(
+    await expect(args.onInput).toHaveBeenCalledTimes(6);
+    await expect(args.onInput).toHaveBeenLastCalledWith(
       expect.objectContaining({ target: input }),
     );
 
@@ -96,7 +125,7 @@ Default.test(
       canvas.getByRole('button', { name: 'Clear search input' }),
     );
     await expect(input).toHaveValue('');
-    await expect(args.onChange).toHaveBeenCalledTimes(7);
+    await expect(args.onInput).toHaveBeenCalledTimes(7);
     await expect(args.onClear).toHaveBeenCalledOnce();
     await expect(input).toHaveFocus();
   },

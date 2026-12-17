@@ -101,14 +101,15 @@ function assertAiChatDomParity(
     (
       knownDifferences as Record<
         string,
-        Array<{ path: string; reason: string; variant?: string }>
+        Array<{ path: string; reason: string; variant?: string | string[] }>
       >
     )[component] ?? [];
   const unexpected = applyKnownDifferences(differences, known, variant);
 
-  assert.deepEqual(
-    unexpected,
-    [],
+  // As JSON: CI's TAP output prints objects as [object Object].
+  assert.strictEqual(
+    JSON.stringify(unexpected, null, 2),
+    '[]',
     `${component}/${variant} should render the same structure/semantic-attributes/text as ` +
       `@carbon/ai-chat-components, modulo classes (see this file's module doc) and the ` +
       `documented gaps in dom-parity/known-differences.json`,

@@ -1,8 +1,9 @@
+import { concat } from '@ember/helper';
 import { trackedObject } from '@ember/reactive/collections';
 import { RenderStory } from 'ember-storybook';
 import { expect, fn as spy } from 'storybook/test';
 
-import { AIExplanation } from '#storybook/fixtures/ai-label.gts';
+import { skipLabelInName } from '#storybook/a11y.ts';
 import preview from '#storybook/preview.ts';
 import Button from './button.gts';
 import Card from './card.gts';
@@ -18,20 +19,21 @@ import Download from './icons/download.ts';
 import Edit from './icons/edit.ts';
 import Favorite from './icons/favorite.ts';
 import Notification from './icons/notification.ts';
+import Renew from './icons/renew.ts';
 import Settings from './icons/settings.ts';
 import Share from './icons/share.ts';
 import Time from './icons/time.ts';
 import TrashCan from './icons/trash-can.ts';
 import View from './icons/view.ts';
 
+import type { TOC } from '@ember/component/template-only';
 import type { ButtonSignature } from './button.gts';
 import type { CardSignature } from './card.gts';
 import '#storybook/styles/card.css';
 
 // Parity gaps with Carbon React's Card stories:
-// - `CardActions` has no overflow menu yet: React collapses the actions into
-//   one menu past half the header's width, so `Default` with `actionCount`
-//   and the ten actions in `WithHeaderActions` all stay in the header.
+// - The header's overflow menu is the classic `OverflowMenu`: React's is the
+//   menu-based one, which comes with the v12 flags (#1363).
 // - `WithVideo`: the first card plays a local sample clip, since React's
 //   YouTube watch URL isn't a video file. The iframe cards load YouTube, so
 //   the story is excluded from the test run and from screenshots.
@@ -64,6 +66,23 @@ const ACTION_ICONS: { icon: IconComponent; label: string }[] = [
 
 const actionsFor = (count: number) => ACTION_ICONS.slice(0, count);
 
+// The explanation Carbon React's Card stories give each AI label.
+const AIExplanation: TOC<{
+  Args: { metric: string; text: string; model: string };
+}> = <template>
+  <div class="card-story__ai-content">
+    <h3 class="card-story__ai-heading card-story__ai-secondary">AI Explained</h3>
+    <p class="card-story__ai-metric">{{@metric}}</p>
+    <h4
+      class="card-story__ai-heading card-story__ai-secondary card-story__ai-bold"
+    >Confidence score</h4>
+    <p class="card-story__ai-secondary">{{@text}}</p>
+    <hr />
+    <p class="card-story__ai-secondary">Model type</p>
+    <p class="card-story__ai-bold">{{@model}}</p>
+  </div>
+</template>;
+
 // As Carbon React's actions do, so a click on one doesn't reach a clickable
 // card.
 const stopPropagation = (event: Event) => event.stopPropagation();
@@ -76,7 +95,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
     docs: {
       description: {
         component:
-          "A card holds content and actions about one subject. `Card` yields its parts: `Header` (with `Title`, `HeaderMedia`, `TitleMedia`, `Actions` and an AI label in its `<:decorator>` block), `Media`, `Body` and `Footer`, each action in an `Action`. `@density` picks the `productive` or `expressive` title, `@clickable` (or `@href`) makes the whole card clickable, and `@horizontal` puts the media beside a `Content` holding the header, body and footer. Don't put controls in a clickable card.",
+          "A card holds content and actions about one subject. `Card` yields its parts: `Header` (with a `Title`, media in its `<:headerMedia>` block, `Actions` in its `<:actions>` block and an AI label in its `<:decorator>` block), `Media`, `Body` and `Footer`. Each action goes in an `Action`: the one `Actions` yields in the header, the card's in the footer. Header actions that don't fit move into an overflow menu. `Title` takes media beside it in its `<:titleMedia>` block. `@density` picks the `productive` or `expressive` title, `@clickable` (or `@href`) makes the whole card clickable, and `@horizontal` puts the media beside a `Content` holding the header, body and footer. Don't put controls in a clickable card.",
       },
     },
   },
@@ -141,28 +160,44 @@ export const Default = meta.story({
             <img src="card/placeholder-16x9.svg" alt="" width="100%" />
           </card.Media>
           <card.Content>
-            <card.Header>
-              <card.Title
-                @label={{if args.label args.label}}
-                @description={{if args.description args.description}}
-                @titleTruncate={{args.titleTruncate}}
-              >{{args.title}}</card.Title>
-              {{#if args.actionCount}}
-                <card.Actions>
-                  {{#each (actionsFor args.actionCount) as |item|}}
-                    <card.Action>
-                      <Button
-                        @kind="ghost"
-                        @hasIconOnly={{true}}
-                        @iconDescription={{item.label}}
-                        @renderIcon={{item.icon}}
-                        @size="sm"
-                      />
-                    </card.Action>
-                  {{/each}}
-                </card.Actions>
-              {{/if}}
-            </card.Header>
+            {{! A named block can't be passed conditionally, so the header without actions is its own branch. }}
+            {{#if args.actionCount}}
+              <card.Header>
+                <:default>
+                  <card.Title
+                    @label={{if args.label args.label}}
+                    @description={{if args.description args.description}}
+                    @titleTruncate={{args.titleTruncate}}
+                  >{{args.title}}</card.Title>
+                </:default>
+                <:actions>
+                  <card.Actions
+                    @overflowMenuLabel={{concat "More actions for " args.title}}
+                    as |Action|
+                  >
+                    {{#each (actionsFor args.actionCount) as |item|}}
+                      <Action>
+                        <Button
+                          @kind="ghost"
+                          @hasIconOnly={{true}}
+                          @iconDescription={{concat item.label " " args.title}}
+                          @renderIcon={{item.icon}}
+                          @size="sm"
+                        />
+                      </Action>
+                    {{/each}}
+                  </card.Actions>
+                </:actions>
+              </card.Header>
+            {{else}}
+              <card.Header>
+                <card.Title
+                  @label={{if args.label args.label}}
+                  @description={{if args.description args.description}}
+                  @titleTruncate={{args.titleTruncate}}
+                >{{args.title}}</card.Title>
+              </card.Header>
+            {{/if}}
             <card.Body>{{args.bodyText}}</card.Body>
           </card.Content>
         </Card>
@@ -177,13 +212,15 @@ Default.test('renders the title, body and media', async ({ canvas }) => {
 });
 
 export const Clickable = meta.story({
-  parameters: noControls,
+  // As Carbon React's: the title names each card, whose body text shows too.
+  parameters: { ...noControls, a11y: skipLabelInName },
   render: (args: StoryArgs) => <template>
     <Grid @mode="css-grid" @withRowGap={{true}} as |g|>
       <g.Column @sm={{4}} @md={{4}} @lg={{4}}>
         <Card
           @clickable={{true}}
           aria-labelledby="clickable-title-usage"
+          aria-describedby="clickable-body-usage"
           {{on "click" args.onClick}}
           as |card|
         >
@@ -194,7 +231,8 @@ export const Clickable = meta.story({
             <card.Title id="clickable-title-usage" @label="Analytics">Usage
               report</card.Title>
           </card.Header>
-          <card.Body>Click anywhere on this card to trigger the action.</card.Body>
+          <card.Body id="clickable-body-usage">Click anywhere on this card to
+            trigger the action.</card.Body>
         </Card>
       </g.Column>
 
@@ -204,6 +242,7 @@ export const Clickable = meta.story({
           target="_blank"
           rel="noopener noreferrer"
           aria-labelledby="clickable-title-carbon"
+          aria-describedby="clickable-body-carbon"
           as |card|
         >
           <card.Media @ratio="16x9">
@@ -215,11 +254,12 @@ export const Clickable = meta.story({
               @label="External link"
             >Carbon Design System</card.Title>
           </card.Header>
-          <card.Body>
+          <card.Body id="clickable-body-carbon">
             This card renders as an
             <code>&lt;a&gt;</code>
             element for true navigation semantics. Right-click or Cmd+click to
             open in a new tab.
+            <span class="cds--visually-hidden">(opens in a new window)</span>
           </card.Body>
         </Card>
       </g.Column>
@@ -229,13 +269,14 @@ export const Clickable = meta.story({
           @clickable={{true}}
           @renderFooterIcon={{Share}}
           aria-labelledby="clickable-title-share"
+          aria-describedby="clickable-body-share"
           {{on "click" args.onClick}}
           as |card|
         >
           <card.Header>
             <card.Title id="clickable-title-share" @label="Share">Share report</card.Title>
           </card.Header>
-          <card.Body>
+          <card.Body id="clickable-body-share">
             Pass
             <code>@renderFooterIcon</code>
             to replace the default arrow with any icon.
@@ -248,6 +289,7 @@ export const Clickable = meta.story({
           @clickable={{true}}
           @disabled={{true}}
           aria-labelledby="clickable-title-disabled"
+          aria-describedby="clickable-body-disabled"
           {{on "click" args.onClick}}
           as |card|
         >
@@ -255,7 +297,7 @@ export const Clickable = meta.story({
             <card.Title id="clickable-title-disabled" @label="Status">Disabled
               card</card.Title>
           </card.Header>
-          <card.Body>
+          <card.Body id="clickable-body-disabled">
             When
             <code>@disabled</code>
             is true the card is not interactive and the footer affordance is
@@ -269,6 +311,7 @@ export const Clickable = meta.story({
           @clickable={{true}}
           @density="expressive"
           aria-labelledby="clickable-title-launch"
+          aria-describedby="clickable-body-launch"
           {{on "click" args.onClick}}
           as |card|
         >
@@ -279,7 +322,8 @@ export const Clickable = meta.story({
             <card.Title id="clickable-title-launch" @label="Featured">Product
               launch</card.Title>
           </card.Header>
-          <card.Body>Clickable card in expressive density.</card.Body>
+          <card.Body id="clickable-body-launch">Clickable card in expressive
+            density.</card.Body>
         </Card>
       </g.Column>
 
@@ -288,13 +332,14 @@ export const Clickable = meta.story({
           @href="#"
           @density="expressive"
           aria-labelledby="clickable-title-quarterly"
+          aria-describedby="clickable-body-quarterly"
           as |card|
         >
           <card.Header>
             <card.Title id="clickable-title-quarterly" @label="Report">Quarterly
               review</card.Title>
           </card.Header>
-          <card.Body>
+          <card.Body id="clickable-body-quarterly">
             Use
             <code>@href</code>
             with
@@ -326,9 +371,13 @@ export const Disabled = meta.story({
     return <template>
       <Grid @mode="css-grid" @withRowGap={{true}} as |g|>
         <g.Column @sm={{4}} @md={{4}} @lg={{4}}>
-          <Card @disabled={{state.disabled}} as |card|>
+          <Card
+            @disabled={{state.disabled}}
+            aria-labelledby={{if state.disabled "disabled-card-title"}}
+            as |card|
+          >
             <card.Header>
-              <card.Title>Card Title</card.Title>
+              <card.Title id="disabled-card-title">Card Title</card.Title>
             </card.Header>
             <card.Body>
               When the card is disabled, pass the same state to all interactive
@@ -415,7 +464,11 @@ export const ProductiveAndExpressive = meta.story({
           </card.Body>
           <card.Footer>
             <card.Action>
-              <Button @kind="ghost" @size="md">View details</Button>
+              <Button
+                @kind="ghost"
+                @size="md"
+                aria-label="View details for Productive Card"
+              >View details</Button>
             </card.Action>
           </card.Footer>
         </Card>
@@ -457,8 +510,17 @@ export const WithAILabel = meta.story({
               >Usage Analytics</card.Title>
             </:default>
             <:decorator as |AILabel|>
-              <AILabel @align="bottom" @size="xs" as |label|>
-                <label.Content><AIExplanation /></label.Content>
+              <AILabel
+                @align="bottom"
+                @size="xs"
+                @ariaLabel="Show information for Usage Analytics"
+                as |label|
+              >
+                <label.Content><AIExplanation
+                    @metric="84%"
+                    @text="This content was generated using IBM AI services with high confidence based on historical data patterns."
+                    @model="Foundation model"
+                  /></label.Content>
               </AILabel>
             </:decorator>
           </card.Header>
@@ -472,13 +534,22 @@ export const WithAILabel = meta.story({
         <Card as |card|>
           <card.Header>
             <:default>
-              <card.HeaderMedia><Analytics /></card.HeaderMedia>
               <card.Title @description="AI-generated summary">Performance
                 Insights</card.Title>
             </:default>
+            <:headerMedia><Analytics /></:headerMedia>
             <:decorator as |AILabel|>
-              <AILabel @align="bottom" @size="xs" as |label|>
-                <label.Content><AIExplanation /></label.Content>
+              <AILabel
+                @align="bottom"
+                @size="xs"
+                @ariaLabel="Show information for Performance Insights"
+                as |label|
+              >
+                <label.Content><AIExplanation
+                    @metric="92%"
+                    @text="Performance insights generated by AI analysis of system metrics and user behavior patterns."
+                    @model="Analytics model"
+                  /></label.Content>
               </AILabel>
             </:decorator>
           </card.Header>
@@ -489,35 +560,49 @@ export const WithAILabel = meta.story({
         <Card as |card|>
           <card.Header>
             <:default>
-              <card.Title>Smart Recommendations Long title</card.Title>
-              <card.Actions>
-                <card.Action>
+              <card.Title>Smart Recommendations</card.Title>
+            </:default>
+            <:actions>
+              <card.Actions
+                @overflowMenuLabel="More actions for Smart Recommendations"
+                as |Action|
+              >
+                <Action>
                   <Button
                     @kind="ghost"
                     @hasIconOnly={{true}}
-                    @iconDescription="Edit"
+                    @iconDescription="Edit Smart Recommendations"
                     @renderIcon={{Edit}}
                     @size="sm"
                     {{on "click" stopPropagation}}
                     {{on "click" args.onActionClick}}
                   />
-                </card.Action>
-                <card.Action>
+                </Action>
+                <Action>
                   <Button
                     @kind="ghost"
                     @hasIconOnly={{true}}
-                    @iconDescription="Delete"
+                    @iconDescription="Delete Smart Recommendations"
                     @renderIcon={{TrashCan}}
                     @size="sm"
                     {{on "click" stopPropagation}}
                     {{on "click" args.onActionClick}}
                   />
-                </card.Action>
+                </Action>
               </card.Actions>
-            </:default>
+            </:actions>
             <:decorator as |AILabel|>
-              <AILabel @align="bottom" @size="xs" as |label|>
-                <label.Content><AIExplanation /></label.Content>
+              <AILabel
+                @align="bottom"
+                @size="xs"
+                @ariaLabel="Show information for Smart Recommendations"
+                as |label|
+              >
+                <label.Content><AIExplanation
+                    @metric="88%"
+                    @text="Smart recommendations powered by AI learning from user preferences and behavior."
+                    @model="Recommendation engine"
+                  /></label.Content>
               </AILabel>
             </:decorator>
           </card.Header>
@@ -526,7 +611,11 @@ export const WithAILabel = meta.story({
             to the left of the AI label with proper spacing.
           </card.Body>
           <card.Footer>
-            <Button @size="sm" @kind="tertiary">View Details</Button>
+            <Button
+              @size="sm"
+              @kind="tertiary"
+              aria-label="View details for Smart Recommendations"
+            >View Details</Button>
           </card.Footer>
         </Card>
       </g.Column>
@@ -544,7 +633,7 @@ export const WithFlushBody = meta.story({
             <card.Title>Default body</card.Title>
           </card.Header>
           <card.Body>
-            <div class="card-story__flush-box">Content with 16px body padding</div>
+            <div class="card-story__flush-box">Body with default padding</div>
           </card.Body>
         </Card>
       </g.Column>
@@ -554,7 +643,7 @@ export const WithFlushBody = meta.story({
             <card.Title>Flush body</card.Title>
           </card.Header>
           <card.Body @isFlush={{true}}>
-            <div class="card-story__flush-box">Content fills edge-to-edge</div>
+            <div class="card-story__flush-box">Body flush to card edges</div>
           </card.Body>
         </Card>
       </g.Column>
@@ -569,32 +658,39 @@ export const WithHeaderActions = meta.story({
       <g.Column @sm={{4}} @md={{4}} @lg={{4}}>
         <Card {{on "click" args.onClick}} as |card|>
           <card.Header>
-            <card.Title @label="Project" @description="Due in 3 days">Website
-              Redesign</card.Title>
-            <card.Actions>
-              <card.Action>
-                <Button
-                  @kind="ghost"
-                  @hasIconOnly={{true}}
-                  @iconDescription="Edit"
-                  @renderIcon={{Edit}}
-                  @size="sm"
-                  {{on "click" stopPropagation}}
-                  {{on "click" args.onActionClick}}
-                />
-              </card.Action>
-              <card.Action>
-                <Button
-                  @kind="ghost"
-                  @hasIconOnly={{true}}
-                  @iconDescription="Delete"
-                  @renderIcon={{TrashCan}}
-                  @size="sm"
-                  {{on "click" stopPropagation}}
-                  {{on "click" args.onActionClick}}
-                />
-              </card.Action>
-            </card.Actions>
+            <:default>
+              <card.Title @label="Project" @description="Due in 3 days">Website
+                Redesign</card.Title>
+            </:default>
+            <:actions>
+              <card.Actions
+                @overflowMenuLabel="More actions for Website Redesign"
+                as |Action|
+              >
+                <Action>
+                  <Button
+                    @kind="ghost"
+                    @hasIconOnly={{true}}
+                    @iconDescription="Edit Website Redesign"
+                    @renderIcon={{Edit}}
+                    @size="sm"
+                    {{on "click" stopPropagation}}
+                    {{on "click" args.onActionClick}}
+                  />
+                </Action>
+                <Action>
+                  <Button
+                    @kind="ghost"
+                    @hasIconOnly={{true}}
+                    @iconDescription="Delete Website Redesign"
+                    @renderIcon={{TrashCan}}
+                    @size="sm"
+                    {{on "click" stopPropagation}}
+                    {{on "click" args.onActionClick}}
+                  />
+                </Action>
+              </card.Actions>
+            </:actions>
           </card.Header>
           <card.Body>
             This clickable card has action buttons in the header that prevent
@@ -602,13 +698,17 @@ export const WithHeaderActions = meta.story({
           </card.Body>
           <card.Footer>
             <card.Action>
-              <Button @kind="ghost" @size="md">View report</Button>
+              <Button
+                @kind="ghost"
+                @size="md"
+                aria-label="View report for Website Redesign"
+              >View report</Button>
             </card.Action>
             <card.Action>
               <Button
                 @kind="ghost"
                 @hasIconOnly={{true}}
-                @iconDescription="Share"
+                @iconDescription="Share Website Redesign"
                 @renderIcon={{Share}}
                 @size="md"
               />
@@ -617,7 +717,7 @@ export const WithHeaderActions = meta.story({
               <Button
                 @kind="ghost"
                 @hasIconOnly={{true}}
-                @iconDescription="Download"
+                @iconDescription="Download Website Redesign"
                 @renderIcon={{Download}}
                 @size="md"
               />
@@ -628,41 +728,51 @@ export const WithHeaderActions = meta.story({
       <g.Column @sm={{4}} @md={{4}} @lg={{4}}>
         <Card as |card|>
           <card.Header>
-            <card.Title
-              @label="Category"
-              @description="Last updated 2 hours ago"
-            >Project dashboard</card.Title>
-            <card.Actions>
-              {{#each (actionsFor 8) as |item|}}
-                <card.Action>
+            <:default>
+              <card.Title
+                @label="Category"
+                @description="Last updated 2 hours ago"
+              >Project dashboard</card.Title>
+            </:default>
+            <:actions>
+              <card.Actions
+                @overflowMenuLabel="More actions for Project dashboard"
+                as |Action|
+              >
+                {{#each (actionsFor 8) as |item|}}
+                  <Action>
+                    <Button
+                      @kind="ghost"
+                      @hasIconOnly={{true}}
+                      @iconDescription={{concat
+                        item.label
+                        " Project dashboard"
+                      }}
+                      @renderIcon={{item.icon}}
+                      @size="sm"
+                    />
+                  </Action>
+                {{/each}}
+                <Action>
                   <Button
                     @kind="ghost"
                     @hasIconOnly={{true}}
-                    @iconDescription={{item.label}}
-                    @renderIcon={{item.icon}}
+                    @iconDescription="Notification Project dashboard"
+                    @renderIcon={{Notification}}
                     @size="sm"
                   />
-                </card.Action>
-              {{/each}}
-              <card.Action>
-                <Button
-                  @kind="ghost"
-                  @hasIconOnly={{true}}
-                  @iconDescription="Notification"
-                  @renderIcon={{Notification}}
-                  @size="sm"
-                />
-              </card.Action>
-              <card.Action>
-                <Button
-                  @kind="ghost"
-                  @hasIconOnly={{true}}
-                  @iconDescription="Analytics"
-                  @renderIcon={{Analytics}}
-                  @size="sm"
-                />
-              </card.Action>
-            </card.Actions>
+                </Action>
+                <Action>
+                  <Button
+                    @kind="ghost"
+                    @hasIconOnly={{true}}
+                    @iconDescription="Analytics Project dashboard"
+                    @renderIcon={{Analytics}}
+                    @size="sm"
+                  />
+                </Action>
+              </card.Actions>
+            </:actions>
           </card.Header>
           <card.Body>
             Multiple action buttons can be placed in the header alongside label,
@@ -674,12 +784,23 @@ export const WithHeaderActions = meta.story({
       <g.Column @sm={{4}} @md={{4}} @lg={{4}}>
         <Card as |card|>
           <card.Header>
-            <card.Title>Usage metrics</card.Title>
-            <card.Actions>
-              <card.Action>
-                <Button @kind="tertiary" @size="sm">Action</Button>
-              </card.Action>
-            </card.Actions>
+            <:default>
+              <card.Title>Usage metrics</card.Title>
+            </:default>
+            <:actions>
+              <card.Actions
+                @overflowMenuLabel="More actions for Usage metrics"
+                as |Action|
+              >
+                <Action>
+                  <Button
+                    @kind="tertiary"
+                    @size="sm"
+                    aria-label="Action for Usage metrics"
+                  >Action</Button>
+                </Action>
+              </card.Actions>
+            </:actions>
           </card.Header>
           <card.Body>
             Text actions use Carbon's small ghost button for actions that
@@ -690,18 +811,37 @@ export const WithHeaderActions = meta.story({
       <g.Column @sm={{4}} @md={{4}} @lg={{4}}>
         <Card as |card|>
           <card.Header>
-            <card.Title>Usage metrics</card.Title>
-            <card.Actions>
-              <card.Action>
-                <Button @kind="tertiary" @size="sm">Export</Button>
-              </card.Action>
-              <card.Action>
-                <Button @kind="tertiary" @size="sm">Share</Button>
-              </card.Action>
-              <card.Action>
-                <Button @kind="tertiary" @size="sm">View report</Button>
-              </card.Action>
-            </card.Actions>
+            <:default>
+              <card.Title>Usage exports</card.Title>
+            </:default>
+            <:actions>
+              <card.Actions
+                @overflowMenuLabel="More actions for Usage exports"
+                as |Action|
+              >
+                <Action>
+                  <Button
+                    @kind="tertiary"
+                    @size="sm"
+                    aria-label="Export for Usage exports"
+                  >Export</Button>
+                </Action>
+                <Action>
+                  <Button
+                    @kind="tertiary"
+                    @size="sm"
+                    aria-label="Share for Usage exports"
+                  >Share</Button>
+                </Action>
+                <Action>
+                  <Button
+                    @kind="tertiary"
+                    @size="sm"
+                    aria-label="View report for Usage exports"
+                  >View report</Button>
+                </Action>
+              </card.Actions>
+            </:actions>
           </card.Header>
           <card.Body>Multiple text actions in the header.</card.Body>
         </Card>
@@ -709,48 +849,52 @@ export const WithHeaderActions = meta.story({
       <g.Column @sm={{4}} @md={{4}} @lg={{4}}>
         <Card as |card|>
           <card.Header>
-            <card.Title
-              @label="Category"
-              @labelTruncate={{true}}
-              @description="This is a lengthy description that will be clamped to exactly two lines using multi-line truncation so you can see how it interacts with the action buttons above"
-              @descriptionTruncate={{true}}
-              @titleTruncate={{2}}
-            >This is a very long card title that wraps across multiple lines in
-              a narrow container</card.Title>
-            <card.Actions>
-              <card.Action>
-                <Button
-                  @kind="ghost"
-                  @hasIconOnly={{true}}
-                  @iconDescription="Edit"
-                  @renderIcon={{Edit}}
-                  @size="sm"
-                />
-              </card.Action>
-              <card.Action>
-                <Button
-                  @kind="ghost"
-                  @hasIconOnly={{true}}
-                  @iconDescription="Favorite"
-                  @renderIcon={{Favorite}}
-                  @size="sm"
-                />
-              </card.Action>
-              <card.Action>
-                <Button
-                  @kind="ghost"
-                  @hasIconOnly={{true}}
-                  @iconDescription="Share"
-                  @renderIcon={{Share}}
-                  @size="sm"
-                />
-              </card.Action>
-            </card.Actions>
+            <:default>
+              <card.Title
+                @label="Category"
+                @labelTruncate={{true}}
+                @description="Automated daily pipeline run across three regions — results available for review"
+                @descriptionTruncate={{true}}
+                @titleTruncate={{2}}
+              >This is a very long card title that wraps across multiple lines
+                in a narrow container</card.Title>
+            </:default>
+            <:actions>
+              <card.Actions
+                @overflowMenuLabel="More actions for Automated daily pipeline run"
+                as |Action|
+              >
+                <Action>
+                  <Button
+                    @kind="ghost"
+                    @hasIconOnly={{true}}
+                    @iconDescription="Edit Automated daily pipeline run"
+                    @renderIcon={{Edit}}
+                    @size="sm"
+                  />
+                </Action>
+                <Action>
+                  <Button
+                    @kind="ghost"
+                    @hasIconOnly={{true}}
+                    @iconDescription="Favorite Automated daily pipeline run"
+                    @renderIcon={{Favorite}}
+                    @size="sm"
+                  />
+                </Action>
+                <Action>
+                  <Button
+                    @kind="ghost"
+                    @hasIconOnly={{true}}
+                    @iconDescription="Share Automated daily pipeline run"
+                    @renderIcon={{Share}}
+                    @size="sm"
+                  />
+                </Action>
+              </card.Actions>
+            </:actions>
           </card.Header>
-          <card.Body>
-            Truncated label (single line ellipsis), long wrapping title, and
-            description clamped to 2 lines — all alongside header actions.
-          </card.Body>
+          <card.Body>Pipeline completed in 4m 12s with no warnings.</card.Body>
         </Card>
       </g.Column>
     </Grid>
@@ -764,32 +908,39 @@ export const WithHeaderMedia = meta.story({
       <g.Column @sm={{4}} @md={{4}} @lg={{4}}>
         <Card as |card|>
           <card.Header>
-            <card.HeaderMedia><Analytics /></card.HeaderMedia>
-            <card.Actions>
-              <card.Action>
-                <Button
-                  @kind="ghost"
-                  @hasIconOnly={{true}}
-                  @iconDescription="Edit"
-                  @renderIcon={{Edit}}
-                  @size="sm"
-                  {{on "click" stopPropagation}}
-                  {{on "click" args.onActionClick}}
-                />
-              </card.Action>
-              <card.Action>
-                <Button
-                  @kind="ghost"
-                  @hasIconOnly={{true}}
-                  @iconDescription="Delete"
-                  @renderIcon={{TrashCan}}
-                  @size="sm"
-                  {{on "click" stopPropagation}}
-                  {{on "click" args.onActionClick}}
-                />
-              </card.Action>
-            </card.Actions>
-            <card.Title @description="Real-time metrics">Analytics Dashboard</card.Title>
+            <:default>
+              <card.Title @description="Real-time metrics">Analytics Dashboard</card.Title>
+            </:default>
+            <:headerMedia><Analytics /></:headerMedia>
+            <:actions>
+              <card.Actions
+                @overflowMenuLabel="More actions for Analytics Dashboard"
+                as |Action|
+              >
+                <Action>
+                  <Button
+                    @kind="ghost"
+                    @hasIconOnly={{true}}
+                    @iconDescription="Edit Analytics Dashboard"
+                    @renderIcon={{Edit}}
+                    @size="sm"
+                    {{on "click" stopPropagation}}
+                    {{on "click" args.onActionClick}}
+                  />
+                </Action>
+                <Action>
+                  <Button
+                    @kind="ghost"
+                    @hasIconOnly={{true}}
+                    @iconDescription="Delete Analytics Dashboard"
+                    @renderIcon={{TrashCan}}
+                    @size="sm"
+                    {{on "click" stopPropagation}}
+                    {{on "click" args.onActionClick}}
+                  />
+                </Action>
+              </card.Actions>
+            </:actions>
           </card.Header>
           <card.Body>
             This card demonstrates the icon slot (first child) with action
@@ -800,14 +951,14 @@ export const WithHeaderMedia = meta.story({
       <g.Column @sm={{4}} @md={{4}} @lg={{4}}>
         <Card as |card|>
           <card.Header>
-            <card.HeaderMedia>
-              <img
+            <:default>
+              <card.Title>Card with Image</card.Title>
+            </:default>
+            <:headerMedia><img
                 class="card-story__header-image"
                 src="card/illustration-img-1.png"
-                alt="A sample illustration"
-              />
-            </card.HeaderMedia>
-            <card.Title>Card with Image</card.Title>
+                alt=""
+              /></:headerMedia>
           </card.Header>
           <card.Body>The icon slot can contain an image element.</card.Body>
         </Card>
@@ -815,8 +966,10 @@ export const WithHeaderMedia = meta.story({
       <g.Column @sm={{4}} @md={{4}} @lg={{4}}>
         <Card as |card|>
           <card.Header>
-            <card.HeaderMedia><Tag @type="blue">New</Tag></card.HeaderMedia>
-            <card.Title>Card with Tag</card.Title>
+            <:default>
+              <card.Title>Card with Tag</card.Title>
+            </:default>
+            <:headerMedia><Tag @type="blue">New</Tag></:headerMedia>
           </card.Header>
           <card.Body>The icon slot can contain a Tag component.</card.Body>
         </Card>
@@ -824,14 +977,14 @@ export const WithHeaderMedia = meta.story({
       <g.Column @sm={{4}} @md={{4}} @lg={{4}}>
         <Card as |card|>
           <card.Header>
-            <card.HeaderMedia>
-              <IconIndicator
+            <:default>
+              <card.Title>Card with Status</card.Title>
+            </:default>
+            <:headerMedia><IconIndicator
                 @kind="succeeded"
                 @size={{16}}
                 @label="Succeeded"
-              />
-            </card.HeaderMedia>
-            <card.Title>Card with Status</card.Title>
+              /></:headerMedia>
           </card.Header>
           <card.Body>
             The icon slot can contain an IconIndicator component.
@@ -852,7 +1005,7 @@ export const WithHorizontalMedia = meta.story({
             <img
               class="card-story__fill"
               src="card/placeholder-1x1.svg"
-              alt="Placeholder"
+              alt=""
             />
           </card.Media>
           <card.Content>
@@ -864,7 +1017,12 @@ export const WithHorizontalMedia = meta.story({
               AI-assisted tooling.
             </card.Body>
             <card.Footer>
-              <Button @kind="tertiary" @size="md" @renderIcon={{ArrowRight}}>
+              <Button
+                @kind="tertiary"
+                @size="md"
+                @renderIcon={{ArrowRight}}
+                aria-label="Start Generate synthetic tabular data"
+              >
                 Start
               </Button>
             </card.Footer>
@@ -877,7 +1035,7 @@ export const WithHorizontalMedia = meta.story({
             <img
               class="card-story__fill"
               src="card/placeholder-16x9.svg"
-              alt="Placeholder"
+              alt=""
             />
           </card.Media>
           <card.Content>
@@ -890,7 +1048,13 @@ export const WithHorizontalMedia = meta.story({
             </card.Body>
             <card.Footer>
               <card.Action>
-                <Button @kind="ghost" @size="md" @renderIcon={{ArrowRight}}>
+                <Button
+                  @kind="ghost"
+                  @size="md"
+                  @renderIcon={{ArrowRight}}
+                  @href="https://carbondesignsystem.com"
+                  aria-label="Learn more about Custom media width"
+                >
                   Learn more
                 </Button>
               </card.Action>
@@ -910,7 +1074,13 @@ export const WithHorizontalMedia = meta.story({
             </card.Body>
             <card.Footer>
               <card.Action>
-                <Button @kind="ghost" @size="md" @renderIcon={{ArrowRight}}>
+                <Button
+                  @kind="ghost"
+                  @size="md"
+                  @renderIcon={{ArrowRight}}
+                  @href="https://carbondesignsystem.com"
+                  aria-label="Learn more about Content before media"
+                >
                   Learn more
                 </Button>
               </card.Action>
@@ -920,7 +1090,7 @@ export const WithHorizontalMedia = meta.story({
             <img
               class="card-story__fill"
               src="card/placeholder-1x1.svg"
-              alt="Placeholder"
+              alt=""
             />
           </card.Media>
         </Card>
@@ -929,11 +1099,11 @@ export const WithHorizontalMedia = meta.story({
         <Card @horizontal={{true}} @density="expressive" as |card|>
           <card.Content>
             <card.Header>
-              <card.HeaderMedia><DirectionFork
-                  @size={{32}}
-                /></card.HeaderMedia>
-              <card.Title @label="Prepare your data">Generate synthetic tabular
-                data</card.Title>
+              <:default>
+                <card.Title @label="Prepare your data">Generate synthetic
+                  tabular data</card.Title>
+              </:default>
+              <:headerMedia><DirectionFork @size={{32}} /></:headerMedia>
             </card.Header>
             <card.Footer>
               <div class="card-story__time"><Time /> 12:00 PM</div>
@@ -941,7 +1111,7 @@ export const WithHorizontalMedia = meta.story({
                 <Button
                   @kind="ghost"
                   @hasIconOnly={{true}}
-                  @iconDescription="Next"
+                  @iconDescription="Next: Generate synthetic tabular data"
                   @renderIcon={{ArrowRight}}
                   @size="md"
                 />
@@ -952,7 +1122,7 @@ export const WithHorizontalMedia = meta.story({
             <img
               class="card-story__fill"
               src="card/placeholder-1x1.svg"
-              alt="Placeholder"
+              alt=""
             />
           </card.Media>
         </Card>
@@ -963,27 +1133,67 @@ export const WithHorizontalMedia = meta.story({
 
 export const WithIcon = meta.story({
   parameters: noControls,
-  render: (args: StoryArgs) => <template>
+  render: () => <template>
     <Grid @mode="css-grid" @withRowGap={{true}} as |g|>
       <g.Column @sm={{4}} @md={{4}} @lg={{4}}>
         <Card as |card|>
           <card.Header>
-            <card.HeaderMedia><Analytics /></card.HeaderMedia>
-            <card.Title @description="Real-time metrics">Analytics Dashboard</card.Title>
+            <:default>
+              <card.Title @description="Real-time metrics">Analytics Dashboard</card.Title>
+            </:default>
+            <:headerMedia><Analytics /></:headerMedia>
+            <:actions>
+              <card.Actions
+                @overflowMenuLabel="More actions for Analytics Dashboard"
+                as |Action|
+              >
+                <Action>
+                  <Button
+                    @kind="ghost"
+                    @hasIconOnly={{true}}
+                    @iconDescription="Edit Analytics Dashboard"
+                    @renderIcon={{Edit}}
+                    @size="sm"
+                  />
+                </Action>
+                <Action>
+                  <Button
+                    @kind="ghost"
+                    @hasIconOnly={{true}}
+                    @iconDescription="Share Analytics Dashboard"
+                    @renderIcon={{Share}}
+                    @size="sm"
+                  />
+                </Action>
+                <Action>
+                  <Button
+                    @kind="ghost"
+                    @hasIconOnly={{true}}
+                    @iconDescription="Download Analytics Dashboard"
+                    @renderIcon={{Download}}
+                    @size="sm"
+                  />
+                </Action>
+              </card.Actions>
+            </:actions>
           </card.Header>
           <card.Body>
             This card includes a small icon (16px) alongside the title.
           </card.Body>
           <card.Footer>
             <card.Action>
-              <Button @kind="ghost" @size="md">View report</Button>
+              <Button
+                @kind="ghost"
+                @size="md"
+                aria-label="View report for Analytics Dashboard"
+              >View report</Button>
             </card.Action>
             <card.Action>
               <Button
                 @kind="ghost"
                 @hasIconOnly={{true}}
-                @iconDescription="View report"
-                @renderIcon={{Share}}
+                @iconDescription="Copy link to Analytics Dashboard"
+                @renderIcon={{Copy}}
                 @size="md"
               />
             </card.Action>
@@ -991,22 +1201,18 @@ export const WithIcon = meta.story({
               <Button
                 @kind="ghost"
                 @hasIconOnly={{true}}
-                @iconDescription="View"
-                @renderIcon={{View}}
+                @iconDescription="Set up alerts for Analytics Dashboard"
+                @renderIcon={{Notification}}
                 @size="md"
-                {{on "click" stopPropagation}}
-                {{on "click" args.onActionClick}}
               />
             </card.Action>
             <card.Action>
               <Button
                 @kind="ghost"
                 @hasIconOnly={{true}}
-                @iconDescription="Download"
-                @renderIcon={{Download}}
+                @iconDescription="Refresh Analytics Dashboard"
+                @renderIcon={{Renew}}
                 @size="md"
-                {{on "click" stopPropagation}}
-                {{on "click" args.onActionClick}}
               />
             </card.Action>
           </card.Footer>
@@ -1015,14 +1221,46 @@ export const WithIcon = meta.story({
       <g.Column @sm={{4}} @md={{4}} @lg={{4}}>
         <Card as |card|>
           <card.Header>
-            <card.HeaderMedia><Favorite @size={{32}} /></card.HeaderMedia>
-            <card.Title @description="Your saved content">Favorite Items</card.Title>
+            <:default>
+              <card.Title @description="Your saved content">Favorite Items</card.Title>
+            </:default>
+            <:headerMedia><Favorite @size={{32}} /></:headerMedia>
+            <:actions>
+              <card.Actions
+                @overflowMenuLabel="More actions for Favorite Items"
+                as |Action|
+              >
+                <Action>
+                  <Button
+                    @kind="ghost"
+                    @hasIconOnly={{true}}
+                    @iconDescription="Edit Favorite Items"
+                    @renderIcon={{Edit}}
+                    @size="sm"
+                  />
+                </Action>
+                <Action>
+                  <Button
+                    @kind="ghost"
+                    @hasIconOnly={{true}}
+                    @iconDescription="Delete Favorite Items"
+                    @renderIcon={{TrashCan}}
+                    @size="sm"
+                  />
+                </Action>
+              </card.Actions>
+            </:actions>
           </card.Header>
           <card.Body>
             This card includes a larger icon (32px) for more prominence.
           </card.Body>
           <card.Footer>
-            <Button @kind="tertiary" @size="md">Learn more</Button>
+            <Button
+              @kind="tertiary"
+              @size="md"
+              @href="https://carbondesignsystem.com"
+              aria-label="Learn more about Favorite Items"
+            >Learn more</Button>
           </card.Footer>
         </Card>
       </g.Column>
@@ -1037,11 +1275,7 @@ export const WithMedia = meta.story({
       <g.Column @sm={{4}} @md={{4}} @lg={{4}}>
         <Card as |card|>
           <card.Media @ratio="16x9">
-            <img
-              src="card/placeholder-16x9.svg"
-              alt="Placeholder 16:9 ratio"
-              width="100%"
-            />
+            <img src="card/placeholder-16x9.svg" alt="" width="100%" />
           </card.Media>
           <card.Header>
             <card.Title
@@ -1064,7 +1298,7 @@ export const WithMedia = meta.story({
               <Button
                 @kind="ghost"
                 @hasIconOnly={{true}}
-                @iconDescription="View report"
+                @iconDescription="Share Product Launch Event"
                 @renderIcon={{Share}}
                 @size="md"
               />
@@ -1075,11 +1309,7 @@ export const WithMedia = meta.story({
       <g.Column @sm={{4}} @md={{4}} @lg={{4}}>
         <Card as |card|>
           <card.Media @ratio="1x1">
-            <img
-              src="card/placeholder-1x1.svg"
-              alt="Placeholder 1:1 ratio"
-              width="100%"
-            />
+            <img src="card/placeholder-1x1.svg" alt="" width="100%" />
           </card.Media>
           <card.Header>
             <card.Title @description="Perfect for profile images">Square Format</card.Title>
@@ -1160,154 +1390,158 @@ export const WithTitleMedia = meta.story({
       <g.Column @sm={{4}} @md={{4}} @lg={{4}}>
         <Card as |card|>
           <card.Header>
-            <card.TitleMedia>
-              <img
-                src="card/classic-rebus.png"
-                alt="IBM Classic Rebus"
-                width="48"
-                height="48"
-              />
-            </card.TitleMedia>
             <card.Title
               @label="Label"
               @description="The title media slot positions an icon to the left of the title text"
-            >Card with title icon</card.Title>
+            >
+              <:titleMedia><img
+                  src="card/classic-rebus.png"
+                  alt=""
+                  width="48"
+                  height="48"
+                /></:titleMedia>
+              <:default>Card with title icon</:default>
+            </card.Title>
           </card.Header>
           <card.Body>
-            CardTitleMedia provides a media slot positioned to the left of the
-            card title. The media adapts to the heading area height (min 48px,
-            max 64px).
+            The title's media block puts media to the left of the card title.
+            The media adapts to the heading area height (min 48px, max 64px).
           </card.Body>
         </Card>
       </g.Column>
       <g.Column @sm={{4}} @md={{4}} @lg={{4}}>
         <Card as |card|>
           <card.Header>
-            <card.TitleMedia>
-              <img
-                src="card/classic-rebus.png"
-                alt="IBM Classic Rebus"
-                width="64"
-                height="64"
-              />
-            </card.TitleMedia>
             <card.Title
               @label="Label"
               @description="The title media slot positions an icon to the left of the title text"
-            >Card with title icon</card.Title>
+            >
+              <:titleMedia><img
+                  src="card/classic-rebus.png"
+                  alt=""
+                  width="64"
+                  height="64"
+                /></:titleMedia>
+              <:default>Card with title icon</:default>
+            </card.Title>
           </card.Header>
           <card.Body>
-            CardTitleMedia provides a media slot positioned to the left of the
-            card title. The media adapts to the heading area height (min 48px,
-            max 64px).
+            The title's media block puts media to the left of the card title.
+            The media adapts to the heading area height (min 48px, max 64px).
           </card.Body>
         </Card>
       </g.Column>
       <g.Column @sm={{4}} @md={{4}} @lg={{4}}>
         <Card as |card|>
           <card.Header>
-            <card.TitleMedia>
-              <img
-                src="card/classic-rebus.png"
-                alt="IBM Classic Rebus"
-                width="48"
-                height="48"
-              />
-            </card.TitleMedia>
-            <card.Title
-              @label="Label"
-              @description="The title media slot positions an icon to the left of the title text"
-            >Card with title icon</card.Title>
-            <card.Actions>
-              <card.Action>
-                <Button
-                  @kind="ghost"
-                  @hasIconOnly={{true}}
-                  @iconDescription="Edit"
-                  @renderIcon={{Edit}}
-                  @size="sm"
-                  {{on "click" stopPropagation}}
-                  {{on "click" args.onActionClick}}
-                />
-              </card.Action>
-              <card.Action>
-                <Button
-                  @kind="ghost"
-                  @hasIconOnly={{true}}
-                  @iconDescription="Delete"
-                  @renderIcon={{TrashCan}}
-                  @size="sm"
-                  {{on "click" stopPropagation}}
-                  {{on "click" args.onActionClick}}
-                />
-              </card.Action>
-            </card.Actions>
+            <:default>
+              <card.Title
+                @label="Label"
+                @description="The title media slot positions an icon to the left of the title text"
+              >
+                <:titleMedia><img
+                    src="card/classic-rebus.png"
+                    alt=""
+                    width="48"
+                    height="48"
+                  /></:titleMedia>
+                <:default>Card with title icon</:default>
+              </card.Title>
+            </:default>
+            <:actions>
+              <card.Actions
+                @overflowMenuLabel="More actions for Card with title icon"
+                as |Action|
+              >
+                <Action>
+                  <Button
+                    @kind="ghost"
+                    @hasIconOnly={{true}}
+                    @iconDescription="Edit Card with title icon"
+                    @renderIcon={{Edit}}
+                    @size="sm"
+                    {{on "click" stopPropagation}}
+                    {{on "click" args.onActionClick}}
+                  />
+                </Action>
+                <Action>
+                  <Button
+                    @kind="ghost"
+                    @hasIconOnly={{true}}
+                    @iconDescription="Delete Card with title icon"
+                    @renderIcon={{TrashCan}}
+                    @size="sm"
+                    {{on "click" stopPropagation}}
+                    {{on "click" args.onActionClick}}
+                  />
+                </Action>
+              </card.Actions>
+            </:actions>
           </card.Header>
           <card.Body>
-            CardTitleMedia provides a media slot positioned to the left of the
-            card title. The media adapts to the heading area height (min 48px,
-            max 64px).
+            The title's media block puts media to the left of the card title.
+            The media adapts to the heading area height (min 48px, max 64px).
           </card.Body>
         </Card>
       </g.Column>
       <g.Column @sm={{4}} @md={{4}} @lg={{4}}>
         <Card as |card|>
           <card.Media @ratio="16x9">
-            <img
-              src="card/placeholder-16x9.svg"
-              alt="Placeholder 16:9 ratio"
-              width="100%"
-            />
+            <img src="card/placeholder-16x9.svg" alt="" width="100%" />
           </card.Media>
           <card.Header>
-            <card.HeaderMedia>
-              <IconIndicator
+            <:default>
+              <card.Title
+                @label="Label"
+                @description="The title media slot positions an icon to the left of the title text"
+              >
+                <:titleMedia><img
+                    src="card/classic-rebus.png"
+                    alt=""
+                    width="48"
+                    height="48"
+                  /></:titleMedia>
+                <:default>Card with title icon and status</:default>
+              </card.Title>
+            </:default>
+            <:headerMedia><IconIndicator
                 @kind="succeeded"
                 @size={{16}}
                 @label="Succeeded"
-              />
-            </card.HeaderMedia>
-            <card.TitleMedia>
-              <img
-                src="card/classic-rebus.png"
-                alt="IBM Classic Rebus"
-                width="48"
-                height="48"
-              />
-            </card.TitleMedia>
-            <card.Title
-              @label="Label"
-              @description="The title media slot positions an icon to the left of the title text"
-            >Card with title icon</card.Title>
-            <card.Actions>
-              <card.Action>
-                <Button
-                  @kind="ghost"
-                  @hasIconOnly={{true}}
-                  @iconDescription="Edit"
-                  @renderIcon={{Edit}}
-                  @size="sm"
-                  {{on "click" stopPropagation}}
-                  {{on "click" args.onActionClick}}
-                />
-              </card.Action>
-              <card.Action>
-                <Button
-                  @kind="ghost"
-                  @hasIconOnly={{true}}
-                  @iconDescription="Delete"
-                  @renderIcon={{TrashCan}}
-                  @size="sm"
-                  {{on "click" stopPropagation}}
-                  {{on "click" args.onActionClick}}
-                />
-              </card.Action>
-            </card.Actions>
+              /></:headerMedia>
+            <:actions>
+              <card.Actions
+                @overflowMenuLabel="More actions for Card with title icon and status"
+                as |Action|
+              >
+                <Action>
+                  <Button
+                    @kind="ghost"
+                    @hasIconOnly={{true}}
+                    @iconDescription="Edit Card with title icon and status"
+                    @renderIcon={{Edit}}
+                    @size="sm"
+                    {{on "click" stopPropagation}}
+                    {{on "click" args.onActionClick}}
+                  />
+                </Action>
+                <Action>
+                  <Button
+                    @kind="ghost"
+                    @hasIconOnly={{true}}
+                    @iconDescription="Delete Card with title icon and status"
+                    @renderIcon={{TrashCan}}
+                    @size="sm"
+                    {{on "click" stopPropagation}}
+                    {{on "click" args.onActionClick}}
+                  />
+                </Action>
+              </card.Actions>
+            </:actions>
           </card.Header>
           <card.Body>
-            CardTitleMedia provides a media slot positioned to the left of the
-            card title. The media adapts to the heading area height (min 48px,
-            max 64px).
+            The title's media block puts media to the left of the card title.
+            The media adapts to the heading area height (min 48px, max 64px).
           </card.Body>
         </Card>
       </g.Column>
@@ -1357,8 +1591,7 @@ export const WithTitleTrailingIcon = meta.story({
             </card.Title>
           </card.Header>
           <card.Body>
-            When the title wraps to multiple lines, the icon stays inline with
-            the text on the last line with 8px gap.
+            Backup completed successfully. Next run in 23 hours.
           </card.Body>
         </Card>
       </g.Column>
@@ -1387,7 +1620,7 @@ export const WithTruncatedTitle = meta.story({
               <Button
                 @kind="ghost"
                 @hasIconOnly={{true}}
-                @iconDescription="Share"
+                @iconDescription="Share This is a very long title that will be truncated with an ellipsis when it exceeds the maximum width"
                 @renderIcon={{Share}}
                 @size="md"
               />
@@ -1396,7 +1629,7 @@ export const WithTruncatedTitle = meta.story({
               <Button
                 @kind="ghost"
                 @hasIconOnly={{true}}
-                @iconDescription="Download"
+                @iconDescription="Download This is a very long title that will be truncated with an ellipsis when it exceeds the maximum width"
                 @renderIcon={{Download}}
                 @size="md"
               />
@@ -1427,7 +1660,7 @@ export const WithTruncatedTitle = meta.story({
                 @kind="ghost"
                 @hasIconOnly={{true}}
                 @iconDescription="Retry"
-                @renderIcon={{View}}
+                @renderIcon={{Renew}}
                 @size="md"
               />
             </card.Action>
@@ -1456,7 +1689,11 @@ export const WithVideo = meta.story({
             >Product demo video</card.Title>
           </card.Header>
           <card.Media @ratio="16x9">
-            <video class="card-story__video" controls>
+            <video
+              class="card-story__video"
+              controls
+              aria-label="Product demo video"
+            >
               <source src="demo-support/sample-video.mp4" type="video/mp4" />
               <track
                 kind="captions"
@@ -1500,7 +1737,7 @@ export const WithVideo = meta.story({
             <iframe
               class="card-story__video"
               src="https://www.youtube.com/embed/Veg7njIKUm4?si=B9yWeUzcFHI4ITD1&amp;controls=0"
-              title="Featured video"
+              title="Feature walkthrough video"
               frameborder="0"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               referrerpolicy="strict-origin-when-cross-origin"

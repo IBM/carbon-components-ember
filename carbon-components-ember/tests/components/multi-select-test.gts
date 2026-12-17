@@ -460,6 +460,57 @@ module('Integration | Component | MultiSelect', function (hooks) {
     ];
     const [editor, owner] = roles as [Item, Item];
 
+    test('enable-v12-release separates it from the other items', async function (assert) {
+      this.owner
+        .lookup('service:carbon.feature-flags')
+        .enable('enable-v12-release');
+      await render(
+        <template>
+          <MultiSelect
+            @label="Choose roles"
+            @items={{roles}}
+            @itemToString={{itemToString}}
+          />
+        </template>,
+      );
+
+      await click(FIELD);
+      assert.deepEqual(listed(), ['All roles', 'Editor', 'Owner', 'Reader']);
+      assert
+        .dom(`${OPTION}[aria-label="All roles"] + .cds--list-box__menu-divider`)
+        .exists()
+        .hasAttribute('aria-hidden', 'true');
+      assert.dom('.cds--list-box__menu-divider').exists({ count: 1 });
+    });
+
+    test('keeps the highlighted option in view past the divider', async function (assert) {
+      this.owner
+        .lookup('service:carbon.feature-flags')
+        .enable('enable-v12-release');
+      const many: Item[] = [
+        { id: 'all', text: 'All', isSelectAll: true },
+        ...Array.from({ length: 20 }, (_, i) => ({
+          id: `item-${i}`,
+          text: `Item ${i}`,
+        })),
+      ];
+      await render(
+        <template>
+          <MultiSelect
+            @label="Choose"
+            @items={{many}}
+            @itemToString={{itemToString}}
+          />
+        </template>,
+      );
+
+      await click(FIELD);
+      await triggerKeyEvent(FIELD, 'keydown', 'End');
+      const menu = find('.cds--list-box__menu')!.getBoundingClientRect();
+      const last = find(`${OPTION}:last-of-type`)!.getBoundingClientRect();
+      assert.true(last.bottom <= menu.bottom + 1, 'the last option is in view');
+    });
+
     test('checks every enabled item, and unchecks them all', async function (assert) {
       const onChange = spy<MultiSelectChange<Item>>();
       await render(
@@ -619,7 +670,7 @@ module('Integration | Component | MultiSelect', function (hooks) {
       </template>,
     );
 
-    assert.dom(FIELD).isDisabled().hasAttribute('aria-disabled', 'true');
+    assert.dom(FIELD).isDisabled().doesNotHaveAttribute('aria-disabled');
     assert.dom('.cds--tag__close-icon').isDisabled();
     assert.dom('.cds--tag').hasClass('cds--tag--disabled');
     assert.dom('.cds--label').hasClass('cds--label--disabled');
@@ -630,6 +681,7 @@ module('Integration | Component | MultiSelect', function (hooks) {
     await render(
       <template>
         <MultiSelect
+          @titleText="Fruit"
           @label="Choose fruit"
           @items={{items}}
           @itemToString={{itemToString}}
@@ -639,6 +691,7 @@ module('Integration | Component | MultiSelect', function (hooks) {
         />
       </template>,
     );
+    assert.dom('.cds--label').hasClass('cds--label--readonly');
 
     await click(FIELD);
     await triggerKeyEvent(FIELD, 'keydown', 'ArrowDown');
@@ -652,6 +705,44 @@ module('Integration | Component | MultiSelect', function (hooks) {
       .isDisabled()
       .hasAttribute('aria-disabled', 'true');
     assert.deepEqual(onChange.calls, []);
+  });
+
+  test('disabled wins over read-only, as in Carbon React', async function (assert) {
+    await render(
+      <template>
+        <MultiSelect
+          @titleText="Fruit"
+          @label="Choose fruit"
+          @items={{items}}
+          @itemToString={{itemToString}}
+          @disabled={{true}}
+          @readOnly={{true}}
+        />
+      </template>,
+    );
+
+    assert.dom(FIELD).isDisabled();
+    assert
+      .dom('.cds--multi-select')
+      .doesNotHaveClass('cds--multi-select--readonly');
+    assert
+      .dom('.cds--label')
+      .hasClass('cds--label--disabled')
+      .doesNotHaveClass('cds--label--readonly');
+  });
+
+  test('only a read-only field is aria-disabled, as in Carbon React', async function (assert) {
+    await render(
+      <template>
+        <MultiSelect
+          @label="Choose fruit"
+          @items={{items}}
+          @itemToString={{itemToString}}
+        />
+      </template>,
+    );
+
+    assert.dom(FIELD).doesNotHaveAttribute('aria-disabled');
   });
 
   test('the invalid and warning states show, unless the field is disabled or read-only', async function (assert) {
@@ -786,6 +877,7 @@ module('Integration | Component | MultiSelect', function (hooks) {
       menu.style.width,
       `${find('.cds--multi-select')!.clientWidth}px`,
     );
+    assert.ok(parseFloat(menu.style.maxHeight) > 0, 'caps its height');
   });
 
   test('the decorator block shows an AI label in the field', async function (assert) {
@@ -811,5 +903,25 @@ module('Integration | Component | MultiSelect', function (hooks) {
         '.cds--list-box__field--wrapper .cds--list-box__inner-wrapper--decorator .cds--ai-label',
       )
       .exists();
+  });
+  test('@translateWithId labels the menu icon and the clear button', async function (assert) {
+    const translate = (id: string) => `t:${id}`;
+    await render(
+      <template>
+        <MultiSelect
+          @label="Choose fruit"
+          @items={{items}}
+          @itemToString={{itemToString}}
+          @initialSelectedItems={{array apple date}}
+          @translateWithId={{translate}}
+        />
+      </template>,
+    );
+    assert
+      .dom('.cds--tag__close-icon')
+      .hasAttribute('aria-label', 't:clear.all');
+    assert
+      .dom('.cds--list-box__menu-icon svg')
+      .hasAttribute('aria-label', 't:open.menu');
   });
 });

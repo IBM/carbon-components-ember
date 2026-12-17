@@ -1,4 +1,9 @@
 {
+  "FeatureFlags": {
+    "reason": "Carbon React's FeatureFlags is a React context provider that scopes flags to part of the tree. Ember has no context to scope them with, so the addon has the carbon.feature-flags service instead: the same flags, app-wide, starting from @carbon/feature-flags' global scope as React's do. useFeatureFlag() is the service's enabled().",
+    "excludedAt": "2026-11-17T10:22:27.000Z",
+    "issue": "433"
+  },
   "ListBox": {
     "reason": "ListBox is an internal composition primitive (container div + ListBoxField/ListBoxMenu/ListBoxMenuItem/ListBoxSelection) used by React to assemble Dropdown, ComboBox, and MultiSelect. It has no dedicated Storybook stories or MDX docs of its own (only a README) and isn't meant to be used standalone by app developers. When Dropdown/ComboBox/MultiSelect are implemented in Ember, they'll use native Ember patterns (own markup + cds-- classes) rather than this shared React compound-component primitive.",
     "excludedAt": "2026-08-02T17:43:35.147Z",
@@ -34,9 +39,59 @@
     "excludedAt": "2026-10-08T23:22:31.329Z",
     "issue": null
   },
-  "PageHeader": {
-    "reason": "Deprecated in @carbon/react 1.119 as moved to Carbon for IBM Products; ported as carbon-components-ember/ibm-products' PageHeader",
-    "excludedAt": "2026-10-28T18:16:44.858Z",
-    "issue": null
+  "ExpressiveCard": {
+    "reason": "Deprecated in Carbon for IBM Products. Carbon v12 replaces ExpressiveCard and ProductiveCard with a composable Card in @carbon/react (IBM Products' \"Migration to Carbon (v12)\" overview), so we'll build that Card instead.",
+    "excludedAt": "2026-11-17T06:25:48.364Z",
+    "issue": "1208"
+  },
+  "ProductiveCard": {
+    "reason": "Deprecated in Carbon for IBM Products. Carbon v12 replaces ExpressiveCard and ProductiveCard with a composable Card in @carbon/react (IBM Products' \"Migration to Carbon (v12)\" overview), so we'll build that Card instead.",
+    "excludedAt": "2026-11-17T06:25:52.030Z",
+    "issue": "1207"
+  },
+  "ClassPrefix": {
+    "reason": "Carbon React's ClassPrefix is a React context that changes the cds class prefix for part of the tree. Ember has no context to scope it with, and the addon's styles.css compiles Carbon's default prefix.",
+    "excludedAt": "2026-12-08T08:30:39.528Z",
+    "issue": "416"
+  },
+  "IdPrefix": {
+    "reason": "Carbon React's IdPrefix is a React context that prefixes the ids its components generate in part of the tree. Ember has no context to scope it with; the addon's components generate unique ids with guidFor.",
+    "excludedAt": "2026-12-08T08:30:39.703Z",
+    "issue": "457"
+  },
+  "ErrorBoundary": {
+    "reason": "Carbon React's ErrorBoundary is a React error boundary for render errors. Ember has no error boundaries; an app handles errors with its routes' error substates.",
+    "excludedAt": "2026-12-08T08:30:39.853Z",
+    "issue": "431"
+  },
+  "ModalWrapper": {
+    "reason": "Deprecated in Carbon React in favour of ComposedModal and removed in v12. The addon has ComposedModal.",
+    "excludedAt": "2026-12-08T08:30:40.003Z",
+    "issue": "695"
+  },
+  "PageHeaderDeprecated": {
+    "reason": "Carbon React's preview__PageHeader, deprecated for its stable PageHeader, which the addon has.",
+    "excludedAt": "2026-12-08T08:30:40.153Z",
+    "issue": "902"
+  },
+  "ToggleSmall": {
+    "reason": "The folder only exports ToggleSmallSkeleton, the skeleton of the ToggleSmall that Carbon React v11 removed in favour of Toggle's size.",
+    "excludedAt": "2026-12-08T08:30:40.303Z",
+    "issue": "703"
+  },
+  "DangerButton": {
+    "reason": "A thin wrapper (<Button kind=\"danger\" />) with no props of its own; Button's @kind=\"danger\" covers it, as for PrimaryButton and SecondaryButton.",
+    "excludedAt": "2026-12-08T08:30:40.456Z",
+    "issue": "424"
+  },
+  "AccordionItem": {
+    "reason": "The folder re-exports Accordion's AccordionItem, which the addon's Accordion yields.",
+    "excludedAt": "2026-12-08T08:30:40.612Z",
+    "issue": "408"
+  },
+  "OverflowMenuV2": {
+    "reason": "Deprecated, and exported only as unstable_OverflowMenuV2 and preview_OverflowMenuV2: it just renders OverflowMenu under a scoped FeatureFlags with enable-v12-overflowmenu on. The addon's flags are app-wide, so it can't scope one; the Menu-based OverflowMenu that flag turns on is tracked in #1363.",
+    "excludedAt": "2026-12-16T06:59:30.000Z",
+    "issue": "471"
   }
 }

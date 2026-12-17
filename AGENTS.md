@@ -65,7 +65,7 @@ class="carbon-btn-set"
 
 ### 3. Component Styles
 
-Styles Carbon doesn't provide live next to the component (`icon.scss` beside `icon.gts`), and every component that uses them imports them explicitly (`import './icon.scss';`). Name their classes `cds--ember-<component>`. The build compiles every imported stylesheet into `dist/styles.css` (rollup-plugin-sass), the one stylesheet apps load after Carbon's, and leaves the imports out of the published JS and types, so apps need no Sass.
+Styles Carbon doesn't provide live next to the component (`icon.scss` beside `icon.gts`), and every component that uses them imports them explicitly (`import './icon.scss';`). Name their classes `cds--ember-<component>`. The build compiles every imported stylesheet into `dist/styles.css` (rollup-plugin-sass), the one stylesheet apps load after Carbon's, and leaves the imports out of the published JS and types, so apps need no Sass. It starts with `src/styles.scss`: what an app's own markup uses from Carbon that its compiled CSS leaves out (type classes, spacing tokens on `:root`).
 
 ### 4. Component Arguments vs Props
 
@@ -79,7 +79,7 @@ Ember uses `@args` instead of React props:
 <Button @size="lg" @kind="primary" />
 ```
 
-Keep Carbon React's prop names and values. Props React inherits from the HTML element (`type`, `onClick`, ...) are plain attributes and `{{on}}` through `...attributes`; take one as an argument only when the component needs its value, as Button does `disabled`. `pnpm --filter dom-parity args --component <Name>` lists a component's differences from React's props, and CI fails on new ones (see `dom-parity/known-arg-differences.json`). Record a deliberate one, such as an attribute Carbon re-declares that the component doesn't need, with its reason in `dom-parity/accepted-arg-differences.json`.
+Keep Carbon React's prop names and values. Props React inherits from the HTML element (`type`, `onClick`, ...) are plain attributes and `{{on}}` through `...attributes`; take one as an argument only when the component needs its value, as Button does `disabled`. `disabled` is an argument wherever Carbon React takes it, needed or not, so apps don't have to know which components take it as an attribute. `pnpm --filter dom-parity args --component <Name>` lists a component's differences from React's props, and CI fails on new ones (see `dom-parity/known-arg-differences.json`). Record a deliberate one, such as an attribute Carbon re-declares that the component doesn't need, with its reason in `dom-parity/accepted-arg-differences.json`.
 
 ### 5. Event Handling
 
@@ -107,6 +107,10 @@ Use the built-in `element` keyword (Ember 7.1+); it needs no import:
 </template>
 ```
 
+### 7. Translatable Text
+
+A string the component renders or announces is one callers can change wherever Carbon React lets them: a text prop (`iconDescription`, `closeButtonLabel`) or `translateWithId`. Check for both when building or aligning a component, and never hard-code text React takes. `@translateWithId` gets React's message ids and the arguments it passes, and is typed with an exported `<Name>TranslationId`. The component looks its messages up with `translator()` from `utils/translator.ts`, as `components/number-input.gts` does: `@translateWithId`, then the app's translations (the `carbon.i18n` service), then its English defaults. A text argument's English default goes through `textDefaults()` from the same module, keyed by the argument's name in kebab case (`carbon.modal.close-button-label`), with the argument still first and its `??` or `||` kept: `this.args.closeButtonLabel ?? this.defaultText('close-button-label')`. Text that isn't an argument goes through it too, keyed by what it is (`scroll-left`): lint (`ember/template-no-bare-strings`) fails on English in a shipped template's text, its labelling attributes and the text arguments it passes, but not on a literal passed to a helper inside an attribute (`aria-label={{if x "Left" "Right"}}`) or on English in JavaScript. Add each message to `translations/en.json`, and render the state that sends it in `tests/components/i18n-test.gts`, which checks the two match. A `@locale` defaults to `appLocale(this)` from the same module, which works without the service, so don't inject it. A component that renders a part with messages passes it on (Dropdown to `ListBoxMenuIcon`).
+
 ---
 
 ## Idiomatic Ember Patterns (Prefer These Over Transliterating React)
@@ -119,6 +123,7 @@ Parity means matching Carbon React's **public API surface and behaviour**, not i
 | Component passed as a prop | A `ComponentLike` arg, invoked as `<@renderIcon />` | `components/link.gts` |
 | A router `Link` passed as `as`/`element` | `@route`, `@models` and `@query`, or `@externalRoute` for an ember-engines engine's external routes, rendered through `-private/router-link.gts` (Ember's `LinkTo`, else `<a href>`); it reaches the app's router from inside an engine | `components/link.gts` |
 | Component slot (`decorator`, `slug`) | A named block yielding the component pre-bound for the host: `<:decorator as \|AILabel\|>` | `components/tag.gts` |
+| An object of props spread onto a part (`action: ButtonProps`) | The keys the component uses, plus `attributes` for the rest, which the `setAttributes` modifier puts on the part; the template binds `attributes.class` itself | `components/-private/action-set.gts` |
 | `value` + `defaultValue` + `onChange` | Keep both: `@defaultValue` seeds `@tracked` state, `@value` wins whenever defined | `components/text-input.gts` |
 | `useNormalizedInputProps` and the helper, invalid and warning `Text` | `fieldState()` and `<FieldMessage>` from `components/-private/field.gts`, with the control's `aria-*` attributes as that React component sets them; the args come from its `FieldValidationArgs`, `FieldHelperArgs` and `FieldLabelArgs` | `components/text-input.gts` |
 | State/controllable single prop | One arg plus a private `@tracked` fallback; arg is source of truth only when change handler is passed | `components/tree-view.gts` |
@@ -126,11 +131,12 @@ Parity means matching Carbon React's **public API surface and behaviour**, not i
 | `useRef` to measure or drive an element | The `captureElement` modifier, handing the element to a class field | `modifiers/capture-element.ts` |
 | `forwardRef`, or a ref a component puts on a child it's given | Yield a `ModifierLike` for the caller to apply to their own element | `components/popover.gts` (`trigger`) |
 | `createPortal` | `{{#in-element}}` — use the existing `<Portal>` component, which renders into the topmost open Modal (the `carbon.layers` service), as nothing outside it works. A layer that must keep its state as modals open and close moves its element instead | `components/portal.gts`, `notification/toast-notification-list.gts` |
-| A modal over the page | A native `<dialog>` opened with `showModal()`, rendered in place: the top layer needs no portal or target element. A component inside one that closes on Escape stops the event, so the modal stays open | `components/modal.gts` |
+| A modal over the page | A native `<dialog>` opened with `showModal()`, rendered in place: the top layer needs no portal or target element. A component inside one that closes on Escape stops the event, so the modal stays open | `components/-private/modal-dialog.gts`, which Modal and ComposedModal render |
 | React context / provider | A service, or the parent component instance yielded down to children | `services/notifications.ts` |
 | `useId` | `guidFor(this)` | `components/tree-view.gts` |
+| `useFeatureFlag('…')`, `<FeatureFlags>` | The `carbon.feature-flags` service's `enabled('…')`. Flags are app-wide: Ember has no context to scope them to part of the page | `services/feature-flags.ts` |
 | Floating UI positioning hooks | The addon's own `<Popover>`, which yields its `PopoverContent` and a `trigger` modifier for the trigger (`<Popover as \|PopoverContent trigger\|>`) | `components/popover.gts` |
-| Debounce/timing | `task({ restartable: true })` + `timeout()` from `ember-concurrency` | `components/data-table/-search-input.gts` |
+| Debounce/timing | `task({ restartable: true })` + `timeout()` from `ember-concurrency` | `components/dropdown.gts` |
 | `useMatchMedia` with `@carbon/layout`'s `breakpoints` | `mediaQuery(this, minWidth('lg'))` from `utils/media-query.ts`; never copy a breakpoint's value | `components/tabs/tab-list.gts` |
 | `useEffect` cleanup return | `registerDestructor` (or the modifier's teardown function) | `components/tabs/tab.gts` |
 | Arrow-key navigation (roving `tabIndex`) | `RovingFocus` from `utils/roving-focus.ts`: its `container` modifier on the list, its `item` modifier on each item; items keep their DOM order | `components/tree-view.gts` |
@@ -198,7 +204,7 @@ Signatures follow the [Ember guides](https://guides.emberjs.com/release/typescri
   - A DOM element gets its own type, a union when branches differ.
   - When spreading onto another component, derive it: `Element: ButtonSignature['Element']`.
   - No `...attributes`, no `Element`. Never write `Element: null`.
-- **`...attributes`:** every component spreads it on the element Carbon React spreads its rest props onto (TextInput's `<input>`, Slider's track), or on its root where React spreads none. Where React's `className` styles a different element, take it as `@className`; where it styles that same element, as PasswordInput's does, `class` covers it. Before `...attributes`, an attribute is a default the caller can override; after it, the component's value wins, and an undefined one removes the caller's. So only what the component must control, such as an `id` its label points at, goes after it; anything a caller may also set, such as TextArea's `maxlength`, goes before. A component with no element of its own opts out of `ember/template-require-splattributes` inline, with the reason.
+- **`...attributes`:** every component spreads it on the element Carbon React spreads its rest props onto (TextInput's `<input>`, Slider's track), or on its root where React spreads none. Where React's `className` styles a different element, take it as `@className`; where it styles that same element, as PasswordInput's does, `class` covers it. Before `...attributes`, an attribute is a default the caller can override, and a caller's undefined one removes it; after it, the component's value wins, and an undefined one removes the caller's. So only what the component must control, such as an `id` its label points at, goes after it; anything a caller may also set, such as TextArea's `maxlength`, goes before. A component with no element of its own opts out of `ember/template-require-splattributes` inline, with the reason.
 - **`Blocks`:** only the blocks the template yields.
   - Label positional params: `default: [Tab: WithBoundArgs<typeof Tab, 'tabs' | 'list'>]`. The label becomes the block param name in editors and Storybook's "Show code".
   - A yielded hash stays unlabelled, since its keys name its entries.
@@ -217,7 +223,7 @@ Signatures follow the [Ember guides](https://guides.emberjs.com/release/typescri
 - **`A()`, `NativeArray`, `pushObject`, `removeObject`, or `set()`** - use plain arrays/objects reassigned through `@tracked`.
 - **Classic `Component` + separate `.hbs`** - always use GTS files with `<template>` tags.
 - **`this.element`** - go through a modifier.
-- **The package's barrels inside `src`** (`icons.ts`, `components.ts`, `ai-chat.ts`, `charts.ts`, `ibm-products.ts`) - they're the public entry points for apps. Inside `src`, import the module itself (`import CheckmarkFilled from './icons/checkmark-filled.ts'`): in dev every module a barrel pulls in is its own request, and `icons.ts` alone re-exports 2,760 icons. Lint enforces this.
+- **The package's barrels inside `src`** (`icons.ts`, `components.ts`, `ai-chat.ts`, `charts.ts`, `ibm-products.ts`) - they're the public entry points for apps. Inside `src`, import the module itself (`import CheckmarkFilled from './icons/checkmark-filled.ts'`): in dev every module a barrel pulls in is its own request, and `icons.ts` alone re-exports about 2,800 icons. Lint enforces this.
 - **Importing a module only for its side effects** (`import './setup.ts';`) - package.json declares only stylesheets and the tests as side effects, so bundlers drop the import, in apps and in the Storybook and test builds. Export a function and call it. Lint enforces this in `src` and `.storybook`.
 - **`style` attributes**, static or bound (`trustHTML`, formerly `htmlSafe`, only silences Ember's warning) - strict CSPs block them. Use a class; for values computed from args, return them from a getter and apply it with the `{{style}}` modifier (`ember-style-modifier`), which writes through CSSOM. A modifier runs after the modifiers of the elements inside it, so a component measuring or positioning itself on render won't see its container's `{{style}}` yet: fixed values must be classes. Write vendor-prefixed properties hyphenated (`'-webkit-line-clamp'`); the modifier drops camelCase ones. Both test suites block style attributes (`style-src-attr 'none'`) and fail on a violation. The QUnit tests also block `<style>` elements without the page's nonce: pass `cspNonce()` (src/utils/csp-nonce.ts) to any library that injects them, and give a test template's `<style>` `nonce={{nonce}}` from tests/helpers.
 
@@ -265,6 +271,14 @@ A function modifier tracks only what its body reads before returning. An argumen
 
 Glimmer keeps the newlines and indentation JSX trims. A `{{yield}}` or `{{@label}}` on a line of its own renders whitespace around the text, which shows as a space in inline content (underlined in a link) and stops an empty element matching `:empty`, and a root inside `{{#if}}` or `{{#let}}` renders whitespace beside it. Strip the template's own whitespace with `~` (`{{~yield~}}`, `{{#let (element this.tag) as |Tag|~}}` … `{{~/let}}`), or put adjacent tags together (`</ButtonBase></Tooltip>`). Never trim what a block yields: a caller's spaces are theirs. DOM parity flags whitespace Carbon React doesn't render; elsewhere, test `textContent` exactly, since `hasText` normalizes whitespace.
 
+### ❌ Pitfall 11: A Tracked Field's Initializer Runs Late
+
+`@tracked x = this.args.y` runs when `x` is first read, not when the component is constructed, so it sees `@y` as it is by then. Read an argument that can change into a plain field first (`#initial = this.args.y;`), and seed the tracked field from that, as `Toggle` does.
+
+### ❌ Pitfall 12: Handling an Event Before the Caller Does
+
+A caller's `{{on}}` runs before the component's own listeners on the same element, wherever `...attributes` sits. To act first, such as undoing a change a read-only control mustn't make, listen in the capture phase on its parent, as `modifiers/read-only-select.ts` does.
+
 ---
 
 ## Tests
@@ -277,6 +291,8 @@ Glimmer keeps the newlines and indentation JSX trims. A `{{yield}}` or `{{@label
 ## Upgrading Carbon and TypeScript
 
 `pnpm-workspace.yaml`'s catalogs pin the dependencies we upgrade by hand (`catalog:carbon`, `catalog:typescript`). Dependabot ignores them; never bump one on its own, and keep TypeScript on 6.0 until Glint supports TypeScript 7 ([#948](https://github.com/IBM/carbon-components-ember/pull/948)). The upgrade procedure is in [.claude/skills/upgrade-carbon/SKILL.md](.claude/skills/upgrade-carbon/SKILL.md).
+
+Components follow the Carbon v11 release we pin until our stable release, and Carbon v12 support comes after it ([#1055](https://github.com/IBM/carbon-components-ember/issues/1055)). So that work carries over, check what v12 does with a component before building or changing it: step 2 of [implement-component](.claude/skills/implement-component/SKILL.md).
 
 ---
 
@@ -331,13 +347,14 @@ The port target is the Lit-based framework-agnostic widget library `@carbon/ai-c
 
 ## Carbon for IBM Products
 
-Components Carbon for IBM Products (`@carbon/ibm-products`) defines live in `src/components/ibm-products/` and are exported from `carbon-components-ember/ibm-products` under upstream's names.
+Carbon v12 moves most Carbon for IBM Products (`@carbon/ibm-products`) components into `@carbon/react`, and IBM Products goes into maintenance; its [migration page](https://github.com/carbon-design-system/ibm-products/blob/main/packages/ibm-products/.storybook/MigrationToCarbon/MigrationToCarbon.mdx) says which. Don't build what it deprecates.
 
-- Render IBM Products' markup and `c4p--` classes.
-- Each component imports a stylesheet that `@use`s its component's SCSS from `@carbon/ibm-products-styles` (`@use '@carbon/ibm-products-styles/scss/components/EmptyStates';`). The build compiles that into `styles.css`, so apps load nothing new.
-- Their DOM-parity fixtures render `@carbon/ibm-products` (entries marked `ibmProducts: true` in `dom-parity/lib/components.mjs`), and the argument check compares them with its props.
-- A component upstream exports under a namespace (`preview__PageHeader`) keeps its name here (`PageHeader`, `PageHeaderContent`). `dom-parity/ibm-products-types.ts` points the argument check at the namespace, and its fixtures render `IBMProducts.preview__PageHeader`.
-- Story titles are upstream's, prefixed with `IBM Products/`.
+- **A component v12 moves** is Carbon React's: it lives in `src/components/` and the `/components` barrel, with `cds--` classes, `@carbon/styles`' CSS and v12's story title. Until Carbon React has it, its DOM-parity fixtures render IBM Products' with v12's prefix (`movesToCarbonReact` in `dom-parity/lib/components.mjs`), and `dom-parity/react-types.ts` points the argument check at it (FullPageError).
+- **A component that stays in IBM Products** (the EmptyStates) lives in `src/components/ibm-products/` and the `carbon-components-ember/ibm-products` barrel, under upstream's name:
+  - Render IBM Products' markup and `c4p--` classes.
+  - Import a stylesheet that `@use`s its SCSS from `@carbon/ibm-products-styles` (`@use '@carbon/ibm-products-styles/scss/components/EmptyStates';`). The build compiles that into `styles.css`, so apps load nothing new.
+  - Its DOM-parity fixtures render `@carbon/ibm-products` (entries marked `ibmProducts: true`), and the argument check compares it with its props.
+  - Story titles are upstream's, prefixed with `IBM Products/`.
 
 ## Component Implementation Checklist
 
@@ -345,7 +362,7 @@ Adding a component, or aligning one with Carbon React? Follow [.claude/skills/im
 
 ## Issues, Pull Requests and the Roadmap
 
-Every PR gets one release label (release-plan needs it), `Closes #N` and a roadmap item; work before the stable release also gets the `Stable` milestone. Issues go under their epic, with "blocked by" links for order. Follow [.claude/skills/track-work/SKILL.md](.claude/skills/track-work/SKILL.md).
+Every PR gets one release label (release-plan needs it), `Closes #N` and a roadmap item. The `Stable` milestone holds what the stable release waits for, so internal tooling that can ship after it gets none. Issues go under their epic, with "blocked by" links for order. Follow [.claude/skills/track-work/SKILL.md](.claude/skills/track-work/SKILL.md).
 
 ## Guidelines for Updating This Document
 

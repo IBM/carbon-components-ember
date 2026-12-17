@@ -48,6 +48,18 @@ module('Integration | Component | CopyButton', (hooks) => {
     assert.dom('#ghost').hasClass('cds--btn--ghost');
   });
 
+  test('@badgeCount shows a badge on the button', async function (assert) {
+    await render(
+      <template>
+        <CopyButton @kind="ghost" @size="lg" @badgeCount={{2}}>
+          some code
+        </CopyButton>
+      </template>,
+    );
+
+    assert.dom(`${BUTTON} .cds--badge-indicator`).hasText('2');
+  });
+
   test('without @inline, block content is visually hidden behind the icon', async function (assert) {
     await render(
       <template>

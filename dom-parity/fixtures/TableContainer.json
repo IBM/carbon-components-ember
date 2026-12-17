@@ -1,7 +1,7 @@
 {
   "component": "TableContainer",
-  "generatedAt": "2026-11-05T12:02:58.984Z",
-  "carbonReactVersion": "1.119.0",
+  "generatedAt": "2026-12-17T17:07:22.143Z",
+  "carbonReactVersion": "1.123.0",
   "reactVersion": "19.3.1",
   "variants": {
     "default": {

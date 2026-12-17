@@ -8,6 +8,7 @@
 import { concat } from '@ember/helper';
 import PasswordInput from './password-input.gts';
 import TextInput from './text-input.gts';
+
 import type { TextInputSignature } from './text-input.gts';
 import type { TOC } from '@ember/component/template-only';
 import type {
@@ -28,19 +29,19 @@ export interface FluidTextInputSignature {
       id?: string;
       value?: string;
       defaultValue?: string;
-      placeholder?: string;
       disabled?: boolean;
       enableCounter?: boolean;
       maxCount?: number;
       isPassword?: boolean;
       showPasswordLabel?: string;
       hidePasswordLabel?: string;
-      /**
-       * Called with the `input` event on each change, as Carbon React's
-       * `onChange`; the value is `event.target.value`.
-       */
-      onChange?: (event: Event & { target: HTMLInputElement }) => void;
       onTogglePasswordVisibility?: (event: MouseEvent) => void;
+      /**
+       * Returns the text for each message: what the counter announces, or
+       * `undefined` for the app's translation (`carbon.i18n`), else Carbon's
+       * English.
+       */
+      translateWithId?: TextInputSignature['Args']['translateWithId'];
     };
   Blocks: {
     /**
@@ -53,8 +54,8 @@ export interface FluidTextInputSignature {
 }
 
 /**
- * Carbon React's FluidTextInput: a TextInput, or with `@isPassword` a
- * PasswordInput, in the fluid style.
+ * Carbon React's FluidTextInput: a TextInput in the fluid style, or with
+ * `@isPassword` a PasswordInput.
  */
 const FluidTextInput: TOC<FluidTextInputSignature> = <template>
   {{#if @isPassword}}
@@ -66,7 +67,6 @@ const FluidTextInput: TOC<FluidTextInputSignature> = <template>
         labelText=@labelText
         value=@value
         defaultValue=@defaultValue
-        placeholder=@placeholder
         disabled=@disabled
         readOnly=@readOnly
         invalid=@invalid
@@ -75,18 +75,17 @@ const FluidTextInput: TOC<FluidTextInputSignature> = <template>
         warnText=@warnText
         showPasswordLabel=@showPasswordLabel
         hidePasswordLabel=@hidePasswordLabel
-        onChange=@onChange
         onTogglePasswordVisibility=@onTogglePasswordVisibility
       )
       as |Input|
     }}
-      {{! As Carbon React's FluidPasswordInput: the fluid class on the input. }}
+      {{! As Carbon React's: without the class FluidPasswordInput adds. }}
       {{#if (has-block "labelText")~}}
-        <Input class="cds--text-input--fluid {{@className}}" ...attributes>
+        <Input class={{@className}} ...attributes>
           <:labelText>{{yield to="labelText"}}</:labelText>
         </Input>
       {{~else~}}
-        <Input class="cds--text-input--fluid {{@className}}" ...attributes />
+        <Input class={{@className}} ...attributes />
       {{~/if}}
     {{/let}}
   {{else}}
@@ -99,7 +98,6 @@ const FluidTextInput: TOC<FluidTextInputSignature> = <template>
         labelText=@labelText
         value=@value
         defaultValue=@defaultValue
-        placeholder=@placeholder
         disabled=@disabled
         readOnly=@readOnly
         invalid=@invalid
@@ -108,7 +106,7 @@ const FluidTextInput: TOC<FluidTextInputSignature> = <template>
         warnText=@warnText
         enableCounter=@enableCounter
         maxCount=@maxCount
-        onChange=@onChange
+        translateWithId=@translateWithId
       )
       as |Input|
     }}

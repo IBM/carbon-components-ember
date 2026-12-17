@@ -10,7 +10,9 @@ import Loading from '../loading.gts';
 import Close from '../icons/close.ts';
 import CheckmarkFilled from '../icons/checkmark-filled.ts';
 import WarningFilled from '../icons/warning-filled.ts';
+import { textDefaults } from '../../utils/translator.ts';
 import type { LoadingSignature } from '../loading.gts';
+import type { IconComponent } from '../icon.gts';
 
 export interface FileUploaderStatusIconSignature {
   Element: LoadingSignature['Element'] | HTMLButtonElement | HTMLSpanElement;
@@ -19,6 +21,8 @@ export interface FileUploaderStatusIconSignature {
     name?: string;
     /** Shows a warning icon before the remove button. */
     invalid?: boolean;
+    /** Replaces the warning icon an invalid item draws before its remove button. */
+    invalidIcon?: IconComponent;
     disabled?: boolean;
     iconDescription?: string;
     ariaDescribedby?: string;
@@ -33,12 +37,23 @@ export interface FileUploaderStatusIconSignature {
  * as an implementation detail of `FileUploader`/`FileUploaderItem`).
  */
 export default class FileUploaderStatusIcon extends Component<FileUploaderStatusIconSignature> {
+  defaultText = textDefaults(this, 'file-uploader-status-icon', {
+    'icon-description': 'Uploading file',
+  });
+
   get status() {
     return this.args.status ?? 'uploading';
   }
 
   get iconDescription() {
-    return this.args.iconDescription ?? 'Uploading file';
+    return this.args.iconDescription ?? this.defaultText('icon-description');
+  }
+
+  /** Names the button after the file when the file's name is given; an exact description otherwise. */
+  get buttonLabel() {
+    return this.args.name
+      ? `${this.iconDescription} - ${this.args.name}`
+      : this.iconDescription;
   }
 
   handleClick = (event: Event) => {
@@ -56,12 +71,16 @@ export default class FileUploaderStatusIcon extends Component<FileUploaderStatus
       />
     {{~else if (eq this.status "edit")}}
       {{#if @invalid~}}
-        <WarningFilled @svgClass="cds--file-invalid" />
+        {{#if @invalidIcon~}}
+          <@invalidIcon @svgClass="cds--file-invalid" />
+        {{~else~}}
+          <WarningFilled @svgClass="cds--file-invalid" />
+        {{~/if~}}
       {{~/if~}}
       <button
         type="button"
         disabled={{@disabled}}
-        aria-label="{{this.iconDescription}} - {{@name}}"
+        aria-label={{this.buttonLabel}}
         aria-describedby={{@ariaDescribedby}}
         class="cds--file-close"
         {{on "click" this.handleClick}}

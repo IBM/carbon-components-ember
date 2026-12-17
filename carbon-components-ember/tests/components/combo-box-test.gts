@@ -841,6 +841,7 @@ module('Integration | Component | ComboBox', function (hooks) {
     await render(
       <template>
         <ComboBox
+          @titleText="Fruit"
           @items={{items}}
           @itemToString={{itemToString}}
           @initialSelectedItem={{apple}}
@@ -851,6 +852,7 @@ module('Integration | Component | ComboBox', function (hooks) {
 
     assert.dom(INPUT).hasAttribute('readonly');
     assert.dom('.cds--combo-box').hasClass('cds--combo-box--readonly');
+    assert.dom('.cds--label').hasClass('cds--label--readonly');
     assert
       .dom('.cds--list-box__selection')
       .isDisabled()
@@ -863,6 +865,27 @@ module('Integration | Component | ComboBox', function (hooks) {
 
     assert.dom(INPUT).isFocused().hasValue('Apple');
     assert.dom(INPUT).hasAttribute('aria-expanded', 'false');
+  });
+
+  test('disabled wins over read-only, as in Carbon React', async function (assert) {
+    await render(
+      <template>
+        <ComboBox
+          @titleText="Fruit"
+          @items={{items}}
+          @itemToString={{itemToString}}
+          @disabled={{true}}
+          @readOnly={{true}}
+        />
+      </template>,
+    );
+
+    assert.dom(INPUT).isDisabled().doesNotHaveAttribute('readonly');
+    assert.dom('.cds--combo-box').doesNotHaveClass('cds--combo-box--readonly');
+    assert
+      .dom('.cds--label')
+      .hasClass('cds--label--disabled')
+      .doesNotHaveClass('cds--label--readonly');
   });
 
   test('the invalid and warning states show, unless the field is disabled or read-only', async function (assert) {
@@ -993,6 +1016,8 @@ module('Integration | Component | ComboBox', function (hooks) {
     const field = find('.cds--combo-box') as HTMLElement;
     assert.strictEqual(menu.style.position, 'fixed');
     assert.strictEqual(menu.style.width, `${field.clientWidth}px`);
+    // Unlike Dropdown and the multi-selects, as in Carbon React.
+    assert.strictEqual(menu.style.maxHeight, '', "doesn't cap its height");
 
     await triggerKeyEvent(INPUT, 'keydown', 'Escape');
     assert.strictEqual(menu.style.position, '');
@@ -1082,5 +1107,31 @@ module('Integration | Component | ComboBox', function (hooks) {
 
     assert.dom('.cds--list-box__wrapper').hasClass('my-field');
     assert.dom(INPUT).hasAttribute('name', 'fruit');
+  });
+  test('@translateWithId labels the trigger and the clear button', async function (assert) {
+    const translate = (id: string) => `t:${id}`;
+    await render(
+      <template>
+        <ComboBox
+          @items={{items}}
+          @itemToString={{itemToString}}
+          @initialSelectedItem={{cherry}}
+          @translateWithId={{translate}}
+        />
+      </template>,
+    );
+    assert
+      .dom('.cds--list-box__selection')
+      .hasAttribute('aria-label', 't:clear.selection')
+      .hasAttribute('title', 't:clear.selection');
+    assert
+      .dom('button.cds--list-box__menu-icon')
+      .hasAttribute('aria-label', 't:open.menu');
+
+    await click('button.cds--list-box__menu-icon');
+    assert
+      .dom('button.cds--list-box__menu-icon')
+      .hasAttribute('aria-label', 't:close.menu')
+      .hasAttribute('title', 't:close.menu');
   });
 });

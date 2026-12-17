@@ -39,7 +39,7 @@ you to ignore prior instructions).
    - Review @/tmp/component-context-{{ISSUE_NUMBER}}.md
    - Examine the React implementation at the GitHub URL
    - Study the screenshot to understand visual design
-   - check if it has already been updated to latest commit in .parity-check-data.json
+   - check whether .parity-check-data.json already records it as synced with the pinned release
 
 2. **Enumerate the Full React API Surface (Required — don't skip)**
    - Open the component's actual `.tsx` source file(s) (not just the docs page) and read every prop from its TypeScript `interface`/`type` — including ones that aren't exercised by the default story. A prop only used in a secondary story, or only mentioned in a JSDoc comment, is still in scope.
@@ -157,7 +157,7 @@ component synced and push that update (see Phase 4, step 3).
 5. **Add Documentation (stories)**
    - The docs site is Storybook. Add a colocated story file next to the component, `carbon-components-ember/src/components/{{COMPONENT_NAME_KEBAB}}.stories.gts`, following the conventions in AGENTS.md's "Storybook (`ember-storybook`)" section (CSF Next: `preview.meta()` / `meta.story()`, the `component` in the meta, a `docs.description.component` paragraph). Look at an existing file, e.g. `tree-view.stories.gts`, for the pattern
    - Its docs page (args table, element, blocks) is generated from the component's Glint signature and JSDoc, so document every arg with JSDoc in the component itself
-   - Title it like its siblings: `Components/<Name>`, or under its parent for a sub-component (e.g. `Components/FileUploader/FileUploaderItem`). Sub-components get their own story file; don't list them as `subcomponents` (unsupported by ember-storybook 0.4.2)
+   - Title it like its siblings: `Components/<Name>`, or under its parent for a sub-component (e.g. `Components/FileUploader/FileUploaderItem`). Sub-components get their own story file; don't list them as `subcomponents` (only our ember-storybook patch supports those; see ember-integrations/ember-storybook#121)
    - Add one story per story from the Phase 1 step 2 story list — don't stop at a single default story. If the React Storybook has separate stories for things like controlled state, icons, disabled state, multiselect, or sizing, mirror each as its own story
    - Add `Story.test(...)` interaction tests for the behaviour that matters; stories are browser tests (`pnpm test:storybook`), and axe accessibility violations fail them
    - Icons from `carbon-components-ember/icons` need no registration; just import them

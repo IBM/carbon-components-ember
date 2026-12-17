@@ -6,8 +6,9 @@
  */
 
 import Component from '@glimmer/component';
+import { textDefaults } from '../utils/translator.ts';
 
-import type { Header } from './data-table/-header.gts';
+import type { DataTableHeader } from './data-table/-state.ts';
 
 export interface DataTableSkeletonSignature {
   Element: HTMLTableElement;
@@ -15,10 +16,10 @@ export interface DataTableSkeletonSignature {
     /** Defaults to one column per header, or 5 without `@headers`. */
     columnCount?: number;
     /**
-     * Column headings to show in place of placeholders, in the shape
-     * `DataTable`'s `Header` takes.
+     * Column headings to show in place of placeholders: `DataTable`'s
+     * `@headers`, or anything with a `header`.
      */
-    headers?: (Header | undefined | null)[];
+    headers?: (Pick<DataTableHeader, 'header'> | undefined | null)[];
     /** Defaults to 5. */
     rowCount?: number;
     /** Shows placeholders for the title and description. Defaults to `true`. */
@@ -38,17 +39,21 @@ export interface DataTableSkeletonSignature {
  * `DataTable` shows the same with `@isLoading`.
  */
 export default class DataTableSkeleton extends Component<DataTableSkeletonSignature> {
+  defaultText = textDefaults(this, 'data-table-skeleton', {
+    'toolbar-label': 'data table toolbar',
+  });
+
   get columns() {
     const { headers } = this.args;
 
     return Array.from(
       { length: this.args.columnCount ?? headers?.length ?? 5 },
-      (_, i) => headers?.[i]?.label,
+      (_, i) => headers?.[i]?.header,
     );
   }
 
   get toolbarLabel() {
-    return this.args.toolbarLabel ?? 'data table toolbar';
+    return this.args.toolbarLabel ?? this.defaultText('toolbar-label');
   }
 
   get rows() {

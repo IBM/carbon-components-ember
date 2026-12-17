@@ -36,7 +36,18 @@
     }
   ],
   [
-    "<span class=\"cds--tooltip-trigger__wrapper\" data-index=\"1\"></span>",
+    "<div class=\"cds--tooltip-trigger__wrapper\" data-index=\"1\"></div>",
+    {
+      "border": "0px none rgb(22, 22, 22)",
+      "color": "rgb(22, 22, 22)",
+      "font": "",
+      "height": "22px",
+      "outline": "rgb(22, 22, 22) none 3px",
+      "width": "60.0938px"
+    }
+  ],
+  [
+    "<div:before class=\"cds--tooltip-trigger__wrapper\" data-index=\"1\"></div:before>",
     {
       "border": "0px none rgb(22, 22, 22)",
       "color": "rgb(22, 22, 22)",
@@ -45,16 +56,7 @@
     }
   ],
   [
-    "<span:before class=\"cds--tooltip-trigger__wrapper\" data-index=\"1\"></span:before>",
-    {
-      "border": "0px none rgb(22, 22, 22)",
-      "color": "rgb(22, 22, 22)",
-      "font": "",
-      "outline": "rgb(22, 22, 22) none 3px"
-    }
-  ],
-  [
-    "<span:after class=\"cds--tooltip-trigger__wrapper\" data-index=\"1\"></span:after>",
+    "<div:after class=\"cds--tooltip-trigger__wrapper\" data-index=\"1\"></div:after>",
     {
       "border": "0px none rgb(22, 22, 22)",
       "color": "rgb(22, 22, 22)",
@@ -125,6 +127,7 @@
       "border": "0px none rgb(255, 255, 255)",
       "bottom": "-27.9844px",
       "color": "rgb(255, 255, 255)",
+      "corner": "2px",
       "display": "block",
       "font": "",
       "height": "51.9844px",

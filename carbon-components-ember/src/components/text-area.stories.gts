@@ -9,7 +9,14 @@ import TextAreaSkeleton from './text-area-skeleton.gts';
 
 import type { TextAreaSignature } from './text-area.gts';
 
-type Args = TextAreaSignature['Args'];
+type Args = TextAreaSignature['Args'] & {
+  /** Story-only: the `<textarea>`'s `placeholder` attribute. */
+  placeholder?: string;
+  /** Story-only: the `<textarea>`'s `rows` attribute. */
+  rows?: number;
+  /** Story-only: called on each `input`, through `{{on "input"}}`. */
+  onInput: (event: Event) => void;
+};
 
 const disabledContrast = {
   a11y: {
@@ -21,9 +28,7 @@ const disabledContrast = {
   },
 };
 
-// No `render`: TextArea takes no blocks, so every arg is passed straight
-// through as a named argument.
-const meta = preview.meta({
+const meta = preview.type<{ args: Args }>().meta({
   title: 'Components/TextArea',
   component: TextArea,
   subcomponents: { TextAreaSkeleton },
@@ -31,7 +36,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          'TextArea allows the user to enter multiple lines of text.\n\nPass `@defaultValue` for an uncontrolled field, or `@value` with `@onChange` to control it; `@onChange` receives the `input` event, as in Carbon React, so the value is `event.target.value`.',
+          'TextArea allows the user to enter multiple lines of text.\n\nPass `@defaultValue` for an uncontrolled field, or `@value` and update it from `{{on "input"}}` to control it. Attributes go to the `<textarea>`, so the handler gets the `input` event and the value is `event.target.value`.',
       },
     },
   },
@@ -44,8 +49,34 @@ const meta = preview.meta({
     placeholder: 'Placeholder text',
     rows: 4,
     maxCount: 500,
-    onChange: fn(),
+    onInput: fn(),
   },
+  render: (args: Args) => <template>
+    <TextArea
+      @id={{args.id}}
+      @className={{args.className}}
+      @labelText={{args.labelText}}
+      @hideLabel={{args.hideLabel}}
+      @helperText={{args.helperText}}
+      @value={{args.value}}
+      @defaultValue={{args.defaultValue}}
+      @cols={{args.cols}}
+      @disabled={{args.disabled}}
+      @readOnly={{args.readOnly}}
+      @invalid={{args.invalid}}
+      @invalidText={{args.invalidText}}
+      @warn={{args.warn}}
+      @warnText={{args.warnText}}
+      @enableCounter={{args.enableCounter}}
+      @maxCount={{args.maxCount}}
+      @counterMode={{args.counterMode}}
+      @light={{args.light}}
+      @translateWithId={{args.translateWithId}}
+      placeholder={{args.placeholder}}
+      rows={{args.rows}}
+      {{on "input" args.onInput}}
+    />
+  </template>,
 });
 
 export const Default = meta.story({
@@ -60,7 +91,7 @@ Default.test(
     const textarea = canvas.getByRole('textbox', { name: 'Text Area label' });
     await userEvent.type(textarea, 'Hello{Enter}world');
     await expect(textarea).toHaveValue('Hello\nworld');
-    await expect(args.onChange).toHaveBeenLastCalledWith(
+    await expect(args.onInput).toHaveBeenLastCalledWith(
       expect.objectContaining({ target: textarea }),
     );
     await expect(canvas.getByText('11/500')).toBeInTheDocument();
@@ -111,24 +142,24 @@ export const Controlled = meta.story({
     docs: {
       description: {
         story:
-          'With `@value`, the field shows exactly that value; the story keeps it in tracked state and updates it from `@onChange`.',
+          'With `@value`, the field shows exactly that value; the story keeps it in tracked state and updates it from `{{on "input"}}`.',
       },
     },
   },
   render: (args: Args) => {
     const state = trackedObject({ value: args.value });
-    const onChange = (event: Event & { target: HTMLTextAreaElement }) => {
-      state.value = event.target.value;
-      args.onChange?.(event);
+    const onInput = (event: Event) => {
+      state.value = (event.target as HTMLTextAreaElement).value;
+      args.onInput(event);
     };
 
     return <template>
       <TextArea
         @labelText={{args.labelText}}
         @helperText={{args.helperText}}
-        @rows={{args.rows}}
+        rows={{args.rows}}
         @value={{state.value}}
-        @onChange={{onChange}}
+        {{on "input" onInput}}
       />
       <p>value: {{state.value}}</p>
     </template>;

@@ -1,6 +1,6 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { render, click } from '@ember/test-helpers';
+import { render, click, find, focus } from '@ember/test-helpers';
 import RadioTile from '#src/components/radio-tile.gts';
 import TileGroup from '#src/components/tile/tile-group.gts';
 import { tracked } from '@glimmer/tracking';
@@ -157,5 +157,19 @@ module('Integration | Component | TileGroup', (hooks) => {
       .dom('input.cds--tile-input')
       .hasAttribute('aria-describedby', 'tile-hint')
       .hasAttribute('aria-labelledby', 'tile-title');
+  });
+
+  test('a focused RadioTile scrolls its tile into view, as Carbon React does', async function (assert) {
+    await render(
+      <template>
+        <RadioTile @value="a">Option</RadioTile>
+      </template>,
+    );
+    const label = find('label.cds--tile') as HTMLElement;
+    let options: ScrollIntoViewOptions | boolean | undefined;
+    label.scrollIntoView = (arg) => (options = arg);
+
+    await focus('input.cds--tile-input');
+    assert.deepEqual(options, { block: 'nearest', inline: 'nearest' });
   });
 });

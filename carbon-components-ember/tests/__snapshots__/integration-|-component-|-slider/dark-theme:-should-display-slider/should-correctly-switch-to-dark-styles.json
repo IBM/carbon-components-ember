@@ -217,6 +217,7 @@
       "border": "0px none rgb(244, 244, 244)",
       "bottom": "0px",
       "color": "rgb(244, 244, 244)",
+      "corner": "50%",
       "cursor": "pointer",
       "font": "",
       "height": "14px",

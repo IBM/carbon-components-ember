@@ -10,28 +10,33 @@
 // packages/react/src/components/SidePanel/SidePanel.tsx
 
 import Component from '@glimmer/component';
-import type Owner from '@ember/owner';
 import { tracked } from '@glimmer/tracking';
 import { registerDestructor } from '@ember/destroyable';
+import { service } from '@ember/service';
 import { waitForPromise } from '@ember/test-waiters';
 import { modifier } from 'ember-modifier';
 import AILabel from './ai-label.gts';
-import ButtonBase from './-private/button-base.gts';
 import ActionSet from './-private/action-set.gts';
 import Button from './button.gts';
 import Layer from './layer.gts';
 import Resizer from './resizer.gts';
-import Tooltip from './tooltip.gts';
+import IconButton from './icon-button.gts';
 import ArrowLeft from './icons/arrow-left.ts';
 import Close from './icons/close.ts';
 import { afterRender } from '../utils/after-render.ts';
 import { mediaQuery } from '../utils/media-query.ts';
 import { tabbables } from '../utils/tabbable.ts';
+import { textDefaults } from '../utils/translator.ts';
 import { observeResize } from '../utils/resize-observer.ts';
+import setAttributes from '../modifiers/set-attributes.ts';
+
+import type Owner from '@ember/owner';
 import type { ActionSetAction } from './-private/action-set.gts';
 import type { ButtonSignature } from './button.gts';
+import type { IconButtonSignature } from './icon-button.gts';
+import type { ElementAttributes } from '../modifiers/set-attributes.ts';
+import type FeatureFlagsService from '../services/feature-flags.ts';
 import type { PopoverAlignment } from './popover.gts';
-import type { TOC } from '@ember/component/template-only';
 import type { WithBoundArgs } from '@glint/template';
 
 export type SidePanelAction = ActionSetAction;
@@ -53,6 +58,11 @@ export interface SidePanelToolbarButton {
   /** Classes added to the button. */
   className?: string;
   onClick?: (event: MouseEvent) => void;
+  /**
+   * Attributes for the button, such as an `id`, or `aria-` and `data-`
+   * attributes. A `class` adds to its classes.
+   */
+  attributes?: ElementAttributes;
 }
 
 type SidePanelSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl';
@@ -61,13 +71,14 @@ export interface SidePanelSignature {
   Element: HTMLElement;
   Args: {
     /**
-     * Sets the action toolbar buttons, shown in the header under the title.
+     * Sets the action toolbar buttons, shown in the header under the title,
+     * each an object that describes a button, with its `attributes`.
      */
     actionToolbarButtons?: SidePanelToolbarButton[];
     /**
      * The primary actions in the footer, each an object that describes a
-     * button: `label`, `kind`, `disabled`, `loading`, `onClick`, ... At most
-     * four, one `primary` and one `ghost`.
+     * button: `label`, `kind`, `disabled`, `loading`, `onClick`, ... and the
+     * button's `attributes`. At most four, one `primary` and one `ghost`.
      */
     actions?: SidePanelAction[];
     /**
@@ -182,37 +193,6 @@ function percentOfScreen(width: number) {
   return Math.round((width / window.innerWidth) * 100);
 }
 
-// Carbon React's IconButton: the button in a tooltip naming it.
-const IconButton: TOC<{
-  Element: ButtonSignature['Element'];
-  Args: {
-    align: PopoverAlignment;
-    kind?: ButtonSignature['Args']['kind'];
-    label: string;
-    onClick: (event: MouseEvent) => void;
-    size: ButtonSignature['Args']['size'];
-  };
-  Blocks: { default: [] };
-}> = <template>
-  <Tooltip
-    class="cds--icon-tooltip"
-    @align={{@align}}
-    @label={{@label}}
-    @closeOnActivation={{true}}
-    @leaveDelayMs={{100}}
-  >
-    <ButtonBase
-      @hasIconOnly={{true}}
-      @kind={{@kind}}
-      @size={{@size}}
-      ...attributes
-      {{on "click" @onClick}}
-    >
-      {{~yield~}}
-    </ButtonBase>
-  </Tooltip>
-</template>;
-
 /**
  * Side panels keep users in context of a page while performing tasks like
  * navigating, editing, viewing details, or configuring something new.
@@ -229,6 +209,8 @@ const IconButton: TOC<{
  * ```
  */
 export default class SidePanel extends Component<SidePanelSignature> {
+  @service('carbon.feature-flags') declare featureFlags: FeatureFlagsService;
+
   #wide = mediaQuery(this, `(min-width: ${RESIZABLE_MIN_WIDTH + 1}px)`);
 
   #reducedMotion = mediaQuery(this, '(prefers-reduced-motion: reduce)');
@@ -251,6 +233,31 @@ export default class SidePanel extends Component<SidePanelSignature> {
   pageContent?: HTMLElement;
 
   noActions: SidePanelAction[] = [];
+
+  defaultText = textDefaults(this, 'side-panel', {
+    'close-icon-description': 'Close',
+    'navigation-back-icon-description': 'Back',
+  });
+
+  resizerText = textDefaults<'resizer-label', { percent: number }>(
+    this,
+    'side-panel',
+    (_, { percent }) => `side panel is covering ${percent}% of screen`,
+  );
+
+  get closeIconDescription() {
+    return (
+      this.args.closeIconDescription ||
+      this.defaultText('close-icon-description')
+    );
+  }
+
+  get navigationBackIconDescription() {
+    return (
+      this.args.navigationBackIconDescription ||
+      this.defaultText('navigation-back-icon-description')
+    );
+  }
 
   wasOpen = false;
   scrollAnimationDistance = 0;
@@ -320,8 +327,18 @@ export default class SidePanel extends Component<SidePanelSignature> {
     return !this.doAnimateTitle && !this.animateTitle;
   }
 
-  get closeSize(): ButtonSignature['Args']['size'] {
+  // As Carbon React's: v12 makes the back and toolbar buttons medium.
+  get closeSize(): IconButtonSignature['Args']['size'] {
+    if (this.v12) return 'md';
     return this.args.actions?.length && /l/.test(this.size) ? 'md' : 'sm';
+  }
+
+  get toolbarButtonSize() {
+    return this.v12 ? 'md' : 'sm';
+  }
+
+  get v12() {
+    return this.featureFlags.enabled('enable-v12-release');
   }
 
   // Resizing is for wide screens, as in Carbon React.
@@ -350,7 +367,7 @@ export default class SidePanel extends Component<SidePanelSignature> {
   }
 
   get resizerLabel() {
-    return `side panel is covering ${this.percent}% of screen`;
+    return this.resizerText('resizer-label', { percent: this.percent });
   }
 
   get toolbarButtons() {
@@ -816,13 +833,9 @@ export default class SidePanel extends Component<SidePanelSignature> {
               @kind="ghost"
               @size={{this.closeSize}}
               @align="bottom"
-              @label={{if
-                @navigationBackIconDescription
-                @navigationBackIconDescription
-                "Back"
-              }}
-              @onClick={{this.goBack}}
+              @label={{this.navigationBackIconDescription}}
               class="cds--side-panel__navigation-back-button"
+              {{on "click" this.goBack}}
             >
               <ArrowLeft />
             </IconButton>
@@ -851,19 +864,14 @@ export default class SidePanel extends Component<SidePanelSignature> {
               {{/if}}
               {{#unless @hideCloseButton}}
                 <IconButton
-                  @size={{this.closeSize}}
                   @align={{if
                     @closeIconTooltipAlignment
                     @closeIconTooltipAlignment
                     "left"
                   }}
-                  @label={{if
-                    @closeIconDescription
-                    @closeIconDescription
-                    "Close"
-                  }}
-                  @onClick={{this.requestClose}}
+                  @label={{this.closeIconDescription}}
                   class="cds--side-panel__close-button"
+                  {{on "click" this.requestClose}}
                 >
                   <Close @size={{16}} @svgClass="cds--side-panel--btn__icon" />
                 </IconButton>
@@ -890,7 +898,7 @@ export default class SidePanel extends Component<SidePanelSignature> {
               {{#each this.toolbarButtons as |item|}}
                 <Button
                   @kind={{item.kind}}
-                  @size="sm"
+                  @size={{this.toolbarButtonSize}}
                   @renderIcon={{item.renderIcon}}
                   @iconDescription={{item.button.label}}
                   @hasIconOnly={{item.hasIconOnly}}
@@ -899,11 +907,13 @@ export default class SidePanel extends Component<SidePanelSignature> {
                   @disabled={{item.button.disabled}}
                   class="cds--side-panel__action-toolbar-button
                     {{item.button.className}}
+                    {{item.button.attributes.class}}
                     {{if
                       item.button.leading
                       'cds--side-panel__action-toolbar-leading-button'
                     }}"
                   {{on "click" (fn this.clickToolbarButton item.button)}}
+                  {{setAttributes item.button.attributes}}
                 >{{#if
                     item.button.leading
                   }}{{item.button.label}}{{/if}}</Button>

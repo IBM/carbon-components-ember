@@ -67,7 +67,9 @@ export default class RadioButton extends Component<RadioButtonSignature> {
   }
 
   get readOnly() {
-    return this.args.readOnly ?? this.args.group?.args.readOnly ?? false;
+    const readOnly =
+      this.args.readOnly ?? this.args.group?.args.readOnly ?? false;
+    return readOnly && !this.disabled;
   }
 
   get required() {
@@ -110,13 +112,13 @@ export default class RadioButton extends Component<RadioButtonSignature> {
         {{@className}}"
     >
       <input
+        disabled={{this.disabled}}
+        readonly={{this.readOnly}}
         ...attributes
         type="radio"
         class="cds--radio-button"
         id={{this.id}}
         value={{@value}}
-        disabled={{this.disabled}}
-        readonly={{this.readOnly}}
         required={{this.required}}
         name={{this.name}}
         checked={{this.checked}}
@@ -124,19 +126,21 @@ export default class RadioButton extends Component<RadioButtonSignature> {
       />
       <label for={{this.id}} class="cds--radio-button__label">
         <span class="cds--radio-button__appearance"></span>
-        <span
-          class="cds--radio-button__label-text
-            {{if @hideLabel 'cds--visually-hidden'}}"
-          dir="auto"
-        >
-          {{~#if (has-block)~}}
-            {{yield}}
-          {{~else~}}
-            {{@labelText}}
-          {{~/if~}}
-        </span>
+        {{#if (or (has-block) @labelText)}}
+          <span
+            class="cds--radio-button__label-text
+              {{if @hideLabel 'cds--visually-hidden'}}"
+            dir="auto"
+          >
+            {{~#if (has-block)~}}
+              {{yield}}
+            {{~else~}}
+              {{@labelText}}
+            {{~/if~}}
+          </span>
+        {{/if}}
       </label>
-      {{#if (has-block "decorator")}}
+      {{#if (and (has-block "decorator") (or (has-block) @labelText))}}
         <div class="cds--radio-button-wrapper-inner--decorator">
           {{~yield (component AILabel size="mini") to="decorator"~}}
         </div>

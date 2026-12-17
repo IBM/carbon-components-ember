@@ -173,7 +173,7 @@ module('Integration | Component | Tooltip', (hooks) => {
     assert.dom('.cds--tooltip-content').hasText('Closes the dialog');
   });
 
-  test('the trigger keeps its own aria attribute once the tooltip is removed', async function (assert) {
+  test("a trigger's own aria-describedby wins, as in Carbon React", async function (assert) {
     const state = trackedObject({ withTooltip: true });
 
     await render(
@@ -191,17 +191,159 @@ module('Integration | Component | Tooltip', (hooks) => {
       </template>,
     );
 
-    const content = document.querySelector('.cds--tooltip-content')!;
-    const trigger = document.querySelector('.trigger')!;
-    assert.strictEqual(trigger.getAttribute('aria-describedby'), content.id);
+    const trigger = find('.trigger')!;
+    assert.dom(trigger).hasAttribute('aria-describedby', 'own-description');
 
     state.withTooltip = false;
     await settled();
     assert.strictEqual(
       trigger.getAttribute('aria-describedby'),
       'own-description',
-      'the original value is restored on teardown',
+      'left as it was',
     );
+  });
+
+  test("the tooltip names the trigger once the trigger's own label goes, as in Carbon React", async function (assert) {
+    const state = trackedObject<{ label?: string }>({ label: 'own-label' });
+
+    await render(
+      <template>
+        <Tooltip @label="Close" as |trigger|>
+          <button
+            type="button"
+            class="yielded"
+            aria-labelledby={{state.label}}
+            {{trigger}}
+          >x</button>
+        </Tooltip>
+        <Tooltip @label="Close">
+          <button
+            type="button"
+            class="first"
+            aria-labelledby={{state.label}}
+          >x</button>
+        </Tooltip>
+        <span id="own-label">Own</span>
+      </template>,
+    );
+    const [yielded, first] = [
+      ...document.querySelectorAll('.cds--tooltip-content'),
+    ].map((content) => content.id);
+    assert.dom('.yielded').hasAttribute('aria-labelledby', 'own-label');
+    assert.dom('.first').hasAttribute('aria-labelledby', 'own-label');
+
+    state.label = undefined;
+    await settled();
+    assert.dom('.yielded').hasAttribute('aria-labelledby', yielded!);
+    assert.dom('.first').hasAttribute('aria-labelledby', first!);
+
+    state.label = 'own-label';
+    await settled();
+    assert.dom('.yielded').hasAttribute('aria-labelledby', 'own-label');
+    assert.dom('.first').hasAttribute('aria-labelledby', 'own-label');
+  });
+
+  test('the wrapper is a div, as in Carbon React', async function (assert) {
+    await render(
+      <template>
+        <Tooltip @label="Close">
+          <button type="button">Trigger</button>
+        </Tooltip>
+      </template>,
+    );
+
+    assert.dom('div.cds--tooltip-trigger__wrapper > button').exists();
+  });
+
+  test('the yielded trigger follows a trigger that is replaced', async function (assert) {
+    const state = trackedObject({ link: true });
+
+    await render(
+      <template>
+        <Tooltip @label="Close" @closeOnActivation={{true}} as |trigger|>
+          {{#if state.link}}
+            <a href="#" class="trigger" {{trigger}}>Link</a>
+          {{else}}
+            <button type="button" class="trigger" {{trigger}}>Button</button>
+          {{/if}}
+        </Tooltip>
+      </template>,
+    );
+    const id = find('.cds--tooltip-content')!.id;
+    assert.dom('a.trigger').hasAttribute('aria-labelledby', id);
+
+    state.link = false;
+    await settled();
+    assert.dom('button.trigger').hasAttribute('aria-labelledby', id);
+
+    await focus('button.trigger');
+    assert.dom('.cds--tooltip').hasClass('cds--popover--open');
+    await click('button.trigger');
+    assert
+      .dom('.cds--tooltip')
+      .doesNotHaveClass('cds--popover--open', 'a click on it still closes it');
+  });
+
+  test('the yielded trigger can be any element in the block', async function (assert) {
+    const state = trackedObject<{ shown: boolean; label?: string }>({
+      shown: true,
+      label: 'Close',
+    });
+    await render(
+      <template>
+        <Tooltip @label={{state.label}} @description="Close" as |trigger|>
+          <span class="icon"></span>
+          {{#if state.shown}}
+            <button type="button" class="trigger" {{trigger}}>x</button>
+          {{/if}}
+        </Tooltip>
+      </template>,
+    );
+    const id = find('.cds--tooltip-content')!.id;
+    assert.dom('.icon').doesNotHaveAttribute('aria-labelledby');
+    assert.dom('.trigger').hasAttribute('aria-labelledby', id);
+
+    state.shown = false;
+    await settled();
+    assert
+      .dom('.icon')
+      .hasAttribute('aria-labelledby', id, 'without it, the first element');
+
+    state.label = undefined;
+    await settled();
+    assert
+      .dom('.icon')
+      .doesNotHaveAttribute('aria-labelledby')
+      .hasAttribute('aria-describedby', id);
+
+    state.label = 'Close';
+    state.shown = true;
+    await settled();
+    assert.dom('.icon').doesNotHaveAttribute('aria-labelledby');
+    assert.dom('.trigger').hasAttribute('aria-labelledby', id);
+  });
+
+  test('a trigger that renders late takes over from the first element', async function (assert) {
+    const state = trackedObject({ shown: false });
+    await render(
+      <template>
+        <Tooltip @label="Close" as |trigger|>
+          <span class="icon"></span>
+          {{#if state.shown}}
+            <button type="button" class="trigger" {{trigger}}>x</button>
+          {{/if}}
+        </Tooltip>
+      </template>,
+    );
+    const id = find('.cds--tooltip-content')!.id;
+    assert
+      .dom('.icon')
+      .hasAttribute('aria-labelledby', id, 'until then, the first element');
+
+    state.shown = true;
+    await settled();
+    assert.dom('.icon').doesNotHaveAttribute('aria-labelledby');
+    assert.dom('.trigger').hasAttribute('aria-labelledby', id);
   });
 
   test('opens on focus and closes on blur', async function (assert) {
@@ -311,6 +453,37 @@ module('Integration | Component | Tooltip', (hooks) => {
 
     await click('button');
     assert.dom('.cds--tooltip').doesNotHaveClass('cds--popover--open');
+  });
+
+  test('@closeOnActivation closes the tooltip only on a click on the trigger', async function (assert) {
+    await render(
+      <template>
+        <Tooltip
+          class="yielded"
+          @label="Close"
+          @closeOnActivation={{true}}
+          as |trigger|
+        >
+          <span class="other">Other</span>
+          <button type="button" {{trigger}}>Trigger</button>
+        </Tooltip>
+        <Tooltip class="first" @label="Close" @closeOnActivation={{true}}>
+          <button type="button">Trigger</button>
+          <span class="other">Other</span>
+        </Tooltip>
+      </template>,
+    );
+
+    for (const tooltip of ['.yielded', '.first']) {
+      await focus(`${tooltip} button`);
+      await triggerEvent(`${tooltip} .other`, 'click');
+      assert
+        .dom(tooltip)
+        .hasClass('cds--popover--open', 'a click beside the trigger');
+
+      await click(`${tooltip} button`);
+      assert.dom(tooltip).doesNotHaveClass('cds--popover--open');
+    }
   });
 
   test('renders custom content via the content block', async function (assert) {

@@ -8,8 +8,11 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
-import type Owner from '@ember/owner';
+import { modifier } from 'ember-modifier';
 import captureElement from '../../modifiers/capture-element.ts';
+import { afterRender } from '../../utils/after-render.ts';
+import { textDefaults } from '../../utils/translator.ts';
+import { layoutSize } from './-layout-size.ts';
 
 export interface FileUploaderButtonSignature {
   Element: HTMLButtonElement;
@@ -43,7 +46,7 @@ export interface FileUploaderButtonSignature {
     /** Called with the underlying `<button>` element once it's inserted, so a caller can drive it imperatively (e.g. restoring focus) */
     onButtonInsert?: (element: HTMLButtonElement) => void;
     /** Specify the size of the FileUploaderButton, from a list of available sizes */
-    size?: 'sm' | 'small' | 'md' | 'field' | 'lg';
+    size?: 'xs' | 'sm' | 'small' | 'md' | 'field' | 'lg';
   };
 }
 
@@ -54,24 +57,38 @@ export interface FileUploaderButtonSignature {
  * pattern.
  */
 export default class FileUploaderButton extends Component<FileUploaderButtonSignature> {
-  @tracked internalLabel: string;
+  // The chosen files' label, until `@labelText` changes, as in Carbon React.
+  @tracked chosen?: { count: number; name: string; labelText?: string };
 
   guid = guidFor(this);
   inputElement?: HTMLInputElement;
+  #seenLabelText?: string;
 
-  constructor(owner: Owner, args: FileUploaderButtonSignature['Args']) {
-    super(owner, args);
-    this.internalLabel = args.labelText ?? 'Add file';
-  }
+  defaultText = textDefaults(this, 'file-uploader-button', {
+    'label-text': 'Add file',
+  });
+
+  filesText = textDefaults<'files', { count: number }>(
+    this,
+    'file-uploader-button',
+    (_, { count }) => `${count} files`,
+  );
 
   get inputId() {
     return this.args.id ?? `file-uploader-button-${this.guid}`;
   }
 
   get label() {
-    return this.args.disableLabelChanges
-      ? (this.args.labelText ?? 'Add file')
-      : this.internalLabel;
+    const { chosen } = this;
+    if (
+      !this.args.disableLabelChanges &&
+      chosen &&
+      chosen.labelText === this.args.labelText
+    ) {
+      const { count, name } = chosen;
+      return count > 1 ? this.filesText('files', { count }) : name;
+    }
+    return this.args.labelText ?? this.defaultText('label-text');
   }
 
   get acceptAttr() {
@@ -79,17 +96,34 @@ export default class FileUploaderButton extends Component<FileUploaderButtonSign
   }
 
   get classes() {
-    const size = this.args.size ?? 'md';
+    const { size } = this.args;
     const classes = [
       'cds--btn',
+      'cds--file-uploader-button',
       `cds--btn--${this.args.buttonKind ?? 'primary'}`,
     ];
     if (this.args.disabled) classes.push('cds--btn--disabled');
+    if (size === 'xs') classes.push('cds--btn--xs');
     if (size === 'field' || size === 'md') classes.push('cds--btn--md');
     if (size === 'small' || size === 'sm') classes.push('cds--btn--sm');
-    classes.push(`cds--layout--size-${size}`);
+    if (size) classes.push(`cds--layout--size-${layoutSize(size)}`);
     return classes.join(' ');
   }
+
+  // Forgets the chosen files once `@labelText` changes, so changing it back
+  // doesn't bring them back.
+  forgetChosen = modifier(
+    (_element: HTMLElement, [labelText]: [string | undefined]) => {
+      const seen = this.#seenLabelText;
+      this.#seenLabelText = labelText;
+      if (seen === labelText) return;
+      afterRender(this, () => {
+        if (this.chosen && this.chosen.labelText !== labelText) {
+          this.chosen = undefined;
+        }
+      });
+    },
+  );
 
   setInputElement = (element: HTMLElement) => {
     this.inputElement = element as HTMLInputElement;
@@ -109,10 +143,9 @@ export default class FileUploaderButton extends Component<FileUploaderButtonSign
   handleFileChange = (event: Event) => {
     const files = (event.target as HTMLInputElement).files;
     if (files && !this.args.disableLabelChanges) {
-      if (files.length > 1) {
-        this.internalLabel = `${files.length} files`;
-      } else if (files.length === 1) {
-        this.internalLabel = files[0]!.name;
+      const { labelText } = this.args;
+      if (files.length > 0) {
+        this.chosen = { count: files.length, name: files[0]!.name, labelText };
       }
     }
     this.args.onChange?.(event);
@@ -125,6 +158,7 @@ export default class FileUploaderButton extends Component<FileUploaderButtonSign
       class={{this.classes}}
       {{on "click" this.handleButtonClick}}
       {{captureElement this.setButtonElement}}
+      {{this.forgetChosen @labelText}}
       ...attributes
     >{{this.label}}</button><label
       class="cds--visually-hidden"

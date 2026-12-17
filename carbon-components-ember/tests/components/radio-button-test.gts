@@ -30,6 +30,13 @@ module('Integration | Component | RadioButton', (hooks) => {
     assert.dom('.cds--radio-button__label-text').hasText('Block label');
   });
 
+  test('renders no label text without @labelText or a block, as in Carbon React', async function (assert) {
+    await render(<template><RadioButton aria-label="Pick" /></template>);
+
+    assert.dom('.cds--radio-button__label-text').doesNotExist();
+    assert.dom('.cds--radio-button__appearance').exists();
+  });
+
   test('should respect the checked argument', async function (assert) {
     await render(<template><RadioButton @checked={{true}} /></template>);
 
@@ -40,6 +47,21 @@ module('Integration | Component | RadioButton', (hooks) => {
     await render(<template><RadioButton @disabled={{true}} /></template>);
 
     assert.dom('input.cds--radio-button').isDisabled();
+  });
+
+  test('a read-only radio button is readonly, unless it is disabled', async function (assert) {
+    await render(<template><RadioButton @readOnly={{true}} /></template>);
+    assert.dom('input.cds--radio-button').hasAttribute('readonly');
+
+    await render(
+      <template>
+        <RadioButton @disabled={{true}} @readOnly={{true}} />
+      </template>,
+    );
+    assert
+      .dom('input.cds--radio-button')
+      .isDisabled()
+      .doesNotHaveAttribute('readonly');
   });
 
   test('should hide the label visually when hideLabel is set', async function (assert) {
@@ -205,6 +227,21 @@ module('Integration | Component | RadioButton', (hooks) => {
       .exists();
   });
 
+  test('renders its AI label only with a label, as in Carbon React', async function (assert) {
+    await render(
+      <template>
+        <RadioButton aria-label="Pick">
+          <:decorator as |AILabel|><AILabel /></:decorator>
+        </RadioButton>
+      </template>,
+    );
+
+    assert
+      .dom('.cds--radio-button-wrapper')
+      .hasClass('cds--radio-button-wrapper--decorator');
+    assert.dom('.cds--radio-button-wrapper-inner--decorator').doesNotExist();
+  });
+
   test('attributes and {{on "click"}} go on the <input>, @className on the wrapper', async function (assert) {
     let clicks = 0;
     const onClick = () => clicks++;
@@ -241,5 +278,13 @@ module('Integration | Component | RadioButton', (hooks) => {
     );
 
     assert.dom('input[value="s"]').hasAttribute('name', 'size');
+  });
+
+  test('passes a disabled attribute to the input', async function (assert) {
+    await render(
+      <template><RadioButton @labelText="Option" disabled /></template>,
+    );
+
+    assert.dom('input.cds--radio-button').isDisabled();
   });
 });

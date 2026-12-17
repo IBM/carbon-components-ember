@@ -14,8 +14,9 @@ import closeOnOutsideClick from '../modifiers/close-on-outside-click.ts';
 import { afterRender } from '../utils/after-render.ts';
 import { clippingBoundary, float } from '../utils/floating.ts';
 import { RovingFocus } from '../utils/roving-focus.ts';
+import { textDefaults } from '../utils/translator.ts';
 import OverflowMenuItem from './overflow-menu/overflow-menu-item.gts';
-import Tooltip from './tooltip.gts';
+import IconButton from './icon-button.gts';
 import OverflowMenuVertical from './icons/overflow-menu-vertical.ts';
 import './overflow-menu.scss';
 
@@ -23,7 +24,7 @@ import type Owner from '@ember/owner';
 import type { Placement } from '@floating-ui/dom';
 import type { WithBoundArgs } from '@glint/template';
 import type { IconComponent } from './icon.gts';
-import type { TooltipSignature } from './tooltip.gts';
+import type { IconButtonSignature } from './icon-button.gts';
 
 export type OverflowMenuDirection = 'top' | 'bottom';
 
@@ -42,10 +43,10 @@ export type OverflowMenuOffsetFunction = (
 ) => OverflowMenuOffset;
 
 export interface OverflowMenuSignature {
-  Element: HTMLButtonElement;
+  Element: IconButtonSignature['Element'];
   Args: {
     /** How the trigger's tooltip is aligned. Defaults to `top`. */
-    align?: TooltipSignature['Args']['align'];
+    align?: IconButtonSignature['Args']['align'];
     /**
      * Names the menu for assistive technology, as Carbon React's
      * `aria-label`, which labels the menu rather than the trigger.
@@ -53,8 +54,12 @@ export interface OverflowMenuSignature {
     ariaLabel?: string;
     /** Aligns the trigger's tooltip to stay in view. */
     autoAlign?: boolean;
+    /** IconButton's `@badgeCount`, for the trigger. */
+    badgeCount?: IconButtonSignature['Args']['badgeCount'];
     /** Hides the trigger's tooltip when the trigger is pressed. Defaults to `true`. */
     closeOnActivation?: boolean;
+    /** IconButton's `@dangerDescription`, for the trigger. */
+    dangerDescription?: IconButtonSignature['Args']['dangerDescription'];
     /** Shows the trigger's tooltip on the first render. */
     defaultOpen?: boolean;
     /**
@@ -76,6 +81,8 @@ export interface OverflowMenuSignature {
     iconClass?: string;
     /** Names the trigger, and is its tooltip. Defaults to "Options". */
     iconDescription?: string;
+    /** Marks the trigger as selected, with `aria-pressed`. */
+    isSelected?: IconButtonSignature['Args']['isSelected'];
     /** Milliseconds before the trigger's tooltip hides. Defaults to 100. */
     leaveDelayMs?: number;
     /**
@@ -102,7 +109,7 @@ export interface OverflowMenuSignature {
      */
     selectorPrimaryFocus?: string;
     /** The trigger's size. */
-    size?: 'xs' | 'sm' | 'md' | 'lg';
+    size?: IconButtonSignature['Args']['size'];
     /** Classes for the trigger's tooltip. */
     wrapperClasses?: string;
   };
@@ -122,7 +129,10 @@ export default class OverflowMenu extends Component<OverflowMenuSignature> {
   @tracked placement?: Placement;
   rovingFocus = new RovingFocus({ loop: true, followFocus: false });
   menuId = `${guidFor(this)}__menu-body`;
-  trigger?: HTMLButtonElement;
+  defaultText = textDefaults(this, 'overflow-menu', {
+    'icon-description': 'Options',
+  });
+  trigger?: OverflowMenuSignature['Element'];
   #lastOpenArg: boolean;
 
   constructor(owner: Owner, args: OverflowMenuSignature['Args']) {
@@ -136,36 +146,18 @@ export default class OverflowMenu extends Component<OverflowMenuSignature> {
   }
 
   get iconDescription() {
-    return this.args.iconDescription ?? 'Options';
-  }
-
-  // The trigger's tooltip, with Carbon React's IconButton defaults.
-  get tooltip() {
-    const { args } = this;
-    return {
-      align: args.align ?? 'top',
-      closeOnActivation: args.closeOnActivation ?? true,
-      enterDelayMs: args.enterDelayMs ?? 100,
-      highContrast: args.highContrast ?? true,
-      leaveDelayMs: args.leaveDelayMs ?? 100,
-    };
+    return this.args.iconDescription ?? this.defaultText('icon-description');
   }
 
   get renderIcon() {
     return this.args.renderIcon ?? OverflowMenuVertical;
   }
 
+  // IconButton adds the button's own classes.
   get triggerClasses() {
     const { size } = this.args;
-    const classes = [
-      'cds--btn cds--btn--ghost cds--btn--icon-only cds--overflow-menu',
-    ];
-    if (size) {
-      classes.push(
-        `cds--btn--${size} cds--layout--size-${size} cds--overflow-menu--${size}`,
-      );
-    }
-    if (this.args.disabled) classes.push('cds--btn--disabled');
+    const classes = ['cds--overflow-menu'];
+    if (size) classes.push(`cds--overflow-menu--${size}`);
     if (this.isOpen) classes.push('cds--overflow-menu--open');
     return classes.join(' ');
   }
@@ -233,7 +225,7 @@ export default class OverflowMenu extends Component<OverflowMenuSignature> {
     this.close();
   };
 
-  registerTrigger = modifier((element: HTMLButtonElement) => {
+  registerTrigger = modifier((element: OverflowMenuSignature['Element']) => {
     this.trigger = element;
     return () => {
       if (this.trigger === element) this.trigger = undefined;
@@ -317,36 +309,37 @@ export default class OverflowMenu extends Component<OverflowMenuSignature> {
       {{on "focusout" this.handleFocusOut}}
       {{this.syncOpen @open}}
     >
-      <Tooltip
-        class="cds--icon-tooltip
-          {{if @disabled 'cds--icon-tooltip--disabled'}}
-          {{@wrapperClasses}}"
-        @align={{this.tooltip.align}}
+      <IconButton
+        class={{this.triggerClasses}}
+        aria-haspopup="true"
+        aria-expanded={{if this.isOpen "true" "false"}}
+        aria-controls={{if this.isOpen this.menuId}}
+        @align={{@align}}
         @autoAlign={{@autoAlign}}
-        @closeOnActivation={{this.tooltip.closeOnActivation}}
+        @badgeCount={{@badgeCount}}
+        @closeOnActivation={{@closeOnActivation}}
+        @dangerDescription={{@dangerDescription}}
         @defaultOpen={{@defaultOpen}}
+        @disabled={{@disabled}}
         @dropShadow={{@dropShadow}}
-        @enterDelayMs={{this.tooltip.enterDelayMs}}
-        @highContrast={{this.tooltip.highContrast}}
+        @enterDelayMs={{@enterDelayMs}}
+        @highContrast={{@highContrast}}
+        @isSelected={{@isSelected}}
+        @kind="ghost"
         @label={{this.iconDescription}}
-        @leaveDelayMs={{this.tooltip.leaveDelayMs}}
-      ><button
-          type="button"
-          class={{this.triggerClasses}}
-          aria-haspopup="true"
-          aria-expanded={{if this.isOpen "true" "false"}}
-          aria-controls={{if this.isOpen this.menuId}}
-          disabled={{@disabled}}
-          {{on "click" this.toggle}}
-          {{this.registerTrigger}}
-          ...attributes
-        >
-          <this.renderIcon
-            @size={{16}}
-            @svgClass="cds--overflow-menu__icon cds--btn__icon {{@iconClass}}"
-            @ariaLabel={{this.iconDescription}}
-          />
-        </button></Tooltip>
+        @leaveDelayMs={{@leaveDelayMs}}
+        @size={{@size}}
+        @wrapperClasses={{@wrapperClasses}}
+        {{on "click" this.toggle}}
+        {{this.registerTrigger}}
+        ...attributes
+      >
+        <this.renderIcon
+          @size={{16}}
+          @svgClass="cds--overflow-menu__icon cds--btn__icon {{@iconClass}}"
+          @ariaLabel={{this.iconDescription}}
+        />
+      </IconButton>
       {{~#if this.isOpen~}}
         <ul
           id={{this.menuId}}

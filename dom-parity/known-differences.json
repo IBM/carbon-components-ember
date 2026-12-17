@@ -1,16 +1,4 @@
 {
-  "Breadcrumb": [
-    {
-      "path": "nav > ol[0] > li[1] > span[0] > span[0] > div[0]",
-      "reason": "The item's OverflowMenu trigger has this addon's Tooltip, whose markup differs from Carbon React's (see OverflowMenu's entries). The comparison stops at that tag, so breadcrumb-test checks the trigger's icon instead.",
-      "variant": "overflow-menu"
-    },
-    {
-      "path": "nav > ol[0] > li[1] > span[0] > span[0] > span[1]",
-      "reason": "Same Tooltip markup difference as the `nav > ol[0] > li[1] > span[0] > span[0] > div[0]` entry.",
-      "variant": "overflow-menu"
-    }
-  ],
   "Button": [
     {
       "path": "button > svg[1].attributes.aria-label",
@@ -23,40 +11,9 @@
       "reason": "The other half of the `aria-label` entry above: React's icon is `role=\"img\"` and `aria-hidden` at once."
     },
     {
-      "path": "span > div[0]",
-      "reason": "Same Tooltip internals as PasswordInput's entries: Ember's `Tooltip` wraps an icon-only button in a `<span class=\"cds--tooltip-trigger__wrapper\">`, where @carbon/react's uses a `<div>`."
-    },
-    {
-      "path": "span > span[1]",
-      "reason": "Same Tooltip internals as PasswordInput's entries: Ember's `Tooltip` puts `role=\"tooltip\"`, the `id` and `aria-hidden` on the popover's content span, where @carbon/react's puts them on the popover span."
-    }
-  ],
-  "Copy": [
-    {
-      "path": "span > div[0]",
-      "reason": "Same Tooltip internals as Button's entries: Ember's `Tooltip` wraps the button in a `<span class=\"cds--tooltip-trigger__wrapper\">`, where @carbon/react's uses a `<div>`."
-    },
-    {
-      "path": "span > span[1]",
-      "reason": "Same Tooltip internals as Button's entries: Ember's `Tooltip` puts `role=\"tooltip\"`, the `id` and `aria-hidden` on the popover's content span, where @carbon/react's puts them on the popover span."
-    }
-  ],
-  "CodeSnippet": [
-    {
-      "path": "div > div[1] > span[0] > div[0]",
-      "reason": "Same Tooltip internals as Button's entries: Ember's `Tooltip` wraps the copy button in a `<span class=\"cds--tooltip-trigger__wrapper\">`, where @carbon/react's uses a `<div>`. The button inside matches."
-    },
-    {
-      "path": "div > div[1] > span[0] > span[1]",
-      "reason": "Same Tooltip internals as Button's entries: Ember's `Tooltip` puts `role=\"tooltip\"`, the `id` and `aria-hidden` on the popover's content span, where @carbon/react's puts them on the popover span."
-    },
-    {
-      "path": "span > div[0]",
-      "reason": "Same Tooltip internals as Button's entries: Ember's `Tooltip` wraps the copy button in a `<span class=\"cds--tooltip-trigger__wrapper\">`, where @carbon/react's uses a `<div>`. The button inside matches."
-    },
-    {
-      "path": "span > span[1]",
-      "reason": "Same Tooltip internals as Button's entries: Ember's `Tooltip` puts `role=\"tooltip\"`, the `id` and `aria-hidden` on the popover's content span, where @carbon/react's puts them on the popover span."
+      "path": "span > span[1] > span[0].style",
+      "variant": ["icon-only-v12-release", "icon-only-floating-styles"],
+      "reason": "Popover positions floating content (the v12 flags) only while it is open. Carbon React's `useFloating` also writes its initial styles on a closed one, which Carbon's CSS hides either way. As DefinitionTooltip's `style.position` entry."
     }
   ],
   "Link": [
@@ -68,13 +25,33 @@
   ],
   "AiChatFileUploads": [
     {
-      "path": "div > div[2] > div[0] > div[0] > span[1] > button[0].attributes.aria-label",
-      "reason": "Our remove button is the shared FileUploaderStatusIcon, which names it \"<description> - <file name>\" as Carbon React's Filename does, so each chip's button has its own name. Upstream's cds-file-uploader-item uses the bare description.",
-      "variant": "one-upload"
+      "path": "div > div[2] > text(\"There was an error uploading the file. Too large\")[0]",
+      "reason": "Timing, not a gap: both announce the failure present at mount 250 ms after rendering, but the harness snapshots upstream at once, while `render()` waits for the port's ember-concurrency timer to finish.",
+      "variant": "one-upload-error"
     },
     {
-      "path": "div > div[2] > div[0] > div[0] > span[1] > button[1].attributes.aria-label",
-      "reason": "Same remove button name as one-upload's, after the warning icon an invalid item draws.",
+      "path": "div > div[4] > div[0] > div[0].attributes.role",
+      "reason": "Harness limitation, not a real gap: upstream's `cds-aichat-file-upload-item` sets this on its own host element, which `flattenComposedTree` does not merge onto its shadow content, so only the port's copy (on the chip's root) shows up as extra.",
+      "variant": ["one-upload", "one-upload-error"]
+    },
+    {
+      "path": "div > div[4] > div[0] > div[0].attributes.aria-label",
+      "reason": "Same as the role entry above: the chip's name (the file name, and the failure when it failed).",
+      "variant": ["one-upload", "one-upload-error"]
+    },
+    {
+      "path": "div > div[4] > div[0] > div[0].attributes.tabindex",
+      "reason": "Same as the role entry above: the chip takes focus.",
+      "variant": ["one-upload", "one-upload-error"]
+    },
+    {
+      "path": "div > div[4] > div[0] > div[0].attributes.aria-invalid",
+      "reason": "Same as the role entry above: a failed chip is invalid.",
+      "variant": "one-upload-error"
+    },
+    {
+      "path": "div > div[4] > div[0] > div[0] > span[1] > svg[0].attributes.data-error-icon",
+      "reason": "A marker upstream sets on the ErrorFilled icon it swaps in for Carbon's warning icon, so repeat swaps skip it. The port renders ErrorFilled directly.",
       "variant": "one-upload-error"
     }
   ],
@@ -101,40 +78,6 @@
       "path": "div > div[0] > div[0] > div[1] > div[1].attributes.inert",
       "variant": "open-with-steps",
       "reason": "Same as the div[0] > div[1] inert entry above, for the second step."
-    }
-  ],
-  "Pagination": [
-    {
-      "path": "div > div[1] > div[2] > span[0] > div[0]",
-      "reason": "Same Tooltip internals as Button's entries: Ember's `Tooltip` wraps the button in a `<span class=\"cds--tooltip-trigger__wrapper\">`, where @carbon/react's uses a `<div>`. The button inside is checked in pagination-test."
-    },
-    {
-      "path": "div > div[1] > div[2] > span[0] > span[1]",
-      "reason": "Same Tooltip internals as Button's entries: Ember's `Tooltip` puts `role=\"tooltip\"`, the `id` and `aria-hidden` on the popover's content span, where @carbon/react's puts them on the popover span."
-    },
-    {
-      "path": "div > div[1] > div[2] > span[1] > div[0]",
-      "reason": "Same Tooltip internals as Button's entries: Ember's `Tooltip` wraps the button in a `<span class=\"cds--tooltip-trigger__wrapper\">`, where @carbon/react's uses a `<div>`. The button inside is checked in pagination-test."
-    },
-    {
-      "path": "div > div[1] > div[2] > span[1] > span[1]",
-      "reason": "Same Tooltip internals as Button's entries: Ember's `Tooltip` puts `role=\"tooltip\"`, the `id` and `aria-hidden` on the popover's content span, where @carbon/react's puts them on the popover span."
-    },
-    {
-      "path": "div > div[1] > div[1] > span[0] > div[0]",
-      "reason": "Same Tooltip internals as Button's entries: Ember's `Tooltip` wraps the button in a `<span class=\"cds--tooltip-trigger__wrapper\">`, where @carbon/react's uses a `<div>`. The button inside is checked in pagination-test."
-    },
-    {
-      "path": "div > div[1] > div[1] > span[0] > span[1]",
-      "reason": "Same Tooltip internals as Button's entries: Ember's `Tooltip` puts `role=\"tooltip\"`, the `id` and `aria-hidden` on the popover's content span, where @carbon/react's puts them on the popover span."
-    },
-    {
-      "path": "div > div[1] > div[1] > span[1] > div[0]",
-      "reason": "Same Tooltip internals as Button's entries: Ember's `Tooltip` wraps the button in a `<span class=\"cds--tooltip-trigger__wrapper\">`, where @carbon/react's uses a `<div>`. The button inside is checked in pagination-test."
-    },
-    {
-      "path": "div > div[1] > div[1] > span[1] > span[1]",
-      "reason": "Same Tooltip internals as Button's entries: Ember's `Tooltip` puts `role=\"tooltip\"`, the `id` and `aria-hidden` on the popover's content span, where @carbon/react's puts them on the popover span."
     }
   ],
   "RadioTile": [
@@ -182,20 +125,16 @@
   ],
   "Checkbox": [
     {
-      "path": "div.classes[cds--form-item]",
-      "reason": "@carbon/react's Checkbox wraps its own `cds--checkbox-wrapper` class list with an additional `cds--form-item` (`classnames('cds--checkbox-wrapper', {...}, 'cds--form-item' via the outer wrapperClasses computation) - Ember's checkbox.gts root only ever renders `cds--checkbox-wrapper`. A real, minor gap (affects form-item spacing/layout rules), left as-is since checkbox.gts's structure is otherwise a deliberate, simpler port - see the three structural entries below for the bigger picture. Applies to every variant."
-    },
+      "path": "div > input[0].attributes.checked",
+      "variant": "checked",
+      "reason": "Glimmer's bound `checked={{this.checked}}` sets the DOM `checked` IDL property, not a reflected HTML attribute, so `normalizeElement` (which only reads real attribute nodes) sees it as absent on the Ember side even though the control is genuinely checked. Same harness limitation as RadioButton's entry of the same name."
+    }
+  ],
+  "CheckboxGroup": [
     {
-      "path": "div > input[0]",
-      "reason": "Structural: @carbon/react's Checkbox renders `<input>` as a sibling of `<label>` (both direct children of the wrapper div); Ember's checkbox.gts nests the `<input>` INSIDE the `<label>` instead (a common, simpler, equally-valid HTML pattern for implicitly associating a control with its label - no `for`/`id` pairing is strictly required that way). This one tag-mismatch swallows the rest of the comparison at this position (diffing stops once tags disagree), so Ember's own nested input/label-text structure isn't cross-checked against upstream's - it's verified separately by this addon's own checkbox-test.gts instead. Applies to every variant."
-    },
-    {
-      "path": "div > label[1]",
-      "reason": "Same structural difference as the `div > input[0]` entry above - upstream's second top-level child (the `<label>`, now that `<input>` occupies index 0) has no separate counterpart in Ember's tree, since Ember's single `<label>` already appears (nested around the input) at index 0. Applies to every variant."
-    },
-    {
-      "path": "div > div[2]",
-      "reason": "@carbon/react's Checkbox always renders a `cds--checkbox__validation-msg` wrapper div (empty unless `invalid`/`warn` is set) as its third child. Ember's `checkbox.gts` has no `invalid`/`warn`/`helperText` args at all, so it never renders anything at this position - a real, larger API gap (this addon's Checkbox doesn't support upstream's invalid/warn states), out of scope for a DOM-parity-only pass. Applies to every variant."
+      "path": "fieldset > div[1] > div[0] > span[0]",
+      "variant": "decorator",
+      "reason": "The AI label's popover classes: Carbon React's AILabel opens to the bottom and auto-aligns by default, the addon's to the top. The label is AILabel's to align, not the group's."
     }
   ],
   "RadioButton": [
@@ -238,25 +177,9 @@
   ],
   "Toggle": [
     {
-      "path": "div > button[0].attributes.aria-labelledby",
-      "reason": "@carbon/react's Toggle links its `<button role=\"switch\">` to its own label via `aria-labelledby={ariaLabelledby ?? (labelText ? labelId : undefined)}`, where `labelId` is a real, upstream-generated `{id}_label` id on the label element (see the `div > label[1].attributes.id` entry below). Ember's `toggle.gts` has no equivalent wiring - the button and the visible label text are never connected via ARIA at all, even though `@name` is Ember's direct analog of `labelText`. A real, disclosed accessibility gap (screen readers get no accessible name from the label association upstream provides), out of scope for a DOM-parity-only pass. Applies to every variant."
-    },
-    {
-      "path": "div > label[1].attributes.id",
-      "reason": "Same gap as the `aria-labelledby` entry above - the `{id}_label` id upstream generates for this exact linking purpose has no counterpart in Ember's `toggle.gts`, which renders its `<label>` with no `id` at all. Applies to every variant."
-    },
-    {
-      "path": "div > label[1] > span[0].attributes.dir",
-      "reason": "@carbon/react wraps the visible label text in its own `Text` component (default `as='span'`), which sets `dir='auto'` on itself (see this file's other `Text`-wrapper entries, e.g. Notification's). Ember's `<span class='cds--toggle__label-text'>` is a plain span with no `dir` attribute. Applies to every variant."
-    },
-    {
-      "path": "div > label[1] > div[1] > span[1].attributes.dir",
-      "reason": "Same `Text`-wrapper `dir='auto'` gap as the entry above, on the On/Off side-label span (`cds--toggle__text`) instead of the main label text span. Applies to every variant."
-    },
-    {
-      "path": "div > label[1] > div[1] > div[0] > svg[0]",
-      "variant": "size-sm",
-      "reason": "Upstream's Toggle renders a small checkmark `<svg>` inside the switch thumb whenever `size='sm'` (and not `readOnly`) - a real, purely decorative detail of the small variant (`Toggle.js`'s `isSm && !readOnly` branch). Ember's `toggle.gts` has no equivalent - it renders the same empty `cds--toggle__switch` div regardless of size. A real, undocumented-until-now gap, out of scope for a DOM-parity-only pass."
+      "path": "div > div[1].attributes.for",
+      "variant": "aria-labelledby",
+      "reason": "Carbon React leaves out the label's `for` when given `aria-labelledby`. Here that's an attribute, which the component can't read, so the label keeps it; on the `<div>` it renders without `@labelText` it does nothing."
     }
   ],
   "TextInput": [
@@ -299,17 +222,19 @@
       "path": "div > div[1] > textarea[1].attributes.data-invalid",
       "variant": "invalid",
       "reason": "Ember-only marker attribute (`data-invalid={{if this.isInvalid 'true'}}` on the `<textarea>` itself, in addition to the wrapper div's own `data-invalid`) with no React counterpart - used internally, not part of the rendered-markup contract this harness checks."
+    },
+    {
+      "path": "div > div[2] > textarea[0].attributes.placeholder",
+      "variant": ["counter", "counter-words"],
+      "reason": "Same default-`placeholder=\"\"` gap as the `div > div[1] > textarea[0]` entry above, at the index the wrapper takes once the counter's visually hidden description renders before it."
+    },
+    {
+      "path": "div > div[2] > textarea[0].style.width",
+      "variant": ["counter", "counter-words"],
+      "reason": "Same imperative `width: 100%` gap as the `div > div[1] > textarea[0]` entry above, at the index the wrapper takes once the counter's visually hidden description renders before it."
     }
   ],
   "PasswordInput": [
-    {
-      "path": "div > div[1] > div[0] > span[1]",
-      "reason": "Structural: the show/hide-password toggle's `Tooltip` differs from @carbon/react's inside: the trigger wrapper is a `<span>` (React: `<div class=\"cds--tooltip-trigger__wrapper\">`), and `role=\"tooltip\"`/`id`/`aria-hidden` sit on `.cds--popover-content` rather than React's outer `.cds--popover` span, because `PopoverContent` spreads `...attributes` on the inner span. This single entry (scoped to wherever the tooltip is the second child of the field wrapper, i.e. no invalid/warn icon precedes it) swallows the whole internal-structure comparison rather than matching it element by element; Tooltip's own tests cover its markup. Applies to the default, disabled, and size-sm variants."
-    },
-    {
-      "path": "div > div[1] > div[0] > span[2]",
-      "reason": "Same structural Tooltip-internals difference as the `span[1]` entry above, at the index the tooltip occupies once an invalid/warn icon renders before it. Applies to the invalid and warn variants."
-    },
     {
       "path": "div.classes[cds--layout--size-sm]",
       "variant": "size-sm",
@@ -350,23 +275,9 @@
       "path": "div > div[1] > div[0] > input[1].attributes.aria-describedby",
       "variant": "password-invalid",
       "reason": "Deliberate a11y divergence, as PasswordInput's and TextInput's entries of the same name: @carbon/react points `aria-errormessage` at the invalid text but nothing announces it; the Ember port also describes the input with it."
-    },
-    {
-      "path": "div > div[1] > div[0] > span[2]",
-      "variant": "password",
-      "reason": "Same structural Tooltip-internals difference already documented for PasswordInput's `span[1]`/`span[2]` entries (the trigger wrapper's element, and where the tooltip's ARIA attributes sit) - swallows the whole internal-structure comparison in one entry, at the index the tooltip occupies here."
-    },
-    {
-      "path": "div > div[1] > div[0] > span[3]",
-      "variant": "password-invalid",
-      "reason": "Same structural Tooltip-internals difference already documented for the `password` variant's `span[2]` entry above, at the index the tooltip occupies once the invalid icon precedes it."
     }
   ],
   "Search": [
-    {
-      "path": "div.classes[cds--toolbar-search-container-persistent]",
-      "reason": "Ember-only class (search.gts always renders either `--expandable` or `--persistent` depending on `@expandable`) with no counterpart in @carbon/react's plain `Search` - that behavior belongs entirely to a separate upstream component, `ExpandableSearch`, not exercised by this fixture. Applies to every variant."
-    },
     {
       "path": "div.attributes.data-search",
       "reason": "Ember-only marker attribute (see search.gts's `data-search`) with no React counterpart - used internally, not part of the rendered-markup contract this harness checks. Applies to every variant."
@@ -383,6 +294,176 @@
     {
       "path": "div > button[3]",
       "reason": "@carbon/react's Search always renders the clear `<button>`, toggling a `cds--search-close--hidden` modifier class when there's no content to clear; Ember's `{{#if this.hasInput}}` in search.gts omits the element from the DOM entirely instead. Visually equivalent (both hide the button when there's nothing to clear), but a real structural difference. Applies to every variant without a value (default, disabled, light, size-sm, size-lg)."
+    }
+  ],
+  "FluidSearch": [
+    {
+      "path": "div.attributes.data-search",
+      "reason": "As Search's entry for this path: FluidSearch renders Search."
+    },
+    {
+      "path": "div > div[0].attributes.tabindex",
+      "reason": "As Search's entry for this path: FluidSearch renders Search."
+    },
+    {
+      "path": "div > input[2].attributes.value",
+      "variant": "with-value",
+      "reason": "As Search's entry for this path: FluidSearch renders Search."
+    },
+    {
+      "path": "div > button[3]",
+      "reason": "As Search's entry for this path: FluidSearch renders Search."
+    }
+  ],
+  "FluidSelect": [
+    {
+      "path": "div > div[0] > div[1] > select[0].attributes.aria-describedby",
+      "variant": "warn",
+      "reason": "As Select's entry for this path: FluidSelect renders Select."
+    }
+  ],
+  "FluidTextArea": [
+    {
+      "path": "div > div[1] > textarea[0].attributes.placeholder",
+      "reason": "As TextArea's entry for this path: FluidTextArea renders TextArea."
+    },
+    {
+      "path": "div > div[1] > textarea[0].style.width",
+      "reason": "As TextArea's entry for this path: FluidTextArea renders TextArea."
+    },
+    {
+      "path": "div > div[1] > textarea[0].attributes.data-invalid",
+      "variant": "invalid",
+      "reason": "As TextArea's entry for `textarea[1]`: FluidTextArea renders TextArea, with no icon before the `<textarea>` while fluid."
+    }
+  ],
+  "FluidNumberInput": [
+    {
+      "path": "div > div[0] > div[1] > input[0].attributes.pattern",
+      "reason": "As NumberInput's entry for this path: FluidNumberInput renders NumberInput."
+    },
+    {
+      "path": "div > div[0] > div[1] > input[0].attributes.inputmode",
+      "reason": "As NumberInput's entry for this path: FluidNumberInput renders NumberInput."
+    },
+    {
+      "path": "div > div[0] > div[1] > input[0].attributes.value",
+      "reason": "As NumberInput's entry for this path: FluidNumberInput renders NumberInput."
+    }
+  ],
+  "FluidPasswordInput": [
+    {
+      "path": "div > div[1] > div[0] > input[1].attributes.aria-describedby",
+      "variant": "invalid",
+      "reason": "As FluidTextInput's `password-invalid` entry for this path: a deliberate a11y divergence."
+    }
+  ],
+  "FluidDropdown": [
+    {
+      "path": "div > div[1] > button[0].attributes.aria-activedescendant",
+      "variant": ["default", "condensed", "disabled", "read-only", "selected"],
+      "reason": "React renders an empty `aria-activedescendant` while nothing is highlighted; here it's left out, which is the same to assistive technology."
+    },
+    {
+      "path": "div > div[1] > button[0] > div[1] > svg[0].attributes.name",
+      "variant": ["default", "condensed", "disabled", "read-only", "selected"],
+      "reason": "Carbon React's ListBoxMenuIcon passes `name` to the chevron, which its icon renders as an attribute; this one is only decorative."
+    },
+    {
+      "path": "div > div[1] > button[1].attributes.aria-activedescendant",
+      "variant": ["invalid", "warn"],
+      "reason": "React renders an empty `aria-activedescendant` while nothing is highlighted; here it's left out, which is the same to assistive technology."
+    },
+    {
+      "path": "div > div[1] > button[1] > div[1] > svg[0].attributes.name",
+      "variant": ["invalid", "warn"],
+      "reason": "Carbon React's ListBoxMenuIcon passes `name` to the chevron, which its icon renders as an attribute; this one is only decorative."
+    },
+    {
+      "path": "div > div[1].classes[cds--list-box--disabled]",
+      "variant": "disabled",
+      "reason": "Carbon React's Dropdown doesn't pass `disabled` to its ListBox, as its ComboBox does, so an inline disabled Dropdown takes `cds--list-box--inline`'s hover background. With the class, it stays transparent."
+    }
+  ],
+  "FluidComboBox": [
+    {
+      "path": "div > div[1] > div[0] > input[0].attributes.aria-activedescendant",
+      "reason": "React renders an empty `aria-activedescendant` while nothing is highlighted; here it's left out, which is the same to assistive technology."
+    },
+    {
+      "path": "div > div[1] > div[0] > input[0].attributes.label",
+      "reason": "Carbon React's FluidComboBox declares a `label` prop that its ComboBox never reads, so it lands on the <input> as an attribute; here `@label` isn't an argument (see accepted-arg-differences.json)."
+    },
+    {
+      "path": "div > div[1] > div[0] > input[0].attributes.title",
+      "reason": "Carbon React's ComboBox sets `title` from the input's value as it reads it during render, so its first render has none and later ones show the text from before; here it's the input's text from the start."
+    },
+    {
+      "path": "div > div[1] > div[0] > input[0].attributes.value",
+      "variant": "selected",
+      "reason": "React's controlled input reflects its text as the `value` attribute; here it's the property only."
+    }
+  ],
+  "FluidMultiSelect": [
+    {
+      "path": "div > div[1] > div[0] > button[0] > div[1] > svg[0].attributes.name",
+      "variant": ["default", "condensed", "disabled", "read-only"],
+      "reason": "Carbon React's ListBoxMenuIcon passes `name` to the chevron, which its icon renders as an attribute; this one is only decorative."
+    },
+    {
+      "path": "div > div[1] > span[2]",
+      "variant": ["default", "condensed", "disabled", "read-only", "selected"],
+      "reason": "MultiSelect's live region, there from the start so a screen reader reads \"all items have been cleared\" when it fills in. Carbon React adds its own only once the items are cleared, with the message as an `aria-label`, which isn't announced."
+    },
+    {
+      "path": "div > div[1] > div[1] > button[0].attributes.aria-describedby",
+      "variant": ["invalid", "warn"],
+      "reason": "As Carbon React's Dropdown and ComboBox do, MultiSelect points the field's `aria-describedby` at the invalid or warning text, so the error is read with the field. Carbon React's MultiSelect only points it at the helper text."
+    },
+    {
+      "path": "div > div[1] > div[1] > button[0] > div[1] > svg[0].attributes.name",
+      "variant": ["invalid", "warn"],
+      "reason": "Carbon React's ListBoxMenuIcon passes `name` to the chevron, which its icon renders as an attribute; this one is only decorative."
+    },
+    {
+      "path": "div > div[1] > span[3]",
+      "variant": ["invalid", "warn"],
+      "reason": "MultiSelect's live region, there from the start so a screen reader reads \"all items have been cleared\" when it fills in. Carbon React adds its own only once the items are cleared, with the message as an `aria-label`, which isn't announced."
+    },
+    {
+      "path": "div > div[3].attributes.id",
+      "variant": ["invalid", "warn", "filterable-invalid"],
+      "reason": "This addon gives the invalid text an id, which the field's `aria-describedby` points at; Carbon React's has none."
+    },
+    {
+      "path": "div > label[0] > span[1] > text(\"Total items selected: 1 ,To clear selection, press Delete or Backspace\")[0]",
+      "variant": "selected",
+      "reason": "The visually hidden selection summary lists the selected items with `itemToString`, separated by commas. Carbon React's lists each item's `text` property run together, and nothing for items without one, as this fixture's strings."
+    },
+    {
+      "path": "div > div[1] > div[0] > div[0] > div[1]",
+      "variant": "selected",
+      "reason": "Carbon React's selection badge clears with a <div role=\"button\">; here it's a <button>, which takes `disabled` and activates on Enter and Space itself."
+    },
+    {
+      "path": "div > div[1] > div[0] > button[1] > div[1] > svg[0].attributes.name",
+      "variant": "selected",
+      "reason": "Carbon React's ListBoxMenuIcon passes `name` to the chevron, which its icon renders as an attribute; this one is only decorative."
+    },
+    {
+      "path": "div > div[1] > div[0] > input[0].attributes.aria-activedescendant",
+      "variant": ["filterable", "filterable-invalid"],
+      "reason": "React renders an empty `aria-activedescendant` while nothing is highlighted; here it's left out, which is the same to assistive technology."
+    },
+    {
+      "path": "div > div[1] > div[0] > input[0].attributes.aria-describedby",
+      "variant": "filterable-invalid",
+      "reason": "As Carbon React's Dropdown and ComboBox do, MultiSelect points the field's `aria-describedby` at the invalid or warning text, so the error is read with the field. Carbon React's MultiSelect only points it at the helper text."
+    },
+    {
+      "path": "div > div[1] > div[0] > input[1].attributes.aria-activedescendant",
+      "variant": "filterable-selected",
+      "reason": "React renders an empty `aria-activedescendant` while nothing is highlighted; here it's left out, which is the same to assistive technology."
     }
   ],
   "FileUploaderDropContainer": [
@@ -509,29 +590,39 @@
       "reason": "Deliberate: this addon's overlay is the native <dialog> itself (opened with showModal()), so the dialog role, its label and modality are the <dialog>'s, not the container's. Carbon React's default Modal puts role=\"dialog\", aria-label, aria-modal and tabindex=-1 on this container <div>."
     },
     {
-      "path": "div > div[0] > div[1] > span[0]",
-      "reason": "The close button's tooltip is this addon's Tooltip, whose markup differs from Carbon React's (a <span> trigger wrapper, and the tooltip's id and role on its content rather than the .cds--popover). Tooltip's own; its move onto Popover reworks this markup."
+      "path": "div > div[0] > div[1] > span[0].classes[cds--popover--open]",
+      "reason": "In a browser an open modal focuses its close button, which opens its tooltip. jsdom, where the fixture is rendered, focuses nothing."
     },
     {
-      "path": "div > div[0] > div[2] > span[0]",
-      "variant": "label",
-      "reason": "The close button's tooltip is this addon's Tooltip, whose markup differs from Carbon React's (a <span> trigger wrapper, and the tooltip's id and role on its content rather than the .cds--popover). Tooltip's own; its move onto Popover reworks this markup."
+      "path": "div > div[0] > div[1] > span[0] > span[1].attributes.aria-hidden",
+      "reason": "In a browser an open modal focuses its close button, which opens its tooltip. jsdom, where the fixture is rendered, focuses nothing."
     },
     {
-      "path": "div > div[0] > div[0] > span[0]",
-      "variant": "passive",
-      "reason": "The close button's tooltip is this addon's Tooltip, whose markup differs from Carbon React's (a <span> trigger wrapper, and the tooltip's id and role on its content rather than the .cds--popover). Tooltip's own; its move onto Popover reworks this markup. A passive modal's close button comes first in its header, as in Carbon React."
+      "path": "div > div[0] > div[2] > span[0].classes[cds--popover--open]",
+      "reason": "In a browser an open modal focuses its close button, which opens its tooltip. jsdom, where the fixture is rendered, focuses nothing.",
+      "variant": "label"
+    },
+    {
+      "path": "div > div[0] > div[2] > span[0] > span[1].attributes.aria-hidden",
+      "reason": "In a browser an open modal focuses its close button, which opens its tooltip. jsdom, where the fixture is rendered, focuses nothing.",
+      "variant": "label"
+    }
+  ],
+  "ComposedModal": [
+    {
+      "path": "div.attributes.role",
+      "reason": "Deliberate: this addon's overlay is the native <dialog> itself (opened with showModal()), so the dialog role, its label and modality are the <dialog>'s, not the container's. Carbon React's default ComposedModal puts role=\"dialog\", aria-label and aria-modal on this container <div>."
+    },
+    {
+      "path": "div.attributes.aria-modal",
+      "reason": "Deliberate: this addon's overlay is the native <dialog> itself (opened with showModal()), so the dialog role, its label and modality are the <dialog>'s, not the container's. Carbon React's default ComposedModal puts role=\"dialog\", aria-label and aria-modal on this container <div>."
+    },
+    {
+      "path": "div.attributes.aria-label",
+      "reason": "Deliberate: this addon's overlay is the native <dialog> itself (opened with showModal()), so the dialog role, its label and modality are the <dialog>'s, not the container's. Carbon React's default ComposedModal puts role=\"dialog\", aria-label and aria-modal on this container <div>."
     }
   ],
   "OverflowMenu": [
-    {
-      "path": "span > span[0] > div[0]",
-      "reason": "The trigger's tooltip is this addon's Tooltip, whose markup differs from Carbon React's (a <span> trigger wrapper, and the tooltip's id, role and aria-hidden on its content rather than the .cds--popover)."
-    },
-    {
-      "path": "span > span[0] > span[1]",
-      "reason": "Same Tooltip markup difference as the `span > span[0] > div[0]` entry."
-    },
     {
       "path": "ul.attributes.popover",
       "reason": "Deliberate: the menu shows in the top layer (popover=\"manual\"), positioned by Floating UI, rather than as FloatingMenu's absolutely positioned portal."
@@ -738,89 +829,76 @@
       "reason": "The gradient refers to another with SVG 2's `href` here, which Glint types, where Carbon for IBM Products uses the deprecated `xlink:href` (and declares `xmlns:xlink`)."
     }
   ],
-  "FullPageError": [
-    {
-      "path": "div.attributes.data-carbon-devtools-id",
-      "reason": "Carbon for IBM Products marks its components for its React devtools; nothing else reads it."
-    }
-  ],
   "PageHeader": [
     {
-      "path": "div > div[0] > div[0] > div[0] > div[0] > div[0] > div[0] > h1[0] > div[0].attributes.data-carbon-devtools-id",
-      "reason": "The title's TruncatedText. Carbon for IBM Products marks its components for its React devtools; nothing else reads it."
+      "path": "div.style.--cds-page-header-header-top",
+      "reason": "Measured from the layout, which jsdom doesn't have: Carbon React's values are 0px."
     },
     {
-      "path": "div > div[1] > div[0] > div[0] > div[0] > div[0] > div[0] > h2[1] > div[0].attributes.data-carbon-devtools-id",
-      "variant": "breadcrumb-bar",
-      "reason": "The title's TruncatedText. Carbon for IBM Products marks its components for its React devtools; nothing else reads it."
-    },
-    {
-      "path": "div > span[0] > div[0]",
-      "variant": "scroll-button",
-      "reason": "Same Tooltip internals as Button's entries: Ember's `Tooltip` wraps an icon-only button in a `<span class=\"cds--tooltip-trigger__wrapper\">`, where @carbon/react's uses a `<div>`."
-    },
-    {
-      "path": "div > span[0] > span[1]",
-      "variant": "scroll-button",
-      "reason": "Same Tooltip internals as Button's entries: Ember's `Tooltip` puts `role=\"tooltip\"`, the `id` and `aria-hidden` on the popover's content span, where @carbon/react's puts them on the popover span."
+      "path": "div.style.--cds-page-header-breadcrumb-top",
+      "reason": "Measured from the layout, as `--cds-page-header-header-top`."
     },
     {
       "path": "div > div[0] > div[0] > div[0] > div[0] > div[1] > ul[1] > li[0] > div[0]",
       "variant": "breadcrumb-page-actions",
-      "reason": "Carbon for IBM Products renders the overflow menu with the v12 OverflowMenu (the `enableV12Overflowmenu` flag), a Menu in a `<div>`. This addon's OverflowMenu is the v11 one, a `<span>`; the comparison stops at that tag."
-    }
-  ],
-  "TruncatedText": [
+      "reason": "Carbon React renders the overflow menu with the v12 OverflowMenu (the `enableV12Overflowmenu` flag), a Menu in a `<div>`. This addon's OverflowMenu is the v11 one, a `<span>`, until #1363; the comparison stops at that tag."
+    },
     {
-      "path": "div.attributes.data-carbon-devtools-id",
-      "reason": "Carbon for IBM Products marks its components for its React devtools; nothing else reads it."
+      "path": "div > span[0] > span[1] > span[0].style",
+      "variant": "scroll-button",
+      "reason": "Popover positions floating content (the v12 flags) only while it is open. Carbon React's `useFloating` also writes its initial styles on a closed one, which Carbon's CSS hides either way. As DefinitionTooltip's `style.position` entry."
     }
   ],
   "DefinitionTooltip": [
     {
       "path": "span > span[1] > span[0].style.position",
-      "variant": "auto-align",
-      "reason": "Popover positions floating content (`@autoAlign`) only while it is open. Carbon React's `useFloating` also writes its initial styles on a closed one, which Carbon's CSS hides either way."
+      "variant": [
+        "auto-align",
+        "v12-autoalign",
+        "v12-release",
+        "floating-styles"
+      ],
+      "reason": "Popover positions floating content (`@autoAlign`, or the v12 flags) only while it is open. Carbon React's `useFloating` also writes its initial styles on a closed one, which Carbon's CSS hides either way."
     },
     {
       "path": "span > span[1] > span[0].style.left",
-      "variant": "auto-align",
+      "variant": [
+        "auto-align",
+        "v12-autoalign",
+        "v12-release",
+        "floating-styles"
+      ],
       "reason": "The `style.position` entry above."
     },
     {
       "path": "span > span[1] > span[0].style.top",
-      "variant": "auto-align",
+      "variant": [
+        "auto-align",
+        "v12-autoalign",
+        "v12-release",
+        "floating-styles"
+      ],
       "reason": "The `style.position` entry above."
     },
     {
       "path": "span > span[1] > span[0].style.visibility",
-      "variant": "auto-align",
+      "variant": [
+        "auto-align",
+        "v12-autoalign",
+        "v12-release",
+        "floating-styles"
+      ],
       "reason": "The `style.position` entry above."
     },
     {
       "path": "span > span[1] > span[0].style.transform",
-      "variant": "auto-align",
+      "variant": [
+        "auto-align",
+        "v12-autoalign",
+        "v12-release",
+        "floating-styles"
+      ],
       "reason": "The `style.position` entry above."
-    }
-  ],
-  "DismissibleTag": [
-    {
-      "path": "div > span[0] > div[0] > span[1] > div[0]",
-      "reason": "Same Tooltip internals as Button's entries: Ember's `Tooltip` wraps the dismiss button in a `<span class=\"cds--tooltip-trigger__wrapper\">`, where @carbon/react's uses a `<div>`. The button inside matches."
-    },
-    {
-      "path": "div > span[0] > div[0] > span[1] > span[1]",
-      "reason": "Same Tooltip internals as Button's entries: Ember's `Tooltip` puts `role=\"tooltip\"`, the `id` and `aria-hidden` on the popover's content span, where @carbon/react's puts them on the popover span."
-    },
-    {
-      "path": "div > span[1] > div[0] > span[1] > div[0]",
-      "variant": "with-icon",
-      "reason": "The `div > span[0] > div[0] > span[1] > div[0]` entry, after the icon."
-    },
-    {
-      "path": "div > span[1] > div[0] > span[1] > span[1]",
-      "variant": "with-icon",
-      "reason": "The `div > span[0] > div[0] > span[1] > span[1]` entry, after the icon."
     }
   ],
   "InlineCheckbox": [
@@ -862,16 +940,6 @@
       "path": "td > div[0] > input[0].attributes.value",
       "variant": "radio-aria-label",
       "reason": "Carbon React's RadioButton defaults `value` to an empty string and so renders `value=\"\"`; the selection cell passes no value, so this addon's RadioButton renders no `value` attribute. Nothing reads it."
-    },
-    {
-      "path": "td > div[0] > label[1] > span[1]",
-      "variant": "radio",
-      "reason": "Carbon React's RadioButton renders its label text only when `labelText` is not empty, and the selection cell passes an empty one without an `aria-label`; this addon's RadioButton always renders the (visually hidden) text span, empty. Applies to the variants with no `aria-label`."
-    },
-    {
-      "path": "td > div[0] > label[1] > span[1]",
-      "variant": "radio-checked",
-      "reason": "Carbon React's RadioButton renders its label text only when `labelText` is not empty, and the selection cell passes an empty one without an `aria-label`; this addon's RadioButton always renders the (visually hidden) text span, empty. Applies to the variants with no `aria-label`."
     }
   ],
   "TableBatchActions": [
@@ -892,23 +960,9 @@
     {
       "path": "button > svg[1].attributes.role",
       "reason": "The other half of the `aria-label` entry above."
-    },
-    {
-      "path": "span > div[0]",
-      "variant": "icon-description",
-      "reason": "Same Tooltip internals as Button's entries: Ember's `Tooltip` wraps an icon-only button in a `<span class=\"cds--tooltip-trigger__wrapper\">`, where @carbon/react's uses a `<div>`."
-    },
-    {
-      "path": "span > span[1]",
-      "variant": "icon-description",
-      "reason": "Same Tooltip internals as Button's entries: Ember's `Tooltip` puts `role=\"tooltip\"`, the `id` and `aria-hidden` on the popover's content span, where @carbon/react's puts them on the popover span."
     }
   ],
   "TableToolbarSearch": [
-    {
-      "path": "div.classes[cds--toolbar-search-container-persistent]",
-      "reason": "Ember-only class (search.gts always renders either `--expandable` or `--persistent` depending on `@expandable`) with no counterpart in @carbon/react's plain `Search` - that behavior belongs entirely to a separate upstream component, `ExpandableSearch`, not exercised by this fixture. Applies to every variant."
-    },
     {
       "path": "div.attributes.data-search",
       "reason": "Ember-only marker attribute (see search.gts's `data-search`) with no React counterpart - used internally, not part of the rendered-markup contract this harness checks. Applies to every variant."
@@ -956,6 +1010,183 @@
       "path": "th > div[2] > div[0] > span[0] > button[0].attributes.aria-controls",
       "variant": "sortable-decorator",
       "reason": "The AI label's own toggletip id, which differs per render."
+    }
+  ],
+  "DataTable": [
+    {
+      "path": "section > div[1] > table[0] > thead[0] > tr[0] > th[0] > div[0] > input[0].attributes.name",
+      "variant": "selection",
+      "reason": "Carbon React names a table's controls after its own counter (`select-row-4`), Ember after the table's id (`select-row-ember148`). The names differ in that suffix only; every control of a table shares one, as in React (tested in data-table-test.gts)."
+    },
+    {
+      "path": "section > div[1] > table[0] > tbody[1] > tr[0] > td[0] > div[0] > input[0].attributes.name",
+      "variant": "selection",
+      "reason": "Carbon React names a table's controls after its own counter (`select-row-4`), Ember after the table's id (`select-row-ember148`). The names differ in that suffix only; every control of a table shares one, as in React (tested in data-table-test.gts)."
+    },
+    {
+      "path": "section > div[1] > table[0] > tbody[1] > tr[1] > td[0] > div[0] > input[0].attributes.name",
+      "variant": "selection",
+      "reason": "Carbon React names a table's controls after its own counter (`select-row-4`), Ember after the table's id (`select-row-ember148`). The names differ in that suffix only; every control of a table shares one, as in React (tested in data-table-test.gts)."
+    },
+    {
+      "path": "section > div[1] > table[0] > thead[0] > tr[0] > th[0] > div[0] > input[0].attributes.name",
+      "variant": "selection-preselected",
+      "reason": "Carbon React names a table's controls after its own counter (`select-row-4`), Ember after the table's id (`select-row-ember148`). The names differ in that suffix only; every control of a table shares one, as in React (tested in data-table-test.gts)."
+    },
+    {
+      "path": "section > div[1] > table[0] > tbody[1] > tr[0] > td[0] > div[0] > input[0].attributes.checked",
+      "variant": "selection-preselected",
+      "reason": "Glimmer's bound `checked={{this.checked}}` sets the DOM `checked` IDL property, not a reflected HTML attribute, so `normalizeElement` (which only reads real attribute nodes) sees it as absent on the Ember side even though the control is genuinely checked. Same harness limitation as TableSelectRow's entry of the same name."
+    },
+    {
+      "path": "section > div[1] > table[0] > tbody[1] > tr[0] > td[0] > div[0] > input[0].attributes.name",
+      "variant": "selection-preselected",
+      "reason": "Carbon React names a table's controls after its own counter (`select-row-4`), Ember after the table's id (`select-row-ember148`). The names differ in that suffix only; every control of a table shares one, as in React (tested in data-table-test.gts)."
+    },
+    {
+      "path": "section > div[1] > table[0] > tbody[1] > tr[1] > td[0] > div[0] > input[0].attributes.name",
+      "variant": "selection-preselected",
+      "reason": "Carbon React names a table's controls after its own counter (`select-row-4`), Ember after the table's id (`select-row-ember148`). The names differ in that suffix only; every control of a table shares one, as in React (tested in data-table-test.gts)."
+    },
+    {
+      "path": "section > div[1] > table[0] > tbody[1] > tr[0] > td[0] > div[0] > input[0].attributes.value",
+      "variant": "radio",
+      "reason": "Carbon React's RadioButton defaults `value` to an empty string and so renders `value=\"\"`; the select-row radio is Ember's own markup, which leaves the attribute out. Same as TableSelectRow's entries of the same name."
+    },
+    {
+      "path": "section > div[1] > table[0] > tbody[1] > tr[0] > td[0] > div[0] > input[0].attributes.name",
+      "variant": "radio",
+      "reason": "Carbon React names a table's controls after its own counter (`select-row-4`), Ember after the table's id (`select-row-ember148`). The names differ in that suffix only; every control of a table shares one, as in React (tested in data-table-test.gts)."
+    },
+    {
+      "path": "section > div[1] > table[0] > tbody[1] > tr[1] > td[0] > div[0] > input[0].attributes.value",
+      "variant": "radio",
+      "reason": "Carbon React's RadioButton defaults `value` to an empty string and so renders `value=\"\"`; the select-row radio is Ember's own markup, which leaves the attribute out. Same as TableSelectRow's entries of the same name."
+    },
+    {
+      "path": "section > div[1] > table[0] > tbody[1] > tr[1] > td[0] > div[0] > input[0].attributes.name",
+      "variant": "radio",
+      "reason": "Carbon React names a table's controls after its own counter (`select-row-4`), Ember after the table's id (`select-row-ember148`). The names differ in that suffix only; every control of a table shares one, as in React (tested in data-table-test.gts)."
+    },
+    {
+      "path": "section > div[1] > table[0] > thead[0] > tr[0] > th[1] > div[0] > input[0].attributes.name",
+      "variant": "selection-and-expansion",
+      "reason": "Carbon React names a table's controls after its own counter (`select-row-4`), Ember after the table's id (`select-row-ember148`). The names differ in that suffix only; every control of a table shares one, as in React (tested in data-table-test.gts)."
+    },
+    {
+      "path": "section > div[1] > table[0] > tbody[1] > tr[0] > td[1] > div[0] > input[0].attributes.name",
+      "variant": "selection-and-expansion",
+      "reason": "Carbon React names a table's controls after its own counter (`select-row-4`), Ember after the table's id (`select-row-ember148`). The names differ in that suffix only; every control of a table shares one, as in React (tested in data-table-test.gts)."
+    },
+    {
+      "path": "section > div[1] > table[0] > tbody[1] > tr[2] > td[1] > div[0] > input[0].attributes.name",
+      "variant": "selection-and-expansion",
+      "reason": "Carbon React names a table's controls after its own counter (`select-row-4`), Ember after the table's id (`select-row-ember148`). The names differ in that suffix only; every control of a table shares one, as in React (tested in data-table-test.gts)."
+    },
+    {
+      "path": "section > section[1] > div[0] > div[1] > button[0] > svg[1].attributes.aria-label",
+      "variant": "batch-actions",
+      "reason": "Same as Button's `with-icon` entry: React's icon is labelled and `aria-hidden` at once; Ember's is only `aria-hidden`."
+    },
+    {
+      "path": "section > section[1] > div[0] > div[1] > button[0] > svg[1].attributes.role",
+      "variant": "batch-actions",
+      "reason": "Same as Button's `with-icon` entry: React's icon is labelled and `aria-hidden` at once; Ember's is only `aria-hidden`."
+    },
+    {
+      "path": "section > div[2] > table[0] > thead[0] > tr[0] > th[0] > div[0] > input[0].attributes.name",
+      "variant": "batch-actions",
+      "reason": "Carbon React names a table's controls after its own counter (`select-row-4`), Ember after the table's id (`select-row-ember148`). The names differ in that suffix only; every control of a table shares one, as in React (tested in data-table-test.gts)."
+    },
+    {
+      "path": "section > div[2] > table[0] > tbody[1] > tr[0] > td[0] > div[0] > input[0].attributes.checked",
+      "variant": "batch-actions",
+      "reason": "Glimmer's bound `checked={{this.checked}}` sets the DOM `checked` IDL property, not a reflected HTML attribute, so `normalizeElement` (which only reads real attribute nodes) sees it as absent on the Ember side even though the control is genuinely checked. Same harness limitation as TableSelectRow's entry of the same name."
+    },
+    {
+      "path": "section > div[2] > table[0] > tbody[1] > tr[0] > td[0] > div[0] > input[0].attributes.name",
+      "variant": "batch-actions",
+      "reason": "Carbon React names a table's controls after its own counter (`select-row-4`), Ember after the table's id (`select-row-ember148`). The names differ in that suffix only; every control of a table shares one, as in React (tested in data-table-test.gts)."
+    },
+    {
+      "path": "section > div[2] > table[0] > tbody[1] > tr[1] > td[0] > div[0] > input[0].attributes.name",
+      "variant": "batch-actions",
+      "reason": "Carbon React names a table's controls after its own counter (`select-row-4`), Ember after the table's id (`select-row-ember148`). The names differ in that suffix only; every control of a table shares one, as in React (tested in data-table-test.gts)."
+    }
+  ],
+  "FluidDatePicker": [
+    {
+      "path": "div > div[0] > div[0] > div[1] > span[0] > svg[1].attributes.role",
+      "variant": [
+        "simple",
+        "single",
+        "range",
+        "single-disabled",
+        "single-read-only",
+        "single-read-only-invalid",
+        "single-disabled-invalid"
+      ],
+      "reason": "The calendar icon: @carbon/icons-react's Calendar, given `role=\"img\"` with `aria-hidden=\"true\"` by Carbon React's DatePickerIcon. Ember's Icon sets `role=\"img\"` only with an `@ariaLabel`, which would drop `aria-hidden`; the icon is hidden from assistive technology either way."
+    },
+    {
+      "path": "div > div[0] > div[1] > div[1] > span[0] > svg[1].attributes.role",
+      "variant": "range",
+      "reason": "The calendar icon: @carbon/icons-react's Calendar, given `role=\"img\"` with `aria-hidden=\"true\"` by Carbon React's DatePickerIcon. Ember's Icon sets `role=\"img\"` only with an `@ariaLabel`, which would drop `aria-hidden`; the icon is hidden from assistive technology either way."
+    },
+    {
+      "path": "div > div[1]",
+      "variant": [
+        "single",
+        "range",
+        "single-invalid",
+        "single-warn",
+        "single-disabled",
+        "single-read-only",
+        "single-read-only-invalid",
+        "single-disabled-invalid",
+        "range-invalid",
+        "range-warn"
+      ],
+      "reason": "Ember's DatePicker appends flatpickr's calendar to the picker's own container by default (see its `@appendTo`), where Carbon React appends it to `document.body`. Applies to every variant with flatpickr (every `single` and `range`)."
+    }
+  ],
+  "FluidDatePickerInput": [
+    {
+      "path": "div > div[1] > span[0] > svg[1].attributes.role",
+      "variant": ["default", "disabled"],
+      "reason": "The calendar icon: @carbon/icons-react's Calendar, given `role=\"img\"` with `aria-hidden=\"true\"` by Carbon React's DatePickerIcon. Ember's Icon sets `role=\"img\"` only with an `@ariaLabel`, which would drop `aria-hidden`; the icon is hidden from assistive technology either way."
+    }
+  ],
+  "FluidDatePickerSkeleton": [
+    {
+      "path": "div > div[0] > svg[2].attributes.role",
+      "variant": ["default", "range"],
+      "reason": "The calendar icon: @carbon/icons-react's Calendar, given `role=\"img\"` with `aria-hidden=\"true\"` by Carbon React's DatePickerIcon. Ember's Icon sets `role=\"img\"` only with an `@ariaLabel`, which would drop `aria-hidden`; the icon is hidden from assistive technology either way."
+    },
+    {
+      "path": "div > div[1] > svg[2].attributes.role",
+      "variant": "range",
+      "reason": "The calendar icon: @carbon/icons-react's Calendar, given `role=\"img\"` with `aria-hidden=\"true\"` by Carbon React's DatePickerIcon. Ember's Icon sets `role=\"img\"` only with an `@ariaLabel`, which would drop `aria-hidden`; the icon is hidden from assistive technology either way."
+    }
+  ],
+  "Dialog": [
+    {
+      "path": "dialog > div[0] > div[0] > div[2] > span[0].classes[cds--popover--open]",
+      "reason": "In a browser an open dialog focuses its close button, which opens its tooltip. jsdom, where the fixture is rendered, focuses nothing."
+    },
+    {
+      "path": "dialog > div[0] > div[0] > div[2] > span[0] > span[1].attributes.aria-hidden",
+      "reason": "In a browser an open dialog focuses its close button, which opens its tooltip. jsdom, where the fixture is rendered, focuses nothing."
+    },
+    {
+      "path": "dialog > div[0] > div[0] > div[1] > span[0].classes[cds--popover--open]",
+      "reason": "In a browser an open dialog focuses its close button, which opens its tooltip. jsdom, where the fixture is rendered, focuses nothing.",
+      "variant": "title-only"
+    },
+    {
+      "path": "dialog > div[0] > div[0] > div[1] > span[0] > span[1].attributes.aria-hidden",
+      "reason": "In a browser an open dialog focuses its close button, which opens its tooltip. jsdom, where the fixture is rendered, focuses nothing.",
+      "variant": "title-only"
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "component": "InlineCheckbox",
-  "generatedAt": "2026-11-05T19:09:36.735Z",
-  "carbonReactVersion": "1.119.0",
+  "generatedAt": "2026-12-17T17:07:21.618Z",
+  "carbonReactVersion": "1.123.0",
   "reactVersion": "19.3.1",
   "variants": {
     "default": {

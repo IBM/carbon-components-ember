@@ -4,7 +4,6 @@ import {
   render,
   fillIn,
   click,
-  find,
   settled,
   triggerEvent,
   triggerKeyEvent,
@@ -26,20 +25,30 @@ module('Integration | Component | Search', (hooks) => {
   test('defaults to a type="search" input with a "Search" placeholder', async function (assert) {
     await render(<template><Search @labelText="Search" /></template>);
 
-    assert.dom('input.cds--search-input').hasAttribute('type', 'search');
-    assert.dom('input.cds--search-input').hasAttribute('placeholder', 'Search');
+    assert
+      .dom('input.cds--search-input')
+      .hasAttribute('type', 'search')
+      .hasAttribute('placeholder', 'Search')
+      .hasAttribute('autocomplete', 'off');
   });
 
-  test('respects the placeholder argument', async function (assert) {
+  test('takes placeholder, type and autocomplete attributes over its defaults', async function (assert) {
     await render(
       <template>
-        <Search @labelText="Search" @placeholder="Find something" />
+        <Search
+          @labelText="Search"
+          placeholder="Find something"
+          type="text"
+          autocomplete="on"
+        />
       </template>,
     );
 
     assert
       .dom('input.cds--search-input')
-      .hasAttribute('placeholder', 'Find something');
+      .hasAttribute('placeholder', 'Find something')
+      .hasAttribute('type', 'text')
+      .hasAttribute('autocomplete', 'on');
   });
 
   test('respects the value argument', async function (assert) {
@@ -77,21 +86,50 @@ module('Integration | Component | Search', (hooks) => {
     assert.dom('.cds--search').hasClass('cds--search--sm');
   });
 
-  test('calls onChange with the input event, as Carbon React does', async function (assert) {
-    let received: (Event & { target: HTMLInputElement }) | undefined;
-    const onChange = (event: Event & { target: HTMLInputElement }) => {
+  test("keeps Carbon's border, with the table toolbar's classes only when @expandable is set", async function (assert) {
+    const expandable = tracked<boolean | undefined>(undefined);
+    await render(
+      <template>
+        <Search @labelText="Search" @expandable={{expandable.value}} />
+      </template>,
+    );
+
+    assert
+      .dom('.cds--search')
+      .doesNotHaveClass('cds--toolbar-search-container-persistent')
+      .doesNotHaveClass('cds--toolbar-search-container-expandable');
+    assert
+      .dom('.cds--search-input')
+      .hasStyle({ borderBottomWidth: '1px', borderBottomStyle: 'solid' });
+
+    expandable.value = false;
+    await settled();
+    assert
+      .dom('.cds--search')
+      .hasClass('cds--toolbar-search-container-persistent');
+
+    expandable.value = true;
+    await settled();
+    assert
+      .dom('.cds--search')
+      .hasClass('cds--toolbar-search-container-expandable');
+  });
+
+  test('an input handler hears the input event', async function (assert) {
+    let received: Event | undefined;
+    const onInput = (event: Event) => {
       received = event;
     };
 
     await render(
       <template>
-        <Search @labelText="Search" @onChange={{onChange}} />
+        <Search @labelText="Search" {{on "input" onInput}} />
       </template>,
     );
     await fillIn('input.cds--search-input', 'carbon');
 
     assert.strictEqual(received?.type, 'input');
-    assert.strictEqual(received?.target.value, 'carbon');
+    assert.strictEqual((received?.target as HTMLInputElement).value, 'carbon');
   });
 
   test('a new @value replaces what was typed, even one it had before', async function (assert) {
@@ -161,10 +199,10 @@ module('Integration | Component | Search', (hooks) => {
     assert.true(cleared);
   });
 
-  test('clicking the clear button calls onChange with the empty value, then onClear, and keeps focus in the field', async function (assert) {
+  test('clicking the clear button fires an input event with the empty value, then calls onClear, and keeps focus in the field', async function (assert) {
     const calls: string[] = [];
-    const onChange = (event: Event & { target: HTMLInputElement }) => {
-      calls.push(`change:${event.target.value}`);
+    const onInput = (event: Event) => {
+      calls.push(`input:${(event.target as HTMLInputElement).value}`);
     };
     const onClear = () => {
       calls.push('clear');
@@ -175,15 +213,39 @@ module('Integration | Component | Search', (hooks) => {
         <Search
           @labelText="Search"
           @value="abc"
-          @onChange={{onChange}}
           @onClear={{onClear}}
+          {{on "input" onInput}}
         />
       </template>,
     );
     await click('.cds--search-close');
 
-    assert.deepEqual(calls, ['change:', 'clear']);
+    assert.deepEqual(calls, ['input:', 'clear']);
     assert.dom('input.cds--search-input').isFocused();
+  });
+
+  test('a controlled value follows an input handler, including the clear', async function (assert) {
+    const value = tracked('');
+    const onInput = (event: Event) => {
+      value.value = (event.target as HTMLInputElement).value;
+    };
+
+    await render(
+      <template>
+        <Search
+          @labelText="Search"
+          @value={{value.value}}
+          {{on "input" onInput}}
+        />
+      </template>,
+    );
+    await fillIn('input.cds--search-input', 'carbon');
+    assert.strictEqual(value.value, 'carbon');
+    assert.dom('input.cds--search-input').hasValue('carbon');
+
+    await click('.cds--search-close');
+    assert.strictEqual(value.value, '');
+    assert.dom('input.cds--search-input').hasValue('');
   });
 
   test('Escape clears the field, and goes no further', async function (assert) {
@@ -213,26 +275,6 @@ module('Integration | Component | Search', (hooks) => {
     assert.dom('input.cds--search-input').hasValue('');
     assert.true(cleared);
     assert.strictEqual(escapes, 0, 'the event stops at the field');
-  });
-
-  test('ignores change events, so a change after an input calls onChange once', async function (assert) {
-    let calls = 0;
-    const onChange = () => {
-      calls++;
-    };
-
-    await render(
-      <template>
-        <Search @labelText="Search" @onChange={{onChange}} />
-      </template>,
-    );
-
-    const input = find('input.cds--search-input') as HTMLInputElement;
-    input.value = 'carbon';
-    await triggerEvent(input, 'input');
-    await triggerEvent(input, 'change');
-
-    assert.strictEqual(calls, 1);
   });
 
   test('uses the closeButtonLabelText argument for the clear button', async function (assert) {
@@ -332,5 +374,18 @@ module('Integration | Component | Search', (hooks) => {
       .hasAttribute('name', 'q');
     await click('input.cds--search-input');
     assert.strictEqual(clicks, 1);
+  });
+
+  test('passes placeholder and disabled attributes to the input', async function (assert) {
+    await render(
+      <template>
+        <Search @labelText="Search" placeholder="Find a domain" disabled />
+      </template>,
+    );
+
+    assert
+      .dom('input.cds--search-input')
+      .hasAttribute('placeholder', 'Find a domain')
+      .isDisabled();
   });
 });

@@ -399,6 +399,27 @@ module('Integration | Component | FilterableMultiSelect', function (hooks) {
     ];
     const [editor, owner] = roles as [Item, Item];
 
+    test('enable-v12-release separates it from the other items', async function (assert) {
+      this.owner
+        .lookup('service:carbon.feature-flags')
+        .enable('enable-v12-release');
+      await render(
+        <template>
+          <FilterableMultiSelect
+            @items={{roles}}
+            @itemToString={{itemToString}}
+          />
+        </template>,
+      );
+
+      await click(INPUT);
+      assert.deepEqual(listed(), ['All roles', 'Editor', 'Owner', 'Reader']);
+      assert
+        .dom(`${OPTION}[aria-label="All roles"] + .cds--list-box__menu-divider`)
+        .exists()
+        .hasAttribute('aria-hidden', 'true');
+    });
+
     test('stays first, and checks or clears every enabled item listed', async function (assert) {
       const onChange = spy<FilterableMultiSelectChange<Item>>();
       await render(
@@ -525,6 +546,7 @@ module('Integration | Component | FilterableMultiSelect', function (hooks) {
     await render(
       <template>
         <FilterableMultiSelect
+          @titleText="Fruit"
           @items={{items}}
           @itemToString={{itemToString}}
           @initialSelectedItems={{array apple}}
@@ -533,6 +555,7 @@ module('Integration | Component | FilterableMultiSelect', function (hooks) {
         />
       </template>,
     );
+    assert.dom('.cds--label').hasClass('cds--label--readonly');
 
     await click(INPUT);
     await triggerKeyEvent(INPUT, 'keydown', 'ArrowDown');
@@ -546,6 +569,29 @@ module('Integration | Component | FilterableMultiSelect', function (hooks) {
     assert.dom('.cds--multi-select').hasClass('cds--multi-select--readonly');
     assert.dom('.cds--tag__close-icon').isDisabled();
     assert.deepEqual(onChange.calls, []);
+  });
+
+  test('disabled wins over read-only, as in Carbon React', async function (assert) {
+    await render(
+      <template>
+        <FilterableMultiSelect
+          @titleText="Fruit"
+          @items={{items}}
+          @itemToString={{itemToString}}
+          @disabled={{true}}
+          @readOnly={{true}}
+        />
+      </template>,
+    );
+
+    assert.dom(INPUT).isDisabled().doesNotHaveAttribute('readonly');
+    assert
+      .dom('.cds--multi-select')
+      .doesNotHaveClass('cds--multi-select--readonly');
+    assert
+      .dom('.cds--label')
+      .hasClass('cds--label--disabled')
+      .doesNotHaveClass('cds--label--readonly');
   });
 
   test('a disabled field is disabled throughout', async function (assert) {
@@ -628,10 +674,13 @@ module('Integration | Component | FilterableMultiSelect', function (hooks) {
     assert.dom('label.cds--label').hasClass('cds--visually-hidden');
 
     await click(INPUT);
+    const menu = find('.cds--list-box__menu') as HTMLElement;
+    assert.strictEqual(menu.style.position, 'fixed');
     assert.strictEqual(
-      (find('.cds--list-box__menu') as HTMLElement).style.position,
-      'fixed',
+      menu.style.width,
+      `${find('.cds--multi-select')!.clientWidth}px`,
     );
+    assert.ok(parseFloat(menu.style.maxHeight) > 0, 'caps its height');
   });
 
   test('Enter confirming an IME composition checks nothing', async function (assert) {
@@ -677,5 +726,28 @@ module('Integration | Component | FilterableMultiSelect', function (hooks) {
     assert
       .dom(`${OPTION} .cds--checkbox-label-text strong`)
       .exists({ count: 4 });
+  });
+  test('@translateWithId labels the trigger and the clear buttons', async function (assert) {
+    const translate = (id: string) => `t:${id}`;
+    await render(
+      <template>
+        <FilterableMultiSelect
+          @items={{items}}
+          @itemToString={{itemToString}}
+          @initialSelectedItems={{array cherry}}
+          @translateWithId={{translate}}
+        />
+      </template>,
+    );
+    await fillIn(INPUT, 'ch');
+    assert
+      .dom('.cds--tag__close-icon')
+      .hasAttribute('aria-label', 't:clear.selection');
+    assert
+      .dom('.cds--list-box__selection')
+      .hasAttribute('aria-label', 't:clear.selection');
+    assert
+      .dom('button.cds--list-box__menu-icon')
+      .hasAttribute('aria-label', 't:close.menu');
   });
 });

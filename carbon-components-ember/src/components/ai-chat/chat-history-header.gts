@@ -40,7 +40,7 @@ export default class ChatHistoryHeader extends Component<ChatHistoryHeaderSignat
           @hasIconOnly={{true}}
           @iconDescription={{or @closeButtonLabel "Close chat history"}}
           @tooltipPosition="bottom"
-          @size="sm"
+          @size="md"
           class="cds-aichat-history-header__close-button"
           {{on "click" this.handleClose}}
         >

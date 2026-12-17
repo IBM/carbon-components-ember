@@ -162,7 +162,10 @@ module('Integration | Component | SidePanel', function (hooks) {
         </template>,
       );
 
-      assert.dom('.cds--side-panel__close-button').exists();
+      assert
+        .dom('.cds--side-panel__close-button')
+        .doesNotHaveClass('cds--btn--sm', 'no size, as in Carbon React')
+        .doesNotHaveClass('cds--btn--md');
       assert.dom(PANEL).includesText('Dismiss');
 
       await render(
@@ -700,6 +703,32 @@ module('Integration | Component | SidePanel', function (hooks) {
       assert.strictEqual(cancel.calls.length, 0);
     });
 
+    test("an action takes its button's attributes", async function (assert) {
+      const actions = [
+        { label: 'Cancel', kind: 'secondary' as const },
+        {
+          label: 'Save',
+          attributes: {
+            id: 'save',
+            type: 'submit',
+            'aria-describedby': 'hint',
+            class: 'extra',
+          },
+        },
+      ];
+      await render(
+        <template><SidePanel @open={{true}} @actions={{actions}} /></template>,
+      );
+
+      assert
+        .dom('#save')
+        .hasClass('cds--action-set__action-button')
+        .hasClass('extra')
+        .hasAttribute('type', 'submit')
+        .hasAttribute('aria-describedby', 'hint')
+        .hasText('Save');
+    });
+
     test('three actions stack, primary first', async function (assert) {
       const actions = [
         { label: 'Ghost', kind: 'ghost' as const },
@@ -743,7 +772,16 @@ module('Integration | Component | SidePanel', function (hooks) {
       const copy = spy();
       const buttons = [
         { label: 'Copy', leading: true, renderIcon: Close, onClick: copy.call },
-        { label: 'Settings', hasIconOnly: true, renderIcon: Close },
+        {
+          label: 'Settings',
+          hasIconOnly: true,
+          renderIcon: Close,
+          attributes: {
+            id: 'settings',
+            'aria-haspopup': 'dialog',
+            class: 'extra',
+          },
+        },
       ];
       await render(
         <template>
@@ -763,6 +801,38 @@ module('Integration | Component | SidePanel', function (hooks) {
         .hasText('Copy');
       await click('.cds--side-panel__action-toolbar-leading-button');
       assert.strictEqual(copy.calls.length, 1);
+      assert
+        .dom('button#settings')
+        .hasClass('cds--side-panel__action-toolbar-button')
+        .hasClass('extra')
+        .hasAttribute('aria-haspopup', 'dialog');
+    });
+
+    test('enable-v12-release makes the header buttons medium, as Carbon React does', async function (assert) {
+      const flags = this.owner.lookup('service:carbon.feature-flags');
+      const buttons = [{ label: 'Copy', renderIcon: Close }];
+      await render(
+        <template>
+          <SidePanel
+            @open={{true}}
+            @title="Title"
+            @currentStep={{1}}
+            @actionToolbarButtons={{buttons}}
+          />
+        </template>,
+      );
+      const back = '.cds--side-panel__navigation-back-button';
+      assert
+        .dom('.cds--side-panel__action-toolbar-button')
+        .hasClass('cds--btn--sm');
+      assert.dom(back).hasClass('cds--btn--sm');
+
+      flags.enable('enable-v12-release');
+      await rerender();
+      assert
+        .dom('.cds--side-panel__action-toolbar-button')
+        .hasClass('cds--btn--md');
+      assert.dom(back).hasClass('cds--btn--md');
     });
   });
 

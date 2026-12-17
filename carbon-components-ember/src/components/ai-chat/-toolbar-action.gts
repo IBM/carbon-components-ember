@@ -6,10 +6,15 @@
  */
 
 import Component from '@glimmer/component';
+import { tracked } from '@glimmer/tracking';
+import { rawTimeout, task } from 'ember-concurrency';
+import Copy from '../icons/copy.ts';
 import Button from '../button.gts';
-import type { ButtonSignature } from '../button.gts';
+import CopyTrigger from '../-private/copy-trigger.gts';
 import Tooltip from '../tooltip.gts';
 import RouterLink from '../-private/router-link.gts';
+
+import type { ButtonSignature } from '../button.gts';
 import type { TooltipSignature } from '../tooltip.gts';
 import type { ToolbarAction } from './toolbar.gts';
 
@@ -23,13 +28,46 @@ export interface ToolbarActionButtonSignature {
 /**
  * A single toolbar action rendered as an icon-only ghost button (or, when
  * `href` or `route` is set, a matching-styled link), with a tooltip showing
- * its label.
+ * its label. An action with `feedback` is a copy button instead, as upstream
+ * renders one, and ignores `href` and `route`: its tooltip stays open to show
+ * the feedback, which a live region announces.
  * Shared between `Toolbar`'s visible row and its offscreen measurement row -
  * see `toolbar.gts`.
  */
 export default class ToolbarActionButton extends Component<ToolbarActionButtonSignature> {
+  @tracked showingFeedback = false;
+
+  get icon() {
+    const { icon, feedback } = this.args.action;
+    return icon ?? (feedback === undefined ? undefined : Copy);
+  }
+
+  // As upstream, an action with feedback is a copy button: it ignores href.
+  get isLink() {
+    const { href, route, externalRoute, feedback } = this.args.action;
+    return feedback === undefined && Boolean(href || route || externalRoute);
+  }
+
+  get hasFeedback() {
+    return this.args.action.feedback !== undefined;
+  }
+
+  get label() {
+    const { text, feedback } = this.args.action;
+    return this.showingFeedback && feedback !== undefined ? feedback : text;
+  }
+
+  hideFeedback = task({ restartable: true }, async () => {
+    await rawTimeout(this.args.action.feedbackTimeout ?? 2000);
+    this.showingFeedback = false;
+  });
+
   handleClick = () => {
     this.args.action.onClick?.();
+    if (this.args.action.feedback !== undefined) {
+      this.showingFeedback = true;
+      void this.hideFeedback.perform();
+    }
   };
 
   // As upstream's, a link action calls its onClick too.
@@ -43,8 +81,13 @@ export default class ToolbarActionButton extends Component<ToolbarActionButtonSi
   };
 
   <template>
-    {{#if (or @action.href @action.route @action.externalRoute)~}}
-      <Tooltip @label={{@action.text}} @align="bottom" ...attributes>
+    {{#if this.isLink~}}
+      <Tooltip
+        @label={{@action.text}}
+        @align="bottom"
+        ...attributes
+        as |trigger|
+      >
         {{! Disabled, it's a link to nowhere. }}
         <RouterLink
           @href={{unless @action.disabled @action.href}}
@@ -62,23 +105,45 @@ export default class ToolbarActionButton extends Component<ToolbarActionButtonSi
           aria-disabled={{if @action.disabled "true"}}
           data-testid={{@action.testId}}
           {{on "click" this.handleLinkClick}}
+          {{trigger}}
         >
-          <@action.icon @size={{16}} />
+          {{#if this.icon}}<this.icon @size={{16}} />{{/if}}
         </RouterLink>
       </Tooltip>
+    {{~else if this.hasFeedback~}}
+      {{! As upstream's cds-copy-button: the tooltip stays open to show the feedback. }}
+      <CopyTrigger
+        @align="bottom"
+        @kind="ghost"
+        @size={{or @action.size "md"}}
+        @disabled={{@action.disabled}}
+        @label={{this.label}}
+        @leaveDelayMs={{if
+          this.showingFeedback
+          (or @action.feedbackTimeout 2000)
+          100
+        }}
+        @announce={{if this.showingFeedback @action.feedback ""}}
+        data-testid={{@action.testId}}
+        ...attributes
+        {{on "click" this.handleClick}}
+      >
+        {{#if this.icon}}<this.icon @size={{16}} />{{/if}}
+      </CopyTrigger>
     {{~else~}}
       <Button
         @kind="ghost"
         @hasIconOnly={{true}}
-        @iconDescription={{@action.text}}
+        @iconDescription={{this.label}}
         @tooltipPosition="bottom"
         @size={{or @action.size "md"}}
+        @isSelected={{@action.isSelected}}
         @disabled={{@action.disabled}}
         data-testid={{@action.testId}}
         ...attributes
         {{on "click" this.handleClick}}
       >
-        <@action.icon @size={{16}} />
+        {{#if this.icon}}<this.icon @size={{16}} />{{/if}}
       </Button>
     {{~/if}}
   </template>

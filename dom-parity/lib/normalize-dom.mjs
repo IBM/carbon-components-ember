@@ -40,6 +40,7 @@ const ID_REF_ATTRIBUTES = new Set([
   'aria-details',
   'aria-errormessage',
   'for',
+  'headers',
   'list',
 ]);
 
@@ -51,6 +52,23 @@ function isText(node) {
   return node && node.nodeType === 3;
 }
 
+// jsdom serializes some declarations differently from browsers: it writes
+// `-webkit-line-clamp: 2` as `line-clamp: 2 -webkit-legacy`, and drops a
+// translate's zero `y`. Write both as Chrome does.
+function normalizeDeclaration(prop, value) {
+  const legacyClamp = /^(\S+) -webkit-legacy$/.exec(value);
+  if (prop === 'line-clamp' && legacyClamp) {
+    return ['-webkit-line-clamp', legacyClamp[1]];
+  }
+  if (prop === 'transform') {
+    return [
+      prop,
+      value.replace(/\btranslate\(([^,()]+)\)/g, 'translate($1, 0px)'),
+    ];
+  }
+  return [prop, value];
+}
+
 function parseStyle(styleValue) {
   const style = {};
   if (!styleValue) return style;
@@ -60,7 +78,8 @@ function parseStyle(styleValue) {
     const prop = decl.slice(0, idx).trim().toLowerCase();
     const value = decl.slice(idx + 1).trim();
     if (!prop || !value) continue;
-    style[prop] = value;
+    const [name, normalized] = normalizeDeclaration(prop, value);
+    style[name] = normalized;
   }
   return style;
 }
@@ -261,4 +280,46 @@ function textBeside(node, sibling) {
     text = sibling === 'previousSibling' ? next.data + text : text + next.data;
   }
   return text;
+}
+
+const TOOLTIP_ATTRIBUTES = ['id', 'role', 'aria-hidden'];
+
+/**
+ * Our Tooltip puts its `id`, `role` and `aria-hidden` on the
+ * `.cds--tooltip-content` span, where Carbon React puts them on the
+ * `.cds--popover` span around it. Carbon hides the content span while the
+ * tooltip is closed, and testing-library leaves hidden content out of a name
+ * unless it's referenced itself, so React's markup leaves an icon-only button
+ * unnamed in tests. Moves them up, so the rest of the tooltip is compared.
+ */
+export function liftTooltipAttributes(node) {
+  if (node?.type !== 'element') return node;
+  const children = node.children.map(liftTooltipAttributes);
+  const content = children.find(
+    (child) =>
+      child.type === 'element' &&
+      child.classes.includes('cds--tooltip-content'),
+  );
+  if (!node.classes.includes('cds--popover') || !content) {
+    return { ...node, children };
+  }
+  // One the popover has too stays on both, so the difference shows.
+  const names = TOOLTIP_ATTRIBUTES.filter(
+    (name) => name in content.attributes && !(name in node.attributes),
+  );
+  const lifted = Object.fromEntries(
+    names.map((name) => [name, content.attributes[name]]),
+  );
+  const rest = Object.fromEntries(
+    Object.entries(content.attributes).filter(
+      ([name]) => !names.includes(name),
+    ),
+  );
+  return {
+    ...node,
+    attributes: { ...node.attributes, ...lifted },
+    children: children.map((child) =>
+      child === content ? { ...content, attributes: rest } : child,
+    ),
+  };
 }

@@ -1,0 +1,14 @@
+/* Content tall enough to scroll, as Carbon React's stories give it. */
+.page-header-story__tall-panel {
+  block-size: 200vh;
+}
+
+.page-header-story__wrapper {
+  margin-block-start: 3rem;
+}
+
+.page-header-story__hero {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}

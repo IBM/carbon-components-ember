@@ -46,6 +46,16 @@ globalThis.addEventListener = dom.window.addEventListener.bind(dom.window);
 globalThis.removeEventListener = dom.window.removeEventListener.bind(
   dom.window,
 );
+// jsdom's <dialog> has no show(), showModal() or close(), which Dialog calls
+// to open and close it: they set and clear the `open` attribute, as a browser
+// does.
+const dialogPrototype = dom.window.HTMLDialogElement.prototype;
+dialogPrototype.show = dialogPrototype.showModal = function () {
+  this.setAttribute('open', '');
+};
+dialogPrototype.close = function () {
+  this.removeAttribute('open');
+};
 globalThis.requestAnimationFrame = (callback) => setTimeout(callback, 0);
 globalThis.cancelAnimationFrame = (handle) => clearTimeout(handle);
 globalThis.getComputedStyle = dom.window.getComputedStyle.bind(dom.window);
@@ -115,6 +125,19 @@ const reactVersion = JSON.parse(
   readFileSync(join(__dirname, 'node_modules/react/package.json'), 'utf8'),
 ).version;
 
+// Carbon v12 moves some Carbon for IBM Products components into Carbon React
+// with the same markup, Carbon's prefix and its `data-component-name` in place
+// of IBM Products' devtools id.
+const asCarbonReact = (node) =>
+  JSON.parse(
+    JSON.stringify(node)
+      .replaceAll(
+        /"data-carbon-devtools-id":"c4p--([^"]+)"/g,
+        '"data-component-name":"$1"',
+      )
+      .replaceAll('c4p--', 'cds--'),
+  );
+
 for (const component of COMPONENTS) {
   const variants = {};
 
@@ -151,9 +174,13 @@ for (const component of COMPONENTS) {
 
     const scope = variant.idScope ? variant.idScope(container) : root;
 
+    const normalized = normalizeElement(root, scope);
     variants[variant.name] = {
       props: variant.props,
-      dom: normalizeElement(root, scope),
+      ...(variant.flags && { flags: variant.flags }),
+      dom: component.movesToCarbonReact
+        ? asCarbonReact(normalized)
+        : normalized,
     };
 
     act(() => {

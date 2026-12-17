@@ -8,20 +8,25 @@ import PasswordInput from './password-input.gts';
 import type { PasswordInputSignature } from './password-input.gts';
 import '#storybook/styles/password-input.css';
 
-type Args = PasswordInputSignature['Args'];
+type Args = PasswordInputSignature['Args'] & {
+  /** Story-only: the `<input>`'s `placeholder` attribute. */
+  placeholder?: string;
+  /** Story-only: called on each `input`, through `{{on "input"}}`. */
+  onInput: (event: Event) => void;
+};
 
 // Carbon React parity: Components/PasswordInput only has a `Default`
 // story, mirrored here. Gaps: no `decorator`/`slug` or
 // `onTogglePasswordVisibility` that can cancel the toggle.
 
-const meta = preview.meta({
+const meta = preview.type<{ args: Args }>().meta({
   title: 'Components/PasswordInput',
   component: PasswordInput,
   parameters: {
     docs: {
       description: {
         component:
-          'PasswordInput allows the user to enter a single line of text that is masked by default, with a toggle button to reveal or hide the value.\n\nPass `@defaultValue` for an uncontrolled field, or `@value` with `@onChange` to control it. `@type="text"` starts with the value shown.',
+          'PasswordInput allows the user to enter a single line of text that is masked by default, with a toggle button to reveal or hide the value.\n\nPass `@defaultValue` for an uncontrolled field, or `@value` and update it from `{{on "input"}}` to control it. `@type="text"` starts with the value shown.',
       },
     },
   },
@@ -44,7 +49,7 @@ const meta = preview.meta({
     hidePasswordLabel: 'Hide password',
     showPasswordLabel: 'Show password',
     size: 'md',
-    onChange: fn(),
+    onInput: fn(),
     onTogglePasswordVisibility: fn(),
   },
   decorators: [
@@ -55,6 +60,33 @@ const meta = preview.meta({
       </div>
     </template>,
   ],
+  render: (args: Args) => <template>
+    <PasswordInput
+      @id={{args.id}}
+      @labelText={{args.labelText}}
+      @hideLabel={{args.hideLabel}}
+      @helperText={{args.helperText}}
+      @value={{args.value}}
+      @defaultValue={{args.defaultValue}}
+      @type={{args.type}}
+      @size={{args.size}}
+      @disabled={{args.disabled}}
+      @readOnly={{args.readOnly}}
+      @invalid={{args.invalid}}
+      @invalidText={{args.invalidText}}
+      @warn={{args.warn}}
+      @warnText={{args.warnText}}
+      @inline={{args.inline}}
+      @light={{args.light}}
+      @hidePasswordLabel={{args.hidePasswordLabel}}
+      @showPasswordLabel={{args.showPasswordLabel}}
+      @tooltipPosition={{args.tooltipPosition}}
+      @tooltipAlignment={{args.tooltipAlignment}}
+      @onTogglePasswordVisibility={{args.onTogglePasswordVisibility}}
+      placeholder={{args.placeholder}}
+      {{on "input" args.onInput}}
+    />
+  </template>,
 });
 
 export const Default = meta.story();
@@ -66,7 +98,7 @@ Default.test(
     await expect(input).toHaveAttribute('type', 'password');
 
     await userEvent.type(input, 'hunter22');
-    await expect(args.onChange).toHaveBeenLastCalledWith(
+    await expect(args.onInput).toHaveBeenLastCalledWith(
       expect.objectContaining({ target: input }),
     );
 
@@ -92,22 +124,22 @@ export const Controlled = meta.story({
     docs: {
       description: {
         story:
-          'With `@value`, the field shows exactly that value; the story keeps it in tracked state and updates it from `@onChange`.',
+          'With `@value`, the field shows exactly that value; the story keeps it in tracked state and updates it from `{{on "input"}}`.',
       },
     },
   },
   render: (args: Args) => {
     const state = trackedObject({ value: args.value });
-    const onChange = (event: Event & { target: HTMLInputElement }) => {
-      state.value = event.target.value;
-      args.onChange?.(event);
+    const onInput = (event: Event) => {
+      state.value = (event.target as HTMLInputElement).value;
+      args.onInput(event);
     };
 
     return <template>
       <PasswordInput
         @labelText={{args.labelText}}
         @value={{state.value}}
-        @onChange={{onChange}}
+        {{on "input" onInput}}
       />
       <p>value: {{state.value}}</p>
     </template>;

@@ -14,7 +14,10 @@ import '#storybook/styles/select.css';
 
 // Carbon React parity gaps (Components/Select): none.
 
-type StoryArgs = SelectSignature['Args'];
+type StoryArgs = SelectSignature['Args'] & {
+  /** Story-only: called on each `change`, through `{{on "change"}}`. */
+  onChange: (event: Event) => void;
+};
 
 const meta = preview.type<{ args: StoryArgs }>().meta({
   title: 'Components/Select',
@@ -24,7 +27,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
     docs: {
       description: {
         component:
-          "`Select` is a native `<select>` styled as a Carbon field. Its options are the `SelectItem` it yields (`as |SelectItem|`), optionally grouped in `SelectItemGroup`s; the yielded one keeps `@value` selected as the options change. Attributes on the component, such as `name` or `required`, go to the `<select>`; `@className` styles the field's wrapper.\n\nCarbon recommends an empty option, selected by default: make the first `SelectItem` one with an empty `@value`. Without one, the first option is selected, or the one whose value is `@defaultValue`. Pass `@value` instead to control the selection: the select shows it, and goes back to it after a change that `@onChange` doesn't pass back.",
+          "`Select` is a native `<select>` styled as a Carbon field. Its options are the `SelectItem` it yields (`as |SelectItem|`), optionally grouped in `SelectItemGroup`s; the yielded one keeps `@value` selected as the options change. Attributes on the component, such as `name` or `required`, go to the `<select>`; `@className` styles the field's wrapper.\n\nCarbon recommends an empty option, selected by default: make the first `SelectItem` one with an empty `@value`. Without one, the first option is selected, or the one whose value is `@defaultValue`. Pass `@value` instead to control the selection: the select shows it, and goes back to it after a change that isn't passed back to `@value`.",
       },
     },
     controls: {
@@ -81,7 +84,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
       @warnText={{args.warnText}}
       @readOnly={{args.readOnly}}
       @size={{args.size}}
-      @onChange={{args.onChange}}
+      {{on "change" args.onChange}}
       as |SelectItem|
     >
       <SelectItem @value="" @text="Choose a region" />
@@ -165,7 +168,7 @@ export const WithAILabel = meta.story({
       @warnText={{args.warnText}}
       @readOnly={{args.readOnly}}
       @size={{args.size}}
-      @onChange={{args.onChange}}
+      {{on "change" args.onChange}}
     >
       <:default as |SelectItem|>
         <SelectItem @value="" @text="Choose a region" />

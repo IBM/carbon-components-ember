@@ -1,0 +1,30 @@
+.fluid-time-picker-story__pickers {
+  display: grid;
+  gap: var(--cds-spacing-09);
+  width: 350px;
+}
+
+.fluid-time-picker-story__skeletons {
+  display: grid;
+  gap: var(--cds-spacing-09);
+  width: 300px;
+}
+
+.fluid-time-picker-story__picker {
+  position: relative;
+}
+
+/* Over the label's end, as in Carbon React's story. */
+.fluid-time-picker-story__toggletip {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: 0.8125rem;
+}
+
+.fluid-time-picker-story__toggletip--three-inputs {
+  inset-inline-start: calc(8.5rem + var(--cds-spacing-03));
+}
+
+.fluid-time-picker-story__toggletip--two-inputs {
+  inset-inline-start: calc(14rem + var(--cds-spacing-03));
+}

@@ -17,7 +17,7 @@ import '#storybook/styles/layout.css';
 const Demo: TOC<{ Element: null }> = <template>
   <Stack @gap={{6}}>
     <Stack @orientation="horizontal">
-      <TextInput @labelText="<TextInput />" @placeholder="Placeholder" />
+      <TextInput @labelText="<TextInput />" placeholder="Placeholder" />
       <div class="layout-story__align-end">
         <Button>&lt;Button /&gt;</Button>
       </div>
@@ -27,7 +27,7 @@ const Demo: TOC<{ Element: null }> = <template>
       <TextInput
         @labelText='<TextInput size="sm" />'
         @size="sm"
-        @placeholder="Placeholder"
+        placeholder="Placeholder"
       />
       <div class="layout-story__align-end">
         <Button @size="sm">&lt;Button size="sm" /&gt;</Button>
@@ -109,7 +109,7 @@ export const SmallCondensed = meta.story({
   },
   render: (args) => <template>
     <Layout @size={{args.size}} @density={{args.density}}>
-      <TextInput @labelText="Label" @placeholder="Placeholder" />
+      <TextInput @labelText="Label" placeholder="Placeholder" />
     </Layout>
   </template>,
 });
@@ -126,7 +126,7 @@ export const WithLayoutConstraint = meta.story({
   },
   render: () => <template>
     <LayoutConstraint @size={{hash default="sm" min="sm" max="lg"}}>
-      <TextInput @labelText="Label" @placeholder="Placeholder" />
+      <TextInput @labelText="Label" placeholder="Placeholder" />
     </LayoutConstraint>
   </template>,
 });

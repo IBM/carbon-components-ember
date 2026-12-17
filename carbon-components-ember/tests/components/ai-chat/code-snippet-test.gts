@@ -1,7 +1,15 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { render, click, waitUntil, find, settled } from '@ember/test-helpers';
+import {
+  render,
+  click,
+  waitUntil,
+  find,
+  findAll,
+  settled,
+} from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
+import { hasPendingWaiters } from '@ember/test-waiters';
 import Component from '@glimmer/component';
 import CodeSnippet from '#src/components/ai-chat/code-snippet.gts';
 import { resetCodeMirrorRuntimeForTests } from '#src/components/ai-chat/-code-snippet/codemirror-loader.ts';
@@ -225,8 +233,10 @@ module('Integration | Component | ai-chat/CodeSnippet', (hooks) => {
       .dom('.cds-aichat-snippet__language')
       .doesNotExist('no @language was given, so nothing is locked in yet');
 
-    await rendered;
+    // The delay holds a test waiter, so a story's screenshot waits for it.
+    await waitUntil(() => !hasPendingWaiters(), { timeout: 5000 });
     assert.dom('.cds-aichat-snippet__language').hasText('Python');
+    await rendered;
   });
 
   test('@maxCollapsedNumberOfRows shows a "Show more" button once content exceeds it, and toggling it expands/collapses the container', async function (assert) {
@@ -321,6 +331,38 @@ module('Integration | Component | ai-chat/CodeSnippet', (hooks) => {
     await waitUntil(() => find('.cm-content') && !find('.cm-foldGutter'));
     assert.dom('.cm-foldGutter').doesNotExist();
     assert.dom('.cm-content').hasText('const x = 1;');
+  });
+
+  test('two snippets load the same language together', async function (assert) {
+    const warnings: unknown[] = [];
+    const { warn } = console;
+    console.warn = (...args: unknown[]) => warnings.push(args);
+    try {
+      await render(
+        <template>
+          <CodeSnippet
+            @code="fn main() {}"
+            @language="rust"
+            @highlight={{true}}
+          />
+          <CodeSnippet
+            @code="fn main() {}"
+            @language="rust"
+            @highlight={{true}}
+          />
+        </template>,
+      );
+      await waitUntil(() => findAll('.cm-content').length === 2, {
+        timeout: 5000,
+      });
+    } finally {
+      console.warn = warn;
+    }
+
+    assert.deepEqual(warnings, []);
+    for (const content of findAll('.cm-content')) {
+      assert.dom('.cm-line span', content).exists('it is highlighted');
+    }
   });
 
   test('changing @language re-resolves the language', async function (assert) {

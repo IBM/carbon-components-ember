@@ -6,7 +6,6 @@
  */
 
 import Component from '@glimmer/component';
-import type Owner from '@ember/owner';
 import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
 import { concat } from '@ember/helper';
@@ -16,12 +15,23 @@ import WarningFilled from './icons/warning-filled.ts';
 import WarningAltFilled from './icons/warning-alt-filled.ts';
 import AILabel from './ai-label.gts';
 import { FieldMessage, fieldState } from './-private/field.gts';
+import { translator } from '../utils/translator.ts';
+
+import type Owner from '@ember/owner';
 import type { WithBoundArgs } from '@glint/template';
 import type {
   FieldValidationArgs,
   FieldHelperArgs,
   FieldLabelArgs,
 } from './-private/field.gts';
+
+/** The messages of a NumberInput, as Carbon React's. */
+export type NumberInputTranslationId = 'increment.number' | 'decrement.number';
+
+const defaultTranslations: Record<NumberInputTranslationId, string> = {
+  'increment.number': 'Increment number',
+  'decrement.number': 'Decrement number',
+};
 
 export interface NumberInputSignature {
   Args: FieldValidationArgs &
@@ -45,7 +55,16 @@ export interface NumberInputSignature {
       hideSteppers?: boolean;
       size?: 'xs' | 'sm' | 'md' | 'lg';
       light?: boolean;
+      /**
+       * The steppers' label, used only when their translation is empty, as in
+       * Carbon React.
+       */
       iconDescription?: string;
+      /**
+       * Returns the text for each message: the steppers' labels, or `undefined`
+       * for the app's translation (`carbon.i18n`), else Carbon's English.
+       */
+      translateWithId?: (id: NumberInputTranslationId) => string | undefined;
       /**
        * Called on each change, as Carbon React's `onChange`: with the `input`
        * event when typing, or the stepper's `click` event, and the new value
@@ -57,6 +76,11 @@ export interface NumberInputSignature {
       ) => void;
       onClick?: (event: MouseEvent) => void;
       onBlur?: (event: FocusEvent) => void;
+      /**
+       * @internal Set by FluidNumberInput, as Carbon React's `FormContext`:
+       * the fluid style, with a divider above the invalid or warning text.
+       */
+      isFluid?: boolean;
     };
   Element: HTMLInputElement;
   Blocks: {
@@ -79,6 +103,7 @@ function clamp(value: number, min: number, max: number): number {
 
 export default class NumberInput extends Component<NumberInputSignature> {
   @tracked internalValue: number | '';
+  @tracked isFocused = false;
 
   guid = guidFor(this);
 
@@ -138,12 +163,19 @@ export default class NumberInput extends Component<NumberInputSignature> {
     return this.field.warn;
   }
 
+  t = translator(
+    this,
+    'number-input',
+    () => this.args.translateWithId,
+    defaultTranslations,
+  );
+
   get incrementLabel() {
-    return this.args.iconDescription ?? 'Increment number';
+    return this.t('increment.number') || this.args.iconDescription;
   }
 
   get decrementLabel() {
-    return this.args.iconDescription ?? 'Decrement number';
+    return this.t('decrement.number') || this.args.iconDescription;
   }
 
   setValue(newValue: number | '', event: Event, direction: 'up' | 'down') {
@@ -178,7 +210,7 @@ export default class NumberInput extends Component<NumberInputSignature> {
     const current = value === '' ? NaN : value;
 
     let rawValue: number;
-    if (Number.isNaN(current) || !current) {
+    if (Number.isNaN(current)) {
       if (stepStartValue) {
         rawValue = stepStartValue;
       } else if (
@@ -218,15 +250,37 @@ export default class NumberInput extends Component<NumberInputSignature> {
     this.args.onClick?.(event);
   };
 
+  // As Carbon React's: the steppers don't count as focusing the field.
+  handleFocus = (event: FocusEvent) => {
+    this.isFocused =
+      event.type === 'focusin' &&
+      (event.target as HTMLElement).tagName !== 'BUTTON';
+  };
+
+  get fluidClasses() {
+    if (!this.args.isFluid) return undefined;
+    return [
+      this.isInvalid && 'cds--number-input--fluid--invalid',
+      this.isFocused && 'cds--number-input--fluid--focus',
+      this.args.disabled && 'cds--number-input--fluid--disabled',
+    ]
+      .filter(Boolean)
+      .join(' ');
+  }
+
   handleBlur = (event: FocusEvent) => {
     this.args.onBlur?.(event);
   };
 
   <template>
-    <div class="cds--form-item {{@className}}">
+    <div
+      class="cds--form-item {{@className}} {{this.fluidClasses}}"
+      {{on "focusin" this.handleFocus}}
+      {{on "focusout" this.handleFocus}}
+    >
       <div
         class="cds--number cds--number--helpertext
-          {{if @readOnly 'cds--number--readonly'}}
+          {{if this.field.readOnly 'cds--number--readonly'}}
           {{if @light 'cds--number--light'}}
           {{if @hideLabel 'cds--number--nolabel'}}
           {{if @hideSteppers 'cds--number--nosteppers'}}
@@ -241,6 +295,7 @@ export default class NumberInput extends Component<NumberInputSignature> {
             for={{this.id}}
             class="cds--label
               {{if this.field.disabled 'cds--label--disabled'}}
+              {{if this.field.readOnly 'cds--label--readonly'}}
               {{if @hideLabel 'cds--visually-hidden'}}"
             dir="auto"
           >
@@ -257,14 +312,14 @@ export default class NumberInput extends Component<NumberInputSignature> {
         >
           <input
             aria-describedby={{this.describedBy}}
+            disabled={{this.field.disabled}}
+            readonly={{this.field.readOnly}}
             ...attributes
             id={{this.id}}
             type="number"
             data-invalid={{if this.isInvalid "true"}}
             aria-invalid={{if this.isInvalid "true" "false"}}
-            aria-readonly={{if @readOnly "true"}}
-            disabled={{this.field.disabled}}
-            readonly={{@readOnly}}
+            aria-readonly={{if this.field.readOnly "true"}}
             min={{@min}}
             max={{@max}}
             step={{this.step}}
@@ -315,6 +370,9 @@ export default class NumberInput extends Component<NumberInputSignature> {
             </div>
           {{/unless}}
         </div>
+        {{#if @isFluid}}
+          <hr class="cds--number-input__divider" />
+        {{/if}}
         <FieldMessage
           @field={{this.field}}
           @invalidText={{@invalidText}}

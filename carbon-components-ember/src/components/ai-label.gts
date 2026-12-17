@@ -13,6 +13,7 @@ import AILabelContent from './ai-label/-content.gts';
 import Button from './button.gts';
 import Undo from './icons/undo.ts';
 import Toggletip from './toggletip.gts';
+import { textDefaults } from '../utils/translator.ts';
 
 import type { ButtonSignature } from './button.gts';
 import type { ToggletipSignature } from './toggletip.gts';
@@ -77,12 +78,18 @@ export interface AILabelSignature {
 export default class AILabel extends Component<AILabelSignature> {
   id = guidFor(this);
 
+  defaultText = textDefaults(this, 'ai-label', {
+    'ai-text': 'AI',
+    'aria-label': 'Show information',
+    'revert-label': 'Revert to AI input',
+  });
+
   revert = () => {
     this.args.onRevertClick?.();
   };
 
   get aiText() {
-    return this.args.aiText ?? 'AI';
+    return this.args.aiText ?? this.defaultText('ai-text');
   }
 
   get kind() {
@@ -102,7 +109,11 @@ export default class AILabel extends Component<AILabelSignature> {
   get buttonLabel() {
     if (this.kind === 'inline') return '';
 
-    return `${this.aiText} ${this.args.textLabel ?? this.args.ariaLabel ?? 'Show information'}`;
+    return `${this.aiText} ${this.args.textLabel ?? this.args.ariaLabel ?? this.defaultText('aria-label')}`;
+  }
+
+  get revertLabel() {
+    return this.args.revertLabel || this.defaultText('revert-label');
   }
 
   get buttonClasses() {
@@ -130,7 +141,7 @@ export default class AILabel extends Component<AILabelSignature> {
           @kind="ghost"
           @hasIconOnly={{true}}
           @size="sm"
-          @iconDescription={{if @revertLabel @revertLabel "Revert to AI input"}}
+          @iconDescription={{this.revertLabel}}
           {{on "click" this.revert}}
           ...attributes
         >

@@ -18,6 +18,18 @@ export type ListBoxSize = (typeof listBoxSizes)[number];
 /** `inline` lays the field out next to its label, as Carbon React's `ListBoxType`. */
 export type ListBoxType = 'default' | 'inline';
 
+/** Where a list box's menu opens, which every list box takes. */
+export interface ListBoxMenuArgs {
+  /**
+   * **Experimental:** position the menu with Floating UI, so it opens
+   * above the field when there's no room below, and hides when the field
+   * scrolls out of view.
+   */
+  autoAlign?: boolean;
+  /** The side of the field the menu opens on. Defaults to `bottom`. */
+  direction?: 'top' | 'bottom';
+}
+
 export interface ListBoxSignature {
   Element: HTMLDivElement;
   Args: FieldValidationArgs & {
@@ -27,6 +39,8 @@ export interface ListBoxSignature {
     invalidTextId?: string;
     warnTextId?: string;
     type?: ListBoxType;
+    /** Renders the fluid divider, as Carbon React's ListBox in a fluid form. */
+    isFluid?: boolean;
   };
   Blocks: {
     default: [];
@@ -61,6 +75,7 @@ const ListBox: TOC<ListBoxSignature> = <template>
   >
     {{~yield~}}
   </div>
+  {{~#if @isFluid~}}<hr class="cds--list-box__divider" />{{~/if~}}
   {{~#if @invalid~}}
     <div
       id={{@invalidTextId}}

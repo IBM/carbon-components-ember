@@ -4,11 +4,6 @@
       "ariaLabel": "React's aria-label labels the close button; an aria-label attribute would label the notification."
     }
   },
-  "AspectRatio": {
-    "values": {
-      "as": "React's HTMLElementType includes obsolete elements (big, center, keygen, menuitem, param, webview) that TypeScript's HTMLElementTagNameMap leaves out."
-    }
-  },
   "BreadcrumbItem": {
     "extra": {
       "ariaCurrent": "React's aria-current goes to the item's link, which Carbon styles as the current page; an aria-current attribute would go to the <li>.",
@@ -31,6 +26,20 @@
       "query": "Query params for @route, as LinkTo's @query (#1040)."
     }
   },
+  "IconButton": {
+    "missing": {
+      "rel": "A plain attribute, through `...attributes`, as on a native `<a>`.",
+      "target": "A plain attribute, through `...attributes`, as on a native `<a>`."
+    },
+    "extra": {
+      "as": "Button's `@as`, which Carbon React's Button passes on to its icon-only IconButton at runtime, though IconButton's types leave it out.",
+      "isExpressive": "Button's `@isExpressive`, which Carbon React's Button passes on to its icon-only IconButton at runtime, though IconButton's types leave it out.",
+      "route": "Ember-only, for links within the app, as on Button (#1040).",
+      "externalRoute": "Ember-only, for links out of an ember-engines engine to its external routes, as on Button (#1040).",
+      "models": "The models for @route's dynamic segments, as on Button (#1040).",
+      "query": "Query params for @route, as on Button (#1040)."
+    }
+  },
   "Callout": {
     "values": {
       "kind": "React deprecates the other kinds."
@@ -45,7 +54,11 @@
     "missing": {
       "downshiftProps": "It isn't built on downshift, so there's nothing to pass them to.",
       "inputProps": "Attributes on the component go to the input, through ...attributes.",
-      "itemToElement": "The default block renders each item."
+      "itemToElement": "The default block renders each item.",
+      "placeholder": "An attribute: it reaches the <input> through ...attributes."
+    },
+    "extra": {
+      "isFluid": "Stands in for Carbon React's FormContext, through which its Fluid components turn on the fluid style. Marked @internal."
     }
   },
   "Copy": {
@@ -53,15 +66,30 @@
       "ariaLabel": "Carbon React's Copy reads its aria-label prop as the tooltip's label; a component can't read a caller's aria-label attribute, so it takes @ariaLabel."
     }
   },
+  "DatePicker": {
+    "extra": {
+      "isFluid": "Stands in for Carbon React's FormContext, through which its FluidDatePicker turns on the fluid style. Marked @internal."
+    }
+  },
   "DatePickerInput": {
     "missing": {
-      "onClick": "{{on \"click\"}} on the component reaches the <input>, through ...attributes, where Carbon React puts its onClick."
+      "onChange": "{{on \"input\"}} on the component reaches the <input>, through ...attributes, where Carbon React puts its onChange, which fires on each input.",
+      "onClick": "{{on \"click\"}} on the component reaches the <input>, through ...attributes, where Carbon React puts its onClick.",
+      "pattern": "An attribute: it reaches the <input> through ...attributes, after the component's default, so a caller's wins.",
+      "placeholder": "An attribute: it reaches the <input> through ...attributes.",
+      "type": "An attribute: it reaches the <input> through ...attributes, after the component's default, so a caller's wins."
+    },
+    "extra": {
+      "isFluid": "Stands in for Carbon React's FormContext, through which its FluidDatePicker turns on the fluid style. Marked @internal."
     }
   },
   "Dropdown": {
     "missing": {
       "downshiftProps": "It isn't built on downshift, so there's nothing to pass them to.",
       "itemToElement": "The default block renders each item."
+    },
+    "extra": {
+      "isFluid": "Stands in for Carbon React's FormContext, through which its Fluid components turn on the fluid style. Marked @internal."
     }
   },
   "FileUploaderDropContainer": {
@@ -73,6 +101,91 @@
     "missing": {
       "downshiftProps": "It isn't built on downshift, so there's nothing to pass them to.",
       "itemToElement": "The default block renders each item."
+    },
+    "extra": {
+      "isFluid": "Stands in for Carbon React's FormContext, through which its Fluid components turn on the fluid style. Marked @internal."
+    }
+  },
+  "FluidComboBox": {
+    "missing": {
+      "downshiftProps": "It isn't built on downshift, so there's nothing to pass them to.",
+      "inputProps": "Attributes on the component go to the input, through ...attributes.",
+      "itemToElement": "The default block renders each item.",
+      "label": "Carbon React's FluidComboBox declares it, but its ComboBox never reads it; it would only reach the input as an attribute.",
+      "placeholder": "An attribute: it reaches the <input> through ...attributes."
+    }
+  },
+  "FluidDropdown": {
+    "missing": {
+      "downshiftProps": "It isn't built on downshift, so there's nothing to pass them to.",
+      "itemToElement": "The default block renders each item."
+    }
+  },
+  "FluidMultiSelect": {
+    "missing": {
+      "downshiftProps": "It isn't built on downshift, so there's nothing to pass them to.",
+      "itemToElement": "The default block renders each item."
+    },
+    "extra": {
+      "filterItems": "Carbon React's FluidMultiSelect passes the rest of its props to FilterableMultiSelect with isFilterable, without typing them.",
+      "placeholder": "Carbon React's FluidMultiSelect passes the rest of its props to FilterableMultiSelect with isFilterable, without typing them."
+    }
+  },
+  "FluidPasswordInput": {
+    "missing": {
+      "isPassword": "Has no effect on Carbon React's FluidPasswordInput, which passes it to a PasswordInput that ignores it. It's FluidTextInput's switch to this component, and FluidTextInput takes it.",
+      "placeholder": "An attribute: it reaches the <input> through ...attributes."
+    }
+  },
+  "FluidDatePicker": {
+    "extra": {
+      "allowInput": "Carbon React's FluidDatePicker passes the rest of its props to DatePicker without typing them; its stories and docs use these.",
+      "appendTo": "Carbon React's FluidDatePicker passes the rest of its props to DatePicker without typing them; its stories and docs use these.",
+      "closeOnSelect": "Carbon React's FluidDatePicker passes the rest of its props to DatePicker without typing them; its stories and docs use these.",
+      "dateFormat": "Carbon React's FluidDatePicker passes the rest of its props to DatePicker without typing them; its stories and docs use these.",
+      "datePickerType": "Carbon React's FluidDatePicker passes the rest of its props to DatePicker without typing them; its stories and docs use these.",
+      "locale": "Carbon React's FluidDatePicker passes the rest of its props to DatePicker without typing them; its stories and docs use these.",
+      "maxDate": "Carbon React's FluidDatePicker passes the rest of its props to DatePicker without typing them; its stories and docs use these.",
+      "minDate": "Carbon React's FluidDatePicker passes the rest of its props to DatePicker without typing them; its stories and docs use these.",
+      "nextMonthAriaLabel": "Carbon React's FluidDatePicker passes the rest of its props to DatePicker without typing them; its stories and docs use these.",
+      "onChange": "Carbon React's FluidDatePicker passes the rest of its props to DatePicker without typing them; its stories and docs use these.",
+      "onClose": "Carbon React's FluidDatePicker passes the rest of its props to DatePicker without typing them; its stories and docs use these.",
+      "onOpen": "Carbon React's FluidDatePicker passes the rest of its props to DatePicker without typing them; its stories and docs use these.",
+      "prevMonthAriaLabel": "Carbon React's FluidDatePicker passes the rest of its props to DatePicker without typing them; its stories and docs use these.",
+      "short": "Carbon React's FluidDatePicker passes the rest of its props to DatePicker without typing them; its stories and docs use these.",
+      "value": "Carbon React's FluidDatePicker passes the rest of its props to DatePicker without typing them; its stories and docs use these."
+    }
+  },
+  "FluidDatePickerInput": {
+    "missing": {
+      "onChange": "{{on \"input\"}} on the component reaches the <input>, through ...attributes, where Carbon React puts its onChange, which fires on each input.",
+      "onClick": "{{on \"click\"}} on the component reaches the <input>, through ...attributes, where Carbon React puts its onClick.",
+      "pattern": "An attribute: it reaches the <input> through ...attributes, after the component's default, so a caller's wins.",
+      "placeholder": "An attribute: it reaches the <input> through ...attributes.",
+      "type": "An attribute: it reaches the <input> through ...attributes, after the component's default, so a caller's wins."
+    }
+  },
+  "FluidSearch": {
+    "missing": {
+      "autoComplete": "An attribute: it reaches the <input> through ...attributes, after the component's default, so a caller's wins.",
+      "placeholder": "An attribute: it reaches the <input> through ...attributes, after the component's default, so a caller's wins.",
+      "type": "An attribute: it reaches the <input> through ...attributes, after the component's default, so a caller's wins."
+    }
+  },
+  "FluidTextArea": {
+    "missing": {
+      "placeholder": "An attribute: it reaches the <textarea> through ...attributes.",
+      "rows": "An attribute: it reaches the <textarea> through ...attributes, after the component's default, so a caller's wins."
+    }
+  },
+  "FluidTextInput": {
+    "missing": {
+      "placeholder": "An attribute: it reaches the <input> through ...attributes."
+    }
+  },
+  "FluidTimePicker": {
+    "missing": {
+      "placeholder": "An attribute: it reaches the <input> through ...attributes."
     }
   },
   "InlineNotification": {
@@ -97,6 +210,25 @@
     "missing": {
       "downshiftProps": "It isn't built on downshift, so there's nothing to pass them to.",
       "itemToElement": "The default block renders each item."
+    },
+    "extra": {
+      "isFluid": "Stands in for Carbon React's FormContext, through which its Fluid components turn on the fluid style. Marked @internal."
+    }
+  },
+  "NotificationActionButton": {
+    "missing": {
+      "rel": "A plain attribute, through `...attributes`, as on a native `<a>`.",
+      "target": "A plain attribute, through `...attributes`, as on a native `<a>`."
+    },
+    "extra": {
+      "autoAlign": "Button's `@autoAlign`, which Carbon React's NotificationActionButton passes on to Button at runtime, though Button's types leave it out.",
+      "route": "Ember-only, for links within the app, as on Button (#1040).",
+      "externalRoute": "Ember-only, for links out of an ember-engines engine to its external routes, as on Button (#1040).",
+      "models": "The models for @route's dynamic segments, as on Button (#1040).",
+      "query": "Query params for @route, as on Button (#1040)."
+    },
+    "values": {
+      "as": "Button's `@as`: Carbon React's NotificationActionButton passes it on to Button, which takes any element, though its `ButtonProps<'button'>` type narrows it to a button."
     }
   },
   "NotificationButton": {
@@ -104,13 +236,16 @@
       "name": "React only passes it to the icon, which renders it as an attribute of the svg."
     }
   },
+  "NumberInput": {
+    "extra": {
+      "isFluid": "Stands in for Carbon React's FormContext, through which its FluidNumberInput turns on the fluid style. Marked @internal."
+    }
+  },
   "OverflowMenu": {
     "missing": {
       "href": "The trigger opens the menu, so it's always a button: Carbon React's IconButton would render a link that can't.",
-      "id": "An id attribute reaches the trigger through ...attributes, as React's id does.",
+      "label": "Carbon React's OverflowMenu passes `iconDescription` as its IconButton's `label`, after the rest of its props, so a `label` does nothing.",
       "light": "Deprecated in Carbon React; use Layer.",
-      "onClick": "{{on \"click\"}} on the component reaches the trigger, through ...attributes.",
-      "rel": "The trigger opens the menu, so it's always a button: Carbon React's IconButton would render a link that can't.",
       "target": "The trigger opens the menu, so it's always a button: Carbon React's IconButton would render a link that can't."
     },
     "values": {
@@ -128,11 +263,37 @@
       "externalRoute": "Ember-only, for links out of an ember-engines engine to its external routes, as LinkToExternal; outside an engine, a route of the app (#1040).",
       "models": "The models for @route's dynamic segments, as LinkTo's @models (#1040).",
       "query": "Query params for @route, as LinkTo's @query (#1040)."
+    },
+    "values": {
+      "href": "Carbon React types href per variant, undefined for a button and a string for a link, which the check reads as boolean; ours is a string."
     }
   },
   "PasswordInput": {
+    "missing": {
+      "placeholder": "An attribute: it reaches the <input> through ...attributes."
+    },
     "extra": {
       "isFluid": "Stands in for Carbon React's FormContext, through which its FluidTextInput turns on the fluid style. Marked @internal."
+    }
+  },
+  "Search": {
+    "missing": {
+      "autoComplete": "An attribute: it reaches the <input> through ...attributes, after the component's default, so a caller's wins.",
+      "placeholder": "An attribute: it reaches the <input> through ...attributes, after the component's default, so a caller's wins.",
+      "type": "An attribute: it reaches the <input> through ...attributes, after the component's default, so a caller's wins."
+    },
+    "extra": {
+      "light": "Carbon React's Search takes the deprecated `light` at runtime and sets cds--search--light, though its types leave it out."
+    }
+  },
+  "Select": {
+    "extra": {
+      "isFluid": "Stands in for Carbon React's FormContext, through which its FluidSelect turns on the fluid style. Marked @internal."
+    }
+  },
+  "SelectItem": {
+    "missing": {
+      "hidden": "An attribute: it reaches the <option> through ...attributes."
     }
   },
   "Tab": {
@@ -185,9 +346,30 @@
       "href": "Carbon React's Tag takes `as` (a router Link, or `a` with `href`), which Ember can't take; @href links the tag's icon and label, keeping a decorator's button out of the link."
     }
   },
+  "TextArea": {
+    "missing": {
+      "placeholder": "An attribute: it reaches the <textarea> through ...attributes.",
+      "rows": "An attribute: it reaches the <textarea> through ...attributes, after the component's default, so a caller's wins."
+    },
+    "extra": {
+      "isFluid": "Stands in for Carbon React's FormContext, through which its FluidTextArea turns on the fluid style. Marked @internal."
+    }
+  },
   "TextInput": {
+    "missing": {
+      "placeholder": "An attribute: it reaches the <input> through ...attributes.",
+      "type": "An attribute: it reaches the <input> through ...attributes, after the component's default, so a caller's wins."
+    },
     "extra": {
       "isFluid": "Stands in for Carbon React's FormContext, through which its FluidTextInput turns on the fluid style. Marked @internal."
+    }
+  },
+  "TimePicker": {
+    "missing": {
+      "maxLength": "An attribute: it reaches the <input> through ...attributes, after the component's default, so a caller's wins.",
+      "pattern": "An attribute: it reaches the <input> through ...attributes, after the component's default, so a caller's wins.",
+      "placeholder": "An attribute: it reaches the <input> through ...attributes, after the component's default, so a caller's wins.",
+      "type": "An attribute: it reaches the <input> through ...attributes, after the component's default, so a caller's wins."
     }
   },
   "Tile": {
@@ -197,7 +379,11 @@
       "models": "The models for @route's dynamic segments, as LinkTo's @models (#1040).",
       "query": "Query params for @route, as LinkTo's @query (#1040).",
       "href": "Carbon React's ClickableTile's href: this Tile also renders the ClickableTile (@clickable).",
-      "disabled": "Carbon React's ClickableTile's disabled: this Tile also renders the ClickableTile (@clickable)."
+      "disabled": "Carbon React's ClickableTile's disabled: this Tile also renders the ClickableTile (@clickable).",
+      "tileCollapsedIconText": "Carbon React's ExpandableTile's tileCollapsedIconText: this Tile also renders the ExpandableTile (@expandable).",
+      "tileExpandedIconText": "Carbon React's ExpandableTile's tileExpandedIconText: this Tile also renders the ExpandableTile (@expandable).",
+      "tileCollapsedLabel": "Carbon React's ExpandableTile's tileCollapsedLabel: this Tile also renders the ExpandableTile (@expandable).",
+      "tileExpandedLabel": "Carbon React's ExpandableTile's tileExpandedLabel: this Tile also renders the ExpandableTile (@expandable)."
     }
   },
   "ToastNotification": {
@@ -216,18 +402,13 @@
   },
   "PageHeaderScrollButton": {
     "missing": {
-      "align": "Carbon React's IconButton takes it for its tooltip; this addon's Button has no such argument.",
-      "badgeCount": "Carbon React's IconButton takes it for its tooltip; this addon's Button has no such argument.",
-      "closeOnActivation": "Carbon React's IconButton takes it for its tooltip; this addon's Button has no such argument.",
-      "defaultOpen": "Carbon React's IconButton takes it for its tooltip; this addon's Button has no such argument.",
-      "dropShadow": "Carbon React's IconButton takes it for its tooltip; this addon's Button has no such argument.",
-      "enterDelayMs": "Carbon React's IconButton takes it for its tooltip; this addon's Button has no such argument.",
-      "highContrast": "Carbon React's IconButton takes it for its tooltip; this addon's Button has no such argument.",
-      "leaveDelayMs": "Carbon React's IconButton takes it for its tooltip; this addon's Button has no such argument.",
-      "wrapperClasses": "Carbon React's IconButton takes it for its tooltip; this addon's Button has no such argument.",
-      "label": "PageHeaderScrollButton ignores it: the label is `collapseText` or `expandText`.",
       "rel": "A plain attribute, through `...attributes`, as on a native `<a>`.",
       "target": "A plain attribute, through `...attributes`, as on a native `<a>`."
+    }
+  },
+  "PageHeaderTagOverflow": {
+    "extra": {
+      "hiddenTagsLabel": "Carbon React hard-codes the hidden tags list's aria-label as `Hidden tags`; Carbon for IBM Products' `hiddenTagsLabel`, kept here, lets apps translate it."
     }
   },
   "HeaderContainer": {
@@ -237,7 +418,8 @@
   },
   "HeaderGlobalAction": {
     "missing": {
-      "onClick": "{{on \"click\"}} on the component reaches the button, through ...attributes, where Carbon React puts its onClick."
+      "onClick": "{{on \"click\"}} on the component reaches the button, through ...attributes, where Carbon React puts its onClick.",
+      "id": "An id attribute reaches the button through ...attributes, as React's id does."
     },
     "extra": {
       "ariaLabel": "Carbon React's HeaderGlobalAction also reads its aria-label as the tooltip's label; a component can't read a caller's aria-label attribute, so it takes @ariaLabel."
@@ -349,6 +531,7 @@
     "extra": {
       "as": "Carbon React's TableBatchAction passes its other props on to Button, whose arguments these are.",
       "autoAlign": "Carbon React's TableBatchAction passes its other props on to Button, whose arguments these are.",
+      "badgeCount": "Carbon React's TableBatchAction passes its other props on to Button, whose arguments these are.",
       "dangerDescription": "Carbon React's TableBatchAction passes its other props on to Button, whose arguments these are.",
       "externalRoute": "Carbon React's TableBatchAction passes its other props on to Button, whose arguments these are.",
       "href": "Carbon React's TableBatchAction passes its other props on to Button, whose arguments these are.",
@@ -378,6 +561,9 @@
       "externalRoute": "Ember-only, for links out of an ember-engines engine to its external routes, as LinkToExternal; outside an engine, a route of the app (#1040).",
       "models": "The models for @route's dynamic segments, as LinkTo's @models (#1040).",
       "query": "Query params for @route, as LinkTo's @query (#1040)."
+    },
+    "missing": {
+      "closeMenu": "TableToolbarMenu yields the action bound to its menu item, which closes the menu; Carbon React's OverflowMenu clones closeMenu into its children."
     }
   },
   "TableToolbarMenu": {
@@ -391,6 +577,34 @@
     },
     "values": {
       "direction": "Carbon React's OverflowMenu only supports top and bottom: its default menuOffset throws for left and right, which its type allows."
+    }
+  },
+  "TableToolbarSearch": {
+    "missing": {
+      "autoComplete": "An attribute: it reaches the <input> through ...attributes, after the component's default, so a caller's wins.",
+      "placeholder": "An attribute: it reaches the <input> through ...attributes, after the component's default, so a caller's wins.",
+      "type": "An attribute: it reaches the <input> through ...attributes, after the component's default, so a caller's wins."
+    }
+  },
+  "ComposedModal": {
+    "missing": {
+      "selectorsFloatingMenus": "A click in a menu rendered outside the modal can't reach it: the page outside a native dialog is inert, and DOM events don't bubble through a portal as React's do."
+    }
+  },
+  "ModalFooter": {
+    "missing": {
+      "inputref": "A ref to the primary button, which ComposedModal passes so it can focus it when it opens; ours finds it itself."
+    }
+  },
+  "Dialog": {
+    "missing": {
+      "onCancel": "{{on \"cancel\"}} on the component reaches the <dialog>, through ...attributes, where Carbon React puts its onCancel.",
+      "onClose": "{{on \"close\"}} on the component reaches the <dialog>, through ...attributes, where Carbon React puts its onClose."
+    }
+  },
+  "DialogCloseButton": {
+    "extra": {
+      "label": "Carbon React's DialogCloseButton sets `label` to \"Close\" before spreading its rest props, so a label overrides it at runtime, though its types leave it out."
     }
   }
 }

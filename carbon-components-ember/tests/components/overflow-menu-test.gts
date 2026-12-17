@@ -94,6 +94,28 @@ module('Integration | Component | OverflowMenu', (hooks) => {
       .hasClass('cds--layout--size-sm');
   });
 
+  test("takes IconButton's @badgeCount and @isSelected, as Carbon React passes them on", async function (assert) {
+    await render(
+      <template>
+        <OverflowMenu
+          @badgeCount={{3}}
+          @isSelected={{true}}
+          @size="lg"
+          as |Item|
+        >
+          <Item @itemText="Stop app" />
+        </OverflowMenu>
+      </template>,
+    );
+
+    const badge = find(`${TRIGGER} .cds--badge-indicator`);
+    assert.dom(badge).hasText('3');
+    assert
+      .dom(TRIGGER)
+      .hasAria('describedby', badge!.id)
+      .hasAria('pressed', 'true');
+  });
+
   test('disables the trigger and its tooltip', async function (assert) {
     await render(
       <template>

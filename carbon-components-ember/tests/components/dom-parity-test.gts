@@ -5,6 +5,8 @@ import { concat } from '@ember/helper';
 import type { TOC } from '@ember/component/template-only';
 import type { RenderingTestContext } from '@ember/test-helpers/setup-rendering-context';
 import Button from '#src/components/button.gts';
+import IconButton from '#src/components/icon-button.gts';
+import PaginationNav from '#src/components/pagination-nav.gts';
 import Add from '#src/components/icons/add.ts';
 import Tag from '#src/components/tag.gts';
 import DismissibleTag from '#src/components/dismissible-tag.gts';
@@ -38,18 +40,29 @@ import SkeletonText from '#src/components/skeleton-text.gts';
 import TextAreaSkeleton from '#src/components/text-area-skeleton.gts';
 import SliderSkeleton from '#src/components/slider-skeleton.gts';
 import FileUploaderSkeleton from '#src/components/file-uploader/file-uploader-skeleton.gts';
+import CheckboxGroup from '#src/components/checkbox-group.gts';
 import Checkbox from '#src/components/checkbox.gts';
+import type { CheckboxSignature } from '#src/components/checkbox.gts';
 import InlineCheckbox from '#src/components/inline-checkbox.gts';
 import RadioButton from '#src/components/radio-button.gts';
 import RadioButtonGroup from '#src/components/radio-button/radio-button-group.gts';
 import Toggle from '#src/components/toggle.gts';
+import type { ToggleSignature } from '#src/components/toggle.gts';
 import TextInput from '#src/components/text-input.gts';
 import Breadcrumb from '#src/components/breadcrumb.gts';
 import Select from '#src/components/select.gts';
 import Pagination from '#src/components/pagination.gts';
 import type { PaginationSignature } from '#src/components/pagination.gts';
 import type { SelectSignature } from '#src/components/select.gts';
+import type { FluidSelectSignature } from '#src/components/fluid-select.gts';
+import type { FluidTextAreaSignature } from '#src/components/fluid-text-area.gts';
+import type { FluidNumberInputSignature } from '#src/components/fluid-number-input.gts';
+import type { FluidPasswordInputSignature } from '#src/components/fluid-password-input.gts';
+import type { FluidTimePickerSignature } from '#src/components/fluid-time-picker.gts';
 import Modal from '#src/components/modal.gts';
+import ComposedModal from '#src/components/composed-modal.gts';
+import Dialog from '#src/components/dialog.gts';
+import type { ModalSecondaryButton } from '#src/components/modal.gts';
 import type { ModalSignature } from '#src/components/modal.gts';
 import OverflowMenu from '#src/components/overflow-menu.gts';
 import type { OverflowMenuSignature } from '#src/components/overflow-menu.gts';
@@ -62,15 +75,38 @@ import PasswordInput from '#src/components/password-input.gts';
 import NumberInput from '#src/components/number-input.gts';
 import FluidTextInput from '#src/components/fluid-text-input.gts';
 import Search from '#src/components/search.gts';
+import FluidDatePicker from '#src/components/fluid-date-picker.gts';
+import FluidDatePickerInput from '#src/components/fluid-date-picker-input.gts';
+import FluidDatePickerSkeleton from '#src/components/fluid-date-picker-skeleton.gts';
+import FluidSearch from '#src/components/fluid-search.gts';
+import FluidSearchSkeleton from '#src/components/fluid-search-skeleton.gts';
+import FluidSelect from '#src/components/fluid-select.gts';
+import FluidSelectSkeleton from '#src/components/fluid-select-skeleton.gts';
+import FluidTextArea from '#src/components/fluid-text-area.gts';
+import FluidTextAreaSkeleton from '#src/components/fluid-text-area-skeleton.gts';
+import FluidNumberInput from '#src/components/fluid-number-input.gts';
+import FluidNumberInputSkeleton from '#src/components/fluid-number-input-skeleton.gts';
+import FluidPasswordInput from '#src/components/fluid-password-input.gts';
+import FluidTimePicker from '#src/components/fluid-time-picker.gts';
+import FluidTimePickerSkeleton from '#src/components/fluid-time-picker-skeleton.gts';
+import FluidForm from '#src/components/fluid-form.gts';
+import FluidDropdown from '#src/components/fluid-dropdown.gts';
+import FluidDropdownSkeleton from '#src/components/fluid-dropdown-skeleton.gts';
+import FluidComboBox from '#src/components/fluid-combo-box.gts';
+import FluidComboBoxSkeleton from '#src/components/fluid-combo-box-skeleton.gts';
+import FluidMultiSelect from '#src/components/fluid-multi-select.gts';
+import FluidMultiSelectSkeleton from '#src/components/fluid-multi-select-skeleton.gts';
 import FileUploaderButton from '#src/components/file-uploader/file-uploader-button.gts';
 import FileUploaderDropContainer from '#src/components/file-uploader/file-uploader-drop-container.gts';
 import FileUploader from '#src/components/file-uploader.gts';
 import FormGroup from '#src/components/form-group.gts';
+import Form from '#src/components/form.gts';
 import FormItem from '#src/components/form-item.gts';
 import FormLabel from '#src/components/form-label.gts';
 import Stack from '#src/components/stack.gts';
 import ButtonSet from '#src/components/button-set.gts';
 import MenuButton from '#src/components/menu-button.gts';
+import ComboButton from '#src/components/combo-button.gts';
 import Layer from '#src/components/layer.gts';
 import Theme from '#src/components/theme.gts';
 import Text from '#src/components/text.gts';
@@ -87,6 +123,7 @@ import StructuredListCell from '#src/components/structured-list/structured-list-
 import StructuredListHead from '#src/components/structured-list/structured-list-head.gts';
 import StructuredListWrapper from '#src/components/structured-list/structured-list-wrapper.gts';
 import Table from '#src/components/table/table.gts';
+import DataTable from '#src/components/data-table.gts';
 import TableBody from '#src/components/table/table-body.gts';
 import TableActionList from '#src/components/table/table-action-list.gts';
 import TableBatchAction from '#src/components/table/table-batch-action.gts';
@@ -105,7 +142,10 @@ import TableSelectAll from '#src/components/table/table-select-all.gts';
 import TableSelectRow from '#src/components/table/table-select-row.gts';
 import Tabs from '#src/components/tabs.gts';
 import TabContent from '#src/components/tab-content.gts';
-import { normalizeElement } from '../../../dom-parity/lib/normalize-dom.mjs';
+import {
+  liftTooltipAttributes,
+  normalizeElement,
+} from '../../../dom-parity/lib/normalize-dom.mjs';
 import type { NormalizedNode } from '../../../dom-parity/lib/normalize-dom.mjs';
 import {
   diffNormalized,
@@ -113,6 +153,8 @@ import {
 } from '../../../dom-parity/lib/diff-normalized.mjs';
 import knownDifferences from '../../../dom-parity/known-differences.json';
 import buttonFixture from '../../../dom-parity/fixtures/Button.json';
+import iconButtonFixture from '../../../dom-parity/fixtures/IconButton.json';
+import paginationNavFixture from '../../../dom-parity/fixtures/PaginationNav.json';
 import tagFixture from '../../../dom-parity/fixtures/Tag.json';
 import dismissibleTagFixture from '../../../dom-parity/fixtures/DismissibleTag.json';
 import operationalTagFixture from '../../../dom-parity/fixtures/OperationalTag.json';
@@ -149,6 +191,7 @@ import textAreaSkeletonFixture from '../../../dom-parity/fixtures/TextAreaSkelet
 import sliderSkeletonFixture from '../../../dom-parity/fixtures/SliderSkeleton.json';
 import fileUploaderSkeletonFixture from '../../../dom-parity/fixtures/FileUploaderSkeleton.json';
 import checkboxFixture from '../../../dom-parity/fixtures/Checkbox.json';
+import checkboxGroupFixture from '../../../dom-parity/fixtures/CheckboxGroup.json';
 import inlineCheckboxFixture from '../../../dom-parity/fixtures/InlineCheckbox.json';
 import radioButtonFixture from '../../../dom-parity/fixtures/RadioButton.json';
 import radioButtonGroupFixture from '../../../dom-parity/fixtures/RadioButtonGroup.json';
@@ -158,21 +201,46 @@ import breadcrumbFixture from '../../../dom-parity/fixtures/Breadcrumb.json';
 import selectFixture from '../../../dom-parity/fixtures/Select.json';
 import paginationFixture from '../../../dom-parity/fixtures/Pagination.json';
 import modalFixture from '../../../dom-parity/fixtures/Modal.json';
+import composedModalFixture from '../../../dom-parity/fixtures/ComposedModal.json';
+import dialogFixture from '../../../dom-parity/fixtures/Dialog.json';
 import overflowMenuFixture from '../../../dom-parity/fixtures/OverflowMenu.json';
 import textAreaFixture from '../../../dom-parity/fixtures/TextArea.json';
 import passwordInputFixture from '../../../dom-parity/fixtures/PasswordInput.json';
 import numberInputFixture from '../../../dom-parity/fixtures/NumberInput.json';
 import fluidTextInputFixture from '../../../dom-parity/fixtures/FluidTextInput.json';
 import searchFixture from '../../../dom-parity/fixtures/Search.json';
+import fluidDatePickerFixture from '../../../dom-parity/fixtures/FluidDatePicker.json';
+import fluidDatePickerInputFixture from '../../../dom-parity/fixtures/FluidDatePickerInput.json';
+import fluidDatePickerSkeletonFixture from '../../../dom-parity/fixtures/FluidDatePickerSkeleton.json';
+import fluidSearchFixture from '../../../dom-parity/fixtures/FluidSearch.json';
+import fluidSearchSkeletonFixture from '../../../dom-parity/fixtures/FluidSearchSkeleton.json';
+import fluidSelectFixture from '../../../dom-parity/fixtures/FluidSelect.json';
+import fluidSelectSkeletonFixture from '../../../dom-parity/fixtures/FluidSelectSkeleton.json';
+import fluidTextAreaFixture from '../../../dom-parity/fixtures/FluidTextArea.json';
+import fluidTextAreaSkeletonFixture from '../../../dom-parity/fixtures/FluidTextAreaSkeleton.json';
+import fluidNumberInputFixture from '../../../dom-parity/fixtures/FluidNumberInput.json';
+import fluidNumberInputSkeletonFixture from '../../../dom-parity/fixtures/FluidNumberInputSkeleton.json';
+import fluidPasswordInputFixture from '../../../dom-parity/fixtures/FluidPasswordInput.json';
+import fluidTimePickerFixture from '../../../dom-parity/fixtures/FluidTimePicker.json';
+import fluidTimePickerSkeletonFixture from '../../../dom-parity/fixtures/FluidTimePickerSkeleton.json';
+import fluidFormFixture from '../../../dom-parity/fixtures/FluidForm.json';
+import fluidDropdownFixture from '../../../dom-parity/fixtures/FluidDropdown.json';
+import fluidDropdownSkeletonFixture from '../../../dom-parity/fixtures/FluidDropdownSkeleton.json';
+import fluidComboBoxFixture from '../../../dom-parity/fixtures/FluidComboBox.json';
+import fluidComboBoxSkeletonFixture from '../../../dom-parity/fixtures/FluidComboBoxSkeleton.json';
+import fluidMultiSelectFixture from '../../../dom-parity/fixtures/FluidMultiSelect.json';
+import fluidMultiSelectSkeletonFixture from '../../../dom-parity/fixtures/FluidMultiSelectSkeleton.json';
 import fileUploaderButtonFixture from '../../../dom-parity/fixtures/FileUploaderButton.json';
 import fileUploaderDropContainerFixture from '../../../dom-parity/fixtures/FileUploaderDropContainer.json';
 import fileUploaderFixture from '../../../dom-parity/fixtures/FileUploader.json';
 import formGroupFixture from '../../../dom-parity/fixtures/FormGroup.json';
+import formFixture from '../../../dom-parity/fixtures/Form.json';
 import formItemFixture from '../../../dom-parity/fixtures/FormItem.json';
 import formLabelFixture from '../../../dom-parity/fixtures/FormLabel.json';
 import stackFixture from '../../../dom-parity/fixtures/Stack.json';
 import buttonSetFixture from '../../../dom-parity/fixtures/ButtonSet.json';
 import menuButtonFixture from '../../../dom-parity/fixtures/MenuButton.json';
+import comboButtonFixture from '../../../dom-parity/fixtures/ComboButton.json';
 import layerFixture from '../../../dom-parity/fixtures/Layer.json';
 import themeFixture from '../../../dom-parity/fixtures/Theme.json';
 import textFixture from '../../../dom-parity/fixtures/Text.json';
@@ -187,6 +255,7 @@ import sliderFixture from '../../../dom-parity/fixtures/Slider.json';
 import accordionFixture from '../../../dom-parity/fixtures/Accordion.json';
 import structuredListFixture from '../../../dom-parity/fixtures/StructuredList.json';
 import tableActionListFixture from '../../../dom-parity/fixtures/TableActionList.json';
+import dataTableFixture from '../../../dom-parity/fixtures/DataTable.json';
 import tableBatchActionFixture from '../../../dom-parity/fixtures/TableBatchAction.json';
 import tableBatchActionsFixture from '../../../dom-parity/fixtures/TableBatchActions.json';
 import tableFixture from '../../../dom-parity/fixtures/Table.json';
@@ -208,9 +277,9 @@ import tableSelectRowFixture from '../../../dom-parity/fixtures/TableSelectRow.j
 import tabsFixture from '../../../dom-parity/fixtures/Tabs.json';
 import tabContentFixture from '../../../dom-parity/fixtures/TabContent.json';
 import EmptyState from '#src/components/ibm-products/empty-state.gts';
-import FullPageError from '#src/components/ibm-products/full-page-error.gts';
-import PageHeader from '#src/components/ibm-products/page-header.gts';
-import TruncatedText from '#src/components/ibm-products/truncated-text.gts';
+import FullPageError from '#src/components/full-page-error.gts';
+import PageHeader from '#src/components/page-header.gts';
+import TruncatedText from '#src/components/truncated-text.gts';
 import truncatedTextFixture from '../../../dom-parity/fixtures/TruncatedText.json';
 import BreadcrumbItem from '#src/components/breadcrumb/breadcrumb-item.gts';
 import pageHeaderFixture from '../../../dom-parity/fixtures/PageHeader.json';
@@ -228,6 +297,8 @@ import noTagsEmptyStateFixture from '../../../dom-parity/fixtures/NoTagsEmptySta
 import notFoundEmptyStateFixture from '../../../dom-parity/fixtures/NotFoundEmptyState.json';
 import notificationsEmptyStateFixture from '../../../dom-parity/fixtures/NotificationsEmptyState.json';
 import unauthorizedEmptyStateFixture from '../../../dom-parity/fixtures/UnauthorizedEmptyState.json';
+
+import type { CheckboxGroupSignature } from '#src/components/checkbox-group.gts';
 
 // JSON imports widen string literals (`"type": "element"` reads as `string`),
 // so the fixture's DOM is narrowed once, where it's compared.
@@ -267,7 +338,9 @@ function assertDomParity(
     return;
   }
 
-  const emberTree = normalizeElement(rootElement, scope ?? rootElement);
+  const emberTree = liftTooltipAttributes(
+    normalizeElement(rootElement, scope ?? rootElement),
+  );
   const differences = diffNormalized(
     variantFixture.dom as NormalizedNode | null,
     emberTree,
@@ -276,14 +349,15 @@ function assertDomParity(
     (
       knownDifferences as Record<
         string,
-        Array<{ path: string; reason: string; variant?: string }>
+        Array<{ path: string; reason: string; variant?: string | string[] }>
       >
     )[fixture.component] ?? [];
   const unexpected = applyKnownDifferences(differences, known, variant);
 
-  assert.deepEqual(
-    unexpected,
-    [],
+  // As JSON: CI's TAP output prints objects as [object Object].
+  assert.strictEqual(
+    JSON.stringify(unexpected, null, 2),
+    '[]',
     `${fixture.component}/${variant} should render the same tag/classes/attributes/style as ` +
       `@carbon/react@${fixture.carbonReactVersion}, modulo the documented gaps in ` +
       `dom-parity/known-differences.json`,
@@ -311,6 +385,9 @@ function assertFullCoverage(
 // Bound once and passed by identifier - an inline arrow function isn't valid
 // inside a `{{ }}` mustache in a real .gts template (see AGENTS.md).
 const noop = () => {};
+
+const fluidItems = ['Option 1', 'Option 2', 'Option 3'];
+const fluidSelection = ['Option 2'];
 
 module('DOM parity | Carbon React', function (hooks) {
   setupRenderingTest(hooks);
@@ -543,6 +620,23 @@ module('DOM parity | Carbon React', function (hooks) {
       );
     });
 
+    test('danger-primary-description', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <Button
+            @kind="danger--primary"
+            @dangerDescription="Deletes the project"
+          >Button</Button>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        buttonFixture,
+        'danger-primary-description',
+        this.element.firstElementChild,
+      );
+    });
+
     test('expressive', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
@@ -636,6 +730,50 @@ module('DOM parity | Carbon React', function (hooks) {
       );
     });
 
+    test('icon-only-v12-release', async function (this: RenderingTestContext, assert) {
+      this.owner
+        .lookup('service:carbon.feature-flags')
+        .enable('enable-v12-release');
+      await render(
+        <template>
+          <Button
+            @hasIconOnly={{true}}
+            @renderIcon={{Add}}
+            @iconDescription="Add"
+            @kind="ghost"
+          >Button</Button>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        buttonFixture,
+        'icon-only-v12-release',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('icon-only-floating-styles', async function (this: RenderingTestContext, assert) {
+      this.owner
+        .lookup('service:carbon.feature-flags')
+        .enable('enable-v12-dynamic-floating-styles');
+      await render(
+        <template>
+          <Button
+            @hasIconOnly={{true}}
+            @renderIcon={{Add}}
+            @iconDescription="Add"
+            @kind="ghost"
+          >Button</Button>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        buttonFixture,
+        'icon-only-floating-styles',
+        this.element.firstElementChild,
+      );
+    });
+
     test('icon-only-selected', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
@@ -652,6 +790,27 @@ module('DOM parity | Carbon React', function (hooks) {
         assert,
         buttonFixture,
         'icon-only-selected',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('icon-only-badge', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <Button
+            @hasIconOnly={{true}}
+            @renderIcon={{Add}}
+            @iconDescription="Add"
+            @kind="ghost"
+            @size="lg"
+            @badgeCount={{4}}
+          >Button</Button>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        buttonFixture,
+        'icon-only-badge',
         this.element.firstElementChild,
       );
     });
@@ -674,6 +833,7 @@ module('DOM parity | Carbon React', function (hooks) {
         'danger-tertiary',
         'danger-ghost',
         'danger-description',
+        'danger-primary-description',
         'expressive',
         'href',
         'href-disabled',
@@ -681,6 +841,389 @@ module('DOM parity | Carbon React', function (hooks) {
         'with-icon',
         'icon-only',
         'icon-only-selected',
+        'icon-only-badge',
+        'icon-only-v12-release',
+        'icon-only-floating-styles',
+      ]);
+    });
+  });
+
+  module('PaginationNav', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(<template><PaginationNav @totalItems={{25}} /></template>);
+      assertDomParity(
+        assert,
+        paginationNavFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('page-12', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template><PaginationNav @totalItems={{25}} @page={{12}} /></template>,
+      );
+      assertDomParity(
+        assert,
+        paginationNavFixture,
+        'page-12',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('last-page', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template><PaginationNav @totalItems={{25}} @page={{24}} /></template>,
+      );
+      assertDomParity(
+        assert,
+        paginationNavFixture,
+        'last-page',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('few-items', async function (this: RenderingTestContext, assert) {
+      await render(<template><PaginationNav @totalItems={{4}} /></template>);
+      assertDomParity(
+        assert,
+        paginationNavFixture,
+        'few-items',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('items-shown-4', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PaginationNav @totalItems={{10}} @itemsShown={{4}} />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        paginationNavFixture,
+        'items-shown-4',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('size-sm', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PaginationNav @totalItems={{25}} @size="sm" @itemsShown={{6}} />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        paginationNavFixture,
+        'size-sm',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('size-md', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template><PaginationNav @totalItems={{25}} @size="md" /></template>,
+      );
+      assertDomParity(
+        assert,
+        paginationNavFixture,
+        'size-md',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('disable-overflow', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PaginationNav
+            @totalItems={{25}}
+            @page={{12}}
+            @disableOverflow={{true}}
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        paginationNavFixture,
+        'disable-overflow',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('loop', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PaginationNav @totalItems={{10}} @loop={{true}} />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        paginationNavFixture,
+        'loop',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('tooltip-alignment', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PaginationNav
+            @totalItems={{10}}
+            @tooltipAlignment="end"
+            @tooltipPosition="right"
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        paginationNavFixture,
+        'tooltip-alignment',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, paginationNavFixture, [
+        'default',
+        'page-12',
+        'last-page',
+        'few-items',
+        'items-shown-4',
+        'size-sm',
+        'size-md',
+        'disable-overflow',
+        'loop',
+        'tooltip-alignment',
+      ]);
+    });
+  });
+
+  module('IconButton', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <IconButton @label="Add"><Add /></IconButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        iconButtonFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('ghost-selected', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <IconButton @label="Add" @kind="ghost" @isSelected={{true}}><Add
+            /></IconButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        iconButtonFixture,
+        'ghost-selected',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('size-sm', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <IconButton @label="Add" @size="sm"><Add /></IconButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        iconButtonFixture,
+        'size-sm',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('disabled', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <IconButton @label="Add" @disabled={{true}}><Add /></IconButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        iconButtonFixture,
+        'disabled',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('align-bottom', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <IconButton @label="Add" @align="bottom"><Add /></IconButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        iconButtonFixture,
+        'align-bottom',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('wrapper-classes', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <IconButton @label="Add" @wrapperClasses="custom-wrapper"><Add
+            /></IconButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        iconButtonFixture,
+        'wrapper-classes',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('default-open', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <IconButton @label="Add" @defaultOpen={{true}}><Add /></IconButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        iconButtonFixture,
+        'default-open',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('danger-description', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <IconButton
+            @label="Add"
+            @kind="danger--primary"
+            @dangerDescription="Deletes the item"
+          ><Add /></IconButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        iconButtonFixture,
+        'danger-description',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('href', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <IconButton @label="Add" @href="#docs"><Add /></IconButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        iconButtonFixture,
+        'href',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('badge', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <IconButton
+            @label="Add"
+            @kind="ghost"
+            @size="lg"
+            @badgeCount={{4}}
+          ><Add /></IconButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        iconButtonFixture,
+        'badge',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('badge-truncated', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <IconButton
+            @label="Add"
+            @kind="ghost"
+            @size="lg"
+            @badgeCount={{1000}}
+          ><Add /></IconButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        iconButtonFixture,
+        'badge-truncated',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('badge-dot', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <IconButton
+            @label="Add"
+            @kind="ghost"
+            @size="lg"
+            @badgeCount={{0}}
+          ><Add /></IconButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        iconButtonFixture,
+        'badge-dot',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('href-badge', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <IconButton
+            @label="Add"
+            @href="#docs"
+            @kind="ghost"
+            @size="lg"
+            @badgeCount={{4}}
+          ><Add /></IconButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        iconButtonFixture,
+        'href-badge',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, iconButtonFixture, [
+        'default',
+        'ghost-selected',
+        'size-sm',
+        'disabled',
+        'align-bottom',
+        'wrapper-classes',
+        'default-open',
+        'danger-description',
+        'href',
+        'badge',
+        'badge-truncated',
+        'badge-dot',
+        'href-badge',
       ]);
     });
   });
@@ -1076,6 +1619,63 @@ module('DOM parity | Carbon React', function (hooks) {
       );
     });
 
+    test('v12-autoalign', async function (this: RenderingTestContext, assert) {
+      this.owner
+        .lookup('service:carbon.feature-flags')
+        .enable('enable-v12-autoalign');
+      await render(
+        <template>
+          <DefinitionTooltip
+            @definition="Uniform Resource Locator"
+          >URL</DefinitionTooltip>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        definitionTooltipFixture,
+        'v12-autoalign',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('v12-release', async function (this: RenderingTestContext, assert) {
+      this.owner
+        .lookup('service:carbon.feature-flags')
+        .enable('enable-v12-release');
+      await render(
+        <template>
+          <DefinitionTooltip
+            @definition="Uniform Resource Locator"
+          >URL</DefinitionTooltip>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        definitionTooltipFixture,
+        'v12-release',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('floating-styles', async function (this: RenderingTestContext, assert) {
+      this.owner
+        .lookup('service:carbon.feature-flags')
+        .enable('enable-v12-dynamic-floating-styles');
+      await render(
+        <template>
+          <DefinitionTooltip
+            @definition="Uniform Resource Locator"
+          >URL</DefinitionTooltip>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        definitionTooltipFixture,
+        'floating-styles',
+        this.element.firstElementChild,
+      );
+    });
+
     test('class-names', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
@@ -1117,6 +1717,9 @@ module('DOM parity | Carbon React', function (hooks) {
         'default-open',
         'align-top',
         'auto-align',
+        'v12-autoalign',
+        'v12-release',
+        'floating-styles',
         'class-names',
         'id',
       ]);
@@ -2621,7 +3224,7 @@ module('DOM parity | Carbon React', function (hooks) {
     test('default', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
-          <Tile><:content>Tile content</:content></Tile>
+          <Tile>Tile content</Tile>
         </template>,
       );
       assertDomParity(
@@ -2641,7 +3244,7 @@ module('DOM parity | Carbon React', function (hooks) {
     test('default', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
-          <Tile @clickable={{true}} @href="#"><:content>Clickable tile content</:content></Tile>
+          <Tile @clickable={{true}} @href="#">Clickable tile content</Tile>
         </template>,
       );
       assertDomParity(
@@ -2741,7 +3344,7 @@ module('DOM parity | Carbon React', function (hooks) {
     test('default', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
-          <Tile @selectable={{true}}><:content>Selectable tile content</:content></Tile>
+          <Tile @selectable={{true}}>Selectable tile content</Tile>
         </template>,
       );
       assertDomParity(
@@ -2993,64 +3596,126 @@ module('DOM parity | Carbon React', function (hooks) {
   });
 
   module('Checkbox', function () {
-    test('default', async function (this: RenderingTestContext, assert) {
-      await render(<template><Checkbox @label="Checkbox label" /></template>);
-      assertDomParity(
-        assert,
-        checkboxFixture,
-        'default',
-        this.element.firstElementChild,
-      );
-    });
+    // The props dom-parity/lib/components.mjs renders each variant with,
+    // besides its `id` and `labelText`.
+    const variants: Record<string, CheckboxSignature['Args']> = {
+      default: {},
+      checked: { checked: true },
+      indeterminate: { indeterminate: true },
+      disabled: { disabled: true },
+      'read-only': { readOnly: true },
+      'hide-label': { hideLabel: true },
+      'helper-text': { helperText: 'Helper text' },
+      invalid: { invalid: true, invalidText: 'Invalid selection' },
+      warn: { warn: true, warnText: 'Warning message' },
+    };
 
-    test('checked', async function (this: RenderingTestContext, assert) {
+    for (const [variant, props] of Object.entries(variants)) {
+      test(variant, async function (this: RenderingTestContext, assert) {
+        await render(
+          <template>
+            <Checkbox
+              @id="checkbox-1"
+              @labelText="Checkbox label"
+              @checked={{props.checked}}
+              @indeterminate={{props.indeterminate}}
+              @disabled={{props.disabled}}
+              @readOnly={{props.readOnly}}
+              @hideLabel={{props.hideLabel}}
+              @helperText={{props.helperText}}
+              @invalid={{props.invalid}}
+              @invalidText={{props.invalidText}}
+              @warn={{props.warn}}
+              @warnText={{props.warnText}}
+            />
+          </template>,
+        );
+        assertDomParity(
+          assert,
+          checkboxFixture,
+          variant,
+          this.element.firstElementChild,
+        );
+      });
+    }
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, checkboxFixture, Object.keys(variants));
+    });
+  });
+
+  module('CheckboxGroup', function () {
+    // The props dom-parity/lib/components.mjs renders each variant with,
+    // besides its `legendText`.
+    const variants: Record<
+      string,
+      Omit<CheckboxGroupSignature['Args'], 'legendText'>
+    > = {
+      default: {},
+      horizontal: { orientation: 'horizontal' },
+      'legend-id': { legendId: 'group-legend' },
+      disabled: { disabled: true },
+      'read-only': { readOnly: true },
+      'helper-text': { helperText: 'Helper text' },
+      invalid: { invalid: true, invalidText: 'Invalid selection' },
+      warn: { warn: true, warnText: 'Warning message' },
+    };
+
+    for (const [variant, props] of Object.entries(variants)) {
+      test(variant, async function (this: RenderingTestContext, assert) {
+        await render(
+          <template>
+            <CheckboxGroup
+              @legendText="Group label"
+              @legendId={{props.legendId}}
+              @orientation={{props.orientation}}
+              @disabled={{props.disabled}}
+              @readOnly={{props.readOnly}}
+              @helperText={{props.helperText}}
+              @invalid={{props.invalid}}
+              @invalidText={{props.invalidText}}
+              @warn={{props.warn}}
+              @warnText={{props.warnText}}
+              as |Checkbox|
+            >
+              <Checkbox @id="checkbox-1" @labelText="Checkbox label 1" />
+              <Checkbox @id="checkbox-2" @labelText="Checkbox label 2" />
+            </CheckboxGroup>
+          </template>,
+        );
+        assertDomParity(
+          assert,
+          checkboxGroupFixture,
+          variant,
+          this.element.firstElementChild,
+        );
+      });
+    }
+
+    test('decorator', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
-          <Checkbox @label="Checkbox label" @checked={{true}} />
+          <CheckboxGroup @legendText="Group label">
+            <:decorator as |AILabel|><AILabel /></:decorator>
+            <:default as |Checkbox|>
+              <Checkbox @id="checkbox-1" @labelText="Checkbox label 1" />
+              <Checkbox @id="checkbox-2" @labelText="Checkbox label 2" />
+            </:default>
+          </CheckboxGroup>
         </template>,
       );
       assertDomParity(
         assert,
-        checkboxFixture,
-        'checked',
-        this.element.firstElementChild,
-      );
-    });
-
-    test('indeterminate', async function (this: RenderingTestContext, assert) {
-      await render(
-        <template>
-          <Checkbox @label="Checkbox label" @indeterminate={{true}} />
-        </template>,
-      );
-      assertDomParity(
-        assert,
-        checkboxFixture,
-        'indeterminate',
-        this.element.firstElementChild,
-      );
-    });
-
-    test('disabled', async function (this: RenderingTestContext, assert) {
-      await render(
-        <template>
-          <Checkbox @label="Checkbox label" @disabled={{true}} />
-        </template>,
-      );
-      assertDomParity(
-        assert,
-        checkboxFixture,
-        'disabled',
+        checkboxGroupFixture,
+        'decorator',
         this.element.firstElementChild,
       );
     });
 
     test('every fixture variant is covered', function (assert) {
-      assertFullCoverage(assert, checkboxFixture, [
-        'default',
-        'checked',
-        'indeterminate',
-        'disabled',
+      assertFullCoverage(assert, checkboxGroupFixture, [
+        ...Object.keys(variants),
+        'decorator',
       ]);
     });
   });
@@ -3389,70 +4054,70 @@ module('DOM parity | Carbon React', function (hooks) {
   });
 
   module('Toggle', function () {
-    // @value={{false}} is passed explicitly (rather than left absent) on the
-    // non-toggled variants below because Glimmer's `aria-checked='{{@value}}'`
-    // binding omits the attribute entirely when the interpolated value is
-    // undefined - matching upstream's own `aria-checked` (which always
-    // reflects `checked`, defaulting to false) needs a real `false`, not an
-    // absent arg.
-    test('default', async function (this: RenderingTestContext, assert) {
-      await render(
-        <template><Toggle @name="Toggle label" @value={{false}} /></template>,
-      );
-      assertDomParity(
-        assert,
-        toggleFixture,
-        'default',
-        this.element.firstElementChild,
-      );
-    });
+    // The props dom-parity/lib/components.mjs renders each variant with,
+    // besides its `id` and `labelText`.
+    const variants: Record<string, ToggleSignature['Args']> = {
+      default: {},
+      toggled: { toggled: true },
+      disabled: { disabled: true },
+      'size-sm': { size: 'sm' },
+      'read-only': { readOnly: true },
+      'size-sm-read-only': { size: 'sm', readOnly: true },
+      'hide-label': { hideLabel: true },
+      'state-labels': { labelA: 'No', labelB: 'Yes' },
+      'no-label-text': { labelText: undefined },
+    };
 
-    test('toggled', async function (this: RenderingTestContext, assert) {
-      await render(
-        <template><Toggle @name="Toggle label" @value={{true}} /></template>,
-      );
-      assertDomParity(
-        assert,
-        toggleFixture,
-        'toggled',
-        this.element.firstElementChild,
-      );
-    });
+    for (const [variant, props] of Object.entries(variants)) {
+      test(variant, async function (this: RenderingTestContext, assert) {
+        const labelText =
+          'labelText' in props ? props.labelText : 'Toggle label';
+        await render(
+          <template>
+            <Toggle
+              @id="toggle-1"
+              @labelText={{labelText}}
+              @toggled={{props.toggled}}
+              @disabled={{props.disabled}}
+              @size={{props.size}}
+              @readOnly={{props.readOnly}}
+              @hideLabel={{props.hideLabel}}
+              @labelA={{props.labelA}}
+              @labelB={{props.labelB}}
+            />
+          </template>,
+        );
+        assertDomParity(
+          assert,
+          toggleFixture,
+          variant,
+          this.element.firstElementChild,
+        );
+      });
+    }
 
-    test('disabled', async function (this: RenderingTestContext, assert) {
+    test('aria-labelledby', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
-          <Toggle @name="Toggle label" @value={{false}} @disabled={{true}} />
+          <Toggle
+            @id="toggle-1"
+            @hideLabel={{true}}
+            aria-labelledby="external-label"
+          />
         </template>,
       );
       assertDomParity(
         assert,
         toggleFixture,
-        'disabled',
-        this.element.firstElementChild,
-      );
-    });
-
-    test('size-sm', async function (this: RenderingTestContext, assert) {
-      await render(
-        <template>
-          <Toggle @name="Toggle label" @value={{false}} @size="sm" />
-        </template>,
-      );
-      assertDomParity(
-        assert,
-        toggleFixture,
-        'size-sm',
+        'aria-labelledby',
         this.element.firstElementChild,
       );
     });
 
     test('every fixture variant is covered', function (assert) {
       assertFullCoverage(assert, toggleFixture, [
-        'default',
-        'toggled',
-        'disabled',
-        'size-sm',
+        ...Object.keys(variants),
+        'aria-labelledby',
       ]);
     });
   });
@@ -3604,6 +4269,24 @@ module('DOM parity | Carbon React', function (hooks) {
       );
     });
 
+    test('counter', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <TextInput
+            @labelText="Text input label"
+            @enableCounter={{true}}
+            @maxCount={{100}}
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        textInputFixture,
+        'counter',
+        this.element.firstElementChild,
+      );
+    });
+
     test('every fixture variant is covered', function (assert) {
       assertFullCoverage(assert, textInputFixture, [
         'default',
@@ -3616,6 +4299,7 @@ module('DOM parity | Carbon React', function (hooks) {
         'size-sm',
         'size-lg',
         'helper-text',
+        'counter',
       ]);
     });
   });
@@ -3967,6 +4651,235 @@ module('DOM parity | Carbon React', function (hooks) {
     });
   });
 
+  module('ComposedModal', function () {
+    // The props dom-parity/lib/components.mjs renders each variant with: the
+    // modal's, and its parts'. A `footer` of `null` leaves it out.
+    type Variant = {
+      danger?: boolean;
+      size?: 'sm';
+      isFullWidth?: boolean;
+      title?: { only: true };
+      body?: { hasForm?: boolean; hasScrollingContent?: boolean };
+      footer?: {
+        primaryButtonText?: string;
+        secondaryButtons?: ModalSecondaryButton[];
+      } | null;
+    };
+    const variants: Record<string, Variant> = {
+      default: {},
+      'title-only': { title: { only: true } },
+      passive: { footer: null },
+      danger: { danger: true, footer: { primaryButtonText: 'Delete' } },
+      'three-buttons': {
+        footer: {
+          secondaryButtons: [
+            { buttonText: 'Keep both' },
+            { buttonText: 'Cancel' },
+          ],
+        },
+      },
+      'size-sm': { size: 'sm' },
+      'full-width': { isFullWidth: true },
+      form: { body: { hasForm: true } },
+      scrolling: { body: { hasScrollingContent: true } },
+    };
+
+    for (const [variant, props] of Object.entries(variants)) {
+      test(variant, async function (this: RenderingTestContext, assert) {
+        const label = props.title ? undefined : 'Account resources';
+        await render(
+          <template>
+            <ComposedModal
+              @open={{true}}
+              @danger={{props.danger}}
+              @size={{props.size}}
+              @isFullWidth={{props.isFullWidth}}
+              as |ModalHeader ModalBody ModalFooter|
+            ><ModalHeader
+                @label={{label}}
+                @title="Add a custom domain"
+              /><ModalBody
+                @hasForm={{props.body.hasForm}}
+                @hasScrollingContent={{props.body.hasScrollingContent}}
+              ><p>Content</p></ModalBody>{{#unless
+                (eq props.footer null)
+              }}<ModalFooter
+                  @primaryButtonText={{if
+                    props.footer.primaryButtonText
+                    props.footer.primaryButtonText
+                    "Add"
+                  }}
+                  @secondaryButtonText="Cancel"
+                  @secondaryButtons={{props.footer.secondaryButtons}}
+                />{{/unless}}</ComposedModal>
+          </template>,
+        );
+        assertDomParity(
+          assert,
+          composedModalFixture,
+          variant,
+          document.querySelector('.cds--modal-container'),
+        );
+      });
+    }
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, composedModalFixture, Object.keys(variants));
+    });
+  });
+
+  module('Dialog', function () {
+    // The props dom-parity/lib/components.mjs renders each variant with: the
+    // dialog's, and its parts'. A `header` or `footer` of `null` leaves it out.
+    type Variant = {
+      open?: boolean;
+      modal?: boolean;
+      role?: 'alertdialog';
+      ariaLabel?: string;
+      ariaLabelledby?: string;
+      ariaDescribedby?: string;
+      className?: string;
+      header?: {
+        subtitle?: null;
+        subtitleId?: string;
+        titleId?: string;
+      } | null;
+      body?: { hasScrollingContent?: boolean; className?: string };
+      footer?: {
+        custom?: boolean;
+        danger?: boolean;
+        dangerDescription?: string;
+        loadingStatus?: 'active' | 'finished' | 'error';
+        loadingDescription?: string;
+        loadingIconDescription?: string;
+        primaryButtonDisabled?: boolean;
+        primaryButtonText?: string;
+        secondaryButtonText?: string;
+        secondaryButtons?: { buttonText: string; onClick: () => void }[];
+      } | null;
+    };
+    const variants: Record<string, Variant> = {
+      closed: { open: false },
+      'non-modal': {},
+      modal: { modal: true },
+      alertdialog: { role: 'alertdialog' },
+      'aria-label': { ariaLabel: 'Settings' },
+      'aria-labelledby': { ariaLabelledby: 'external-heading' },
+      'aria-describedby': { ariaDescribedby: 'external-text' },
+      'class-name': { className: 'custom-class' },
+      'title-only': { header: { subtitle: null } },
+      'custom-ids': {
+        header: { subtitleId: 'custom-subtitle', titleId: 'custom-title' },
+      },
+      'no-header': { header: null },
+      scrolling: { body: { hasScrollingContent: true } },
+      'scrolling-with-aria-label': {
+        ariaLabel: 'Settings',
+        body: { hasScrollingContent: true, className: 'custom-body' },
+      },
+      passive: { footer: null },
+      'footer-text': {
+        footer: { primaryButtonText: 'Add', secondaryButtonText: 'Back' },
+      },
+      'footer-no-secondary': { footer: { secondaryButtonText: '' } },
+      'footer-secondary-buttons': {
+        footer: {
+          secondaryButtons: [
+            { buttonText: 'Keep both', onClick: noop },
+            { buttonText: 'Cancel', onClick: noop },
+          ],
+        },
+      },
+      'footer-primary-disabled': { footer: { primaryButtonDisabled: true } },
+      'footer-danger': {
+        footer: { danger: true, primaryButtonText: 'Delete' },
+      },
+      'footer-danger-description': {
+        footer: {
+          danger: true,
+          primaryButtonText: 'Delete',
+          dangerDescription: 'Deletes the domain',
+        },
+      },
+      'footer-loading-active': {
+        footer: {
+          loadingStatus: 'active',
+          loadingDescription: 'Saving',
+          loadingIconDescription: 'Saving icon',
+        },
+      },
+      'footer-loading-finished': {
+        footer: { loadingStatus: 'finished', loadingDescription: 'Saved' },
+      },
+      'footer-loading-error': {
+        footer: { loadingStatus: 'error', loadingDescription: 'Failed' },
+      },
+      'footer-custom': { footer: { custom: true } },
+    };
+
+    for (const [variant, props] of Object.entries(variants)) {
+      test(variant, async function (this: RenderingTestContext, assert) {
+        const open = props.open ?? true;
+        await render(
+          <template>
+            <Dialog
+              @open={{open}}
+              @modal={{props.modal}}
+              role={{props.role}}
+              aria-label={{props.ariaLabel}}
+              aria-labelledby={{props.ariaLabelledby}}
+              aria-describedby={{props.ariaDescribedby}}
+              class={{props.className}}
+              as |D|
+            >
+              {{#unless (eq props.header null)}}
+                <D.Header>
+                  {{#unless (eq props.header.subtitle null)}}
+                    <D.Subtitle @id={{props.header.subtitleId}}>Configure dialog
+                      settings</D.Subtitle>
+                  {{/unless}}
+                  <D.Title @id={{props.header.titleId}}>Add a custom domain</D.Title>
+                  <D.Controls><D.CloseButton /></D.Controls>
+                </D.Header>
+              {{/unless}}
+              <D.Body
+                @hasScrollingContent={{props.body.hasScrollingContent}}
+                class={{props.body.className}}
+              ><p>Content</p></D.Body>
+              {{#unless (eq props.footer null)}}
+                {{#if props.footer.custom}}
+                  <D.Footer><button type="button">Custom action</button></D.Footer>
+                {{else}}
+                  <D.Footer
+                    @danger={{props.footer.danger}}
+                    @dangerDescription={{props.footer.dangerDescription}}
+                    @loadingStatus={{props.footer.loadingStatus}}
+                    @loadingDescription={{props.footer.loadingDescription}}
+                    @loadingIconDescription={{props.footer.loadingIconDescription}}
+                    @primaryButtonDisabled={{props.footer.primaryButtonDisabled}}
+                    @primaryButtonText={{props.footer.primaryButtonText}}
+                    @secondaryButtonText={{props.footer.secondaryButtonText}}
+                    @secondaryButtons={{props.footer.secondaryButtons}}
+                  />
+                {{/if}}
+              {{/unless}}
+            </Dialog>
+          </template>,
+        );
+        assertDomParity(
+          assert,
+          dialogFixture,
+          variant,
+          this.element.firstElementChild,
+        );
+      });
+    }
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, dialogFixture, Object.keys(variants));
+    });
+  });
+
   module('OverflowMenu', function () {
     // The props dom-parity/lib/components.mjs renders each variant with;
     // `trigger` variants compare the button and `menu` ones the open menu,
@@ -4162,6 +5075,44 @@ module('DOM parity | Carbon React', function (hooks) {
       );
     });
 
+    test('counter', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <TextArea
+            @labelText="Text area label"
+            @enableCounter={{true}}
+            @maxCount={{100}}
+            @helperText="Helper text"
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        textAreaFixture,
+        'counter',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('counter-words', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <TextArea
+            @labelText="Text area label"
+            @enableCounter={{true}}
+            @maxCount={{100}}
+            @counterMode="word"
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        textAreaFixture,
+        'counter-words',
+        this.element.firstElementChild,
+      );
+    });
+
     test('every fixture variant is covered', function (assert) {
       assertFullCoverage(assert, textAreaFixture, [
         'default',
@@ -4172,6 +5123,8 @@ module('DOM parity | Carbon React', function (hooks) {
         'read-only',
         'light',
         'helper-text',
+        'counter',
+        'counter-words',
       ]);
     });
   });
@@ -4239,6 +5192,20 @@ module('DOM parity | Carbon React', function (hooks) {
       );
     });
 
+    test('read-only', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PasswordInput @labelText="Password label" @readOnly={{true}} />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        passwordInputFixture,
+        'read-only',
+        this.element.firstElementChild,
+      );
+    });
+
     test('size-sm', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
@@ -4259,6 +5226,7 @@ module('DOM parity | Carbon React', function (hooks) {
         'disabled',
         'invalid',
         'warn',
+        'read-only',
         'size-sm',
       ]);
     });
@@ -4616,6 +5584,1382 @@ module('DOM parity | Carbon React', function (hooks) {
     });
   });
 
+  module('FluidSearch', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidSearch @id="fluid-search-1" @labelText="Fluid search label" />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidSearchFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('with-value', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidSearch
+            @id="fluid-search-1"
+            @labelText="Fluid search label"
+            @value="Search term"
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidSearchFixture,
+        'with-value',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('disabled', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidSearch
+            @id="fluid-search-1"
+            @labelText="Fluid search label"
+            @disabled={{true}}
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidSearchFixture,
+        'disabled',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, fluidSearchFixture, [
+        'default',
+        'with-value',
+        'disabled',
+      ]);
+    });
+  });
+
+  module('FluidSearchSkeleton', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(<template><FluidSearchSkeleton /></template>);
+      assertDomParity(
+        assert,
+        fluidSearchSkeletonFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, fluidSearchSkeletonFixture, ['default']);
+    });
+  });
+
+  module('FluidSelect', function () {
+    const variants: Record<string, FluidSelectSignature['Args']> = {
+      default: {},
+      disabled: { disabled: true },
+      invalid: { invalid: true, invalidText: 'Invalid selection' },
+      warn: { warn: true, warnText: 'Warning message' },
+      'read-only': { readOnly: true },
+    };
+
+    for (const [variant, props] of Object.entries(variants)) {
+      test(variant, async function (this: RenderingTestContext, assert) {
+        await render(
+          <template>
+            <FluidSelect
+              @id="fluid-select-1"
+              @labelText="Fluid select label"
+              @disabled={{props.disabled}}
+              @invalid={{props.invalid}}
+              @invalidText={{props.invalidText}}
+              @warn={{props.warn}}
+              @warnText={{props.warnText}}
+              @readOnly={{props.readOnly}}
+              as |SelectItem|
+            >
+              <SelectItem @value="option-1" @text="Option 1" />
+              <SelectItem @value="option-2" @text="Option 2" />
+            </FluidSelect>
+          </template>,
+        );
+        assertDomParity(
+          assert,
+          fluidSelectFixture,
+          variant,
+          this.element.firstElementChild,
+        );
+      });
+    }
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, fluidSelectFixture, Object.keys(variants));
+    });
+  });
+
+  module('FluidTextArea', function () {
+    const variants: Record<string, FluidTextAreaSignature['Args']> = {
+      default: {},
+      disabled: { disabled: true },
+      invalid: { invalid: true, invalidText: 'Invalid value' },
+      warn: { warn: true, warnText: 'Warning message' },
+      'read-only': { readOnly: true },
+      'helper-text': { helperText: 'Helper text' },
+      'hide-label': { hideLabel: true },
+    };
+
+    for (const [variant, props] of Object.entries(variants)) {
+      test(variant, async function (this: RenderingTestContext, assert) {
+        await render(
+          <template>
+            <FluidTextArea
+              @id="fluid-text-area-1"
+              @labelText="Fluid text area label"
+              @disabled={{props.disabled}}
+              @invalid={{props.invalid}}
+              @invalidText={{props.invalidText}}
+              @warn={{props.warn}}
+              @warnText={{props.warnText}}
+              @readOnly={{props.readOnly}}
+              @helperText={{props.helperText}}
+              @hideLabel={{props.hideLabel}}
+            />
+          </template>,
+        );
+        assertDomParity(
+          assert,
+          fluidTextAreaFixture,
+          variant,
+          this.element.firstElementChild,
+        );
+      });
+    }
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, fluidTextAreaFixture, Object.keys(variants));
+    });
+  });
+
+  module('FluidNumberInput', function () {
+    const variants: Record<string, FluidNumberInputSignature['Args']> = {
+      default: {},
+      disabled: { disabled: true },
+      invalid: { invalid: true, invalidText: 'Invalid value' },
+      warn: { warn: true, warnText: 'Warning message' },
+      'read-only': { readOnly: true },
+    };
+
+    for (const [variant, props] of Object.entries(variants)) {
+      test(variant, async function (this: RenderingTestContext, assert) {
+        await render(
+          <template>
+            <FluidNumberInput
+              @id="fluid-number-input-1"
+              @label="Fluid number label"
+              @disabled={{props.disabled}}
+              @invalid={{props.invalid}}
+              @invalidText={{props.invalidText}}
+              @warn={{props.warn}}
+              @warnText={{props.warnText}}
+              @readOnly={{props.readOnly}}
+            />
+          </template>,
+        );
+        assertDomParity(
+          assert,
+          fluidNumberInputFixture,
+          variant,
+          this.element.firstElementChild,
+        );
+      });
+    }
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(
+        assert,
+        fluidNumberInputFixture,
+        Object.keys(variants),
+      );
+    });
+  });
+
+  module('FluidPasswordInput', function () {
+    const variants: Record<string, FluidPasswordInputSignature['Args']> = {
+      default: {},
+      invalid: { invalid: true, invalidText: 'Invalid value' },
+      warn: { warn: true, warnText: 'Warning message' },
+    };
+
+    for (const [variant, props] of Object.entries(variants)) {
+      test(variant, async function (this: RenderingTestContext, assert) {
+        await render(
+          <template>
+            <FluidPasswordInput
+              @id="fluid-password-input-1"
+              @labelText="Fluid password label"
+              @invalid={{props.invalid}}
+              @invalidText={{props.invalidText}}
+              @warn={{props.warn}}
+              @warnText={{props.warnText}}
+            />
+          </template>,
+        );
+        assertDomParity(
+          assert,
+          fluidPasswordInputFixture,
+          variant,
+          this.element.firstElementChild,
+        );
+      });
+    }
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(
+        assert,
+        fluidPasswordInputFixture,
+        Object.keys(variants),
+      );
+    });
+  });
+
+  module('FluidTimePicker', function () {
+    const variants: Record<
+      string,
+      FluidTimePickerSignature['Args'] & { selects?: number }
+    > = {
+      default: {},
+      'one-select': { selects: 1 },
+      disabled: { disabled: true },
+      invalid: { invalid: true, invalidText: 'Invalid time' },
+      warn: { warn: true, warnText: 'Warning message' },
+      'read-only': { readOnly: true },
+    };
+
+    for (const [variant, props] of Object.entries(variants)) {
+      test(variant, async function (this: RenderingTestContext, assert) {
+        const twoSelects = props.selects !== 1;
+        await render(
+          <template>
+            <FluidTimePicker
+              @id="fluid-time-picker-1"
+              @labelText="Time"
+              @disabled={{props.disabled}}
+              @invalid={{props.invalid}}
+              @invalidText={{props.invalidText}}
+              @warn={{props.warn}}
+              @warnText={{props.warnText}}
+              @readOnly={{props.readOnly}}
+              as |FluidTimePickerSelect|
+            >
+              <FluidTimePickerSelect
+                @id="fluid-time-picker-select-1"
+                @labelText="Clock"
+                as |SelectItem|
+              >
+                <SelectItem @value="am" @text="AM" />
+                <SelectItem @value="pm" @text="PM" />
+              </FluidTimePickerSelect>
+              {{#if twoSelects}}
+                <FluidTimePickerSelect
+                  @id="fluid-time-picker-select-2"
+                  @labelText="Timezone"
+                  as |SelectItem|
+                >
+                  <SelectItem @value="EST" @text="EST" />
+                </FluidTimePickerSelect>
+              {{/if}}
+            </FluidTimePicker>
+          </template>,
+        );
+        assertDomParity(
+          assert,
+          fluidTimePickerFixture,
+          variant,
+          this.element.firstElementChild,
+        );
+      });
+    }
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, fluidTimePickerFixture, Object.keys(variants));
+    });
+  });
+
+  module('Fluid skeletons', function () {
+    test('FluidSelectSkeleton', async function (this: RenderingTestContext, assert) {
+      await render(<template><FluidSelectSkeleton /></template>);
+      assertDomParity(
+        assert,
+        fluidSelectSkeletonFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+      assertFullCoverage(assert, fluidSelectSkeletonFixture, ['default']);
+    });
+
+    test('FluidTextAreaSkeleton', async function (this: RenderingTestContext, assert) {
+      await render(<template><FluidTextAreaSkeleton /></template>);
+      assertDomParity(
+        assert,
+        fluidTextAreaSkeletonFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+      assertFullCoverage(assert, fluidTextAreaSkeletonFixture, ['default']);
+    });
+
+    test('FluidNumberInputSkeleton', async function (this: RenderingTestContext, assert) {
+      await render(<template><FluidNumberInputSkeleton /></template>);
+      assertDomParity(
+        assert,
+        fluidNumberInputSkeletonFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+      assertFullCoverage(assert, fluidNumberInputSkeletonFixture, ['default']);
+    });
+
+    test('FluidTimePickerSkeleton', async function (this: RenderingTestContext, assert) {
+      await render(<template><FluidTimePickerSkeleton /></template>);
+      assertDomParity(
+        assert,
+        fluidTimePickerSkeletonFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+      await render(
+        <template><FluidTimePickerSkeleton @isOnlyTwo={{true}} /></template>,
+      );
+      assertDomParity(
+        assert,
+        fluidTimePickerSkeletonFixture,
+        'only-two',
+        this.element.firstElementChild,
+      );
+      assertFullCoverage(assert, fluidTimePickerSkeletonFixture, [
+        'default',
+        'only-two',
+      ]);
+    });
+  });
+
+  module('FluidForm', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidForm as |form|>
+            <form.TextInput @id="fluid-form-text-input" @labelText="Name" />
+          </FluidForm>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidFormFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, fluidFormFixture, ['default']);
+    });
+  });
+
+  module('FluidDropdown', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidDropdown
+            @id="fluid-dropdown-1"
+            @titleText="Label"
+            @label="Choose an option"
+            @items={{fluidItems}}
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidDropdownFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('condensed', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidDropdown
+            @id="fluid-dropdown-1"
+            @titleText="Label"
+            @label="Choose an option"
+            @items={{fluidItems}}
+            @isCondensed={{true}}
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidDropdownFixture,
+        'condensed',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('invalid', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidDropdown
+            @id="fluid-dropdown-1"
+            @titleText="Label"
+            @label="Choose an option"
+            @items={{fluidItems}}
+            @invalid={{true}}
+            @invalidText="Invalid value"
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidDropdownFixture,
+        'invalid',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('warn', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidDropdown
+            @id="fluid-dropdown-1"
+            @titleText="Label"
+            @label="Choose an option"
+            @items={{fluidItems}}
+            @warn={{true}}
+            @warnText="Warning message"
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidDropdownFixture,
+        'warn',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('disabled', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidDropdown
+            @id="fluid-dropdown-1"
+            @titleText="Label"
+            @label="Choose an option"
+            @items={{fluidItems}}
+            @disabled={{true}}
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidDropdownFixture,
+        'disabled',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('read-only', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidDropdown
+            @id="fluid-dropdown-1"
+            @titleText="Label"
+            @label="Choose an option"
+            @items={{fluidItems}}
+            @readOnly={{true}}
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidDropdownFixture,
+        'read-only',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('selected', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidDropdown
+            @id="fluid-dropdown-1"
+            @titleText="Label"
+            @label="Choose an option"
+            @items={{fluidItems}}
+            @initialSelectedItem="Option 2"
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidDropdownFixture,
+        'selected',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, fluidDropdownFixture, [
+        'default',
+        'condensed',
+        'invalid',
+        'warn',
+        'disabled',
+        'read-only',
+        'selected',
+      ]);
+    });
+  });
+
+  module('FluidDropdownSkeleton', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(<template><FluidDropdownSkeleton /></template>);
+      assertDomParity(
+        assert,
+        fluidDropdownSkeletonFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, fluidDropdownSkeletonFixture, ['default']);
+    });
+  });
+
+  module('FluidComboBox', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidComboBox
+            @id="fluid-combo-box-1"
+            @titleText="Label"
+            @items={{fluidItems}}
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidComboBoxFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('condensed', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidComboBox
+            @id="fluid-combo-box-1"
+            @titleText="Label"
+            @items={{fluidItems}}
+            @isCondensed={{true}}
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidComboBoxFixture,
+        'condensed',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('invalid', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidComboBox
+            @id="fluid-combo-box-1"
+            @titleText="Label"
+            @items={{fluidItems}}
+            @invalid={{true}}
+            @invalidText="Invalid value"
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidComboBoxFixture,
+        'invalid',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('warn', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidComboBox
+            @id="fluid-combo-box-1"
+            @titleText="Label"
+            @items={{fluidItems}}
+            @warn={{true}}
+            @warnText="Warning message"
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidComboBoxFixture,
+        'warn',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('disabled', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidComboBox
+            @id="fluid-combo-box-1"
+            @titleText="Label"
+            @items={{fluidItems}}
+            @disabled={{true}}
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidComboBoxFixture,
+        'disabled',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('read-only', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidComboBox
+            @id="fluid-combo-box-1"
+            @titleText="Label"
+            @items={{fluidItems}}
+            @readOnly={{true}}
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidComboBoxFixture,
+        'read-only',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('selected', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidComboBox
+            @id="fluid-combo-box-1"
+            @titleText="Label"
+            @items={{fluidItems}}
+            @initialSelectedItem="Option 2"
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidComboBoxFixture,
+        'selected',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, fluidComboBoxFixture, [
+        'default',
+        'condensed',
+        'invalid',
+        'warn',
+        'disabled',
+        'read-only',
+        'selected',
+      ]);
+    });
+  });
+
+  module('FluidComboBoxSkeleton', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(<template><FluidComboBoxSkeleton /></template>);
+      assertDomParity(
+        assert,
+        fluidComboBoxSkeletonFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, fluidComboBoxSkeletonFixture, ['default']);
+    });
+  });
+
+  module('FluidMultiSelect', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidMultiSelect
+            @id="fluid-multi-select-1"
+            @titleText="Label"
+            @label="Choose an option"
+            @items={{fluidItems}}
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidMultiSelectFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('condensed', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidMultiSelect
+            @id="fluid-multi-select-1"
+            @titleText="Label"
+            @label="Choose an option"
+            @items={{fluidItems}}
+            @isCondensed={{true}}
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidMultiSelectFixture,
+        'condensed',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('invalid', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidMultiSelect
+            @id="fluid-multi-select-1"
+            @titleText="Label"
+            @label="Choose an option"
+            @items={{fluidItems}}
+            @invalid={{true}}
+            @invalidText="Invalid value"
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidMultiSelectFixture,
+        'invalid',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('warn', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidMultiSelect
+            @id="fluid-multi-select-1"
+            @titleText="Label"
+            @label="Choose an option"
+            @items={{fluidItems}}
+            @warn={{true}}
+            @warnText="Warning message"
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidMultiSelectFixture,
+        'warn',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('disabled', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidMultiSelect
+            @id="fluid-multi-select-1"
+            @titleText="Label"
+            @label="Choose an option"
+            @items={{fluidItems}}
+            @disabled={{true}}
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidMultiSelectFixture,
+        'disabled',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('read-only', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidMultiSelect
+            @id="fluid-multi-select-1"
+            @titleText="Label"
+            @label="Choose an option"
+            @items={{fluidItems}}
+            @readOnly={{true}}
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidMultiSelectFixture,
+        'read-only',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('selected', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidMultiSelect
+            @id="fluid-multi-select-1"
+            @titleText="Label"
+            @label="Choose an option"
+            @items={{fluidItems}}
+            @initialSelectedItems={{fluidSelection}}
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidMultiSelectFixture,
+        'selected',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('filterable', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidMultiSelect
+            @id="fluid-multi-select-1"
+            @titleText="Label"
+            @label="Choose an option"
+            @items={{fluidItems}}
+            @isFilterable={{true}}
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidMultiSelectFixture,
+        'filterable',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('filterable-invalid', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidMultiSelect
+            @id="fluid-multi-select-1"
+            @titleText="Label"
+            @label="Choose an option"
+            @items={{fluidItems}}
+            @isFilterable={{true}}
+            @invalid={{true}}
+            @invalidText="Invalid value"
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidMultiSelectFixture,
+        'filterable-invalid',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('filterable-selected', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidMultiSelect
+            @id="fluid-multi-select-1"
+            @titleText="Label"
+            @label="Choose an option"
+            @items={{fluidItems}}
+            @isFilterable={{true}}
+            @initialSelectedItems={{fluidSelection}}
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidMultiSelectFixture,
+        'filterable-selected',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, fluidMultiSelectFixture, [
+        'default',
+        'condensed',
+        'invalid',
+        'warn',
+        'disabled',
+        'read-only',
+        'selected',
+        'filterable',
+        'filterable-invalid',
+        'filterable-selected',
+      ]);
+    });
+  });
+
+  module('FluidMultiSelectSkeleton', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(<template><FluidMultiSelectSkeleton /></template>);
+      assertDomParity(
+        assert,
+        fluidMultiSelectSkeletonFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, fluidMultiSelectSkeletonFixture, ['default']);
+    });
+  });
+
+  module('FluidDatePicker', function () {
+    test('simple', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidDatePicker @datePickerType="simple" as |Input|>
+            <Input
+              @labelText="Fluid date picker label"
+              placeholder="mm/dd/yyyy"
+            />
+          </FluidDatePicker>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidDatePickerFixture,
+        'simple',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('single', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidDatePicker @datePickerType="single" as |Input|>
+            <Input
+              @labelText="Fluid date picker label"
+              placeholder="mm/dd/yyyy"
+            />
+          </FluidDatePicker>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidDatePickerFixture,
+        'single',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('range', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidDatePicker @datePickerType="range" as |Input|>
+            <Input @labelText="Start date" placeholder="mm/dd/yyyy" />
+            <Input @labelText="End date" placeholder="mm/dd/yyyy" />
+          </FluidDatePicker>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidDatePickerFixture,
+        'range',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('simple-invalid', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidDatePicker
+            @datePickerType="simple"
+            @invalid={{true}}
+            as |Input|
+          >
+            <Input
+              @labelText="Fluid date picker label"
+              placeholder="mm/dd/yyyy"
+              @invalidText="Invalid date"
+            />
+          </FluidDatePicker>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidDatePickerFixture,
+        'simple-invalid',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('single-invalid', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidDatePicker
+            @datePickerType="single"
+            @invalid={{true}}
+            as |Input|
+          >
+            <Input
+              @labelText="Fluid date picker label"
+              placeholder="mm/dd/yyyy"
+              @invalidText="Invalid date"
+            />
+          </FluidDatePicker>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidDatePickerFixture,
+        'single-invalid',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('single-warn', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidDatePicker @datePickerType="single" @warn={{true}} as |Input|>
+            <Input
+              @labelText="Fluid date picker label"
+              placeholder="mm/dd/yyyy"
+              @warnText="Warning message"
+            />
+          </FluidDatePicker>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidDatePickerFixture,
+        'single-warn',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('single-read-only-invalid', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidDatePicker
+            @datePickerType="single"
+            @readOnly={{true}}
+            @invalid={{true}}
+            as |Input|
+          >
+            <Input
+              @labelText="Fluid date picker label"
+              placeholder="mm/dd/yyyy"
+              @invalidText="Invalid date"
+            />
+          </FluidDatePicker>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidDatePickerFixture,
+        'single-read-only-invalid',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('single-disabled-invalid', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidDatePicker
+            @datePickerType="single"
+            @invalid={{true}}
+            as |Input|
+          >
+            <Input
+              @labelText="Fluid date picker label"
+              placeholder="mm/dd/yyyy"
+              @disabled={{true}}
+              @invalidText="Invalid date"
+            />
+          </FluidDatePicker>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidDatePickerFixture,
+        'single-disabled-invalid',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('single-disabled', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidDatePicker @datePickerType="single" as |Input|>
+            <Input
+              @labelText="Fluid date picker label"
+              placeholder="mm/dd/yyyy"
+              @disabled={{true}}
+            />
+          </FluidDatePicker>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidDatePickerFixture,
+        'single-disabled',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('single-read-only', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidDatePicker
+            @datePickerType="single"
+            @readOnly={{true}}
+            as |Input|
+          >
+            <Input
+              @labelText="Fluid date picker label"
+              placeholder="mm/dd/yyyy"
+            />
+          </FluidDatePicker>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidDatePickerFixture,
+        'single-read-only',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('range-invalid', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidDatePicker @datePickerType="range" @invalid={{true}} as |Input|>
+            <Input
+              @labelText="Start date"
+              placeholder="mm/dd/yyyy"
+              @invalidText="Invalid date"
+            />
+            <Input
+              @labelText="End date"
+              placeholder="mm/dd/yyyy"
+              @invalidText="Invalid date"
+            />
+          </FluidDatePicker>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidDatePickerFixture,
+        'range-invalid',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('range-warn', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidDatePicker @datePickerType="range" @warn={{true}} as |Input|>
+            <Input
+              @labelText="Start date"
+              placeholder="mm/dd/yyyy"
+              @warnText="Warning message"
+            />
+            <Input
+              @labelText="End date"
+              placeholder="mm/dd/yyyy"
+              @warnText="Warning message"
+            />
+          </FluidDatePicker>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidDatePickerFixture,
+        'range-warn',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, fluidDatePickerFixture, [
+        'simple',
+        'single',
+        'range',
+        'simple-invalid',
+        'single-invalid',
+        'single-warn',
+        'single-disabled',
+        'single-read-only',
+        'single-read-only-invalid',
+        'single-disabled-invalid',
+        'range-invalid',
+        'range-warn',
+      ]);
+    });
+  });
+
+  module('FluidDatePickerInput', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidDatePickerInput
+            @labelText="Fluid date picker input label"
+            placeholder="mm/dd/yyyy"
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidDatePickerInputFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('invalid', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidDatePickerInput
+            @labelText="Fluid date picker input label"
+            placeholder="mm/dd/yyyy"
+            @invalid={{true}}
+            @invalidText="Invalid date"
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidDatePickerInputFixture,
+        'invalid',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('warn', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidDatePickerInput
+            @labelText="Fluid date picker input label"
+            placeholder="mm/dd/yyyy"
+            @warn={{true}}
+            @warnText="Warning message"
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidDatePickerInputFixture,
+        'warn',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('disabled', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidDatePickerInput
+            @labelText="Fluid date picker input label"
+            placeholder="mm/dd/yyyy"
+            @disabled={{true}}
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidDatePickerInputFixture,
+        'disabled',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, fluidDatePickerInputFixture, [
+        'default',
+        'invalid',
+        'warn',
+        'disabled',
+      ]);
+    });
+  });
+
+  module('FluidDatePickerSkeleton', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(<template><FluidDatePickerSkeleton /></template>);
+      assertDomParity(
+        assert,
+        fluidDatePickerSkeletonFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('simple', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidDatePickerSkeleton @datePickerType="simple" />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidDatePickerSkeletonFixture,
+        'simple',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('range', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidDatePickerSkeleton @datePickerType="range" />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidDatePickerSkeletonFixture,
+        'range',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, fluidDatePickerSkeletonFixture, [
+        'default',
+        'simple',
+        'range',
+      ]);
+    });
+  });
+
   module('FileUploaderButton', function () {
     test('default', async function (this: RenderingTestContext, assert) {
       await render(<template><FileUploaderButton /></template>);
@@ -4888,6 +7232,58 @@ module('DOM parity | Carbon React', function (hooks) {
     });
   });
 
+  module('Form', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <Form>Form content</Form>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        formFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('custom-class', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <Form class="custom-class">Form content</Form>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        formFixture,
+        'custom-class',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('aria-label', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <Form aria-label="new project setup">Form content</Form>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        formFixture,
+        'aria-label',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, formFixture, [
+        'default',
+        'custom-class',
+        'aria-label',
+      ]);
+    });
+  });
+
   module('FormItem', function () {
     test('default', async function (this: RenderingTestContext, assert) {
       await render(
@@ -4939,6 +7335,125 @@ module('DOM parity | Carbon React', function (hooks) {
 
     test('every fixture variant is covered', function (assert) {
       assertFullCoverage(assert, formLabelFixture, ['default', 'with-id']);
+    });
+  });
+
+  module('ComboButton', function () {
+    const moreActions = () => 'More actions';
+
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <ComboButton @label="Primary action" as |MenuItem|>
+            <MenuItem @label="Second action" />
+          </ComboButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        comboButtonFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('size-sm', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <ComboButton @label="Primary action" @size="sm" as |MenuItem|>
+            <MenuItem @label="Second action" />
+          </ComboButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        comboButtonFixture,
+        'size-sm',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('size-md', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <ComboButton @label="Primary action" @size="md" as |MenuItem|>
+            <MenuItem @label="Second action" />
+          </ComboButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        comboButtonFixture,
+        'size-md',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('disabled', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <ComboButton @label="Primary action" @disabled={{true}} as |MenuItem|>
+            <MenuItem @label="Second action" />
+          </ComboButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        comboButtonFixture,
+        'disabled',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('tooltip-alignment', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <ComboButton
+            @label="Primary action"
+            @tooltipAlignment="bottom"
+            as |MenuItem|
+          >
+            <MenuItem @label="Second action" />
+          </ComboButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        comboButtonFixture,
+        'tooltip-alignment',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('translate-with-id', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <ComboButton
+            @label="Primary action"
+            @translateWithId={{moreActions}}
+            as |MenuItem|
+          >
+            <MenuItem @label="Second action" />
+          </ComboButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        comboButtonFixture,
+        'translate-with-id',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, comboButtonFixture, [
+        'default',
+        'size-sm',
+        'size-md',
+        'disabled',
+        'tooltip-alignment',
+        'translate-with-id',
+      ]);
     });
   });
 
@@ -5089,9 +7604,10 @@ module('DOM parity | Carbon React', function (hooks) {
     test('fluid', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
-          <ButtonSet @fluid={{true}}>
-            <Button @kind="secondary">Cancel</Button>
-            <Button>Save</Button>
+          {{! Written primary first: the set sorts it last, as React's does. }}
+          <ButtonSet @fluid={{true}} as |SetButton|>
+            <SetButton>Save</SetButton>
+            <SetButton @kind="secondary">Cancel</SetButton>
           </ButtonSet>
         </template>,
       );
@@ -5247,6 +7763,20 @@ module('DOM parity | Carbon React', function (hooks) {
   });
 
   module('Theme', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <Theme>Theme content</Theme>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        themeFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
     test('white', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
@@ -5304,7 +7834,13 @@ module('DOM parity | Carbon React', function (hooks) {
     });
 
     test('every fixture variant is covered', function (assert) {
-      assertFullCoverage(assert, themeFixture, ['white', 'g10', 'g90', 'g100']);
+      assertFullCoverage(assert, themeFixture, [
+        'default',
+        'white',
+        'g10',
+        'g90',
+        'g100',
+      ]);
     });
   });
 
@@ -5531,6 +8067,23 @@ module('DOM parity | Carbon React', function (hooks) {
       );
     });
 
+    test('v12-release', async function (this: RenderingTestContext, assert) {
+      this.owner
+        .lookup('service:carbon.feature-flags')
+        .enable('enable-v12-release');
+      await render(
+        <template>
+          <ProgressBar @label="Uploading file" @value={{50}} />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        progressBarFixture,
+        'v12-release',
+        this.element.firstElementChild,
+      );
+    });
+
     test('size-small', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
@@ -5636,6 +8189,7 @@ module('DOM parity | Carbon React', function (hooks) {
     test('every fixture variant is covered', function (assert) {
       assertFullCoverage(assert, progressBarFixture, [
         'default',
+        'v12-release',
         'size-small',
         'type-inline',
         'type-indented',
@@ -7045,6 +9599,176 @@ module('DOM parity | Carbon React', function (hooks) {
     });
   });
 
+  // The whole table: the ids DataTable generates and the aria wiring between
+  // its parts, compared with Carbon React's.
+  module('DataTable', function () {
+    const headers = [
+      { key: 'name', header: 'Name' },
+      { key: 'role', header: 'Role' },
+    ];
+    const rows = [
+      { id: 'a', name: 'Ada', role: 'Engineer' },
+      { id: 'b', name: 'Grace', role: 'Admiral' },
+    ];
+    const first = (props: object) => [{ ...rows[0]!, ...props }, rows[1]!];
+
+    interface CaseArgs {
+      rows: typeof rows;
+      isSortable?: boolean;
+      radio?: boolean;
+      size?: 'sm';
+      useZebraStyles?: boolean;
+      select?: 'multi' | 'radio';
+      expand?: boolean;
+      batchActions?: boolean;
+    }
+
+    const Case: TOC<{ Args: CaseArgs }> = <template>
+      {{~! no whitespace beside the table ~}}
+      <DataTable
+        @rows={{@rows}}
+        @headers={{headers}}
+        @isSortable={{@isSortable}}
+        @radio={{@radio}}
+        @size={{@size}}
+        @useZebraStyles={{@useZebraStyles}}
+        as |table|
+      >
+        {{~! the block is the root, so no whitespace beside it ~}}
+        <table.TableContainer @title="Team" as |Table|>
+          {{#if @batchActions}}
+            <table.TableToolbar>
+              <table.TableBatchActions>
+                <TableBatchAction>Add</TableBatchAction>
+              </table.TableBatchActions>
+            </table.TableToolbar>
+          {{/if}}
+          <Table>
+            <TableHead>
+              <TableRow>
+                {{#if @expand}}
+                  <table.TableExpandHeader @enableToggle={{true}} />
+                {{/if}}
+                {{#if (eq @select "multi")}}
+                  <table.TableSelectAll />
+                {{else if (eq @select "radio")}}
+                  <th scope="col"></th>
+                {{/if}}
+                {{#each table.headers key="key" as |header|}}
+                  <table.TableHeader
+                    @header={{header}}
+                  >{{header.header}}</table.TableHeader>
+                {{/each}}
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {{#each table.rows key="id" as |row|}}
+                {{#if @expand}}
+                  <table.TableExpandRow @row={{row}}>
+                    {{#if @select}}
+                      <table.TableSelectRow @row={{row}} />
+                    {{/if}}
+                    {{#each row.cells key="id" as |cell|}}
+                      <table.TableCell
+                        @cell={{cell}}
+                      >{{cell.value}}</table.TableCell>
+                    {{/each}}
+                  </table.TableExpandRow>
+                  <table.TableExpandedRow
+                    @row={{row}}
+                    @colSpan={{if @select 4 3}}
+                  >Details</table.TableExpandedRow>
+                {{else}}
+                  <table.TableRow @row={{row}}>
+                    {{#if @select}}
+                      <table.TableSelectRow @row={{row}} />
+                    {{/if}}
+                    {{#each row.cells key="id" as |cell|}}
+                      <table.TableCell
+                        @cell={{cell}}
+                      >{{cell.value}}</table.TableCell>
+                    {{/each}}
+                  </table.TableRow>
+                {{/if}}
+              {{/each}}
+            </TableBody>
+          </Table>
+        </table.TableContainer>
+        {{~! ~}}
+      </DataTable>
+      {{~! ~}}
+    </template>;
+
+    const cases: Array<[string, CaseArgs]> = [
+      ['default', { rows }],
+      ['sortable', { rows, isSortable: true }],
+      ['size-sm-zebra', { rows, size: 'sm', useZebraStyles: true }],
+      ['selection', { rows, select: 'multi' }],
+      [
+        'selection-preselected',
+        { rows: first({ isSelected: true }), select: 'multi' },
+      ],
+      ['radio', { rows, radio: true, select: 'radio' }],
+      ['expansion', { rows, expand: true }],
+      [
+        'expansion-expanded',
+        { rows: first({ isExpanded: true }), expand: true },
+      ],
+      ['selection-and-expansion', { rows, select: 'multi', expand: true }],
+      [
+        'batch-actions',
+        {
+          rows: first({ isSelected: true }),
+          select: 'multi',
+          batchActions: true,
+        },
+      ],
+    ];
+
+    for (const [variant, args] of cases) {
+      test(variant, async function (this: RenderingTestContext, assert) {
+        const {
+          rows,
+          isSortable,
+          radio,
+          size,
+          useZebraStyles,
+          select,
+          expand,
+          batchActions,
+        } = args;
+        await render(
+          <template>
+            <Case
+              @rows={{rows}}
+              @isSortable={{isSortable}}
+              @radio={{radio}}
+              @size={{size}}
+              @useZebraStyles={{useZebraStyles}}
+              @select={{select}}
+              @expand={{expand}}
+              @batchActions={{batchActions}}
+            />
+          </template>,
+        );
+        assertDomParity(
+          assert,
+          dataTableFixture,
+          variant,
+          this.element.firstElementChild,
+        );
+      });
+    }
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(
+        assert,
+        dataTableFixture,
+        cases.map(([variant]) => variant),
+      );
+    });
+  });
+
   // The hand-built table parts. Table and TableContainer compare the whole
   // table; the others compare their own element in a table around it.
   module('Table parts', function () {
@@ -8250,7 +10974,10 @@ module('DOM parity | Carbon React', function (hooks) {
     module('TableToolbarSearch', function () {
       const variants: Record<
         string,
-        TableToolbarSearchSignature['Args'] & { toolbar?: boolean }
+        TableToolbarSearchSignature['Args'] & {
+          placeholder?: string;
+          toolbar?: boolean;
+        }
       > = {
         default: {},
         persistent: { persistent: true },
@@ -8273,19 +11000,31 @@ module('DOM parity | Carbon React', function (hooks) {
           await render(
             <template>
               <TableToolbar @size={{size}} as |Content|>
-                <Content as |Search|><Search
-                    @className={{props.className}}
-                    @defaultExpanded={{props.defaultExpanded}}
-                    @defaultValue={{props.defaultValue}}
-                    @disabled={{props.disabled}}
-                    @expanded={{props.expanded}}
-                    @id={{props.id}}
-                    @labelText={{props.labelText}}
-                    @persistent={{props.persistent}}
-                    @placeholder={{props.placeholder}}
-                    @searchContainerClass={{props.searchContainerClass}}
-                    @size={{props.size}}
-                  /></Content>
+                <Content as |Search|>
+                  {{~#let
+                    (component
+                      Search
+                      className=props.className
+                      defaultExpanded=props.defaultExpanded
+                      defaultValue=props.defaultValue
+                      disabled=props.disabled
+                      expanded=props.expanded
+                      id=props.id
+                      labelText=props.labelText
+                      persistent=props.persistent
+                      searchContainerClass=props.searchContainerClass
+                      size=props.size
+                    )
+                    as |ToolbarSearch|
+                  ~}}
+                    {{! Without a placeholder, keep the search's own. }}
+                    {{~#if props.placeholder~}}
+                      <ToolbarSearch placeholder={{props.placeholder}} />
+                    {{~else~}}
+                      <ToolbarSearch />
+                    {{~/if~}}
+                  {{~/let~}}
+                </Content>
               </TableToolbar>
             </template>,
           );
@@ -8514,6 +11253,350 @@ module('DOM parity | Carbon React', function (hooks) {
           Object.keys(variants),
         );
       });
+    });
+  });
+
+  module('PageHeader', function (hooks) {
+    // No observer reports anything clipped, as in the fixtures' generator:
+    // here that depends on when its callback lands.
+    let original: typeof IntersectionObserver;
+    hooks.beforeEach(function () {
+      original = window.IntersectionObserver;
+      window.IntersectionObserver = class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+        takeRecords() {
+          return [];
+        }
+      } as unknown as typeof IntersectionObserver;
+    });
+    hooks.afterEach(function () {
+      window.IntersectionObserver = original;
+    });
+
+    const noActions: never[] = [];
+    const OverflowBreadcrumb: TOC<{
+      Element: HTMLLIElement;
+      Args: { hiddenBreadcrumbs: HTMLElement[] };
+    }> = <template>
+      <BreadcrumbItem
+        data-floating-menu-container="true"
+        ...attributes
+      >Overflow</BreadcrumbItem>
+    </template>;
+    const Icon16: TOC<{ Element: SVGSVGElement }> = <template>
+      <svg width="16" height="16" ...attributes></svg>
+    </template>;
+    const Icon32: TOC<{ Element: SVGSVGElement }> = <template>
+      <svg width="32" height="32" ...attributes></svg>
+    </template>;
+    const actions = ['one', 'two'].map((id) => ({
+      id,
+      onClick: noop,
+      body: <template>
+        <button type="button" class="cds--btn" ...attributes>{{id}}</button>
+      </template> as TOC<{ Element: HTMLButtonElement }>,
+      menuItem: { label: id },
+    }));
+
+    test('content', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PageHeader as |PageHeader|>
+            <PageHeader.Content @title="Virtual machine">
+              <PageHeader.ContentText @subtitle="Subtitle">Some text</PageHeader.ContentText>
+            </PageHeader.Content>
+          </PageHeader>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        pageHeaderFixture,
+        'content',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('breadcrumb-bar', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PageHeader @fullWidthGrid="xl" @narrowGrid={{true}} as |PageHeader|>
+            <PageHeader.BreadcrumbBar
+              @border={{false}}
+              @renderIcon={{Icon16}}
+              @pageActionsFlush={{true}}
+            >
+              <:default>
+                <PageHeader.BreadcrumbOverflow
+                  @noTrailingSlash={{true}}
+                  @renderOverflowBreadcrumb={{OverflowBreadcrumb}}
+                  as |BreadcrumbItem TitleBreadcrumb|
+                >
+                  <BreadcrumbItem @href="/1">Breadcrumb 1</BreadcrumbItem>
+                  <BreadcrumbItem @href="/2">Breadcrumb 2</BreadcrumbItem>
+                  <TitleBreadcrumb data-fixed="true">Virtual machine</TitleBreadcrumb>
+                </PageHeader.BreadcrumbOverflow>
+              </:default>
+              <:pageActions><div>Page actions</div></:pageActions>
+            </PageHeader.BreadcrumbBar>
+            <PageHeader.Content
+              @title="Virtual machine"
+              @titleAs="h2"
+              @renderIcon={{Icon32}}
+            >
+              <:contextualActions><Tag
+                  @type="blue"
+                >Tag</Tag></:contextualActions>
+            </PageHeader.Content>
+          </PageHeader>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        pageHeaderFixture,
+        'breadcrumb-bar',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('tab-bar', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PageHeader as |PageHeader|>
+            <PageHeader.Content @title="Virtual machine" @titleTruncate={{1}} />
+            <PageHeader.TabBar @disableStickyTabBar={{true}}>
+              <:default><div class="tabs">Tabs</div></:default>
+              <:tags><div class="tags">Tags</div></:tags>
+              <:scroller><div class="scroller">Scroller</div></:scroller>
+            </PageHeader.TabBar>
+          </PageHeader>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        pageHeaderFixture,
+        'tab-bar',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('tab-bar-without-tags', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PageHeader as |PageHeader|>
+            <PageHeader.TabBar><div class="tabs">Tabs</div></PageHeader.TabBar>
+          </PageHeader>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        pageHeaderFixture,
+        'tab-bar-without-tags',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('hero-image', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PageHeader as |PageHeader|>
+            <PageHeader.HeroImage @objectFit="contain">
+              <img src="hero.jpg" alt="Hero" />
+            </PageHeader.HeroImage>
+          </PageHeader>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        pageHeaderFixture,
+        'hero-image',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('scroll-button', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PageHeader as |PageHeader|><PageHeader.ScrollButton /></PageHeader>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        pageHeaderFixture,
+        'scroll-button',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('content-page-actions', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PageHeader as |PageHeader|>
+            <PageHeader.Content @title="Virtual machine">
+              <:pageActions>
+                <PageHeader.ContentPageActions
+                  @menuButtonLabel="Actions"
+                  @actions={{actions}}
+                />
+              </:pageActions>
+            </PageHeader.Content>
+          </PageHeader>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        pageHeaderFixture,
+        'content-page-actions',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('breadcrumb-page-actions', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PageHeader as |PageHeader|>
+            <PageHeader.BreadcrumbBar>
+              <:pageActions>
+                <PageHeader.BreadcrumbPageActions
+                  @actions={{noActions}}
+                  @buttonSize="sm"
+                  @overflowMenuLabel="More"
+                />
+              </:pageActions>
+            </PageHeader.BreadcrumbBar>
+          </PageHeader>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        pageHeaderFixture,
+        'breadcrumb-page-actions',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('tag-overflow', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PageHeader as |PageHeader|>
+            <PageHeader.TabBar>
+              <:default><div class="tabs">Tabs</div></:default>
+              <:tags>
+                <PageHeader.TagOverflow>
+                  <:default>
+                    <span id="tag-1">Tag 1</span>
+                    <span id="tag-2">Tag 2</span>
+                  </:default>
+                  <:renderOverflowTag as |hidden toggle open triggerId|>
+                    <button
+                      id={{triggerId}}
+                      type="button"
+                      aria-expanded={{if open "true" "false"}}
+                      {{on "click" toggle}}
+                    >{{concat "+" hidden.length}}</button>
+                  </:renderOverflowTag>
+                  <:renderPopoverContent></:renderPopoverContent>
+                </PageHeader.TagOverflow>
+              </:tags>
+            </PageHeader.TabBar>
+          </PageHeader>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        pageHeaderFixture,
+        'tag-overflow',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, pageHeaderFixture, [
+        'content',
+        'breadcrumb-bar',
+        'tab-bar',
+        'tab-bar-without-tags',
+        'hero-image',
+        'scroll-button',
+        'content-page-actions',
+        'breadcrumb-page-actions',
+        'tag-overflow',
+      ]);
+    });
+  });
+
+  module('TruncatedText', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template><TruncatedText @value="Virtual machine" /></template>,
+      );
+      assertDomParity(
+        assert,
+        truncatedTextFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('lines', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <TruncatedText @value="Virtual machine" @lines={{3}} />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        truncatedTextFixture,
+        'lines',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('expand', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <TruncatedText
+            @value="Virtual machine"
+            @type="expand"
+            @expandLabel="View more"
+            @collapseLabel="View less"
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        truncatedTextFixture,
+        'expand',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('id-and-class', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <TruncatedText
+            @value="Virtual machine"
+            @id="example-id"
+            class="custom-class"
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        truncatedTextFixture,
+        'id-and-class',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, truncatedTextFixture, [
+        'default',
+        'lines',
+        'expand',
+        'id-and-class',
+      ]);
     });
   });
 });
@@ -8892,332 +11975,6 @@ module('DOM parity | Carbon for IBM Products', function (hooks) {
         'custom',
         '403',
         '404',
-      ]);
-    });
-  });
-
-  module('TruncatedText', function () {
-    test('default', async function (this: RenderingTestContext, assert) {
-      await render(
-        <template><TruncatedText @value="Virtual machine" /></template>,
-      );
-      assertDomParity(
-        assert,
-        truncatedTextFixture,
-        'default',
-        this.element.firstElementChild,
-      );
-    });
-
-    test('lines', async function (this: RenderingTestContext, assert) {
-      await render(
-        <template>
-          <TruncatedText @value="Virtual machine" @lines={{3}} />
-        </template>,
-      );
-      assertDomParity(
-        assert,
-        truncatedTextFixture,
-        'lines',
-        this.element.firstElementChild,
-      );
-    });
-
-    test('expand', async function (this: RenderingTestContext, assert) {
-      await render(
-        <template>
-          <TruncatedText
-            @value="Virtual machine"
-            @type="expand"
-            @expandLabel="View more"
-            @collapseLabel="View less"
-          />
-        </template>,
-      );
-      assertDomParity(
-        assert,
-        truncatedTextFixture,
-        'expand',
-        this.element.firstElementChild,
-      );
-    });
-
-    test('id-and-class', async function (this: RenderingTestContext, assert) {
-      await render(
-        <template>
-          <TruncatedText
-            @value="Virtual machine"
-            @id="example-id"
-            class="custom-class"
-          />
-        </template>,
-      );
-      assertDomParity(
-        assert,
-        truncatedTextFixture,
-        'id-and-class',
-        this.element.firstElementChild,
-      );
-    });
-
-    test('every fixture variant is covered', function (assert) {
-      assertFullCoverage(assert, truncatedTextFixture, [
-        'default',
-        'lines',
-        'expand',
-        'id-and-class',
-      ]);
-    });
-  });
-
-  module('PageHeader', function () {
-    const noActions: never[] = [];
-    const OverflowBreadcrumb: TOC<{
-      Element: HTMLLIElement;
-      Args: { hiddenBreadcrumbs: HTMLElement[] };
-    }> = <template>
-      <BreadcrumbItem
-        data-floating-menu-container="true"
-        ...attributes
-      >Overflow</BreadcrumbItem>
-    </template>;
-    const Icon16: TOC<{ Element: SVGSVGElement }> = <template>
-      <svg width="16" height="16" ...attributes></svg>
-    </template>;
-    const Icon32: TOC<{ Element: SVGSVGElement }> = <template>
-      <svg width="32" height="32" ...attributes></svg>
-    </template>;
-    const actions = ['one', 'two'].map((id) => ({
-      id,
-      onClick: noop,
-      body: <template>
-        <button type="button" class="cds--btn" ...attributes>{{id}}</button>
-      </template> as TOC<{ Element: HTMLButtonElement }>,
-      menuItem: { label: id },
-    }));
-
-    test('content', async function (this: RenderingTestContext, assert) {
-      await render(
-        <template>
-          <PageHeader as |PageHeader|>
-            <PageHeader.Content @title="Virtual machine">
-              <PageHeader.ContentText @subtitle="Subtitle">Some text</PageHeader.ContentText>
-            </PageHeader.Content>
-          </PageHeader>
-        </template>,
-      );
-      assertDomParity(
-        assert,
-        pageHeaderFixture,
-        'content',
-        this.element.firstElementChild,
-      );
-    });
-
-    test('breadcrumb-bar', async function (this: RenderingTestContext, assert) {
-      await render(
-        <template>
-          <PageHeader @fullWidthGrid="xl" @narrowGrid={{true}} as |PageHeader|>
-            <PageHeader.BreadcrumbBar
-              @border={{false}}
-              @renderIcon={{Icon16}}
-              @pageActionsFlush={{true}}
-            >
-              <:default>
-                <PageHeader.BreadcrumbOverflow
-                  @noTrailingSlash={{true}}
-                  @renderOverflowBreadcrumb={{OverflowBreadcrumb}}
-                  as |BreadcrumbItem TitleBreadcrumb|
-                >
-                  <BreadcrumbItem @href="/1">Breadcrumb 1</BreadcrumbItem>
-                  <BreadcrumbItem @href="/2">Breadcrumb 2</BreadcrumbItem>
-                  <TitleBreadcrumb data-fixed="true">Virtual machine</TitleBreadcrumb>
-                </PageHeader.BreadcrumbOverflow>
-              </:default>
-              <:pageActions><div>Page actions</div></:pageActions>
-            </PageHeader.BreadcrumbBar>
-            <PageHeader.Content
-              @title="Virtual machine"
-              @titleAs="h2"
-              @renderIcon={{Icon32}}
-            >
-              <:contextualActions><Tag
-                  @type="blue"
-                >Tag</Tag></:contextualActions>
-            </PageHeader.Content>
-          </PageHeader>
-        </template>,
-      );
-      assertDomParity(
-        assert,
-        pageHeaderFixture,
-        'breadcrumb-bar',
-        this.element.firstElementChild,
-      );
-    });
-
-    test('tab-bar', async function (this: RenderingTestContext, assert) {
-      await render(
-        <template>
-          <PageHeader as |PageHeader|>
-            <PageHeader.Content @title="Virtual machine" @titleTruncate={{1}} />
-            <PageHeader.TabBar @disableStickyTabBar={{true}}>
-              <:default><div class="tabs">Tabs</div></:default>
-              <:tags><div class="tags">Tags</div></:tags>
-              <:scroller><div class="scroller">Scroller</div></:scroller>
-            </PageHeader.TabBar>
-          </PageHeader>
-        </template>,
-      );
-      assertDomParity(
-        assert,
-        pageHeaderFixture,
-        'tab-bar',
-        this.element.firstElementChild,
-      );
-    });
-
-    test('tab-bar-without-tags', async function (this: RenderingTestContext, assert) {
-      await render(
-        <template>
-          <PageHeader as |PageHeader|>
-            <PageHeader.TabBar><div class="tabs">Tabs</div></PageHeader.TabBar>
-          </PageHeader>
-        </template>,
-      );
-      assertDomParity(
-        assert,
-        pageHeaderFixture,
-        'tab-bar-without-tags',
-        this.element.firstElementChild,
-      );
-    });
-
-    test('hero-image', async function (this: RenderingTestContext, assert) {
-      await render(
-        <template>
-          <PageHeader as |PageHeader|>
-            <PageHeader.HeroImage @objectFit="contain">
-              <img src="hero.jpg" alt="Hero" />
-            </PageHeader.HeroImage>
-          </PageHeader>
-        </template>,
-      );
-      assertDomParity(
-        assert,
-        pageHeaderFixture,
-        'hero-image',
-        this.element.firstElementChild,
-      );
-    });
-
-    test('scroll-button', async function (this: RenderingTestContext, assert) {
-      await render(
-        <template>
-          <PageHeader as |PageHeader|><PageHeader.ScrollButton /></PageHeader>
-        </template>,
-      );
-      assertDomParity(
-        assert,
-        pageHeaderFixture,
-        'scroll-button',
-        this.element.firstElementChild,
-      );
-    });
-
-    test('content-page-actions', async function (this: RenderingTestContext, assert) {
-      await render(
-        <template>
-          <PageHeader as |PageHeader|>
-            <PageHeader.Content @title="Virtual machine">
-              <:pageActions>
-                <PageHeader.ContentPageActions
-                  @menuButtonLabel="Actions"
-                  @actions={{actions}}
-                />
-              </:pageActions>
-            </PageHeader.Content>
-          </PageHeader>
-        </template>,
-      );
-      assertDomParity(
-        assert,
-        pageHeaderFixture,
-        'content-page-actions',
-        this.element.firstElementChild,
-      );
-    });
-
-    test('breadcrumb-page-actions', async function (this: RenderingTestContext, assert) {
-      await render(
-        <template>
-          <PageHeader as |PageHeader|>
-            <PageHeader.BreadcrumbBar>
-              <:pageActions>
-                <PageHeader.BreadcrumbPageActions
-                  @actions={{noActions}}
-                  @buttonSize="sm"
-                  @overflowMenuLabel="More"
-                />
-              </:pageActions>
-            </PageHeader.BreadcrumbBar>
-          </PageHeader>
-        </template>,
-      );
-      assertDomParity(
-        assert,
-        pageHeaderFixture,
-        'breadcrumb-page-actions',
-        this.element.firstElementChild,
-      );
-    });
-
-    test('tag-overflow', async function (this: RenderingTestContext, assert) {
-      await render(
-        <template>
-          <PageHeader as |PageHeader|>
-            <PageHeader.TabBar>
-              <:default><div class="tabs">Tabs</div></:default>
-              <:tags>
-                <PageHeader.TagOverflow>
-                  <:default>
-                    <span id="tag-1">Tag 1</span>
-                    <span id="tag-2">Tag 2</span>
-                  </:default>
-                  <:renderOverflowTag as |hidden toggle open triggerId|>
-                    <button
-                      id={{triggerId}}
-                      type="button"
-                      aria-expanded={{if open "true" "false"}}
-                      {{on "click" toggle}}
-                    >{{concat "+" hidden.length}}</button>
-                  </:renderOverflowTag>
-                  <:renderPopoverContent></:renderPopoverContent>
-                </PageHeader.TagOverflow>
-              </:tags>
-            </PageHeader.TabBar>
-          </PageHeader>
-        </template>,
-      );
-      assertDomParity(
-        assert,
-        pageHeaderFixture,
-        'tag-overflow',
-        this.element.firstElementChild,
-      );
-    });
-
-    test('every fixture variant is covered', function (assert) {
-      assertFullCoverage(assert, pageHeaderFixture, [
-        'content',
-        'breadcrumb-bar',
-        'tab-bar',
-        'tab-bar-without-tags',
-        'hero-image',
-        'scroll-button',
-        'content-page-actions',
-        'breadcrumb-page-actions',
-        'tag-overflow',
       ]);
     });
   });

@@ -538,8 +538,7 @@
  * - `FormInput` is the same case as `Resizer`: no `@carbon/react` export of
  *   that name exists at all (confirmed by grepping its top-level
  *   `index.js`). Ember's `form-input.gts` is a bespoke, addon-only
- *   label+input+error widget (it even carries a literal, leftover
- *   `some-class` in its template) - the closest upstream analog is
+ *   label+input+error widget - the closest upstream analog is
  *   `TextInput`, which is already covered by its own fixture above.
  * - `TextDirection` has a real `@carbon/react` export, but it renders zero
  *   DOM nodes of its own: reading `Text/TextDirection.js` shows it's a bare
@@ -583,6 +582,8 @@
 // generate.mjs, so this doesn't end up mixing two separate module
 // instances of the same component family.
 import { LayoutConstraint as CarbonLayoutConstraint } from '@carbon/react/lib/components/Layout/index.js';
+// Carbon React's TruncatedText, which its PageHeader renders and v12 exports.
+import { TruncatedText as CarbonTruncatedText } from '@carbon/react/lib/components/TruncatedText/TruncatedText.js';
 import { createRequire } from 'node:module';
 
 // `@carbon/icons-react` is `@carbon/react`'s dependency, not this package's.
@@ -600,6 +601,24 @@ const button = (name, props) => ({
       { ...props, ...(props.renderIcon && { renderIcon: Add }) },
       'Button',
     ),
+});
+
+const iconButton = (name, props) => ({
+  name,
+  props,
+  createElement: (React, Carbon) =>
+    React.createElement(
+      Carbon.IconButton,
+      { label: 'Add', ...props },
+      React.createElement(Add),
+    ),
+});
+
+const paginationNav = (name, props) => ({
+  name,
+  props,
+  createElement: (React, Carbon) =>
+    React.createElement(Carbon.PaginationNav, props),
 });
 
 const tag = (name, props) => ({
@@ -732,6 +751,21 @@ const NOTIFICATION_CONTENT = {
   subtitle: 'Notification subtitle',
 };
 
+// Renders an entry inside Carbon's `<FeatureFlags>`, for a variant with
+// flags on: `withFlags({ enableV12Release: true }, progressBar(…))`. The
+// fixture records them, and the Ember side turns the same flags on through
+// the carbon.feature-flags service.
+const withFlags = (flags, entry) => ({
+  ...entry,
+  flags,
+  createElement: (React, Carbon) =>
+    React.createElement(
+      Carbon.FeatureFlags,
+      flags,
+      entry.createElement(React, Carbon),
+    ),
+});
+
 const notification = (component) => (name, props) => ({
   name,
   props,
@@ -741,16 +775,11 @@ const notification = (component) => (name, props) => ({
 const toastNotification = notification('ToastNotification');
 const inlineNotification = notification('InlineNotification');
 const callout = notification('Callout');
-const actionableNotification = (name, props) => ({
-  name,
-  props,
-  createElement: (React, Carbon) =>
-    React.createElement(
-      Carbon.FeatureFlags,
-      { enableFocusWrapWithoutSentinels: true },
-      React.createElement(Carbon.ActionableNotification, props),
-    ),
-});
+const actionableNotification = (name, props) =>
+  withFlags(
+    { enableFocusWrapWithoutSentinels: true },
+    notification('ActionableNotification')(name, props),
+  );
 
 const tile = (name, props) => ({
   name,
@@ -859,6 +888,31 @@ const checkbox = (name, props) => ({
       labelText: 'Checkbox label',
       ...props,
     }),
+});
+
+const checkboxGroup = (name, props, { decorator = false } = {}) => ({
+  name,
+  props,
+  createElement: (React, Carbon) =>
+    React.createElement(
+      Carbon.CheckboxGroup,
+      {
+        legendText: 'Group label',
+        ...props,
+        ...(decorator && { decorator: React.createElement(Carbon.AILabel) }),
+      },
+      React.createElement(Carbon.Checkbox, {
+        key: 'a',
+        id: 'checkbox-1',
+        labelText: 'Checkbox label 1',
+      }),
+      React.createElement(Carbon.Checkbox, {
+        key: 'b',
+        id: 'checkbox-2',
+        labelText: 'Checkbox label 2',
+      }),
+    ),
+  pickRoot: (container) => container.querySelector('fieldset'),
 });
 
 const inlineCheckbox = (name, props) => ({
@@ -1032,6 +1086,117 @@ const modal = (name, props) => ({
   pickRoot: (container) => container.querySelector('.cds--modal-container'),
 });
 
+// ComposedModal from its parts, compared from the container in, as Modal is,
+// without the focus sentinels either side of its body: our native <dialog>
+// keeps focus in without them. `header`, `body` and `footer` hold its parts'
+// props; a `footer` of `null` leaves it out, which makes the modal passive.
+const composedModal = (name, { header, body, footer, ...props } = {}) => ({
+  name,
+  props: { ...props, header, body, footer },
+  createElement: (React, Carbon) =>
+    React.createElement(
+      Carbon.ComposedModal,
+      { open: true, ...props },
+      React.createElement(Carbon.ModalHeader, {
+        label: 'Account resources',
+        title: 'Add a custom domain',
+        ...header,
+      }),
+      React.createElement(
+        Carbon.ModalBody,
+        body,
+        React.createElement('p', null, 'Content'),
+      ),
+      footer === null
+        ? null
+        : React.createElement(Carbon.ModalFooter, {
+            primaryButtonText: 'Add',
+            secondaryButtonText: 'Cancel',
+            ...footer,
+          }),
+    ),
+  pickRoot: (container) => {
+    const root = container
+      .querySelector('.cds--modal-container')
+      .cloneNode(true);
+    for (const sentinel of root.querySelectorAll(
+      ':scope > button.cds--visually-hidden',
+    )) {
+      sentinel.remove();
+    }
+    return root;
+  },
+});
+
+// Carbon React exports Dialog only as `preview__Dialog`, a namespace of it and
+// its parts. `header`, `body` and `footer` hold its parts' props, and a
+// `header` or `footer` of `null` leaves it out; `header.subtitle` of `null`
+// leaves out the subtitle, and a footer's `custom` puts a button of its own in
+// it. Opened, as an open dialog is what a page shows.
+const dialog = (name, { header, body, footer, ...props } = {}) => ({
+  name,
+  props: { ...props, header, body, footer },
+  createElement: (React, Carbon) => {
+    const {
+      Dialog,
+      DialogBody,
+      DialogCloseButton,
+      DialogControls,
+      DialogFooter,
+      DialogHeader,
+      DialogSubtitle,
+      DialogTitle,
+    } = Carbon.preview__Dialog;
+    const { subtitle, subtitleId, title, titleId } = {
+      subtitle: 'Configure dialog settings',
+      title: 'Add a custom domain',
+      ...header,
+    };
+    const { custom, ...footerProps } = footer ?? {};
+    return React.createElement(
+      Dialog,
+      { open: true, ...props },
+      header === null
+        ? null
+        : React.createElement(
+            DialogHeader,
+            null,
+            subtitle === null
+              ? null
+              : React.createElement(
+                  DialogSubtitle,
+                  { id: subtitleId },
+                  subtitle,
+                ),
+            React.createElement(DialogTitle, { id: titleId }, title),
+            React.createElement(
+              DialogControls,
+              null,
+              React.createElement(DialogCloseButton),
+            ),
+          ),
+      React.createElement(
+        DialogBody,
+        body,
+        React.createElement('p', null, 'Content'),
+      ),
+      footer === null
+        ? null
+        : React.createElement(
+            DialogFooter,
+            footerProps,
+            custom
+              ? React.createElement(
+                  'button',
+                  { type: 'button' },
+                  'Custom action',
+                )
+              : undefined,
+          ),
+    );
+  },
+});
+
 // Two items, the second a danger item after a divider. `trigger` variants
 // compare the button, which the tooltip's wrapper would hide (its tag
 // differs), and `menu` ones the open menu, which FloatingMenu portals out of
@@ -1110,10 +1275,6 @@ const fluidTextInput = (name, props) => ({
     }),
 });
 
-// Ember's `<FluidTextInput @isPassword={{true}}>` maps to a *separate*
-// upstream component, `FluidPasswordInput` - not `FluidTextInput` with
-// `isPassword` passed through (upstream's own `FluidTextInput` only reads
-// `isPassword` to pick which of the two to render internally).
 const fluidPasswordInput = (name, props) => ({
   name,
   props,
@@ -1130,6 +1291,214 @@ const search = (name, props) => ({
   props,
   createElement: (React, Carbon) =>
     React.createElement(Carbon.Search, { labelText: 'Search label', ...props }),
+});
+
+const fluidSearch = (name, props) => ({
+  name,
+  props,
+  createElement: (React, Carbon) =>
+    React.createElement(Carbon.FluidSearch, {
+      id: 'fluid-search-1',
+      labelText: 'Fluid search label',
+      ...props,
+    }),
+});
+
+const fluidSelect = (name, props) => ({
+  name,
+  props,
+  createElement: (React, Carbon) =>
+    React.createElement(
+      Carbon.FluidSelect,
+      { id: 'fluid-select-1', labelText: 'Fluid select label', ...props },
+      React.createElement(Carbon.SelectItem, {
+        key: 'option-1',
+        value: 'option-1',
+        text: 'Option 1',
+      }),
+      React.createElement(Carbon.SelectItem, {
+        key: 'option-2',
+        value: 'option-2',
+        text: 'Option 2',
+      }),
+    ),
+});
+
+const fluidTextArea = (name, props) => ({
+  name,
+  props,
+  createElement: (React, Carbon) =>
+    React.createElement(Carbon.FluidTextArea, {
+      id: 'fluid-text-area-1',
+      labelText: 'Fluid text area label',
+      ...props,
+    }),
+});
+
+const fluidNumberInput = (name, props) => ({
+  name,
+  props,
+  createElement: (React, Carbon) =>
+    React.createElement(Carbon.FluidNumberInput, {
+      id: 'fluid-number-input-1',
+      label: 'Fluid number label',
+      ...props,
+    }),
+});
+
+// The time field, then an AM/PM select and, unless `selects` is 1, a time
+// zone select, as in Carbon React's FluidTimePicker story.
+const fluidTimePicker = (name, { selects = 2, ...props }) => ({
+  name,
+  props: { selects, ...props },
+  createElement: (React, Carbon) =>
+    React.createElement(
+      Carbon.FluidTimePicker,
+      { id: 'fluid-time-picker-1', labelText: 'Time', ...props },
+      React.createElement(
+        Carbon.FluidTimePickerSelect,
+        { key: 'period', id: 'fluid-time-picker-select-1', labelText: 'Clock' },
+        React.createElement(Carbon.SelectItem, {
+          key: 'am',
+          value: 'am',
+          text: 'AM',
+        }),
+        React.createElement(Carbon.SelectItem, {
+          key: 'pm',
+          value: 'pm',
+          text: 'PM',
+        }),
+      ),
+      selects === 2
+        ? React.createElement(
+            Carbon.FluidTimePickerSelect,
+            {
+              key: 'zone',
+              id: 'fluid-time-picker-select-2',
+              labelText: 'Timezone',
+            },
+            React.createElement(Carbon.SelectItem, {
+              key: 'est',
+              value: 'EST',
+              text: 'EST',
+            }),
+          )
+        : null,
+    ),
+});
+
+const skeleton = (component, name = 'default', props = {}) => ({
+  name,
+  props,
+  createElement: (React, Carbon) =>
+    React.createElement(Carbon[component], props),
+});
+
+const fluidItems = ['Option 1', 'Option 2', 'Option 3'];
+
+const fluidDropdown = (name, props) => ({
+  name,
+  props,
+  createElement: (React, Carbon) =>
+    React.createElement(Carbon.FluidDropdown, {
+      id: 'fluid-dropdown-1',
+      titleText: 'Label',
+      label: 'Choose an option',
+      items: fluidItems,
+      ...props,
+    }),
+});
+
+const fluidComboBox = (name, props) => ({
+  name,
+  props,
+  createElement: (React, Carbon) =>
+    React.createElement(Carbon.FluidComboBox, {
+      id: 'fluid-combo-box-1',
+      titleText: 'Label',
+      label: 'Choose an option',
+      items: fluidItems,
+      onChange: () => {},
+      ...props,
+    }),
+});
+
+const fluidMultiSelect = (name, props) => ({
+  name,
+  props,
+  createElement: (React, Carbon) =>
+    React.createElement(Carbon.FluidMultiSelect, {
+      id: 'fluid-multi-select-1',
+      titleText: 'Label',
+      label: 'Choose an option',
+      items: fluidItems,
+      ...props,
+    }),
+});
+
+// The same variants, as the stories of Carbon React's three list boxes.
+const fluidListBoxVariants = (factory, selection) => [
+  factory('default', {}),
+  factory('condensed', { isCondensed: true }),
+  factory('invalid', { invalid: true, invalidText: 'Invalid value' }),
+  factory('warn', { warn: true, warnText: 'Warning message' }),
+  factory('disabled', { disabled: true }),
+  factory('read-only', { readOnly: true }),
+  factory('selected', {
+    [selection]:
+      selection === 'initialSelectedItem' ? 'Option 2' : ['Option 2'],
+  }),
+];
+
+// Carbon React's FluidDatePicker story spreads the same props onto the picker
+// and its inputs; a `range` picker has two inputs, a `simple` or `single` one.
+// The picker's `invalidText` and `warnText` only land on its wrapper <div> as
+// unknown attributes, so the fixtures give the texts to the inputs.
+const fluidDatePicker = (name, datePickerType, props) => ({
+  name,
+  props: { datePickerType, ...props },
+  createElement: (React, Carbon) => {
+    const { readOnly, invalid, invalidText, warn, warnText, ...inputProps } =
+      props;
+    const shared = { readOnly, invalid, invalidText, warn, warnText };
+    const input = (id, labelText) =>
+      React.createElement(Carbon.FluidDatePickerInput, {
+        id,
+        labelText,
+        placeholder: 'mm/dd/yyyy',
+        ...shared,
+        ...inputProps,
+      });
+    return React.createElement(
+      Carbon.FluidDatePicker,
+      { datePickerType, readOnly, invalid, warn },
+      datePickerType === 'range'
+        ? [
+            input('fluid-date-picker-start', 'Start date'),
+            input('fluid-date-picker-end', 'End date'),
+          ]
+        : input('fluid-date-picker-1', 'Fluid date picker label'),
+    );
+  },
+});
+
+const fluidDatePickerInput = (name, props) => ({
+  name,
+  props,
+  createElement: (React, Carbon) =>
+    React.createElement(Carbon.FluidDatePickerInput, {
+      id: 'fluid-date-picker-input-1',
+      labelText: 'Fluid date picker input label',
+      placeholder: 'mm/dd/yyyy',
+      ...props,
+    }),
+});
+
+const fluidDatePickerSkeleton = (name, props) => ({
+  name,
+  props,
+  createElement: (React, Carbon) =>
+    React.createElement(Carbon.FluidDatePickerSkeleton, props),
 });
 
 // Upstream renders a Fragment of 3 sibling elements (the visible `<button>`,
@@ -1165,6 +1534,13 @@ const fileUploader = (name, props) => ({
       filenameStatus: 'edit',
       ...props,
     }),
+});
+
+const form = (name, props) => ({
+  name,
+  props,
+  createElement: (React, Carbon) =>
+    React.createElement(Carbon.Form, props, 'Form content'),
 });
 
 const formGroup = (name, props) => ({
@@ -1204,6 +1580,17 @@ const menuButton = (name, props) => ({
     ),
 });
 
+const comboButton = (name, props) => ({
+  name,
+  props,
+  createElement: (React, Carbon) =>
+    React.createElement(
+      Carbon.ComboButton,
+      { label: 'Primary action', ...props },
+      React.createElement(Carbon.MenuItem, { label: 'Second action' }),
+    ),
+});
+
 // Listed in Carbon's order, which a fluid set sorts them into: ours
 // renders them as written.
 const buttonSet = (name, props) => ({
@@ -1236,21 +1623,11 @@ const layer = (name, props) => ({
     React.createElement(Carbon.Layer, props, 'Layer content'),
 });
 
-// Upstream's `theme` prop has no default of its own - a theme-less render
-// only ever applies `cds--layer-one` (none of the `cds--white`/`g10`/`g90`/
-// `g100` branches match `undefined`). Ember's `Theme` always defaults
-// `@theme` to `'white'`, so every variant here passes an explicit `theme`
-// (matching what Ember always effectively renders) rather than comparing
-// against upstream's genuinely different theme-less shape.
 const theme = (name, props) => ({
   name,
   props,
   createElement: (React, Carbon) =>
-    React.createElement(
-      Carbon.Theme,
-      { theme: 'white', ...props },
-      'Theme content',
-    ),
+    React.createElement(Carbon.Theme, props, 'Theme content'),
 });
 
 // Rendered standalone, with no ambient `TextDirectionContext` - matching
@@ -1568,6 +1945,113 @@ const tableCell = (name, props) => ({
   pickRoot: (container) => container.querySelector('tbody td'),
 });
 
+// A whole DataTable, built from its render props: its generated ids and the
+// aria wiring between its parts (the headers, selection, expansion and batch
+// actions). `parts` picks what the table has; it is part of `props` so the
+// fixture records it.
+const DATA_TABLE_HEADERS = [
+  { key: 'name', header: 'Name' },
+  { key: 'role', header: 'Role' },
+];
+const DATA_TABLE_ROWS = [
+  { id: 'a', name: 'Ada', role: 'Engineer' },
+  { id: 'b', name: 'Grace', role: 'Admiral' },
+];
+
+const dataTable = (name, props = {}) => ({
+  name,
+  props,
+  createElement: (React, Carbon) => {
+    const { parts = {}, rows = DATA_TABLE_ROWS, ...tableProps } = props;
+    const h = React.createElement;
+    const noop = () => {};
+    return h(
+      Carbon.DataTable,
+      { rows, headers: DATA_TABLE_HEADERS, ...tableProps },
+      (t) =>
+        h(
+          Carbon.TableContainer,
+          { title: 'Team', ...t.getTableContainerProps() },
+          parts.batchActions
+            ? h(
+                Carbon.TableToolbar,
+                t.getToolbarProps(),
+                h(
+                  Carbon.TableBatchActions,
+                  t.getBatchActionProps(),
+                  h(
+                    Carbon.TableBatchAction,
+                    { key: 'a', onClick: noop },
+                    'Add',
+                  ),
+                ),
+              )
+            : null,
+          h(
+            Carbon.Table,
+            t.getTableProps(),
+            h(
+              Carbon.TableHead,
+              null,
+              h(
+                Carbon.TableRow,
+                null,
+                parts.expand
+                  ? h(Carbon.TableExpandHeader, {
+                      enableToggle: true,
+                      ...t.getExpandHeaderProps(),
+                    })
+                  : null,
+                parts.select === 'multi'
+                  ? h(Carbon.TableSelectAll, t.getSelectionProps())
+                  : parts.select === 'radio'
+                    ? h('th', { scope: 'col' })
+                    : null,
+                ...t.headers.map((header) =>
+                  h(
+                    Carbon.TableHeader,
+                    t.getHeaderProps({ header }),
+                    header.header,
+                  ),
+                ),
+              ),
+            ),
+            h(
+              Carbon.TableBody,
+              null,
+              ...t.rows.map((row) =>
+                h(
+                  React.Fragment,
+                  { key: row.id },
+                  h(
+                    parts.expand ? Carbon.TableExpandRow : Carbon.TableRow,
+                    t.getRowProps({ row }),
+                    parts.select
+                      ? h(Carbon.TableSelectRow, t.getSelectionProps({ row }))
+                      : null,
+                    ...row.cells.map((cell) =>
+                      h(Carbon.TableCell, t.getCellProps({ cell }), cell.value),
+                    ),
+                  ),
+                  parts.expand
+                    ? h(
+                        Carbon.TableExpandedRow,
+                        {
+                          colSpan: t.headers.length + (parts.select ? 2 : 1),
+                          ...t.getExpandedRowProps({ row }),
+                        },
+                        'Details',
+                      )
+                    : null,
+                ),
+              ),
+            ),
+          ),
+        ),
+    );
+  },
+});
+
 // The toolbar and batch-action parts. The toolbar variants render the part
 // in the toolbar it belongs in; `pickRoot` finds the part's own element.
 const tableToolbar = (name, props, children = () => []) => ({
@@ -1834,17 +2318,13 @@ const ibmProducts = (component, name, props) => ({
     React.createElement(IBMProducts[component], props),
 });
 
-// A variant of Carbon for IBM Products' `preview__PageHeader`, whose parts
-// `build` puts together from `{ h: React.createElement, PageHeader, Carbon }`.
+// A variant of Carbon React's PageHeader, whose parts `build` puts together
+// from `{ h: React.createElement, PageHeader, Carbon }`.
 const pageHeader = (name, build) => ({
   name,
   props: {},
-  createElement: (React, Carbon, IBMProducts) =>
-    build({
-      h: React.createElement,
-      PageHeader: IBMProducts.preview__PageHeader,
-      Carbon,
-    }),
+  createElement: (React, Carbon) =>
+    build({ h: React.createElement, PageHeader: Carbon.PageHeader, Carbon }),
 });
 
 // The breadcrumbs of most PageHeader variants.
@@ -1888,6 +2368,10 @@ export const COMPONENTS = [
         kind: 'danger',
         dangerDescription: 'Deletes the project',
       }),
+      button('danger-primary-description', {
+        kind: 'danger--primary',
+        dangerDescription: 'Deletes the project',
+      }),
       button('expressive', { isExpressive: true, size: 'lg' }),
       button('href', { href: '#docs' }),
       button('href-disabled', { href: '#docs', disabled: true }),
@@ -1909,6 +2393,85 @@ export const COMPONENTS = [
         iconDescription: 'Add',
         kind: 'ghost',
         isSelected: true,
+      }),
+      button('icon-only-badge', {
+        hasIconOnly: true,
+        renderIcon: 'Add',
+        iconDescription: 'Add',
+        kind: 'ghost',
+        size: 'lg',
+        badgeCount: 4,
+      }),
+      withFlags(
+        { enableV12Release: true },
+        button('icon-only-v12-release', {
+          hasIconOnly: true,
+          renderIcon: 'Add',
+          iconDescription: 'Add',
+          kind: 'ghost',
+        }),
+      ),
+      withFlags(
+        { enableV12DynamicFloatingStyles: true },
+        button('icon-only-floating-styles', {
+          hasIconOnly: true,
+          renderIcon: 'Add',
+          iconDescription: 'Add',
+          kind: 'ghost',
+        }),
+      ),
+    ],
+  },
+  {
+    name: 'PaginationNav',
+    variants: [
+      paginationNav('default', { totalItems: 25 }),
+      paginationNav('page-12', { totalItems: 25, page: 12 }),
+      paginationNav('last-page', { totalItems: 25, page: 24 }),
+      paginationNav('few-items', { totalItems: 4 }),
+      paginationNav('items-shown-4', { totalItems: 10, itemsShown: 4 }),
+      paginationNav('size-sm', { totalItems: 25, size: 'sm', itemsShown: 6 }),
+      paginationNav('size-md', { totalItems: 25, size: 'md' }),
+      paginationNav('disable-overflow', {
+        totalItems: 25,
+        page: 12,
+        disableOverflow: true,
+      }),
+      paginationNav('loop', { totalItems: 10, loop: true }),
+      paginationNav('tooltip-alignment', {
+        totalItems: 10,
+        tooltipAlignment: 'end',
+        tooltipPosition: 'right',
+      }),
+    ],
+  },
+  {
+    name: 'IconButton',
+    variants: [
+      iconButton('default', {}),
+      iconButton('ghost-selected', { kind: 'ghost', isSelected: true }),
+      iconButton('size-sm', { size: 'sm' }),
+      iconButton('disabled', { disabled: true }),
+      iconButton('align-bottom', { align: 'bottom' }),
+      iconButton('wrapper-classes', { wrapperClasses: 'custom-wrapper' }),
+      iconButton('default-open', { defaultOpen: true }),
+      iconButton('danger-description', {
+        kind: 'danger--primary',
+        dangerDescription: 'Deletes the item',
+      }),
+      iconButton('href', { href: '#docs' }),
+      iconButton('badge', { kind: 'ghost', size: 'lg', badgeCount: 4 }),
+      iconButton('badge-truncated', {
+        kind: 'ghost',
+        size: 'lg',
+        badgeCount: 1000,
+      }),
+      iconButton('badge-dot', { kind: 'ghost', size: 'lg', badgeCount: 0 }),
+      iconButton('href-badge', {
+        href: '#docs',
+        kind: 'ghost',
+        size: 'lg',
+        badgeCount: 4,
       }),
     ],
   },
@@ -1973,6 +2536,18 @@ export const COMPONENTS = [
       definitionTooltip('default-open', { defaultOpen: true }),
       definitionTooltip('align-top', { align: 'top' }),
       definitionTooltip('auto-align', { autoAlign: true }),
+      withFlags(
+        { enableV12Autoalign: true },
+        definitionTooltip('v12-autoalign', {}),
+      ),
+      withFlags(
+        { enableV12Release: true },
+        definitionTooltip('v12-release', {}),
+      ),
+      withFlags(
+        { enableV12DynamicFloatingStyles: true },
+        definitionTooltip('floating-styles', {}),
+      ),
       definitionTooltip('class-names', {
         className: 'custom-popover',
         triggerClassName: 'custom-trigger',
@@ -2485,6 +3060,28 @@ export const COMPONENTS = [
       checkbox('checked', { checked: true }),
       checkbox('indeterminate', { indeterminate: true }),
       checkbox('disabled', { disabled: true }),
+      checkbox('read-only', { readOnly: true }),
+      checkbox('hide-label', { hideLabel: true }),
+      checkbox('helper-text', { helperText: 'Helper text' }),
+      checkbox('invalid', { invalid: true, invalidText: 'Invalid selection' }),
+      checkbox('warn', { warn: true, warnText: 'Warning message' }),
+    ],
+  },
+  {
+    name: 'CheckboxGroup',
+    variants: [
+      checkboxGroup('default', {}),
+      checkboxGroup('horizontal', { orientation: 'horizontal' }),
+      checkboxGroup('legend-id', { legendId: 'group-legend' }),
+      checkboxGroup('disabled', { disabled: true }),
+      checkboxGroup('read-only', { readOnly: true }),
+      checkboxGroup('helper-text', { helperText: 'Helper text' }),
+      checkboxGroup('invalid', {
+        invalid: true,
+        invalidText: 'Invalid selection',
+      }),
+      checkboxGroup('warn', { warn: true, warnText: 'Warning message' }),
+      checkboxGroup('decorator', {}, { decorator: true }),
     ],
   },
   {
@@ -2524,6 +3121,16 @@ export const COMPONENTS = [
       toggle('toggled', { toggled: true }),
       toggle('disabled', { disabled: true }),
       toggle('size-sm', { size: 'sm' }),
+      toggle('read-only', { readOnly: true }),
+      toggle('size-sm-read-only', { size: 'sm', readOnly: true }),
+      toggle('hide-label', { hideLabel: true }),
+      toggle('state-labels', { labelA: 'No', labelB: 'Yes' }),
+      toggle('no-label-text', { labelText: undefined }),
+      toggle('aria-labelledby', {
+        labelText: undefined,
+        hideLabel: true,
+        'aria-labelledby': 'external-label',
+      }),
     ],
   },
   {
@@ -2539,6 +3146,8 @@ export const COMPONENTS = [
       textInput('size-sm', { size: 'sm' }),
       textInput('size-lg', { size: 'lg' }),
       textInput('helper-text', { helperText: 'Helper text' }),
+      // Far enough from the limit that nothing is announced.
+      textInput('counter', { enableCounter: true, maxCount: 100 }),
     ],
   },
   {
@@ -2693,6 +3302,93 @@ export const COMPONENTS = [
     ],
   },
   {
+    name: 'ComposedModal',
+    variants: [
+      composedModal('default'),
+      composedModal('title-only', { header: { label: undefined } }),
+      composedModal('passive', { footer: null }),
+      composedModal('danger', {
+        danger: true,
+        footer: { primaryButtonText: 'Delete' },
+      }),
+      composedModal('three-buttons', {
+        footer: {
+          secondaryButtons: [
+            { buttonText: 'Keep both' },
+            { buttonText: 'Cancel' },
+          ],
+        },
+      }),
+      composedModal('size-sm', { size: 'sm' }),
+      composedModal('full-width', { isFullWidth: true }),
+      composedModal('form', { body: { hasForm: true } }),
+      composedModal('scrolling', { body: { hasScrollingContent: true } }),
+    ],
+  },
+  {
+    name: 'Dialog',
+    variants: [
+      dialog('closed', { open: false }),
+      dialog('non-modal', {}),
+      dialog('modal', { modal: true }),
+      dialog('alertdialog', { role: 'alertdialog' }),
+      dialog('aria-label', { 'aria-label': 'Settings' }),
+      dialog('aria-labelledby', { 'aria-labelledby': 'external-heading' }),
+      dialog('aria-describedby', { 'aria-describedby': 'external-text' }),
+      dialog('class-name', { className: 'custom-class' }),
+      dialog('title-only', { header: { subtitle: null } }),
+      dialog('custom-ids', {
+        header: { subtitleId: 'custom-subtitle', titleId: 'custom-title' },
+      }),
+      dialog('no-header', { header: null }),
+      dialog('scrolling', { body: { hasScrollingContent: true } }),
+      dialog('scrolling-with-aria-label', {
+        'aria-label': 'Settings',
+        body: { hasScrollingContent: true, className: 'custom-body' },
+      }),
+      dialog('passive', { footer: null }),
+      dialog('footer-text', {
+        footer: { primaryButtonText: 'Add', secondaryButtonText: 'Back' },
+      }),
+      dialog('footer-no-secondary', { footer: { secondaryButtonText: '' } }),
+      dialog('footer-secondary-buttons', {
+        footer: {
+          secondaryButtons: [
+            { buttonText: 'Keep both' },
+            { buttonText: 'Cancel' },
+          ],
+        },
+      }),
+      dialog('footer-primary-disabled', {
+        footer: { primaryButtonDisabled: true },
+      }),
+      dialog('footer-danger', {
+        footer: { danger: true, primaryButtonText: 'Delete' },
+      }),
+      dialog('footer-danger-description', {
+        footer: {
+          danger: true,
+          primaryButtonText: 'Delete',
+          dangerDescription: 'Deletes the domain',
+        },
+      }),
+      dialog('footer-loading-active', {
+        footer: {
+          loadingStatus: 'active',
+          loadingDescription: 'Saving',
+          loadingIconDescription: 'Saving icon',
+        },
+      }),
+      dialog('footer-loading-finished', {
+        footer: { loadingStatus: 'finished', loadingDescription: 'Saved' },
+      }),
+      dialog('footer-loading-error', {
+        footer: { loadingStatus: 'error', loadingDescription: 'Failed' },
+      }),
+      dialog('footer-custom', { footer: { custom: true } }),
+    ],
+  },
+  {
     name: 'TextArea',
     variants: [
       textArea('default', {}),
@@ -2703,6 +3399,17 @@ export const COMPONENTS = [
       textArea('read-only', { readOnly: true }),
       textArea('light', { light: true }),
       textArea('helper-text', { helperText: 'Helper text' }),
+      // Far enough from the limit that nothing is announced.
+      textArea('counter', {
+        enableCounter: true,
+        maxCount: 100,
+        helperText: 'Helper text',
+      }),
+      textArea('counter-words', {
+        enableCounter: true,
+        maxCount: 100,
+        counterMode: 'word',
+      }),
     ],
   },
   {
@@ -2712,6 +3419,7 @@ export const COMPONENTS = [
       passwordInput('disabled', { disabled: true }),
       passwordInput('invalid', { invalid: true, invalidText: 'Invalid value' }),
       passwordInput('warn', { warn: true, warnText: 'Warning message' }),
+      passwordInput('read-only', { readOnly: true }),
       passwordInput('size-sm', { size: 'sm' }),
     ],
   },
@@ -2729,11 +3437,6 @@ export const COMPONENTS = [
     ],
   },
   {
-    // Ember's `<FluidTextInput @isPassword={{true}}>` is conflated the same
-    // way Loading's `@inline` is - see the `fluidPasswordInput` factory's
-    // own comment above for why the `password*` variants below render
-    // `Carbon.FluidPasswordInput`, a different upstream component, rather
-    // than `Carbon.FluidTextInput` with `isPassword` passed through.
     name: 'FluidTextInput',
     variants: [
       fluidTextInput('default', {}),
@@ -2744,8 +3447,13 @@ export const COMPONENTS = [
       }),
       fluidTextInput('warn', { warn: true, warnText: 'Warning message' }),
       fluidTextInput('read-only', { readOnly: true }),
-      fluidPasswordInput('password', {}),
-      fluidPasswordInput('password-invalid', {
+      fluidTextInput('password', {
+        isPassword: true,
+        labelText: 'Fluid password label',
+      }),
+      fluidTextInput('password-invalid', {
+        isPassword: true,
+        labelText: 'Fluid password label',
         invalid: true,
         invalidText: 'Invalid value',
       }),
@@ -2760,6 +3468,242 @@ export const COMPONENTS = [
       search('light', { light: true }),
       search('size-sm', { size: 'sm' }),
       search('size-lg', { size: 'lg' }),
+    ],
+  },
+  {
+    name: 'FluidSearch',
+    variants: [
+      fluidSearch('default', {}),
+      fluidSearch('with-value', { value: 'Search term' }),
+      fluidSearch('disabled', { disabled: true }),
+    ],
+  },
+  {
+    name: 'FluidSearchSkeleton',
+    variants: [
+      {
+        name: 'default',
+        props: {},
+        createElement: (React, Carbon) =>
+          React.createElement(Carbon.FluidSearchSkeleton, {}),
+      },
+    ],
+  },
+  {
+    name: 'FluidSelect',
+    variants: [
+      fluidSelect('default', {}),
+      fluidSelect('disabled', { disabled: true }),
+      fluidSelect('invalid', {
+        invalid: true,
+        invalidText: 'Invalid selection',
+      }),
+      fluidSelect('warn', { warn: true, warnText: 'Warning message' }),
+      fluidSelect('read-only', { readOnly: true }),
+    ],
+  },
+  {
+    name: 'FluidSelectSkeleton',
+    variants: [skeleton('FluidSelectSkeleton')],
+  },
+  {
+    name: 'FluidTextArea',
+    variants: [
+      fluidTextArea('default', {}),
+      fluidTextArea('disabled', { disabled: true }),
+      fluidTextArea('invalid', { invalid: true, invalidText: 'Invalid value' }),
+      fluidTextArea('warn', { warn: true, warnText: 'Warning message' }),
+      fluidTextArea('read-only', { readOnly: true }),
+      fluidTextArea('helper-text', { helperText: 'Helper text' }),
+      fluidTextArea('hide-label', { hideLabel: true }),
+    ],
+  },
+  {
+    name: 'FluidTextAreaSkeleton',
+    variants: [skeleton('FluidTextAreaSkeleton')],
+  },
+  {
+    name: 'FluidNumberInput',
+    variants: [
+      fluidNumberInput('default', {}),
+      fluidNumberInput('disabled', { disabled: true }),
+      fluidNumberInput('invalid', {
+        invalid: true,
+        invalidText: 'Invalid value',
+      }),
+      fluidNumberInput('warn', { warn: true, warnText: 'Warning message' }),
+      fluidNumberInput('read-only', { readOnly: true }),
+    ],
+  },
+  {
+    name: 'FluidNumberInputSkeleton',
+    variants: [skeleton('FluidNumberInputSkeleton')],
+  },
+  {
+    name: 'FluidPasswordInput',
+    variants: [
+      fluidPasswordInput('default', {}),
+      fluidPasswordInput('invalid', {
+        invalid: true,
+        invalidText: 'Invalid value',
+      }),
+      fluidPasswordInput('warn', { warn: true, warnText: 'Warning message' }),
+    ],
+  },
+  {
+    name: 'FluidTimePicker',
+    variants: [
+      fluidTimePicker('default', {}),
+      fluidTimePicker('one-select', { selects: 1 }),
+      fluidTimePicker('disabled', { disabled: true }),
+      fluidTimePicker('invalid', {
+        invalid: true,
+        invalidText: 'Invalid time',
+      }),
+      fluidTimePicker('warn', { warn: true, warnText: 'Warning message' }),
+      fluidTimePicker('read-only', { readOnly: true }),
+    ],
+  },
+  {
+    name: 'FluidTimePickerSkeleton',
+    variants: [
+      skeleton('FluidTimePickerSkeleton'),
+      skeleton('FluidTimePickerSkeleton', 'only-two', { isOnlyTwo: true }),
+    ],
+  },
+  {
+    name: 'FluidForm',
+    variants: [
+      {
+        name: 'default',
+        props: {},
+        createElement: (React, Carbon) =>
+          React.createElement(
+            Carbon.FluidForm,
+            {},
+            React.createElement(Carbon.FluidTextInput, {
+              id: 'fluid-form-text-input',
+              labelText: 'Name',
+            }),
+          ),
+      },
+    ],
+  },
+  {
+    name: 'FluidDropdown',
+    variants: fluidListBoxVariants(fluidDropdown, 'initialSelectedItem'),
+  },
+  {
+    name: 'FluidDropdownSkeleton',
+    variants: [
+      {
+        name: 'default',
+        props: {},
+        createElement: (React, Carbon) =>
+          React.createElement(Carbon.FluidDropdownSkeleton, {}),
+      },
+    ],
+  },
+  {
+    name: 'FluidComboBox',
+    variants: fluidListBoxVariants(fluidComboBox, 'initialSelectedItem'),
+  },
+  {
+    name: 'FluidComboBoxSkeleton',
+    variants: [
+      {
+        name: 'default',
+        props: {},
+        createElement: (React, Carbon) =>
+          React.createElement(Carbon.FluidComboBoxSkeleton, {}),
+      },
+    ],
+  },
+  {
+    name: 'FluidMultiSelect',
+    variants: [
+      ...fluidListBoxVariants(fluidMultiSelect, 'initialSelectedItems'),
+      fluidMultiSelect('filterable', { isFilterable: true }),
+      fluidMultiSelect('filterable-invalid', {
+        isFilterable: true,
+        invalid: true,
+        invalidText: 'Invalid value',
+      }),
+      fluidMultiSelect('filterable-selected', {
+        isFilterable: true,
+        initialSelectedItems: ['Option 2'],
+      }),
+    ],
+  },
+  {
+    name: 'FluidMultiSelectSkeleton',
+    variants: [
+      {
+        name: 'default',
+        props: {},
+        createElement: (React, Carbon) =>
+          React.createElement(Carbon.FluidMultiSelectSkeleton, {}),
+      },
+    ],
+  },
+  {
+    name: 'FluidDatePicker',
+    variants: [
+      fluidDatePicker('simple', 'simple', {}),
+      fluidDatePicker('single', 'single', {}),
+      fluidDatePicker('range', 'range', {}),
+      fluidDatePicker('simple-invalid', 'simple', {
+        invalid: true,
+        invalidText: 'Invalid date',
+      }),
+      fluidDatePicker('single-invalid', 'single', {
+        invalid: true,
+        invalidText: 'Invalid date',
+      }),
+      fluidDatePicker('single-warn', 'single', {
+        warn: true,
+        warnText: 'Warning message',
+      }),
+      fluidDatePicker('single-disabled', 'single', { disabled: true }),
+      fluidDatePicker('single-read-only', 'single', { readOnly: true }),
+      fluidDatePicker('single-read-only-invalid', 'single', {
+        readOnly: true,
+        invalid: true,
+        invalidText: 'Invalid date',
+      }),
+      fluidDatePicker('single-disabled-invalid', 'single', {
+        disabled: true,
+        invalid: true,
+        invalidText: 'Invalid date',
+      }),
+      fluidDatePicker('range-invalid', 'range', {
+        invalid: true,
+        invalidText: 'Invalid date',
+      }),
+      fluidDatePicker('range-warn', 'range', {
+        warn: true,
+        warnText: 'Warning message',
+      }),
+    ],
+  },
+  {
+    name: 'FluidDatePickerInput',
+    variants: [
+      fluidDatePickerInput('default', {}),
+      fluidDatePickerInput('invalid', {
+        invalid: true,
+        invalidText: 'Invalid date',
+      }),
+      fluidDatePickerInput('warn', { warn: true, warnText: 'Warning message' }),
+      fluidDatePickerInput('disabled', { disabled: true }),
+    ],
+  },
+  {
+    name: 'FluidDatePickerSkeleton',
+    variants: [
+      fluidDatePickerSkeleton('default', {}),
+      fluidDatePickerSkeleton('simple', { datePickerType: 'simple' }),
+      fluidDatePickerSkeleton('range', { datePickerType: 'range' }),
     ],
   },
   {
@@ -2793,6 +3737,14 @@ export const COMPONENTS = [
     ],
   },
   {
+    name: 'Form',
+    variants: [
+      form('default', {}),
+      form('custom-class', { className: 'custom-class' }),
+      form('aria-label', { 'aria-label': 'new project setup' }),
+    ],
+  },
+  {
     name: 'FormGroup',
     variants: [
       formGroup('default', {}),
@@ -2822,6 +3774,19 @@ export const COMPONENTS = [
       menuButton('size-sm', { size: 'sm' }),
       menuButton('size-md', { size: 'md' }),
       menuButton('disabled', { disabled: true }),
+    ],
+  },
+  {
+    name: 'ComboButton',
+    variants: [
+      comboButton('default', {}),
+      comboButton('size-sm', { size: 'sm' }),
+      comboButton('size-md', { size: 'md' }),
+      comboButton('disabled', { disabled: true }),
+      comboButton('tooltip-alignment', { tooltipAlignment: 'bottom' }),
+      comboButton('translate-with-id', {
+        translateWithId: () => 'More actions',
+      }),
     ],
   },
   {
@@ -2860,6 +3825,8 @@ export const COMPONENTS = [
   {
     name: 'Theme',
     variants: [
+      // Without a theme it keeps the one around it: only `cds--layer-one`.
+      theme('default', {}),
       theme('white', { theme: 'white' }),
       theme('g10', { theme: 'g10' }),
       theme('g90', { theme: 'g90' }),
@@ -2909,6 +3876,10 @@ export const COMPONENTS = [
       // `size = 'big'`, so both sides render `cds--progress-bar--big` with
       // nothing explicit needed here.
       progressBar('default', { value: 50 }),
+      withFlags(
+        { enableV12Release: true },
+        progressBar('v12-release', { value: 50 }),
+      ),
       progressBar('size-small', { size: 'small', value: 50 }),
       progressBar('type-inline', { type: 'inline', value: 30 }),
       progressBar('type-indented', { type: 'indented', value: 30 }),
@@ -3060,6 +4031,41 @@ export const COMPONENTS = [
       structuredList('selection-initial-row', {
         selection: true,
         selectedInitialRow: 'row-2',
+      }),
+    ],
+  },
+  {
+    name: 'DataTable',
+    variants: [
+      dataTable('default'),
+      dataTable('sortable', { isSortable: true }),
+      dataTable('size-sm-zebra', { size: 'sm', useZebraStyles: true }),
+      dataTable('selection', { parts: { select: 'multi' } }),
+      dataTable('selection-preselected', {
+        parts: { select: 'multi' },
+        rows: [
+          { id: 'a', name: 'Ada', role: 'Engineer', isSelected: true },
+          { id: 'b', name: 'Grace', role: 'Admiral' },
+        ],
+      }),
+      dataTable('radio', { radio: true, parts: { select: 'radio' } }),
+      dataTable('expansion', { parts: { expand: true } }),
+      dataTable('expansion-expanded', {
+        parts: { expand: true },
+        rows: [
+          { id: 'a', name: 'Ada', role: 'Engineer', isExpanded: true },
+          { id: 'b', name: 'Grace', role: 'Admiral' },
+        ],
+      }),
+      dataTable('selection-and-expansion', {
+        parts: { select: 'multi', expand: true },
+      }),
+      dataTable('batch-actions', {
+        parts: { select: 'multi', batchActions: true },
+        rows: [
+          { id: 'a', name: 'Ada', role: 'Engineer', isSelected: true },
+          { id: 'b', name: 'Grace', role: 'Admiral' },
+        ],
       }),
     ],
   },
@@ -3359,94 +4365,9 @@ export const COMPONENTS = [
       tabContent('selected', { selected: true }),
       tabContent('hidden', { selected: false }),
     ],
-  }, // Carbon for IBM Products (`ibmProducts`), rendered from
-  // @carbon/ibm-products.
-  {
-    name: 'EmptyState',
-    ibmProducts: true,
-    variants: [
-      ibmProducts('EmptyState', 'default', {
-        title: 'Start by adding data assets',
-        subtitle: 'Click Upload assets to upload your data',
-      }),
-      ibmProducts('EmptyState', 'illustration', {
-        title: 'Start by adding data assets',
-        illustration: 'empty.svg',
-        illustrationDescription: 'Empty',
-        illustrationPosition: 'right',
-      }),
-      ibmProducts('EmptyState', 'small-with-action-and-link', {
-        title: 'Start by adding data assets',
-        subtitle: 'Click Upload assets to upload your data',
-        size: 'sm',
-        headingAs: 'h3',
-        action: { text: 'Create new', kind: 'secondary', onClick: () => {} },
-        link: { text: 'View documentation', href: '/docs' },
-      }),
-    ],
-  },
-  ...[
-    'ErrorEmptyState',
-    'NoDataEmptyState',
-    'NoTagsEmptyState',
-    'NotFoundEmptyState',
-    'NotificationsEmptyState',
-    'UnauthorizedEmptyState',
-  ].map((name) => ({
-    name,
-    ibmProducts: true,
-    variants: [
-      ibmProducts(name, 'light', {
-        title: 'Start by adding data assets',
-        subtitle: 'Click Upload assets to upload your data',
-      }),
-      ibmProducts(name, 'dark-small', {
-        title: 'Start by adding data assets',
-        illustrationTheme: 'dark',
-        illustrationPosition: 'left',
-        size: 'sm',
-      }),
-    ],
-  })),
-  {
-    name: 'FullPageError',
-    ibmProducts: true,
-    variants: ['custom', '403', '404'].map((kind) =>
-      ibmProducts('FullPageError', kind, {
-        kind,
-        label: 'Error 404',
-        title: 'Page not found',
-        description: 'The page you requested has moved or is unavailable.',
-      }),
-    ),
-  },
-  {
-    name: 'TruncatedText',
-    ibmProducts: true,
-    variants: [
-      ibmProducts('preview__TruncatedText', 'default', {
-        value: 'Virtual machine',
-      }),
-      ibmProducts('preview__TruncatedText', 'lines', {
-        value: 'Virtual machine',
-        lines: 3,
-      }),
-      ibmProducts('preview__TruncatedText', 'expand', {
-        value: 'Virtual machine',
-        type: 'expand',
-        expandLabel: 'View more',
-        collapseLabel: 'View less',
-      }),
-      ibmProducts('preview__TruncatedText', 'id-and-class', {
-        value: 'Virtual machine',
-        id: 'example-id',
-        className: 'custom-class',
-      }),
-    ],
   },
   {
     name: 'PageHeader',
-    ibmProducts: true,
     variants: [
       pageHeader('content', ({ h, PageHeader }) =>
         h(
@@ -3593,5 +4514,95 @@ export const COMPONENTS = [
         ),
       ),
     ],
+  },
+  {
+    name: 'TruncatedText',
+    variants: [
+      { name: 'default', props: { value: 'Virtual machine' } },
+      { name: 'lines', props: { value: 'Virtual machine', lines: 3 } },
+      {
+        name: 'expand',
+        props: {
+          value: 'Virtual machine',
+          type: 'expand',
+          expandLabel: 'View more',
+          collapseLabel: 'View less',
+        },
+      },
+      {
+        name: 'id-and-class',
+        props: {
+          value: 'Virtual machine',
+          id: 'example-id',
+          className: 'custom-class',
+        },
+      },
+    ].map((variant) => ({
+      ...variant,
+      createElement: (React) =>
+        React.createElement(CarbonTruncatedText, variant.props),
+    })),
+  }, // Carbon for IBM Products (`ibmProducts`), rendered from
+  // @carbon/ibm-products.
+  {
+    name: 'EmptyState',
+    ibmProducts: true,
+    variants: [
+      ibmProducts('EmptyState', 'default', {
+        title: 'Start by adding data assets',
+        subtitle: 'Click Upload assets to upload your data',
+      }),
+      ibmProducts('EmptyState', 'illustration', {
+        title: 'Start by adding data assets',
+        illustration: 'empty.svg',
+        illustrationDescription: 'Empty',
+        illustrationPosition: 'right',
+      }),
+      ibmProducts('EmptyState', 'small-with-action-and-link', {
+        title: 'Start by adding data assets',
+        subtitle: 'Click Upload assets to upload your data',
+        size: 'sm',
+        headingAs: 'h3',
+        action: { text: 'Create new', kind: 'secondary', onClick: () => {} },
+        link: { text: 'View documentation', href: '/docs' },
+      }),
+    ],
+  },
+  ...[
+    'ErrorEmptyState',
+    'NoDataEmptyState',
+    'NoTagsEmptyState',
+    'NotFoundEmptyState',
+    'NotificationsEmptyState',
+    'UnauthorizedEmptyState',
+  ].map((name) => ({
+    name,
+    ibmProducts: true,
+    variants: [
+      ibmProducts(name, 'light', {
+        title: 'Start by adding data assets',
+        subtitle: 'Click Upload assets to upload your data',
+      }),
+      ibmProducts(name, 'dark-small', {
+        title: 'Start by adding data assets',
+        illustrationTheme: 'dark',
+        illustrationPosition: 'left',
+        size: 'sm',
+      }),
+    ],
+  })),
+  {
+    name: 'FullPageError',
+    ibmProducts: true,
+    // Carbon v12 moves it into Carbon React, which renders it with `cds--`.
+    movesToCarbonReact: true,
+    variants: ['custom', '403', '404'].map((kind) =>
+      ibmProducts('FullPageError', kind, {
+        kind,
+        label: 'Error 404',
+        title: 'Page not found',
+        description: 'The page you requested has moved or is unavailable.',
+      }),
+    ),
   },
 ];

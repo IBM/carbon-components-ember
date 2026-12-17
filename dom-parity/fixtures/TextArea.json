@@ -1,7 +1,7 @@
 {
   "component": "TextArea",
-  "generatedAt": "2026-10-28T11:06:02.695Z",
-  "carbonReactVersion": "1.119.0",
+  "generatedAt": "2026-12-17T17:07:21.826Z",
+  "carbonReactVersion": "1.123.0",
   "reactVersion": "19.3.1",
   "variants": {
     "default": {
@@ -645,12 +645,12 @@
                   "cds--text-area"
                 ],
                 "attributes": {
-                  "readonly": true,
                   "id": "#1",
                   "placeholder": "",
                   "aria-readonly": "true",
                   "aria-invalid": "false",
-                  "rows": "4"
+                  "rows": "4",
+                  "readonly": true
                 },
                 "style": {
                   "width": "100%"
@@ -864,6 +864,277 @@
               {
                 "type": "text",
                 "text": "Helper text"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "counter": {
+      "props": {
+        "enableCounter": true,
+        "maxCount": 100,
+        "helperText": "Helper text"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--form-item"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--text-area__label-wrapper"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "label",
+                "classes": [
+                  "cds--label"
+                ],
+                "attributes": {
+                  "for": "#2",
+                  "dir": "auto"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Text area label"
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--label",
+                  "cds--text-area__label-counter"
+                ],
+                "attributes": {
+                  "aria-hidden": "true",
+                  "dir": "auto"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "0/100"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [
+              "cds--visually-hidden"
+            ],
+            "attributes": {
+              "id": "#1"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "Character limit 100"
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--text-area__wrapper"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "textarea",
+                "classes": [
+                  "cds--text-area"
+                ],
+                "attributes": {
+                  "id": "#2",
+                  "maxlength": "100",
+                  "placeholder": "",
+                  "aria-invalid": "false",
+                  "aria-describedby": "#3 #1",
+                  "rows": "4"
+                },
+                "style": {
+                  "width": "100%"
+                },
+                "children": []
+              },
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--text-area__counter-alert"
+                ],
+                "attributes": {
+                  "role": "alert",
+                  "aria-live": "assertive",
+                  "aria-atomic": "true"
+                },
+                "style": {},
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--form__helper-text"
+            ],
+            "attributes": {
+              "id": "#3",
+              "dir": "auto"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "Helper text"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "counter-words": {
+      "props": {
+        "enableCounter": true,
+        "maxCount": 100,
+        "counterMode": "word"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--form-item"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--text-area__label-wrapper"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "label",
+                "classes": [
+                  "cds--label"
+                ],
+                "attributes": {
+                  "for": "#2",
+                  "dir": "auto"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Text area label"
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--label",
+                  "cds--text-area__label-counter"
+                ],
+                "attributes": {
+                  "aria-hidden": "true",
+                  "dir": "auto"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "0/100"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [
+              "cds--visually-hidden"
+            ],
+            "attributes": {
+              "id": "#1"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "Word limit 100"
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--text-area__wrapper"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "textarea",
+                "classes": [
+                  "cds--text-area"
+                ],
+                "attributes": {
+                  "id": "#2",
+                  "placeholder": "",
+                  "aria-invalid": "false",
+                  "aria-describedby": "#1",
+                  "rows": "4"
+                },
+                "style": {
+                  "width": "100%"
+                },
+                "children": []
+              },
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--text-area__counter-alert"
+                ],
+                "attributes": {
+                  "role": "alert",
+                  "aria-live": "assertive",
+                  "aria-atomic": "true"
+                },
+                "style": {},
+                "children": []
               }
             ]
           }

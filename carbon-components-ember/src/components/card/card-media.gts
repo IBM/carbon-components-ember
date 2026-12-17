@@ -17,7 +17,10 @@ export interface CardMediaSignature {
     as?: AspectRatioSignature['Args']['as'];
     /** The media's width to height ratio. Defaults to `1x1`. */
     ratio?: AspectRatioSignature['Args']['ratio'];
-    /** The media's width in a horizontal card. Defaults to `33.33%`. */
+    /**
+     * The media's width in a horizontal card. Defaults to Carbon's `33.33%`,
+     * or what a class sets as `--cds--card--media-width`.
+     */
     mediaWidth?: string;
     /** @internal Bound by `Card`. */
     horizontal?: boolean;
@@ -27,9 +30,8 @@ export interface CardMediaSignature {
   };
 }
 
-const mediaStyles = (mediaWidth?: string) => ({
-  '--cds--card--media-width': mediaWidth ?? '33.33%',
-});
+const mediaStyles = (mediaWidth?: string): Record<string, string> =>
+  mediaWidth ? { '--cds--card--media-width': mediaWidth } : {};
 
 /**
  * An image or video filling the width of a `Card` at a fixed ratio, or, in

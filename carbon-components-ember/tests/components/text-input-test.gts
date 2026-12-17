@@ -1,7 +1,10 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { click, render, fillIn, find } from '@ember/test-helpers';
+import { click, render, fillIn, find, settled } from '@ember/test-helpers';
+import { tracked } from '@glimmer/tracking';
+import { rawTimeout } from 'ember-concurrency';
 import TextInput from '#src/components/text-input.gts';
+import { waitForAnnouncement } from '../helpers';
 
 module('Integration | Component | TextInput', (hooks) => {
   setupRenderingTest(hooks);
@@ -12,6 +15,20 @@ module('Integration | Component | TextInput', (hooks) => {
     assert.dom('.cds--form-item').exists();
     assert.dom('input.cds--text-input').exists();
     assert.dom('label.cds--label').hasText('Name');
+  });
+
+  test('passes placeholder, disabled and readonly attributes to the input', async function (assert) {
+    await render(
+      <template>
+        <TextInput @labelText="Name" placeholder="Search" disabled readonly />
+      </template>,
+    );
+
+    assert
+      .dom('input.cds--text-input')
+      .hasAttribute('placeholder', 'Search')
+      .hasAttribute('readonly')
+      .isDisabled();
   });
 
   test('should hide the label visually when hideLabel is set', async function (assert) {
@@ -38,8 +55,8 @@ module('Integration | Component | TextInput', (hooks) => {
     assert.dom('input.cds--text-input').hasAttribute('type', 'text');
   });
 
-  test('should apply the type argument', async function (assert) {
-    await render(<template><TextInput @type="password" /></template>);
+  test('takes a type attribute over its default', async function (assert) {
+    await render(<template><TextInput type="password" /></template>);
 
     assert.dom('input.cds--text-input').hasAttribute('type', 'password');
   });
@@ -54,25 +71,61 @@ module('Integration | Component | TextInput', (hooks) => {
     await render(<template><TextInput @disabled={{true}} /></template>);
     assert.dom('input.cds--text-input').isDisabled();
 
-    // Read-only wins, as in Carbon React.
+    // Disabled wins, as in Carbon React.
     await render(
-      <template><TextInput @disabled={{true}} @readOnly={{true}} /></template>,
+      <template>
+        <TextInput @labelText="Name" @disabled={{true}} @readOnly={{true}} />
+      </template>,
     );
-    assert.dom('input.cds--text-input').isNotDisabled();
-    assert.dom('input.cds--text-input').hasAttribute('readonly');
+    assert.dom('input.cds--text-input').isDisabled();
+    assert.dom('input.cds--text-input').doesNotHaveAttribute('readonly');
+    assert
+      .dom('.cds--text-input-wrapper')
+      .doesNotHaveClass('cds--text-input-wrapper--readonly');
+    assert
+      .dom('.cds--label')
+      .hasClass('cds--label--disabled')
+      .doesNotHaveClass('cds--label--readonly');
   });
 
-  test('should call onChange with the input event when typed into, as Carbon React does', async function (assert) {
-    let received: (Event & { target: HTMLInputElement }) | undefined;
-    const handleChange = (event: Event & { target: HTMLInputElement }) =>
-      (received = event);
+  test('an input handler hears the input event when typed into', async function (assert) {
+    let received: Event | undefined;
+    const handleInput = (event: Event) => (received = event);
 
-    await render(<template><TextInput @onChange={{handleChange}} /></template>);
+    await render(<template><TextInput {{on "input" handleInput}} /></template>);
 
     await fillIn('input.cds--text-input', 'new value');
 
     assert.strictEqual(received?.type, 'input');
-    assert.strictEqual(received?.target.value, 'new value');
+    assert.strictEqual(
+      (received?.target as HTMLInputElement).value,
+      'new value',
+    );
+  });
+
+  test('a controlled @value follows an input handler', async function (assert) {
+    const value = tracked('');
+    const update = (event: Event) =>
+      (value.value = (event.target as HTMLInputElement).value);
+
+    await render(
+      <template>
+        <TextInput
+          @id="name"
+          @labelText="Name"
+          @value={{value.value}}
+          {{on "input" update}}
+        />
+      </template>,
+    );
+
+    await fillIn('#name', 'typed');
+    assert.strictEqual(value.value, 'typed');
+    assert.dom('#name').hasValue('typed');
+
+    value.value = 'set from outside';
+    await settled();
+    assert.dom('#name').hasValue('set from outside');
   });
 
   test('should show the invalid state and message', async function (assert) {
@@ -252,5 +305,73 @@ module('Integration | Component | TextInput', (hooks) => {
       </template>,
     );
     assert.dom('.cds--form-requirement').doesNotExist();
+  });
+  test('announces how many characters are left, then that the limit is reached, as Carbon React does', async function (assert) {
+    await render(
+      <template>
+        <TextInput @labelText="Name" @enableCounter={{true}} @maxCount={{15}} />
+      </template>,
+    );
+    const alert = '.cds--text-input__counter-alert';
+
+    assert.dom('input').hasAttribute('maxlength', '15');
+    assert.dom(alert).hasNoText();
+
+    await fillIn('input', 'hello');
+    // Emptied first and announced a second later, so screen readers read it.
+    assert.dom(alert).hasNoText();
+    const left = await waitForAnnouncement(alert);
+    assert.strictEqual(left.text, '10 characters left.');
+    assert.true(left.elapsed > 900, `announced after ${left.elapsed}ms`);
+
+    await fillIn('input', 'hello world!!!');
+    assert.strictEqual(
+      (await waitForAnnouncement(alert)).text,
+      '1 character left.',
+    );
+
+    await fillIn('input', 'hello world!!!!');
+    assert.strictEqual(
+      (await waitForAnnouncement(alert)).text,
+      'Maximum characters reached.',
+    );
+
+    await fillIn('input', 'hi');
+    assert.dom(alert).hasNoText();
+  });
+
+  test('drops an announcement the count leaves behind before it is made', async function (assert) {
+    await render(
+      <template><TextInput @labelText="Name" @maxCount={{15}} /></template>,
+    );
+    const alert = '.cds--text-input__counter-alert';
+
+    await fillIn('input', 'hello');
+    await fillIn('input', 'hi');
+    await rawTimeout(1200);
+    assert.dom(alert).hasNoText();
+  });
+
+  test('@translateWithId gives the counter its messages', async function (assert) {
+    const translate = (
+      id: string,
+      args?: { count: number; maxCount: number },
+    ) => `${id} ${args?.count}/${args?.maxCount}`;
+    await render(
+      <template>
+        <TextInput
+          @labelText="Name"
+          @defaultValue="abc"
+          @maxCount={{5}}
+          @translateWithId={{translate}}
+        />
+      </template>,
+    );
+
+    assert.strictEqual(
+      (await waitForAnnouncement('.cds--text-input__counter-alert')).text,
+      'carbon.text-input.counter.characters.remaining 2/5',
+    );
+    assert.dom('input').doesNotHaveAttribute('maxlength');
   });
 });

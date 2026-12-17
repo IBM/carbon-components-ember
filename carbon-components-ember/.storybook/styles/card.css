@@ -44,3 +44,27 @@
   border: 0;
   object-fit: cover;
 }
+
+.card-story__ai-heading {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 400;
+  letter-spacing: 0.16px;
+  line-height: 1.28572;
+}
+
+/* Under the toggletip's content, so they win over its `p` styles. */
+.cds--toggletip-content .card-story__ai-content .card-story__ai-secondary {
+  color: var(--cds-text-secondary);
+}
+
+.cds--toggletip-content .card-story__ai-content .card-story__ai-bold {
+  font-weight: 600;
+}
+
+.cds--toggletip-content .card-story__ai-content .card-story__ai-metric {
+  margin-block-end: 1rem;
+  font-size: 2.625rem;
+  font-weight: 300;
+  line-height: 1.2;
+}

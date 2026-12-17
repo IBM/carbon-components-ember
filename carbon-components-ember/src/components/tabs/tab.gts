@@ -8,16 +8,18 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { registerDestructor } from '@ember/destroyable';
-import type Owner from '@ember/owner';
 import { modifier } from 'ember-modifier';
 import captureElement from '../../modifiers/capture-element.ts';
 import { afterRender } from '../../utils/after-render.ts';
 import RouterLink from '../-private/router-link.gts';
+import { textDefaults } from '../../utils/translator.ts';
+import './tab.scss';
+
+import type Owner from '@ember/owner';
 import type { RouteArgs } from '../-private/router-link.gts';
 import type { IconComponent } from '../icon.gts';
 import type Tabs from '../tabs.gts';
 import type TabList from './tab-list.gts';
-import './tab.scss';
 
 export interface TabSignature {
   /** The `<button>`, or a link tab's `<a>`. */
@@ -54,6 +56,15 @@ export default class Tab extends Component<TabSignature> {
   closing = false;
   @tracked label = '';
   @tracked ignoreHover = false;
+
+  defaultText = textDefaults<
+    'remove-title' | 'remove-label',
+    { label: string }
+  >(this, 'tab', (id, { label }) =>
+    id === 'remove-title'
+      ? `Remove ${label} tab`
+      : `Press delete to remove ${label} tab`,
+  );
 
   constructor(owner: Owner, args: TabSignature['Args']) {
     super(owner, args);
@@ -249,7 +260,7 @@ export default class Tab extends Component<TabSignature> {
     >
       {{! It is aria-hidden and tabindex -1, so assistive tech and the tab order only see the tabs. }}
       <button
-        title="Remove {{this.label}} tab"
+        title={{this.defaultText "remove-title" (hash label=this.label)}}
         aria-hidden={{if
           (and this.isSelected @tabs.args.dismissable)
           "false"
@@ -283,7 +294,7 @@ export default class Tab extends Component<TabSignature> {
             "false"
             "true"
           }}
-          aria-label="Press delete to remove {{this.label}} tab"
+          aria-label={{this.defaultText "remove-label" (hash label=this.label)}}
           role="img"
         >
           <path

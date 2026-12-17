@@ -8,6 +8,7 @@ import {
   triggerKeyEvent,
 } from '@ember/test-helpers';
 import TextArea from '#src/components/text-area.gts';
+import { waitForAnnouncement } from '../helpers';
 import TextAreaSkeleton from '#src/components/text-area-skeleton.gts';
 
 module('Integration | Component | TextArea', (hooks) => {
@@ -19,6 +20,27 @@ module('Integration | Component | TextArea', (hooks) => {
     assert.dom('.cds--form-item').exists();
     assert.dom('textarea.cds--text-area').exists();
     assert.dom('label.cds--label').hasText('Comments');
+  });
+
+  test('passes placeholder, cols, disabled and readonly attributes to the textarea', async function (assert) {
+    await render(
+      <template>
+        <TextArea
+          @labelText="Comments"
+          placeholder="Say more"
+          cols="20"
+          disabled
+          readonly
+        />
+      </template>,
+    );
+
+    assert
+      .dom('textarea.cds--text-area')
+      .hasAttribute('placeholder', 'Say more')
+      .hasAttribute('cols', '20')
+      .hasAttribute('readonly')
+      .isDisabled();
   });
 
   test('should hide the label visually when hideLabel is set', async function (assert) {
@@ -40,12 +62,17 @@ module('Integration | Component | TextArea', (hooks) => {
       <template><TextArea @disabled={{true}} @readOnly={{true}} /></template>,
     );
 
+    // Disabled wins, as in Carbon React.
     assert.dom('textarea.cds--text-area').isDisabled();
-    assert.dom('textarea.cds--text-area').hasAttribute('readonly');
+    assert.dom('textarea.cds--text-area').doesNotHaveAttribute('readonly');
+    assert.dom('textarea.cds--text-area').doesNotHaveAttribute('aria-readonly');
+    assert
+      .dom('.cds--text-area__wrapper')
+      .doesNotHaveClass('cds--text-area__wrapper--readonly');
   });
 
-  test('should apply rows and cols', async function (assert) {
-    await render(<template><TextArea @rows={{8}} @cols={{50}} /></template>);
+  test('takes a rows attribute over its default, and @cols', async function (assert) {
+    await render(<template><TextArea rows={{8}} @cols={{50}} /></template>);
 
     assert.dom('textarea.cds--text-area').hasAttribute('rows', '8');
     assert.dom('textarea.cds--text-area').hasAttribute('cols', '50');
@@ -57,17 +84,19 @@ module('Integration | Component | TextArea', (hooks) => {
     assert.dom('textarea.cds--text-area').hasAttribute('rows', '4');
   });
 
-  test('should call onChange with the input event when typed into, as Carbon React does', async function (assert) {
-    let received: (Event & { target: HTMLTextAreaElement }) | undefined;
-    const handleChange = (event: Event & { target: HTMLTextAreaElement }) =>
-      (received = event);
+  test('an input handler hears the input event when typed into', async function (assert) {
+    let received: Event | undefined;
+    const handleInput = (event: Event) => (received = event);
 
-    await render(<template><TextArea @onChange={{handleChange}} /></template>);
+    await render(<template><TextArea {{on "input" handleInput}} /></template>);
 
     await fillIn('textarea.cds--text-area', 'new value');
 
     assert.strictEqual(received?.type, 'input');
-    assert.strictEqual(received?.target.value, 'new value');
+    assert.strictEqual(
+      (received?.target as HTMLTextAreaElement).value,
+      'new value',
+    );
   });
 
   test('should show the invalid state and message', async function (assert) {
@@ -105,6 +134,40 @@ module('Integration | Component | TextArea', (hooks) => {
     );
 
     assert.dom('.cds--form-requirement').hasText('Invalid');
+  });
+
+  test('a read-only or disabled textarea is neither invalid nor warning', async function (assert) {
+    await render(
+      <template>
+        <div id="read-only">
+          <TextArea
+            @readOnly={{true}}
+            @invalid={{true}}
+            @invalidText="Invalid"
+            @helperText="Helper"
+          />
+        </div>
+        <div id="disabled">
+          <TextArea
+            @disabled={{true}}
+            @warn={{true}}
+            @warnText="Warn"
+            @helperText="Helper"
+          />
+        </div>
+      </template>,
+    );
+
+    for (const id of ['read-only', 'disabled']) {
+      assert
+        .dom(`#${id} textarea`)
+        .doesNotHaveClass('cds--text-area--invalid')
+        .doesNotHaveClass('cds--text-area--warn')
+        .hasAttribute('aria-invalid', 'false');
+      assert.dom(`#${id} .cds--text-area__invalid-icon`).doesNotExist();
+      assert.dom(`#${id} .cds--form-requirement`).doesNotExist();
+      assert.dom(`#${id} .cds--form__helper-text`).hasText('Helper');
+    }
   });
 
   test('should show the helper text when not invalid or warn', async function (assert) {
@@ -181,12 +244,12 @@ module('Integration | Component | TextArea', (hooks) => {
     assert.true(clicked);
   });
 
-  test('should call onKeyDown when a key is pressed', async function (assert) {
+  test('{{on "keydown"}} reaches the textarea', async function (assert) {
     let received;
     const handleKeyDown = (event: KeyboardEvent) => (received = event.key);
 
     await render(
-      <template><TextArea @onKeyDown={{handleKeyDown}} /></template>,
+      <template><TextArea {{on "keydown" handleKeyDown}} /></template>,
     );
 
     await triggerKeyEvent('textarea.cds--text-area', 'keydown', 'A');
@@ -211,25 +274,6 @@ module('Integration | Component | TextArea', (hooks) => {
         '.cds--text-area__inner-wrapper--decorator .cds--ai-label__button--mini',
       )
       .exists('the yielded AI label is mini, as in Carbon React');
-  });
-});
-
-module('Integration | Component | TextAreaSkeleton', (hooks) => {
-  setupRenderingTest(hooks);
-
-  test('should render a skeleton text area with a label', async function (assert) {
-    await render(<template><TextAreaSkeleton /></template>);
-
-    assert.dom('.cds--form-item').exists();
-    assert.dom('.cds--label.cds--skeleton').exists();
-    assert.dom('.cds--skeleton.cds--text-area').exists();
-  });
-
-  test('@hideLabel hides the label', async function (assert) {
-    await render(<template><TextAreaSkeleton @hideLabel={{true}} /></template>);
-
-    assert.dom('.cds--label').doesNotExist();
-    assert.dom('.cds--skeleton.cds--text-area').exists();
   });
 
   test('attributes and {{on "click"}} go on the <textarea>, @className on the wrapper', async function (assert) {
@@ -288,5 +332,105 @@ module('Integration | Component | TextAreaSkeleton', (hooks) => {
       .hasAttribute('aria-invalid', 'true')
       .hasAttribute('aria-errormessage', error.id)
       .doesNotHaveAttribute('aria-describedby');
+  });
+  test('describes the textarea with its limit, as Carbon React does', async function (assert) {
+    await render(
+      <template>
+        <TextArea
+          @id="notes"
+          @labelText="Notes"
+          @helperText="A few words"
+          @enableCounter={{true}}
+          @maxCount={{10}}
+        />
+      </template>,
+    );
+
+    assert.dom('#notes-counter-desc').hasClass('cds--visually-hidden');
+    assert.dom('#notes-counter-desc').hasText('Character limit 10');
+    assert
+      .dom('textarea')
+      .hasAttribute('aria-describedby', 'notes-helper-text notes-counter-desc');
+    assert
+      .dom('.cds--text-area__label-counter')
+      .hasTagName('div')
+      .hasAttribute('aria-hidden', 'true');
+  });
+
+  test('announces how many words are left, then that the limit is reached', async function (assert) {
+    await render(
+      <template>
+        <TextArea
+          @id="notes"
+          @labelText="Notes"
+          @enableCounter={{true}}
+          @maxCount={{3}}
+          @counterMode="word"
+        />
+      </template>,
+    );
+    const alert = '.cds--text-area__counter-alert';
+
+    assert.dom('#notes-counter-desc').hasText('Word limit 3');
+    // Two seconds in word mode, as in Carbon React.
+    const left = await waitForAnnouncement(alert);
+    assert.strictEqual(left.text, '3 words left.');
+    assert.true(left.elapsed > 1900, `announced after ${left.elapsed}ms`);
+
+    await fillIn('textarea', 'one two');
+    assert.dom(alert).hasNoText();
+    assert.strictEqual((await waitForAnnouncement(alert)).text, '1 word left.');
+
+    await fillIn('textarea', 'one two three');
+    assert.strictEqual(
+      (await waitForAnnouncement(alert)).text,
+      'Maximum words reached.',
+    );
+  });
+
+  test('@translateWithId gives the counter its messages', async function (assert) {
+    const translate = (
+      id: string,
+      args?: { count: number; maxCount: number },
+    ) => `${id} ${args?.count}/${args?.maxCount}`;
+    await render(
+      <template>
+        <TextArea
+          @id="notes"
+          @labelText="Notes"
+          @defaultValue="abc"
+          @enableCounter={{true}}
+          @maxCount={{5}}
+          @translateWithId={{translate}}
+        />
+      </template>,
+    );
+
+    assert
+      .dom('#notes-counter-desc')
+      .hasText('carbon.text-area.counter.characters.limit 5/5');
+    assert.strictEqual(
+      (await waitForAnnouncement('.cds--text-area__counter-alert')).text,
+      'carbon.text-area.counter.characters.remaining 2/5',
+    );
+  });
+});
+
+module('Integration | Component | TextAreaSkeleton', (hooks) => {
+  setupRenderingTest(hooks);
+
+  test('should render a skeleton text area with a label', async function (assert) {
+    await render(<template><TextAreaSkeleton /></template>);
+
+    assert.dom('.cds--form-item').exists();
+    assert.dom('.cds--label.cds--skeleton').exists();
+    assert.dom('.cds--skeleton.cds--text-area').exists();
+  });
+
+  test('@hideLabel hides the label', async function (assert) {
+    await render(<template><TextAreaSkeleton @hideLabel={{true}} /></template>);
+
+    assert.dom('.cds--label').doesNotExist();
+    assert.dom('.cds--skeleton.cds--text-area').exists();
   });
 });

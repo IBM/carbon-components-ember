@@ -1,11 +1,12 @@
 import Component from '@glimmer/component';
 import { guidFor } from '@ember/object/internals';
-import { cached, tracked } from '@glimmer/tracking';
+import { tracked } from '@glimmer/tracking';
 import { concat } from '@ember/helper';
 import { registerDestructor } from '@ember/destroyable';
 import type Owner from '@ember/owner';
 import { modifier } from 'ember-modifier';
 import { afterRender } from '../utils/after-render.ts';
+import { textDefaults } from '../utils/translator.ts';
 import Close from './icons/close.ts';
 import SearchIcon from './icons/search.ts';
 
@@ -16,12 +17,6 @@ export interface SearchSignature {
      * other attributes go on the `<input>`.
      */
     className?: string;
-    /**
-     * Called with the `input` event on each change, as Carbon React's
-     * `onChange`, and once more when the field is cleared; the value is
-     * `event.target.value`.
-     */
-    onChange?: (event: Event & { target: HTMLInputElement }) => void;
     /** Called once the field is cleared, with its close button or Escape. */
     onClear?: () => void;
     labelText?: string;
@@ -29,9 +24,13 @@ export interface SearchSignature {
     value?: string;
     /** The field's initial value, when it isn't controlled by `@value`. */
     defaultValue?: string;
-    placeholder?: string;
     size?: 'xs' | 'sm' | 'md' | 'lg';
     isLoading?: boolean;
+    /**
+     * Gives the search the table toolbar's styles, as TableToolbarSearch
+     * does: expandable when true, persistent when false. Leave it out for a
+     * plain search.
+     */
     expandable?: boolean;
     /**
      * Whether the search is expanded. Collapsed, it hides its clear button,
@@ -44,9 +43,8 @@ export interface SearchSignature {
     light?: boolean;
     disabled?: boolean;
     id?: string;
+    /** The clear button's label. Defaults to "Clear search input". */
     closeButtonLabelText?: string;
-    autoComplete?: string;
-    type?: string;
   };
   Element: HTMLInputElement;
 }
@@ -58,6 +56,18 @@ export default class Search extends Component<SearchSignature> {
   @tracked typed?: string;
   #input?: HTMLInputElement;
   #stopListening?: () => void;
+
+  defaultText = textDefaults(this, 'search', {
+    'close-button-label-text': 'Clear search input',
+    placeholder: 'Search',
+  });
+
+  get closeButtonLabelText() {
+    return (
+      this.args.closeButtonLabelText ||
+      this.defaultText('close-button-label-text')
+    );
+  }
 
   constructor(owner: Owner, args: SearchSignature['Args']) {
     super(owner, args);
@@ -77,15 +87,21 @@ export default class Search extends Component<SearchSignature> {
     return this.args.isExpanded ?? this.isActive;
   }
 
-  get hasInput() {
-    return this.value !== '';
+  // The table toolbar's classes, for a search that sets `@expandable`.
+  // Carbon React's Search renders none: their styles take its border away.
+  get toolbarClasses() {
+    const { expandable } = this.args;
+    if (expandable === undefined) return undefined;
+    const container = expandable
+      ? 'cds--toolbar-search-container-expandable'
+      : 'cds--toolbar-search-container-persistent';
+    return this.isExpanded
+      ? `${container} cds--toolbar-search-container-active`
+      : container;
   }
 
-  @cached
-  // An explicit empty `@placeholder` means no placeholder, as in Carbon
-  // React, so only fall back to the default when it's undefined.
-  get placeholder() {
-    return this.args.placeholder ?? 'Search';
+  get hasInput() {
+    return this.value !== '';
   }
 
   get guid() {
@@ -113,10 +129,9 @@ export default class Search extends Component<SearchSignature> {
 
   handleInput = (event: Event) => {
     this.typed = (event.target as HTMLInputElement).value;
-    this.args.onChange?.(event as Event & { target: HTMLInputElement });
   };
 
-  // As in Carbon React: the empty value goes through `@onChange`, then
+  // As in Carbon React: the empty value goes through an `input` event, then
   // `@onClear` is called, and focus stays in the field.
   clear = () => {
     const input = this.#input;
@@ -171,12 +186,7 @@ export default class Search extends Component<SearchSignature> {
         {{if @light 'cds--search--light'}}
         {{if @isLoading 'cds--skeleton'}}
         {{if @disabled 'cds--search--disabled'}}
-        {{if
-          @expandable
-          'cds--toolbar-search-container-expandable'
-          'cds--toolbar-search-container-persistent'
-        }}
-        {{if this.isExpanded 'cds--toolbar-search-container-active'}}
+        {{this.toolbarClasses}}
         {{@className}}"
     >
       <div class="cds--search-magnifier">
@@ -190,14 +200,14 @@ export default class Search extends Component<SearchSignature> {
         {{~@labelText~}}
       </label>
       <input
+        placeholder={{this.defaultText "placeholder"}}
+        type="search"
+        autocomplete="off"
+        disabled={{@disabled}}
         ...attributes
         class="cds--search-input"
-        type={{or @type "search"}}
         id={{this.inputId}}
-        placeholder={{this.placeholder}}
-        autocomplete={{or @autoComplete "off"}}
         value={{this.boundValue}}
-        disabled={{@disabled}}
         {{this.registerInput}}
         {{this.followValue @value}}
         {{on "input" this.handleInput}}
@@ -209,8 +219,8 @@ export default class Search extends Component<SearchSignature> {
         <button
           class="cds--search-close
             {{if (eq @isExpanded false) 'cds--search-close--hidden'}}"
-          title={{or @closeButtonLabelText "Clear search input"}}
-          aria-label={{or @closeButtonLabelText "Clear search input"}}
+          title={{this.closeButtonLabelText}}
+          aria-label={{this.closeButtonLabelText}}
           type="button"
           disabled={{@disabled}}
           {{on "click" this.clear}}

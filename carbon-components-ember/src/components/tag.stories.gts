@@ -18,8 +18,6 @@ import '#storybook/styles/tag.css';
 
 // Parity gaps with Carbon React's Tag stories:
 // - No `filter` arg: Carbon React deprecates it for DismissibleTag.
-// - React moves `tabIndex` to the tooltip's trigger while the label is cut
-//   off; a `tabindex` attribute here stays on the tag.
 
 const TYPES: TagSignature['Args']['type'][] = [
   'red',

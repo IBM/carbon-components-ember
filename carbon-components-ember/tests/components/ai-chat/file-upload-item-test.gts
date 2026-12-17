@@ -108,7 +108,7 @@ module('Integration | Component | ai-chat/FileUploadItem', (hooks) => {
     assert.dom('.cds--file-loading').doesNotExist();
   });
 
-  test('an error message renders in the form requirement block', async function (assert) {
+  test('a failed chip names its error and hides the form requirement block', async function (assert) {
     const upload = {
       id: '1',
       file: new File(['x'], 'a.txt', { type: 'text/plain' }),
@@ -119,13 +119,13 @@ module('Integration | Component | ai-chat/FileUploadItem', (hooks) => {
 
     await render(<template><FileUploadItem @upload={{upload}} /></template>);
 
-    assert.dom('.cds--form-requirement').isVisible();
+    assert
+      .dom('.cds-aichat-file-upload-item')
+      .hasAttribute('aria-invalid', 'true')
+      .hasAttribute('aria-label', 'a.txt. Too large');
+    assert.dom('.cds--form-requirement').isNotVisible();
     assert.dom('.cds--form-requirement__title').hasText('Too large');
     assert.dom('.cds--file-invalid + .cds--file-close').exists();
-    // Carbon collapses a form requirement outside a form field.
-    assert.true(
-      find('.cds--form-requirement__title')!.getBoundingClientRect().height > 0,
-    );
   });
 
   test('the form requirement block is hidden without an error', async function (assert) {
@@ -160,6 +160,10 @@ module('Integration | Component | ai-chat/FileUploadItem', (hooks) => {
     upload.value = { ...upload.value, errorMessage: 'Too large' };
     await rerender();
     assert.dom('.cds--form-requirement').isVisible();
+    // Carbon collapses a form requirement outside a form field.
+    assert.true(
+      find('.cds--form-requirement__title')!.getBoundingClientRect().height > 0,
+    );
   });
 
   test('a FileAttachment with no live File uses its stated name/type', async function (assert) {
@@ -207,7 +211,7 @@ module('Integration | Component | ai-chat/FileUploadItem', (hooks) => {
 
     await render(<template><FileUploadItem @upload={{upload}} /></template>);
 
-    assert.dom('.cds-aichat-file-upload-item__video-preview-wrapper').exists();
+    assert.dom('.cds-aichat-file-upload-item__preview-wrapper').exists();
     const src = find('.cds-aichat-file-upload-item__preview')?.getAttribute(
       'src',
     );
@@ -264,5 +268,159 @@ module('Integration | Component | ai-chat/FileUploadItem', (hooks) => {
     } finally {
       URL.revokeObjectURL = originalRevoke;
     }
+  });
+
+  test('@removeFileNamedLabel names the remove button, and an unnamed file reads "Remove file"', async function (assert) {
+    const named = {
+      id: '1',
+      file: new File(['x'], 'notes.txt', { type: 'text/plain' }),
+      status: 'edit' as const,
+    };
+    const unnamed = {
+      id: '2',
+      file: new File(['x'], '', { type: 'text/plain' }),
+      status: 'edit' as const,
+    };
+
+    await render(
+      <template>
+        <FileUploadItem
+          @upload={{named}}
+          @removeFileNamedLabel="Drop notes.txt"
+        />
+        <FileUploadItem @upload={{unnamed}} />
+      </template>,
+    );
+
+    const [first, second] = [...document.querySelectorAll('.cds--file-close')];
+    assert.dom(first).hasAttribute('aria-label', 'Drop notes.txt');
+    assert.dom(second).hasAttribute('aria-label', 'Remove file');
+  });
+
+  test('@errorDescription is the failure in the chip name and marks it invalid', async function (assert) {
+    const upload = {
+      id: '1',
+      file: new File(['x'], 'notes.txt', { type: 'text/plain' }),
+      status: 'edit' as const,
+      isError: true,
+    };
+
+    await render(
+      <template>
+        <FileUploadItem @upload={{upload}} @errorDescription="Too large" />
+      </template>,
+    );
+
+    assert
+      .dom('.cds-aichat-file-upload-item')
+      .hasAttribute('aria-invalid', 'true')
+      .hasAttribute('aria-label', 'notes.txt. Too large');
+  });
+
+  test('a failed chip for an unnamed file still states its failure', async function (assert) {
+    const upload = {
+      id: '1',
+      file: new File(['x'], '', { type: 'text/plain' }),
+      status: 'edit' as const,
+      isError: true,
+      errorMessage: 'Too large',
+    };
+
+    await render(<template><FileUploadItem @upload={{upload}} /></template>);
+
+    assert
+      .dom('.cds-aichat-file-upload-item')
+      .hasAttribute('aria-label', 'Attachment. Too large');
+  });
+
+  test('an image preview is a link that opens the image in a new tab', async function (assert) {
+    const upload = {
+      id: '1',
+      file: new File(['x'], 'photo.png', { type: 'image/png' }),
+      status: 'edit' as const,
+    };
+
+    await render(<template><FileUploadItem @upload={{upload}} /></template>);
+
+    assert
+      .dom('a.cds-aichat-file-upload-item__preview-wrapper')
+      .hasAttribute('aria-label', 'Open image')
+      .hasAttribute('target', '_blank')
+      .hasAttribute('rel', 'noopener noreferrer');
+    assert
+      .dom('a.cds-aichat-file-upload-item__preview-wrapper')
+      .hasAttribute(
+        'href',
+        find('.cds-aichat-file-upload-item__preview')!.getAttribute('src')!,
+      );
+  });
+
+  test("an SVG file's preview isn't a link, as its blob URL would run its scripts in the app's origin", async function (assert) {
+    const upload = {
+      id: '1',
+      file: new File(['<svg/>'], 'logo.svg', { type: 'image/svg+xml' }),
+      status: 'edit' as const,
+    };
+
+    await render(<template><FileUploadItem @upload={{upload}} /></template>);
+
+    assert.dom('a.cds-aichat-file-upload-item__preview-wrapper').doesNotExist();
+    assert
+      .dom(
+        'span.cds-aichat-file-upload-item__preview-wrapper .cds-aichat-file-upload-item__preview',
+      )
+      .exists();
+  });
+
+  test("an attachment's preview is a link, unless its URL is a blob URL, whose type it can't know", async function (assert) {
+    const blobURL = URL.createObjectURL(
+      new Blob(
+        ['<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>'],
+        {
+          type: 'image/svg+xml',
+        },
+      ),
+    );
+    const dataURL =
+      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
+    const remote = {
+      id: '1',
+      name: 'photo.png',
+      mimeType: 'image/png',
+      url: dataURL,
+    };
+    const blob = {
+      id: '2',
+      name: 'photo.png',
+      mimeType: 'image/png',
+      url: blobURL,
+    };
+    // Parsed, it's the same blob URL.
+    const spelled = { ...blob, id: '3', url: ` BLOB:${blobURL.slice(5)}` };
+
+    await render(
+      <template>
+        <FileUploadItem class="remote" @upload={{remote}} />
+        <FileUploadItem class="blob" @upload={{blob}} />
+        <FileUploadItem class="spelled" @upload={{spelled}} />
+      </template>,
+    );
+
+    assert
+      .dom('.remote a.cds-aichat-file-upload-item__preview-wrapper')
+      .hasAttribute('href', dataURL);
+    assert
+      .dom('.blob a.cds-aichat-file-upload-item__preview-wrapper')
+      .doesNotExist();
+    assert
+      .dom('.blob .cds-aichat-file-upload-item__preview')
+      .hasAttribute('src', blobURL);
+    assert
+      .dom('.spelled a.cds-aichat-file-upload-item__preview-wrapper')
+      .doesNotExist();
+    assert
+      .dom('.spelled .cds-aichat-file-upload-item__preview')
+      .hasAttribute('src', spelled.url);
+    URL.revokeObjectURL(blobURL);
   });
 });

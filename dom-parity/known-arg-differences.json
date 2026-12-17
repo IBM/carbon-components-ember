@@ -27,27 +27,9 @@
       "ariaLabel"
     ]
   },
-  "Checkbox": {
-    "missing": [
-      "defaultChecked",
-      "helperText",
-      "id",
-      "invalid",
-      "invalidText",
-      "labelText",
-      "warn",
-      "warnText"
-    ],
-    "extra": [
-      "label",
-      "readonly",
-      "state"
-    ]
-  },
   "ComboBox": {
     "missing": [
-      "downshiftActions",
-      "translateWithId"
+      "downshiftActions"
     ]
   },
   "CopyButton": {
@@ -73,48 +55,15 @@
       "targetElementId"
     ]
   },
-  "DataTable": {
-    "missing": [
-      "experimentalAutoAlign",
-      "filterRows",
-      "headers",
-      "isSortable",
-      "locale",
-      "overflowMenuOnHover",
-      "radio",
-      "rows",
-      "size",
-      "sortRow",
-      "stickyHeader",
-      "translateWithId",
-      "useStaticWidth",
-      "useZebraStyles"
-    ],
-    "extra": [
-      "description",
-      "isLoading",
-      "items",
-      "onSelectionChange",
-      "registerState",
-      "search",
-      "state",
-      "title"
-    ]
-  },
   "DatePicker": {
     "missing": [
       "invalid",
-      "locale",
-      "nextMonthAriaLabel",
-      "prevMonthAriaLabel",
       "warn"
     ]
   },
   "Dropdown": {
     "missing": [
-      "autoAlign",
-      "renderSelectedItem",
-      "translateWithId"
+      "renderSelectedItem"
     ]
   },
   "FileUploaderButton": {
@@ -129,14 +78,30 @@
   },
   "FilterableMultiSelect": {
     "missing": [
-      "inputProps",
-      "translateWithId"
+      "inputProps"
+    ]
+  },
+  "FluidComboBox": {
+    "missing": [
+      "downshiftActions"
+    ]
+  },
+  "FluidDropdown": {
+    "missing": [
+      "renderSelectedItem"
+    ]
+  },
+  "FluidNumberInput": {
+    "missing": [
+      "disableWheel",
+      "formatOptions",
+      "inputMode",
+      "locale",
+      "pattern",
+      "type"
     ]
   },
   "FluidTextInput": {
-    "missing": [
-      "translateWithId"
-    ],
     "extra": [
       "hidePasswordLabel",
       "onTogglePasswordVisibility",
@@ -160,31 +125,6 @@
       "kind"
     ]
   },
-  "MultiSelect": {
-    "missing": [
-      "translateWithId"
-    ]
-  },
-  "NotificationActionButton": {
-    "missing": [
-      "as",
-      "dangerDescription",
-      "hasIconOnly",
-      "href",
-      "iconDescription",
-      "isExpressive",
-      "isSelected",
-      "kind",
-      "rel",
-      "renderIcon",
-      "size",
-      "target",
-      "tooltipAlignment",
-      "tooltipDropShadow",
-      "tooltipHighContrast",
-      "tooltipPosition"
-    ]
-  },
   "NumberInput": {
     "missing": [
       "disableWheel",
@@ -193,16 +133,12 @@
       "locale",
       "onStepperBlur",
       "pattern",
-      "translateWithId",
       "type",
       "validate"
     ]
   },
   "OverflowMenu": {
     "missing": [
-      "badgeCount",
-      "isSelected",
-      "label",
       "menuAlignment",
       "menuTarget",
       "tooltipAlignment",
@@ -252,7 +188,8 @@
   "Search": {
     "missing": [
       "onExpand",
-      "renderIcon"
+      "renderIcon",
+      "tooltipAlignment"
     ],
     "extra": [
       "expandable",
@@ -263,7 +200,6 @@
     "missing": [
       "inputType",
       "onInputKeyUp",
-      "translateWithId",
       "unstable_ariaLabelInputUpper",
       "unstable_nameUpper",
       "unstable_valueUpper"
@@ -283,13 +219,8 @@
   "TableToolbarSearch": {
     "missing": [
       "isExpanded",
-      "renderIcon"
-    ]
-  },
-  "TableToolbarMenu": {
-    "missing": [
-      "badgeCount",
-      "isSelected"
+      "renderIcon",
+      "tooltipAlignment"
     ]
   },
   "TabList": {
@@ -302,15 +233,9 @@
       "as"
     ]
   },
-  "TextArea": {
-    "missing": [
-      "translateWithId"
-    ]
-  },
   "TextInput": {
     "missing": [
-      "inline",
-      "translateWithId"
+      "inline"
     ],
     "values": [
       "size"
@@ -326,22 +251,6 @@
       "expandable",
       "selectable",
       "tabindex"
-    ]
-  },
-  "Toggle": {
-    "missing": [
-      "defaultToggled",
-      "hideLabel",
-      "id",
-      "labelA",
-      "labelB",
-      "labelText",
-      "onToggle",
-      "readOnly",
-      "toggled"
-    ],
-    "extra": [
-      "readonly"
     ]
   },
   "Toggletip": {

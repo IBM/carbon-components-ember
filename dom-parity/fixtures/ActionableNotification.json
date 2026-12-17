@@ -1,7 +1,7 @@
 {
   "component": "ActionableNotification",
-  "generatedAt": "2026-10-28T11:06:02.555Z",
-  "carbonReactVersion": "1.119.0",
+  "generatedAt": "2026-12-17T17:07:21.578Z",
+  "carbonReactVersion": "1.123.0",
   "reactVersion": "19.3.1",
   "variants": {
     "default": {
@@ -10,6 +10,9 @@
         "caption": "Notification caption",
         "title": "Notification title",
         "subtitle": "Notification subtitle"
+      },
+      "flags": {
+        "enableFocusWrapWithoutSentinels": true
       },
       "dom": {
         "type": "element",
@@ -266,6 +269,9 @@
         "title": "Notification title",
         "subtitle": "Notification subtitle"
       },
+      "flags": {
+        "enableFocusWrapWithoutSentinels": true
+      },
       "dom": {
         "type": "element",
         "tag": "div",
@@ -503,6 +509,9 @@
         "kind": "info",
         "title": "Notification title",
         "subtitle": "Notification subtitle"
+      },
+      "flags": {
+        "enableFocusWrapWithoutSentinels": true
       },
       "dom": {
         "type": "element",
@@ -742,6 +751,9 @@
         "title": "Notification title",
         "subtitle": "Notification subtitle"
       },
+      "flags": {
+        "enableFocusWrapWithoutSentinels": true
+      },
       "dom": {
         "type": "element",
         "tag": "div",
@@ -932,6 +944,9 @@
       "props": {
         "title": "Notification title",
         "subtitle": "Notification subtitle"
+      },
+      "flags": {
+        "enableFocusWrapWithoutSentinels": true
       },
       "dom": {
         "type": "element",
@@ -1146,6 +1161,9 @@
       "props": {
         "subtitle": "Notification subtitle",
         "role": "status"
+      },
+      "flags": {
+        "enableFocusWrapWithoutSentinels": true
       },
       "dom": {
         "type": "element",

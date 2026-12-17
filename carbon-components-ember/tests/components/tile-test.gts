@@ -12,7 +12,7 @@ module('Integration | Component | Tile', (hooks) => {
   test('plain Tile renders content', async function (assert) {
     await render(
       <template>
-        <Tile><:content>Plain content</:content></Tile>
+        <Tile>Plain content</Tile>
       </template>,
     );
 
@@ -26,7 +26,7 @@ module('Integration | Component | Tile', (hooks) => {
     await render(
       <template>
         <Tile @clickable={{true}} class="my-tile" {{on "click" onClick}}>
-          <:content>Go</:content>
+          Go
         </Tile>
       </template>,
     );
@@ -39,7 +39,7 @@ module('Integration | Component | Tile', (hooks) => {
   test('a clickable tile links to @href, as Carbon React', async function (assert) {
     await render(
       <template>
-        <Tile @clickable={{true}} @href="/docs"><:content>Docs</:content></Tile>
+        <Tile @clickable={{true}} @href="/docs">Docs</Tile>
       </template>,
     );
     assert
@@ -54,7 +54,7 @@ module('Integration | Component | Tile', (hooks) => {
     await render(
       <template>
         <Tile @clickable={{true}} {{on "click" onClick}}>
-          <:content>Open</:content>
+          Open
         </Tile>
       </template>,
     );
@@ -77,7 +77,7 @@ module('Integration | Component | Tile', (hooks) => {
           @disabled={{true}}
           {{on "click" onClick}}
         >
-          <:content>Docs</:content>
+          Docs
         </Tile>
       </template>,
     );
@@ -94,7 +94,7 @@ module('Integration | Component | Tile', (hooks) => {
   test('@clickable renders an anchor tile', async function (assert) {
     await render(
       <template>
-        <Tile @clickable={{true}}><:content>Click me</:content></Tile>
+        <Tile @clickable={{true}}>Click me</Tile>
       </template>,
     );
 
@@ -105,7 +105,7 @@ module('Integration | Component | Tile', (hooks) => {
   test('@selectable renders a role=checkbox div with its checkmark icon carrying the tile-specific class, not the default icon margin class', async function (assert) {
     await render(
       <template>
-        <Tile @selectable={{true}}><:content>Selectable</:content></Tile>
+        <Tile @selectable={{true}}>Selectable</Tile>
       </template>,
     );
 
@@ -120,7 +120,7 @@ module('Integration | Component | Tile', (hooks) => {
   test('@selectable toggles selection on click, without a native checkbox input', async function (assert) {
     await render(
       <template>
-        <Tile @selectable={{true}}><:content>Selectable</:content></Tile>
+        <Tile @selectable={{true}}>Selectable</Tile>
       </template>,
     );
 
@@ -135,8 +135,7 @@ module('Integration | Component | Tile', (hooks) => {
   test("@selectable renders @id on its root and matches the content label's `for`, and renders neither when omitted", async function (assert) {
     await render(
       <template>
-        <Tile @selectable={{true}} @id="my-tile"><:content
-          >Selectable</:content></Tile>
+        <Tile @selectable={{true}} @id="my-tile">Selectable</Tile>
       </template>,
     );
 
@@ -145,7 +144,7 @@ module('Integration | Component | Tile', (hooks) => {
 
     await render(
       <template>
-        <Tile @selectable={{true}}><:content>Selectable</:content></Tile>
+        <Tile @selectable={{true}}>Selectable</Tile>
       </template>,
     );
 
@@ -210,6 +209,53 @@ module('Integration | Component | Tile', (hooks) => {
     assert.dom(chevron).hasAttribute('aria-controls', belowFold?.id ?? '');
   });
 
+  test("@expandable takes ExpandableTile's text arguments", async function (assert) {
+    await render(
+      <template>
+        <Tile
+          @expandable={{true}}
+          @tileCollapsedIconText="Show more"
+          @tileExpandedIconText="Show less"
+          data-test-icon-text
+        >
+          <:above>Above</:above>
+          <:below>Below</:below>
+        </Tile>
+        <Tile
+          @expandable={{true}}
+          @tileCollapsedIconText="Show more"
+          @tileExpandedIconText="Show less"
+          @tileCollapsedLabel="More"
+          @tileExpandedLabel="Less"
+          data-test-label
+        >
+          <:above>Above</:above>
+          <:below>Below</:below>
+        </Tile>
+      </template>,
+    );
+
+    const ICON_TEXT = '[data-test-icon-text] .cds--tile__chevron';
+    const LABEL = '[data-test-label] .cds--tile__chevron';
+    assert.dom(ICON_TEXT).hasAria('label', 'Show more');
+    assert.dom(ICON_TEXT).doesNotHaveAttribute('title');
+    assert.dom(`${ICON_TEXT} span`).doesNotExist();
+    assert.dom(`${LABEL} span`).hasText('More');
+    assert
+      .dom(LABEL)
+      .doesNotHaveAria('label', 'the visible label names it')
+      .hasAttribute('title', 'Show more');
+
+    await click(ICON_TEXT);
+    await click(LABEL);
+    assert.dom(ICON_TEXT).hasAria('label', 'Show less');
+    assert.dom(`${LABEL} span`).hasText('Less');
+    assert
+      .dom(LABEL)
+      .doesNotHaveAria('label')
+      .hasAttribute('title', 'Show less');
+  });
+
   test('@expandable actually clips the collapsed tile to the above-the-fold content height, not just visually', async function (this: RenderingTestContext, assert) {
     await render(
       <template>
@@ -263,7 +309,7 @@ module('Integration | Component | Tile > with @route', function (hooks) {
       this,
       <template>
         <Tile @clickable={{true}} @route="settings">
-          <:content>Settings</:content>
+          Settings
         </Tile>
       </template>,
     );
@@ -278,7 +324,7 @@ module('Integration | Component | Tile > with @route', function (hooks) {
       this,
       <template>
         <Tile @clickable={{true}} @route="settings" @disabled={{true}}>
-          <:content>Settings</:content>
+          Settings
         </Tile>
       </template>,
     );

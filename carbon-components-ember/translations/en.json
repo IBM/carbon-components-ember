@@ -1,0 +1,502 @@
+{
+  "carbon.ai-label.ai-text": {
+    "defaultMessage": "AI",
+    "description": "AILabel's text, and the start of its button's name."
+  },
+  "carbon.ai-label.aria-label": {
+    "defaultMessage": "Show information",
+    "description": "Follows AILabel's text in its button's name, without a textLabel."
+  },
+  "carbon.ai-label.revert-label": {
+    "defaultMessage": "Revert to AI input",
+    "description": "AILabel's revert button, while it's active."
+  },
+  "carbon.breadcrumb.aria-label": {
+    "defaultMessage": "Breadcrumb",
+    "description": "Names Breadcrumb's navigation landmark."
+  },
+  "carbon.card-actions.action": {
+    "defaultMessage": "Action {number}",
+    "description": "A Card's hidden action in its overflow menu, when the action has no name of its own."
+  },
+  "carbon.card-actions.overflow-menu-label": {
+    "defaultMessage": "More actions",
+    "description": "The overflow menu of a Card's actions."
+  },
+  "carbon.code-snippet.aria-label": {
+    "defaultMessage": "Copy to clipboard",
+    "description": "CodeSnippet's copy button."
+  },
+  "carbon.code-snippet.show-less-text": {
+    "defaultMessage": "Show less",
+    "description": "A multi-line CodeSnippet's button while expanded."
+  },
+  "carbon.code-snippet.show-more-text": {
+    "defaultMessage": "Show more",
+    "description": "A multi-line CodeSnippet's button while collapsed."
+  },
+  "carbon.combo-box.aria-label": {
+    "defaultMessage": "Choose an item",
+    "description": "Names a ComboBox's input and menu when it has no titleText."
+  },
+  "carbon.combo-button.additional-actions": {
+    "defaultMessage": "Additional actions",
+    "description": "ComboButton's button that opens its menu."
+  },
+  "carbon.copy-button.feedback": {
+    "defaultMessage": "Copied!",
+    "description": "Shown after CopyButton is clicked."
+  },
+  "carbon.copy-button.icon-description": {
+    "defaultMessage": "Copy to clipboard",
+    "description": "CopyButton's label."
+  },
+  "carbon.copy.feedback": {
+    "defaultMessage": "Copied!",
+    "description": "Shown after Copy is clicked."
+  },
+  "carbon.data-table-skeleton.toolbar-label": {
+    "defaultMessage": "data table toolbar",
+    "description": "Names DataTableSkeleton's toolbar."
+  },
+  "carbon.date-picker.next-month-aria-label": {
+    "defaultMessage": "Next month",
+    "description": "The calendar's next-month button."
+  },
+  "carbon.date-picker.prev-month-aria-label": {
+    "defaultMessage": "Previous month",
+    "description": "The calendar's previous-month button."
+  },
+  "carbon.dialog-close-button.label": {
+    "defaultMessage": "Close",
+    "description": "A Dialog's close button."
+  },
+  "carbon.dialog-footer.primary-button-text": {
+    "defaultMessage": "Save",
+    "description": "A Dialog's primary button."
+  },
+  "carbon.dialog-footer.secondary-button-text": {
+    "defaultMessage": "Cancel",
+    "description": "A Dialog's secondary button."
+  },
+  "carbon.dismissible-tag.dismiss-tooltip-label": {
+    "defaultMessage": "Dismiss tag",
+    "description": "DismissibleTag's dismiss button while its text is truncated."
+  },
+  "carbon.dismissible-tag.title": {
+    "defaultMessage": "Dismiss",
+    "description": "DismissibleTag's dismiss button."
+  },
+  "carbon.file-uploader-button.files": {
+    "defaultMessage": "{count} files",
+    "description": "FileUploaderButton's label once more than one file is chosen."
+  },
+  "carbon.file-uploader-button.label-text": {
+    "defaultMessage": "Add file",
+    "description": "FileUploaderButton's text, until files are chosen."
+  },
+  "carbon.file-uploader-drop-container.label-text": {
+    "defaultMessage": "Add file",
+    "description": "FileUploaderDropContainer's text."
+  },
+  "carbon.file-uploader-status-icon.icon-description": {
+    "defaultMessage": "Uploading file",
+    "description": "Names a file's status icon in FileUploader and FileUploaderItem."
+  },
+  "carbon.filterable-multi-select.clear-selection-description": {
+    "defaultMessage": "Total items selected: ",
+    "description": "Read with FilterableMultiSelect's label, before the number of items selected."
+  },
+  "carbon.filterable-multi-select.clear-selection-text": {
+    "defaultMessage": "To clear selection, press Delete or Backspace",
+    "description": "Read with FilterableMultiSelect's label while items are selected."
+  },
+  "carbon.inline-loading.icon-description": {
+    "defaultMessage": "{status, select, active {loading} finished {finished} error {error} other {{status}}}",
+    "description": "Names InlineLoading's icon. status: active, finished or error."
+  },
+  "carbon.list-box-menu-icon.close.menu": {
+    "defaultMessage": "Close menu",
+    "description": "Dropdown's and MultiSelect's icon while the menu is open."
+  },
+  "carbon.list-box-menu-icon.open.menu": {
+    "defaultMessage": "Open menu",
+    "description": "Dropdown's and MultiSelect's icon while the menu is closed."
+  },
+  "carbon.list-box-selection.clear.all": {
+    "defaultMessage": "Clear selected items",
+    "description": "The button that clears a list box's selection of several items."
+  },
+  "carbon.list-box-selection.clear.selection": {
+    "defaultMessage": "Clear selected item",
+    "description": "The button that clears a list box's selection or text."
+  },
+  "carbon.list-box-trigger.close.menu": {
+    "defaultMessage": "Close",
+    "description": "ComboBox's and FilterableMultiSelect's button that closes the menu."
+  },
+  "carbon.list-box-trigger.open.menu": {
+    "defaultMessage": "Open",
+    "description": "ComboBox's and FilterableMultiSelect's button that opens the menu."
+  },
+  "carbon.loading.description": {
+    "defaultMessage": "loading",
+    "description": "Names the Loading spinner."
+  },
+  "carbon.modal-header.icon-description": {
+    "defaultMessage": "Close",
+    "description": "A ComposedModal's close button, in its ModalHeader."
+  },
+  "carbon.modal.close-button-label": {
+    "defaultMessage": "Close",
+    "description": "Modal's close button."
+  },
+  "carbon.multi-select.clear-announcement": {
+    "defaultMessage": "all items have been cleared",
+    "description": "Announced when MultiSelect clears its selection."
+  },
+  "carbon.multi-select.clear-selection-description": {
+    "defaultMessage": "Total items selected: ",
+    "description": "Read with MultiSelect's label, before the number of items selected."
+  },
+  "carbon.multi-select.clear-selection-text": {
+    "defaultMessage": "To clear selection, press Delete or Backspace",
+    "description": "Read with MultiSelect's label while items are selected."
+  },
+  "carbon.notification-button.aria-label": {
+    "defaultMessage": "close notification",
+    "description": "A notification's close button."
+  },
+  "carbon.notification-icon.icon-description": {
+    "defaultMessage": "{kind, select, error {error icon} info {info icon} info_square {info-square icon} success {success icon} warning {warning icon} warning_alt {warning-alt icon} other {{kind} icon}}",
+    "description": "Names a notification's status icon. kind: error, info, info_square, success, warning or warning_alt."
+  },
+  "carbon.number-input.decrement.number": {
+    "defaultMessage": "Decrement number",
+    "description": "NumberInput's decrement button."
+  },
+  "carbon.number-input.increment.number": {
+    "defaultMessage": "Increment number",
+    "description": "NumberInput's increment button."
+  },
+  "carbon.overflow-menu.icon-description": {
+    "defaultMessage": "Options",
+    "description": "OverflowMenu's button."
+  },
+  "carbon.page-header-breadcrumb-bar.actions-aria-label": {
+    "defaultMessage": "Page header actions",
+    "description": "Names the toolbar of actions in a PageHeader's breadcrumb bar."
+  },
+  "carbon.page-header-breadcrumb-page-actions.overflow-menu-label": {
+    "defaultMessage": "More page actions",
+    "description": "The menu of a PageHeader breadcrumb bar's actions that don't fit."
+  },
+  "carbon.page-header-content-page-actions.menu-button-label": {
+    "defaultMessage": "Actions",
+    "description": "The menu of a PageHeader's page actions that don't fit."
+  },
+  "carbon.page-header-scroll-button.collapse-text": {
+    "defaultMessage": "Collapse",
+    "description": "PageHeader's scroll button while its content shows."
+  },
+  "carbon.page-header-scroll-button.expand-text": {
+    "defaultMessage": "Expand",
+    "description": "PageHeader's scroll button while its content is collapsed."
+  },
+  "carbon.page-header-tag-overflow.hidden-tags-label": {
+    "defaultMessage": "Hidden tags",
+    "description": "Names the list of a PageHeader's tags that don't fit."
+  },
+  "carbon.pagination-nav.active": {
+    "defaultMessage": "Active",
+    "description": "Marks the current page's button in PaginationNav."
+  },
+  "carbon.pagination-nav.item": {
+    "defaultMessage": "Page",
+    "description": "Before a page's number, in PaginationNav's page buttons and status."
+  },
+  "carbon.pagination-nav.next": {
+    "defaultMessage": "Next",
+    "description": "PaginationNav's next button."
+  },
+  "carbon.pagination-nav.of": {
+    "defaultMessage": "of",
+    "description": "Between the current page and the number of pages, in PaginationNav's status."
+  },
+  "carbon.pagination-nav.previous": {
+    "defaultMessage": "Previous",
+    "description": "PaginationNav's previous button."
+  },
+  "carbon.pagination.backward-text": {
+    "defaultMessage": "Previous page",
+    "description": "Pagination's previous button."
+  },
+  "carbon.pagination.current-page-range-text": {
+    "defaultMessage": "{current} of {total} {total, plural, one {page} other {pages}}",
+    "description": "Pagination's page range when its custom page select renders nothing, with the current page."
+  },
+  "carbon.pagination.forward-text": {
+    "defaultMessage": "Next page",
+    "description": "Pagination's next button."
+  },
+  "carbon.pagination.item-range-text": {
+    "defaultMessage": "{min}–{max} of {total} items",
+    "description": "Pagination's range of items. min, max: the first and last item on the page; total: the number of items."
+  },
+  "carbon.pagination.item-text": {
+    "defaultMessage": "{min}–{max} items",
+    "description": "Pagination's range of items when the total is unknown. min, max: the first and last item on the page."
+  },
+  "carbon.pagination.items-per-page-text": {
+    "defaultMessage": "Items per page:",
+    "description": "Labels Pagination's page size select."
+  },
+  "carbon.pagination.page-range-text": {
+    "defaultMessage": "of {total} {total, plural, one {page} other {pages}}",
+    "description": "Follows Pagination's page select. current: the page; total: the number of pages."
+  },
+  "carbon.pagination.page-select-label-text": {
+    "defaultMessage": "Page of {total} {total, plural, one {page} other {pages}}",
+    "description": "Labels Pagination's page select. total: the number of pages."
+  },
+  "carbon.pagination.page-text": {
+    "defaultMessage": "page {page}",
+    "description": "Pagination's page when the number of pages is unknown. page: its number."
+  },
+  "carbon.password-input.hide-password-label": {
+    "defaultMessage": "Hide password",
+    "description": "PasswordInput's button while the password shows."
+  },
+  "carbon.password-input.show-password-label": {
+    "defaultMessage": "Show password",
+    "description": "PasswordInput's button while the password is hidden."
+  },
+  "carbon.progress-bar.done": {
+    "defaultMessage": "Done",
+    "description": "ProgressBar's status for screen readers once it's finished."
+  },
+  "carbon.progress-bar.error": {
+    "defaultMessage": "Error",
+    "description": "ProgressBar's status for screen readers after an error."
+  },
+  "carbon.progress-bar.loading": {
+    "defaultMessage": "Loading",
+    "description": "ProgressBar's status for screen readers while it runs."
+  },
+  "carbon.progress-step.complete": {
+    "defaultMessage": "Complete",
+    "description": "A ProgressStep's state for screen readers, once it's complete."
+  },
+  "carbon.progress-step.current": {
+    "defaultMessage": "Current",
+    "description": "A ProgressStep's state for screen readers while it's the current step."
+  },
+  "carbon.progress-step.incomplete": {
+    "defaultMessage": "Incomplete",
+    "description": "A ProgressStep's state for screen readers before it's reached."
+  },
+  "carbon.progress-step.invalid": {
+    "defaultMessage": "Invalid",
+    "description": "A ProgressStep's state for screen readers when it's invalid."
+  },
+  "carbon.resizer.instructions": {
+    "defaultMessage": "Use arrow keys to resize, hold Shift for larger steps. Double-click to reset.",
+    "description": "Resizer's instructions for screen readers."
+  },
+  "carbon.search.close-button-label-text": {
+    "defaultMessage": "Clear search input",
+    "description": "Search's clear button."
+  },
+  "carbon.search.placeholder": {
+    "defaultMessage": "Search",
+    "description": "Search's placeholder."
+  },
+  "carbon.select.label-text": {
+    "defaultMessage": "Select",
+    "description": "Select's label."
+  },
+  "carbon.side-nav-footer.assistive-text": {
+    "defaultMessage": "Toggle opening or closing the side navigation",
+    "description": "SideNavFooter's button."
+  },
+  "carbon.side-panel.close-icon-description": {
+    "defaultMessage": "Close",
+    "description": "SidePanel's close button."
+  },
+  "carbon.side-panel.navigation-back-icon-description": {
+    "defaultMessage": "Back",
+    "description": "SidePanel's back button, on a step after the first."
+  },
+  "carbon.side-panel.resizer-label": {
+    "defaultMessage": "side panel is covering {percent}% of screen",
+    "description": "A resizable SidePanel's resize handle, with the share of the screen it covers."
+  },
+  "carbon.skip-to-content.children": {
+    "defaultMessage": "Skip to main content",
+    "description": "SkipToContent's link."
+  },
+  "carbon.slider.auto-correct-announcement": {
+    "defaultMessage": "The inputted value \"{correctedValue}\" was corrected to the nearest allowed digit.",
+    "description": "Announced when a Slider corrects a typed value. correctedValue: the value it set."
+  },
+  "carbon.structured-list-row.selection-heading": {
+    "defaultMessage": "Selection",
+    "description": "The heading of a selectable StructuredList's selection column, for screen readers."
+  },
+  "carbon.structured-list-wrapper.aria-label": {
+    "defaultMessage": "Structured list section",
+    "description": "Names a StructuredList."
+  },
+  "carbon.tab-list.scroll-left": {
+    "defaultMessage": "Scroll left",
+    "description": "TabList's overflow button that scrolls the tabs left."
+  },
+  "carbon.tab-list.scroll-right": {
+    "defaultMessage": "Scroll right",
+    "description": "TabList's overflow button that scrolls the tabs right."
+  },
+  "carbon.tab.remove-label": {
+    "defaultMessage": "Press delete to remove {label} tab",
+    "description": "A dismissable tab's close icon, with the tab's label, which is empty unless the tab's content is plain text."
+  },
+  "carbon.tab.remove-title": {
+    "defaultMessage": "Remove {label} tab",
+    "description": "A dismissable tab's close button, with the tab's label, which is empty unless the tab's content is plain text."
+  },
+  "carbon.table-batch-action.icon-description": {
+    "defaultMessage": "Add",
+    "description": "A DataTable batch action's icon."
+  },
+  "carbon.table-select-all.aria-label": {
+    "defaultMessage": "Select all rows in the table",
+    "description": "A DataTable's checkbox that selects every row."
+  },
+  "carbon.table-toolbar-menu.icon-description": {
+    "defaultMessage": "Settings",
+    "description": "A DataTable toolbar's menu button."
+  },
+  "carbon.table-toolbar.aria-label": {
+    "defaultMessage": "data table toolbar",
+    "description": "Names a DataTable's toolbar."
+  },
+  "carbon.table.all.collapse": {
+    "defaultMessage": "Collapse all rows",
+    "description": "DataTable's button that collapses every row."
+  },
+  "carbon.table.all.expand": {
+    "defaultMessage": "Expand all rows",
+    "description": "DataTable's button that expands every row."
+  },
+  "carbon.table.all.select": {
+    "defaultMessage": "Select all rows",
+    "description": "DataTable's checkbox that selects every row."
+  },
+  "carbon.table.all.unselect": {
+    "defaultMessage": "Unselect all rows",
+    "description": "DataTable's checkbox that unselects every row."
+  },
+  "carbon.table.batch.cancel": {
+    "defaultMessage": "Cancel",
+    "description": "The batch actions' button that clears the selection."
+  },
+  "carbon.table.batch.item.selected": {
+    "defaultMessage": "{totalSelected} item selected",
+    "description": "The batch actions' summary for one row. totalSelected: 1; totalCount: the rows."
+  },
+  "carbon.table.batch.items.selected": {
+    "defaultMessage": "{totalSelected} items selected",
+    "description": "The batch actions' summary for none or several rows. totalSelected: how many; totalCount: the rows."
+  },
+  "carbon.table.batch.selectAll": {
+    "defaultMessage": "Select all ({totalCount})",
+    "description": "The batch actions' button that selects every row. totalCount: the rows; totalSelected: how many are selected."
+  },
+  "carbon.table.header.icon.description": {
+    "defaultMessage": "{isSortHeader, select, true {{sortDirection, select, NONE {Click to sort rows by {header} header in ascending order} ASC {Click to sort rows by {header} header in descending order} other {Click to unsort rows by {header} header}}} other {Click to sort rows by {header} header in ascending order}}",
+    "description": "Describes what a sortable header's button does. header: its label; isSortHeader: whether the table is sorted by it; sortDirection: NONE, ASC or DESC."
+  },
+  "carbon.table.row.collapse": {
+    "defaultMessage": "Collapse current row",
+    "description": "DataTable's button that collapses a row."
+  },
+  "carbon.table.row.expand": {
+    "defaultMessage": "Expand current row",
+    "description": "DataTable's button that expands a row."
+  },
+  "carbon.table.row.select": {
+    "defaultMessage": "Select row",
+    "description": "DataTable's checkbox or radio that selects a row."
+  },
+  "carbon.table.row.unselect": {
+    "defaultMessage": "Unselect row",
+    "description": "DataTable's checkbox that unselects a row."
+  },
+  "carbon.table.toolbar.search.label": {
+    "defaultMessage": "Filter table",
+    "description": "The table toolbar search's label."
+  },
+  "carbon.table.toolbar.search.placeholder": {
+    "defaultMessage": "Filter table",
+    "description": "The table toolbar search's placeholder."
+  },
+  "carbon.text-area.counter.characters.limit": {
+    "defaultMessage": "Character limit {maxCount}",
+    "description": "Describes a TextArea's character counter. maxCount: the limit."
+  },
+  "carbon.text-area.counter.characters.max-reached": {
+    "defaultMessage": "Maximum characters reached.",
+    "description": "Announced when a TextArea reaches its character limit."
+  },
+  "carbon.text-area.counter.characters.remaining": {
+    "defaultMessage": "{count, plural, one {# character} other {# characters}} left.",
+    "description": "Announced as a TextArea nears its character limit. count: characters left (1 to 10); maxCount: the limit."
+  },
+  "carbon.text-area.counter.words.limit": {
+    "defaultMessage": "Word limit {maxCount}",
+    "description": "Describes a TextArea's word counter. maxCount: the limit."
+  },
+  "carbon.text-area.counter.words.max-reached": {
+    "defaultMessage": "Maximum words reached.",
+    "description": "Announced when a TextArea reaches its word limit."
+  },
+  "carbon.text-area.counter.words.remaining": {
+    "defaultMessage": "{count, plural, one {# word} other {# words}} left.",
+    "description": "Announced as a TextArea nears its word limit. count: words left (1 to 10); maxCount: the limit."
+  },
+  "carbon.text-input.counter.characters.max-reached": {
+    "defaultMessage": "Maximum characters reached.",
+    "description": "Announced when a TextInput reaches its character limit."
+  },
+  "carbon.text-input.counter.characters.remaining": {
+    "defaultMessage": "{count, plural, one {# character} other {# characters}} left.",
+    "description": "Announced as a TextInput nears its character limit. count: characters left (1 to 10); maxCount: the limit."
+  },
+  "carbon.tile.tile-collapsed-icon-text": {
+    "defaultMessage": "Interact to expand Tile",
+    "description": "An expandable Tile's button while collapsed."
+  },
+  "carbon.tile.tile-expanded-icon-text": {
+    "defaultMessage": "Interact to collapse Tile",
+    "description": "An expandable Tile's button while expanded."
+  },
+  "carbon.time-picker-select.aria-label": {
+    "defaultMessage": "open list of options",
+    "description": "A TimePicker's select."
+  },
+  "carbon.time-picker.placeholder": {
+    "defaultMessage": "hh:mm",
+    "description": "TimePicker's placeholder."
+  },
+  "carbon.toggle.label-a": {
+    "defaultMessage": "Off",
+    "description": "Toggle's text while off."
+  },
+  "carbon.toggle.label-b": {
+    "defaultMessage": "On",
+    "description": "Toggle's text while on."
+  },
+  "carbon.toggletip-button.label": {
+    "defaultMessage": "Show information",
+    "description": "ToggletipButton's label."
+  }
+}

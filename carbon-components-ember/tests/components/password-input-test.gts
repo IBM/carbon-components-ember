@@ -50,26 +50,32 @@ module('Integration | Component | PasswordInput', (hooks) => {
       </template>,
     );
 
+    // Disabled wins, as in Carbon React.
     assert.dom('input.cds--text-input').isDisabled();
-    assert.dom('input.cds--text-input').hasAttribute('readonly');
+    assert.dom('input.cds--text-input').doesNotHaveAttribute('readonly');
+    assert
+      .dom('.cds--text-input-wrapper')
+      .doesNotHaveClass('cds--text-input-wrapper--readonly');
     assert
       .dom('button.cds--text-input--password__visibility__toggle')
       .isDisabled();
   });
 
-  test('should call onChange with the input event when typed into, as Carbon React does', async function (assert) {
-    let received: (Event & { target: HTMLInputElement }) | undefined;
-    const handleChange = (event: Event & { target: HTMLInputElement }) =>
-      (received = event);
+  test('an input handler hears the input event when typed into', async function (assert) {
+    let received: Event | undefined;
+    const handleInput = (event: Event) => (received = event);
 
     await render(
-      <template><PasswordInput @onChange={{handleChange}} /></template>,
+      <template><PasswordInput {{on "input" handleInput}} /></template>,
     );
 
     await fillIn('input.cds--text-input', 'new value');
 
     assert.strictEqual(received?.type, 'input');
-    assert.strictEqual(received?.target.value, 'new value');
+    assert.strictEqual(
+      (received?.target as HTMLInputElement).value,
+      'new value',
+    );
   });
 
   test('should show the invalid state and message', async function (assert) {
@@ -197,5 +203,24 @@ module('Integration | Component | PasswordInput', (hooks) => {
       .dom(input)
       .hasAttribute('aria-errormessage', error.id)
       .hasAttribute('aria-describedby', error.id);
+  });
+
+  test('passes placeholder, disabled and readonly attributes to the input', async function (assert) {
+    await render(
+      <template>
+        <PasswordInput
+          @labelText="Password"
+          placeholder="Your password"
+          disabled
+          readonly
+        />
+      </template>,
+    );
+
+    assert
+      .dom('input.cds--password-input')
+      .hasAttribute('placeholder', 'Your password')
+      .hasAttribute('readonly')
+      .isDisabled();
   });
 });

@@ -1,0 +1,184 @@
+import { RenderStory } from 'ember-storybook';
+import style from 'ember-style-modifier';
+import { expect, fn } from 'storybook/test';
+
+import preview from '#storybook/preview.ts';
+import FluidDatePicker from './fluid-date-picker.gts';
+import FluidDatePickerSkeleton from './fluid-date-picker-skeleton.gts';
+import FluidDatePickerInput from './fluid-date-picker-input.gts';
+import Information from './icons/information.ts';
+import Toggletip from './toggletip.gts';
+
+import type { FluidDatePickerSignature } from './fluid-date-picker.gts';
+import type { FluidDatePickerInputSignature } from './fluid-date-picker-input.gts';
+import '#storybook/styles/fluid-date-picker.css';
+
+// Carbon React parity gaps (Components/Fluid Components/FluidDatePicker):
+// - `FluidDatePickerSkeleton` has its own page, as in the other fluid
+//   components, so React's `Skeleton` story (all three variants in one) is
+//   there.
+// - React's `className` is the `class` attribute, and its `style` is
+//   `{{style}}`.
+
+type InputArgs = FluidDatePickerInputSignature['Args'];
+
+// The input args are story-only: they go to the inputs the picker yields.
+type StoryArgs = FluidDatePickerSignature['Args'] &
+  Pick<InputArgs, 'labelText' | 'size' | 'disabled' | 'helperText'> & {
+    defaultWidth: number;
+    /** Story-only: the `<input>`'s `placeholder` attribute. */
+    placeholder?: string;
+  };
+
+const widthStyle = (width: number) => ({ 'inline-size': `${width}px` });
+
+const isRange = (type: string | undefined) => type === 'range';
+
+const meta = preview.type<{ args: StoryArgs }>().meta({
+  title: 'Components/Fluid Components/FluidDatePicker',
+  component: FluidDatePicker,
+  subcomponents: { FluidDatePickerInput, FluidDatePickerSkeleton },
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'FluidDatePicker is a DatePicker in the fluid style, for fluid forms: the field fills its container and the invalid or warning text sits inside it. It takes the arguments of `DatePicker` plus `@invalid`, `@invalidText`, `@warn` and `@warnText`, and yields `FluidDatePickerInput`, already set up for it, to render the field(s) - one for `simple` and `single`, two (start, then end) for `range`.',
+      },
+    },
+  },
+  argTypes: {
+    datePickerType: {
+      control: 'inline-radio',
+      options: ['simple', 'single', 'range'],
+    },
+    size: { control: 'inline-radio', options: ['sm', 'md', 'lg'] },
+    defaultWidth: { control: { type: 'range', min: 240, max: 640, step: 16 } },
+  },
+  args: {
+    datePickerType: 'single',
+    allowInput: true,
+    closeOnSelect: true,
+    dateFormat: 'm/d/Y',
+    labelText: 'Label',
+    placeholder: 'mm/dd/yyyy',
+    helperText: '',
+    invalidText:
+      'Error message that is really long can wrap to more lines but should not be excessively long.',
+    warnText:
+      'Warning message that is really long can wrap to more lines but should not be excessively long.',
+    defaultWidth: 288,
+    onChange: fn(),
+  },
+  decorators: [
+    (Story, context) => <template>
+      <div
+        class="fluid-date-picker-story"
+        {{style (widthStyle context.args.defaultWidth)}}
+      >
+        {{! Interactive content is invalid in a label, so the toggletip sits next to it. }}
+        <span class="fluid-date-picker-story__toggletip">
+          <Toggletip @align="top-start" as |t|>
+            <t.Button @label="Show information">
+              <Information />
+            </t.Button>
+            <t.Content>
+              <p>Additional field information here.</p>
+            </t.Content>
+          </Toggletip>
+        </span>
+        <RenderStory @story={{Story}} @args={{context.args}} />
+      </div>
+    </template>,
+  ],
+  render: (args: StoryArgs) => <template>
+    <FluidDatePicker
+      @datePickerType={{args.datePickerType}}
+      @allowInput={{args.allowInput}}
+      @closeOnSelect={{args.closeOnSelect}}
+      @dateFormat={{args.dateFormat}}
+      @value={{args.value}}
+      @minDate={{args.minDate}}
+      @maxDate={{args.maxDate}}
+      @readOnly={{args.readOnly}}
+      @short={{args.short}}
+      @invalid={{args.invalid}}
+      @invalidText={{args.invalidText}}
+      @warn={{args.warn}}
+      @warnText={{args.warnText}}
+      @onChange={{args.onChange}}
+      @onOpen={{args.onOpen}}
+      @onClose={{args.onClose}}
+      as |Input|
+    >
+      <Input
+        @labelText={{args.labelText}}
+        placeholder={{args.placeholder}}
+        @size={{args.size}}
+        @disabled={{args.disabled}}
+        @helperText={{args.helperText}}
+      />
+      {{#if (isRange args.datePickerType)}}
+        <Input
+          @labelText="End date"
+          placeholder={{args.placeholder}}
+          @size={{args.size}}
+          @disabled={{args.disabled}}
+          @helperText={{args.helperText}}
+        />
+      {{/if}}
+    </FluidDatePicker>
+  </template>,
+});
+
+export const Simple = meta.story({
+  args: { datePickerType: 'simple' },
+});
+
+export const Single = meta.story({
+  args: { datePickerType: 'single' },
+});
+
+Single.test(
+  'picks a date from the calendar',
+  async ({ canvas, canvasElement, userEvent, args }) => {
+    const input = canvas.getByLabelText('Label');
+    await userEvent.click(input);
+
+    const calendar = canvasElement.querySelector('.flatpickr-calendar')!;
+    await expect(calendar).toHaveClass('open');
+    await expect(calendar).toHaveClass('cds--date-picker__calendar--fluid');
+
+    await userEvent.click(
+      calendar.querySelector<HTMLElement>(
+        '.flatpickr-day:not(.prevMonthDay):not(.nextMonthDay)',
+      )!,
+    );
+
+    await expect(args.onChange).toHaveBeenCalled();
+    await expect((input as HTMLInputElement).value).toMatch(
+      /^\d\d\/01\/\d{4}$/,
+    );
+  },
+);
+
+export const RangeWithCalendar = meta.story({
+  args: { datePickerType: 'range' },
+});
+
+export const Invalid = meta.story({
+  args: { invalid: true, value: new Date(2024, 0, 15) },
+});
+
+export const Warning = meta.story({
+  args: { warn: true, value: new Date(2024, 0, 15) },
+});
+
+export const ReadOnly = meta.story({
+  args: { readOnly: true, value: new Date(2024, 0, 15) },
+});
+
+ReadOnly.test('shows the value read-only', async ({ canvas }) => {
+  const input = canvas.getByLabelText('Label');
+  await expect(input).toHaveValue('01/15/2024');
+  await expect(input).toHaveAttribute('readonly');
+});

@@ -1,7 +1,7 @@
 {
   "component": "TextInput",
-  "generatedAt": "2026-10-28T11:06:02.603Z",
-  "carbonReactVersion": "1.119.0",
+  "generatedAt": "2026-12-17T17:07:21.636Z",
+  "carbonReactVersion": "1.123.0",
   "reactVersion": "19.3.1",
   "variants": {
     "default": {
@@ -650,7 +650,8 @@
                 "type": "element",
                 "tag": "label",
                 "classes": [
-                  "cds--label"
+                  "cds--label",
+                  "cds--label--readonly"
                 ],
                 "attributes": {
                   "for": "#1",
@@ -1116,6 +1117,121 @@
                   {
                     "type": "text",
                     "text": "Helper text"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "counter": {
+      "props": {
+        "enableCounter": true,
+        "maxCount": 100
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--form-item",
+          "cds--text-input-wrapper"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--text-input__label-wrapper"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "label",
+                "classes": [
+                  "cds--label"
+                ],
+                "attributes": {
+                  "for": "#1",
+                  "dir": "auto"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Text input label"
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--label",
+                  "cds--text-input__label-counter"
+                ],
+                "attributes": {
+                  "dir": "auto"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "0/100"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--text-input__field-outer-wrapper"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--text-input__field-wrapper"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "input",
+                    "classes": [
+                      "cds--text-input"
+                    ],
+                    "attributes": {
+                      "id": "#1",
+                      "maxlength": "100",
+                      "type": "text"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [
+                      "cds--text-input__counter-alert"
+                    ],
+                    "attributes": {
+                      "role": "alert",
+                      "aria-live": "assertive",
+                      "aria-atomic": "true"
+                    },
+                    "style": {},
+                    "children": []
                   }
                 ]
               }

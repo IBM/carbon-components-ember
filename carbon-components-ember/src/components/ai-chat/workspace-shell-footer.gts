@@ -8,15 +8,17 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { modifier } from 'ember-modifier';
-import type { IconComponent } from '../icon.gts';
 import Button from '../button.gts';
 import './workspace-shell.scss';
 import { observeResize } from '../../utils/resize-observer.ts';
 
+import type { ButtonSignature } from '../button.gts';
+import type { IconComponent } from '../icon.gts';
+
 export type WorkspaceShellFooterAction = {
   label: string;
   id?: string;
-  kind?: 'primary' | 'secondary' | 'tertiary' | 'ghost' | 'danger';
+  kind?: ButtonSignature['Args']['kind'];
   disabled?: boolean;
   payload?: unknown;
   icon?: IconComponent;
@@ -32,6 +34,7 @@ export interface WorkspaceShellFooterSignature {
 
 const RANK: Record<string, number> = {
   ghost: 1,
+  'danger--ghost': 2,
   tertiary: 3,
   danger: 5,
   primary: 6,
@@ -51,14 +54,6 @@ const watchStacked = modifier(
  *
  * Ember port of `@carbon/ai-chat-components`'
  * [`cds-aichat-workspace-shell-footer`](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/packages/ai-chat-components/src/components/workspace-shell).
- * Upstream renders `size="2xl"` buttons via
- * `@carbon/web-components`; this addon's `Button` tops out at `'xl'`, so
- * that's what's used here instead - a real, documented gap, not a bug.
- *
- * Upstream's `kind` also accepts `danger--tertiary`/`danger--ghost`
- * combination kinds (from `@carbon/web-components`' `BUTTON_KIND`), same gap
- * as `ChatButton` - `WorkspaceShellFooterAction['kind']` doesn't
- * accept them, so they're not reproduced here either.
  */
 export default class WorkspaceShellFooter extends Component<WorkspaceShellFooterSignature> {
   @tracked isStacked = false;
@@ -99,13 +94,11 @@ export default class WorkspaceShellFooter extends Component<WorkspaceShellFooter
       {{#each this.sortedActions as |footerAction|}}
         <Button
           @kind={{footerAction.kind}}
-          @size="xl"
+          @size="2xl"
           @disabled={{footerAction.disabled}}
+          @renderIcon={{footerAction.icon}}
           {{on "click" (fn this.handleClick footerAction)}}
-        >
-          {{#if footerAction.icon}}<footerAction.icon @size={{16}} />{{/if}}
-          {{footerAction.label}}
-        </Button>
+        >{{footerAction.label}}</Button>
       {{/each}}
     </div>
   </template>

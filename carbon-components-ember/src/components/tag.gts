@@ -41,6 +41,12 @@ export interface TagSignature {
      * (default) or `lg` sizes.
      */
     size?: 'sm' | 'md' | 'lg';
+    /**
+     * Specify the tab index of the `Tag`. When a `DefinitionTooltip` is
+     * rendered for a truncated label, `tabIndex` is applied to the tooltip
+     * trigger.
+     */
+    tabIndex?: number;
     type:
       | 'red'
       | 'magenta'
@@ -106,6 +112,11 @@ export default class Tag extends Component<TagSignature> {
     );
   }
 
+  // The label of a linked tag gets no tooltip.
+  get hasDefinitionTooltip() {
+    return this.truncated && !this.isLink;
+  }
+
   get showIcon() {
     return !!this.args.renderIcon && this.args.size !== 'sm';
   }
@@ -142,6 +153,8 @@ export default class Tag extends Component<TagSignature> {
       id={{this.id}}
       {{! @glint-expect-error: matches @carbon/react, which renders disabled on the tag's div }}
       disabled={{if @disabled true}}
+      {{! eslint-disable-next-line ember/template-no-positive-tabindex -- the caller's tab order, as Carbon React's tabIndex }}
+      tabindex={{unless this.hasDefinitionTooltip @tabIndex}}
       ...attributes
     >
       {{! The link holds the icon and label, so the decorator's button isn't inside it. }}
@@ -179,6 +192,8 @@ export default class Tag extends Component<TagSignature> {
           <DefinitionTooltip
             @openOnHover={{false}}
             @className="cds--definition--tooltip--tag"
+            {{! eslint-disable-next-line ember/template-no-positive-tabindex -- the caller's tab order, as Carbon React's tabIndex }}
+            tabindex={{@tabIndex}}
           >
             <:default>
               <span

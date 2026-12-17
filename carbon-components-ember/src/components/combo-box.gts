@@ -15,7 +15,10 @@ import WarningFilled from './icons/warning-filled.ts';
 import WarningAltFilled from './icons/warning-alt-filled.ts';
 import AILabel from './ai-label.gts';
 import ListBox from './-private/list-box/list-box.gts';
-import type { ListBoxSize } from './-private/list-box/list-box.gts';
+import type {
+  ListBoxMenuArgs,
+  ListBoxSize,
+} from './-private/list-box/list-box.gts';
 import ListBoxMenu from './-private/list-box/list-box-menu.gts';
 import ListBoxMenuItem from './-private/list-box/list-box-menu-item.gts';
 import ListBoxSelection from './-private/list-box/list-box-selection.gts';
@@ -31,11 +34,14 @@ import {
   nextEnabledIndex,
 } from './-private/list-box/items.ts';
 import { afterRender } from '../utils/after-render.ts';
+import { textDefaults } from '../utils/translator.ts';
 import type { WithBoundArgs } from '@glint/template';
 import type {
   FieldValidationArgs,
   FieldHelperArgs,
 } from './-private/field.gts';
+import type { ListBoxMenuIconTranslationId } from './-private/list-box/list-box-menu-icon.gts';
+import type { ListBoxSelectionTranslationId } from './-private/list-box/list-box-selection.gts';
 
 export interface ComboBoxChange<T> {
   /**
@@ -50,9 +56,14 @@ export interface ComboBoxChange<T> {
   inputValue?: string;
 }
 
+/** The messages of a ComboBox, as Carbon React's. */
+export type ComboBoxTranslationId =
+  ListBoxMenuIconTranslationId | ListBoxSelectionTranslationId;
+
 export interface ComboBoxSignature<T> {
   Element: HTMLInputElement;
-  Args: FieldValidationArgs &
+  Args: ListBoxMenuArgs &
+    FieldValidationArgs &
     FieldHelperArgs & {
       /**
        * Classes for the wrapper, as Carbon React's `className`. `class` and the
@@ -81,8 +92,6 @@ export interface ComboBoxSignature<T> {
        * set `aria-label` on the component to change that.
        */
       titleText?: string;
-      /** Text shown in the input while it's empty. */
-      placeholder?: string;
       /**
        * The selected item, for full control of the selection: pair it with
        * `@onChange`. Wins over internal state whenever it's defined.
@@ -125,20 +134,22 @@ export interface ComboBoxSignature<T> {
        */
       typeahead?: boolean;
       /**
-       * **Experimental:** position the menu with Floating UI, so it opens
-       * above the field when there's no room below, and hides when the field
-       * scrolls out of view.
-       */
-      autoAlign?: boolean;
-      /** The side of the field the menu opens on. Defaults to `bottom`. */
-      direction?: 'top' | 'bottom';
-      /**
        * The field's height. Without it, the field follows an enclosing
        * Layout's size.
        */
       size?: ListBoxSize;
       /** Specify if the control should be disabled, or not. */
       disabled?: boolean;
+      /**
+       * Returns the text for each message, or `undefined` for the app's
+       * translation (`carbon.i18n`), else Carbon's English.
+       */
+      translateWithId?: (id: ComboBoxTranslationId) => string | undefined;
+      /**
+       * @internal Set by the Fluid wrappers, as Carbon React's `FormContext`:
+       * the fluid style, with a divider under the field.
+       */
+      isFluid?: boolean;
     };
   Blocks: {
     /**
@@ -188,6 +199,10 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
 
   guid = guidFor(this);
 
+  defaultText = textDefaults(this, 'combo-box', {
+    'aria-label': 'Choose an item',
+  });
+
   #input?: HTMLInputElement;
   // The selection this field last reported, so @selectedItem changing to
   // anything else is reported too, as Carbon React does.
@@ -203,6 +218,11 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
       args.selectedItem !== undefined
         ? args.selectedItem
         : this.internalSelectedItem;
+  }
+
+  // Names the input and the menu without a `@titleText` to label them.
+  get ariaLabel() {
+    return this.args.titleText ? undefined : this.defaultText('aria-label');
   }
 
   get id() {
@@ -288,8 +308,18 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
     );
   }
 
+  // Disabled wins over read-only, as in Carbon React.
+  get isReadOnly() {
+    return Boolean(this.args.readOnly && !this.args.disabled);
+  }
+
   get showHelperText() {
-    return Boolean(this.args.helperText) && !this.isInvalid && !this.isWarn;
+    return (
+      Boolean(this.args.helperText) &&
+      !this.args.isFluid &&
+      !this.isInvalid &&
+      !this.isWarn
+    );
   }
 
   get describedBy() {
@@ -313,7 +343,7 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
     }
     if (this.args.direction === 'top') classes.push('cds--list-box--up');
     if (this.isWarn) classes.push('cds--combo-box--warning');
-    if (this.args.readOnly) classes.push('cds--combo-box--readonly');
+    if (this.isReadOnly) classes.push('cds--combo-box--readonly');
     if (this.args.autoAlign) classes.push('cds--autoalign');
     return classes.join(' ');
   }
@@ -750,19 +780,27 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
     <div
       class="cds--list-box__wrapper
         {{if (has-block 'decorator') 'cds--list-box__wrapper--decorator'}}
+        {{if
+          (and @isFluid this.isInvalid)
+          'cds--list-box__wrapper--fluid--invalid'
+        }}
         {{@className}}"
     >
       {{#if @titleText}}
         <label
           id={{this.labelId}}
           for={{this.id}}
-          class="cds--label {{if @disabled 'cds--label--disabled'}}"
+          dir="auto"
+          class="cds--label
+            {{if @disabled 'cds--label--disabled'}}
+            {{if this.isReadOnly 'cds--label--readonly'}}"
         >{{@titleText}}</label>
       {{/if}}
       <ListBox
         class={{this.comboBoxClasses}}
         @size={{@size}}
         @disabled={{@disabled}}
+        @isFluid={{@isFluid}}
         @isOpen={{this.isOpen}}
         @invalid={{this.isInvalid}}
         @invalidText={{@invalidText}}
@@ -785,15 +823,14 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
             aria-controls={{this.menuId}}
             aria-activedescendant={{this.activeDescendant}}
             aria-labelledby={{if @titleText this.labelId}}
-            aria-label={{unless @titleText "Choose an item"}}
+            aria-label={{this.ariaLabel}}
             autocomplete="off"
             title={{this.inputValue}}
-            placeholder={{@placeholder}}
             value={{this.inputValue}}
             ...attributes
             id={{this.id}}
             disabled={{@disabled}}
-            readonly={{@readOnly}}
+            readonly={{this.isReadOnly}}
             aria-describedby={{this.describedBy}}
             {{on "input" this.handleInput}}
             {{on "keydown" this.handleKeydown}}
@@ -813,6 +850,7 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
           {{/if}}
           {{#if this.inputValue}}
             <ListBoxSelection
+              @translateWithId={{@translateWithId}}
               @clearSelection={{this.clearSelection}}
               @disabled={{@disabled}}
               @readOnly={{@readOnly}}
@@ -821,6 +859,7 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
             />
           {{/if}}
           <ListBoxTrigger
+            @translateWithId={{@translateWithId}}
             id={{this.toggleId}}
             aria-controls={{this.menuId}}
             aria-expanded={{if this.isOpen "true" "false"}}
@@ -839,7 +878,7 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
         <ListBoxMenu
           @id={{this.menuId}}
           aria-labelledby={{if @titleText this.labelId}}
-          aria-label={{unless @titleText "Choose an item"}}
+          aria-label={{this.ariaLabel}}
           {{! eslint-disable-next-line ember/template-no-pointer-down-event-binding -- keeps focus in the input, see keepFocus }}
           {{on "mousedown" this.keepFocus}}
           {{scrollToHighlighted this.highlightedIndex}}

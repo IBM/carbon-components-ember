@@ -3,6 +3,7 @@ import { setupRenderingTest } from 'ember-qunit';
 import { render, click, waitUntil, find } from '@ember/test-helpers';
 import WorkspaceShellFooter from '#src/components/ai-chat/workspace-shell-footer.gts';
 import style from 'ember-style-modifier';
+import Add from '#src/components/icons/add.ts';
 
 module('Integration | Component | ai-chat/WorkspaceShellFooter', (hooks) => {
   setupRenderingTest(hooks);
@@ -132,5 +133,68 @@ module('Integration | Component | ai-chat/WorkspaceShellFooter', (hooks) => {
     assert.dom(buttons[0]).hasText('C');
     assert.dom(buttons[1]).hasText('A');
     assert.dom(buttons[2]).hasText('B');
+  });
+
+  test('its 2xl buttons fill their columns, and the whole width once stacked', async function (assert) {
+    const actions = [
+      { label: 'Cancel', kind: 'ghost' as const },
+      { label: 'Back', kind: 'secondary' as const },
+      { label: 'Confirm', kind: 'primary' as const },
+    ];
+    const widths = () =>
+      Array.from(
+        document.querySelectorAll<HTMLElement>(
+          '.cds-aichat-workspace-shell__footer .cds--btn',
+        ),
+        (button) => button.offsetWidth,
+      );
+
+    await render(
+      <template>
+        <div {{style inlineSize="800px"}}>
+          <WorkspaceShellFooter @actions={{actions}} />
+        </div>
+      </template>,
+    );
+    assert.dom('.cds--btn').hasClass('cds--btn--2xl');
+    assert.deepEqual(widths(), [400, 200, 200]);
+
+    await render(
+      <template>
+        <div {{style inlineSize="400px"}}>
+          <WorkspaceShellFooter @actions={{actions}} />
+        </div>
+      </template>,
+    );
+    await waitUntil(() =>
+      find('.cds-aichat-workspace-shell__footer[data-stacked]'),
+    );
+    assert.deepEqual(widths(), [400, 400, 400]);
+  });
+
+  test('an action icon follows its label, as in a Carbon button', async function (assert) {
+    const actions = [{ label: 'Add', kind: 'primary' as const, icon: Add }];
+    await render(
+      <template><WorkspaceShellFooter @actions={{actions}} /></template>,
+    );
+    assert.dom('.cds--btn').hasText('Add');
+    assert.dom('.cds--btn > svg:last-child').hasClass('cds--btn__icon');
+  });
+
+  test('a danger--ghost action comes before tertiary ones', async function (assert) {
+    const actions = [
+      { label: 'Save', kind: 'primary' as const },
+      { label: 'Back', kind: 'tertiary' as const },
+      { label: 'Delete', kind: 'danger--ghost' as const },
+    ];
+    await render(
+      <template><WorkspaceShellFooter @actions={{actions}} /></template>,
+    );
+    assert.deepEqual(
+      Array.from(document.querySelectorAll('.cds--btn'), (button) =>
+        button.textContent?.trim(),
+      ),
+      ['Delete', 'Back', 'Save'],
+    );
   });
 });

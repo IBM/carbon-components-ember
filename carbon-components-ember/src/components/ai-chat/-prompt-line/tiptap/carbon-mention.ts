@@ -64,7 +64,9 @@ function buildTriggerExtension(
       return {
         ...parent,
         value: { default: null },
-        data: { default: null },
+        // Host custom fields, held in editor state only: they never reach the
+        // HTML, where the default rendering would write "[object Object]".
+        data: { default: null, renderHTML: () => ({}) },
         trigger: { default: null },
       };
     },
@@ -168,7 +170,7 @@ function buildTriggerExtension(
           onExit: (props) => {
             lastQuery = null;
             unregisterSuggestionCommand(props.editor, pluginKey);
-            dispatchTriggerChange(props.editor, null);
+            dispatchTriggerChange(props.editor, null, name);
           },
           onKeyDown: () => false,
         };
@@ -217,7 +219,12 @@ function collectTokenAttrsById(
 
 /** Reconstruct a {@link SuggestionItem} from a removed token node's attrs. */
 function attrsToItem(attrs: Record<string, unknown>): SuggestionItem {
-  const data = (attrs['data'] ?? {}) as Record<string, unknown>;
+  // `insertContent()` takes a raw node spec, so a host can put a string or an
+  // array here; spreading either would yield index keys.
+  const raw = attrs['data'];
+  const data = (
+    raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}
+  ) as Record<string, unknown>;
   return {
     ...data,
     id: String(attrs['id']),

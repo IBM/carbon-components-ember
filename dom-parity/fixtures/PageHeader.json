@@ -1,8 +1,7 @@
 {
   "component": "PageHeader",
-  "generatedAt": "2026-10-28T12:39:44.624Z",
-  "carbonReactVersion": "1.119.0",
-  "ibmProductsVersion": "2.101.0",
+  "generatedAt": "2026-12-17T17:07:22.237Z",
+  "carbonReactVersion": "1.123.0",
   "reactVersion": "19.3.1",
   "variants": {
     "content": {
@@ -11,17 +10,20 @@
         "type": "element",
         "tag": "div",
         "classes": [
-          "c4p--page-header",
-          "c4p--page-header__next"
+          "cds--page-header",
+          "cds--page-header__next"
         ],
         "attributes": {},
-        "style": {},
+        "style": {
+          "--cds-page-header-header-top": "0px",
+          "--cds-page-header-breadcrumb-top": "0px"
+        },
         "children": [
           {
             "type": "element",
             "tag": "div",
             "classes": [
-              "c4p--page-header__content"
+              "cds--page-header__content"
             ],
             "attributes": {},
             "style": {},
@@ -51,7 +53,7 @@
                         "type": "element",
                         "tag": "div",
                         "classes": [
-                          "c4p--page-header__content__title-wrapper"
+                          "cds--page-header__content__title-wrapper"
                         ],
                         "attributes": {},
                         "style": {},
@@ -60,7 +62,7 @@
                             "type": "element",
                             "tag": "div",
                             "classes": [
-                              "c4p--page-header__content__start"
+                              "cds--page-header__content__start"
                             ],
                             "attributes": {},
                             "style": {},
@@ -69,7 +71,7 @@
                                 "type": "element",
                                 "tag": "div",
                                 "classes": [
-                                  "c4p--page-header__content__title-container"
+                                  "cds--page-header__content__title-container"
                                 ],
                                 "attributes": {},
                                 "style": {},
@@ -78,7 +80,7 @@
                                     "type": "element",
                                     "tag": "h1",
                                     "classes": [
-                                      "c4p--page-header__content__title"
+                                      "cds--page-header__content__title"
                                     ],
                                     "attributes": {},
                                     "style": {},
@@ -87,11 +89,11 @@
                                         "type": "element",
                                         "tag": "div",
                                         "classes": [
-                                          "c4p--page-header__content__title-text",
-                                          "c4p--truncated-text"
+                                          "cds--page-header__content__title-text",
+                                          "cds--truncated-text"
                                         ],
                                         "attributes": {
-                                          "data-carbon-devtools-id": "c4p--TruncatedText"
+                                          "data-component-name": "TruncatedText"
                                         },
                                         "style": {},
                                         "children": [
@@ -99,7 +101,7 @@
                                             "type": "element",
                                             "tag": "span",
                                             "classes": [
-                                              "c4p--truncated-text__text-content"
+                                              "cds--truncated-text__text-content"
                                             ],
                                             "attributes": {
                                               "id": "#1"
@@ -128,7 +130,7 @@
                         "type": "element",
                         "tag": "div",
                         "classes": [
-                          "c4p--page-header__content__body"
+                          "cds--page-header__content__body"
                         ],
                         "attributes": {},
                         "style": {},
@@ -137,7 +139,7 @@
                             "type": "element",
                             "tag": "h2",
                             "classes": [
-                              "c4p--page-header__content__subtitle"
+                              "cds--page-header__content__subtitle"
                             ],
                             "attributes": {
                               "dir": "auto"
@@ -171,19 +173,22 @@
         "type": "element",
         "tag": "div",
         "classes": [
-          "c4p--page-header",
-          "c4p--page-header--width--xl",
-          "c4p--page-header__next"
+          "cds--page-header",
+          "cds--page-header--width--xl",
+          "cds--page-header__next"
         ],
         "attributes": {},
-        "style": {},
+        "style": {
+          "--cds-page-header-header-top": "0px",
+          "--cds-page-header-breadcrumb-top": "0px"
+        },
         "children": [
           {
             "type": "element",
             "tag": "div",
             "classes": [
-              "c4p--page-header__breadcrumb-bar",
-              "c4p--page-header__breadcrumb__actions-flush"
+              "cds--page-header__breadcrumb-bar",
+              "cds--page-header__breadcrumb__actions-flush"
             ],
             "attributes": {},
             "style": {},
@@ -215,7 +220,7 @@
                         "type": "element",
                         "tag": "div",
                         "classes": [
-                          "c4p--page-header__breadcrumb-container"
+                          "cds--page-header__breadcrumb-container"
                         ],
                         "attributes": {},
                         "style": {},
@@ -224,7 +229,7 @@
                             "type": "element",
                             "tag": "div",
                             "classes": [
-                              "c4p--page-header__breadcrumb-wrapper"
+                              "cds--page-header__breadcrumb-wrapper"
                             ],
                             "attributes": {},
                             "style": {},
@@ -233,7 +238,7 @@
                                 "type": "element",
                                 "tag": "div",
                                 "classes": [
-                                  "c4p--page-header__breadcrumb__icon"
+                                  "cds--page-header__breadcrumb__icon"
                                 ],
                                 "attributes": {
                                   "aria-hidden": "true"
@@ -257,7 +262,7 @@
                                 "type": "element",
                                 "tag": "nav",
                                 "classes": [
-                                  "c4p--page-header-breadcrumb-overflow"
+                                  "cds--page-header-breadcrumb-overflow"
                                 ],
                                 "attributes": {
                                   "aria-label": "Breadcrumb"
@@ -334,8 +339,8 @@
                                         "type": "element",
                                         "tag": "li",
                                         "classes": [
-                                          "c4p--page-header-breadcrumb-overflow-item",
-                                          "cds--breadcrumb-item"
+                                          "cds--breadcrumb-item",
+                                          "cds--page-header-breadcrumb-overflow-item"
                                         ],
                                         "attributes": {
                                           "data-floating-menu-container": "true",
@@ -366,10 +371,10 @@
                                         "type": "element",
                                         "tag": "li",
                                         "classes": [
-                                          "c4p--page-header-title-breadcrumb",
-                                          "c4p--page-header-title-breadcrumb-show__with-content-element",
                                           "cds--breadcrumb-item",
-                                          "cds--breadcrumb-item--current"
+                                          "cds--breadcrumb-item--current",
+                                          "cds--page-header-title-breadcrumb",
+                                          "cds--page-header-title-breadcrumb-show__with-content-element"
                                         ],
                                         "attributes": {
                                           "data-fixed": "true",
@@ -408,7 +413,7 @@
                             "type": "element",
                             "tag": "div",
                             "classes": [
-                              "c4p--page-header__breadcrumb__actions"
+                              "cds--page-header__breadcrumb__actions"
                             ],
                             "attributes": {
                               "role": "toolbar",
@@ -420,7 +425,7 @@
                                 "type": "element",
                                 "tag": "div",
                                 "classes": [
-                                  "c4p--page-header__breadcrumb__content-actions"
+                                  "cds--page-header__breadcrumb__content-actions"
                                 ],
                                 "attributes": {},
                                 "style": {},
@@ -453,7 +458,7 @@
             "type": "element",
             "tag": "div",
             "classes": [
-              "c4p--page-header__content"
+              "cds--page-header__content"
             ],
             "attributes": {},
             "style": {},
@@ -485,7 +490,7 @@
                         "type": "element",
                         "tag": "div",
                         "classes": [
-                          "c4p--page-header__content__title-wrapper"
+                          "cds--page-header__content__title-wrapper"
                         ],
                         "attributes": {},
                         "style": {},
@@ -494,7 +499,7 @@
                             "type": "element",
                             "tag": "div",
                             "classes": [
-                              "c4p--page-header__content__start"
+                              "cds--page-header__content__start"
                             ],
                             "attributes": {},
                             "style": {},
@@ -503,7 +508,7 @@
                                 "type": "element",
                                 "tag": "div",
                                 "classes": [
-                                  "c4p--page-header__content__title-container"
+                                  "cds--page-header__content__title-container"
                                 ],
                                 "attributes": {},
                                 "style": {},
@@ -512,7 +517,7 @@
                                     "type": "element",
                                     "tag": "div",
                                     "classes": [
-                                      "c4p--page-header__content__icon"
+                                      "cds--page-header__content__icon"
                                     ],
                                     "attributes": {
                                       "aria-hidden": "true"
@@ -536,7 +541,7 @@
                                     "type": "element",
                                     "tag": "h2",
                                     "classes": [
-                                      "c4p--page-header__content__title"
+                                      "cds--page-header__content__title"
                                     ],
                                     "attributes": {},
                                     "style": {},
@@ -545,11 +550,11 @@
                                         "type": "element",
                                         "tag": "div",
                                         "classes": [
-                                          "c4p--page-header__content__title-text",
-                                          "c4p--truncated-text"
+                                          "cds--page-header__content__title-text",
+                                          "cds--truncated-text"
                                         ],
                                         "attributes": {
-                                          "data-carbon-devtools-id": "c4p--TruncatedText"
+                                          "data-component-name": "TruncatedText"
                                         },
                                         "style": {},
                                         "children": [
@@ -557,7 +562,7 @@
                                             "type": "element",
                                             "tag": "span",
                                             "classes": [
-                                              "c4p--truncated-text__text-content"
+                                              "cds--truncated-text__text-content"
                                             ],
                                             "attributes": {
                                               "id": "#1"
@@ -582,7 +587,7 @@
                                 "type": "element",
                                 "tag": "div",
                                 "classes": [
-                                  "c4p--page-header__content__contextual-actions"
+                                  "cds--page-header__content__contextual-actions"
                                 ],
                                 "attributes": {},
                                 "style": {},
@@ -640,18 +645,21 @@
         "type": "element",
         "tag": "div",
         "classes": [
-          "c4p--page-header",
-          "c4p--page-header--disable-sticky-tab-bar",
-          "c4p--page-header__next"
+          "cds--page-header",
+          "cds--page-header--disable-sticky-tab-bar",
+          "cds--page-header__next"
         ],
         "attributes": {},
-        "style": {},
+        "style": {
+          "--cds-page-header-header-top": "0px",
+          "--cds-page-header-breadcrumb-top": "0px"
+        },
         "children": [
           {
             "type": "element",
             "tag": "div",
             "classes": [
-              "c4p--page-header__content"
+              "cds--page-header__content"
             ],
             "attributes": {},
             "style": {},
@@ -681,7 +689,7 @@
                         "type": "element",
                         "tag": "div",
                         "classes": [
-                          "c4p--page-header__content__title-wrapper"
+                          "cds--page-header__content__title-wrapper"
                         ],
                         "attributes": {},
                         "style": {},
@@ -690,7 +698,7 @@
                             "type": "element",
                             "tag": "div",
                             "classes": [
-                              "c4p--page-header__content__start"
+                              "cds--page-header__content__start"
                             ],
                             "attributes": {},
                             "style": {},
@@ -699,7 +707,7 @@
                                 "type": "element",
                                 "tag": "div",
                                 "classes": [
-                                  "c4p--page-header__content__title-container"
+                                  "cds--page-header__content__title-container"
                                 ],
                                 "attributes": {},
                                 "style": {},
@@ -708,7 +716,7 @@
                                     "type": "element",
                                     "tag": "h1",
                                     "classes": [
-                                      "c4p--page-header__content__title"
+                                      "cds--page-header__content__title"
                                     ],
                                     "attributes": {},
                                     "style": {},
@@ -717,11 +725,11 @@
                                         "type": "element",
                                         "tag": "div",
                                         "classes": [
-                                          "c4p--page-header__content__title-text",
-                                          "c4p--truncated-text"
+                                          "cds--page-header__content__title-text",
+                                          "cds--truncated-text"
                                         ],
                                         "attributes": {
-                                          "data-carbon-devtools-id": "c4p--TruncatedText"
+                                          "data-component-name": "TruncatedText"
                                         },
                                         "style": {},
                                         "children": [
@@ -729,7 +737,7 @@
                                             "type": "element",
                                             "tag": "span",
                                             "classes": [
-                                              "c4p--truncated-text__text-content"
+                                              "cds--truncated-text__text-content"
                                             ],
                                             "attributes": {
                                               "id": "#1"
@@ -764,7 +772,7 @@
             "type": "element",
             "tag": "div",
             "classes": [
-              "c4p--page-header__tab-bar"
+              "cds--page-header__tab-bar"
             ],
             "attributes": {},
             "style": {},
@@ -795,8 +803,8 @@
                         "type": "element",
                         "tag": "div",
                         "classes": [
-                          "c4p--page-header__tab-bar--tablist",
-                          "c4p--page-header__tab-bar--with-scroller"
+                          "cds--page-header__tab-bar--tablist",
+                          "cds--page-header__tab-bar--with-scroller"
                         ],
                         "attributes": {},
                         "style": {},
@@ -841,7 +849,7 @@
                 "type": "element",
                 "tag": "div",
                 "classes": [
-                  "c4p--page-header--scroller-button-container"
+                  "cds--page-header--scroller-button-container"
                 ],
                 "attributes": {},
                 "style": {},
@@ -874,17 +882,20 @@
         "type": "element",
         "tag": "div",
         "classes": [
-          "c4p--page-header",
-          "c4p--page-header__next"
+          "cds--page-header",
+          "cds--page-header__next"
         ],
         "attributes": {},
-        "style": {},
+        "style": {
+          "--cds-page-header-header-top": "0px",
+          "--cds-page-header-breadcrumb-top": "0px"
+        },
         "children": [
           {
             "type": "element",
             "tag": "div",
             "classes": [
-              "c4p--page-header__tab-bar"
+              "cds--page-header__tab-bar"
             ],
             "attributes": {},
             "style": {},
@@ -941,20 +952,23 @@
         "type": "element",
         "tag": "div",
         "classes": [
-          "c4p--page-header",
-          "c4p--page-header__next"
+          "cds--page-header",
+          "cds--page-header__next"
         ],
         "attributes": {},
-        "style": {},
+        "style": {
+          "--cds-page-header-header-top": "0px",
+          "--cds-page-header-breadcrumb-top": "0px"
+        },
         "children": [
           {
             "type": "element",
             "tag": "div",
             "classes": [
-              "c4p--page-header__hero-image",
-              "c4p--page-header__hero-image--object-fit-contain",
               "cds--aspect-ratio",
-              "cds--aspect-ratio--2x1"
+              "cds--aspect-ratio--2x1",
+              "cds--page-header__hero-image",
+              "cds--page-header__hero-image--object-fit-contain"
             ],
             "attributes": {},
             "style": {},
@@ -981,19 +995,20 @@
         "type": "element",
         "tag": "div",
         "classes": [
-          "c4p--page-header",
-          "c4p--page-header__next"
+          "cds--page-header",
+          "cds--page-header__next"
         ],
         "attributes": {},
-        "style": {},
+        "style": {
+          "--cds-page-header-header-top": "0px",
+          "--cds-page-header-breadcrumb-top": "0px"
+        },
         "children": [
           {
             "type": "element",
             "tag": "span",
             "classes": [
-              "cds--autoalign",
               "cds--icon-tooltip",
-              "cds--popover--auto-align",
               "cds--popover--caret",
               "cds--popover--high-contrast",
               "cds--popover--top",
@@ -1016,12 +1031,12 @@
                     "type": "element",
                     "tag": "button",
                     "classes": [
-                      "c4p--page-header--scroller-button",
                       "cds--btn",
                       "cds--btn--ghost",
                       "cds--btn--icon-only",
                       "cds--btn--md",
-                      "cds--layout--size-md"
+                      "cds--layout--size-md",
+                      "cds--page-header--scroller-button"
                     ],
                     "attributes": {
                       "aria-labelledby": "#1",
@@ -1033,7 +1048,7 @@
                         "type": "element",
                         "tag": "svg",
                         "classes": [
-                          "c4p--page-header--scroller-button-icon"
+                          "cds--page-header--scroller-button-icon"
                         ],
                         "attributes": {
                           "focusable": "false",
@@ -1084,30 +1099,23 @@
                       "cds--tooltip-content"
                     ],
                     "attributes": {},
-                    "style": {
-                      "position": "fixed",
-                      "left": "0px",
-                      "top": "0px",
-                      "visibility": "visible",
-                      "transform": "translate(0px, 0px)"
-                    },
+                    "style": {},
                     "children": [
                       {
                         "type": "text",
                         "text": "Collapse"
-                      },
-                      {
-                        "type": "element",
-                        "tag": "span",
-                        "classes": [
-                          "cds--popover--auto-align",
-                          "cds--popover-caret"
-                        ],
-                        "attributes": {},
-                        "style": {},
-                        "children": []
                       }
                     ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [
+                      "cds--popover-caret"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": []
                   }
                 ]
               }
@@ -1122,17 +1130,20 @@
         "type": "element",
         "tag": "div",
         "classes": [
-          "c4p--page-header",
-          "c4p--page-header__next"
+          "cds--page-header",
+          "cds--page-header__next"
         ],
         "attributes": {},
-        "style": {},
+        "style": {
+          "--cds-page-header-header-top": "0px",
+          "--cds-page-header-breadcrumb-top": "0px"
+        },
         "children": [
           {
             "type": "element",
             "tag": "div",
             "classes": [
-              "c4p--page-header__content"
+              "cds--page-header__content"
             ],
             "attributes": {},
             "style": {},
@@ -1162,7 +1173,7 @@
                         "type": "element",
                         "tag": "div",
                         "classes": [
-                          "c4p--page-header__content__title-wrapper"
+                          "cds--page-header__content__title-wrapper"
                         ],
                         "attributes": {},
                         "style": {},
@@ -1171,7 +1182,7 @@
                             "type": "element",
                             "tag": "div",
                             "classes": [
-                              "c4p--page-header__content__start"
+                              "cds--page-header__content__start"
                             ],
                             "attributes": {},
                             "style": {},
@@ -1180,7 +1191,7 @@
                                 "type": "element",
                                 "tag": "div",
                                 "classes": [
-                                  "c4p--page-header__content__title-container"
+                                  "cds--page-header__content__title-container"
                                 ],
                                 "attributes": {},
                                 "style": {},
@@ -1189,7 +1200,7 @@
                                     "type": "element",
                                     "tag": "h1",
                                     "classes": [
-                                      "c4p--page-header__content__title"
+                                      "cds--page-header__content__title"
                                     ],
                                     "attributes": {},
                                     "style": {},
@@ -1198,11 +1209,11 @@
                                         "type": "element",
                                         "tag": "div",
                                         "classes": [
-                                          "c4p--page-header__content__title-text",
-                                          "c4p--truncated-text"
+                                          "cds--page-header__content__title-text",
+                                          "cds--truncated-text"
                                         ],
                                         "attributes": {
-                                          "data-carbon-devtools-id": "c4p--TruncatedText"
+                                          "data-component-name": "TruncatedText"
                                         },
                                         "style": {},
                                         "children": [
@@ -1210,7 +1221,7 @@
                                             "type": "element",
                                             "tag": "span",
                                             "classes": [
-                                              "c4p--truncated-text__text-content"
+                                              "cds--truncated-text__text-content"
                                             ],
                                             "attributes": {
                                               "id": "#1"
@@ -1237,7 +1248,7 @@
                             "type": "element",
                             "tag": "ul",
                             "classes": [
-                              "c4p--page-header__content__page-actions"
+                              "cds--page-header__content__page-actions"
                             ],
                             "attributes": {},
                             "style": {},
@@ -1390,18 +1401,21 @@
         "type": "element",
         "tag": "div",
         "classes": [
-          "c4p--page-header",
-          "c4p--page-header__next"
+          "cds--page-header",
+          "cds--page-header__next"
         ],
         "attributes": {},
-        "style": {},
+        "style": {
+          "--cds-page-header-header-top": "0px",
+          "--cds-page-header-breadcrumb-top": "0px"
+        },
         "children": [
           {
             "type": "element",
             "tag": "div",
             "classes": [
-              "c4p--page-header__breadcrumb-bar",
-              "c4p--page-header__breadcrumb-bar-border"
+              "cds--page-header__breadcrumb-bar",
+              "cds--page-header__breadcrumb-bar-border"
             ],
             "attributes": {},
             "style": {},
@@ -1431,7 +1445,7 @@
                         "type": "element",
                         "tag": "div",
                         "classes": [
-                          "c4p--page-header__breadcrumb-container"
+                          "cds--page-header__breadcrumb-container"
                         ],
                         "attributes": {},
                         "style": {},
@@ -1440,7 +1454,7 @@
                             "type": "element",
                             "tag": "div",
                             "classes": [
-                              "c4p--page-header__breadcrumb-wrapper"
+                              "cds--page-header__breadcrumb-wrapper"
                             ],
                             "attributes": {},
                             "style": {},
@@ -1450,7 +1464,7 @@
                             "type": "element",
                             "tag": "div",
                             "classes": [
-                              "c4p--page-header__breadcrumb__actions"
+                              "cds--page-header__breadcrumb__actions"
                             ],
                             "attributes": {
                               "role": "toolbar",
@@ -1462,7 +1476,7 @@
                                 "type": "element",
                                 "tag": "div",
                                 "classes": [
-                                  "c4p--page-header__breadcrumb__content-actions"
+                                  "cds--page-header__breadcrumb__content-actions"
                                 ],
                                 "attributes": {},
                                 "style": {},
@@ -1472,7 +1486,7 @@
                                 "type": "element",
                                 "tag": "ul",
                                 "classes": [
-                                  "c4p--page-header__breadcrumb-page-actions"
+                                  "cds--page-header__breadcrumb-page-actions"
                                 ],
                                 "attributes": {},
                                 "style": {},
@@ -1481,7 +1495,7 @@
                                     "type": "element",
                                     "tag": "li",
                                     "classes": [
-                                      "c4p--page-header__breadcrumb-page-actions__overflow-item"
+                                      "cds--page-header__breadcrumb-page-actions__overflow-item"
                                     ],
                                     "attributes": {
                                       "data-offset": "true",
@@ -1673,17 +1687,20 @@
         "type": "element",
         "tag": "div",
         "classes": [
-          "c4p--page-header",
-          "c4p--page-header__next"
+          "cds--page-header",
+          "cds--page-header__next"
         ],
         "attributes": {},
-        "style": {},
+        "style": {
+          "--cds-page-header-header-top": "0px",
+          "--cds-page-header-breadcrumb-top": "0px"
+        },
         "children": [
           {
             "type": "element",
             "tag": "div",
             "classes": [
-              "c4p--page-header__tab-bar"
+              "cds--page-header__tab-bar"
             ],
             "attributes": {},
             "style": {},
@@ -1714,7 +1731,7 @@
                         "type": "element",
                         "tag": "div",
                         "classes": [
-                          "c4p--page-header__tab-bar--tablist"
+                          "cds--page-header__tab-bar--tablist"
                         ],
                         "attributes": {},
                         "style": {},
@@ -1738,8 +1755,8 @@
                             "type": "element",
                             "tag": "div",
                             "classes": [
-                              "c4p--page-header--tag-overflow-container",
-                              "c4p--page-header--tag-overflow-container__has-no-hidden-items"
+                              "cds--page-header--tag-overflow-container",
+                              "cds--page-header--tag-overflow-container__has-no-hidden-items"
                             ],
                             "attributes": {},
                             "style": {},
@@ -1778,8 +1795,8 @@
                                 "type": "element",
                                 "tag": "span",
                                 "classes": [
-                                  "c4p--page-header--tag-overflow-popover",
-                                  "c4p--page-header--tag-overflow-popover__hidden",
+                                  "cds--page-header--tag-overflow-popover",
+                                  "cds--page-header--tag-overflow-popover__hidden",
                                   "cds--popover--bottom",
                                   "cds--popover--caret",
                                   "cds--popover--drop-shadow",
@@ -1830,7 +1847,7 @@
                                             "type": "element",
                                             "tag": "ul",
                                             "classes": [
-                                              "c4p--page-header__tags-popover-list"
+                                              "cds--page-header__tags-popover-list"
                                             ],
                                             "attributes": {
                                               "aria-label": "Hidden tags"

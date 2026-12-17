@@ -8,17 +8,20 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { registerDestructor } from '@ember/destroyable';
-import type Owner from '@ember/owner';
 import FileUploaderStatusIcon from '../file-uploader/-status-icon.gts';
+import ErrorFilled from '../icons/error-filled.ts';
 import PlayFilledAlt from '../icons/play-filled-alt.ts';
 import { pickFileTypeIcon } from './-file-uploads/file-type-icon.ts';
 import { FileStatusValue } from './-file-uploads/types.ts';
+import './file-uploads.scss';
+
+import type { TOC } from '@ember/component/template-only';
+import type Owner from '@ember/owner';
 import type {
   FileAttachment,
   FileRemoveEventDetail,
   FileUpload,
 } from './-file-uploads/types.ts';
-import './file-uploads.scss';
 
 export interface FileUploadItemSignature {
   Element: HTMLDivElement;
@@ -26,8 +29,13 @@ export interface FileUploadItemSignature {
     upload: FileUpload | FileAttachment | null;
     /** Renders the chip without status or a remove button, for a file on an already-sent message. */
     readOnly?: boolean;
+    /** Names the remove button when no `@removeFileNamedLabel` is given. */
     removeFileLabel?: string;
+    /** The remove button's exact accessible name, which states the file's name. */
+    removeFileNamedLabel?: string;
     uploadingFileLabel?: string;
+    /** States the failure in the chip's accessible name, ahead of the upload's own error message. */
+    errorDescription?: string;
     /** Text shown when the file's name is not known. */
     fallbackLabel?: string;
     onRemove?: (detail: FileRemoveEventDetail) => void;
@@ -37,6 +45,24 @@ export interface FileUploadItemSignature {
 function isUpload(value: FileUpload | FileAttachment): value is FileUpload {
   return typeof (value as FileUpload).status === 'string';
 }
+
+interface PreviewImageSignature {
+  Element: HTMLImageElement;
+  Args: { src: string | null; onError: () => void };
+}
+
+const PreviewImage: TOC<PreviewImageSignature> = <template>
+  <img
+    class="cds-aichat-file-upload-item__preview"
+    src={{@src}}
+    width="36"
+    height="36"
+    alt=""
+    aria-hidden="true"
+    ...attributes
+    {{on "error" @onError}}
+  />
+</template>;
 
 /**
  * A single file chip with an optional media preview or file-type icon.
@@ -50,8 +76,7 @@ function isUpload(value: FileUpload | FileAttachment): value is FileUpload {
  * Ember port of `@carbon/ai-chat-components`'
  * [`cds-aichat-file-upload-item`](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/packages/ai-chat-components/src/components/file-uploads).
  * Upstream wraps `@carbon/web-components`' `cds-file-uploader-item` and
- * patches two of its shadow-root-internal styles via injected `<style>`
- * elements, because it exposes no `part=` for either. This port renders
+ * patches its shadow-root-internal styles and error icon. This port renders
  * that item's markup itself, with this addon's (private)
  * `FileUploaderStatusIcon`, so those patches don't apply.
  */
@@ -141,6 +166,15 @@ export default class FileUploadItem extends Component<FileUploadItemSignature> {
     return this.invalid || Boolean(this.uploadError.message);
   }
 
+  /** The chip's name, which also states a failure: a screen reader reads it when the chip takes focus. */
+  get chipLabel() {
+    if (this.args.readOnly) return undefined;
+    // Upstream names an unnamed file's chip nothing, failure included.
+    const name = this.displayName;
+    const failure = this.args.errorDescription || this.uploadError.message;
+    return this.invalid && failure ? `${name}. ${failure}` : name;
+  }
+
   get displayName() {
     return this.resolved?.name || this.args.fallbackLabel || 'Attachment';
   }
@@ -151,6 +185,21 @@ export default class FileUploadItem extends Component<FileUploadItemSignature> {
     const type = resolved.mimeType ?? '';
     if (resolved.file) return type.startsWith('image/');
     return this.canPreviewURL(resolved.url) && type.startsWith('image/');
+  }
+
+  // A blob URL opens in the app's origin, served as the blob's own type, where
+  // an SVG would run its scripts. A file's is its type; another blob's we can't
+  // know. Upstream links any image.
+  get previewHref() {
+    const resolved = this.resolved;
+    if (resolved?.file && !/^image\/(?!svg)/.test(resolved.file.type)) {
+      return null;
+    }
+    const url = resolved?.url;
+    if (url && URL.parse(url, document.baseURI)?.protocol === 'blob:') {
+      return null;
+    }
+    return this.previewURL;
   }
 
   get hasVideoPreview() {
@@ -202,25 +251,39 @@ export default class FileUploadItem extends Component<FileUploadItemSignature> {
     <div
       class="cds-aichat-file-upload-item
         {{if @readOnly 'cds-aichat-file-upload-item--read-only'}}"
+      role={{unless @readOnly "group"}}
+      aria-label={{this.chipLabel}}
+      aria-invalid={{if this.invalid "true"}}
+      tabindex={{unless @readOnly "0"}}
       ...attributes
     >
       <p class="cds--file-filename">
         {{#if this.hasImagePreview}}
-          <span class="cds-aichat-file-upload-item__preview-wrapper">
-            <img
-              class="cds-aichat-file-upload-item__preview"
-              src={{this.previewURL}}
-              width="36"
-              height="36"
-              alt=""
-              aria-hidden="true"
-              {{on "error" this.handleImageError}}
-            />
-          </span>
+          {{#if this.previewHref}}
+            <a
+              class="cds-aichat-file-upload-item__preview-wrapper"
+              href={{this.previewHref}}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Open image"
+            >
+              <PreviewImage
+                @src={{this.previewURL}}
+                @onError={{this.handleImageError}}
+              />
+            </a>
+          {{else}}
+            <span class="cds-aichat-file-upload-item__preview-wrapper">
+              <PreviewImage
+                @src={{this.previewURL}}
+                @onError={{this.handleImageError}}
+              />
+            </span>
+          {{/if}}
         {{else if this.hasVideoPreview}}
           <button
             type="button"
-            class="cds-aichat-file-upload-item__preview-wrapper cds-aichat-file-upload-item__video-preview-wrapper"
+            class="cds-aichat-file-upload-item__preview-wrapper"
             aria-label="Play video"
             {{on "click" this.openVideo}}
           >
@@ -252,12 +315,13 @@ export default class FileUploadItem extends Component<FileUploadItemSignature> {
         {{#if this.iconStatus}}
           <FileUploaderStatusIcon
             @status={{this.iconStatus}}
-            @name={{this.displayName}}
+            @name={{unless @removeFileNamedLabel this.resolved.name}}
             @invalid={{this.invalid}}
+            @invalidIcon={{ErrorFilled}}
             @iconDescription={{if
               (eq this.iconStatus "uploading")
               (or @uploadingFileLabel "Uploading file")
-              (or @removeFileLabel "Remove file")
+              (or @removeFileNamedLabel @removeFileLabel "Remove file")
             }}
             @onActivate={{this.handleRemove}}
           />

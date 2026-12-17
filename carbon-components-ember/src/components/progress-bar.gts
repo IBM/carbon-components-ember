@@ -1,9 +1,13 @@
 import Component from '@glimmer/component';
 import { guidFor } from '@ember/object/internals';
+import { service } from '@ember/service';
 import CheckmarkFilled from '../components/icons/checkmark-filled.ts';
 import ErrorFilled from '../components/icons/error-filled.ts';
 import { concat } from '@ember/helper';
 import style from 'ember-style-modifier';
+import { textDefaults } from '../utils/translator.ts';
+
+import type FeatureFlagsService from '../services/feature-flags.ts';
 
 export interface ProgressBarSignature {
   Element: HTMLDivElement;
@@ -27,6 +31,19 @@ export interface ProgressBarSignature {
 }
 
 export default class ProgressBar extends Component<ProgressBarSignature> {
+  @service('carbon.feature-flags') declare featureFlags: FeatureFlagsService;
+
+  defaultText = textDefaults(this, 'progress-bar', {
+    done: 'Done',
+    error: 'Error',
+    loading: 'Loading',
+  });
+
+  get statusText() {
+    if (this.isFinished) return this.defaultText('done');
+    return this.defaultText(this.isError ? 'error' : 'loading');
+  }
+
   get guid() {
     return guidFor(this);
   }
@@ -94,7 +111,11 @@ export default class ProgressBar extends Component<ProgressBarSignature> {
     ) {
       return undefined;
     }
-    return { transform: `scaleX(${this.cappedValue / this.max})` };
+    const fraction = this.cappedValue / this.max;
+    // v12 sizes the bar instead of scaling it, as Carbon React does.
+    return this.featureFlags.enabled('enable-v12-release')
+      ? { 'inline-size': `${fraction * 100}%` }
+      : { transform: `scaleX(${fraction})` };
   }
 
   <template>
@@ -127,7 +148,7 @@ export default class ProgressBar extends Component<ProgressBarSignature> {
       <div
         class="cds--progress-bar__track"
         role="progressbar"
-        aria-busy={{if this.isFinished "false" "true"}}
+        aria-busy={{if (or this.isFinished this.isError) "false" "true"}}
         aria-invalid={{if this.isError "true" "false"}}
         aria-labelledby="progress-bar-{{this.guid}}"
         aria-describedby={{if
@@ -151,7 +172,7 @@ export default class ProgressBar extends Component<ProgressBarSignature> {
             aria-live="polite"
             id="progress-bar-helper-{{this.guid}}"
           >
-            {{~if this.isFinished "Done" "Loading"~}}
+            {{~this.statusText~}}
           </div>
         </div>
       {{/if}}

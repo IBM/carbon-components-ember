@@ -9,7 +9,7 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
 import type { WithBoundArgs } from '@glint/template';
-import ChevronRight from '../icons/chevron-right.ts';
+import ChevronDown from '../icons/chevron-down.ts';
 import './reasoning-steps.scss';
 
 export interface ReasoningStepSignature {
@@ -81,7 +81,7 @@ class ReasoningStep extends Component<ReasoningStepSignature> {
           {{on "keydown" this.handleKeydown}}
         >
           <span class="cds-aichat-reasoning-step__icon" aria-hidden="true">
-            <ChevronRight @size="16" />
+            <ChevronDown @size="16" />
           </span>
           <div class="cds-aichat-reasoning-step__title">
             {{~@title~}}

@@ -1,6 +1,13 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { render, fillIn, click, select, settled } from '@ember/test-helpers';
+import {
+  render,
+  fillIn,
+  find,
+  click,
+  select,
+  settled,
+} from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
 import TimePicker from '#src/components/time-picker.gts';
 import TimePickerSelect from '#src/components/time-picker/time-picker-select.gts';
@@ -24,7 +31,30 @@ module('Integration | Component | TimePicker', (hooks) => {
 
     assert
       .dom('input.cds--time-picker__input-field')
-      .hasAttribute('placeholder', 'hh:mm');
+      .hasAttribute('placeholder', 'hh:mm')
+      .hasAttribute('type', 'text')
+      .hasAttribute('maxlength', '5')
+      .hasAttribute('pattern', '(1[012]|[1-9]):[0-5][0-9](\\s)?');
+  });
+
+  test('takes type, pattern, maxlength and placeholder attributes over its defaults', async function (assert) {
+    await render(
+      <template>
+        <TimePicker
+          type="tel"
+          pattern="[0-9:]+"
+          maxlength="8"
+          placeholder="HH:MM"
+        />
+      </template>,
+    );
+
+    assert
+      .dom('input.cds--time-picker__input-field')
+      .hasAttribute('type', 'tel')
+      .hasAttribute('pattern', '[0-9:]+')
+      .hasAttribute('maxlength', '8')
+      .hasAttribute('placeholder', 'HH:MM');
   });
 
   test('should hide the label visually when hideLabel is set', async function (assert) {
@@ -53,27 +83,37 @@ module('Integration | Component | TimePicker', (hooks) => {
 
   test('should respect the disabled and readOnly arguments', async function (assert) {
     await render(
-      <template><TimePicker @disabled={{true}} @readOnly={{true}} /></template>,
+      <template>
+        <TimePicker @labelText="Time" @disabled={{true}} @readOnly={{true}} />
+      </template>,
     );
 
+    // Disabled wins, as in Carbon React.
     assert.dom('input.cds--time-picker__input-field').isDisabled();
-    assert.dom('input.cds--time-picker__input-field').hasAttribute('readonly');
-    assert.dom('.cds--time-picker').hasClass('cds--time-picker--readonly');
+    assert
+      .dom('input.cds--time-picker__input-field')
+      .doesNotHaveAttribute('readonly');
+    assert
+      .dom('.cds--time-picker')
+      .doesNotHaveClass('cds--time-picker--readonly');
+    assert
+      .dom('.cds--label')
+      .hasClass('cds--label--disabled')
+      .doesNotHaveClass('cds--label--readonly');
   });
 
-  test('should call onChange with the input event when typed into, as Carbon React does', async function (assert) {
-    let received: (Event & { target: HTMLInputElement }) | undefined;
-    const handleChange = (event: Event & { target: HTMLInputElement }) =>
-      (received = event);
+  test('an input handler hears the input event when typed into', async function (assert) {
+    let received: Event | undefined;
+    const handleInput = (event: Event) => (received = event);
 
     await render(
-      <template><TimePicker @onChange={{handleChange}} /></template>,
+      <template><TimePicker {{on "input" handleInput}} /></template>,
     );
 
     await fillIn('input.cds--time-picker__input-field', '11:00');
 
     assert.strictEqual(received?.type, 'input');
-    assert.strictEqual(received?.target.value, '11:00');
+    assert.strictEqual((received?.target as HTMLInputElement).value, '11:00');
   });
 
   test('a click handler goes on the input', async function (assert) {
@@ -144,14 +184,82 @@ module('Integration | Component | TimePicker', (hooks) => {
     assert.dom('select#time-picker-select-1 option').exists({ count: 2 });
   });
 
-  test('TimePickerSelect should call onChange with the change event when a new option is selected', async function (assert) {
-    let received: (Event & { target: HTMLSelectElement }) | undefined;
-    const handleChange = (event: Event & { target: HTMLSelectElement }) =>
-      (received = event);
+  test('the TimePickerSelect it yields takes its disabled state, unless given its own', async function (assert) {
+    await render(
+      <template>
+        <TimePicker @labelText="Select a time" @disabled={{true}} as |Select|>
+          <Select @id="inherits"><option value="AM">AM</option></Select>
+          <Select @id="own" @disabled={{false}}>
+            <option value="AM">AM</option>
+          </Select>
+          <Select @id="undefined" @disabled={{undefined}}>
+            <option value="AM">AM</option>
+          </Select>
+        </TimePicker>
+      </template>,
+    );
+
+    assert.dom('#inherits').isDisabled();
+    assert.dom('#own').isNotDisabled();
+    assert.dom('#undefined').isDisabled();
+  });
+
+  test('the TimePickerSelect it yields is read-only unless disabled, and keeps its value', async function (assert) {
+    const changes: string[] = [];
+    const onChange = (event: Event) =>
+      void changes.push((event.target as HTMLSelectElement).value);
 
     await render(
       <template>
-        <TimePickerSelect @id="tp-select" @onChange={{handleChange}}>
+        <TimePicker @labelText="Select a time" @readOnly={{true}} as |Select|>
+          <Select @id="read-only" {{on "change" onChange}}>
+            <option value="AM">AM</option>
+            <option value="PM">PM</option>
+          </Select>
+          <Select @id="disabled" @disabled={{true}}>
+            <option value="AM">AM</option>
+          </Select>
+          <Select @id="opts-out" @readOnly={{false}}>
+            <option value="AM">AM</option>
+          </Select>
+        </TimePicker>
+      </template>,
+    );
+
+    assert.dom('#read-only').hasAria('readonly', 'true');
+    assert.dom('#disabled').doesNotHaveAria('readonly');
+    assert.dom('#opts-out').hasAria('readonly', 'true');
+
+    const prevented = (event: Event) => {
+      find('#read-only')!.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    const keyDown = (key: string) =>
+      new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+    assert.true(prevented(keyDown('ArrowDown')));
+    assert.true(prevented(keyDown('ArrowUp')));
+    assert.true(prevented(keyDown(' ')));
+    assert.false(prevented(keyDown('Tab')));
+    assert.true(
+      prevented(
+        new MouseEvent('mousedown', { bubbles: true, cancelable: true }),
+      ),
+    );
+    assert.dom('#read-only').isFocused();
+
+    // Changed another way, such as type-ahead, it goes back.
+    await select('#read-only', 'PM');
+    assert.dom('#read-only').hasValue('AM');
+    assert.deepEqual(changes, []);
+  });
+
+  test('a change handler hears the change event when a new TimePickerSelect option is selected', async function (assert) {
+    let received: Event | undefined;
+    const handleChange = (event: Event) => (received = event);
+
+    await render(
+      <template>
+        <TimePickerSelect @id="tp-select" {{on "change" handleChange}}>
           <option value="AM">AM</option>
           <option value="PM">PM</option>
         </TimePickerSelect>
@@ -161,7 +269,30 @@ module('Integration | Component | TimePicker', (hooks) => {
     await select('#tp-select', 'PM');
 
     assert.strictEqual(received?.type, 'change');
-    assert.strictEqual(received?.target.value, 'PM');
+    assert.strictEqual((received?.target as HTMLSelectElement).value, 'PM');
+  });
+
+  test('a TimePickerSelect @value follows a change handler', async function (assert) {
+    const value = tracked('PM');
+    const update = (event: Event) =>
+      (value.value = (event.target as HTMLSelectElement).value);
+
+    await render(
+      <template>
+        <TimePickerSelect
+          @id="tp-select"
+          @value={{value.value}}
+          {{on "change" update}}
+        >
+          <option value="AM">AM</option>
+          <option value="PM">PM</option>
+        </TimePickerSelect>
+      </template>,
+    );
+
+    await select('#tp-select', 'AM');
+    assert.strictEqual(value.value, 'AM');
+    assert.dom('#tp-select').hasValue('AM');
   });
 
   test('TimePickerSelect should respect the disabled argument', async function (assert) {
@@ -207,7 +338,7 @@ module('Integration | Component | TimePicker', (hooks) => {
     assert.dom('#tp-select').hasValue('AM');
   });
 
-  test('TimePickerSelect goes back to @value after a change @onChange does not pass back', async function (assert) {
+  test('TimePickerSelect goes back to @value after a change that is not passed back', async function (assert) {
     await render(
       <template>
         <TimePickerSelect @id="tp-select" @value="PM">
@@ -274,5 +405,24 @@ module('Integration | Component | TimePicker', (hooks) => {
 
     assert.dom('.cds--time-picker__select').hasClass('my-select');
     assert.dom('select.cds--select-input').hasAttribute('data-test-select');
+  });
+
+  test('passes placeholder, disabled and readonly attributes to the input', async function (assert) {
+    await render(
+      <template>
+        <TimePicker
+          @labelText="Select a time"
+          placeholder="HH:MM"
+          disabled
+          readonly
+        />
+      </template>,
+    );
+
+    assert
+      .dom('input.cds--time-picker__input-field')
+      .hasAttribute('placeholder', 'HH:MM')
+      .hasAttribute('readonly')
+      .isDisabled();
   });
 });

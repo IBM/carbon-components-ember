@@ -6,56 +6,54 @@
  */
 
 import Component from '@glimmer/component';
-import type Owner from '@ember/owner';
 import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
 import { modifier } from 'ember-modifier';
 import { task, timeout } from 'ember-concurrency';
 import { scheduleTask } from 'ember-lifeline';
 import Popover from './popover.gts';
-
-import type { PopoverAlignment, PopoverSignature } from './popover.gts';
 import { isActivationKey } from '../utils/keyboard.ts';
+import { afterRender } from '../utils/after-render.ts';
+
+import type Owner from '@ember/owner';
+import type { ModifierLike } from '@glint/template';
+import type { PopoverAlignment, PopoverSignature } from './popover.gts';
 
 /**
- * Puts `attribute` (aria-labelledby / aria-describedby) on the trigger the
- * consumer yields: the wrapper's first element child. Carbon React clones the
- * trigger to add it; the wrapper span itself has no role, so ARIA naming
- * attributes aren't allowed there. Restores the trigger's own value on teardown.
+ * Names or describes the trigger, as Carbon React does by cloning it with
+ * `aria-labelledby` or `aria-describedby`. A value of the trigger's own wins
+ * while it has one. That comes from the caller's template, whose changes no
+ * modifier sees, so it watches the attribute.
  */
-const describeTrigger = modifier(
-  (
-    wrapper: HTMLElement,
-    [attribute, id]: ['aria-labelledby' | 'aria-describedby', string],
-  ) => {
-    const trigger = wrapper.firstElementChild;
-    if (!trigger) return;
-
-    const previous = trigger.getAttribute(attribute);
-    trigger.setAttribute(attribute, id);
-
-    return () => {
-      if (previous === null) {
-        trigger.removeAttribute(attribute);
-      } else {
-        trigger.setAttribute(attribute, previous);
-      }
-    };
-  },
-);
+function describe(
+  trigger: Element,
+  attribute: 'aria-labelledby' | 'aria-describedby',
+  id: string,
+) {
+  const sync = () => {
+    if (!trigger.hasAttribute(attribute)) trigger.setAttribute(attribute, id);
+  };
+  sync();
+  const observer = new MutationObserver(sync);
+  observer.observe(trigger, { attributeFilter: [attribute] });
+  return () => {
+    observer.disconnect();
+    if (trigger.getAttribute(attribute) === id)
+      trigger.removeAttribute(attribute);
+  };
+}
 
 /**
- * Calls `onClick` on a click on the trigger, as Carbon React puts the
- * tooltip's click handler on the trigger itself: a trigger that stops the
- * click, as DismissibleTag's button does, still closes the tooltip.
+ * Calls `onClick` on a click in the wrapper before the trigger's own
+ * handlers, as Carbon React puts the tooltip's click handler on the trigger
+ * itself: a trigger that stops the click, as DismissibleTag's button does,
+ * still closes the tooltip.
  */
-const onTriggerClick = modifier(
-  (wrapper: HTMLElement, [onClick]: [() => void]) => {
-    const trigger = wrapper.firstElementChild;
-    if (!trigger) return;
-
-    trigger.addEventListener('click', onClick);
-    return () => trigger.removeEventListener('click', onClick);
+const onClickFirst = modifier(
+  (wrapper: HTMLElement, [onClick]: [(event: MouseEvent) => void]) => {
+    wrapper.addEventListener('click', onClick, { capture: true });
+    return () =>
+      wrapper.removeEventListener('click', onClick, { capture: true });
   },
 );
 
@@ -74,6 +72,7 @@ export interface TooltipSignature {
     /**
      * **Experimental:** Keeps the tooltip within the viewport (or
      * `autoAlignBoundary`, if provided), as `Popover`'s `autoAlign` does.
+     * Defaults to the `enable-v12-autoalign` feature flag.
      */
     autoAlign?: boolean;
     /**
@@ -95,8 +94,12 @@ export interface TooltipSignature {
     leaveDelayMs?: number;
   };
   Blocks: {
-    /** The trigger element the tooltip is attached to */
-    default: [];
+    /**
+     * The trigger element the tooltip is attached to. Put `trigger` on it to
+     * name or describe it, as a trigger that comes, goes or changes needs;
+     * without it, the tooltip does that to the first element in the block.
+     */
+    default: [trigger: ModifierLike<{ Element: Element }>];
     /** Custom tooltip content, used instead of @label/@description */
     content: [];
   };
@@ -128,6 +131,61 @@ export default class Tooltip extends Component<TooltipSignature> {
 
   get triggerAttribute() {
     return this.args.label ? 'aria-labelledby' : 'aria-describedby';
+  }
+
+  // The elements the yielded modifier is on.
+  #triggers = new Set<Element>();
+  #wrapper?: HTMLElement;
+  #fallback?: Element;
+  #undoFallback?: () => void;
+
+  trigger = modifier((element: Element) => {
+    this.#triggers.add(element);
+    // A trigger that renders after the first element takes over from it.
+    this.#undoFallback?.();
+    const undo = describe(element, this.triggerAttribute, this.id);
+    return () => {
+      this.#triggers.delete(element);
+      undo();
+      // Once the last one goes, the first element is the trigger again.
+      afterRender(this, () =>
+        this.#describeFallback(this.triggerAttribute, this.id),
+      );
+    };
+  });
+
+  // Without the yielded modifier, the wrapper's first element is the
+  // trigger. The modifiers inside it ran first.
+  describeFirstElement = modifier(
+    (
+      wrapper: HTMLElement,
+      [attribute, id]: ['aria-labelledby' | 'aria-describedby', string],
+    ) => {
+      this.#wrapper = wrapper;
+      this.#describeFallback(attribute, id);
+      return () => this.#undoFallback?.();
+    },
+  );
+
+  #describeFallback(
+    attribute: 'aria-labelledby' | 'aria-describedby',
+    id: string,
+  ) {
+    const first = this.#wrapper?.firstElementChild;
+    if (this.#triggers.size > 0 || this.#undoFallback || !first) return;
+    const undo = describe(first, attribute, id);
+    this.#fallback = first;
+    this.#undoFallback = () => {
+      this.#undoFallback = this.#fallback = undefined;
+      undo();
+    };
+  }
+
+  #isTrigger(node: EventTarget | null) {
+    return (
+      node instanceof Node &&
+      [...this.#triggers, this.#fallback].some((el) => el?.contains(node))
+    );
   }
 
   setOpen = task(
@@ -194,8 +252,9 @@ export default class Tooltip extends Component<TooltipSignature> {
     }
   };
 
-  onClick = () => {
-    if (this.args.closeOnActivation) {
+  // Only a click on the trigger, as React handles it on the trigger.
+  onClick = (event: MouseEvent) => {
+    if (this.args.closeOnActivation && this.#isTrigger(event.target)) {
       void this.setOpen.cancelAll();
       this.open = false;
     }
@@ -217,16 +276,16 @@ export default class Tooltip extends Component<TooltipSignature> {
       {{on "focusout" this.onFocusOut}}
       {{on "keydown" this.onKeyDown}}
       {{this.closeOnEscape this.open}}
-      as |PopoverContent trigger|
+      as |PopoverContent reference|
     >
-      <span
+      <div
         class="cds--tooltip-trigger__wrapper"
-        {{trigger}}
-        {{describeTrigger this.triggerAttribute this.id}}
-        {{onTriggerClick this.onClick}}
+        {{reference}}
+        {{this.describeFirstElement this.triggerAttribute this.id}}
+        {{onClickFirst this.onClick}}
       >
-        {{~yield~}}
-      </span>
+        {{~yield this.trigger~}}
+      </div>
       <PopoverContent
         class="cds--tooltip-content"
         id={{this.id}}

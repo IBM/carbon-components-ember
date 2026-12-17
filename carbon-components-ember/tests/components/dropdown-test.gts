@@ -384,6 +384,59 @@ module('Integration | Component | Dropdown', (hooks) => {
     assert.dom('.cds--dropdown').hasClass('cds--list-box--up');
   });
 
+  test('@autoAlign positions the open menu as wide as the field, and no taller than the room', async function (assert) {
+    await render(
+      <template>
+        <Dropdown
+          @titleText="Choose an option"
+          @label="Select an option"
+          @items={{items}}
+          @autoAlign={{true}}
+        />
+      </template>,
+    );
+    assert.dom('.cds--dropdown').hasClass('cds--autoalign');
+
+    await click('.cds--list-box__field');
+
+    const menu = find('.cds--list-box__menu') as HTMLElement;
+    const field = find('.cds--dropdown') as HTMLElement;
+    assert.strictEqual(menu.style.position, 'fixed');
+    assert.strictEqual(menu.style.width, `${field.clientWidth}px`);
+    assert.ok(parseFloat(menu.style.maxHeight) > 0, 'caps its height');
+    // So `cds--list-box--up`'s bottom doesn't stretch a flipped menu.
+    assert.strictEqual(menu.style.insetBlockEnd, 'auto');
+
+    await click('.cds--list-box__field');
+    assert.strictEqual(menu.style.position, '');
+    assert.strictEqual(menu.style.width, '');
+    assert.strictEqual(menu.style.maxHeight, '');
+    assert.strictEqual(menu.style.insetBlockEnd, '');
+  });
+
+  test("@autoAlign with @direction='top' keeps the menu to its items' height", async function (assert) {
+    await render(
+      <template>
+        <Dropdown
+          @titleText="Choose an option"
+          @label="Select an option"
+          @items={{items}}
+          @direction="top"
+          @autoAlign={{true}}
+        />
+      </template>,
+    );
+    await click('.cds--list-box__field');
+
+    const menu = find('.cds--list-box__menu') as HTMLElement;
+    const itemsHeight = [...menu.children].reduce(
+      (sum, item) => sum + item.getBoundingClientRect().height,
+      0,
+    );
+    const { height } = menu.getBoundingClientRect();
+    assert.ok(height <= itemsHeight + 1, `${height}px for ${itemsHeight}px`);
+  });
+
   test('supports a custom item block for menu item rendering', async function (assert) {
     await render(
       <template>
@@ -437,10 +490,32 @@ module('Integration | Component | Dropdown', (hooks) => {
 
     assert.dom('.cds--list-box__field').isNotDisabled();
     assert.dom('.cds--dropdown').hasClass('cds--dropdown--readonly');
+    assert.dom('.cds--label').hasClass('cds--label--readonly');
 
     await click('.cds--list-box__field');
 
     assert.dom('.cds--dropdown').doesNotHaveClass('cds--dropdown--open');
+  });
+
+  test('@disabled wins over @readOnly, as in Carbon React', async function (assert) {
+    await render(
+      <template>
+        <Dropdown
+          @titleText="Choose an option"
+          @label="Select an option"
+          @items={{items}}
+          @disabled={{true}}
+          @readOnly={{true}}
+        />
+      </template>,
+    );
+
+    assert.dom('.cds--list-box__field').isDisabled();
+    assert.dom('.cds--dropdown').doesNotHaveClass('cds--dropdown--readonly');
+    assert
+      .dom('.cds--label')
+      .hasClass('cds--label--disabled')
+      .doesNotHaveClass('cds--label--readonly');
   });
 
   test('reactively updates selection with a tracked value', async function (assert) {
@@ -854,6 +929,84 @@ module('Integration | Component | Dropdown', (hooks) => {
       .exists();
   });
 
+  test('@id goes on the list box, and the label is for the button, as in Carbon React', async function (assert) {
+    await render(
+      <template>
+        <Dropdown
+          @id="dd"
+          @titleText="Choose an option"
+          @label="Select an option"
+          @items={{items}}
+          @disabled={{true}}
+        />
+      </template>,
+    );
+
+    assert
+      .dom('#dd')
+      .hasClass('cds--list-box')
+      .hasClass('cds--dropdown--disabled')
+      .hasClass('cds--list-box--disabled', 'so an inline one has no hover');
+    const button = find('#dd button')!;
+    assert.dom('label').hasAttribute('for', button.id);
+    assert.dom(button).hasAttribute('aria-labelledby', find('label')!.id);
+  });
+
+  test('clicking the label opens the menu, unless read-only, as in Carbon React', async function (assert) {
+    const readOnly = tracked(false);
+    await render(
+      <template>
+        <Dropdown
+          @titleText="Choose an option"
+          @label="Select an option"
+          @items={{items}}
+          @readOnly={{readOnly.value}}
+        />
+      </template>,
+    );
+
+    await click('label');
+    assert.dom('.cds--list-box__field').hasAttribute('aria-expanded', 'true');
+    assert.dom('.cds--list-box__field').isFocused();
+    await click('.cds--list-box__field');
+
+    readOnly.value = true;
+    await settled();
+    await click('label');
+    assert.dom('.cds--list-box__field').hasAttribute('aria-expanded', 'false');
+  });
+
+  test('a disabled or read-only Dropdown is neither invalid nor warning, as in Carbon React', async function (assert) {
+    await render(
+      <template>
+        <Dropdown
+          class="disabled"
+          @titleText="Disabled"
+          @label="Select an option"
+          @items={{items}}
+          @disabled={{true}}
+          @invalid={{true}}
+          @invalidText="Required"
+        />
+        <Dropdown
+          class="read-only"
+          @titleText="Read-only"
+          @label="Select an option"
+          @items={{items}}
+          @readOnly={{true}}
+          @warn={{true}}
+          @warnText="Careful"
+        />
+      </template>,
+    );
+
+    assert.dom('.disabled .cds--list-box').doesNotHaveAttribute('data-invalid');
+    assert.dom('.disabled .cds--dropdown--invalid').doesNotExist();
+    assert.dom('.read-only .cds--dropdown--warning').doesNotExist();
+    assert.dom('.cds--form-requirement').doesNotExist();
+    assert.dom('.cds--list-box__invalid-icon').doesNotExist();
+  });
+
   test('describes the field with its invalid, warning or helper text', async function (assert) {
     const state = tracked<'invalid' | 'warn' | 'helper'>('invalid');
 
@@ -872,13 +1025,13 @@ module('Integration | Component | Dropdown', (hooks) => {
         />
       </template>,
     );
-    assert.dom('#dd').hasAttribute('aria-describedby', 'dd-error-msg');
+    assert.dom('#dd button').hasAttribute('aria-describedby', 'dd-error-msg');
     assert.dom('#dd-error-msg').hasText('Required');
     assert.dom('#dd-helper-text').doesNotExist('the error replaces the helper');
 
     state.value = 'warn';
     await settled();
-    assert.dom('#dd').hasAttribute('aria-describedby', 'dd-warn-msg');
+    assert.dom('#dd button').hasAttribute('aria-describedby', 'dd-warn-msg');
     assert.dom('#dd-warn-msg').hasText('Careful');
     assert
       .dom('#dd-helper-text')
@@ -886,7 +1039,7 @@ module('Integration | Component | Dropdown', (hooks) => {
 
     state.value = 'helper';
     await settled();
-    assert.dom('#dd').hasAttribute('aria-describedby', 'dd-helper-text');
+    assert.dom('#dd button').hasAttribute('aria-describedby', 'dd-helper-text');
     assert.dom('#dd-helper-text').hasText('Pick one');
   });
 
@@ -1072,5 +1225,26 @@ module('Integration | Component | Dropdown', (hooks) => {
       find('.cds--list-box__menu-item__option')!.textContent,
       'Option 1',
     );
+  });
+  test('@translateWithId labels the menu icon', async function (assert) {
+    const translate = (id: string) => `t:${id}`;
+    await render(
+      <template>
+        <Dropdown
+          @titleText="Choose an option"
+          @label="Select an option"
+          @items={{items}}
+          @translateWithId={{translate}}
+        />
+      </template>,
+    );
+    assert
+      .dom('.cds--list-box__menu-icon svg')
+      .hasAttribute('aria-label', 't:open.menu');
+
+    await click('.cds--list-box__field');
+    assert
+      .dom('.cds--list-box__menu-icon svg')
+      .hasAttribute('aria-label', 't:close.menu');
   });
 });

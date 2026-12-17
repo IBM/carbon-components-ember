@@ -8,17 +8,13 @@
 import Component from '@glimmer/component';
 import { cached, tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
+import { service } from '@ember/service';
 import { rawTimeout, task } from 'ember-concurrency';
 import { modifier } from 'ember-modifier';
-import type Owner from '@ember/owner';
 import WarningFilled from './icons/warning-filled.ts';
 import WarningAltFilled from './icons/warning-alt-filled.ts';
 import AILabel from './ai-label.gts';
 import ListBox from './-private/list-box/list-box.gts';
-import type {
-  ListBoxSize,
-  ListBoxType,
-} from './-private/list-box/list-box.gts';
 import ListBoxCheckbox from './-private/list-box/list-box-checkbox.gts';
 import ListBoxMenu from './-private/list-box/list-box-menu.gts';
 import ListBoxMenuIcon from './-private/list-box/list-box-menu-icon.gts';
@@ -40,7 +36,16 @@ import {
   scrollToHighlighted,
 } from './-private/list-box/menu-modifiers.ts';
 import { afterRender } from '../utils/after-render.ts';
+import { appLocale, textDefaults } from '../utils/translator.ts';
 import { typeaheadIndex } from '../utils/roving-focus.ts';
+
+import type Owner from '@ember/owner';
+import type {
+  ListBoxMenuArgs,
+  ListBoxSize,
+  ListBoxType,
+} from './-private/list-box/list-box.gts';
+import type FeatureFlagsService from '../services/feature-flags.ts';
 import type {
   CompareItems,
   SortItemsOptions,
@@ -51,6 +56,8 @@ import type {
   FieldHelperArgs,
   FieldLabelArgs,
 } from './-private/field.gts';
+import type { ListBoxMenuIconTranslationId } from './-private/list-box/list-box-menu-icon.gts';
+import type { ListBoxSelectionTranslationId } from './-private/list-box/list-box-selection.gts';
 
 export type { CompareItems, SortItemsOptions };
 
@@ -59,9 +66,14 @@ export interface MultiSelectChange<T> {
   selectedItems: T[];
 }
 
+/** The messages of a MultiSelect, as Carbon React's. */
+export type MultiSelectTranslationId =
+  ListBoxMenuIconTranslationId | ListBoxSelectionTranslationId;
+
 export interface MultiSelectSignature<T> {
   Element: HTMLDivElement;
-  Args: FieldValidationArgs &
+  Args: ListBoxMenuArgs &
+    FieldValidationArgs &
     FieldHelperArgs &
     Pick<FieldLabelArgs, 'hideLabel'> & {
       /**
@@ -122,7 +134,10 @@ export interface MultiSelectSignature<T> {
        * `localeCompare` in `@locale`, with numbers compared by value.
        */
       compareItems?: CompareItems;
-      /** The locale the default `@compareItems` sorts in. Defaults to `en`. */
+      /**
+       * The locale the default `@compareItems` sorts in. Defaults to the
+       * app's (`carbon.i18n`), else `en`.
+       */
       locale?: string;
       /**
        * Read to assistive technology before the number selected. Defaults to
@@ -142,22 +157,24 @@ export interface MultiSelectSignature<T> {
       /** Show each item's text as its checkbox's tooltip. */
       useTitleInItem?: boolean;
       /**
-       * **Experimental:** position the menu with Floating UI, so it opens
-       * above the field when there's no room below, and hides when the field
-       * scrolls out of view.
-       */
-      autoAlign?: boolean;
-      /** The side of the field the menu opens on. Defaults to `bottom`. */
-      direction?: 'top' | 'bottom';
-      /**
        * The field's height. Without it, the field follows an enclosing
        * Layout's size.
        */
       size?: ListBoxSize;
       /** Specify if the control should be disabled, or not. */
       disabled?: boolean;
+      /**
+       * Returns the text for each message, or `undefined` for the app's
+       * translation (`carbon.i18n`), else Carbon's English.
+       */
+      translateWithId?: (id: MultiSelectTranslationId) => string | undefined;
       /** `inline` lays the field out next to its label. */
       type?: ListBoxType;
+      /**
+       * @internal Set by the Fluid wrappers, as Carbon React's `FormContext`:
+       * the fluid style, with a divider under the field.
+       */
+      isFluid?: boolean;
     };
   Blocks: {
     /** Renders each item's text in the menu. Defaults to `@itemToString`. */
@@ -193,6 +210,14 @@ export interface MultiSelectSignature<T> {
  * ```
  */
 export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
+  @service('carbon.feature-flags') declare featureFlags: FeatureFlagsService;
+  #appLocale = appLocale(this);
+  defaultText = textDefaults(this, 'multi-select', {
+    'clear-announcement': 'all items have been cleared',
+    'clear-selection-description': 'Total items selected: ',
+    'clear-selection-text': 'To clear selection, press Delete or Backspace',
+  });
+
   @tracked isOpen: boolean;
   @tracked highlightedIndex = -1;
   @tracked isFocused = false;
@@ -244,6 +269,10 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
     return `multiselect-helper-text-${this.guid}`;
   }
 
+  get fieldLabelId() {
+    return `multiselect-field-label-${this.guid}`;
+  }
+
   get invalidId() {
     return `${this.id}-error-msg`;
   }
@@ -267,6 +296,10 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
     return this.availableItems.some(isSelectAllItem);
   }
 
+  // v12 separates the select-all option from the rest.
+  dividesAfter = (item: T): boolean =>
+    isSelectAllItem(item) && this.featureFlags.enabled('enable-v12-release');
+
   // The items in the order the menu lists them, which the keyboard follows.
   @cached
   get sortedItems(): T[] {
@@ -281,7 +314,7 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
       selectedItems,
       itemToString: this.itemToString,
       compareItems: this.args.compareItems ?? defaultCompareItems,
-      locale: this.args.locale ?? 'en',
+      locale: this.args.locale ?? this.#appLocale() ?? 'en',
     });
   }
 
@@ -319,8 +352,10 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
   // What assistive technology reads with the label while items are chosen.
   get selectionSummary() {
     const {
-      clearSelectionDescription = 'Total items selected: ',
-      clearSelectionText = 'To clear selection, press Delete or Backspace',
+      clearSelectionDescription = this.defaultText(
+        'clear-selection-description',
+      ),
+      clearSelectionText = this.defaultText('clear-selection-text'),
     } = this.args;
     const texts = this.selectedItems
       .map((item) => this.itemToString(item))
@@ -329,7 +364,9 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
   }
 
   get clearAnnouncement() {
-    return this.args.clearAnnouncement ?? 'all items have been cleared';
+    return (
+      this.args.clearAnnouncement ?? this.defaultText('clear-announcement')
+    );
   }
 
   get direction() {
@@ -358,6 +395,11 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
       !this.args.disabled &&
       !this.args.readOnly,
     );
+  }
+
+  // Disabled wins over read-only, as in Carbon React.
+  get isReadOnly() {
+    return Boolean(this.args.readOnly && !this.args.disabled);
   }
 
   get showHelperText() {
@@ -396,6 +438,9 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
         );
       }
     }
+    if (this.args.isFluid && this.isInvalid) {
+      classes.push('cds--list-box__wrapper--fluid--invalid');
+    }
     return classes.join(' ');
   }
 
@@ -412,7 +457,7 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
       classes.push('cds--multi-select--selected');
     }
     if (this.args.direction === 'top') classes.push('cds--list-box--up');
-    if (this.args.readOnly) classes.push('cds--multi-select--readonly');
+    if (this.isReadOnly) classes.push('cds--multi-select--readonly');
     if (this.args.autoAlign) classes.push('cds--autoalign');
     if (this.hasSelectAll) classes.push('cds--multi-select--selectall');
     return classes.join(' ');
@@ -683,6 +728,7 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
         for={{this.toggleId}}
         class="cds--label
           {{if @disabled 'cds--label--disabled'}}
+          {{if this.isReadOnly 'cds--label--readonly'}}
           {{if @hideLabel 'cds--visually-hidden'}}"
       >
         {{~@titleText~}}
@@ -696,6 +742,7 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
         @size={{@size}}
         @type={{if this.isInline "inline" "default"}}
         @disabled={{@disabled}}
+        @isFluid={{@isFluid}}
         @isOpen={{this.isOpen}}
         @invalid={{this.isInvalid}}
         @invalidText={{@invalidText}}
@@ -721,6 +768,7 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
         >
           {{#if this.selectedItems.length}}
             <ListBoxSelection
+              @translateWithId={{@translateWithId}}
               @selectionCount={{this.selectionCount}}
               @clearSelection={{this.clearSelection}}
               @disabled={{@disabled}}
@@ -739,7 +787,7 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
             aria-activedescendant={{this.activeDescendant}}
             aria-labelledby={{this.labelId}}
             aria-describedby={{this.describedBy}}
-            aria-disabled={{if (or @disabled @readOnly) "true" "false"}}
+            aria-disabled={{if @readOnly "true"}}
             disabled={{@disabled}}
             {{on "click" this.handleClick}}
             {{on "keydown" this.handleKeydown}}
@@ -747,8 +795,14 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
             {{on "blur" this.handleBlur}}
             {{this.syncOpen @open}}
           >
-            <span class="cds--list-box__label">{{@label}}</span>
-            <ListBoxMenuIcon @isOpen={{this.isOpen}} />
+            <span
+              id={{this.fieldLabelId}}
+              class="cds--list-box__label"
+            >{{@label}}</span>
+            <ListBoxMenuIcon
+              @isOpen={{this.isOpen}}
+              @translateWithId={{@translateWithId}}
+            />
           </button>
           {{#if (has-block "decorator")}}
             <div class="cds--list-box__inner-wrapper--decorator">
@@ -763,7 +817,10 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
           {{! eslint-disable-next-line ember/template-no-pointer-down-event-binding -- keeps focus on the field, see keepFocus }}
           {{on "mousedown" this.keepFocus}}
           {{scrollToHighlighted this.highlightedIndex}}
-          {{(if this.floatsMenu positionMenu) placement=this.direction}}
+          {{(if this.floatsMenu positionMenu)
+            placement=this.direction
+            fitHeight=true
+          }}
         >
           {{~#if this.isOpen~}}
             {{#each this.sortedItems as |item index|}}
@@ -799,6 +856,9 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
                   {{~/if~}}
                 </ListBoxCheckbox>
               </ListBoxMenuItem>
+              {{#if (this.dividesAfter item)}}
+                <li class="cds--list-box__menu-divider" aria-hidden="true"></li>
+              {{/if}}
             {{/each}}
           {{~/if~}}
         </ListBoxMenu>

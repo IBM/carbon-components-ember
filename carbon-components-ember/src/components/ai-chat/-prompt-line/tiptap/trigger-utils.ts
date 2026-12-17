@@ -25,11 +25,25 @@ const lastDetailByEditor = new WeakMap<
   TriggerChangeEventDetail | null
 >();
 
+/**
+ * When `detail` is `null` (an `onExit` call), pass `exitingType` so a stale
+ * exit is dropped if another trigger already took over in the same
+ * synchronous turn, which would otherwise overwrite its `onStart`.
+ */
 export function dispatchTriggerChange(
   editor: Editor,
   detail: TriggerChangeEventDetail | null,
+  exitingType?: string,
 ): void {
   const previous = lastDetailByEditor.get(editor) ?? null;
+  if (
+    detail === null &&
+    exitingType !== undefined &&
+    previous !== null &&
+    previous.type !== exitingType
+  ) {
+    return;
+  }
   if (areDetailsEqual(previous, detail)) {
     return;
   }

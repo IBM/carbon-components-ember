@@ -11,23 +11,28 @@ module('Unit | Utility | fieldState', function () {
 
   test('works out the state as Carbon React does', function (assert) {
     const state = (args: Parameters<typeof fieldState>[1]) => {
-      const { disabled, invalid, warn } = fieldState('name', args);
-      return { disabled, invalid, warn };
+      const { disabled, readOnly, invalid, warn } = fieldState('name', args);
+      return { disabled, readOnly, invalid, warn };
     };
     assert.deepEqual(
       state({ invalid: true, warn: true }),
-      { disabled: false, invalid: true, warn: false },
+      { disabled: false, readOnly: false, invalid: true, warn: false },
       'invalid beats warn',
     );
     assert.deepEqual(
       state({ disabled: true, invalid: true, warn: true }),
-      { disabled: true, invalid: false, warn: false },
+      { disabled: true, readOnly: false, invalid: false, warn: false },
       'disabled clears both',
     );
     assert.deepEqual(
-      state({ readOnly: true, disabled: true, invalid: true }),
-      { disabled: false, invalid: false, warn: false },
-      'read-only beats disabled, and clears both too',
+      state({ readOnly: true, invalid: true, warn: true }),
+      { disabled: false, readOnly: true, invalid: false, warn: false },
+      'read-only clears both too',
+    );
+    assert.deepEqual(
+      state({ readOnly: true, disabled: true }),
+      { disabled: true, readOnly: false, invalid: false, warn: false },
+      'disabled beats read-only',
     );
   });
 });
