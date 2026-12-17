@@ -61,19 +61,21 @@ module('Integration | Component | PasswordInput', (hooks) => {
       .isDisabled();
   });
 
-  test('should call onChange with the input event when typed into, as Carbon React does', async function (assert) {
-    let received: (Event & { target: HTMLInputElement }) | undefined;
-    const handleChange = (event: Event & { target: HTMLInputElement }) =>
-      (received = event);
+  test('an input handler hears the input event when typed into', async function (assert) {
+    let received: Event | undefined;
+    const handleInput = (event: Event) => (received = event);
 
     await render(
-      <template><PasswordInput @onChange={{handleChange}} /></template>,
+      <template><PasswordInput {{on "input" handleInput}} /></template>,
     );
 
     await fillIn('input.cds--text-input', 'new value');
 
     assert.strictEqual(received?.type, 'input');
-    assert.strictEqual(received?.target.value, 'new value');
+    assert.strictEqual(
+      (received?.target as HTMLInputElement).value,
+      'new value',
+    );
   });
 
   test('should show the invalid state and message', async function (assert) {

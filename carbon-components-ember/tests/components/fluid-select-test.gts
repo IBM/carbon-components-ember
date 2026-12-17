@@ -88,11 +88,15 @@ module('Integration | Component | FluidSelect', (hooks) => {
 
   test('reports changes', async function (assert) {
     const values: string[] = [];
-    const onChange = (event: Event & { target: HTMLSelectElement }) =>
-      void values.push(event.target.value);
+    const onChange = (event: Event) =>
+      void values.push((event.target as HTMLSelectElement).value);
     await render(
       <template>
-        <FluidSelect @labelText="Choose" @onChange={{onChange}} as |SelectItem|>
+        <FluidSelect
+          @labelText="Choose"
+          {{on "change" onChange}}
+          as |SelectItem|
+        >
           <SelectItem @value="a" @text="A" />
           <SelectItem @value="b" @text="B" />
         </FluidSelect>

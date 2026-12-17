@@ -15,6 +15,8 @@ type Args = SearchSignature['Args'] & {
   placeholder?: string;
   /** Story-only: the `<input>`'s `type` attribute. */
   type?: string;
+  /** Story-only: called on each `input`, through `{{on "input"}}`. */
+  onInput: (event: Event) => void;
 };
 
 // Carbon React parity gaps (Components/Search):
@@ -35,8 +37,8 @@ const SearchOnLayer = <template>
     type={{@args.type}}
     @expandable={{@args.expandable}}
     @disabled={{@args.disabled}}
-    @onChange={{@args.onChange}}
     @onClear={{@args.onClear}}
+    {{on "input" @args.onInput}}
   />
 </template> satisfies TOC<{
   Args: { args: Args; layer: string };
@@ -61,7 +63,7 @@ const meta = preview.type<{ args: Args }>().meta({
     docs: {
       description: {
         component:
-          "Search allows users to enter a term to be used to find specific content, filtering out results that don't match.\n\n`@onChange` is called with the `input` event on every change, as in Carbon React, so the term is `event.target.value`; debounce it yourself for an expensive search. Clearing the field with its close button or Escape calls it once more with the empty value, then calls `@onClear`. Pass `@defaultValue` for an uncontrolled field, or `@value` to set it.",
+          'Search allows users to enter a term to be used to find specific content, filtering out results that don\'t match.\n\nAttributes go to the `<input>`, so `{{on "input"}}` hears every change with the `input` event, and the term is `event.target.value`; debounce it yourself for an expensive search. Clearing the field with its close button or Escape fires one more `input` event with the empty value, then calls `@onClear`. Pass `@defaultValue` for an uncontrolled field, or `@value` to set it.',
       },
     },
   },
@@ -74,7 +76,7 @@ const meta = preview.type<{ args: Args }>().meta({
     placeholder: 'Placeholder text',
     size: 'md',
     type: 'search',
-    onChange: fn(),
+    onInput: fn(),
     onClear: fn(),
   },
   render: (args: Args) => <template>
@@ -91,10 +93,10 @@ const meta = preview.type<{ args: Args }>().meta({
       @light={{args.light}}
       @disabled={{args.disabled}}
       @closeButtonLabelText={{args.closeButtonLabelText}}
-      @onChange={{args.onChange}}
       @onClear={{args.onClear}}
       placeholder={{args.placeholder}}
       type={{args.type}}
+      {{on "input" args.onInput}}
     />
   </template>,
   decorators: [
@@ -114,8 +116,8 @@ Default.test(
     const input = canvas.getByRole('searchbox', { name: 'Site search' });
     await userEvent.type(input, 'carbon');
     // One call per keystroke, as in Carbon React.
-    await expect(args.onChange).toHaveBeenCalledTimes(6);
-    await expect(args.onChange).toHaveBeenLastCalledWith(
+    await expect(args.onInput).toHaveBeenCalledTimes(6);
+    await expect(args.onInput).toHaveBeenLastCalledWith(
       expect.objectContaining({ target: input }),
     );
 
@@ -123,7 +125,7 @@ Default.test(
       canvas.getByRole('button', { name: 'Clear search input' }),
     );
     await expect(input).toHaveValue('');
-    await expect(args.onChange).toHaveBeenCalledTimes(7);
+    await expect(args.onInput).toHaveBeenCalledTimes(7);
     await expect(args.onClear).toHaveBeenCalledOnce();
     await expect(input).toHaveFocus();
   },

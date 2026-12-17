@@ -75,16 +75,6 @@ export interface TimePickerSignature {
        * wraps the `<input>` and select option(s)
        */
       pickerClassName?: string;
-      /**
-       * Called with the `input` event on each change, as Carbon React's
-       * `onChange`; the value is `event.target.value`.
-       */
-      onChange?: (event: Event & { target: HTMLInputElement }) => void;
-      /**
-       * Optionally provide an `onBlur` handler that is called whenever the
-       * `<input>` loses focus
-       */
-      onBlur?: (event: FocusEvent) => void;
     };
   Element: HTMLInputElement;
   Blocks: {
@@ -134,15 +124,7 @@ export default class TimePicker extends Component<TimePickerSignature> {
   }
 
   handleChange = (event: Event) => {
-    if (this.args.disabled || this.args.readOnly) return;
-    const value = (event.target as HTMLInputElement).value;
-    this.internalValue = value;
-    this.args.onChange?.(event as Event & { target: HTMLInputElement });
-  };
-
-  handleBlur = (event: FocusEvent) => {
-    if (this.args.disabled) return;
-    this.args.onBlur?.(event);
+    this.internalValue = (event.target as HTMLInputElement).value;
   };
 
   <template>
@@ -184,7 +166,6 @@ export default class TimePicker extends Component<TimePickerSignature> {
             aria-invalid={{if this.isInvalid "true"}}
             data-invalid={{if this.isInvalid "true"}}
             {{on "input" this.handleChange}}
-            {{on "blur" this.handleBlur}}
           />
           {{#if this.isInvalid}}
             <div class="cds--time-picker__error__icon">

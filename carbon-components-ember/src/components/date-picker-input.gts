@@ -54,12 +54,6 @@ export interface DatePickerInputSignature {
        */
       disabled?: boolean;
       /**
-       * Called whenever the raw `<input>` fires a `change` event. `DatePicker`
-       * drives the actual value through flatpickr directly on the DOM node;
-       * this is for consumers that want the raw text as the user types it.
-       */
-      onChange?: (event: Event) => void;
-      /**
        * @internal Set by FluidDatePickerInput, as Carbon React's
        * `FormContext`: the fluid style, with a divider above the invalid or
        * warning text when the `enable-v12-release` flag is on.
@@ -150,10 +144,6 @@ export default class DatePickerInput extends Component<DatePickerInputSignature>
     return !!(this.isInvalid || this.isWarn || this.args.helperText);
   }
 
-  handleChange = (event: Event) => {
-    this.args.onChange?.(event);
-  };
-
   <template>
     <div
       class="cds--date-picker-container
@@ -195,7 +185,6 @@ export default class DatePickerInput extends Component<DatePickerInputSignature>
             aria-invalid={{if this.isInvalid "true"}}
             data-invalid={{if this.isInvalid "true"}}
             aria-describedby={{if this.hasDescription this.descriptionId}}
-            {{on "change" this.handleChange}}
           />
           {{#if (has-block "decorator")}}
             <div class="cds--date-picker-input-inner-wrapper--decorator">

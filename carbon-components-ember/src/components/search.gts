@@ -16,12 +16,6 @@ export interface SearchSignature {
      * other attributes go on the `<input>`.
      */
     className?: string;
-    /**
-     * Called with the `input` event on each change, as Carbon React's
-     * `onChange`, and once more when the field is cleared; the value is
-     * `event.target.value`.
-     */
-    onChange?: (event: Event & { target: HTMLInputElement }) => void;
     /** Called once the field is cleared, with its close button or Escape. */
     onClear?: () => void;
     labelText?: string;
@@ -122,10 +116,9 @@ export default class Search extends Component<SearchSignature> {
 
   handleInput = (event: Event) => {
     this.typed = (event.target as HTMLInputElement).value;
-    this.args.onChange?.(event as Event & { target: HTMLInputElement });
   };
 
-  // As in Carbon React: the empty value goes through `@onChange`, then
+  // As in Carbon React: the empty value goes through an `input` event, then
   // `@onClear` is called, and focus stays in the field.
   clear = () => {
     const input = this.#input;

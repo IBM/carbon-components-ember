@@ -74,12 +74,6 @@ export interface TextAreaSignature {
         args?: CounterTranslationArgs,
       ) => string;
       /**
-       * Called with the `input` event on each change, as Carbon React's
-       * `onChange`; the value is `event.target.value`.
-       */
-      onChange?: (event: Event & { target: HTMLTextAreaElement }) => void;
-      onKeyDown?: (event: KeyboardEvent) => void;
-      /**
        * @internal Set by FluidTextArea, as Carbon React's `FormContext`: the
        * fluid style, with the invalid or warning text inside the field.
        */
@@ -204,13 +198,7 @@ export default class TextArea extends Component<TextAreaSignature> {
   }
 
   updateValue = (event: Event) => {
-    const value = (event.target as HTMLTextAreaElement).value;
-    this.internalValue = value;
-    this.args.onChange?.(event as Event & { target: HTMLTextAreaElement });
-  };
-
-  handleKeyDown = (event: KeyboardEvent) => {
-    this.args.onKeyDown?.(event);
+    this.internalValue = (event.target as HTMLTextAreaElement).value;
   };
 
   <template>
@@ -282,7 +270,6 @@ export default class TextArea extends Component<TextAreaSignature> {
           aria-readonly={{if this.isReadOnly "true"}}
           data-invalid={{if this.isInvalid "true"}}
           {{on "input" this.updateValue}}
-          {{on "keydown" this.handleKeyDown}}
         >{{this.value}}</textarea>
         {{#if (has-block "decorator")}}
           <div class="cds--text-area__inner-wrapper--decorator">

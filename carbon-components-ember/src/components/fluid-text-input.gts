@@ -35,11 +35,6 @@ export interface FluidTextInputSignature {
       isPassword?: boolean;
       showPasswordLabel?: string;
       hidePasswordLabel?: string;
-      /**
-       * Called with the `input` event on each change, as Carbon React's
-       * `onChange`; the value is `event.target.value`.
-       */
-      onChange?: (event: Event & { target: HTMLInputElement }) => void;
       onTogglePasswordVisibility?: (event: MouseEvent) => void;
       /** Returns the text for each message: what the counter announces. */
       translateWithId?: TextInputSignature['Args']['translateWithId'];
@@ -76,7 +71,6 @@ const FluidTextInput: TOC<FluidTextInputSignature> = <template>
         warnText=@warnText
         showPasswordLabel=@showPasswordLabel
         hidePasswordLabel=@hidePasswordLabel
-        onChange=@onChange
         onTogglePasswordVisibility=@onTogglePasswordVisibility
       )
       as |Input|
@@ -109,7 +103,6 @@ const FluidTextInput: TOC<FluidTextInputSignature> = <template>
         enableCounter=@enableCounter
         maxCount=@maxCount
         translateWithId=@translateWithId
-        onChange=@onChange
       )
       as |Input|
     }}

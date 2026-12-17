@@ -12,6 +12,8 @@ import type { TextInputSignature } from './text-input.gts';
 type Args = TextInputSignature['Args'] & {
   /** Story-only: the `<input>`'s `placeholder` attribute. */
   placeholder?: string;
+  /** Story-only: called on each `input`, through `{{on "input"}}`. */
+  onInput: (event: Event) => void;
 };
 
 // Carbon React parity gaps (Components/TextInput):
@@ -27,7 +29,7 @@ const meta = preview.type<{ args: Args }>().meta({
     docs: {
       description: {
         component:
-          'TextInput allows the user to enter a single line of text.\n\nPass `@defaultValue` for an uncontrolled field, or `@value` with `@onChange` to control it; `@onChange` receives the `input` event, as in Carbon React, so the value is `event.target.value`.',
+          'TextInput allows the user to enter a single line of text.\n\nPass `@defaultValue` for an uncontrolled field, or `@value` and update it from `{{on "input"}}` to control it. Attributes go to the `<input>`, so the handler gets the `input` event and the value is `event.target.value`.',
       },
     },
   },
@@ -37,7 +39,7 @@ const meta = preview.type<{ args: Args }>().meta({
   args: {
     labelText: 'Label',
     placeholder: 'Placeholder text',
-    onChange: fn(),
+    onInput: fn(),
   },
   render: (args: Args) => <template>
     <TextInput
@@ -59,8 +61,8 @@ const meta = preview.type<{ args: Args }>().meta({
       @maxCount={{args.maxCount}}
       @light={{args.light}}
       @translateWithId={{args.translateWithId}}
-      @onChange={{args.onChange}}
       placeholder={{args.placeholder}}
+      {{on "input" args.onInput}}
     />
   </template>,
 });
@@ -68,12 +70,12 @@ const meta = preview.type<{ args: Args }>().meta({
 export const Default = meta.story();
 
 Default.test(
-  'reports typed text through onChange',
+  'reports typed text through the input event',
   async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole('textbox', { name: 'Label' });
     await userEvent.type(input, 'Hello');
     await expect(input).toHaveValue('Hello');
-    await expect(args.onChange).toHaveBeenLastCalledWith(
+    await expect(args.onInput).toHaveBeenLastCalledWith(
       expect.objectContaining({ target: input }),
     );
   },
@@ -108,15 +110,15 @@ export const Controlled = meta.story({
     docs: {
       description: {
         story:
-          'With `@value`, the field shows exactly that value; the story keeps it in tracked state and updates it from `@onChange`.',
+          'With `@value`, the field shows exactly that value; the story keeps it in tracked state and updates it from `{{on "input"}}`.',
       },
     },
   },
   render: (args: Args) => {
     const state = trackedObject({ value: args.value });
-    const onChange = (event: Event & { target: HTMLInputElement }) => {
-      state.value = event.target.value;
-      args.onChange?.(event);
+    const onInput = (event: Event) => {
+      state.value = (event.target as HTMLInputElement).value;
+      args.onInput(event);
     };
 
     return <template>
@@ -124,7 +126,7 @@ export const Controlled = meta.story({
         @labelText={{args.labelText}}
         placeholder={{args.placeholder}}
         @value={{state.value}}
-        @onChange={{onChange}}
+        {{on "input" onInput}}
       />
       <p>value: {{state.value}}</p>
     </template>;
@@ -203,7 +205,7 @@ export const WithAILabel = meta.story({
       @warn={{args.warn}}
       @warnText={{args.warnText}}
       @light={{args.light}}
-      @onChange={{args.onChange}}
+      {{on "input" args.onInput}}
     >
       <:decorator as |AILabel|>
         <AILabel @align="bottom-end" as |label|>

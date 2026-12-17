@@ -60,8 +60,8 @@ export default class ChatHistoryToolbar extends Component<ChatHistoryToolbarSign
     return this.args.searchAttributes?.placeholder ?? 'Search';
   }
 
-  search = (event: Event & { target: HTMLInputElement }) => {
-    this.args.onSearch?.(event.target.value);
+  search = (event: Event) => {
+    this.args.onSearch?.((event.target as HTMLInputElement).value);
   };
 
   handleNewChat = () => this.args.onNewChat?.();
@@ -79,9 +79,9 @@ export default class ChatHistoryToolbar extends Component<ChatHistoryToolbarSign
             @searchAttributes.closeButtonLabelText
             "Clear search"
           }}
-          @onChange={{this.search}}
           @onClear={{@onSearchClear}}
           placeholder={{this.searchPlaceholder}}
+          {{on "input" this.search}}
         />
       {{/unless}}
       {{yield to="actionsEnd"}}

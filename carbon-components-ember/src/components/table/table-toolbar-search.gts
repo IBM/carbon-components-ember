@@ -151,9 +151,10 @@ export default class TableToolbarSearch extends Component<TableToolbarSearchSign
     this.args.onExpand?.(event, newValue);
   };
 
-  handleChange = (event: Event & { target: HTMLInputElement }) => {
-    this.value = event.target.value;
-    this.args.onChange?.(event, event.target.value);
+  handleInput = (event: Event) => {
+    const { value } = event.target as HTMLInputElement;
+    this.value = value;
+    this.args.onChange?.(event as Event & { target: HTMLInputElement }, value);
   };
 
   handleFocus = (event: FocusEvent) => {
@@ -176,12 +177,12 @@ export default class TableToolbarSearch extends Component<TableToolbarSearchSign
       @id={{if @id @id this.uniqueId}}
       @isExpanded={{this.expanded}}
       @labelText={{this.labelText}}
-      @onChange={{this.handleChange}}
       @onClear={{@onClear}}
       @size={{this.size}}
       @value={{@value}}
       placeholder={{this.placeholder}}
       tabindex="0"
+      {{on "input" this.handleInput}}
       {{on "focus" this.handleFocus}}
       {{on "blur" this.handleBlur}}
       ...attributes

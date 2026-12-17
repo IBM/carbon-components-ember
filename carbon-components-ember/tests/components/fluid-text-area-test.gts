@@ -86,11 +86,11 @@ module('Integration | Component | FluidTextArea', (hooks) => {
 
   test('reports changes', async function (assert) {
     const values: string[] = [];
-    const onChange = (event: Event & { target: HTMLTextAreaElement }) =>
-      void values.push(event.target.value);
+    const onInput = (event: Event) =>
+      void values.push((event.target as HTMLTextAreaElement).value);
     await render(
       <template>
-        <FluidTextArea @labelText="Notes" @onChange={{onChange}} />
+        <FluidTextArea @labelText="Notes" {{on "input" onInput}} />
       </template>,
     );
 

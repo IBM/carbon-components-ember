@@ -19,7 +19,6 @@ export interface FluidSelectSignature {
     | 'invalid'
     | 'invalidText'
     | 'labelText'
-    | 'onChange'
     | 'readOnly'
     | 'warn'
     | 'warnText'
@@ -47,7 +46,6 @@ const FluidSelect: TOC<FluidSelectSignature> = <template>
       invalid=@invalid
       invalidText=@invalidText
       labelText=@labelText
-      onChange=@onChange
       readOnly=@readOnly
       warn=@warn
       warnText=@warnText

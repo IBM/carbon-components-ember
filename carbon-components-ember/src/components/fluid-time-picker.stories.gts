@@ -14,6 +14,8 @@ import '#storybook/styles/fluid-time-picker.css';
 type Args = FluidTimePickerSignature['Args'] & {
   /** Story-only: the `<input>`'s `placeholder` attribute. */
   placeholder?: string;
+  /** Story-only: called on each `input`, through `{{on "input"}}`. */
+  onInput: (event: Event) => void;
 };
 
 const meta = preview.type<{ args: Args }>().meta({
@@ -24,7 +26,7 @@ const meta = preview.type<{ args: Args }>().meta({
     docs: {
       description: {
         component:
-          "FluidTimePicker is a time field in the fluid style, with the `FluidTimePickerSelect`s it yields beside it, such as for AM and PM or the time zone. Its invalid or warning text shows once, under them all, and its `@disabled` and `@readOnly` reach its selects. With one select, the fields share the width equally.\n\n`@onChange` is the field's, called with the `input` event; each select takes its own.",
+          'FluidTimePicker is a time field in the fluid style, with the `FluidTimePickerSelect`s it yields beside it, such as for AM and PM or the time zone. Its invalid or warning text shows once, under them all, and its `@disabled` and `@readOnly` reach its selects. With one select, the fields share the width equally.\n\nAttributes go to the `<input>` of the field, so `{{on "input"}}` hears its `input` events; each select takes its own `{{on "change"}}`.',
       },
     },
   },
@@ -40,7 +42,7 @@ const meta = preview.type<{ args: Args }>().meta({
     warn: false,
     warnText:
       'Warning message that is really long can wrap to more lines but should not be excessively long.',
-    onChange: fn(),
+    onInput: fn(),
   },
 });
 
@@ -80,7 +82,7 @@ export const Default = meta.story({
           @readOnly={{args.readOnly}}
           @warn={{args.warn}}
           @warnText={{args.warnText}}
-          @onChange={{args.onChange}}
+          {{on "input" args.onInput}}
           as |FluidTimePickerSelect|
         >
           <FluidTimePickerSelect
@@ -118,7 +120,7 @@ export const Default = meta.story({
           @readOnly={{args.readOnly}}
           @warn={{args.warn}}
           @warnText={{args.warnText}}
-          @onChange={{args.onChange}}
+          {{on "input" args.onInput}}
           as |FluidTimePickerSelect|
         >
           <FluidTimePickerSelect
@@ -149,6 +151,6 @@ Default.test(
       canvas.getAllByRole('textbox', { name: 'Time' })[0]!,
       '10:30',
     );
-    await expect(args.onChange).toHaveBeenCalledTimes(5);
+    await expect(args.onInput).toHaveBeenCalledTimes(5);
   },
 );

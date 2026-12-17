@@ -12,12 +12,15 @@ import type { FluidSelectSignature } from './fluid-select.gts';
 
 import '#storybook/styles/fluid-select.css';
 
-type Args = FluidSelectSignature['Args'];
+type Args = FluidSelectSignature['Args'] & {
+  /** Story-only: called on each `change`, through `{{on "change"}}`. */
+  onChange: (event: Event) => void;
+};
 
 // Carbon React parity gaps (Components/Fluid Components/FluidSelect):
 // Its `defaultWidth` control is the container's width here, fixed at 400px.
 
-const meta = preview.meta({
+const meta = preview.type<{ args: Args }>().meta({
   title: 'Components/Fluid Components/FluidSelect',
   component: FluidSelect,
   subcomponents: { FluidSelectSkeleton },
@@ -25,7 +28,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          'FluidSelect is a Select in the fluid style, for fluid forms: it fills its container, and its label and any invalid or warning text sit inside the field.\n\nIt yields `SelectItem` for the options. `@onChange` is called with the `change` event, so the value is `event.target.value`. The `decorator` block takes an AI label.',
+          'FluidSelect is a Select in the fluid style, for fluid forms: it fills its container, and its label and any invalid or warning text sit inside the field.\n\nIt yields `SelectItem` for the options. Attributes go to the `<select>`, so `{{on "change"}}` hears each change, and the value is `event.target.value`. The `decorator` block takes an AI label.',
       },
     },
   },
@@ -74,7 +77,7 @@ export const Default = meta.story({
       @readOnly={{args.readOnly}}
       @warn={{args.warn}}
       @warnText={{args.warnText}}
-      @onChange={{args.onChange}}
+      {{on "change" args.onChange}}
       as |SelectItem|
     >
       <SelectItem @value="" @text="" />
@@ -108,7 +111,7 @@ export const withAILabel = meta.story({
       @readOnly={{args.readOnly}}
       @warn={{args.warn}}
       @warnText={{args.warnText}}
-      @onChange={{args.onChange}}
+      {{on "change" args.onChange}}
     >
       <:default as |SelectItem|>
         <SelectItem @value="" @text="" />

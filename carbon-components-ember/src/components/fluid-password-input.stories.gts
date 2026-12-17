@@ -10,6 +10,8 @@ import '#storybook/styles/fluid-password-input.css';
 type Args = FluidPasswordInputSignature['Args'] & {
   /** Story-only: the `<input>`'s `placeholder` attribute. */
   placeholder?: string;
+  /** Story-only: called on each `input`, through `{{on "input"}}`. */
+  onInput: (event: Event) => void;
 };
 
 const meta = preview.type<{ args: Args }>().meta({
@@ -19,7 +21,7 @@ const meta = preview.type<{ args: Args }>().meta({
     docs: {
       description: {
         component:
-          'FluidPasswordInput is a PasswordInput in the fluid style, for fluid forms: it fills its container, puts its label inside the field, and masks the value behind a show/hide toggle. `FluidTextInput` renders it with `@isPassword`.\n\nPass `@defaultValue` for an uncontrolled field, or `@value` to set it. `@onChange` is called with the `input` event.',
+          'FluidPasswordInput is a PasswordInput in the fluid style, for fluid forms: it fills its container, puts its label inside the field, and masks the value behind a show/hide toggle. `FluidTextInput` renders it with `@isPassword`.\n\nPass `@defaultValue` for an uncontrolled field, or `@value` to set it. `{{on "input"}}` hears each change with the `input` event.',
       },
     },
   },
@@ -39,7 +41,7 @@ const meta = preview.type<{ args: Args }>().meta({
     warn: false,
     warnText:
       'Warning message that is really long can wrap to more lines but should not be excessively long.',
-    onChange: fn(),
+    onInput: fn(),
     onTogglePasswordVisibility: fn(),
   },
   decorators: [
@@ -64,9 +66,9 @@ const meta = preview.type<{ args: Args }>().meta({
       @warnText={{args.warnText}}
       @hidePasswordLabel={{args.hidePasswordLabel}}
       @showPasswordLabel={{args.showPasswordLabel}}
-      @onChange={{args.onChange}}
       @onTogglePasswordVisibility={{args.onTogglePasswordVisibility}}
       placeholder={{args.placeholder}}
+      {{on "input" args.onInput}}
     />
   </template>,
 });

@@ -15,6 +15,8 @@ import '#storybook/styles/fluid-text-input.css';
 type Args = FluidTextInputSignature['Args'] & {
   /** Story-only: the `<input>`'s `placeholder` attribute. */
   placeholder?: string;
+  /** Story-only: called on each `input`, through `{{on "input"}}`. */
+  onInput: (event: Event) => void;
 };
 
 // Carbon React parity gaps (Components/Fluid Components/FluidTextInput):
@@ -29,7 +31,7 @@ const meta = preview.type<{ args: Args }>().meta({
     docs: {
       description: {
         component:
-          'FluidTextInput is a text input variant with fluid styling - a full-width bottom divider and inline validation message, intended for use in fluid forms.\n\nPass `@defaultValue` for an uncontrolled field, or `@value` with `@onChange` to control it. `@isPassword` masks the value and adds a visibility toggle. The `labelText` block replaces `@labelText` when the label needs markup.',
+          'FluidTextInput is a text input variant with fluid styling - a full-width bottom divider and inline validation message, intended for use in fluid forms.\n\nPass `@defaultValue` for an uncontrolled field, or `@value` and update it from `{{on "input"}}` to control it. `@isPassword` masks the value and adds a visibility toggle. The `labelText` block replaces `@labelText` when the label needs markup.',
       },
     },
   },
@@ -41,7 +43,7 @@ const meta = preview.type<{ args: Args }>().meta({
       'Error message that is really long can wrap to more lines but should not be excessively long.',
     warnText:
       'Warning message that is really long can wrap to more lines but should not be excessively long.',
-    onChange: fn(),
+    onInput: fn(),
   },
   decorators: [
     (Story, context) => <template>
@@ -69,9 +71,9 @@ const meta = preview.type<{ args: Args }>().meta({
       @hidePasswordLabel={{args.hidePasswordLabel}}
       @showPasswordLabel={{args.showPasswordLabel}}
       @translateWithId={{args.translateWithId}}
-      @onChange={{args.onChange}}
       @onTogglePasswordVisibility={{args.onTogglePasswordVisibility}}
       placeholder={{args.placeholder}}
+      {{on "input" args.onInput}}
     />
   </template>,
 });
@@ -79,12 +81,12 @@ const meta = preview.type<{ args: Args }>().meta({
 export const Default = meta.story();
 
 Default.test(
-  'reports typed text through onChange',
+  'reports typed text through the input event',
   async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole('textbox', { name: 'Label' });
     await userEvent.type(input, 'Hello');
     await expect(input).toHaveValue('Hello');
-    await expect(args.onChange).toHaveBeenLastCalledWith(
+    await expect(args.onInput).toHaveBeenLastCalledWith(
       expect.objectContaining({ target: input }),
     );
   },
@@ -94,7 +96,7 @@ export const DefaultWithToggletip = meta.story({
   render: (args: Args) => <template>
     <FluidTextInput
       placeholder={{args.placeholder}}
-      @onChange={{args.onChange}}
+      {{on "input" args.onInput}}
     >
       <:labelText>
         <ToggletipLabel>Label</ToggletipLabel>
@@ -132,22 +134,22 @@ export const Controlled = meta.story({
     docs: {
       description: {
         story:
-          'With `@value`, the field shows exactly that value; the story keeps it in tracked state and updates it from `@onChange`.',
+          'With `@value`, the field shows exactly that value; the story keeps it in tracked state and updates it from `{{on "input"}}`.',
       },
     },
   },
   render: (args: Args) => {
     const state = trackedObject({ value: args.value });
-    const onChange = (event: Event & { target: HTMLInputElement }) => {
-      state.value = event.target.value;
-      args.onChange?.(event);
+    const onInput = (event: Event) => {
+      state.value = (event.target as HTMLInputElement).value;
+      args.onInput(event);
     };
 
     return <template>
       <FluidTextInput
         @labelText={{args.labelText}}
         @value={{state.value}}
-        @onChange={{onChange}}
+        {{on "input" onInput}}
       />
       <p>value: {{state.value}}</p>
     </template>;
