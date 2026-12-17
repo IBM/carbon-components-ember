@@ -10,6 +10,7 @@ import { tracked } from '@glimmer/tracking';
 import Button from '../button.gts';
 import Text from '../text.gts';
 import TableActionList from './table-action-list.gts';
+import { translator } from '../../utils/translator.ts';
 
 export type TableBatchActionsTranslationId =
   | 'carbon.table.batch.cancel'
@@ -35,11 +36,14 @@ export interface TableBatchActionsSignature {
     totalCount?: number;
     /** The number of selected items. */
     totalSelected: number;
-    /** Returns the text for each message. */
+    /**
+     * Returns the text for each message, or `undefined` for the app's
+     * translation (`carbon.i18n`), else Carbon's English.
+     */
     translateWithId?: (
       id: TableBatchActionsTranslationId,
       args?: TableBatchActionsTranslationArgs,
-    ) => string;
+    ) => string | undefined;
   };
   Blocks: {
     /** The actions: `TableBatchAction`s. */
@@ -84,12 +88,19 @@ export default class TableBatchActions extends Component<TableBatchActionsSignat
     return this.args.shouldShowBatchActions ? '0' : '-1';
   }
 
+  #t = translator<
+    TableBatchActionsTranslationId,
+    TableBatchActionsTranslationArgs
+  >(
+    this,
+    'table-batch-actions',
+    () => this.args.translateWithId,
+    defaultTranslateWithId,
+  );
+
   private t(id: TableBatchActionsTranslationId) {
-    const { totalSelected, totalCount } = this.args;
-    return (this.args.translateWithId ?? defaultTranslateWithId)(id, {
-      totalSelected,
-      totalCount,
-    });
+    const { totalSelected, totalCount = 0 } = this.args;
+    return this.#t(id, { totalSelected, totalCount });
   }
 
   get summary() {

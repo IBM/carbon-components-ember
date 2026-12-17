@@ -708,6 +708,61 @@ module('Integration | Component | DatePicker', (hooks) => {
     assert.dom('input.cds--date-picker__input').hasValue('01/20/2024');
   });
 
+  test('single: an @value before minDate shows once a new minDate allows it', async function (assert) {
+    const jan5 = new Date(2024, 0, 5);
+    const minDate = tracked(new Date(2024, 0, 10));
+
+    await render(
+      <template>
+        <DatePicker
+          @datePickerType="single"
+          @value={{jan5}}
+          @minDate={{minDate.value}}
+          as |Input|
+        >
+          <Input @labelText="Date" />
+        </DatePicker>
+      </template>,
+    );
+    minDate.value = new Date(2024, 0, 1);
+    await settled();
+
+    assert.dom('input.cds--date-picker__input').hasValue('01/05/2024');
+  });
+
+  test('range: a rebuild keeps its two dates', async function (assert) {
+    const value = [new Date(2024, 0, 10), new Date(2024, 0, 12)];
+    const minDate = tracked(new Date(2024, 0, 1));
+
+    await render(
+      <template>
+        <DatePicker
+          @datePickerType="range"
+          @value={{value}}
+          @minDate={{minDate.value}}
+          as |Input|
+        >
+          <Input @labelText="Start" />
+          <Input @labelText="End" />
+        </DatePicker>
+      </template>,
+    );
+    minDate.value = new Date(2024, 0, 2);
+    await settled();
+
+    const [start] = findAll('input.cds--date-picker__input');
+    const calendar = (
+      start as unknown as { _flatpickr: { selectedDates: Date[] } }
+    )._flatpickr;
+    assert.deepEqual(calendar.selectedDates, value);
+    assert.deepEqual(
+      findAll('input.cds--date-picker__input').map(
+        (input) => (input as HTMLInputElement).value,
+      ),
+      ['01/10/2024', '01/12/2024'],
+    );
+  });
+
   test('@allowInput={{false}} does not make the input read-only, as in Carbon React', async function (assert) {
     await render(
       <template>

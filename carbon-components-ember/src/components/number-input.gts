@@ -6,7 +6,6 @@
  */
 
 import Component from '@glimmer/component';
-import type Owner from '@ember/owner';
 import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
 import { concat } from '@ember/helper';
@@ -16,6 +15,9 @@ import WarningFilled from './icons/warning-filled.ts';
 import WarningAltFilled from './icons/warning-alt-filled.ts';
 import AILabel from './ai-label.gts';
 import { FieldMessage, fieldState } from './-private/field.gts';
+import { translator } from '../utils/translator.ts';
+
+import type Owner from '@ember/owner';
 import type { WithBoundArgs } from '@glint/template';
 import type {
   FieldValidationArgs,
@@ -54,12 +56,15 @@ export interface NumberInputSignature {
       size?: 'xs' | 'sm' | 'md' | 'lg';
       light?: boolean;
       /**
-       * The steppers' label, used only when `@translateWithId` returns none
-       * for theirs, as in Carbon React.
+       * The steppers' label, used only when their translation is empty, as in
+       * Carbon React.
        */
       iconDescription?: string;
-      /** Returns the text for each message: the steppers' labels. */
-      translateWithId?: (id: NumberInputTranslationId) => string;
+      /**
+       * Returns the text for each message: the steppers' labels, or `undefined`
+       * for the app's translation (`carbon.i18n`), else Carbon's English.
+       */
+      translateWithId?: (id: NumberInputTranslationId) => string | undefined;
       /**
        * Called on each change, as Carbon React's `onChange`: with the `input`
        * event when typing, or the stepper's `click` event, and the new value
@@ -158,9 +163,12 @@ export default class NumberInput extends Component<NumberInputSignature> {
     return this.field.warn;
   }
 
-  t(id: NumberInputTranslationId) {
-    return (this.args.translateWithId ?? ((i) => defaultTranslations[i]))(id);
-  }
+  t = translator(
+    this,
+    'number-input',
+    () => this.args.translateWithId,
+    defaultTranslations,
+  );
 
   get incrementLabel() {
     return this.t('increment.number') || this.args.iconDescription;

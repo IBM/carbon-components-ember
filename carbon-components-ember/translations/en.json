@@ -1,0 +1,154 @@
+{
+  "carbon.combo-button.additional-actions": {
+    "defaultMessage": "Additional actions",
+    "description": "ComboButton's button that opens its menu."
+  },
+  "carbon.list-box-menu-icon.close.menu": {
+    "defaultMessage": "Close menu",
+    "description": "Dropdown's and MultiSelect's icon while the menu is open."
+  },
+  "carbon.list-box-menu-icon.open.menu": {
+    "defaultMessage": "Open menu",
+    "description": "Dropdown's and MultiSelect's icon while the menu is closed."
+  },
+  "carbon.list-box-selection.clear.all": {
+    "defaultMessage": "Clear selected items",
+    "description": "The button that clears a list box's selection of several items."
+  },
+  "carbon.list-box-selection.clear.selection": {
+    "defaultMessage": "Clear selected item",
+    "description": "The button that clears a list box's selection or text."
+  },
+  "carbon.list-box-trigger.close.menu": {
+    "defaultMessage": "Close",
+    "description": "ComboBox's and FilterableMultiSelect's button that closes the menu."
+  },
+  "carbon.list-box-trigger.open.menu": {
+    "defaultMessage": "Open",
+    "description": "ComboBox's and FilterableMultiSelect's button that opens the menu."
+  },
+  "carbon.number-input.decrement.number": {
+    "defaultMessage": "Decrement number",
+    "description": "NumberInput's decrement button."
+  },
+  "carbon.number-input.increment.number": {
+    "defaultMessage": "Increment number",
+    "description": "NumberInput's increment button."
+  },
+  "carbon.pagination-nav.active": {
+    "defaultMessage": "Active",
+    "description": "Marks the current page's button in PaginationNav."
+  },
+  "carbon.pagination-nav.item": {
+    "defaultMessage": "Page",
+    "description": "Before a page's number, in PaginationNav's page buttons and status."
+  },
+  "carbon.pagination-nav.next": {
+    "defaultMessage": "Next",
+    "description": "PaginationNav's next button."
+  },
+  "carbon.pagination-nav.of": {
+    "defaultMessage": "of",
+    "description": "Between the current page and the number of pages, in PaginationNav's status."
+  },
+  "carbon.pagination-nav.previous": {
+    "defaultMessage": "Previous",
+    "description": "PaginationNav's previous button."
+  },
+  "carbon.slider.auto-correct-announcement": {
+    "defaultMessage": "The inputted value \"{correctedValue}\" was corrected to the nearest allowed digit.",
+    "description": "Announced when a Slider corrects a typed value. correctedValue: the value it set."
+  },
+  "carbon.table.all.collapse": {
+    "defaultMessage": "Collapse all rows",
+    "description": "DataTable's button that collapses every row."
+  },
+  "carbon.table.all.expand": {
+    "defaultMessage": "Expand all rows",
+    "description": "DataTable's button that expands every row."
+  },
+  "carbon.table.all.select": {
+    "defaultMessage": "Select all rows",
+    "description": "DataTable's checkbox that selects every row."
+  },
+  "carbon.table.all.unselect": {
+    "defaultMessage": "Unselect all rows",
+    "description": "DataTable's checkbox that unselects every row."
+  },
+  "carbon.table.batch.cancel": {
+    "defaultMessage": "Cancel",
+    "description": "The batch actions' button that clears the selection."
+  },
+  "carbon.table.batch.item.selected": {
+    "defaultMessage": "{totalSelected} item selected",
+    "description": "The batch actions' summary for one row. totalSelected: 1; totalCount: the rows."
+  },
+  "carbon.table.batch.items.selected": {
+    "defaultMessage": "{totalSelected} items selected",
+    "description": "The batch actions' summary for none or several rows. totalSelected: how many; totalCount: the rows."
+  },
+  "carbon.table.batch.selectAll": {
+    "defaultMessage": "Select all ({totalCount})",
+    "description": "The batch actions' button that selects every row. totalCount: the rows; totalSelected: how many are selected."
+  },
+  "carbon.table.header.icon.description": {
+    "defaultMessage": "{isSortHeader, select, true {{sortDirection, select, NONE {Click to sort rows by {header} header in ascending order} ASC {Click to sort rows by {header} header in descending order} other {Click to unsort rows by {header} header}}} other {Click to sort rows by {header} header in ascending order}}",
+    "description": "Describes what a sortable header's button does. header: its label; isSortHeader: whether the table is sorted by it; sortDirection: NONE, ASC or DESC."
+  },
+  "carbon.table.row.collapse": {
+    "defaultMessage": "Collapse current row",
+    "description": "DataTable's button that collapses a row."
+  },
+  "carbon.table.row.expand": {
+    "defaultMessage": "Expand current row",
+    "description": "DataTable's button that expands a row."
+  },
+  "carbon.table.row.select": {
+    "defaultMessage": "Select row",
+    "description": "DataTable's checkbox or radio that selects a row."
+  },
+  "carbon.table.row.unselect": {
+    "defaultMessage": "Unselect row",
+    "description": "DataTable's checkbox that unselects a row."
+  },
+  "carbon.table.toolbar.search.label": {
+    "defaultMessage": "Filter table",
+    "description": "The table toolbar search's label."
+  },
+  "carbon.table.toolbar.search.placeholder": {
+    "defaultMessage": "Filter table",
+    "description": "The table toolbar search's placeholder."
+  },
+  "carbon.text-area.counter.characters.limit": {
+    "defaultMessage": "Character limit {maxCount}",
+    "description": "Describes a TextArea's character counter. maxCount: the limit."
+  },
+  "carbon.text-area.counter.characters.max-reached": {
+    "defaultMessage": "Maximum characters reached.",
+    "description": "Announced when a TextArea reaches its character limit."
+  },
+  "carbon.text-area.counter.characters.remaining": {
+    "defaultMessage": "{count, plural, one {# character} other {# characters}} left.",
+    "description": "Announced as a TextArea nears its character limit. count: characters left (1 to 10); maxCount: the limit."
+  },
+  "carbon.text-area.counter.words.limit": {
+    "defaultMessage": "Word limit {maxCount}",
+    "description": "Describes a TextArea's word counter. maxCount: the limit."
+  },
+  "carbon.text-area.counter.words.max-reached": {
+    "defaultMessage": "Maximum words reached.",
+    "description": "Announced when a TextArea reaches its word limit."
+  },
+  "carbon.text-area.counter.words.remaining": {
+    "defaultMessage": "{count, plural, one {# word} other {# words}} left.",
+    "description": "Announced as a TextArea nears its word limit. count: words left (1 to 10); maxCount: the limit."
+  },
+  "carbon.text-input.counter.characters.max-reached": {
+    "defaultMessage": "Maximum characters reached.",
+    "description": "Announced when a TextInput reaches its character limit."
+  },
+  "carbon.text-input.counter.characters.remaining": {
+    "defaultMessage": "{count, plural, one {# character} other {# characters}} left.",
+    "description": "Announced as a TextInput nears its character limit. count: characters left (1 to 10); maxCount: the limit."
+  }
+}

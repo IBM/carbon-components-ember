@@ -6,6 +6,7 @@
  */
 
 import Component from '@glimmer/component';
+import { cached } from '@glimmer/tracking';
 import { modifier } from 'ember-modifier';
 import { animationFrame, task } from 'ember-concurrency';
 import flatpickr from 'flatpickr';
@@ -14,6 +15,7 @@ import chevronLeft16 from '@carbon/icons/es/chevron--left/16';
 import chevronRight16 from '@carbon/icons/es/chevron--right/16';
 import DatePickerInput from './date-picker-input.gts';
 import closeOnOutsideClick from '../modifiers/close-on-outside-click.ts';
+import { appLocale } from '../utils/translator.ts';
 import {
   bindEvents,
   fixEventsPlugin,
@@ -41,7 +43,7 @@ export type DatePickerType = 'simple' | 'single' | 'range';
 export type DatePickerValue = DateOption | DateOption[];
 /**
  * A flatpickr locale's code, or a locale object, which extends the one its
- * `locale` names (English by default).
+ * `locale` names (the app's, else English, by default).
  */
 export type DatePickerLocale =
   LocaleKey | (Partial<CustomLocale> & { locale?: LocaleKey });
@@ -77,7 +79,8 @@ export interface DatePickerSignature {
     value?: DatePickerValue;
     /**
      * The calendar's language: its month and weekday names, and whether
-     * the month comes before the year. Defaults to `'en'`.
+     * the month comes before the year. Defaults to the app's locale
+     * (`carbon.i18n`) where flatpickr has it, else `'en'`.
      */
     locale?: DatePickerLocale;
     /**
@@ -172,6 +175,36 @@ const english: CustomLocale = {
 };
 const localeFor = (key: LocaleKey) =>
   key === 'en' || key === 'default' ? english : l10n[key];
+
+// flatpickr's codes for languages and regions it names otherwise.
+const FLATPICKR_CODES: Record<string, LocaleKey> = {
+  el: 'gr',
+  kk: 'kz',
+  nb: 'no',
+  vi: 'vn',
+  'de-AT': 'at',
+  'uz-Latn': 'uz_latn',
+  'zh-Hans': 'zh',
+  'zh-Hant': 'zh_tw',
+  'zh-HK': 'zh_tw',
+  'zh-MO': 'zh_tw',
+  'zh-TW': 'zh_tw',
+};
+
+/** flatpickr's locale for a valid BCP 47 tag, if it has one. */
+function flatpickrLocale(tag: string | undefined) {
+  if (!tag) return undefined;
+  const { language, script, region } = new Intl.Locale(tag);
+  for (const code of [
+    script && `${language}-${script}`,
+    region && `${language}-${region}`,
+    language,
+  ]) {
+    const key = code && (FLATPICKR_CODES[code] ?? code);
+    if (key && Object.hasOwn(l10n, key)) return key as LocaleKey;
+  }
+  return undefined;
+}
 
 // As Carbon React: a locale object extends the locale it names.
 function localeData(locale: DatePickerLocale) {
@@ -339,7 +372,11 @@ function addCarbonCalendarClasses(
  * </template>
  * ```
  */
+const UNSYNCED = Symbol('unsynced');
+
 export default class DatePicker extends Component<DatePickerSignature> {
+  #appLocale = appLocale(this);
+
   // Plain instance state, not `@tracked` - both live only inside the two
   // modifiers below and are never read from the template.
   calendar: FlatpickrInstance | null = null;
@@ -353,6 +390,10 @@ export default class DatePicker extends Component<DatePickerSignature> {
   // `@value`) most recently set. `attachFlatpickr` deliberately never
   // tracks `@value` itself - see the `syncValue` doc comment.
   currentValue: DatePickerSignature['Args']['value'];
+  // What we last wrote into each `simple` input: a rebuild (such as for a new
+  // locale) reformats it, but never what the user typed since.
+  #written = new WeakMap<HTMLInputElement, string>();
+  #syncedValue: unknown = UNSYNCED;
 
   constructor(owner: Owner, args: DatePickerSignature['Args']) {
     super(owner, args);
@@ -392,8 +433,15 @@ export default class DatePicker extends Component<DatePickerSignature> {
     return !!this.args.isFluid;
   }
 
-  get locale() {
-    return this.args.locale ?? 'en';
+  // The app's locale, unless `@locale` names one.
+  @cached
+  get locale(): DatePickerLocale {
+    const { locale } = this.args;
+    const app = flatpickrLocale(this.#appLocale());
+    if (typeof locale === 'object') {
+      return locale.locale || !app ? locale : { ...locale, locale: app };
+    }
+    return locale ?? app ?? 'en';
   }
 
   get readOnly() {
@@ -496,8 +544,12 @@ export default class DatePicker extends Component<DatePickerSignature> {
         const raw = Array.isArray(this.currentValue)
           ? this.currentValue[0]
           : this.currentValue;
-        if (start && raw !== undefined && raw !== null) {
-          start.value = formatSimpleValue(raw, dateFormat, locale);
+        const written = start && this.#written.get(start);
+        if (start && (written === undefined || written === start.value)) {
+          if (raw !== undefined && raw !== null) {
+            start.value = formatSimpleValue(raw, dateFormat, locale);
+          }
+          this.#written.set(start, start.value);
         }
         return;
       }
@@ -597,6 +649,14 @@ export default class DatePicker extends Component<DatePickerSignature> {
       return () => {
         void this.closeAfterFrame.cancelAll();
         unbindEvents();
+        // The rebuild gets parsed dates, as a string `@value` may not parse in
+        // a new locale, unless there are none, as for an `@value` the old
+        // `@minDate` ruled out.
+        if (instance.selectedDates.length) {
+          this.currentValue = [...instance.selectedDates];
+        }
+        // The range plugin would add the end input's date to them.
+        if (end) end.value = '';
         instance.destroy();
         this.calendar = null;
       };
@@ -615,6 +675,10 @@ export default class DatePicker extends Component<DatePickerSignature> {
     Element: HTMLDivElement;
     Args: { Positional: [DatePickerSignature['Args']['value']] };
   }>((element, [value]) => {
+    // It reads the locale and format too, so it runs again when they change:
+    // write only a new `@value`, not over the user's.
+    if (value === this.#syncedValue) return;
+    this.#syncedValue = value;
     this.currentValue = value;
     if (this.calendar) {
       this.calendar.setDate(value ?? [], false);
@@ -646,6 +710,7 @@ export default class DatePicker extends Component<DatePickerSignature> {
     );
     if (start) {
       start.value = formatSimpleValue(raw, this.dateFormat, this.locale);
+      this.#written.set(start, start.value);
     }
   });
 

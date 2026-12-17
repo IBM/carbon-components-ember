@@ -98,8 +98,11 @@ export interface DropdownSignature<T> {
        * visually hide it.
        */
       type?: ListBoxType;
-      /** Returns the text for each message. */
-      translateWithId?: (id: DropdownTranslationId) => string;
+      /**
+       * Returns the text for each message, or `undefined` for the app's
+       * translation (`carbon.i18n`), else Carbon's English.
+       */
+      translateWithId?: (id: DropdownTranslationId) => string | undefined;
       /**
        * @internal Set by the Fluid wrappers, as Carbon React's `FormContext`:
        * the fluid style, with a divider under the field.

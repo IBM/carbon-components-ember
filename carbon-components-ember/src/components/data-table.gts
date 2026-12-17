@@ -26,6 +26,7 @@ import Table from './table/table.gts';
 import TableBody from './table/table-body.gts';
 import TableHead from './table/table-head.gts';
 import TableRow from './table/table-row.gts';
+import { appLocale, translator } from '../utils/translator.ts';
 
 import type { WithBoundArgs } from '@glint/template';
 import type {
@@ -154,7 +155,7 @@ export interface DataTableSignature<
     filterRows?: FilterRowsFn;
     /** Lets users sort by every header, unless a header says otherwise. */
     isSortable?: boolean;
-    /** The locale cells sort in. Defaults to `en`. */
+    /** The locale cells sort in. Defaults to the app's (`carbon.i18n`), else `en`. */
     locale?: string;
     /** Whether an overflow menu in a row shows only on hover. Defaults to `false`. */
     overflowMenuOnHover?: boolean;
@@ -166,8 +167,11 @@ export interface DataTableSignature<
     sortRow?: SortRowFn;
     /** Makes the header stay put while the rows scroll. */
     stickyHeader?: boolean;
-    /** Returns the text for each message. */
-    translateWithId?: (messageId: DataTableTranslationId) => string;
+    /**
+     * Returns the text for each message, or `undefined` for the app's
+     * translation (`carbon.i18n`), else Carbon's English.
+     */
+    translateWithId?: (messageId: DataTableTranslationId) => string | undefined;
     /** Sets the table's width to `auto` rather than 100%. */
     useStaticWidth?: boolean;
     /** Stripes the rows. */
@@ -199,7 +203,12 @@ const display = (value: unknown) =>
 export default class DataTable<
   R extends DataTableInputRow = DataTableInputRow,
 > extends Component<DataTableSignature<R>> {
-  state = new DataTableState(() => this.args);
+  #appLocale = appLocale(this);
+
+  state = new DataTableState(
+    () => this.args,
+    () => this.args.locale ?? this.#appLocale(),
+  );
 
   // The state keeps any values; these are the rows' own.
   get rows() {
@@ -235,8 +244,12 @@ export default class DataTable<
     return size === 'xs' || size === 'sm' ? size : undefined;
   }
 
-  t = (messageId: DataTableTranslationId) =>
-    (this.args.translateWithId ?? ((id) => defaultTranslations[id]))(messageId);
+  t = translator(
+    this,
+    'data-table',
+    () => this.args.translateWithId,
+    defaultTranslations,
+  );
 
   headerId = (key: string) => `${this.prefix}__header-${key}`;
 

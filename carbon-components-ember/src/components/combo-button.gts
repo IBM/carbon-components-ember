@@ -17,6 +17,7 @@ import Menu from './menu.gts';
 import ChevronDown from './icons/chevron-down.ts';
 import captureElement from '../modifiers/capture-element.ts';
 import { clippingBoundary, float } from '../utils/floating.ts';
+import { translator } from '../utils/translator.ts';
 
 import type { Middleware } from '@floating-ui/dom';
 import type { IconButtonSignature } from './icon-button.gts';
@@ -46,9 +47,10 @@ export interface ComboButtonSignature {
     tooltipAlignment?: IconButtonSignature['Args']['align'];
     /**
      * The menu trigger's label, which also names the menu. Gets Carbon
-     * React's message id; defaults to `Additional actions`.
+     * React's message id; `undefined` falls back to the app's translation
+     * (`carbon.i18n`), else `Additional actions`.
      */
-    translateWithId?: (id: ComboButtonTranslationId) => string;
+    translateWithId?: (id: ComboButtonTranslationId) => string | undefined;
   };
   Blocks: {
     /** The additional actions, as Menu yields them. */
@@ -76,9 +78,15 @@ export default class ComboButton extends Component<ComboButtonSignature> {
     return this.args.menuAlignment ?? 'bottom';
   }
 
+  t = translator(
+    this,
+    'combo-button',
+    () => this.args.translateWithId,
+    defaultTranslations,
+  );
+
   get triggerLabel() {
-    const id = 'carbon.combo-button.additional-actions';
-    return (this.args.translateWithId ?? ((i) => defaultTranslations[i]))(id);
+    return this.t('carbon.combo-button.additional-actions');
   }
 
   captureContainer = (element: HTMLElement) => {

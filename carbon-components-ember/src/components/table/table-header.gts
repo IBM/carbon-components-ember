@@ -13,6 +13,8 @@ import ArrowsVertical from '../icons/arrows-vertical.ts';
 import captureElement from '../../modifiers/capture-element.ts';
 import { afterRender } from '../../utils/after-render.ts';
 import AILabel from '../ai-label.gts';
+import { translator } from '../../utils/translator.ts';
+
 import type { WithBoundArgs } from '@glint/template';
 
 /** The directions a table can be sorted in, as Carbon React's `sortStates`. */
@@ -57,12 +59,14 @@ export interface TableHeaderSignature {
     sortDirection?: SortState;
     /**
      * Translates the sort button's description. It gets
-     * `carbon.table.header.icon.description` and what that description names.
+     * `carbon.table.header.icon.description` and what that description names,
+     * and `undefined` falls back to the app's translation (`carbon.i18n`),
+     * else Carbon's English.
      */
     translateWithId?: (
       messageId: string,
       args: TableHeaderTranslateArgs,
-    ) => string;
+    ) => string | undefined;
   };
   Blocks: {
     /**
@@ -140,9 +144,15 @@ export default class TableHeader extends Component<TableHeaderSignature> {
     return !isSortHeader || !sortDirection ? 'none' : ARIA_SORT[sortDirection];
   }
 
+  t = translator<string, TableHeaderTranslateArgs>(
+    this,
+    'table-header',
+    () => this.args.translateWithId,
+    defaultTranslateWithId,
+  );
+
   get sortDescription() {
-    const translate = this.args.translateWithId ?? defaultTranslateWithId;
-    return translate('carbon.table.header.icon.description', {
+    return this.t('carbon.table.header.icon.description', {
       header: this.label,
       sortDirection: this.args.sortDirection,
       isSortHeader: this.args.isSortHeader,

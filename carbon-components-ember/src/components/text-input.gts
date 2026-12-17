@@ -10,6 +10,8 @@ import { FieldMessage, fieldState } from './-private/field.gts';
 import CounterAlert, {
   counterAnnouncement,
 } from './-private/counter-alert.gts';
+import { translator } from '../utils/translator.ts';
+
 import type { WithBoundArgs } from '@glint/template';
 import type {
   FieldValidationArgs,
@@ -50,11 +52,15 @@ export interface TextInputSignature {
       /** The most characters, announced as the value nears it. */
       maxCount?: number;
       light?: boolean;
-      /** Returns the text for each message: what the counter announces. */
+      /**
+       * Returns the text for each message: what the counter announces, or
+       * `undefined` for the app's translation (`carbon.i18n`), else Carbon's
+       * English.
+       */
       translateWithId?: (
         id: TextInputTranslationId,
         args?: CounterTranslationArgs,
-      ) => string;
+      ) => string | undefined;
       /**
        * @internal Set by FluidTextInput, as Carbon React's `FormContext`: the
        * fluid style, with the invalid or warning text inside the field.
@@ -140,9 +146,16 @@ export default class TextInput extends Component<TextInputSignature> {
         remaining: 'carbon.text-input.counter.characters.remaining',
         maxReached: 'carbon.text-input.counter.characters.max-reached',
       },
-      this.args.translateWithId ?? defaultTranslateWithId,
+      this.t,
     );
   }
+
+  t = translator<TextInputTranslationId, CounterTranslationArgs>(
+    this,
+    'text-input',
+    () => this.args.translateWithId,
+    defaultTranslateWithId,
+  );
 
   updateValue = (event: Event) => {
     this.internalValue = (event.target as HTMLInputElement).value;

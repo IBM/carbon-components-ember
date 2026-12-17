@@ -209,6 +209,32 @@ export default class ApplicationRoute extends Route {
 
 The service also has `disable()` and `merge()`, and starts from `@carbon/feature-flags`' global scope, so flags set there before it's first used apply too. Some flags change Carbon's styles too, and `@carbon/styles/css/styles.css` has them compiled in at their defaults: for those, build Carbon's styles from its Sass with the same flags (with the prebuilt stylesheet, `enable-v12-release` leaves ProgressBar's bar empty and the select-all divider of MultiSelect and FilterableMultiSelect unstyled), as [`@carbon/feature-flags`' README](https://github.com/carbon-design-system/carbon/tree/main/packages/feature-flags#readme) shows.
 
+## Translations
+
+The components' text is Carbon's English until you translate it. As in Carbon React, a component's `@translateWithId` and text arguments change it for that component. The `carbon.i18n` service changes it for the whole app: configure it in the application route with your app's locale and a function that translates Carbon's messages, such as ember-intl's:
+
+```ts
+import Route from '@ember/routing/route';
+import { service } from '@ember/service';
+import type I18nService from 'carbon-components-ember/services/i18n';
+import type { IntlService } from 'ember-intl';
+
+export default class ApplicationRoute extends Route {
+  @service('carbon.i18n') declare carbonI18n: I18nService;
+  @service declare intl: IntlService;
+
+  beforeModel() {
+    this.carbonI18n.configure({
+      locale: () => this.intl.primaryLocale,
+      translate: (id, values) =>
+        this.intl.exists(id) ? this.intl.t(id, values) : undefined,
+    });
+  }
+}
+```
+
+`translate` gets each message's id, such as `carbon.number-input.increment.number`, its values, such as a counter's `count`, and its English text. Returning `undefined` keeps the English, and returning the English pseudo-localized shows what isn't translatable yet. `carbon-components-ember/translations/en.json` lists every message with its English as an ICU message and a description, in formatjs's extracted format, to translate from. The components call both functions as they render, so they follow a change of locale. DatePicker's calendar and the order MultiSelect, FilterableMultiSelect and DataTable sort in follow the locale too, unless their `@locale` sets one.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). [AGENTS.md](AGENTS.md) holds the conventions the codebase follows, for people and AI agents alike.

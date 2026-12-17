@@ -9,6 +9,7 @@ import { FieldMessage, fieldState } from './-private/field.gts';
 import CounterAlert, {
   counterAnnouncement,
 } from './-private/counter-alert.gts';
+import { translator } from '../utils/translator.ts';
 import './text-area.scss';
 
 import type { WithBoundArgs } from '@glint/template';
@@ -68,11 +69,15 @@ export interface TextAreaSignature {
       maxCount?: number;
       counterMode?: 'character' | 'word';
       light?: boolean;
-      /** Returns the text for each message: what the counter says and announces. */
+      /**
+       * Returns the text for each message: what the counter says and announces,
+       * or `undefined` for the app's translation (`carbon.i18n`), else Carbon's
+       * English.
+       */
       translateWithId?: (
         id: TextAreaTranslationId,
         args?: CounterTranslationArgs,
-      ) => string;
+      ) => string | undefined;
       /**
        * @internal Set by FluidTextArea, as Carbon React's `FormContext`: the
        * fluid style, with the invalid or warning text inside the field.
@@ -161,9 +166,12 @@ export default class TextArea extends Component<TextAreaSignature> {
     return this.showCounter ? `${this.id}-counter-desc` : undefined;
   }
 
-  t(id: TextAreaTranslationId, args: CounterTranslationArgs) {
-    return (this.args.translateWithId ?? defaultTranslateWithId)(id, args);
-  }
+  t = translator<TextAreaTranslationId, CounterTranslationArgs>(
+    this,
+    'text-area',
+    () => this.args.translateWithId,
+    defaultTranslateWithId,
+  );
 
   get counterDescription() {
     const maxCount = this.args.maxCount ?? 0;
