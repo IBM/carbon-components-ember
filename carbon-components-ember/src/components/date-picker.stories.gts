@@ -13,8 +13,8 @@ import type { DatePickerInputSignature } from './date-picker-input.gts';
 import '#storybook/styles/date-picker.css';
 
 // Carbon React parity gaps (Components/DatePicker):
-// - No `locale`, `inline`, `disable`/`enable` date lists or
-//   `parseDate`/`invalidText` per-picker args.
+// - No `inline`, `disable`/`enable` date lists or `parseDate`/`invalidText`
+//   per-picker args.
 
 type InputArgs = DatePickerInputSignature['Args'];
 
@@ -76,6 +76,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
     <DatePicker
       @datePickerType={{args.datePickerType}}
       @dateFormat={{args.dateFormat}}
+      @locale={{args.locale}}
       @value={{args.value}}
       @minDate={{args.minDate}}
       @maxDate={{args.maxDate}}

@@ -21,6 +21,7 @@ export interface FluidDatePickerSignature {
     | 'closeOnSelect'
     | 'dateFormat'
     | 'datePickerType'
+    | 'locale'
     | 'maxDate'
     | 'minDate'
     | 'nextMonthAriaLabel'
@@ -74,6 +75,7 @@ const FluidDatePicker: TOC<FluidDatePickerSignature> = <template>
     @closeOnSelect={{@closeOnSelect}}
     @dateFormat={{@dateFormat}}
     @datePickerType={{@datePickerType}}
+    @locale={{@locale}}
     @maxDate={{@maxDate}}
     @minDate={{@minDate}}
     @nextMonthAriaLabel={{@nextMonthAriaLabel}}

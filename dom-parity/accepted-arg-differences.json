@@ -144,6 +144,7 @@
       "closeOnSelect": "Carbon React's FluidDatePicker passes the rest of its props to DatePicker without typing them; its stories and docs use these.",
       "dateFormat": "Carbon React's FluidDatePicker passes the rest of its props to DatePicker without typing them; its stories and docs use these.",
       "datePickerType": "Carbon React's FluidDatePicker passes the rest of its props to DatePicker without typing them; its stories and docs use these.",
+      "locale": "Carbon React's FluidDatePicker passes the rest of its props to DatePicker without typing them; its stories and docs use these.",
       "maxDate": "Carbon React's FluidDatePicker passes the rest of its props to DatePicker without typing them; its stories and docs use these.",
       "minDate": "Carbon React's FluidDatePicker passes the rest of its props to DatePicker without typing them; its stories and docs use these.",
       "nextMonthAriaLabel": "Carbon React's FluidDatePicker passes the rest of its props to DatePicker without typing them; its stories and docs use these.",

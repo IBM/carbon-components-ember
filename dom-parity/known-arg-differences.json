@@ -58,7 +58,6 @@
   "DatePicker": {
     "missing": [
       "invalid",
-      "locale",
       "warn"
     ]
   },
