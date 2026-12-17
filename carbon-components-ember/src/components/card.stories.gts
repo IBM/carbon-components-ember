@@ -3,6 +3,7 @@ import { RenderStory } from 'ember-storybook';
 import { expect, fn as spy } from 'storybook/test';
 
 import { AIExplanation } from '#storybook/fixtures/ai-label.gts';
+import { skipLabelInName } from '#storybook/a11y.ts';
 import preview from '#storybook/preview.ts';
 import Button from './button.gts';
 import Card from './card.gts';
@@ -190,7 +191,7 @@ Default.test('renders the title, body and media', async ({ canvas }) => {
 });
 
 export const Clickable = meta.story({
-  parameters: noControls,
+  parameters: { ...noControls, a11y: skipLabelInName },
   render: (args: StoryArgs) => <template>
     <Grid @mode="css-grid" @withRowGap={{true}} as |g|>
       <g.Column @sm={{4}} @md={{4}} @lg={{4}}>

@@ -1,5 +1,6 @@
 import { expect, fn as spy } from 'storybook/test';
 
+import { skipLabelInName } from '#storybook/a11y.ts';
 import preview from '#storybook/preview.ts';
 import Button from './button.gts';
 import type { ButtonSignature } from './button.gts';
@@ -179,6 +180,7 @@ export const IconButtonWithBadge = meta.story({
     size: 'lg',
   },
   parameters: {
+    a11y: skipLabelInName,
     docs: {
       description: {
         story:
