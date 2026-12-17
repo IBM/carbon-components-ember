@@ -7,10 +7,7 @@
 
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import type { WithBoundArgs } from '@glint/template';
-import type { IconComponent } from './icon.gts';
 import RouterLink from './-private/router-link.gts';
-import type { RouteArgs } from './-private/router-link.gts';
 import ArrowRight from './icons/arrow-right.ts';
 import ErrorIcon from './icons/error.ts';
 import CardAction from './card/card-action.gts';
@@ -24,6 +21,10 @@ import CardMedia from './card/card-media.gts';
 import CardTitle from './card/card-title.gts';
 import CardTitleMedia from './card/card-title-media.gts';
 
+import type { WithBoundArgs } from '@glint/template';
+import type { IconComponent } from './icon.gts';
+import type { RouteArgs } from './-private/router-link.gts';
+
 export interface CardSignature {
   Element: HTMLDivElement | HTMLAnchorElement;
   Args: RouteArgs & {
@@ -33,7 +34,11 @@ export interface CardSignature {
      * Name the card with `aria-label` or `aria-labelledby`.
      */
     clickable?: boolean;
-    /** Disables the card. Disable the controls inside it too. */
+    /**
+     * Disables the card and tells assistive technology it is. Disable the
+     * controls inside it too. A disabled card that isn't clickable or a link
+     * is a group: name it with `aria-label` or `aria-labelledby`.
+     */
     disabled?: boolean;
     /**
      * The title's type style: `productive` (the default) for
@@ -117,11 +122,14 @@ export default class Card extends Component<CardSignature> {
       .join(' ');
   }
 
-  // A disabled link card stays a link, without its URL, as Link does.
+  // A disabled link card stays a link, without its URL, as Link does. As
+  // Carbon React's, a disabled static card is a group, so assistive
+  // technology reads it as disabled. A caller's role wins only there.
   get role() {
     if (this.args.href || this.args.route || this.args.externalRoute)
       return 'link';
-    return this.args.clickable ? 'button' : undefined;
+    if (this.args.clickable) return 'button';
+    return this.args.disabled ? 'group' : undefined;
   }
 
   get tabIndex(): '0' | '-1' | undefined {
@@ -183,7 +191,7 @@ export default class Card extends Component<CardSignature> {
             <this.footerIcon />
           </div>
         </RouterLink>
-      {{~else~}}
+      {{~else if this.isClickable~}}
         <div
           class={{this.classes}}
           ...attributes
@@ -195,11 +203,18 @@ export default class Card extends Component<CardSignature> {
           {{on "keydown" this.clickOnKey}}
         >
           {{yield parts}}
-          {{#if this.isClickable}}
-            <div class="cds--card__clickable-footer" aria-hidden="true">
-              <this.footerIcon />
-            </div>
-          {{/if}}
+          <div class="cds--card__clickable-footer" aria-hidden="true">
+            <this.footerIcon />
+          </div>
+        </div>
+      {{~else~}}
+        <div
+          class={{this.classes}}
+          role={{this.role}}
+          ...attributes
+          aria-disabled={{this.ariaDisabled}}
+        >
+          {{yield parts}}
         </div>
       {{~/if}}
     {{/let}}

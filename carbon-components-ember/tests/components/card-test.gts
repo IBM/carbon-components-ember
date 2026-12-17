@@ -73,8 +73,8 @@ module('Integration | Component | Card', function (hooks) {
     assert.dom('.cds--card__title > .cds--card__title-media').hasText('Logo');
     assert.dom('.cds--card__title-text > .cds--card__label').hasText('Label');
     assert
-      .dom('.cds--card__title-text > .cds--card__title-text-row')
-      .hasText('Title');
+      .dom('.cds--card__title-text > h2.cds--card__title-text-row')
+      .hasText('Title', 'the title is a heading, an h2 by default');
     assert
       .dom('.cds--card__title-text > .cds--card__description')
       .hasText('Description');
@@ -126,6 +126,9 @@ module('Integration | Component | Card', function (hooks) {
             <card.Body @isFlush={{true}}>Body</card.Body>
           </card.Content>
         </Card>
+        <Card @horizontal={{true}} id="default-width" as |card|>
+          <card.Media>Media</card.Media>
+        </Card>
       </template>,
     );
 
@@ -138,6 +141,13 @@ module('Integration | Component | Card', function (hooks) {
     assert.strictEqual(
       (media as HTMLElement).style.getPropertyValue('--cds--card--media-width'),
       '40%',
+    );
+    assert.strictEqual(
+      (
+        find('#default-width .cds--card__media') as HTMLElement
+      ).style.getPropertyValue('--cds--card--media-width'),
+      '',
+      "without @mediaWidth, Carbon's CSS or a class sets it",
     );
     assert
       .dom('.cds--card > .cds--card__content > .cds--card__body')
@@ -215,6 +225,63 @@ module('Integration | Component | Card', function (hooks) {
     );
   });
 
+  test("a clickable card's role wins over a caller's as its args change", async function (assert) {
+    const state = trackedObject({
+      clickable: true,
+      disabled: false,
+      role: 'article',
+    });
+    await render(
+      <template>
+        <Card
+          @clickable={{state.clickable}}
+          @disabled={{state.disabled}}
+          aria-label="Report"
+          id="plain"
+        />
+        <Card
+          @clickable={{state.clickable}}
+          @disabled={{state.disabled}}
+          role={{state.role}}
+          aria-label="Report"
+          id="own-role"
+        />
+      </template>,
+    );
+
+    assert.dom('#plain').hasAttribute('role', 'button');
+    assert.dom('#own-role').hasAttribute('role', 'button');
+
+    state.role = 'region';
+    await settled();
+    assert
+      .dom('#own-role')
+      .hasAttribute('role', 'button', "a caller's new role doesn't win");
+
+    state.clickable = false;
+    await settled();
+    assert.dom('#plain').doesNotHaveAttribute('role');
+    assert
+      .dom('#own-role')
+      .hasAttribute('role', 'region', "a static card takes the caller's")
+      .doesNotHaveAttribute('tabindex');
+
+    state.disabled = true;
+    await settled();
+    assert.dom('#plain').hasAttribute('role', 'group');
+    assert.dom('#own-role').hasAttribute('role', 'region');
+
+    state.clickable = true;
+    await settled();
+    assert.dom('#plain').hasAttribute('role', 'button');
+    assert.dom('#own-role').hasAttribute('role', 'button');
+
+    state.clickable = false;
+    await settled();
+    assert.dom('#plain').hasAttribute('role', 'group');
+    assert.dom('#own-role').hasAttribute('role', 'region');
+  });
+
   test('a disabled card is not clickable', async function (assert) {
     let clicks = 0;
     const onClick = () => clicks++;
@@ -227,6 +294,14 @@ module('Integration | Component | Card', function (hooks) {
           {{on "click" onClick}}
         />
         <Card @disabled={{true}} id="plain" />
+        <Card @disabled={{true}} role="article" id="own-role" />
+        <Card
+          @clickable={{true}}
+          role="article"
+          aria-label="Report"
+          id="own-role-clickable"
+        />
+        <Card @href="/reports" @disabled={{true}} role="article" id="link" />
         <div id="error-icon"><ErrorIcon /></div>
       </template>,
     );
@@ -248,7 +323,18 @@ module('Integration | Component | Card', function (hooks) {
     assert
       .dom('#plain')
       .hasAttribute('aria-disabled', 'true')
-      .doesNotHaveAttribute('role');
+      .hasAttribute('role', 'group', 'a disabled card is a group');
+    assert.dom('#own-role').hasAttribute('role', 'article', "a caller's wins");
+    assert
+      .dom('#own-role-clickable')
+      .hasAttribute(
+        'role',
+        'button',
+        "a clickable card's wins over a caller's",
+      );
+    assert
+      .dom('#link')
+      .hasAttribute('role', 'link', "and a disabled link card's");
 
     (find('#clickable') as HTMLElement).click();
     await triggerKeyEvent('#clickable', 'keydown', 'Enter');
@@ -286,6 +372,7 @@ module('Integration | Component | Card', function (hooks) {
       <template>
         <Card as |card|>
           <card.Title
+            @as="h3"
             @titleTruncate={{2}}
             @maxWidth="10rem"
             @label="Label"
@@ -304,6 +391,7 @@ module('Integration | Component | Card', function (hooks) {
     const row = find('.cds--card__title-text-row') as HTMLElement;
     assert
       .dom(row)
+      .hasTagName('h3')
       .hasClass('cds--card__title-text-row--truncate-multi')
       .hasClass('cds--card__title-text-row--with-start-icon');
     assert.strictEqual(
@@ -435,7 +523,10 @@ module('Integration | Component | Card', function (hooks) {
     );
     await resize();
     assert.dom('.cds--card__action[data-hidden]').doesNotExist();
-    assert.dom('.cds--card__actions [data-offset]').hasAttribute('data-hidden');
+    assert
+      .dom('.cds--card__actions [data-offset]')
+      .hasClass('cds--card__actions-overflow')
+      .hasAttribute('data-hidden');
 
     // The rendering root is scaled to 50%, which getBoundingClientRect sees
     // and clientWidth doesn't, so the actions measure half as wide as they
