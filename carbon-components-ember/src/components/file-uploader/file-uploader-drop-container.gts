@@ -9,6 +9,7 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
 import captureElement from '../../modifiers/capture-element.ts';
+import { textDefaults } from '../../utils/translator.ts';
 
 export type FileUploaderAddedFile = File & { invalidFileType?: boolean };
 
@@ -54,6 +55,10 @@ export default class FileUploaderDropContainer extends Component<FileUploaderDro
   @tracked isActive = false;
 
   guid = guidFor(this);
+
+  defaultText = textDefaults(this, 'file-uploader-drop-container', {
+    'label-text': 'Add file',
+  });
   inputElement?: HTMLInputElement;
 
   get inputId() {
@@ -61,7 +66,7 @@ export default class FileUploaderDropContainer extends Component<FileUploaderDro
   }
 
   get labelText() {
-    return this.args.labelText ?? 'Add file';
+    return this.args.labelText ?? this.defaultText('label-text');
   }
 
   get acceptAttr() {

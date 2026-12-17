@@ -9,6 +9,7 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
 import captureElement from '../modifiers/capture-element.ts';
+import { textDefaults } from '../utils/translator.ts';
 
 export interface ToggleSignature {
   Element: HTMLButtonElement;
@@ -67,6 +68,11 @@ export default class Toggle extends Component<ToggleSignature> {
 
   guid = guidFor(this);
 
+  defaultText = textDefaults(this, 'toggle', {
+    'label-a': 'Off',
+    'label-b': 'On',
+  });
+
   button?: HTMLButtonElement;
 
   get id() {
@@ -88,8 +94,8 @@ export default class Toggle extends Component<ToggleSignature> {
   get sideLabel() {
     if (this.args.hideLabel) return this.args.labelText;
     return this.checked
-      ? (this.args.labelB ?? 'On')
-      : (this.args.labelA ?? 'Off');
+      ? (this.args.labelB ?? this.defaultText('label-b'))
+      : (this.args.labelA ?? this.defaultText('label-a'));
   }
 
   get renderSideLabel() {

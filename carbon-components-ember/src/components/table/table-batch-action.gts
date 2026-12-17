@@ -8,6 +8,7 @@
 import Component from '@glimmer/component';
 import Button from '../button.gts';
 import AddFilled from '../icons/add-filled.ts';
+import { textDefaults } from '../../utils/translator.ts';
 import type { ButtonSignature } from '../button.gts';
 
 export interface TableBatchActionSignature {
@@ -24,8 +25,12 @@ export interface TableBatchActionSignature {
  * button with an add icon unless you give it another `@renderIcon`.
  */
 export default class TableBatchAction extends Component<TableBatchActionSignature> {
+  defaultText = textDefaults(this, 'table-batch-action', {
+    'icon-description': 'Add',
+  });
+
   get iconDescription() {
-    return this.args.iconDescription ?? 'Add';
+    return this.args.iconDescription ?? this.defaultText('icon-description');
   }
 
   <template>

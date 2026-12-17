@@ -54,6 +54,23 @@ export function translator<
 }
 
 /**
+ * The defaults of a component's text arguments, keyed by the argument's name
+ * in kebab case: the app's translation of `carbon.<component>.<key>` from the
+ * `carbon.i18n` service, else Carbon's English. The argument still wins:
+ * `this.args.closeButtonLabel ?? this.defaultText('close-button-label')`.
+ */
+export function textDefaults<
+  Id extends string,
+  Values extends object | undefined = undefined,
+>(
+  context: object,
+  component: string,
+  english: Record<Id, string> | ((id: Id, values: Values) => string),
+) {
+  return translator<Id, Values>(context, component, () => undefined, english);
+}
+
+/**
  * Reads the app's locale from the `carbon.i18n` service, if it gave a valid
  * one, canonicalized.
  */

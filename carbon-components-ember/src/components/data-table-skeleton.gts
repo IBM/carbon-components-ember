@@ -6,6 +6,7 @@
  */
 
 import Component from '@glimmer/component';
+import { textDefaults } from '../utils/translator.ts';
 
 import type { DataTableHeader } from './data-table/-state.ts';
 
@@ -38,6 +39,10 @@ export interface DataTableSkeletonSignature {
  * `DataTable` shows the same with `@isLoading`.
  */
 export default class DataTableSkeleton extends Component<DataTableSkeletonSignature> {
+  defaultText = textDefaults(this, 'data-table-skeleton', {
+    'toolbar-label': 'data table toolbar',
+  });
+
   get columns() {
     const { headers } = this.args;
 
@@ -48,7 +53,7 @@ export default class DataTableSkeleton extends Component<DataTableSkeletonSignat
   }
 
   get toolbarLabel() {
-    return this.args.toolbarLabel ?? 'data table toolbar';
+    return this.args.toolbarLabel ?? this.defaultText('toolbar-label');
   }
 
   get rows() {

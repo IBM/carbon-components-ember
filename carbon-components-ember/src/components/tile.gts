@@ -10,6 +10,7 @@ import type { LinkSignature } from './link.gts';
 import { observeResize } from '../utils/resize-observer.ts';
 import type { RouteArgs } from './-private/router-link.gts';
 import { isActivationKey } from '../utils/keyboard.ts';
+import { textDefaults } from '../utils/translator.ts';
 
 // Matches @carbon/react's ExpandableTile: while collapsed, the tile's own
 // max-height is clamped to the above-the-fold content's real height (plus
@@ -104,6 +105,19 @@ export interface TileSignature {
 export default class Tile extends Component<TileSignature> {
   @tracked selected = false;
   @tracked expanded: boolean = false;
+
+  // Carbon React's ExpandableTile takes these as tileCollapsedIconText and
+  // tileExpandedIconText.
+  defaultText = textDefaults(this, 'tile', {
+    'tile-collapsed-icon-text': 'Interact to expand Tile',
+    'tile-expanded-icon-text': 'Interact to collapse Tile',
+  });
+
+  get chevronLabel() {
+    return this.expanded
+      ? this.defaultText('tile-expanded-icon-text')
+      : this.defaultText('tile-collapsed-icon-text');
+  }
 
   @cached
   get guid() {
@@ -228,11 +242,7 @@ export default class Tile extends Component<TileSignature> {
             type="button"
             aria-expanded={{if this.expanded "true" "false"}}
             aria-controls="tile-below-{{this.guid}}"
-            aria-label={{if
-              this.expanded
-              "Interact to collapse Tile"
-              "Interact to expand Tile"
-            }}
+            aria-label={{this.chevronLabel}}
             class="cds--tile__chevron cds--tile__chevron--interactive"
             {{on "click" this.toggleExpanded}}
           >

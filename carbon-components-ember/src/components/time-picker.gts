@@ -12,6 +12,7 @@ import { concat } from '@ember/helper';
 import WarningFilled from './icons/warning-filled.ts';
 import WarningAltFilled from './icons/warning-alt-filled.ts';
 import TimePickerSelect from './time-picker/time-picker-select.gts';
+import { textDefaults } from '../utils/translator.ts';
 
 import type Owner from '@ember/owner';
 import type { WithBoundArgs } from '@glint/template';
@@ -94,6 +95,8 @@ export default class TimePicker extends Component<TimePickerSignature> {
 
   guid = guidFor(this);
 
+  defaultText = textDefaults(this, 'time-picker', { placeholder: 'hh:mm' });
+
   constructor(owner: Owner, args: TimePickerSignature['Args']) {
     super(owner, args);
     this.internalValue = args.defaultValue ?? '';
@@ -150,7 +153,7 @@ export default class TimePicker extends Component<TimePickerSignature> {
         <div class="cds--time-picker__input">
           <input
             type="text"
-            placeholder="hh:mm"
+            placeholder={{this.defaultText "placeholder"}}
             maxlength="5"
             pattern="(1[012]|[1-9]):[0-5][0-9](\s)?"
             disabled={{@disabled}}

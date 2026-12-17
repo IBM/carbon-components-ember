@@ -5,6 +5,7 @@ import {
   click,
   find,
   rerender,
+  settled,
   triggerEvent,
 } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
@@ -57,6 +58,30 @@ module('Integration | Component | FileUploaderButton', (hooks) => {
     await triggerEvent(input, 'change');
 
     assert.dom('button').hasText('report.pdf');
+  });
+
+  test("a change of @labelText replaces the chosen files' label, as in Carbon React", async function (assert) {
+    const labelText = tracked<string | undefined>(undefined);
+    await render(
+      <template>
+        <FileUploaderButton @labelText={{labelText.value}} />
+      </template>,
+    );
+
+    const input = find('input[type="file"]') as HTMLInputElement;
+    setInputFiles(input, [new File(['x'], 'a.pdf'), new File(['y'], 'b.pdf')]);
+    await triggerEvent(input, 'change');
+    assert.dom('button').hasText('2 files');
+
+    labelText.value = 'Upload';
+    await rerender();
+    assert.dom('button').hasText('Upload');
+
+    labelText.value = undefined;
+    await settled();
+    assert
+      .dom('button')
+      .hasText('Add file', 'changing it back keeps them gone');
   });
 
   test('@disableLabelChanges keeps the label fixed to @labelText', async function (assert) {

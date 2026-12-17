@@ -1,5 +1,6 @@
 import Component from '@glimmer/component';
 import { modifier } from 'ember-modifier';
+import { textDefaults } from '../utils/translator.ts';
 
 export interface LoadingSignature {
   Args: {
@@ -120,6 +121,8 @@ const trapFocus = modifier((overlay: HTMLElement, [active]: [boolean]) => {
 });
 
 export default class Loading extends Component<LoadingSignature> {
+  defaultText = textDefaults(this, 'loading', { description: 'loading' });
+
   get active() {
     return this.args.active ?? true;
   }
@@ -129,7 +132,7 @@ export default class Loading extends Component<LoadingSignature> {
   }
 
   get description() {
-    return this.args.description ?? 'loading';
+    return this.args.description ?? this.defaultText('description');
   }
 
   <template>

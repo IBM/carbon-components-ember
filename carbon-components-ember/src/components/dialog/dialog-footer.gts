@@ -10,6 +10,7 @@ import { modifier } from 'ember-modifier';
 import Button from '../button.gts';
 import ButtonSet from '../button-set.gts';
 import InlineLoading from '../inline-loading.gts';
+import { textDefaults } from '../../utils/translator.ts';
 
 import type Dialog from '../dialog.gts';
 import type { ButtonSetSignature } from '../button-set.gts';
@@ -74,6 +75,11 @@ export interface DialogFooterSignature {
  * replaces. A loading primary button shows an `InlineLoading`.
  */
 export default class DialogFooter extends Component<DialogFooterSignature> {
+  defaultText = textDefaults(this, 'dialog-footer', {
+    'primary-button-text': 'Save',
+    'secondary-button-text': 'Cancel',
+  });
+
   get isOpen() {
     return !!this.args.dialog?.isOpen;
   }
@@ -83,11 +89,15 @@ export default class DialogFooter extends Component<DialogFooterSignature> {
   }
 
   get primaryButtonText() {
-    return this.args.primaryButtonText ?? 'Save';
+    return (
+      this.args.primaryButtonText ?? this.defaultText('primary-button-text')
+    );
   }
 
   get secondaryButtonText() {
-    return this.args.secondaryButtonText ?? 'Cancel';
+    return (
+      this.args.secondaryButtonText ?? this.defaultText('secondary-button-text')
+    );
   }
 
   // An array of at most two replaces `@secondaryButtonText`, even an empty

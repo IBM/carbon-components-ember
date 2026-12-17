@@ -233,7 +233,7 @@ export default class ApplicationRoute extends Route {
 }
 ```
 
-`translate` gets each message's id, such as `carbon.number-input.increment.number`, its values, such as a counter's `count`, and its English text. Returning `undefined` keeps the English, and returning the English pseudo-localized shows what isn't translatable yet. `carbon-components-ember/translations/en.json` lists every message with its English as an ICU message and a description, in formatjs's extracted format, to translate from. The components call both functions as they render, so they follow a change of locale. DatePicker's calendar and the order MultiSelect, FilterableMultiSelect and DataTable sort in follow the locale too, unless their `@locale` sets one.
+`translate` gets each message's id, such as `carbon.number-input.increment.number`, its values, such as a counter's `count`, and its English text. A text argument's default is a message too, named after the component and the argument, such as `carbon.modal.close-button-label`; an argument the caller passes still wins. Returning `undefined` keeps the English, and returning the English pseudo-localized shows what isn't translatable yet. `carbon-components-ember/translations/en.json` lists every message with its English as an ICU message and a description, in formatjs's extracted format, to translate from. The components call both functions as they render, so they follow a change of locale. DatePicker's calendar and the order MultiSelect, FilterableMultiSelect and DataTable sort in follow the locale too, unless their `@locale` sets one.
 
 ## Contributing
 

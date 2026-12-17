@@ -9,6 +9,7 @@ import Component from '@glimmer/component';
 import IconButton from '../icon-button.gts';
 import ChevronUp from '../icons/chevron-up.ts';
 import { scrollableAncestor } from './-page-header-utils.ts';
+import { textDefaults } from '../../utils/translator.ts';
 
 import type PageHeader from '../page-header.gts';
 import type { RouteArgs } from '../-private/router-link.gts';
@@ -35,8 +36,19 @@ export interface PageHeaderScrollButtonSignature {
 
 /** A button that scrolls the page to collapse a PageHeader's content, or back up to expand it. */
 export default class PageHeaderScrollButton extends Component<PageHeaderScrollButtonSignature> {
+  defaultText = textDefaults(this, 'page-header-scroll-button', {
+    'collapse-text': 'Collapse',
+    'expand-text': 'Expand',
+  });
+
   get fullyCollapsed() {
     return this.args.pageHeader.fullyCollapsed;
+  }
+
+  get label() {
+    return this.fullyCollapsed
+      ? this.args.expandText || this.defaultText('expand-text')
+      : this.args.collapseText || this.defaultText('collapse-text');
   }
 
   scroll = () => {
@@ -65,11 +77,7 @@ export default class PageHeaderScrollButton extends Component<PageHeaderScrollBu
       @href={{@href}}
       @isSelected={{@isSelected}}
       @kind={{or @kind "ghost"}}
-      @label={{if
-        this.fullyCollapsed
-        (or @expandText "Expand")
-        (or @collapseText "Collapse")
-      }}
+      @label={{this.label}}
       @leaveDelayMs={{@leaveDelayMs}}
       @size={{or @size "md"}}
       @wrapperClasses={{@wrapperClasses}}

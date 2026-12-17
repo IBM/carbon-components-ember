@@ -12,6 +12,7 @@ import { modifier } from 'ember-modifier';
 import MenuButton from '../menu-button.gts';
 import { registerPart } from './-page-header-utils.ts';
 import setAttributes from '../../modifiers/set-attributes.ts';
+import { textDefaults } from '../../utils/translator.ts';
 
 import type PageHeader from '../page-header.gts';
 import type { MenuItemSignature } from '../menu/menu-item.gts';
@@ -65,6 +66,14 @@ const noop = () => {};
 export default class PageHeaderContentPageActions extends Component<PageHeaderContentPageActionsSignature> {
   @tracked hiddenItems: PageHeaderContentPageAction[] = [];
   @tracked menuButtonVisible = false;
+
+  defaultText = textDefaults(this, 'page-header-content-page-actions', {
+    'menu-button-label': 'Actions',
+  });
+
+  get menuButtonLabel() {
+    return this.args.menuButtonLabel || this.defaultText('menu-button-label');
+  }
 
   get clipped() {
     const { pageHeader, inBreadcrumbBar } = this.args;
@@ -128,7 +137,7 @@ export default class PageHeaderContentPageActions extends Component<PageHeaderCo
         >
           <MenuButton
             @menuAlignment="bottom-end"
-            @label={{or @menuButtonLabel "Actions"}}
+            @label={{this.menuButtonLabel}}
             @size="md"
             as |MenuItem|
           >

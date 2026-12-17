@@ -11,6 +11,7 @@ import { guidFor } from '@ember/object/internals';
 import { modifier } from 'ember-modifier';
 import Popover from '../popover.gts';
 import { createOverflowHandler } from './-overflow-handler.ts';
+import { textDefaults } from '../../utils/translator.ts';
 
 export interface PageHeaderTagOverflowSignature {
   Element: HTMLDivElement;
@@ -45,6 +46,14 @@ export default class PageHeaderTagOverflow extends Component<PageHeaderTagOverfl
 
   // Upstream's id is fixed; one per header keeps two on a page apart.
   triggerId = `cds--page-header--tag-overflow-btn-${guidFor(this)}`;
+
+  defaultText = textDefaults(this, 'page-header-tag-overflow', {
+    'hidden-tags-label': 'Hidden tags',
+  });
+
+  get hiddenTagsLabel() {
+    return this.args.hiddenTagsLabel || this.defaultText('hidden-tags-label');
+  }
 
   handleOverflowClick = (event: MouseEvent) => {
     event.stopPropagation();
@@ -110,7 +119,7 @@ export default class PageHeaderTagOverflow extends Component<PageHeaderTagOverfl
         <PopoverContent>
           <ul
             class="cds--page-header__tags-popover-list"
-            aria-label={{or @hiddenTagsLabel "Hidden tags"}}
+            aria-label={{this.hiddenTagsLabel}}
           >
             {{~yield this.hiddenTags to="renderPopoverContent"~}}
           </ul>

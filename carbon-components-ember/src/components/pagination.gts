@@ -15,11 +15,48 @@ import { afterRender } from '../utils/after-render.ts';
 import captureElement from '../modifiers/capture-element.ts';
 import CaretLeft from './icons/caret-left.ts';
 import CaretRight from './icons/caret-right.ts';
+import { textDefaults } from '../utils/translator.ts';
 import type { ComponentLike } from '@glint/template';
 
 type TooltipPosition = 'top' | 'right' | 'bottom' | 'left';
 
 const DEFAULT_PAGE_SIZE = 10;
+
+type PaginationText =
+  | 'backward-text'
+  | 'forward-text'
+  | 'item-range-text'
+  | 'item-text'
+  | 'items-per-page-text'
+  | 'page-range-text'
+  | 'page-select-label-text'
+  | 'page-text';
+
+interface PaginationTextValues {
+  current?: number;
+  max?: number;
+  min?: number;
+  page?: number;
+  total?: number;
+}
+
+const pages = (total?: number) => `${total} ${total === 1 ? 'page' : 'pages'}`;
+
+// Carbon React's English for the text arguments, and for the functions that
+// make text from the numbers they're given.
+const ENGLISH: Record<
+  PaginationText,
+  (values: PaginationTextValues) => string
+> = {
+  'backward-text': () => 'Previous page',
+  'forward-text': () => 'Next page',
+  'item-range-text': ({ min, max, total }) => `${min}–${max} of ${total} items`,
+  'item-text': ({ min, max }) => `${min}–${max} items`,
+  'items-per-page-text': () => 'Items per page:',
+  'page-range-text': ({ total }) => `of ${pages(total)}`,
+  'page-select-label-text': ({ total }) => `Page of ${pages(total)}`,
+  'page-text': ({ page }) => `page ${page}`,
+};
 
 export interface PaginationPageSize {
   text: string;
@@ -162,6 +199,26 @@ export default class Pagination extends Component<PaginationSignature> {
 
   @tracked customSelectEmpty = false;
 
+  defaultText = textDefaults<PaginationText, PaginationTextValues | undefined>(
+    this,
+    'pagination',
+    (id, values) => ENGLISH[id](values ?? {}),
+  );
+
+  get backwardText() {
+    return this.args.backwardText || this.defaultText('backward-text');
+  }
+
+  get forwardText() {
+    return this.args.forwardText || this.defaultText('forward-text');
+  }
+
+  get itemsPerPageText() {
+    return (
+      this.args.itemsPerPageText || this.defaultText('items-per-page-text')
+    );
+  }
+
   rangeElement?: HTMLElement;
 
   backwardButton?: HTMLElement;
@@ -220,7 +277,7 @@ export default class Pagination extends Component<PaginationSignature> {
     const total = this.totalPages;
     return (
       this.args.pageSelectLabelText ??
-      ((t: number) => `Page of ${t} ${t === 1 ? 'page' : 'pages'}`)
+      ((t: number) => this.defaultText('page-select-label-text', { total: t }))
     )(total);
   }
 
@@ -228,10 +285,12 @@ export default class Pagination extends Component<PaginationSignature> {
     const { totalItems, pagesUnknown } = this.args;
     const { page, pageSize } = this;
     const itemText =
-      this.args.itemText ?? ((min, max) => `${min}–${max} items`);
+      this.args.itemText ??
+      ((min, max) => this.defaultText('item-text', { min, max }));
     const itemRangeText =
       this.args.itemRangeText ??
-      ((min, max, total) => `${min}–${max} of ${total} items`);
+      ((min, max, total) =>
+        this.defaultText('item-range-text', { min, max, total }));
     if (pagesUnknown || !totalItems) {
       return totalItems === 0
         ? itemRangeText(0, 0, 0)
@@ -245,17 +304,17 @@ export default class Pagination extends Component<PaginationSignature> {
   }
 
   get pageText() {
-    return (this.args.pageText ?? ((page: number) => `page ${page}`))(
-      this.page,
-      this.args.pagesUnknown,
-    );
+    return (
+      this.args.pageText ??
+      ((page: number) => this.defaultText('page-text', { page }))
+    )(this.page, this.args.pagesUnknown);
   }
 
   get pageRangeText() {
     const text = (
       this.args.pageRangeText ??
-      ((_current: number, total: number) =>
-        `of ${total} ${total === 1 ? 'page' : 'pages'}`)
+      ((current: number, total: number) =>
+        this.defaultText('page-range-text', { current, total }))
     )(this.page, this.totalPages);
     // As in React, a custom page select that renders nothing leaves the
     // range to say which page it is.
@@ -435,7 +494,7 @@ export default class Pagination extends Component<PaginationSignature> {
             class="cds--pagination__text"
             for="cds-pagination-select-{{this.guid}}"
           >
-            {{~or @itemsPerPageText "Items per page:"~}}
+            {{~this.itemsPerPageText~}}
           </label>
           <Select
             @id="cds-pagination-select-{{this.guid}}"
@@ -516,26 +575,26 @@ export default class Pagination extends Component<PaginationSignature> {
           <Button
             @kind="ghost"
             @hasIconOnly={{true}}
-            @iconDescription={{or @backwardText "Previous page"}}
+            @iconDescription={{this.backwardText}}
             @tooltipPosition={{or @backwardTextTooltipPosition "top"}}
             @disabled={{this.backDisabled}}
             @renderIcon={{CaretLeft}}
             class="cds--pagination__button cds--pagination__button--backward
               {{if this.backDisabled 'cds--pagination__button--no-index'}}"
-            aria-label={{or @backwardText "Previous page"}}
+            aria-label={{this.backwardText}}
             {{captureElement this.captureBackward}}
             {{on "click" this.pageBack}}
           />
           <Button
             @kind="ghost"
             @hasIconOnly={{true}}
-            @iconDescription={{or @forwardText "Next page"}}
+            @iconDescription={{this.forwardText}}
             @tooltipPosition={{or @forwardTextTooltipPosition "top"}}
             @disabled={{this.forwardDisabled}}
             @renderIcon={{CaretRight}}
             class="cds--pagination__button cds--pagination__button--forward
               {{if this.forwardNoIndex 'cds--pagination__button--no-index'}}"
-            aria-label={{or @forwardText "Next page"}}
+            aria-label={{this.forwardText}}
             {{captureElement this.captureForward}}
             {{on "click" this.pageForward}}
           />

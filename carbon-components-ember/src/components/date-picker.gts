@@ -15,7 +15,7 @@ import chevronLeft16 from '@carbon/icons/es/chevron--left/16';
 import chevronRight16 from '@carbon/icons/es/chevron--right/16';
 import DatePickerInput from './date-picker-input.gts';
 import closeOnOutsideClick from '../modifiers/close-on-outside-click.ts';
-import { appLocale } from '../utils/translator.ts';
+import { appLocale, textDefaults } from '../utils/translator.ts';
 import {
   bindEvents,
   fixEventsPlugin,
@@ -376,6 +376,10 @@ const UNSYNCED = Symbol('unsynced');
 
 export default class DatePicker extends Component<DatePickerSignature> {
   #appLocale = appLocale(this);
+  defaultText = textDefaults(this, 'date-picker', {
+    'next-month-aria-label': 'Next month',
+    'prev-month-aria-label': 'Previous month',
+  });
 
   // Plain instance state, not `@tracked` - both live only inside the two
   // modifiers below and are never read from the template.
@@ -414,11 +418,15 @@ export default class DatePicker extends Component<DatePickerSignature> {
 
   // As Carbon React's defaults, which only stand in for undefined.
   get nextMonthAriaLabel() {
-    return this.args.nextMonthAriaLabel ?? 'Next month';
+    return (
+      this.args.nextMonthAriaLabel ?? this.defaultText('next-month-aria-label')
+    );
   }
 
   get prevMonthAriaLabel() {
-    return this.args.prevMonthAriaLabel ?? 'Previous month';
+    return (
+      this.args.prevMonthAriaLabel ?? this.defaultText('prev-month-aria-label')
+    );
   }
 
   get allowInput() {

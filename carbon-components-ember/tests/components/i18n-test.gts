@@ -4,32 +4,72 @@ import {
   blur,
   click,
   fillIn,
+  find,
   findAll,
   render,
   settled,
+  triggerKeyEvent,
   waitUntil,
 } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
 import { IntlMessageFormat } from 'intl-messageformat';
+import AILabel from '#src/components/ai-label.gts';
+import Breadcrumb from '#src/components/breadcrumb.gts';
+import CardActions from '#src/components/card/card-actions.gts';
+import CodeSnippet from '#src/components/code-snippet.gts';
 import ComboBox from '#src/components/combo-box.gts';
 import ComboButton from '#src/components/combo-button.gts';
+import ComposedModal from '#src/components/composed-modal.gts';
+import Copy from '#src/components/copy.gts';
+import CopyButton from '#src/components/copy-button.gts';
 import DataTable from '#src/components/data-table.gts';
+import DataTableSkeleton from '#src/components/data-table-skeleton.gts';
 import DatePicker from '#src/components/date-picker.gts';
+import Dialog from '#src/components/dialog.gts';
+import DismissibleTag from '#src/components/dismissible-tag.gts';
 import Dropdown from '#src/components/dropdown.gts';
+import FileUploaderButton from '#src/components/file-uploader/file-uploader-button.gts';
+import FileUploaderDropContainer from '#src/components/file-uploader/file-uploader-drop-container.gts';
+import FileUploaderItem from '#src/components/file-uploader/file-uploader-item.gts';
 import FilterableMultiSelect from '#src/components/filterable-multi-select.gts';
+import InlineLoading from '#src/components/inline-loading.gts';
+import InlineNotification from '#src/components/notification/inline-notification.gts';
+import Loading from '#src/components/loading.gts';
+import Modal from '#src/components/modal.gts';
 import MultiSelect from '#src/components/multi-select.gts';
 import NumberInput from '#src/components/number-input.gts';
+import OverflowMenu from '#src/components/overflow-menu.gts';
+import PageHeader from '#src/components/page-header.gts';
+import Pagination from '#src/components/pagination.gts';
 import PaginationNav from '#src/components/pagination-nav.gts';
+import PasswordInput from '#src/components/password-input.gts';
+import Search from '#src/components/search.gts';
+import Select from '#src/components/select.gts';
+import SidePanel from '#src/components/side-panel.gts';
+import SideNavFooter from '#src/components/ui-shell/side-nav-footer.gts';
+import SkipToContent from '#src/components/ui-shell/skip-to-content.gts';
 import Slider from '#src/components/slider.gts';
+import StructuredListWrapper from '#src/components/structured-list/structured-list-wrapper.gts';
+import Add from '#src/components/icons/add.ts';
 import TableBody from '#src/components/table/table-body.gts';
 import TableHead from '#src/components/table/table-head.gts';
 import TableRow from '#src/components/table/table-row.gts';
 import TableCell from '#src/components/table/table-cell.gts';
+import TableBatchAction from '#src/components/table/table-batch-action.gts';
 import TableBatchActions from '#src/components/table/table-batch-actions.gts';
+import TableSelectAll from '#src/components/table/table-select-all.gts';
+import TableToolbarMenu from '#src/components/table/table-toolbar-menu.gts';
+import Tag from '#src/components/tag.gts';
 import TextArea from '#src/components/text-area.gts';
 import TextInput from '#src/components/text-input.gts';
+import Tile from '#src/components/tile.gts';
+import TimePicker from '#src/components/time-picker.gts';
+import Toggle from '#src/components/toggle.gts';
+import Toggletip from '#src/components/toggletip.gts';
 import catalog from '../../translations/en.json';
+import { nonce, setupClipboard } from '../helpers';
 
+import type { TOC } from '@ember/component/template-only';
 import type { MessageValues } from '#src/services/i18n.ts';
 
 type Catalog = Record<string, { defaultMessage: string; description: string }>;
@@ -49,8 +89,26 @@ const APPLE = ['Apple'];
 
 const noop = () => {};
 
+const CODE = Array.from({ length: 30 }, (_, i) => `line ${i + 1}`).join('\n');
+const LONG_TAG = 'Tag content with a long text description that goes on';
+const PAGE_ACTIONS = ['one', 'two', 'three'].map((id) => ({
+  id,
+  body: <template>
+    <button type="button" ...attributes>{{id}}</button>
+  </template> as TOC<{ Element: HTMLButtonElement }>,
+  menuItem: { label: id },
+}));
+const BREADCRUMB_ACTIONS = ['one', 'two', 'three'].map((id) => ({
+  id,
+  label: id,
+  renderIcon: Add,
+}));
+const PAGE_SIZES = [10, 20];
+const TAGS = ['a', 'b', 'c', 'd', 'e', 'f'];
+
 module('Integration | i18n', function (hooks) {
   setupRenderingTest(hooks);
+  setupClipboard(hooks);
 
   test("the components send the catalog's ids, and its English matches theirs", async function (assert) {
     const calls: {
@@ -177,6 +235,144 @@ module('Integration | i18n', function (hooks) {
     await click('thead .cds--table-expand__button');
     for (let i = 0; i < 3; i++) await click('.cds--table-sort');
 
+    // The text arguments' defaults.
+    await render(
+      <template>
+        <style nonce={{nonce}}>
+          .narrow {
+            width: 140px;
+          }
+          .narrow .cds--page-header__breadcrumb-page-actions,
+          .narrow .cds--page-header__content__page-actions {
+            inline-size: 40px;
+          }
+        </style>
+        <AILabel />
+        <AILabel @revertActive={{true}} />
+        <Breadcrumb as |BreadcrumbItem|>
+          <BreadcrumbItem @href="#a">A</BreadcrumbItem>
+        </Breadcrumb>
+        <CardActions />
+        <CodeSnippet @type="multi">{{CODE}}</CodeSnippet>
+        <ComboBox @items={{ITEMS}} />
+        <ComposedModal as |ModalHeader|>
+          <ModalHeader @title="Composed" />
+        </ComposedModal>
+        <Copy data-test-copy>npm install</Copy>
+        <CopyButton data-test-copy-button>npm install</CopyButton>
+        <DataTableSkeleton />
+        <DatePicker @datePickerType="single" as |Input|>
+          <Input @labelText="Date" />
+        </DatePicker>
+        <Dialog @open={{true}} as |D|>
+          <D.CloseButton />
+          <D.Footer />
+        </Dialog>
+        <DismissibleTag @text="Tag" @type="red" />
+        <DismissibleTag @text={{LONG_TAG}} @type="red" data-test-long-tag />
+        <FileUploaderButton />
+        <FileUploaderDropContainer />
+        <FileUploaderItem @name="report.pdf" @status="uploading" />
+        <InlineLoading @status="active" />
+        <InlineLoading @status="error" />
+        <InlineNotification @kind="error" @title="Failed" />
+        <Loading @withOverlay={{false}} />
+        <Modal />
+        <MultiSelect
+          @label="Pick"
+          @items={{ITEMS}}
+          @initialSelectedItems={{APPLE}}
+          data-test-multi-select
+        />
+        <OverflowMenu as |OverflowMenuItem|>
+          <OverflowMenuItem @itemText="A" />
+        </OverflowMenu>
+        <div class="narrow">
+          <PageHeader as |PageHeader|>
+            <PageHeader.BreadcrumbBar>
+              <:pageActions>
+                <PageHeader.BreadcrumbPageActions
+                  @actions={{BREADCRUMB_ACTIONS}}
+                />
+              </:pageActions>
+            </PageHeader.BreadcrumbBar>
+            <PageHeader.Content @title="Title">
+              <:pageActions>
+                <PageHeader.ContentPageActions @actions={{PAGE_ACTIONS}} />
+              </:pageActions>
+            </PageHeader.Content>
+            <PageHeader.TabBar>
+              <:default>Tabs</:default>
+              <:tags>
+                <PageHeader.TagOverflow>
+                  <:default>
+                    {{#each TAGS as |tag|}}
+                      <Tag @id={{tag}} @type="blue">{{tag}} tag</Tag>
+                    {{/each}}
+                  </:default>
+                </PageHeader.TagOverflow>
+              </:tags>
+              <:scroller><PageHeader.ScrollButton /></:scroller>
+            </PageHeader.TabBar>
+          </PageHeader>
+        </div>
+        <Pagination @totalItems={{25}} @pageSizes={{PAGE_SIZES}} />
+        <Pagination @totalItems={{5}} />
+        <Pagination @pagesUnknown={{true}} />
+        <PasswordInput @labelText="Password" />
+        <Search @labelText="Search" data-test-search />
+        <Select as |SelectItem|>
+          <SelectItem @value="a" @text="A" />
+        </Select>
+        <SideNavFooter @expanded={{false}} @onToggle={{noop}} />
+        <SkipToContent />
+        <StructuredListWrapper />
+        <TableBatchAction @hasIconOnly={{true}} />
+        <TableSelectAll @id="all" @name="all" @onSelect={{noop}} />
+        <TableToolbarMenu />
+        <TimePicker @labelText="Time" as |TimePickerSelect|>
+          <TimePickerSelect><option value="AM">AM</option></TimePickerSelect>
+        </TimePicker>
+        <Tile @expandable={{true}}>
+          <:above>Above</:above>
+          <:below>Below</:below>
+        </Tile>
+        <Toggle @labelText="Wi-Fi" />
+        <Toggle @labelText="Bluetooth" @defaultToggled={{true}} />
+        <Toggletip as |t|>
+          <t.Button>i</t.Button>
+          <t.Content>More</t.Content>
+        </Toggletip>
+      </template>,
+    );
+
+    await waitUntil(() => find('.cds--snippet-btn--expand'));
+    await click('.cds--snippet-btn--expand');
+    await click('[data-test-copy]');
+    await click('[data-test-copy-button]');
+    await waitUntil(() =>
+      find('[data-test-long-tag] .cds--tag__close-icon')
+        ?.getAttribute('aria-label')
+        ?.includes('tag'),
+    );
+    await click(
+      '.cds--page-header__breadcrumb-page-actions__overflow-item button',
+    );
+    await triggerKeyEvent(
+      '[data-test-multi-select] .cds--list-box__field',
+      'keydown',
+      'Delete',
+    );
+    await click('.cds--text-input--password__visibility__toggle');
+    await fillIn('[data-test-search]', 'abc');
+    await click('.cds--tile__chevron');
+
+    await render(
+      <template>
+        <SidePanel @open={{true}} @title="Steps" @currentStep={{1}} />
+      </template>,
+    );
+
     const messages = catalog as Catalog;
     for (const { id, values, defaultMessage } of calls) {
       const message = messages[id];
@@ -248,6 +444,78 @@ module('Integration | i18n', function (hooks) {
     await settled();
     assert.strictEqual(label('app', 'up-icon'), 'Neu', 'and so does configure');
     assert.strictEqual(label('own', 'down-icon'), 'Verringern');
+  });
+
+  test("the text arguments' defaults come from the app, and the arguments still win", async function (assert) {
+    const language = tracked('de');
+    const german: Record<string, (values?: MessageValues) => string> = {
+      'carbon.search.placeholder': () => 'Suchen',
+      'carbon.toggle.label-a': () => 'Aus',
+      'carbon.pagination.backward-text': () => 'Vorherige Seite',
+      'carbon.pagination.item-range-text': (values) =>
+        `${values?.min}–${values?.max} von ${values?.total} Einträgen`,
+    };
+    const ownRange = (min: number, max: number, total: number) =>
+      `${min} to ${max} of ${total}`;
+    this.owner.lookup('service:carbon.i18n').configure({
+      translate: (id, values) =>
+        language.value === 'de' ? german[id]?.(values) : undefined,
+    });
+
+    await render(
+      <template>
+        <Search @labelText="App" data-test-app-search />
+        <Search @labelText="Own" placeholder="Find" data-test-own-search />
+        <Toggle @labelText="App" data-test-app-toggle />
+        <Toggle @labelText="Own" @labelA="Nope" data-test-own-toggle />
+        <Pagination
+          @totalItems={{25}}
+          @pageSizes={{PAGE_SIZES}}
+          data-test-app-pagination
+        />
+        <Pagination
+          @totalItems={{25}}
+          @pageSizes={{PAGE_SIZES}}
+          @backwardText="Back a page"
+          @itemRangeText={{ownRange}}
+          data-test-own-pagination
+        />
+      </template>,
+    );
+
+    const toggleText = (which: string) =>
+      find(`[data-test-${which}-toggle]`)
+        ?.closest('.cds--toggle')
+        ?.querySelector('.cds--toggle__text')?.textContent;
+    assert.dom('[data-test-app-search]').hasAttribute('placeholder', 'Suchen');
+    assert.dom('[data-test-own-search]').hasAttribute('placeholder', 'Find');
+    assert.strictEqual(toggleText('app'), 'Aus');
+    assert.strictEqual(toggleText('own'), 'Nope');
+    const APP = '[data-test-app-pagination]';
+    const OWN = '[data-test-own-pagination]';
+    assert
+      .dom(`${APP} .cds--pagination__items-count`)
+      .hasText('1–10 von 25 Einträgen', 'with the numbers as values');
+    assert
+      .dom(`${APP} .cds--pagination__button--backward`)
+      .hasAria('label', 'Vorherige Seite');
+    assert
+      .dom(`${OWN} .cds--pagination__items-count`)
+      .hasText('1 to 10 of 25', 'a text function wins');
+    assert
+      .dom(`${OWN} .cds--pagination__button--backward`)
+      .hasAria('label', 'Back a page');
+
+    language.value = 'en';
+    await settled();
+    assert.dom('[data-test-app-search]').hasAttribute('placeholder', 'Search');
+    assert.strictEqual(toggleText('app'), 'Off');
+    assert
+      .dom(`${APP} .cds--pagination__items-count`)
+      .hasText('1–10 of 25 items');
+    assert
+      .dom(`${APP} .cds--pagination__button--backward`)
+      .hasAria('label', 'Previous page');
   });
 
   test("DatePicker, MultiSelect and DataTable default their locale to the app's", async function (assert) {
