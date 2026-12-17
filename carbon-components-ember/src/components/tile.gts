@@ -68,6 +68,18 @@ export interface TileSignature {
      */
     disabled?: boolean;
     expandable?: boolean;
+    /** Names an `@expandable` tile's chevron button while it's collapsed. */
+    tileCollapsedIconText?: string;
+    /** Names an `@expandable` tile's chevron button while it's expanded. */
+    tileExpandedIconText?: string;
+    /**
+     * Text beside an `@expandable` tile's chevron while it's collapsed. The
+     * chevron button then takes its name from it, with
+     * `@tileCollapsedIconText` as its `title`.
+     */
+    tileCollapsedLabel?: string;
+    /** Text beside an `@expandable` tile's chevron while it's expanded. */
+    tileExpandedLabel?: string;
     onSelect?: () => null;
     /**
      * Only applies to `@selectable` tiles - matches @carbon/react's
@@ -106,17 +118,23 @@ export default class Tile extends Component<TileSignature> {
   @tracked selected = false;
   @tracked expanded: boolean = false;
 
-  // Carbon React's ExpandableTile takes these as tileCollapsedIconText and
-  // tileExpandedIconText.
   defaultText = textDefaults(this, 'tile', {
     'tile-collapsed-icon-text': 'Interact to expand Tile',
     'tile-expanded-icon-text': 'Interact to collapse Tile',
   });
 
+  get chevronText() {
+    return this.expanded
+      ? (this.args.tileExpandedIconText ??
+          this.defaultText('tile-expanded-icon-text'))
+      : (this.args.tileCollapsedIconText ??
+          this.defaultText('tile-collapsed-icon-text'));
+  }
+
   get chevronLabel() {
     return this.expanded
-      ? this.defaultText('tile-expanded-icon-text')
-      : this.defaultText('tile-collapsed-icon-text');
+      ? this.args.tileExpandedLabel
+      : this.args.tileCollapsedLabel;
   }
 
   @cached
@@ -242,10 +260,14 @@ export default class Tile extends Component<TileSignature> {
             type="button"
             aria-expanded={{if this.expanded "true" "false"}}
             aria-controls="tile-below-{{this.guid}}"
-            aria-label={{this.chevronLabel}}
+            aria-label={{unless this.chevronLabel this.chevronText}}
+            title={{if this.chevronLabel this.chevronText}}
             class="cds--tile__chevron cds--tile__chevron--interactive"
             {{on "click" this.toggleExpanded}}
           >
+            {{~#if this.chevronLabel~}}
+              <span>{{this.chevronLabel}}</span>
+            {{~/if~}}
             <ChevronDown @size="16" />
           </button>
           <div class="cds--tile-content" id="tile-below-{{this.guid}}">
