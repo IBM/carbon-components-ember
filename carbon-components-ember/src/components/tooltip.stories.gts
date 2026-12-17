@@ -13,9 +13,7 @@ import type { TooltipSignature } from './tooltip.gts';
 import '#storybook/styles/tooltip.css';
 
 // Parity with Carbon React's Tooltip stories (Default, Alignment,
-// ExperimentalAutoAlign, Duration): React's `Default` is the
-// `IconTrigger` story here; the existing `Default` keeps a plain text
-// button.
+// ExperimentalAutoAlign, Duration).
 
 const scrollIntoView = modifier((element: HTMLElement) => {
   element.scrollIntoView({ block: 'center', inline: 'center' });
@@ -36,7 +34,7 @@ const meta = preview.meta({
     align: { control: 'select', options: PopoverAlignments },
   },
   args: {
-    label: 'Occasionally, services are updated in a specified time window.',
+    label: 'Options',
     align: 'bottom',
   },
   // Leave room around the trigger so the popover stays inside the canvas.
@@ -47,6 +45,7 @@ const meta = preview.meta({
       </div>
     </template>,
   ],
+  // As Carbon React's Default: an icon-only button the tooltip names.
   render: (args) => <template>
     <Tooltip
       @label={{args.label}}
@@ -54,28 +53,33 @@ const meta = preview.meta({
       @defaultOpen={{args.defaultOpen}}
       @highContrast={{args.highContrast}}
       @dropShadow={{args.dropShadow}}
+      @closeOnActivation={{args.closeOnActivation}}
       as |trigger|
     >
-      <button {{trigger}} class="cds--btn cds--btn--primary" type="button">
-        Hover or focus me
+      <button
+        {{trigger}}
+        class="cds--btn cds--btn--ghost cds--btn--icon-only"
+        type="button"
+      >
+        <OverflowMenuVertical @size="16" @svgClass="cds--btn__icon" />
       </button>
     </Tooltip>
   </template>,
 });
 
 export const Default = meta.story({
-  parameters: { a11y: skipLabelInName },
+  args: {
+    closeOnActivation: false,
+  },
 });
 
 export const Open = meta.story({
-  parameters: { a11y: skipLabelInName },
   args: {
     defaultOpen: true,
   },
 });
 
 export const AlignTop = meta.story({
-  parameters: { a11y: skipLabelInName },
   args: {
     align: 'top',
     defaultOpen: true,
@@ -100,31 +104,9 @@ Default.test(
   },
 );
 
-// Carbon React's Default story: an icon-only button named by the tooltip.
-export const IconTrigger = meta.story({
-  args: {
-    label: 'Options',
-    closeOnActivation: false,
-  },
-  render: (args: TooltipSignature['Args']) => <template>
-    <Tooltip
-      @label={{args.label}}
-      @align={{args.align}}
-      @closeOnActivation={{args.closeOnActivation}}
-      as |trigger|
-    >
-      <button
-        {{trigger}}
-        class="cds--btn cds--btn--ghost cds--btn--icon-only"
-        type="button"
-      >
-        <OverflowMenuVertical @size="16" @svgClass="cds--btn__icon" />
-      </button>
-    </Tooltip>
-  </template>,
-});
-
 export const Alignment = meta.story({
+  // As Carbon React's story: `@label` names a button with its own text.
+  // `@description` suits that trigger (see Description).
   parameters: { a11y: skipLabelInName },
   args: {
     label: 'Tooltip alignment',
@@ -185,6 +167,8 @@ export const ExperimentalAutoAlign = meta.story({
     autoAlign: true,
   },
   parameters: {
+    // As Carbon React's story: `@label` names a button with its own text.
+    // `@description` suits that trigger (see Description).
     a11y: skipLabelInName,
     docs: { story: { inline: false, iframeHeight: '400px' } },
   },
@@ -205,6 +189,8 @@ export const ExperimentalAutoAlign = meta.story({
 // `@enterDelayMs` and `@leaveDelayMs` control how long the tooltip waits
 // before showing and hiding on hover.
 export const Duration = meta.story({
+  // As Carbon React's story: `@label` names a button with its own text.
+  // `@description` suits that trigger (see Description).
   parameters: { a11y: skipLabelInName },
   args: {
     label: 'Label one',
