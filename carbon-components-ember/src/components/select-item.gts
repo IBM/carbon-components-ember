@@ -41,6 +41,7 @@ const notifySelect = modifier(
     // re-run when it changes; nothing else here uses it.
     void value;
     select?.optionsChanged();
+
     return () => select?.optionsChanged();
   },
 );

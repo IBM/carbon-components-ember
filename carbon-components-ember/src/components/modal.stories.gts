@@ -29,6 +29,7 @@ type StoryArgs = ModalSignature['Args'];
 // it again once closed.
 function modalState(args: StoryArgs, open = true) {
   const state = trackedObject({ open });
+
   return {
     state,
     launch: () => {
@@ -88,6 +89,7 @@ export const Default = meta.story({
   },
   render: (args: StoryArgs) => {
     const { state, launch, close } = modalState(args);
+
     return <template>
       <Button {{on "click" launch}}>Launch modal</Button>
       <Modal
@@ -136,6 +138,7 @@ Default.test(
   'opens with the field focused, and Cancel asks to close',
   async ({ canvas, userEvent, args }) => {
     const dialog = await canvas.findByRole('dialog', { name: 'Modal content' });
+
     await expect(dialog).toHaveAttribute('open');
     await waitFor(() =>
       expect(canvas.getByLabelText('Domain name')).toHaveFocus(),
@@ -156,6 +159,7 @@ Default.test(
   'Add submits, and the modal stays open',
   async ({ canvas, userEvent, args }) => {
     const dialog = await canvas.findByRole('dialog', { name: 'Modal content' });
+
     await userEvent.click(canvas.getByRole('button', { name: 'Add' }));
     await expect(args.onRequestSubmit).toHaveBeenCalledOnce();
     await expect(dialog).toHaveAttribute('open');
@@ -172,6 +176,7 @@ export const FullWidth = meta.story({
   },
   render: (args: StoryArgs) => {
     const { state, launch, close } = modalState(args);
+
     return <template>
       <Button {{on "click" launch}}>Launch modal</Button>
       <Modal
@@ -232,6 +237,7 @@ export const DangerModal = meta.story({
   },
   render: (args: StoryArgs) => {
     const { state, launch, close } = modalState(args);
+
     return <template>
       <Button {{on "click" launch}}>Launch modal</Button>
       <Modal
@@ -274,6 +280,7 @@ export const WithScrollingContent = meta.story({
   },
   render: (args: StoryArgs) => {
     const { state, launch, close } = modalState(args);
+
     return <template>
       <Button {{on "click" launch}}>Launch modal</Button>
       <Modal
@@ -318,6 +325,7 @@ WithScrollingContent.test(
     const region = await canvas.findByRole('region', {
       name: 'Account resources',
     });
+
     await expect(region).toHaveAttribute('tabindex', '0');
   },
 );
@@ -339,6 +347,7 @@ export const WithStateManager = meta.story({
   },
   render: (args: StoryArgs) => {
     const { state, launch, close } = modalState(args, false);
+
     return <template>
       <Button {{on "click" launch}}>Launch modal</Button>
       <Modal
@@ -370,8 +379,10 @@ WithStateManager.test(
   'returns focus to the launcher',
   async ({ canvas, userEvent }) => {
     const launcher = canvas.getByRole('button', { name: 'Launch modal' });
+
     await userEvent.click(launcher);
     const dialog = await canvas.findByRole('dialog');
+
     await waitFor(() => expect(dialog).toHaveAttribute('open'));
     await userEvent.click(canvas.getByRole('button', { name: 'Close' }));
     await waitFor(() => expect(launcher).toHaveFocus());
@@ -385,6 +396,7 @@ export const PassiveModal = meta.story({
   },
   render: (args: StoryArgs) => {
     const { state, launch, close } = modalState(args);
+
     return <template>
       <Button {{on "click" launch}}>Launch modal</Button>
       <Modal
@@ -408,6 +420,7 @@ PassiveModal.test('has no buttons but the close button', async ({ canvas }) => {
   const dialog = await canvas.findByRole('dialog', {
     name: 'You are now signed out.',
   });
+
   await expect(dialog.querySelector('.cds--modal-footer')).toBeNull();
   await waitFor(() =>
     expect(canvas.getByRole('button', { name: 'Close' })).toHaveFocus(),
@@ -435,6 +448,7 @@ export const WithInlineLoading = meta.story({
       description: string;
     }>({ status: 'inactive', description: 'Deleting...' });
     let timer: ReturnType<typeof setTimeout> | undefined;
+
     const submit = (event: Event) => {
       args.onRequestSubmit?.(event);
       loading.status = 'active';
@@ -443,11 +457,14 @@ export const WithInlineLoading = meta.story({
         loading.status = 'finished';
       }, DELETE_DURATION_MS);
     };
+
     const reset = () => {
       loading.status = 'inactive';
       loading.description = 'Deleting...';
     };
+
     const cleanup = modifier(() => () => clearTimeout(timer));
+
     return <template>
       <div {{cleanup}}>
         <Button {{on "click" launch}}>Launch modal</Button>
@@ -491,6 +508,7 @@ export const WithAILabel = meta.story({
   },
   render: (args: StoryArgs) => {
     const { state, launch, close } = modalState(args);
+
     return <template>
       <Button {{on "click" launch}}>Launch modal</Button>
       <Modal
@@ -529,6 +547,7 @@ export const WithAILabel = meta.story({
 
 WithAILabel.test('shows the AI label in the header', async ({ canvas }) => {
   const dialog = await canvas.findByRole('dialog');
+
   await expect(
     dialog.querySelector('.cds--modal--inner__decorator .cds--ai-label'),
   ).not.toBeNull();

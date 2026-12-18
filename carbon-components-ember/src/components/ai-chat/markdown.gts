@@ -128,10 +128,12 @@ export default class Markdown extends Component<MarkdownSignature> {
 
     if (!streaming) {
       this.displayedMarkdown = value;
+
       return;
     }
 
     const elapsed = Date.now() - this.lastRenderedAt;
+
     if (elapsed >= STREAM_THROTTLE_MS) {
       this.lastRenderedAt = Date.now();
       this.displayedMarkdown = value;

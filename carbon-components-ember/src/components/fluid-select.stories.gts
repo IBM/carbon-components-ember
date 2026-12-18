@@ -93,6 +93,7 @@ Default.test(
   'reports the chosen option',
   async ({ canvas, userEvent, args }) => {
     const select = canvas.getByRole('combobox', { name: 'Select an option' });
+
     await userEvent.selectOptions(select, 'option-2');
     await expect(select).toHaveValue('option-2');
     await expect(args.onChange).toHaveBeenCalledOnce();

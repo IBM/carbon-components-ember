@@ -35,10 +35,12 @@ export function markdownItHighlight(md: MarkdownIt) {
 
         if (content.trim()) {
           const token = state.push('highlight_open', 'mark', 1);
+
           token.markup = marker;
 
           const oldPos = state.pos;
           const oldPosMax = state.posMax;
+
           state.pos = start + markerLength;
           state.posMax = pos;
           state.md.inline.tokenize(state);
@@ -46,13 +48,17 @@ export function markdownItHighlight(md: MarkdownIt) {
           state.posMax = oldPosMax;
 
           const closeToken = state.push('highlight_close', 'mark', -1);
+
           closeToken.markup = marker;
 
           state.pos = pos + markerLength;
+
           return true;
         }
+
         break;
       }
+
       pos++;
     }
 

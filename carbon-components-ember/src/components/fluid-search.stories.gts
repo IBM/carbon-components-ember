@@ -90,6 +90,7 @@ Default.test(
   'reports the term and clears it',
   async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole('searchbox', { name: 'Search' });
+
     await userEvent.type(input, 'carbon');
     await expect(args.onInput).toHaveBeenCalledTimes(6);
 

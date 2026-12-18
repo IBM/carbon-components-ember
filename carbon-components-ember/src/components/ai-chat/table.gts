@@ -119,9 +119,11 @@ export default class Table extends Component<TableSignature> {
 
   get filteredRows() {
     const term = this.filterTerm.trim().toLowerCase();
+
     if (!term) {
       return this.rows;
     }
+
     return this.rows.filter((row) =>
       row.cells.some((cell) => cell.text.toLowerCase().includes(term)),
     );
@@ -129,11 +131,14 @@ export default class Table extends Component<TableSignature> {
 
   get sortedRows() {
     const index = this.sortColumnIndex;
+
     if (index === null) {
       return this.filteredRows;
     }
+
     const collator = new Intl.Collator(this.args.locale ?? 'en');
     const direction = this.sortDirection === 'ascending' ? 1 : -1;
+
     return [...this.filteredRows].sort(
       (a, b) =>
         direction *
@@ -154,6 +159,7 @@ export default class Table extends Component<TableSignature> {
   get pageSizes() {
     const total = this.rows.length;
     const options = PAGE_SIZE_OPTIONS.filter((size) => size < total);
+
     return total > 0 ? [...options, total] : options;
   }
 
@@ -184,7 +190,9 @@ export default class Table extends Component<TableSignature> {
     if (pageSize !== this.currentSlice.itemsPerPage) {
       this.rowsPerPageChanged = true;
     }
+
     const start = (page - 1) * pageSize;
+
     this.currentSlice = {
       page,
       itemsPerPage: pageSize,
@@ -221,6 +229,7 @@ export default class Table extends Component<TableSignature> {
     const dataUrl = `data:text/csv;charset=utf-8,${encodeURIComponent(csvContent)}`;
 
     const link = document.createElement('a');
+
     link.setAttribute('href', dataUrl);
     link.setAttribute('download', 'table-data.csv');
     link.hidden = true;

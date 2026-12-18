@@ -165,6 +165,7 @@ DangerActions.test(
   'a danger action is styled as danger and reports through onClick',
   async ({ canvas, userEvent, args }) => {
     const remove = canvas.getByRole('button', { name: 'Delete' });
+
     await expect(remove).toHaveClass('cds--btn--danger');
     await userEvent.click(remove);
     await expect(args.onClick).toHaveBeenCalledWith(
@@ -187,6 +188,7 @@ export const Standalone = meta.story({
   },
   render: (args) => {
     const state = trackedObject({ last: '(none yet)' });
+
     const handleAction = (footerAction: WorkspaceShellFooterAction) => {
       state.last = footerAction.label;
       args.onClick?.(footerAction);

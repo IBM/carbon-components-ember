@@ -72,6 +72,7 @@ class CollapseTracker {
     const isCurrentlyCollapsed = Boolean(
       root.querySelector('.cds-aichat-workspace-shell__header-details'),
     );
+
     if (
       !this.expandedHeaderHeight &&
       !isCurrentlyCollapsed &&
@@ -87,6 +88,7 @@ class CollapseTracker {
       notificationHeight -
       headerHeight -
       footerHeight;
+
     return availableBodyHeight < headerHeight;
   }
 }
@@ -106,6 +108,7 @@ export default class WorkspaceShell extends Component<WorkspaceShellSignature> {
     if (!this.args.autoCollapsibleHeader) {
       return undefined;
     }
+
     return observeResize(element, () => {
       this.shouldCollapseHeader = this.tracker.measure(element);
     });

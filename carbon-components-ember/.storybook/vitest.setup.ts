@@ -29,6 +29,7 @@ await commands.servePlexLocally();
 // for the QUnit side). The browser drops them silently, so fail the story
 // that rendered one.
 const policy = document.createElement('meta');
+
 policy.httpEquiv = 'Content-Security-Policy';
 policy.content = "style-src-attr 'none'";
 document.head.prepend(policy);
@@ -37,19 +38,24 @@ document.head.prepend(policy);
 const STORYBOOK_ELEMENTS = '#storybook-a11y-vision-filters';
 
 const violations: SecurityPolicyViolationEvent[] = [];
+
 window.addEventListener('securitypolicyviolation', (event) => {
   const { target } = event;
+
   if (target instanceof Element && target.closest(STORYBOOK_ELEMENTS)) {
     return;
   }
+
   violations.push(event);
 });
 
 function describe(violation: SecurityPolicyViolationEvent) {
   const { target } = violation;
+
   if (target instanceof Element) {
     return target.outerHTML.slice(0, 200);
   }
+
   return `${violation.sourceFile}:${violation.lineNumber}`;
 }
 
@@ -57,6 +63,7 @@ afterEach(async () => {
   // Violations are reported in a task of their own.
   await new Promise((resolve) => setTimeout(resolve));
   const blocked = violations.splice(0);
+
   if (blocked.length) {
     throw new Error(
       `The CSP blocked these style attributes; use a class, or {{style}} for computed values:\n${blocked.map(describe).join('\n')}`,
@@ -79,11 +86,14 @@ afterEach(async ({ story, task }) => {
   if (!story || story.tags.includes('test-fn')) {
     return;
   }
+
   if (task.result?.state === 'fail' || story.parameters.screenshot?.disable) {
     return;
   }
+
   const name = story.id.replace('--', '/');
   const isNew = updateSnapshot !== 'all' && !withScreenshots.has(name);
+
   // Nothing to compare with: locally, or with no screenshots from main.
   if (isNew && (updateSnapshot === 'new' || !withScreenshots.size)) {
     return;
@@ -94,6 +104,7 @@ afterEach(async ({ story, task }) => {
     .waitUntil(() => !hasPendingWaiters(), { timeout: 10_000 })
     .catch(() => {
       const { waiters } = getPendingWaiterState();
+
       throw new Error(`Test waiters still pending: ${JSON.stringify(waiters)}`);
     });
   // A font starts loading when layout first needs it: lay the page out, so
@@ -107,6 +118,7 @@ afterEach(async ({ story, task }) => {
       .filter((image) => image.loading !== 'lazy')
       .map((image) => image.decode().catch(() => {})),
   );
+
   try {
     // The whole page, for what renders outside the story's root: modals in
     // the top layer, popovers in portals.
@@ -118,13 +130,16 @@ afterEach(async ({ story, task }) => {
     });
   } catch (error) {
     const { message } = error as Error;
+
     if (isNew && message.includes('No existing reference screenshot')) {
       return;
     }
+
     // Report differences, but not a story that won't hold still.
     if (!report || message.includes('Could not capture a stable screenshot')) {
       throw error;
     }
+
     console.warn(error);
   }
   // Above browser mode's 30-second hook default, which would otherwise cut

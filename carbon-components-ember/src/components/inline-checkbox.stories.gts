@@ -33,6 +33,7 @@ const meta = preview.meta({
   },
   render: (args) => {
     const state = trackedObject({ checked: args.checked });
+
     const onChange = (checked: boolean, id: string, event: Event) => {
       state.checked = checked;
       args.onChange?.(checked, id, event);
@@ -58,6 +59,7 @@ Default.test(
   'toggles and reports the checked state',
   async ({ canvas, userEvent, args }) => {
     const checkbox = canvas.getByRole('checkbox', { name: 'Select row' });
+
     await expect(checkbox).not.toBeChecked();
 
     await userEvent.click(checkbox);
@@ -76,6 +78,7 @@ export const Indeterminate = meta.story({ args: { indeterminate: true } });
 
 Indeterminate.test('is mixed and unchecked', async ({ canvas }) => {
   const checkbox = canvas.getByRole('checkbox', { name: 'Select row' });
+
   await expect(checkbox).toBePartiallyChecked();
   await expect(checkbox).not.toBeChecked();
 });

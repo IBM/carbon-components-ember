@@ -87,7 +87,9 @@ class ShopEngine extends Engine {
 
   buildInstance(options = {}) {
     const instance = ShopEngineInstance.create({ ...options, base: this });
+
     instance.register('template:application', ShopTemplate);
+
     return instance;
   }
 }
@@ -95,8 +97,10 @@ class ShopEngine extends Engine {
 class TeamShopEngine extends ShopEngine {
   buildInstance(options = {}) {
     const instance = super.buildInstance(options);
+
     instance.unregister('template:application');
     instance.register('template:application', TeamShopTemplate);
+
     return instance;
   }
 }
@@ -110,6 +114,7 @@ function setupShop(hooks: NestedHooks) {
   });
   hooks.beforeEach(function (this: TestContext) {
     const owner = this.owner as unknown as Registry;
+
     owner.register(
       'route-map:shop',
       function (this: { route(name: string): void }) {
@@ -184,11 +189,14 @@ module(
       // Past the link, the click is the browser's to follow; the test stops
       // it there, or the page itself would navigate away.
       let leftToBrowser = false;
+
       const stop = (event: Event) => {
         leftToBrowser = !event.defaultPrevented;
         event.preventDefault();
       };
+
       document.addEventListener('click', stop);
+
       try {
         await click('#home', { metaKey: true });
       } finally {

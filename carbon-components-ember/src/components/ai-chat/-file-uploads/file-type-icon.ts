@@ -81,5 +81,6 @@ export function pickFileTypeIcon(
     (entry) =>
       entry.mimes.includes(mime) || entry.extensions.includes(extension),
   );
+
   return match?.icon ?? null;
 }

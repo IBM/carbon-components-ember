@@ -95,6 +95,7 @@ Default.test(
   'masks the value until it is revealed',
   async ({ canvasElement, userEvent, args }) => {
     const input = canvasElement.querySelector('input')!;
+
     await expect(input).toHaveAttribute('type', 'password');
 
     await userEvent.type(input, 'hunter22');
@@ -105,6 +106,7 @@ Default.test(
     const toggle = canvasElement.querySelector<HTMLButtonElement>(
       '.cds--text-input--password__visibility__toggle',
     )!;
+
     await userEvent.click(toggle);
     await expect(input).toHaveAttribute('type', 'text');
     await expect(args.onTogglePasswordVisibility).toHaveBeenCalledOnce();
@@ -130,6 +132,7 @@ export const Controlled = meta.story({
   },
   render: (args: Args) => {
     const state = trackedObject({ value: args.value });
+
     const onInput = (event: Event) => {
       state.value = (event.target as HTMLInputElement).value;
       args.onInput(event);

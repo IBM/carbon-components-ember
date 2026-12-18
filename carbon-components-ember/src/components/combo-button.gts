@@ -109,6 +109,7 @@ export default class ComboButton extends Component<ComboButtonSignature> {
   // the menu hands focus back to it when it closes.
   onTriggerMousedown = (event: MouseEvent) => {
     event.preventDefault();
+
     if (!this.open && event.button === 0) {
       (event.currentTarget as HTMLElement).focus();
     }
@@ -118,17 +119,21 @@ export default class ComboButton extends Component<ComboButtonSignature> {
   // as it when the menu opens straight above or below.
   position = modifier((menu: HTMLElement) => {
     const container = this.container;
+
     if (!container) {
       return;
     }
+
     const alignment = this.alignment;
     const middleware: Middleware[] = [];
+
     if (!this.featureFlags.enabled('enable-v12-dynamic-floating-styles')) {
       middleware.push(
         flip({ crossAxis: false }),
         hide(() => ({ boundary: clippingBoundary(container) })),
       );
     }
+
     if (alignment === 'bottom' || alignment === 'top') {
       middleware.push(
         size({
@@ -138,6 +143,7 @@ export default class ComboButton extends Component<ComboButtonSignature> {
         }),
       );
     }
+
     // Carbon's `cds--combo-button__top*` classes move the menu up for legacy
     // positioning; React's inline Floating UI transform replaces theirs.
     menu.style.transform = 'none';
@@ -145,6 +151,7 @@ export default class ComboButton extends Component<ComboButtonSignature> {
       placement: alignment,
       middleware,
     });
+
     return () => {
       teardown();
       menu.style.removeProperty('width');

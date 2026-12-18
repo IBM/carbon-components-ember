@@ -112,6 +112,7 @@ export default class DismissibleTag extends Component<DismissibleTagSignature> {
     if (!this.args.onClose) {
       return;
     }
+
     event.stopPropagation();
     this.args.onClose(event);
   };

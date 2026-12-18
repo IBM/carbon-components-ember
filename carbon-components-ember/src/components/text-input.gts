@@ -124,9 +124,11 @@ export default class TextInput extends Component<TextInputSignature> {
     if (this.isInvalid) {
       return this.field.invalidId;
     }
+
     if (this.isWarn) {
       return this.field.warnId;
     }
+
     return this.args.helperText ? this.field.helperId : undefined;
   }
 

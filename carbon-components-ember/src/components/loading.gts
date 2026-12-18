@@ -19,9 +19,11 @@ const isModalDialog = (element: Element) => {
   if (element.matches('[aria-modal="true"]')) {
     return true;
   }
+
   if (!(element instanceof HTMLDialogElement) || !element.open) {
     return false;
   }
+
   try {
     return element.matches(':modal');
   } catch {
@@ -34,21 +36,26 @@ const isLayeredOnTop = (target: EventTarget | null, overlay: HTMLElement) => {
   if (!(target instanceof Element)) {
     return false;
   }
+
   for (let el: Element | null = target; el; el = el.parentElement) {
     if (isModalDialog(el)) {
       return !el.contains(overlay);
     }
   }
+
   return false;
 };
 
 const focusWithBorrowedTabIndex = (element: HTMLElement) => {
   if (element.hasAttribute('tabindex')) {
     element.focus();
+
     return;
   }
+
   element.setAttribute('tabindex', '-1');
   element.focus();
+
   if (document.activeElement === element) {
     element.addEventListener(
       'blur',
@@ -69,14 +76,19 @@ const restoreFocus = (
     !activeElement ||
     activeElement === document.body ||
     overlay.contains(activeElement);
+
   if (!focusLeft || !previouslyFocused?.isConnected) {
     return;
   }
+
   previouslyFocused.focus();
+
   if (document.activeElement === previouslyFocused) {
     return;
   }
+
   const fallback = previouslyFocused.parentElement;
+
   if (
     !fallback ||
     fallback === document.body ||
@@ -84,6 +96,7 @@ const restoreFocus = (
   ) {
     return;
   }
+
   focusWithBorrowedTabIndex(fallback);
 };
 
@@ -93,50 +106,65 @@ const trapFocus = modifier((overlay: HTMLElement, [active]: [boolean]) => {
   if (!active) {
     return;
   }
+
   const previouslyFocused =
     document.activeElement instanceof HTMLElement
       ? document.activeElement
       : null;
+
   if (
     document.activeElement === document.body &&
     !isLayeredOnTop(previouslyFocused, overlay)
   ) {
     overlay.focus();
   }
+
   let reclaiming = false;
+
   const reclaimFocus = () => {
     if (reclaiming) {
       return;
     }
+
     reclaiming = true;
+
     try {
       overlay.focus();
     } finally {
       reclaiming = false;
     }
   };
+
   const handleFocusIn = (event: FocusEvent) => {
     const { target } = event;
+
     if (!(target instanceof Node) || overlay.contains(target)) {
       return;
     }
+
     if (isLayeredOnTop(target, overlay)) {
       return;
     }
+
     reclaimFocus();
   };
+
   const handleKeyDown = (event: KeyboardEvent) => {
     if (event.key !== 'Tab') {
       return;
     }
+
     if (isLayeredOnTop(event.target, overlay)) {
       return;
     }
+
     event.preventDefault();
     reclaimFocus();
   };
+
   document.addEventListener('focusin', handleFocusIn, true);
   document.addEventListener('keydown', handleKeyDown, true);
+
   return () => {
     document.removeEventListener('focusin', handleFocusIn, true);
     document.removeEventListener('keydown', handleKeyDown, true);

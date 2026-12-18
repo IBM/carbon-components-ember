@@ -74,6 +74,7 @@ module('Integration | Component | UI Shell | Header', function (hooks) {
   test('the menu button shows a close icon while active, and is hidden from lg unless collapsible', async function (assert) {
     const active = tracked(false);
     const toggle = () => (active.value = !active.value);
+
     await render(
       <template>
         <HeaderMenuButton
@@ -110,6 +111,7 @@ module('Integration | Component | UI Shell | Header', function (hooks) {
   test('a global action is an icon button in a tooltip that names it', async function (assert) {
     const clicked = tracked(0);
     const onClick = () => clicked.value++;
+
     await render(
       <template>
         <HeaderGlobalBar>
@@ -153,6 +155,7 @@ module('Integration | Component | UI Shell | Header', function (hooks) {
     );
 
     const title = '.cds--header__menu-title';
+
     assert.dom('nav.cds--header__nav').hasAria('label', 'Platform');
     assert.dom(title).hasAria('expanded', 'false').hasAria('label', 'More');
     assert.dom(`${title} > .cds--text-truncate--end`).hasText('More');
@@ -176,6 +179,7 @@ module('Integration | Component | UI Shell | Header', function (hooks) {
 
   test('a header menu is current while closed when one of its items is', async function (assert) {
     const active = tracked(false);
+
     await render(
       <template>
         <HeaderNavigation aria-label="Platform">
@@ -194,6 +198,7 @@ module('Integration | Component | UI Shell | Header', function (hooks) {
     );
 
     const title = '[data-test-menu] .cds--header__menu-title';
+
     assert.dom(title).doesNotHaveClass('cds--header__menu-item--current');
     active.value = true;
     await settled();
@@ -276,6 +281,7 @@ module(
       const expanded = tracked(true);
       const calls = tracked(0);
       const onFocus = () => calls.value++;
+
       await render(
         <template>
           <HeaderPanel
@@ -307,6 +313,7 @@ module(
     test('a panel holding a switcher closes on a click outside it', async function (assert) {
       const expanded = tracked(true);
       const close = () => (expanded.value = false);
+
       await render(
         <template>
           <button type="button" data-test-outside>Outside</button>
@@ -337,6 +344,7 @@ module(
 
     test("a switcher's items are focusable only while it's expanded, and the arrows move between them", async function (assert) {
       const expanded = tracked(false);
+
       await render(
         <template>
           <HeaderPanel @expanded={{expanded.value}} as |Switcher|>
@@ -427,6 +435,7 @@ module('Integration | Component | UI Shell | SideNav', function (hooks) {
   test('a click on the overlay calls @onOverlayClick, and Tab from the header menu button goes into the open side nav', async function (assert) {
     const clicks = tracked(0);
     const onOverlayClick = () => clicks.value++;
+
     await render(
       <template>
         {{! Collapsible, so it shows, and takes focus, at every width. }}
@@ -461,6 +470,7 @@ module('Integration | Component | UI Shell | SideNav', function (hooks) {
     ) =>
       calls.push([typeof event === 'boolean' ? 'pointer' : event.type, value]);
     const onSideNavBlur = () => blurs.value++;
+
     await render(
       <template>
         <SideNav
@@ -549,6 +559,7 @@ module('Integration | Component | UI Shell | SideNav', function (hooks) {
 
   test('its links and menus leave the tab order while it is closed', async function (assert) {
     const expanded = tracked(false);
+
     await render(
       <template>
         <SideNav
@@ -569,6 +580,7 @@ module('Integration | Component | UI Shell | SideNav', function (hooks) {
     );
 
     const menuButton = '[data-test-menu] .cds--side-nav__submenu';
+
     assert.dom('[data-test-link]').hasAttribute('tabindex', '-1');
     assert.dom(menuButton).hasAttribute('tabindex', '-1');
     assert
@@ -653,6 +665,7 @@ module('Integration | Component | UI Shell | SideNav', function (hooks) {
   test('a link or menu item can be a button', async function (assert) {
     const clicks = tracked(0);
     const onClick = () => clicks.value++;
+
     await render(
       <template>
         <SideNav
@@ -701,6 +714,7 @@ module('Integration | Component | UI Shell | SideNav', function (hooks) {
     const events: string[] = [];
     const onChange = (event: Event) => events.push(event.type);
     const options = ['Personal', 'Team'];
+
     await render(
       <template>
         <SideNavSwitcher
@@ -723,6 +737,7 @@ module('Integration | Component | UI Shell | SideNav', function (hooks) {
   test('the footer toggle shows a close icon while open and calls @onToggle', async function (assert) {
     const expanded = tracked(false);
     const toggle = () => (expanded.value = !expanded.value);
+
     await render(
       <template>
         <SideNavFooter @expanded={{expanded.value}} @onToggle={{toggle}} />
@@ -817,6 +832,7 @@ module('Integration | Component | UI Shell | links', function (hooks) {
     assert.dom('#menu').doesNotHaveClass('cds--side-nav__item--active');
 
     await click('#top');
+
     for (const link of ['#top', '#sub']) {
       assert
         .dom(link)
@@ -824,6 +840,7 @@ module('Integration | Component | UI Shell | links', function (hooks) {
         .hasAria('current', 'page')
         .doesNotHaveClass('active');
     }
+
     assert.dom('#home').doesNotHaveClass('cds--side-nav__link--current');
     assert.dom('#menu').hasClass('cds--side-nav__item--active');
     assert
@@ -834,6 +851,7 @@ module('Integration | Component | UI Shell | links', function (hooks) {
   test('a link is current only while its route, models included, is current', async function (assert) {
     const ada = ['ada'];
     const grace = ['grace'];
+
     await visitWith(
       this,
       <template>

@@ -90,6 +90,7 @@ Default.test(
   'shows on focus and hides on Escape',
   async ({ canvas, canvasElement, userEvent, args }) => {
     const tooltip = canvasElement.querySelector('[role="tooltip"]')!;
+
     await expect(tooltip).toHaveAttribute('aria-hidden', 'true');
     await userEvent.tab();
     // `@label` names the trigger, as in Carbon React.
@@ -215,6 +216,7 @@ Duration.test(
   async ({ canvas, canvasElement, userEvent, args }) => {
     const tooltip = canvasElement.querySelector('[role="tooltip"]')!;
     const trigger = canvas.getByRole('button', { name: args.label });
+
     await userEvent.hover(trigger);
     await waitFor(() =>
       expect(tooltip).toHaveAttribute('aria-hidden', 'false'),

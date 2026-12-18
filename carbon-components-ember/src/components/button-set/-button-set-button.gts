@@ -53,9 +53,11 @@ export default class ButtonSetButton extends Component<ButtonSetButtonSignature>
 
   captureNode = modifier((element: Element, [inner]: [Element]) => {
     let node = element;
+
     while (node.parentElement && node.parentElement !== inner) {
       node = node.parentElement;
     }
+
     return afterRender(this, () => (this.node = node));
   });
 

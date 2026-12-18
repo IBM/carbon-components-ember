@@ -389,6 +389,7 @@ export const OrderDetails = meta.story({
   },
   render: (args) => {
     const state = trackedObject({ last: '(none yet)' });
+
     const handleAction = (footerAction: WorkspaceShellFooterAction) => {
       state.last = footerAction.label;
       args.onFooterAction(footerAction);

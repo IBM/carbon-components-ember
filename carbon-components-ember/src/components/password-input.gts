@@ -111,9 +111,11 @@ export default class PasswordInput extends Component<PasswordInputSignature> {
     if (this.isInvalid) {
       return this.field.invalidId;
     }
+
     if (this.isWarn) {
       return this.field.warnId;
     }
+
     return this.args.helperText ? this.field.helperId : undefined;
   }
 
@@ -151,9 +153,11 @@ export default class PasswordInput extends Component<PasswordInputSignature> {
   get tooltipAlign(): NewPopoverAlignment {
     const position = this.tooltipPosition;
     const alignment = this.tooltipAlignment;
+
     if (position === 'top' || position === 'bottom') {
       return alignment === 'center' ? position : `${position}-${alignment}`;
     }
+
     return position;
   }
 

@@ -113,6 +113,7 @@ Compact.test(
     const definition = canvasElement.ownerDocument.getElementById(
       trigger.getAttribute('aria-describedby')!,
     );
+
     await expect(definition).toHaveTextContent('Failed');
     await expect(trigger).toHaveAttribute('aria-expanded', 'false');
 

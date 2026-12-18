@@ -87,6 +87,7 @@ export default class Feedback extends Component<FeedbackSignature> {
     if (this.args.isReadonly) {
       return true;
     }
+
     return Boolean(this.args.disclaimerCheckbox) && !this.disclaimerChecked;
   }
 
@@ -96,6 +97,7 @@ export default class Feedback extends Component<FeedbackSignature> {
   // too (unlike `@ember/render-modifiers`' `did-update`, which never does).
   applyInitialValues() {
     const values = this.args.initialValues;
+
     this.textInput = values?.text ?? '';
     this.selectedCategories = [...(values?.selectedCategories ?? [])];
     this.disclaimerChecked = false;
@@ -139,6 +141,7 @@ export default class Feedback extends Component<FeedbackSignature> {
     if (this.args.isReadonly) {
       return;
     }
+
     this.selectedCategories = this.selectedCategories.includes(category)
       ? this.selectedCategories.filter((c) => c !== category)
       : [...this.selectedCategories, category];

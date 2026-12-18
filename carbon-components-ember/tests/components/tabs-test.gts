@@ -55,6 +55,7 @@ module('Integration | Component | Tabs', (hooks) => {
 
     await waitForAnimationFrame();
     const styles = getAllElementComputedStyles(this.element.firstElementChild!);
+
     enableCarbonStyles();
     await waitForAnimationFrame();
     const withCarbonStyles = getAllElementComputedStyles(
@@ -69,6 +70,7 @@ module('Integration | Component | Tabs', (hooks) => {
   test('dark theme: should display tabs', async function (this: RenderingTestContext, assert) {
     disableCarbonStyles();
     const darkStyleValue = tracked('');
+
     await render(
       <template>
         <Tabs as |TabList TabPanels|>
@@ -89,6 +91,7 @@ module('Integration | Component | Tabs', (hooks) => {
 
     await waitForAnimationFrame();
     const styles = getAllElementComputedStyles(this.element.firstElementChild!);
+
     enableCarbonStyles();
     darkStyleValue.value = carbonDarkStyle.default;
     await rerender();
@@ -153,9 +156,11 @@ module('Integration | Component | Tabs', (hooks) => {
 
   test('if the selected tab is disabled at first, the first enabled tab is selected', async function (assert) {
     const changes: number[] = [];
+
     const onChange = ({ selectedIndex }: { selectedIndex: number }) => {
       changes.push(selectedIndex);
     };
+
     await render(
       <template>
         <Tabs @onChange={{onChange}} as |TabList TabPanels|>
@@ -198,6 +203,7 @@ module('Integration | Component | Tabs', (hooks) => {
     assert.strictEqual(panels().length, 3);
     tabs().forEach((tab, index) => {
       const panel = document.getElementById(tab.getAttribute('aria-controls')!);
+
       assert.strictEqual(
         panel,
         panels()[index],
@@ -234,9 +240,11 @@ module('Integration | Component | Tabs', (hooks) => {
 
   test('clicking a tab selects it and reports the index', async function (assert) {
     const changes: { selectedIndex: number }[] = [];
+
     const onChange = (state: { selectedIndex: number }) => {
       changes.push(state);
     };
+
     await render(
       <template>
         <Tabs @onChange={{onChange}} as |TabList TabPanels|>
@@ -268,9 +276,11 @@ module('Integration | Component | Tabs', (hooks) => {
 
   test('a caller can listen to a tab with {{on}}', async function (assert) {
     let clicks = 0;
+
     const count = () => {
       clicks++;
     };
+
     await render(
       <template>
         <Tabs as |TabList|>
@@ -287,9 +297,11 @@ module('Integration | Component | Tabs', (hooks) => {
 
   test('@selectedIndex controls the selection', async function (assert) {
     const selected = tracked(0);
+
     const onChange = ({ selectedIndex }: { selectedIndex: number }) => {
       selected.value = selectedIndex;
     };
+
     await render(
       <template>
         <Tabs
@@ -362,11 +374,14 @@ module('Integration | Component | Tabs', (hooks) => {
 
   test('a tab with @href is a link that selects the tab when clicked', async function (assert) {
     const changes: { selectedIndex: number }[] = [];
+
     const onChange = (state: { selectedIndex: number }) => {
       changes.push(state);
     };
+
     // Keeps the test page where it is.
     const stay = (event: MouseEvent) => event.preventDefault();
+
     await render(
       <template>
         <Tabs @onChange={{onChange}} as |TabList TabPanels|>
@@ -424,10 +439,12 @@ module('Integration | Component | Tabs', (hooks) => {
 
     const [button, link] = tabs().map((tab) => {
       const label = tab.querySelector('.cds--tabs__nav-item-label')!;
+
       return (
         label.getBoundingClientRect().top - tab.getBoundingClientRect().top
       );
     });
+
     assert.ok(button! > 0, 'the label is below the top of a button tab');
     assert.strictEqual(link, button);
   });
@@ -435,6 +452,7 @@ module('Integration | Component | Tabs', (hooks) => {
   test('Space selects a link tab, as it does a button', async function (assert) {
     // Keeps the test page where it is.
     const stay = (event: MouseEvent) => event.preventDefault();
+
     await render(
       <template>
         <Tabs as |TabList|>
@@ -454,6 +472,7 @@ module('Integration | Component | Tabs', (hooks) => {
       bubbles: true,
       cancelable: true,
     });
+
     tabs()[1]!.dispatchEvent(space);
     await settled();
     assert.true(space.defaultPrevented, "Space doesn't scroll the page");
@@ -683,9 +702,11 @@ module('Integration | Component | Tabs', (hooks) => {
 
   test('@dismissable renders a close button per tab and calls @onTabCloseRequest with the index', async function (assert) {
     let closed: number | undefined;
+
     const onClose = (index: number) => {
       closed = index;
     };
+
     await render(
       <template>
         <Tabs
@@ -723,9 +744,11 @@ module('Integration | Component | Tabs', (hooks) => {
 
   test('the Delete key asks to close the focused dismissable tab', async function (assert) {
     const closed: number[] = [];
+
     const onClose = (index: number) => {
       closed.push(index);
     };
+
     await render(
       <template>
         <Tabs @dismissable={{true}} @onTabCloseRequest={{onClose}} as |TabList|>
@@ -743,9 +766,11 @@ module('Integration | Component | Tabs', (hooks) => {
 
   test('the Delete key does nothing without @dismissable', async function (assert) {
     const closed: number[] = [];
+
     const onClose = (index: number) => {
       closed.push(index);
     };
+
     await render(
       <template>
         <Tabs @onTabCloseRequest={{onClose}} as |TabList|>
@@ -762,9 +787,11 @@ module('Integration | Component | Tabs', (hooks) => {
 
   test('focus moves to the next tab when a focused tab is closed', async function (assert) {
     const labels = tracked(['Tab 1', 'Tab 2', 'Tab 3']);
+
     const onClose = (index: number) => {
       labels.value = labels.value.filter((_label, i) => i !== index);
     };
+
     await render(
       <template>
         <Tabs
@@ -919,11 +946,13 @@ module('Integration | Component | Tabs', (hooks) => {
   test('@fullWidth applies only from the lg breakpoint', async function (assert) {
     // eslint-disable-next-line @typescript-eslint/unbound-method -- restored below
     const { matchMedia } = window;
+
     window.matchMedia = (query: string) =>
       Object.assign(new EventTarget(), {
         matches: false,
         media: query,
       }) as unknown as MediaQueryList;
+
     try {
       await render(
         <template>
@@ -948,6 +977,7 @@ module('Integration | Component | Tabs', (hooks) => {
 
   test('@fullWidth needs fewer than 9 tabs', async function (assert) {
     const labels = Array.from({ length: 9 }, (_, i) => `Tab ${i + 1}`);
+
     await render(
       <template>
         <Tabs as |TabList|>
@@ -1020,9 +1050,11 @@ module('Integration | Component | Tabs', (hooks) => {
 
   test('without @dismissable every tab still has a hidden close wrapper that cannot close it', async function (assert) {
     let closed: number | undefined;
+
     const onClose = (index: number) => {
       closed = index;
     };
+
     await render(
       <template>
         <Tabs @onTabCloseRequest={{onClose}} as |TabList|>
@@ -1039,7 +1071,9 @@ module('Integration | Component | Tabs', (hooks) => {
     const hiddenButtons = document.querySelectorAll(
       '.cds--tabs__nav-item--close--hidden button',
     );
+
     assert.strictEqual(hiddenButtons.length, 2);
+
     for (const button of hiddenButtons) {
       assert.dom(button).hasClass('cds--visually-hidden');
       assert.dom(button).hasAttribute('aria-hidden', 'true');
@@ -1058,6 +1092,7 @@ module('Integration | Component | Tabs', (hooks) => {
     const labels = Array.from({ length: 10 }, (_, i) => `Tab ${i + 1}`);
     const next = '.cds--tab--overflow-nav-button--next';
     const hidden = 'cds--tab--overflow-nav-button--hidden';
+
     await render(
       <template>
         <div {{styleModifier width=width.value}}>
@@ -1085,6 +1120,7 @@ module('Integration | Component | Tabs', (hooks) => {
     const next = '.cds--tab--overflow-nav-button--next';
     const previous = '.cds--tab--overflow-nav-button--previous';
     const hidden = 'cds--tab--overflow-nav-button--hidden';
+
     await render(
       <template>
         <div {{styleModifier width="200px"}}>
@@ -1109,9 +1145,11 @@ module('Integration | Component | Tabs', (hooks) => {
 
   test('closing the focused last tab moves focus to the previous one', async function (assert) {
     const labels = tracked(['Tab 1', 'Tab 2', 'Tab 3']);
+
     const onClose = (index: number) => {
       labels.value = labels.value.filter((_label, i) => i !== index);
     };
+
     await render(
       <template>
         <Tabs
@@ -1142,6 +1180,7 @@ module('Integration | Component | Tabs', (hooks) => {
 
   test("a contained tab doesn't highlight while its close button is hovered", async function (assert) {
     const noop = () => {};
+
     await render(
       <template>
         <Tabs @dismissable={{true}} @onTabCloseRequest={{noop}} as |TabList|>
@@ -1190,6 +1229,7 @@ module('Integration | Component | Tabs > with @route', function (hooks) {
   test('a tab links to the route, and clicking it selects the tab and navigates there', async function (assert) {
     const models = ['42'];
     const query = { tab: 'profile' };
+
     await visitWith(
       this,
       <template>
@@ -1207,6 +1247,7 @@ module('Integration | Component | Tabs > with @route', function (hooks) {
     );
 
     const tab = (href: string) => `[role="tab"][href="${href}"]`;
+
     assert
       .dom(tab('/users/42?tab=profile'))
       .hasAttribute('aria-selected', 'true');
@@ -1214,6 +1255,7 @@ module('Integration | Component | Tabs > with @route', function (hooks) {
 
     await click(tab('/settings'));
     const router = this.owner.lookup('service:router');
+
     assert.strictEqual(router.currentURL, '/settings');
     assert.dom(tab('/settings')).hasAttribute('aria-selected', 'true');
     assert.dom('[role="tabpanel"]:not([hidden])').hasText('Settings');

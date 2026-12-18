@@ -56,6 +56,7 @@ module('Integration | Modifier | copyToClipboard', (hooks) => {
 
   test('skips visually hidden text in a target element', async function (assert) {
     const target = document.createElement('p');
+
     target.innerHTML =
       'Token <span class="cds--visually-hidden">(hidden)</span>abc';
 
@@ -76,8 +77,10 @@ module('Integration | Modifier | copyToClipboard', (hooks) => {
     // eslint-disable-next-line @typescript-eslint/unbound-method -- restored below
     const execCommand = document.execCommand;
     let fallbackText: string | undefined;
+
     document.execCommand = () => {
       fallbackText = document.querySelector('textarea')?.value;
+
       return true;
     };
 
@@ -106,9 +109,11 @@ module('Integration | Modifier | copyToClipboard', (hooks) => {
     // eslint-disable-next-line @typescript-eslint/unbound-method -- restored below
     const execCommand = document.execCommand;
     let focused = false;
+
     document.execCommand = () => {
       // Nothing outside an open modal dialog can take focus.
       focused = document.activeElement instanceof HTMLTextAreaElement;
+
       return true;
     };
 
@@ -139,6 +144,7 @@ module('Integration | Modifier | copyToClipboard', (hooks) => {
       failed.push([text, error]);
     // eslint-disable-next-line @typescript-eslint/unbound-method -- restored below
     const execCommand = document.execCommand;
+
     document.execCommand = () => false;
 
     try {

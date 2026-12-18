@@ -57,6 +57,7 @@ export const Default = meta.story({
     const state = trackedObject<{ value?: number | '' }>({
       value: args.value,
     });
+
     const onChange = (
       event: Event,
       change: { value: number | ''; direction: 'up' | 'down' },
@@ -94,6 +95,7 @@ Default.test(
   'steps the value up and down',
   async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole('spinbutton', { name: 'NumberInput label' });
+
     await expect(input).toHaveValue(50);
 
     await userEvent.click(
@@ -118,6 +120,7 @@ Default.test(
 
 Default.test('accepts typed numbers', async ({ canvas, userEvent, args }) => {
   const input = canvas.getByRole('spinbutton', { name: 'NumberInput label' });
+
   await userEvent.clear(input);
   await userEvent.type(input, '42');
   await expect(input).toHaveValue(42);
@@ -161,9 +164,11 @@ export const MinMax = meta.story({
 MinMax.test('stops at the max', async ({ canvas, userEvent }) => {
   const input = canvas.getByRole('spinbutton', { name: 'Min/max' });
   const increment = canvas.getByRole('button', { name: 'Increment number' });
+
   for (let i = 0; i < 7; i++) {
     await userEvent.click(increment);
   }
+
   await expect(input).toHaveValue(10);
 });
 

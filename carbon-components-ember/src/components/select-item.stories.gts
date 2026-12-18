@@ -48,6 +48,7 @@ export const Default = meta.story();
 
 Default.test('renders selectable options', async ({ canvas, userEvent }) => {
   const select = canvas.getByRole('combobox', { name: 'Select' });
+
   await userEvent.selectOptions(select, 'Option 2');
   await expect(select).toHaveValue('option-2');
 });

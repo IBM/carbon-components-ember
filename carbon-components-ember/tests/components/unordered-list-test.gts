@@ -31,6 +31,7 @@ module('Integration | Component | UnorderedList', (hooks) => {
 
     await waitForAnimationFrame();
     const styles = getAllElementComputedStyles(this.element.firstElementChild!);
+
     enableCarbonStyles();
     await waitForAnimationFrame();
     const withCarbonStyles = getAllElementComputedStyles(
@@ -45,6 +46,7 @@ module('Integration | Component | UnorderedList', (hooks) => {
   test('dark theme: should display list', async function (this: RenderingTestContext, assert) {
     disableCarbonStyles();
     const darkStyleValue = tracked('');
+
     await render(
       <template>
         <UnorderedList>
@@ -59,6 +61,7 @@ module('Integration | Component | UnorderedList', (hooks) => {
 
     await waitForAnimationFrame();
     const styles = getAllElementComputedStyles(this.element.firstElementChild!);
+
     enableCarbonStyles();
     darkStyleValue.value = carbonDarkStyle.default;
     await rerender();

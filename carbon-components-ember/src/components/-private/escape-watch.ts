@@ -39,7 +39,9 @@ export default class EscapeWatch {
   /** Called on `cancel`: whether its Escape was used. */
   used() {
     const escape = this.#escape;
+
     this.#escape = undefined;
+
     return !!escape && !escape.reached;
   }
 }

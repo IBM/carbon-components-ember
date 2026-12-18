@@ -210,6 +210,7 @@ export default class Modal extends Component<ModalSignature> {
   // one, as in Carbon React.
   get secondaryButtons() {
     const buttons = this.args.secondaryButtons;
+
     return Array.isArray(buttons) && buttons.length <= 2 ? buttons : undefined;
   }
 
@@ -219,6 +220,7 @@ export default class Modal extends Component<ModalSignature> {
 
   get closesOnOutsideClick() {
     const { passiveModal, preventCloseOnClickOutside } = this.args;
+
     return passiveModal
       ? !preventCloseOnClickOutside
       : preventCloseOnClickOutside === false;
@@ -228,9 +230,11 @@ export default class Modal extends Component<ModalSignature> {
   // secondary button, or else the close button.
   focusTarget = (dialog: HTMLDialogElement) => {
     const container = dialog.querySelector('.cds--modal-container');
+
     if (!container) {
       return;
     }
+
     const selector =
       this.args.selectorPrimaryFocus ?? '[data-modal-primary-focus]';
     const target =
@@ -239,6 +243,7 @@ export default class Modal extends Component<ModalSignature> {
         ? container.querySelector<HTMLElement>('.cds--btn--secondary')
         : null) ??
       container.querySelector<HTMLElement>('.cds--modal-close');
+
     return target;
   };
 
@@ -247,6 +252,7 @@ export default class Modal extends Component<ModalSignature> {
     const container = (event.currentTarget as HTMLElement).querySelector(
       '.cds--modal-container',
     );
+
     if (
       event.key === 'Enter' &&
       this.args.shouldSubmitOnEnter &&

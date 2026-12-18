@@ -91,6 +91,7 @@ export default class Tag extends Component<TagSignature> {
       'red magenta purple blue cyan teal green gray cool-gray warm-gray high-contrast outline'.split(
         ' ',
       );
+
     if (!types.includes(this.args.type)) {
       console.error(
         `${
@@ -98,6 +99,7 @@ export default class Tag extends Component<TagSignature> {
         } not supported type for Tag, supported are:${types.join(',')}`,
       );
     }
+
     return this.args.type;
   }
 
@@ -131,6 +133,7 @@ export default class Tag extends Component<TagSignature> {
         element.title = title;
       } else {
         const text = textOf(element);
+
         if (text) {
           element.title = text;
         }

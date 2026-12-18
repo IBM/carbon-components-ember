@@ -85,9 +85,11 @@ export default class SelectableTag extends Component<SelectableTagSignature> {
 
   toggle = () => {
     const selected = !this.selected;
+
     if (this.args.selected === undefined) {
       this.ownSelected = selected;
     }
+
     this.args.onChange?.(selected);
   };
 

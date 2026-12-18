@@ -80,14 +80,17 @@ export default class FileUploaderButton extends Component<FileUploaderButtonSign
 
   get label() {
     const { chosen } = this;
+
     if (
       !this.args.disableLabelChanges &&
       chosen &&
       chosen.labelText === this.args.labelText
     ) {
       const { count, name } = chosen;
+
       return count > 1 ? this.filesText('files', { count }) : name;
     }
+
     return this.args.labelText ?? this.defaultText('label-text');
   }
 
@@ -102,21 +105,27 @@ export default class FileUploaderButton extends Component<FileUploaderButtonSign
       'cds--file-uploader-button',
       `cds--btn--${this.args.buttonKind ?? 'primary'}`,
     ];
+
     if (this.args.disabled) {
       classes.push('cds--btn--disabled');
     }
+
     if (size === 'xs') {
       classes.push('cds--btn--xs');
     }
+
     if (size === 'field' || size === 'md') {
       classes.push('cds--btn--md');
     }
+
     if (size === 'small' || size === 'sm') {
       classes.push('cds--btn--sm');
     }
+
     if (size) {
       classes.push(`cds--layout--size-${layoutSize(size)}`);
     }
+
     return classes.join(' ');
   }
 
@@ -125,10 +134,13 @@ export default class FileUploaderButton extends Component<FileUploaderButtonSign
   forgetChosen = modifier(
     (_element: HTMLElement, [labelText]: [string | undefined]) => {
       const seen = this.#seenLabelText;
+
       this.#seenLabelText = labelText;
+
       if (seen === labelText) {
         return;
       }
+
       afterRender(this, () => {
         if (this.chosen && this.chosen.labelText !== labelText) {
           this.chosen = undefined;
@@ -154,12 +166,15 @@ export default class FileUploaderButton extends Component<FileUploaderButtonSign
 
   handleFileChange = (event: Event) => {
     const files = (event.target as HTMLInputElement).files;
+
     if (files && !this.args.disableLabelChanges) {
       const { labelText } = this.args;
+
       if (files.length > 0) {
         this.chosen = { count: files.length, name: files[0]!.name, labelText };
       }
     }
+
     this.args.onChange?.(event);
   };
 

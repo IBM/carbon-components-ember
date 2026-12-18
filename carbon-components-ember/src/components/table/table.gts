@@ -90,6 +90,7 @@ export default class Table extends Component<TableSignature> {
     if (body === this.alignTopBody && header === this.alignTopHeader) {
       return;
     }
+
     afterRender(this, () => {
       this.alignTopBody = body;
       this.alignTopHeader = header;

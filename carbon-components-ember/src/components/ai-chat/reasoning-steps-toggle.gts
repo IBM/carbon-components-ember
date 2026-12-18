@@ -50,6 +50,7 @@ export default class ReasoningStepsToggle extends Component<ReasoningStepsToggle
     if (this.args.onToggle) {
       return this.args.open ?? false;
     }
+
     return this.internalOpen;
   }
 
@@ -63,7 +64,9 @@ export default class ReasoningStepsToggle extends Component<ReasoningStepsToggle
     if (this.args.disabled) {
       return;
     }
+
     const next = !this.open;
+
     this.internalOpen = next;
     this.args.onToggle?.(next);
   };

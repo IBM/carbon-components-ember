@@ -41,6 +41,7 @@ function targetBox() {
   const setTarget = modifier((element: HTMLElement) => {
     state.target = element;
   });
+
   return { state, setTarget };
 }
 
@@ -164,6 +165,7 @@ Default.test(
     const italic = await canvas.findByRole('menuitemcheckbox', {
       name: /Italic/,
     });
+
     await expect(italic).toHaveAttribute('aria-checked', 'false');
     await userEvent.click(italic);
     await expect(italic).toHaveAttribute('aria-checked', 'true');
@@ -206,11 +208,13 @@ export const OpeningFromATrigger = meta.story({
     const setTarget = modifier((element: HTMLElement) => {
       state.target = element;
     });
+
     const openMenu = (event: MouseEvent) => {
       const trigger = (
         event.currentTarget as HTMLElement
       ).getBoundingClientRect();
       const box = state.target!.getBoundingClientRect();
+
       // Subtracting the box is only needed because it is the menu's
       // containing block. Rendering into `document.body`, you would pass the
       // trigger's viewport coordinates as they are.
@@ -218,6 +222,7 @@ export const OpeningFromATrigger = meta.story({
       state.y = [trigger.top - box.top, trigger.bottom - box.top];
       state.open = true;
     };
+
     const closeMenu = () => {
       state.open = false;
       args.onClose?.();
@@ -266,10 +271,12 @@ OpeningFromATrigger.test(
   'opens from the trigger, moves focus with the arrow keys and closes on Escape',
   async ({ canvas, canvasElement, userEvent, args }) => {
     const menu = () => canvasElement.querySelector('.cds--menu--open');
+
     await expect(menu()).toBeNull();
     await userEvent.click(canvas.getByRole('button', { name: 'Open menu' }));
     await waitFor(() => expect(menu()).toBeInTheDocument());
     const items = within(menu() as HTMLElement);
+
     await waitFor(() =>
       expect(items.getByRole('menuitem', { name: /Cut/ })).toHaveFocus(),
     );

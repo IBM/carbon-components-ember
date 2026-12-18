@@ -57,12 +57,15 @@ export default class Layout extends Component<LayoutSignature> {
 
   get classes() {
     const classes = ['cds--layout'];
+
     if (this.args.size && sizes.includes(this.args.size)) {
       classes.push(`cds--layout--size-${this.args.size}`);
     }
+
     if (this.args.density && densities.includes(this.args.density)) {
       classes.push(`cds--layout--density-${this.args.density}`);
     }
+
     return classes.join(' ');
   }
 
@@ -111,18 +114,23 @@ function constraintClasses(
   if (!constraint) {
     return [];
   }
+
   const classes = [];
+
   if (constraint.default) {
     classes.push(
       `cds--layout-constraint--${group}__default-${constraint.default}`,
     );
   }
+
   if (constraint.min) {
     classes.push(`cds--layout-constraint--${group}__min-${constraint.min}`);
   }
+
   if (constraint.max) {
     classes.push(`cds--layout-constraint--${group}__max-${constraint.max}`);
   }
+
   return classes;
 }
 

@@ -40,10 +40,13 @@ export default class ToastNotificationList extends Component<ToastNotificationLi
   moveIntoModal = modifier(
     (list: HTMLDivElement, [modal]: [modal: HTMLDialogElement | undefined]) => {
       const home = list.parentElement;
+
       if (!modal || !home) {
         return;
       }
+
       modal.append(list);
+
       return () => home.append(list);
     },
   );
@@ -53,6 +56,7 @@ export default class ToastNotificationList extends Component<ToastNotificationLi
     if (toast.onClose?.(event) === false && event) {
       return false;
     }
+
     this.notifications.remove(toast);
   };
 

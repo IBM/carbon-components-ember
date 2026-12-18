@@ -20,9 +20,11 @@ export default class ChartPart<
     // during that render would trip the backtracking-rerender assertion.
     afterRender(this, () => {
       const chart = args.chart;
+
       if (!chart) {
         return;
       }
+
       chart.register(this);
       registerDestructor(this, () => chart.unregister(this));
     });

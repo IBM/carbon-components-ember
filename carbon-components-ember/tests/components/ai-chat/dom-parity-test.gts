@@ -83,13 +83,16 @@ function assertAiChatDomParity(
 ) {
   if (!upstreamRoot) {
     assert.ok(false, `${component}/${variant}: nothing rendered upstream`);
+
     return;
   }
+
   if (!emberRoot) {
     assert.ok(
       false,
       `${component}/${variant}: nothing rendered by the Ember port`,
     );
+
     return;
   }
 
@@ -127,12 +130,15 @@ const EDGES: Record<string, string[]> = {
 /** Drops whitespace upstream renders and the port doesn't. */
 function addedWhitespaceOnly({ kind, detail }: Difference) {
   const { react, ember } = detail as { react: string; ember: string };
+
   if (kind === 'node-presence') {
     return react !== 'text("")';
   }
+
   if (kind !== 'whitespace') {
     return true;
   }
+
   return (EDGES[ember] ?? [ember]).some(
     (edge) => !(EDGES[react] ?? [react]).includes(edge),
   );
@@ -150,16 +156,20 @@ async function mountUpstream(
   isReady?: (host: HTMLElement) => boolean,
 ): Promise<{ root: Element | null; cleanup: () => void }> {
   const container = document.createElement('div');
+
   document.body.appendChild(container);
   const host = document.createElement(tagName);
+
   setup(host);
   container.appendChild(host);
   await waitForCustomElementsReady(host);
+
   if (isReady) {
     await waitUntil(() => isReady(host));
   }
 
   const flattened = flattenComposedTree(host);
+
   return {
     root: flattened instanceof Element ? flattened : null,
     cleanup: () => container.remove(),
@@ -175,6 +185,7 @@ module('DOM parity | Carbon AI Chat', function (hooks) {
         'cds-aichat-processing',
         () => {},
       );
+
       await render(<template><Processing /></template>);
       assertAiChatDomParity(
         assert,
@@ -193,6 +204,7 @@ module('DOM parity | Carbon AI Chat', function (hooks) {
           host.toggleAttribute('loop', true);
         },
       );
+
       await render(<template><Processing @loop={{true}} /></template>);
       assertAiChatDomParity(
         assert,
@@ -211,6 +223,7 @@ module('DOM parity | Carbon AI Chat', function (hooks) {
           host.toggleAttribute('quick-load', true);
         },
       );
+
       await render(<template><Processing @quickLoad={{true}} /></template>);
       assertAiChatDomParity(
         assert,
@@ -233,12 +246,14 @@ module('DOM parity | Carbon AI Chat', function (hooks) {
           const staticStep = document.createElement(
             'cds-aichat-reasoning-step',
           );
+
           staticStep.setAttribute('title', 'No body');
           host.appendChild(staticStep);
 
           const interactiveStep = document.createElement(
             'cds-aichat-reasoning-step',
           );
+
           interactiveStep.setAttribute('title', 'Has body');
           interactiveStep.textContent = 'Body content';
           host.appendChild(interactiveStep);
@@ -268,6 +283,7 @@ module('DOM parity | Carbon AI Chat', function (hooks) {
         'cds-aichat-reasoning-steps',
         (host) => {
           const step = document.createElement('cds-aichat-reasoning-step');
+
           step.setAttribute('title', 'Has body');
           step.textContent = 'Body content';
           host.appendChild(step);
@@ -301,6 +317,7 @@ module('DOM parity | Carbon AI Chat', function (hooks) {
         // Upstream throttles its first render past `updateComplete`.
         (host) => Boolean(host.shadowRoot?.textContent?.trim()),
       );
+
       await render(<template><Markdown @markdown={{markdown}} /></template>);
       assertAiChatDomParity(
         assert,
@@ -320,6 +337,7 @@ module('DOM parity | Carbon AI Chat', function (hooks) {
         'cds-aichat-file-uploads',
         (host) => Object.assign(host, { uploads }),
       );
+
       await render(<template><FileUploads @uploads={{uploads}} /></template>);
       assertAiChatDomParity(
         assert,
@@ -345,6 +363,7 @@ module('DOM parity | Carbon AI Chat', function (hooks) {
         },
       ],
     ];
+
     for (const [variant, upload] of oneUpload) {
       test(variant, async function (this: RenderingTestContext, assert) {
         const uploads = [upload];
@@ -357,6 +376,7 @@ module('DOM parity | Carbon AI Chat', function (hooks) {
                 ?.shadowRoot?.childElementCount,
             ),
         );
+
         // Upstream's item injects <style> elements, without a nonce, into
         // cds-file-uploader-item's shadow root.
         await takeCspViolations();
@@ -383,12 +403,14 @@ module('DOM parity | Carbon AI Chat', function (hooks) {
         (host) => {
           host.setAttribute('subtitle-text', 'Subtitle');
           const action = document.createElement('button');
+
           action.type = 'button';
           action.slot = 'header-action';
           action.textContent = 'Act';
           host.appendChild(action);
         },
       );
+
       await render(
         <template>
           <WorkspaceShellHeader @subTitleText="Subtitle">

@@ -70,6 +70,7 @@ export default class RadioButton extends Component<RadioButtonSignature> {
   get readOnly() {
     const readOnly =
       this.args.readOnly ?? this.args.group?.args.readOnly ?? false;
+
     return readOnly && !this.disabled;
   }
 
@@ -85,9 +86,11 @@ export default class RadioButton extends Component<RadioButtonSignature> {
 
   get wrapperClass() {
     const classes = ['cds--radio-button-wrapper'];
+
     if (this.labelPosition === 'left') {
       classes.push('cds--radio-button-wrapper--label-left');
     }
+
     return classes.join(' ');
   }
 
@@ -95,9 +98,11 @@ export default class RadioButton extends Component<RadioButtonSignature> {
     if (this.args.checked !== undefined) {
       return this.args.checked;
     }
+
     if (this.args.group && this.args.group.selectedValue !== undefined) {
       return this.args.group.selectedValue === this.args.value;
     }
+
     return !!this.args.defaultChecked;
   }
 

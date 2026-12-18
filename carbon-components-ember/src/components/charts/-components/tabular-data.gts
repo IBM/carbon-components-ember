@@ -22,9 +22,11 @@ export default class ChartTabularData extends ChartPart<ChartTabularDataSignatur
    */
   get data(): ChartData[] {
     const group = this.args.group;
+
     if (this.args.data?.length) {
       return this.args.data.map((point) => ({ ...point, group }));
     }
+
     return (this.args.values ?? []).map((value, i) => ({
       date: this.args.dates?.[i] || undefined,
       key: this.args.keys?.[i] || undefined,

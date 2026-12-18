@@ -148,6 +148,7 @@ export default class CodeSnippet extends Component<CodeSnippetSignature> {
 
   get classes() {
     const { disabled, hideCopyButton, wrapText } = this.args;
+
     return [
       'cds--snippet',
       `cds--snippet--${this.type}`,
@@ -165,16 +166,20 @@ export default class CodeSnippet extends Component<CodeSnippetSignature> {
     if (!this.isMulti) {
       return {};
     }
+
     const [max, min] = this.expanded
       ? [this.maxExpandedNumberOfRows, this.minExpandedNumberOfRows]
       : [this.maxCollapsedNumberOfRows, this.minCollapsedNumberOfRows];
     const heights: Record<string, string> = {};
+
     if (max > 0) {
       heights['max-height'] = `${max * ROW_HEIGHT}px`;
     }
+
     if (min > 0) {
       heights['min-height'] = `${min * ROW_HEIGHT}px`;
     }
+
     return heights;
   }
 
@@ -186,15 +191,18 @@ export default class CodeSnippet extends Component<CodeSnippetSignature> {
     if (!this.isMulti) {
       return;
     }
+
     return observeResize(code.parentElement ?? code, () => {
       const height = code.offsetHeight;
       const maxCollapsed = this.maxCollapsedNumberOfRows;
       const maxExpanded = this.maxExpandedNumberOfRows;
       const minExpanded = this.minExpandedNumberOfRows;
+
       this.showMoreLess =
         maxCollapsed > 0 &&
         (maxExpanded <= 0 || maxExpanded > maxCollapsed) &&
         height > maxCollapsed * ROW_HEIGHT;
+
       if (
         this.expanded &&
         minExpanded > 0 &&

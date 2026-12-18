@@ -26,9 +26,11 @@ const settingAsFocusLeaves = new WeakSet<FlatpickrInstance>();
  */
 export function rangePlugin(end: HTMLInputElement): Plugin {
   const factory = baseRangePlugin({ input: end });
+
   return (fp) => {
     const plugin = factory(fp);
     const onChange = plugin.onChange as Hook;
+
     plugin.onChange = (...args: Parameters<Hook>) => {
       // Once no dates are left it still runs, to reset, and focuses the end
       // input again.
@@ -36,6 +38,7 @@ export function rangePlugin(end: HTMLInputElement): Plugin {
         onChange(...args);
       }
     };
+
     return plugin;
   };
 }
@@ -43,6 +46,7 @@ export function rangePlugin(end: HTMLInputElement): Plugin {
 // Sets dates as focus leaves the picker, so it stays where it went.
 function setDatesAsFocusLeaves(fp: FlatpickrInstance, dates: string[]) {
   settingAsFocusLeaves.add(fp);
+
   try {
     fp.setDate(dates, true, fp.config.dateFormat);
   } finally {
@@ -74,14 +78,17 @@ export function fixEventsPlugin({
       if (event.target !== start && event.target !== end) {
         return;
       }
+
       if (event.key === 'Enter') {
         setTypedDates();
         event.stopPropagation();
+
         if (event.target === end && fp.config.closeOnSelect) {
           closeAfterFrame(fp);
         }
       } else if (event.key === 'ArrowDown') {
         event.preventDefault();
+
         // A read-only picker has no calendar to show.
         if (!readOnly) {
           fp.open();
@@ -106,6 +113,7 @@ export function fixEventsPlugin({
       if (!end || event.target !== end) {
         return;
       }
+
       // Into the calendar, focus goes back to the end input, as the dates
       // redraw the day it went to.
       const { relatedTarget } = event;
@@ -116,6 +124,7 @@ export function fixEventsPlugin({
           : () => setDatesAsFocusLeaves(fp, typedDates({ start, end }));
       const typed = parse(end.value);
       const selectedEnd = fp.selectedDates[1];
+
       if (
         selectedEnd &&
         typed &&
@@ -124,6 +133,7 @@ export function fixEventsPlugin({
       ) {
         setDates();
       }
+
       if (fp.selectedDates.length === 1 && typed) {
         setDates();
       }
@@ -178,6 +188,7 @@ export function bindEvents(
       if (calendar.isOpen && event.target === start) {
         calendar.close();
       }
+
       return;
     }
 
@@ -192,6 +203,7 @@ export function bindEvents(
       event.preventDefault();
       end.focus();
       lastFocused = end;
+
       return;
     }
 
@@ -199,9 +211,11 @@ export function bindEvents(
     // it. flatpickr keeps it closed while the start date is disabled, and Tab
     // leaves the picker then.
     calendar.open();
+
     if (!calendar.isOpen) {
       return;
     }
+
     event.preventDefault();
     const target =
       (calendarContainer.querySelector('.selected') &&
@@ -211,6 +225,7 @@ export function bindEvents(
         '.flatpickr-day[tabindex]',
       ) ||
       calendarContainer;
+
     target.focus();
     lastFocused = event.target === end ? end : start;
   };
@@ -220,10 +235,13 @@ export function bindEvents(
     if (event.key === 'Escape') {
       event.stopPropagation();
     }
+
     if (event.key !== 'Tab') {
       return;
     }
+
     const lastInput = datePickerType === 'range' && end ? end : start;
+
     if (event.shiftKey) {
       event.preventDefault();
       (lastFocused ?? start).focus();
@@ -246,25 +264,32 @@ export function bindEvents(
     ) {
       return;
     }
+
     const { value } = event.target as HTMLInputElement;
+
     if (!value) {
       return;
     }
+
     const { dateFormat } = calendar.config;
     const selected = calendar.selectedDates[0];
+
     if (selected && calendar.formatDate(selected, dateFormat) === value) {
       return;
     }
 
     const { errorHandler } = calendar.config;
     let parsed: Date | undefined;
+
     try {
       // A partly typed date doesn't parse; that's expected.
       calendar.config.errorHandler = () => {};
+
       parsed = calendar.parseDate(value, dateFormat);
     } finally {
       calendar.config.errorHandler = errorHandler;
     }
+
     if (
       parsed &&
       calendar.isEnabled(parsed, false) &&
@@ -289,15 +314,18 @@ export function bindEvents(
   // its dates; the start date it had is put back.
   let lastStartValue = '';
   let released = false;
+
   const handleChange = () => {
     lastStartValue = start.value;
   };
+
   const handleClose = (selectedDates: Date[]) => {
     // flatpickr empties the start input after it closes.
     queueMicrotask(() => {
       if (released || !lastStartValue || !selectedDates[0] || start.value) {
         return;
       }
+
       start.value = lastStartValue;
       setDatesAsFocusLeaves(calendar, typedDates({ start, end }));
     });
@@ -311,6 +339,7 @@ export function bindEvents(
     input?.addEventListener('keydown', handleInputKeydown);
     input?.addEventListener('keypress', handleKeypress);
   }
+
   start.addEventListener('input', handleInput);
   start.addEventListener('change', handleChange);
   calendarContainer.addEventListener('keydown', handleCalendarKeydown);
@@ -318,10 +347,12 @@ export function bindEvents(
 
   return () => {
     released = true;
+
     for (const input of [start, end]) {
       input?.removeEventListener('keydown', handleInputKeydown);
       input?.removeEventListener('keypress', handleKeypress);
     }
+
     start.removeEventListener('input', handleInput);
     start.removeEventListener('change', handleChange);
     calendarContainer.removeEventListener('keydown', handleCalendarKeydown);

@@ -283,6 +283,7 @@ module('Integration | Component | ai-chat/ChatHistoryPanelItem', (hooks) => {
   test('Escape closes the open menu, keeps the event from the page and focuses the trigger', async function (assert) {
     let reached = false;
     const spy = () => (reached = true);
+
     document.body.addEventListener('keydown', spy);
 
     await render(
@@ -366,6 +367,7 @@ module('Integration | Component | ai-chat/ChatHistoryPanelItem', (hooks) => {
       document.querySelector(
         '.cds--overflow-menu-options__option:first-child .cds--overflow-menu-options__btn',
       );
+
     assert.dom(first()).isFocused();
 
     state.actions = state.actions.map((action) => ({ ...action }));

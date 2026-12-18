@@ -172,6 +172,7 @@ CardFooterStory.test(
   'a danger action is styled as danger and calls @onAction directly',
   async ({ canvas, userEvent, args }) => {
     const danger = canvas.getByRole('button', { name: 'Danger' });
+
     await expect(danger).toHaveClass('cds--btn--danger');
     await userEvent.click(danger);
     await expect(args.onAction).toHaveBeenCalledWith(
@@ -212,10 +213,12 @@ export const InACard = meta.story({
   },
   render: (args) => {
     const state = trackedObject({ last: '(none yet)' });
+
     const handleAction = (action: CardFooterAction) => {
       state.last = action.label || action.id;
       args.onAction?.(action);
     };
+
     const labeledActions: CardFooterAction[] = [
       { id: 'accept', label: 'Accept', kind: 'primary' },
       { id: 'reject', label: 'Reject', kind: 'secondary' },

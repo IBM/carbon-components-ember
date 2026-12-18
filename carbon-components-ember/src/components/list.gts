@@ -47,11 +47,14 @@ export default class List<T> extends Component<ListSignature<T>> {
     term = term && term.toLowerCase();
     const ensureString = (v: unknown) =>
       typeof v === 'string' ? v.toLowerCase() : JSON.stringify(v).toLowerCase();
+
     return items.filter((t) => {
       if (!term || term === '') {
         return true;
       }
+
       const item = t as { toJSON?: () => object };
+
       return Object.values(
         typeof item.toJSON === 'function' ? item.toJSON() : (t as object),
       )
@@ -67,9 +70,11 @@ export default class List<T> extends Component<ListSignature<T>> {
     if (this.currentSearch) {
       return this.filter(this.args.items || [], this.currentSearch);
     }
+
     if (!this.args.items || !this.currentItemsSlice) {
       return [];
     }
+
     return this.args.items.slice(
       this.currentItemsSlice.start,
       this.currentItemsSlice.end,
@@ -90,6 +95,7 @@ export default class List<T> extends Component<ListSignature<T>> {
 
   showAllItems = task(async () => {
     await timeout(200);
+
     if (!this.currentItemsSlice) {
       this.currentItemsSlice = {
         page: 0,
@@ -102,6 +108,7 @@ export default class List<T> extends Component<ListSignature<T>> {
 
   delayItems = modifier(() => {
     void this.showAllItems.perform();
+
     return () => void this.showAllItems.cancelAll();
   });
 

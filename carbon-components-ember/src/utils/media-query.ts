@@ -50,16 +50,20 @@ export function mediaQuery(
   if (typeof window === 'undefined') {
     return { matches: defaultState };
   }
+
   const list = window.matchMedia(query);
   const matches = tracked(list.matches);
+
   const update = (event: MediaQueryListEvent) => {
     matches.value = event.matches;
     onChange?.(event.matches);
   };
+
   list.addEventListener('change', update);
   registerDestructor(destroyable, () =>
     list.removeEventListener('change', update),
   );
+
   return {
     get matches() {
       return matches.value;

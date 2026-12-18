@@ -91,6 +91,7 @@ Default.test(
   'selects an item from the menu',
   async ({ canvas, userEvent, args }) => {
     const combobox = canvas.getByRole('combobox', { name: /Label/ });
+
     await userEvent.click(combobox);
     await userEvent.click(canvas.getByRole('option', { name: 'Option 2' }));
     await expect(args.onChange).toHaveBeenCalledWith({

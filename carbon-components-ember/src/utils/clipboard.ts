@@ -17,10 +17,13 @@ export function textOf(element: Element): string {
   ) {
     return element.value;
   }
+
   const clone = element.cloneNode(true) as Element;
+
   for (const hidden of clone.querySelectorAll('.cds--visually-hidden')) {
     hidden.remove();
   }
+
   return clone.textContent ?? '';
 }
 
@@ -29,6 +32,7 @@ function copyWithExecCommand(text: string, from?: Element): boolean {
   const selection = document.getSelection();
   const range = selection?.rangeCount ? selection.getRangeAt(0) : undefined;
   const textarea = document.createElement('textarea');
+
   textarea.value = text;
   textarea.setAttribute('readonly', '');
   textarea.setAttribute('aria-hidden', 'true');
@@ -37,16 +41,19 @@ function copyWithExecCommand(text: string, from?: Element): boolean {
   // Outside an open modal dialog, it couldn't take focus.
   (from?.closest('dialog') ?? document.body).append(textarea);
   textarea.select();
+
   try {
     return document.execCommand('copy');
   } catch {
     return false;
   } finally {
     textarea.remove();
+
     // select() moved focus to the textarea.
     if (active instanceof HTMLElement || active instanceof SVGElement) {
       active.focus({ preventScroll: true });
     }
+
     if (range) {
       selection?.removeAllRanges();
       selection?.addRange(range);

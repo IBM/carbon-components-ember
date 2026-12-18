@@ -325,16 +325,19 @@ function assertDomParity(
   scope?: Element | null,
 ) {
   const variantFixture = fixture.variants[variant];
+
   if (!variantFixture) {
     assert.ok(
       false,
       `${fixture.component}: no fixture recorded for variant "${variant}"`,
     );
+
     return;
   }
 
   if (!rootElement) {
     assert.ok(false, `${fixture.component}/${variant}: nothing rendered`);
+
     return;
   }
 
@@ -3157,6 +3160,7 @@ module('DOM parity | Carbon React', function (hooks) {
 
   module('NotificationButton', function () {
     const types = ['toast', 'inline', 'actionable'] as const;
+
     for (const type of types) {
       test(type, async function (this: RenderingTestContext, assert) {
         await render(
@@ -4072,6 +4076,7 @@ module('DOM parity | Carbon React', function (hooks) {
       test(variant, async function (this: RenderingTestContext, assert) {
         const labelText =
           'labelText' in props ? props.labelText : 'Toggle label';
+
         await render(
           <template>
             <Toggle
@@ -4687,6 +4692,7 @@ module('DOM parity | Carbon React', function (hooks) {
     for (const [variant, props] of Object.entries(variants)) {
       test(variant, async function (this: RenderingTestContext, assert) {
         const label = props.title ? undefined : 'Account resources';
+
         await render(
           <template>
             <ComposedModal
@@ -4820,6 +4826,7 @@ module('DOM parity | Carbon React', function (hooks) {
     for (const [variant, props] of Object.entries(variants)) {
       test(variant, async function (this: RenderingTestContext, assert) {
         const open = props.open ?? true;
+
         await render(
           <template>
             <Dialog
@@ -4939,6 +4946,7 @@ module('DOM parity | Carbon React', function (hooks) {
           trigger: 'button.cds--overflow-menu',
           menu: '.cds--overflow-menu-options',
         };
+
         assertDomParity(
           assert,
           overflowMenuFixture,
@@ -5844,6 +5852,7 @@ module('DOM parity | Carbon React', function (hooks) {
     for (const [variant, props] of Object.entries(variants)) {
       test(variant, async function (this: RenderingTestContext, assert) {
         const twoSelects = props.selects !== 1;
+
         await render(
           <template>
             <FluidTimePicker
@@ -9737,6 +9746,7 @@ module('DOM parity | Carbon React', function (hooks) {
           expand,
           batchActions,
         } = args;
+
         await render(
           <template>
             <Case
@@ -9822,6 +9832,7 @@ module('DOM parity | Carbon React', function (hooks) {
             useStaticWidth,
             aiEnabled,
           } = args;
+
           await render(
             <template>
               <TableContainer
@@ -10997,6 +11008,7 @@ module('DOM parity | Carbon React', function (hooks) {
       for (const [variant, props] of Object.entries(variants)) {
         test(variant, async function (this: RenderingTestContext, assert) {
           const size = props.toolbar ? 'sm' : undefined;
+
           await render(
             <template>
               <TableToolbar @size={{size}} as |Content|>
@@ -11090,6 +11102,7 @@ module('DOM parity | Carbon React', function (hooks) {
             trigger: 'button.cds--overflow-menu',
             menu: '.cds--overflow-menu-options',
           };
+
           assertDomParity(
             assert,
             tableToolbarMenuFixture,
@@ -11183,6 +11196,7 @@ module('DOM parity | Carbon React', function (hooks) {
         test(variant, async function (this: RenderingTestContext, assert) {
           const selectAll = props.selectAll ? noop : undefined;
           const total = props.totalSelected ?? 0;
+
           await render(
             <template>
               <TableBatchActions
@@ -11260,6 +11274,7 @@ module('DOM parity | Carbon React', function (hooks) {
     // No observer reports anything clipped, as in the fixtures' generator:
     // here that depends on when its callback lands.
     let original: typeof IntersectionObserver;
+
     hooks.beforeEach(function () {
       original = window.IntersectionObserver;
       window.IntersectionObserver = class {

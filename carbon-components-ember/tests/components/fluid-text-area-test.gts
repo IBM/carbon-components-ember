@@ -88,6 +88,7 @@ module('Integration | Component | FluidTextArea', (hooks) => {
     const values: string[] = [];
     const onInput = (event: Event) =>
       void values.push((event.target as HTMLTextAreaElement).value);
+
     await render(
       <template>
         <FluidTextArea @labelText="Notes" {{on "input" onInput}} />

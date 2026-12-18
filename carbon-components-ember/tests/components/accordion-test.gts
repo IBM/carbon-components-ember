@@ -32,6 +32,7 @@ module('Integration | Component | Accordion', (hooks) => {
 
     await waitForAnimationFrame();
     const styles = getAllElementComputedStyles(this.element.firstElementChild!);
+
     enableCarbonStyles();
     await waitForAnimationFrame();
     const withCarbonStyles = getAllElementComputedStyles(
@@ -46,6 +47,7 @@ module('Integration | Component | Accordion', (hooks) => {
   test('dark theme: should display accordion', async function (this: RenderingTestContext, assert) {
     disableCarbonStyles();
     const darkStyleValue = tracked('');
+
     await render(
       <template>
         <Accordion as |A|>
@@ -61,6 +63,7 @@ module('Integration | Component | Accordion', (hooks) => {
 
     await waitForAnimationFrame();
     const styles = getAllElementComputedStyles(this.element.firstElementChild!);
+
     enableCarbonStyles();
     darkStyleValue.value = carbonDarkStyle.default;
     await rerender();
@@ -98,6 +101,7 @@ module('Integration | Component | Accordion', (hooks) => {
     );
 
     const stylesDiff = getStylesDiff(closedStyles, openStyles);
+
     assert.snapshot(stylesDiff, 'should have correct styles when opened');
 
     await click('.cds--accordion__heading');
@@ -105,11 +109,13 @@ module('Integration | Component | Accordion', (hooks) => {
     const closedAgainStyles = getAllElementComputedStyles(
       this.element.firstElementChild!,
     );
+
     assert
       .dom('.cds--accordion__item--active')
       .doesNotExist('item is not active');
 
     const stylesDiff2 = getStylesDiff(openStyles, closedAgainStyles);
+
     assert.snapshot(
       stylesDiff2,
       'should have correct styles when closed again',
@@ -149,6 +155,7 @@ module('Integration | Component | Accordion', (hooks) => {
     );
 
     const stylesDiff = getStylesDiff(disabledStyles, stylesAfterClick);
+
     assert.deepEqual(stylesDiff, [], 'styles should not change after click');
   });
 
@@ -168,6 +175,7 @@ module('Integration | Component | Accordion', (hooks) => {
 
     const headings = document.querySelectorAll('.cds--accordion__heading');
     const items = document.querySelectorAll('.cds--accordion__item');
+
     assert
       .dom(headings[0])
       .isDisabled('the @isDisabled item heading is disabled');
@@ -203,6 +211,7 @@ module('Integration | Component | Accordion', (hooks) => {
 
     const headings = document.querySelectorAll('.cds--accordion__heading');
     const items = document.querySelectorAll('.cds--accordion__item');
+
     assert.dom(headings[0]).isNotDisabled('the per-item override wins');
     assert.dom(items[0]).doesNotHaveClass('cds--accordion__item--disabled');
     assert

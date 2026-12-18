@@ -89,6 +89,7 @@ class SessionShellHost extends Component<{ Args: HostArgs }> {
             args.persistenceKey,
           )
         : false;
+
       if (!restored && args.welcome) {
         this.session.receive(args.welcome);
       }
@@ -98,6 +99,7 @@ class SessionShellHost extends Component<{ Args: HostArgs }> {
     registerDestructor(this, () => {
       this.session.off('send', this.reply);
       this.session.cancelStreaming();
+
       if (args.persistenceKey) {
         this.session.disablePersistence();
       }
@@ -113,13 +115,17 @@ class SessionShellHost extends Component<{ Args: HostArgs }> {
     const response = this.session.receive('', { streaming: true });
     const signal = this.session.getAbortSignal(response.id);
     const words = REPLY.split(' ');
+
     for (const [index, word] of words.entries()) {
       await new Promise((resolve) => setTimeout(resolve, 60));
+
       if (signal?.aborted || this.isDestroying) {
         return;
       }
+
       this.session.appendChunk(response.id, (index > 0 ? ' ' : '') + word);
     }
+
     this.session.finalizeStreaming(response.id);
   }
 
@@ -228,6 +234,7 @@ Default.test(
     await userEvent.click(canvas.getByRole('button', { name: 'Open chat' }));
 
     const input = await canvas.findByPlaceholderText('Type a message…');
+
     await userEvent.type(input, 'Plan a trip to Lisbon{Enter}');
 
     await expect(
@@ -334,6 +341,7 @@ MultipleInstances.test(
 
     const [supportInput] =
       await canvas.findAllByPlaceholderText('Type a message…');
+
     await userEvent.type(supportInput!, 'Support question{Enter}');
 
     await expect(

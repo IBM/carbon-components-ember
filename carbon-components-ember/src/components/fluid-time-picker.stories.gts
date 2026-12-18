@@ -144,6 +144,7 @@ Default.test(
   'gives one select the equal-width layout',
   async ({ canvasElement, canvas, userEvent, args }) => {
     const pickers = canvasElement.querySelectorAll('.cds--time-picker--fluid');
+
     await expect(pickers[0]).not.toHaveClass('cds--time-picker--equal-width');
     await expect(pickers[1]).toHaveClass('cds--time-picker--equal-width');
 

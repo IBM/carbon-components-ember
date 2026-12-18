@@ -286,12 +286,14 @@ class ProgressingSteps extends Component<{
 
   proceed(current: number) {
     const steps = [...this.state.steps];
+
     steps[current] = {
       ...steps[current]!,
       kind: 'succeeded',
       description: 'Completed successfully',
     };
     const next = current + 1;
+
     if (steps[next]) {
       steps[next] = {
         ...steps[next],
@@ -302,6 +304,7 @@ class ProgressingSteps extends Component<{
     } else {
       this.state.status = 'completed';
     }
+
     this.state.steps = steps;
   }
 

@@ -437,6 +437,9 @@ importers:
       '@storybook/addon-vitest':
         specifier: ^10.6.10
         version: 10.6.10(@vitest/browser-playwright@5.1.2)(@vitest/browser@5.1.2(vite@8.3.7(patch_hash=3a1e5f3b0b80e8d8683595b2d70fa6d59c9c7e2dfc3507ed0b8ed0f73d09967a)(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))(vitest@5.1.2))(react@19.3.1)(storybook@10.6.10(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))(vitest@5.1.2)
+      '@stylistic/eslint-plugin':
+        specifier: ^6.1.0
+        version: 6.1.0(eslint@10.17.0(jiti@2.7.0)(supports-color@8.1.1))
       '@types/markdown-it':
         specifier: ^14.2.0
         version: 14.2.0
@@ -3514,6 +3517,18 @@ packages:
   '@streetsidesoftware/unindent@1.0.1':
     resolution: {integrity: sha512-ZXfg7MT3AT9ZOq/hgzbqNc01zVPG+PFkr+kbB2OHlMcNrtvK10ZPkNgy38MqTErjNeajh4VG1sSSv5zIyjOXxg==}
     engines: {node: '>=22.18.0'}
+
+  '@stylistic/eslint-plugin@6.1.0':
+    resolution: {integrity: sha512-U6X+5shXSFpniAR4Pi4O+ccDxscyky6obXKd+O5P8pGPkGwo4vTdsXynA0ldCi4lwpEPdDLtZbAsci+AnpMvXw==}
+    engines: {node: ^20.19.0 || ^22.13.0 || >=24}
+    peerDependencies:
+      eslint: ^9.0.0 || ^10.0.0
+      oxlint: ^1.55.0
+    peerDependenciesMeta:
+      eslint:
+        optional: true
+      oxlint:
+        optional: true
 
   '@swc/helpers@0.5.24':
     resolution: {integrity: sha512-6tcXo4kA8HgGO7AVmawB57RYi/piBPYVHVcO6dXjX+SZw8GoHmi262sp4v2Ha2kNP9Cx84qei27yT+fjS1lxgg==}
@@ -12343,6 +12358,16 @@ snapshots:
   '@streetsidesoftware/auto-resolve-map@1.0.1': {}
 
   '@streetsidesoftware/unindent@1.0.1': {}
+
+  '@stylistic/eslint-plugin@6.1.0(eslint@10.17.0(jiti@2.7.0)(supports-color@8.1.1))':
+    dependencies:
+      '@eslint-community/eslint-utils': 4.10.1(eslint@10.17.0(jiti@2.7.0)(supports-color@8.1.1))
+      '@typescript-eslint/types': 8.76.0
+      '@typescript-eslint/visitor-keys': 8.76.0
+      espree: 11.2.0
+      picomatch: 4.0.7
+    optionalDependencies:
+      eslint: 10.17.0(jiti@2.7.0)(supports-color@8.1.1)
 
   '@swc/helpers@0.5.24': {}
 

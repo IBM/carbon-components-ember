@@ -224,6 +224,7 @@ export default class CodeSnippet extends Component<CodeSnippetSignature> {
     const label = this.args.editable
       ? this.ariaLabelEditable
       : this.ariaLabelReadOnly;
+
     return language ? label.replace('{language}', language) : label;
   }
 
@@ -237,6 +238,7 @@ export default class CodeSnippet extends Component<CodeSnippetSignature> {
 
   get lineCountText(): string {
     const formatter = this.args.getLineCountText ?? defaultLineCountText;
+
     return formatter({ count: this.lineCount ?? 0 });
   }
 
@@ -248,9 +250,11 @@ export default class CodeSnippet extends Component<CodeSnippetSignature> {
 
   get toolbarActions(): ToolbarAction[] {
     const extra = this.args.actions ?? [];
+
     if (this.args.hideCopyButton) {
       return extra;
     }
+
     return [
       {
         text: this.args.copyButtonTooltipContent ?? 'Copy to clipboard',
@@ -279,6 +283,7 @@ export default class CodeSnippet extends Component<CodeSnippetSignature> {
     if ('detectedLanguage' in update) {
       this.detectedLanguage = update.detectedLanguage ?? null;
     }
+
     if (update.lockLabel !== undefined) {
       this.languageLabelLocked = update.lockLabel;
     }
@@ -296,6 +301,7 @@ export default class CodeSnippet extends Component<CodeSnippetSignature> {
 
     try {
       const runtime = await this.codemirrorRuntimePromise;
+
       if (!this.codemirrorRuntime) {
         this.codemirrorRuntime = runtime;
         this.languageCompartment = new runtime.Compartment();
@@ -311,6 +317,7 @@ export default class CodeSnippet extends Component<CodeSnippetSignature> {
             if (!this.languageCompartment) {
               this.languageCompartment = new runtime.Compartment();
             }
+
             return this.languageCompartment;
           },
           isLanguageLabelLocked: () => this.languageLabelLocked,
@@ -319,11 +326,13 @@ export default class CodeSnippet extends Component<CodeSnippetSignature> {
           updateState: (update) => this.applyLanguageState(update),
         });
       }
+
       return true;
     } catch (error) {
       console.error('Failed to load CodeMirror runtime', error);
       this.isEditorLoading = false;
       this.codemirrorRuntimePromise = null;
+
       return false;
     }
   }
@@ -333,6 +342,7 @@ export default class CodeSnippet extends Component<CodeSnippetSignature> {
       this.editorView.destroy();
       this.editorView = undefined;
     }
+
     this.languageController?.reset();
   }
 
@@ -359,11 +369,13 @@ export default class CodeSnippet extends Component<CodeSnippetSignature> {
     if (this.fontSettleScheduled || !document.fonts) {
       return;
     }
+
     this.fontSettleScheduled = true;
     void document.fonts.ready.then(() => {
       if (!this.editorView) {
         return;
       }
+
       this.checkShowMoreButton();
     });
   }
@@ -410,6 +422,7 @@ export default class CodeSnippet extends Component<CodeSnippetSignature> {
         onDocChanged: ({ content, lineCount }) => {
           this.lineCount = lineCount;
           this.args.onChange?.(content);
+
           if (this.args.editable) {
             languageController.detectLanguageForEditable(content);
           }
@@ -441,13 +454,17 @@ export default class CodeSnippet extends Component<CodeSnippetSignature> {
 
   private async recreateEditor() {
     const ready = await this.ensureCodeMirrorRuntime();
+
     if (!ready || !this.codemirrorRuntime || !this.languageController) {
       return;
     }
+
     if (this.isCreatingEditor) {
       return;
     }
+
     this.isCreatingEditor = true;
+
     try {
       this.destroyEditor();
       await this.createEditor();
@@ -516,6 +533,7 @@ export default class CodeSnippet extends Component<CodeSnippetSignature> {
   }>((_element, [code]) => {
     void (async () => {
       const ready = await this.ensureCodeMirrorRuntime();
+
       if (
         !ready ||
         !this.editorView ||
@@ -524,8 +542,10 @@ export default class CodeSnippet extends Component<CodeSnippetSignature> {
       ) {
         return;
       }
+
       const { createContentSync } = this.codemirrorRuntime;
       const languageController = this.languageController;
+
       if (!this.contentSync) {
         this.contentSync = createContentSync({
           getEditorView: () => this.editorView,
@@ -533,10 +553,12 @@ export default class CodeSnippet extends Component<CodeSnippetSignature> {
             if (this.editorView) {
               this.lineCount = this.editorView.state.doc.lines;
             }
+
             this.checkShowMoreButton();
           },
         });
       }
+
       this.contentSync.update(code);
       languageController.handleStreamingLanguageDetection();
     })();
@@ -550,8 +572,10 @@ export default class CodeSnippet extends Component<CodeSnippetSignature> {
     // Destructuring the args re-runs the modifier when they change; the
     // body reads them after an await, which doesn't track them.
     void [language, highlight];
+
     void (async () => {
       const ready = await this.ensureCodeMirrorRuntime();
+
       if (
         !ready ||
         !this.editorView ||
@@ -561,8 +585,10 @@ export default class CodeSnippet extends Component<CodeSnippetSignature> {
       ) {
         return;
       }
+
       const languageSupport =
         await this.languageController.resolveLanguageSupport();
+
       this.codemirrorRuntime.applyLanguageSupport(
         this.editorView,
         this.languageCompartment,
@@ -578,6 +604,7 @@ export default class CodeSnippet extends Component<CodeSnippetSignature> {
   }>((_element, [disabled]) => {
     void (async () => {
       const ready = await this.ensureCodeMirrorRuntime();
+
       if (
         !ready ||
         !this.editorView ||
@@ -586,6 +613,7 @@ export default class CodeSnippet extends Component<CodeSnippetSignature> {
       ) {
         return;
       }
+
       this.codemirrorRuntime.updateReadOnlyConfiguration(
         this.editorView,
         this.readOnlyCompartment,
@@ -608,8 +636,10 @@ export default class CodeSnippet extends Component<CodeSnippetSignature> {
     // Destructuring the args re-runs the modifier when they change; the
     // body reads them after an await, which doesn't track them.
     void [detectedLanguage, editable, readOnlyLabel, editableLabel];
+
     void (async () => {
       const ready = await this.ensureCodeMirrorRuntime();
+
       if (
         !ready ||
         !this.editorView ||
@@ -618,6 +648,7 @@ export default class CodeSnippet extends Component<CodeSnippetSignature> {
       ) {
         return;
       }
+
       this.codemirrorRuntime.updateContentAttributes(
         this.editorView,
         this.contentAttributesCompartment,

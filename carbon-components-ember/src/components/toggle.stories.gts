@@ -48,6 +48,7 @@ Default.test(
   'switches state and reports it through onToggle',
   async ({ canvas, userEvent, args }) => {
     const toggle = canvas.getByRole('switch', { name: 'Label' });
+
     await expect(toggle).toBeChecked();
 
     await userEvent.click(toggle);
@@ -129,6 +130,7 @@ export const ReadOnly = meta.story({
 
 ReadOnly.test('ignores clicks', async ({ canvas, userEvent, args }) => {
   const toggle = canvas.getByRole('switch', { name: 'toggle is read-only' });
+
   await userEvent.click(toggle);
   await expect(toggle).not.toBeChecked();
   await expect(args.onToggle).not.toHaveBeenCalled();

@@ -76,6 +76,7 @@ should happen, typically setting a \`ChainOfThought\`'s own \`@open\`.`,
   },
   render: (args: ChainOfThoughtToggleSignature['Args']) => {
     const state = trackedObject({ open: args.open ?? false });
+
     const toggle = (open: boolean) => {
       state.open = open;
       args.onToggle?.(open);
@@ -126,6 +127,7 @@ Default.test(
     const toggle = canvas.getByRole('button', {
       name: 'Hide chain of thought',
     });
+
     await expect(toggle).toHaveAttribute('aria-controls', args.panelId);
     await expect(panel).toHaveAttribute('aria-hidden', 'false');
 

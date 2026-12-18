@@ -114,18 +114,24 @@ export default class Carousel extends Component<CarouselSignature> {
     if (this.stepping) {
       return;
     }
+
     const pending = this.pendingIndex;
+
     this.pendingIndex = undefined;
+
     // Any other end comes from the user, including a swipe while the move's
     // transitionend is still due or never comes.
     if (data.currentIndex === pending) {
       return;
     }
+
     this.currentIndex = data.currentIndex;
+
     // initCarousel reports the first slide synchronously.
     if (this.starting && this.args.currentIndex !== undefined) {
       return;
     }
+
     this.args.onChange?.(data);
   };
 
@@ -144,26 +150,33 @@ export default class Carousel extends Component<CarouselSignature> {
   // straight to a slide would send a later prev back to where the jump began.
   moveTo(target: number) {
     const carousel = this.carousel;
+
     if (!carousel) {
       return;
     }
+
     const index = Math.max(0, Math.min(target, this.lastIndex));
     let current = carousel.getActiveItem().index;
+
     if (index === current) {
       return;
     }
+
     this.currentIndex = index;
     this.stepping = true;
+
     try {
       for (; current < index; current++) {
         carousel.next();
       }
+
       for (; current > index; current--) {
         carousel.prev();
       }
     } finally {
       this.stepping = false;
     }
+
     this.pendingIndex = this.reducedMotion ? undefined : index;
   }
 
@@ -185,6 +198,7 @@ export default class Carousel extends Component<CarouselSignature> {
     });
     this.starting = false;
     this.lastIndex = Object.keys(this.carousel.allViews).length - 1;
+
     if (this.args.currentIndex !== undefined) {
       this.moveTo(this.args.currentIndex);
     }

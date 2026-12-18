@@ -72,10 +72,13 @@ function maybeEmit(editor: Editor): void {
     editor.isEditable &&
     editor.isFocused &&
     editor.isEmpty;
+
   if (!isActive) {
     dispatchTriggerChange(editor, null);
+
     return;
   }
+
   dispatchTriggerChange(editor, {
     type: 'starter',
     query: '',

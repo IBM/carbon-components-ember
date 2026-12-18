@@ -112,8 +112,10 @@ export const WithoutEmberConcurrency = meta.story({
   name: 'Without ember-concurrency',
   render: () => {
     const state = trackedObject({ submitting: false, success: false });
+
     const submit = async () => {
       state.submitting = true;
+
       try {
         await new Promise((resolve) => setTimeout(resolve, SUBMIT_MS));
         state.success = true;
@@ -121,6 +123,7 @@ export const WithoutEmberConcurrency = meta.story({
         state.submitting = false;
       }
     };
+
     const reset = () => {
       state.success = false;
     };

@@ -37,8 +37,10 @@ export type ChatEventHandler<T = unknown> = (detail: T) => void;
 export const DEFAULT_CHAT_SESSION_ID = 'default';
 
 let nextMessageId = 0;
+
 function generateMessageId(): string {
   nextMessageId += 1;
+
   return `ai-chat-message-${nextMessageId}`;
 }
 
@@ -54,8 +56,10 @@ const MESSAGE_ID_PATTERN = /^ai-chat-message-(\d+)$/;
 function bumpMessageIdCounter(messages: ChatMessage[]): void {
   for (const message of messages) {
     const match = MESSAGE_ID_PATTERN.exec(message.id);
+
     if (match) {
       const parsed = Number(match[1]);
+
       if (parsed > nextMessageId) {
         nextMessageId = parsed;
       }
@@ -155,11 +159,14 @@ export class ChatSession {
     handler: ChatEventHandler<T>,
   ): this => {
     let handlers = this.#listeners.get(type);
+
     if (!handlers) {
       handlers = new Set();
       this.#listeners.set(type, handlers);
     }
+
     handlers.add(handler as ChatEventHandler);
+
     return this;
   };
 
@@ -169,6 +176,7 @@ export class ChatSession {
     handler: ChatEventHandler<T>,
   ): this => {
     this.#listeners.get(type)?.delete(handler as ChatEventHandler);
+
     return this;
   };
 
@@ -217,20 +225,26 @@ export class ChatSession {
    */
   send = (text?: string): ChatMessage | undefined => {
     const value = (text ?? this.draft).trim();
+
     if (!value || this.isReadonly) {
       return undefined;
     }
+
     const message: ChatMessage = {
       id: generateMessageId(),
       role: 'user',
       text: value,
     };
+
     this.messages = [...this.messages, message];
+
     if (text === undefined) {
       this.draft = '';
     }
+
     this.emit('send', message);
     this.persist();
+
     return message;
   };
 
@@ -249,12 +263,16 @@ export class ChatSession {
       text,
       streaming: Boolean(options.streaming),
     };
+
     this.messages = [...this.messages, message];
+
     if (options.streaming) {
       this.#streamControllers.set(message.id, new AbortController());
     }
+
     this.emit('receive', message);
     this.persist();
+
     return message;
   };
 
@@ -282,6 +300,7 @@ export class ChatSession {
     if (this.#cancelledResponses.has(id)) {
       return;
     }
+
     this.messages = this.messages.map((message) =>
       message.id === id
         ? { ...message, text: message.text + delta, streaming: true }
@@ -325,23 +344,30 @@ export class ChatSession {
    */
   cancelStreaming = (id?: string): void => {
     const targetId = id ?? this.streamingMessageId;
+
     if (!targetId || !this.#streamControllers.has(targetId)) {
       return;
     }
+
     this.#cancelledResponses.add(targetId);
     this.#streamControllers.get(targetId)?.abort();
     this.#streamControllers.delete(targetId);
     let cancelledMessage: ChatMessage | undefined;
+
     this.messages = this.messages.map((message) => {
       if (message.id !== targetId) {
         return message;
       }
+
       cancelledMessage = { ...message, streaming: false, cancelled: true };
+
       return cancelledMessage;
     });
+
     if (cancelledMessage) {
       this.emit('cancel', cancelledMessage);
     }
+
     this.persist();
   };
 
@@ -359,6 +385,7 @@ export class ChatSession {
       this.#cancelledResponses.add(id);
       controller.abort();
     }
+
     this.#streamControllers.clear();
     this.messages = [];
     this.draft = '';
@@ -411,12 +438,15 @@ export class ChatSession {
   ): boolean => {
     if (this.#storage === storage && this.#storageKey === key) {
       this.persist();
+
       return this.wasRehydrated;
     }
+
     void this.debouncedPersist.cancelAll();
     this.#storage = storage;
     this.#storageKey = key;
     this.wasRehydrated = this.rehydrate();
+
     return this.wasRehydrated;
   };
 
@@ -458,6 +488,7 @@ export class ChatSession {
     if (!this.#storage) {
       return;
     }
+
     const snapshot: PersistedChatSession = {
       version: STORAGE_VERSION,
       messages: this.messages,
@@ -466,6 +497,7 @@ export class ChatSession {
       showHistory: this.showHistory,
       showWorkspace: this.showWorkspace,
     };
+
     try {
       this.#storage.setItem(this.#storageKey, JSON.stringify(snapshot));
     } catch (error) {
@@ -496,25 +528,33 @@ export class ChatSession {
     if (!this.#storage) {
       return false;
     }
+
     let raw: string | null;
+
     try {
       raw = this.#storage.getItem(this.#storageKey);
     } catch (error) {
       console.error('Failed to read persisted chat session', error);
+
       return false;
     }
+
     if (!raw) {
       return false;
     }
+
     try {
       const persisted = JSON.parse(raw) as PersistedChatSession;
+
       // Equivalent of upstream's own "session is from a previous version,
       // throw it away" guard in `loadSession()`, rather than risk restoring
       // a shape this version of the service doesn't understand.
       if (persisted.version !== STORAGE_VERSION) {
         this.clearPersistedSession();
+
         return false;
       }
+
       // A message persisted mid-stream (page closed before the reply
       // finished) has no host loop left to finalize it - restoring it as
       // still-`streaming` would make `isStreaming` true forever. Same
@@ -523,16 +563,19 @@ export class ChatSession {
       const messages = persisted.messages.map((message) =>
         message.streaming ? { ...message, streaming: false } : message,
       );
+
       bumpMessageIdCounter(messages);
       this.messages = messages;
       this.draft = persisted.draft;
       this.open = persisted.open;
       this.showHistory = persisted.showHistory;
       this.showWorkspace = persisted.showWorkspace;
+
       return true;
     } catch (error) {
       console.error('Failed to restore persisted chat session', error);
       this.clearPersistedSession();
+
       return false;
     }
   }
@@ -562,11 +605,13 @@ export default class ChatSessionService extends Service {
   /** Get-or-create the `ChatSession` for `id` (`DEFAULT_CHAT_SESSION_ID` if omitted). */
   for = (id: string = DEFAULT_CHAT_SESSION_ID): ChatSession => {
     let session = this.#sessions.get(id);
+
     if (!session) {
       session = new ChatSession(id);
       associateDestroyableChild(this, session);
       this.#sessions.set(id, session);
     }
+
     return session;
   };
 

@@ -17,6 +17,7 @@ module('Integration | Modifier | setAttributes', (hooks) => {
       title: 'Other',
     });
     const except = ['title'];
+
     await render(
       <template>
         <button
@@ -55,6 +56,7 @@ module('Integration | Modifier | setAttributes', (hooks) => {
       id: 'save',
       title: 'Saves it',
     });
+
     await render(
       <template>
         <button type="button" title="Save" {{setAttributes attributes}}>

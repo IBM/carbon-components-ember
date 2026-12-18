@@ -70,6 +70,7 @@ module('Unit | Service | theme', function (hooks) {
 
   test('prefersDarkScheme follows the system colour scheme', function (assert) {
     const service = lookup(this.owner);
+
     assert.strictEqual(media().media, '(prefers-color-scheme: dark)');
     assert.false(service.prefersDarkScheme);
 
@@ -105,6 +106,7 @@ module('Unit | Service | theme', function (hooks) {
 
   test("the user's preference is saved, and configure restores it", function (assert) {
     const service = lookup(this.owner);
+
     service.configure();
 
     service.preference = 'dark';
@@ -139,6 +141,7 @@ module('Unit | Service | theme', function (hooks) {
 
   test('a theme set over the preference keeps its themes for the next one', function (assert) {
     const service = lookup(this.owner);
+
     service.configure({ light: 'g10', dark: 'g90', preference: 'system' });
 
     service.theme = 'white';

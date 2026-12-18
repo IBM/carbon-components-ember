@@ -28,6 +28,7 @@ const meta = preview.meta({
   },
   render: (args: ChatHistorySearchItemSignature['Args']) => {
     const state = trackedObject({ selected: '(none yet)' });
+
     const handleSelect = (detail: { itemId?: string; itemName?: string }) => {
       state.selected = detail.itemName ?? '';
       args.onSelect?.(detail);

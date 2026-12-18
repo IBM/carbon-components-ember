@@ -48,17 +48,21 @@ function calculateCuts(
   if (itemsDisplayedOnPage >= totalItems) {
     return { front: 0, back: 0 };
   }
+
   const split = splitPoint || Math.ceil(itemsDisplayedOnPage / 2) - 1;
   let frontHidden = page + 1 - split;
   let backHidden = totalItems - page - (itemsDisplayedOnPage - split) + 1;
+
   if (frontHidden <= 1) {
     backHidden -= frontHidden <= 0 ? Math.abs(frontHidden) + 1 : 0;
     frontHidden = 0;
   }
+
   if (backHidden <= 1) {
     frontHidden -= backHidden <= 0 ? Math.abs(backHidden) + 1 : 0;
     backHidden = 0;
   }
+
   return { front: frontHidden, back: backHidden };
 }
 
@@ -119,6 +123,7 @@ interface PaginationItemSignature {
 
 function itemLabel(translate: Translate, isActive?: boolean) {
   const item = translate('carbon.pagination-nav.item');
+
   return isActive
     ? `${translate('carbon.pagination-nav.active')}, ${item}`
     : item;
@@ -158,6 +163,7 @@ interface PaginationOverflowSignature {
 class PaginationOverflow extends Component<PaginationOverflowSignature> {
   get indexes() {
     const { fromIndex, count } = this.args;
+
     return Array.from({ length: count }, (_, i) => fromIndex + i);
   }
 
@@ -311,16 +317,20 @@ export default class PaginationNav extends Component<PaginationNavSignature> {
   get currentPage() {
     const page = this.args.page ?? 0;
     const seen = this.#page;
+
     if (seen.value !== page) {
       seen.value = page;
       seen.generation++;
     }
+
     const { picked } = this;
+
     return picked?.generation === seen.generation ? picked.index : page;
   }
 
   get numberOfPages() {
     const itemsShown = this.args.itemsShown ?? 10;
+
     switch (this.size) {
       case 'md':
         return itemsShown === 4 ? itemsShown : 5;
@@ -335,6 +345,7 @@ export default class PaginationNav extends Component<PaginationNavSignature> {
     const itemsShown = this.args.itemsShown ?? 10;
     const itemsToBeShown =
       itemsShown >= 4 && !this.#sm.matches ? itemsShown : this.numberOfPages;
+
     return Math.max(itemsToBeShown, 4);
   }
 
@@ -345,6 +356,7 @@ export default class PaginationNav extends Component<PaginationNavSignature> {
       page === 0;
     const wouldBeHiddenInBack =
       page >= this.totalItems - cuts.back - 1 && page <= this.totalItems - 2;
+
     return wouldBeHiddenInFront || wouldBeHiddenInBack;
   }
 
@@ -355,35 +367,44 @@ export default class PaginationNav extends Component<PaginationNavSignature> {
     const key = `${total}:${this.args.itemsShown ?? 10}:${this.#sm.matches}:${this.size}`;
     const state = this.#memo;
     const { picked } = this;
+
     if (state.key === undefined) {
       state.key = key;
       state.picked = picked;
       state.cuts = calculateCuts(page, total, items);
+
       return this.#move(state, page, 0);
     }
+
     // React renders a pick with whatever its `onChange` changed, before any
     // new `@page`, so the cuts move to it first.
     const fresh = picked === state.picked ? undefined : picked;
+
     state.picked = picked;
+
     if (fresh && fresh.index !== state.page) {
       if (state.key === key) {
         this.#move(state, fresh.index, state.page);
       } else {
         state.key = key;
         const shown = state.cuts;
+
         state.cuts = calculateCuts(fresh.index, total, items);
         this.#move(state, fresh.index, state.page, shown);
       }
     }
+
     // As React's effects: recalculated around the page last shown, then
     // moved to a new one.
     if (state.key !== key) {
       state.key = key;
       state.cuts = calculateCuts(state.page, total, items);
     }
+
     if (state.page !== page) {
       return this.#move(state, page, state.page);
     }
+
     return state.cuts;
   }
 
@@ -394,13 +415,16 @@ export default class PaginationNav extends Component<PaginationNavSignature> {
     shown = state.cuts,
   ) {
     const items = this.itemsDisplayedOnPage;
+
     state.page = page;
+
     if (this.pageWouldBeHidden(page, shown)) {
       state.cuts =
         page - previous > 0
           ? calculateCuts(page, this.totalItems, items, items - 3)
           : calculateCuts(page, this.totalItems, items, items > 4 ? 2 : 1);
     }
+
     return state.cuts;
   }
 
@@ -423,6 +447,7 @@ export default class PaginationNav extends Component<PaginationNavSignature> {
       i < 0 ? Math.max(total + i, 0) : Math.min(i, total);
     const start = bound(this.startOffset + front);
     const end = bound(-(1 + back));
+
     return Array.from(
       { length: Math.max(end - start, 0) },
       (_, i) => start + i,
@@ -435,6 +460,7 @@ export default class PaginationNav extends Component<PaginationNavSignature> {
 
   get backOverflow() {
     const { back } = this.cuts;
+
     return { fromIndex: this.totalItems - back - 1, count: back };
   }
 
@@ -470,6 +496,7 @@ export default class PaginationNav extends Component<PaginationNavSignature> {
 
   jumpToNext = () => {
     const next = this.currentPage + 1;
+
     if (next >= this.totalItems) {
       if (this.loop) {
         this.jumpToItem(0);
@@ -481,6 +508,7 @@ export default class PaginationNav extends Component<PaginationNavSignature> {
 
   jumpToPrevious = () => {
     const previous = this.currentPage - 1;
+
     if (previous < 0) {
       if (this.loop) {
         this.jumpToItem(this.lastIndex);

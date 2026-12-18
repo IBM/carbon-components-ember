@@ -40,9 +40,11 @@ export default class HeaderMenuItem extends Component<HeaderMenuItemSignature> {
   constructor(owner: Owner, args: HeaderMenuItemSignature['Args']) {
     super(owner, args);
     const { menu } = args;
+
     if (!menu) {
       return;
     }
+
     // The menu read its items during this render; register after it.
     afterRender(this, () => {
       menu.registerItem(this);

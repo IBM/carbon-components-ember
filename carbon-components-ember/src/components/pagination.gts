@@ -180,8 +180,10 @@ function resolvePageSize(
 ) {
   if (!pageSizes) {
     const resolved = pageSize ?? DEFAULT_PAGE_SIZE;
+
     return resolved > 0 ? resolved : DEFAULT_PAGE_SIZE;
   }
+
   return pageSize !== undefined &&
     pageSizes.some((size) => size.value === pageSize)
     ? pageSize
@@ -235,9 +237,11 @@ export default class Pagination extends Component<PaginationSignature> {
   @cached
   get pageSizes(): PaginationPageSize[] | undefined {
     const sizes = this.args.pageSizes;
+
     if (!sizes?.length) {
       return undefined;
     }
+
     return sizes.map((size) =>
       typeof size === 'object' ? size : { text: String(size), value: size },
     );
@@ -256,6 +260,7 @@ export default class Pagination extends Component<PaginationSignature> {
 
   get totalPages() {
     const { totalItems } = this.args;
+
     return totalItems ? Math.max(Math.ceil(totalItems / this.pageSize), 1) : 1;
   }
 
@@ -281,6 +286,7 @@ export default class Pagination extends Component<PaginationSignature> {
 
   get pageSelectLabelText() {
     const total = this.totalPages;
+
     return (
       this.args.pageSelectLabelText ??
       ((t: number) => this.defaultText('page-select-label-text', { total: t }))
@@ -297,11 +303,13 @@ export default class Pagination extends Component<PaginationSignature> {
       this.args.itemRangeText ??
       ((min, max, total) =>
         this.defaultText('item-range-text', { min, max, total }));
+
     if (pagesUnknown || !totalItems) {
       return totalItems === 0
         ? itemRangeText(0, 0, 0)
         : itemText(pageSize * (page - 1) + 1, page * pageSize);
     }
+
     return itemRangeText(
       Math.min(pageSize * (page - 1) + 1, totalItems),
       Math.min(page * pageSize, totalItems),
@@ -321,10 +329,13 @@ export default class Pagination extends Component<PaginationSignature> {
     // As in React, a custom page select that renders nothing leaves the
     // range to say which page it is.
     const withPage = this.args.renderPageSelect && this.customSelectEmpty;
+
     if (this.args.pageRangeText) {
       const text = this.args.pageRangeText(current, total);
+
       return withPage ? `${current} ${text}` : text;
     }
+
     return withPage
       ? this.defaultText('current-page-range-text', { current, total })
       : this.defaultText('page-range-text', { current, total });
@@ -341,6 +352,7 @@ export default class Pagination extends Component<PaginationSignature> {
   focusLater(button: 'backwardButton' | 'forwardButton') {
     afterRender(this, () => {
       const element = this[button];
+
       if (element && !(element as HTMLButtonElement).disabled) {
         element.focus();
       }
@@ -349,6 +361,7 @@ export default class Pagination extends Component<PaginationSignature> {
 
   changePageSize = (event: Event) => {
     const pageSize = Number((event.target as HTMLSelectElement).value);
+
     this.setPage(1);
     this.setPageSize(pageSize);
     this.args.onChange?.({ page: 1, pageSize });
@@ -357,6 +370,7 @@ export default class Pagination extends Component<PaginationSignature> {
   changePage = (event: Event) => {
     const page = Number((event.target as HTMLSelectElement).value);
     const { totalItems } = this.args;
+
     if (page > 0 && totalItems && page <= this.totalPages) {
       this.setPage(page);
       this.args.onChange?.({ page, pageSize: this.pageSize });
@@ -367,33 +381,44 @@ export default class Pagination extends Component<PaginationSignature> {
     if (this.args.disabled || this.args.pageInputDisabled) {
       return;
     }
+
     const numeric = Number(nextPage);
+
     if (!Number.isInteger(numeric)) {
       return;
     }
+
     const page = Math.min(Math.max(numeric, 1), this.totalPages);
+
     if (page === this.page) {
       return;
     }
+
     this.setPage(page);
     this.args.onChange?.({ page, pageSize: this.pageSize });
   };
 
   pageBack = () => {
     const page = this.page - 1;
+
     this.setPage(page);
+
     if (page === 1) {
       this.focusLater('forwardButton');
     }
+
     this.args.onChange?.({ page, pageSize: this.pageSize });
   };
 
   pageForward = () => {
     const page = this.page + 1;
+
     this.setPage(page);
+
     if (page === this.totalPages) {
       this.focusLater('backwardButton');
     }
+
     this.args.onChange?.({ page, pageSize: this.pageSize });
   };
 
@@ -411,17 +436,22 @@ export default class Pagination extends Component<PaginationSignature> {
     ) => {
       const seen = this.seen;
       const sizesKey = JSON.stringify(sizes ?? null);
+
       this.seen = { page, pageSize, sizes, sizesKey };
+
       if (!seen) {
         return;
       }
+
       afterRender(this, () => {
         if (seen.page !== page) {
           this.pageChoice = undefined;
         }
+
         if (seen.pageSize !== pageSize) {
           this.pageSizeChoice = undefined;
         }
+
         if (seen.sizesKey !== sizesKey) {
           this.sizesChanged(seen.sizes, sizes);
         }
@@ -436,8 +466,10 @@ export default class Pagination extends Component<PaginationSignature> {
     // As in Carbon React, no sizes means `@pageSize` or 10 again.
     if (!sizes) {
       this.pageSizeChoice = undefined;
+
       return;
     }
+
     const { pageSize: argPageSize } = this.args;
     const before = resolvePageSize(
       previous,
@@ -447,15 +479,19 @@ export default class Pagination extends Component<PaginationSignature> {
     const hadSize = sizes.some((size) => size.value === before);
     const nextPage = hadSize ? page : 1;
     const nextPageSize = resolvePageSize(sizes, argPageSize ?? before);
+
     if (!hadSize) {
       this.setPage(nextPage);
     }
+
     if (nextPageSize !== before) {
       this.setPageSize(nextPageSize);
     }
+
     const controlled =
       argPageSize !== undefined &&
       sizes.some((size) => size.value === argPageSize);
+
     if (!controlled && (nextPage !== page || nextPageSize !== before)) {
       this.args.onChange?.({ page: nextPage, pageSize: nextPageSize });
     }
@@ -480,6 +516,7 @@ export default class Pagination extends Component<PaginationSignature> {
       afterRender(this, () => {
         const range = this.rangeElement;
         let empty = !!custom && !pagesUnknown && !!range;
+
         for (
           let node = container.firstChild;
           empty && node && node !== range;
@@ -494,6 +531,7 @@ export default class Pagination extends Component<PaginationSignature> {
             empty = false;
           }
         }
+
         this.customSelectEmpty = empty;
       });
     },

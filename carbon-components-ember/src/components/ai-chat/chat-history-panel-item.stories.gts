@@ -45,6 +45,7 @@ const meta = preview.meta({
   },
   render: (args: ChatHistoryPanelItemSignature['Args']) => {
     const state = trackedObject({ selected: '(none yet)' });
+
     const handleSelect = (detail: { itemId?: string; itemName?: string }) => {
       state.selected = detail.itemName ?? '';
       args.onSelect?.(detail);
@@ -89,6 +90,7 @@ Default.test(
 
     await userEvent.click(canvasElement.querySelector('.cds--overflow-menu')!);
     const body = within(canvasElement.ownerDocument.body);
+
     await userEvent.click(await body.findByText('Rename'));
     await expect(args.onMenuAction).toHaveBeenCalledWith(
       expect.objectContaining({ action: 'Rename', itemId: 'chat-1' }),

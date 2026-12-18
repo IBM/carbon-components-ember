@@ -157,6 +157,7 @@ module('Integration | Component | PasswordInput', (hooks) => {
   test('class, attributes and {{on "click"}} go on the <input>, where Carbon React puts className', async function (assert) {
     let clicks = 0;
     const onClick = () => clicks++;
+
     await render(
       <template>
         <PasswordInput
@@ -178,12 +179,14 @@ module('Integration | Component | PasswordInput', (hooks) => {
 
   test('links its invalid, warning and helper texts by id', async function (assert) {
     const input = 'input.cds--password-input';
+
     await render(
       <template>
         <PasswordInput @labelText="Password" @helperText="8 characters" />
       </template>,
     );
     const helper = find('.cds--form__helper-text')!;
+
     assert.dom(helper).doesNotHaveAttribute('dir');
     assert.dom(input).hasAttribute('aria-describedby', helper.id);
 
@@ -199,6 +202,7 @@ module('Integration | Component | PasswordInput', (hooks) => {
       </template>,
     );
     const error = find('.cds--form-requirement')!;
+
     assert
       .dom(input)
       .hasAttribute('aria-errormessage', error.id)

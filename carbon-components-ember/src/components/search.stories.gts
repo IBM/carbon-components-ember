@@ -115,6 +115,7 @@ Default.test(
   'reports the term and clears it',
   async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole('searchbox', { name: 'Site search' });
+
     await userEvent.type(input, 'carbon');
     // One call per keystroke, as in Carbon React.
     await expect(args.onInput).toHaveBeenCalledTimes(6);

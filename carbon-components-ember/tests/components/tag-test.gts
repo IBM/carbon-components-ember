@@ -104,6 +104,7 @@ module('Integration | Component | Tag', (hooks) => {
     const CustomIcon: TOC<{ Args: { size?: number | string } }> = <template>
       <svg data-test-custom-icon width={{@size}} height={{@size}}></svg>
     </template>;
+
     await render(
       <template>
         <Tag @type="red" @renderIcon={{CustomIcon}}>Tag content</Tag>
@@ -191,6 +192,7 @@ module('Integration | Component | Tag', (hooks) => {
 
   test('a label that is cut off shows in a definition tooltip, opened by a press rather than hover', async function (assert) {
     const label = 'Tag content with a long text description that goes on';
+
     await render(
       <template>
         <Tag @type="red">{{label}}</Tag>
@@ -205,6 +207,7 @@ module('Integration | Component | Tag', (hooks) => {
       .hasText(label);
     assert.dom('.cds--definition-tooltip').hasText(label);
     const term = '.cds--definition-term';
+
     await triggerEvent('.cds--definition--tooltip--tag', 'mouseenter');
     assert.dom(term).hasAttribute('aria-expanded', 'false');
     await triggerEvent(term, 'mousedown', { button: 0 });
@@ -215,6 +218,7 @@ module('Integration | Component | Tag', (hooks) => {
     const label = tracked(
       'Tag content with a long text description that goes on',
     );
+
     await render(
       <template>
         <Tag @type="red">{{label.value}}</Tag>
@@ -232,6 +236,7 @@ module('Integration | Component | Tag', (hooks) => {
     const label = tracked(
       'Tag content with a long text description that goes on',
     );
+
     await render(
       <template>
         <Tag @type="red" @tabIndex={{0}}>{{label.value}}</Tag>
@@ -250,6 +255,7 @@ module('Integration | Component | Tag', (hooks) => {
 
   test('@tabIndex stays on a cut-off tag once it links, as its label gets no tooltip', async function (assert) {
     const href = tracked<string | undefined>(undefined);
+
     await render(
       <template>
         <Tag @type="red" @tabIndex={{0}} @href={{href.value}}>
@@ -269,6 +275,7 @@ module('Integration | Component | Tag', (hooks) => {
     const label = tracked(
       'Tag content with a long text description that goes on',
     );
+
     await render(
       <template>
         <Tag @type="red" id="tag" class="extra" @title="Tag title">
@@ -325,6 +332,7 @@ module('Integration | Component | Tag > with @route', function (hooks) {
     assert.dom('.cds--tag a').hasAttribute('href', '/settings');
     await click('.cds--tag a');
     const router = this.owner.lookup('service:router');
+
     assert.strictEqual(router.currentRouteName, 'settings');
   });
 });

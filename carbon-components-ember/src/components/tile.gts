@@ -28,6 +28,7 @@ const clipExpandableTile = modifier<{
   Args: { Positional: [expanded: boolean] };
 }>((aboveFoldElement, [expanded]) => {
   const tile = aboveFoldElement.closest<HTMLElement>('.cds--tile--expandable');
+
   if (!tile) {
     return;
   }
@@ -35,11 +36,14 @@ const clipExpandableTile = modifier<{
   const applyHeight = () => {
     if (expanded) {
       tile.style.maxHeight = '';
+
       return;
     }
+
     const computed = window.getComputedStyle(tile);
     const paddingTop = parseInt(computed.paddingTop, 10) || 0;
     const paddingBottom = parseInt(computed.paddingBottom, 10) || 0;
+
     tile.style.maxHeight = `${aboveFoldElement.scrollHeight + paddingTop + paddingBottom}px`;
   };
 
@@ -172,6 +176,7 @@ export default class Tile extends Component<TileSignature> {
     if (!this.args.disabled) {
       return;
     }
+
     event.preventDefault();
     event.stopImmediatePropagation();
   };
@@ -182,9 +187,11 @@ export default class Tile extends Component<TileSignature> {
     if (this.clickableIsLink || this.args.disabled) {
       return;
     }
+
     if (event.key !== 'Enter' && event.key !== ' ') {
       return;
     }
+
     event.preventDefault();
     (event.currentTarget as HTMLElement).click();
   };

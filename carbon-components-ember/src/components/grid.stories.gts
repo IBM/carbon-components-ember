@@ -108,6 +108,7 @@ export const Default = meta.story({
 
 Default.test('renders a CSS Grid with columns', async ({ canvasElement }) => {
   const grid = canvasElement.querySelector('.cds--css-grid');
+
   await expect(grid).not.toBeNull();
   await expect(grid!.querySelectorAll('.cds--css-grid-column')).toHaveLength(4);
   await expect(grid!.querySelector('.cds--sm\\:col-span-4')).not.toBeNull();

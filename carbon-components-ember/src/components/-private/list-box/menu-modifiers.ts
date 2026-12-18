@@ -25,13 +25,16 @@ export const positionMenu = modifier(
     }: { placement: 'top' | 'bottom'; fitHeight?: boolean },
   ) => {
     const field = menu.parentElement;
+
     if (!field) {
       return;
     }
+
     let active = true;
     // Derived on each update: a Modal opening in the same render isn't in
     // the top layer yet when this runs.
     const boundary = () => ({ boundary: clippingBoundary(field) });
+
     // Carbon's `cds--list-box--up` sets the menu's bottom, which would
     // stretch it down to there once it floats.
     menu.style.setProperty('inset-block-end', 'auto');
@@ -54,6 +57,7 @@ export const positionMenu = modifier(
         menu.style.width = `${field.clientWidth}px`;
       },
     });
+
     return () => {
       active = false;
       stop();

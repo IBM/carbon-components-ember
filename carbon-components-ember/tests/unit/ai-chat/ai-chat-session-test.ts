@@ -31,6 +31,7 @@ module('Unit | Service | ai-chat-session', function (hooks) {
     (context.owner as unknown as { unregister(name: string): void }).unregister(
       'service:carbon.ai-chat-session',
     );
+
     return getService(context);
   }
 
@@ -40,6 +41,7 @@ module('Unit | Service | ai-chat-session', function (hooks) {
   // already documented for `rich-loader.ts`'s module-level warm cache.
   function createFakeStorage(): ChatSessionStorage {
     const map = new Map<string, string>();
+
     return {
       getItem: (key) => map.get(key) ?? null,
       setItem: (key, value) => void map.set(key, value),
@@ -49,6 +51,7 @@ module('Unit | Service | ai-chat-session', function (hooks) {
 
   test('send() appends a user message and clears the draft', function (assert) {
     const session = getService(this);
+
     session.setDraft('hello there');
 
     const message = session.send();
@@ -72,6 +75,7 @@ module('Unit | Service | ai-chat-session', function (hooks) {
 
   test('send() is a no-op while isReadonly is true', function (assert) {
     const session = getService(this);
+
     session.isReadonly = true;
 
     assert.strictEqual(session.send('hi'), undefined);
@@ -80,6 +84,7 @@ module('Unit | Service | ai-chat-session', function (hooks) {
 
   test('send(text) does not clear an unrelated draft', function (assert) {
     const session = getService(this);
+
     session.setDraft('unsent draft');
 
     session.send('explicit text');
@@ -91,6 +96,7 @@ module('Unit | Service | ai-chat-session', function (hooks) {
     const session = getService(this);
 
     const message = session.receive('', { streaming: true });
+
     assert.true(message.streaming);
     assert.true(session.isStreaming);
 
@@ -110,6 +116,7 @@ module('Unit | Service | ai-chat-session', function (hooks) {
     const second = session.receive('second', { streaming: true });
 
     const beforeSecond = session.messages[1];
+
     session.appendChunk(first.id, '!');
 
     assert.strictEqual(session.messages[0]?.text, 'first!');
@@ -125,6 +132,7 @@ module('Unit | Service | ai-chat-session', function (hooks) {
     const session = getService(this);
     const message = session.receive('', { streaming: true });
     const signal = session.getAbortSignal(message.id);
+
     assert.false(signal?.aborted, 'signal starts unaborted');
 
     session.appendChunk(message.id, 'partial');
@@ -156,6 +164,7 @@ module('Unit | Service | ai-chat-session', function (hooks) {
 
   test('cancelStreaming() with no id defaults to the currently-streaming response', function (assert) {
     const session = getService(this);
+
     session.receive('already done');
     const streamingMessage = session.receive('', { streaming: true });
 
@@ -173,6 +182,7 @@ module('Unit | Service | ai-chat-session', function (hooks) {
     const session = getService(this);
     const message = session.receive('', { streaming: true });
     let received: unknown;
+
     session.on('cancel', (detail) => (received = detail));
 
     session.cancelStreaming(message.id);
@@ -183,6 +193,7 @@ module('Unit | Service | ai-chat-session', function (hooks) {
 
   test('cancelStreaming() is a no-op when nothing is streaming', function (assert) {
     const session = getService(this);
+
     session.receive('done already');
 
     session.cancelStreaming();
@@ -193,8 +204,10 @@ module('Unit | Service | ai-chat-session', function (hooks) {
   test('cancelStreaming() is a no-op for a message that already finished normally', function (assert) {
     const session = getService(this);
     const message = session.receive('', { streaming: true });
+
     session.finalizeStreaming(message.id);
     let received: unknown;
+
     session.on('cancel', (detail) => (received = detail));
 
     session.cancelStreaming(message.id);
@@ -214,6 +227,7 @@ module('Unit | Service | ai-chat-session', function (hooks) {
     const session = getService(this);
     const message = session.receive('', { streaming: true });
     let callCount = 0;
+
     session.on('cancel', () => callCount++);
 
     session.cancelStreaming(message.id);
@@ -275,9 +289,11 @@ module('Unit | Service | ai-chat-session', function (hooks) {
 
   test('restart() clears messages and draft and emits restart', function (assert) {
     const session = getService(this);
+
     session.send('one');
     session.setDraft('leftover');
     let restarted = false;
+
     session.on('restart', () => (restarted = true));
 
     session.restart();
@@ -414,6 +430,7 @@ module('Unit | Service | ai-chat-session', function (hooks) {
     test('send() persists immediately, and a later enablePersistence() restores it', function (assert) {
       const storage = createFakeStorage();
       const session = getService(this);
+
       session.enablePersistence(storage);
       session.send('remember me');
 
@@ -430,12 +447,14 @@ module('Unit | Service | ai-chat-session', function (hooks) {
     test('restart() persists immediately, clearing a previously-restored session', function (assert) {
       const storage = createFakeStorage();
       const session = getService(this);
+
       session.enablePersistence(storage);
       session.send('one');
 
       session.restart();
 
       const raw = storage.getItem('carbon-ai-chat-session');
+
       assert.true(raw !== null);
       assert.strictEqual(
         (JSON.parse(raw as string) as { messages: unknown[] }).messages.length,
@@ -446,12 +465,15 @@ module('Unit | Service | ai-chat-session', function (hooks) {
     test('a message restored mid-stream comes back with streaming cleared', function (assert) {
       const storage = createFakeStorage();
       const session = getService(this);
+
       session.enablePersistence(storage);
       const message = session.receive('partial reply', { streaming: true });
+
       session.appendChunk(message.id, '...');
       session.persist(); // force the debounced appendChunk() write instead of waiting it out
 
       const reloaded = getFreshService(this);
+
       reloaded.enablePersistence(storage);
 
       assert.false(reloaded.messages[0]?.streaming);
@@ -461,12 +483,14 @@ module('Unit | Service | ai-chat-session', function (hooks) {
     test('cancelStreaming() persists the cancelled message', function (assert) {
       const storage = createFakeStorage();
       const session = getService(this);
+
       session.enablePersistence(storage);
       const message = session.receive('partial reply', { streaming: true });
 
       session.cancelStreaming(message.id);
 
       const reloaded = getFreshService(this);
+
       reloaded.enablePersistence(storage);
 
       assert.true(reloaded.messages[0]?.cancelled);
@@ -475,6 +499,7 @@ module('Unit | Service | ai-chat-session', function (hooks) {
 
     test('a version mismatch is discarded rather than restored', function (assert) {
       const storage = createFakeStorage();
+
       storage.setItem(
         'carbon-ai-chat-session',
         JSON.stringify({
@@ -501,6 +526,7 @@ module('Unit | Service | ai-chat-session', function (hooks) {
 
     test('malformed stored JSON is discarded rather than throwing', function (assert) {
       const storage = createFakeStorage();
+
       storage.setItem('carbon-ai-chat-session', 'not json');
       const session = getService(this);
 
@@ -513,10 +539,12 @@ module('Unit | Service | ai-chat-session', function (hooks) {
     test('restoring an id already used by the current counter does not collide with a later send()', function (assert) {
       const storage = createFakeStorage();
       const firstSession = getService(this);
+
       firstSession.enablePersistence(storage);
       const restoredMessage = firstSession.send('first ever message');
 
       const secondSession = getFreshService(this);
+
       secondSession.enablePersistence(storage);
       const newMessage = secondSession.send('after reload');
 
@@ -526,6 +554,7 @@ module('Unit | Service | ai-chat-session', function (hooks) {
     test('setDraft()/appendChunk() debounce their persistence instead of writing on every call', async function (assert) {
       const storage = createFakeStorage();
       const session = getService(this);
+
       session.enablePersistence(storage);
 
       session.setDraft('h');
@@ -540,6 +569,7 @@ module('Unit | Service | ai-chat-session', function (hooks) {
       await settled();
 
       const raw = storage.getItem('carbon-ai-chat-session');
+
       assert.true(raw !== null);
       assert.strictEqual(
         (JSON.parse(raw as string) as { draft: string }).draft,
@@ -550,6 +580,7 @@ module('Unit | Service | ai-chat-session', function (hooks) {
     test('disablePersistence() stops further writes', function (assert) {
       const storage = createFakeStorage();
       const session = getService(this);
+
       session.enablePersistence(storage);
       session.send('one');
 
@@ -557,6 +588,7 @@ module('Unit | Service | ai-chat-session', function (hooks) {
       session.send('two');
 
       const raw = storage.getItem('carbon-ai-chat-session');
+
       assert.strictEqual(
         (JSON.parse(raw as string) as { messages: unknown[] }).messages.length,
         1,
@@ -567,6 +599,7 @@ module('Unit | Service | ai-chat-session', function (hooks) {
     test('clearPersistedSession() removes the stored session', function (assert) {
       const storage = createFakeStorage();
       const session = getService(this);
+
       session.enablePersistence(storage);
       session.send('one');
 
@@ -578,6 +611,7 @@ module('Unit | Service | ai-chat-session', function (hooks) {
     test('a custom storage key keeps two sessions independent', function (assert) {
       const storage = createFakeStorage();
       const sessionA = getService(this);
+
       sessionA.enablePersistence(storage, 'session-a');
       sessionA.send('a message');
 
@@ -614,6 +648,7 @@ module('Unit | Service | ai-chat-session', function (hooks) {
     test('re-enabling persistence with a different key cancels a pending debounced write to the old one', async function (assert) {
       const storage = createFakeStorage();
       const session = getService(this);
+
       session.enablePersistence(storage, 'key-a');
       session.setDraft('not yet flushed'); // schedules a debounced write to 'key-a'
 
@@ -630,6 +665,7 @@ module('Unit | Service | ai-chat-session', function (hooks) {
     test('re-enabling persistence with the same storage/key flushes a pending write instead of reverting to the last-flushed snapshot', function (assert) {
       const storage = createFakeStorage();
       const session = getService(this);
+
       session.enablePersistence(storage);
       session.send('flushed message'); // written synchronously, not debounced
 
@@ -647,6 +683,7 @@ module('Unit | Service | ai-chat-session', function (hooks) {
         'the live draft was not reverted',
       );
       const raw = storage.getItem('carbon-ai-chat-session');
+
       assert.strictEqual(
         (JSON.parse(raw as string) as { draft: string }).draft,
         'not yet flushed',

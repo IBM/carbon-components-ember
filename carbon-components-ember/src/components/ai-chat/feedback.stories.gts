@@ -78,6 +78,7 @@ Default.test(
   'submits the typed comment and reports close',
   async ({ canvas, canvasElement, userEvent, args }) => {
     const textArea = canvas.getByPlaceholderText('Add a comment');
+
     await userEvent.type(textArea, 'Great answer');
     await userEvent.click(canvas.getByRole('button', { name: 'Submit' }));
     await expect(args.onSubmit).toHaveBeenCalledWith({
@@ -90,6 +91,7 @@ Default.test(
     const close = canvasElement.querySelector<HTMLButtonElement>(
       '.cds-aichat-feedback__close button',
     );
+
     await expect(close).not.toBeNull();
     await userEvent.click(close!);
     await expect(args.onClose).toHaveBeenCalledOnce();
@@ -107,10 +109,12 @@ WithCategories.test(
   'toggles category chips and submits the selection',
   async ({ canvas, userEvent, args }) => {
     const group = canvas.getByRole('group', { name: 'Feedback categories' });
+
     await expect(group).toBeInTheDocument();
 
     const inaccurate = canvas.getByRole('button', { name: 'Inaccurate' });
     const verbose = canvas.getByRole('button', { name: 'Too verbose' });
+
     await userEvent.click(inaccurate);
     await userEvent.click(verbose);
     await expect(inaccurate).toHaveClass('cds-aichat-feedback__tag--selected');
@@ -141,6 +145,7 @@ WithDisclaimer.test(
   'keeps submit disabled until the disclaimer is accepted',
   async ({ canvas, userEvent, args }) => {
     const submit = canvas.getByRole('button', { name: 'Submit' });
+
     await expect(submit).toBeDisabled();
 
     await userEvent.click(
@@ -178,12 +183,14 @@ ReadOnly.test(
   'shows the initial values with every control disabled',
   async ({ canvas }) => {
     const textArea = canvas.getByRole('textbox');
+
     await expect(textArea).toBeDisabled();
     await expect(textArea).toHaveValue(
       "The response was inaccurate and didn't address my question properly. It also included irrelevant information.",
     );
 
     const inaccurate = canvas.getByRole('button', { name: 'Inaccurate' });
+
     await expect(inaccurate).toBeDisabled();
     await expect(inaccurate).toHaveClass('cds-aichat-feedback__tag--selected');
     await expect(canvas.getByRole('button', { name: 'Submit' })).toBeDisabled();

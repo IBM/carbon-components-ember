@@ -40,6 +40,7 @@ module('Integration | Component | Slider', (hooks) => {
 
     await waitForAnimationFrame();
     const styles = getAllElementComputedStyles(this.element.firstElementChild!);
+
     enableCarbonStyles();
     await waitForAnimationFrame();
     const withCarbonStyles = getAllElementComputedStyles(
@@ -54,6 +55,7 @@ module('Integration | Component | Slider', (hooks) => {
   test('dark theme: should display slider', async function (this: RenderingTestContext, assert) {
     disableCarbonStyles();
     const darkStyleValue = tracked('');
+
     await render(
       <template>
         <Slider
@@ -70,6 +72,7 @@ module('Integration | Component | Slider', (hooks) => {
 
     await waitForAnimationFrame();
     const styles = getAllElementComputedStyles(this.element.firstElementChild!);
+
     enableCarbonStyles();
     darkStyleValue.value = carbonDarkStyle.default;
     await rerender();
@@ -180,6 +183,7 @@ module('Integration | Component | Slider', (hooks) => {
 
   test('typing a valid value in the input calls @onChange with the parsed value', async function (assert) {
     const value = tracked(50);
+
     const onChange = (data: { value: number }) => {
       value.value = data.value;
     };
@@ -203,6 +207,7 @@ module('Integration | Component | Slider', (hooks) => {
 
   test('blurring the input clamps out-of-range values', async function (assert) {
     const value = tracked(50);
+
     const onChange = (data: { value: number }) => {
       value.value = data.value;
     };
@@ -228,6 +233,7 @@ module('Integration | Component | Slider', (hooks) => {
 
   test('says when it corrects a typed value, as Carbon React does', async function (assert) {
     const value = tracked(50);
+
     const onChange = (data: { value: number }) => {
       value.value = data.value;
     };
@@ -277,6 +283,7 @@ module('Integration | Component | Slider', (hooks) => {
     const translate = (_id: string, args?: { correctedValue?: string }) =>
       `corrected ${args?.correctedValue}`;
     const values = { value: tracked(20), valueUpper: tracked(80) };
+
     const onChange = (data: { value: number; valueUpper?: number }) => {
       values.value.value = data.value;
       values.valueUpper.value = data.valueUpper ?? 80;
@@ -397,6 +404,7 @@ module('Integration | Component | Slider', (hooks) => {
 
   test('keyboard ArrowUp increases the value by @step', async function (assert) {
     const value = tracked(50);
+
     const onChange = (data: { value: number }) => {
       value.value = data.value;
     };
@@ -421,6 +429,7 @@ module('Integration | Component | Slider', (hooks) => {
 
   test('keyboard ArrowDown decreases the value by @step', async function (assert) {
     const value = tracked(50);
+
     const onChange = (data: { value: number }) => {
       value.value = data.value;
     };

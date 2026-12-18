@@ -19,6 +19,7 @@ const labelOf = (selector: string) =>
 
 const heightsOf = (selector: string) => {
   const { maxHeight, minHeight } = (find(selector) as HTMLElement).style;
+
   return { maxHeight, minHeight };
 };
 
@@ -98,6 +99,7 @@ module('Integration | Component | CodeSnippet', (hooks) => {
     await waitUntil(() => find('.cds--snippet-btn--expand'));
 
     const collapsed = { maxHeight: '240px', minHeight: '48px' };
+
     assert.deepEqual(heightsOf('.cds--snippet-container'), collapsed);
     assert.deepEqual(heightsOf('.cds--snippet-container pre'), collapsed);
     assert.dom('.cds--snippet-btn--text').hasText('Show more');
@@ -113,6 +115,7 @@ module('Integration | Component | CodeSnippet', (hooks) => {
 
   test('once the code fits, Show more goes and the snippet collapses', async function (assert) {
     const code = tracked(longCode);
+
     await render(
       <template>
         <CodeSnippet @type="multi">{{code.value}}</CodeSnippet>
@@ -128,6 +131,7 @@ module('Integration | Component | CodeSnippet', (hooks) => {
 
   test('a snippet that stops being multi-line drops Show more', async function (assert) {
     const type = tracked<CodeSnippetSignature['Args']['type']>('multi');
+
     await render(
       <template>
         <CodeSnippet @type={{type.value}}>{{longCode}}</CodeSnippet>
@@ -225,6 +229,7 @@ module('Integration | Component | CodeSnippet', (hooks) => {
   test('@onClick is called when the copy button is clicked', async function (assert) {
     const clicks: MouseEvent[] = [];
     const onClick = (event: MouseEvent) => clicks.push(event);
+
     await render(
       <template>
         <CodeSnippet @onClick={{onClick}}>npm install</CodeSnippet>

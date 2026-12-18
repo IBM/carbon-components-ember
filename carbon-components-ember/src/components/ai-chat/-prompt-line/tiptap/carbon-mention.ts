@@ -62,6 +62,7 @@ function buildTriggerExtension(
 
     addAttributes() {
       const parent = (this.parent?.() ?? {}) as Record<string, unknown>;
+
       return {
         ...parent,
         value: { default: null },
@@ -79,6 +80,7 @@ function buildTriggerExtension(
     addProseMirrorPlugins() {
       const parentPlugins = this.parent?.() ?? [];
       const onRemove = config.onRemove;
+
       if (!onRemove) {
         return parentPlugins;
       }
@@ -96,6 +98,7 @@ function buildTriggerExtension(
         key: new PluginKey(`${name}_removal`),
         appendTransaction(transactions) {
           lastBatchIsHost = transactions.some((tr) => isHostOrigin(tr));
+
           return null;
         },
         view: () => ({
@@ -103,11 +106,13 @@ function buildTriggerExtension(
             if (view.state.doc === prevState.doc || lastBatchIsHost) {
               return;
             }
+
             const removed = diffRemovedTokens(
               prevState.doc,
               view.state.doc,
               name,
             );
+
             for (const item of removed) {
               onRemove(item);
             }
@@ -126,6 +131,7 @@ function buildTriggerExtension(
       items: ({ query }) => resolveItems(config, query),
       command: ({ editor, range, props }) => {
         const item = props as SuggestionItem;
+
         editor
           .chain()
           .focus()
@@ -153,6 +159,7 @@ function buildTriggerExtension(
       },
       render: () => {
         let lastQuery: string | null = null;
+
         return {
           onStart: (props) => {
             registerSuggestionCommand(props.editor, pluginKey, props.command);
@@ -162,9 +169,11 @@ function buildTriggerExtension(
           },
           onUpdate: (props) => {
             registerSuggestionCommand(props.editor, pluginKey, props.command);
+
             if (props.query === lastQuery) {
               return;
             }
+
             lastQuery = props.query;
             emitTrigger(props.editor, name, props.query, props.range);
           },
@@ -202,19 +211,23 @@ function collectTokenAttrsById(
   name: string,
 ): Map<string, Record<string, unknown>[]> {
   const byId = new Map<string, Record<string, unknown>[]>();
+
   doc.descendants((node) => {
     if (node.type.name !== name) {
       return;
     }
+
     const attrs = node.attrs as Record<string, unknown>;
     const id = String(attrs['id']);
     const bucket = byId.get(id);
+
     if (bucket) {
       bucket.push(attrs);
     } else {
       byId.set(id, [attrs]);
     }
   });
+
   return byId;
 }
 
@@ -226,6 +239,7 @@ function attrsToItem(attrs: Record<string, unknown>): SuggestionItem {
   const data = (
     raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}
   ) as Record<string, unknown>;
+
   return {
     ...data,
     id: String(attrs['id']),
@@ -243,12 +257,15 @@ function diffRemovedTokens(
   const beforeById = collectTokenAttrsById(before, name);
   const afterById = collectTokenAttrsById(after, name);
   const removed: SuggestionItem[] = [];
+
   for (const [id, beforeAttrs] of beforeById) {
     const afterCount = afterById.get(id)?.length ?? 0;
+
     for (let i = afterCount; i < beforeAttrs.length; i += 1) {
       removed.push(attrsToItem(beforeAttrs[i]!));
     }
   }
+
   return removed;
 }
 
@@ -257,16 +274,21 @@ async function resolveItems(
   query: string,
 ): Promise<SuggestionItem[]> {
   const minQueryLength = config.minQueryLength ?? 0;
+
   if (query.length < minQueryLength) {
     return [];
   }
+
   if (typeof config.items === 'function') {
     return Promise.resolve(config.items(query));
   }
+
   if (!query) {
     return config.items;
   }
+
   const lower = query.toLowerCase();
+
   return config.items.filter((item) =>
     item.label.toLowerCase().includes(lower),
   );

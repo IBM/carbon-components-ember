@@ -21,6 +21,7 @@ import type { PromptLineApi } from '#src/components/ai-chat/prompt-line.gts';
  * how `RichController`'s `PlainTextPaste` plugin reads `event.clipboardData`. */
 function pasteText(target: Element, text: string) {
   const clipboardData = new DataTransfer();
+
   clipboardData.setData('text/plain', text);
   target.dispatchEvent(
     new ClipboardEvent('paste', {
@@ -183,6 +184,7 @@ module('Integration | Component | ai-chat/PromptLine', (hooks) => {
     await render(<template><PromptLine /></template>);
 
     const field = find('.cds-aichat-prompt-line__field') as HTMLTextAreaElement;
+
     field.focus();
     assert.strictEqual(document.activeElement, field);
 
@@ -214,6 +216,7 @@ module('Integration | Component | ai-chat/PromptLine', (hooks) => {
     await render(<template><Demo /></template>);
 
     const field = find('.cds-aichat-prompt-line__field') as HTMLTextAreaElement;
+
     field.focus();
     find('.toggle')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     await settled();
@@ -270,6 +273,7 @@ module('Integration | Component | ai-chat/PromptLine', (hooks) => {
 
     await fillIn('.cds-aichat-prompt-line__field', 'hello world');
     const field = find('.cds-aichat-prompt-line__field') as HTMLTextAreaElement;
+
     field.setSelectionRange(5, 5);
 
     state.rich = true;
@@ -279,6 +283,7 @@ module('Integration | Component | ai-chat/PromptLine', (hooks) => {
     assert.dom('.cds-aichat-prompt-line__pm-content').hasText('hello world');
 
     const editor = api.getEditor();
+
     assert.ok(editor, 'getEditor() returns the live Tiptap editor once rich');
     assert.strictEqual(
       editor!.state.selection.from,
@@ -296,16 +301,19 @@ module('Integration | Component | ai-chat/PromptLine', (hooks) => {
 
   test('multi-line content survives the textarea -> rich upgrade without doubled newlines', async function (assert) {
     const calls: string[] = [];
+
     class State {
       @tracked content = '';
       @tracked rich = false;
     }
     const state = new State();
     let api!: PromptLineApi;
+
     const onChange = (value: string) => {
       state.content = value;
       calls.push(value);
     };
+
     const onReady = (fn: PromptLineApi) => (api = fn);
 
     await render(
@@ -331,6 +339,7 @@ module('Integration | Component | ai-chat/PromptLine', (hooks) => {
     );
 
     const editor = api.getEditor()!;
+
     editor.commands.insertContent(' more');
     await settled();
 
@@ -492,6 +501,7 @@ module('Integration | Component | ai-chat/PromptLine', (hooks) => {
     // matching prosemirror-keymap's own detection) and requires an exact
     // modifier-set match - the "other" modifier alone will not fire it.
     const isMac = /Mac|iP(hone|[oa]d)/.test(navigator.platform);
+
     await triggerKeyEvent(
       '.cds-aichat-prompt-line__pm-content',
       'keydown',
@@ -515,10 +525,12 @@ module('Integration | Component | ai-chat/PromptLine', (hooks) => {
     assert.strictEqual(api.getValue(), 'a change');
 
     const undone = api.undo();
+
     assert.true(undone);
     assert.strictEqual(api.getValue(), '');
 
     const redone = api.redo();
+
     assert.true(redone);
     assert.strictEqual(api.getValue(), 'a change');
   });
@@ -681,6 +693,7 @@ module('Integration | Component | ai-chat/PromptLine', (hooks) => {
       let api!: PromptLineApi;
       const onReady = (fn: PromptLineApi) => (api = fn);
       const disabled = tracked(false);
+
       await render(
         <template>
           <PromptLine
@@ -692,11 +705,13 @@ module('Integration | Component | ai-chat/PromptLine', (hooks) => {
         </template>,
       );
       await api.ensureEditor();
+
       return { api, disabled };
     }
 
     test('a focused editor takes focus back when enabled again', async function (assert) {
       const { api, disabled } = await renderDisableable();
+
       api.focus();
       await settled();
       await waitForAnimationFrame();
@@ -713,6 +728,7 @@ module('Integration | Component | ai-chat/PromptLine', (hooks) => {
 
     test('a user who clicked elsewhere in between does not get focus back (click on unfocusable content)', async function (assert) {
       const { api, disabled } = await renderDisableable();
+
       api.focus();
       await settled();
       await waitForAnimationFrame();
@@ -821,6 +837,7 @@ module('Integration | Component | ai-chat/PromptLine', (hooks) => {
 
     api.setTextSelection(1);
     let selection = api.getEditor()!.state.selection;
+
     assert.strictEqual(selection.from, 1);
     assert.strictEqual(
       selection.to,
@@ -914,6 +931,7 @@ module('Integration | Component | ai-chat/PromptLine', (hooks) => {
     await render(<template><PromptLine @rich={{state.rich}} /></template>);
 
     const field = find('.cds-aichat-prompt-line__field') as HTMLTextAreaElement;
+
     field.dispatchEvent(
       new CompositionEvent('compositionstart', { bubbles: true }),
     );
@@ -960,6 +978,7 @@ module('Integration | Component | ai-chat/PromptLine', (hooks) => {
 
     const editorBefore = api.getEditor();
     const pmContent = find('.cds-aichat-prompt-line__pm-content')!;
+
     pmContent.dispatchEvent(
       new CompositionEvent('compositionstart', { bubbles: true }),
     );
@@ -992,6 +1011,7 @@ module('Integration | Component | ai-chat/PromptLine', (hooks) => {
     await render(<template><PromptLine @onReady={{onReady}} /></template>);
 
     const field = find('.cds-aichat-prompt-line__field') as HTMLTextAreaElement;
+
     field.dispatchEvent(
       new CompositionEvent('compositionstart', { bubbles: true }),
     );

@@ -81,6 +81,7 @@ AutoColumns.test(
   'renders flexbox rows and auto columns',
   async ({ canvasElement }) => {
     const row = canvasElement.querySelector('.cds--grid > .cds--row');
+
     await expect(row).not.toBeNull();
     await expect(row!.querySelectorAll(':scope > .cds--col')).toHaveLength(4);
   },

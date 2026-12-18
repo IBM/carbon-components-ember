@@ -39,7 +39,9 @@ const watchToggle = modifier(
     [onToggle]: [((open: boolean) => void) | undefined],
   ) => {
     const handler = () => onToggle?.(element.open);
+
     element.addEventListener('toggle', handler);
+
     return () => element.removeEventListener('toggle', handler);
   },
 );

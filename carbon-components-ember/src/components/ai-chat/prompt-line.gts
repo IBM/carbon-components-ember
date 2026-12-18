@@ -244,6 +244,7 @@ export default class PromptLine extends Component<PromptLineSignature> {
         true,
       );
     }
+
     this.hadFocusBeforeDisable = false;
   }
 
@@ -260,13 +261,18 @@ export default class PromptLine extends Component<PromptLineSignature> {
           true,
         );
       }
+
       controller.setEditable(false);
+
       return;
     }
+
     controller.setEditable(true);
     const restore = this.hadFocusBeforeDisable;
+
     this.forgetFocusBeforeDisable();
     const active = document.activeElement;
+
     if (restore && (!active || active === document.body)) {
       controller.focus(true);
     }
@@ -305,25 +311,31 @@ export default class PromptLine extends Component<PromptLineSignature> {
   private ensureEditor(): Promise<Editor> {
     if (this.mode === 'rich') {
       const editor = this.controller?.getEditor();
+
       if (editor) {
         return Promise.resolve(editor);
       }
     }
+
     if (!this.editorHost || !this.controller) {
       return Promise.reject(new Error('PromptLine is not currently rendered'));
     }
+
     if (!this.richReadyPromise) {
       this.richReadyPromise = new Promise((resolve, reject) => {
         this.resolveRichReady = resolve;
         this.rejectRichReady = reject;
       });
     }
+
     void this.upgradeToRich();
+
     return this.richReadyPromise;
   }
 
   private settleRichReady() {
     const editor = this.controller?.getEditor();
+
     if (editor && this.resolveRichReady) {
       this.resolveRichReady(editor);
       this.resolveRichReady = null;
@@ -343,28 +355,37 @@ export default class PromptLine extends Component<PromptLineSignature> {
     if (this.mode === 'rich' || this.upgrading) {
       return;
     }
+
     this.upgrading = true;
+
     try {
       const { createRichController } =
         getRichRuntimeIfLoaded() ?? (await loadRichRuntime());
       const host = this.editorHost;
       const previous = this.controller;
+
       if (!host || !previous) {
         this.failRichReady(new Error('PromptLine is not currently rendered'));
+
         return;
       }
+
       if (this.isComposing) {
         // Defer until composition ends - `richReadyPromise` stays pending
         // and settles when `onCompositionEnd` re-runs the upgrade, instead
         // of tearing the textarea out from under an in-flight IME candidate.
         this.pendingUpgrade = true;
+
         return;
       }
+
       const value = previous.getValue();
       const selection = previous.getSelection();
       const hadFocus = previous.hasFocus();
+
       previous.destroy();
       const rich = createRichController();
+
       this.controller = rich;
       this.mode = 'rich';
       rich.mount(host, {
@@ -383,9 +404,11 @@ export default class PromptLine extends Component<PromptLineSignature> {
         from: textOffsetToDocPos(value, selection.from),
         to: textOffsetToDocPos(value, selection.to),
       });
+
       if (hadFocus) {
         rich.focus();
       }
+
       this.settleRichReady();
     } catch (error) {
       this.failRichReady(
@@ -404,6 +427,7 @@ export default class PromptLine extends Component<PromptLineSignature> {
   private readonly onCompositionEnd = () => {
     this.isComposing = false;
     this.controller?.setComposing(false);
+
     if (this.pendingUpgrade) {
       this.pendingUpgrade = false;
       void this.upgradeToRich();
@@ -428,6 +452,7 @@ export default class PromptLine extends Component<PromptLineSignature> {
     const controller = warmModule
       ? warmModule.createRichController()
       : new TextareaController();
+
     this.controller = controller;
     this.mode = warmModule ? 'rich' : 'textarea';
     controller.mount(element, {
@@ -444,11 +469,13 @@ export default class PromptLine extends Component<PromptLineSignature> {
       onChange: this.handleChange,
       onSendIntent: this.handleSendIntent,
     });
+
     if (this.initialAutofocus) {
       // Deferred so consumer listeners (and, if `@rich` is also set, the
       // upgrade already in flight) are attached first.
       void Promise.resolve().then(() => this.controller?.focus());
     }
+
     this.args.onReady?.(this.api);
 
     return () => {
@@ -456,6 +483,7 @@ export default class PromptLine extends Component<PromptLineSignature> {
       element.removeEventListener('compositionend', this.onCompositionEnd);
       this.isComposing = false;
       this.pendingUpgrade = false;
+
       if (this.richReadyPromise) {
         // A composition-deferred upgrade never settles `richReadyPromise`
         // itself - `onCompositionEnd` is what would normally flush it - so
@@ -468,6 +496,7 @@ export default class PromptLine extends Component<PromptLineSignature> {
           ),
         );
       }
+
       this.forgetFocusBeforeDisable();
       this.controller?.destroy();
       this.controller = null;
@@ -522,9 +551,11 @@ export default class PromptLine extends Component<PromptLineSignature> {
       { content, disabled, placeholder, ariaLabel, testId },
     ) => {
       const controller = this.controller;
+
       if (!controller) {
         return;
       }
+
       controller.setContent(content ?? '');
       this.syncEditable(controller, disabled);
       controller.setPlaceholder(placeholder);

@@ -136,6 +136,7 @@ module('Integration | Component | DismissibleTag', (hooks) => {
 
   test('a cut-off text changes the button label to @dismissTooltipLabel', async function (assert) {
     const text = 'Tag content with a long text description that goes on';
+
     await render(
       <template>
         <DismissibleTag

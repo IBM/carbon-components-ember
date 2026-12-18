@@ -60,6 +60,7 @@ async function focusInput(input: HTMLInputElement) {
   await focus(input);
   await waitUntil(() => {
     const day = flatpickrCalendar()?.querySelector('.flatpickr-day');
+
     return day && getComputedStyle(day).visibility === 'visible';
   });
 }
@@ -67,6 +68,7 @@ async function focusInput(input: HTMLInputElement) {
 function mdyFor(date: Date) {
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
+
   return `${month}/${day}/${date.getFullYear()}`;
 }
 
@@ -103,6 +105,7 @@ module('Integration | Component | DatePicker', (hooks) => {
     );
 
     const [byDefault, mine] = findAll('input.cds--date-picker__input');
+
     assert
       .dom(byDefault)
       .hasAttribute('type', 'text')
@@ -168,6 +171,7 @@ module('Integration | Component | DatePicker', (hooks) => {
     const jan15 = new Date(2024, 0, 15);
     let receivedDates: Date[] | undefined;
     let receivedDateStr: string | undefined;
+
     const handleChange = (dates: Date[], dateStr: string) => {
       receivedDates = dates;
       receivedDateStr = dateStr;
@@ -237,6 +241,7 @@ module('Integration | Component | DatePicker', (hooks) => {
       next: tracked<string | undefined>(undefined),
       prev: tracked<string | undefined>(undefined),
     };
+
     await render(
       <template>
         <DatePicker
@@ -253,6 +258,7 @@ module('Integration | Component | DatePicker', (hooks) => {
 
     const arrow = (which: string) =>
       document.querySelector(`.flatpickr-${which}-month svg`);
+
     assert.strictEqual(arrow('next')?.getAttribute('aria-label'), 'Next month');
     assert.strictEqual(arrow('next')?.getAttribute('role'), 'img');
     assert.strictEqual(
@@ -279,6 +285,7 @@ module('Integration | Component | DatePicker', (hooks) => {
 
   test("single: the calendar's header shows the month as text, as Carbon React does", async function (assert) {
     const value = tracked(new Date(2024, 0, 10));
+
     await render(
       <template>
         <DatePicker @datePickerType="single" @value={{value.value}} as |Input|>
@@ -290,6 +297,7 @@ module('Integration | Component | DatePicker', (hooks) => {
 
     const header = document.querySelector('.flatpickr-current-month')!;
     const month = () => header.querySelector('.cur-month')?.textContent;
+
     assert.dom('select', header).doesNotExist();
     assert.deepEqual(
       [...header.children].map((child) => child.className),
@@ -313,6 +321,7 @@ module('Integration | Component | DatePicker', (hooks) => {
   test("@locale names the calendar's months and days, and puts the month where the locale does", async function (assert) {
     const locale = tracked<DatePickerLocale>('fr');
     const date = new Date(2024, 0, 10);
+
     await render(
       <template>
         <DatePicker
@@ -368,6 +377,7 @@ module('Integration | Component | DatePicker', (hooks) => {
   test('@locale formats the dates in range and simple pickers', async function (assert) {
     const range = [new Date(2024, 0, 10), new Date(2024, 1, 5)];
     const day = new Date(2024, 0, 10);
+
     await render(
       <template>
         <DatePicker
@@ -403,6 +413,7 @@ module('Integration | Component | DatePicker', (hooks) => {
   test("a year past @maxDate moves the header's month with it", async function (assert) {
     const value = new Date(2024, 5, 15);
     const max = new Date(2025, 2, 31);
+
     await render(
       <template>
         <DatePicker
@@ -418,6 +429,7 @@ module('Integration | Component | DatePicker', (hooks) => {
     await openCalendar();
 
     const year = document.querySelector<HTMLInputElement>('.cur-year')!;
+
     year.value = '2025';
     await triggerEvent(year, 'keyup');
     assert.dom('.flatpickr-current-month .cur-month').hasText('March');
@@ -448,6 +460,7 @@ module('Integration | Component | DatePicker', (hooks) => {
 
   test('single: @appendTo redirects the calendar dropdown into a custom root instead of document.body', async function (assert) {
     const container = document.createElement('div');
+
     document.body.appendChild(container);
 
     try {
@@ -489,12 +502,14 @@ module('Integration | Component | DatePicker', (hooks) => {
     // actually exercises real layout instead of the browser's static
     // default.
     const ancestor = document.createElement('div');
+
     ancestor.style.position = 'relative';
     ancestor.style.marginTop = '500px';
     ancestor.style.marginLeft = '300px';
     document.body.appendChild(ancestor);
 
     const container = document.createElement('div');
+
     ancestor.appendChild(container);
 
     try {
@@ -533,6 +548,7 @@ module('Integration | Component | DatePicker', (hooks) => {
 
   test('single: the calendar stays interactive across two selections when @value is controlled', async function (assert) {
     const date = tracked<Date | undefined>(new Date(2024, 0, 15));
+
     const handleChange = (dates: Date[]) => {
       date.value = dates[0];
     };
@@ -575,6 +591,7 @@ module('Integration | Component | DatePicker', (hooks) => {
     const rangeStart = new Date(now.getFullYear(), now.getMonth(), 10);
     const rangeEnd = new Date(now.getFullYear(), now.getMonth(), 15);
     let receivedDates: Date[] | undefined;
+
     const handleChange = (dates: Date[]) => {
       receivedDates = dates;
     };
@@ -604,6 +621,7 @@ module('Integration | Component | DatePicker', (hooks) => {
         'input.cds--date-picker__input',
       ),
     );
+
     assert.strictEqual(inputs[0]?.value, mdyFor(rangeStart));
     assert.strictEqual(inputs[1]?.value, mdyFor(rangeEnd));
     assert.strictEqual(receivedDates?.length, 2);
@@ -642,6 +660,7 @@ module('Integration | Component | DatePicker', (hooks) => {
 
     const newStart = new Date(2024, 1, 5);
     const newEnd = new Date(2024, 1, 10);
+
     value.value = [newStart, newEnd];
     await settled();
 
@@ -756,6 +775,7 @@ module('Integration | Component | DatePicker', (hooks) => {
     const calendar = (
       start as unknown as { _flatpickr: { selectedDates: Date[] } }
     )._flatpickr;
+
     assert.deepEqual(calendar.selectedDates, value);
     assert.deepEqual(
       findAll('input.cds--date-picker__input').map(
@@ -822,12 +842,14 @@ module('Integration | Component | DatePicker', (hooks) => {
     );
 
     const [start, end] = findAll('input.cds--date-picker__input');
+
     assert.dom(start).hasAttribute('readonly');
     assert.dom(end).isDisabled().doesNotHaveAttribute('readonly');
   });
 
   test('a read-only input stays read-only when flatpickr rebuilds', async function (assert) {
     const minDate = tracked(new Date(2024, 0, 1));
+
     await render(
       <template>
         <DatePicker
@@ -975,6 +997,7 @@ module('Integration | Component | DatePicker', (hooks) => {
   test('class, attributes and {{on "click"}} go on the <input>', async function (assert) {
     let clicks = 0;
     const onClick = () => clicks++;
+
     await render(
       <template>
         <DatePicker @datePickerType="simple" as |Input|><Input
@@ -1019,8 +1042,10 @@ module('Integration | Component | DatePicker', (hooks) => {
         bubbles: true,
         cancelable: true,
       });
+
       target.dispatchEvent(event);
       await settled();
+
       return event.defaultPrevented;
     }
 
@@ -1033,6 +1058,7 @@ module('Integration | Component | DatePicker', (hooks) => {
       const jan15 = new Date(2024, 0, 15);
       let closes = 0;
       const handleClose = () => void closes++;
+
       await render(
         <template>
           <DatePicker
@@ -1046,6 +1072,7 @@ module('Integration | Component | DatePicker', (hooks) => {
         </template>,
       );
       const [input] = inputs();
+
       await focusInput(input!);
       assert.true(isOpen());
 
@@ -1073,6 +1100,7 @@ module('Integration | Component | DatePicker', (hooks) => {
         </template>,
       );
       const [input] = inputs();
+
       await focusInput(input!);
 
       await press(input!, 'Tab');
@@ -1087,6 +1115,7 @@ module('Integration | Component | DatePicker', (hooks) => {
 
     test('range: Tab from the start date goes to the end date while only the start is set', async function (assert) {
       const value = [new Date(2024, 0, 10)];
+
       await render(
         <template>
           <DatePicker @datePickerType="range" @value={{value}} as |Input|>
@@ -1096,6 +1125,7 @@ module('Integration | Component | DatePicker', (hooks) => {
         </template>,
       );
       const [start, end] = inputs();
+
       await focusInput(start!);
 
       assert.true(await press(start!, 'Tab'));
@@ -1104,6 +1134,7 @@ module('Integration | Component | DatePicker', (hooks) => {
 
     test('range: Tab from the start date goes to the calendar when the end date is disabled', async function (assert) {
       const value = [new Date(2024, 0, 10)];
+
       await render(
         <template>
           <DatePicker @datePickerType="range" @value={{value}} as |Input|>
@@ -1113,6 +1144,7 @@ module('Integration | Component | DatePicker', (hooks) => {
         </template>,
       );
       const [start] = inputs();
+
       await focusInput(start!);
 
       assert.true(await press(start!, 'Tab'));
@@ -1132,6 +1164,7 @@ module('Integration | Component | DatePicker', (hooks) => {
         </template>,
       );
       const [, end] = inputs();
+
       await focus(end!);
       assert.false(isOpen(), 'flatpickr opens no calendar');
 
@@ -1141,6 +1174,7 @@ module('Integration | Component | DatePicker', (hooks) => {
 
     test('range: Tab in the calendar goes to the end date, and closes it only when coming from there', async function (assert) {
       const value = [new Date(2024, 0, 10), new Date(2024, 0, 20)];
+
       await render(
         <template>
           <DatePicker @datePickerType="range" @value={{value}} as |Input|>
@@ -1178,6 +1212,7 @@ module('Integration | Component | DatePicker', (hooks) => {
     test('Shift+Tab from the start date closes the calendar', async function (assert) {
       let closes = 0;
       const handleClose = () => void closes++;
+
       await render(
         <template>
           <DatePicker
@@ -1190,6 +1225,7 @@ module('Integration | Component | DatePicker', (hooks) => {
         </template>,
       );
       const [input] = inputs();
+
       await focusInput(input!);
 
       assert.false(await press(input!, 'Tab', { shiftKey: true }));
@@ -1206,6 +1242,7 @@ module('Integration | Component | DatePicker', (hooks) => {
         </template>,
       );
       const [input] = inputs();
+
       await focusInput(input!);
 
       await press(input!, 'Escape');
@@ -1224,6 +1261,7 @@ module('Integration | Component | DatePicker', (hooks) => {
         </template>,
       );
       const [input] = inputs();
+
       await focusInput(input!);
       await press(input!, 'Escape');
 
@@ -1237,6 +1275,7 @@ module('Integration | Component | DatePicker', (hooks) => {
     test('Escape closes only the calendar in a Modal', async function (assert) {
       let requests = 0;
       const handleRequestClose = () => void requests++;
+
       await render(
         <template>
           <Modal @open={{true}} @onRequestClose={{handleRequestClose}}>
@@ -1248,11 +1287,13 @@ module('Integration | Component | DatePicker', (hooks) => {
       );
       const dialog = document.querySelector('dialog.cds--modal')!;
       let reached = 0;
+
       dialog.addEventListener('keydown', (event) => {
         if ((event as KeyboardEvent).key === 'Escape') {
           reached++;
         }
       });
+
       // The browser fires `cancel` for an Escape keydown nothing prevented.
       const escape = async (target: Element) => {
         if (!(await press(target, 'Escape'))) {
@@ -1260,7 +1301,9 @@ module('Integration | Component | DatePicker', (hooks) => {
           await settled();
         }
       };
+
       const [input] = inputs();
+
       await focusInput(input!);
 
       await press(input!, 'Tab');
@@ -1288,6 +1331,7 @@ module('Integration | Component | DatePicker', (hooks) => {
         </template>,
       );
       const [, end] = inputs();
+
       await focusInput(end!);
       assert.true(isOpen());
 
@@ -1298,6 +1342,7 @@ module('Integration | Component | DatePicker', (hooks) => {
     test('range: Enter sets the typed dates, and closes the calendar from the end date', async function (assert) {
       let received: Date[] = [];
       const handleChange = (dates: Date[]) => void (received = dates);
+
       await render(
         <template>
           <DatePicker
@@ -1311,6 +1356,7 @@ module('Integration | Component | DatePicker', (hooks) => {
         </template>,
       );
       const [start, end] = inputs();
+
       await focusInput(end!);
       start!.value = '01/10/2024';
       end!.value = '01/20/2024';
@@ -1336,6 +1382,7 @@ module('Integration | Component | DatePicker', (hooks) => {
         </template>,
       );
       const [start, end] = inputs();
+
       await focusInput(end!);
       start!.value = '01/10/2024';
       end!.value = '01/20/2024';
@@ -1349,6 +1396,7 @@ module('Integration | Component | DatePicker', (hooks) => {
     test('single: Enter sets the typed date, and the input keeps focus', async function (assert) {
       let received: Date[] = [];
       const handleChange = (dates: Date[]) => void (received = dates);
+
       await render(
         <template>
           <DatePicker
@@ -1361,6 +1409,7 @@ module('Integration | Component | DatePicker', (hooks) => {
         </template>,
       );
       const [input] = inputs();
+
       await focusInput(input!);
       input!.value = '02/03/2024';
 
@@ -1373,6 +1422,7 @@ module('Integration | Component | DatePicker', (hooks) => {
     test('single: a fully typed date is set as it is typed, and Enter closes the calendar', async function (assert) {
       let received: Date[] = [];
       const handleChange = (dates: Date[]) => void (received = dates);
+
       await render(
         <template>
           <DatePicker
@@ -1385,6 +1435,7 @@ module('Integration | Component | DatePicker', (hooks) => {
         </template>,
       );
       const [input] = inputs();
+
       await focusInput(input!);
 
       await fillIn(input!, '02/03/20');
@@ -1410,6 +1461,7 @@ module('Integration | Component | DatePicker', (hooks) => {
         </template>,
       );
       const [input] = inputs();
+
       await focusInput(input!);
 
       await press(input!, 'Enter', { type: 'keypress' });
@@ -1420,6 +1472,7 @@ module('Integration | Component | DatePicker', (hooks) => {
       let received: Date[] = [];
       const handleChange = (dates: Date[]) => void (received = dates);
       const value = [new Date(2024, 0, 10), new Date(2024, 0, 20)];
+
       await render(
         <template>
           <DatePicker
@@ -1434,6 +1487,7 @@ module('Integration | Component | DatePicker', (hooks) => {
         </template>,
       );
       const [, end] = inputs();
+
       end!.value = '01/25/2024';
       await blur(end!);
 
@@ -1444,6 +1498,7 @@ module('Integration | Component | DatePicker', (hooks) => {
       let received: Date[] = [];
       const handleChange = (dates: Date[]) => void (received = dates);
       const value = [new Date(2024, 0, 10)];
+
       await render(
         <template>
           <DatePicker
@@ -1458,6 +1513,7 @@ module('Integration | Component | DatePicker', (hooks) => {
         </template>,
       );
       const [, end] = inputs();
+
       end!.value = 'soon';
       await blur(end!);
       assert.deepEqual(received, [], 'not a date');
@@ -1469,6 +1525,7 @@ module('Integration | Component | DatePicker', (hooks) => {
 
     test('without @allowInput, Backspace and Delete do not clear the date, and Escape closes the calendar', async function (assert) {
       const jan15 = new Date(2024, 0, 15);
+
       await render(
         <template>
           <DatePicker
@@ -1482,6 +1539,7 @@ module('Integration | Component | DatePicker', (hooks) => {
         </template>,
       );
       const [input] = inputs();
+
       await focusInput(input!);
 
       assert.true(await press(input!, 'Backspace'));
@@ -1501,6 +1559,7 @@ module('Integration | Component | DatePicker', (hooks) => {
       const jan15 = new Date(2024, 0, 15);
       let opens = 0;
       const handleOpen = () => void opens++;
+
       await render(
         <template>
           <DatePicker
@@ -1515,6 +1574,7 @@ module('Integration | Component | DatePicker', (hooks) => {
         </template>,
       );
       const [input] = inputs();
+
       await focus(input!);
 
       assert.false(await press(input!, 'Tab'));
@@ -1526,6 +1586,7 @@ module('Integration | Component | DatePicker', (hooks) => {
 
     test('the keyboard follows @readOnly as it changes', async function (assert) {
       const readOnly = tracked(false);
+
       await render(
         <template>
           <DatePicker
@@ -1540,6 +1601,7 @@ module('Integration | Component | DatePicker', (hooks) => {
       readOnly.value = true;
       await settled();
       const [input] = inputs();
+
       await focus(input!);
 
       assert.false(await press(input!, 'Tab'));
@@ -1575,6 +1637,7 @@ module('Integration | Component | DatePicker', (hooks) => {
       );
       const stop = (event: Event) => event.stopPropagation();
       const stops = document.querySelector('#stops')!;
+
       stops.addEventListener('mousedown', stop);
       stops.addEventListener('click', stop);
       const [input] = inputs();
@@ -1590,6 +1653,7 @@ module('Integration | Component | DatePicker', (hooks) => {
 
     test('a press that starts in the picker leaves it open, as does a click in a calendar appended elsewhere', async function (assert) {
       const elsewhere = document.createElement('div');
+
       document.body.append(elsewhere);
 
       try {
@@ -1606,10 +1670,12 @@ module('Integration | Component | DatePicker', (hooks) => {
           </template>,
         );
         const [input] = inputs();
+
         await focusInput(input!);
 
         // A drag fires its click on the common ancestor.
         const outside = document.querySelector('#outside')!;
+
         await triggerEvent(input!, 'pointerdown');
         await triggerEvent(input!, 'mousedown');
         await triggerEvent(outside, 'mouseup');
@@ -1630,6 +1696,7 @@ module('Integration | Component | DatePicker', (hooks) => {
     test('range: a click outside keeps the typed dates', async function (assert) {
       let received: Date[] = [];
       const handleChange = (dates: Date[]) => void (received = dates);
+
       await render(
         <template>
           <button id="outside" type="button">Outside</button>
@@ -1644,6 +1711,7 @@ module('Integration | Component | DatePicker', (hooks) => {
         </template>,
       );
       const [start, end] = inputs();
+
       await focusInput(start!);
       await fillIn(start!, '01/10/2024');
       await focusInput(end!);
@@ -1665,6 +1733,7 @@ module('Integration | Component | DatePicker', (hooks) => {
       let received: Date[] = [];
       const handleChange = (dates: Date[]) => void (received = dates);
       const value = [new Date(2024, 0, 10), new Date(2024, 0, 20)];
+
       await render(
         <template>
           <DatePicker
@@ -1679,6 +1748,7 @@ module('Integration | Component | DatePicker', (hooks) => {
         </template>,
       );
       const [start, end] = inputs();
+
       await focusInput(end!);
       await fillIn(end!, '01/25/2024');
 
@@ -1693,6 +1763,7 @@ module('Integration | Component | DatePicker', (hooks) => {
       let received: Date[] = [];
       const handleChange = (dates: Date[]) => void (received = dates);
       const value = [new Date(2024, 0, 10), new Date(2024, 0, 20)];
+
       await render(
         <template>
           <DatePicker
@@ -1707,6 +1778,7 @@ module('Integration | Component | DatePicker', (hooks) => {
         </template>,
       );
       const [, end] = inputs();
+
       await focusInput(end!);
       await fillIn(end!, '01/25/2024');
 

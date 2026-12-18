@@ -195,7 +195,9 @@ function filterItems(items: SuggestionItem[], query: string) {
   if (!query) {
     return items;
   }
+
   const lower = query.toLowerCase();
+
   return items.filter((item) => item.label.toLowerCase().includes(lower));
 }
 
@@ -248,7 +250,9 @@ class Composer {
     if (!this.canSend) {
       return;
     }
+
     const text = this.content.trim();
+
     this.sent = [...this.sent, text];
     this.content = '';
     this.args.onSend(text);
@@ -306,6 +310,7 @@ class UploadsComposer extends Composer {
   override get canSend() {
     const hasUploads =
       this.uploads.length > 0 && !this.uploads.every((u) => u.isError);
+
     return (
       (this.content.trim().length > 0 || hasUploads) &&
       !this.args.disabled &&
@@ -315,6 +320,7 @@ class UploadsComposer extends Composer {
 
   attach = (event: MouseEvent) => {
     const button = event.currentTarget as HTMLElement;
+
     button
       .closest('.ai-chat-prompt-line-story__attach')
       ?.querySelector<HTMLInputElement>('input[type="file"]')
@@ -324,6 +330,7 @@ class UploadsComposer extends Composer {
   filesSelected = (event: Event) => {
     const input = event.target as HTMLInputElement;
     const files = Array.from(input.files ?? []);
+
     // Reset early so re-selecting the same file fires `change` again.
     input.value = '';
     this.uploads = [
@@ -497,9 +504,11 @@ async function findRichEditor(canvasElement: HTMLElement) {
       const editor = canvasElement.querySelector<HTMLElement>(
         '[role="textbox"][contenteditable="true"]',
       );
+
       if (!editor) {
         throw new Error('The rich (Tiptap) editor has not mounted yet');
       }
+
       return editor;
     },
     { timeout: 10_000 },
@@ -508,9 +517,11 @@ async function findRichEditor(canvasElement: HTMLElement) {
 
 function tiptapEditor(element: HTMLElement): Editor {
   const editor = (element as HTMLElement & { editor?: Editor }).editor;
+
   if (!editor) {
     throw new Error('No Tiptap editor on this element');
   }
+
   return editor;
 }
 
@@ -571,6 +582,7 @@ Default.test(
   async ({ canvas, userEvent, args }) => {
     const textbox = canvas.getByRole('textbox', { name: 'Message' });
     const send = canvas.getByRole('button', { name: 'Send' });
+
     await expect(send).toBeDisabled();
 
     await userEvent.type(textbox, 'Hello there');
@@ -692,10 +704,12 @@ CommandsAndMentions.test(
   'typing @ opens the mention list and picking one inserts a chip',
   async ({ canvas, canvasElement, userEvent, args }) => {
     const editor = await findRichEditor(canvasElement);
+
     await userEvent.click(editor);
     await userEvent.keyboard('@ali');
 
     const option = await canvas.findByRole('option', { name: /Alice Park/ });
+
     await expect(canvas.queryByRole('option', { name: /Jane Smith/ })).toBe(
       null,
     );
@@ -717,6 +731,7 @@ CommandsAndMentions.test(
   'a command picked with the keyboard renders with its trigger',
   async ({ canvas, canvasElement, userEvent }) => {
     const editor = await findRichEditor(canvasElement);
+
     await userEvent.click(editor);
     await userEvent.keyboard('/tr');
 
@@ -807,6 +822,7 @@ ConversationStarters.test(
   'focusing the empty field shows starters; clicking one sends it',
   async ({ canvas, canvasElement, userEvent, args }) => {
     const editor = await findRichEditor(canvasElement);
+
     await userEvent.click(editor);
 
     await expect(await canvas.findByText('Prompt suggestions')).toBeVisible();
@@ -831,6 +847,7 @@ ConversationStarters.test(
     );
     // The toggle rebuilds the editor's extensions; wait for the new one.
     const editor = await findRichEditor(canvasElement);
+
     await userEvent.click(editor);
     await expect(
       canvas.getByRole('button', { name: 'Show conversation starters' }),
@@ -920,6 +937,7 @@ FileUploads.test(
   async ({ canvas, canvasElement, userEvent, args }) => {
     const input =
       canvasElement.querySelector<HTMLInputElement>('input[type="file"]')!;
+
     await userEvent.upload(
       input,
       new File(['quarterly numbers'], 'report.txt', { type: 'text/plain' }),
@@ -1009,6 +1027,7 @@ Typeahead.test(
   'suggestions filter as you type and clicking one sends it directly',
   async ({ canvas, canvasElement, userEvent, args }) => {
     const editor = await findRichEditor(canvasElement);
+
     await userEvent.click(editor);
     await userEvent.keyboard('eclipse');
 
@@ -1043,6 +1062,7 @@ TypeaheadInsert.test(
   'picking a suggestion inserts it into the editor',
   async ({ canvas, canvasElement, userEvent, args }) => {
     const editor = await findRichEditor(canvasElement);
+
     await userEvent.click(editor);
     await userEvent.keyboard('spring');
 
@@ -1093,6 +1113,7 @@ Standalone.test(
   'Enter reports a send intent',
   async ({ canvas, userEvent, args }) => {
     const textbox = canvas.getByRole('textbox', { name: 'Message' });
+
     await userEvent.type(textbox, 'Ping{Enter}');
 
     await expect(args.onSendIntent).toHaveBeenCalledTimes(1);
@@ -1159,12 +1180,14 @@ RichMode.test(
   'upgrades to the rich editor in place and undo works through the API',
   async ({ canvas, canvasElement, userEvent, args }) => {
     const textarea = canvas.getByRole('textbox', { name: 'Message' });
+
     await userEvent.type(textarea, 'kept');
 
     await userEvent.click(
       canvas.getByRole('button', { name: 'Switch to rich editing' }),
     );
     const editor = await findRichEditor(canvasElement);
+
     await expect(textarea).not.toBeInTheDocument();
     // The text typed into the textarea carried over.
     await expect(editor).toHaveTextContent('kept');
@@ -1228,6 +1251,7 @@ AllTriggers.test(
   'starters on focus switch to the mention list after typing @',
   async ({ canvas, canvasElement, userEvent }) => {
     const editor = await findRichEditor(canvasElement);
+
     await userEvent.click(editor);
     await canvas.findByRole('option', {
       name: /Generate a chart for key metrics/,

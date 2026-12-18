@@ -83,6 +83,7 @@ export const ReactingToViewChanges = meta.story({
   },
   render: (args: CarouselSignature['Args']) => {
     const state = trackedObject({ lastChange: 'none yet' });
+
     const onChange = (data: CarouselResponse) => {
       state.lastChange = `view ${data.currentIndex + 1} of ${data.totalViews}`;
       args.onChange?.(data);

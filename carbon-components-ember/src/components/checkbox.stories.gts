@@ -70,6 +70,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   // `checked` arg, and report every change to the `onChange` action.
   render: (args) => {
     const state = trackedObject({ checked: args.checked });
+
     const onChange = (
       event: Event & { target: HTMLInputElement },
       change: { checked: boolean; id: string },
@@ -167,6 +168,7 @@ Single.test(
   'toggles and reports the checked state',
   async ({ canvas, userEvent, args }) => {
     const checkbox = canvas.getByRole('checkbox', { name: 'Checkbox label' });
+
     await expect(checkbox).not.toBeChecked();
 
     await userEvent.click(checkbox);
@@ -223,6 +225,7 @@ export const LabelInBlock = meta.story({
   },
   render: (args: StoryArgs) => {
     const state = trackedObject({ checked: args.checked });
+
     const onChange = (
       event: Event & { target: HTMLInputElement },
       change: { checked: boolean; id: string },

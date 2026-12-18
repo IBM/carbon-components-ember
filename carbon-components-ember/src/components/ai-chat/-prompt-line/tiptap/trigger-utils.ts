@@ -36,6 +36,7 @@ export function dispatchTriggerChange(
   exitingType?: string,
 ): void {
   const previous = lastDetailByEditor.get(editor) ?? null;
+
   if (
     detail === null &&
     exitingType !== undefined &&
@@ -44,9 +45,11 @@ export function dispatchTriggerChange(
   ) {
     return;
   }
+
   if (areDetailsEqual(previous, detail)) {
     return;
   }
+
   lastDetailByEditor.set(editor, detail);
   editor.view.dom.dispatchEvent(
     new CustomEvent<TriggerChangeEventDetail | null>(
@@ -72,6 +75,7 @@ function areDetailsEqual(
   if (a === null || b === null) {
     return a === b;
   }
+
   return (
     a.type === b.type &&
     a.query === b.query &&

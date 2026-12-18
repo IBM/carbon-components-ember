@@ -80,6 +80,7 @@ export default class ChatHistoryPanelItemInput extends Component<ChatHistoryPane
     if (!this.canSave) {
       return;
     }
+
     this.actionTriggered = true;
     this.args.onSave?.(this.value);
   };
@@ -99,13 +100,17 @@ export default class ChatHistoryPanelItemInput extends Component<ChatHistoryPane
   handleFocusOut = (event: FocusEvent) => {
     if (this.actionTriggered) {
       this.actionTriggered = false;
+
       return;
     }
+
     const related = event.relatedTarget as Node | null;
     const container = event.currentTarget;
+
     if (related && container instanceof Node && container.contains(related)) {
       return;
     }
+
     // Deferred to a microtask: a `focusout` here isn't always a genuine
     // user-driven blur - removing this component's DOM (e.g. a host
     // flipping `@rename` back to `false` externally, or a sibling item
@@ -123,6 +128,7 @@ export default class ChatHistoryPanelItemInput extends Component<ChatHistoryPane
       if (this.isDestroying || this.isDestroyed) {
         return;
       }
+
       if (this.canSave) {
         this.handleSave();
       } else {

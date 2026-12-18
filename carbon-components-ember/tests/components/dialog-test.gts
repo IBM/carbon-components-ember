@@ -26,6 +26,7 @@ const dialog = () => find(DIALOG) as HTMLDialogElement;
 
 function spy<T = Event>() {
   const calls: T[] = [];
+
   return { calls, call: (value: T) => void calls.push(value) };
 }
 
@@ -62,6 +63,7 @@ async function closeNatively() {
   const closed = new Promise((resolve) =>
     dialog().addEventListener('close', resolve, { once: true }),
   );
+
   dialog().close();
   await closed;
   await settled();
@@ -97,6 +99,7 @@ module('Integration | Component | Dialog', function (hooks) {
 
     test('@modal adds the modal class, and a non-modal dialog has none', async function (assert) {
       const state = new State();
+
       await render(<template><Dialog @modal={{state.modal}} /></template>);
 
       assert.dom(DIALOG).doesNotHaveClass('cds--dialog--modal');
@@ -197,6 +200,7 @@ module('Integration | Component | Dialog', function (hooks) {
 
     test('@open follows the argument both ways, modal or not', async function (assert) {
       const state = new State();
+
       state.open = false;
       state.modal = true;
       await render(
@@ -227,6 +231,7 @@ module('Integration | Component | Dialog', function (hooks) {
 
     test('changing @modal while it is open leaves it as it is', async function (assert) {
       const state = new State();
+
       await render(
         <template>
           <Dialog @open={{state.open}} @modal={{state.modal}} />
@@ -242,6 +247,7 @@ module('Integration | Component | Dialog', function (hooks) {
 
     test('the browser closing it leaves @open to the app, which can open it again', async function (assert) {
       const state = new State();
+
       await render(
         <template><Dialog @open={{state.open}} @modal={{true}} /></template>,
       );
@@ -261,9 +267,11 @@ module('Integration | Component | Dialog', function (hooks) {
       const state = new State();
       const onCancel = spy();
       const onClose = spy();
+
       const keepInStep = () => {
         state.open = false;
       };
+
       await render(
         <template>
           <Dialog
@@ -277,6 +285,7 @@ module('Integration | Component | Dialog', function (hooks) {
       );
 
       const cancel = new Event('cancel', { cancelable: true });
+
       dialog().dispatchEvent(cancel);
       assert.strictEqual(onCancel.calls.length, 1);
       assert.false(cancel.defaultPrevented, 'it leaves Escape to the browser');
@@ -294,6 +303,7 @@ module('Integration | Component | Dialog', function (hooks) {
     test('closing it holds the test until its close event', async function (assert) {
       const state = new State();
       const onClose = spy();
+
       await render(
         <template>
           <Dialog @open={{state.open}} {{on "close" onClose.call}} />
@@ -310,6 +320,7 @@ module('Integration | Component | Dialog', function (hooks) {
     test('a click on a modal dialog around its container calls @onRequestClose', async function (assert) {
       const onRequestClose = spy();
       const onClick = spy();
+
       await render(
         <template>
           <Dialog
@@ -339,6 +350,7 @@ module('Integration | Component | Dialog', function (hooks) {
       const calls: string[] = [];
       const onRequestClose = () => calls.push('onRequestClose');
       const onClick = () => calls.push('click');
+
       await render(
         <template>
           <Dialog
@@ -356,6 +368,7 @@ module('Integration | Component | Dialog', function (hooks) {
 
     test('a drag from its content that ends on the backdrop does not ask to close', async function (assert) {
       const onRequestClose = spy();
+
       await render(
         <template>
           <Dialog
@@ -381,6 +394,7 @@ module('Integration | Component | Dialog', function (hooks) {
 
     test('a non-modal dialog has no backdrop', async function (assert) {
       const onRequestClose = spy();
+
       await render(
         <template>
           <Dialog @open={{true}} @onRequestClose={{onRequestClose.call}} />
@@ -393,6 +407,7 @@ module('Integration | Component | Dialog', function (hooks) {
 
     test('a closed dialog does not ask to close', async function (assert) {
       const onRequestClose = spy();
+
       await render(
         <template>
           <Dialog @modal={{true}} @onRequestClose={{onRequestClose.call}} />
@@ -431,6 +446,7 @@ module('Integration | Component | Dialog', function (hooks) {
     test('they stop rendering into it once it closes, however it closes', async function (assert) {
       const layers = this.owner.lookup('service:carbon.layers');
       const state = new State();
+
       await render(
         <template>
           {{#if state.show}}
@@ -463,6 +479,7 @@ module('Integration | Component | Dialog', function (hooks) {
     test('they render into it when it opens again before the browser reports it closed', async function (assert) {
       const layers = this.owner.lookup('service:carbon.layers');
       const state = new State();
+
       await render(
         <template><Dialog @open={{state.open}} @modal={{true}} /></template>,
       );
@@ -480,11 +497,13 @@ module('Integration | Component | Dialog', function (hooks) {
 
     test('an Escape a component in it used leaves it open', async function (assert) {
       const onCancel = spy();
+
       const stopEscape = (event: KeyboardEvent) => {
         if (event.key === 'Escape') {
           event.stopPropagation();
         }
       };
+
       await render(
         <template>
           <Dialog @open={{true}} @modal={{true}} {{on "cancel" onCancel.call}}>
@@ -501,7 +520,9 @@ module('Integration | Component | Dialog', function (hooks) {
       async function escapeFrom(selector: string) {
         await triggerKeyEvent(selector, 'keydown', 'Escape');
         const cancel = new Event('cancel', { cancelable: true });
+
         dialog().dispatchEvent(cancel);
+
         return cancel.defaultPrevented;
       }
 
@@ -513,14 +534,17 @@ module('Integration | Component | Dialog', function (hooks) {
 
     test('an Escape that brought no cancel leaves the next one to the dialog', async function (assert) {
       const onCancel = spy();
+
       // As a Menu does, which keeps the browser from asking to close.
       const useEscape = (event: KeyboardEvent) => {
         if (event.key !== 'Escape') {
           return;
         }
+
         event.stopPropagation();
         event.preventDefault();
       };
+
       await render(
         <template>
           <Dialog @open={{true}} @modal={{true}} {{on "cancel" onCancel.call}}>
@@ -535,6 +559,7 @@ module('Integration | Component | Dialog', function (hooks) {
       await triggerKeyEvent('#menu', 'keyup', 'Escape');
       // A cancel with no Escape behind it, as requestClose() fires.
       const cancel = new Event('cancel', { cancelable: true });
+
       dialog().dispatchEvent(cancel);
 
       assert.false(cancel.defaultPrevented);
@@ -545,6 +570,7 @@ module('Integration | Component | Dialog', function (hooks) {
   module('focus', function () {
     test('returns to @focusAfterCloseRef once it closes', async function (assert) {
       const state = new State();
+
       await render(
         <template>
           <button type="button" id="launcher" {{capture state}}>Open</button>
@@ -565,9 +591,11 @@ module('Integration | Component | Dialog', function (hooks) {
 
     test('goes to @focusAfterCloseRef when the app closes it after the browser did', async function (assert) {
       const state = new State();
+
       const keepInStep = () => {
         state.open = false;
       };
+
       await render(
         <template>
           <button type="button" id="launcher" {{capture state}}>Open</button>
@@ -587,6 +615,7 @@ module('Integration | Component | Dialog', function (hooks) {
 
     test('a dialog that starts closed leaves focus alone', async function (assert) {
       const state = new State();
+
       state.open = false;
       await render(
         <template>
@@ -600,6 +629,7 @@ module('Integration | Component | Dialog', function (hooks) {
 
     test('a danger footer focuses its secondary button when the dialog opens', async function (assert) {
       const state = new State();
+
       state.open = false;
       await render(
         <template>
@@ -648,6 +678,7 @@ module('Integration | Component | Dialog', function (hooks) {
       );
 
       const id = find('.cds--dialog-header__heading')!.id;
+
       assert.ok(id.startsWith('cds--dialog-header__heading--'));
       assert.dom(DIALOG).hasAttribute('aria-labelledby', id);
       assert.dom(DIALOG).doesNotHaveAttribute('aria-label');
@@ -666,6 +697,7 @@ module('Integration | Component | Dialog', function (hooks) {
       );
 
       const subtitle = find('.cds--dialog-header__label')!.id;
+
       assert.ok(subtitle.startsWith('cds--dialog-header__label--'));
       assert.notStrictEqual(subtitle, find('.cds--dialog-header__heading')!.id);
       assert
@@ -697,6 +729,7 @@ module('Integration | Component | Dialog', function (hooks) {
 
     test('follows the title when its id changes, and lets go of it when it goes', async function (assert) {
       const state = new State();
+
       state.titleId = 'first';
       await render(
         <template>
@@ -754,6 +787,7 @@ module('Integration | Component | Dialog', function (hooks) {
 
     test('an empty aria-label or aria-labelledby leaves the title to name it', async function (assert) {
       const empty = '';
+
       await render(
         <template>
           <Dialog
@@ -775,6 +809,7 @@ module('Integration | Component | Dialog', function (hooks) {
       const label = tracked<string | undefined>(undefined);
       const labelledBy = tracked<string | undefined>(undefined);
       const show = tracked(true);
+
       await render(
         <template>
           <Dialog
@@ -825,6 +860,7 @@ module('Integration | Component | Dialog', function (hooks) {
       const subtitle = find('.cds--dialog-content')!.getAttribute(
         'aria-labelledby',
       )!;
+
       assert.dom(`#${title}`).hasText('Title');
       assert.dom(`#${subtitle}`).hasText('Subtitle');
     });
@@ -872,6 +908,7 @@ module('Integration | Component | Dialog', function (hooks) {
 
     test('a click on it is a plain {{on "click"}}', async function (assert) {
       const onClick = spy<MouseEvent>();
+
       await render(
         <template>
           <Dialog @open={{true}} as |D|>
@@ -931,6 +968,7 @@ module('Integration | Component | Dialog', function (hooks) {
       );
 
       const body = find('.cds--dialog-content')!;
+
       assert
         .dom(body)
         .hasClass('cds--dialog-scroll-content')
@@ -1000,6 +1038,7 @@ module('Integration | Component | Dialog', function (hooks) {
 
     test('content taller than its box scrolls, and fades at the bottom only when the box is tall', async function (assert) {
       const state = new State();
+
       await render(
         <template>
           <style nonce={{nonce}}>{{STYLES}}</style>
@@ -1034,6 +1073,7 @@ module('Integration | Component | Dialog', function (hooks) {
 
     test('content that fits again stops scrolling', async function (assert) {
       const tall = tracked(true);
+
       await render(
         <template>
           <style nonce={{nonce}}>{{STYLES}}</style>
@@ -1050,6 +1090,7 @@ module('Integration | Component | Dialog', function (hooks) {
         </template>,
       );
       const body = find('.cds--dialog-content') as HTMLElement;
+
       await waitUntil(() =>
         body.classList.contains('cds--dialog-scroll-content'),
       );
@@ -1130,6 +1171,7 @@ module('Integration | Component | Dialog', function (hooks) {
 
     test('the primary button calls @onRequestSubmit', async function (assert) {
       const onRequestSubmit = spy<MouseEvent>();
+
       await render(
         <template>
           <Dialog @open={{true}} as |D|>
@@ -1145,6 +1187,7 @@ module('Integration | Component | Dialog', function (hooks) {
 
     test('the secondary button calls @onRequestClose', async function (assert) {
       const onRequestClose = spy<MouseEvent>();
+
       await render(
         <template>
           <Dialog @open={{true}} as |D|>
@@ -1160,6 +1203,7 @@ module('Integration | Component | Dialog', function (hooks) {
     test('@onSecondarySubmit takes the secondary button in place of @onRequestClose', async function (assert) {
       const onRequestClose = spy<MouseEvent>();
       const onSecondarySubmit = spy<MouseEvent>();
+
       await render(
         <template>
           <Dialog @open={{true}} as |D|>
@@ -1186,6 +1230,7 @@ module('Integration | Component | Dialog', function (hooks) {
         { buttonText: 'One', onClick: first.call },
         { buttonText: 'Two', onClick: second.call },
       ];
+
       await render(
         <template>
           <Dialog @open={{true}} as |D|>
@@ -1206,6 +1251,7 @@ module('Integration | Component | Dialog', function (hooks) {
       assert.dom('.cds--dialog-footer .cds--btn').exists({ count: 3 });
 
       const [one, two] = findAll('.cds--btn--secondary');
+
       await click(one!);
       await click(two!);
       await click('.cds--btn--primary');
@@ -1220,6 +1266,7 @@ module('Integration | Component | Dialog', function (hooks) {
       const buttons = tracked<{ buttonText: string; onClick: () => void }[]>(
         [],
       );
+
       await render(
         <template>
           <Dialog @open={{true}} as |D|>
@@ -1303,6 +1350,7 @@ module('Integration | Component | Dialog', function (hooks) {
     test('@onLoadingSuccess is called once loading has finished', async function (assert) {
       const onLoadingSuccess = spy<void>();
       const state = new State();
+
       await render(
         <template>
           <Dialog @open={{true}} as |D|>
@@ -1334,6 +1382,7 @@ module('Integration | Component | Dialog', function (hooks) {
       );
 
       const description = find('.cds--btn--danger .cds--visually-hidden')!;
+
       assert.dom(description).hasText('Deletes the domain');
       assert
         .dom('.cds--btn--danger')

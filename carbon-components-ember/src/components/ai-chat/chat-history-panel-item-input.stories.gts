@@ -32,10 +32,12 @@ const meta = preview.meta({
   },
   render: (args: ChatHistoryPanelItemInputSignature['Args']) => {
     const state = trackedObject({ result: '(none yet)' });
+
     const handleSave = (value: string) => {
       state.result = `saved "${value}"`;
       args.onSave?.(value);
     };
+
     const handleCancel = () => {
       state.result = 'canceled';
       args.onCancel?.();
@@ -65,6 +67,7 @@ Default.test(
   'saves on Enter and cancels on Escape',
   async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole('textbox', { name: 'Chat name' });
+
     // The input focuses and selects itself on the next animation frame.
     await waitFor(() => expect(input).toHaveFocus());
     await userEvent.clear(input);

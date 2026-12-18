@@ -58,6 +58,7 @@ module('Integration | Component | TileGroup', (hooks) => {
     assert.dom('legend.cds--label').hasText('Choose one');
 
     const inputs = document.querySelectorAll('.cds--tile-group input');
+
     assert.strictEqual(inputs.length, 2);
 
     await click(inputs[0] as Element);
@@ -80,6 +81,7 @@ module('Integration | Component | TileGroup', (hooks) => {
     );
 
     const inputs = document.querySelectorAll('.cds--tile-group input');
+
     assert.dom(inputs[0]).isChecked();
     assert.dom(inputs[1]).isNotChecked();
   });
@@ -97,6 +99,7 @@ module('Integration | Component | TileGroup', (hooks) => {
     );
 
     const inputs = document.querySelectorAll('.cds--tile-group input');
+
     await click(inputs[1] as Element);
 
     assert.strictEqual(selected.value, 'b');
@@ -113,6 +116,7 @@ module('Integration | Component | TileGroup', (hooks) => {
     );
 
     const inputs = document.querySelectorAll('.cds--tile-group input');
+
     assert.dom(inputs[0]).isDisabled();
     assert.dom(inputs[1]).isDisabled();
   });
@@ -167,6 +171,7 @@ module('Integration | Component | TileGroup', (hooks) => {
     );
     const label = find('label.cds--tile') as HTMLElement;
     let options: ScrollIntoViewOptions | boolean | undefined;
+
     label.scrollIntoView = (arg) => (options = arg);
 
     await focus('input.cds--tile-input');

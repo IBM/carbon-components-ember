@@ -205,6 +205,7 @@ export const Selection = meta.story({
 
 Selection.test('selects the clicked row', async ({ canvas, userEvent }) => {
   const staging = canvas.getByRole('radio', { name: 'Staging' });
+
   await expect(staging).not.toBeChecked();
 
   await userEvent.click(canvas.getByText('Dallas'));

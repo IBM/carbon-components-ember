@@ -38,6 +38,7 @@ module('Integration | Component | Grid', (hooks) => {
 
     await waitForAnimationFrame();
     const styles = getAllElementComputedStyles(this.element.firstElementChild!);
+
     enableCarbonStyles();
     await waitForAnimationFrame();
     const withCarbonStyles = getAllElementComputedStyles(
@@ -52,6 +53,7 @@ module('Integration | Component | Grid', (hooks) => {
   test('dark theme: should display grid', async function (this: RenderingTestContext, assert) {
     disableCarbonStyles();
     const darkStyleValue = tracked('');
+
     await render(
       <template>
         <Grid>
@@ -68,6 +70,7 @@ module('Integration | Component | Grid', (hooks) => {
 
     await waitForAnimationFrame();
     const styles = getAllElementComputedStyles(this.element.firstElementChild!);
+
     enableCarbonStyles();
     darkStyleValue.value = carbonDarkStyle.default;
     await rerender();

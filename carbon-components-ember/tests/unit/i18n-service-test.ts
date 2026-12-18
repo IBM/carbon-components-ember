@@ -6,6 +6,7 @@ module('Unit | Service | i18n', function (hooks) {
 
   test('keeps the English until the app translates', function (assert) {
     const i18n = this.owner.lookup('service:carbon.i18n');
+
     assert.strictEqual(i18n.locale, undefined);
     assert.strictEqual(i18n.translate('carbon.a', undefined, 'A'), 'A');
 

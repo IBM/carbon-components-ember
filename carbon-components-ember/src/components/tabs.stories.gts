@@ -192,16 +192,20 @@ const DISMISSABLE_A11Y = {
 function dismissableRender(initial: TabDef[]) {
   return (args: StoryArgs) => {
     const state = trackedObject({ tabs: initial, selectedIndex: 0 });
+
     const change = ({ selectedIndex }: { selectedIndex: number }) => {
       state.selectedIndex = selectedIndex;
       args.onChange?.({ selectedIndex });
     };
+
     const close = (index: number) => {
       if (state.tabs[index]?.disabled) {
         return;
       }
+
       const selected = state.tabs[state.selectedIndex];
       const tabs = state.tabs.filter((_tab, i) => i !== index);
+
       state.selectedIndex =
         index === state.selectedIndex
           ? tabs.findIndex((tab) => !tab.disabled)
@@ -209,6 +213,7 @@ function dismissableRender(initial: TabDef[]) {
       state.tabs = tabs;
       args.onTabCloseRequest?.(index);
     };
+
     const reset = () => {
       state.tabs = initial;
     };
@@ -279,6 +284,7 @@ Dismissable.test(
   'Delete closes the focused tab',
   async ({ canvas, userEvent, args }) => {
     const tab = await canvas.findByRole('tab', { name: 'Monitoring' });
+
     tab.focus();
     await userEvent.keyboard('{Delete}');
     await expect(args.onTabCloseRequest).toHaveBeenCalledWith(1);
@@ -334,6 +340,7 @@ Manual.test(
     );
     await userEvent.keyboard('{ArrowRight}');
     const monitoring = canvas.getByRole('tab', { name: 'Monitoring' });
+
     await expect(monitoring).toHaveFocus();
     await expect(monitoring).toHaveAttribute('aria-selected', 'false');
     await userEvent.keyboard('{Enter}');
@@ -461,6 +468,7 @@ export const WithRenderIcon = meta.story({
 export const Controlled = meta.story({
   render: (args: StoryArgs) => {
     const state = trackedObject({ selected: 0 });
+
     const change = ({ selectedIndex }: { selectedIndex: number }) => {
       state.selected = selectedIndex;
       args.onChange?.({ selectedIndex });
@@ -493,6 +501,7 @@ Controlled.test(
     const tab = await canvas.findByRole('tab', {
       name: 'Tab Label 4 with a very long long label',
     });
+
     await userEvent.click(tab);
     await expect(args.onChange).toHaveBeenCalledWith({ selectedIndex: 2 });
     await expect(canvas.getByRole('tabpanel')).toHaveTextContent('selected: 2');
@@ -531,9 +540,11 @@ export const StandaloneTabContent = meta.story({
   render: () => {
     const state = trackedObject({ selected: 'a' });
     const isSelected = (value: string) => state.selected === value;
+
     const selectA = () => {
       state.selected = 'a';
     };
+
     const selectB = () => {
       state.selected = 'b';
     };

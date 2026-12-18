@@ -110,6 +110,7 @@ export default class TableToolbarSearch extends Component<TableToolbarSearchSign
     super(owner, args);
     this.expandedState = Boolean(args.defaultExpanded || args.defaultValue);
     this.value = args.defaultValue ?? '';
+
     // After the render, as the callback may set state the render read.
     if (args.defaultValue) {
       afterRender(this, () => this.args.onChange?.('', args.defaultValue));
@@ -126,6 +127,7 @@ export default class TableToolbarSearch extends Component<TableToolbarSearchSign
 
   get classes() {
     const { args } = this;
+
     return [
       args.className,
       args.searchContainerClass,
@@ -157,14 +159,17 @@ export default class TableToolbarSearch extends Component<TableToolbarSearchSign
     if (this.args.disabled) {
       return;
     }
+
     if (this.args.expanded === undefined && !this.args.persistent) {
       this.expandedState = newValue;
     }
+
     this.args.onExpand?.(event, newValue);
   };
 
   handleInput = (event: Event) => {
     const { value } = event.target as HTMLInputElement;
+
     this.value = value;
     this.args.onChange?.(event as Event & { target: HTMLInputElement }, value);
   };

@@ -20,6 +20,7 @@ export default modifier(
   (element: HTMLElement, [readOnly]: [readOnly: boolean]) => {
     // Its own select, not one that content beside it renders.
     const select = element.querySelector<HTMLSelectElement>(':scope > select');
+
     if (!readOnly || !select) {
       return;
     }
@@ -34,27 +35,34 @@ export default modifier(
         selectedIndex = select.selectedIndex;
       }
     };
+
     const handleMouseDown = (event: MouseEvent) => {
       if (event.target !== select) {
         return;
       }
+
       selectedIndex = select.selectedIndex;
       event.preventDefault();
       select.focus();
     };
+
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.target !== select) {
         return;
       }
+
       selectedIndex = select.selectedIndex;
+
       if (OPENING_KEYS.includes(event.key)) {
         event.preventDefault();
       }
     };
+
     const undoChange = (event: Event) => {
       if (event.target !== select) {
         return;
       }
+
       select.selectedIndex = selectedIndex;
       event.stopPropagation();
     };
@@ -64,6 +72,7 @@ export default modifier(
     element.addEventListener('keydown', handleKeyDown, true);
     element.addEventListener('input', undoChange, true);
     element.addEventListener('change', undoChange, true);
+
     return () => {
       element.removeEventListener('focusin', handleFocusIn, true);
       element.removeEventListener('mousedown', handleMouseDown, true);

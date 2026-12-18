@@ -46,6 +46,7 @@ const waiter = buildWaiter('carbon-components-ember:code-snippet-language');
 // Snippets share a language's pending load, so each waits with its own token.
 async function loadLanguageSupport(langDesc: LanguageDescription) {
   const token = waiter.beginAsync();
+
   try {
     return await langDesc.load();
   } finally {
@@ -75,8 +76,10 @@ export class LanguageController {
 
     if (!languageToUse && content) {
       const trimmed = content.trim();
+
       if (trimmed) {
         const detected = detectLanguage(trimmed);
+
         languageToUse = detected ?? '';
       }
     }
@@ -84,6 +87,7 @@ export class LanguageController {
     // Use default language for empty editable content
     if (!languageToUse && this.config.getDefaultLanguage()) {
       const trimmed = content.trim();
+
       if (!trimmed) {
         languageToUse = this.config.getDefaultLanguage();
       }
@@ -91,6 +95,7 @@ export class LanguageController {
 
     if (!languageToUse) {
       this.config.updateState({ detectedLanguage: null, lockLabel: false });
+
       return null;
     }
 
@@ -120,6 +125,7 @@ export class LanguageController {
       return await loadLanguageSupport(langDesc);
     } catch {
       console.warn(`Failed to load language support for "${languageToUse}"`);
+
       return null;
     }
   }
@@ -130,6 +136,7 @@ export class LanguageController {
     }
 
     const trimmed = this.config.getContent().trim();
+
     if (!trimmed) {
       return;
     }
@@ -140,6 +147,7 @@ export class LanguageController {
       this.canDetectForHighlighting
     ) {
       const detected = detectLanguage(trimmed);
+
       if (detected) {
         const langDesc = LanguageDescription.matchLanguageName(
           languages,
@@ -151,9 +159,11 @@ export class LanguageController {
           this.pendingLanguageLoad = loadLanguageSupport(langDesc)
             .then((support) => {
               const view = this.config.getEditorView();
+
               if (!view) {
                 return;
               }
+
               view.dispatch({
                 effects: this.config
                   .getLanguageCompartment()
@@ -186,8 +196,10 @@ export class LanguageController {
     }
 
     const trimmed = content.trim();
+
     if (!trimmed) {
       this.config.updateState({ detectedLanguage: null, lockLabel: false });
+
       return;
     }
 
@@ -196,6 +208,7 @@ export class LanguageController {
 
   private languageDetection = task({ restartable: true }, async () => {
     const token = waiter.beginAsync();
+
     try {
       await timeout(200);
       this.lockDetectedLanguageFromContent();
@@ -208,9 +221,11 @@ export class LanguageController {
     { restartable: true },
     async (trimmed: string) => {
       const token = waiter.beginAsync();
+
       try {
         await timeout(200);
         const detected = detectLanguage(trimmed);
+
         if (!detected) {
           return;
         }
@@ -234,9 +249,11 @@ export class LanguageController {
           this.pendingLanguageLoad = loadLanguageSupport(langDesc)
             .then((support) => {
               const view = this.config.getEditorView();
+
               if (!view) {
                 return;
               }
+
               view.dispatch({
                 effects: this.config
                   .getLanguageCompartment()
@@ -277,11 +294,13 @@ export class LanguageController {
     }
 
     const trimmed = this.config.getContent().trim();
+
     if (!trimmed) {
       return;
     }
 
     const detected = detectLanguage(trimmed);
+
     if (!detected) {
       return;
     }

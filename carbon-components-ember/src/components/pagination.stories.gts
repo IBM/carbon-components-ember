@@ -94,6 +94,7 @@ Default.test(
   'moves to the next page',
   async ({ canvas, canvasElement, userEvent, args }) => {
     const forward = canvas.getByRole('button', { name: 'Next' });
+
     await userEvent.hover(forward);
     await userEvent.click(forward);
     await waitFor(() =>

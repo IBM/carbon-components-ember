@@ -94,6 +94,7 @@ export default class ComposedModal extends Component<ComposedModalSignature> {
   // A modal with no footer is passive, as in Carbon React.
   get closesOnOutsideClick() {
     const { preventCloseOnClickOutside } = this.args;
+
     return this.footer
       ? preventCloseOnClickOutside === false
       : !preventCloseOnClickOutside;
@@ -111,6 +112,7 @@ export default class ComposedModal extends Component<ComposedModalSignature> {
       if (open === this.#lastOpen) {
         return;
       }
+
       this.#lastOpen = open;
       afterRender(this, () => {
         this.dismissed = false;
@@ -132,6 +134,7 @@ export default class ComposedModal extends Component<ComposedModalSignature> {
     const selector = this.args.danger
       ? '.cds--btn--secondary'
       : (this.args.selectorPrimaryFocus ?? '[data-modal-primary-focus]');
+
     return (
       body?.querySelector<HTMLElement>(selector) ??
       this.footer?.primaryButton ??
@@ -151,6 +154,7 @@ export default class ComposedModal extends Component<ComposedModalSignature> {
     if (this.header === part) {
       this.header = undefined;
     }
+
     if (this.footer === part) {
       this.footer = undefined;
     }

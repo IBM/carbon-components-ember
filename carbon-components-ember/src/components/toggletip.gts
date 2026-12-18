@@ -75,7 +75,9 @@ export default class Toggletip extends Component<ToggletipSignature> {
     if (!this.open) {
       return;
     }
+
     this.open = false;
+
     if (focusButton) {
       this.element?.querySelector('button')?.focus();
     }
@@ -102,6 +104,7 @@ export default class Toggletip extends Component<ToggletipSignature> {
     if (this.open && event.relatedTarget === null) {
       return;
     }
+
     if (!this.element?.contains(event.relatedTarget as Node | null)) {
       this.open = false;
     }

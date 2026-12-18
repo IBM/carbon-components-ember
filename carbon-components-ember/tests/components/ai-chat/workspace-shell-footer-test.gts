@@ -21,6 +21,7 @@ module('Integration | Component | ai-chat/WorkspaceShellFooter', (hooks) => {
     const buttons = document.querySelectorAll(
       '.cds-aichat-workspace-shell__footer button',
     );
+
     assert.strictEqual(buttons.length, 2);
     assert.dom(buttons[0]).hasText('Cancel');
     assert.dom(buttons[1]).hasText('Confirm');
@@ -102,6 +103,7 @@ module('Integration | Component | ai-chat/WorkspaceShellFooter', (hooks) => {
     const buttons = document.querySelectorAll(
       '.cds-aichat-workspace-shell__footer button',
     );
+
     assert.strictEqual(buttons.length, 2);
     assert.dom(buttons[0]).hasText('Confirm');
     assert.dom(buttons[1]).hasText('Cancel');
@@ -129,6 +131,7 @@ module('Integration | Component | ai-chat/WorkspaceShellFooter', (hooks) => {
     const buttons = document.querySelectorAll(
       '.cds-aichat-workspace-shell__footer button',
     );
+
     assert.strictEqual(buttons.length, 3);
     assert.dom(buttons[0]).hasText('C');
     assert.dom(buttons[1]).hasText('A');
@@ -174,6 +177,7 @@ module('Integration | Component | ai-chat/WorkspaceShellFooter', (hooks) => {
 
   test('an action icon follows its label, as in a Carbon button', async function (assert) {
     const actions = [{ label: 'Add', kind: 'primary' as const, icon: Add }];
+
     await render(
       <template><WorkspaceShellFooter @actions={{actions}} /></template>,
     );
@@ -187,6 +191,7 @@ module('Integration | Component | ai-chat/WorkspaceShellFooter', (hooks) => {
       { label: 'Back', kind: 'tertiary' as const },
       { label: 'Delete', kind: 'danger--ghost' as const },
     ];
+
     await render(
       <template><WorkspaceShellFooter @actions={{actions}} /></template>,
     );

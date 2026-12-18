@@ -170,6 +170,7 @@ module('Integration | Component | ai-chat/ChainOfThought', (hooks) => {
     const steps = document.querySelectorAll(
       '.cds-aichat-chain-of-thought-step',
     );
+
     assert
       .dom(
         steps[0]?.querySelector(

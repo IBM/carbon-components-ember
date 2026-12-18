@@ -191,7 +191,9 @@ export class DataTableHeader extends Component<DataTableHeaderSignature> {
     if (!this.isSortable) {
       return;
     }
+
     const { header, table, onClick } = this.args;
+
     table.state.sortBy(header.key);
     onClick?.(event, {
       sortHeaderKey: header.key,
@@ -357,6 +359,7 @@ export interface DataTableExpandHeaderSignature {
 export class DataTableExpandHeader extends Component<DataTableExpandHeaderSignature> {
   expand = (event: MouseEvent) => {
     const { isExpandedAll: isExpanded } = this.args.table.state;
+
     this.args.table.state.expandAll();
     this.args.onExpand?.(event);
     this.args.onClick?.(event, { isExpanded });

@@ -62,6 +62,7 @@ export const Default = meta.story({
 Default.test('the search expands when focused', async ({ canvas }) => {
   const search = canvas.getByRole('searchbox');
   const wrapper = search.closest('.cds--search')!;
+
   await expect(wrapper).not.toHaveClass('cds--toolbar-search-container-active');
   await userEvent.click(search);
   await expect(wrapper).toHaveClass('cds--toolbar-search-container-active');

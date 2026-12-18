@@ -19,6 +19,7 @@ import prettier from 'eslint-config-prettier';
 import ember from 'eslint-plugin-ember/recommended';
 import emberTemplateLintMigration from 'eslint-plugin-ember/configs/template-lint-migration';
 import { importX } from 'eslint-plugin-import-x';
+import stylistic from '@stylistic/eslint-plugin';
 import n from 'eslint-plugin-n';
 import qunit from 'eslint-plugin-qunit';
 import globals from 'globals';
@@ -79,9 +80,22 @@ export default defineConfig([
   // favour of eslint-plugin-ember, emberjs/rfcs#1214).
   ...emberTemplateLintMigration,
   {
+    plugins: {
+      '@stylistic': stylistic,
+    },
     rules: {
       // Every `if` gets braces, even around a lone `return`.
       curly: ['error', 'all'],
+      // A blank line after declarations, around blocks and before a return.
+      '@stylistic/padding-line-between-statements': [
+        'error',
+        { blankLine: 'always', prev: ['const', 'let'], next: '*' },
+        { blankLine: 'any', prev: ['const', 'let'], next: ['const', 'let'] },
+        { blankLine: 'always', prev: '*', next: ['block-like', 'return'] },
+        { blankLine: 'always', prev: 'block-like', next: '*' },
+        // Empty cases fall through to the next one.
+        { blankLine: 'any', prev: '*', next: ['case', 'default'] },
+      ],
     },
   },
   {

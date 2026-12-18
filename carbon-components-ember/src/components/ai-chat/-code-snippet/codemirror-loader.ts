@@ -30,6 +30,7 @@ export function loadCodeMirrorRuntime(): Promise<CodeMirrorRuntimeModule> {
       runtimePromise = null;
     });
   }
+
   return runtimePromise;
 }
 

@@ -110,6 +110,7 @@ export const Danger = meta.story({
 Danger.test('describes what it does', async ({ canvas, userEvent, args }) => {
   // Its name includes the visually hidden description, as in Carbon React.
   const button = canvas.getByRole('button', { name: /Delete$/ });
+
   await expect(button).toHaveAccessibleDescription('Deletes the project');
   await userEvent.click(button);
   await expect(args.onClick).toHaveBeenCalledOnce();

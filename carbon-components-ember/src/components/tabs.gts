@@ -66,6 +66,7 @@ export default class Tabs extends Component<TabsSignature> {
   // disabled, so the tablist stays reachable.
   get tabStop(): Tab | undefined {
     const selected = this.tabs[this.selectedIndex];
+
     return selected && !selected.args.disabled
       ? selected
       : this.tabs.find((tab) => !tab.args.disabled);
@@ -79,6 +80,7 @@ export default class Tabs extends Component<TabsSignature> {
     ) {
       this.uncontrolledIndex = index;
     }
+
     this.args.onChange?.({ selectedIndex: index });
   };
 
@@ -89,15 +91,19 @@ export default class Tabs extends Component<TabsSignature> {
 
   unregisterTab(tab: Tab) {
     const index = this.tabs.indexOf(tab);
+
     this.tabs = this.tabs.filter((other) => other !== tab);
+
     if (!tab.closing) {
       return;
     }
+
     // The closed tab had focus; hand it to the next enabled tab, else the previous.
     const isEnabled = (other: Tab) => !other.args.disabled;
     const next =
       this.tabs.slice(index).find(isEnabled) ??
       this.tabs.slice(0, index).reverse().find(isEnabled);
+
     afterRender(this, () => {
       if (!document.activeElement || document.activeElement === document.body) {
         next?.element?.focus();
@@ -126,12 +132,15 @@ export default class Tabs extends Component<TabsSignature> {
     if (this.#checkedInitialTab) {
       return;
     }
+
     this.#checkedInitialTab = true;
     afterRender(this, () => {
       if (!this.tabs[this.selectedIndex]?.args.disabled) {
         return;
       }
+
       const first = this.tabs.findIndex((tab) => !tab.args.disabled);
+
       if (first >= 0) {
         this.setSelectedIndex(first);
       }

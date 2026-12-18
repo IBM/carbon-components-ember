@@ -84,6 +84,7 @@ module('Integration | Component | OperationalTag', (hooks) => {
 
   test('a cut-off text shows whole in a tooltip', async function (assert) {
     const text = 'Tag content with a long text description that goes on';
+
     await render(
       <template>
         <OperationalTag @text={{text}} class="extra" data-test-tag />

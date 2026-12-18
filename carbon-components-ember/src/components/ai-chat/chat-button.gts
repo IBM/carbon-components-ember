@@ -48,7 +48,9 @@ const blockProgrammaticClickWhenSelected = modifier(
         event.stopImmediatePropagation();
       }
     };
+
     element.addEventListener('click', handler, { capture: true });
+
     return () =>
       element.removeEventListener('click', handler, { capture: true });
   },
@@ -80,6 +82,7 @@ export default class ChatButton extends Component<ChatButtonSignature> {
     if (this.args.isQuickAction) {
       return 'sm';
     }
+
     return this.args.size ?? 'lg';
   }
 
@@ -87,6 +90,7 @@ export default class ChatButton extends Component<ChatButtonSignature> {
     if (this.args.kind) {
       return this.args.kind;
     }
+
     return this.args.isQuickAction ? 'ghost' : 'primary';
   }
 

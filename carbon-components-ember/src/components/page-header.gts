@@ -133,6 +133,7 @@ export default class PageHeader extends Component<PageHeaderSignature> {
     const cancel = afterRender(this, () => {
       this[key] = element;
     });
+
     return () => {
       cancel();
       afterRender(this, () => {
@@ -151,6 +152,7 @@ export default class PageHeader extends Component<PageHeaderSignature> {
     const cancel = afterRender(this, () => {
       this[flag] = value;
     });
+
     return () => {
       cancel();
       afterRender(this, () => {
@@ -162,9 +164,11 @@ export default class PageHeader extends Component<PageHeaderSignature> {
   // Sets the CSS custom properties the parts stick to the top of the page by.
   trackSize = modifier((root: HTMLElement) => {
     this.rootElement = root;
+
     const update = () => {
       const contentHeight = this.contentElement?.offsetHeight ?? 0;
       const totalHeaderOffset = getHeaderOffset(root);
+
       root.style.setProperty(
         '--cds-page-header-header-top',
         `${(Math.round(contentHeight) - totalHeaderOffset) * -1}px`,
@@ -174,7 +178,9 @@ export default class PageHeader extends Component<PageHeaderSignature> {
         `${totalHeaderOffset}px`,
       );
     };
+
     update();
+
     return observeResize(root, update);
   });
 
@@ -208,6 +214,7 @@ export default class PageHeader extends Component<PageHeaderSignature> {
       if (!target) {
         return;
       }
+
       const observer = new IntersectionObserver(
         (entries) => {
           for (const entry of entries) {
@@ -222,6 +229,7 @@ export default class PageHeader extends Component<PageHeaderSignature> {
           threshold: 0,
         },
       );
+
       observer.observe(target);
       observers.push(observer);
     };

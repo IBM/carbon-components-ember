@@ -65,6 +65,7 @@ export const Default = meta.story();
 
 Default.test('renders flexbox rows', async ({ canvasElement }) => {
   const rows = canvasElement.querySelectorAll('.cds--grid > .cds--row');
+
   await expect(rows).toHaveLength(2);
   await expect(rows[0]!.querySelectorAll(':scope > .cds--col')).toHaveLength(4);
 });

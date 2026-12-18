@@ -142,9 +142,11 @@ Single.test(
   'picks a date from the calendar',
   async ({ canvas, canvasElement, userEvent, args }) => {
     const input = canvas.getByLabelText('Label');
+
     await userEvent.click(input);
 
     const calendar = canvasElement.querySelector('.flatpickr-calendar')!;
+
     await expect(calendar).toHaveClass('open');
     await expect(calendar).toHaveClass('cds--date-picker__calendar--fluid');
 
@@ -179,6 +181,7 @@ export const ReadOnly = meta.story({
 
 ReadOnly.test('shows the value read-only', async ({ canvas }) => {
   const input = canvas.getByLabelText('Label');
+
   await expect(input).toHaveValue('01/15/2024');
   await expect(input).toHaveAttribute('readonly');
 });

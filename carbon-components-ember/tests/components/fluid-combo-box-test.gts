@@ -117,9 +117,11 @@ module('Integration | Component | FluidComboBox', (hooks) => {
 
   test('passes its arguments and attributes to the ComboBox', async function (assert) {
     const changes: Array<string | null | undefined> = [];
+
     const onChange = (data: { selectedItem: string | null | undefined }) => {
       changes.push(data.selectedItem);
     };
+
     await render(
       <template>
         <FluidComboBox

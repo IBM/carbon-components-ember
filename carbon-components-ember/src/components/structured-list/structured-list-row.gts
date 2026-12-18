@@ -67,15 +67,19 @@ export default class StructuredListRow extends Component<StructuredListRowSignat
     if (!this.hasFocusWithin) {
       return false;
     }
+
     if (!this.args.selection) {
       return true;
     }
+
     const selected = this.args.wrapper?.selectedRow ?? null;
+
     return selected === null || selected === this.rowId;
   }
 
   select = () => {
     this.args.wrapper?.selectRow(this.rowId);
+
     if (this.args.selection) {
       this.hasFocusWithin = true;
     }

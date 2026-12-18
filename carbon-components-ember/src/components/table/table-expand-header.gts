@@ -43,6 +43,7 @@ export default class TableExpandHeader extends Component<TableExpandHeaderSignat
 
   get ariaExpanded() {
     const { isExpanded } = this.args;
+
     return isExpanded === undefined ? undefined : String(isExpanded);
   }
 

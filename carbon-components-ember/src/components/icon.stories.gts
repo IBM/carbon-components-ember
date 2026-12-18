@@ -50,6 +50,7 @@ export const Default = meta.story({
 
 Default.test('renders the registered SVG', async ({ canvasElement }) => {
   const svg = canvasElement.querySelector('svg');
+
   await expect(svg).not.toBeNull();
   await expect(svg).toHaveAttribute('aria-hidden', 'true');
 });

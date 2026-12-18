@@ -15,6 +15,7 @@ module('Integration | Component | ActionableNotification', (hooks) => {
 
   test('is an alert dialog that moves focus to its action', async function (assert) {
     const onActionButtonClick = () => assert.step('action');
+
     await render(
       <template>
         <ActionableNotification
@@ -63,6 +64,7 @@ module('Integration | Component | ActionableNotification', (hooks) => {
       </template>,
     );
     const close = '.cds--actionable-notification__close-button';
+
     await focus(close);
 
     await triggerKeyEvent(close, 'keydown', 'Tab');
@@ -92,6 +94,7 @@ module('Integration | Component | ActionableNotification', (hooks) => {
     assert.dom('.cds--actionable-notification__action-button').isNotFocused();
 
     const close = '.cds--actionable-notification__close-button';
+
     await focus(close);
     await triggerKeyEvent(close, 'keydown', 'Tab');
     assert.dom(close).isFocused();
@@ -100,6 +103,7 @@ module('Integration | Component | ActionableNotification', (hooks) => {
   test('Escape closes it, unless @closeOnEscape is false', async function (assert) {
     const onCloseButtonClick = () => assert.step('onCloseButtonClick');
     const onClose = () => assert.step('onClose');
+
     await render(
       <template>
         <ActionableNotification

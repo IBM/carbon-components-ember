@@ -43,6 +43,7 @@ export default class ModalBody extends Component<ModalBodySignature> {
 
   get labelledBy() {
     const header = this.args.modal.header;
+
     return header?.labelId ?? header?.titleId;
   }
 

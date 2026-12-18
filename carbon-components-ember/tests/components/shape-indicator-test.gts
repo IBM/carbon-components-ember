@@ -26,6 +26,7 @@ module('Integration | Component | ShapeIndicator', (hooks) => {
 
     await waitForAnimationFrame();
     const styles = getAllElementComputedStyles(this.element.firstElementChild!);
+
     enableCarbonStyles();
     await waitForAnimationFrame();
     const withCarbonStyles = getAllElementComputedStyles(
@@ -40,6 +41,7 @@ module('Integration | Component | ShapeIndicator', (hooks) => {
   test('dark theme: should display shape indicator', async function (this: RenderingTestContext, assert) {
     disableCarbonStyles();
     const darkStyleValue = tracked('');
+
     await render(
       <template>
         <ShapeIndicator @kind="stable" @label="Stable" />
@@ -51,6 +53,7 @@ module('Integration | Component | ShapeIndicator', (hooks) => {
 
     await waitForAnimationFrame();
     const styles = getAllElementComputedStyles(this.element.firstElementChild!);
+
     enableCarbonStyles();
     darkStyleValue.value = carbonDarkStyle.default;
     await rerender();

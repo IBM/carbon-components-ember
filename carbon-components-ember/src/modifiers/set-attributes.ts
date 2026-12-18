@@ -30,14 +30,17 @@ export default modifier(
     const previous = entries.map(
       ([name, value]) => [name, element.getAttribute(name), value] as const,
     );
+
     for (const [name, value] of entries) {
       element.setAttribute(name, value);
     }
+
     return () => {
       for (const [name, value, set] of previous) {
         if (element.getAttribute(name) !== set) {
           continue;
         }
+
         if (value === null) {
           element.removeAttribute(name);
         } else {

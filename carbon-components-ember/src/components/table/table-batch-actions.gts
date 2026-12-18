@@ -100,11 +100,13 @@ export default class TableBatchActions extends Component<TableBatchActionsSignat
 
   private t(id: TableBatchActionsTranslationId) {
     const { totalSelected, totalCount = 0 } = this.args;
+
     return this.#t(id, { totalSelected, totalCount });
   }
 
   get summary() {
     const { totalSelected } = this.args;
+
     return this.t(
       totalSelected > 1 || totalSelected === 0
         ? 'carbon.table.batch.items.selected'

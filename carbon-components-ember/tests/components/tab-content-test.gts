@@ -30,6 +30,7 @@ module('Integration | Component | TabContent', (hooks) => {
 
     await waitForAnimationFrame();
     const styles = getAllElementComputedStyles(this.element.firstElementChild!);
+
     enableCarbonStyles();
     await waitForAnimationFrame();
     const withCarbonStyles = getAllElementComputedStyles(
@@ -44,6 +45,7 @@ module('Integration | Component | TabContent', (hooks) => {
   test('dark theme: should display tab content', async function (this: RenderingTestContext, assert) {
     disableCarbonStyles();
     const darkStyleValue = tracked('');
+
     await render(
       <template>
         <TabContent @selected={{true}}>
@@ -57,6 +59,7 @@ module('Integration | Component | TabContent', (hooks) => {
 
     await waitForAnimationFrame();
     const styles = getAllElementComputedStyles(this.element.firstElementChild!);
+
     enableCarbonStyles();
     darkStyleValue.value = carbonDarkStyle.default;
     await rerender();

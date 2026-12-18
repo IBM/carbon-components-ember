@@ -32,29 +32,38 @@ export default modifier(
   ) => {
     const copy = async () => {
       let value = typeof text === 'function' ? text() : text;
+
       if (value === undefined && target !== undefined) {
         const targetElement =
           typeof target === 'string' ? document.getElementById(target) : target;
+
         value = targetElement ? textOf(targetElement) : undefined;
       }
+
       if (value === undefined) {
         return;
       }
+
       try {
         await writeToClipboard(value, element);
       } catch (error) {
         onError?.(value, error);
+
         return;
       }
+
       onSuccess?.(value);
     };
+
     // As in Carbon React, a click handler can cancel the copy.
     const handleClick = (event: Event) => {
       if (!event.defaultPrevented) {
         void copy();
       }
     };
+
     element.addEventListener('click', handleClick);
+
     return () => element.removeEventListener('click', handleClick);
   },
 );

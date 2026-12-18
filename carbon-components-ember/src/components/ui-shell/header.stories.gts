@@ -125,6 +125,7 @@ HeaderWNavigation.test(
     canvasElement.addEventListener('click', (e) => e.preventDefault());
     const nav = canvas.getByRole('navigation', { name: 'IBM [Platform]' });
     const menu = nav.querySelector('.cds--header__menu-title')!;
+
     await expect(menu).toHaveAttribute('aria-expanded', 'false');
     await expect(menu).toHaveClass('cds--header__menu-item--current');
     await userEvent.click(menu);
@@ -218,6 +219,7 @@ HeaderWNavigationAndActions.test(
   'a global action is a button named by its tooltip',
   async ({ canvas, userEvent, args }) => {
     const button = canvas.getByRole('button', { name: 'Notifications' });
+
     await expect(button).toHaveClass('cds--header__action');
     await userEvent.click(button);
     await expect(args.onAction).toHaveBeenCalledOnce();
@@ -467,6 +469,7 @@ export const HeaderWActionsAndRightPanel = meta.story({
     const state = trackedObject({ expanded: false });
     const toggle = () => (state.expanded = !state.expanded);
     const close = () => (state.expanded = false);
+
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         close();
@@ -517,6 +520,7 @@ HeaderWActionsAndRightPanel.test(
   async ({ canvas, canvasElement, userEvent }) => {
     const panel = canvasElement.querySelector('[data-test-header-panel]')!;
     const button = canvas.getByRole('button', { name: 'Notifications' });
+
     await expect(panel).not.toHaveClass('cds--header-panel--expanded');
     await userEvent.click(button);
     await expect(panel).toHaveClass('cds--header-panel--expanded');
@@ -590,12 +594,14 @@ HeaderWActionsAndSwitcher.test(
   'the switcher opens, its arrow keys move between items, and a click outside closes it',
   async ({ canvas, canvasElement, userEvent }) => {
     const panel = canvasElement.querySelector('.cds--header-panel')!;
+
     await userEvent.click(
       canvas.getByRole('button', { name: 'Open switcher' }),
     );
     await expect(panel).toHaveClass('cds--header-panel--expanded');
 
     const first = canvas.getByRole('link', { name: 'Link 1' });
+
     await expect(first).toHaveAttribute('tabindex', '0');
     first.focus();
     await userEvent.keyboard('{ArrowDown}');

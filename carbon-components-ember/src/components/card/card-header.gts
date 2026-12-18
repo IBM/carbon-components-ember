@@ -43,6 +43,7 @@ export default class CardHeader extends Component<CardHeaderSignature> {
   // clickable card. The card styles itself for it once this has rendered.
   setUpDecorator = modifier((element: HTMLElement) => {
     const stop = (event: Event) => event.stopPropagation();
+
     element.addEventListener('click', stop);
     element.addEventListener('keydown', stop);
     const { card } = this.args;
@@ -51,13 +52,16 @@ export default class CardHeader extends Component<CardHeaderSignature> {
       if (!card) {
         return;
       }
+
       card.decorators += 1;
       counted = true;
     });
+
     return () => {
       element.removeEventListener('click', stop);
       element.removeEventListener('keydown', stop);
       cancel();
+
       if (card && counted) {
         afterRender(card, () => (card.decorators -= 1));
       }

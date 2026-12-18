@@ -60,6 +60,7 @@ Default.test(
   'reports the picked option',
   async ({ canvas, userEvent, args }) => {
     const select = canvas.getByRole('combobox', { name: 'Period' });
+
     await expect(select).toHaveValue('PM');
 
     await userEvent.selectOptions(select, 'AM');

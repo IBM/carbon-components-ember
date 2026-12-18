@@ -11,6 +11,7 @@ module('Integration | Component | FluidTimePicker', (hooks) => {
 
   test('renders the time field and the selects it yields, as Carbon React does', async function (assert) {
     const twoSelects = tracked(true);
+
     await render(
       <template>
         <FluidTimePicker
@@ -131,6 +132,7 @@ module('Integration | Component | FluidTimePicker', (hooks) => {
     const values: string[] = [];
     const onInput = (event: Event) =>
       void values.push((event.target as HTMLInputElement).value);
+
     await render(
       <template>
         <FluidTimePicker @id="time" @labelText="Time" {{on "input" onInput}} />
@@ -145,6 +147,7 @@ module('Integration | Component | FluidTimePicker', (hooks) => {
     const values: string[] = [];
     const onChange = (event: Event) =>
       void values.push((event.target as HTMLSelectElement).value);
+
     await render(
       <template>
         <FluidTimePickerSelect

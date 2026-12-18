@@ -46,21 +46,27 @@ export default modifier(
     // common ancestor, outside the element. Keyboard and programmatic clicks
     // (`detail` 0) have no press of their own, so they always count.
     let pressedInside = false;
+
     const handlePointerDown = (event: PointerEvent) => {
       const target = targetOf(event);
+
       pressedInside = target instanceof Node && isInside(target);
     };
+
     const handleClick = (event: MouseEvent) => {
       const target = targetOf(event);
       const dragged = pressedInside && event.detail > 0;
+
       if (!dragged && target instanceof Node && !isInside(target)) {
         onOutsideClick(event);
       }
     };
+
     const handleWindowBlur = () => onOutsideClick();
 
     document.addEventListener('pointerdown', handlePointerDown, true);
     document.addEventListener('click', handleClick, capture);
+
     if (onWindowBlur) {
       window.addEventListener('blur', handleWindowBlur);
     }
@@ -68,6 +74,7 @@ export default modifier(
     return () => {
       document.removeEventListener('pointerdown', handlePointerDown, true);
       document.removeEventListener('click', handleClick, capture);
+
       if (onWindowBlur) {
         window.removeEventListener('blur', handleWindowBlur);
       }

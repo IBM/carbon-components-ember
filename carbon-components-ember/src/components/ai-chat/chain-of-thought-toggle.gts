@@ -54,6 +54,7 @@ export default class ChainOfThoughtToggle extends Component<ChainOfThoughtToggle
     if (this.args.onToggle) {
       return this.args.open ?? false;
     }
+
     return this.internalOpen;
   }
 
@@ -67,7 +68,9 @@ export default class ChainOfThoughtToggle extends Component<ChainOfThoughtToggle
     if (this.args.disabled) {
       return;
     }
+
     const next = !this.open;
+
     this.internalOpen = next;
     this.args.onToggle?.(next);
   };

@@ -92,6 +92,7 @@ Default.test(
       navigator.clipboard,
       'writeText',
     ).mockResolvedValue();
+
     await userEvent.click(button);
     await expect(args.onClick).toHaveBeenCalledOnce();
     await expect(writeText).toHaveBeenCalledOnce();
@@ -119,6 +120,7 @@ CustomFeedback.test(
   'uses the custom labels and reverts after the timeout',
   async ({ canvas, userEvent }) => {
     const button = canvas.getByRole('button', { name: 'Duplicate' });
+
     // Story events are synthetic, which the real Clipboard API refuses.
     spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
     await userEvent.click(button);

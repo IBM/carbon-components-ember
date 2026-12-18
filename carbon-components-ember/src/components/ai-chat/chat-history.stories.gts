@@ -142,12 +142,15 @@ const updateChat = (chats: Chat[], id: string, change: Partial<Chat>) =>
 const sectionFor = (timestamp: number) => {
   const today = new Date('Feb 10, 7:30 PM').setHours(0, 0, 0, 0);
   const yesterday = today - 24 * 60 * 60 * 1000;
+
   if (timestamp > today) {
     return 'Today';
   }
+
   if (timestamp > yesterday) {
     return 'Yesterday';
   }
+
   return 'Previous 7 days';
 };
 
@@ -209,6 +212,7 @@ class ChatHistoryDemo extends Component<DemoSignature> {
 
   select = (detail: { itemId?: string }) => {
     this.selectedId = detail.itemId;
+
     if (detail.itemId) {
       this.args.onSelect?.(detail.itemId);
     }
@@ -216,9 +220,11 @@ class ChatHistoryDemo extends Component<DemoSignature> {
 
   handleMenuAction = (detail: { action?: string; itemId?: string }) => {
     const { itemId } = detail;
+
     if (!itemId) {
       return;
     }
+
     switch (detail.action) {
       case 'Delete':
         this.itemToDelete = itemId;
@@ -239,9 +245,11 @@ class ChatHistoryDemo extends Component<DemoSignature> {
     const chat = this.regularItems
       .flatMap((section) => section.chats)
       .find((c) => c.id === itemId);
+
     if (!chat) {
       return;
     }
+
     this.regularItems = this.regularItems.map((section) => ({
       ...section,
       chats: section.chats.filter((c) => c.id !== itemId),
@@ -251,27 +259,34 @@ class ChatHistoryDemo extends Component<DemoSignature> {
 
   unpin(itemId: string) {
     const chat = this.pinnedItems.find((c) => c.id === itemId);
+
     if (!chat) {
       return;
     }
+
     this.pinnedItems = this.pinnedItems.filter((c) => c.id !== itemId);
     const timestamp = Date.parse(chat.lastUpdated);
     const target = sectionFor(timestamp);
+
     this.regularItems = this.regularItems.map((section) => {
       if (section.section !== target) {
         return section;
       }
+
       const index = section.chats.findIndex(
         (c) => timestamp >= Date.parse(c.lastUpdated),
       );
       const chats = [...section.chats];
+
       chats.splice(index === -1 ? chats.length : index, 0, chat);
+
       return { ...section, chats };
     });
   }
 
   renameChange = (itemId: string, value: string) => {
     const invalid = value.length > 75;
+
     this.mapChats((chats) =>
       updateChat(chats, itemId, {
         renameInvalid: invalid,
@@ -297,6 +312,7 @@ class ChatHistoryDemo extends Component<DemoSignature> {
 
   confirmDelete = () => {
     const id = this.itemToDelete;
+
     this.mapChats((chats) => chats.filter((chat) => chat.id !== id));
     this.itemToDelete = undefined;
   };
@@ -454,6 +470,7 @@ Default.test('selects a chat', async ({ canvas, userEvent, args }) => {
   const [, todayFirst] = canvas.getAllByRole('button', {
     name: NAMES[0],
   });
+
   await userEvent.click(todayFirst!);
   await expect(args.onSelect).toHaveBeenCalledWith('today-0');
 });
@@ -598,6 +615,7 @@ class RenameAndDeleteDemo extends Component {
 
   newChat = () => {
     const id = String(Date.now());
+
     this.chats = [{ id, name: 'New chat' }, ...this.chats];
     this.selectedId = id;
   };
@@ -658,16 +676,19 @@ RenameAndDelete.test(
   'renames and deletes a chat through the overflow menu',
   async ({ canvas, canvasElement, userEvent }) => {
     const body = within(canvasElement.ownerDocument.body);
+
     const openMenuFor = async (index: number) => {
       const triggers = canvasElement.querySelectorAll<HTMLElement>(
         '.cds-aichat-history-panel-item__actions .cds--overflow-menu',
       );
+
       await userEvent.click(triggers[index]!);
     };
 
     await openMenuFor(1);
     await userEvent.click(await body.findByText('Rename'));
     const input = await canvas.findByDisplayValue('Recipe ideas');
+
     // The input focuses and selects itself on the next animation frame.
     await waitFor(() => expect(input).toHaveFocus());
     await userEvent.clear(input);

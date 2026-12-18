@@ -45,6 +45,7 @@ module('Integration | Component | TreeView', (hooks) => {
 
     await waitForAnimationFrame();
     const styles = getAllElementComputedStyles(this.element.firstElementChild!);
+
     enableCarbonStyles();
     await waitForAnimationFrame();
     const withCarbonStyles = getAllElementComputedStyles(
@@ -59,6 +60,7 @@ module('Integration | Component | TreeView', (hooks) => {
   test('dark theme: should display tree view', async function (this: RenderingTestContext, assert) {
     disableCarbonStyles();
     const darkStyleValue = tracked('');
+
     await render(
       <template>
         <TreeView @label="Tree View" as |Node|>
@@ -75,6 +77,7 @@ module('Integration | Component | TreeView', (hooks) => {
 
     await waitForAnimationFrame();
     const styles = getAllElementComputedStyles(this.element.firstElementChild!);
+
     enableCarbonStyles();
     darkStyleValue.value = carbonDarkStyle.default;
     await rerender();
@@ -176,9 +179,11 @@ module('Integration | Component | TreeView', (hooks) => {
 
   test('clicking a node selects it', async function (assert) {
     let selected: string[] = [];
+
     const onSelect = (ids: string[]) => {
       selected = ids;
     };
+
     await render(
       <template>
         <TreeView @label="Tree View" @onSelect={{onSelect}} as |Node|>
@@ -290,8 +295,10 @@ module('Integration | Component | TreeView', (hooks) => {
     const treeLeft = document
       .querySelector('.cds--tree')!
       .getBoundingClientRect().left;
+
     for (const id of ['leaf', 'one', 'two', 'deep']) {
       const label = document.querySelector(`#${id} > .cds--tree-node__label`)!;
+
       assert.strictEqual(label.getBoundingClientRect().left, treeLeft, id);
     }
   });
@@ -317,8 +324,10 @@ module('Integration | Component | TreeView', (hooks) => {
     await waitForAnimationFrame();
 
     const tree = document.querySelector('.cds--tree')!;
+
     for (const id of ['plain', 'iconParent', 'plainLeaf']) {
       const label = document.querySelector(`#${id} > .cds--tree-node__label`)!;
+
       assert.strictEqual(
         label.getBoundingClientRect().left,
         tree.getBoundingClientRect().left,
@@ -477,6 +486,7 @@ module('Integration | Component | TreeView', (hooks) => {
   test('@onToggle makes expansion controlled: the node follows @isExpanded and reports toggles instead of managing its own state', async function (assert) {
     const expanded = tracked(false);
     let reportedExpanded: boolean | undefined;
+
     const onToggle = (value: boolean) => {
       reportedExpanded = value;
     };
@@ -663,6 +673,7 @@ module('Integration | Component | TreeView', (hooks) => {
   test("a disabled node's click doesn't select its parent, as in Carbon React", async function (assert) {
     const selections: string[][] = [];
     const onSelect = (selected: string[]) => selections.push(selected);
+
     await render(
       <template>
         <TreeView @label="Tree" @onSelect={{onSelect}} as |Node|>
@@ -725,6 +736,7 @@ module('Integration | Component | TreeView > link nodes', function (hooks) {
       bubbles: true,
       cancelable: true,
     });
+
     find('.cds--tree-parent-node__toggle')!.dispatchEvent(toggleClick);
     await settled();
     assert.true(
@@ -757,6 +769,7 @@ module('Integration | Component | TreeView > link nodes', function (hooks) {
     await focus('#settings');
     await triggerKeyEvent('#settings', 'keydown', 'Enter');
     const router = this.owner.lookup('service:router');
+
     assert.strictEqual(router.currentRouteName, 'settings');
     assert
       .dom('#settings')
@@ -767,6 +780,7 @@ module('Integration | Component | TreeView > link nodes', function (hooks) {
   test("the tree's active node, as Carbon React's, and Enter selects a link node once", async function (assert) {
     const selections: string[][] = [];
     const onSelect = (selected: string[]) => selections.push(selected);
+
     await visitWith(
       this,
       <template>

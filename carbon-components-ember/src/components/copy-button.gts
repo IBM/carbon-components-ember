@@ -55,6 +55,7 @@ function dedent(text: string) {
     .filter((line) => line.trim())
     .map((line) => /^[ \t]*/.exec(line)![0].length);
   const indent = Math.min(...indents, Infinity);
+
   return lines
     .map((line) => line.slice(Number.isFinite(indent) ? indent : 0))
     .join('\n');
@@ -111,12 +112,14 @@ export default class CopyButton extends Component<CopyButtonSignature> {
     if (this.args.copyText !== undefined) {
       return this.args.copyText;
     }
+
     const target =
       this.args.targetElement ??
       (this.args.targetElementId
         ? document.getElementById(this.args.targetElementId)
         : null) ??
       this.codeElement;
+
     return target ? dedent(textOf(target)) : '';
   };
 

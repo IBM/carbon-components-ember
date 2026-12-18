@@ -81,13 +81,17 @@ export interface TreeNodeSignature {
 // <a> beside it in a link node's <li>. None for a top-level node.
 function parentItem(node: HTMLElement) {
   const group = node.closest('[role="group"], [role="tree"]');
+
   if (!group || group.matches('[role="tree"]')) {
     return null;
   }
+
   const owner = group.parentElement;
+
   if (!owner) {
     return null;
   }
+
   return owner.matches('[role="treeitem"]')
     ? owner
     : owner.querySelector<HTMLElement>(':scope > [role="treeitem"]');
@@ -149,6 +153,7 @@ class TreeNode extends Component<TreeNodeSignature> {
     if (this.args.onToggle) {
       return this.args.isExpanded ?? false;
     }
+
     return this.uncontrolledExpanded;
   }
 
@@ -208,9 +213,11 @@ class TreeNode extends Component<TreeNodeSignature> {
   select = (event: MouseEvent) => {
     // As Carbon React's: a disabled node's click doesn't reach its parent.
     event.stopPropagation();
+
     if (this.args.disabled) {
       return;
     }
+
     this.args.treeView.select(this, event);
   };
 
@@ -221,10 +228,12 @@ class TreeNode extends Component<TreeNodeSignature> {
 
   toggle = (event: MouseEvent) => {
     event.stopPropagation();
+
     // The toggle is inside a link node's link.
     if (this.isLink) {
       event.preventDefault();
     }
+
     this.setExpanded(!this.expanded);
   };
 
@@ -233,30 +242,37 @@ class TreeNode extends Component<TreeNodeSignature> {
     if (this.args.disabled) {
       return;
     }
+
     const node = event.currentTarget as HTMLElement;
     const { rovingFocus } = this.args.treeView;
+
     if (['ArrowLeft', 'ArrowRight', 'Enter', ' '].includes(event.key)) {
       // Nodes nest, so the parent's handler would act on the same key.
       event.stopPropagation();
     }
+
     if (event.key === 'ArrowLeft') {
       event.preventDefault();
+
       if (hasChildren && this.expanded) {
         this.setExpanded(false);
       } else {
         const parent = parentItem(node);
+
         if (parent) {
           rovingFocus.focus(parent);
         }
       }
     } else if (event.key === 'ArrowRight' && hasChildren) {
       event.preventDefault();
+
       if (this.expanded) {
         // A link node's children are beside its link.
         const subtree = this.isLink ? node.parentElement : node;
         const firstChild = rovingFocus.items.find(
           (item) => item !== node && subtree?.contains(item),
         );
+
         if (firstChild) {
           rovingFocus.focus(firstChild);
         }
@@ -265,9 +281,11 @@ class TreeNode extends Component<TreeNodeSignature> {
       }
     } else if (isActivationKey(event)) {
       event.preventDefault();
+
       if (event.key === 'Enter' && hasChildren) {
         this.setExpanded(!this.expanded);
       }
+
       // A link node follows its link, and its click selects it.
       if (this.isLink) {
         node.click();
@@ -420,6 +438,7 @@ export default class TreeView extends Component<TreeViewSignature> {
     const isMultiselectClick =
       this.args.multiselect &&
       ((event as MouseEvent).metaKey || (event as MouseEvent).ctrlKey);
+
     if (isMultiselectClick) {
       this.selectedIds = this.isSelected(id)
         ? this.selectedIds.filter((selectedId) => selectedId !== id)
@@ -427,6 +446,7 @@ export default class TreeView extends Component<TreeViewSignature> {
     } else {
       this.selectedIds = [id];
     }
+
     this.activeId = id;
     this.args.onSelect?.(this.selectedIds, node);
     this.args.onActivate?.(id);

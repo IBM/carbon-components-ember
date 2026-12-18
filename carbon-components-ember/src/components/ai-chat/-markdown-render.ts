@@ -43,10 +43,12 @@ function createMarkdownIt(html: boolean): MarkdownIt {
   // `<cds-checkbox>` element.
   md.renderer.rules['task_checkbox_open'] = (tokens, index) => {
     const checked = tokens[index]!.attrGet('checked') === 'true';
+
     // The open/close tokens bracket the item's text, so wrapping it in a
     // `<label>` names the checkbox.
     return `<label><input type="checkbox" class="cds-aichat-markdown__checkbox"${checked ? ' checked' : ''} disabled>`;
   };
+
   md.renderer.rules['task_checkbox_close'] = () => '</label>';
 
   return md;
@@ -59,6 +61,7 @@ function getMarkdownIt(removeHTML: boolean): MarkdownIt {
   if (removeHTML) {
     return (htmlDisabledInstance ??= createMarkdownIt(false));
   }
+
   return (htmlEnabledInstance ??= createMarkdownIt(true));
 }
 
@@ -81,5 +84,6 @@ function getMarkdownIt(removeHTML: boolean): MarkdownIt {
 export function renderMarkdown(markdown: string, removeHTML: boolean): string {
   const md = getMarkdownIt(removeHTML);
   const rawHtml = md.render(markdown);
+
   return DOMPurify.sanitize(rawHtml);
 }

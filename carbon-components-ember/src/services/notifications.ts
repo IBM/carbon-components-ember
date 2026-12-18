@@ -75,7 +75,9 @@ export default class NotificationService extends Service {
   /** Shows a toast. Returns it, to `remove` it later. */
   add(toast: Toast): Toast {
     const added = { ...toast, timeout: toast.timeout ?? defaultTimeout(toast) };
+
     this.toasts = [added, ...this.toasts];
+
     return added;
   }
 

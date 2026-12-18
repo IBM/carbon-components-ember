@@ -43,6 +43,7 @@ module('Integration | Component | Tooltip', (hooks) => {
 
     await waitForAnimationFrame();
     const styles = getAllElementComputedStyles(this.element.firstElementChild!);
+
     enableCarbonStyles();
     await waitForAnimationFrame();
     const withCarbonStyles = getAllElementComputedStyles(
@@ -57,6 +58,7 @@ module('Integration | Component | Tooltip', (hooks) => {
   test('dark theme: should display tooltip', async function (this: RenderingTestContext, assert) {
     disableCarbonStyles();
     const darkStyleValue = tracked('');
+
     await render(
       <template>
         <Tooltip @label="Close" @defaultOpen={{true}}>
@@ -70,6 +72,7 @@ module('Integration | Component | Tooltip', (hooks) => {
 
     await waitForAnimationFrame();
     const styles = getAllElementComputedStyles(this.element.firstElementChild!);
+
     enableCarbonStyles();
     darkStyleValue.value = carbonDarkStyle.default;
     await rerender();
@@ -151,6 +154,7 @@ module('Integration | Component | Tooltip', (hooks) => {
     );
 
     const content = document.querySelector('.cds--tooltip-content')!;
+
     assert.dom('.trigger').hasAttribute('aria-labelledby', content.id);
     // The wrapper has no role, so ARIA naming attributes aren't allowed on it.
     assert
@@ -169,6 +173,7 @@ module('Integration | Component | Tooltip', (hooks) => {
     );
 
     const content = document.querySelector('.cds--tooltip-content')!;
+
     assert.dom('.trigger').hasAttribute('aria-describedby', content.id);
     assert.dom('.trigger').doesNotHaveAttribute('aria-labelledby');
     assert.dom('.cds--tooltip-content').hasText('Closes the dialog');
@@ -193,6 +198,7 @@ module('Integration | Component | Tooltip', (hooks) => {
     );
 
     const trigger = find('.trigger')!;
+
     assert.dom(trigger).hasAttribute('aria-describedby', 'own-description');
 
     state.withTooltip = false;
@@ -230,6 +236,7 @@ module('Integration | Component | Tooltip', (hooks) => {
     const [yielded, first] = [
       ...document.querySelectorAll('.cds--tooltip-content'),
     ].map((content) => content.id);
+
     assert.dom('.yielded').hasAttribute('aria-labelledby', 'own-label');
     assert.dom('.first').hasAttribute('aria-labelledby', 'own-label');
 
@@ -271,6 +278,7 @@ module('Integration | Component | Tooltip', (hooks) => {
       </template>,
     );
     const id = find('.cds--tooltip-content')!.id;
+
     assert.dom('a.trigger').hasAttribute('aria-labelledby', id);
 
     state.link = false;
@@ -290,6 +298,7 @@ module('Integration | Component | Tooltip', (hooks) => {
       shown: true,
       label: 'Close',
     });
+
     await render(
       <template>
         <Tooltip @label={{state.label}} @description="Close" as |trigger|>
@@ -301,6 +310,7 @@ module('Integration | Component | Tooltip', (hooks) => {
       </template>,
     );
     const id = find('.cds--tooltip-content')!.id;
+
     assert.dom('.icon').doesNotHaveAttribute('aria-labelledby');
     assert.dom('.trigger').hasAttribute('aria-labelledby', id);
 
@@ -326,6 +336,7 @@ module('Integration | Component | Tooltip', (hooks) => {
 
   test('a trigger that renders late takes over from the first element', async function (assert) {
     const state = trackedObject({ shown: false });
+
     await render(
       <template>
         <Tooltip @label="Close" as |trigger|>
@@ -337,6 +348,7 @@ module('Integration | Component | Tooltip', (hooks) => {
       </template>,
     );
     const id = find('.cds--tooltip-content')!.id;
+
     assert
       .dom('.icon')
       .hasAttribute('aria-labelledby', id, 'until then, the first element');
@@ -620,6 +632,7 @@ module('Integration | Component | Tooltip', (hooks) => {
     const [plain, autoAligned] = Array.from(
       document.querySelectorAll('.cds--tooltip'),
     );
+
     assert.strictEqual(
       plain!.querySelector('.cds--tooltip-trigger__wrapper')!.textContent,
       'x',

@@ -41,5 +41,6 @@ export const Default = meta.story();
 
 Default.test('sets the direction of its subtree', async ({ canvas }) => {
   const paragraph = canvas.getByText('Hello world');
+
   await expect(paragraph.parentElement).toHaveAttribute('dir', 'rtl');
 });

@@ -231,6 +231,7 @@ Default.test(
     // The fixed Close action is always visible; actions are icon-only
     // buttons labelled by their tooltip.
     const close = await waitFor(() => buttonLabelled(canvasElement, 'Close'));
+
     await userEvent.click(close);
     await expect(args.onActionClick).toHaveBeenCalledWith('Close');
 
@@ -295,15 +296,19 @@ NarrowWithOverflow.test(
       const el = canvasElement.querySelector<HTMLElement>(
         '.cds-aichat-toolbar__actions-container .cds--overflow-menu',
       );
+
       if (!el) {
         throw new Error('overflow menu not rendered yet');
       }
+
       return el;
     });
+
     await userEvent.click(trigger);
 
     const body = within(document.body);
     const deleteItem = await body.findByRole('menuitem', { name: 'Delete' });
+
     await userEvent.click(deleteItem);
     await expect(args.onActionClick).toHaveBeenCalledWith('Delete');
   },
@@ -360,6 +365,7 @@ Toggle.test(
     const iconMarkup = () =>
       buttonLabelled(canvasElement, 'Favourite').querySelector('svg')
         ?.innerHTML;
+
     await waitFor(() => expect(iconMarkup()).toBeTruthy());
     const before = iconMarkup();
 

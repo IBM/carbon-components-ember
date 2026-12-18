@@ -33,6 +33,7 @@ function stubYouTubeSDK() {
   class FakePlayer {
     constructor(container: HTMLElement, options: FakeYTPlayerOptions) {
       const iframe = document.createElement('iframe');
+
       container.appendChild(iframe);
       queueMicrotask(() => options.events.onReady());
     }
@@ -54,6 +55,7 @@ function stubVimeoSDK() {
     constructor(container: HTMLElement) {
       this.container = container;
       const iframe = document.createElement('iframe');
+
       container.appendChild(iframe);
     }
     ready() {
@@ -61,18 +63,22 @@ function stubVimeoSDK() {
     }
     on(event: string, callback: (...args: unknown[]) => void) {
       const existing = this.listeners.get(event) ?? [];
+
       existing.push(callback);
       this.listeners.set(event, existing);
+
       if (event === 'loaded') {
         queueMicrotask(() => callback());
       }
     }
     play() {
       this.listeners.get('play')?.forEach((cb) => cb());
+
       return Promise.resolve();
     }
     pause() {
       this.listeners.get('pause')?.forEach((cb) => cb());
+
       return Promise.resolve();
     }
     destroy() {
@@ -90,8 +96,10 @@ function stubKalturaSDK() {
     }
     on(event: string, callback: () => void) {
       const existing = this.listeners.get(event) ?? [];
+
       existing.push(callback);
       this.listeners.set(event, existing);
+
       if (event === 'ready') {
         queueMicrotask(() => callback());
       }
@@ -109,11 +117,13 @@ function stubKalturaSDK() {
 // The Kaltura provider waits for its embed to load. Load nothing instead of
 // Kaltura's page, which can take longer than the test waits.
 let restoreIframeSrc: (() => void) | undefined;
+
 function stubIframeLoads() {
   const src = Object.getOwnPropertyDescriptor(
     HTMLIFrameElement.prototype,
     'src',
   )!;
+
   Object.defineProperty(HTMLIFrameElement.prototype, 'src', {
     configurable: true,
     set(this: HTMLIFrameElement) {
@@ -326,12 +336,16 @@ module('Integration | Component | ai-chat/VideoPlayer', (hooks) => {
     const originalPause = HTMLMediaElement.prototype.pause;
     let playCalls = 0;
     let pauseCalls = 0;
+
     HTMLMediaElement.prototype.play = function (this: HTMLMediaElement) {
       playCalls += 1;
+
       return originalPlay.call(this).catch(() => {});
     };
+
     HTMLMediaElement.prototype.pause = function (this: HTMLMediaElement) {
       pauseCalls += 1;
+
       return originalPause.call(this);
     };
 

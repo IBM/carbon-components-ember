@@ -91,6 +91,7 @@ export const Default = meta.story();
 
 Default.test('reports typed text', async ({ canvas, userEvent, args }) => {
   const textarea = canvas.getByRole('textbox', { name: 'Text Area label' });
+
   await userEvent.type(textarea, 'Hello');
   await expect(textarea).toHaveValue('Hello');
   await expect(args.onInput).toHaveBeenCalledTimes(5);

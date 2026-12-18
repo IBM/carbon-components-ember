@@ -71,8 +71,10 @@ export default class PageHeaderTagOverflow extends Component<PageHeaderTagOverfl
       if (this.openPopover) {
         container.querySelector<HTMLElement>(`#${this.triggerId}`)?.focus();
       }
+
       this.openPopover = false;
     };
+
     window.addEventListener('resize', handleResize);
     const teardown = createOverflowHandler({
       container,
@@ -80,6 +82,7 @@ export default class PageHeaderTagOverflow extends Component<PageHeaderTagOverfl
         this.hiddenTags = hidden;
       },
     });
+
     return () => {
       window.removeEventListener('resize', handleResize);
       teardown();

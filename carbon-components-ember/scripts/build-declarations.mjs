@@ -10,6 +10,7 @@ import { join } from 'node:path';
 const emberTsc = createRequire(import.meta.url).resolve(
   '@glint/ember-tsc/bin/ember-tsc',
 );
+
 execFileSync(
   process.execPath,
   [emberTsc, '--declaration', '--project', process.argv[2]],
@@ -21,9 +22,11 @@ for (const file of readdirSync('declarations', { recursive: true })) {
   if (!/\.d\.(gts\.|gjs\.)?ts$/.test(file)) {
     continue;
   }
+
   const path = join('declarations', file);
   const text = readFileSync(path, 'utf8');
   const blanked = text.replace(/^import '[^']+\.scss';$/gm, '');
+
   if (blanked !== text) {
     writeFileSync(path, blanked);
   }

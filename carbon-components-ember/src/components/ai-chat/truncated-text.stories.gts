@@ -80,6 +80,7 @@ Default.test(
     const content = canvasElement.querySelector<HTMLElement>(
       '#truncated-text-default',
     )!;
+
     await userEvent.hover(content);
     await waitFor(() =>
       expect(canvasElement.querySelector('.cds--tooltip')).toHaveClass(
@@ -103,6 +104,7 @@ Expand.test(
   'expands and collapses with the toggle',
   async ({ canvas, canvasElement, userEvent }) => {
     const showMore = await canvas.findByRole('button', { name: 'Show more' });
+
     await expect(showMore).toHaveAttribute(
       'aria-controls',
       'truncated-text-expand',
@@ -110,6 +112,7 @@ Expand.test(
 
     await userEvent.click(showMore);
     const showLess = await canvas.findByRole('button', { name: 'Show less' });
+
     // Component bug: the toggle binds a raw boolean to aria-expanded, which
     // renders as aria-expanded="" when expanded (and no attribute when
     // collapsed) rather than "true"/"false" - so assert the expanded state

@@ -8,6 +8,7 @@ const BUTTON = 'button.cds--toggle__button';
 
 function spy<T>() {
   const calls: T[] = [];
+
   return { calls, call: (value: T) => void calls.push(value) };
 }
 
@@ -29,6 +30,7 @@ module('Integration | Component | Toggle', (hooks) => {
 
     assert.dom('.cds--toggle').hasClass('my-field');
     const button = find(BUTTON)!;
+
     assert.dom(button).hasClass('my-switch').hasAttribute('data-test-toggle');
     // Its own id wins, so the label stays associated.
     assert.notStrictEqual(button.id, 'mine');
@@ -61,6 +63,7 @@ module('Integration | Component | Toggle', (hooks) => {
 
   test('@defaultToggled seeds it, and a click switches it and calls @onToggle', async function (assert) {
     const onToggle = spy<boolean>();
+
     await render(
       <template>
         <Toggle
@@ -86,6 +89,7 @@ module('Integration | Component | Toggle', (hooks) => {
   test('@toggled wins over clicks until it changes', async function (assert) {
     const toggled = tracked(false);
     const onToggle = spy<boolean>();
+
     await render(
       <template>
         <Toggle
@@ -107,6 +111,7 @@ module('Integration | Component | Toggle', (hooks) => {
 
   test('a read-only toggle ignores clicks', async function (assert) {
     const onToggle = spy<boolean>();
+
     await render(
       <template>
         <Toggle
@@ -157,6 +162,7 @@ module('Integration | Component | Toggle', (hooks) => {
 
   test('without @labelText, a click anywhere on it switches it', async function (assert) {
     const onToggle = spy<boolean>();
+
     await render(
       <template>
         <Toggle aria-label="Label" @onToggle={{onToggle.call}} />
@@ -177,6 +183,7 @@ module('Integration | Component | Toggle', (hooks) => {
 
   test('a disabled toggle ignores clicks', async function (assert) {
     const onToggle = spy<boolean>();
+
     await render(
       <template>
         <Toggle
@@ -195,6 +202,7 @@ module('Integration | Component | Toggle', (hooks) => {
 
   test("a click anywhere on it clicks the button, so the caller's listener hears it once", async function (assert) {
     const clicks = spy<MouseEvent>();
+
     await render(
       <template>
         <Toggle aria-label="Label" {{on "click" clicks.call}} />
@@ -208,6 +216,7 @@ module('Integration | Component | Toggle', (hooks) => {
 
   test('a read-only toggle ignores a click anywhere on it, but takes focus', async function (assert) {
     const onToggle = spy<boolean>();
+
     await render(
       <template>
         <Toggle
@@ -225,6 +234,7 @@ module('Integration | Component | Toggle', (hooks) => {
 
   test('a disabled toggle with a label ignores clicks on it', async function (assert) {
     const onToggle = spy<boolean>();
+
     await render(
       <template>
         <Toggle
@@ -251,6 +261,7 @@ module('Integration | Component | Toggle', (hooks) => {
 
   test('clicks while @toggled is given leave its own state alone', async function (assert) {
     const toggled = tracked<boolean | undefined>(true);
+
     await render(
       <template>
         <Toggle @labelText="Label" @toggled={{toggled.value}} />

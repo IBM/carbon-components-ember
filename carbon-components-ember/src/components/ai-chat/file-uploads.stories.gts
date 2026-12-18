@@ -79,6 +79,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   // file when it's removed, and report every removal to `onRemove`.
   render: (args: StoryArgs) => {
     const state = trackedObject({ uploads: args.uploads ?? sampleUploads() });
+
     const remove = (detail: FileRemoveEventDetail) => {
       state.uploads = state.uploads.filter(
         (upload) => upload.id !== detail.fileId,

@@ -32,16 +32,19 @@ export function markdownItTaskLists(md: MarkdownIt) {
       }
 
       const children = token.children;
+
       if (!children || children.length === 0) {
         continue;
       }
 
       const firstChild = children[0]!;
+
       if (firstChild.type !== 'text') {
         continue;
       }
 
       const match = firstChild.content.match(/^\[([ xX])\]\s+/);
+
       if (!match) {
         continue;
       }
@@ -51,11 +54,13 @@ export function markdownItTaskLists(md: MarkdownIt) {
 
       const attrs = listItemToken.attrs || [];
       const classIndex = attrs.findIndex(([key]) => key === 'class');
+
       if (classIndex >= 0) {
         attrs[classIndex]![1] += ' task-list-item';
       } else {
         attrs.push(['class', 'task-list-item']);
       }
+
       listItemToken.attrs = attrs;
 
       const checkboxOpenToken: Token = new state.Token(
@@ -63,8 +68,10 @@ export function markdownItTaskLists(md: MarkdownIt) {
         'cds-checkbox',
         1,
       );
+
       checkboxOpenToken.content = '';
       const itemLine = listItemToken.map?.[0];
+
       checkboxOpenToken.attrs = [
         ['checked', checked ? 'true' : 'false'],
         ['data-cds-aichat-checklist-id', String(itemLine ?? '')],
@@ -75,6 +82,7 @@ export function markdownItTaskLists(md: MarkdownIt) {
         'cds-checkbox',
         -1,
       );
+
       checkboxCloseToken.content = '';
 
       firstChild.content = firstChild.content.slice(match[0].length);

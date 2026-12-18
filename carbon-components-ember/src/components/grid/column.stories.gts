@@ -80,6 +80,7 @@ export const Default = meta.story();
 
 Default.test('applies the breakpoint spans', async ({ canvasElement }) => {
   const column = canvasElement.querySelector('.cds--css-grid > *');
+
   await expect(column).toHaveClass(
     'cds--css-grid-column',
     'cds--sm:col-span-2',

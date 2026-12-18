@@ -75,8 +75,10 @@ Default.test(
   'opens the menu on the first item, and closes it after choosing one',
   async ({ canvasElement, userEvent, args }) => {
     const canvas = within(canvasElement);
+
     await userEvent.click(canvas.getByRole('button', { name: 'Options' }));
     const item = await canvas.findByRole('menuitem', { name: 'Stop app' });
+
     await waitFor(() => expect(item).toHaveFocus());
     await expect(
       canvas.getByRole('menuitem', { name: 'Clone and move app' }),
@@ -92,6 +94,7 @@ Default.test(
   async ({ canvasElement, userEvent }) => {
     const canvas = within(canvasElement);
     const trigger = canvas.getByRole('button', { name: 'Options' });
+
     await userEvent.click(trigger);
     await waitFor(() =>
       expect(canvas.getByRole('menuitem', { name: 'Stop app' })).toHaveFocus(),

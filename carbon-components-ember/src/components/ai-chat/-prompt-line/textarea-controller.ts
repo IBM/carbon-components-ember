@@ -37,12 +37,15 @@ export class TextareaController implements EditingSurfaceController {
     if (event.isComposing) {
       return;
     }
+
     if (event.key === 'Enter' && !event.shiftKey) {
       const isModEnter = event.metaKey || event.ctrlKey;
+
       if (isModEnter || this.getValue() !== '') {
         event.preventDefault();
         this.onSendIntent();
       }
+
       return;
     }
   };
@@ -52,9 +55,11 @@ export class TextareaController implements EditingSurfaceController {
     this.onSendIntent = init.onSendIntent;
 
     const wrap = document.createElement('div');
+
     wrap.className = 'cds-aichat-prompt-line__grow';
 
     const textarea = document.createElement('textarea');
+
     textarea.className = 'cds-aichat-prompt-line__field';
     textarea.rows = 1;
     textarea.name = 'message';
@@ -62,14 +67,17 @@ export class TextareaController implements EditingSurfaceController {
     textarea.placeholder = init.placeholder;
     textarea.value = init.value;
     textarea.disabled = init.disabled;
+
     if (init.ariaLabel) {
       textarea.setAttribute('aria-label', init.ariaLabel);
     }
+
     if (init.testId) {
       textarea.setAttribute('data-testid', init.testId);
     }
 
     const mirror = document.createElement('div');
+
     mirror.className = 'cds-aichat-prompt-line__mirror';
     mirror.setAttribute('aria-hidden', 'true');
 
@@ -89,6 +97,7 @@ export class TextareaController implements EditingSurfaceController {
 
   destroy() {
     const textarea = this.textarea;
+
     textarea?.removeEventListener('input', this.handleInput);
     textarea?.removeEventListener('keydown', this.handleKeydown);
     this.wrap?.remove();
@@ -105,15 +114,18 @@ export class TextareaController implements EditingSurfaceController {
     if (!this.textarea || this.textarea.value === value) {
       return;
     }
+
     this.textarea.value = value;
     this.syncMirror();
   }
 
   insertContent(text: string, opts: { at?: number } = {}) {
     const ta = this.textarea;
+
     if (!ta) {
       return;
     }
+
     const value = ta.value;
     const at =
       typeof opts.at === 'number'
@@ -122,6 +134,7 @@ export class TextareaController implements EditingSurfaceController {
     const end = typeof opts.at === 'number' ? at : (ta.selectionEnd ?? at);
     const nextValue = value.slice(0, at) + text + value.slice(end);
     const caret = at + text.length;
+
     ta.value = nextValue;
     this.syncMirror();
     ta.setSelectionRange(caret, caret);
@@ -132,6 +145,7 @@ export class TextareaController implements EditingSurfaceController {
     if (!this.textarea) {
       return;
     }
+
     this.textarea.value = '';
     this.syncMirror();
     this.onChange('');
@@ -151,29 +165,39 @@ export class TextareaController implements EditingSurfaceController {
 
   hasFocus(): boolean {
     const ta = this.textarea;
+
     if (!ta) {
       return false;
     }
+
     const root = ta.getRootNode() as Document | ShadowRoot;
+
     return root.activeElement === ta;
   }
 
   getSelection() {
     const ta = this.textarea;
+
     return { from: ta?.selectionStart ?? 0, to: ta?.selectionEnd ?? 0 };
   }
 
   setTextSelection(pos: number | { from: number; to: number }) {
     const ta = this.textarea;
+
     if (!ta) {
       return;
     }
+
     const len = ta.value.length;
+
     if (typeof pos === 'number') {
       const p = Math.max(0, Math.min(pos, len));
+
       ta.setSelectionRange(p, p);
+
       return;
     }
+
     ta.setSelectionRange(
       Math.max(0, Math.min(pos.from, len)),
       Math.max(0, Math.min(pos.to, len)),
@@ -186,13 +210,16 @@ export class TextareaController implements EditingSurfaceController {
 
   setEditable(editable: boolean) {
     const textarea = this.textarea;
+
     if (!textarea) {
       return;
     }
+
     // A disabled textarea can't hold focus.
     if (!editable && this.hasFocus()) {
       textarea.blur();
     }
+
     textarea.disabled = !editable;
   }
 
@@ -206,6 +233,7 @@ export class TextareaController implements EditingSurfaceController {
     if (!this.textarea) {
       return;
     }
+
     if (ariaLabel) {
       this.textarea.setAttribute('aria-label', ariaLabel);
     } else {
@@ -217,6 +245,7 @@ export class TextareaController implements EditingSurfaceController {
     if (!this.textarea) {
       return;
     }
+
     if (testId) {
       this.textarea.setAttribute('data-testid', testId);
     } else {

@@ -71,6 +71,7 @@ export default class HeaderMenu extends Component<HeaderMenuSignature> {
     if (!(event.target instanceof Node && this.list?.contains(event.target))) {
       event.preventDefault();
     }
+
     this.expanded = !this.expanded;
   };
 
@@ -78,6 +79,7 @@ export default class HeaderMenu extends Component<HeaderMenuSignature> {
     if (!isActivationKey(event)) {
       return;
     }
+
     event.stopPropagation();
     event.preventDefault();
     this.expanded = !this.expanded;
@@ -87,6 +89,7 @@ export default class HeaderMenu extends Component<HeaderMenuSignature> {
     if (event.key !== 'Escape' || !this.expanded) {
       return;
     }
+
     event.stopPropagation();
     event.preventDefault();
     this.expanded = false;

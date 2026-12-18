@@ -88,6 +88,7 @@ export default class Card extends Component<CardSignature> {
 
   get isLink() {
     const { href, route, externalRoute, disabled } = this.args;
+
     return Boolean(href || route || externalRoute) && !disabled;
   }
 
@@ -105,11 +106,13 @@ export default class Card extends Component<CardSignature> {
     if (this.args.disabled) {
       return ErrorIcon;
     }
+
     return this.args.renderFooterIcon ?? ArrowRight;
   }
 
   get classes() {
     const { disabled, horizontal } = this.args;
+
     return [
       'cds--card',
       this.isClickable && !disabled && 'cds--card--clickable',
@@ -130,14 +133,17 @@ export default class Card extends Component<CardSignature> {
     if (this.args.href || this.args.route || this.args.externalRoute) {
       return 'link';
     }
+
     if (this.args.clickable) {
       return 'button';
     }
+
     return this.args.disabled ? 'group' : undefined;
   }
 
   get ownRole(): ElementAttributes | undefined {
     const { role } = this;
+
     return this.isClickable && role ? { role } : undefined;
   }
 
@@ -145,6 +151,7 @@ export default class Card extends Component<CardSignature> {
     if (!this.isClickable) {
       return undefined;
     }
+
     return this.args.disabled ? '-1' : '0';
   }
 
@@ -152,6 +159,7 @@ export default class Card extends Component<CardSignature> {
     if (this.isClickable) {
       return String(Boolean(this.args.disabled));
     }
+
     return this.args.disabled ? 'true' : undefined;
   }
 
@@ -161,6 +169,7 @@ export default class Card extends Component<CardSignature> {
     if (!this.args.disabled || !this.isClickable) {
       return;
     }
+
     event.preventDefault();
     event.stopImmediatePropagation();
   };
@@ -171,12 +180,15 @@ export default class Card extends Component<CardSignature> {
     if (!this.args.clickable || this.args.disabled) {
       return;
     }
+
     if (event.target !== event.currentTarget) {
       return;
     }
+
     if (event.key !== 'Enter' && event.key !== ' ') {
       return;
     }
+
     event.preventDefault();
     (event.currentTarget as HTMLElement).click();
   };

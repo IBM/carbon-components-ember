@@ -65,11 +65,13 @@ export default class PageHeaderBreadcrumbPageActions extends Component<PageHeade
         container,
         onChange: (_visible, hidden) => {
           const hiddenIds = hidden.map((element) => element.dataset['id']);
+
           this.hiddenItems = actions.filter((item) =>
             hiddenIds.includes(item.id),
           );
         },
       });
+
       return () => handler.disconnect();
     },
   );

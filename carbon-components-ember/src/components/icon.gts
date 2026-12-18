@@ -92,9 +92,11 @@ export default class Icon extends Component<IconSignature> {
 
   get classes() {
     const classes: string[] = [];
+
     if (this.args.info) {
       classes.push('cds--icon--info');
     }
+
     return classes.join(' ');
   }
 
@@ -102,6 +104,7 @@ export default class Icon extends Component<IconSignature> {
     if (typeof this.args.icon === 'string') {
       return IconMap[this.args.icon];
     }
+
     return this.args.icon;
   }
 

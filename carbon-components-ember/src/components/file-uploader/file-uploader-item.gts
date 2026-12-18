@@ -87,21 +87,27 @@ export default class FileUploaderItem extends Component<FileUploaderItemSignatur
 
   get classes() {
     const classes = ['cds--file__selected-file'];
+
     if (this.args.size) {
       classes.push(`cds--layout--size-${this.args.size}`);
     }
+
     if (this.args.invalid) {
       classes.push('cds--file__selected-file--invalid');
     }
+
     if (this.args.size === 'md') {
       classes.push('cds--file__selected-file--md');
     }
+
     if (this.args.size === 'sm') {
       classes.push('cds--file__selected-file--sm');
     }
+
     if (this.args.disabled) {
       classes.push('cds--file__selected-file--disabled');
     }
+
     return classes.join(' ');
   }
 

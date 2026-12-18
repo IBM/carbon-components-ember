@@ -120,6 +120,7 @@ Default.test(
   'filters nothing, and chooses the item clicked',
   async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole('combobox', { name: 'Label' });
+
     await userEvent.type(input, 'Option');
     await expect(input).toHaveAttribute('aria-expanded', 'true');
     await expect(canvas.getAllByRole('option')).toHaveLength(6);
@@ -136,6 +137,7 @@ Default.test(
   'can be used with the keyboard',
   async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole('combobox', { name: 'Label' });
+
     input.focus();
     await userEvent.keyboard('{ArrowDown}{ArrowDown}{Enter}');
     await expect(args.onChange).toHaveBeenCalledWith({
@@ -187,6 +189,7 @@ AllowCustomValue.test(
   'keeps text that matches no item',
   async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole('combobox', { name: 'Label' });
+
     await userEvent.type(input, 'Kiwi');
     await expect(canvas.queryAllByRole('option')).toHaveLength(0);
     await userEvent.tab();
@@ -227,6 +230,7 @@ AutocompleteWithTypeahead.test(
     const input = canvas.getByRole<HTMLInputElement>('combobox', {
       name: 'Label',
     });
+
     await userEvent.type(input, 'Bl');
     await expect(canvas.getAllByRole('option')).toHaveLength(2);
     await expect(input.value).toBe('Blackberry');
@@ -268,6 +272,7 @@ ExperimentalAutoAlign.test(
       '.cds--list-box__menu',
     )!;
     const field = canvasElement.querySelector('.cds--combo-box')!;
+
     await waitFor(() => expect(menu.style.position).toBe('fixed'));
     await expect(menu.style.width).toBe(`${field.clientWidth}px`);
   },
@@ -312,10 +317,12 @@ export const Controlled = meta.story({
   render: (args: StoryArgs) => {
     const [first, second, third] = args.items;
     const selected = tracked<StoryItem | null>(first ?? null);
+
     const onChange = (data: ComboBoxChange<StoryItem>) => {
       selected.value = data.selectedItem;
       args.onChange?.(data);
     };
+
     const choose = (item: StoryItem | null | undefined) => () => {
       selected.value = item ?? null;
     };
@@ -343,6 +350,7 @@ Controlled.test(
   'reflects a selection made from outside',
   async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole('combobox', { name: 'Label' });
+
     await expect(input).toHaveValue('Option 1');
     await userEvent.click(canvas.getByRole('button', { name: 'Option 3' }));
     await waitFor(() => expect(input).toHaveValue('Option 3'));

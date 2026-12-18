@@ -65,6 +65,7 @@ class AccordionItem extends Component<AccordionItemSignature> {
     if (this.disabled) {
       return false;
     }
+
     return this.args.isOpen ?? this.args.accordion.isActive(this);
   }
 
@@ -126,8 +127,10 @@ export default class Accordion extends Component<AccordionSignature> {
   setActiveItem = (item: AccordionItem) => {
     if (this.currentItem === item) {
       this.currentItem = undefined;
+
       return;
     }
+
     this.currentItem = item;
   };
 

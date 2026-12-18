@@ -85,6 +85,7 @@ module('Integration | Component | RadioButton', (hooks) => {
   test('should call onChange with the value, name, and event when clicked', async function (assert) {
     let receivedValue;
     let receivedName;
+
     const handleChange = (value: unknown, name: string | undefined) => {
       receivedValue = value;
       receivedName = name;
@@ -119,6 +120,7 @@ module('Integration | Component | RadioButton', (hooks) => {
     assert.dom('legend.cds--label').hasText('Choose one');
 
     const inputs = document.querySelectorAll('.cds--radio-button-group input');
+
     assert.strictEqual(inputs.length, 2);
 
     await click(inputs[0] as Element);
@@ -141,6 +143,7 @@ module('Integration | Component | RadioButton', (hooks) => {
     );
 
     const inputs = document.querySelectorAll('.cds--radio-button-group input');
+
     assert.dom(inputs[0]).isChecked();
     assert.dom(inputs[1]).isNotChecked();
   });
@@ -158,6 +161,7 @@ module('Integration | Component | RadioButton', (hooks) => {
     );
 
     const inputs = document.querySelectorAll('.cds--radio-button-group input');
+
     await click(inputs[1] as Element);
 
     assert.strictEqual(selected.value, 'b');
@@ -186,6 +190,7 @@ module('Integration | Component | RadioButton', (hooks) => {
     );
 
     const inputs = document.querySelectorAll('.cds--radio-button-group input');
+
     assert.dom(inputs[0]).isDisabled();
     assert.dom(inputs[1]).isDisabled();
   });
@@ -245,6 +250,7 @@ module('Integration | Component | RadioButton', (hooks) => {
   test('attributes and {{on "click"}} go on the <input>, @className on the wrapper', async function (assert) {
     let clicks = 0;
     const onClick = () => clicks++;
+
     await render(
       <template>
         <RadioButton

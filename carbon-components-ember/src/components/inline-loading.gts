@@ -68,6 +68,7 @@ export default class InlineLoading extends Component<InlineLoadingSignature> {
       if (status === 'finished') {
         void this.succeed.perform(delay);
       }
+
       return () => void this.succeed.cancelAll();
     },
   );

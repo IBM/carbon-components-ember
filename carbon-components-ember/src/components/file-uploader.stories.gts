@@ -102,8 +102,10 @@ class ExampleDropContainerApp extends Component<{ Args: StoryArgs }> {
         errorSubject: 'File size exceeds limit',
         errorBody: '1 MB max file size. Select a new file and try again.',
       });
+
       return;
     }
+
     if (file.invalidFileType) {
       this.update(file.uuid, {
         status: 'edit',
@@ -112,8 +114,10 @@ class ExampleDropContainerApp extends Component<{ Args: StoryArgs }> {
         errorSubject: 'Invalid file type',
         errorBody: `"${file.name}" does not have a valid file type.`,
       });
+
       return;
     }
+
     // Fixed (rather than React's random) delays keep the tests predictable.
     void this.finishUpload.perform(file.uuid);
   }
@@ -142,6 +146,7 @@ class ExampleDropContainerApp extends Component<{ Args: StoryArgs }> {
       iconDescription: 'Uploading',
       invalidFileType: file.invalidFileType,
     }));
+
     if (this.args.multiple) {
       this.files = [...this.files, ...newFiles];
       newFiles.forEach((file) => this.uploadFile(file));
@@ -485,6 +490,7 @@ FileUploaderDropContainerStory.test(
   'reports added files',
   async ({ canvas, userEvent, args }) => {
     const file = new File(['hello'], 'photo.png', { type: 'image/png' });
+
     await userEvent.upload(
       canvas.getByLabelText('Drag and drop files here or click to upload'),
       file,
@@ -530,6 +536,7 @@ DragAndDropUploadContainerExampleApplication.test(
     const input = canvas.getByLabelText(
       'Drag and drop files here or click to upload',
     );
+
     await userEvent.upload(input, [
       new File(['a'], 'first.png', { type: 'image/png' }),
       new File(['b'], 'second.jpg', { type: 'image/jpeg' }),
@@ -542,6 +549,7 @@ DragAndDropUploadContainerExampleApplication.test(
       () => canvas.getByRole('button', { name: 'Delete file - first.png' }),
       { timeout: 4000 },
     );
+
     await userEvent.click(remove);
     await expect(args.onDelete).toHaveBeenCalledOnce();
     await expect(canvas.queryByText('first.png')).toBeNull();
@@ -563,6 +571,7 @@ DragAndDropUploadSingleContainerExampleApplication.test(
     const input = canvas.getByLabelText(
       'Drag and drop a file here or click to upload',
     );
+
     await userEvent.upload(
       input,
       new File(['a'], 'first.png', { type: 'image/png' }),

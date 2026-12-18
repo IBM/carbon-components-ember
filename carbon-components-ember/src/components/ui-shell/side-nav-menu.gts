@@ -60,6 +60,7 @@ export default class SideNavMenu extends Component<SideNavMenuSignature> {
     if (this.args.sideNav?.isRail && !this.isSideNavExpanded) {
       return false;
     }
+
     return this.expandedState;
   }
 
@@ -72,9 +73,11 @@ export default class SideNavMenu extends Component<SideNavMenuSignature> {
 
   get tabindex() {
     const { tabIndex, sideNav } = this.args;
+
     if (tabIndex !== undefined) {
       return String(tabIndex);
     }
+
     return !this.isSideNavExpanded && !sideNav?.isRail ? '-1' : '0';
   }
 

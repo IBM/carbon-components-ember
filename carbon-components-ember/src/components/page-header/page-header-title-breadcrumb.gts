@@ -38,6 +38,7 @@ export default class PageHeaderTitleBreadcrumb extends PageHeaderBreadcrumbPart<
   // Shows with no content element (compact mode), or once the title's clipped.
   get shouldShow() {
     const { pageHeader } = this.args;
+
     return (
       !this.hasContentElement ||
       (pageHeader.titleClipped && Boolean(pageHeader.titleElement))

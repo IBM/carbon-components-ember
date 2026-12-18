@@ -109,6 +109,7 @@ export default class SideNav
     if (this.args.isRail) {
       return false;
     }
+
     return !(this.expanded || (this.#isLg.matches && !this.args.isFixedNav));
   }
 
@@ -119,6 +120,7 @@ export default class SideNav
       if (delayMs) {
         await timeout(delayMs);
       }
+
       this.expandedState = value;
     },
   );
@@ -129,16 +131,20 @@ export default class SideNav
       if (delayMs) {
         await timeout(delayMs);
       }
+
       this.expandedViaHoverState = value;
     },
   );
 
   toggle(event: FocusEvent | KeyboardEvent | boolean, value: boolean) {
     const { enterDelayMs = 100, isRail, onToggle } = this.args;
+
     if (!this.#controlled) {
       void this.setExpanded.perform(value, enterDelayMs);
     }
+
     onToggle?.(event, value);
+
     if (this.#controlled || isRail) {
       void this.setExpandedViaHover.perform(value, enterDelayMs);
     }
@@ -148,7 +154,9 @@ export default class SideNav
     if (this.args.addFocusListeners === false || !this.args.isRail) {
       return;
     }
+
     const nav = event.currentTarget as HTMLElement;
+
     if (!nav.contains(event.relatedTarget as Node | null)) {
       this.toggle(event, true);
     }
@@ -158,12 +166,17 @@ export default class SideNav
     if (this.args.addFocusListeners === false) {
       return;
     }
+
     const nav = event.currentTarget as HTMLElement;
+
     if (nav.contains(event.relatedTarget as Node | null)) {
       return;
     }
+
     const wasExpanded = this.expanded;
+
     this.toggle(event, false);
+
     if (wasExpanded && !this.args.isFixedNav) {
       this.args.onSideNavBlur?.();
     }
@@ -173,7 +186,9 @@ export default class SideNav
     if (this.args.addFocusListeners === false || event.key !== 'Escape') {
       return;
     }
+
     this.toggle(event, false);
+
     if (this.args.href) {
       window.location.href = this.args.href;
     }
@@ -193,6 +208,7 @@ export default class SideNav
     if (!this.followsPointer) {
       return;
     }
+
     void this.setExpanded.perform(false);
     void this.setExpandedViaHover.perform(false);
     this.toggle(false, false);
@@ -203,6 +219,7 @@ export default class SideNav
     if (!this.followsPointer) {
       return;
     }
+
     void this.setExpanded.perform(true);
     void this.setExpandedViaHover.perform(true);
     this.toggle(true, true);
@@ -214,6 +231,7 @@ export default class SideNav
   focusFromMenuButton = modifier((nav: HTMLElement) => {
     const listener = (event: KeyboardEvent) => {
       const focused = document.activeElement;
+
       if (
         event.key === 'Tab' &&
         this.expanded &&
@@ -224,7 +242,9 @@ export default class SideNav
         nav.focus();
       }
     };
+
     window.addEventListener('keydown', listener);
+
     return () => window.removeEventListener('keydown', listener);
   });
 

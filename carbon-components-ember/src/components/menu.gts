@@ -189,6 +189,7 @@ export default class Menu extends Component<MenuSignature> {
     if (this.isDestroying || this.isDestroyed) {
       return;
     }
+
     this.items = [...this.items, item];
   }
 
@@ -196,6 +197,7 @@ export default class Menu extends Component<MenuSignature> {
     if (this.isDestroying || this.isDestroyed) {
       return;
     }
+
     this.items = this.items.filter((registered) => registered !== item);
   }
 
@@ -213,52 +215,67 @@ export default class Menu extends Component<MenuSignature> {
 
   get classes() {
     const classes = ['cds--menu'];
+
     if (this.isRoot) {
       classes.push(`cds--menu--${this.size}`);
     }
+
     if (this.args.open) {
       classes.push('cds--menu--open');
     }
+
     if (this.shown) {
       classes.push('cds--menu--shown');
     }
+
     if (this.hasIcons) {
       classes.push('cds--menu--with-icons');
     }
+
     if (this.hasSelectableItems) {
       classes.push('cds--menu--with-selectable-items');
     }
+
     if (this.args.border || this.featureFlags.enabled('enable-v12-release')) {
       classes.push('cds--menu--border');
     }
+
     if (this.args.backgroundToken === 'background') {
       classes.push('cds--menu--background-token__background');
     }
+
     if (this.args.menuAlignment?.slice(0, 3) === 'top') {
       classes.push('cds--menu--box-shadow-top');
     }
+
     if (this.args.legacyAutoalign === false) {
       classes.push('cds--autoalign');
     }
+
     return classes.join(' ');
   }
 
   positionMenu = modifier((element: HTMLUListElement) => {
     if (!this.args.open) {
       this.shown = false;
+
       return;
     }
+
     const { activeElement } = document;
+
     this.focusReturn =
       activeElement instanceof HTMLElement ? activeElement : undefined;
     const raf = requestAnimationFrame(() => {
       if (this.args.legacyAutoalign !== false) {
         this.applyPosition(element);
       }
+
       this.shown = true;
       this.focusFirstItem();
       this.args.onOpen?.();
     });
+
     return () => cancelAnimationFrame(raf);
   });
 
@@ -275,6 +292,7 @@ export default class Menu extends Component<MenuSignature> {
       max - SPACING - size,
     ];
     const best = options.find((option) => option !== null) ?? SPACING;
+
     return best >= SPACING ? best : SPACING;
   }
 
@@ -302,15 +320,18 @@ export default class Menu extends Component<MenuSignature> {
     // origin is only relevant for translating the result back into the
     // inset values it's written as.
     let x1: number, x2: number, y1: number, y2: number;
+
     if (this.isRoot) {
       const [ax1, ax2] = range(this.args.x ?? 0);
       const [ay1, ay2] = range(this.args.y ?? 0);
+
       x1 = ax1 + originLeft;
       x2 = ax2 + originLeft;
       y1 = ay1 + originTop;
       y2 = ay2 + originTop;
     } else if (this.args.anchor) {
       const anchorRect = this.args.anchor.getBoundingClientRect();
+
       x1 = anchorRect.left;
       x2 = anchorRect.right;
       y1 = anchorRect.top;
@@ -342,9 +363,11 @@ export default class Menu extends Component<MenuSignature> {
   // Unless an item has focus already.
   focusFirstItem() {
     const { items } = this.rovingFocus;
+
     if (items.some((item) => item === document.activeElement)) {
       return;
     }
+
     if (items[0]) {
       this.rovingFocus.focus(items[0]);
     }
@@ -355,6 +378,7 @@ export default class Menu extends Component<MenuSignature> {
   // Closing first, so the blur that focusing causes finds the menu closed.
   close(focusMovedAway = false) {
     this.args.onClose?.();
+
     if (!focusMovedAway) {
       this.focusReturn?.focus();
     }
@@ -367,6 +391,7 @@ export default class Menu extends Component<MenuSignature> {
         event.key === 'Tab' ||
         (!this.isRoot && event.key === 'ArrowLeft')) &&
       this.args.onClose;
+
     if (closesMenu) {
       event.preventDefault();
       this.close();
@@ -377,11 +402,14 @@ export default class Menu extends Component<MenuSignature> {
     if (!this.isRoot || !this.args.open) {
       return;
     }
+
     const related = event.relatedTarget as Node | null;
     const menu = event.currentTarget as HTMLUListElement;
+
     if (related && menu.contains(related)) {
       return;
     }
+
     this.close(Boolean(related));
   };
 
@@ -389,16 +417,21 @@ export default class Menu extends Component<MenuSignature> {
     if (!this.isRoot) {
       return;
     }
+
     const item = (event.target as HTMLElement).closest('.cds--menu-item');
+
     if (!item) {
       return;
     }
+
     if (item.getAttribute('aria-disabled') === 'true') {
       return;
     }
+
     if (item.getAttribute('aria-haspopup') === 'true') {
       return;
     }
+
     this.close();
   };
 

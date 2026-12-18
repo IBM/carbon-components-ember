@@ -62,17 +62,21 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   },
   render: (args: StoryArgs) => {
     const state = trackedObject({ selected: args.totalSelected });
+
     const cancel = () => {
       state.selected = 0;
       args.onCancel();
     };
+
     const selectAll = () => {
       state.selected = args.totalCount;
       args.onSelectAll();
     };
+
     const remove = () => args.onAction('Delete');
     const save = () => args.onAction('Save');
     const download = () => args.onAction('Download');
+
     return <template>
       <TableContainer
         @title="Load balancers"

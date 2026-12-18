@@ -22,15 +22,19 @@ import { setupRoutes, visitWith, waitForAnimationFrame } from '../helpers';
 // presses itself.
 const keepsDefault = (selector: string, key: string) => {
   const element = find(selector);
+
   if (!element) {
     throw new Error(`Nothing matches ${selector}`);
   }
+
   const event = new KeyboardEvent('keydown', {
     key,
     bubbles: true,
     cancelable: true,
   });
+
   element.dispatchEvent(event);
+
   return !event.defaultPrevented;
 };
 
@@ -140,6 +144,7 @@ module('Integration | Component | Card', function (hooks) {
       .hasClass('cds--card--expressive')
       .hasClass('cds--card--horizontal');
     const media = find('.cds--card > .cds--card__media--horizontal');
+
     assert.dom(media).hasClass('cds--card__media');
     assert.strictEqual(
       (media as HTMLElement).style.getPropertyValue('--cds--card--media-width'),
@@ -160,6 +165,7 @@ module('Integration | Component | Card', function (hooks) {
   test('a clickable card clicks on Enter and Space, with a footer icon', async function (assert) {
     let clicks = 0;
     const onClick = () => clicks++;
+
     await render(
       <template>
         <Card
@@ -198,6 +204,7 @@ module('Integration | Component | Card', function (hooks) {
   test('a clickable card leaves the controls inside it their keys', async function (assert) {
     let cardClicks = 0;
     const clickCard = () => cardClicks++;
+
     await render(
       <template>
         <Card
@@ -219,6 +226,7 @@ module('Integration | Component | Card', function (hooks) {
     );
 
     const action = '.cds--card__action button';
+
     assert.true(keepsDefault(action, 'Enter'), 'Enter presses the button');
     assert.true(keepsDefault(action, ' '), 'Space presses the button');
     assert.strictEqual(
@@ -234,6 +242,7 @@ module('Integration | Component | Card', function (hooks) {
       disabled: false,
       role: 'article',
     });
+
     await render(
       <template>
         <Card
@@ -255,6 +264,7 @@ module('Integration | Component | Card', function (hooks) {
       </template>,
     );
     const card = find('#own-role');
+
     await fillIn('#own-role input', 'kept');
 
     assert.dom('#plain').hasAttribute('role', 'button');
@@ -293,6 +303,7 @@ module('Integration | Component | Card', function (hooks) {
   test('a disabled card is not clickable', async function (assert) {
     let clicks = 0;
     const onClick = () => clicks++;
+
     await render(
       <template>
         <Card
@@ -352,6 +363,7 @@ module('Integration | Component | Card', function (hooks) {
   test("a header's decorator gives the card its AI styles, and keeps its clicks", async function (assert) {
     let clicks = 0;
     const onClick = () => clicks++;
+
     await render(
       <template>
         <Card @clickable={{true}} {{on "click" onClick}} as |card|>
@@ -397,6 +409,7 @@ module('Integration | Component | Card', function (hooks) {
     );
 
     const row = find('.cds--card__title-text-row') as HTMLElement;
+
     assert
       .dom(row)
       .hasTagName('h3')
@@ -416,6 +429,7 @@ module('Integration | Component | Card', function (hooks) {
     assert.strictEqual(row.textContent, 'StartTitleEnd');
     assert.dom('.cds--card__label').hasClass('cds--card__label--truncate');
     const description = find('.cds--card__description') as HTMLElement;
+
     assert.dom(description).hasClass('cds--card__description--truncate-multi');
     assert.strictEqual(
       description.style.getPropertyValue('--cds--card--description-line-clamp'),
@@ -468,6 +482,7 @@ module('Integration | Component | Card', function (hooks) {
 
   test('the card loses its AI styles with its decorator', async function (assert) {
     const state = trackedObject({ decorated: true });
+
     await render(
       <template>
         <Card as |card|>
@@ -496,11 +511,13 @@ module('Integration | Component | Card', function (hooks) {
     const labels = ['Edit', 'Download', 'Settings', 'Delete', 'Share', 'Copy'];
     const widthStyle = (width: string) => ({ 'inline-size': width });
     const shown = (count: number) => labels.slice(0, count);
+
     const resize = async () => {
       await rerender();
       await waitForAnimationFrame();
       await settled();
     };
+
     await render(
       <template>
         <div {{styleModifier (widthStyle state.width)}}>
@@ -542,12 +559,14 @@ module('Integration | Component | Card', function (hooks) {
     state.width = '150px';
     await resize();
     const hidden = findAll('.cds--card__action[data-hidden]');
+
     assert.ok(hidden.length > 0, 'some actions are hidden');
     assert
       .dom('.cds--card__actions [data-offset]')
       .doesNotHaveAttribute('data-hidden');
 
     const trigger = '.cds--card__actions [data-offset] .cds--overflow-menu';
+
     assert.true(keepsDefault(trigger, 'Enter'), 'Enter presses the trigger');
     assert.true(keepsDefault(trigger, ' '), 'Space presses the trigger');
     assert.strictEqual(
@@ -558,6 +577,7 @@ module('Integration | Component | Card', function (hooks) {
 
     await click(trigger);
     const items = findAll('.cds--overflow-menu-options__btn');
+
     assert.deepEqual(
       items.map((item) => item.textContent?.trim()),
       labels.slice(labels.length - hidden.length),
@@ -603,11 +623,13 @@ module('Integration | Component | Card', function (hooks) {
           '--cds--card--actions-inline-size',
         ),
       );
+
     const resize = async () => {
       await rerender();
       await waitForAnimationFrame();
       await settled();
     };
+
     await render(
       <template>
         <div {{styleModifier (widthStyle state.width)}}>
@@ -651,8 +673,10 @@ module('Integration | Component | Card', function (hooks) {
 
   test('the menu names hidden icon-only actions in a shadow root', async function (assert) {
     const host = document.createElement('div');
+
     document.body.append(host);
     const root = host.attachShadow({ mode: 'open' });
+
     try {
       // Without Carbon's styles in the shadow root, the actions are blocks
       // as wide as their container, so neither fits beside the menu.
@@ -715,6 +739,7 @@ module('Integration | Component | Card > with @route', function (hooks) {
     assert.dom('a.cds--card').hasAttribute('href', '/users/7');
     await click('a.cds--card');
     const router = this.owner.lookup('service:router');
+
     assert.strictEqual(router.currentURL, '/users/7');
   });
 });

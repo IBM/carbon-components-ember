@@ -32,6 +32,7 @@ export default function renderSvgPart(
   if (!svg) {
     return trustHTML('');
   }
+
   // Mirrors the root attributes @carbon/icons-react renders: a labelled
   // icon is an image, an unlabelled one is hidden from assistive technology.
   const a11y = ariaLabel
@@ -57,19 +58,23 @@ export default function renderSvgPart(
     title !== undefined ? `<title>${escapeHTML(title)}</title>` : '';
   const cacheKey = `${guidFor(svg)}${size}`;
   let rest = cache.get(cacheKey);
+
   if (rest === undefined) {
     rest = svg.content
       .map((svgPart) => {
         const attrs = Object.entries(svgPart.attrs)
           .map(([name, value]) => `${name}="${value}"`)
           .join(' ');
+
         return `<${svgPart.elem} ${attrs} />`;
       })
       .join('');
     cache.set(cacheKey, rest);
   }
+
   // React appends `children` after the icon's own path elements, so the
   // <title> lands at the end - match that order so dom-parity index paths agree.
   const html = (base + rest + titleEl + '</svg>').trim();
+
   return trustHTML(html);
 }

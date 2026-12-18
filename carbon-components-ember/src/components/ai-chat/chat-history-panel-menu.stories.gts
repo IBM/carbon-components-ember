@@ -47,6 +47,7 @@ export const Default = meta.story();
 
 Default.test('collapses and expands itself', async ({ canvas, userEvent }) => {
   const toggle = canvas.getByRole('button', { name: 'Yesterday' });
+
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
   await userEvent.click(toggle);
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
@@ -69,6 +70,7 @@ export const Controlled = meta.story({
   },
   render: (args: ChatHistoryPanelMenuSignature['Args']) => {
     const state = trackedObject({ expanded: args.expanded ?? true });
+
     const toggle = (expanded: boolean) => {
       state.expanded = expanded;
       args.onToggle?.(expanded);
@@ -92,6 +94,7 @@ export const Controlled = meta.story({
 
 Controlled.test('reports toggles', async ({ canvas, userEvent, args }) => {
   const toggle = canvas.getByRole('button', { name: 'Yesterday' });
+
   await userEvent.click(toggle);
   await expect(args.onToggle).toHaveBeenCalledWith(true);
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');

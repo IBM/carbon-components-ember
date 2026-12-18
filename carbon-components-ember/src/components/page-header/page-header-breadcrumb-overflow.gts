@@ -69,6 +69,7 @@ export default class PageHeaderBreadcrumbOverflow extends Component<PageHeaderBr
     if (this.isDestroying || this.isDestroyed) {
       return;
     }
+
     this.parts = [...this.parts, part];
   }
 
@@ -76,6 +77,7 @@ export default class PageHeaderBreadcrumbOverflow extends Component<PageHeaderBr
     if (this.isDestroying || this.isDestroyed) {
       return;
     }
+
     this.parts = this.parts.filter((registered) => registered !== part);
   }
 
@@ -83,6 +85,7 @@ export default class PageHeaderBreadcrumbOverflow extends Component<PageHeaderBr
   // registered from.
   get last() {
     const placed = this.parts.filter((part) => part.element);
+
     return placed.find((part) =>
       placed.every(
         (other) =>
@@ -104,9 +107,11 @@ export default class PageHeaderBreadcrumbOverflow extends Component<PageHeaderBr
     (element: HTMLElement, [last]: [OverflowBreadcrumbPart | undefined]) => {
       void last;
       const list = element.querySelector<HTMLElement>('.cds--breadcrumb');
+
       if (!list) {
         return;
       }
+
       return createOverflowHandler({
         container: list,
         onChange: (_visible, hidden) => {

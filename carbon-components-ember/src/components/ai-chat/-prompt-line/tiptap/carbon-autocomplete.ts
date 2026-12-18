@@ -65,25 +65,32 @@ export function carbonAutocomplete(
               '\n',
               '\0',
             );
+
             if (!text || text.length === 0) {
               return null;
             }
+
             // Stand down for an excluded trigger when it starts the trailing word.
             const trailing = /\S+$/.exec(text);
+
             if (trailing) {
               const trailingWord = trailing[0];
+
               for (const excluded of excludeTriggers) {
                 if (!trailingWord.startsWith(excluded.char)) {
                   continue;
                 }
+
                 if (excluded.position === 'anywhere') {
                   return null;
                 }
+
                 if (text === trailingWord) {
                   return null;
                 }
               }
             }
+
             // The whole paragraph is the query, so spaces are included. A chip
             // in it is its text, where upstream passes on textBetween's `\0`.
             const query = getRawText(
@@ -91,6 +98,7 @@ export function carbonAutocomplete(
                 .cut(0, $position.parentOffset)
                 .toJSON() as JSONContent,
             );
+
             return {
               range: {
                 from: $position.start(),
@@ -109,6 +117,7 @@ export function carbonAutocomplete(
               item.value ?? item.label,
             );
             const chain = ed.chain().focus();
+
             // ProseMirror rejects an empty text node.
             if (insert.text) {
               chain.insertContentAt(insert.range, [
@@ -117,6 +126,7 @@ export function carbonAutocomplete(
             } else {
               chain.deleteRange(insert.range);
             }
+
             chain.run();
             config.onSelect?.(item);
           },
@@ -132,9 +142,11 @@ export function carbonAutocomplete(
             },
             onUpdate: (props) => {
               registerSuggestionCommand(props.editor, pluginKey, props.command);
+
               if (props.query === lastQuery) {
                 return;
               }
+
               lastQuery = props.query;
               dispatchTriggerChange(props.editor, {
                 type: 'autocomplete',
@@ -167,20 +179,24 @@ function afterChips(
   text: string,
 ): { range: Range; text: string } {
   let chipEnd = range.from;
+
   doc.nodesBetween(range.from, range.to, (node, pos) => {
     if (!node.isText && isChip(node)) {
       chipEnd = pos + node.nodeSize;
     }
   });
+
   if (chipEnd === range.from) {
     return { range, text };
   }
+
   const before = getRawText(
     doc
       .resolve(range.from)
       .parent.cut(0, chipEnd - range.from)
       .toJSON() as JSONContent,
   );
+
   // Lowercasing can change a string's length, so compare the same length.
   if (text.slice(0, before.length).toLowerCase() === before.toLowerCase()) {
     return {
@@ -188,14 +204,17 @@ function afterChips(
       text: text.slice(before.length),
     };
   }
+
   // Keep the space between the chip and the text it replaces. A hard break
   // takes a position, so it needs a character here.
   const space = doc.textBetween(chipEnd, range.to, '\n', '\n').search(/\S|$/);
+
   return { range: { from: chipEnd + space, to: range.to }, text };
 }
 
 function isChip(node: ProseMirrorNode): boolean {
   const { value, label } = node.attrs as Record<string, unknown>;
+
   return typeof value === 'string' || typeof label === 'string';
 }
 
@@ -204,16 +223,21 @@ async function resolveItems(
   query: string,
 ): Promise<SuggestionItem[]> {
   const minQueryLength = config.minQueryLength ?? 0;
+
   if (query.length < minQueryLength) {
     return [];
   }
+
   if (typeof config.items === 'function') {
     return Promise.resolve(config.items(query));
   }
+
   if (!query) {
     return config.items;
   }
+
   const lower = query.toLowerCase();
+
   return config.items.filter((item) =>
     item.label.toLowerCase().includes(lower),
   );

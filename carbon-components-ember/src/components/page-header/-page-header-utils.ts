@@ -21,26 +21,31 @@ export function getHeaderOffset(element: HTMLElement): number {
   if (container === document.scrollingElement) {
     return top >= 0 ? top : 0;
   }
+
   const containerTop = container
     ? (container as HTMLElement).getBoundingClientRect().top
     : 0;
   const offset = top !== 0 ? top - containerTop : 0;
+
   return offset >= 0 ? offset : 0;
 }
 
 // Only auto and scroll make an element scroll; hidden only clips.
 function isScrollable(target: HTMLElement): boolean {
   const { overflow, overflowX, overflowY } = window.getComputedStyle(target);
+
   return /(auto|scroll)/.test(`${overflowY} ${overflowX} ${overflow}`);
 }
 
 function scrollableAncestorInner(target: HTMLElement): Element | null {
   const parent = target.parentNode;
+
   if (parent && parent !== document) {
     return isScrollable(parent as HTMLElement)
       ? (parent as Element)
       : scrollableAncestorInner(parent as HTMLElement);
   }
+
   return document.scrollingElement;
 }
 
@@ -49,9 +54,11 @@ export function scrollableAncestor(target: HTMLElement): Element | null {
   if (typeof window === 'undefined') {
     return null;
   }
+
   if (window.getComputedStyle(target).position === 'fixed') {
     return document.scrollingElement;
   }
+
   return scrollableAncestorInner(target);
 }
 

@@ -104,6 +104,7 @@ Default.test(
   'selects an item from the menu',
   async ({ canvas, userEvent, args }) => {
     const combobox = canvas.getByRole('combobox', { name: /Label/ });
+
     await expect(combobox).toHaveAttribute('aria-expanded', 'false');
 
     await userEvent.click(combobox);
@@ -122,6 +123,7 @@ Default.test(
   'can be used with the keyboard',
   async ({ canvas, userEvent, args }) => {
     const combobox = canvas.getByRole('combobox', { name: /Label/ });
+
     combobox.focus();
     await userEvent.keyboard('{ArrowDown}');
     await expect(combobox).toHaveAttribute('aria-expanded', 'true');
@@ -163,6 +165,7 @@ ExperimentalAutoAlign.test(
       '.cds--list-box__menu',
     )!;
     const field = canvasElement.querySelector('.cds--dropdown')!;
+
     await waitFor(() => expect(menu.style.position).toBe('fixed'));
     await expect(menu.style.width).toBe(`${field.clientWidth}px`);
   },
@@ -194,6 +197,7 @@ export const Controlled = meta.story({
     const state = trackedObject<{ selected: Item | null }>({
       selected: args.items[1] ?? null,
     });
+
     const onChange = (data: { selectedItem: Item | null }) => {
       state.selected = data.selectedItem;
       args.onChange?.(data);

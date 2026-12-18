@@ -129,6 +129,7 @@
     "@storybook/addon-mcp": "^10.6.10",
     "@storybook/addon-themes": "^10.6.10",
     "@storybook/addon-vitest": "^10.6.10",
+    "@stylistic/eslint-plugin": "^6.1.0",
     "@types/markdown-it": "^14.2.0",
     "@types/qunit": "^2.19.14",
     "@types/react": "^19.3.4",

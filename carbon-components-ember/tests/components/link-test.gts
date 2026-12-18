@@ -96,6 +96,7 @@ module('Integration | Component | Link', (hooks) => {
 
   test('should call onClick when clicked', async function (assert) {
     let called = false;
+
     const onClick = (event: MouseEvent) => {
       event.preventDefault();
       called = true;
@@ -200,6 +201,7 @@ module('Integration | Component | Link > with @route', function (hooks) {
   test('links to the route, and navigates there with the router', async function (assert) {
     const models = ['42'];
     const query = { tab: 'profile' };
+
     await visitWith(
       this,
       <template>
@@ -212,6 +214,7 @@ module('Integration | Component | Link > with @route', function (hooks) {
 
     await click('#settings');
     const router = this.owner.lookup('service:router');
+
     assert.strictEqual(router.currentURL, '/settings');
     assert.dom('#settings').hasClass('active');
   });
@@ -231,6 +234,7 @@ module('Integration | Component | Link > with @route', function (hooks) {
 
   test('a click handler can cancel the navigation, as in React Router', async function (assert) {
     const cancel = (event: MouseEvent) => event.preventDefault();
+
     await visitWith(
       this,
       <template>
@@ -239,6 +243,7 @@ module('Integration | Component | Link > with @route', function (hooks) {
     );
     await click('a.cds--link');
     const router = this.owner.lookup('service:router');
+
     assert.notStrictEqual(router.currentRouteName, 'settings');
   });
 

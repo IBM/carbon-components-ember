@@ -123,6 +123,7 @@ Default.test(
     const menu = await within(document.body).findByRole('menu', {
       name: 'Additional actions',
     });
+
     await userEvent.click(
       menu.querySelector<HTMLElement>('[role="menuitem"]')!,
     );

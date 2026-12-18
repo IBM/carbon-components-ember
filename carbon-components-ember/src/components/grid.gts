@@ -125,9 +125,11 @@ export default class Grid extends Component<GridSignature> {
     if (this.args.narrow) {
       return 'narrow';
     }
+
     if (this.args.condensed) {
       return 'condensed';
     }
+
     return 'wide';
   }
 
@@ -136,48 +138,62 @@ export default class Grid extends Component<GridSignature> {
 
     if (this.mode === 'flexbox') {
       classes.push('cds--grid');
+
       if (this.args.condensed) {
         classes.push('cds--grid--condensed');
       }
+
       if (this.args.narrow) {
         classes.push('cds--grid--narrow');
       }
+
       if (this.args.fullWidth) {
         classes.push('cds--grid--full-width');
       }
+
       if (this.args.withRowGap) {
         classes.push('cds--grid--with-row-gap');
       }
+
       return classes.join(' ');
     }
 
     if (this.isSubgrid) {
       classes.push('cds--subgrid', `cds--subgrid--${this.gutterMode}`);
+
       if (this.args.withRowGap) {
         classes.push('cds--subgrid--with-row-gap');
       }
+
       return classes.join(' ');
     }
 
     classes.push('cds--css-grid');
+
     if (this.gutterMode === 'condensed') {
       classes.push('cds--css-grid--condensed');
     }
+
     if (this.gutterMode === 'narrow') {
       classes.push('cds--css-grid--narrow');
     }
+
     if (this.args.fullWidth) {
       classes.push('cds--css-grid--full-width');
     }
+
     if (this.args.align === 'start') {
       classes.push('cds--css-grid--start');
     }
+
     if (this.args.align === 'end') {
       classes.push('cds--css-grid--end');
     }
+
     if (this.args.withRowGap) {
       classes.push('cds--css-grid--with-row-gap');
     }
+
     return classes.join(' ');
   }
 

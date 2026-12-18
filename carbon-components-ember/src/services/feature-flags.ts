@@ -37,7 +37,9 @@ export type FeatureFlagName = (typeof FEATURE_FLAGS)[number];
 // The global scope's flags as they are when the service is created.
 function fromGlobalScope() {
   const scope = createScope();
+
   scope.mergeWithScope(FeatureFlags);
+
   return scope;
 }
 
@@ -57,6 +59,7 @@ export default class FeatureFlagsService extends Service {
   /** Whether a flag is on, as Carbon React's `useFeatureFlag()` says. */
   enabled(name: FeatureFlagName): boolean {
     void this.#changes.value;
+
     return this.#scope.enabled(name);
   }
 

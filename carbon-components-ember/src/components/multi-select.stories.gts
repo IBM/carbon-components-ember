@@ -155,6 +155,7 @@ Default.test(
   'checks items, and keeps the menu open',
   async ({ canvas, userEvent, args }) => {
     const field = canvas.getByRole('combobox', { name: /^Label/ });
+
     await userEvent.click(field);
     await expect(field).toHaveAttribute('aria-expanded', 'true');
 
@@ -172,6 +173,7 @@ Default.test(
   'can be used with the keyboard',
   async ({ canvas, userEvent, args }) => {
     const field = canvas.getByRole('combobox', { name: /^Label/ });
+
     field.focus();
     await userEvent.keyboard('{ArrowDown}{ArrowDown}{Enter}{Escape}');
     await expect(args.onChange).toHaveBeenLastCalledWith({
@@ -209,13 +211,16 @@ export const Controlled = meta.story({
     const selected = tracked<Item[]>(
       args.items.filter((item) => item.id === 'downshift-1-item-0'),
     );
+
     const onChange = (data: MultiSelectChange<Item>) => {
       selected.value = data.selectedItems;
       args.onChange?.(data);
     };
+
     const selectAll = () => {
       selected.value = args.items.filter((item) => !item.disabled);
     };
+
     const clear = () => {
       selected.value = [];
     };
@@ -267,6 +272,7 @@ export const SelectAll = meta.story({
   },
   render: (args: StoryArgs) => {
     const label = tracked('Choose options');
+
     const onChange = (data: MultiSelectChange<Item>) => {
       label.value = labelFor(data);
       args.onChange?.(data);
@@ -312,11 +318,14 @@ export const SelectAllWithDynamicItems = meta.story({
   render: (args: StoryArgs) => {
     const label = tracked('Choose options');
     const list = tracked(args.items);
+
     const onChange = (data: MultiSelectChange<Item>) => {
       label.value = labelFor(data);
       args.onChange?.(data);
     };
+
     let added = 0;
+
     const addItems = () => {
       added += 2;
       list.value = [
@@ -391,6 +400,7 @@ ExperimentalAutoAlign.test(
       '.cds--list-box__menu',
     )!;
     const field = canvasElement.querySelector('.cds--multi-select')!;
+
     await waitFor(() => expect(menu.style.position).toBe('fixed'));
     await expect(menu.style.width).toBe(`${field.clientWidth}px`);
   },
@@ -456,6 +466,7 @@ Filterable.test(
   'filters the items, and checks the one chosen',
   async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole('combobox', { name: /^Label/ });
+
     await userEvent.type(input, 'option 4');
     await expect(canvas.getAllByRole('option')).toHaveLength(1);
     await userEvent.keyboard('{ArrowDown}{Enter}');
@@ -486,6 +497,7 @@ FilterableWithSelectAll.test(
   'checks only the items listed',
   async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole('combobox', { name: /^Label/ });
+
     await userEvent.type(input, 'own');
     await userEvent.click(canvas.getByRole('option', { name: 'All roles' }));
     await expect(args.onChange).toHaveBeenLastCalledWith({
@@ -512,8 +524,10 @@ export const FilterableWithCustomSearch = meta.story({
   render: (args: StoryArgs) => {
     const results = tracked(args.items);
     const keepItems = (list: readonly Item[]) => [...list];
+
     const search = ({ inputValue }: { inputValue: string }) => {
       const query = inputValue.trim().toLocaleLowerCase();
+
       results.value = query
         ? args.items.filter((item) =>
             item.searchTerms?.some((term) => term.includes(query)),

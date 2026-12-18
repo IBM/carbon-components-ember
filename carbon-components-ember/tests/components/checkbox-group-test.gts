@@ -60,6 +60,7 @@ module('Integration | Component | CheckboxGroup', (hooks) => {
     );
 
     const helper = document.querySelector('.cds--form__helper-text')!;
+
     assert.strictEqual(helper.textContent, 'Help');
     assert.dom('fieldset').hasAttribute('aria-describedby', helper.id);
   });
@@ -273,6 +274,7 @@ module('Integration | Component | CheckboxGroup', (hooks) => {
         .doesNotHaveClass('cds--checkbox-group--warning')
         .doesNotHaveAttribute('data-invalid');
     }
+
     assert.dom('.cds--form-requirement').doesNotExist();
     assert.dom('.cds--checkbox-wrapper--invalid').doesNotExist();
     assert.dom('.cds--checkbox-wrapper--warning').doesNotExist();

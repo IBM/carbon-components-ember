@@ -29,6 +29,7 @@ const meta = preview.meta({
   },
   render: (args: ChatHistoryHeaderSignature['Args']) => {
     const state = trackedObject({ closed: false });
+
     const handleClose = () => {
       state.closed = true;
       args.onClose?.();

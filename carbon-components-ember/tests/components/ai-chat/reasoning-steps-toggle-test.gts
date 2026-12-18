@@ -28,6 +28,7 @@ module('Integration | Component | ai-chat/ReasoningStepsToggle', (hooks) => {
   test('@onToggle makes it controlled: it follows @open and reports clicks instead of managing its own state', async function (assert) {
     const open = tracked(false);
     let reportedOpen: boolean | undefined;
+
     const onToggle = (value: boolean) => {
       reportedOpen = value;
     };

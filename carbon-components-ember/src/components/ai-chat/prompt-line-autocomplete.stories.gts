@@ -147,9 +147,11 @@ class Host {
 
   send = () => {
     const text = this.content.trim();
+
     if (!text) {
       return;
     }
+
     this.messages = [...this.messages, text];
     this.content = '';
   };
@@ -177,14 +179,18 @@ async function focusRichEditor(canvasElement: HTMLElement, user: UserEvent) {
       const element = canvasElement.querySelector<HTMLElement>(
         '[role="textbox"][contenteditable="true"]',
       );
+
       if (!element) {
         throw new Error('The rich (Tiptap) editor has not mounted yet');
       }
+
       return element;
     },
     { timeout: 10_000 },
   );
+
   await user.click(editor);
+
   return editor;
 }
 
@@ -341,6 +347,7 @@ WithCategories.test(
 
     const domainA = await canvas.findByRole('group', { name: 'Domain A' });
     const domainB = canvas.getByRole('group', { name: 'Domain B' });
+
     await expect(canvas.queryByRole('group', { name: 'Domain C' })).toBe(null);
     await expect(within(domainA).getAllByRole('option')).toHaveLength(1);
 
@@ -364,6 +371,7 @@ WithDisabledItems.test(
     await waitFor(() => expect(canvas.getAllByRole('option')).toHaveLength(5));
 
     const disabled = canvas.getByRole('option', { name: /sun rising/ });
+
     await expect(disabled).toHaveAttribute('aria-disabled', 'true');
     // Disabled items can't be clicked at all.
     await expect(getComputedStyle(disabled).pointerEvents).toBe('none');
@@ -469,6 +477,7 @@ InShell.test(
   'a command picked from the list becomes a chip; Enter then sends',
   async ({ canvas, canvasElement, userEvent, args }) => {
     const editor = await focusRichEditor(canvasElement, userEvent);
+
     // Starters show while the field is empty and focused.
     await canvas.findByRole('option', { name: /Draft a reply/ });
 
@@ -563,6 +572,7 @@ GroupsAndAvatars.test(
     await userEvent.keyboard('@');
 
     const people = await canvas.findByRole('group', { name: 'People' });
+
     await expect(within(people).getAllByRole('option')).toHaveLength(2);
     await expect(
       within(canvas.getByRole('group', { name: 'Tools' }))

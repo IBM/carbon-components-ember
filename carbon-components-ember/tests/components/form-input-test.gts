@@ -8,6 +8,7 @@ module('Integration | Component | FormInput', (hooks) => {
 
   test('its root has only Carbon classes, and a caller adds their own', async function (assert) {
     const noop = () => {};
+
     await render(
       <template>
         <FormInput @label="Name" @onChange={{noop}} class="mine" />

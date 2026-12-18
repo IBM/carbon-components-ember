@@ -96,6 +96,7 @@ Default.test(
   'renders a labelled field with its helper text',
   async ({ canvas, userEvent, args }) => {
     const input = canvas.getByLabelText('Date Picker label');
+
     await expect(input).toHaveAttribute('placeholder', 'mm/dd/yyyy');
     await expect(input).toHaveAccessibleDescription('Optional helper text');
 

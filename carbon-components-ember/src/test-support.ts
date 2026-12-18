@@ -51,9 +51,11 @@ export async function selectItem(
   if (!combobox) {
     throw new Error(`selectItem: no Carbon list box at ${name}`);
   }
+
   if (combobox.getAttribute('aria-expanded') !== 'true') {
     await click(combobox);
   }
+
   if (combobox.getAttribute('aria-expanded') !== 'true') {
     throw new Error(`selectItem: ${name}'s menu didn't open`);
   }
@@ -72,8 +74,10 @@ export async function selectItem(
       `selectItem: no "${text}" in ${name}'s items (${names.join(', ')})`,
     );
   }
+
   if (item.hasAttribute('disabled')) {
     throw new Error(`selectItem: "${text}" is disabled in ${name}`);
   }
+
   await click(item);
 }

@@ -21,6 +21,7 @@ type StoryArgs = DialogSignature['Args'];
 // toggle it.
 function dialogState(args: StoryArgs, open = args.open) {
   const state = trackedObject({ open: !!open });
+
   return {
     state,
     toggle: () => {
@@ -28,6 +29,7 @@ function dialogState(args: StoryArgs, open = args.open) {
     },
     close: (event?: Event) => {
       state.open = false;
+
       if (event) {
         args.onRequestClose?.(event);
       }
@@ -80,6 +82,7 @@ export const Modal = meta.story({
   args: { modal: true, open: true },
   render: (args: StoryArgs) => {
     const { state, toggle, close, sync } = dialogState(args);
+
     return <template>
       <Button {{on "click" toggle}}>Toggle open</Button>
       <Dialog
@@ -122,6 +125,7 @@ Modal.test(
     const dialog = await canvas.findByRole<HTMLDialogElement>('dialog', {
       name: 'Modal Dialog Example',
     });
+
     await expect(dialog).toHaveAttribute('open');
     await expect(dialog).toHaveClass('cds--dialog--modal');
     await expect(dialog.matches(':modal')).toBe(true);
@@ -138,6 +142,7 @@ Modal.test(
   'a click on its backdrop asks to close, one inside it does not',
   async ({ canvas, userEvent, args }) => {
     const dialog = await canvas.findByRole('dialog');
+
     await userEvent.click(canvas.getByText('Modal Dialog Example'));
     await expect(args.onRequestClose).not.toHaveBeenCalled();
 
@@ -151,6 +156,7 @@ export const NonModal = meta.story({
   args: { modal: false, open: true },
   render: (args: StoryArgs) => {
     const { state, toggle, close, sync } = dialogState(args);
+
     return <template>
       <Button {{on "click" toggle}}>Toggle open</Button>
       <Dialog
@@ -185,6 +191,7 @@ NonModal.test(
     const dialog = await canvas.findByRole('dialog', {
       name: 'Non-Modal Dialog',
     });
+
     await expect(dialog).toHaveAttribute('open');
     await expect(dialog).not.toHaveClass('cds--dialog--modal');
     await expect(dialog.matches(':modal')).toBe(false);
@@ -195,6 +202,7 @@ export const WithScrollingContent = meta.story({
   args: { modal: true, open: true },
   render: (args: StoryArgs) => {
     const { state, toggle, close, sync } = dialogState(args);
+
     return <template>
       <Button {{on "click" toggle}}>Toggle open</Button>
       <Dialog
@@ -234,6 +242,7 @@ WithScrollingContent.test(
     const region = await canvas.findByRole('region', {
       name: 'Configure dialog settings',
     });
+
     await expect(region).toHaveClass('cds--dialog-scroll-content');
     await expect(region).toHaveAttribute('tabindex', '0');
   },
@@ -243,6 +252,7 @@ export const PassiveDialog = meta.story({
   args: { open: true },
   render: (args: StoryArgs) => {
     const { state, toggle, close, sync } = dialogState(args);
+
     return <template>
       <Button {{on "click" toggle}}>Toggle open</Button>
       <Dialog
@@ -266,6 +276,7 @@ PassiveDialog.test('has no footer', async ({ canvas }) => {
   const dialog = await canvas.findByRole('dialog', {
     name: 'Information Message',
   });
+
   await expect(dialog.querySelector('.cds--dialog-footer')).toBeNull();
 });
 
@@ -273,6 +284,7 @@ export const DangerDialog = meta.story({
   args: { modal: true },
   render: (args: StoryArgs) => {
     const { state, toggle, close, sync } = dialogState(args, false);
+
     return <template>
       <Button {{on "click" toggle}}>Toggle open</Button>
       <Dialog
@@ -305,6 +317,7 @@ DangerDialog.test(
   async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Toggle open' }));
     const cancel = await canvas.findByRole('button', { name: 'Cancel' });
+
     await waitFor(() => expect(cancel).toHaveFocus());
     await expect(canvas.getByRole('button', { name: 'Delete' })).toHaveClass(
       'cds--btn--danger',

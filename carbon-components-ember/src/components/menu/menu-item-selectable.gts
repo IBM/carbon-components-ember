@@ -55,6 +55,7 @@ export default class MenuItemSelectable extends Component<MenuItemSelectableSign
 
   handleClick = () => {
     const next = !this.checked;
+
     this.uncontrolledChecked = next;
     this.args.onChange?.(next);
   };

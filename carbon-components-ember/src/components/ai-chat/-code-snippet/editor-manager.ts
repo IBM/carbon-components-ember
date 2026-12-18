@@ -118,6 +118,7 @@ export function applyLanguageSupport(
   }
 
   const extensions = support ? [support] : emptyLanguageExtensions;
+
   view.dispatch({
     effects: languageCompartment.reconfigure(extensions),
   });

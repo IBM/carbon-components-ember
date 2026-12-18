@@ -20,6 +20,7 @@ module('Unit | Service | notifications', (hooks) => {
 
     const saved = service.success({ title: 'Saved' });
     const failed = service.error({ title: 'Failed' });
+
     assert.deepEqual(
       service.toasts.map((toast) => toast.title),
       ['Failed', 'Saved'],
@@ -57,6 +58,7 @@ module('Integration | Component | ToastNotificationList', (hooks) => {
 
   test("renders the service's toasts and removes closed ones", async function (assert) {
     const service = this.owner.lookup('service:carbon.notifications');
+
     await render(<template><ToastNotificationList /></template>);
     assert.dom('.cds--ember-toast-notification-list').exists();
 
@@ -68,6 +70,7 @@ module('Integration | Component | ToastNotificationList', (hooks) => {
     await waitUntil(() => findAll('.cds--toast-notification').length === 2);
 
     const [quota, upload] = findAll('.cds--toast-notification');
+
     assert.dom(quota).hasAttribute('role', 'alert');
     assert.dom('.cds--toast-notification__title', quota).hasText('Quota');
     assert.dom(upload).hasAttribute('role', 'status');
@@ -89,6 +92,7 @@ module('Integration | Component | ToastNotificationList', (hooks) => {
     const Content = <template>
       <strong>3 files</strong> saved
     </template>;
+
     await render(<template><ToastNotificationList /></template>);
 
     service.success({
@@ -120,6 +124,7 @@ module('Integration | Component | ToastNotificationList', (hooks) => {
     const Content = <template>
       <a href="/trash">Open the trash</a>
     </template>;
+
     await render(<template><ToastNotificationList /></template>);
 
     service.info({
@@ -136,6 +141,7 @@ module('Integration | Component | ToastNotificationList', (hooks) => {
 
   test('keeps a toast whose onClose returns false', async function (assert) {
     const service = this.owner.lookup('service:carbon.notifications');
+
     await render(<template><ToastNotificationList /></template>);
     service.error({ title: 'Failed', onClose: () => false });
     await waitUntil(() => find('.cds--toast-notification'));
@@ -147,6 +153,7 @@ module('Integration | Component | ToastNotificationList', (hooks) => {
 
   test('removes a toast once it times out', async function (assert) {
     const service = this.owner.lookup('service:carbon.notifications');
+
     await render(<template><ToastNotificationList /></template>);
     service.success({ title: 'Saved', timeout: 20 });
 
@@ -157,6 +164,7 @@ module('Integration | Component | ToastNotificationList', (hooks) => {
   test('moves into an open Modal, so its toasts can be used over it', async function (assert) {
     const service = this.owner.lookup('service:carbon.notifications');
     const open = tracked(false);
+
     await render(
       <template>
         <ToastNotificationList class="app-toasts" />
@@ -164,6 +172,7 @@ module('Integration | Component | ToastNotificationList', (hooks) => {
       </template>,
     );
     const home = find('.cds--ember-toast-notification-list__home');
+
     service.error({ title: 'Failed' });
     await waitUntil(() => find('.cds--toast-notification'));
     const toast = find('.cds--toast-notification');
@@ -171,6 +180,7 @@ module('Integration | Component | ToastNotificationList', (hooks) => {
     open.value = true;
     await settled();
     const dialog = find('dialog');
+
     assert.strictEqual(
       find('.app-toasts')?.parentElement,
       dialog,
@@ -183,6 +193,7 @@ module('Integration | Component | ToastNotificationList', (hooks) => {
     );
     // Nothing outside an open modal dialog can take focus.
     const close = toast!.querySelector('button')!;
+
     close.focus();
     assert.dom(close).isFocused();
 
@@ -198,6 +209,7 @@ module('Integration | Component | ToastNotificationList', (hooks) => {
   test('goes back when an open Modal goes away', async function (assert) {
     const service = this.owner.lookup('service:carbon.notifications');
     const shown = tracked(true);
+
     await render(
       <template>
         <ToastNotificationList class="app-toasts" />
@@ -220,12 +232,14 @@ module('Integration | Component | ToastNotificationList', (hooks) => {
 
   test('a toast with an action is an ActionableNotification', async function (assert) {
     const service = this.owner.lookup('service:carbon.notifications');
+
     await render(<template><ToastNotificationList /></template>);
     const toast = service.info({
       title: 'Project deleted',
       actionButtonLabel: 'Undo',
       onActionButtonClick: () => service.remove(toast),
     });
+
     await waitUntil(() => find('.cds--actionable-notification'));
 
     assert

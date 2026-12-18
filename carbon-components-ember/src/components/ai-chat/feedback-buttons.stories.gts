@@ -84,17 +84,21 @@ class FeedbackDemoState {
 
   initialValuesFor(isPositive: boolean): FeedbackDetails | null {
     const last = this.lastSubmission;
+
     if (last && last.isPositive === isPositive) {
       return { text: last.text, selectedCategories: last.selectedCategories };
     }
+
     return null;
   }
 
   toggle = (isPositive: boolean) => {
     this.onClick?.(isPositive);
+
     if (this.submitted) {
       return;
     }
+
     const currentlySelected = isPositive
       ? this.positiveSelected
       : this.negativeSelected;
@@ -127,6 +131,7 @@ class FeedbackDemoState {
     if (this.submitted) {
       return;
     }
+
     if (isPositive) {
       this.positiveSelected = false;
       this.positiveOpen = false;

@@ -65,6 +65,7 @@ Default.test(
   'a press shows the definition',
   async ({ canvas, canvasElement, userEvent }) => {
     const term = canvas.getByRole('button', { name: 'URL' });
+
     await expect(term).toHaveAttribute('aria-expanded', 'false');
 
     await userEvent.click(term);

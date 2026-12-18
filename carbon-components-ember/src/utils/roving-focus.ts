@@ -52,14 +52,17 @@ export function nextIndex(
   if (count === 0) {
     return undefined;
   }
+
   if (key === 'Home') {
     return 0;
   }
+
   if (key === 'End') {
     return count - 1;
   }
 
   let step: number;
+
   if (orientation === 'vertical') {
     if (key === 'ArrowDown') {
       step = 1;
@@ -81,10 +84,13 @@ export function nextIndex(
   if (current < 0) {
     return step > 0 ? 0 : count - 1;
   }
+
   const next = current + step;
+
   if (loop) {
     return (next + count) % count;
   }
+
   return Math.min(Math.max(next, 0), count - 1);
 }
 
@@ -105,12 +111,15 @@ export function typeaheadIndex(
     query.length > 1 && [...query].every((char) => char === query[0]);
   const search = repeated ? query.slice(0, 1) : query;
   const startAfter = repeated ? current : anchor;
+
   for (let offset = 1; offset <= texts.length; offset++) {
     const index = (startAfter + offset + texts.length) % texts.length;
+
     if (texts[index]?.toLowerCase().startsWith(search)) {
       return index;
     }
   }
+
   return -1;
 }
 
@@ -170,6 +179,7 @@ export class RovingFocus {
     if (!this.items.includes(element)) {
       return;
     }
+
     this.#setTabStop(element);
     element.focus({ preventScroll: this.#options.scrollIntoView });
   }
@@ -179,41 +189,52 @@ export class RovingFocus {
       if (event.defaultPrevented || event.altKey || event.metaKey) {
         return;
       }
+
       const items = this.items;
       const target = event.target as HTMLElement;
       const current = items.indexOf(target);
+
       // From the container itself (a menu with tabindex="-1"), the first
       // arrow press goes to the first or last item.
       if (current < 0 && target !== element) {
         return;
       }
+
       const index = nextIndex(event.key, current, items.length, {
         orientation: this.#options.orientation,
         loop: this.#options.loop,
         rtl: getComputedStyle(element).direction === 'rtl',
       });
       const next = index === undefined ? undefined : items[index];
+
       if (!next) {
         return;
       }
+
       event.preventDefault();
       this.focus(next);
       this.#options.onNavigate?.(next);
     };
+
     const handleFocusin = (event: FocusEvent) => {
       const target = event.target as HTMLElement;
+
       if (!this.items.includes(target)) {
         return;
       }
+
       if (this.#followsFocus) {
         this.#setTabStop(target);
       }
+
       if (this.#options.scrollIntoView && target.matches(':focus-visible')) {
         target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
       }
     };
+
     element.addEventListener('keydown', handleKeydown);
     element.addEventListener('focusin', handleFocusin);
+
     return () => {
       element.removeEventListener('keydown', handleKeydown);
       element.removeEventListener('focusin', handleFocusin);
@@ -227,15 +248,19 @@ export class RovingFocus {
       { disabled = false, hidden = false }: Partial<ItemState>,
     ) => {
       this.#items.set(element, { disabled, hidden });
+
       if (!this.#followsFocus) {
         return () => this.#items.delete(element);
       }
+
       if (disabled) {
         element.removeAttribute('tabindex');
       } else if (element !== this.#tabStop) {
         element.tabIndex = -1;
       }
+
       this.#scheduleSync();
+
       return () => {
         this.#items.delete(element);
         this.#scheduleSync();
@@ -247,6 +272,7 @@ export class RovingFocus {
     if (!this.#followsFocus || this.#tabStop === element) {
       return;
     }
+
     this.#demote(this.#tabStop);
     this.#tabStop = element;
     element.tabIndex = 0;
@@ -255,6 +281,7 @@ export class RovingFocus {
   // A disabled item has no tabindex at all.
   #demote(element: HTMLElement | undefined) {
     const state = element && this.#items.get(element);
+
     if (element && state && !state.disabled) {
       element.tabIndex = -1;
     }
@@ -265,6 +292,7 @@ export class RovingFocus {
     if (this.#syncScheduled) {
       return;
     }
+
     this.#syncScheduled = true;
     queueMicrotask(() => {
       this.#syncScheduled = false;
@@ -273,6 +301,7 @@ export class RovingFocus {
         this.#tabStop && items.includes(this.#tabStop)
           ? this.#tabStop
           : items[0];
+
       if (tabStop) {
         this.#setTabStop(tabStop);
       } else {

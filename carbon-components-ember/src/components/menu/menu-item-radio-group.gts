@@ -70,6 +70,7 @@ export default class MenuItemRadioGroup<Item = string> extends Component<
 
   get entries() {
     const toString = this.args.itemToString ?? ((item: Item) => String(item));
+
     return (this.args.items ?? []).map((item) => ({
       item,
       label: toString(item),

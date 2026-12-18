@@ -50,6 +50,7 @@ export function buildContainerStyles({
     // Fill-container mode: use 100% height with scrollbar
     properties['--cds-snippet-max-height'] = '100%';
     properties['--cds-snippet-min-height'] = 'auto';
+
     return properties;
   }
 
@@ -67,6 +68,7 @@ export function buildContainerStyles({
       // Remove the default CodeMirror max height so expanded snippets can grow to fit content
       properties['--cds-snippet-max-height'] = 'none';
     }
+
     if (minExpanded > 0 && minExpanded !== Infinity) {
       properties['--cds-snippet-min-height'] = `${minExpanded * rowHeight}px`;
     }
@@ -76,6 +78,7 @@ export function buildContainerStyles({
     } else if (maxCollapsed > 0) {
       properties['--cds-snippet-max-height'] = `${maxCollapsed * rowHeight}px`;
     }
+
     if (minCollapsed > 0 && minCollapsed !== Infinity) {
       properties['--cds-snippet-min-height'] = `${minCollapsed * rowHeight}px`;
     }
@@ -109,6 +112,7 @@ export function evaluateShowMoreButton({
   // no max to expand past, so the show-more affordance has nothing to do.
   const isFillMode = maxCollapsed === 0 && maxExpanded === 0;
   const isGrowMode = maxCollapsed === Infinity || maxExpanded === Infinity;
+
   if (isFillMode || isGrowMode) {
     return { shouldShowButton: false, shouldCollapse: false };
   }

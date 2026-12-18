@@ -52,6 +52,7 @@ Default.test(
   'binds the mode to the yielded grid',
   async ({ canvasElement }) => {
     const grid = canvasElement.querySelector('.cds--css-grid');
+
     await expect(grid).not.toBeNull();
     await expect(
       grid!.querySelectorAll(':scope > .cds--css-grid-column'),

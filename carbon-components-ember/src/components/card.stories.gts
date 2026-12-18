@@ -364,6 +364,7 @@ export const Disabled = meta.story({
   parameters: noControls,
   render: () => {
     const state = trackedObject({ disabled: true });
+
     const toggle = () => {
       state.disabled = !state.disabled;
     };

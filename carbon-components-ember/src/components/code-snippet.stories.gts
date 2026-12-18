@@ -123,12 +123,14 @@ Inline.test(
   'copies the code and shows feedback',
   async ({ canvas, userEvent }) => {
     const button = canvas.getByRole('button', { name: 'Copy to clipboard' });
+
     await expect(button).toHaveTextContent('node -v');
     // Story events are synthetic, which the real Clipboard API refuses.
     const writeText = spyOn(
       navigator.clipboard,
       'writeText',
     ).mockResolvedValue();
+
     await userEvent.click(button);
     await waitFor(() => expect(button).toHaveAccessibleName('Copied!'));
     await expect(writeText).toHaveBeenCalledWith('node -v');
@@ -145,6 +147,7 @@ export const Multiline = meta.story({
 Multiline.test('expands with Show more', async ({ canvas, userEvent }) => {
   const toggle = await canvas.findByRole('button', { name: 'Show more' });
   const snippet = toggle.closest('.cds--snippet')!;
+
   await expect(snippet).not.toHaveClass('cds--snippet--expand');
   await userEvent.click(toggle);
   await expect(snippet).toHaveClass('cds--snippet--expand');
@@ -162,6 +165,7 @@ Singleline.test(
   'the scrolling code is a focusable read-only textbox',
   async ({ canvas }) => {
     const textbox = canvas.getByRole('textbox', { name: 'Copy to clipboard' });
+
     await expect(textbox).toHaveAttribute('tabindex', '0');
     await expect(textbox).toHaveAttribute('aria-readonly', 'true');
   },
@@ -171,6 +175,7 @@ Singleline.test('copies the snippet', async ({ canvas, userEvent, args }) => {
   const button = canvas.getByRole('button', { name: 'Copy to clipboard' });
   // Story events are synthetic, which the real Clipboard API refuses.
   const writeText = spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
+
   await userEvent.click(button);
   await waitFor(() => expect(button).toHaveAccessibleName('Copied!'));
   await expect(writeText).toHaveBeenCalledWith(singlelineCode);

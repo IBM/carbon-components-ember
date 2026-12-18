@@ -84,6 +84,7 @@ Default.test(
   'reports typed text through the input event',
   async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole('textbox', { name: 'Label' });
+
     await userEvent.type(input, 'Hello');
     await expect(input).toHaveValue('Hello');
     await expect(args.onInput).toHaveBeenLastCalledWith(
@@ -140,6 +141,7 @@ export const Controlled = meta.story({
   },
   render: (args: Args) => {
     const state = trackedObject({ value: args.value });
+
     const onInput = (event: Event) => {
       state.value = (event.target as HTMLInputElement).value;
       args.onInput(event);
@@ -232,6 +234,7 @@ export const Password = meta.story({
 
 Password.test('reveals the password', async ({ canvas, userEvent, args }) => {
   const toggle = canvas.getByRole('button', { name: 'Show password' });
+
   await userEvent.click(toggle);
   await expect(args.onTogglePasswordVisibility).toHaveBeenCalledOnce();
   await expect(

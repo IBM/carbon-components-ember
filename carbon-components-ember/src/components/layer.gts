@@ -82,9 +82,11 @@ export default class Layer extends Component<LayerSignature> {
 
   get classes() {
     const classes = [`cds--layer-${LEVEL_CLASSES[this.level]}`];
+
     if (this.args.withBackground) {
       classes.push('cds--layer__with-background');
     }
+
     return classes.join(' ');
   }
 

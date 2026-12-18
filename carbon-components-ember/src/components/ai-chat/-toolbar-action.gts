@@ -39,12 +39,14 @@ export default class ToolbarActionButton extends Component<ToolbarActionButtonSi
 
   get icon() {
     const { icon, feedback } = this.args.action;
+
     return icon ?? (feedback === undefined ? undefined : Copy);
   }
 
   // As upstream, an action with feedback is a copy button: it ignores href.
   get isLink() {
     const { href, route, externalRoute, feedback } = this.args.action;
+
     return feedback === undefined && Boolean(href || route || externalRoute);
   }
 
@@ -54,6 +56,7 @@ export default class ToolbarActionButton extends Component<ToolbarActionButtonSi
 
   get label() {
     const { text, feedback } = this.args.action;
+
     return this.showingFeedback && feedback !== undefined ? feedback : text;
   }
 
@@ -64,6 +67,7 @@ export default class ToolbarActionButton extends Component<ToolbarActionButtonSi
 
   handleClick = () => {
     this.args.action.onClick?.();
+
     if (this.args.action.feedback !== undefined) {
       this.showingFeedback = true;
       void this.hideFeedback.perform();
@@ -75,8 +79,10 @@ export default class ToolbarActionButton extends Component<ToolbarActionButtonSi
     if (this.args.action.disabled) {
       event.preventDefault();
       event.stopPropagation();
+
       return;
     }
+
     this.args.action.onClick?.();
   };
 

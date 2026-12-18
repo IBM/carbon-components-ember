@@ -77,6 +77,7 @@ Default.test(
   'takes focus, keeps it inside and closes on Escape',
   async ({ canvas, userEvent, args }) => {
     const action = canvas.getByRole('button', { name: 'Action' });
+
     await waitFor(() => expect(action).toHaveFocus());
     await userEvent.click(action);
     await expect(args.onActionButtonClick).toHaveBeenCalledOnce();

@@ -139,20 +139,24 @@ export default class TextArea extends Component<TextAreaSignature> {
     if (this.isInvalid) {
       return undefined;
     }
+
     if (this.isWarn && !this.args.isFluid) {
       return this.field.warnId;
     }
+
     const ids = [
       this.args.helperText && !this.args.isFluid
         ? this.field.helperId
         : undefined,
       this.counterDescriptionId,
     ].filter(Boolean);
+
     return ids.length > 0 ? ids.join(' ') : undefined;
   }
 
   get wordCount() {
     const trimmed = this.value.trim();
+
     return trimmed === '' ? 0 : trimmed.split(/\s+/).length;
   }
 
@@ -179,6 +183,7 @@ export default class TextArea extends Component<TextAreaSignature> {
 
   get counterDescription() {
     const maxCount = this.args.maxCount ?? 0;
+
     return this.t(
       this.args.counterMode === 'word'
         ? 'carbon.text-area.counter.words.limit'

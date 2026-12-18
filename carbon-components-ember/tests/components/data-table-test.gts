@@ -200,6 +200,7 @@ module('Integration | Component | DataTable', (hooks) => {
     );
 
     const port = 'th:has([data-test-header="port"])';
+
     assert.dom('table').hasClass('cds--data-table--sort');
 
     await click('[data-test-header="port"]');
@@ -292,6 +293,7 @@ module('Integration | Component | DataTable', (hooks) => {
     );
 
     assert.dom('th .cds--checkbox-label').hasText('Select all rows');
+
     for (const label of findAll('table label') as HTMLLabelElement[]) {
       assert.strictEqual(
         document.getElementById(label.htmlFor)?.parentElement,
@@ -299,6 +301,7 @@ module('Integration | Component | DataTable', (hooks) => {
         'each label points at its own input',
       );
     }
+
     assert
       .dom('.cds--batch-actions')
       .doesNotHaveClass('cds--batch-actions--active');
@@ -610,6 +613,7 @@ module('Integration | Component | DataTable', (hooks) => {
 
     const checkbox = find('[data-test-row="a"] input')!;
     const row = find('[data-test-row="a"]')!;
+
     await click(checkbox);
     assert.true((checkbox as HTMLInputElement).checked);
     assert.strictEqual(
@@ -621,6 +625,7 @@ module('Integration | Component | DataTable', (hooks) => {
     assert.strictEqual(document.activeElement, checkbox, 'still focused');
 
     const expand = find('[data-test-row="a"] .cds--table-expand__button')!;
+
     await click(expand);
     assert.dom('[data-test-row="a"]').hasClass('cds--expandable-row');
     assert.strictEqual(
@@ -1097,7 +1102,9 @@ module('Integration | Component | DataTable', (hooks) => {
 
   test('batchActionProps is what getBatchActionProps gives, and totalCount can be overridden', async function (assert) {
     const select = (count: number) => `Select all (${count})`;
+
     const selectAll = () => {};
+
     const translate = (
       id: string,
       { totalCount }: { totalCount?: number } = {},

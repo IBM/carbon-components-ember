@@ -42,6 +42,7 @@ module('Integration | Component | ai-chat/ReasoningSteps', (hooks) => {
     );
     const panel = () =>
       open!.querySelector<HTMLElement>('.cds-aichat-reasoning-step__panel')!;
+
     assert.true(closed!.inert, 'a closed container is inert');
     assert.false(open!.inert, 'an open container is not');
     assert.true(panel().inert, "a closed step's panel is inert");

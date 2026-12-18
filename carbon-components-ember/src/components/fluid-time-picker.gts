@@ -57,6 +57,7 @@ export default class FluidTimePicker extends Component<FluidTimePickerSignature>
 
   get classes() {
     const { disabled, invalid, warn, className } = this.args;
+
     return [
       className,
       'cds--time-picker--fluid',
@@ -78,9 +79,11 @@ export default class FluidTimePicker extends Component<FluidTimePickerSignature>
     if (this.args.invalid) {
       return this.args.invalidText;
     }
+
     if (this.args.warn) {
       return this.args.warnText;
     }
+
     return undefined;
   }
 

@@ -75,11 +75,13 @@ export default class ChatHistoryPanelMenu extends Component<ChatHistoryPanelMenu
     if (this.args.onToggle) {
       return this.args.expanded ?? true;
     }
+
     return this.internalExpanded;
   }
 
   toggle = () => {
     const next = !this.expanded;
+
     this.internalExpanded = next;
     this.args.onToggle?.(next);
   };

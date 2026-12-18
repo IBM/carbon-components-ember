@@ -47,10 +47,12 @@ const meta = preview.meta({
     const all = () => state.selected.length === ROWS.length;
     const some = () => state.selected.length > 0 && !all();
     const isSelected = (id: string) => state.selected.includes(id);
+
     const toggleAll = (event: MouseEvent) => {
       state.selected = all() ? [] : ROWS.map((row) => row.id);
       args.onSelect(event);
     };
+
     const toggle = (id: string) => () => {
       state.selected = isSelected(id)
         ? state.selected.filter((selected) => selected !== id)
@@ -108,6 +110,7 @@ Default.test(
 
     await userEvent.click(all);
     await expect(all).toBeChecked();
+
     for (const row of canvas.getAllByRole('checkbox')) {
       await expect(row).toBeChecked();
     }

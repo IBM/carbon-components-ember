@@ -78,10 +78,12 @@ const stopIfPrevented = (event: MouseEvent) => {
 // relative to the engine.
 function rootRouter(owner: object): RouterService {
   let root = owner as EngineInstance;
+
   for (let parent = getEngineParent(root); parent;) {
     root = parent;
     parent = getEngineParent(root);
   }
+
   return root.lookup('service:router');
 }
 
@@ -91,14 +93,17 @@ function rootRouter(owner: object): RouterService {
 function fullRouteName(owner: object, { route, externalRoute }: RouteArgs) {
   const engine = owner as EngineOwner;
   const { mountPoint, _getExternalRoute } = engine;
+
   if (externalRoute) {
     return mountPoint && _getExternalRoute
       ? _getExternalRoute.call(engine, externalRoute)
       : externalRoute;
   }
+
   if (!route || !mountPoint) {
     return route;
   }
+
   return route === 'application' ? mountPoint : `${mountPoint}.${route}`;
 }
 
@@ -120,11 +125,14 @@ export function isCurrentRoute(
   args: RouteArgs & { exact?: boolean },
 ): boolean {
   const name = fullRouteName(owner, args);
+
   if (!name || isLoading(args)) {
     return false;
   }
+
   const router = rootRouter(owner);
   const { currentRouteName } = router;
+
   if (
     args.exact &&
     currentRouteName !== name &&
@@ -132,6 +140,7 @@ export function isCurrentRoute(
   ) {
     return false;
   }
+
   return router.isActive(name, ...routeParams(args));
 }
 
@@ -163,9 +172,11 @@ export default class RouterLink extends Component<RouterLinkSignature> {
     if (this.isLoading) {
       return '#';
     }
+
     // Reading the URL recomputes the href on navigation, as LinkTo's does: a
     // dynamic segment without a model takes the current route's.
     void this.router.currentURL;
+
     return this.router.urlFor(this.routeName!, ...this.routeParams);
   }
 
@@ -177,9 +188,11 @@ export default class RouterLink extends Component<RouterLinkSignature> {
     if (this.args.isActive) {
       return true;
     }
+
     if (!(this.args.activeClass || this.args.ariaCurrent)) {
       return false;
     }
+
     return this.isCurrent;
   }
 
@@ -189,9 +202,11 @@ export default class RouterLink extends Component<RouterLinkSignature> {
     if (this.isLoading) {
       return 'loading';
     }
+
     if (!(this.args.isActive || this.isCurrent)) {
       return undefined;
     }
+
     return this.args.activeClass ?? 'active';
   }
 
@@ -201,20 +216,27 @@ export default class RouterLink extends Component<RouterLinkSignature> {
     if (event.defaultPrevented) {
       return;
     }
+
     if (this.isLoading) {
       event.preventDefault();
+
       return;
     }
+
     if (event.button !== 0) {
       return;
     }
+
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
       return;
     }
+
     const target = (event.currentTarget as HTMLAnchorElement).target;
+
     if (target && target !== '_self') {
       return;
     }
+
     event.preventDefault();
     void this.router.transitionTo(this.routeName!, ...this.routeParams);
   };

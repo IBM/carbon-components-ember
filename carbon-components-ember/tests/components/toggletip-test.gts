@@ -51,6 +51,7 @@ module('Integration | Component | Toggletip', (hooks) => {
     const id = document
       .querySelector('.cds--toggletip-button')
       ?.getAttribute('aria-controls');
+
     assert.ok(id);
     assert.dom(`#${id}`).exists();
     assert
@@ -182,6 +183,7 @@ module('Integration | Component | Toggletip', (hooks) => {
     );
 
     const content = find('.cds--popover-content') as HTMLElement;
+
     assert
       .dom('.cds--toggletip')
       .hasClass('cds--popover--auto-align')

@@ -71,6 +71,7 @@ export function panelState(
     step: number;
     launcher: HTMLElement | null;
   }>({ open, step: 0, launcher: null });
+
   return {
     state,
     toggle: () => {

@@ -29,10 +29,12 @@ const meta = preview.meta({
   },
   render: (args: ChatHistoryToolbarSignature['Args']) => {
     const state = trackedObject({ search: '', newChats: 0 });
+
     const handleSearch = (value: string) => {
       state.search = value;
       args.onSearch?.(value);
     };
+
     const handleNewChat = () => {
       state.newChats = state.newChats + 1;
       args.onNewChat?.();

@@ -59,15 +59,19 @@ export default class HeaderPanel extends Component<HeaderPanelSignature> {
     if (this.args.addFocusListeners === false) {
       return;
     }
+
     const panel = event.currentTarget as HTMLElement;
+
     if (
       panel.contains(event.relatedTarget as Node | null) ||
       this.#lastClicked?.classList.contains('cds--switcher__item-link')
     ) {
       return;
     }
+
     this.expandedState = false;
     this.#lastClicked = null;
+
     if (this.args.expanded) {
       this.args.onHeaderPanelFocus?.();
     }
@@ -77,7 +81,9 @@ export default class HeaderPanel extends Component<HeaderPanelSignature> {
     if (this.args.addFocusListeners === false || event.key !== 'Escape') {
       return;
     }
+
     this.close();
+
     if (this.args.href) {
       window.location.href = this.args.href;
     }
@@ -88,10 +94,13 @@ export default class HeaderPanel extends Component<HeaderPanelSignature> {
   closeOnOutsideClick = modifier((panel: HTMLElement) => {
     const listener = (event: MouseEvent) => {
       const { target } = event;
+
       if (!(target instanceof Element)) {
         return;
       }
+
       this.#lastClicked = target;
+
       if (
         this.hasSwitcher &&
         this.args.expanded &&
@@ -102,7 +111,9 @@ export default class HeaderPanel extends Component<HeaderPanelSignature> {
         this.close();
       }
     };
+
     window.addEventListener('click', listener);
+
     return () => window.removeEventListener('click', listener);
   });
 

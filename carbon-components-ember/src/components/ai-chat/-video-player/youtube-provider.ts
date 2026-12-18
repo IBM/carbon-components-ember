@@ -78,6 +78,7 @@ export class YouTubeProvider extends BaseProvider {
 
   private getVideoId(url: string): string | null {
     const match = url.match(MATCH_URL_YOUTUBE);
+
     return match ? (match[1] ?? null) : null;
   }
 
@@ -104,6 +105,7 @@ export class YouTubeProvider extends BaseProvider {
 
     return new Promise((resolve, reject) => {
       const originalCallback = window.onYouTubeIframeAPIReady;
+
       window.onYouTubeIframeAPIReady = () => {
         originalCallback?.();
         resolve();
@@ -117,6 +119,7 @@ export class YouTubeProvider extends BaseProvider {
 
   async load(url: string): Promise<void> {
     const videoId = this.getVideoId(url);
+
     if (!videoId) {
       throw new Error('Invalid YouTube URL');
     }
@@ -130,6 +133,7 @@ export class YouTubeProvider extends BaseProvider {
     }
 
     const { YT } = window;
+
     if (!YT) {
       throw new Error(this.config.errorMessage);
     }
@@ -153,9 +157,11 @@ export class YouTubeProvider extends BaseProvider {
             this.iframe = this.playerContainer?.querySelector(
               'iframe',
             ) as HTMLIFrameElement;
+
             if (this.iframe) {
               this.updateAriaAttributes(this.iframe, 'ready');
             }
+
             this.isReady = true;
             this.triggerReady();
           },
@@ -177,6 +183,7 @@ export class YouTubeProvider extends BaseProvider {
     this.iframe = this.playerContainer?.querySelector(
       'iframe',
     ) as HTMLIFrameElement;
+
     if (this.iframe) {
       this.updateAriaAttributes(this.iframe, 'loading');
     }
@@ -184,6 +191,7 @@ export class YouTubeProvider extends BaseProvider {
 
   private handleStateChange(event: { data: number }): void {
     const { YT } = window;
+
     if (!YT) {
       return;
     }
@@ -203,6 +211,7 @@ export class YouTubeProvider extends BaseProvider {
     if (this.iframe) {
       this.updateAriaAttributes(this.iframe, 'error');
     }
+
     this.triggerError(
       new Error(this.config.errorMessage || 'Failed to load video'),
     );
@@ -225,6 +234,7 @@ export class YouTubeProvider extends BaseProvider {
       this.player.destroy();
       this.player = null;
     }
+
     this.playerContainer = null;
     this.isReady = false;
     super.teardown();

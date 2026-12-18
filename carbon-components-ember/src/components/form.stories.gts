@@ -76,6 +76,7 @@ const ITEMS = [
 ];
 
 const ACCEPT = ['.pdf', '.png', '.jpg', '.fig', '.sketch'];
+
 const noop = () => {};
 
 const WORKSPACE = ITEMS[1];
@@ -835,12 +836,15 @@ const SkeletonFields: TOC<object> = <template>
 
 const renderForm = (args: StoryArgs) => {
   const state = trackedObject({ open: false });
+
   const open = () => {
     state.open = true;
   };
+
   const close = () => {
     state.open = false;
   };
+
   const submit = (event: SubmitEvent) => {
     event.preventDefault();
     args.onSubmit?.(event);
@@ -981,6 +985,7 @@ export const Default = meta.story();
 
 Default.test('renders a labelled form', async ({ canvas }) => {
   const form = canvas.getByRole('form', { name: 'new project setup' });
+
   await expect(form).toHaveClass('cds--form', 'some-class');
   await expect(
     canvas.getByRole('textbox', { name: 'Project name' }),
@@ -1057,6 +1062,7 @@ ShowInModal.test(
   'opens the form in a modal that Create project closes',
   async ({ canvas, canvasElement, userEvent }) => {
     const dialog = canvasElement.querySelector('dialog') as HTMLDialogElement;
+
     await expect(dialog.open).toBe(false);
     await userEvent.click(canvas.getByRole('button', { name: 'Open form' }));
     await expect(dialog.open).toBe(true);

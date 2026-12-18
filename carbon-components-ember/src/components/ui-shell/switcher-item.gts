@@ -56,6 +56,7 @@ export default class SwitcherItem extends Component<SwitcherItemSignature> {
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') {
       return;
     }
+
     event.preventDefault();
     this.args.switcher?.focusNext(this, event.key);
   };

@@ -59,6 +59,7 @@ class PrefersDarkSchemeThemes extends Component {
 
   get themes(): Record<'theme1' | 'theme2' | 'theme3' | 'theme4', CarbonTheme> {
     const dark = this.prefersDark;
+
     return {
       theme1: dark ? 'g100' : 'white',
       theme2: dark ? 'white' : 'g100',
@@ -173,6 +174,7 @@ UseTheme.test("reveals the app's theme and a zone's", async ({ canvas }) => {
     `useTheme reveals... { theme: '${theme}', isDark: '${isDarkTheme(theme)}'}`;
 
   const [app, zone] = canvas.getAllByText(/^useTheme reveals/);
+
   await expect(app).toHaveTextContent(reveals(appTheme));
   await expect(zone).toHaveTextContent(reveals('g100'));
 });
@@ -194,6 +196,7 @@ UsePrefersDarkScheme.test(
   "picks the themes from the system's colour scheme",
   async ({ canvas }) => {
     const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+
     await expect(
       canvas.getByText(
         `usePrefersDarkScheme() is '${dark}'. Theme set to '${dark ? 'g100' : 'white'}'.`,

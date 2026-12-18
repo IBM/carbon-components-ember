@@ -81,6 +81,7 @@ Default.test(
   async ({ canvas, canvasElement, userEvent }) => {
     const button = canvas.getByRole('button', { name: 'Show information' });
     const toggletip = canvasElement.querySelector('.cds--toggletip')!;
+
     await expect(button).toHaveAttribute('aria-expanded', 'false');
 
     await userEvent.click(button);
@@ -125,6 +126,7 @@ DefaultOpen.test(
   'starts open and can still be closed',
   async ({ canvas, userEvent }) => {
     const button = canvas.getByRole('button', { name: 'Show information' });
+
     await expect(button).toHaveAttribute('aria-expanded', 'true');
     await userEvent.click(button);
     await expect(button).toHaveAttribute('aria-expanded', 'false');
@@ -173,6 +175,7 @@ ExperimentalAutoAlign.test(
   async ({ canvasElement }) => {
     const toggletip = canvasElement.querySelector('.cds--toggletip')!;
     const content = toggletip.querySelector('.cds--popover-content')!;
+
     await expect(toggletip).toHaveClass('cds--popover--auto-align');
     await waitFor(() => expect(content.matches(':popover-open')).toBe(true));
   },

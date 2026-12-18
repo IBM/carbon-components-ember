@@ -97,6 +97,7 @@ export default class ModalFooter extends Component<ModalFooterSignature> {
   // one, as in Carbon React.
   get secondaryButtons() {
     const buttons = this.args.secondaryButtons;
+
     return Array.isArray(buttons) && buttons.length <= 2 ? buttons : undefined;
   }
 
@@ -110,6 +111,7 @@ export default class ModalFooter extends Component<ModalFooterSignature> {
 
   capturePrimary = modifier((button: HTMLElement) => {
     this.primaryButton = button;
+
     return () => {
       if (this.primaryButton === button) {
         this.primaryButton = undefined;

@@ -40,6 +40,7 @@ export default class ChatHistorySearchItem extends Component<ChatHistorySearchIt
     if (this.args.disabled) {
       return;
     }
+
     this.args.onSelect?.({ itemId: this.args.id, itemName: this.args.name });
   };
 

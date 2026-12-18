@@ -110,9 +110,11 @@ export default class ShapeIndicator extends Component<ShapeIndicatorSignature> {
 
   get classes() {
     const classes = ['cds--shape-indicator'];
+
     if (this.args.textSize === 14) {
       classes.push('cds--shape-indicator--14');
     }
+
     return classes.join(' ');
   }
 

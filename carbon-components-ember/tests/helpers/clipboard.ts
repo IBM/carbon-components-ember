@@ -17,7 +17,9 @@ export function setupClipboard(hooks: NestedHooks) {
               new DOMException('Write permission denied.', 'NotAllowedError'),
             );
           }
+
           clipboard.copied.push(text);
+
           return Promise.resolve();
         },
       },

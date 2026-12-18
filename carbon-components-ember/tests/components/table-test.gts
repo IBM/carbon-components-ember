@@ -150,6 +150,7 @@ module('Integration | Component | Table', (hooks) => {
 
     test('it renders a button with both sort icons, and a click reaches the caller', async function (assert) {
       const sort = new Sort();
+
       await render(
         <template>
           <table>
@@ -193,6 +194,7 @@ module('Integration | Component | Table', (hooks) => {
 
     test('the button is described by what a click does', async function (this: RenderingTestContext, assert) {
       const sort = new Sort();
+
       await render(
         <template>
           <table>
@@ -213,6 +215,7 @@ module('Integration | Component | Table', (hooks) => {
 
       const describedBy = (header: number) => {
         const button = this.element.querySelectorAll('button')[header]!;
+
         return this.element.querySelector(
           `#${button.getAttribute('aria-describedby')}`,
         )!;
@@ -234,13 +237,16 @@ module('Integration | Component | Table', (hooks) => {
 
     test('translateWithId translates the description', async function (assert) {
       const headers: string[] = [];
+
       const translate = (
         messageId: string,
         { header, sortDirection }: { header: string; sortDirection?: string },
       ) => {
         headers.push(header);
+
         return `${messageId}: ${header} ${sortDirection ?? 'unsorted'}`;
       };
+
       await render(
         <template>
           <table>
@@ -391,6 +397,7 @@ module('Integration | Component | Table', (hooks) => {
 
     test('it measures again when the table resizes, and when the argument is turned off', async function (assert) {
       const state = trackedObject({ width: '600px', enabled: true });
+
       await render(
         <template>
           <div {{style width=state.width}}>
@@ -504,6 +511,7 @@ module('Integration | Component | Table', (hooks) => {
       const description = document.querySelector(
         '.cds--data-table-header__description',
       )!;
+
       assert.dom('table').hasAria('labelledby', title.id);
       assert.dom('table').hasAria('describedby', description.id);
     });
@@ -631,6 +639,7 @@ module('Integration | Component | Table', (hooks) => {
     test('a click calls onSelect with the click event', async function (assert) {
       const types: string[] = [];
       const onSelect = (event: MouseEvent) => types.push(event.type);
+
       await render(
         <template>
           <table>
@@ -692,6 +701,7 @@ module('Integration | Component | Table', (hooks) => {
       const onSelect = (event: MouseEvent) => calls.push(event.type);
       const onChange = (checked: boolean, name: string, event: Event) =>
         calls.push([checked, name, event.type]);
+
       await render(
         <template>
           <table>
@@ -719,6 +729,7 @@ module('Integration | Component | Table', (hooks) => {
       const onSelect = (event: MouseEvent) => calls.push(event.type);
       const onChange = (checked: boolean, name: string, event: Event) =>
         calls.push([checked, name, event.type]);
+
       await render(
         <template>
           <table>
@@ -788,6 +799,7 @@ module('Integration | Component | Table expansion', (hooks) => {
   test('an expand row renders its button, and reports clicks', async function (assert) {
     const events: Event[] = [];
     const onExpand = (event: Event) => events.push(event);
+
     await render(
       <template>
         <Table>
@@ -929,6 +941,7 @@ module('Integration | Component | Table expansion', (hooks) => {
   test('the expand header has its id, and a button only when enabled', async function (assert) {
     const events: Event[] = [];
     const onExpand = (event: Event) => events.push(event);
+
     await render(
       <template>
         <table>

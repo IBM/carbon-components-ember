@@ -71,6 +71,7 @@ module('Integration | Component | ai-chat/CardFooter', (hooks) => {
     const container = find(
       '.cds-aichat-card-footer__icon-actions',
     ) as HTMLElement;
+
     assert.notStrictEqual(
       getComputedStyle(container).overflow,
       'hidden',
@@ -111,8 +112,10 @@ module('Integration | Component | ai-chat/CardFooter', (hooks) => {
       { id: 'b', label: 'Two' },
     ];
     const three: CardFooterAction[] = [...two, { id: 'c', label: 'Three' }];
+
     const widths = () => {
       const footer = find('.cds-aichat-card-footer__actions')!;
+
       return {
         footer: footer.getBoundingClientRect().width,
         buttons: [...footer.querySelectorAll('.cds--btn')].map(
@@ -127,6 +130,7 @@ module('Integration | Component | ai-chat/CardFooter', (hooks) => {
       </template>,
     );
     let { footer, buttons } = widths();
+
     assert.true(
       Math.abs(buttons.reduce((sum, w) => sum + w, 0) + 1 - footer) < 1,
       'side by side, the buttons and the 1px gap between them fill the row',
@@ -177,6 +181,7 @@ module('Integration | Component | ai-chat/CardFooter', (hooks) => {
       const present = allKindClasses.filter((kindClass) =>
         buttons[index]!.classList.contains(kindClass),
       );
+
       assert.deepEqual(
         present,
         [expected],

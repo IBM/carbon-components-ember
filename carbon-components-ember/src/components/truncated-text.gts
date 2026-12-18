@@ -68,6 +68,7 @@ export default class TruncatedText extends Component<TruncatedTextSignature> {
 
   get textContentClass() {
     const block = 'cds--truncated-text__text-content';
+
     return this.expanded ? `${block} ${block}--expanded` : block;
   }
 
@@ -92,6 +93,7 @@ export default class TruncatedText extends Component<TruncatedTextSignature> {
     ) => {
       void value;
       void lines;
+
       return observeResize(element, () => {
         if (!expanded) {
           this.truncated = element.offsetHeight < element.scrollHeight;

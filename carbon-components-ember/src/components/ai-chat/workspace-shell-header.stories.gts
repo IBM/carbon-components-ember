@@ -165,6 +165,7 @@ Collapsible.test(
   async ({ canvasElement, userEvent, args }) => {
     const details = canvasElement.querySelector('details')!;
     const summary = details.querySelector('summary')!;
+
     await expect(details.open).toBe(false);
 
     await userEvent.click(summary);

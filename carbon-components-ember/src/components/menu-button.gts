@@ -88,6 +88,7 @@ export default class MenuButton extends Component<MenuButtonSignature> {
 
   captureTrigger = modifier((element: HTMLElement) => {
     this.trigger = element;
+
     return () => {
       if (this.trigger === element) {
         this.trigger = undefined;
@@ -100,14 +101,18 @@ export default class MenuButton extends Component<MenuButtonSignature> {
   // with enable-v12-dynamic-floating-styles.
   position = modifier((menu: HTMLElement) => {
     const trigger = this.trigger;
+
     if (!trigger) {
       return;
     }
+
     const alignment = this.alignment;
     const middleware: Middleware[] = [];
+
     if (!this.featureFlags.enabled('enable-v12-dynamic-floating-styles')) {
       middleware.push(flip({ crossAxis: false }));
     }
+
     if (alignment === 'bottom' || alignment === 'top') {
       middleware.push(
         size({
@@ -117,7 +122,9 @@ export default class MenuButton extends Component<MenuButtonSignature> {
         }),
       );
     }
+
     const teardown = float(trigger, menu, { placement: alignment, middleware });
+
     return () => {
       teardown();
       menu.style.removeProperty('width');

@@ -65,6 +65,7 @@ export default class FeedbackButtons extends Component<FeedbackButtonsSignature>
     if (this.args.isPositiveDisabled || !this.args.hasPositiveDetails) {
       return undefined;
     }
+
     return this.args.isPositiveOpen ? 'true' : 'false';
   }
 
@@ -72,6 +73,7 @@ export default class FeedbackButtons extends Component<FeedbackButtonsSignature>
     if (this.args.isNegativeDisabled || !this.args.hasNegativeDetails) {
       return undefined;
     }
+
     return this.args.isNegativeOpen ? 'true' : 'false';
   }
 

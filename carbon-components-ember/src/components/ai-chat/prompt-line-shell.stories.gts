@@ -52,7 +52,9 @@ class Conversation {
     if (this.sendDisabled) {
       return;
     }
+
     const text = this.content.trim();
+
     this.messages = [...this.messages, text];
     this.content = '';
     this.args.onSend(text);
@@ -142,6 +144,7 @@ Default.test(
   async ({ canvas, userEvent, args }) => {
     const textbox = canvas.getByRole('textbox', { name: 'Message' });
     const send = canvas.getByRole('button', { name: 'Send' });
+
     await expect(send).toBeDisabled();
 
     await userEvent.type(textbox, 'First message');
@@ -151,6 +154,7 @@ Default.test(
     await expect(args.onSend).toHaveBeenNthCalledWith(1, 'First message');
     await expect(args.onSend).toHaveBeenNthCalledWith(2, 'Second message');
     const items = canvas.getAllByRole('listitem');
+
     await expect(items.map((item) => item.textContent)).toEqual([
       'First message',
       'Second message',

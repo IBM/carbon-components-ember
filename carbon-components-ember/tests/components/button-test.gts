@@ -23,10 +23,12 @@ module('Integration | Component | Button', (hooks) => {
 
   test('a type="submit" Button submits its form', async function (assert) {
     const submits: string[] = [];
+
     const onSubmit = (event: SubmitEvent) => {
       event.preventDefault();
       submits.push(event.submitter?.textContent?.trim() ?? '');
     };
+
     await render(
       <template>
         <form aria-label="Save or cancel" {{on "submit" onSubmit}}>
@@ -51,6 +53,7 @@ module('Integration | Component | Button', (hooks) => {
 
     await waitForAnimationFrame();
     const styles = getAllElementComputedStyles(this.element.firstElementChild!);
+
     enableCarbonStyles();
     await waitForAnimationFrame();
     const withCarbonStyles = getAllElementComputedStyles(
@@ -65,6 +68,7 @@ module('Integration | Component | Button', (hooks) => {
   test('dark theme: should display button', async function (this: RenderingTestContext, assert) {
     disableCarbonStyles();
     const darkStyleValue = tracked('');
+
     await render(
       <template>
         <Button @kind="primary">Button</Button>
@@ -76,6 +80,7 @@ module('Integration | Component | Button', (hooks) => {
 
     await waitForAnimationFrame();
     const styles = getAllElementComputedStyles(this.element.firstElementChild!);
+
     enableCarbonStyles();
     darkStyleValue.value = carbonDarkStyle.default;
     await rerender();
@@ -91,6 +96,7 @@ module('Integration | Component | Button', (hooks) => {
 
   test('should change button kind style', async function (this: RenderingTestContext, assert) {
     const kind = tracked<'primary' | 'secondary'>('primary');
+
     await render(
       <template>
         <Button @kind={{kind.value}}>Button</Button>
@@ -119,6 +125,7 @@ module('Integration | Component | Button', (hooks) => {
 
   test('an unset @size adds no size classes', async function (assert) {
     const size = undefined;
+
     await render(
       <template>
         <Button @size={{size}}>Go</Button>
@@ -126,6 +133,7 @@ module('Integration | Component | Button', (hooks) => {
     );
 
     const button = document.querySelector('#ember-testing button')!;
+
     assert.false(
       button.className.includes('undefined'),
       `no "undefined" class (got "${button.className}")`,
@@ -135,6 +143,7 @@ module('Integration | Component | Button', (hooks) => {
   test('a click handler gets the click event', async function (assert) {
     const events: MouseEvent[] = [];
     const onClick = (event: MouseEvent) => events.push(event);
+
     await render(
       <template>
         <Button {{on "click" onClick}}>Go</Button>
@@ -148,6 +157,7 @@ module('Integration | Component | Button', (hooks) => {
 
   test('@href renders a link, and a disabled button with @disabled', async function (assert) {
     const disabled = tracked(false);
+
     await render(
       <template>
         <Button @href="#docs" @disabled={{disabled.value}}>Docs</Button>
@@ -178,6 +188,7 @@ module('Integration | Component | Button', (hooks) => {
 
     assert.dom('.cds--icon-tooltip button').hasClass('cds--btn--icon-only');
     const label = find('button')?.getAttribute('aria-labelledby');
+
     assert.dom(`[id="${label}"]`).hasText('Add item', 'the tooltip names it');
     assert.dom('button').hasAttribute('aria-pressed', 'true');
     assert.dom('button svg').doesNotHaveAttribute('class');
@@ -185,6 +196,7 @@ module('Integration | Component | Button', (hooks) => {
 
   test('@tooltipPosition and @tooltipAlignment place an icon-only tooltip', async function (assert) {
     const position = tracked<'top' | 'left'>('top');
+
     await render(
       <template>
         <Button
@@ -224,6 +236,7 @@ module('Integration | Component | Button', (hooks) => {
 
   test('@dangerDescription describes a danger button only', async function (assert) {
     const kind = tracked<'danger' | 'danger--primary' | 'primary'>('danger');
+
     await render(
       <template>
         <Button @kind={{kind.value}} @dangerDescription="Deletes the project">
@@ -233,6 +246,7 @@ module('Integration | Component | Button', (hooks) => {
     );
 
     const description = find('button')?.getAttribute('aria-describedby');
+
     assert
       .dom(`[id="${description}"]`)
       .hasClass('cds--visually-hidden')
@@ -265,6 +279,7 @@ module('Integration | Component | Button', (hooks) => {
     );
 
     const badge = find('button .cds--badge-indicator');
+
     assert.dom(badge).hasText('4');
     assert.dom('button').hasAttribute('aria-describedby', badge?.id ?? '');
   });
@@ -316,6 +331,7 @@ module('Integration | Component | Button', (hooks) => {
     );
 
     const stylesDiff = getStylesDiff(enabledStyles, disabledStyles);
+
     assert.snapshot(stylesDiff, 'should have correct disabled styles');
 
     try {
@@ -369,6 +385,7 @@ module('Integration | Component | Button > with @route', function (hooks) {
 
     await click('a.cds--btn');
     const router = this.owner.lookup('service:router');
+
     assert.strictEqual(router.currentRouteName, 'settings');
   });
 

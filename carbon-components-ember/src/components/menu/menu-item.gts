@@ -117,12 +117,15 @@ export default class MenuItem
 
   classesFor = (hasChildren: boolean) => {
     const classes = ['cds--menu-item'];
+
     if (this.isDisabled(hasChildren)) {
       classes.push('cds--menu-item--disabled');
     }
+
     if (this.isDanger(hasChildren)) {
       classes.push('cds--menu-item--danger');
     }
+
     return classes.join(' ');
   };
 
@@ -131,6 +134,7 @@ export default class MenuItem
     const { menu } = this.args;
     // Register after the render: it read the menu classes this changes.
     const cancel = afterRender(this, () => menu.registerItem(this));
+
     return () => {
       cancel();
       menu.unregisterItem(this);
@@ -141,6 +145,7 @@ export default class MenuItem
     if (this.isDisabled(hasChildren)) {
       return;
     }
+
     if (hasChildren) {
       this.submenuOpen = true;
     } else {
@@ -153,8 +158,10 @@ export default class MenuItem
       event.stopPropagation();
       event.preventDefault();
       this.submenuOpen = true;
+
       return;
     }
+
     if (isActivationKey(event)) {
       event.preventDefault();
       this.handleClick(hasChildren, event);

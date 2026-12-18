@@ -103,6 +103,7 @@ export class VimeoProvider extends BaseProvider {
       if (waited >= 5000) {
         throw new Error('Vimeo Player API failed to load');
       }
+
       await timeout(100);
     }
   });
@@ -119,8 +120,10 @@ export class VimeoProvider extends BaseProvider {
     const cleanedUrl = cleanUrl(url);
 
     const { Vimeo } = window;
+
     if (!Vimeo) {
       this.handleError();
+
       return;
     }
 
@@ -131,11 +134,13 @@ export class VimeoProvider extends BaseProvider {
         controls: true,
         playsinline: true,
       });
+
       this.player = player;
 
       await player.ready();
 
       this.iframe = this.playerContainer.querySelector('iframe');
+
       if (this.iframe) {
         this.updateAriaAttributes(this.iframe, 'loading');
       }
@@ -144,6 +149,7 @@ export class VimeoProvider extends BaseProvider {
         if (this.iframe) {
           this.updateAriaAttributes(this.iframe, 'ready');
         }
+
         this.isReady = true;
         this.triggerReady();
       });
@@ -172,6 +178,7 @@ export class VimeoProvider extends BaseProvider {
     if (this.iframe) {
       this.updateAriaAttributes(this.iframe, 'error');
     }
+
     this.triggerError(
       new Error(this.config.errorMessage || 'Failed to load video'),
     );
@@ -200,6 +207,7 @@ export class VimeoProvider extends BaseProvider {
       });
       this.player = null;
     }
+
     this.playerContainer = null;
     this.isReady = false;
     super.teardown();

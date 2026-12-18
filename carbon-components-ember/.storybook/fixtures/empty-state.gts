@@ -51,6 +51,7 @@ export const actionFor = (
   if (kind === 'text') {
     return { text: 'Create new', onClick };
   }
+
   if (kind === 'icon') {
     return {
       text: 'Create new',
@@ -59,6 +60,7 @@ export const actionFor = (
       iconDescription: 'Add icon',
     };
   }
+
   return undefined;
 };
 

@@ -27,8 +27,10 @@ export function setupMatchMedia(hooks: NestedHooks): () => FakeMediaQueryList {
 
   hooks.beforeEach(function () {
     list = new FakeMediaQueryList();
+
     window.matchMedia = (query: string) => {
       list.media = query;
+
       return list as unknown as MediaQueryList;
     };
   });

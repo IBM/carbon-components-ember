@@ -67,6 +67,7 @@ export const Interactive = meta.story({
   },
   render: (args: ProgressIndicatorSignature['Args']) => {
     const state = trackedObject({ currentIndex: args.currentIndex ?? 1 });
+
     const onChange = (index: number) => {
       state.currentIndex = index;
       args.onChange?.(index);

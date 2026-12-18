@@ -164,6 +164,7 @@ module('Integration | Component | ai-chat/Carousel', (hooks) => {
 
   test('@currentIndex moves to a view, and follows later changes', async function (assert) {
     const changes: number[] = [];
+
     class Host extends Component {
       @tracked index = 2;
       back = () => (this.index = 0);

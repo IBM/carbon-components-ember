@@ -50,6 +50,7 @@ module('Integration | Component | ai-chat/Toolbar', (hooks) => {
         '.cds-aichat-toolbar__actions-container button',
       ),
     ];
+
     assert.dom(pin).hasAttribute('aria-pressed', 'true');
     assert.dom(copy).doesNotHaveAttribute('aria-pressed');
     assert.dom(copy!.querySelector('svg')).exists('a copy icon by default');
@@ -58,6 +59,7 @@ module('Integration | Component | ai-chat/Toolbar', (hooks) => {
     const tooltip = copy!
       .closest('.cds--tooltip')!
       .querySelector('.cds--tooltip-content');
+
     assert.dom(tooltip).hasAttribute('aria-hidden', 'false');
     assert.dom(tooltip).hasText('Copied!');
     assert
@@ -74,6 +76,7 @@ module('Integration | Component | ai-chat/Toolbar', (hooks) => {
     await render(<template><Toolbar @actions={{actions}} /></template>);
     const content = () =>
       find('.cds-aichat-toolbar .cds--tooltip-content')?.textContent?.trim();
+
     assert.strictEqual(content(), 'Copy');
 
     await click('.cds-aichat-toolbar__actions-container button');
@@ -104,6 +107,7 @@ module('Integration | Component | ai-chat/Toolbar', (hooks) => {
     const items = [
       ...document.querySelectorAll('.cds--overflow-menu-options__btn'),
     ];
+
     assert.strictEqual(items.length, 4, 'every action is in the menu');
     assert.dom(items[0]).hasAttribute('role', 'menuitemcheckbox');
     assert.dom(items[0]).hasAttribute('aria-checked', 'true');
@@ -179,6 +183,7 @@ module('Integration | Component | ai-chat/Toolbar', (hooks) => {
     const visibleButtons = document.querySelectorAll(
       '.cds-aichat-toolbar__actions-container > button',
     );
+
     assert.true(
       visibleButtons.length < actions.length,
       'fewer than all actions render as visible buttons',
@@ -218,6 +223,7 @@ module('Integration | Component | ai-chat/Toolbar', (hooks) => {
         `${root} .cds-aichat-toolbar__actions-container [data-testid]`,
       ).length;
     const fit = visible('.plain');
+
     assert.true(fit > 0 && fit < 4, 'some actions fit, not all');
     assert.strictEqual(
       visible('.feedback'),
@@ -300,6 +306,7 @@ module('Integration | Component | ai-chat/Toolbar', (hooks) => {
     const link = document.querySelector(
       '.cds-aichat-toolbar__actions-container a',
     );
+
     assert.dom(link).hasClass('cds--btn--disabled');
     assert.dom(link).doesNotHaveAttribute('href');
     assert.dom(link).hasAttribute('role', 'link');
@@ -328,6 +335,7 @@ module('Integration | Component | ai-chat/Toolbar', (hooks) => {
         '.cds-aichat-toolbar__actions-container button',
       ),
     ].map((el) => el.getAttribute('data-testid'));
+
     assert.deepEqual(
       testIds,
       ['extra', 'pinned'],
@@ -380,6 +388,7 @@ module('Integration | Component | ai-chat/Toolbar', (hooks) => {
 
     // Its CSS hides it while it's :empty.
     const element = find('.cds-aichat-toolbar__decorator-container')!;
+
     assert.true(element.matches(':empty'));
     assert.strictEqual(getComputedStyle(element).display, 'none');
   });
@@ -422,6 +431,7 @@ module(
         .hasAttribute('aria-disabled', 'true');
       await click('.cds-aichat-toolbar__actions-container [data-testid="on"]');
       const router = this.owner.lookup('service:router');
+
       assert.strictEqual(router.currentRouteName, 'settings');
       assert.strictEqual(clicks, 1, 'it calls onClick too');
     });
@@ -450,6 +460,7 @@ module(
         .hasText('User');
       await click('a.cds--overflow-menu-options__btn[href="/users/7"]');
       const router = this.owner.lookup('service:router');
+
       assert.strictEqual(router.currentURL, '/users/7');
     });
   },

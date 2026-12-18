@@ -42,6 +42,7 @@ type StoryArgs = ComposedModalSignature['Args'] &
 // it again once closed.
 function modalState(args: StoryArgs, open = true) {
   const state = trackedObject({ open });
+
   return {
     state,
     launch: () => {
@@ -134,6 +135,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
 export const Default = meta.story({
   render: (args: StoryArgs) => {
     const { state, launch, close } = modalState(args);
+
     return <template>
       <Button {{on "click" launch}}>Launch composed modal</Button>
       <ComposedModal
@@ -173,6 +175,7 @@ Default.test(
     const dialog = await canvas.findByRole('dialog', {
       name: 'Account resources',
     });
+
     await expect(dialog).toHaveAttribute('open');
     await waitFor(() =>
       expect(canvas.getByLabelText('Domain name')).toHaveFocus(),
@@ -191,6 +194,7 @@ export const FullWidth = meta.story({
   },
   render: (args: StoryArgs) => {
     const { state, launch, close } = modalState(args);
+
     return <template>
       <Button {{on "click" launch}}>Launch composed modal</Button>
       <ComposedModal
@@ -260,6 +264,7 @@ export const PassiveModal = meta.story({
   },
   render: (args: StoryArgs) => {
     const { state, launch, close } = modalState(args);
+
     return <template>
       <Button {{on "click" launch}}>Launch composed modal</Button>
       <ComposedModal
@@ -284,6 +289,7 @@ PassiveModal.test('has no buttons but the close button', async ({ canvas }) => {
   const dialog = await canvas.findByRole('dialog', {
     name: 'You have been successfully signed out',
   });
+
   await expect(dialog.querySelector('.cds--modal-footer')).toBeNull();
   await waitFor(() =>
     expect(
@@ -303,6 +309,7 @@ export const WithStateManager = meta.story({
   },
   render: (args: StoryArgs) => {
     const { state, launch, close } = modalState(args, false);
+
     return <template>
       <Button {{on "click" launch}}>Launch composed modal</Button>
       <ComposedModal
@@ -335,8 +342,10 @@ WithStateManager.test(
     const launcher = canvas.getByRole('button', {
       name: 'Launch composed modal',
     });
+
     await userEvent.click(launcher);
     const dialog = await canvas.findByRole('dialog');
+
     await waitFor(() => expect(dialog).toHaveAttribute('open'));
     await userEvent.click(
       canvas.getByRole('button', { name: 'Close the modal' }),
@@ -348,6 +357,7 @@ WithStateManager.test(
 export const WithScrollingContent = meta.story({
   render: (args: StoryArgs) => {
     const { state, launch, close } = modalState(args);
+
     return <template>
       <Button {{on "click" launch}}>Launch composed modal</Button>
       <ComposedModal
@@ -421,6 +431,7 @@ export const WithInlineLoading = meta.story({
       description: string;
     }>({ status: 'inactive', description: 'Submitting...' });
     let timer: ReturnType<typeof setTimeout> | undefined;
+
     const submit = () => {
       loading.status = 'active';
       timer = setTimeout(() => {
@@ -428,11 +439,14 @@ export const WithInlineLoading = meta.story({
         loading.status = 'finished';
       }, SUBMIT_DURATION_MS);
     };
+
     const reset = () => {
       loading.status = 'inactive';
       loading.description = 'Submitting...';
     };
+
     const cleanup = modifier(() => () => clearTimeout(timer));
+
     return <template>
       <div {{cleanup}}>
         <Button {{on "click" launch}}>Launch composed modal</Button>
@@ -485,6 +499,7 @@ export const WithAILabel = meta.story({
   },
   render: (args: StoryArgs) => {
     const { state, launch, close } = modalState(args);
+
     return <template>
       <Button {{on "click" launch}}>Launch composed modal</Button>
       <ComposedModal
@@ -522,6 +537,7 @@ WithAILabel.test('shows the AI label in its corner', async ({ canvas }) => {
   const dialog = await canvas.findByRole('dialog', {
     name: 'Account resources',
   });
+
   await expect(dialog).toHaveClass('cds--modal--decorator');
   await expect(
     dialog.querySelector('.cds--modal--inner__decorator .cds--ai-label'),

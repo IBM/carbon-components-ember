@@ -40,6 +40,7 @@ export default class ButtonBase extends Component<ButtonBaseSignature> {
 
   get isLink() {
     const { as, href, route, externalRoute, disabled } = this.args;
+
     return !as && Boolean(href || route || externalRoute) && !disabled;
   }
 
@@ -53,6 +54,7 @@ export default class ButtonBase extends Component<ButtonBaseSignature> {
     const { size, isExpressive, disabled, hasIconOnly, isSelected } = this.args;
     const sized =
       size && !isExpressive && ['xs', 'sm', 'md', 'lg'].includes(size);
+
     return [
       'cds--btn',
       (sized || size === 'xl' || size === '2xl') && `cds--btn--${size}`,
@@ -84,6 +86,7 @@ export default class ButtonBase extends Component<ButtonBaseSignature> {
     if (!this.args.hasIconOnly || this.kind !== 'ghost') {
       return undefined;
     }
+
     return this.args.isSelected === undefined
       ? undefined
       : String(this.args.isSelected);

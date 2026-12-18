@@ -52,6 +52,7 @@ export default class SideNavLink extends Component<SideNavLinkSignature> {
   get tabindex() {
     const { isSideNavExpanded, sideNav } = this.args;
     const expanded = isSideNavExpanded ?? sideNav?.isSideNavExpanded;
+
     return !expanded && !sideNav?.isRail ? '-1' : '0';
   }
 

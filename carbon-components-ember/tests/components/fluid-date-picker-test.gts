@@ -13,6 +13,7 @@ module('Integration | Component | FluidDatePicker', (hooks) => {
 
   test('renders a picker in the fluid style, with fixed dates', async function (assert) {
     const value = new Date(2026, 0, 15);
+
     await render(
       <template>
         <FluidDatePicker
@@ -43,6 +44,7 @@ module('Integration | Component | FluidDatePicker', (hooks) => {
 
   test('@locale reaches the calendar', async function (assert) {
     const value = new Date(2026, 0, 15);
+
     await render(
       <template>
         <FluidDatePicker
@@ -275,6 +277,7 @@ module('Integration | Component | FluidDatePicker', (hooks) => {
 
   test('a range picker yields two fluid inputs', async function (assert) {
     const value = [new Date(2026, 0, 5), new Date(2026, 0, 9)];
+
     await render(
       <template>
         <FluidDatePicker @datePickerType="range" @value={{value}} as |Input|>
@@ -286,6 +289,7 @@ module('Integration | Component | FluidDatePicker', (hooks) => {
 
     assert.dom('.cds--date-picker--range').exists();
     const [start, end] = findAll('input.cds--date-picker__input');
+
     assert.dom(start).hasValue('01/05/2026');
     assert.dom(end).hasValue('01/09/2026');
     assert.dom('input.cds--date-picker__input').exists({ count: 2 });
@@ -341,6 +345,7 @@ module('Integration | Component | FluidDatePickerInput', (hooks) => {
     const log: string[] = [];
     const onChange = (event: Event) =>
       log.push((event.target as HTMLInputElement).value);
+
     await render(
       <template>
         <FluidDatePickerInput

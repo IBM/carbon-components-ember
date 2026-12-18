@@ -56,6 +56,7 @@ export interface TableExpandRowSignature {
 export default class TableExpandRow extends Component<TableExpandRowSignature> {
   get ariaExpanded() {
     const { isExpanded } = this.args;
+
     return isExpanded === undefined ? undefined : String(isExpanded);
   }
 

@@ -102,6 +102,7 @@ Default.test(
   'selects an option, and titles the select with it',
   async ({ canvas, userEvent, args }) => {
     const select = canvas.getByRole('combobox', { name: 'Deployment region' });
+
     await expect(select).toHaveAccessibleDescription(
       'Select the region where your resources will be hosted.',
     );
@@ -128,6 +129,7 @@ Inline.test(
     const label = canvasElement.querySelector('.cds--label')!;
     const labelBox = label.getBoundingClientRect();
     const selectBox = select.getBoundingClientRect();
+
     await expect(labelBox.right).toBeLessThanOrEqual(selectBox.left);
     await expect(labelBox.top).toBeLessThan(selectBox.bottom);
     await expect(labelBox.bottom).toBeGreaterThan(selectBox.top);
@@ -194,6 +196,7 @@ WithAILabel.test(
     const chevron = canvasElement.querySelector('.cds--select__arrow')!;
     const selectBox = select.getBoundingClientRect();
     const aiLabelBox = aiLabel.getBoundingClientRect();
+
     await expect(aiLabelBox.left).toBeGreaterThan(selectBox.left);
     await expect(aiLabelBox.right).toBeLessThanOrEqual(
       chevron.getBoundingClientRect().left,

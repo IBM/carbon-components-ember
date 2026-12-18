@@ -159,6 +159,7 @@ Default.test(
     await expect(bodyRowNames(canvasElement)[0]).toBe('Jordan Smith');
 
     const nameHeader = canvasElement.querySelector('thead th')!;
+
     await userEvent.click(canvas.getByRole('button', { name: 'Name' }));
     await expect(nameHeader).toHaveAttribute('aria-sort', 'ascending');
     await expect(bodyRowNames(canvasElement)[0]).toBe('Alex Kim');
@@ -191,6 +192,7 @@ Default.test(
       href = this.getAttribute('href');
       filename = this.getAttribute('download');
     });
+
     try {
       await userEvent.click(
         canvasElement.querySelector<HTMLButtonElement>(
@@ -205,6 +207,7 @@ Default.test(
     const csv = decodeURIComponent(
       (href ?? '').replace('data:text/csv;charset=utf-8,', ''),
     );
+
     await expect(csv).toContain('Name,Role,Location,Status');
     // Every row, not just the visible page.
     await expect(csv).toContain('Alex Kim,Designer');
@@ -223,6 +226,7 @@ Loading.test(
   'renders a skeleton instead of the table',
   async ({ canvasElement }) => {
     const skeleton = canvasElement.querySelector('[data-loading]');
+
     await expect(skeleton).toHaveClass('cds--skeleton');
     await expect(skeleton!.querySelectorAll('tbody tr')).toHaveLength(5);
     await expect(canvasElement.querySelector('thead')).toBeNull();

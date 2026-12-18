@@ -30,6 +30,7 @@ export default class StructuredListInput extends Component<StructuredListInputSi
 
   select = (event: Event) => {
     const { value } = event.target as HTMLInputElement;
+
     this.args.row.args.wrapper?.selectRow(value);
   };
 

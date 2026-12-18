@@ -62,6 +62,7 @@ export default class RadioTile extends Component<RadioTileSignature> {
     if (this.args.group) {
       return this.args.group.selectedValue === this.args.value;
     }
+
     return !!this.args.checked;
   }
 

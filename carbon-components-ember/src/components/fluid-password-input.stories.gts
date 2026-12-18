@@ -79,6 +79,7 @@ Default.test(
   'shows and hides the password',
   async ({ canvas, userEvent, args }) => {
     const input = canvas.getByLabelText('Label');
+
     await userEvent.type(input, 'secret');
     await expect(input).toHaveAttribute('type', 'password');
     await userEvent.click(

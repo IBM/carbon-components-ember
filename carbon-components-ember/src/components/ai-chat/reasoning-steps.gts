@@ -48,18 +48,22 @@ class ReasoningStep extends Component<ReasoningStepSignature> {
 
   toggle = () => {
     const next = !this.isOpen;
+
     if (!this.args.controlled) {
       this.internalOpen = next;
     }
+
     this.args.onToggle?.(next);
   };
 
   handleKeydown = (event: KeyboardEvent) => {
     if (this.isOpen && (event.key === 'Escape' || event.key === 'Esc')) {
       event.stopPropagation();
+
       if (!this.args.controlled) {
         this.internalOpen = false;
       }
+
       this.args.onToggle?.(false);
     }
   };

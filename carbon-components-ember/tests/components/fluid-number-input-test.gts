@@ -67,6 +67,7 @@ module('Integration | Component | FluidNumberInput', (hooks) => {
       _event: Event,
       state: { value: number | ''; direction: 'up' | 'down' },
     ) => void changes.push(state);
+
     await render(
       <template>
         <FluidNumberInput

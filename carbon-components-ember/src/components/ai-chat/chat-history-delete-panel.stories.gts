@@ -39,10 +39,12 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   },
   render: (args: StoryArgs) => {
     const state = trackedObject({ result: '(none yet)' });
+
     const handleCancel = () => {
       state.result = 'canceled';
       args.onCancel?.();
     };
+
     const handleConfirm = (detail: { itemId?: string }) => {
       state.result = `deleted ${detail.itemId}`;
       args.onConfirm?.(detail);

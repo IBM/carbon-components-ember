@@ -110,14 +110,17 @@ export default class FileUploadItem extends Component<FileUploadItemSignature> {
     url?: string;
   } | null {
     const value = this.args.upload;
+
     if (!value) {
       return null;
     }
+
     const attachment = value as FileAttachment;
     const file =
       (value as FileUpload).file instanceof File
         ? (value as FileUpload).file
         : undefined;
+
     if (file) {
       return {
         name: attachment.name ?? file.name,
@@ -125,6 +128,7 @@ export default class FileUploadItem extends Component<FileUploadItemSignature> {
         file,
       };
     }
+
     return {
       name: attachment.name,
       mimeType: attachment.mimeType,
@@ -134,6 +138,7 @@ export default class FileUploadItem extends Component<FileUploadItemSignature> {
 
   get uploadStatus() {
     const value = this.args.upload;
+
     return value && isUpload(value) ? value.status : undefined;
   }
 
@@ -142,6 +147,7 @@ export default class FileUploadItem extends Component<FileUploadItemSignature> {
     if (this.args.readOnly) {
       return undefined;
     }
+
     switch (this.uploadStatus) {
       case FileStatusValue.UPLOADING:
         return 'uploading';
@@ -156,9 +162,11 @@ export default class FileUploadItem extends Component<FileUploadItemSignature> {
 
   get uploadError() {
     const value = this.args.upload;
+
     if (!value || !isUpload(value)) {
       return { isError: false, message: '' };
     }
+
     return {
       isError: Boolean(value.isError),
       message: value.errorMessage ?? '',
@@ -179,9 +187,11 @@ export default class FileUploadItem extends Component<FileUploadItemSignature> {
     if (this.args.readOnly) {
       return undefined;
     }
+
     // Upstream names an unnamed file's chip nothing, failure included.
     const name = this.displayName;
     const failure = this.args.errorDescription || this.uploadError.message;
+
     return this.invalid && failure ? `${name}. ${failure}` : name;
   }
 
@@ -191,13 +201,17 @@ export default class FileUploadItem extends Component<FileUploadItemSignature> {
 
   get hasImagePreview() {
     const resolved = this.resolved;
+
     if (!resolved) {
       return false;
     }
+
     const type = resolved.mimeType ?? '';
+
     if (resolved.file) {
       return type.startsWith('image/');
     }
+
     return this.canPreviewURL(resolved.url) && type.startsWith('image/');
   }
 
@@ -206,18 +220,23 @@ export default class FileUploadItem extends Component<FileUploadItemSignature> {
   // know. Upstream links any image.
   get previewHref() {
     const resolved = this.resolved;
+
     if (resolved?.file && !/^image\/(?!svg)/.test(resolved.file.type)) {
       return null;
     }
+
     const url = resolved?.url;
+
     if (url && URL.parse(url, document.baseURI)?.protocol === 'blob:') {
       return null;
     }
+
     return this.previewURL;
   }
 
   get hasVideoPreview() {
     const resolved = this.resolved;
+
     return Boolean(
       resolved?.file && (resolved.mimeType ?? '').startsWith('video/'),
     );
@@ -225,12 +244,15 @@ export default class FileUploadItem extends Component<FileUploadItemSignature> {
 
   get previewURL(): string | null {
     const resolved = this.resolved;
+
     if (!resolved) {
       return null;
     }
+
     if (resolved.file) {
       return this.getOrCreateObjectURL(resolved.file);
     }
+
     return this.canPreviewURL(resolved.url) ? resolved.url : null;
   }
 
@@ -247,9 +269,11 @@ export default class FileUploadItem extends Component<FileUploadItemSignature> {
       if (this.objectURL) {
         URL.revokeObjectURL(this.objectURL);
       }
+
       this.objectURLFile = file;
       this.objectURL = URL.createObjectURL(file);
     }
+
     return this.objectURL;
   }
 
@@ -265,9 +289,11 @@ export default class FileUploadItem extends Component<FileUploadItemSignature> {
 
   handleRemove = () => {
     const upload = this.args.upload;
+
     if (!upload) {
       return;
     }
+
     this.args.onRemove?.({ fileId: upload.id });
   };
 

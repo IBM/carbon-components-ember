@@ -88,7 +88,9 @@ function createChatKeymap(onSendIntent: () => void) {
           if (hasActiveSuggestion(editor)) {
             return true;
           }
+
           onSendIntent();
+
           return true;
         },
         // Not handled, so a host dialog or Modal sees the Escape.
@@ -121,10 +123,13 @@ function createChatEnter(onSendIntent: () => void) {
           if (hasActiveSuggestion(editor)) {
             return true;
           }
+
           if (editor.isEmpty) {
             return false;
           }
+
           onSendIntent();
+
           return true;
         },
       };
@@ -189,7 +194,9 @@ function insertPlainText(
             1,
           ),
         );
+
   tr = tr.scrollIntoView();
+
   if (hostOrigin) {
     // `insertContent()` (the imperative API) replacing a selection that
     // happens to contain a mention/command chip is a host action, not a
@@ -198,6 +205,7 @@ function insertPlainText(
     // Never set from the paste/drop handler below, which is a real user edit.
     tr = setHostOriginMeta(tr);
   }
+
   view.dispatch(tr);
 }
 
@@ -210,30 +218,40 @@ const PlainTextPaste = Extension.create({
         props: {
           handlePaste(view, event) {
             const text = event.clipboardData?.getData('text/plain');
+
             if (text == null) {
               return false;
             }
+
             const { from, to } = view.state.selection;
+
             insertPlainText(view, text, from, to);
+
             return true;
           },
           handleDrop(view, event, _slice, moved) {
             if (moved) {
               return false;
             }
+
             const text = event.dataTransfer?.getData('text/plain');
+
             if (!text) {
               return true;
             }
+
             const pos = view.posAtCoords({
               left: event.clientX,
               top: event.clientY,
             });
+
             if (!pos) {
               return true;
             }
+
             insertPlainText(view, text, pos.pos, pos.pos);
             event.preventDefault();
+
             return true;
           },
         },
@@ -301,9 +319,11 @@ class RichController implements EditingSurfaceController {
 
   setContent(value: string) {
     const editor = this.editor;
+
     if (!editor || this.getValue() === value) {
       return;
     }
+
     this.suppressChange = true;
     // Chaining a custom `command` before `setContent` tags the *same*
     // transaction both commands share (Tiptap chains apply sequentially
@@ -313,6 +333,7 @@ class RichController implements EditingSurfaceController {
       .chain()
       .command(({ tr }) => {
         setHostOriginMeta(tr);
+
         return true;
       })
       .setContent(textToDoc(value))
@@ -335,9 +356,11 @@ class RichController implements EditingSurfaceController {
    */
   insertContent(text: string, opts: { at?: number } = {}) {
     const editor = this.editor;
+
     if (!editor) {
       return;
     }
+
     const { view } = editor;
     const at =
       typeof opts.at === 'number'
@@ -345,20 +368,24 @@ class RichController implements EditingSurfaceController {
         : undefined;
     const from = at ?? view.state.selection.from;
     const to = at ?? view.state.selection.to;
+
     insertPlainText(view, text, from, to, /* hostOrigin */ true);
   }
 
   clearContent() {
     const editor = this.editor;
+
     if (!editor) {
       return;
     }
+
     editor
       .chain()
       .command(({ tr }) => {
         setHostOriginMeta(tr);
         // The clear gets its own undo step, keeping earlier edits reachable.
         closeHistory(tr);
+
         return true;
       })
       .clearContent(true)
@@ -388,6 +415,7 @@ class RichController implements EditingSurfaceController {
 
   getSelection() {
     const selection = this.editor?.state.selection;
+
     return selection
       ? { from: selection.from, to: selection.to }
       : { from: 0, to: 0 };
@@ -403,11 +431,13 @@ class RichController implements EditingSurfaceController {
 
   setEditable(editable: boolean) {
     this.disabled = !editable;
+
     if (this.disabled && this.hasFocus()) {
       // Blur now: Tiptap's `blur` command waits a frame, which would land after
       // a re-enable in the same frame and take back the restored focus.
       this.editor?.view.dom.blur();
     }
+
     // See the `emitUpdate: false` comment in `createEditor`'s caller above -
     // toggling editability isn't a content change.
     this.editor?.setEditable(editable, false);
@@ -419,6 +449,7 @@ class RichController implements EditingSurfaceController {
     // live, so an empty transaction just repaints the decoration with the
     // new text instead of waiting for the next edit.
     const editor = this.editor;
+
     if (editor) {
       editor.view.dispatch(editor.state.tr);
     }
@@ -438,15 +469,19 @@ class RichController implements EditingSurfaceController {
     if (extensions === this.extensions) {
       return;
     }
+
     this.extensions = extensions;
+
     // `recreateEditor` destroys and rebuilds the live editor - doing that
     // mid-composition would strand the IME's candidate text the same way an
     // unguarded textarea->rich swap would. Withhold it until `setComposing
     // (false)` releases it.
     if (this.composing) {
       this.pendingRecreate = true;
+
       return;
     }
+
     this.recreateEditor();
   }
 
@@ -459,6 +494,7 @@ class RichController implements EditingSurfaceController {
    */
   setComposing(composing: boolean) {
     this.composing = composing;
+
     if (!composing && this.pendingRecreate) {
       this.pendingRecreate = false;
       this.recreateEditor();
@@ -468,9 +504,11 @@ class RichController implements EditingSurfaceController {
   /** Drops the undo and redo history, keeping the editor, its focus and its content. */
   resetHistory() {
     const editor = this.editor;
+
     if (!editor || editor.isDestroyed) {
       return;
     }
+
     // The history plugin's key isn't exported; its `key` string is "history$".
     const plugin = (
       editor.state.plugins as unknown as HistoryPluginLike[]
@@ -479,9 +517,11 @@ class RichController implements EditingSurfaceController {
       plugin.spec.config,
       editor.state,
     );
+
     if (!plugin || !historyState) {
       return;
     }
+
     editor.view.dispatch(
       setHostOriginMeta(
         editor.state.tr.setMeta(plugin as unknown as Plugin, { historyState }),
@@ -521,6 +561,7 @@ class RichController implements EditingSurfaceController {
       createChatKeymap(() => this.onSendIntent()),
       createChatEnter(() => this.onSendIntent()),
     ];
+
     return new Editor({
       element,
       extensions: [...baseExtensions, ...this.extensions],
@@ -531,6 +572,7 @@ class RichController implements EditingSurfaceController {
         if (this.suppressChange) {
           return;
         }
+
         this.onChange(getRawText(editor.getJSON()));
       },
     });
@@ -539,12 +581,15 @@ class RichController implements EditingSurfaceController {
   private recreateEditor() {
     const host = this.host;
     const editor = this.editor;
+
     if (!host || !editor) {
       return;
     }
+
     const value = getRawText(editor.getJSON());
     const selection = this.getSelection();
     const wasFocused = editor.isFocused;
+
     editor.destroy();
     this.editor = this.createEditor(host, textToDoc(value));
     this.applyEditorChrome();
@@ -555,10 +600,12 @@ class RichController implements EditingSurfaceController {
     // very first one, for a controlled `@content` seed nothing typed.
     this.editor.setEditable(!this.disabled, false);
     const { size } = this.editor.state.doc.content;
+
     this.editor.commands.setTextSelection({
       from: Math.min(selection.from, size),
       to: Math.min(selection.to, size),
     });
+
     if (wasFocused) {
       this.editor.commands.focus();
     }
@@ -567,22 +614,27 @@ class RichController implements EditingSurfaceController {
   /** Applies the CSS hook and ARIA attributes to the live contenteditable. */
   private applyEditorChrome() {
     const dom = this.editor?.view.dom;
+
     if (!dom) {
       return;
     }
+
     dom.classList.add(PM_CONTENT_CLASS);
     dom.setAttribute('role', 'textbox');
     dom.setAttribute('aria-multiline', 'true');
+
     if (this.placeholder) {
       dom.setAttribute('aria-placeholder', this.placeholder);
     } else {
       dom.removeAttribute('aria-placeholder');
     }
+
     if (this.ariaLabel) {
       dom.setAttribute('aria-label', this.ariaLabel);
     } else {
       dom.removeAttribute('aria-label');
     }
+
     if (this.testId) {
       dom.setAttribute('data-testid', this.testId);
     } else {

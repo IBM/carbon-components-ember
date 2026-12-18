@@ -89,6 +89,7 @@ export default class Tab extends Component<TabSignature> {
 
   get isLink() {
     const { as, href, route, externalRoute, disabled } = this.args;
+
     return !as && Boolean(href || route || externalRoute) && !disabled;
   }
 
@@ -116,6 +117,7 @@ export default class Tab extends Component<TabSignature> {
   // The close button names the tab by its label, as React does from a string child.
   readLabel = modifier((element: HTMLElement) => {
     const label = element.textContent?.trim() ?? '';
+
     return afterRender(this, () => {
       this.label = label;
     });
@@ -125,15 +127,18 @@ export default class Tab extends Component<TabSignature> {
     if (this.args.disabled || this.index < 0) {
       return;
     }
+
     this.args.tabs.setSelectedIndex(this.index);
   };
 
   close = (event: Event) => {
     event.stopPropagation();
     const { tabs, disabled } = this.args;
+
     if (!tabs.args.dismissable || disabled) {
       return;
     }
+
     this.closing = true;
     tabs.args.onTabCloseRequest?.(this.index);
   };
@@ -153,6 +158,7 @@ export default class Tab extends Component<TabSignature> {
     if (!this.args.list.args.contained) {
       return;
     }
+
     event.stopPropagation();
     this.ignoreHover = true;
   };

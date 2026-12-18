@@ -94,6 +94,7 @@ export default class ActionableNotification extends Component<ActionableNotifica
 
   close = (event: MouseEvent | KeyboardEvent) => {
     this.args.onCloseButtonClick?.(event);
+
     if (this.args.onClose?.(event) !== false) {
       this.isOpen = false;
     }
@@ -106,6 +107,7 @@ export default class ActionableNotification extends Component<ActionableNotifica
   onKeyDown = (event: KeyboardEvent) => {
     if (event.key === 'Escape' && this.args.closeOnEscape !== false) {
       this.close(event);
+
       // Once it closes, stopped, so a Modal the toast is in stays open.
       if (!this.isOpen) {
         event.stopPropagation();
@@ -115,6 +117,7 @@ export default class ActionableNotification extends Component<ActionableNotifica
       const elements = tabbables(container);
       const first = elements[0];
       const last = elements[elements.length - 1];
+
       if (!event.shiftKey && event.target === last) {
         event.preventDefault();
         first?.focus();

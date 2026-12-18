@@ -77,6 +77,7 @@ module('Integration | Component | ProgressBar', (hooks) => {
 
   test('helper text is described and its sentinel flips to Done when finished', async function (assert) {
     const status = tracked<'active' | 'finished'>('active');
+
     await render(
       <template>
         <ProgressBar
@@ -90,6 +91,7 @@ module('Integration | Component | ProgressBar', (hooks) => {
     const helper = document.querySelector(
       '.cds--progress-bar__helper-text',
     ) as HTMLElement;
+
     assert.ok(helper.id, 'helper text has an id');
     assert
       .dom('.cds--progress-bar__track')
@@ -154,6 +156,7 @@ module('Integration | Component | ProgressBar', (hooks) => {
   test('enable-v12-release sizes the bar instead of scaling it', async function (assert) {
     const flags = this.owner.lookup('service:carbon.feature-flags');
     const status = tracked<'active' | 'error'>('active');
+
     await render(
       <template>
         <ProgressBar @label="L" @value={{50}} @status={{status.value}} />

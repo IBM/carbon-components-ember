@@ -14,6 +14,7 @@ import '#storybook/styles/icon-indicator.css';
 // "caution-major" -> "Caution major", matching Carbon React's story labels.
 const KINDS = IconIndicatorKinds.map((kind) => {
   const words = kind.replace('-', ' ');
+
   return { kind, label: words.charAt(0).toUpperCase() + words.slice(1) };
 });
 
@@ -122,6 +123,7 @@ Compact.test(
     const definition = canvasElement.ownerDocument.getElementById(
       trigger.getAttribute('aria-describedby')!,
     );
+
     await expect(definition).toHaveTextContent('Failed');
     await expect(trigger).toHaveAttribute('aria-expanded', 'false');
 

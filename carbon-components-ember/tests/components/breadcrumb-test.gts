@@ -82,6 +82,7 @@ module('Integration | Component | Breadcrumb', (hooks) => {
     const trigger = find('.cds--overflow-menu')!.getBoundingClientRect();
     const menu = find('.cds--breadcrumb-menu-options')!.getBoundingClientRect();
     const center = (rect: DOMRect) => rect.left + rect.width / 2;
+
     assert.true(Math.abs(center(menu) - center(trigger) - 59) < 1, 'left');
     assert.true(Math.abs(menu.top - trigger.bottom - 10) < 1, 'top');
   });
@@ -233,6 +234,7 @@ module('Integration | Component | Breadcrumb', (hooks) => {
 
     await waitForAnimationFrame();
     const styles = getAllElementComputedStyles(this.element.firstElementChild!);
+
     enableCarbonStyles();
     await waitForAnimationFrame();
     const withCarbonStyles = getAllElementComputedStyles(
@@ -249,6 +251,7 @@ module('Integration | Component | Breadcrumb', (hooks) => {
   test('dark theme: should display items', async function (this: RenderingTestContext, assert) {
     // Carbon stays on: this snapshot is the switch from white to dark.
     const darkStyleValue = tracked('');
+
     await render(
       <template>
         <Breadcrumb as |BreadcrumbItem|>
@@ -264,6 +267,7 @@ module('Integration | Component | Breadcrumb', (hooks) => {
 
     await waitForAnimationFrame();
     const styles = getAllElementComputedStyles(this.element.firstElementChild!);
+
     darkStyleValue.value = carbonDarkStyle.default;
     await rerender();
     await waitForAnimationFrame();
@@ -281,6 +285,7 @@ module('Integration | Component | Breadcrumb', (hooks) => {
   test('should change the current item style', async function (this: RenderingTestContext, assert) {
     const current = tracked('');
     const isCurrent = (crumb: string) => current.value === crumb;
+
     await render(
       <template>
         <Breadcrumb as |BreadcrumbItem|>
@@ -299,6 +304,7 @@ module('Integration | Component | Breadcrumb', (hooks) => {
 
     await waitForAnimationFrame();
     const styles = getAllElementComputedStyles(this.element.firstElementChild!);
+
     current.value = 'a';
     await rerender();
     await waitForAnimationFrame();
@@ -330,6 +336,7 @@ module('Integration | Component | Breadcrumb > with @route', function (hooks) {
 
   test('an item links to its route', async function (assert) {
     const models = ['7'];
+
     await visitWith(
       this,
       <template>

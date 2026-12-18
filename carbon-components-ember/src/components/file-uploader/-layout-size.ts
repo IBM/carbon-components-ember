@@ -12,8 +12,10 @@ export function layoutSize(size: FileUploaderButtonSignature['Args']['size']) {
   if (size === 'field') {
     return 'md';
   }
+
   if (size === 'small') {
     return 'sm';
   }
+
   return size;
 }

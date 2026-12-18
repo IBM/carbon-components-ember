@@ -17,13 +17,17 @@ const shown = () =>
   Array.from(document.querySelectorAll('.cds--pagination-nav__list-item'))
     .map((item) => {
       const options = item.querySelectorAll<HTMLElement>('option[data-page]');
+
       if (options.length > 0) {
         return `…(${options[0]!.dataset['page']}-${options[options.length - 1]!.dataset['page']})`;
       }
+
       const page = item.querySelector<HTMLElement>('button[data-page]');
+
       if (!page) {
         return null;
       }
+
       return `${page.dataset['page']}${page.hasAttribute('aria-current') ? '*' : ''}`;
     })
     .filter(Boolean)
@@ -101,6 +105,7 @@ module('Integration | Component | PaginationNav', function (hooks) {
   test('previous and next buttons move, and are disabled at the ends', async function (assert) {
     const changes: number[] = [];
     const onChange = (page: number) => changes.push(page);
+
     await render(
       <template>
         <PaginationNav @totalItems={{4}} @onChange={{onChange}} />
@@ -113,6 +118,7 @@ module('Integration | Component | PaginationNav', function (hooks) {
         '.cds--pagination-nav__list-item > .cds--icon-tooltip button',
       ),
     );
+
     assert.true(previous?.disabled, 'previous is disabled on the first page');
     assert.false(next?.disabled);
 
@@ -135,6 +141,7 @@ module('Integration | Component | PaginationNav', function (hooks) {
         '.cds--pagination-nav__list-item > .cds--icon-tooltip button',
       ),
     );
+
     assert.false(previous?.disabled);
 
     await click(previous!);
@@ -145,6 +152,7 @@ module('Integration | Component | PaginationNav', function (hooks) {
 
   test('a new @page takes over from the user', async function (assert) {
     const page = tracked<number | undefined>(2);
+
     await render(
       <template>
         <PaginationNav @totalItems={{10}} @page={{page.value}} />
@@ -187,6 +195,7 @@ module('Integration | Component | PaginationNav', function (hooks) {
     await click('[data-page="8"]');
 
     const next = '.cds--pagination-nav__list-item:last-child button';
+
     await click(next);
     assert.strictEqual(shown(), '1 …(2-3) 4 5 6 7 8 9* …(10-24) 25');
 
@@ -198,6 +207,7 @@ module('Integration | Component | PaginationNav', function (hooks) {
 
     await click('[data-page="12"]');
     const previous = '.cds--pagination-nav__list-item:first-child button';
+
     await click(previous);
     assert.strictEqual(shown(), '1 …(2-10) 11* 12 13 14 15 16 …(17-24) 25');
     await click(previous);
@@ -210,6 +220,7 @@ module('Integration | Component | PaginationNav', function (hooks) {
       page: number;
       itemsShown?: number;
     }>({ totalItems: 40, page: 32 });
+
     await render(
       <template>
         <PaginationNav
@@ -224,6 +235,7 @@ module('Integration | Component | PaginationNav', function (hooks) {
     state.page = 23;
     await rerender();
     const before = shown();
+
     assert.strictEqual(before, '1 …(2-18) 19 20 21 22 23 24* …(25-39) 40');
 
     state.itemsShown = 10;
@@ -239,6 +251,7 @@ module('Integration | Component | PaginationNav', function (hooks) {
 
   test('a new @totalItems and @page together move from the page shown', async function (assert) {
     const state = trackedObject({ totalItems: 5, page: 0 });
+
     await render(
       <template>
         <PaginationNav
@@ -259,10 +272,12 @@ module('Integration | Component | PaginationNav', function (hooks) {
 
   test('a page picked as @onChange changes @totalItems is worked out around it', async function (assert) {
     const state = trackedObject({ totalItems: 25, page: 3 });
+
     const onChange = (page: number) => {
       state.page = page;
       state.totalItems = 26;
     };
+
     await render(
       <template>
         <PaginationNav
@@ -281,6 +296,7 @@ module('Integration | Component | PaginationNav', function (hooks) {
   test('the overflow select jumps to a page', async function (assert) {
     const changes: number[] = [];
     const onChange = (page: number) => changes.push(page);
+
     await render(
       <template>
         <PaginationNav
@@ -334,6 +350,7 @@ module('Integration | Component | PaginationNav', function (hooks) {
       'carbon.pagination-nav.of': 'sur',
     };
     const translate = (id: PaginationNavTranslationId) => messages[id];
+
     await render(
       <template>
         <PaginationNav @totalItems={{5}} @translateWithId={{translate}} />

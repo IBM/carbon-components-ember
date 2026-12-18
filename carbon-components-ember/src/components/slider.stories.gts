@@ -42,6 +42,7 @@ const meta = preview.meta({
       value: args.value,
       valueUpper: args.valueUpper,
     });
+
     const onChange = (data: { value: number; valueUpper?: number }) => {
       state.value = data.value;
       state.valueUpper = data.valueUpper;
@@ -90,6 +91,7 @@ Default.test(
   'moves with the arrow keys',
   async ({ canvas, userEvent, args }) => {
     const slider = canvas.getByRole('slider');
+
     await expect(slider).toHaveAttribute('aria-valuenow', '50');
 
     slider.focus();
@@ -106,6 +108,7 @@ Default.test(
 
 Default.test('accepts a typed value', async ({ canvas, userEvent }) => {
   const input = canvas.getByRole('spinbutton');
+
   await userEvent.clear(input);
   await userEvent.type(input, '80');
   await userEvent.tab();
@@ -126,9 +129,11 @@ const formatLabel = (value: number) => {
   if (value < 25) {
     return 'Low';
   }
+
   if (value > 75) {
     return 'High';
   }
+
   return 'Medium';
 };
 
@@ -180,10 +185,12 @@ export const ControlledSlider = meta.story({
   },
   render: (args: SliderSignature['Args']) => {
     const state = trackedObject({ value: args.value });
+
     const onChange = (data: { value: number }) => {
       state.value = data.value;
       args.onChange?.(data);
     };
+
     const randomize = () => {
       state.value = random();
     };
@@ -206,10 +213,12 @@ ControlledSlider.test(
   'follows the value from outside',
   async ({ canvas, userEvent }) => {
     const slider = canvas.getByRole('slider');
+
     await userEvent.click(
       canvas.getByRole('button', { name: 'randomize value' }),
     );
     const shown = canvas.getByRole('heading').textContent.trim();
+
     await expect(slider).toHaveAttribute('aria-valuenow', shown);
   },
 );
@@ -236,6 +245,7 @@ TwoHandleSlider.test(
   'keeps the handles in order',
   async ({ canvas, userEvent, args }) => {
     const [lower, upper] = canvas.getAllByRole('slider');
+
     lower!.focus();
     await userEvent.keyboard('{ArrowRight}');
     await expect(args.onChange).toHaveBeenLastCalledWith({

@@ -102,7 +102,9 @@ export default class TimePickerSelect extends Component<TimePickerSelectSignatur
 
   handleChange = (event: Event) => {
     const select = event.currentTarget as HTMLSelectElement;
+
     this.internalValue = select.value;
+
     // A controlled select goes back to `@value` if the change didn't update it.
     if (this.args.value !== undefined) {
       select.value = this.args.value;

@@ -63,6 +63,7 @@ export default class ToastNotification extends Component<ToastNotificationSignat
 
   onCloseButtonClick = (event: MouseEvent) => {
     this.args.onCloseButtonClick?.(event);
+
     if (this.args.onClose?.(event) !== false) {
       this.isOpen = false;
     }
@@ -82,6 +83,7 @@ export default class ToastNotification extends Component<ToastNotificationSignat
     if (!timeout) {
       return;
     }
+
     let remaining = timeout;
     let startedAt = 0;
     let timer: TaskInstance<void> | undefined;
@@ -90,6 +92,7 @@ export default class ToastNotification extends Component<ToastNotificationSignat
 
     const update = () => {
       const paused = hovered || focused;
+
       if (paused && timer) {
         void timer.cancel();
         timer = undefined;
@@ -99,18 +102,22 @@ export default class ToastNotification extends Component<ToastNotificationSignat
         timer = this.closeAfter.perform(remaining);
       }
     };
+
     const onMouseEnter = () => {
       hovered = true;
       update();
     };
+
     const onMouseLeave = () => {
       hovered = false;
       update();
     };
+
     const onFocusIn = () => {
       focused = true;
       update();
     };
+
     const onFocusOut = (event: FocusEvent) => {
       focused = element.contains(event.relatedTarget as Node | null);
       update();

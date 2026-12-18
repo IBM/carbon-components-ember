@@ -42,18 +42,23 @@ export function translator<
   english: Record<Id, string> | ((id: Id, values: Values) => string),
 ) {
   const i18n = i18nFor(context);
+
   return (id: Id, ...[values]: MessageArgs<Values>): string => {
     const own = translateWithId()?.(id, values as Values);
+
     if (own !== undefined) {
       return own;
     }
+
     const defaultMessage =
       typeof english === 'function'
         ? english(id, values as Values)
         : english[id];
+
     if (!i18n) {
       return defaultMessage;
     }
+
     return i18n.translate(
       id.startsWith('carbon.') ? id : `carbon.${component}.${id}`,
       messageValues(values),
@@ -86,11 +91,14 @@ export function textDefaults<
  */
 export function appLocale(context: object) {
   const i18n = i18nFor(context);
+
   return () => {
     const tag = i18n?.locale;
+
     if (!tag) {
       return undefined;
     }
+
     try {
       return Intl.getCanonicalLocales(tag)[0];
     } catch {

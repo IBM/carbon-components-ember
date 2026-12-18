@@ -15,16 +15,21 @@ import { observeResize } from '../../utils/resize-observer.ts';
 
 function getSize(element: HTMLElement, dimension: 'width' | 'height'): number {
   const originalDisplay = element.style.display;
+
   if (!element.offsetParent && getComputedStyle(element).display === 'none') {
     element.style.display = 'inline-block';
   }
+
   let size = element.getBoundingClientRect()[dimension];
+
   element.style.display = originalDisplay;
   const styles = getComputedStyle(element);
+
   size +=
     dimension === 'width'
       ? parseInt(styles.marginLeft) + parseInt(styles.marginRight)
       : parseInt(styles.marginTop) + parseInt(styles.marginBottom);
+
   return size;
 }
 
@@ -65,14 +70,17 @@ export function createOverflowHandler({
 
     if (totalSize + totalFixedSize <= containerSize) {
       visible = maxVisibleItems ? items.slice(0, maxVisibleItems) : [...items];
+
       if (maxVisibleItems) {
         hidden.push(...items.slice(maxVisibleItems));
       }
     } else {
       const available = containerSize - offsetSize;
       let accumulated = 0;
+
       items.forEach((item, index) => {
         const size = sizes[index] ?? 0;
+
         if (
           accumulated + size + totalFixedSize <= available &&
           (!maxVisibleItems || visible.length < maxVisibleItems)
@@ -91,6 +99,7 @@ export function createOverflowHandler({
     ) {
       return;
     }
+
     previousHidden = hidden;
     visible.forEach((item) => item.removeAttribute('data-hidden'));
     hidden.forEach((item) => item.setAttribute('data-hidden', ''));

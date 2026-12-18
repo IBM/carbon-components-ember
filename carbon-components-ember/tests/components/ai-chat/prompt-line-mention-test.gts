@@ -260,6 +260,7 @@ module(
       // exactly `Meta` on Mac and `Ctrl` elsewhere - an exact modifier-set match
       // is required, so the "other" modifier alone would never fire the binding.
       const isMac = /Mac|iP(hone|[oa]d)/.test(navigator.platform);
+
       await triggerKeyEvent(
         '.cds-aichat-prompt-line__pm-content',
         'keydown',
@@ -314,6 +315,7 @@ module(
 
       // A real user-edit deletion (a plain command chain, no host-origin tag).
       const editor = api.getEditor()!;
+
       editor.chain().focus().deleteRange({ from: 1, to: 2 }).run();
       await settled();
 

@@ -241,6 +241,7 @@ export default class DataTable<
 
   get toolbarSize() {
     const { size } = this.args;
+
     return size === 'xs' || size === 'sm' ? size : undefined;
   }
 
@@ -281,12 +282,14 @@ export default class DataTable<
 
   get isAllSelected() {
     const count = this.state.rowIds.length;
+
     return count > 0 && this.state.selectedRows.length === count;
   }
 
   get isSomeSelected() {
     const count = this.state.rowIds.length;
     const selected = this.state.selectedRows.length;
+
     return count > 0 && selected > 0 && selected !== count;
   }
 

@@ -88,6 +88,7 @@ module('Integration | Component | Search', (hooks) => {
 
   test("keeps Carbon's border, with the table toolbar's classes only when @expandable is set", async function (assert) {
     const expandable = tracked<boolean | undefined>(undefined);
+
     await render(
       <template>
         <Search @labelText="Search" @expandable={{expandable.value}} />
@@ -117,6 +118,7 @@ module('Integration | Component | Search', (hooks) => {
 
   test('an input handler hears the input event', async function (assert) {
     let received: Event | undefined;
+
     const onInput = (event: Event) => {
       received = event;
     };
@@ -134,6 +136,7 @@ module('Integration | Component | Search', (hooks) => {
 
   test('a new @value replaces what was typed, even one it had before', async function (assert) {
     const value = tracked('');
+
     await render(
       <template>
         <Search @labelText="Search" @value={{value.value}} />
@@ -185,6 +188,7 @@ module('Integration | Component | Search', (hooks) => {
 
   test('calls onClear when the clear button is clicked', async function (assert) {
     let cleared = false;
+
     const onClear = () => {
       cleared = true;
     };
@@ -201,9 +205,11 @@ module('Integration | Component | Search', (hooks) => {
 
   test('clicking the clear button fires an input event with the empty value, then calls onClear, and keeps focus in the field', async function (assert) {
     const calls: string[] = [];
+
     const onInput = (event: Event) => {
       calls.push(`input:${(event.target as HTMLInputElement).value}`);
     };
+
     const onClear = () => {
       calls.push('clear');
     };
@@ -226,6 +232,7 @@ module('Integration | Component | Search', (hooks) => {
 
   test('a controlled value follows an input handler, including the clear', async function (assert) {
     const value = tracked('');
+
     const onInput = (event: Event) => {
       value.value = (event.target as HTMLInputElement).value;
     };
@@ -252,11 +259,13 @@ module('Integration | Component | Search', (hooks) => {
     let cleared = false;
     const onClear = () => (cleared = true);
     let escapes = 0;
+
     const countEscape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         escapes++;
       }
     };
+
     document.addEventListener('keydown', countEscape);
 
     try {
@@ -320,22 +329,27 @@ module('Integration | Component | Search', (hooks) => {
     // Only ever called with .apply(document, …).
     // eslint-disable-next-line @typescript-eslint/unbound-method
     const { addEventListener, removeEventListener } = document;
+
     document.addEventListener = (
       ...args: Parameters<typeof addEventListener>
     ) => {
       if (args[0] === 'mousedown') {
         listening++;
       }
+
       addEventListener.apply(document, args);
     };
+
     document.removeEventListener = (
       ...args: Parameters<typeof removeEventListener>
     ) => {
       if (args[0] === 'mousedown') {
         listening--;
       }
+
       removeEventListener.apply(document, args);
     };
+
     const show = tracked(true);
 
     try {
@@ -361,6 +375,7 @@ module('Integration | Component | Search', (hooks) => {
   test('attributes and {{on "click"}} go on the <input>, @className on the wrapper', async function (assert) {
     let clicks = 0;
     const onClick = () => clicks++;
+
     await render(
       <template>
         <Search

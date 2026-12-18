@@ -74,6 +74,7 @@ module('Integration | Component | ai-chat/SessionShell', (hooks) => {
 
   test('the send button in the shell sends the current draft', async function (assert) {
     const svc = session(this);
+
     svc.open = true;
     await render(<template><SessionShell /></template>);
 
@@ -87,10 +88,12 @@ module('Integration | Component | ai-chat/SessionShell', (hooks) => {
 
   test('a streaming assistant message shows the Processing indicator until finalized', async function (assert) {
     const svc = session(this);
+
     svc.open = true;
     await render(<template><SessionShell /></template>);
 
     const message = svc.receive('', { streaming: true });
+
     await settled();
 
     assert.dom('.cds-aichat-processing').exists();
@@ -103,15 +106,18 @@ module('Integration | Component | ai-chat/SessionShell', (hooks) => {
 
   test('a streaming message keeps its DOM node identity across appendChunk calls', async function (assert) {
     const svc = session(this);
+
     svc.open = true;
     await render(<template><SessionShell /></template>);
 
     const message = svc.receive('', { streaming: true });
+
     await settled();
 
     const nodeBefore = document.querySelector(
       '.cds-aichat-session-shell__message--assistant',
     );
+
     assert.ok(nodeBefore, 'the streaming bubble is rendered');
 
     svc.appendChunk(message.id, 'hello');
@@ -119,6 +125,7 @@ module('Integration | Component | ai-chat/SessionShell', (hooks) => {
     const nodeAfterChunk1 = document.querySelector(
       '.cds-aichat-session-shell__message--assistant',
     );
+
     assert.strictEqual(
       nodeAfterChunk1,
       nodeBefore,
@@ -130,6 +137,7 @@ module('Integration | Component | ai-chat/SessionShell', (hooks) => {
     const nodeAfterChunk2 = document.querySelector(
       '.cds-aichat-session-shell__message--assistant',
     );
+
     assert.strictEqual(
       nodeAfterChunk2,
       nodeBefore,
@@ -142,10 +150,12 @@ module('Integration | Component | ai-chat/SessionShell', (hooks) => {
 
   test('the Stop generating button cancels the active stream and hides once cancelled', async function (assert) {
     const svc = session(this);
+
     svc.open = true;
     await render(<template><SessionShell /></template>);
 
     const message = svc.receive('', { streaming: true });
+
     await settled();
 
     assert.dom('.cds-aichat-processing').exists();
@@ -179,6 +189,7 @@ module('Integration | Component | ai-chat/SessionShell', (hooks) => {
 
   test('@showHistory and @showWorkspace are forwarded to ChatShell', async function (assert) {
     const svc = session(this);
+
     svc.open = true;
     svc.showHistory = true;
     svc.showWorkspace = true;
@@ -190,6 +201,7 @@ module('Integration | Component | ai-chat/SessionShell', (hooks) => {
 
   test('isReadonly disables the send button and prevents sending', async function (assert) {
     const svc = session(this);
+
     svc.open = true;
     svc.isReadonly = true;
     await render(<template><SessionShell /></template>);
@@ -269,6 +281,7 @@ module('Integration | Component | ai-chat/SessionShell', (hooks) => {
   test('two SessionShells with different @instanceId drive fully isolated conversations', async function (assert) {
     const support = registry(this).for('support');
     const sales = registry(this).for('sales');
+
     support.open = true;
     sales.open = true;
 
@@ -311,6 +324,7 @@ module('Integration | Component | ai-chat/SessionShell', (hooks) => {
 
   test("omitting @instanceId resolves the same default session as the registry's .default", async function (assert) {
     const svc = registry(this).default;
+
     svc.open = true;
     await render(<template><SessionShell /></template>);
 
@@ -340,6 +354,7 @@ module('Integration | Component | ai-chat/SessionShell', (hooks) => {
 
     test('the default assembly renders @historyItems and forwards selection', async function (assert) {
       const svc = session(this);
+
       svc.open = true;
       svc.showHistory = true;
       const calls: string[] = [];
@@ -368,6 +383,7 @@ module('Integration | Component | ai-chat/SessionShell', (hooks) => {
 
     test('the toolbar new-chat action restarts the session and closes the history panel', async function (assert) {
       const svc = session(this);
+
       svc.open = true;
       svc.showHistory = true;
       svc.send('leftover message');
@@ -388,6 +404,7 @@ module('Integration | Component | ai-chat/SessionShell', (hooks) => {
 
     test('the header close button closes the history panel without closing the whole shell', async function (assert) {
       const svc = session(this);
+
       svc.open = true;
       svc.showHistory = true;
       await render(<template><SessionShell /></template>);
@@ -400,6 +417,7 @@ module('Integration | Component | ai-chat/SessionShell', (hooks) => {
 
     test('rename and delete forward to @onHistoryItemRename/@onHistoryItemDelete', async function (assert) {
       const svc = session(this);
+
       svc.open = true;
       svc.showHistory = true;
       const renameCalls: Array<[string, string]> = [];
@@ -445,6 +463,7 @@ module('Integration | Component | ai-chat/SessionShell', (hooks) => {
 
     test('closing the panel via the header toggle (not Cancel/Confirm) resets a pending delete so reopening does not resurrect it', async function (assert) {
       const svc = session(this);
+
       svc.open = true;
       svc.showHistory = true;
       const items = [{ id: '1', name: 'Trip planning' }];
@@ -474,6 +493,7 @@ module('Integration | Component | ai-chat/SessionShell', (hooks) => {
 
     test('closing the whole shell while mid-rename resets it so reopening the panel starts clean', async function (assert) {
       const svc = session(this);
+
       svc.open = true;
       svc.showHistory = true;
       const items = [{ id: '1', name: 'Trip planning' }];

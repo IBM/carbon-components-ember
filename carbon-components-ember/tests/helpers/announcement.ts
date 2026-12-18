@@ -8,6 +8,8 @@ import { find, waitUntil } from '@ember/test-helpers';
 export async function waitForAnnouncement(selector: string, timeout = 3000) {
   const start = performance.now();
   const text = () => find(selector)?.textContent ?? '';
+
   await waitUntil(() => text() !== '', { timeout });
+
   return { text: text(), elapsed: performance.now() - start };
 }

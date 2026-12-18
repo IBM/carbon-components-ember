@@ -92,12 +92,15 @@ export default class Search extends Component<SearchSignature> {
   // Carbon React's Search renders none: their styles take its border away.
   get toolbarClasses() {
     const { expandable } = this.args;
+
     if (expandable === undefined) {
       return undefined;
     }
+
     const container = expandable
       ? 'cds--toolbar-search-container-expandable'
       : 'cds--toolbar-search-container-persistent';
+
     return this.isExpanded
       ? `${container} cds--toolbar-search-container-active`
       : container;
@@ -140,9 +143,11 @@ export default class Search extends Component<SearchSignature> {
   // `@onClear` is called, and focus stays in the field.
   clear = () => {
     const input = this.#input;
+
     if (!input) {
       return;
     }
+
     input.value = '';
     input.dispatchEvent(new Event('input', { bubbles: true }));
     this.args.onClear?.();
@@ -153,9 +158,11 @@ export default class Search extends Component<SearchSignature> {
     if (event.defaultPrevented) {
       return;
     }
+
     if (event.key !== 'Escape' || !this.#input?.value) {
       return;
     }
+
     // Clearing the field is all Escape does, so a Modal around it stays open.
     event.stopPropagation();
     this.clear();
@@ -165,25 +172,34 @@ export default class Search extends Component<SearchSignature> {
     if (this.isActive) {
       return;
     }
+
     const element = mouseEvent.target as HTMLDivElement;
+
     this.isActive = true;
+
     // The press that activated the search reaches this listener too, from
     // inside `element`, so it's ignored.
     const listener = (event: MouseEvent) => {
       let target = event.target as Element | null;
+
       if (target?.shadowRoot) {
         target = target.shadowRoot.elementFromPoint(event.x, event.y);
       }
+
       if (element.contains(target)) {
         return;
       }
+
       if (this.value) {
         return;
       }
+
       this.isActive = false;
       this.#stopListening?.();
     };
+
     document.addEventListener('mousedown', listener);
+
     this.#stopListening = () => {
       document.removeEventListener('mousedown', listener);
       this.#stopListening = undefined;

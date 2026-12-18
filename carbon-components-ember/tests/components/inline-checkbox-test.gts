@@ -58,6 +58,7 @@ module('Integration | Component | InlineCheckbox', (hooks) => {
 
   test('indeterminate sets the property, unchecks the input and follows the arg', async function (assert) {
     const state = new State();
+
     await render(
       <template>
         <InlineCheckbox
@@ -71,6 +72,7 @@ module('Integration | Component | InlineCheckbox', (hooks) => {
     );
 
     const input = find('input') as HTMLInputElement;
+
     assert.true(input.indeterminate);
     assert.false(input.checked, 'indeterminate wins over checked');
 
@@ -83,9 +85,11 @@ module('Integration | Component | InlineCheckbox', (hooks) => {
 
   test('a click on an indeterminate input unchecks it before onClick runs', async function (assert) {
     let checkedInClick: boolean | undefined;
+
     const onClick = (event: MouseEvent) => {
       checkedInClick = (event.target as HTMLInputElement).checked;
     };
+
     await render(
       <template>
         <InlineCheckbox
@@ -105,9 +109,11 @@ module('Integration | Component | InlineCheckbox', (hooks) => {
 
   test('onChange gets the checked state, the id and the event', async function (assert) {
     const calls: [boolean, string, string][] = [];
+
     const onChange = (checked: boolean, id: string, event: Event) => {
       calls.push([checked, id, event.type]);
     };
+
     await render(
       <template>
         <InlineCheckbox
@@ -129,6 +135,7 @@ module('Integration | Component | InlineCheckbox', (hooks) => {
     let clicks = 0;
     const onOuter = () => outer++;
     const onClick = () => clicks++;
+
     await render(
       <template>
         {{! eslint-disable-next-line ember/template-no-invalid-interactive }}
@@ -155,9 +162,11 @@ module('Integration | Component | InlineCheckbox', (hooks) => {
 
   test('keydown on the input reaches a listener on the root', async function (assert) {
     let key: string | undefined;
+
     const onKeyDown = (event: KeyboardEvent) => {
       key = event.key;
     };
+
     await render(
       <template>
         <InlineCheckbox

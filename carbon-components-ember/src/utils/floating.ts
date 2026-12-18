@@ -40,9 +40,11 @@ const POSITION_PROPERTIES = ['position', 'left', 'top', 'visibility'];
  */
 export function clippingBoundary(element: Element): Boundary {
   const topLayer = element.parentElement?.closest(':modal, :popover-open');
+
   if (!topLayer) {
     return 'clippingAncestors';
   }
+
   return getOverflowAncestors(element).filter(
     (ancestor): ancestor is Element =>
       ancestor instanceof Element && topLayer.contains(ancestor),
@@ -65,6 +67,7 @@ export function float(
   }
 
   let active = true;
+
   const update = () => {
     void waitForPromise(
       computePosition(reference, floating, { strategy, ...config }),
@@ -73,6 +76,7 @@ export function float(
         if (!active) {
           return;
         }
+
         floating.style.position = result.strategy;
         floating.style.left = `${result.x}px`;
         floating.style.top = `${result.y}px`;
@@ -90,18 +94,22 @@ export function float(
       },
     );
   };
+
   const stopUpdates = autoUpdate(reference, floating, update);
 
   return () => {
     active = false;
     stopUpdates();
+
     for (const property of POSITION_PROPERTIES) {
       floating.style.removeProperty(property);
     }
+
     if (topLayer) {
       if (floating.matches(':popover-open')) {
         floating.hidePopover();
       }
+
       floating.removeAttribute('popover');
     }
   };

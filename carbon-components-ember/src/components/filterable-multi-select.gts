@@ -201,7 +201,9 @@ function defaultFilterItems<T>(
   if (!inputValue) {
     return [...items];
   }
+
   const typed = inputValue.toLowerCase();
+
   return items.filter((item) =>
     itemToString(item).toLowerCase().includes(typed),
   );
@@ -259,6 +261,7 @@ export default class FilterableMultiSelect<T> extends Component<
     this.isOpen = Boolean(args.open);
     this.#lastOpenArg = this.isOpen;
     this.openedSelection = this.selectedItems;
+
     // As in Carbon React, a menu open at first is reported once.
     if (this.isOpen) {
       afterRender(this, () => this.args.onMenuChange?.(true));
@@ -331,6 +334,7 @@ export default class FilterableMultiSelect<T> extends Component<
   get selectAllState() {
     const selectable = this.selectableItems;
     const unchecked = selectable.filter((item) => !this.#isSelected(item));
+
     return {
       checked: selectable.length > 0 && unchecked.length === 0,
       indeterminate:
@@ -356,6 +360,7 @@ export default class FilterableMultiSelect<T> extends Component<
       locale: this.args.locale ?? this.#appLocale() ?? 'en',
     });
     const selectAllItem = this.args.items.find(isSelectAllItem);
+
     return selectAllItem !== undefined && this.selectableItems.length > 0
       ? [selectAllItem, ...sorted]
       : sorted;
@@ -395,6 +400,7 @@ export default class FilterableMultiSelect<T> extends Component<
       clearSelectionText = this.defaultText('clear-selection-text'),
     } = this.args;
     const count = this.selectedItems.length;
+
     return count > 0
       ? `${clearSelectionDescription} ${count}. ${clearSelectionText}.`
       : `${clearSelectionDescription} 0.`;
@@ -446,12 +452,15 @@ export default class FilterableMultiSelect<T> extends Component<
     if (this.isInvalid && this.args.invalidText) {
       return this.invalidId;
     }
+
     if (this.isWarn && this.args.warnText) {
       return this.warnId;
     }
+
     if (this.showHelperText) {
       return this.helperId;
     }
+
     return undefined;
   }
 
@@ -467,11 +476,13 @@ export default class FilterableMultiSelect<T> extends Component<
       'cds--multi-select--filterable__wrapper',
       'cds--list-box__wrapper',
     ];
+
     if (this.isInline) {
       classes.push(
         'cds--multi-select__wrapper--inline',
         'cds--list-box__wrapper--inline',
       );
+
       if (this.isInvalid) {
         classes.push(
           'cds--multi-select__wrapper--inline--invalid',
@@ -479,15 +490,19 @@ export default class FilterableMultiSelect<T> extends Component<
         );
       }
     }
+
     if (this.args.direction === 'top') {
       classes.push('cds--list-box--up');
     }
+
     if (this.args.autoAlign) {
       classes.push('cds--autoalign');
     }
+
     if (this.args.isFluid && this.isInvalid) {
       classes.push('cds--list-box__wrapper--fluid--invalid');
     }
+
     return classes.join(' ');
   }
 
@@ -498,30 +513,39 @@ export default class FilterableMultiSelect<T> extends Component<
       'cds--combo-box',
       'cds--multi-select--filterable',
     ];
+
     if (this.isInvalid) {
       classes.push('cds--multi-select--invalid');
     }
+
     if (this.isInvalid && this.isFocused) {
       classes.push('cds--multi-select--invalid--focused');
     }
+
     if (this.isOpen) {
       classes.push('cds--multi-select--open');
     }
+
     if (this.isInline) {
       classes.push('cds--multi-select--inline');
     }
+
     if (this.selectedItems.length > 0) {
       classes.push('cds--multi-select--selected');
     }
+
     if (this.isFocused) {
       classes.push('cds--multi-select--filterable--input-focused');
     }
+
     if (this.isReadOnly) {
       classes.push('cds--multi-select--readonly');
     }
+
     if (this.hasSelectAll) {
       classes.push('cds--multi-select--selectall');
     }
+
     return classes.join(' ');
   }
 
@@ -532,13 +556,17 @@ export default class FilterableMultiSelect<T> extends Component<
     if (open === this.isOpen) {
       return;
     }
+
     if (open) {
       this.openedSelection = this.selectedItems;
     }
+
     this.isOpen = open;
+
     if (!open) {
       this.highlightedIndex = -1;
     }
+
     this.args.onMenuChange?.(open);
   }
 
@@ -547,7 +575,9 @@ export default class FilterableMultiSelect<T> extends Component<
     if (this.args.readOnly) {
       return;
     }
+
     this.#setOpen(true);
+
     if (this.selectedItems.length > 0) {
       this.highlightedIndex = 0;
     }
@@ -557,6 +587,7 @@ export default class FilterableMultiSelect<T> extends Component<
     if (inputValue === this.inputValue) {
       return;
     }
+
     this.inputValue = inputValue;
     this.args.onInputValueChange?.({ inputValue });
   }
@@ -565,6 +596,7 @@ export default class FilterableMultiSelect<T> extends Component<
     if (this.args.selectedItems === undefined) {
       this.internalSelectedItems = selectedItems;
     }
+
     this.args.onChange?.({ selectedItems });
   }
 
@@ -572,12 +604,15 @@ export default class FilterableMultiSelect<T> extends Component<
     if (this.args.disabled || this.args.readOnly) {
       return;
     }
+
     const selected = this.selectedItems;
+
     if (isSelectAllItem(item)) {
       // As in Carbon React, it checks or clears only the items listed for
       // the text typed.
       const { checked, indeterminate } = this.selectAllState;
       const listed = this.filteredItems;
+
       this.#setSelection(
         checked || indeterminate
           ? selected.filter(
@@ -591,11 +626,14 @@ export default class FilterableMultiSelect<T> extends Component<
               ),
             ],
       );
+
       return;
     }
+
     const index = selected.findLastIndex((candidate) =>
       isEqual(candidate, item),
     );
+
     this.#setSelection(
       index === -1
         ? [...selected, item]
@@ -614,9 +652,11 @@ export default class FilterableMultiSelect<T> extends Component<
     if (this.args.disabled || this.args.readOnly) {
       return;
     }
+
     if (this.selectedItems.length === 0) {
       return;
     }
+
     this.#setSelection([]);
   };
 
@@ -639,8 +679,10 @@ export default class FilterableMultiSelect<T> extends Component<
   handleInputClick = (event: MouseEvent) => {
     if (this.args.readOnly) {
       event.preventDefault();
+
       return;
     }
+
     if (this.isOpen) {
       this.#setOpen(false);
     } else {
@@ -654,6 +696,7 @@ export default class FilterableMultiSelect<T> extends Component<
     } else {
       this.#open();
     }
+
     this.#input?.focus();
   };
 
@@ -662,15 +705,19 @@ export default class FilterableMultiSelect<T> extends Component<
     if (event.isComposing || event.keyCode === 229) {
       return;
     }
+
     if (this.args.readOnly) {
       // As in Carbon React, these don't open a read-only field.
       if (['ArrowDown', 'ArrowUp', ' ', 'Enter'].includes(event.key)) {
         event.preventDefault();
       }
+
       return;
     }
+
     const input = event.target as HTMLInputElement;
     const items = this.sortedItems;
+
     switch (event.key) {
       case ' ':
         // A space typed mustn't also toggle an enclosing control.
@@ -683,6 +730,7 @@ export default class FilterableMultiSelect<T> extends Component<
         } else {
           this.#open();
         }
+
         break;
       case 'Escape':
       case 'Delete':
@@ -702,6 +750,7 @@ export default class FilterableMultiSelect<T> extends Component<
         ) {
           this.clearSelection();
         }
+
         break;
       case 'Tab':
         this.#setOpen(false);
@@ -709,19 +758,23 @@ export default class FilterableMultiSelect<T> extends Component<
       case 'ArrowDown':
       case 'ArrowUp': {
         event.preventDefault();
+
         if (!this.isOpen) {
           // As in Carbon React, only ArrowDown opens the field.
           if (event.key === 'ArrowDown') {
             this.#setOpen(true);
             this.highlightedIndex = enabledIndex(items, 0);
           }
+
           break;
         }
+
         const next = nextEnabledIndex(
           items,
           this.highlightedIndex,
           event.key === 'ArrowDown' ? 1 : -1,
         );
+
         this.highlightedIndex = next < 0 ? enabledIndex(items, 0) : next;
         break;
       }
@@ -735,18 +788,22 @@ export default class FilterableMultiSelect<T> extends Component<
             event.key === 'PageDown' ? 10 : -10,
           );
         }
+
         break;
       case 'Home':
       case 'End': {
         const toStart = event.key === 'Home';
         const caret = toStart ? 0 : input.value.length;
+
         input.setSelectionRange(caret, caret);
+
         if (this.isOpen) {
           event.preventDefault();
           this.highlightedIndex = toStart
             ? enabledIndex(items, 0)
             : enabledIndex(items, items.length - 1, true);
         }
+
         break;
       }
     }
@@ -757,22 +814,27 @@ export default class FilterableMultiSelect<T> extends Component<
   // clear the text and the selection.
   #clearKey(event: KeyboardEvent) {
     event.stopPropagation();
+
     if (this.isOpen) {
       if (event.key === 'Escape') {
         this.#setInputValue('');
         this.#setOpen(false);
       }
+
       return;
     }
+
     this.#setInputValue('');
     this.clearSelection();
   }
 
   #toggleHighlighted() {
     const item = this.sortedItems[this.highlightedIndex];
+
     if (item === undefined || isItemDisabled(item)) {
       return;
     }
+
     this.#toggleAndFollow(item);
   }
 
@@ -780,6 +842,7 @@ export default class FilterableMultiSelect<T> extends Component<
     if (isItemDisabled(item)) {
       return;
     }
+
     this.#toggleAndFollow(item);
   };
 
@@ -809,9 +872,11 @@ export default class FilterableMultiSelect<T> extends Component<
   syncOpen = modifier(
     (_input: HTMLInputElement, [open]: [open: boolean | undefined]) => {
       const value = Boolean(open);
+
       if (value === this.#lastOpenArg) {
         return;
       }
+
       this.#lastOpenArg = value;
       afterRender(this, () => this.#setOpen(value));
     },

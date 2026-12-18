@@ -65,6 +65,7 @@ export default class Copy extends Component<CopySignature> {
     if (event.defaultPrevented) {
       return;
     }
+
     this.showingFeedback = true;
     void this.hideFeedback.perform();
   };

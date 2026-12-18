@@ -33,6 +33,7 @@ export const Default = meta.story();
 
 Default.test('reports added files', async ({ canvas, userEvent, args }) => {
   const file = new File(['hello'], 'photo.png', { type: 'image/png' });
+
   await userEvent.upload(
     canvas.getByLabelText('Drag and drop files here or click to upload'),
     file,

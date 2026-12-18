@@ -30,6 +30,7 @@ export function setupRoutes(hooks: NestedHooks, more?: RouterMap) {
       more?.call(this);
     });
     const owner = this.owner as unknown as Registry;
+
     owner.unregister('router:main');
     owner.register('router:main', Router);
   });

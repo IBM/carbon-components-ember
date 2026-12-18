@@ -140,6 +140,7 @@ module('Integration | Component | List', (hooks) => {
     const pagination = document.querySelector(
       '.cds--pagination',
     ) as HTMLElement;
+
     assert.strictEqual(
       getComputedStyle(search).display,
       'table-caption',

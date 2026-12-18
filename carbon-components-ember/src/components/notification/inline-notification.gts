@@ -49,6 +49,7 @@ export default class InlineNotification extends Component<InlineNotificationSign
 
   onCloseButtonClick = (event: MouseEvent) => {
     this.args.onCloseButtonClick?.(event);
+
     if (this.args.onClose?.(event) !== false) {
       this.isOpen = false;
     }

@@ -51,6 +51,7 @@ export const Default = meta.story();
 Default.test('applies the constraint classes', async ({ canvas }) => {
   const input = canvas.getByLabelText('Inside of LayoutConstraint');
   const constraint = input.closest('.cds--layout-constraint--size__max-lg');
+
   await expect(constraint).not.toBeNull();
   await expect(constraint).toHaveClass(
     'cds--layout-constraint--size__default-sm',

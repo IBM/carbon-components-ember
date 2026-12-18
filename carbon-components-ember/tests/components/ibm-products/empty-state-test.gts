@@ -78,6 +78,7 @@ module('Integration | Component | IBM Products | EmptyState', function (hooks) {
       href: '/docs',
       attributes: { id: 'docs', hreflang: 'en', class: 'extra' },
     };
+
     await render(
       <template>
         <NoDataEmptyState @title="No data" @action={{upload}} @link={{link}} />
@@ -108,6 +109,7 @@ module('Integration | Component | IBM Products | EmptyState', function (hooks) {
         clicks++;
       },
     };
+
     await render(
       <template><EmptyState @title="No assets" @link={{link}} /></template>,
     );
@@ -128,6 +130,7 @@ module('Integration | Component | IBM Products | EmptyState', function (hooks) {
       onClick: () => {},
       disabled: true,
     };
+
     await render(
       <template>
         <EmptyState
@@ -206,6 +209,7 @@ module(
         models: ['42'],
         attributes: { id: 'ada' },
       };
+
       await visitWith(
         this,
         <template>
@@ -222,6 +226,7 @@ module(
         .hasAttribute('href', '/users/42');
       await click('a[data-test-settings].c4p--empty-state__action-button');
       const router = this.owner.lookup('service:router');
+
       assert.strictEqual(router.currentURL, '/settings');
       assert
         .dom('a[data-test-settings]')
@@ -232,6 +237,7 @@ module(
     test('its action and link can go to an external route', async function (assert) {
       const toSettings = { text: 'Settings', externalRoute: 'settings' };
       const link = { text: 'Ada', externalRoute: 'user', models: ['42'] };
+
       await visitWith(
         this,
         <template>

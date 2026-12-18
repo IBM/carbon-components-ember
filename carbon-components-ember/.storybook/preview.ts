@@ -57,6 +57,7 @@ export default definePreview({
       // stories in its `GlobalTheme`, and so is its locale.
       updateGlobals: (globals: Record<string, unknown>, owner: Owner) => {
         const service = owner.lookup('service:carbon.theme');
+
         service.theme = THEMES[globals.theme as string] ?? 'white';
         configureLocale(owner, globals.locale);
       },

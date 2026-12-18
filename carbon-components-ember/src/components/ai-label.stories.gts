@@ -66,6 +66,7 @@ Default.test(
   'opens the explanation from its button',
   async ({ canvas, userEvent }) => {
     const button = canvas.getByRole('button', { name: 'AI Show information' });
+
     await expect(button).toHaveClass(
       'cds--ai-label__button--xs',
       'cds--ai-label__button--default',
@@ -95,6 +96,7 @@ InlineWithContent.test(
   'shows its text label next to the AI text',
   async ({ canvasElement }) => {
     const button = canvasElement.querySelector('.cds--ai-label__button');
+
     await expect(button).toHaveClass(
       'cds--ai-label__button--inline-with-content',
     );

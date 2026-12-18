@@ -33,6 +33,7 @@ module('Integration | Component | Form', (hooks) => {
 
   test('calls a submit handler given with {{on}}', async function (assert) {
     let submitted = false;
+
     const submit = (event: SubmitEvent) => {
       event.preventDefault();
       submitted = true;

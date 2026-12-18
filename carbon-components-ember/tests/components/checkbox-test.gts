@@ -27,6 +27,7 @@ module('Integration | Component | Checkbox', (hooks) => {
 
   test('calls onChange with the change event, the checked state and the id, as Carbon React does', async function (assert) {
     let received: [Event, { checked: boolean; id: string }] | undefined;
+
     const onChange = (
       event: Event & { target: HTMLInputElement },
       change: { checked: boolean; id: string },
@@ -240,6 +241,7 @@ module('Integration | Component | Checkbox', (hooks) => {
 
   test('@checked follows its argument', async function (assert) {
     const checked = tracked(false);
+
     await render(
       <template>
         <Checkbox @labelText="Accept" @checked={{checked.value}} />
@@ -325,6 +327,7 @@ module('Integration | Component | Checkbox', (hooks) => {
   test('attributes and {{on "click"}} go on the <input>, @className on the wrapper', async function (assert) {
     let clicks = 0;
     const onClick = () => clicks++;
+
     await render(
       <template>
         <Checkbox

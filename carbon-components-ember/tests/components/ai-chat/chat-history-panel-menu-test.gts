@@ -31,6 +31,7 @@ module('Integration | Component | ai-chat/ChatHistoryPanelMenu', (hooks) => {
   test('a controlled menu (@onToggle passed, @expanded round-tripped) never toggles itself; @expanded is the sole source of truth', async function (assert) {
     const expanded = tracked(true);
     const calls: boolean[] = [];
+
     const onToggle = (next: boolean) => {
       calls.push(next);
       expanded.value = next;

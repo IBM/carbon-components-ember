@@ -59,10 +59,13 @@ export function selectActiveSuggestion(
   item: SuggestionItem,
 ): boolean {
   const active = activeByEditor.get(editor);
+
   if (!active) {
     return false;
   }
+
   active.command(item);
+
   return true;
 }
 
@@ -74,9 +77,12 @@ export function selectActiveSuggestion(
  */
 export function dismissActiveSuggestion(editor: Editor): boolean {
   const active = activeByEditor.get(editor);
+
   if (!active) {
     return false;
   }
+
   exitSuggestion(editor.view, active.pluginKey);
+
   return true;
 }

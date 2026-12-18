@@ -39,6 +39,7 @@ export default class ChatHistoryContent extends Component<ChatHistoryContentSign
 
   get displayText() {
     const label = this.args.resultsLabel ?? 'Results';
+
     return this.shouldDisplay && label
       ? `${label}: ${this.args.resultsCount}`
       : this.args.resultsCount;

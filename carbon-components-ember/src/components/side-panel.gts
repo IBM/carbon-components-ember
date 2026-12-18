@@ -332,6 +332,7 @@ export default class SidePanel extends Component<SidePanelSignature> {
     if (this.v12) {
       return 'md';
     }
+
     return this.args.actions?.length && /l/.test(this.size) ? 'md' : 'sm';
   }
 
@@ -365,6 +366,7 @@ export default class SidePanel extends Component<SidePanelSignature> {
     const root = parseFloat(
       getComputedStyle(document.documentElement).fontSize,
     );
+
     return percentOfScreen(rem * root);
   }
 
@@ -393,8 +395,11 @@ export default class SidePanel extends Component<SidePanelSignature> {
       if (!title) {
         return;
       }
+
       const previous = panel.getAttribute('aria-label');
+
       panel.setAttribute('aria-label', title);
+
       return () => {
         if (previous === null) {
           panel.removeAttribute('aria-label');
@@ -410,6 +415,7 @@ export default class SidePanel extends Component<SidePanelSignature> {
   trackPresence = modifier(
     (panel: HTMLElement, [open, placement]: [boolean, string]) => {
       this.panel = panel;
+
       if (open) {
         afterRender(this, () => {
           this.keep = true;
@@ -422,12 +428,15 @@ export default class SidePanel extends Component<SidePanelSignature> {
                 animation instanceof CSSAnimation &&
                 animation.animationName.startsWith('side-panel-entrance'),
             );
+
           if (!entering) {
             this.animationComplete = true;
           }
         });
+
         return;
       }
+
       afterRender(this, () => {
         this.animationComplete = false;
       });
@@ -447,9 +456,11 @@ export default class SidePanel extends Component<SidePanelSignature> {
           if (cancelled) {
             return;
           }
+
           this.keep = false;
           this.args.onUnmount?.();
         });
+
       if (!animations.length) {
         finish();
       } else {
@@ -457,6 +468,7 @@ export default class SidePanel extends Component<SidePanelSignature> {
           Promise.all(animations.map((animation) => animation.finished)),
         ).then(finish, () => {});
       }
+
       return () => {
         cancelled = true;
       };
@@ -480,12 +492,15 @@ export default class SidePanel extends Component<SidePanelSignature> {
       if (!open || slideIn) {
         return;
       }
+
       const handle = (event: KeyboardEvent) => {
         if (event.key === 'Escape') {
           this.args.onRequestClose?.(event);
         }
       };
+
       window.addEventListener('keydown', handle);
+
       return () => window.removeEventListener('keydown', handle);
     },
   );
@@ -495,13 +510,17 @@ export default class SidePanel extends Component<SidePanelSignature> {
     if (this.args.slideIn || event.key !== 'Tab') {
       return;
     }
+
     const elements = tabbables(event.currentTarget as HTMLElement);
     const first = elements[0];
     const last = elements.at(-1);
+
     if (!first || !last) {
       return;
     }
+
     const active = document.activeElement;
+
     if (event.shiftKey && active === first) {
       event.preventDefault();
       last.focus();
@@ -526,9 +545,11 @@ export default class SidePanel extends Component<SidePanelSignature> {
       if (!open || !complete) {
         return;
       }
+
       const primary = selector
         ? panel.querySelector<HTMLElement>(selector)
         : null;
+
       if (primary) {
         if (getComputedStyle(primary).display !== 'none') {
           primary.focus();
@@ -541,7 +562,9 @@ export default class SidePanel extends Component<SidePanelSignature> {
 
   returnFocus = modifier((_panel: HTMLElement, [open]: [boolean]) => {
     const closed = this.wasOpen && !open;
+
     this.wasOpen = open;
+
     if (closed) {
       afterRender(this, () => this.args.launcherButtonRef?.focus());
     }
@@ -549,6 +572,7 @@ export default class SidePanel extends Component<SidePanelSignature> {
 
   lockScroll = modifier((_overlay: HTMLElement, [open]: [boolean]) => {
     document.body.style.overflow = open ? 'hidden' : '';
+
     return () => {
       document.body.style.overflow = '';
     };
@@ -575,20 +599,27 @@ export default class SidePanel extends Component<SidePanelSignature> {
       if (!slideIn) {
         return;
       }
+
       const page = selector
         ? document.querySelector<HTMLElement>(selector)
         : null;
+
       if (!page) {
         return;
       }
+
       this.pageContent = page;
       const end = placement === 'right';
       const side = end ? 'marginInlineEnd' : 'marginInlineStart';
+
       page.style[end ? 'marginInlineStart' : 'marginInlineEnd'] = '';
+
       if (!open) {
         page.style[side] = '0';
+
         return;
       }
+
       page.style.inlineSize = 'auto';
       page.style.transition = this.reducedMotion
         ? ''
@@ -599,9 +630,11 @@ export default class SidePanel extends Component<SidePanelSignature> {
 
   resetPageContent() {
     const page = this.pageContent;
+
     if (!page) {
       return;
     }
+
     page.style.marginInlineStart = '0';
     page.style.marginInlineEnd = '0';
   }
@@ -611,13 +644,17 @@ export default class SidePanel extends Component<SidePanelSignature> {
     (panel: HTMLElement, [resizable, size]: [boolean, SidePanelSize]) => {
       void size;
       panel.style.removeProperty(MODIFIED_SIZE);
+
       if (!resizable) {
         return;
       }
+
       this.resizing = false;
       this.accumulatedDelta = 0;
+
       return observeResize(panel, () => {
         this.panelWidth = panel.clientWidth;
+
         if (!this.resizing) {
           this.baseWidth = panel.clientWidth;
         }
@@ -637,6 +674,7 @@ export default class SidePanel extends Component<SidePanelSignature> {
     event.stopPropagation();
     this.resizing = true;
     const right = this.placement === 'right';
+
     if (event instanceof KeyboardEvent) {
       switch (event.key) {
         case 'Home':
@@ -654,11 +692,14 @@ export default class SidePanel extends Component<SidePanelSignature> {
           );
           break;
       }
+
       return;
     }
+
     if (this.panel) {
       this.panel.style.transition = 'none';
     }
+
     this.setWidth(this.baseWidth - (right ? delta : -delta));
   };
 
@@ -686,10 +727,13 @@ export default class SidePanel extends Component<SidePanelSignature> {
       const changed =
         this.previousStep !== undefined &&
         (this.previousStep !== currentStep || this.previousSize !== size);
+
       this.previousStep = currentStep;
       this.previousSize = size;
+
       if (changed) {
         const content = panel.querySelector('.cds--side-panel__inner-content');
+
         if (content) {
           content.scrollTop = 0;
         }
@@ -725,10 +769,13 @@ export default class SidePanel extends Component<SidePanelSignature> {
       const content = panel.querySelector<HTMLElement>(
         '.cds--side-panel__inner-content',
       );
+
       if (open && animateTitle && label) {
         this.labelTextHeight = label.clientHeight;
       }
+
       let next: boolean;
+
       if (
         open &&
         animateTitle &&
@@ -743,25 +790,30 @@ export default class SidePanel extends Component<SidePanelSignature> {
           (this.hasToolbar
             ? titleElement.offsetHeight - titleElement.clientHeight
             : 0);
+
         this.scrollAnimationDistance = distance;
         panel.style.setProperty(DISTANCE, String(distance));
         next = false;
+
         if (content && (label || subtitle || this.hasToolbar)) {
           const computed = getComputedStyle(content);
           const padding =
             parseFloat(computed.paddingTop) +
             parseFloat(computed.paddingBottom);
+
           next =
             content.scrollHeight - content.clientHeight >= distance + padding;
         }
       } else {
         next = open && !titleElement ? false : animateTitle;
       }
+
       if (!next) {
         panel.style.setProperty(PROGRESS, '0');
         label?.style.removeProperty('margin-top');
         subtitle?.style.removeProperty('margin-top');
       }
+
       if (next !== doAnimate) {
         afterRender(this, () => {
           this.doAnimateTitle = next;
@@ -774,10 +826,13 @@ export default class SidePanel extends Component<SidePanelSignature> {
     const content = event.currentTarget as HTMLElement;
     const panel = this.panel;
     const distance = this.scrollAnimationDistance;
+
     if (!this.doAnimateTitle || !panel || distance <= 0) {
       return;
     }
+
     const progress = Math.min(content.scrollTop, distance) / distance;
+
     panel.style.setProperty(PROGRESS, String(progress));
     const subtitle = panel.querySelector<HTMLElement>(
       '.cds--side-panel__subtitle-text',
@@ -785,6 +840,7 @@ export default class SidePanel extends Component<SidePanelSignature> {
     const label = panel.querySelector<HTMLElement>(
       '.cds--side-panel__label-text',
     );
+
     subtitle?.style.setProperty(
       'margin-top',
       `${-subtitle.clientHeight * progress}px`,

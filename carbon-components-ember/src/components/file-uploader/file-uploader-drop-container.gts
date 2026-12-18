@@ -75,12 +75,15 @@ export default class FileUploaderDropContainer extends Component<FileUploaderDro
 
   get dropareaClasses() {
     const classes = ['cds--file__drop-container', 'cds--file-browse-btn'];
+
     if (this.isActive) {
       classes.push('cds--file__drop-container--drag-over');
     }
+
     if (this.args.disabled) {
       classes.push('cds--file-browse-btn--disabled');
     }
+
     return classes.join(' ');
   }
 
@@ -102,14 +105,18 @@ export default class FileUploaderDropContainer extends Component<FileUploaderDro
         result.push(file);
         continue;
       }
+
       if (!accept.length) {
         result.push(file);
         continue;
       }
+
       const extension = file.name.match(extensionRegExp)?.[0];
+
       if (extension === undefined) {
         continue;
       }
+
       if (
         acceptedTypes.has(file.type) ||
         acceptedTypes.has(extension.toLowerCase())
@@ -117,9 +124,11 @@ export default class FileUploaderDropContainer extends Component<FileUploaderDro
         result.push(file);
         continue;
       }
+
       file.invalidFileType = true;
       result.push(file);
     }
+
     return result;
   }
 
@@ -127,17 +136,22 @@ export default class FileUploaderDropContainer extends Component<FileUploaderDro
     if (!files.length) {
       return [];
     }
+
     const filesToValidate = this.args.multiple ? files : [files[0] as File];
+
     return this.validateFiles(filesToValidate);
   }
 
   handleDragOver = (event: DragEvent) => {
     event.stopPropagation();
     event.preventDefault();
+
     if (this.args.disabled) {
       return;
     }
+
     this.isActive = true;
+
     if (event.dataTransfer) {
       event.dataTransfer.dropEffect = 'copy';
     }
@@ -146,10 +160,13 @@ export default class FileUploaderDropContainer extends Component<FileUploaderDro
   handleDragLeave = (event: DragEvent) => {
     event.stopPropagation();
     event.preventDefault();
+
     if (this.args.disabled) {
       return;
     }
+
     this.isActive = false;
+
     if (event.dataTransfer) {
       event.dataTransfer.dropEffect = 'move';
     }
@@ -158,9 +175,11 @@ export default class FileUploaderDropContainer extends Component<FileUploaderDro
   handleDrop = (event: DragEvent) => {
     event.stopPropagation();
     event.preventDefault();
+
     if (this.args.disabled) {
       return;
     }
+
     this.isActive = false;
 
     const items = event.dataTransfer?.items
@@ -171,18 +190,23 @@ export default class FileUploaderDropContainer extends Component<FileUploaderDro
           if (item.kind !== 'file') {
             return acc;
           }
+
           const entry = (
             item as DataTransferItem & {
               webkitGetAsEntry?: () => { isDirectory?: boolean } | null;
             }
           ).webkitGetAsEntry?.();
+
           if (entry?.isDirectory) {
             return acc;
           }
+
           const file = item.getAsFile();
+
           if (file) {
             acc.push(file);
           }
+
           return acc;
         }, [])
       : Array.from(event.dataTransfer?.files ?? []);
@@ -192,6 +216,7 @@ export default class FileUploaderDropContainer extends Component<FileUploaderDro
     if (this.inputElement) {
       try {
         const dataTransfer = new DataTransfer();
+
         addedFiles.forEach((file) => dataTransfer.items.add(file));
         this.inputElement.files = dataTransfer.files;
       } catch {
@@ -204,6 +229,7 @@ export default class FileUploaderDropContainer extends Component<FileUploaderDro
 
   handleInputChange = (event: Event) => {
     const files = Array.from((event.target as HTMLInputElement).files ?? []);
+
     this.args.onAddFiles?.(event, { addedFiles: this.getAddedFiles(files) });
   };
 
@@ -216,6 +242,7 @@ export default class FileUploaderDropContainer extends Component<FileUploaderDro
     if (event.defaultPrevented || this.args.disabled) {
       return;
     }
+
     this.inputElement?.click();
   };
 

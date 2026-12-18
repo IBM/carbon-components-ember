@@ -37,6 +37,7 @@ const OPTION = '[role="option"]';
 
 function spy<T>() {
   const calls: T[] = [];
+
   return { calls, call: (value: T) => void calls.push(value) };
 }
 
@@ -55,6 +56,7 @@ module('Integration | Component | FilterableMultiSelect', function (hooks) {
 
   test('the label names the input, and a click opens the sorted menu', async function (assert) {
     const onMenuChange = spy<boolean>();
+
     await render(
       <template>
         <FilterableMultiSelect
@@ -95,6 +97,7 @@ module('Integration | Component | FilterableMultiSelect', function (hooks) {
   test('typing lists the matching items, and checking one keeps the text and the menu', async function (assert) {
     const onChange = spy<FilterableMultiSelectChange<Item>>();
     const onInputValueChange = spy<{ inputValue: string }>();
+
     await render(
       <template>
         <FilterableMultiSelect
@@ -141,6 +144,7 @@ module('Integration | Component | FilterableMultiSelect', function (hooks) {
 
   test('Enter opens the field, and checks the highlighted item in the open menu', async function (assert) {
     const onChange = spy<FilterableMultiSelectChange<Item>>();
+
     await render(
       <template>
         <FilterableMultiSelect
@@ -196,6 +200,7 @@ module('Integration | Component | FilterableMultiSelect', function (hooks) {
 
   test('Escape on the open field clears the text and closes it', async function (assert) {
     const onChange = spy<FilterableMultiSelectChange<Item>>();
+
     await render(
       <template>
         <FilterableMultiSelect
@@ -217,6 +222,7 @@ module('Integration | Component | FilterableMultiSelect', function (hooks) {
   test('Escape, Delete, or Backspace in the empty input clears the closed field', async function (assert) {
     for (const key of ['Escape', 'Delete', 'Backspace']) {
       const onChange = spy<FilterableMultiSelectChange<Item>>();
+
       await render(
         <template>
           <FilterableMultiSelect
@@ -237,6 +243,7 @@ module('Integration | Component | FilterableMultiSelect', function (hooks) {
 
   test('Delete on the open field leaves the selection', async function (assert) {
     const onChange = spy<FilterableMultiSelectChange<Item>>();
+
     await render(
       <template>
         <FilterableMultiSelect
@@ -258,6 +265,7 @@ module('Integration | Component | FilterableMultiSelect', function (hooks) {
   test('the clear button empties the input, and the tag clears the selection', async function (assert) {
     const onChange = spy<FilterableMultiSelectChange<Item>>();
     const onInputValueChange = spy<{ inputValue: string }>();
+
     await render(
       <template>
         <FilterableMultiSelect
@@ -286,6 +294,7 @@ module('Integration | Component | FilterableMultiSelect', function (hooks) {
   test('leaving the field closes it and clears the text, reporting both', async function (assert) {
     const onMenuChange = spy<boolean>();
     const onInputValueChange = spy<{ inputValue: string }>();
+
     await render(
       <template>
         <FilterableMultiSelect
@@ -311,6 +320,7 @@ module('Integration | Component | FilterableMultiSelect', function (hooks) {
 
   test('Backspace with a modifier key leaves the selection, as in downshift', async function (assert) {
     const onChange = spy<FilterableMultiSelectChange<Item>>();
+
     await render(
       <template>
         <FilterableMultiSelect
@@ -371,6 +381,7 @@ module('Integration | Component | FilterableMultiSelect', function (hooks) {
   test('@open opens the menu at first, reported once, and follows changes', async function (assert) {
     const open = tracked(true);
     const onMenuChange = spy<boolean>();
+
     await render(
       <template>
         <FilterableMultiSelect
@@ -422,6 +433,7 @@ module('Integration | Component | FilterableMultiSelect', function (hooks) {
 
     test('stays first, and checks or clears every enabled item listed', async function (assert) {
       const onChange = spy<FilterableMultiSelectChange<Item>>();
+
       await render(
         <template>
           <FilterableMultiSelect
@@ -450,6 +462,7 @@ module('Integration | Component | FilterableMultiSelect', function (hooks) {
 
     test('works on the items the text typed lists, keeping the rest of the selection', async function (assert) {
       const onChange = spy<FilterableMultiSelectChange<Item>>();
+
       await render(
         <template>
           <FilterableMultiSelect
@@ -493,11 +506,13 @@ module('Integration | Component | FilterableMultiSelect', function (hooks) {
   test('@filterItems decides what is listed, for a search done elsewhere', async function (assert) {
     const results = tracked(items);
     const asGiven = (list: readonly Item[]) => [...list];
+
     const search = ({ inputValue }: { inputValue: string }) => {
       results.value = items.filter((item) =>
         item.id.startsWith(inputValue.toLowerCase()),
       );
     };
+
     await render(
       <template>
         <FilterableMultiSelect
@@ -516,9 +531,11 @@ module('Integration | Component | FilterableMultiSelect', function (hooks) {
 
   test('@selectedItems wins over internal state', async function (assert) {
     const selected = tracked<Item[]>([apple]);
+
     const handleChange = (data: FilterableMultiSelectChange<Item>) => {
       selected.value = data.selectedItems;
     };
+
     await render(
       <template>
         <FilterableMultiSelect
@@ -543,6 +560,7 @@ module('Integration | Component | FilterableMultiSelect', function (hooks) {
 
   test('a read-only field can be focused, but not opened or cleared', async function (assert) {
     const onChange = spy<FilterableMultiSelectChange<Item>>();
+
     await render(
       <template>
         <FilterableMultiSelect
@@ -616,6 +634,7 @@ module('Integration | Component | FilterableMultiSelect', function (hooks) {
   test('the invalid and warning states show, unless the field is disabled or read-only', async function (assert) {
     const state = tracked<'invalid' | 'warn'>('invalid');
     const disabled = tracked(false);
+
     await render(
       <template>
         <FilterableMultiSelect
@@ -675,6 +694,7 @@ module('Integration | Component | FilterableMultiSelect', function (hooks) {
 
     await click(INPUT);
     const menu = find('.cds--list-box__menu') as HTMLElement;
+
     assert.strictEqual(menu.style.position, 'fixed');
     assert.strictEqual(
       menu.style.width,
@@ -685,6 +705,7 @@ module('Integration | Component | FilterableMultiSelect', function (hooks) {
 
   test('Enter confirming an IME composition checks nothing', async function (assert) {
     const onChange = spy<FilterableMultiSelectChange<Item>>();
+
     await render(
       <template>
         <FilterableMultiSelect
@@ -729,6 +750,7 @@ module('Integration | Component | FilterableMultiSelect', function (hooks) {
   });
   test('@translateWithId labels the trigger and the clear buttons', async function (assert) {
     const translate = (id: string) => `t:${id}`;
+
     await render(
       <template>
         <FilterableMultiSelect

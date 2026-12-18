@@ -42,6 +42,7 @@ type StoryArgs = TreeViewSignature['Args'] & {
 
 // So the story's links only pretend to navigate, as in Carbon React's.
 const stayOnPage = (event: MouseEvent) => event.preventDefault();
+
 const noop = () => {};
 
 // Expansion state for WithControlledExpansion, keyed by node id.
@@ -295,6 +296,7 @@ Default.test(
   'selects a node and toggles a parent',
   async ({ canvas, userEvent, args }) => {
     const blockchain = canvas.getByRole('treeitem', { name: 'Blockchain' });
+
     await userEvent.click(blockchain);
     await expect(blockchain).toHaveAttribute('aria-selected', 'true');
     await expect(args.onSelect).toHaveBeenLastCalledWith(
@@ -306,6 +308,7 @@ Default.test(
     const automation = canvas.getByRole('treeitem', {
       name: /Business automation/,
     });
+
     await expect(automation).toHaveAttribute('aria-expanded', 'false');
     await userEvent.click(
       automation.querySelector<HTMLElement>('.cds--tree-parent-node__toggle')!,
@@ -318,6 +321,7 @@ Default.test(
   'moves between nodes with the arrow keys',
   async ({ canvas, userEvent }) => {
     const items = canvas.getAllByRole('treeitem');
+
     await expect(items.filter((item) => item.tabIndex === 0)).toHaveLength(1);
 
     await userEvent.tab();
@@ -334,6 +338,7 @@ Default.test(
   'disabled nodes cannot be selected',
   async ({ canvas, userEvent, args }) => {
     const models = canvas.getByRole('treeitem', { name: /^Models/ });
+
     await expect(models).toHaveAttribute('aria-disabled', 'true');
     await userEvent.click(
       models.querySelector('.cds--tree-node__label__text')!,
@@ -393,6 +398,7 @@ export const WithControlledExpansion = meta.story({
         map.set(id, expanded);
       },
     };
+
     const setAll = (expanded: boolean) => {
       const visit = (nodes: NodeDef[]) =>
         nodes.forEach((node) => {
@@ -401,8 +407,10 @@ export const WithControlledExpansion = meta.story({
             visit(node.children);
           }
         });
+
       visit(args.nodes);
     };
+
     const expandAll = () => setAll(true);
     const collapseAll = () => setAll(false);
 
@@ -434,6 +442,7 @@ WithControlledExpansion.test(
     const automation = canvas.getByRole('treeitem', {
       name: /Business automation/,
     });
+
     await expect(automation).toHaveAttribute('aria-expanded', 'false');
     await userEvent.click(canvas.getByRole('button', { name: 'Expand all' }));
     await expect(automation).toHaveAttribute('aria-expanded', 'true');
@@ -451,9 +460,11 @@ export const ControlledNode = meta.story({
   name: 'Controlled node',
   render: (args: StoryArgs) => {
     const state = trackedObject({ cloudExpanded: true });
+
     const toggleCloud = () => {
       state.cloudExpanded = !state.cloudExpanded;
     };
+
     const onToggle = (expanded: boolean) => {
       state.cloudExpanded = expanded;
     };
@@ -529,6 +540,7 @@ export const WithLinks = meta.story({
       current: 'Artificial intelligence',
       id: '1',
     });
+
     const selectPage: TreeViewSignature['Args']['onSelect'] = (
       selected,
       node,
@@ -537,7 +549,9 @@ export const WithLinks = meta.story({
       page.id = node.nodeId;
       args.onSelect?.(selected, node);
     };
+
     const selectedPage = () => [page.id];
+
     return <template>
       <div class="tree-view-story__page">
         <TreeView
@@ -568,6 +582,7 @@ WithLinks.test(
   'shows the clicked link as the current page',
   async ({ canvas, userEvent }) => {
     const blockchain = canvas.getByRole('treeitem', { name: 'Blockchain' });
+
     await userEvent.click(blockchain);
     await expect(
       canvas.getByText('The current page is: Blockchain'),

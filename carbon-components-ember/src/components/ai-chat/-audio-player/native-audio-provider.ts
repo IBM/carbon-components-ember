@@ -58,6 +58,7 @@ export class NativeAudioProvider extends BaseProvider {
       if (this.audioElement) {
         this.updateAriaAttributes(this.audioElement, 'ready');
       }
+
       this.triggerReady();
     });
 
@@ -73,6 +74,7 @@ export class NativeAudioProvider extends BaseProvider {
       if (this.audioElement) {
         this.updateAriaAttributes(this.audioElement, 'error');
       }
+
       this.triggerError(new Error(this.config.errorMessage));
     });
 

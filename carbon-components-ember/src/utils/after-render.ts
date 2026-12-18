@@ -18,12 +18,15 @@ export function afterRender(
   callback: () => void,
 ): () => void {
   let cancelled = false;
+
   queueMicrotask(() => {
     if (cancelled || isDestroying(destroyable) || isDestroyed(destroyable)) {
       return;
     }
+
     callback();
   });
+
   return () => {
     cancelled = true;
   };

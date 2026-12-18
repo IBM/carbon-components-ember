@@ -105,6 +105,7 @@ module('Integration | Component | CopyButton', (hooks) => {
     clipboard.denied = true;
     // eslint-disable-next-line @typescript-eslint/unbound-method -- restored below
     const execCommand = document.execCommand;
+
     document.execCommand = () => false;
 
     try {
@@ -166,6 +167,7 @@ module('Integration | Component | CopyButton', (hooks) => {
 
   test('a click handler that prevents the default cancels the copy', async function (assert) {
     const preventDefault = (event: MouseEvent) => event.preventDefault();
+
     await render(
       <template>
         <CopyButton {{on "click" preventDefault}}>copy me</CopyButton>
@@ -275,6 +277,7 @@ module('Integration | Component | CopyButton', (hooks) => {
     find('.cds--tooltip')!.dispatchEvent(new MouseEvent('mouseleave'));
     // Longer than the 100ms it waits to close without feedback.
     const left = performance.now();
+
     await waitUntil(() => performance.now() - left > 200);
     assert.dom('.cds--tooltip').hasClass('cds--popover--open');
     assert.strictEqual(label(), 'Copied!');

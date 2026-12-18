@@ -89,6 +89,7 @@ Default.test(
   'reports typed text and counts characters',
   async ({ canvas, userEvent, args }) => {
     const textarea = canvas.getByRole('textbox', { name: 'Text Area label' });
+
     await userEvent.type(textarea, 'Hello{Enter}world');
     await expect(textarea).toHaveValue('Hello\nworld');
     await expect(args.onInput).toHaveBeenLastCalledWith(
@@ -148,6 +149,7 @@ export const Controlled = meta.story({
   },
   render: (args: Args) => {
     const state = trackedObject({ value: args.value });
+
     const onInput = (event: Event) => {
       state.value = (event.target as HTMLTextAreaElement).value;
       args.onInput(event);

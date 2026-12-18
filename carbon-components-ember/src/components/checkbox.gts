@@ -105,7 +105,9 @@ export default class Checkbox extends Component<CheckboxSignature> {
     if (this.args.readOnly) {
       return;
     }
+
     const input = event.target as HTMLInputElement;
+
     this.args.onChange?.(event as Event & { target: HTMLInputElement }, {
       checked: input.checked,
       id: this.id,

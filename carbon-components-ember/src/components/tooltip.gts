@@ -35,11 +35,15 @@ function describe(
       trigger.setAttribute(attribute, id);
     }
   };
+
   sync();
   const observer = new MutationObserver(sync);
+
   observer.observe(trigger, { attributeFilter: [attribute] });
+
   return () => {
     observer.disconnect();
+
     if (trigger.getAttribute(attribute) === id) {
       trigger.removeAttribute(attribute);
     }
@@ -55,6 +59,7 @@ function describe(
 const onClickFirst = modifier(
   (wrapper: HTMLElement, [onClick]: [(event: MouseEvent) => void]) => {
     wrapper.addEventListener('click', onClick, { capture: true });
+
     return () =>
       wrapper.removeEventListener('click', onClick, { capture: true });
   },
@@ -147,6 +152,7 @@ export default class Tooltip extends Component<TooltipSignature> {
     // A trigger that renders after the first element takes over from it.
     this.#undoFallback?.();
     const undo = describe(element, this.triggerAttribute, this.id);
+
     return () => {
       this.#triggers.delete(element);
       undo();
@@ -166,6 +172,7 @@ export default class Tooltip extends Component<TooltipSignature> {
     ) => {
       this.#wrapper = wrapper;
       this.#describeFallback(attribute, id);
+
       return () => this.#undoFallback?.();
     },
   );
@@ -175,11 +182,15 @@ export default class Tooltip extends Component<TooltipSignature> {
     id: string,
   ) {
     const first = this.#wrapper?.firstElementChild;
+
     if (this.#triggers.size > 0 || this.#undoFallback || !first) {
       return;
     }
+
     const undo = describe(first, attribute, id);
+
     this.#fallback = first;
+
     this.#undoFallback = () => {
       this.#undoFallback = this.#fallback = undefined;
       undo();
@@ -239,12 +250,15 @@ export default class Tooltip extends Component<TooltipSignature> {
     if (!open) {
       return;
     }
+
     const close = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         this.close();
       }
     };
+
     document.addEventListener('keydown', close);
+
     return () => document.removeEventListener('keydown', close);
   });
 
@@ -255,6 +269,7 @@ export default class Tooltip extends Component<TooltipSignature> {
       event.stopPropagation();
       this.close();
     }
+
     if (this.args.closeOnActivation && isActivationKey(event)) {
       void this.setOpen.cancelAll();
       this.open = false;

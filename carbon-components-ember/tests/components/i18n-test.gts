@@ -129,15 +129,18 @@ module('Integration | i18n', function (hooks) {
       defaultMessage: string;
     }[] = [];
     const i18n = this.owner.lookup('service:carbon.i18n');
+
     i18n.configure({
       translate: (id, values, defaultMessage) => {
         calls.push({ id, values, defaultMessage });
+
         return undefined;
       },
     });
 
     const text = tracked('abc');
     const words = tracked('one two');
+
     await render(
       <template>
         <NumberInput @label="Count" />
@@ -238,6 +241,7 @@ module('Integration | i18n', function (hooks) {
       words.value = wordList;
       await settled();
     }
+
     await fillIn('.cds--slider-text-input', '500');
     await blur('.cds--slider-text-input');
     await click('.cds--dropdown .cds--list-box__field');
@@ -245,6 +249,7 @@ module('Integration | i18n', function (hooks) {
     await click('tbody tr:first-child input[type="checkbox"]');
     await click('thead input[type="checkbox"]');
     await click('thead .cds--table-expand__button');
+
     for (let i = 0; i < 3; i++) {
       await click('.cds--table-sort');
     }
@@ -423,6 +428,7 @@ module('Integration | i18n', function (hooks) {
       </template>,
     );
     const files = find('[data-test-files] ~ input') as HTMLInputElement;
+
     setInputFiles(files, [new File(['x'], 'a.pdf'), new File(['y'], 'b.pdf')]);
     await triggerEvent(files, 'change');
     await click('[data-test-hidden-actions] [data-offset] .cds--overflow-menu');
@@ -433,19 +439,24 @@ module('Integration | i18n', function (hooks) {
     );
 
     const messages = catalog as Catalog;
+
     for (const { id, values, defaultMessage } of calls) {
       const message = messages[id];
+
       if (!message) {
         assert.ok(false, `${id} is in the catalog`);
         continue;
       }
+
       assert.strictEqual(
         new IntlMessageFormat(message.defaultMessage, 'en').format(values),
         defaultMessage,
         `${id} with ${JSON.stringify(values)}`,
       );
     }
+
     const sent = new Set(calls.map(({ id }) => id));
+
     assert.deepEqual(
       Object.keys(messages).filter((id) => !sent.has(id)),
       [],
@@ -456,6 +467,7 @@ module('Integration | i18n', function (hooks) {
   test("@translateWithId wins over the app's translation, which wins over the English", async function (assert) {
     const language = tracked('de');
     const i18n = this.owner.lookup('service:carbon.i18n');
+
     i18n.configure({
       translate: (id) =>
         id === 'carbon.number-input.increment.number' && language.value === 'de'
@@ -482,6 +494,7 @@ module('Integration | i18n', function (hooks) {
         ?.closest('.cds--number')
         ?.querySelector(`.cds--number__control-btn.${button}`)
         ?.getAttribute('aria-label');
+
     assert.strictEqual(label('app', 'up-icon'), 'Erhöhen');
     assert.strictEqual(label('app', 'down-icon'), 'Decrement number');
     assert.strictEqual(
@@ -522,6 +535,7 @@ module('Integration | i18n', function (hooks) {
       `${min} to ${max} of ${total}`;
     const ownStep = (id: string) =>
       id === 'carbon.progress-step.current' ? 'Now' : undefined;
+
     this.owner.lookup('service:carbon.i18n').configure({
       translate: (id, values) =>
         language.value === 'de' ? german[id]?.(values) : undefined,
@@ -560,9 +574,11 @@ module('Integration | i18n', function (hooks) {
       </template>,
     );
     const files = find('[data-test-files] ~ input') as HTMLInputElement;
+
     setInputFiles(files, [new File(['x'], 'a.pdf'), new File(['y'], 'b.pdf')]);
     await triggerEvent(files, 'change');
     const CLOSE = '.cds--tabs__nav-item--close-icon';
+
     await waitUntil(() => find(CLOSE)?.getAttribute('title')?.includes('Eins'));
     const stepText = () =>
       findAll('.cds--progress-step .cds--assistive-text').map(
@@ -573,12 +589,14 @@ module('Integration | i18n', function (hooks) {
       find(`[data-test-${which}-toggle]`)
         ?.closest('.cds--toggle')
         ?.querySelector('.cds--toggle__text')?.textContent;
+
     assert.dom('[data-test-app-search]').hasAttribute('placeholder', 'Suchen');
     assert.dom('[data-test-own-search]').hasAttribute('placeholder', 'Find');
     assert.strictEqual(toggleText('app'), 'Aus');
     assert.strictEqual(toggleText('own'), 'Nope');
     const APP = '[data-test-app-pagination]';
     const OWN = '[data-test-own-pagination]';
+
     assert
       .dom(`${APP} .cds--pagination__items-count`)
       .hasText('1–10 von 25 Einträgen', 'with the numbers as values');
@@ -617,6 +635,7 @@ module('Integration | i18n', function (hooks) {
 
   test("DatePicker, MultiSelect and DataTable default their locale to the app's", async function (assert) {
     const locale = tracked<string | undefined>('sv-SE');
+
     this.owner
       .lookup('service:carbon.i18n')
       .configure({ locale: () => locale.value });
@@ -663,17 +682,22 @@ module('Integration | i18n', function (hooks) {
     const month = async () => {
       await click('input.cds--date-picker__input');
       await waitUntil(() => document.querySelector('.flatpickr-calendar.open'));
+
       return document.querySelector('.flatpickr-calendar .cur-month')
         ?.textContent;
     };
+
     const options = async () => {
       await click('.cds--multi-select .cds--list-box__field');
       const text = findAll('.cds--list-box__menu-item__option').map((item) =>
         item.textContent.trim(),
       );
+
       await click('.cds--multi-select .cds--list-box__field');
+
       return text;
     };
+
     const cells = () => findAll('tbody td').map((cell) => cell.textContent);
     const firstDay = () =>
       document.querySelector('.flatpickr-weekday')?.textContent?.trim();
@@ -726,6 +750,7 @@ module('Integration | i18n', function (hooks) {
   test("a DatePicker keeps its date and what's typed when the app's locale changes", async function (assert) {
     const locale = tracked<string | undefined>('en-US');
     const date = new Date(2024, 0, 10);
+
     this.owner
       .lookup('service:carbon.i18n')
       .configure({ locale: () => locale.value });

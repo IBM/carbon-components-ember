@@ -208,6 +208,7 @@ export default class SessionShell extends Component<SessionShellSignature> {
     if (!detail.itemId) {
       return;
     }
+
     if (detail.action === 'Rename') {
       this.renamingId = detail.itemId;
     } else if (detail.action === 'Delete') {
@@ -226,6 +227,7 @@ export default class SessionShell extends Component<SessionShellSignature> {
 
   confirmHistoryItemDelete = (detail: { itemId?: string }): void => {
     this.deletingId = null;
+
     if (detail.itemId) {
       this.args.onHistoryItemDelete?.(detail.itemId);
     }

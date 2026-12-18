@@ -37,9 +37,11 @@ export default class Switcher extends Component<SwitcherSignature> {
   constructor(owner: Owner, args: SwitcherSignature['Args']) {
     super(owner, args);
     const { panel } = args;
+
     if (!panel) {
       return;
     }
+
     panel.hasSwitcher = true;
     registerDestructor(this, () => (panel.hasSwitcher = false));
   }
@@ -57,6 +59,7 @@ export default class Switcher extends Component<SwitcherSignature> {
       .sort(byDocumentPosition);
     const current = item.element ? elements.indexOf(item.element) : -1;
     const index = nextIndex(key, current, elements.length, { loop: true });
+
     if (index !== undefined) {
       elements[index]?.focus();
     }

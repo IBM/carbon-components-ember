@@ -24,6 +24,7 @@ const DIALOG = 'dialog.cds--modal';
 
 function spy<T = Event>() {
   const calls: T[] = [];
+
   return { calls, call: (value: T) => void calls.push(value) };
 }
 
@@ -34,17 +35,21 @@ function clickOverlay({ pressInside = false } = {}) {
   const target = pressInside
     ? find('.cds--modal-content')!
     : (dialog() as Element);
+
   target.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
   dialog().dispatchEvent(
     new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }),
   );
+
   return settled();
 }
 
 // What the browser fires on Escape: no synthetic keydown triggers it.
 function cancel({ cancelable = true } = {}) {
   const event = new Event('cancel', { cancelable });
+
   dialog().dispatchEvent(event);
+
   return event;
 }
 
@@ -133,6 +138,7 @@ module('Integration | Component | Modal', function (hooks) {
 
     test('enables the primary button by default, and @primaryButtonDisabled disables it', async function (assert) {
       const disabled = tracked(false);
+
       await render(
         <template>
           <Modal
@@ -171,6 +177,7 @@ module('Integration | Component | Modal', function (hooks) {
         { buttonText: 'Keep both', onClick: keep.call },
         { buttonText: 'Rename', onClick: rename.call },
       ];
+
       await render(
         <template>
           <Modal
@@ -194,6 +201,7 @@ module('Integration | Component | Modal', function (hooks) {
 
     test('an empty @secondaryButtons renders no secondary button, as Carbon React', async function (assert) {
       const secondaryButtons: [] = [];
+
       await render(
         <template>
           <Modal
@@ -215,6 +223,7 @@ module('Integration | Component | Modal', function (hooks) {
 
       assert.dom(DIALOG).hasAttribute('role', 'alertdialog');
       const bodyId = find('.cds--modal-content')!.id;
+
       assert.dom(DIALOG).hasAttribute('aria-describedby', bodyId);
     });
 
@@ -244,6 +253,7 @@ module('Integration | Component | Modal', function (hooks) {
 
     test('a danger modal has no danger description unless given one', async function (assert) {
       const description = tracked<string | undefined>(undefined);
+
       await render(
         <template>
           <Modal
@@ -260,6 +270,7 @@ module('Integration | Component | Modal', function (hooks) {
       await settled();
       const primary = find('.cds--btn--danger')!;
       const hidden = find('.cds--btn--danger .cds--visually-hidden')!;
+
       assert.dom(hidden).hasText('danger');
       assert.dom(primary).hasAttribute('aria-describedby', hidden.id);
     });
@@ -326,6 +337,7 @@ module('Integration | Component | Modal', function (hooks) {
       );
 
       const heading = find('.cds--modal-header__heading')!;
+
       assert
         .dom('.cds--modal-content')
         .hasClass('cds--modal-scroll-content')
@@ -338,6 +350,7 @@ module('Integration | Component | Modal', function (hooks) {
   module('opening and closing', function () {
     test('@open shows it as a modal dialog', async function (assert) {
       const open = tracked(false);
+
       await render(<template><Modal @open={{open.value}} /></template>);
 
       assert.false(dialog().open);
@@ -357,6 +370,7 @@ module('Integration | Component | Modal', function (hooks) {
 
     test('the page does not scroll while it is open', async function (assert) {
       const open = tracked(true);
+
       await render(<template><Modal @open={{open.value}} /></template>);
 
       assert.strictEqual(
@@ -423,6 +437,7 @@ module('Integration | Component | Modal', function (hooks) {
     test('focus goes back to the launcher when it closes', async function (assert) {
       const open = tracked(false);
       const launch = () => (open.value = true);
+
       await render(
         <template>
           <button type="button" data-test-launch {{on "click" launch}}>
@@ -442,6 +457,7 @@ module('Integration | Component | Modal', function (hooks) {
     test('focus goes back to the launcher when it goes away open', async function (assert) {
       const shown = tracked(false);
       const launch = () => (shown.value = true);
+
       await render(
         <template>
           <button type="button" data-test-launch {{on "click" launch}}>
@@ -465,6 +481,7 @@ module('Integration | Component | Modal', function (hooks) {
   module('requests to close', function () {
     test('the close button asks to close', async function (assert) {
       const onRequestClose = spy();
+
       await render(
         <template>
           <Modal @open={{true}} @onRequestClose={{onRequestClose.call}} />
@@ -481,6 +498,7 @@ module('Integration | Component | Modal', function (hooks) {
       const secondary = tracked<((event: MouseEvent) => void) | undefined>(
         undefined,
       );
+
       await render(
         <template>
           <Modal
@@ -504,6 +522,7 @@ module('Integration | Component | Modal', function (hooks) {
 
     test('the primary button submits', async function (assert) {
       const onRequestSubmit = spy();
+
       await render(
         <template>
           <Modal
@@ -520,6 +539,7 @@ module('Integration | Component | Modal', function (hooks) {
 
     test('Escape asks to close, and the modal stays open until @open changes', async function (assert) {
       const onRequestClose = spy();
+
       await render(
         <template>
           <Modal @open={{true}} @onRequestClose={{onRequestClose.call}} />
@@ -527,6 +547,7 @@ module('Integration | Component | Modal', function (hooks) {
       );
 
       const event = cancel();
+
       assert.true(event.defaultPrevented, 'the browser does not close it');
       assert.strictEqual(onRequestClose.calls.length, 1);
       assert.true(dialog().open);
@@ -534,6 +555,7 @@ module('Integration | Component | Modal', function (hooks) {
 
     test('an Escape a component in the modal used does not ask to close', async function (assert) {
       const onRequestClose = spy();
+
       await render(
         <template>
           <Modal @open={{true}} @onRequestClose={{onRequestClose.call}}>
@@ -558,14 +580,17 @@ module('Integration | Component | Modal', function (hooks) {
 
     test('an Escape that brought no cancel leaves the next one to the modal', async function (assert) {
       const onRequestClose = spy();
+
       // As a Menu does, which keeps the browser from asking to close.
       const useEscape = (event: KeyboardEvent) => {
         if (event.key !== 'Escape') {
           return;
         }
+
         event.stopPropagation();
         event.preventDefault();
       };
+
       await render(
         <template>
           <Modal @open={{true}} @onRequestClose={{onRequestClose.call}}>
@@ -585,6 +610,7 @@ module('Integration | Component | Modal', function (hooks) {
 
     test('an Escape a tooltip in it closed on does not ask to close', async function (assert) {
       const onRequestClose = spy();
+
       await render(
         <template>
           <Modal @open={{true}} @onRequestClose={{onRequestClose.call}}>
@@ -613,6 +639,7 @@ module('Integration | Component | Modal', function (hooks) {
       const onRequestClose = spy();
       const popoverOpen = tracked(true);
       const closePopover = () => (popoverOpen.value = false);
+
       await render(
         <template>
           <Modal @open={{true}} @onRequestClose={{onRequestClose.call}}>
@@ -638,6 +665,7 @@ module('Integration | Component | Modal', function (hooks) {
 
     test('an Escape a toast in it closed on does not ask to close', async function (assert) {
       const onRequestClose = spy();
+
       await render(
         <template>
           <Modal @open={{true}} @onRequestClose={{onRequestClose.call}}>
@@ -658,6 +686,7 @@ module('Integration | Component | Modal', function (hooks) {
 
     test('portals render into the topmost open modal', async function (assert) {
       const second = tracked(true);
+
       await render(
         <template>
           <Modal @open={{true}} id="first" />
@@ -669,6 +698,7 @@ module('Integration | Component | Modal', function (hooks) {
       assert.strictEqual(find('#layer')?.parentElement, find('#second'));
       // Nothing outside the topmost modal dialog can take focus.
       const layer = find('#layer') as HTMLElement;
+
       layer.focus();
       assert.dom(layer).isFocused();
 
@@ -679,6 +709,7 @@ module('Integration | Component | Modal', function (hooks) {
 
     test('when the browser closes it anyway, it asks to close and reopens while @open stays true', async function (assert) {
       const onRequestClose = spy();
+
       await render(
         <template>
           <Modal @open={{true}} @onRequestClose={{onRequestClose.call}} />
@@ -691,6 +722,7 @@ module('Integration | Component | Modal', function (hooks) {
       const closed = new Promise((resolve) =>
         dialog().addEventListener('close', resolve, { once: true }),
       );
+
       dialog().close();
       await closed;
       await settled();
@@ -701,6 +733,7 @@ module('Integration | Component | Modal', function (hooks) {
     test('when the browser closes it anyway and @onRequestClose closes it, it stays closed', async function (assert) {
       const open = tracked(true);
       const onRequestClose = () => (open.value = false);
+
       await render(
         <template>
           <Modal @open={{open.value}} @onRequestClose={{onRequestClose}} />
@@ -711,6 +744,7 @@ module('Integration | Component | Modal', function (hooks) {
       const closed = new Promise((resolve) =>
         dialog().addEventListener('close', resolve, { once: true }),
       );
+
       dialog().close();
       await closed;
       await settled();
@@ -732,6 +766,7 @@ module('Integration | Component | Modal', function (hooks) {
       const closed = new Promise((resolve) =>
         dialog().addEventListener('close', resolve, { once: true }),
       );
+
       dialog().close();
       await closed;
       await settled();
@@ -742,6 +777,7 @@ module('Integration | Component | Modal', function (hooks) {
     test('closing it twice before the first close lands does not ask to close', async function (assert) {
       const open = tracked(true);
       const onRequestClose = spy();
+
       await render(
         <template>
           <Modal @open={{open.value}} @onRequestClose={{onRequestClose.call}} />
@@ -761,6 +797,7 @@ module('Integration | Component | Modal', function (hooks) {
     module('clicks outside the modal', function () {
       test('close a passive modal by default', async function (assert) {
         const onRequestClose = spy();
+
         await render(
           <template>
             <Modal
@@ -777,6 +814,7 @@ module('Integration | Component | Modal', function (hooks) {
 
       test('do not close a passive modal with @preventCloseOnClickOutside', async function (assert) {
         const onRequestClose = spy();
+
         await render(
           <template>
             <Modal
@@ -794,6 +832,7 @@ module('Integration | Component | Modal', function (hooks) {
 
       test('do not close a modal with buttons by default', async function (assert) {
         const onRequestClose = spy();
+
         await render(
           <template>
             <Modal @open={{true}} @onRequestClose={{onRequestClose.call}} />
@@ -806,6 +845,7 @@ module('Integration | Component | Modal', function (hooks) {
 
       test('close a modal with buttons when @preventCloseOnClickOutside is false', async function (assert) {
         const onRequestClose = spy();
+
         await render(
           <template>
             <Modal
@@ -822,6 +862,7 @@ module('Integration | Component | Modal', function (hooks) {
 
       test('a drag that starts inside the modal is not one', async function (assert) {
         const onRequestClose = spy();
+
         await render(
           <template>
             <Modal
@@ -838,6 +879,7 @@ module('Integration | Component | Modal', function (hooks) {
 
       test('a click in its content is not one', async function (assert) {
         const onRequestClose = spy();
+
         await render(
           <template>
             <Modal
@@ -856,6 +898,7 @@ module('Integration | Component | Modal', function (hooks) {
 
       test('a click in a layer rendered into it is not one', async function (assert) {
         const onRequestClose = spy();
+
         await render(
           <template>
             <Modal
@@ -875,6 +918,7 @@ module('Integration | Component | Modal', function (hooks) {
 
     test('@shouldSubmitOnEnter submits on Enter', async function (assert) {
       const onRequestSubmit = spy();
+
       await render(
         <template>
           <Modal
@@ -904,6 +948,7 @@ module('Integration | Component | Modal', function (hooks) {
 
     test('Enter in a layer rendered into it does not submit', async function (assert) {
       const onRequestSubmit = spy();
+
       await render(
         <template>
           <Modal
@@ -923,6 +968,7 @@ module('Integration | Component | Modal', function (hooks) {
 
     test('Enter does not submit without @shouldSubmitOnEnter', async function (assert) {
       const onRequestSubmit = spy();
+
       await render(
         <template>
           <Modal

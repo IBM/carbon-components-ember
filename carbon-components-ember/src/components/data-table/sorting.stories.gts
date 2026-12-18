@@ -107,6 +107,7 @@ Default.test(
         .map((row) => row.firstElementChild!.textContent.trim());
     const header = canvas.getByRole('columnheader', { name: /Name/ });
     const button = canvas.getByRole('button', { name: /Name/ });
+
     await userEvent.click(button);
     await expect(header).toHaveAttribute('aria-sort', 'ascending');
     await expect(names()).toEqual([...names()].sort());

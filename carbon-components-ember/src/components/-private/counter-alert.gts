@@ -29,10 +29,13 @@ export function counterAnnouncement<Id extends string>(
   if (maxCount === undefined) {
     return undefined;
   }
+
   const remaining = maxCount - count;
+
   if (remaining > 10) {
     return undefined;
   }
+
   return remaining > 0
     ? t(ids.remaining, { count: remaining, maxCount })
     : t(ids.maxReached, { count: maxCount, maxCount });
@@ -73,8 +76,10 @@ export default class CounterAlert extends Component<CounterAlertSignature> {
     ) => {
       if (message && message !== this.#announced) {
         void this.announce.perform(element, message, delay);
+
         return;
       }
+
       void this.announce.cancelAll();
       element.textContent = message ?? '';
     },

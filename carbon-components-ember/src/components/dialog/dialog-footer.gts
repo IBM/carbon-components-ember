@@ -104,6 +104,7 @@ export default class DialogFooter extends Component<DialogFooterSignature> {
   // one, as in Carbon React.
   get secondaryButtons() {
     const buttons = this.args.secondaryButtons;
+
     return Array.isArray(buttons) && buttons.length <= 2 ? buttons : undefined;
   }
 
@@ -119,18 +120,22 @@ export default class DialogFooter extends Component<DialogFooterSignature> {
       [danger, open]: [danger: boolean | undefined, open: boolean],
     ) => {
       void open;
+
       if (!danger) {
         return;
       }
+
       const frame = requestAnimationFrame(() =>
         footer.querySelector<HTMLElement>('.cds--btn--secondary')?.focus(),
       );
+
       return () => cancelAnimationFrame(frame);
     },
   );
 
   handleSecondaryClick = (event: MouseEvent) => {
     const { onSecondarySubmit, onRequestClose } = this.args;
+
     (onSecondarySubmit ?? onRequestClose)?.(event);
   };
 
