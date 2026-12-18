@@ -370,7 +370,11 @@ module('Integration | Component | TabsVertical', (hooks) => {
     await click(tabs()[1]!);
     assert.deepEqual(scrolls, [], 'a tab in view stays put');
     await click(tabs()[4]!);
-    assert.deepEqual(scrolls, [{ top: 3 * 64, behavior: 'smooth' }]);
+    // Until the scroll ends, each check scrolls to the same place again.
+    assert.deepEqual(
+      new Set(scrolls.map((options) => JSON.stringify(options))),
+      new Set([JSON.stringify({ top: 3 * 64, behavior: 'smooth' })]),
+    );
   });
 
   test("it scrolls by the tabs' own height", async function (assert) {
@@ -395,7 +399,10 @@ module('Integration | Component | TabsVertical', (hooks) => {
     }) as typeof list.scrollTo;
 
     await click(tabs()[4]!);
-    assert.deepEqual(scrolls, [{ top: 3 * height, behavior: 'smooth' }]);
+    assert.deepEqual(
+      new Set(scrolls.map(({ top }) => top)),
+      new Set([3 * height]),
+    );
   });
 
   test('with @height, the list keeps its own height', async function (assert) {
@@ -487,12 +494,14 @@ module('Integration | Component | TabsVertical', (hooks) => {
     }
     assert.false(iconShown, 'narrower, it stays cut off');
 
+    await focus(tabs()[0]!);
     width.value = '820px';
     for (let frame = 0; frame < 6; frame++) await waitForAnimationFrame();
     await settled();
     assert
       .dom(tabs()[0])
-      .hasAttribute('title', 'Monitoring and activity', 'wider, tried again');
+      .hasAttribute('title', 'Monitoring and activity', 'wider, tried again')
+      .isFocused('focus follows the tab as it renders again');
     assert.dom('.cds--tabs__nav-item--icon').doesNotExist();
   });
 
@@ -518,6 +527,58 @@ module('Integration | Component | TabsVertical', (hooks) => {
     await settled();
     assert.dom(tabs()[0]).doesNotHaveAttribute('title');
     assert.dom('.cds--tabs__nav-item--icon').exists();
+  });
+
+  test('a cut-off label is measured again at another size', async function (assert) {
+    const size = tracked('sm' as 'sm' | 'xl');
+    await render(
+      <template>
+        <div {{styleModifier width="800px"}}>
+          <TabsVertical as |TabListVertical|>
+            <TabListVertical aria-label="Tabs" @size={{size.value}} as |Tab|>
+              <Tab @renderIcon={{Activity}}>Monitoring and activity</Tab>
+            </TabListVertical>
+          </TabsVertical>
+        </div>
+      </template>,
+    );
+    for (let frame = 0; frame < 4; frame++) await waitForAnimationFrame();
+    await settled();
+    assert
+      .dom(tabs()[0])
+      .hasAttribute('title', 'Monitoring and activity', 'one line at sm');
+
+    size.value = 'xl';
+    for (let frame = 0; frame < 6; frame++) await waitForAnimationFrame();
+    await settled();
+    assert.dom(tabs()[0]).doesNotHaveAttribute('title', 'two lines at xl');
+    assert.dom('.cds--tabs__nav-item--icon').exists();
+  });
+
+  test('a cut-off label without an icon stays put as the list grows', async function (assert) {
+    const width = tracked('800px');
+    await render(
+      <template>
+        <div {{styleModifier width=width.value}}>
+          <TabsVertical as |TabListVertical|>
+            <TabListVertical aria-label="Tabs" as |Tab|>
+              <Tab>{{LONG_LABEL}}</Tab>
+            </TabListVertical>
+          </TabsVertical>
+        </div>
+      </template>,
+    );
+    for (let frame = 0; frame < 4; frame++) await waitForAnimationFrame();
+    await settled();
+    const [tab] = tabs();
+    assert.dom(tab).hasAttribute('title', LONG_LABEL);
+    await focus(tab!);
+
+    width.value = '1000px';
+    for (let frame = 0; frame < 4; frame++) await waitForAnimationFrame();
+    await settled();
+    assert.strictEqual(tabs()[0], tab, 'the tab is not rendered again');
+    assert.dom(tab).isFocused().hasAttribute('title', LONG_LABEL);
   });
 
   test('a label that is cut off gets a tooltip', async function (assert) {

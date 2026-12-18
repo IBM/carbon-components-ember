@@ -103,15 +103,14 @@ export default class TabListVertical extends Component<TabListVerticalSignature>
 
   // As Carbon React's TabPanels: without TabsVertical's @height, the list is
   // as tall as the tallest panel, measured again as panels come and go, as
-  // the selection changes and as a panel resizes (React measures on every
-  // render).
+  // the selection changes and as the shown panel grows (React measures on
+  // every render).
   matchPanelHeight = modifier(
     (
       element: HTMLElement,
       [count, selectedIndex, height]: [number, number, string | undefined],
     ) => {
       void count;
-      void selectedIndex;
       if (height) {
         element.style.removeProperty('height');
         return;
@@ -129,14 +128,16 @@ export default class TabListVertical extends Component<TabListVerticalSignature>
         all.forEach((panel, i) => (panel.hidden = hidden[i]!));
         element.style.height = `${max}px`;
       };
-      let unobserve: (() => void)[] = [];
+      // Hidden panels don't resize, so only the shown one is watched.
+      let unobserve: (() => void) | undefined;
       const cancel = afterRender(this, () => {
         measure();
-        unobserve = panels().map((panel) => observeResize(panel, measure));
+        const shown = this.args.tabs.panels[selectedIndex]?.element;
+        if (shown) unobserve = observeResize(shown, measure);
       });
       return () => {
         cancel();
-        for (const stop of unobserve) stop();
+        unobserve?.();
       };
     },
   );
