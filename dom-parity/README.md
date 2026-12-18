@@ -23,8 +23,10 @@ The Ember side, `dom-parity-test.gts`, compiles with JSX's whitespace rule
 (`lib/jsx-whitespace.mjs`, applied in the addon's `babel.config.cjs`), so its
 templates render the text the JSX fixtures render: whitespace with a line break
 in it goes, and a line break between words is a space. Prettier formats them
-one tag per line. Write `{{" "}}` where JSX would need `{" "}`, as for a space
-between a word and a tag that Prettier puts on the next line.
+one tag per line, and treats a space and a line break alike: a space between a
+word and a tag or a `{{value}}` goes once Prettier puts them on separate lines,
+which also happens when it wraps a long line. Write `{{" "}}` there, as JSX
+needs `{" "}`.
 
 Each component is covered by multiple **variants** - one per distinct value
 of each arg it takes (and a handful of realistic combinations), not just a

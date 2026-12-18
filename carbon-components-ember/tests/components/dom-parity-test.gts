@@ -395,11 +395,16 @@ module('DOM parity | Carbon React', function (hooks) {
   test('templates here render whitespace as JSX does', async function (this: RenderingTestContext, assert) {
     await render(
       <template>
-        <p>
+        <p
+          title="a
+b"
+        >
           <span>
             a
           </span>
-          {{#if true}}
+          {{#if false}}
+            <span>x</span>
+          {{else}}
             <span>b</span>
           {{/if}}
           Lorem ipsum dolor
@@ -410,9 +415,15 @@ module('DOM parity | Carbon React', function (hooks) {
         </p>
       </template>,
     );
+    const paragraph = this.element.firstElementChild;
     assert.strictEqual(
-      this.element.firstElementChild?.outerHTML,
-      '<p><span>a</span><span>b</span>Lorem ipsum dolor <span>c</span></p>',
+      paragraph?.getAttribute('title'),
+      'a\nb',
+      'keeps attributes',
+    );
+    assert.strictEqual(
+      paragraph?.innerHTML,
+      '<span>a</span><span>b</span>Lorem ipsum dolor <span>c</span>',
     );
   });
 
