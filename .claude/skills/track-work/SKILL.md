@@ -12,7 +12,7 @@ Planning lives in two GitHub Projects owned by the IBM org and linked to this re
 
 ## Pull Requests
 
-- **One release label:** `breaking`, `enhancement`, `bug`, `documentation` or `internal`. release-plan won't plan a release while a merged PR has none.
+- **One release label:** `breaking`, `enhancement`, `bug`, `documentation` or `internal`. release-plan won't plan a release while a merged PR has none. After changing a merged PR's labels, rerun it: `gh workflow run plan-release.yml`.
 - **HTML tags in the title go in backticks** (`` `<select>` ``): release-plan copies titles into the notes as they are, and a bare `<select>` swallows everything after it.
 - **`preview`** for visual changes; it deploys a Storybook preview.
 - **Milestone `Stable`** only for what the stable release needs: it ships once every issue in the milestone is closed (#1018). Internal tooling that can ship after it, such as a TypeScript or Storybook upgrade, gets none.
