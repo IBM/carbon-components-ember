@@ -290,7 +290,7 @@ A caller's `{{on}}` runs before the component's own listeners on the same elemen
 
 ## Upgrading Carbon and TypeScript
 
-`pnpm-workspace.yaml`'s catalogs pin the dependencies we upgrade by hand (`catalog:carbon`, `catalog:typescript`). Dependabot ignores them; never bump one on its own, and keep TypeScript on 6.0 until Glint supports TypeScript 7 ([#948](https://github.com/IBM/carbon-components-ember/pull/948)). The upgrade procedure is in [.claude/skills/upgrade-carbon/SKILL.md](.claude/skills/upgrade-carbon/SKILL.md).
+`pnpm-workspace.yaml`'s catalogs pin the dependencies we upgrade by hand (`catalog:carbon`, `catalog:typescript`). Dependabot ignores them; never bump one on its own. `lint:types` runs TypeScript 7 (`typescript-7`) with ember-content-mapper, which transforms `.gts` as Glint does; `typescript` stays on 6.0 for typescript-eslint and the build, which load its JS API, and for `ember-tsc`'s declarations until the mapper emits them. The upgrade procedure is in [.claude/skills/upgrade-carbon/SKILL.md](.claude/skills/upgrade-carbon/SKILL.md).
 
 Components follow the Carbon v11 release we pin until our stable release, and Carbon v12 support comes after it ([#1055](https://github.com/IBM/carbon-components-ember/issues/1055)). So that work carries over, check what v12 does with a component before building or changing it: step 2 of [implement-component](.claude/skills/implement-component/SKILL.md).
 

@@ -21,9 +21,12 @@ catalogs:
     '@carbon/styles': ^1.122.0
     '@carbon/themes': 11.88.0
     '@carbon/utilities': 0.32.0
-  # Glint doesn't support TypeScript 7 yet; #948 tracks the upgrade.
+  # TypeScript 7 type-checks through ember-content-mapper. `typescript` stays on
+  # 6 for typescript-eslint and the build, which load its JS API, and for
+  # ember-tsc's declarations until the mapper emits them.
   typescript:
     typescript: 6.0.3
+    typescript-7: npm:typescript@7.1.2
 
 allowBuilds:
   '@carbon-labs/react-resizer': false
@@ -101,3 +104,25 @@ patchedDependencies:
 # Newer than pnpm's minimum release age when we moved to it; drop once it's older.
 minimumReleaseAgeExclude:
   - '@embroider/addon-dev@8.7.0'
+  - typescript@7.1.2
+  - '@typescript/typescript-aix-ppc64@7.1.2'
+  - '@typescript/typescript-android-arm64@7.1.2'
+  - '@typescript/typescript-darwin-arm64@7.1.2'
+  - '@typescript/typescript-darwin-x64@7.1.2'
+  - '@typescript/typescript-freebsd-arm64@7.1.2'
+  - '@typescript/typescript-freebsd-x64@7.1.2'
+  - '@typescript/typescript-linux-arm64@7.1.2'
+  - '@typescript/typescript-linux-arm@7.1.2'
+  - '@typescript/typescript-linux-loong64@7.1.2'
+  - '@typescript/typescript-linux-mips64el@7.1.2'
+  - '@typescript/typescript-linux-ppc64@7.1.2'
+  - '@typescript/typescript-linux-riscv64@7.1.2'
+  - '@typescript/typescript-linux-s390x@7.1.2'
+  - '@typescript/typescript-linux-x64@7.1.2'
+  - '@typescript/typescript-netbsd-arm64@7.1.2'
+  - '@typescript/typescript-netbsd-x64@7.1.2'
+  - '@typescript/typescript-openbsd-arm64@7.1.2'
+  - '@typescript/typescript-openbsd-x64@7.1.2'
+  - '@typescript/typescript-sunos-x64@7.1.2'
+  - '@typescript/typescript-win32-arm64@7.1.2'
+  - '@typescript/typescript-win32-x64@7.1.2'
