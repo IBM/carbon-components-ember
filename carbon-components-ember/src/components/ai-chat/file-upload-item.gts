@@ -97,7 +97,9 @@ export default class FileUploadItem extends Component<FileUploadItemSignature> {
   constructor(owner: Owner, args: FileUploadItemSignature['Args']) {
     super(owner, args);
     registerDestructor(this, () => {
-      if (this.objectURL) URL.revokeObjectURL(this.objectURL);
+      if (this.objectURL) {
+        URL.revokeObjectURL(this.objectURL);
+      }
     });
   }
 
@@ -108,7 +110,9 @@ export default class FileUploadItem extends Component<FileUploadItemSignature> {
     url?: string;
   } | null {
     const value = this.args.upload;
-    if (!value) return null;
+    if (!value) {
+      return null;
+    }
     const attachment = value as FileAttachment;
     const file =
       (value as FileUpload).file instanceof File
@@ -135,7 +139,9 @@ export default class FileUploadItem extends Component<FileUploadItemSignature> {
 
   /** The status icon's state. `complete` (the settled, no-longer-transient state) intentionally renders no icon at all. */
   get iconStatus(): 'uploading' | 'edit' | 'complete' | undefined {
-    if (this.args.readOnly) return undefined;
+    if (this.args.readOnly) {
+      return undefined;
+    }
     switch (this.uploadStatus) {
       case FileStatusValue.UPLOADING:
         return 'uploading';
@@ -150,7 +156,9 @@ export default class FileUploadItem extends Component<FileUploadItemSignature> {
 
   get uploadError() {
     const value = this.args.upload;
-    if (!value || !isUpload(value)) return { isError: false, message: '' };
+    if (!value || !isUpload(value)) {
+      return { isError: false, message: '' };
+    }
     return {
       isError: Boolean(value.isError),
       message: value.errorMessage ?? '',
@@ -168,7 +176,9 @@ export default class FileUploadItem extends Component<FileUploadItemSignature> {
 
   /** The chip's name, which also states a failure: a screen reader reads it when the chip takes focus. */
   get chipLabel() {
-    if (this.args.readOnly) return undefined;
+    if (this.args.readOnly) {
+      return undefined;
+    }
     // Upstream names an unnamed file's chip nothing, failure included.
     const name = this.displayName;
     const failure = this.args.errorDescription || this.uploadError.message;
@@ -181,9 +191,13 @@ export default class FileUploadItem extends Component<FileUploadItemSignature> {
 
   get hasImagePreview() {
     const resolved = this.resolved;
-    if (!resolved) return false;
+    if (!resolved) {
+      return false;
+    }
     const type = resolved.mimeType ?? '';
-    if (resolved.file) return type.startsWith('image/');
+    if (resolved.file) {
+      return type.startsWith('image/');
+    }
     return this.canPreviewURL(resolved.url) && type.startsWith('image/');
   }
 
@@ -211,8 +225,12 @@ export default class FileUploadItem extends Component<FileUploadItemSignature> {
 
   get previewURL(): string | null {
     const resolved = this.resolved;
-    if (!resolved) return null;
-    if (resolved.file) return this.getOrCreateObjectURL(resolved.file);
+    if (!resolved) {
+      return null;
+    }
+    if (resolved.file) {
+      return this.getOrCreateObjectURL(resolved.file);
+    }
     return this.canPreviewURL(resolved.url) ? resolved.url : null;
   }
 
@@ -226,7 +244,9 @@ export default class FileUploadItem extends Component<FileUploadItemSignature> {
 
   getOrCreateObjectURL(file: File): string | null {
     if (this.objectURLFile !== file) {
-      if (this.objectURL) URL.revokeObjectURL(this.objectURL);
+      if (this.objectURL) {
+        URL.revokeObjectURL(this.objectURL);
+      }
       this.objectURLFile = file;
       this.objectURL = URL.createObjectURL(file);
     }
@@ -238,12 +258,16 @@ export default class FileUploadItem extends Component<FileUploadItemSignature> {
   };
 
   openVideo = () => {
-    if (this.previewURL) window.open(this.previewURL, '_blank', 'noopener');
+    if (this.previewURL) {
+      window.open(this.previewURL, '_blank', 'noopener');
+    }
   };
 
   handleRemove = () => {
     const upload = this.args.upload;
-    if (!upload) return;
+    if (!upload) {
+      return;
+    }
     this.args.onRemove?.({ fileId: upload.id });
   };
 

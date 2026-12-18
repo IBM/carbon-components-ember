@@ -193,7 +193,9 @@ const FLATPICKR_CODES: Record<string, LocaleKey> = {
 
 /** flatpickr's locale for a valid BCP 47 tag, if it has one. */
 function flatpickrLocale(tag: string | undefined) {
-  if (!tag) return undefined;
+  if (!tag) {
+    return undefined;
+  }
   const { language, script, region } = new Intl.Locale(tag);
   for (const code of [
     script && `${language}-${script}`,
@@ -201,7 +203,9 @@ function flatpickrLocale(tag: string | undefined) {
     language,
   ]) {
     const key = code && (FLATPICKR_CODES[code] ?? code);
-    if (key && Object.hasOwn(l10n, key)) return key as LocaleKey;
+    if (key && Object.hasOwn(l10n, key)) {
+      return key as LocaleKey;
+    }
   }
   return undefined;
 }
@@ -223,7 +227,9 @@ function formatSimpleValue(
   dateFormat: string,
   locale: DatePickerLocale,
 ): string {
-  if (typeof raw === 'string') return raw;
+  if (typeof raw === 'string') {
+    return raw;
+  }
   const parsed = flatpickr.parseDate(raw, dateFormat);
   // Its formatter takes a locale third, which its types leave out.
   const format = flatpickr.formatDate as (
@@ -293,7 +299,9 @@ function positionCalendarWithinAppendTo(
 ) {
   const calendar = instance.calendarContainer;
   const positionElement = customPositionElement ?? instance._positionElement;
-  if (!calendar || !positionElement) return;
+  if (!calendar || !positionElement) {
+    return;
+  }
 
   const offsetParent =
     (calendar.offsetParent as HTMLElement | null) ?? document.body;
@@ -330,7 +338,9 @@ function addCarbonCalendarClasses(
   isFluid: boolean,
 ) {
   const { calendarContainer, days } = instance;
-  if (!calendarContainer || !days) return;
+  if (!calendarContainer || !days) {
+    return;
+  }
   calendarContainer.classList.add('cds--date-picker__calendar');
   calendarContainer.classList.toggle(
     'cds--date-picker__calendar--fluid',
@@ -464,8 +474,12 @@ export default class DatePicker extends Component<DatePickerSignature> {
       'cds--date-picker',
       `cds--date-picker--${this.datePickerType}`,
     ];
-    if (this.args.short) classes.push('cds--date-picker--short');
-    if (this.args.light) classes.push('cds--date-picker--light');
+    if (this.args.short) {
+      classes.push('cds--date-picker--short');
+    }
+    if (this.args.light) {
+      classes.push('cds--date-picker--light');
+    }
     return classes.join(' ');
   }
 
@@ -480,7 +494,9 @@ export default class DatePicker extends Component<DatePickerSignature> {
   // As Carbon React, a click outside closes the calendar even when
   // something stops it before flatpickr's own listener.
   closeCalendar = () => {
-    if (this.calendar?.isOpen) this.calendar.close();
+    if (this.calendar?.isOpen) {
+      this.calendar.close();
+    }
   };
 
   // The calendar can be appended outside the picker.
@@ -492,7 +508,9 @@ export default class DatePicker extends Component<DatePickerSignature> {
     dateStr: string,
     instance: FlatpickrInstance,
   ) => {
-    if (this.readOnly) return;
+    if (this.readOnly) {
+      return;
+    }
     this.currentValue = selectedDates;
     this.args.onChange?.(selectedDates, dateStr, instance);
   };
@@ -562,7 +580,9 @@ export default class DatePicker extends Component<DatePickerSignature> {
       }
 
       const end = datePickerType === 'range' ? inputs[1] : undefined;
-      if (!start) return;
+      if (!start) {
+        return;
+      }
 
       // Defaults to the picker's own `.cds--form-item` wrapper (this
       // element's parent) rather than leaving flatpickr to fall back to its
@@ -586,7 +606,9 @@ export default class DatePicker extends Component<DatePickerSignature> {
       const onHook = (instance: FlatpickrInstance) => {
         addCarbonCalendarClasses(instance, isFluid);
         for (const input of [start, end]) {
-          if (input) input.readOnly = readOnly && !input.disabled;
+          if (input) {
+            input.readOnly = readOnly && !input.disabled;
+          }
         }
       };
 
@@ -663,7 +685,9 @@ export default class DatePicker extends Component<DatePickerSignature> {
           this.currentValue = [...instance.selectedDates];
         }
         // The range plugin would add the end input's date to them.
-        if (end) end.value = '';
+        if (end) {
+          end.value = '';
+        }
         instance.destroy();
         this.calendar = null;
       };
@@ -676,7 +700,9 @@ export default class DatePicker extends Component<DatePickerSignature> {
       this.#monthLabels = { next, prev };
       const { calendar } = this;
       // A read-only picker's calendar has no arrows.
-      if (!calendar || calendar.config.noCalendar) return;
+      if (!calendar || calendar.config.noCalendar) {
+        return;
+      }
       calendar.nextMonthNav
         .querySelector('svg')
         ?.setAttribute('aria-label', next);
@@ -699,7 +725,9 @@ export default class DatePicker extends Component<DatePickerSignature> {
   }>((element, [value]) => {
     // It reads the locale and format too, so it runs again when they change:
     // write only a new `@value`, not over the user's.
-    if (value === this.#syncedValue) return;
+    if (value === this.#syncedValue) {
+      return;
+    }
     this.#syncedValue = value;
     this.currentValue = value;
     if (this.calendar) {
@@ -726,7 +754,9 @@ export default class DatePicker extends Component<DatePickerSignature> {
       return;
     }
     const raw = Array.isArray(value) ? value[0] : value;
-    if (raw === undefined || raw === null) return;
+    if (raw === undefined || raw === null) {
+      return;
+    }
     const start = element.querySelector<HTMLInputElement>(
       '.cds--date-picker__input',
     );

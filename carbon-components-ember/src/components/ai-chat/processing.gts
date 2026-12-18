@@ -36,7 +36,9 @@ export default class Processing extends Component<ProcessingSignature> {
         ? 'cds-aichat-processing--linear'
         : 'cds-aichat-processing--linear-no-loop',
     );
-    if (this.args.quickLoad) classes.push('cds-aichat-processing--quick-load');
+    if (this.args.quickLoad) {
+      classes.push('cds-aichat-processing--quick-load');
+    }
     return classes.join(' ');
   }
 

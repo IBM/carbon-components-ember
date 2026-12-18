@@ -102,11 +102,21 @@ export default class FileUploaderButton extends Component<FileUploaderButtonSign
       'cds--file-uploader-button',
       `cds--btn--${this.args.buttonKind ?? 'primary'}`,
     ];
-    if (this.args.disabled) classes.push('cds--btn--disabled');
-    if (size === 'xs') classes.push('cds--btn--xs');
-    if (size === 'field' || size === 'md') classes.push('cds--btn--md');
-    if (size === 'small' || size === 'sm') classes.push('cds--btn--sm');
-    if (size) classes.push(`cds--layout--size-${layoutSize(size)}`);
+    if (this.args.disabled) {
+      classes.push('cds--btn--disabled');
+    }
+    if (size === 'xs') {
+      classes.push('cds--btn--xs');
+    }
+    if (size === 'field' || size === 'md') {
+      classes.push('cds--btn--md');
+    }
+    if (size === 'small' || size === 'sm') {
+      classes.push('cds--btn--sm');
+    }
+    if (size) {
+      classes.push(`cds--layout--size-${layoutSize(size)}`);
+    }
     return classes.join(' ');
   }
 
@@ -116,7 +126,9 @@ export default class FileUploaderButton extends Component<FileUploaderButtonSign
     (_element: HTMLElement, [labelText]: [string | undefined]) => {
       const seen = this.#seenLabelText;
       this.#seenLabelText = labelText;
-      if (seen === labelText) return;
+      if (seen === labelText) {
+        return;
+      }
       afterRender(this, () => {
         if (this.chosen && this.chosen.labelText !== labelText) {
           this.chosen = undefined;

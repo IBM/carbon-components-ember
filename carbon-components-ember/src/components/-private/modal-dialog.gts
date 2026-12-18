@@ -81,7 +81,9 @@ export default class ModalDialog extends Component<ModalDialogSignature> {
       const removeLayer = open ? this.layers.addModal(dialog) : undefined;
       return () => {
         removeLayer?.();
-        if (dialog.open) this.close(dialog);
+        if (dialog.open) {
+          this.close(dialog);
+        }
       };
     },
   );
@@ -101,7 +103,9 @@ export default class ModalDialog extends Component<ModalDialogSignature> {
 
   focusInitial = () => {
     const dialog = this.dialog;
-    if (dialog?.open) this.args.focusTarget(dialog)?.focus();
+    if (dialog?.open) {
+      this.args.focusTarget(dialog)?.focus();
+    }
   };
 
   // Escape asks to close; `@open` decides.
@@ -128,15 +132,21 @@ export default class ModalDialog extends Component<ModalDialogSignature> {
       this.closing -= 1;
       return;
     }
-    if (this.keepOpen) this.keepOpen = false;
-    else this.args.onRequestClose?.(event);
+    if (this.keepOpen) {
+      this.keepOpen = false;
+    } else {
+      this.args.onRequestClose?.(event);
+    }
     const dialog = event.currentTarget as HTMLDialogElement;
     const refocus = this.refocus;
     this.refocus = undefined;
     if (this.args.open && dialog.isConnected && !dialog.open) {
       dialog.showModal();
-      if (refocus && dialog.contains(refocus)) refocus.focus();
-      else this.focusInitial();
+      if (refocus && dialog.contains(refocus)) {
+        refocus.focus();
+      } else {
+        this.focusInitial();
+      }
     }
   };
 

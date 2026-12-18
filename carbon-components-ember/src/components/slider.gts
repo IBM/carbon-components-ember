@@ -119,8 +119,12 @@ export default class Slider extends Component<SliderSignature> {
   }
 
   formatLabel = (value?: number, label?: string) => {
-    if (typeof value === 'undefined') return '';
-    if (this.args.formatLabel) return this.args.formatLabel(value, label);
+    if (typeof value === 'undefined') {
+      return '';
+    }
+    if (this.args.formatLabel) {
+      return this.args.formatLabel(value, label);
+    }
     return `${value}${label ?? ''}`;
   };
 
@@ -137,9 +141,13 @@ export default class Slider extends Component<SliderSignature> {
   }
 
   percentFor(value?: number) {
-    if (typeof value === 'undefined') return 0;
+    if (typeof value === 'undefined') {
+      return 0;
+    }
     const range = this.args.max - this.args.min;
-    if (range === 0) return 0;
+    if (range === 0) {
+      return 0;
+    }
     return this.clamp01((value - this.args.min) / range) * 100;
   }
 
@@ -171,7 +179,9 @@ export default class Slider extends Component<SliderSignature> {
   }
 
   get upperInputAriaLabelledby() {
-    if (this.args.ariaLabelInput || this.twoHandles) return undefined;
+    if (this.args.ariaLabelInput || this.twoHandles) {
+      return undefined;
+    }
     return `${this.id}-label`;
   }
 
@@ -184,16 +194,22 @@ export default class Slider extends Component<SliderSignature> {
   }
 
   calcValueFromClientX(clientX: number) {
-    if (!this.trackElement) return this.args.min;
+    if (!this.trackElement) {
+      return this.args.min;
+    }
     const rect = this.trackElement.getBoundingClientRect();
     let width = rect.right - rect.left;
-    if (width <= 0) width = 1;
+    if (width <= 0) {
+      width = 1;
+    }
     const percent = this.clamp01((clientX - rect.left) / width);
     return this.discreteValueForPercent(percent);
   }
 
   clientXFromEvent(event: MouseEvent | TouchEvent): number | undefined {
-    if ('clientX' in event) return event.clientX;
+    if ('clientX' in event) {
+      return event.clientX;
+    }
     if ('touches' in event && event.touches[0]) {
       return event.touches[0].clientX;
     }
@@ -204,7 +220,9 @@ export default class Slider extends Component<SliderSignature> {
   }
 
   distanceToHandle(element: HTMLElement | undefined, clientX?: number) {
-    if (!element || typeof clientX === 'undefined') return Infinity;
+    if (!element || typeof clientX === 'undefined') {
+      return Infinity;
+    }
     const rect = element.getBoundingClientRect();
     return Math.abs(rect.left + rect.width / 2 - clientX);
   }
@@ -234,7 +252,9 @@ export default class Slider extends Component<SliderSignature> {
 
   isValidForHandle(handle: HandlePosition, value: number) {
     const { min, max } = this.args;
-    if (value < min || value > max) return false;
+    if (value < min || value > max) {
+      return false;
+    }
     if (this.twoHandles) {
       if (handle === 'lower') {
         return (
@@ -268,7 +288,9 @@ export default class Slider extends Component<SliderSignature> {
   }
 
   onDragStart = (event: MouseEvent | TouchEvent) => {
-    if (this.args.disabled || this.args.readOnly) return;
+    if (this.args.disabled || this.args.readOnly) {
+      return;
+    }
     event.preventDefault();
 
     let handle: HandlePosition = 'lower';
@@ -306,9 +328,13 @@ export default class Slider extends Component<SliderSignature> {
   };
 
   onDrag = (event: MouseEvent | TouchEvent) => {
-    if (this.args.disabled || this.args.readOnly) return;
+    if (this.args.disabled || this.args.readOnly) {
+      return;
+    }
     const clientX = this.clientXFromEvent(event);
-    if (typeof clientX === 'undefined') return;
+    if (typeof clientX === 'undefined') {
+      return;
+    }
     const value = this.roundToStep(this.calcValueFromClientX(clientX));
     this.updateValueForHandle(this.activeHandle, value);
     this.clearCorrection();
@@ -316,7 +342,9 @@ export default class Slider extends Component<SliderSignature> {
 
   onDragStop = () => {
     this.removeDragListeners();
-    if (this.args.disabled || this.args.readOnly) return;
+    if (this.args.disabled || this.args.readOnly) {
+      return;
+    }
     this.args.onRelease?.({
       value: this.args.value,
       valueUpper: this.args.valueUpper,
@@ -342,7 +370,9 @@ export default class Slider extends Component<SliderSignature> {
   }
 
   onKeyDown = (event: KeyboardEvent) => {
-    if (this.args.disabled || this.args.readOnly) return;
+    if (this.args.disabled || this.args.readOnly) {
+      return;
+    }
 
     let delta: number;
     if (event.key === 'ArrowDown' || event.key === 'ArrowLeft') {
@@ -379,34 +409,50 @@ export default class Slider extends Component<SliderSignature> {
   };
 
   onInputChange = (handle: HandlePosition, event: Event) => {
-    if (this.args.disabled || this.args.readOnly) return;
+    if (this.args.disabled || this.args.readOnly) {
+      return;
+    }
     const raw = (event.target as HTMLInputElement).value;
     const num = Number.parseFloat(raw);
 
     if (Number.isNaN(num)) {
-      if (handle === 'lower') this.editingLower = raw;
-      else this.editingUpper = raw;
+      if (handle === 'lower') {
+        this.editingLower = raw;
+      } else {
+        this.editingUpper = raw;
+      }
       return;
     }
 
     if (this.isValidForHandle(handle, num)) {
-      if (handle === 'lower') this.editingLower = null;
-      else this.editingUpper = null;
+      if (handle === 'lower') {
+        this.editingLower = null;
+      } else {
+        this.editingUpper = null;
+      }
       this.clearCorrection();
       this.updateValueForHandle(handle, this.roundToStep(num));
     } else {
-      if (handle === 'lower') this.editingLower = raw;
-      else this.editingUpper = raw;
+      if (handle === 'lower') {
+        this.editingLower = raw;
+      } else {
+        this.editingUpper = raw;
+      }
     }
   };
 
   commitInputValue(handle: HandlePosition, raw: string) {
     const num = Number.parseFloat(raw);
-    if (handle === 'lower') this.editingLower = null;
-    else this.editingUpper = null;
+    if (handle === 'lower') {
+      this.editingLower = null;
+    } else {
+      this.editingUpper = null;
+    }
     this.clearCorrection();
 
-    if (Number.isNaN(num)) return;
+    if (Number.isNaN(num)) {
+      return;
+    }
 
     let adjusted = this.clampValue(num);
     if (this.twoHandles) {

@@ -468,7 +468,9 @@ export const HeaderWActionsAndRightPanel = meta.story({
     const toggle = () => (state.expanded = !state.expanded);
     const close = () => (state.expanded = false);
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') close();
+      if (event.key === 'Escape') {
+        close();
+      }
     };
 
     return <template>

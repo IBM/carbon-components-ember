@@ -1138,7 +1138,9 @@ module('Integration | Component | Dropdown', (hooks) => {
   test("Escape closing the menu doesn't reach the page", async function (assert) {
     let escapes = 0;
     const onKeydown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') escapes++;
+      if (event.key === 'Escape') {
+        escapes++;
+      }
     };
 
     await render(

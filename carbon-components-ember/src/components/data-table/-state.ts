@@ -89,9 +89,15 @@ const compareStrings = (a: string, b: string, locale = 'en') => {
 
 /** Compares two cell values, as Carbon React's `compare`: numbers as numbers, the rest as text. */
 export function compare(a: unknown, b: unknown, locale = 'en') {
-  if (a === null) a = '';
-  if (b === null) b = '';
-  if (typeof a === 'number' && typeof b === 'number') return a - b;
+  if (a === null) {
+    a = '';
+  }
+  if (b === null) {
+    b = '';
+  }
+  if (typeof a === 'number' && typeof b === 'number') {
+    return a - b;
+  }
   if (typeof a === 'string' && typeof b === 'string') {
     return compareStrings(a, b, locale);
   }
@@ -114,12 +120,16 @@ export const defaultFilterRows: FilterRowsFn = ({
   inputValue,
 }) => {
   const input = inputValue.trim().toLowerCase();
-  if (!input) return rowIds;
+  if (!input) {
+    return rowIds;
+  }
 
   return rowIds.filter((rowId) =>
     headers.some(({ key }) => {
       const cell = cellsById[getCellId(rowId, key)];
-      if (!cell || typeof cell.value === 'boolean') return false;
+      if (!cell || typeof cell.value === 'boolean') {
+        return false;
+      }
       return String(cell.value).toLowerCase().includes(input);
     }),
   );
@@ -131,9 +141,15 @@ export function getNextSortDirection(
   sortHeaderKey: string | null,
   sortDirection: SortState,
 ): SortState {
-  if (key !== sortHeaderKey) return sortStates.ASC;
-  if (sortDirection === sortStates.NONE) return sortStates.ASC;
-  if (sortDirection === sortStates.ASC) return sortStates.DESC;
+  if (key !== sortHeaderKey) {
+    return sortStates.ASC;
+  }
+  if (sortDirection === sortStates.NONE) {
+    return sortStates.ASC;
+  }
+  if (sortDirection === sortStates.ASC) {
+    return sortStates.DESC;
+  }
   return sortStates.NONE;
 }
 
@@ -313,7 +329,9 @@ export class DataTableState {
     const { rowIds, cellsById } = normalized;
     const { sortHeaderKey: key, sortDirection } = this;
 
-    if (key === null || sortDirection === sortStates.NONE) return rowIds;
+    if (key === null || sortDirection === sortStates.NONE) {
+      return rowIds;
+    }
 
     const { sortRow = defaultSortRow } = this.args;
     const locale = this.#locale() ?? 'en';
@@ -334,7 +352,9 @@ export class DataTableState {
   @cached
   get filteredRowIds() {
     const { rowIds } = this;
-    if (typeof this.filterInputValue !== 'string') return rowIds;
+    if (typeof this.filterInputValue !== 'string') {
+      return rowIds;
+    }
 
     const { headers, filterRows = defaultFilterRows } = this.args;
     return filterRows({
@@ -405,7 +425,9 @@ export class DataTableState {
     const { rowsById } = this.normalized;
     for (const id of this.filteredRowIds) {
       const row = rowsById[id]!;
-      if (!row.disabled) row.isSelected = isSelected;
+      if (!row.disabled) {
+        row.isSelected = isSelected;
+      }
     }
   }
 
@@ -426,7 +448,9 @@ export class DataTableState {
   selectRow = (rowId: string) => {
     const { rowsById } = this.normalized;
     const row = rowsById[rowId];
-    if (!row) return;
+    if (!row) {
+      return;
+    }
 
     if (this.args.radio) {
       for (const each of Object.values(rowsById)) {
@@ -445,13 +469,17 @@ export class DataTableState {
 
   expandRow = (rowId: string) => {
     const row = this.normalized.rowsById[rowId];
-    if (row) row.isExpanded = !row.isExpanded;
+    if (row) {
+      row.isExpanded = !row.isExpanded;
+    }
   };
 
   expandAll = () => {
     const { rowsById } = this.normalized;
     const isExpanded = !this.isExpandedAll;
-    for (const row of Object.values(rowsById)) row.isExpanded = isExpanded;
+    for (const row of Object.values(rowsById)) {
+      row.isExpanded = isExpanded;
+    }
   };
 
   /**

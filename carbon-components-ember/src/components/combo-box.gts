@@ -279,7 +279,9 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
         this.label(item).toLowerCase().startsWith(typed),
       );
     }
-    if (!shouldFilterItem) return items;
+    if (!shouldFilterItem) {
+      return items;
+    }
     return items.filter((item) =>
       shouldFilterItem({ item, itemToString: this.label, inputValue }),
     );
@@ -324,9 +326,15 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
   }
 
   get describedBy() {
-    if (this.isInvalid && this.args.invalidText) return this.invalidId;
-    if (this.isWarn && this.args.warnText) return this.warnId;
-    if (this.showHelperText) return this.helperId;
+    if (this.isInvalid && this.args.invalidText) {
+      return this.invalidId;
+    }
+    if (this.isWarn && this.args.warnText) {
+      return this.warnId;
+    }
+    if (this.showHelperText) {
+      return this.helperId;
+    }
     return undefined;
   }
 
@@ -342,22 +350,36 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
     if (this.args.invalid && this.isFocused) {
       classes.push('cds--combo-box--invalid--focused');
     }
-    if (this.args.direction === 'top') classes.push('cds--list-box--up');
-    if (this.isWarn) classes.push('cds--combo-box--warning');
-    if (this.isReadOnly) classes.push('cds--combo-box--readonly');
-    if (this.args.autoAlign) classes.push('cds--autoalign');
+    if (this.args.direction === 'top') {
+      classes.push('cds--list-box--up');
+    }
+    if (this.isWarn) {
+      classes.push('cds--combo-box--warning');
+    }
+    if (this.isReadOnly) {
+      classes.push('cds--combo-box--readonly');
+    }
+    if (this.args.autoAlign) {
+      classes.push('cds--autoalign');
+    }
     return classes.join(' ');
   }
 
   get inputClasses() {
     const classes = ['cds--text-input'];
-    if (!this.inputValue) classes.push('cds--text-input--empty');
-    if (this.isFocused) classes.push('cds--combo-box--input--focus');
+    if (!this.inputValue) {
+      classes.push('cds--text-input--empty');
+    }
+    if (this.isFocused) {
+      classes.push('cds--combo-box--input--focus');
+    }
     return classes.join(' ');
   }
 
   label = (item: T | null): string => {
-    if (item === null) return '';
+    if (item === null) {
+      return '';
+    }
     return (this.args.itemToString ?? defaultItemToString)(item);
   };
 
@@ -404,7 +426,9 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
 
   #setSelection(item: T | null) {
     this.#knownSelection = item;
-    if (this.args.selectedItem === undefined) this.internalSelectedItem = item;
+    if (this.args.selectedItem === undefined) {
+      this.internalSelectedItem = item;
+    }
   }
 
   // Selects `item`, or clears the selection with null, showing its text,
@@ -413,7 +437,9 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
     const changed = item !== this.selectedItem;
     this.#setSelection(item);
     this.#showText(this.label(item));
-    if (changed) this.args.onChange?.({ selectedItem: item });
+    if (changed) {
+      this.args.onChange?.({ selectedItem: item });
+    }
   }
 
   #matchesItem(text: string) {
@@ -424,7 +450,9 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
 
   // The first enabled item containing `text`, which typing highlights.
   #indexToHighlight(text: string) {
-    if (!text) return -1;
+    if (!text) {
+      return -1;
+    }
     const typed = text.toLowerCase();
     return this.filteredItems.findIndex(
       (item) =>
@@ -433,7 +461,9 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
   }
 
   #suggest(previous: string, text: string) {
-    if (!text || text === previous || text.length < previous.length) return '';
+    if (!text || text === previous || text.length < previous.length) {
+      return '';
+    }
     const typed = text.toLowerCase();
     const match = this.args.items.find(
       (item) =>
@@ -454,7 +484,9 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
     this.#showText(text);
     this.isOpen = true;
     this.highlightedIndex = this.#indexToHighlight(text);
-    if (this.args.typeahead) this.suggestion = this.#suggest(previous, text);
+    if (this.args.typeahead) {
+      this.suggestion = this.#suggest(previous, text);
+    }
     if (clearsCustomValue) {
       this.#committedCustomValue = '';
       this.#setSelection(null);
@@ -479,10 +511,14 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
     // Keys that build or confirm an IME composition (Japanese, say) belong
     // to it; as downshift, Enter then doesn't choose. Safari's last keydown
     // of a composition is only marked by keyCode.
-    if (event.isComposing || event.keyCode === 229) return;
+    if (event.isComposing || event.keyCode === 229) {
+      return;
+    }
     if (this.args.readOnly) {
       // As in Carbon React, only Tab works on a read-only field.
-      if (event.key !== 'Tab') event.preventDefault();
+      if (event.key !== 'Tab') {
+        event.preventDefault();
+      }
       return;
     }
     switch (event.key) {
@@ -526,7 +562,9 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
     if (altKey) {
       // Alt+Down opens the menu without moving the highlight; Alt+Up
       // closes it.
-      if (offset > 0 ? !this.isOpen : this.isOpen) this.#toggle();
+      if (offset > 0 ? !this.isOpen : this.isOpen) {
+        this.#toggle();
+      }
       return;
     }
     const items = this.filteredItems;
@@ -539,8 +577,9 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
     } else {
       this.#open(offset);
     }
-    if (this.highlightedIndex < 0)
+    if (this.highlightedIndex < 0) {
       this.highlightedIndex = enabledIndex(items, 0);
+    }
   }
 
   // Moves the caret, and in the open menu, the highlight to the first or
@@ -552,7 +591,9 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
       const caret = toStart ? 0 : input.value.length;
       input.setSelectionRange(caret, caret);
     }
-    if (!this.isOpen) return;
+    if (!this.isOpen) {
+      return;
+    }
     event.preventDefault();
     const items = this.filteredItems;
     this.highlightedIndex = toStart
@@ -581,9 +622,13 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
     if (!text || this.args.allowCustomValue) {
       if (!this.isOpen) {
         // Opens the menu. An empty field also loses its selection.
-        if (!text) this.#select(null);
+        if (!text) {
+          this.#select(null);
+        }
         this.#open(0);
-        if (!text) this.highlightedIndex = -1;
+        if (!text) {
+          this.highlightedIndex = -1;
+        }
         return;
       }
       event.preventDefault();
@@ -598,7 +643,9 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
       }
       return;
     }
-    if (!this.isOpen) return;
+    if (!this.isOpen) {
+      return;
+    }
     event.preventDefault();
     const match =
       highlighted !== undefined && !isItemDisabled(highlighted)
@@ -618,14 +665,18 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
   }
 
   #completeTypeahead() {
-    if (!this.args.typeahead || !this.isOpen) return;
+    if (!this.args.typeahead || !this.isOpen) {
+      return;
+    }
     const typed = this.inputValue.toLowerCase();
     const match = this.args.items.find(
       (item) =>
         !isItemDisabled(item) &&
         this.label(item).toLowerCase().startsWith(typed),
     );
-    if (match === undefined) return;
+    if (match === undefined) {
+      return;
+    }
     this.close();
     this.#select(match);
   }
@@ -641,7 +692,9 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
       this.#closeOnBlur(!this.#pointerPressed && !windowBlurred, leftEmpty);
     }
     // As in Carbon React, a field left empty loses its selection.
-    if (leftEmpty && this.selectedItem !== null) this.#select(null);
+    if (leftEmpty && this.selectedItem !== null) {
+      this.#select(null);
+    }
   };
 
   #closeOnBlur(selectHighlighted: boolean, leftEmpty: boolean) {
@@ -687,7 +740,9 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
   };
 
   handleItemClick = (item: T) => {
-    if (isItemDisabled(item)) return;
+    if (isItemDisabled(item)) {
+      return;
+    }
     this.close();
     this.#select(item);
   };
@@ -743,14 +798,18 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
       _input: HTMLInputElement,
       [selected]: [selected: T | null | undefined],
     ) => {
-      if (selected === undefined || selected === this.#knownSelection) return;
+      if (selected === undefined || selected === this.#knownSelection) {
+        return;
+      }
       const previous = this.#knownSelection;
       const { edit } = this;
       const shown =
         edit && edit.selection === previous ? edit.text : this.label(previous);
       this.#knownSelection = selected;
       const text = this.label(selected);
-      if (text === shown) return;
+      if (text === shown) {
+        return;
+      }
       afterRender(this, () =>
         this.args.onChange?.({ selectedItem: selected, inputValue: text }),
       );

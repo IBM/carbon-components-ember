@@ -28,7 +28,9 @@ function dialogState(args: StoryArgs, open = args.open) {
     },
     close: (event?: Event) => {
       state.open = false;
-      if (event) args.onRequestClose?.(event);
+      if (event) {
+        args.onRequestClose?.(event);
+      }
     },
     // Escape closes a dialog by itself.
     sync: () => {

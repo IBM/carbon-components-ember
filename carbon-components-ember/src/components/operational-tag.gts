@@ -70,7 +70,9 @@ export default class OperationalTag extends Component<OperationalTagSignature> {
 
   watchTruncation = modifier((label: HTMLElement) =>
     observeTruncation(label, (truncated) => {
-      if (this.truncated !== truncated) this.truncated = truncated;
+      if (this.truncated !== truncated) {
+        this.truncated = truncated;
+      }
     }),
   );
 

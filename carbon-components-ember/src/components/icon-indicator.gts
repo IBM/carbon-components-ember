@@ -118,7 +118,9 @@ export default class IconIndicator extends Component<IconIndicatorSignature> {
 
   get classes() {
     const classes = ['cds--icon-indicator'];
-    if (this.size === 20) classes.push('cds--icon-indicator--20');
+    if (this.size === 20) {
+      classes.push('cds--icon-indicator--20');
+    }
     return classes.join(' ');
   }
 

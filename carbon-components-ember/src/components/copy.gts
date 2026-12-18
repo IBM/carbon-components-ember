@@ -62,7 +62,9 @@ export default class Copy extends Component<CopySignature> {
 
   // As Carbon React: a click handler that prevents the default skips it.
   showFeedback = (event: MouseEvent) => {
-    if (event.defaultPrevented) return;
+    if (event.defaultPrevented) {
+      return;
+    }
     this.showingFeedback = true;
     void this.hideFeedback.perform();
   };

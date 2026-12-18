@@ -44,7 +44,9 @@ export function monthTextPlugin(locale: string): Plugin {
   return (fp) => ({
     onReady: [
       () => {
-        if (!fp.monthElements) return;
+        if (!fp.monthElements) {
+          return;
+        }
         const months = fp.monthElements.map((select) => {
           select.remove();
           const month = fp._createElement<HTMLSpanElement>('span', 'cur-month');

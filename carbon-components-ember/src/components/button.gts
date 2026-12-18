@@ -98,7 +98,9 @@ export default class Button extends Component<ButtonSignature> {
   get tooltipAlign(): NewPopoverAlignment {
     const position = this.args.tooltipPosition ?? 'top';
     const alignment = this.args.tooltipAlignment ?? 'center';
-    if (position === 'left' || position === 'right') return position;
+    if (position === 'left' || position === 'right') {
+      return position;
+    }
     return alignment === 'center' ? position : `${position}-${alignment}`;
   }
 

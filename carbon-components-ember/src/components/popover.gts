@@ -125,7 +125,9 @@ const caretStaticSide = {
 } as const;
 
 function toPixels(value: string): number | undefined {
-  if (!value) return undefined;
+  if (!value) {
+    return undefined;
+  }
   const number = parseFloat(value);
   return value.includes('px') ? number : number * 16;
 }
@@ -279,7 +281,9 @@ export default class Popover extends Component<PopoverSignature> {
   }
 
   get caret() {
-    if (this.v12Release) return false;
+    if (this.v12Release) {
+      return false;
+    }
     return this.args.caret ?? !this.args.isTabTip;
   }
 
@@ -350,7 +354,9 @@ export default class Popover extends Component<PopoverSignature> {
    * marks, else the first child that isn't the content, as in Carbon React.
    */
   positionContent = modifier((container: HTMLElement) => {
-    if (!this.floating || !this.args.open) return;
+    if (!this.floating || !this.args.open) {
+      return;
+    }
     const reference =
       this.#triggerElement.value ??
       container.querySelector<HTMLElement>(':scope > :not(.cds--popover)');
@@ -359,7 +365,9 @@ export default class Popover extends Component<PopoverSignature> {
       container.querySelector<HTMLElement>(
         ':scope > .cds--popover > .cds--popover-content',
       );
-    if (!reference || !content) return;
+    if (!reference || !content) {
+      return;
+    }
     const caretElement =
       this.caretElement ??
       content.querySelector<HTMLElement>(':scope > .cds--popover-caret');
@@ -417,7 +425,9 @@ export default class Popover extends Component<PopoverSignature> {
         if (this.placement !== placement) {
           this.placement = placement;
         }
-        if (!caret || !caretElement || !middlewareData.arrow) return;
+        if (!caret || !caretElement || !middlewareData.arrow) {
+          return;
+        }
         const { x, y } = middlewareData.arrow;
         const staticSide =
           caretStaticSide[

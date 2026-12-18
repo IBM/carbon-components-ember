@@ -534,7 +534,9 @@ module('Integration | Component | ComboBox', function (hooks) {
   test("Escape doesn't reach the page", async function (assert) {
     let escapes = 0;
     const onKeydown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') escapes++;
+      if (event.key === 'Escape') {
+        escapes++;
+      }
     };
     await render(
       <template>
@@ -554,7 +556,9 @@ module('Integration | Component | ComboBox', function (hooks) {
   test('a space typed stays in the field', async function (assert) {
     let spaces = 0;
     const onKeydown = (event: KeyboardEvent) => {
-      if (event.key === ' ') spaces++;
+      if (event.key === ' ') {
+        spaces++;
+      }
     };
     await render(
       <template>

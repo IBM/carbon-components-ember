@@ -98,11 +98,15 @@ function selectValue(
   const match = options.find((option) => option.value === String(value));
   if (match) {
     match.selected = true;
-    if (isDefault) match.defaultSelected = true;
+    if (isDefault) {
+      match.defaultSelected = true;
+    }
     return;
   }
   const firstEnabled = options.find((option) => !option.disabled);
-  if (firstEnabled) firstEnabled.selected = true;
+  if (firstEnabled) {
+    firstEnabled.selected = true;
+  }
 }
 
 // Carbon titles the select with the selected option's text, or the first
@@ -149,7 +153,9 @@ export default class Select extends Component<SelectSignature> {
   }
 
   get fluidClasses() {
-    if (!this.isFluid) return undefined;
+    if (!this.isFluid) {
+      return undefined;
+    }
     return [
       this.field.invalid && 'cds--select--fluid--invalid',
       this.isFocused && 'cds--select--fluid--focus',
@@ -168,8 +174,12 @@ export default class Select extends Component<SelectSignature> {
   }
 
   get describedBy() {
-    if (this.field.invalid) return this.field.invalidId;
-    if (this.field.warn) return this.field.warnId;
+    if (this.field.invalid) {
+      return this.field.invalidId;
+    }
+    if (this.field.warn) {
+      return this.field.warnId;
+    }
     if (!this.args.inline && !this.args.isFluid && this.args.helperText) {
       return this.field.helperId;
     }
@@ -206,13 +216,19 @@ export default class Select extends Component<SelectSignature> {
   // Options rendered later, or in place of the selected one, would lose
   // `@value`; React selects it again on that render, so this does too.
   optionsChanged = () => {
-    if (this.resyncing) return;
+    if (this.resyncing) {
+      return;
+    }
     this.resyncing = true;
     afterRender(this, () => {
       this.resyncing = false;
       const select = this.selectElement;
-      if (!select?.isConnected) return;
-      if (this.args.value !== undefined) selectValue(select, this.args.value);
+      if (!select?.isConnected) {
+        return;
+      }
+      if (this.args.value !== undefined) {
+        selectValue(select, this.args.value);
+      }
       this.title = selectedText(select);
     });
   };
@@ -223,7 +239,9 @@ export default class Select extends Component<SelectSignature> {
 
   handleChange = (event: Event) => {
     const select = event.currentTarget as HTMLSelectElement;
-    if (this.args.value !== undefined) selectValue(select, this.args.value);
+    if (this.args.value !== undefined) {
+      selectValue(select, this.args.value);
+    }
     this.title = selectedText(select);
   };
 

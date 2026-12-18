@@ -142,8 +142,12 @@ const updateChat = (chats: Chat[], id: string, change: Partial<Chat>) =>
 const sectionFor = (timestamp: number) => {
   const today = new Date('Feb 10, 7:30 PM').setHours(0, 0, 0, 0);
   const yesterday = today - 24 * 60 * 60 * 1000;
-  if (timestamp > today) return 'Today';
-  if (timestamp > yesterday) return 'Yesterday';
+  if (timestamp > today) {
+    return 'Today';
+  }
+  if (timestamp > yesterday) {
+    return 'Yesterday';
+  }
   return 'Previous 7 days';
 };
 
@@ -205,12 +209,16 @@ class ChatHistoryDemo extends Component<DemoSignature> {
 
   select = (detail: { itemId?: string }) => {
     this.selectedId = detail.itemId;
-    if (detail.itemId) this.args.onSelect?.(detail.itemId);
+    if (detail.itemId) {
+      this.args.onSelect?.(detail.itemId);
+    }
   };
 
   handleMenuAction = (detail: { action?: string; itemId?: string }) => {
     const { itemId } = detail;
-    if (!itemId) return;
+    if (!itemId) {
+      return;
+    }
     switch (detail.action) {
       case 'Delete':
         this.itemToDelete = itemId;
@@ -231,7 +239,9 @@ class ChatHistoryDemo extends Component<DemoSignature> {
     const chat = this.regularItems
       .flatMap((section) => section.chats)
       .find((c) => c.id === itemId);
-    if (!chat) return;
+    if (!chat) {
+      return;
+    }
     this.regularItems = this.regularItems.map((section) => ({
       ...section,
       chats: section.chats.filter((c) => c.id !== itemId),
@@ -241,12 +251,16 @@ class ChatHistoryDemo extends Component<DemoSignature> {
 
   unpin(itemId: string) {
     const chat = this.pinnedItems.find((c) => c.id === itemId);
-    if (!chat) return;
+    if (!chat) {
+      return;
+    }
     this.pinnedItems = this.pinnedItems.filter((c) => c.id !== itemId);
     const timestamp = Date.parse(chat.lastUpdated);
     const target = sectionFor(timestamp);
     this.regularItems = this.regularItems.map((section) => {
-      if (section.section !== target) return section;
+      if (section.section !== target) {
+        return section;
+      }
       const index = section.chats.findIndex(
         (c) => timestamp >= Date.parse(c.lastUpdated),
       );
@@ -549,7 +563,9 @@ class RenameAndDeleteDemo extends Component {
   itemActions = ITEM_ACTIONS;
 
   select = (detail: { itemId?: string }) => {
-    if (detail.itemId) this.selectedId = detail.itemId;
+    if (detail.itemId) {
+      this.selectedId = detail.itemId;
+    }
   };
 
   handleMenuAction = (detail: { action?: string; itemId?: string }) => {

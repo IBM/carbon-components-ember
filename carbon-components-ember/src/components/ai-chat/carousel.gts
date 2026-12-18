@@ -111,15 +111,21 @@ export default class Carousel extends Component<CarouselSignature> {
   }
 
   handleViewChangeEnd = (data: CarouselResponse) => {
-    if (this.stepping) return;
+    if (this.stepping) {
+      return;
+    }
     const pending = this.pendingIndex;
     this.pendingIndex = undefined;
     // Any other end comes from the user, including a swipe while the move's
     // transitionend is still due or never comes.
-    if (data.currentIndex === pending) return;
+    if (data.currentIndex === pending) {
+      return;
+    }
     this.currentIndex = data.currentIndex;
     // initCarousel reports the first slide synchronously.
-    if (this.starting && this.args.currentIndex !== undefined) return;
+    if (this.starting && this.args.currentIndex !== undefined) {
+      return;
+    }
     this.args.onChange?.(data);
   };
 
@@ -138,15 +144,23 @@ export default class Carousel extends Component<CarouselSignature> {
   // straight to a slide would send a later prev back to where the jump began.
   moveTo(target: number) {
     const carousel = this.carousel;
-    if (!carousel) return;
+    if (!carousel) {
+      return;
+    }
     const index = Math.max(0, Math.min(target, this.lastIndex));
     let current = carousel.getActiveItem().index;
-    if (index === current) return;
+    if (index === current) {
+      return;
+    }
     this.currentIndex = index;
     this.stepping = true;
     try {
-      for (; current < index; current++) carousel.next();
-      for (; current > index; current--) carousel.prev();
+      for (; current < index; current++) {
+        carousel.next();
+      }
+      for (; current > index; current--) {
+        carousel.prev();
+      }
     } finally {
       this.stepping = false;
     }
@@ -155,7 +169,9 @@ export default class Carousel extends Component<CarouselSignature> {
 
   // Moves to `@currentIndex` whenever it changes, once the carousel exists.
   syncIndex = modifier((_element: Element, [index]: [number | undefined]) => {
-    if (index !== undefined) this.moveTo(index);
+    if (index !== undefined) {
+      this.moveTo(index);
+    }
   });
 
   mountCarousel = task(async (element: HTMLDivElement) => {

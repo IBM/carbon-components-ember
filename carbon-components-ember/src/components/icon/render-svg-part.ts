@@ -29,7 +29,9 @@ export default function renderSvgPart(
     ariaLabel?: string;
   },
 ): TrustedHTML {
-  if (!svg) return trustHTML('');
+  if (!svg) {
+    return trustHTML('');
+  }
   // Mirrors the root attributes @carbon/icons-react renders: a labelled
   // icon is an image, an unlabelled one is hidden from assistive technology.
   const a11y = ariaLabel

@@ -6,7 +6,9 @@
 export function findButton(name: string): HTMLButtonElement {
   const nameOf = (button: HTMLButtonElement) => {
     const label = button.getAttribute('aria-label');
-    if (label) return label;
+    if (label) {
+      return label;
+    }
     const labelledBy = button.getAttribute('aria-labelledby');
     if (labelledBy) {
       return labelledBy
@@ -19,6 +21,8 @@ export function findButton(name: string): HTMLButtonElement {
   const button = [
     ...document.querySelectorAll<HTMLButtonElement>('#ember-testing button'),
   ].find((candidate) => nameOf(candidate) === name);
-  if (!button) throw new Error(`No button named "${name}"`);
+  if (!button) {
+    throw new Error(`No button named "${name}"`);
+  }
   return button;
 }

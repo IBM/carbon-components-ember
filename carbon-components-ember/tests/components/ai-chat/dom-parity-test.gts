@@ -127,8 +127,12 @@ const EDGES: Record<string, string[]> = {
 /** Drops whitespace upstream renders and the port doesn't. */
 function addedWhitespaceOnly({ kind, detail }: Difference) {
   const { react, ember } = detail as { react: string; ember: string };
-  if (kind === 'node-presence') return react !== 'text("")';
-  if (kind !== 'whitespace') return true;
+  if (kind === 'node-presence') {
+    return react !== 'text("")';
+  }
+  if (kind !== 'whitespace') {
+    return true;
+  }
   return (EDGES[ember] ?? [ember]).some(
     (edge) => !(EDGES[react] ?? [react]).includes(edge),
   );
@@ -151,7 +155,9 @@ async function mountUpstream(
   setup(host);
   container.appendChild(host);
   await waitForCustomElementsReady(host);
-  if (isReady) await waitUntil(() => isReady(host));
+  if (isReady) {
+    await waitUntil(() => isReady(host));
+  }
 
   const flattened = flattenComposedTree(host);
   return {

@@ -560,7 +560,9 @@ module('Integration | Component | Modal', function (hooks) {
       const onRequestClose = spy();
       // As a Menu does, which keeps the browser from asking to close.
       const useEscape = (event: KeyboardEvent) => {
-        if (event.key !== 'Escape') return;
+        if (event.key !== 'Escape') {
+          return;
+        }
         event.stopPropagation();
         event.preventDefault();
       };

@@ -295,7 +295,9 @@ NarrowWithOverflow.test(
       const el = canvasElement.querySelector<HTMLElement>(
         '.cds-aichat-toolbar__actions-container .cds--overflow-menu',
       );
-      if (!el) throw new Error('overflow menu not rendered yet');
+      if (!el) {
+        throw new Error('overflow menu not rendered yet');
+      }
       return el;
     });
     await userEvent.click(trigger);

@@ -80,7 +80,9 @@ function flexboxClasses(breakpoints: (ColumnSpan | undefined)[]): string[] {
   const classes: string[] = [];
 
   breakpoints.forEach((value, index) => {
-    if (value === undefined || value === null) return;
+    if (value === undefined || value === null) {
+      return;
+    }
 
     const name = BREAKPOINTS[index];
 
@@ -120,7 +122,9 @@ function cssGridClasses(breakpoints: (ColumnSpan | undefined)[]): string[] {
   const classes: string[] = [];
 
   breakpoints.forEach((value, index) => {
-    if (value === undefined || value === null) return;
+    if (value === undefined || value === null) {
+      return;
+    }
 
     const name = BREAKPOINTS[index];
 

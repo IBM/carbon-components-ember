@@ -117,8 +117,12 @@ export default class MenuItem
 
   classesFor = (hasChildren: boolean) => {
     const classes = ['cds--menu-item'];
-    if (this.isDisabled(hasChildren)) classes.push('cds--menu-item--disabled');
-    if (this.isDanger(hasChildren)) classes.push('cds--menu-item--danger');
+    if (this.isDisabled(hasChildren)) {
+      classes.push('cds--menu-item--disabled');
+    }
+    if (this.isDanger(hasChildren)) {
+      classes.push('cds--menu-item--danger');
+    }
     return classes.join(' ');
   };
 
@@ -134,7 +138,9 @@ export default class MenuItem
   });
 
   handleClick = (hasChildren: boolean, event: MouseEvent | KeyboardEvent) => {
-    if (this.isDisabled(hasChildren)) return;
+    if (this.isDisabled(hasChildren)) {
+      return;
+    }
     if (hasChildren) {
       this.submenuOpen = true;
     } else {

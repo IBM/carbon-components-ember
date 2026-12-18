@@ -35,8 +35,12 @@ export default class Row extends Component<RowSignature> {
 
   get classes() {
     const classes = ['cds--row'];
-    if (this.args.condensed) classes.push('cds--row--condensed');
-    if (this.args.narrow) classes.push('cds--row--narrow');
+    if (this.args.condensed) {
+      classes.push('cds--row--condensed');
+    }
+    if (this.args.narrow) {
+      classes.push('cds--row--narrow');
+    }
     return classes.join(' ');
   }
 

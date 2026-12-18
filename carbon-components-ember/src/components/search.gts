@@ -92,7 +92,9 @@ export default class Search extends Component<SearchSignature> {
   // Carbon React's Search renders none: their styles take its border away.
   get toolbarClasses() {
     const { expandable } = this.args;
-    if (expandable === undefined) return undefined;
+    if (expandable === undefined) {
+      return undefined;
+    }
     const container = expandable
       ? 'cds--toolbar-search-container-expandable'
       : 'cds--toolbar-search-container-persistent';
@@ -123,7 +125,9 @@ export default class Search extends Component<SearchSignature> {
     (_input: HTMLInputElement, [value]: [value: string | undefined]) => {
       void value;
       afterRender(this, () => {
-        if (this.typed !== undefined) this.typed = undefined;
+        if (this.typed !== undefined) {
+          this.typed = undefined;
+        }
       });
     },
   );
@@ -136,7 +140,9 @@ export default class Search extends Component<SearchSignature> {
   // `@onClear` is called, and focus stays in the field.
   clear = () => {
     const input = this.#input;
-    if (!input) return;
+    if (!input) {
+      return;
+    }
     input.value = '';
     input.dispatchEvent(new Event('input', { bubbles: true }));
     this.args.onClear?.();
@@ -144,8 +150,12 @@ export default class Search extends Component<SearchSignature> {
   };
 
   handleKeyDown = (event: KeyboardEvent) => {
-    if (event.defaultPrevented) return;
-    if (event.key !== 'Escape' || !this.#input?.value) return;
+    if (event.defaultPrevented) {
+      return;
+    }
+    if (event.key !== 'Escape' || !this.#input?.value) {
+      return;
+    }
     // Clearing the field is all Escape does, so a Modal around it stays open.
     event.stopPropagation();
     this.clear();
@@ -164,8 +174,12 @@ export default class Search extends Component<SearchSignature> {
       if (target?.shadowRoot) {
         target = target.shadowRoot.elementFromPoint(event.x, event.y);
       }
-      if (element.contains(target)) return;
-      if (this.value) return;
+      if (element.contains(target)) {
+        return;
+      }
+      if (this.value) {
+        return;
+      }
       this.isActive = false;
       this.#stopListening?.();
     };

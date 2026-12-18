@@ -77,7 +77,9 @@ export default class ChatHistoryPanelItemInput extends Component<ChatHistoryPane
   };
 
   handleSave = () => {
-    if (!this.canSave) return;
+    if (!this.canSave) {
+      return;
+    }
     this.actionTriggered = true;
     this.args.onSave?.(this.value);
   };

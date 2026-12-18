@@ -18,9 +18,13 @@ execFileSync(
 
 for (const file of readdirSync('declarations', { recursive: true })) {
   // The names addon-dev renames to .d.ts, too.
-  if (!/\.d\.(gts\.|gjs\.)?ts$/.test(file)) continue;
+  if (!/\.d\.(gts\.|gjs\.)?ts$/.test(file)) {
+    continue;
+  }
   const path = join('declarations', file);
   const text = readFileSync(path, 'utf8');
   const blanked = text.replace(/^import '[^']+\.scss';$/gm, '');
-  if (blanked !== text) writeFileSync(path, blanked);
+  if (blanked !== text) {
+    writeFileSync(path, blanked);
+  }
 }

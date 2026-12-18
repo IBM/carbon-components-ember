@@ -103,7 +103,9 @@ export default class WorkspaceShell extends Component<WorkspaceShellSignature> {
   private tracker = new CollapseTracker();
 
   observeCollapse = modifier((element: HTMLElement) => {
-    if (!this.args.autoCollapsibleHeader) return undefined;
+    if (!this.args.autoCollapsibleHeader) {
+      return undefined;
+    }
     return observeResize(element, () => {
       this.shouldCollapseHeader = this.tracker.measure(element);
     });

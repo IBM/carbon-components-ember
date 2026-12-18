@@ -150,8 +150,12 @@ export default class NumberInput extends Component<NumberInputSignature> {
 
   // As Carbon React's: the invalid or warning text, else the helper text.
   get describedBy() {
-    if (this.isInvalid) return this.field.invalidId;
-    if (this.isWarn) return this.field.warnId;
+    if (this.isInvalid) {
+      return this.field.invalidId;
+    }
+    if (this.isWarn) {
+      return this.field.warnId;
+    }
     return this.args.helperText ? this.field.helperId : undefined;
   }
 
@@ -258,7 +262,9 @@ export default class NumberInput extends Component<NumberInputSignature> {
   };
 
   get fluidClasses() {
-    if (!this.args.isFluid) return undefined;
+    if (!this.args.isFluid) {
+      return undefined;
+    }
     return [
       this.isInvalid && 'cds--number-input--fluid--invalid',
       this.isFocused && 'cds--number-input--fluid--focus',

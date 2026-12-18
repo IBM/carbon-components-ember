@@ -45,7 +45,9 @@ function calculateCuts(
   itemsDisplayedOnPage: number,
   splitPoint: number | null = null,
 ): Cuts {
-  if (itemsDisplayedOnPage >= totalItems) return { front: 0, back: 0 };
+  if (itemsDisplayedOnPage >= totalItems) {
+    return { front: 0, back: 0 };
+  }
   const split = splitPoint || Math.ceil(itemsDisplayedOnPage / 2) - 1;
   let frontHidden = page + 1 - split;
   let backHidden = totalItems - page - (itemsDisplayedOnPage - split) + 1;
@@ -379,7 +381,9 @@ export default class PaginationNav extends Component<PaginationNavSignature> {
       state.key = key;
       state.cuts = calculateCuts(state.page, total, items);
     }
-    if (state.page !== page) return this.#move(state, page, state.page);
+    if (state.page !== page) {
+      return this.#move(state, page, state.page);
+    }
     return state.cuts;
   }
 
@@ -467,7 +471,9 @@ export default class PaginationNav extends Component<PaginationNavSignature> {
   jumpToNext = () => {
     const next = this.currentPage + 1;
     if (next >= this.totalItems) {
-      if (this.loop) this.jumpToItem(0);
+      if (this.loop) {
+        this.jumpToItem(0);
+      }
     } else {
       this.jumpToItem(next);
     }
@@ -476,7 +482,9 @@ export default class PaginationNav extends Component<PaginationNavSignature> {
   jumpToPrevious = () => {
     const previous = this.currentPage - 1;
     if (previous < 0) {
-      if (this.loop) this.jumpToItem(this.lastIndex);
+      if (this.loop) {
+        this.jumpToItem(this.lastIndex);
+      }
     } else {
       this.jumpToItem(previous);
     }

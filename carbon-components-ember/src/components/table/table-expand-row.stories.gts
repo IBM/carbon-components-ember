@@ -134,7 +134,9 @@ export const BatchExpansion = meta.story({
     const toggleAll = (event: MouseEvent) => {
       const next = !allExpanded();
       args.onExpand(event);
-      for (const row of ROWS) state[row.id] = next;
+      for (const row of ROWS) {
+        state[row.id] = next;
+      }
     };
     const isOpen = (id: string) => Boolean(state[id]);
     const toggle = (id: string) => (event: MouseEvent) => {

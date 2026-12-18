@@ -40,7 +40,9 @@ export default class ProgressBar extends Component<ProgressBarSignature> {
   });
 
   get statusText() {
-    if (this.isFinished) return this.defaultText('done');
+    if (this.isFinished) {
+      return this.defaultText('done');
+    }
     return this.defaultText(this.isError ? 'error' : 'loading');
   }
 
@@ -66,7 +68,9 @@ export default class ProgressBar extends Component<ProgressBarSignature> {
    * this addon's own way of asking for the same thing.
    */
   get indeterminate() {
-    if (this.isFinished || this.isError) return false;
+    if (this.isFinished || this.isError) {
+      return false;
+    }
     return (
       this.args.status === 'indeterminate' ||
       this.args.value === undefined ||
@@ -80,10 +84,16 @@ export default class ProgressBar extends Component<ProgressBarSignature> {
    */
   get cappedValue() {
     const { max } = this;
-    if (this.isError) return 0;
-    if (this.isFinished) return max;
+    if (this.isError) {
+      return 0;
+    }
+    if (this.isFinished) {
+      return max;
+    }
     const value = this.args.value;
-    if (value === undefined || value === null) return undefined;
+    if (value === undefined || value === null) {
+      return undefined;
+    }
     return Math.min(Math.max(value, 0), max);
   }
 
@@ -93,9 +103,15 @@ export default class ProgressBar extends Component<ProgressBarSignature> {
       `cds--progress-bar--${this.args.size ?? 'big'}`,
       `cds--progress-bar--${this.args.type ?? 'default'}`,
     ];
-    if (this.indeterminate) classes.push('cds--progress-bar--indeterminate');
-    if (this.isFinished) classes.push('cds--progress-bar--finished');
-    if (this.isError) classes.push('cds--progress-bar--error');
+    if (this.indeterminate) {
+      classes.push('cds--progress-bar--indeterminate');
+    }
+    if (this.isFinished) {
+      classes.push('cds--progress-bar--finished');
+    }
+    if (this.isError) {
+      classes.push('cds--progress-bar--error');
+    }
     return classes.join(' ');
   }
 

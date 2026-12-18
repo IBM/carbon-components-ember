@@ -48,7 +48,9 @@ export default class List<T> extends Component<ListSignature<T>> {
     const ensureString = (v: unknown) =>
       typeof v === 'string' ? v.toLowerCase() : JSON.stringify(v).toLowerCase();
     return items.filter((t) => {
-      if (!term || term === '') return true;
+      if (!term || term === '') {
+        return true;
+      }
       const item = t as { toJSON?: () => object };
       return Object.values(
         typeof item.toJSON === 'function' ? item.toJSON() : (t as object),
@@ -65,7 +67,9 @@ export default class List<T> extends Component<ListSignature<T>> {
     if (this.currentSearch) {
       return this.filter(this.args.items || [], this.currentSearch);
     }
-    if (!this.args.items || !this.currentItemsSlice) return [];
+    if (!this.args.items || !this.currentItemsSlice) {
+      return [];
+    }
     return this.args.items.slice(
       this.currentItemsSlice.start,
       this.currentItemsSlice.end,

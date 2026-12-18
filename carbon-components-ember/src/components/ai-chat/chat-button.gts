@@ -77,12 +77,16 @@ export default class ChatButton extends Component<ChatButtonSignature> {
   }
 
   get effectiveSize(): ChatButtonSize {
-    if (this.args.isQuickAction) return 'sm';
+    if (this.args.isQuickAction) {
+      return 'sm';
+    }
     return this.args.size ?? 'lg';
   }
 
   get effectiveKind(): ChatButtonKind {
-    if (this.args.kind) return this.args.kind;
+    if (this.args.kind) {
+      return this.args.kind;
+    }
     return this.args.isQuickAction ? 'ghost' : 'primary';
   }
 

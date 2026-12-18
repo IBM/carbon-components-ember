@@ -75,8 +75,12 @@ export default class FluidTimePicker extends Component<FluidTimePickerSignature>
   }
 
   get errorText() {
-    if (this.args.invalid) return this.args.invalidText;
-    if (this.args.warn) return this.args.warnText;
+    if (this.args.invalid) {
+      return this.args.invalidText;
+    }
+    if (this.args.warn) {
+      return this.args.warnText;
+    }
     return undefined;
   }
 

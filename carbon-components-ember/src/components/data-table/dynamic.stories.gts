@@ -135,7 +135,9 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
         status: 'Starting',
       };
       for (const { key, header } of state.headers) {
-        if (row[key] === undefined) row[key] = header;
+        if (row[key] === undefined) {
+          row[key] = header;
+        }
       }
       const index = (id * 2) % (state.rows.length + 1);
       state.id = id;

@@ -26,9 +26,13 @@ export function counterAnnouncement<Id extends string>(
   ids: { remaining: Id; maxReached: Id },
   t: (id: Id, args: CounterTranslationArgs) => string,
 ): string | undefined {
-  if (maxCount === undefined) return undefined;
+  if (maxCount === undefined) {
+    return undefined;
+  }
   const remaining = maxCount - count;
-  if (remaining > 10) return undefined;
+  if (remaining > 10) {
+    return undefined;
+  }
   return remaining > 0
     ? t(ids.remaining, { count: remaining, maxCount })
     : t(ids.maxReached, { count: maxCount, maxCount });

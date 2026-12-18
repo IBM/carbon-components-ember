@@ -31,15 +31,18 @@ function describe(
   id: string,
 ) {
   const sync = () => {
-    if (!trigger.hasAttribute(attribute)) trigger.setAttribute(attribute, id);
+    if (!trigger.hasAttribute(attribute)) {
+      trigger.setAttribute(attribute, id);
+    }
   };
   sync();
   const observer = new MutationObserver(sync);
   observer.observe(trigger, { attributeFilter: [attribute] });
   return () => {
     observer.disconnect();
-    if (trigger.getAttribute(attribute) === id)
+    if (trigger.getAttribute(attribute) === id) {
       trigger.removeAttribute(attribute);
+    }
   };
 }
 
@@ -172,7 +175,9 @@ export default class Tooltip extends Component<TooltipSignature> {
     id: string,
   ) {
     const first = this.#wrapper?.firstElementChild;
-    if (this.#triggers.size > 0 || this.#undoFallback || !first) return;
+    if (this.#triggers.size > 0 || this.#undoFallback || !first) {
+      return;
+    }
     const undo = describe(first, attribute, id);
     this.#fallback = first;
     this.#undoFallback = () => {
@@ -231,9 +236,13 @@ export default class Tooltip extends Component<TooltipSignature> {
   // As in Carbon React, an Escape pressed anywhere closes it while it's open.
   // One pressed in it stops there (see `onKeyDown`), so it never gets here.
   closeOnEscape = modifier((_element: HTMLElement, [open]: [boolean]) => {
-    if (!open) return;
+    if (!open) {
+      return;
+    }
     const close = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') this.close();
+      if (event.key === 'Escape') {
+        this.close();
+      }
     };
     document.addEventListener('keydown', close);
     return () => document.removeEventListener('keydown', close);

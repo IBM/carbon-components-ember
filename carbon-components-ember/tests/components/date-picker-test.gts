@@ -1249,7 +1249,9 @@ module('Integration | Component | DatePicker', (hooks) => {
       const dialog = document.querySelector('dialog.cds--modal')!;
       let reached = 0;
       dialog.addEventListener('keydown', (event) => {
-        if ((event as KeyboardEvent).key === 'Escape') reached++;
+        if ((event as KeyboardEvent).key === 'Escape') {
+          reached++;
+        }
       });
       // The browser fires `cancel` for an Escape keydown nothing prevented.
       const escape = async (target: Element) => {

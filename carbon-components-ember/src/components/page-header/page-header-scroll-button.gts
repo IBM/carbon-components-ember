@@ -53,7 +53,9 @@ export default class PageHeaderScrollButton extends Component<PageHeaderScrollBu
 
   scroll = () => {
     const content = this.args.pageHeader.contentElement;
-    if (!content) return;
+    if (!content) {
+      return;
+    }
     const target = scrollableAncestor(content);
     target?.scrollTo({
       top: this.fullyCollapsed ? 0 : content.offsetHeight,

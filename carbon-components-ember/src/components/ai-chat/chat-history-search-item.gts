@@ -37,7 +37,9 @@ export interface ChatHistorySearchItemSignature {
  */
 export default class ChatHistorySearchItem extends Component<ChatHistorySearchItemSignature> {
   handleClick = () => {
-    if (this.args.disabled) return;
+    if (this.args.disabled) {
+      return;
+    }
     this.args.onSelect?.({ itemId: this.args.id, itemName: this.args.name });
   };
 

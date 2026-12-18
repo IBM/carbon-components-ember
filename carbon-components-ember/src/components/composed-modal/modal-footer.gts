@@ -111,7 +111,9 @@ export default class ModalFooter extends Component<ModalFooterSignature> {
   capturePrimary = modifier((button: HTMLElement) => {
     this.primaryButton = button;
     return () => {
-      if (this.primaryButton === button) this.primaryButton = undefined;
+      if (this.primaryButton === button) {
+        this.primaryButton = undefined;
+      }
     };
   });
 
@@ -124,8 +126,11 @@ export default class ModalFooter extends Component<ModalFooterSignature> {
     button: ModalSecondaryButton,
     event: MouseEvent,
   ) => {
-    if (button.onClick) button.onClick(event);
-    else this.handleRequestClose(event);
+    if (button.onClick) {
+      button.onClick(event);
+    } else {
+      this.handleRequestClose(event);
+    }
   };
 
   handlePrimaryClick = (event: MouseEvent) => {

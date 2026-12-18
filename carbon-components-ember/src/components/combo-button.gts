@@ -118,7 +118,9 @@ export default class ComboButton extends Component<ComboButtonSignature> {
   // as it when the menu opens straight above or below.
   position = modifier((menu: HTMLElement) => {
     const container = this.container;
-    if (!container) return;
+    if (!container) {
+      return;
+    }
     const alignment = this.alignment;
     const middleware: Middleware[] = [];
     if (!this.featureFlags.enabled('enable-v12-dynamic-floating-styles')) {

@@ -71,7 +71,9 @@ export function fixEventsPlugin({
       fp.setDate(typedDates({ start, end }), true, fp.config.dateFormat);
 
     const handleKeydown = (event: KeyboardEvent) => {
-      if (event.target !== start && event.target !== end) return;
+      if (event.target !== start && event.target !== end) {
+        return;
+      }
       if (event.key === 'Enter') {
         setTypedDates();
         event.stopPropagation();
@@ -81,7 +83,9 @@ export function fixEventsPlugin({
       } else if (event.key === 'ArrowDown') {
         event.preventDefault();
         // A read-only picker has no calendar to show.
-        if (!readOnly) fp.open();
+        if (!readOnly) {
+          fp.open();
+        }
       } else if (event.key === 'Escape') {
         // Closes only the calendar, so a dialog it's in stays open.
         if (fp.isOpen) {
@@ -99,7 +103,9 @@ export function fixEventsPlugin({
     // flatpickr doesn't apply a date typed in the end input when it loses
     // focus.
     const handleBlur = (event: FocusEvent) => {
-      if (!end || event.target !== end) return;
+      if (!end || event.target !== end) {
+        return;
+      }
       // Into the calendar, focus goes back to the end input, as the dates
       // redraw the day it went to.
       const { relatedTarget } = event;
@@ -118,7 +124,9 @@ export function fixEventsPlugin({
       ) {
         setDates();
       }
-      if (fp.selectedDates.length === 1 && typed) setDates();
+      if (fp.selectedDates.length === 1 && typed) {
+        setDates();
+      }
     };
 
     const release = () => {
@@ -162,10 +170,14 @@ export function bindEvents(
   let lastFocused: HTMLInputElement | undefined;
 
   const handleInputKeydown = (event: KeyboardEvent) => {
-    if (readOnly || event.key !== 'Tab') return;
+    if (readOnly || event.key !== 'Tab') {
+      return;
+    }
 
     if (event.shiftKey) {
-      if (calendar.isOpen && event.target === start) calendar.close();
+      if (calendar.isOpen && event.target === start) {
+        calendar.close();
+      }
       return;
     }
 
@@ -187,7 +199,9 @@ export function bindEvents(
     // it. flatpickr keeps it closed while the start date is disabled, and Tab
     // leaves the picker then.
     calendar.open();
-    if (!calendar.isOpen) return;
+    if (!calendar.isOpen) {
+      return;
+    }
     event.preventDefault();
     const target =
       (calendarContainer.querySelector('.selected') &&
@@ -203,8 +217,12 @@ export function bindEvents(
 
   const handleCalendarKeydown = (event: KeyboardEvent) => {
     // flatpickr has closed the calendar; a Modal it's in stays open.
-    if (event.key === 'Escape') event.stopPropagation();
-    if (event.key !== 'Tab') return;
+    if (event.key === 'Escape') {
+      event.stopPropagation();
+    }
+    if (event.key !== 'Tab') {
+      return;
+    }
     const lastInput = datePickerType === 'range' && end ? end : start;
     if (event.shiftKey) {
       event.preventDefault();
@@ -229,10 +247,14 @@ export function bindEvents(
       return;
     }
     const { value } = event.target as HTMLInputElement;
-    if (!value) return;
+    if (!value) {
+      return;
+    }
     const { dateFormat } = calendar.config;
     const selected = calendar.selectedDates[0];
-    if (selected && calendar.formatDate(selected, dateFormat) === value) return;
+    if (selected && calendar.formatDate(selected, dateFormat) === value) {
+      return;
+    }
 
     const { errorHandler } = calendar.config;
     let parsed: Date | undefined;

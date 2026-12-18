@@ -28,7 +28,9 @@ const clipExpandableTile = modifier<{
   Args: { Positional: [expanded: boolean] };
 }>((aboveFoldElement, [expanded]) => {
   const tile = aboveFoldElement.closest<HTMLElement>('.cds--tile--expandable');
-  if (!tile) return;
+  if (!tile) {
+    return;
+  }
 
   const applyHeight = () => {
     if (expanded) {
@@ -167,7 +169,9 @@ export default class Tile extends Component<TileSignature> {
   // a disabled tile goes no further. Listening in the capture phase runs
   // this before the caller's handlers on the same element.
   stopDisabledClick = (event: MouseEvent) => {
-    if (!this.args.disabled) return;
+    if (!this.args.disabled) {
+      return;
+    }
     event.preventDefault();
     event.stopImmediatePropagation();
   };
@@ -175,8 +179,12 @@ export default class Tile extends Component<TileSignature> {
   // As Carbon React's: a clickable tile without a link clicks on Enter and
   // Space.
   clickOnKey = (event: KeyboardEvent) => {
-    if (this.clickableIsLink || this.args.disabled) return;
-    if (event.key !== 'Enter' && event.key !== ' ') return;
+    if (this.clickableIsLink || this.args.disabled) {
+      return;
+    }
+    if (event.key !== 'Enter' && event.key !== ' ') {
+      return;
+    }
     event.preventDefault();
     (event.currentTarget as HTMLElement).click();
   };

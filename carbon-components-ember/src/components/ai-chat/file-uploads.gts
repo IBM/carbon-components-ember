@@ -128,9 +128,13 @@ export default class FileUploads extends Component<FileUploadsSignature> {
   // 250 ms later, since a live region written as it is inserted, or with a
   // focus change, can be dropped (an NVDA bug).
   announce(text: string, priority: 'polite' | 'assertive' = 'polite') {
-    if (!text) return;
+    if (!text) {
+      return;
+    }
     this.pending[priority].push(text);
-    if (this.scheduled[priority]) return;
+    if (this.scheduled[priority]) {
+      return;
+    }
     this.scheduled[priority] = true;
     void this.flush.perform(priority);
   }
@@ -157,7 +161,9 @@ export default class FileUploads extends Component<FileUploadsSignature> {
     if (this.args.getRemoveFileLabel) {
       return this.args.getRemoveFileLabel({ name });
     }
-    if (!name) return this.args.removeFileLabel;
+    if (!name) {
+      return this.args.removeFileLabel;
+    }
     const label = this.args.removeFileLabel;
     return label ? `${label} - ${name}` : `Remove ${name}`;
   };

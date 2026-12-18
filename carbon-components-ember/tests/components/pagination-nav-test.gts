@@ -21,7 +21,9 @@ const shown = () =>
         return `…(${options[0]!.dataset['page']}-${options[options.length - 1]!.dataset['page']})`;
       }
       const page = item.querySelector<HTMLElement>('button[data-page]');
-      if (!page) return null;
+      if (!page) {
+        return null;
+      }
       return `${page.dataset['page']}${page.hasAttribute('aria-current') ? '*' : ''}`;
     })
     .filter(Boolean)

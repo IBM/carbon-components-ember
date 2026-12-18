@@ -47,7 +47,9 @@ export function mediaQuery(
     onChange,
   }: { defaultState?: boolean; onChange?: (matches: boolean) => void } = {},
 ): { readonly matches: boolean } {
-  if (typeof window === 'undefined') return { matches: defaultState };
+  if (typeof window === 'undefined') {
+    return { matches: defaultState };
+  }
   const list = window.matchMedia(query);
   const matches = tracked(list.matches);
   const update = (event: MediaQueryListEvent) => {

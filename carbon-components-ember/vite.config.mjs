@@ -21,7 +21,9 @@ const screenshotSuffix = `-chromium-${process.platform}.png`;
 
 /** The stories with a screenshot to compare with on this platform. */
 function storiesWithScreenshots() {
-  if (!existsSync(screenshotDir)) return [];
+  if (!existsSync(screenshotDir)) {
+    return [];
+  }
   return readdirSync(screenshotDir, { recursive: true })
     .filter((file) => file.endsWith(screenshotSuffix))
     .map((file) => file.slice(0, -screenshotSuffix.length));
@@ -41,7 +43,9 @@ const fromCarbon = createRequire(
 const servingPlex = new WeakSet();
 
 async function servePlexLocally({ context }) {
-  if (servingPlex.has(context)) return;
+  if (servingPlex.has(context)) {
+    return;
+  }
   servingPlex.add(context);
   await context.route(plexOnCdn, async (route) => {
     const [, family, file] = plexOnCdn.exec(route.request().url());
@@ -109,10 +113,14 @@ function logFailedRequests() {
           );
         res.on('finish', () => {
           finished = true;
-          if (res.statusCode >= 400) log(res.statusCode);
+          if (res.statusCode >= 400) {
+            log(res.statusCode);
+          }
         });
         res.on('close', () => {
-          if (!finished) log('cut off');
+          if (!finished) {
+            log('cut off');
+          }
         });
         next();
       });

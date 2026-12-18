@@ -46,7 +46,9 @@ function scrollableAncestorInner(target: HTMLElement): Element | null {
 
 /** The first scrollable element above `target`, the document's by default. */
 export function scrollableAncestor(target: HTMLElement): Element | null {
-  if (typeof window === 'undefined') return null;
+  if (typeof window === 'undefined') {
+    return null;
+  }
   if (window.getComputedStyle(target).position === 'fixed') {
     return document.scrollingElement;
   }

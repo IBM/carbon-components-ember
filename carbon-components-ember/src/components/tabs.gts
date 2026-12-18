@@ -90,7 +90,9 @@ export default class Tabs extends Component<TabsSignature> {
   unregisterTab(tab: Tab) {
     const index = this.tabs.indexOf(tab);
     this.tabs = this.tabs.filter((other) => other !== tab);
-    if (!tab.closing) return;
+    if (!tab.closing) {
+      return;
+    }
     // The closed tab had focus; hand it to the next enabled tab, else the previous.
     const isEnabled = (other: Tab) => !other.args.disabled;
     const next =
@@ -121,12 +123,18 @@ export default class Tabs extends Component<TabsSignature> {
   // disabled, select the first enabled one. Registered tabs queue their
   // registration in render order, so this runs after the first ones.
   #selectFirstEnabledTab() {
-    if (this.#checkedInitialTab) return;
+    if (this.#checkedInitialTab) {
+      return;
+    }
     this.#checkedInitialTab = true;
     afterRender(this, () => {
-      if (!this.tabs[this.selectedIndex]?.args.disabled) return;
+      if (!this.tabs[this.selectedIndex]?.args.disabled) {
+        return;
+      }
       const first = this.tabs.findIndex((tab) => !tab.args.disabled);
-      if (first >= 0) this.setSelectedIndex(first);
+      if (first >= 0) {
+        this.setSelectedIndex(first);
+      }
     });
   }
 

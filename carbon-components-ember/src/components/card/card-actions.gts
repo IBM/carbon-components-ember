@@ -137,7 +137,9 @@ export default class CardActions extends Component<CardActionsSignature> {
       if (!items.length) {
         // No actions, so no menu.
         offset?.setAttribute('data-hidden', 'true');
-        if (!this.#reported.length) return;
+        if (!this.#reported.length) {
+          return;
+        }
         this.#reported = [];
         return afterRender(this, () => (this.hidden = []));
       }
@@ -188,7 +190,9 @@ export default class CardActions extends Component<CardActionsSignature> {
       ];
       void waitForPromise(
         document.fonts.ready.then(() => {
-          if (stopped) return;
+          if (stopped) {
+            return;
+          }
           publishNaturalSize();
           update();
         }),

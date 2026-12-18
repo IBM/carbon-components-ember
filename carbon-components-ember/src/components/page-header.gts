@@ -136,7 +136,9 @@ export default class PageHeader extends Component<PageHeaderSignature> {
     return () => {
       cancel();
       afterRender(this, () => {
-        if (this[key] === element) this[key] = undefined;
+        if (this[key] === element) {
+          this[key] = undefined;
+        }
       });
     };
   }
@@ -203,11 +205,15 @@ export default class PageHeader extends Component<PageHeaderSignature> {
       target: HTMLElement | undefined,
       onChange: (clipped: boolean) => void,
     ) => {
-      if (!target) return;
+      if (!target) {
+        return;
+      }
       const observer = new IntersectionObserver(
         (entries) => {
           for (const entry of entries) {
-            if (entry.target === target) onChange(!entry.isIntersecting);
+            if (entry.target === target) {
+              onChange(!entry.isIntersecting);
+            }
           }
         },
         {

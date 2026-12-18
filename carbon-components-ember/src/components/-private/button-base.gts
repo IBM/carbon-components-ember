@@ -81,7 +81,9 @@ export default class ButtonBase extends Component<ButtonBaseSignature> {
   }
 
   get ariaPressed() {
-    if (!this.args.hasIconOnly || this.kind !== 'ghost') return undefined;
+    if (!this.args.hasIconOnly || this.kind !== 'ghost') {
+      return undefined;
+    }
     return this.args.isSelected === undefined
       ? undefined
       : String(this.args.isSelected);

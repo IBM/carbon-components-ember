@@ -204,9 +204,15 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
   }
 
   get describedBy() {
-    if (this.isInvalid) return this.invalidId;
-    if (this.isWarn) return this.warnId;
-    if (this.showHelperText) return this.helperId;
+    if (this.isInvalid) {
+      return this.invalidId;
+    }
+    if (this.isWarn) {
+      return this.warnId;
+    }
+    if (this.showHelperText) {
+      return this.helperId;
+    }
     return undefined;
   }
 
@@ -292,19 +298,37 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
     // No size classes without @size, so the field follows an enclosing
     // Layout's size, as in Carbon React.
     const classes = ['cds--dropdown'];
-    if (this.args.size) classes.push(`cds--dropdown--${this.args.size}`);
-    if (this.isInvalid) classes.push('cds--dropdown--invalid');
-    if (this.isWarn) classes.push('cds--dropdown--warning');
-    if (this.isOpen) classes.push('cds--dropdown--open');
+    if (this.args.size) {
+      classes.push(`cds--dropdown--${this.args.size}`);
+    }
+    if (this.isInvalid) {
+      classes.push('cds--dropdown--invalid');
+    }
+    if (this.isWarn) {
+      classes.push('cds--dropdown--warning');
+    }
+    if (this.isOpen) {
+      classes.push('cds--dropdown--open');
+    }
     // As in Carbon React, only while nothing is selected.
     if (this.isFocused && this.selectedItem === null) {
       classes.push('cds--dropdown--focus');
     }
-    if (this.isInline) classes.push('cds--dropdown--inline');
-    if (this.args.disabled) classes.push('cds--dropdown--disabled');
-    if (this.isReadOnly) classes.push('cds--dropdown--readonly');
-    if (this.args.direction === 'top') classes.push('cds--list-box--up');
-    if (this.args.autoAlign) classes.push('cds--autoalign');
+    if (this.isInline) {
+      classes.push('cds--dropdown--inline');
+    }
+    if (this.args.disabled) {
+      classes.push('cds--dropdown--disabled');
+    }
+    if (this.isReadOnly) {
+      classes.push('cds--dropdown--readonly');
+    }
+    if (this.args.direction === 'top') {
+      classes.push('cds--list-box--up');
+    }
+    if (this.args.autoAlign) {
+      classes.push('cds--autoalign');
+    }
     return classes.join(' ');
   }
 
@@ -334,7 +358,9 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
   };
 
   handleTriggerClick = () => {
-    if (this.args.disabled || this.args.readOnly) return;
+    if (this.args.disabled || this.args.readOnly) {
+      return;
+    }
     if (this.isOpen) {
       this.close();
     } else {
@@ -343,14 +369,18 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
   };
 
   handleTriggerKeydown = (event: KeyboardEvent) => {
-    if (this.args.disabled || this.args.readOnly) return;
+    if (this.args.disabled || this.args.readOnly) {
+      return;
+    }
     const items = this.args.items;
     switch (event.key) {
       case 'ArrowDown':
       case 'ArrowUp':
         // As in Carbon React, ArrowUp on the closed field does nothing (the
         // page can scroll); only ArrowDown opens the menu.
-        if (!this.isOpen && event.key === 'ArrowUp') break;
+        if (!this.isOpen && event.key === 'ArrowUp') {
+          break;
+        }
         event.preventDefault();
         if (!this.isOpen) {
           this.openMenu();
@@ -415,7 +445,9 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
   // `<select>` (and downshift's `useSelect`) does.
   handleCharacterKey(key: string) {
     const items = this.args.items;
-    if (!items.length) return;
+    if (!items.length) {
+      return;
+    }
 
     const current = this.isOpen
       ? this.highlightedIndex
@@ -433,7 +465,9 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
       this.searchBuffer,
       { current, anchor: this.searchAnchorIndex },
     );
-    if (index < 0) return;
+    if (index < 0) {
+      return;
+    }
     if (this.isOpen) {
       this.highlightedIndex = index;
     } else {
@@ -442,7 +476,9 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
   }
 
   handleItemClick = (item: T) => {
-    if (this.args.disabled || this.args.readOnly) return;
+    if (this.args.disabled || this.args.readOnly) {
+      return;
+    }
     this.selectItem(item);
   };
 

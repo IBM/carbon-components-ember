@@ -48,7 +48,9 @@ export default class CardHeader extends Component<CardHeaderSignature> {
     const { card } = this.args;
     let counted = false;
     const cancel = afterRender(this, () => {
-      if (!card) return;
+      if (!card) {
+        return;
+      }
       card.decorators += 1;
       counted = true;
     });
@@ -56,7 +58,9 @@ export default class CardHeader extends Component<CardHeaderSignature> {
       element.removeEventListener('click', stop);
       element.removeEventListener('keydown', stop);
       cancel();
-      if (card && counted) afterRender(card, () => (card.decorators -= 1));
+      if (card && counted) {
+        afterRender(card, () => (card.decorators -= 1));
+      }
     };
   });
 

@@ -39,13 +39,17 @@ const STORYBOOK_ELEMENTS = '#storybook-a11y-vision-filters';
 const violations: SecurityPolicyViolationEvent[] = [];
 window.addEventListener('securitypolicyviolation', (event) => {
   const { target } = event;
-  if (target instanceof Element && target.closest(STORYBOOK_ELEMENTS)) return;
+  if (target instanceof Element && target.closest(STORYBOOK_ELEMENTS)) {
+    return;
+  }
   violations.push(event);
 });
 
 function describe(violation: SecurityPolicyViolationEvent) {
   const { target } = violation;
-  if (target instanceof Element) return target.outerHTML.slice(0, 200);
+  if (target instanceof Element) {
+    return target.outerHTML.slice(0, 200);
+  }
   return `${violation.sourceFile}:${violation.lineNumber}`;
 }
 
@@ -72,14 +76,18 @@ const { updateSnapshot } = server.config.snapshotOptions;
 
 afterEach(async ({ story, task }) => {
   // Story tests (`.test()`) rerender their story; screenshot it once.
-  if (!story || story.tags.includes('test-fn')) return;
+  if (!story || story.tags.includes('test-fn')) {
+    return;
+  }
   if (task.result?.state === 'fail' || story.parameters.screenshot?.disable) {
     return;
   }
   const name = story.id.replace('--', '/');
   const isNew = updateSnapshot !== 'all' && !withScreenshots.has(name);
   // Nothing to compare with: locally, or with no screenshots from main.
-  if (isNew && (updateSnapshot === 'new' || !withScreenshots.size)) return;
+  if (isNew && (updateSnapshot === 'new' || !withScreenshots.size)) {
+    return;
+  }
 
   // Lazy icons, floating content and modals register test waiters.
   await vi
@@ -110,7 +118,9 @@ afterEach(async ({ story, task }) => {
     });
   } catch (error) {
     const { message } = error as Error;
-    if (isNew && message.includes('No existing reference screenshot')) return;
+    if (isNew && message.includes('No existing reference screenshot')) {
+      return;
+    }
     // Report differences, but not a story that won't hold still.
     if (!report || message.includes('Could not capture a stable screenshot')) {
       throw error;

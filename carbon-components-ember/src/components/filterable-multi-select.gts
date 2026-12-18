@@ -198,7 +198,9 @@ function defaultFilterItems<T>(
     itemToString,
   }: { inputValue: string; itemToString: (item: T) => string },
 ): T[] {
-  if (!inputValue) return [...items];
+  if (!inputValue) {
+    return [...items];
+  }
   const typed = inputValue.toLowerCase();
   return items.filter((item) =>
     itemToString(item).toLowerCase().includes(typed),
@@ -258,7 +260,9 @@ export default class FilterableMultiSelect<T> extends Component<
     this.#lastOpenArg = this.isOpen;
     this.openedSelection = this.selectedItems;
     // As in Carbon React, a menu open at first is reported once.
-    if (this.isOpen) afterRender(this, () => this.args.onMenuChange?.(true));
+    if (this.isOpen) {
+      afterRender(this, () => this.args.onMenuChange?.(true));
+    }
   }
 
   get id() {
@@ -439,9 +443,15 @@ export default class FilterableMultiSelect<T> extends Component<
   }
 
   get describedBy() {
-    if (this.isInvalid && this.args.invalidText) return this.invalidId;
-    if (this.isWarn && this.args.warnText) return this.warnId;
-    if (this.showHelperText) return this.helperId;
+    if (this.isInvalid && this.args.invalidText) {
+      return this.invalidId;
+    }
+    if (this.isWarn && this.args.warnText) {
+      return this.warnId;
+    }
+    if (this.showHelperText) {
+      return this.helperId;
+    }
     return undefined;
   }
 
@@ -469,8 +479,12 @@ export default class FilterableMultiSelect<T> extends Component<
         );
       }
     }
-    if (this.args.direction === 'top') classes.push('cds--list-box--up');
-    if (this.args.autoAlign) classes.push('cds--autoalign');
+    if (this.args.direction === 'top') {
+      classes.push('cds--list-box--up');
+    }
+    if (this.args.autoAlign) {
+      classes.push('cds--autoalign');
+    }
     if (this.args.isFluid && this.isInvalid) {
       classes.push('cds--list-box__wrapper--fluid--invalid');
     }
@@ -484,20 +498,30 @@ export default class FilterableMultiSelect<T> extends Component<
       'cds--combo-box',
       'cds--multi-select--filterable',
     ];
-    if (this.isInvalid) classes.push('cds--multi-select--invalid');
+    if (this.isInvalid) {
+      classes.push('cds--multi-select--invalid');
+    }
     if (this.isInvalid && this.isFocused) {
       classes.push('cds--multi-select--invalid--focused');
     }
-    if (this.isOpen) classes.push('cds--multi-select--open');
-    if (this.isInline) classes.push('cds--multi-select--inline');
+    if (this.isOpen) {
+      classes.push('cds--multi-select--open');
+    }
+    if (this.isInline) {
+      classes.push('cds--multi-select--inline');
+    }
     if (this.selectedItems.length > 0) {
       classes.push('cds--multi-select--selected');
     }
     if (this.isFocused) {
       classes.push('cds--multi-select--filterable--input-focused');
     }
-    if (this.isReadOnly) classes.push('cds--multi-select--readonly');
-    if (this.hasSelectAll) classes.push('cds--multi-select--selectall');
+    if (this.isReadOnly) {
+      classes.push('cds--multi-select--readonly');
+    }
+    if (this.hasSelectAll) {
+      classes.push('cds--multi-select--selectall');
+    }
     return classes.join(' ');
   }
 
@@ -505,22 +529,34 @@ export default class FilterableMultiSelect<T> extends Component<
     (this.args.itemToString ?? defaultItemToString)(item);
 
   #setOpen(open: boolean) {
-    if (open === this.isOpen) return;
-    if (open) this.openedSelection = this.selectedItems;
+    if (open === this.isOpen) {
+      return;
+    }
+    if (open) {
+      this.openedSelection = this.selectedItems;
+    }
     this.isOpen = open;
-    if (!open) this.highlightedIndex = -1;
+    if (!open) {
+      this.highlightedIndex = -1;
+    }
     this.args.onMenuChange?.(open);
   }
 
   // Opens the menu, on the first item when something is selected.
   #open() {
-    if (this.args.readOnly) return;
+    if (this.args.readOnly) {
+      return;
+    }
     this.#setOpen(true);
-    if (this.selectedItems.length > 0) this.highlightedIndex = 0;
+    if (this.selectedItems.length > 0) {
+      this.highlightedIndex = 0;
+    }
   }
 
   #setInputValue(inputValue: string) {
-    if (inputValue === this.inputValue) return;
+    if (inputValue === this.inputValue) {
+      return;
+    }
     this.inputValue = inputValue;
     this.args.onInputValueChange?.({ inputValue });
   }
@@ -533,7 +569,9 @@ export default class FilterableMultiSelect<T> extends Component<
   }
 
   #toggleItem(item: T) {
-    if (this.args.disabled || this.args.readOnly) return;
+    if (this.args.disabled || this.args.readOnly) {
+      return;
+    }
     const selected = this.selectedItems;
     if (isSelectAllItem(item)) {
       // As in Carbon React, it checks or clears only the items listed for
@@ -573,8 +611,12 @@ export default class FilterableMultiSelect<T> extends Component<
   }
 
   clearSelection = () => {
-    if (this.args.disabled || this.args.readOnly) return;
-    if (this.selectedItems.length === 0) return;
+    if (this.args.disabled || this.args.readOnly) {
+      return;
+    }
+    if (this.selectedItems.length === 0) {
+      return;
+    }
     this.#setSelection([]);
   };
 
@@ -617,7 +659,9 @@ export default class FilterableMultiSelect<T> extends Component<
 
   handleKeydown = (event: KeyboardEvent) => {
     // Keys that build or confirm an IME composition belong to it.
-    if (event.isComposing || event.keyCode === 229) return;
+    if (event.isComposing || event.keyCode === 229) {
+      return;
+    }
     if (this.args.readOnly) {
       // As in Carbon React, these don't open a read-only field.
       if (['ArrowDown', 'ArrowUp', ' ', 'Enter'].includes(event.key)) {
@@ -726,12 +770,16 @@ export default class FilterableMultiSelect<T> extends Component<
 
   #toggleHighlighted() {
     const item = this.sortedItems[this.highlightedIndex];
-    if (item === undefined || isItemDisabled(item)) return;
+    if (item === undefined || isItemDisabled(item)) {
+      return;
+    }
     this.#toggleAndFollow(item);
   }
 
   handleItemClick = (item: T) => {
-    if (isItemDisabled(item)) return;
+    if (isItemDisabled(item)) {
+      return;
+    }
     this.#toggleAndFollow(item);
   };
 
@@ -761,7 +809,9 @@ export default class FilterableMultiSelect<T> extends Component<
   syncOpen = modifier(
     (_input: HTMLInputElement, [open]: [open: boolean | undefined]) => {
       const value = Boolean(open);
-      if (value === this.#lastOpenArg) return;
+      if (value === this.#lastOpenArg) {
+        return;
+      }
       this.#lastOpenArg = value;
       afterRender(this, () => this.#setOpen(value));
     },

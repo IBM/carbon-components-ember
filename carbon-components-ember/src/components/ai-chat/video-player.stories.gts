@@ -351,7 +351,9 @@ ControllingPlayback.test(
     await waitFor(() => expect(args.onReady).toHaveBeenCalled());
     // Muted so the browser's autoplay policy can't block playback.
     const video = canvasElement.querySelector('video');
-    if (video) video.muted = true;
+    if (video) {
+      video.muted = true;
+    }
 
     await userEvent.click(canvas.getByRole('button', { name: 'Play' }));
     await waitFor(() => expect(args.onPlay).toHaveBeenCalled());

@@ -154,7 +154,9 @@ export default class TableToolbarSearch extends Component<TableToolbarSearchSign
     event,
     newValue = !this.expanded,
   ) => {
-    if (this.args.disabled) return;
+    if (this.args.disabled) {
+      return;
+    }
     if (this.args.expanded === undefined && !this.args.persistent) {
       this.expandedState = newValue;
     }
@@ -168,13 +170,19 @@ export default class TableToolbarSearch extends Component<TableToolbarSearchSign
   };
 
   handleFocus = (event: FocusEvent) => {
-    if (this.args.onFocus) this.args.onFocus(event, this.handleExpand);
-    else this.handleExpand(event, true);
+    if (this.args.onFocus) {
+      this.args.onFocus(event, this.handleExpand);
+    } else {
+      this.handleExpand(event, true);
+    }
   };
 
   handleBlur = (event: FocusEvent) => {
-    if (this.args.onBlur) this.args.onBlur(event, this.handleExpand);
-    else if (!this.value) this.handleExpand(event, false);
+    if (this.args.onBlur) {
+      this.args.onBlur(event, this.handleExpand);
+    } else if (!this.value) {
+      this.handleExpand(event, false);
+    }
   };
 
   <template>

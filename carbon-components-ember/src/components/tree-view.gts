@@ -81,9 +81,13 @@ export interface TreeNodeSignature {
 // <a> beside it in a link node's <li>. None for a top-level node.
 function parentItem(node: HTMLElement) {
   const group = node.closest('[role="group"], [role="tree"]');
-  if (!group || group.matches('[role="tree"]')) return null;
+  if (!group || group.matches('[role="tree"]')) {
+    return null;
+  }
   const owner = group.parentElement;
-  if (!owner) return null;
+  if (!owner) {
+    return null;
+  }
   return owner.matches('[role="treeitem"]')
     ? owner
     : owner.querySelector<HTMLElement>(':scope > [role="treeitem"]');
@@ -204,7 +208,9 @@ class TreeNode extends Component<TreeNodeSignature> {
   select = (event: MouseEvent) => {
     // As Carbon React's: a disabled node's click doesn't reach its parent.
     event.stopPropagation();
-    if (this.args.disabled) return;
+    if (this.args.disabled) {
+      return;
+    }
     this.args.treeView.select(this, event);
   };
 
@@ -216,13 +222,17 @@ class TreeNode extends Component<TreeNodeSignature> {
   toggle = (event: MouseEvent) => {
     event.stopPropagation();
     // The toggle is inside a link node's link.
-    if (this.isLink) event.preventDefault();
+    if (this.isLink) {
+      event.preventDefault();
+    }
     this.setExpanded(!this.expanded);
   };
 
   // Up, Down, Home and End move between nodes in TreeView's RovingFocus.
   handleKeydown = (hasChildren: boolean, event: KeyboardEvent) => {
-    if (this.args.disabled) return;
+    if (this.args.disabled) {
+      return;
+    }
     const node = event.currentTarget as HTMLElement;
     const { rovingFocus } = this.args.treeView;
     if (['ArrowLeft', 'ArrowRight', 'Enter', ' '].includes(event.key)) {
@@ -235,7 +245,9 @@ class TreeNode extends Component<TreeNodeSignature> {
         this.setExpanded(false);
       } else {
         const parent = parentItem(node);
-        if (parent) rovingFocus.focus(parent);
+        if (parent) {
+          rovingFocus.focus(parent);
+        }
       }
     } else if (event.key === 'ArrowRight' && hasChildren) {
       event.preventDefault();
@@ -245,7 +257,9 @@ class TreeNode extends Component<TreeNodeSignature> {
         const firstChild = rovingFocus.items.find(
           (item) => item !== node && subtree?.contains(item),
         );
-        if (firstChild) rovingFocus.focus(firstChild);
+        if (firstChild) {
+          rovingFocus.focus(firstChild);
+        }
       } else {
         this.setExpanded(true);
       }
@@ -255,8 +269,11 @@ class TreeNode extends Component<TreeNodeSignature> {
         this.setExpanded(!this.expanded);
       }
       // A link node follows its link, and its click selects it.
-      if (this.isLink) node.click();
-      else this.args.treeView.select(this, event);
+      if (this.isLink) {
+        node.click();
+      } else {
+        this.args.treeView.select(this, event);
+      }
     }
   };
 

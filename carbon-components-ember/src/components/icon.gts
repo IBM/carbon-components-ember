@@ -92,7 +92,9 @@ export default class Icon extends Component<IconSignature> {
 
   get classes() {
     const classes: string[] = [];
-    if (this.args.info) classes.push('cds--icon--info');
+    if (this.args.info) {
+      classes.push('cds--icon--info');
+    }
     return classes.join(' ');
   }
 

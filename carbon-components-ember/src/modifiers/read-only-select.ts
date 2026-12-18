@@ -20,7 +20,9 @@ export default modifier(
   (element: HTMLElement, [readOnly]: [readOnly: boolean]) => {
     // Its own select, not one that content beside it renders.
     const select = element.querySelector<HTMLSelectElement>(':scope > select');
-    if (!readOnly || !select) return;
+    if (!readOnly || !select) {
+      return;
+    }
 
     // Its option before a key, a press or focus could change it. A change
     // with none of them first, such as autofill, goes back to the option it
@@ -28,21 +30,31 @@ export default modifier(
     let selectedIndex = select.selectedIndex;
 
     const handleFocusIn = (event: FocusEvent) => {
-      if (event.target === select) selectedIndex = select.selectedIndex;
+      if (event.target === select) {
+        selectedIndex = select.selectedIndex;
+      }
     };
     const handleMouseDown = (event: MouseEvent) => {
-      if (event.target !== select) return;
+      if (event.target !== select) {
+        return;
+      }
       selectedIndex = select.selectedIndex;
       event.preventDefault();
       select.focus();
     };
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.target !== select) return;
+      if (event.target !== select) {
+        return;
+      }
       selectedIndex = select.selectedIndex;
-      if (OPENING_KEYS.includes(event.key)) event.preventDefault();
+      if (OPENING_KEYS.includes(event.key)) {
+        event.preventDefault();
+      }
     };
     const undoChange = (event: Event) => {
-      if (event.target !== select) return;
+      if (event.target !== select) {
+        return;
+      }
       select.selectedIndex = selectedIndex;
       event.stopPropagation();
     };

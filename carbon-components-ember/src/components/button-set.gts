@@ -98,7 +98,9 @@ export default class ButtonSet extends Component<ButtonSetSignature> {
       const stacked =
         getComputedStyle(element).getPropertyValue('--flex-direction') ===
         'column';
-      if (stacked !== this.fluidStacked) this.fluidStacked = stacked;
+      if (stacked !== this.fluidStacked) {
+        this.fluidStacked = stacked;
+      }
     };
     // Before the first paint, as React's layout effect does.
     const cancel = afterRender(this, check);
@@ -114,7 +116,9 @@ export default class ButtonSet extends Component<ButtonSetSignature> {
     return () => {
       cancel();
       afterRender(this, () => {
-        if (this.fluidInner === element) this.fluidInner = undefined;
+        if (this.fluidInner === element) {
+          this.fluidInner = undefined;
+        }
       });
     };
   });
@@ -124,7 +128,9 @@ export default class ButtonSet extends Component<ButtonSetSignature> {
   sortButtons = modifier((inner: HTMLElement, [nodes]: [Element[]]) => {
     const sorted = nodes.filter((node) => node.parentElement === inner);
     const placed = [...inner.children].filter((node) => sorted.includes(node));
-    if (placed.every((node, i) => node === sorted[i])) return;
+    if (placed.every((node, i) => node === sorted[i])) {
+      return;
+    }
     const root = inner.getRootNode() as Document | ShadowRoot;
     const focused = root.activeElement;
     inner.append(...sorted);

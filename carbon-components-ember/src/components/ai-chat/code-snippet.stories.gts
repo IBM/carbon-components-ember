@@ -517,7 +517,9 @@ Editable.test(
     const editor = await waitFor(
       () => {
         const content = canvasElement.querySelector<HTMLElement>('.cm-content');
-        if (!content) throw new Error('CodeMirror has not rendered yet');
+        if (!content) {
+          throw new Error('CodeMirror has not rendered yet');
+        }
         return content;
       },
       { timeout: 10_000 },

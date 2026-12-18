@@ -235,7 +235,9 @@ export default class Pagination extends Component<PaginationSignature> {
   @cached
   get pageSizes(): PaginationPageSize[] | undefined {
     const sizes = this.args.pageSizes;
-    if (!sizes?.length) return undefined;
+    if (!sizes?.length) {
+      return undefined;
+    }
     return sizes.map((size) =>
       typeof size === 'object' ? size : { text: String(size), value: size },
     );
@@ -362,11 +364,17 @@ export default class Pagination extends Component<PaginationSignature> {
   };
 
   setPageFromCustomSelect = (nextPage: number | string) => {
-    if (this.args.disabled || this.args.pageInputDisabled) return;
+    if (this.args.disabled || this.args.pageInputDisabled) {
+      return;
+    }
     const numeric = Number(nextPage);
-    if (!Number.isInteger(numeric)) return;
+    if (!Number.isInteger(numeric)) {
+      return;
+    }
     const page = Math.min(Math.max(numeric, 1), this.totalPages);
-    if (page === this.page) return;
+    if (page === this.page) {
+      return;
+    }
     this.setPage(page);
     this.args.onChange?.({ page, pageSize: this.pageSize });
   };
@@ -374,14 +382,18 @@ export default class Pagination extends Component<PaginationSignature> {
   pageBack = () => {
     const page = this.page - 1;
     this.setPage(page);
-    if (page === 1) this.focusLater('forwardButton');
+    if (page === 1) {
+      this.focusLater('forwardButton');
+    }
     this.args.onChange?.({ page, pageSize: this.pageSize });
   };
 
   pageForward = () => {
     const page = this.page + 1;
     this.setPage(page);
-    if (page === this.totalPages) this.focusLater('backwardButton');
+    if (page === this.totalPages) {
+      this.focusLater('backwardButton');
+    }
     this.args.onChange?.({ page, pageSize: this.pageSize });
   };
 
@@ -400,11 +412,19 @@ export default class Pagination extends Component<PaginationSignature> {
       const seen = this.seen;
       const sizesKey = JSON.stringify(sizes ?? null);
       this.seen = { page, pageSize, sizes, sizesKey };
-      if (!seen) return;
+      if (!seen) {
+        return;
+      }
       afterRender(this, () => {
-        if (seen.page !== page) this.pageChoice = undefined;
-        if (seen.pageSize !== pageSize) this.pageSizeChoice = undefined;
-        if (seen.sizesKey !== sizesKey) this.sizesChanged(seen.sizes, sizes);
+        if (seen.page !== page) {
+          this.pageChoice = undefined;
+        }
+        if (seen.pageSize !== pageSize) {
+          this.pageSizeChoice = undefined;
+        }
+        if (seen.sizesKey !== sizesKey) {
+          this.sizesChanged(seen.sizes, sizes);
+        }
       });
     },
   );
@@ -427,8 +447,12 @@ export default class Pagination extends Component<PaginationSignature> {
     const hadSize = sizes.some((size) => size.value === before);
     const nextPage = hadSize ? page : 1;
     const nextPageSize = resolvePageSize(sizes, argPageSize ?? before);
-    if (!hadSize) this.setPage(nextPage);
-    if (nextPageSize !== before) this.setPageSize(nextPageSize);
+    if (!hadSize) {
+      this.setPage(nextPage);
+    }
+    if (nextPageSize !== before) {
+      this.setPageSize(nextPageSize);
+    }
     const controlled =
       argPageSize !== undefined &&
       sizes.some((size) => size.value === argPageSize);
@@ -461,9 +485,14 @@ export default class Pagination extends Component<PaginationSignature> {
           empty && node && node !== range;
           node = node.nextSibling
         ) {
-          if (node.nodeType === Node.ELEMENT_NODE) empty = false;
-          else if (node.nodeType === Node.TEXT_NODE && node.textContent?.trim())
+          if (node.nodeType === Node.ELEMENT_NODE) {
             empty = false;
+          } else if (
+            node.nodeType === Node.TEXT_NODE &&
+            node.textContent?.trim()
+          ) {
+            empty = false;
+          }
         }
         this.customSelectEmpty = empty;
       });

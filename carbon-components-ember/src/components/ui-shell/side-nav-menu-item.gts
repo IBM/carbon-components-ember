@@ -42,7 +42,9 @@ export default class SideNavMenuItem extends Component<SideNavMenuItemSignature>
   constructor(owner: Owner, args: SideNavMenuItemSignature['Args']) {
     super(owner, args);
     const { menu } = args;
-    if (!menu) return;
+    if (!menu) {
+      return;
+    }
     // The menu read its items during this render; register after it.
     afterRender(this, () => {
       menu.registerItem(this);

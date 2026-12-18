@@ -188,7 +188,9 @@ export class DataTableHeader extends Component<DataTableHeaderSignature> {
 
   // A header that doesn't sort drops the click, as React's TableHeader does.
   sort = (event: MouseEvent) => {
-    if (!this.isSortable) return;
+    if (!this.isSortable) {
+      return;
+    }
     const { header, table, onClick } = this.args;
     table.state.sortBy(header.key);
     onClick?.(event, {

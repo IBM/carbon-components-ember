@@ -25,7 +25,9 @@ export const positionMenu = modifier(
     }: { placement: 'top' | 'bottom'; fitHeight?: boolean },
   ) => {
     const field = menu.parentElement;
-    if (!field) return;
+    if (!field) {
+      return;
+    }
     let active = true;
     // Derived on each update: a Modal opening in the same render isn't in
     // the top layer yet when this runs.
@@ -41,7 +43,9 @@ export const positionMenu = modifier(
           size(() => ({
             ...boundary(),
             apply: ({ availableHeight }) => {
-              if (active) menu.style.maxHeight = `${availableHeight}px`;
+              if (active) {
+                menu.style.maxHeight = `${availableHeight}px`;
+              }
             },
           })),
         hide(boundary),

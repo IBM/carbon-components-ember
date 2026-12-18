@@ -46,8 +46,9 @@ export default class AccordionSkeleton extends Component<AccordionSkeletonSignat
       `cds--accordion--${align}`,
     ];
 
-    if (this.args.isFlush && align !== 'start')
+    if (this.args.isFlush && align !== 'start') {
       classes.push('cds--accordion--flush');
+    }
 
     return classes.join(' ');
   }

@@ -198,9 +198,13 @@ export default class ChatHistoryPanelItem extends Component<ChatHistoryPanelItem
       [actions]: [ChatHistoryItemAction[] | undefined],
     ) => {
       const focused = this.#focusedAction;
-      if (!this.#menuIsOpen || !focused) return;
+      if (!this.#menuIsOpen || !focused) {
+        return;
+      }
       const action = actions?.[focused.index];
-      if (action && !action.disabled && action.text === focused.text) return;
+      if (action && !action.disabled && action.text === focused.text) {
+        return;
+      }
       this.menuOpen = false;
       element.querySelector<HTMLElement>('button[aria-haspopup]')?.focus();
     },

@@ -68,7 +68,9 @@ const NO_MODELS: unknown[] = [];
 // LinkTo navigates even when a click handler called preventDefault(); as in
 // React Router, that cancels it. The caller's handlers run before this one.
 const stopIfPrevented = (event: MouseEvent) => {
-  if (event.defaultPrevented) event.stopImmediatePropagation();
+  if (event.defaultPrevented) {
+    event.stopImmediatePropagation();
+  }
 };
 
 // The application's router, which takes full route names, also from an
@@ -94,7 +96,9 @@ function fullRouteName(owner: object, { route, externalRoute }: RouteArgs) {
       ? _getExternalRoute.call(engine, externalRoute)
       : externalRoute;
   }
-  if (!route || !mountPoint) return route;
+  if (!route || !mountPoint) {
+    return route;
+  }
   return route === 'application' ? mountPoint : `${mountPoint}.${route}`;
 }
 
@@ -116,7 +120,9 @@ export function isCurrentRoute(
   args: RouteArgs & { exact?: boolean },
 ): boolean {
   const name = fullRouteName(owner, args);
-  if (!name || isLoading(args)) return false;
+  if (!name || isLoading(args)) {
+    return false;
+  }
   const router = rootRouter(owner);
   const { currentRouteName } = router;
   if (
@@ -154,7 +160,9 @@ export default class RouterLink extends Component<RouterLinkSignature> {
   }
 
   get externalHref() {
-    if (this.isLoading) return '#';
+    if (this.isLoading) {
+      return '#';
+    }
     // Reading the URL recomputes the href on navigation, as LinkTo's does: a
     // dynamic segment without a model takes the current route's.
     void this.router.currentURL;
@@ -166,33 +174,47 @@ export default class RouterLink extends Component<RouterLinkSignature> {
   }
 
   get isActive() {
-    if (this.args.isActive) return true;
-    if (!(this.args.activeClass || this.args.ariaCurrent)) return false;
+    if (this.args.isActive) {
+      return true;
+    }
+    if (!(this.args.activeClass || this.args.ariaCurrent)) {
+      return false;
+    }
     return this.isCurrent;
   }
 
   // As LinkTo, an external link is `active` unless given `@activeClass`, and
   // `loading` while its models load.
   get externalClass() {
-    if (this.isLoading) return 'loading';
-    if (!(this.args.isActive || this.isCurrent)) return undefined;
+    if (this.isLoading) {
+      return 'loading';
+    }
+    if (!(this.args.isActive || this.isCurrent)) {
+      return undefined;
+    }
     return this.args.activeClass ?? 'active';
   }
 
   // As LinkTo: a plain left click navigates; one with a modifier key, or on
   // a link that opens elsewhere, is the browser's.
   navigate = (event: MouseEvent) => {
-    if (event.defaultPrevented) return;
+    if (event.defaultPrevented) {
+      return;
+    }
     if (this.isLoading) {
       event.preventDefault();
       return;
     }
-    if (event.button !== 0) return;
+    if (event.button !== 0) {
+      return;
+    }
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
       return;
     }
     const target = (event.currentTarget as HTMLAnchorElement).target;
-    if (target && target !== '_self') return;
+    if (target && target !== '_self') {
+      return;
+    }
     event.preventDefault();
     void this.router.transitionTo(this.routeName!, ...this.routeParams);
   };

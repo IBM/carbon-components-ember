@@ -228,7 +228,9 @@ export default class Modal extends Component<ModalSignature> {
   // secondary button, or else the close button.
   focusTarget = (dialog: HTMLDialogElement) => {
     const container = dialog.querySelector('.cds--modal-container');
-    if (!container) return;
+    if (!container) {
+      return;
+    }
     const selector =
       this.args.selectorPrimaryFocus ?? '[data-modal-primary-focus]';
     const target =
@@ -267,8 +269,11 @@ export default class Modal extends Component<ModalSignature> {
   }
 
   handleSecondaryClick = (event: MouseEvent) => {
-    if (this.args.onSecondarySubmit) this.args.onSecondarySubmit(event);
-    else this.args.onRequestClose?.(event);
+    if (this.args.onSecondarySubmit) {
+      this.args.onSecondarySubmit(event);
+    } else {
+      this.args.onRequestClose?.(event);
+    }
   };
 
   handleCloseClick = (event: MouseEvent) => {

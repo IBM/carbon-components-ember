@@ -481,7 +481,9 @@ export const WithPromptLine = meta.story({
       state.draft = value;
     };
     const send = () => {
-      if (!state.draft.trim()) return;
+      if (!state.draft.trim()) {
+        return;
+      }
       messages.push(state.draft);
       args.onSend?.(state.draft);
       state.draft = '';

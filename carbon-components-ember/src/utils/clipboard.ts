@@ -68,6 +68,8 @@ export async function writeToClipboard(
   try {
     await navigator.clipboard.writeText(text);
   } catch (error) {
-    if (!copyWithExecCommand(text, from)) throw error;
+    if (!copyWithExecCommand(text, from)) {
+      throw error;
+    }
   }
 }

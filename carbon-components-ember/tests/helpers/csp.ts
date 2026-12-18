@@ -11,7 +11,9 @@ const nextTask = () => new Promise((resolve) => setTimeout(resolve));
 
 function describe(violation: SecurityPolicyViolationEvent) {
   const { target } = violation;
-  if (target instanceof Element) return target.outerHTML.slice(0, 200);
+  if (target instanceof Element) {
+    return target.outerHTML.slice(0, 200);
+  }
   return `${violation.sourceFile}:${violation.lineNumber}`;
 }
 

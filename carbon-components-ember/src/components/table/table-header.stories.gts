@@ -66,7 +66,9 @@ const meta = preview.meta({
     };
     const rows = () => {
       const { key, direction } = state;
-      if (!key || direction === 'NONE') return ROWS;
+      if (!key || direction === 'NONE') {
+        return ROWS;
+      }
       const sign = direction === 'ASC' ? 1 : -1;
       return [...ROWS].sort(
         (a, b) => sign * String(a[key]).localeCompare(String(b[key])),

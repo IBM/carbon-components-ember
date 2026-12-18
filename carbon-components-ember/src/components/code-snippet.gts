@@ -162,13 +162,19 @@ export default class CodeSnippet extends Component<CodeSnippetSignature> {
 
   // Carbon React sets these inline, on the container and the <pre>.
   get heights() {
-    if (!this.isMulti) return {};
+    if (!this.isMulti) {
+      return {};
+    }
     const [max, min] = this.expanded
       ? [this.maxExpandedNumberOfRows, this.minExpandedNumberOfRows]
       : [this.maxCollapsedNumberOfRows, this.minCollapsedNumberOfRows];
     const heights: Record<string, string> = {};
-    if (max > 0) heights['max-height'] = `${max * ROW_HEIGHT}px`;
-    if (min > 0) heights['min-height'] = `${min * ROW_HEIGHT}px`;
+    if (max > 0) {
+      heights['max-height'] = `${max * ROW_HEIGHT}px`;
+    }
+    if (min > 0) {
+      heights['min-height'] = `${min * ROW_HEIGHT}px`;
+    }
     return heights;
   }
 
@@ -177,7 +183,9 @@ export default class CodeSnippet extends Component<CodeSnippetSignature> {
   // collapses. The <code> is inline, so its <pre> is what resizes, and
   // offsetHeight, unlike getBoundingClientRect, ignores transforms.
   measureCode = modifier((code: HTMLElement) => {
-    if (!this.isMulti) return;
+    if (!this.isMulti) {
+      return;
+    }
     return observeResize(code.parentElement ?? code, () => {
       const height = code.offsetHeight;
       const maxCollapsed = this.maxCollapsedNumberOfRows;

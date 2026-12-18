@@ -18,8 +18,12 @@ export default class OrderedList extends Component<OrderedListSignature> {
     const classes = [
       this.args.native ? 'cds--list--ordered--native' : 'cds--list--ordered',
     ];
-    if (this.args.nested) classes.push('cds--list--nested');
-    if (this.args.isExpressive) classes.push('cds--list--expressive');
+    if (this.args.nested) {
+      classes.push('cds--list--nested');
+    }
+    if (this.args.isExpressive) {
+      classes.push('cds--list--expressive');
+    }
     return classes.join(' ');
   }
 

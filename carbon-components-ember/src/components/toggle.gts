@@ -92,7 +92,9 @@ export default class Toggle extends Component<ToggleSignature> {
   }
 
   get sideLabel() {
-    if (this.args.hideLabel) return this.args.labelText;
+    if (this.args.hideLabel) {
+      return this.args.labelText;
+    }
     return this.checked
       ? (this.args.labelB ?? this.defaultText('label-b'))
       : (this.args.labelA ?? this.defaultText('label-a'));
@@ -107,9 +109,13 @@ export default class Toggle extends Component<ToggleSignature> {
   };
 
   toggle = () => {
-    if (this.args.readOnly) return;
+    if (this.args.readOnly) {
+      return;
+    }
     const checked = !this.checked;
-    if (this.args.toggled === undefined) this.uncontrolled = checked;
+    if (this.args.toggled === undefined) {
+      this.uncontrolled = checked;
+    }
     this.args.onToggle?.(checked);
   };
 
@@ -119,7 +125,9 @@ export default class Toggle extends Component<ToggleSignature> {
   // nothing more.
   handleWrapperClick = (event: MouseEvent) => {
     const button = this.button;
-    if (this.args.labelText || !button || event.target === button) return;
+    if (this.args.labelText || !button || event.target === button) {
+      return;
+    }
     button.click();
     button.focus();
   };

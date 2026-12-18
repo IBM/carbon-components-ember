@@ -197,7 +197,9 @@ function dismissableRender(initial: TabDef[]) {
       args.onChange?.({ selectedIndex });
     };
     const close = (index: number) => {
-      if (state.tabs[index]?.disabled) return;
+      if (state.tabs[index]?.disabled) {
+        return;
+      }
       const selected = state.tabs[state.selectedIndex];
       const tabs = state.tabs.filter((_tab, i) => i !== index);
       state.selectedIndex =

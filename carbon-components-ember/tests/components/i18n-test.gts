@@ -245,7 +245,9 @@ module('Integration | i18n', function (hooks) {
     await click('tbody tr:first-child input[type="checkbox"]');
     await click('thead input[type="checkbox"]');
     await click('thead .cds--table-expand__button');
-    for (let i = 0; i < 3; i++) await click('.cds--table-sort');
+    for (let i = 0; i < 3; i++) {
+      await click('.cds--table-sort');
+    }
 
     // The text arguments' defaults.
     await render(

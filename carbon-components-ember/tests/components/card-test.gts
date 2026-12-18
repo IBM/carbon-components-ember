@@ -22,7 +22,9 @@ import { setupRoutes, visitWith, waitForAnimationFrame } from '../helpers';
 // presses itself.
 const keepsDefault = (selector: string, key: string) => {
   const element = find(selector);
-  if (!element) throw new Error(`Nothing matches ${selector}`);
+  if (!element) {
+    throw new Error(`Nothing matches ${selector}`);
+  }
   const event = new KeyboardEvent('keydown', {
     key,
     bubbles: true,

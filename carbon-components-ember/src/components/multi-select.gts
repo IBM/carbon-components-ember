@@ -246,7 +246,9 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
     this.internalSelectedItems = args.initialSelectedItems ?? [];
     this.isOpen = Boolean(args.open);
     this.#lastOpenArg = this.isOpen;
-    if (this.isOpen) this.topItems = this.selectedItems;
+    if (this.isOpen) {
+      this.topItems = this.selectedItems;
+    }
   }
 
   get id() {
@@ -412,9 +414,15 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
   }
 
   get describedBy() {
-    if (this.isInvalid && this.args.invalidText) return this.invalidId;
-    if (this.isWarn && this.args.warnText) return this.warnId;
-    if (this.showHelperText) return this.helperId;
+    if (this.isInvalid && this.args.invalidText) {
+      return this.invalidId;
+    }
+    if (this.isWarn && this.args.warnText) {
+      return this.warnId;
+    }
+    if (this.showHelperText) {
+      return this.helperId;
+    }
     return undefined;
   }
 
@@ -447,19 +455,33 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
   // MultiSelect's own classes; ListBox adds the list-box ones.
   get multiSelectClasses() {
     const classes = ['cds--multi-select'];
-    if (this.isInvalid) classes.push('cds--multi-select--invalid');
+    if (this.isInvalid) {
+      classes.push('cds--multi-select--invalid');
+    }
     if (this.isInvalid && this.isFocused) {
       classes.push('cds--multi-select--invalid--focused');
     }
-    if (this.isWarn) classes.push('cds--multi-select--warning');
-    if (this.isInline) classes.push('cds--multi-select--inline');
+    if (this.isWarn) {
+      classes.push('cds--multi-select--warning');
+    }
+    if (this.isInline) {
+      classes.push('cds--multi-select--inline');
+    }
     if (this.selectedItems.length > 0) {
       classes.push('cds--multi-select--selected');
     }
-    if (this.args.direction === 'top') classes.push('cds--list-box--up');
-    if (this.isReadOnly) classes.push('cds--multi-select--readonly');
-    if (this.args.autoAlign) classes.push('cds--autoalign');
-    if (this.hasSelectAll) classes.push('cds--multi-select--selectall');
+    if (this.args.direction === 'top') {
+      classes.push('cds--list-box--up');
+    }
+    if (this.isReadOnly) {
+      classes.push('cds--multi-select--readonly');
+    }
+    if (this.args.autoAlign) {
+      classes.push('cds--autoalign');
+    }
+    if (this.hasSelectAll) {
+      classes.push('cds--multi-select--selectall');
+    }
     return classes.join(' ');
   }
 
@@ -467,7 +489,9 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
     (this.args.itemToString ?? defaultItemToString)(item);
 
   #setOpen(open: boolean) {
-    if (open === this.isOpen) return;
+    if (open === this.isOpen) {
+      return;
+    }
     this.isOpen = open;
     if (open) {
       this.topItems = this.selectedItems;
@@ -482,7 +506,9 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
       this.internalSelectedItems = selectedItems;
     }
     // So the next Delete is announced again.
-    if (selectedItems.length > 0) this.itemsCleared = false;
+    if (selectedItems.length > 0) {
+      this.itemsCleared = false;
+    }
     this.args.onChange?.({ selectedItems });
   }
 
@@ -490,7 +516,9 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
   // select-all option clears a selection or checks every enabled item, and
   // checking the last unchecked item settles on all of them.
   #toggleItem(item: T) {
-    if (this.args.disabled) return;
+    if (this.args.disabled) {
+      return;
+    }
     const selected = this.selectedItems;
     const available = this.availableItems;
     const selectable = available.filter(
@@ -530,8 +558,12 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
   }
 
   clearSelection = () => {
-    if (this.args.disabled || this.args.readOnly) return;
-    if (this.selectedItems.length === 0) return;
+    if (this.args.disabled || this.args.readOnly) {
+      return;
+    }
+    if (this.selectedItems.length === 0) {
+      return;
+    }
     this.#setSelection([]);
   };
 
@@ -575,7 +607,9 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
       case 'ArrowDown':
         event.preventDefault();
         this.itemsCleared = false;
-        if (this.selectedItems.length === 0) this.isFocused = false;
+        if (this.selectedItems.length === 0) {
+          this.isFocused = false;
+        }
         this.#setOpen(true);
         this.highlightedIndex = enabledIndex(this.sortedItems, 0);
         break;
@@ -602,7 +636,9 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
       case 'ArrowUp': {
         event.preventDefault();
         const down = event.key === 'ArrowDown';
-        if (down && this.selectedItems.length === 0) this.isFocused = false;
+        if (down && this.selectedItems.length === 0) {
+          this.isFocused = false;
+        }
         const next = nextEnabledIndex(
           items,
           this.highlightedIndex,
@@ -665,7 +701,9 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
 
   #toggleHighlighted() {
     const item = this.sortedItems[this.highlightedIndex];
-    if (item === undefined || isItemDisabled(item)) return;
+    if (item === undefined || isItemDisabled(item)) {
+      return;
+    }
     this.#toggleAndFollow(item);
   }
 
@@ -673,7 +711,9 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
   // far, skipping disabled items, as downshift does.
   #typeahead(key: string) {
     const items = this.sortedItems;
-    if (!this.searchBuffer) this.searchAnchorIndex = this.highlightedIndex;
+    if (!this.searchBuffer) {
+      this.searchAnchorIndex = this.highlightedIndex;
+    }
     this.searchBuffer += key;
     void this.resetSearchBuffer.perform();
     const index = typeaheadIndex(
@@ -683,11 +723,15 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
       this.searchBuffer,
       { current: this.highlightedIndex, anchor: this.searchAnchorIndex },
     );
-    if (index >= 0) this.highlightedIndex = index;
+    if (index >= 0) {
+      this.highlightedIndex = index;
+    }
   }
 
   handleItemClick = (item: T) => {
-    if (isItemDisabled(item)) return;
+    if (isItemDisabled(item)) {
+      return;
+    }
     this.#toggleAndFollow(item);
   };
 
@@ -699,7 +743,9 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
     this.isFocused = false;
     // The menu keeps focus on the field (see keepFocus), so a blur means it
     // moved somewhere else.
-    if (this.isOpen) this.#setOpen(false);
+    if (this.isOpen) {
+      this.#setOpen(false);
+    }
   };
 
   // Keeps focus on the field when an item is pressed, as downshift does.
@@ -711,7 +757,9 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
   syncOpen = modifier(
     (_button: HTMLButtonElement, [open]: [open: boolean | undefined]) => {
       const value = Boolean(open);
-      if (value === this.#lastOpenArg) return;
+      if (value === this.#lastOpenArg) {
+        return;
+      }
       this.#lastOpenArg = value;
       afterRender(this, () => this.#setOpen(value));
     },

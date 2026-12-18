@@ -27,7 +27,9 @@ export default class PageHeaderBreadcrumbPart<
     // The trail has already read its parts while rendering.
     afterRender(this, () => {
       const overflow = args.overflow;
-      if (!overflow) return;
+      if (!overflow) {
+        return;
+      }
       overflow.register(this);
       registerDestructor(this, () => overflow.unregister(this));
     });
@@ -43,7 +45,9 @@ export default class PageHeaderBreadcrumbPart<
     return () => {
       cancel();
       afterRender(this, () => {
-        if (this.element === element) this.element = undefined;
+        if (this.element === element) {
+          this.element = undefined;
+        }
       });
     };
   });

@@ -80,6 +80,12 @@ export default defineConfig([
   ...emberTemplateLintMigration,
   {
     rules: {
+      // Every `if` gets braces, even around a lone `return`.
+      curly: ['error', 'all'],
+    },
+  },
+  {
+    rules: {
       // Strict CSPs block style attributes, bound ones too; see tests/helpers/csp.ts.
       'ember/template-no-inline-styles': [
         'error',

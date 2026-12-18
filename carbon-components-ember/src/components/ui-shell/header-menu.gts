@@ -75,14 +75,18 @@ export default class HeaderMenu extends Component<HeaderMenuSignature> {
   };
 
   toggleOnKey = (event: KeyboardEvent) => {
-    if (!isActivationKey(event)) return;
+    if (!isActivationKey(event)) {
+      return;
+    }
     event.stopPropagation();
     event.preventDefault();
     this.expanded = !this.expanded;
   };
 
   closeOnEscape = (event: KeyboardEvent) => {
-    if (event.key !== 'Escape' || !this.expanded) return;
+    if (event.key !== 'Escape' || !this.expanded) {
+      return;
+    }
     event.stopPropagation();
     event.preventDefault();
     this.expanded = false;

@@ -124,25 +124,40 @@ class ProgressStep extends Component<ProgressStepSignature> {
   }
 
   get message() {
-    if (this.args.invalid) return this.t('carbon.progress-step.invalid');
-    if (this.isCurrent) return this.t('carbon.progress-step.current');
-    if (this.isComplete) return this.t('carbon.progress-step.complete');
+    if (this.args.invalid) {
+      return this.t('carbon.progress-step.invalid');
+    }
+    if (this.isCurrent) {
+      return this.t('carbon.progress-step.current');
+    }
+    if (this.isComplete) {
+      return this.t('carbon.progress-step.complete');
+    }
     return this.t('carbon.progress-step.incomplete');
   }
 
   get liClasses() {
     const classes = ['cds--progress-step'];
-    if (this.isCurrent) classes.push('cds--progress-step--current');
-    if (this.isComplete) classes.push('cds--progress-step--complete');
-    if (this.isIncomplete) classes.push('cds--progress-step--incomplete');
-    if (this.args.disabled) classes.push('cds--progress-step--disabled');
+    if (this.isCurrent) {
+      classes.push('cds--progress-step--current');
+    }
+    if (this.isComplete) {
+      classes.push('cds--progress-step--complete');
+    }
+    if (this.isIncomplete) {
+      classes.push('cds--progress-step--incomplete');
+    }
+    if (this.args.disabled) {
+      classes.push('cds--progress-step--disabled');
+    }
     return classes.join(' ');
   }
 
   get buttonClasses() {
     const classes = ['cds--progress-step-button'];
-    if (this.isUnclickable)
+    if (this.isUnclickable) {
       classes.push('cds--progress-step-button--unclickable');
+    }
     return classes.join(' ');
   }
 
@@ -249,7 +264,9 @@ export default class ProgressIndicator extends Component<ProgressIndicatorSignat
 
   get classes() {
     const classes = ['cds--progress'];
-    if (this.args.vertical) classes.push('cds--progress--vertical');
+    if (this.args.vertical) {
+      classes.push('cds--progress--vertical');
+    }
     if (this.args.spaceEqually && !this.args.vertical) {
       classes.push('cds--progress--space-equal');
     }

@@ -72,7 +72,9 @@ export default class Toggletip extends Component<ToggletipSignature> {
   };
 
   close = (focusButton = false) => {
-    if (!this.open) return;
+    if (!this.open) {
+      return;
+    }
     this.open = false;
     if (focusButton) {
       this.element?.querySelector('button')?.focus();
@@ -84,7 +86,9 @@ export default class Toggletip extends Component<ToggletipSignature> {
   };
 
   onOutsideClick = () => {
-    if (this.open) this.open = false;
+    if (this.open) {
+      this.open = false;
+    }
   };
 
   onKeyDown = (event: KeyboardEvent) => {
@@ -95,7 +99,9 @@ export default class Toggletip extends Component<ToggletipSignature> {
   };
 
   onFocusOut = (event: FocusEvent) => {
-    if (this.open && event.relatedTarget === null) return;
+    if (this.open && event.relatedTarget === null) {
+      return;
+    }
     if (!this.element?.contains(event.relatedTarget as Node | null)) {
       this.open = false;
     }

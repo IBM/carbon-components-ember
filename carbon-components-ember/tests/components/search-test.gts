@@ -253,7 +253,9 @@ module('Integration | Component | Search', (hooks) => {
     const onClear = () => (cleared = true);
     let escapes = 0;
     const countEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') escapes++;
+      if (event.key === 'Escape') {
+        escapes++;
+      }
     };
     document.addEventListener('keydown', countEscape);
 
@@ -321,13 +323,17 @@ module('Integration | Component | Search', (hooks) => {
     document.addEventListener = (
       ...args: Parameters<typeof addEventListener>
     ) => {
-      if (args[0] === 'mousedown') listening++;
+      if (args[0] === 'mousedown') {
+        listening++;
+      }
       addEventListener.apply(document, args);
     };
     document.removeEventListener = (
       ...args: Parameters<typeof removeEventListener>
     ) => {
-      if (args[0] === 'mousedown') listening--;
+      if (args[0] === 'mousedown') {
+        listening--;
+      }
       removeEventListener.apply(document, args);
     };
     const show = tracked(true);

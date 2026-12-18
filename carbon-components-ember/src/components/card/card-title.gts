@@ -57,8 +57,12 @@ function lineClamp(property: string, truncate?: boolean | number) {
 }
 
 function truncateClass(block: string, truncate?: boolean | number) {
-  if (truncate === true) return `${block}--truncate`;
-  if (typeof truncate === 'number') return `${block}--truncate-multi`;
+  if (truncate === true) {
+    return `${block}--truncate`;
+  }
+  if (typeof truncate === 'number') {
+    return `${block}--truncate-multi`;
+  }
   return '';
 }
 
@@ -88,7 +92,9 @@ export default class CardTitle extends Component<CardTitleSignature> {
 
   get titleStyles() {
     const { titleTruncate, maxWidth } = this.args;
-    if (!titleTruncate) return {};
+    if (!titleTruncate) {
+      return {};
+    }
     return {
       '--cds--card--title-max-width': maxWidth ?? '100%',
       ...lineClamp('title', titleTruncate),

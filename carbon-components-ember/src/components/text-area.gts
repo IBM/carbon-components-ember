@@ -136,8 +136,12 @@ export default class TextArea extends Component<TextAreaSignature> {
   // As Carbon React's: the warning, else the helper text and the counter's
   // limit. The invalid text is the textarea's error message instead.
   get describedBy() {
-    if (this.isInvalid) return undefined;
-    if (this.isWarn && !this.args.isFluid) return this.field.warnId;
+    if (this.isInvalid) {
+      return undefined;
+    }
+    if (this.isWarn && !this.args.isFluid) {
+      return this.field.warnId;
+    }
     const ids = [
       this.args.helperText && !this.args.isFluid
         ? this.field.helperId

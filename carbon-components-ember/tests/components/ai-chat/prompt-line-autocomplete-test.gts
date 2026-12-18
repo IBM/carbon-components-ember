@@ -468,10 +468,15 @@ module('Integration | Component | ai-chat/PromptLineAutocomplete', (hooks) => {
       await api.value!.ensureEditor();
       const editor = api.value!.getEditor()!;
       for (const text of typed) {
-        if (text === '\n') editor.commands.setHardBreak();
-        else editor.commands.insertContent(text);
+        if (text === '\n') {
+          editor.commands.setHardBreak();
+        } else {
+          editor.commands.insertContent(text);
+        }
         await settled();
-        if (text === '@') await click('.cds-aichat-autocomplete-item');
+        if (text === '@') {
+          await click('.cds-aichat-autocomplete-item');
+        }
       }
       // Tiptap warns, and falls back, on content ProseMirror rejects.
       const warnings: unknown[] = [];

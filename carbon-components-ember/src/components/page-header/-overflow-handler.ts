@@ -65,7 +65,9 @@ export function createOverflowHandler({
 
     if (totalSize + totalFixedSize <= containerSize) {
       visible = maxVisibleItems ? items.slice(0, maxVisibleItems) : [...items];
-      if (maxVisibleItems) hidden.push(...items.slice(maxVisibleItems));
+      if (maxVisibleItems) {
+        hidden.push(...items.slice(maxVisibleItems));
+      }
     } else {
       const available = containerSize - offsetSize;
       let accumulated = 0;

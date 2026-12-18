@@ -281,7 +281,9 @@ module('Integration | Component | MultiSelect', function (hooks) {
   test("Escape doesn't reach the page", async function (assert) {
     let escapes = 0;
     const onKeydown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') escapes++;
+      if (event.key === 'Escape') {
+        escapes++;
+      }
     };
     await render(
       <template>

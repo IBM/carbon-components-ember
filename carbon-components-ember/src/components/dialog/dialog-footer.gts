@@ -119,7 +119,9 @@ export default class DialogFooter extends Component<DialogFooterSignature> {
       [danger, open]: [danger: boolean | undefined, open: boolean],
     ) => {
       void open;
-      if (!danger) return;
+      if (!danger) {
+        return;
+      }
       const frame = requestAnimationFrame(() =>
         footer.querySelector<HTMLElement>('.cds--btn--secondary')?.focus(),
       );

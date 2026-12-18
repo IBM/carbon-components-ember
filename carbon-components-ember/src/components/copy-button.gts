@@ -108,7 +108,9 @@ export default class CopyButton extends Component<CopyButtonSignature> {
   });
 
   textToCopy = () => {
-    if (this.args.copyText !== undefined) return this.args.copyText;
+    if (this.args.copyText !== undefined) {
+      return this.args.copyText;
+    }
     const target =
       this.args.targetElement ??
       (this.args.targetElementId

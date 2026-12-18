@@ -34,7 +34,9 @@ export default class FluidTimePickerSelect extends Component<FluidTimePickerSele
   constructor(owner: Owner, args: FluidTimePickerSelectSignature['Args']) {
     super(owner, args);
     const { picker } = args;
-    if (!picker) return;
+    if (!picker) {
+      return;
+    }
     // The picker sizes its selects by how many there are.
     afterRender(this, () => {
       picker.registerSelect();

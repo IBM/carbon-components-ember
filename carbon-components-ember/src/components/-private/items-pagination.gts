@@ -88,7 +88,9 @@ export default class ItemsPagination extends Component<ItemsPaginationSignature>
           return;
         }
         const pages = Math.max(Math.ceil(totalItems / slice.itemsPerPage), 1);
-        if (slice.page > pages) this.emit(pages, slice.itemsPerPage);
+        if (slice.page > pages) {
+          this.emit(pages, slice.itemsPerPage);
+        }
       });
     },
   );

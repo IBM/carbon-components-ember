@@ -48,7 +48,9 @@ export function observeResize(
   callback: ResizeCallback,
 ): () => void {
   observer ??= new ResizeObserver((entries) => {
-    for (const entry of entries) pending.set(entry.target, entry);
+    for (const entry of entries) {
+      pending.set(entry.target, entry);
+    }
     frame ||= requestAnimationFrame(deliver);
   });
   let elementRegistrations = registrations.get(element);

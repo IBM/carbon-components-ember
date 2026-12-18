@@ -37,7 +37,9 @@ export default modifier(
           typeof target === 'string' ? document.getElementById(target) : target;
         value = targetElement ? textOf(targetElement) : undefined;
       }
-      if (value === undefined) return;
+      if (value === undefined) {
+        return;
+      }
       try {
         await writeToClipboard(value, element);
       } catch (error) {
@@ -48,7 +50,9 @@ export default modifier(
     };
     // As in Carbon React, a click handler can cancel the copy.
     const handleClick = (event: Event) => {
-      if (!event.defaultPrevented) void copy();
+      if (!event.defaultPrevented) {
+        void copy();
+      }
     };
     element.addEventListener('click', handleClick);
     return () => element.removeEventListener('click', handleClick);

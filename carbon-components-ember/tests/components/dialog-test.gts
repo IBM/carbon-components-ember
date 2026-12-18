@@ -481,7 +481,9 @@ module('Integration | Component | Dialog', function (hooks) {
     test('an Escape a component in it used leaves it open', async function (assert) {
       const onCancel = spy();
       const stopEscape = (event: KeyboardEvent) => {
-        if (event.key === 'Escape') event.stopPropagation();
+        if (event.key === 'Escape') {
+          event.stopPropagation();
+        }
       };
       await render(
         <template>
@@ -513,7 +515,9 @@ module('Integration | Component | Dialog', function (hooks) {
       const onCancel = spy();
       // As a Menu does, which keeps the browser from asking to close.
       const useEscape = (event: KeyboardEvent) => {
-        if (event.key !== 'Escape') return;
+        if (event.key !== 'Escape') {
+          return;
+        }
         event.stopPropagation();
         event.preventDefault();
       };

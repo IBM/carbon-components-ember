@@ -94,7 +94,9 @@ export default class TimePickerSelect extends Component<TimePickerSelectSignatur
   // attribute would select nothing. Select it once they're in.
   syncValue = modifier(
     (select: HTMLSelectElement, [value]: [value: string | undefined]) => {
-      if (value !== undefined) select.value = value;
+      if (value !== undefined) {
+        select.value = value;
+      }
     },
   );
 
@@ -102,7 +104,9 @@ export default class TimePickerSelect extends Component<TimePickerSelectSignatur
     const select = event.currentTarget as HTMLSelectElement;
     this.internalValue = select.value;
     // A controlled select goes back to `@value` if the change didn't update it.
-    if (this.args.value !== undefined) select.value = this.args.value;
+    if (this.args.value !== undefined) {
+      select.value = this.args.value;
+    }
   };
 
   <template>

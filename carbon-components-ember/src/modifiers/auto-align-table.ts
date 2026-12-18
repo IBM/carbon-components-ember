@@ -19,23 +19,33 @@ export interface TableAlignment {
 // As Carbon React's check: whether the text, measured on one line, is wider
 // than the element.
 function isWrapping(element: Element, context: CanvasRenderingContext2D) {
-  if (element.children.length > 0) return false;
+  if (element.children.length > 0) {
+    return false;
+  }
   const styles = window.getComputedStyle(element);
   context.font = styles.font || `${styles.fontSize} ${styles.fontFamily}`;
   const text = element.textContent ?? '';
   let width = context.measureText(text).width;
   const spacing = parseFloat(styles.letterSpacing);
-  if (!isNaN(spacing)) width += spacing * text.length;
+  if (!isNaN(spacing)) {
+    width += spacing * text.length;
+  }
   const left = parseFloat(styles.paddingLeft);
-  if (!isNaN(left)) width += left;
+  if (!isNaN(left)) {
+    width += left;
+  }
   const right = parseFloat(styles.paddingRight);
-  if (!isNaN(right)) width += right;
+  if (!isNaN(right)) {
+    width += right;
+  }
   return width > element.getBoundingClientRect().width;
 }
 
 function measure(table: HTMLElement): TableAlignment | undefined {
   const context = document.createElement('canvas').getContext('2d');
-  if (!context) return undefined;
+  if (!context) {
+    return undefined;
+  }
   return {
     body: Array.from(table.querySelectorAll('td')).some((cell) =>
       isWrapping(cell, context),
@@ -71,7 +81,9 @@ export default modifier(
     let active = true;
     const update = () => {
       const alignment = active && measure(table);
-      if (alignment) onChange(alignment);
+      if (alignment) {
+        onChange(alignment);
+      }
     };
 
     update();

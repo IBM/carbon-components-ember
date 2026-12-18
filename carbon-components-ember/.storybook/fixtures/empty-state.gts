@@ -48,7 +48,9 @@ export const actionFor = (
   kind: EmptyStateStoryArgs['action'],
   onClick: EmptyStateStoryArgs['onClick'],
 ): EmptyStateAction | undefined => {
-  if (kind === 'text') return { text: 'Create new', onClick };
+  if (kind === 'text') {
+    return { text: 'Create new', onClick };
+  }
   if (kind === 'icon') {
     return {
       text: 'Create new',

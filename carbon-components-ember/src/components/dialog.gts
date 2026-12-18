@@ -109,7 +109,9 @@ export default class Dialog extends Component<DialogSignature> {
     return () => {
       cancel();
       afterRender(this, () => {
-        if (this[field] === id) this[field] = undefined;
+        if (this[field] === id) {
+          this[field] = undefined;
+        }
       });
     };
   }
@@ -125,8 +127,11 @@ export default class Dialog extends Component<DialogSignature> {
         // Showing one that's already open throws, as it is once Escape closes
         // it and `@open` stays true.
         if (!dialog.open) {
-          if (modal) dialog.showModal();
-          else dialog.show();
+          if (modal) {
+            dialog.showModal();
+          } else {
+            dialog.show();
+          }
         }
       } else if (dialog.open) {
         const token = waiter.beginAsync();
@@ -135,7 +140,9 @@ export default class Dialog extends Component<DialogSignature> {
         });
         dialog.close();
       }
-      if (!open || !dialog.matches(':modal')) return;
+      if (!open || !dialog.matches(':modal')) {
+        return;
+      }
       // Until it closes, by `@open` or by the browser.
       let removeLayer: (() => void) | undefined = this.layers.addModal(dialog);
       const release = () => {
@@ -144,7 +151,9 @@ export default class Dialog extends Component<DialogSignature> {
       };
       // A close queued before it opened again comes late.
       const handleClose = () => {
-        if (!dialog.open) release();
+        if (!dialog.open) {
+          release();
+        }
       };
       dialog.addEventListener('close', handleClose);
       return () => {
@@ -159,8 +168,9 @@ export default class Dialog extends Component<DialogSignature> {
     (_dialog: HTMLDialogElement, [open]: [open: boolean | undefined]) => {
       const closed = this.#wasOpen && !open;
       this.#wasOpen = !!open;
-      if (closed)
+      if (closed) {
         afterRender(this, () => this.args.focusAfterCloseRef?.focus());
+      }
     },
   );
 
@@ -176,7 +186,9 @@ export default class Dialog extends Component<DialogSignature> {
         const named =
           !!dialog.getAttribute('aria-label') || (!!current && !own);
         if (titleId && !named) {
-          if (!own) dialog.setAttribute('aria-labelledby', titleId);
+          if (!own) {
+            dialog.setAttribute('aria-labelledby', titleId);
+          }
           set = titleId;
         } else if (own) {
           dialog.removeAttribute('aria-labelledby');
@@ -191,8 +203,12 @@ export default class Dialog extends Component<DialogSignature> {
       return () => {
         observer.disconnect();
         // Only its own: the caller may have named the dialog since.
-        if (set !== undefined && dialog.getAttribute('aria-labelledby') === set)
+        if (
+          set !== undefined &&
+          dialog.getAttribute('aria-labelledby') === set
+        ) {
           dialog.removeAttribute('aria-labelledby');
+        }
       };
     },
   );

@@ -122,14 +122,18 @@ export default class Tab extends Component<TabSignature> {
   });
 
   select = () => {
-    if (this.args.disabled || this.index < 0) return;
+    if (this.args.disabled || this.index < 0) {
+      return;
+    }
     this.args.tabs.setSelectedIndex(this.index);
   };
 
   close = (event: Event) => {
     event.stopPropagation();
     const { tabs, disabled } = this.args;
-    if (!tabs.args.dismissable || disabled) return;
+    if (!tabs.args.dismissable || disabled) {
+      return;
+    }
     this.closing = true;
     tabs.args.onTabCloseRequest?.(this.index);
   };
@@ -146,13 +150,17 @@ export default class Tab extends Component<TabSignature> {
 
   // A dismissable contained tab doesn't highlight while its close button is hovered.
   hoverCloseButton = (event: Event) => {
-    if (!this.args.list.args.contained) return;
+    if (!this.args.list.args.contained) {
+      return;
+    }
     event.stopPropagation();
     this.ignoreHover = true;
   };
 
   leaveCloseButton = () => {
-    if (this.args.list.args.contained) this.ignoreHover = false;
+    if (this.args.list.args.contained) {
+      this.ignoreHover = false;
+    }
   };
 
   <template>

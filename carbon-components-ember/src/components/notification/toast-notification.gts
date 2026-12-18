@@ -63,7 +63,9 @@ export default class ToastNotification extends Component<ToastNotificationSignat
 
   onCloseButtonClick = (event: MouseEvent) => {
     this.args.onCloseButtonClick?.(event);
-    if (this.args.onClose?.(event) !== false) this.isOpen = false;
+    if (this.args.onClose?.(event) !== false) {
+      this.isOpen = false;
+    }
   };
 
   // rawTimeout, not timeout: settled() mustn't wait for a toast to close, or
@@ -77,7 +79,9 @@ export default class ToastNotification extends Component<ToastNotificationSignat
 
   // Counts `timeout` down while neither the pointer nor focus is on the toast.
   countdown = modifier((element: HTMLDivElement, [timeout]: [number?]) => {
-    if (!timeout) return;
+    if (!timeout) {
+      return;
+    }
     let remaining = timeout;
     let startedAt = 0;
     let timer: TaskInstance<void> | undefined;

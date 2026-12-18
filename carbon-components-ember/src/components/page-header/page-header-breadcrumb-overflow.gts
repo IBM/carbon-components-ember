@@ -66,12 +66,16 @@ export default class PageHeaderBreadcrumbOverflow extends Component<PageHeaderBr
 
   // The breadcrumbs register with the trail, which then knows which is last.
   register(part: OverflowBreadcrumbPart) {
-    if (this.isDestroying || this.isDestroyed) return;
+    if (this.isDestroying || this.isDestroyed) {
+      return;
+    }
     this.parts = [...this.parts, part];
   }
 
   unregister(part: OverflowBreadcrumbPart) {
-    if (this.isDestroying || this.isDestroyed) return;
+    if (this.isDestroying || this.isDestroyed) {
+      return;
+    }
     this.parts = this.parts.filter((registered) => registered !== part);
   }
 
@@ -100,7 +104,9 @@ export default class PageHeaderBreadcrumbOverflow extends Component<PageHeaderBr
     (element: HTMLElement, [last]: [OverflowBreadcrumbPart | undefined]) => {
       void last;
       const list = element.querySelector<HTMLElement>('.cds--breadcrumb');
-      if (!list) return;
+      if (!list) {
+        return;
+      }
       return createOverflowHandler({
         container: list,
         onChange: (_visible, hidden) => {

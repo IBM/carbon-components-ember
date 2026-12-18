@@ -16,8 +16,12 @@ export interface LoadingSignature {
 }
 
 const isModalDialog = (element: Element) => {
-  if (element.matches('[aria-modal="true"]')) return true;
-  if (!(element instanceof HTMLDialogElement) || !element.open) return false;
+  if (element.matches('[aria-modal="true"]')) {
+    return true;
+  }
+  if (!(element instanceof HTMLDialogElement) || !element.open) {
+    return false;
+  }
   try {
     return element.matches(':modal');
   } catch {
@@ -27,9 +31,13 @@ const isModalDialog = (element: Element) => {
 
 // Whether the target sits in a modal opened over the overlay.
 const isLayeredOnTop = (target: EventTarget | null, overlay: HTMLElement) => {
-  if (!(target instanceof Element)) return false;
+  if (!(target instanceof Element)) {
+    return false;
+  }
   for (let el: Element | null = target; el; el = el.parentElement) {
-    if (isModalDialog(el)) return !el.contains(overlay);
+    if (isModalDialog(el)) {
+      return !el.contains(overlay);
+    }
   }
   return false;
 };
@@ -61,9 +69,13 @@ const restoreFocus = (
     !activeElement ||
     activeElement === document.body ||
     overlay.contains(activeElement);
-  if (!focusLeft || !previouslyFocused?.isConnected) return;
+  if (!focusLeft || !previouslyFocused?.isConnected) {
+    return;
+  }
   previouslyFocused.focus();
-  if (document.activeElement === previouslyFocused) return;
+  if (document.activeElement === previouslyFocused) {
+    return;
+  }
   const fallback = previouslyFocused.parentElement;
   if (
     !fallback ||
@@ -78,7 +90,9 @@ const restoreFocus = (
 // Carbon React's useFocusTrap: keeps focus on the active overlay, unless a
 // modal opens over it, and gives it back when the overlay goes.
 const trapFocus = modifier((overlay: HTMLElement, [active]: [boolean]) => {
-  if (!active) return;
+  if (!active) {
+    return;
+  }
   const previouslyFocused =
     document.activeElement instanceof HTMLElement
       ? document.activeElement
@@ -91,7 +105,9 @@ const trapFocus = modifier((overlay: HTMLElement, [active]: [boolean]) => {
   }
   let reclaiming = false;
   const reclaimFocus = () => {
-    if (reclaiming) return;
+    if (reclaiming) {
+      return;
+    }
     reclaiming = true;
     try {
       overlay.focus();
@@ -101,13 +117,21 @@ const trapFocus = modifier((overlay: HTMLElement, [active]: [boolean]) => {
   };
   const handleFocusIn = (event: FocusEvent) => {
     const { target } = event;
-    if (!(target instanceof Node) || overlay.contains(target)) return;
-    if (isLayeredOnTop(target, overlay)) return;
+    if (!(target instanceof Node) || overlay.contains(target)) {
+      return;
+    }
+    if (isLayeredOnTop(target, overlay)) {
+      return;
+    }
     reclaimFocus();
   };
   const handleKeyDown = (event: KeyboardEvent) => {
-    if (event.key !== 'Tab') return;
-    if (isLayeredOnTop(event.target, overlay)) return;
+    if (event.key !== 'Tab') {
+      return;
+    }
+    if (isLayeredOnTop(event.target, overlay)) {
+      return;
+    }
     event.preventDefault();
     reclaimFocus();
   };

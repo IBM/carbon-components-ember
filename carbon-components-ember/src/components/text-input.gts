@@ -121,8 +121,12 @@ export default class TextInput extends Component<TextInputSignature> {
   // The invalid or warning text, else the helper text. Carbon React only
   // makes the invalid text the error message, which nothing announces.
   get describedBy() {
-    if (this.isInvalid) return this.field.invalidId;
-    if (this.isWarn) return this.field.warnId;
+    if (this.isInvalid) {
+      return this.field.invalidId;
+    }
+    if (this.isWarn) {
+      return this.field.warnId;
+    }
     return this.args.helperText ? this.field.helperId : undefined;
   }
 

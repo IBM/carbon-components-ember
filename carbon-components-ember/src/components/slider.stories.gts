@@ -123,8 +123,12 @@ export const SliderWithHiddenInputs = meta.story({
 });
 
 const formatLabel = (value: number) => {
-  if (value < 25) return 'Low';
-  if (value > 75) return 'High';
+  if (value < 25) {
+    return 'Low';
+  }
+  if (value > 75) {
+    return 'High';
+  }
   return 'Medium';
 };
 

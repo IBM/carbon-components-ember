@@ -56,7 +56,9 @@ export default class HeaderPanel extends Component<HeaderPanelSignature> {
   };
 
   closeOnBlur = (event: FocusEvent) => {
-    if (this.args.addFocusListeners === false) return;
+    if (this.args.addFocusListeners === false) {
+      return;
+    }
     const panel = event.currentTarget as HTMLElement;
     if (
       panel.contains(event.relatedTarget as Node | null) ||
@@ -66,7 +68,9 @@ export default class HeaderPanel extends Component<HeaderPanelSignature> {
     }
     this.expandedState = false;
     this.#lastClicked = null;
-    if (this.args.expanded) this.args.onHeaderPanelFocus?.();
+    if (this.args.expanded) {
+      this.args.onHeaderPanelFocus?.();
+    }
   };
 
   closeOnEscape = (event: KeyboardEvent) => {
@@ -74,7 +78,9 @@ export default class HeaderPanel extends Component<HeaderPanelSignature> {
       return;
     }
     this.close();
-    if (this.args.href) window.location.href = this.args.href;
+    if (this.args.href) {
+      window.location.href = this.args.href;
+    }
   };
 
   // A panel holding a Switcher closes on a click outside it and the header's
@@ -82,7 +88,9 @@ export default class HeaderPanel extends Component<HeaderPanelSignature> {
   closeOnOutsideClick = modifier((panel: HTMLElement) => {
     const listener = (event: MouseEvent) => {
       const { target } = event;
-      if (!(target instanceof Element)) return;
+      if (!(target instanceof Element)) {
+        return;
+      }
       this.#lastClicked = target;
       if (
         this.hasSwitcher &&

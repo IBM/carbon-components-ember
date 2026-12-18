@@ -49,24 +49,42 @@ export function nextIndex(
     rtl?: boolean;
   } = {},
 ): number | undefined {
-  if (count === 0) return undefined;
-  if (key === 'Home') return 0;
-  if (key === 'End') return count - 1;
+  if (count === 0) {
+    return undefined;
+  }
+  if (key === 'Home') {
+    return 0;
+  }
+  if (key === 'End') {
+    return count - 1;
+  }
 
   let step: number;
   if (orientation === 'vertical') {
-    if (key === 'ArrowDown') step = 1;
-    else if (key === 'ArrowUp') step = -1;
-    else return undefined;
+    if (key === 'ArrowDown') {
+      step = 1;
+    } else if (key === 'ArrowUp') {
+      step = -1;
+    } else {
+      return undefined;
+    }
   } else {
-    if (key === 'ArrowRight') step = rtl ? -1 : 1;
-    else if (key === 'ArrowLeft') step = rtl ? 1 : -1;
-    else return undefined;
+    if (key === 'ArrowRight') {
+      step = rtl ? -1 : 1;
+    } else if (key === 'ArrowLeft') {
+      step = rtl ? 1 : -1;
+    } else {
+      return undefined;
+    }
   }
 
-  if (current < 0) return step > 0 ? 0 : count - 1;
+  if (current < 0) {
+    return step > 0 ? 0 : count - 1;
+  }
   const next = current + step;
-  if (loop) return (next + count) % count;
+  if (loop) {
+    return (next + count) % count;
+  }
   return Math.min(Math.max(next, 0), count - 1);
 }
 
@@ -89,7 +107,9 @@ export function typeaheadIndex(
   const startAfter = repeated ? current : anchor;
   for (let offset = 1; offset <= texts.length; offset++) {
     const index = (startAfter + offset + texts.length) % texts.length;
-    if (texts[index]?.toLowerCase().startsWith(search)) return index;
+    if (texts[index]?.toLowerCase().startsWith(search)) {
+      return index;
+    }
   }
   return -1;
 }
@@ -147,35 +167,47 @@ export class RovingFocus {
    * element.
    */
   focus(element: HTMLElement) {
-    if (!this.items.includes(element)) return;
+    if (!this.items.includes(element)) {
+      return;
+    }
     this.#setTabStop(element);
     element.focus({ preventScroll: this.#options.scrollIntoView });
   }
 
   container = modifier((element: HTMLElement) => {
     const handleKeydown = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.altKey || event.metaKey) return;
+      if (event.defaultPrevented || event.altKey || event.metaKey) {
+        return;
+      }
       const items = this.items;
       const target = event.target as HTMLElement;
       const current = items.indexOf(target);
       // From the container itself (a menu with tabindex="-1"), the first
       // arrow press goes to the first or last item.
-      if (current < 0 && target !== element) return;
+      if (current < 0 && target !== element) {
+        return;
+      }
       const index = nextIndex(event.key, current, items.length, {
         orientation: this.#options.orientation,
         loop: this.#options.loop,
         rtl: getComputedStyle(element).direction === 'rtl',
       });
       const next = index === undefined ? undefined : items[index];
-      if (!next) return;
+      if (!next) {
+        return;
+      }
       event.preventDefault();
       this.focus(next);
       this.#options.onNavigate?.(next);
     };
     const handleFocusin = (event: FocusEvent) => {
       const target = event.target as HTMLElement;
-      if (!this.items.includes(target)) return;
-      if (this.#followsFocus) this.#setTabStop(target);
+      if (!this.items.includes(target)) {
+        return;
+      }
+      if (this.#followsFocus) {
+        this.#setTabStop(target);
+      }
       if (this.#options.scrollIntoView && target.matches(':focus-visible')) {
         target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
       }
@@ -212,7 +244,9 @@ export class RovingFocus {
   );
 
   #setTabStop(element: HTMLElement) {
-    if (!this.#followsFocus || this.#tabStop === element) return;
+    if (!this.#followsFocus || this.#tabStop === element) {
+      return;
+    }
     this.#demote(this.#tabStop);
     this.#tabStop = element;
     element.tabIndex = 0;
@@ -221,12 +255,16 @@ export class RovingFocus {
   // A disabled item has no tabindex at all.
   #demote(element: HTMLElement | undefined) {
     const state = element && this.#items.get(element);
-    if (element && state && !state.disabled) element.tabIndex = -1;
+    if (element && state && !state.disabled) {
+      element.tabIndex = -1;
+    }
   }
 
   // Once per render: registering many items shouldn't sort them each time.
   #scheduleSync() {
-    if (this.#syncScheduled) return;
+    if (this.#syncScheduled) {
+      return;
+    }
     this.#syncScheduled = true;
     queueMicrotask(() => {
       this.#syncScheduled = false;

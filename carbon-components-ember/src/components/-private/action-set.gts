@@ -86,7 +86,9 @@ export default class ActionSet extends Component<ActionSetSignature> {
   }
 
   get stacking() {
-    if (this.args.disableStacking) return false;
+    if (this.args.disableStacking) {
+      return false;
+    }
     return (
       this.size === 'sm' || (this.size === 'md' && this.args.actions.length > 2)
     );
