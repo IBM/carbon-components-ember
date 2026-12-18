@@ -19,6 +19,13 @@ root are differences: JSX trims them, and templates keep them unless they use
 `~` (see AGENTS.md). Whitespace between two elements isn't compared. A
 no-break space is text, not whitespace.
 
+The Ember side, `dom-parity-test.gts`, compiles with JSX's whitespace rule
+(`lib/jsx-whitespace.mjs`, applied in the addon's `babel.config.cjs`), so its
+templates render the text the JSX fixtures render: whitespace with a line break
+in it goes, and a line break between words is a space. Prettier formats them
+one tag per line. Write `{{" "}}` where JSX would need `{" "}`, as for a space
+between a word and a tag that Prettier puts on the next line.
+
 Each component is covered by multiple **variants** - one per distinct value
 of each arg it takes (and a handful of realistic combinations), not just a
 single default render - so a regression in a specific `size`/`kind`/`type`

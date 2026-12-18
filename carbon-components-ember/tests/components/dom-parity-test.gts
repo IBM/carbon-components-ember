@@ -630,10 +630,9 @@ module('DOM parity | Carbon React', function (hooks) {
     test('danger-description', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
-          <Button
-            @kind="danger"
-            @dangerDescription="Deletes the project"
-          >Button</Button>
+          <Button @kind="danger" @dangerDescription="Deletes the project">
+            Button
+          </Button>
         </template>,
       );
       assertDomParity(
@@ -650,7 +649,9 @@ module('DOM parity | Carbon React', function (hooks) {
           <Button
             @kind="danger--primary"
             @dangerDescription="Deletes the project"
-          >Button</Button>
+          >
+            Button
+          </Button>
         </template>,
       );
       assertDomParity(
@@ -710,7 +711,9 @@ module('DOM parity | Carbon React', function (hooks) {
             @href="#docs"
             @kind="danger"
             @dangerDescription="Deletes the project"
-          >Button</Button>
+          >
+            Button
+          </Button>
         </template>,
       );
       assertDomParity(
@@ -743,7 +746,9 @@ module('DOM parity | Carbon React', function (hooks) {
             @renderIcon={{Add}}
             @iconDescription="Add"
             @kind="ghost"
-          >Button</Button>
+          >
+            Button
+          </Button>
         </template>,
       );
       assertDomParity(
@@ -765,7 +770,9 @@ module('DOM parity | Carbon React', function (hooks) {
             @renderIcon={{Add}}
             @iconDescription="Add"
             @kind="ghost"
-          >Button</Button>
+          >
+            Button
+          </Button>
         </template>,
       );
       assertDomParity(
@@ -787,7 +794,9 @@ module('DOM parity | Carbon React', function (hooks) {
             @renderIcon={{Add}}
             @iconDescription="Add"
             @kind="ghost"
-          >Button</Button>
+          >
+            Button
+          </Button>
         </template>,
       );
       assertDomParity(
@@ -807,7 +816,9 @@ module('DOM parity | Carbon React', function (hooks) {
             @iconDescription="Add"
             @kind="ghost"
             @isSelected={{true}}
-          >Button</Button>
+          >
+            Button
+          </Button>
         </template>,
       );
       assertDomParity(
@@ -828,7 +839,9 @@ module('DOM parity | Carbon React', function (hooks) {
             @kind="ghost"
             @size="lg"
             @badgeCount={{4}}
-          >Button</Button>
+          >
+            Button
+          </Button>
         </template>,
       );
       assertDomParity(
@@ -1041,8 +1054,9 @@ module('DOM parity | Carbon React', function (hooks) {
     test('ghost-selected', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
-          <IconButton @label="Add" @kind="ghost" @isSelected={{true}}><Add
-            /></IconButton>
+          <IconButton @label="Add" @kind="ghost" @isSelected={{true}}>
+            <Add />
+          </IconButton>
         </template>,
       );
       assertDomParity(
@@ -1098,8 +1112,9 @@ module('DOM parity | Carbon React', function (hooks) {
     test('wrapper-classes', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
-          <IconButton @label="Add" @wrapperClasses="custom-wrapper"><Add
-            /></IconButton>
+          <IconButton @label="Add" @wrapperClasses="custom-wrapper">
+            <Add />
+          </IconButton>
         </template>,
       );
       assertDomParity(
@@ -1131,7 +1146,9 @@ module('DOM parity | Carbon React', function (hooks) {
             @label="Add"
             @kind="danger--primary"
             @dangerDescription="Deletes the item"
-          ><Add /></IconButton>
+          >
+            <Add />
+          </IconButton>
         </template>,
       );
       assertDomParity(
@@ -1159,12 +1176,9 @@ module('DOM parity | Carbon React', function (hooks) {
     test('badge', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
-          <IconButton
-            @label="Add"
-            @kind="ghost"
-            @size="lg"
-            @badgeCount={{4}}
-          ><Add /></IconButton>
+          <IconButton @label="Add" @kind="ghost" @size="lg" @badgeCount={{4}}>
+            <Add />
+          </IconButton>
         </template>,
       );
       assertDomParity(
@@ -1183,7 +1197,9 @@ module('DOM parity | Carbon React', function (hooks) {
             @kind="ghost"
             @size="lg"
             @badgeCount={{1000}}
-          ><Add /></IconButton>
+          >
+            <Add />
+          </IconButton>
         </template>,
       );
       assertDomParity(
@@ -1197,12 +1213,9 @@ module('DOM parity | Carbon React', function (hooks) {
     test('badge-dot', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
-          <IconButton
-            @label="Add"
-            @kind="ghost"
-            @size="lg"
-            @badgeCount={{0}}
-          ><Add /></IconButton>
+          <IconButton @label="Add" @kind="ghost" @size="lg" @badgeCount={{0}}>
+            <Add />
+          </IconButton>
         </template>,
       );
       assertDomParity(
@@ -1222,7 +1235,9 @@ module('DOM parity | Carbon React', function (hooks) {
             @kind="ghost"
             @size="lg"
             @badgeCount={{4}}
-          ><Add /></IconButton>
+          >
+            <Add />
+          </IconButton>
         </template>,
       );
       assertDomParity(
@@ -1579,9 +1594,9 @@ module('DOM parity | Carbon React', function (hooks) {
     test('default', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
-          <DefinitionTooltip
-            @definition="Uniform Resource Locator"
-          >URL</DefinitionTooltip>
+          <DefinitionTooltip @definition="Uniform Resource Locator">
+            URL
+          </DefinitionTooltip>
         </template>,
       );
       assertDomParity(
@@ -1598,7 +1613,9 @@ module('DOM parity | Carbon React', function (hooks) {
           <DefinitionTooltip
             @defaultOpen={{true}}
             @definition="Uniform Resource Locator"
-          >URL</DefinitionTooltip>
+          >
+            URL
+          </DefinitionTooltip>
         </template>,
       );
       assertDomParity(
@@ -1615,7 +1632,9 @@ module('DOM parity | Carbon React', function (hooks) {
           <DefinitionTooltip
             @align="top"
             @definition="Uniform Resource Locator"
-          >URL</DefinitionTooltip>
+          >
+            URL
+          </DefinitionTooltip>
         </template>,
       );
       assertDomParity(
@@ -1632,7 +1651,9 @@ module('DOM parity | Carbon React', function (hooks) {
           <DefinitionTooltip
             @autoAlign={{true}}
             @definition="Uniform Resource Locator"
-          >URL</DefinitionTooltip>
+          >
+            URL
+          </DefinitionTooltip>
         </template>,
       );
       assertDomParity(
@@ -1649,9 +1670,9 @@ module('DOM parity | Carbon React', function (hooks) {
         .enable('enable-v12-autoalign');
       await render(
         <template>
-          <DefinitionTooltip
-            @definition="Uniform Resource Locator"
-          >URL</DefinitionTooltip>
+          <DefinitionTooltip @definition="Uniform Resource Locator">
+            URL
+          </DefinitionTooltip>
         </template>,
       );
       assertDomParity(
@@ -1668,9 +1689,9 @@ module('DOM parity | Carbon React', function (hooks) {
         .enable('enable-v12-release');
       await render(
         <template>
-          <DefinitionTooltip
-            @definition="Uniform Resource Locator"
-          >URL</DefinitionTooltip>
+          <DefinitionTooltip @definition="Uniform Resource Locator">
+            URL
+          </DefinitionTooltip>
         </template>,
       );
       assertDomParity(
@@ -1687,9 +1708,9 @@ module('DOM parity | Carbon React', function (hooks) {
         .enable('enable-v12-dynamic-floating-styles');
       await render(
         <template>
-          <DefinitionTooltip
-            @definition="Uniform Resource Locator"
-          >URL</DefinitionTooltip>
+          <DefinitionTooltip @definition="Uniform Resource Locator">
+            URL
+          </DefinitionTooltip>
         </template>,
       );
       assertDomParity(
@@ -1707,7 +1728,9 @@ module('DOM parity | Carbon React', function (hooks) {
             @className="custom-popover"
             @definition="Uniform Resource Locator"
             @triggerClassName="custom-trigger"
-          >URL</DefinitionTooltip>
+          >
+            URL
+          </DefinitionTooltip>
         </template>,
       );
       assertDomParity(
@@ -1724,7 +1747,9 @@ module('DOM parity | Carbon React', function (hooks) {
           <DefinitionTooltip
             @definition="Uniform Resource Locator"
             @id="url-definition"
-          >URL</DefinitionTooltip>
+          >
+            URL
+          </DefinitionTooltip>
         </template>,
       );
       assertDomParity(
@@ -2114,7 +2139,9 @@ module('DOM parity | Carbon React', function (hooks) {
     test('multi-disabled', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
-          <CodeSnippet @type="multi" @disabled={{true}}>npm install</CodeSnippet>
+          <CodeSnippet @type="multi" @disabled={{true}}>
+            npm install
+          </CodeSnippet>
         </template>,
       );
       assertDomParity(
@@ -2128,7 +2155,9 @@ module('DOM parity | Carbon React', function (hooks) {
     test('inline-disabled', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
-          <CodeSnippet @type="inline" @disabled={{true}}>npm install</CodeSnippet>
+          <CodeSnippet @type="inline" @disabled={{true}}>
+            npm install
+          </CodeSnippet>
         </template>,
       );
       assertDomParity(
@@ -2156,7 +2185,9 @@ module('DOM parity | Carbon React', function (hooks) {
     test('inline-hide-copy-button', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
-          <CodeSnippet @type="inline" @hideCopyButton={{true}}>npm install</CodeSnippet>
+          <CodeSnippet @type="inline" @hideCopyButton={{true}}>
+            npm install
+          </CodeSnippet>
         </template>,
       );
       assertDomParity(
@@ -2170,7 +2201,9 @@ module('DOM parity | Carbon React', function (hooks) {
     test('wrap-text', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
-          <CodeSnippet @type="multi" @wrapText={{true}}>npm install</CodeSnippet>
+          <CodeSnippet @type="multi" @wrapText={{true}}>
+            npm install
+          </CodeSnippet>
         </template>,
       );
       assertDomParity(
@@ -2198,7 +2231,9 @@ module('DOM parity | Carbon React', function (hooks) {
     test('copy-button-description', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
-          <CodeSnippet @copyButtonDescription="Copy the command">npm install</CodeSnippet>
+          <CodeSnippet @copyButtonDescription="Copy the command">
+            npm install
+          </CodeSnippet>
         </template>,
       );
       assertDomParity(
@@ -2388,8 +2423,12 @@ module('DOM parity | Carbon React', function (hooks) {
       await render(
         <template>
           <UnorderedList>
-            <ListItem>Item 1</ListItem>
-            <ListItem>Item 2</ListItem>
+            <ListItem>
+              Item 1
+            </ListItem>
+            <ListItem>
+              Item 2
+            </ListItem>
           </UnorderedList>
         </template>,
       );
@@ -2405,8 +2444,12 @@ module('DOM parity | Carbon React', function (hooks) {
       await render(
         <template>
           <UnorderedList @nested={{true}}>
-            <ListItem>Item 1</ListItem>
-            <ListItem>Item 2</ListItem>
+            <ListItem>
+              Item 1
+            </ListItem>
+            <ListItem>
+              Item 2
+            </ListItem>
           </UnorderedList>
         </template>,
       );
@@ -2422,8 +2465,12 @@ module('DOM parity | Carbon React', function (hooks) {
       await render(
         <template>
           <UnorderedList @isExpressive={{true}}>
-            <ListItem>Item 1</ListItem>
-            <ListItem>Item 2</ListItem>
+            <ListItem>
+              Item 1
+            </ListItem>
+            <ListItem>
+              Item 2
+            </ListItem>
           </UnorderedList>
         </template>,
       );
@@ -2449,8 +2496,12 @@ module('DOM parity | Carbon React', function (hooks) {
       await render(
         <template>
           <OrderedList>
-            <ListItem>Item 1</ListItem>
-            <ListItem>Item 2</ListItem>
+            <ListItem>
+              Item 1
+            </ListItem>
+            <ListItem>
+              Item 2
+            </ListItem>
           </OrderedList>
         </template>,
       );
@@ -2466,8 +2517,12 @@ module('DOM parity | Carbon React', function (hooks) {
       await render(
         <template>
           <OrderedList @nested={{true}}>
-            <ListItem>Item 1</ListItem>
-            <ListItem>Item 2</ListItem>
+            <ListItem>
+              Item 1
+            </ListItem>
+            <ListItem>
+              Item 2
+            </ListItem>
           </OrderedList>
         </template>,
       );
@@ -2483,8 +2538,12 @@ module('DOM parity | Carbon React', function (hooks) {
       await render(
         <template>
           <OrderedList @isExpressive={{true}}>
-            <ListItem>Item 1</ListItem>
-            <ListItem>Item 2</ListItem>
+            <ListItem>
+              Item 1
+            </ListItem>
+            <ListItem>
+              Item 2
+            </ListItem>
           </OrderedList>
         </template>,
       );
@@ -2500,8 +2559,12 @@ module('DOM parity | Carbon React', function (hooks) {
       await render(
         <template>
           <OrderedList @native={{true}}>
-            <ListItem>Item 1</ListItem>
-            <ListItem>Item 2</ListItem>
+            <ListItem>
+              Item 1
+            </ListItem>
+            <ListItem>
+              Item 2
+            </ListItem>
           </OrderedList>
         </template>,
       );
@@ -3220,9 +3283,9 @@ module('DOM parity | Carbon React', function (hooks) {
     test('inline', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
-          <NotificationActionButton
-            @inline={{true}}
-          >Action</NotificationActionButton>
+          <NotificationActionButton @inline={{true}}>
+            Action
+          </NotificationActionButton>
         </template>,
       );
       assertDomParity(
@@ -3316,7 +3379,9 @@ module('DOM parity | Carbon React', function (hooks) {
     test('disabled', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
-          <RadioTile @value="a" @disabled={{true}}>Radio tile content</RadioTile>
+          <RadioTile @value="a" @disabled={{true}}>
+            Radio tile content
+          </RadioTile>
         </template>,
       );
       assertDomParity(
@@ -3346,8 +3411,12 @@ module('DOM parity | Carbon React', function (hooks) {
             @defaultSelected="a"
             as |RadioTileItem|
           >
-            <RadioTileItem @value="a">Option A</RadioTileItem>
-            <RadioTileItem @value="b">Option B</RadioTileItem>
+            <RadioTileItem @value="a">
+              Option A
+            </RadioTileItem>
+            <RadioTileItem @value="b">
+              Option B
+            </RadioTileItem>
           </TileGroup>
         </template>,
       );
@@ -3389,8 +3458,14 @@ module('DOM parity | Carbon React', function (hooks) {
       await render(
         <template>
           <Tile @expandable={{true}}>
-            <:above><button type="button">Above content</button></:above>
-            <:below>Below content</:below>
+            <:above>
+              <button type="button">
+                Above content
+              </button>
+            </:above>
+            <:below>
+              Below content
+            </:below>
           </Tile>
         </template>,
       );
@@ -3406,8 +3481,14 @@ module('DOM parity | Carbon React', function (hooks) {
       await render(
         <template>
           <Tile @expandable={{true}}>
-            <:above><button type="button">Above content</button></:above>
-            <:below>Below content</:below>
+            <:above>
+              <button type="button">
+                Above content
+              </button>
+            </:above>
+            <:below>
+              Below content
+            </:below>
           </Tile>
         </template>,
       );
@@ -3720,7 +3801,9 @@ module('DOM parity | Carbon React', function (hooks) {
       await render(
         <template>
           <CheckboxGroup @legendText="Group label">
-            <:decorator as |AILabel|><AILabel /></:decorator>
+            <:decorator as |AILabel|>
+              <AILabel />
+            </:decorator>
             <:default as |Checkbox|>
               <Checkbox @id="checkbox-1" @labelText="Checkbox label 1" />
               <Checkbox @id="checkbox-2" @labelText="Checkbox label 2" />
@@ -4333,9 +4416,15 @@ module('DOM parity | Carbon React', function (hooks) {
       await render(
         <template>
           <Breadcrumb as |BreadcrumbItem|>
-            <BreadcrumbItem @href="#a">Breadcrumb 1</BreadcrumbItem>
-            <BreadcrumbItem @href="#b">Breadcrumb 2</BreadcrumbItem>
-            <BreadcrumbItem @isCurrentPage={{true}}>Breadcrumb 3</BreadcrumbItem>
+            <BreadcrumbItem @href="#a">
+              Breadcrumb 1
+            </BreadcrumbItem>
+            <BreadcrumbItem @href="#b">
+              Breadcrumb 2
+            </BreadcrumbItem>
+            <BreadcrumbItem @isCurrentPage={{true}}>
+              Breadcrumb 3
+            </BreadcrumbItem>
           </Breadcrumb>
         </template>,
       );
@@ -4351,9 +4440,15 @@ module('DOM parity | Carbon React', function (hooks) {
       await render(
         <template>
           <Breadcrumb @noTrailingSlash={{true}} as |BreadcrumbItem|>
-            <BreadcrumbItem @href="#a">Breadcrumb 1</BreadcrumbItem>
-            <BreadcrumbItem @href="#b">Breadcrumb 2</BreadcrumbItem>
-            <BreadcrumbItem @isCurrentPage={{true}}>Breadcrumb 3</BreadcrumbItem>
+            <BreadcrumbItem @href="#a">
+              Breadcrumb 1
+            </BreadcrumbItem>
+            <BreadcrumbItem @href="#b">
+              Breadcrumb 2
+            </BreadcrumbItem>
+            <BreadcrumbItem @isCurrentPage={{true}}>
+              Breadcrumb 3
+            </BreadcrumbItem>
           </Breadcrumb>
         </template>,
       );
@@ -4369,9 +4464,15 @@ module('DOM parity | Carbon React', function (hooks) {
       await render(
         <template>
           <Breadcrumb @size="sm" as |BreadcrumbItem|>
-            <BreadcrumbItem @href="#a">Breadcrumb 1</BreadcrumbItem>
-            <BreadcrumbItem @href="#b">Breadcrumb 2</BreadcrumbItem>
-            <BreadcrumbItem @isCurrentPage={{true}}>Breadcrumb 3</BreadcrumbItem>
+            <BreadcrumbItem @href="#a">
+              Breadcrumb 1
+            </BreadcrumbItem>
+            <BreadcrumbItem @href="#b">
+              Breadcrumb 2
+            </BreadcrumbItem>
+            <BreadcrumbItem @isCurrentPage={{true}}>
+              Breadcrumb 3
+            </BreadcrumbItem>
           </Breadcrumb>
         </template>,
       );
@@ -4387,9 +4488,15 @@ module('DOM parity | Carbon React', function (hooks) {
       await render(
         <template>
           <Breadcrumb aria-label="Breadcrumb container" as |BreadcrumbItem|>
-            <BreadcrumbItem @href="#a">Breadcrumb 1</BreadcrumbItem>
-            <BreadcrumbItem @href="#b">Breadcrumb 2</BreadcrumbItem>
-            <BreadcrumbItem @isCurrentPage={{true}}>Breadcrumb 3</BreadcrumbItem>
+            <BreadcrumbItem @href="#a">
+              Breadcrumb 1
+            </BreadcrumbItem>
+            <BreadcrumbItem @href="#b">
+              Breadcrumb 2
+            </BreadcrumbItem>
+            <BreadcrumbItem @isCurrentPage={{true}}>
+              Breadcrumb 3
+            </BreadcrumbItem>
           </Breadcrumb>
         </template>,
       );
@@ -4405,9 +4512,15 @@ module('DOM parity | Carbon React', function (hooks) {
       await render(
         <template>
           <Breadcrumb as |BreadcrumbItem|>
-            <BreadcrumbItem @href="#a">Breadcrumb 1</BreadcrumbItem>
-            <BreadcrumbItem @href="#b" @ariaCurrent="page">Breadcrumb 2</BreadcrumbItem>
-            <BreadcrumbItem @isCurrentPage={{true}}>Breadcrumb 3</BreadcrumbItem>
+            <BreadcrumbItem @href="#a">
+              Breadcrumb 1
+            </BreadcrumbItem>
+            <BreadcrumbItem @href="#b" @ariaCurrent="page">
+              Breadcrumb 2
+            </BreadcrumbItem>
+            <BreadcrumbItem @isCurrentPage={{true}}>
+              Breadcrumb 3
+            </BreadcrumbItem>
           </Breadcrumb>
         </template>,
       );
@@ -4423,15 +4536,21 @@ module('DOM parity | Carbon React', function (hooks) {
       await render(
         <template>
           <Breadcrumb as |BreadcrumbItem|>
-            <BreadcrumbItem @href="#a">Breadcrumb 1</BreadcrumbItem>
+            <BreadcrumbItem @href="#a">
+              Breadcrumb 1
+            </BreadcrumbItem>
             <BreadcrumbItem as |item|>
               <a
                 href="#b"
                 class={{item.class}}
                 aria-current={{item.ariaCurrent}}
-              >Breadcrumb 2</a>
+              >
+                Breadcrumb 2
+              </a>
             </BreadcrumbItem>
-            <BreadcrumbItem @isCurrentPage={{true}}>Breadcrumb 3</BreadcrumbItem>
+            <BreadcrumbItem @isCurrentPage={{true}}>
+              Breadcrumb 3
+            </BreadcrumbItem>
           </Breadcrumb>
         </template>,
       );
@@ -4447,7 +4566,9 @@ module('DOM parity | Carbon React', function (hooks) {
       await render(
         <template>
           <Breadcrumb as |BreadcrumbItem|>
-            <BreadcrumbItem @href="#a">Breadcrumb 1</BreadcrumbItem>
+            <BreadcrumbItem @href="#a">
+              Breadcrumb 1
+            </BreadcrumbItem>
             <BreadcrumbItem as |item|>
               <item.OverflowMenu
                 @align="bottom"
@@ -4458,7 +4579,9 @@ module('DOM parity | Carbon React', function (hooks) {
                 <OverflowMenuItem @itemText="Breadcrumb 2b" />
               </item.OverflowMenu>
             </BreadcrumbItem>
-            <BreadcrumbItem @isCurrentPage={{true}}>Breadcrumb 3</BreadcrumbItem>
+            <BreadcrumbItem @isCurrentPage={{true}}>
+              Breadcrumb 3
+            </BreadcrumbItem>
           </Breadcrumb>
         </template>,
       );
@@ -4657,7 +4780,9 @@ module('DOM parity | Carbon React', function (hooks) {
               @isFullWidth={{props.isFullWidth}}
               @hasScrollingContent={{props.hasScrollingContent}}
             >
-              <p>Content</p>
+              <p>
+                Content
+              </p>
             </Modal>
           </template>,
         );
@@ -4719,15 +4844,17 @@ module('DOM parity | Carbon React', function (hooks) {
               @size={{props.size}}
               @isFullWidth={{props.isFullWidth}}
               as |ModalHeader ModalBody ModalFooter|
-            ><ModalHeader
-                @label={{label}}
-                @title="Add a custom domain"
-              /><ModalBody
+            >
+              <ModalHeader @label={{label}} @title="Add a custom domain" />
+              <ModalBody
                 @hasForm={{props.body.hasForm}}
                 @hasScrollingContent={{props.body.hasScrollingContent}}
-              ><p>Content</p></ModalBody>{{#unless
-                (eq props.footer null)
-              }}<ModalFooter
+              >
+                <p>
+                  Content
+                </p>
+              </ModalBody>{{#unless (eq props.footer null)}}
+                <ModalFooter
                   @primaryButtonText={{if
                     props.footer.primaryButtonText
                     props.footer.primaryButtonText
@@ -4735,7 +4862,9 @@ module('DOM parity | Carbon React', function (hooks) {
                   }}
                   @secondaryButtonText="Cancel"
                   @secondaryButtons={{props.footer.secondaryButtons}}
-                />{{/unless}}</ComposedModal>
+                />
+              {{/unless}}
+            </ComposedModal>
           </template>,
         );
         assertDomParity(
@@ -4859,20 +4988,33 @@ module('DOM parity | Carbon React', function (hooks) {
               {{#unless (eq props.header null)}}
                 <D.Header>
                   {{#unless (eq props.header.subtitle null)}}
-                    <D.Subtitle @id={{props.header.subtitleId}}>Configure dialog
-                      settings</D.Subtitle>
+                    <D.Subtitle @id={{props.header.subtitleId}}>
+                      Configure dialog settings
+                    </D.Subtitle>
                   {{/unless}}
-                  <D.Title @id={{props.header.titleId}}>Add a custom domain</D.Title>
-                  <D.Controls><D.CloseButton /></D.Controls>
+                  <D.Title @id={{props.header.titleId}}>
+                    Add a custom domain
+                  </D.Title>
+                  <D.Controls>
+                    <D.CloseButton />
+                  </D.Controls>
                 </D.Header>
               {{/unless}}
               <D.Body
                 @hasScrollingContent={{props.body.hasScrollingContent}}
                 class={{props.body.className}}
-              ><p>Content</p></D.Body>
+              >
+                <p>
+                  Content
+                </p>
+              </D.Body>
               {{#unless (eq props.footer null)}}
                 {{#if props.footer.custom}}
-                  <D.Footer><button type="button">Custom action</button></D.Footer>
+                  <D.Footer>
+                    <button type="button">
+                      Custom action
+                    </button>
+                  </D.Footer>
                 {{else}}
                   <D.Footer
                     @danger={{props.footer.danger}}
@@ -7183,8 +7325,9 @@ module('DOM parity | Carbon React', function (hooks) {
     test('disabled', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
-          <FormGroup @legendText="Group label" @disabled={{true}}>Form group
-            content</FormGroup>
+          <FormGroup @legendText="Group label" @disabled={{true}}>
+            Form group content
+          </FormGroup>
         </template>,
       );
       assertDomParity(
@@ -7198,8 +7341,9 @@ module('DOM parity | Carbon React', function (hooks) {
     test('invalid', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
-          <FormGroup @legendText="Group label" @invalid={{true}}>Form group
-            content</FormGroup>
+          <FormGroup @legendText="Group label" @invalid={{true}}>
+            Form group content
+          </FormGroup>
         </template>,
       );
       assertDomParity(
@@ -7217,7 +7361,9 @@ module('DOM parity | Carbon React', function (hooks) {
             @legendText="Group label"
             @message={{true}}
             @messageText="Helper message"
-          >Form group content</FormGroup>
+          >
+            Form group content
+          </FormGroup>
         </template>,
       );
       assertDomParity(
@@ -7231,10 +7377,9 @@ module('DOM parity | Carbon React', function (hooks) {
     test('legend-id', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
-          <FormGroup
-            @legendText="Group label"
-            @legendId="form-group-legend-1"
-          >Form group content</FormGroup>
+          <FormGroup @legendText="Group label" @legendId="form-group-legend-1">
+            Form group content
+          </FormGroup>
         </template>,
       );
       assertDomParity(
@@ -7595,8 +7740,12 @@ module('DOM parity | Carbon React', function (hooks) {
       await render(
         <template>
           <ButtonSet>
-            <Button @kind="secondary">Cancel</Button>
-            <Button>Save</Button>
+            <Button @kind="secondary">
+              Cancel
+            </Button>
+            <Button>
+              Save
+            </Button>
           </ButtonSet>
         </template>,
       );
@@ -7612,8 +7761,12 @@ module('DOM parity | Carbon React', function (hooks) {
       await render(
         <template>
           <ButtonSet @stacked={{true}}>
-            <Button @kind="secondary">Cancel</Button>
-            <Button>Save</Button>
+            <Button @kind="secondary">
+              Cancel
+            </Button>
+            <Button>
+              Save
+            </Button>
           </ButtonSet>
         </template>,
       );
@@ -7630,8 +7783,12 @@ module('DOM parity | Carbon React', function (hooks) {
         <template>
           {{! Written primary first: the set sorts it last, as React's does. }}
           <ButtonSet @fluid={{true}} as |SetButton|>
-            <SetButton>Save</SetButton>
-            <SetButton @kind="secondary">Cancel</SetButton>
+            <SetButton>
+              Save
+            </SetButton>
+            <SetButton @kind="secondary">
+              Cancel
+            </SetButton>
           </ButtonSet>
         </template>,
       );
@@ -8005,8 +8162,9 @@ module('DOM parity | Carbon React', function (hooks) {
     test('size-constraint', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
-          <LayoutConstraint @size={{hash default="md" min="sm" max="lg"}}>Layout
-            constraint content</LayoutConstraint>
+          <LayoutConstraint @size={{hash default="md" min="sm" max="lg"}}>
+            Layout constraint content
+          </LayoutConstraint>
         </template>,
       );
       assertDomParity(
@@ -8020,9 +8178,9 @@ module('DOM parity | Carbon React', function (hooks) {
     test('density-constraint', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
-          <LayoutConstraint
-            @density={{hash default="normal" min="condensed"}}
-          >Layout constraint content</LayoutConstraint>
+          <LayoutConstraint @density={{hash default="normal" min="condensed"}}>
+            Layout constraint content
+          </LayoutConstraint>
         </template>,
       );
       assertDomParity(
@@ -8939,9 +9097,15 @@ module('DOM parity | Carbon React', function (hooks) {
       await render(
         <template>
           <Accordion as |Item|>
-            <Item @title="First section">First section content</Item>
-            <Item @title="Second section">Second section content</Item>
-            <Item @title="Third section">Third section content</Item>
+            <Item @title="First section">
+              First section content
+            </Item>
+            <Item @title="Second section">
+              Second section content
+            </Item>
+            <Item @title="Third section">
+              Third section content
+            </Item>
           </Accordion>
         </template>,
       );
@@ -8957,9 +9121,15 @@ module('DOM parity | Carbon React', function (hooks) {
       await render(
         <template>
           <Accordion @align="start" as |Item|>
-            <Item @title="First section">First section content</Item>
-            <Item @title="Second section">Second section content</Item>
-            <Item @title="Third section">Third section content</Item>
+            <Item @title="First section">
+              First section content
+            </Item>
+            <Item @title="Second section">
+              Second section content
+            </Item>
+            <Item @title="Third section">
+              Third section content
+            </Item>
           </Accordion>
         </template>,
       );
@@ -8975,9 +9145,15 @@ module('DOM parity | Carbon React', function (hooks) {
       await render(
         <template>
           <Accordion @disabled={{true}} as |Item|>
-            <Item @title="First section">First section content</Item>
-            <Item @title="Second section">Second section content</Item>
-            <Item @title="Third section">Third section content</Item>
+            <Item @title="First section">
+              First section content
+            </Item>
+            <Item @title="Second section">
+              Second section content
+            </Item>
+            <Item @title="Third section">
+              Third section content
+            </Item>
           </Accordion>
         </template>,
       );
@@ -8993,9 +9169,15 @@ module('DOM parity | Carbon React', function (hooks) {
       await render(
         <template>
           <Accordion as |Item|>
-            <Item @title="First section" @isOpen={{true}}>First section content</Item>
-            <Item @title="Second section">Second section content</Item>
-            <Item @title="Third section">Third section content</Item>
+            <Item @title="First section" @isOpen={{true}}>
+              First section content
+            </Item>
+            <Item @title="Second section">
+              Second section content
+            </Item>
+            <Item @title="Third section">
+              Third section content
+            </Item>
           </Accordion>
         </template>,
       );
@@ -9011,10 +9193,15 @@ module('DOM parity | Carbon React', function (hooks) {
       await render(
         <template>
           <Accordion as |Item|>
-            <Item @title="First section">First section content</Item>
-            <Item @title="Second section" @isDisabled={{true}}>Second section
-              content</Item>
-            <Item @title="Third section">Third section content</Item>
+            <Item @title="First section">
+              First section content
+            </Item>
+            <Item @title="Second section" @isDisabled={{true}}>
+              Second section content
+            </Item>
+            <Item @title="Third section">
+              Third section content
+            </Item>
           </Accordion>
         </template>,
       );
@@ -9044,18 +9231,30 @@ module('DOM parity | Carbon React', function (hooks) {
           <StructuredListWrapper as |StructuredListRow|>
             <StructuredListHead>
               <StructuredListRow @head={{true}}>
-                <StructuredListCell @head={{true}}>Column A</StructuredListCell>
-                <StructuredListCell @head={{true}}>Column B</StructuredListCell>
+                <StructuredListCell @head={{true}}>
+                  Column A
+                </StructuredListCell>
+                <StructuredListCell @head={{true}}>
+                  Column B
+                </StructuredListCell>
               </StructuredListRow>
             </StructuredListHead>
             <StructuredListBody>
               <StructuredListRow @id="row-1">
-                <StructuredListCell @noWrap={{true}}>Row 1 A</StructuredListCell>
-                <StructuredListCell>Row 1 B</StructuredListCell>
+                <StructuredListCell @noWrap={{true}}>
+                  Row 1 A
+                </StructuredListCell>
+                <StructuredListCell>
+                  Row 1 B
+                </StructuredListCell>
               </StructuredListRow>
               <StructuredListRow @id="row-2">
-                <StructuredListCell>Row 2 A</StructuredListCell>
-                <StructuredListCell>Row 2 B</StructuredListCell>
+                <StructuredListCell>
+                  Row 2 A
+                </StructuredListCell>
+                <StructuredListCell>
+                  Row 2 B
+                </StructuredListCell>
               </StructuredListRow>
             </StructuredListBody>
           </StructuredListWrapper>
@@ -9075,18 +9274,30 @@ module('DOM parity | Carbon React', function (hooks) {
           <StructuredListWrapper @isCondensed={{true}} as |StructuredListRow|>
             <StructuredListHead>
               <StructuredListRow @head={{true}}>
-                <StructuredListCell @head={{true}}>Column A</StructuredListCell>
-                <StructuredListCell @head={{true}}>Column B</StructuredListCell>
+                <StructuredListCell @head={{true}}>
+                  Column A
+                </StructuredListCell>
+                <StructuredListCell @head={{true}}>
+                  Column B
+                </StructuredListCell>
               </StructuredListRow>
             </StructuredListHead>
             <StructuredListBody>
               <StructuredListRow @id="row-1">
-                <StructuredListCell @noWrap={{true}}>Row 1 A</StructuredListCell>
-                <StructuredListCell>Row 1 B</StructuredListCell>
+                <StructuredListCell @noWrap={{true}}>
+                  Row 1 A
+                </StructuredListCell>
+                <StructuredListCell>
+                  Row 1 B
+                </StructuredListCell>
               </StructuredListRow>
               <StructuredListRow @id="row-2">
-                <StructuredListCell>Row 2 A</StructuredListCell>
-                <StructuredListCell>Row 2 B</StructuredListCell>
+                <StructuredListCell>
+                  Row 2 A
+                </StructuredListCell>
+                <StructuredListCell>
+                  Row 2 B
+                </StructuredListCell>
               </StructuredListRow>
             </StructuredListBody>
           </StructuredListWrapper>
@@ -9106,18 +9317,30 @@ module('DOM parity | Carbon React', function (hooks) {
           <StructuredListWrapper @isFlush={{true}} as |StructuredListRow|>
             <StructuredListHead>
               <StructuredListRow @head={{true}}>
-                <StructuredListCell @head={{true}}>Column A</StructuredListCell>
-                <StructuredListCell @head={{true}}>Column B</StructuredListCell>
+                <StructuredListCell @head={{true}}>
+                  Column A
+                </StructuredListCell>
+                <StructuredListCell @head={{true}}>
+                  Column B
+                </StructuredListCell>
               </StructuredListRow>
             </StructuredListHead>
             <StructuredListBody>
               <StructuredListRow @id="row-1">
-                <StructuredListCell @noWrap={{true}}>Row 1 A</StructuredListCell>
-                <StructuredListCell>Row 1 B</StructuredListCell>
+                <StructuredListCell @noWrap={{true}}>
+                  Row 1 A
+                </StructuredListCell>
+                <StructuredListCell>
+                  Row 1 B
+                </StructuredListCell>
               </StructuredListRow>
               <StructuredListRow @id="row-2">
-                <StructuredListCell>Row 2 A</StructuredListCell>
-                <StructuredListCell>Row 2 B</StructuredListCell>
+                <StructuredListCell>
+                  Row 2 A
+                </StructuredListCell>
+                <StructuredListCell>
+                  Row 2 B
+                </StructuredListCell>
               </StructuredListRow>
             </StructuredListBody>
           </StructuredListWrapper>
@@ -9137,8 +9360,12 @@ module('DOM parity | Carbon React', function (hooks) {
           <StructuredListWrapper @selection={{true}} as |StructuredListRow|>
             <StructuredListHead>
               <StructuredListRow @head={{true}} @selection={{true}}>
-                <StructuredListCell @head={{true}}>Column A</StructuredListCell>
-                <StructuredListCell @head={{true}}>Column B</StructuredListCell>
+                <StructuredListCell @head={{true}}>
+                  Column A
+                </StructuredListCell>
+                <StructuredListCell @head={{true}}>
+                  Column B
+                </StructuredListCell>
               </StructuredListRow>
             </StructuredListHead>
             <StructuredListBody>
@@ -9152,8 +9379,12 @@ module('DOM parity | Carbon React', function (hooks) {
                   name="structured-list-input"
                   title="Row 1"
                 />
-                <StructuredListCell @noWrap={{true}}>Row 1 A</StructuredListCell>
-                <StructuredListCell>Row 1 B</StructuredListCell>
+                <StructuredListCell @noWrap={{true}}>
+                  Row 1 A
+                </StructuredListCell>
+                <StructuredListCell>
+                  Row 1 B
+                </StructuredListCell>
               </StructuredListRow>
               <StructuredListRow
                 @id="row-2"
@@ -9165,8 +9396,12 @@ module('DOM parity | Carbon React', function (hooks) {
                   name="structured-list-input"
                   title="Row 2"
                 />
-                <StructuredListCell>Row 2 A</StructuredListCell>
-                <StructuredListCell>Row 2 B</StructuredListCell>
+                <StructuredListCell>
+                  Row 2 A
+                </StructuredListCell>
+                <StructuredListCell>
+                  Row 2 B
+                </StructuredListCell>
               </StructuredListRow>
             </StructuredListBody>
           </StructuredListWrapper>
@@ -9190,8 +9425,12 @@ module('DOM parity | Carbon React', function (hooks) {
           >
             <StructuredListHead>
               <StructuredListRow @head={{true}} @selection={{true}}>
-                <StructuredListCell @head={{true}}>Column A</StructuredListCell>
-                <StructuredListCell @head={{true}}>Column B</StructuredListCell>
+                <StructuredListCell @head={{true}}>
+                  Column A
+                </StructuredListCell>
+                <StructuredListCell @head={{true}}>
+                  Column B
+                </StructuredListCell>
               </StructuredListRow>
             </StructuredListHead>
             <StructuredListBody>
@@ -9205,8 +9444,12 @@ module('DOM parity | Carbon React', function (hooks) {
                   name="structured-list-input"
                   title="Row 1"
                 />
-                <StructuredListCell @noWrap={{true}}>Row 1 A</StructuredListCell>
-                <StructuredListCell>Row 1 B</StructuredListCell>
+                <StructuredListCell @noWrap={{true}}>
+                  Row 1 A
+                </StructuredListCell>
+                <StructuredListCell>
+                  Row 1 B
+                </StructuredListCell>
               </StructuredListRow>
               <StructuredListRow
                 @id="row-2"
@@ -9218,8 +9461,12 @@ module('DOM parity | Carbon React', function (hooks) {
                   name="structured-list-input"
                   title="Row 2"
                 />
-                <StructuredListCell>Row 2 A</StructuredListCell>
-                <StructuredListCell>Row 2 B</StructuredListCell>
+                <StructuredListCell>
+                  Row 2 A
+                </StructuredListCell>
+                <StructuredListCell>
+                  Row 2 B
+                </StructuredListCell>
               </StructuredListRow>
             </StructuredListBody>
           </StructuredListWrapper>
@@ -9248,16 +9495,28 @@ module('DOM parity | Carbon React', function (hooks) {
     test('default', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
-          <Tabs as |TabList TabPanels|><TabList
-              aria-label="List of tabs"
-              as |Tab|
-            >
-              <Tab>First tab</Tab>
-              <Tab>Second tab</Tab>
-              <Tab>Third tab</Tab>
-            </TabList><TabPanels as |TabPanel|><TabPanel>First tab content</TabPanel>
-              <TabPanel>Second tab content</TabPanel>
-              <TabPanel>Third tab content</TabPanel>
+          <Tabs as |TabList TabPanels|>
+            <TabList aria-label="List of tabs" as |Tab|>
+              <Tab>
+                First tab
+              </Tab>
+              <Tab>
+                Second tab
+              </Tab>
+              <Tab>
+                Third tab
+              </Tab>
+            </TabList>
+            <TabPanels as |TabPanel|>
+              <TabPanel>
+                First tab content
+              </TabPanel>
+              <TabPanel>
+                Second tab content
+              </TabPanel>
+              <TabPanel>
+                Third tab content
+              </TabPanel>
             </TabPanels>
           </Tabs>
         </template>,
@@ -9277,16 +9536,28 @@ module('DOM parity | Carbon React', function (hooks) {
     test('selected-index', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
-          <Tabs @defaultSelectedIndex={{1}} as |TabList TabPanels|><TabList
-              aria-label="List of tabs"
-              as |Tab|
-            >
-              <Tab>First tab</Tab>
-              <Tab>Second tab</Tab>
-              <Tab>Third tab</Tab>
-            </TabList><TabPanels as |TabPanel|><TabPanel>First tab content</TabPanel>
-              <TabPanel>Second tab content</TabPanel>
-              <TabPanel>Third tab content</TabPanel>
+          <Tabs @defaultSelectedIndex={{1}} as |TabList TabPanels|>
+            <TabList aria-label="List of tabs" as |Tab|>
+              <Tab>
+                First tab
+              </Tab>
+              <Tab>
+                Second tab
+              </Tab>
+              <Tab>
+                Third tab
+              </Tab>
+            </TabList>
+            <TabPanels as |TabPanel|>
+              <TabPanel>
+                First tab content
+              </TabPanel>
+              <TabPanel>
+                Second tab content
+              </TabPanel>
+              <TabPanel>
+                Third tab content
+              </TabPanel>
             </TabPanels>
           </Tabs>
         </template>,
@@ -9306,16 +9577,28 @@ module('DOM parity | Carbon React', function (hooks) {
     test('disabled-tab', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
-          <Tabs as |TabList TabPanels|><TabList
-              aria-label="List of tabs"
-              as |Tab|
-            >
-              <Tab>First tab</Tab>
-              <Tab @disabled={{true}}>Second tab</Tab>
-              <Tab>Third tab</Tab>
-            </TabList><TabPanels as |TabPanel|><TabPanel>First tab content</TabPanel>
-              <TabPanel>Second tab content</TabPanel>
-              <TabPanel>Third tab content</TabPanel>
+          <Tabs as |TabList TabPanels|>
+            <TabList aria-label="List of tabs" as |Tab|>
+              <Tab>
+                First tab
+              </Tab>
+              <Tab @disabled={{true}}>
+                Second tab
+              </Tab>
+              <Tab>
+                Third tab
+              </Tab>
+            </TabList>
+            <TabPanels as |TabPanel|>
+              <TabPanel>
+                First tab content
+              </TabPanel>
+              <TabPanel>
+                Second tab content
+              </TabPanel>
+              <TabPanel>
+                Third tab content
+              </TabPanel>
             </TabPanels>
           </Tabs>
         </template>,
@@ -9335,17 +9618,28 @@ module('DOM parity | Carbon React', function (hooks) {
     test('size-sm', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
-          <Tabs as |TabList TabPanels|><TabList
-              aria-label="List of tabs"
-              @size="sm"
-              as |Tab|
-            >
-              <Tab>First tab</Tab>
-              <Tab>Second tab</Tab>
-              <Tab>Third tab</Tab>
-            </TabList><TabPanels as |TabPanel|><TabPanel>First tab content</TabPanel>
-              <TabPanel>Second tab content</TabPanel>
-              <TabPanel>Third tab content</TabPanel>
+          <Tabs as |TabList TabPanels|>
+            <TabList aria-label="List of tabs" @size="sm" as |Tab|>
+              <Tab>
+                First tab
+              </Tab>
+              <Tab>
+                Second tab
+              </Tab>
+              <Tab>
+                Third tab
+              </Tab>
+            </TabList>
+            <TabPanels as |TabPanel|>
+              <TabPanel>
+                First tab content
+              </TabPanel>
+              <TabPanel>
+                Second tab content
+              </TabPanel>
+              <TabPanel>
+                Third tab content
+              </TabPanel>
             </TabPanels>
           </Tabs>
         </template>,
@@ -9365,17 +9659,28 @@ module('DOM parity | Carbon React', function (hooks) {
     test('manual-activation', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
-          <Tabs as |TabList TabPanels|><TabList
-              aria-label="List of tabs"
-              @activation="manual"
-              as |Tab|
-            >
-              <Tab>First tab</Tab>
-              <Tab>Second tab</Tab>
-              <Tab>Third tab</Tab>
-            </TabList><TabPanels as |TabPanel|><TabPanel>First tab content</TabPanel>
-              <TabPanel>Second tab content</TabPanel>
-              <TabPanel>Third tab content</TabPanel>
+          <Tabs as |TabList TabPanels|>
+            <TabList aria-label="List of tabs" @activation="manual" as |Tab|>
+              <Tab>
+                First tab
+              </Tab>
+              <Tab>
+                Second tab
+              </Tab>
+              <Tab>
+                Third tab
+              </Tab>
+            </TabList>
+            <TabPanels as |TabPanel|>
+              <TabPanel>
+                First tab content
+              </TabPanel>
+              <TabPanel>
+                Second tab content
+              </TabPanel>
+              <TabPanel>
+                Third tab content
+              </TabPanel>
             </TabPanels>
           </Tabs>
         </template>,
@@ -9395,17 +9700,28 @@ module('DOM parity | Carbon React', function (hooks) {
     test('contained', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
-          <Tabs as |TabList TabPanels|><TabList
-              aria-label="List of tabs"
-              @contained={{true}}
-              as |Tab|
-            >
-              <Tab>First tab</Tab>
-              <Tab>Second tab</Tab>
-              <Tab>Third tab</Tab>
-            </TabList><TabPanels as |TabPanel|><TabPanel>First tab content</TabPanel>
-              <TabPanel>Second tab content</TabPanel>
-              <TabPanel>Third tab content</TabPanel>
+          <Tabs as |TabList TabPanels|>
+            <TabList aria-label="List of tabs" @contained={{true}} as |Tab|>
+              <Tab>
+                First tab
+              </Tab>
+              <Tab>
+                Second tab
+              </Tab>
+              <Tab>
+                Third tab
+              </Tab>
+            </TabList>
+            <TabPanels as |TabPanel|>
+              <TabPanel>
+                First tab content
+              </TabPanel>
+              <TabPanel>
+                Second tab content
+              </TabPanel>
+              <TabPanel>
+                Third tab content
+              </TabPanel>
             </TabPanels>
           </Tabs>
         </template>,
@@ -9425,18 +9741,33 @@ module('DOM parity | Carbon React', function (hooks) {
     test('contained-size-lg', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
-          <Tabs as |TabList TabPanels|><TabList
+          <Tabs as |TabList TabPanels|>
+            <TabList
               aria-label="List of tabs"
               @contained={{true}}
               @size="lg"
               as |Tab|
             >
-              <Tab>First tab</Tab>
-              <Tab>Second tab</Tab>
-              <Tab>Third tab</Tab>
-            </TabList><TabPanels as |TabPanel|><TabPanel>First tab content</TabPanel>
-              <TabPanel>Second tab content</TabPanel>
-              <TabPanel>Third tab content</TabPanel>
+              <Tab>
+                First tab
+              </Tab>
+              <Tab>
+                Second tab
+              </Tab>
+              <Tab>
+                Third tab
+              </Tab>
+            </TabList>
+            <TabPanels as |TabPanel|>
+              <TabPanel>
+                First tab content
+              </TabPanel>
+              <TabPanel>
+                Second tab content
+              </TabPanel>
+              <TabPanel>
+                Third tab content
+              </TabPanel>
             </TabPanels>
           </Tabs>
         </template>,
@@ -9456,17 +9787,28 @@ module('DOM parity | Carbon React', function (hooks) {
     test('contained-secondary-label', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
-          <Tabs as |TabList TabPanels|><TabList
-              aria-label="List of tabs"
-              @contained={{true}}
-              as |Tab|
-            >
-              <Tab @secondaryLabel="Secondary">First tab</Tab>
-              <Tab>Second tab</Tab>
-              <Tab>Third tab</Tab>
-            </TabList><TabPanels as |TabPanel|><TabPanel>First tab content</TabPanel>
-              <TabPanel>Second tab content</TabPanel>
-              <TabPanel>Third tab content</TabPanel>
+          <Tabs as |TabList TabPanels|>
+            <TabList aria-label="List of tabs" @contained={{true}} as |Tab|>
+              <Tab @secondaryLabel="Secondary">
+                First tab
+              </Tab>
+              <Tab>
+                Second tab
+              </Tab>
+              <Tab>
+                Third tab
+              </Tab>
+            </TabList>
+            <TabPanels as |TabPanel|>
+              <TabPanel>
+                First tab content
+              </TabPanel>
+              <TabPanel>
+                Second tab content
+              </TabPanel>
+              <TabPanel>
+                Third tab content
+              </TabPanel>
             </TabPanels>
           </Tabs>
         </template>,
@@ -9486,18 +9828,33 @@ module('DOM parity | Carbon React', function (hooks) {
     test('contained-full-width', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
-          <Tabs as |TabList TabPanels|><TabList
+          <Tabs as |TabList TabPanels|>
+            <TabList
               aria-label="List of tabs"
               @contained={{true}}
               @fullWidth={{true}}
               as |Tab|
             >
-              <Tab>First tab</Tab>
-              <Tab>Second tab</Tab>
-              <Tab>Third tab</Tab>
-            </TabList><TabPanels as |TabPanel|><TabPanel>First tab content</TabPanel>
-              <TabPanel>Second tab content</TabPanel>
-              <TabPanel>Third tab content</TabPanel>
+              <Tab>
+                First tab
+              </Tab>
+              <Tab>
+                Second tab
+              </Tab>
+              <Tab>
+                Third tab
+              </Tab>
+            </TabList>
+            <TabPanels as |TabPanel|>
+              <TabPanel>
+                First tab content
+              </TabPanel>
+              <TabPanel>
+                Second tab content
+              </TabPanel>
+              <TabPanel>
+                Third tab content
+              </TabPanel>
             </TabPanels>
           </Tabs>
         </template>,
@@ -9521,13 +9878,28 @@ module('DOM parity | Carbon React', function (hooks) {
             @dismissable={{true}}
             @onTabCloseRequest={{noop}}
             as |TabList TabPanels|
-          ><TabList aria-label="List of tabs" as |Tab|>
-              <Tab>First tab</Tab>
-              <Tab>Second tab</Tab>
-              <Tab>Third tab</Tab>
-            </TabList><TabPanels as |TabPanel|><TabPanel>First tab content</TabPanel>
-              <TabPanel>Second tab content</TabPanel>
-              <TabPanel>Third tab content</TabPanel>
+          >
+            <TabList aria-label="List of tabs" as |Tab|>
+              <Tab>
+                First tab
+              </Tab>
+              <Tab>
+                Second tab
+              </Tab>
+              <Tab>
+                Third tab
+              </Tab>
+            </TabList>
+            <TabPanels as |TabPanel|>
+              <TabPanel>
+                First tab content
+              </TabPanel>
+              <TabPanel>
+                Second tab content
+              </TabPanel>
+              <TabPanel>
+                Third tab content
+              </TabPanel>
             </TabPanels>
           </Tabs>
         </template>,
@@ -9547,15 +9919,28 @@ module('DOM parity | Carbon React', function (hooks) {
     test('selected-panel', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
-          <Tabs as |TabList TabPanels|><TabList
-              aria-label="List of tabs"
-              as |Tab|
-            >
-              <Tab>First tab</Tab>
-              <Tab>Second tab</Tab>
-              <Tab>Third tab</Tab>
-            </TabList><TabPanels as |TabPanel|><TabPanel>First tab content</TabPanel><TabPanel
-              >Second tab content</TabPanel><TabPanel>Third tab content</TabPanel>
+          <Tabs as |TabList TabPanels|>
+            <TabList aria-label="List of tabs" as |Tab|>
+              <Tab>
+                First tab
+              </Tab>
+              <Tab>
+                Second tab
+              </Tab>
+              <Tab>
+                Third tab
+              </Tab>
+            </TabList>
+            <TabPanels as |TabPanel|>
+              <TabPanel>
+                First tab content
+              </TabPanel>
+              <TabPanel>
+                Second tab content
+              </TabPanel>
+              <TabPanel>
+                Third tab content
+              </TabPanel>
             </TabPanels>
           </Tabs>
         </template>,
@@ -9663,7 +10048,9 @@ module('DOM parity | Carbon React', function (hooks) {
           {{#if @batchActions}}
             <table.TableToolbar>
               <table.TableBatchActions>
-                <TableBatchAction>Add</TableBatchAction>
+                <TableBatchAction>
+                  Add
+                </TableBatchAction>
               </table.TableBatchActions>
             </table.TableToolbar>
           {{/if}}
@@ -9679,9 +10066,9 @@ module('DOM parity | Carbon React', function (hooks) {
                   <th scope="col"></th>
                 {{/if}}
                 {{#each table.headers key="key" as |header|}}
-                  <table.TableHeader
-                    @header={{header}}
-                  >{{header.header}}</table.TableHeader>
+                  <table.TableHeader @header={{header}}>
+                    {{header.header}}
+                  </table.TableHeader>
                 {{/each}}
               </TableRow>
             </TableHead>
@@ -9693,24 +10080,26 @@ module('DOM parity | Carbon React', function (hooks) {
                       <table.TableSelectRow @row={{row}} />
                     {{/if}}
                     {{#each row.cells key="id" as |cell|}}
-                      <table.TableCell
-                        @cell={{cell}}
-                      >{{cell.value}}</table.TableCell>
+                      <table.TableCell @cell={{cell}}>
+                        {{cell.value}}
+                      </table.TableCell>
                     {{/each}}
                   </table.TableExpandRow>
                   <table.TableExpandedRow
                     @row={{row}}
                     @colSpan={{if @select 4 3}}
-                  >Details</table.TableExpandedRow>
+                  >
+                    Details
+                  </table.TableExpandedRow>
                 {{else}}
                   <table.TableRow @row={{row}}>
                     {{#if @select}}
                       <table.TableSelectRow @row={{row}} />
                     {{/if}}
                     {{#each row.cells key="id" as |cell|}}
-                      <table.TableCell
-                        @cell={{cell}}
-                      >{{cell.value}}</table.TableCell>
+                      <table.TableCell @cell={{cell}}>
+                        {{cell.value}}
+                      </table.TableCell>
                     {{/each}}
                   </table.TableRow>
                 {{/if}}
@@ -9799,18 +10188,30 @@ module('DOM parity | Carbon React', function (hooks) {
     const Rows = <template>
       <TableHead>
         <TableRow>
-          <TableHeader>Name</TableHeader>
-          <TableHeader>Role</TableHeader>
+          <TableHeader>
+            Name
+          </TableHeader>
+          <TableHeader>
+            Role
+          </TableHeader>
         </TableRow>
       </TableHead>
       <TableBody>
         <TableRow>
-          <TableCell>Ada</TableCell>
-          <TableCell>Engineer</TableCell>
+          <TableCell>
+            Ada
+          </TableCell>
+          <TableCell>
+            Engineer
+          </TableCell>
         </TableRow>
         <TableRow>
-          <TableCell>Grace</TableCell>
-          <TableCell>Admiral</TableCell>
+          <TableCell>
+            Grace
+          </TableCell>
+          <TableCell>
+            Admiral
+          </TableCell>
         </TableRow>
       </TableBody>
     </template>;
@@ -10015,8 +10416,15 @@ module('DOM parity | Carbon React', function (hooks) {
       test('default', async function (this: RenderingTestContext, assert) {
         await render(
           <template>
-            <Table><TableHead><TableRow><TableHeader
-                  >Name</TableHeader></TableRow></TableHead></Table>
+            <Table>
+              <TableHead>
+                <TableRow>
+                  <TableHeader>
+                    Name
+                  </TableHeader>
+                </TableRow>
+              </TableHead>
+            </Table>
           </template>,
         );
         assertDomParity(
@@ -10030,9 +10438,15 @@ module('DOM parity | Carbon React', function (hooks) {
       test('scope-row', async function (this: RenderingTestContext, assert) {
         await render(
           <template>
-            <Table><TableHead><TableRow><TableHeader
-                    @scope="row"
-                  >Name</TableHeader></TableRow></TableHead></Table>
+            <Table>
+              <TableHead>
+                <TableRow>
+                  <TableHeader @scope="row">
+                    Name
+                  </TableHeader>
+                </TableRow>
+              </TableHead>
+            </Table>
           </template>,
         );
         assertDomParity(
@@ -10046,9 +10460,15 @@ module('DOM parity | Carbon React', function (hooks) {
       test('col-span', async function (this: RenderingTestContext, assert) {
         await render(
           <template>
-            <Table><TableHead><TableRow><TableHeader
-                    @colSpan={{2}}
-                  >Name</TableHeader></TableRow></TableHead></Table>
+            <Table>
+              <TableHead>
+                <TableRow>
+                  <TableHeader @colSpan={{2}}>
+                    Name
+                  </TableHeader>
+                </TableRow>
+              </TableHead>
+            </Table>
           </template>,
         );
         assertDomParity(
@@ -10062,9 +10482,15 @@ module('DOM parity | Carbon React', function (hooks) {
       test('sortable', async function (this: RenderingTestContext, assert) {
         await render(
           <template>
-            <Table><TableHead><TableRow><TableHeader
-                    @isSortable={{true}}
-                  >Name</TableHeader></TableRow></TableHead></Table>
+            <Table>
+              <TableHead>
+                <TableRow>
+                  <TableHeader @isSortable={{true}}>
+                    Name
+                  </TableHeader>
+                </TableRow>
+              </TableHead>
+            </Table>
           </template>,
         );
         assertDomParity(
@@ -10078,9 +10504,20 @@ module('DOM parity | Carbon React', function (hooks) {
       test('decorator', async function (this: RenderingTestContext, assert) {
         await render(
           <template>
-            <Table><TableHead><TableRow><TableHeader><:default
-                    >Name</:default><:decorator as |AILabel|><AILabel
-                      /></:decorator></TableHeader></TableRow></TableHead></Table>
+            <Table>
+              <TableHead>
+                <TableRow>
+                  <TableHeader>
+                    <:default>
+                      Name
+                    </:default>
+                    <:decorator as |AILabel|>
+                      <AILabel />
+                    </:decorator>
+                  </TableHeader>
+                </TableRow>
+              </TableHead>
+            </Table>
           </template>,
         );
         assertDomParity(
@@ -10094,10 +10531,20 @@ module('DOM parity | Carbon React', function (hooks) {
       test('sortable-decorator', async function (this: RenderingTestContext, assert) {
         await render(
           <template>
-            <Table><TableHead><TableRow><TableHeader
-                    @isSortable={{true}}
-                  ><:default>Name</:default><:decorator as |AILabel|><AILabel
-                      /></:decorator></TableHeader></TableRow></TableHead></Table>
+            <Table>
+              <TableHead>
+                <TableRow>
+                  <TableHeader @isSortable={{true}}>
+                    <:default>
+                      Name
+                    </:default>
+                    <:decorator as |AILabel|>
+                      <AILabel />
+                    </:decorator>
+                  </TableHeader>
+                </TableRow>
+              </TableHead>
+            </Table>
           </template>,
         );
         assertDomParity(
@@ -10118,11 +10565,19 @@ module('DOM parity | Carbon React', function (hooks) {
         test(variant, async function (this: RenderingTestContext, assert) {
           await render(
             <template>
-              <Table><TableHead><TableRow><TableHeader
+              <Table>
+                <TableHead>
+                  <TableRow>
+                    <TableHeader
                       @isSortable={{true}}
                       @isSortHeader={{true}}
                       @sortDirection={{sortDirection}}
-                    >Name</TableHeader></TableRow></TableHead></Table>
+                    >
+                      Name
+                    </TableHeader>
+                  </TableRow>
+                </TableHead>
+              </Table>
             </template>,
           );
           assertDomParity(
@@ -10154,8 +10609,16 @@ module('DOM parity | Carbon React', function (hooks) {
         await render(
           <template>
             <Table>
-              <TableBody><TableRow><TableCell>Ada</TableCell><TableCell
-                  >Engineer</TableCell></TableRow></TableBody>
+              <TableBody>
+                <TableRow>
+                  <TableCell>
+                    Ada
+                  </TableCell>
+                  <TableCell>
+                    Engineer
+                  </TableCell>
+                </TableRow>
+              </TableBody>
             </Table>
           </template>,
         );
@@ -10171,10 +10634,16 @@ module('DOM parity | Carbon React', function (hooks) {
         await render(
           <template>
             <Table>
-              <TableBody><TableRow @isSelected={{true}}>
-                  <TableCell>Ada</TableCell>
-                  <TableCell>Engineer</TableCell>
-                </TableRow></TableBody>
+              <TableBody>
+                <TableRow @isSelected={{true}}>
+                  <TableCell>
+                    Ada
+                  </TableCell>
+                  <TableCell>
+                    Engineer
+                  </TableCell>
+                </TableRow>
+              </TableBody>
             </Table>
           </template>,
         );
@@ -10197,7 +10666,11 @@ module('DOM parity | Carbon React', function (hooks) {
           <template>
             <Table>
               <TableBody>
-                <TableRow><TableCell>Ada</TableCell></TableRow>
+                <TableRow>
+                  <TableCell>
+                    Ada
+                  </TableCell>
+                </TableRow>
               </TableBody>
             </Table>
           </template>,
@@ -10215,7 +10688,11 @@ module('DOM parity | Carbon React', function (hooks) {
           <template>
             <Table>
               <TableBody>
-                <TableRow><TableCell colspan="2">Ada</TableCell></TableRow>
+                <TableRow>
+                  <TableCell colspan="2">
+                    Ada
+                  </TableCell>
+                </TableRow>
               </TableBody>
             </Table>
           </template>,
@@ -10233,7 +10710,11 @@ module('DOM parity | Carbon React', function (hooks) {
           <template>
             <Table>
               <TableBody>
-                <TableRow><TableCell headers="name">Ada</TableCell></TableRow>
+                <TableRow>
+                  <TableCell headers="name">
+                    Ada
+                  </TableCell>
+                </TableRow>
               </TableBody>
             </Table>
           </template>,
@@ -10261,13 +10742,23 @@ module('DOM parity | Carbon React', function (hooks) {
           <template>
             <Table>
               <TableHead>
-                <TableRow><TableExpandHeader /><TableHeader
-                  >Name</TableHeader></TableRow>
+                <TableRow>
+                  <TableExpandHeader />
+                  <TableHeader>
+                    Name
+                  </TableHeader>
+                </TableRow>
               </TableHead>
-              <TableBody><TableExpandRow @onExpand={{noop}}><TableCell
-                  >Ada</TableCell></TableExpandRow><TableExpandedRow
-                  @colSpan={{3}}
-                >Details</TableExpandedRow></TableBody>
+              <TableBody>
+                <TableExpandRow @onExpand={{noop}}>
+                  <TableCell>
+                    Ada
+                  </TableCell>
+                </TableExpandRow>
+                <TableExpandedRow @colSpan={{3}}>
+                  Details
+                </TableExpandedRow>
+              </TableBody>
             </Table>
           </template>,
         );
@@ -10284,19 +10775,30 @@ module('DOM parity | Carbon React', function (hooks) {
           <template>
             <Table>
               <TableHead>
-                <TableRow><TableExpandHeader
+                <TableRow>
+                  <TableExpandHeader
                     @enableToggle={{true}}
                     @isExpanded={{false}}
                     @onExpand={{noop}}
                     @ariaLabel="Expand all rows"
                     @ariaControls="details"
                     @expandIconDescription="Expand"
-                  /><TableHeader>Name</TableHeader></TableRow>
+                  />
+                  <TableHeader>
+                    Name
+                  </TableHeader>
+                </TableRow>
               </TableHead>
-              <TableBody><TableExpandRow @onExpand={{noop}}><TableCell
-                  >Ada</TableCell></TableExpandRow><TableExpandedRow
-                  @colSpan={{3}}
-                >Details</TableExpandedRow></TableBody>
+              <TableBody>
+                <TableExpandRow @onExpand={{noop}}>
+                  <TableCell>
+                    Ada
+                  </TableCell>
+                </TableExpandRow>
+                <TableExpandedRow @colSpan={{3}}>
+                  Details
+                </TableExpandedRow>
+              </TableBody>
             </Table>
           </template>,
         );
@@ -10313,17 +10815,28 @@ module('DOM parity | Carbon React', function (hooks) {
           <template>
             <Table>
               <TableHead>
-                <TableRow><TableExpandHeader
+                <TableRow>
+                  <TableExpandHeader
                     @enableToggle={{true}}
                     @isExpanded={{true}}
                     @onExpand={{noop}}
                     @ariaLabel="Collapse all rows"
-                  /><TableHeader>Name</TableHeader></TableRow>
+                  />
+                  <TableHeader>
+                    Name
+                  </TableHeader>
+                </TableRow>
               </TableHead>
-              <TableBody><TableExpandRow @onExpand={{noop}}><TableCell
-                  >Ada</TableCell></TableExpandRow><TableExpandedRow
-                  @colSpan={{3}}
-                >Details</TableExpandedRow></TableBody>
+              <TableBody>
+                <TableExpandRow @onExpand={{noop}}>
+                  <TableCell>
+                    Ada
+                  </TableCell>
+                </TableExpandRow>
+                <TableExpandedRow @colSpan={{3}}>
+                  Details
+                </TableExpandedRow>
+              </TableBody>
             </Table>
           </template>,
         );
@@ -10340,13 +10853,23 @@ module('DOM parity | Carbon React', function (hooks) {
           <template>
             <Table>
               <TableHead>
-                <TableRow><TableExpandHeader @id="toggle" /><TableHeader
-                  >Name</TableHeader></TableRow>
+                <TableRow>
+                  <TableExpandHeader @id="toggle" />
+                  <TableHeader>
+                    Name
+                  </TableHeader>
+                </TableRow>
               </TableHead>
-              <TableBody><TableExpandRow @onExpand={{noop}}><TableCell
-                  >Ada</TableCell></TableExpandRow><TableExpandedRow
-                  @colSpan={{3}}
-                >Details</TableExpandedRow></TableBody>
+              <TableBody>
+                <TableExpandRow @onExpand={{noop}}>
+                  <TableCell>
+                    Ada
+                  </TableCell>
+                </TableExpandRow>
+                <TableExpandedRow @colSpan={{3}}>
+                  Details
+                </TableExpandedRow>
+              </TableBody>
             </Table>
           </template>,
         );
@@ -10373,13 +10896,23 @@ module('DOM parity | Carbon React', function (hooks) {
           <template>
             <Table>
               <TableHead>
-                <TableRow><TableExpandHeader /><TableHeader
-                  >Name</TableHeader></TableRow>
+                <TableRow>
+                  <TableExpandHeader />
+                  <TableHeader>
+                    Name
+                  </TableHeader>
+                </TableRow>
               </TableHead>
-              <TableBody><TableExpandRow @onExpand={{noop}}><TableCell
-                  >Ada</TableCell></TableExpandRow><TableExpandedRow
-                  @colSpan={{3}}
-                >Details</TableExpandedRow></TableBody>
+              <TableBody>
+                <TableExpandRow @onExpand={{noop}}>
+                  <TableCell>
+                    Ada
+                  </TableCell>
+                </TableExpandRow>
+                <TableExpandedRow @colSpan={{3}}>
+                  Details
+                </TableExpandedRow>
+              </TableBody>
             </Table>
           </template>,
         );
@@ -10396,15 +10929,23 @@ module('DOM parity | Carbon React', function (hooks) {
           <template>
             <Table>
               <TableHead>
-                <TableRow><TableExpandHeader /><TableHeader
-                  >Name</TableHeader></TableRow>
+                <TableRow>
+                  <TableExpandHeader />
+                  <TableHeader>
+                    Name
+                  </TableHeader>
+                </TableRow>
               </TableHead>
-              <TableBody><TableExpandRow
-                  @onExpand={{noop}}
-                  @isExpanded={{true}}
-                ><TableCell>Ada</TableCell></TableExpandRow><TableExpandedRow
-                  @colSpan={{3}}
-                >Details</TableExpandedRow></TableBody>
+              <TableBody>
+                <TableExpandRow @onExpand={{noop}} @isExpanded={{true}}>
+                  <TableCell>
+                    Ada
+                  </TableCell>
+                </TableExpandRow>
+                <TableExpandedRow @colSpan={{3}}>
+                  Details
+                </TableExpandedRow>
+              </TableBody>
             </Table>
           </template>,
         );
@@ -10421,15 +10962,23 @@ module('DOM parity | Carbon React', function (hooks) {
           <template>
             <Table>
               <TableHead>
-                <TableRow><TableExpandHeader /><TableHeader
-                  >Name</TableHeader></TableRow>
+                <TableRow>
+                  <TableExpandHeader />
+                  <TableHeader>
+                    Name
+                  </TableHeader>
+                </TableRow>
               </TableHead>
-              <TableBody><TableExpandRow
-                  @onExpand={{noop}}
-                  @isSelected={{true}}
-                ><TableCell>Ada</TableCell></TableExpandRow><TableExpandedRow
-                  @colSpan={{3}}
-                >Details</TableExpandedRow></TableBody>
+              <TableBody>
+                <TableExpandRow @onExpand={{noop}} @isSelected={{true}}>
+                  <TableCell>
+                    Ada
+                  </TableCell>
+                </TableExpandRow>
+                <TableExpandedRow @colSpan={{3}}>
+                  Details
+                </TableExpandedRow>
+              </TableBody>
             </Table>
           </template>,
         );
@@ -10446,17 +10995,28 @@ module('DOM parity | Carbon React', function (hooks) {
           <template>
             <Table>
               <TableHead>
-                <TableRow><TableExpandHeader /><TableHeader
-                  >Name</TableHeader></TableRow>
+                <TableRow>
+                  <TableExpandHeader />
+                  <TableHeader>
+                    Name
+                  </TableHeader>
+                </TableRow>
               </TableHead>
-              <TableBody><TableExpandRow
+              <TableBody>
+                <TableExpandRow
                   @onExpand={{noop}}
                   @ariaLabel="Expand Ada"
                   @ariaControls="details"
                   @expandIconDescription="Expand"
-                ><TableCell>Ada</TableCell></TableExpandRow><TableExpandedRow
-                  @colSpan={{3}}
-                >Details</TableExpandedRow></TableBody>
+                >
+                  <TableCell>
+                    Ada
+                  </TableCell>
+                </TableExpandRow>
+                <TableExpandedRow @colSpan={{3}}>
+                  Details
+                </TableExpandedRow>
+              </TableBody>
             </Table>
           </template>,
         );
@@ -10473,15 +11033,23 @@ module('DOM parity | Carbon React', function (hooks) {
           <template>
             <Table>
               <TableHead>
-                <TableRow><TableExpandHeader /><TableHeader
-                  >Name</TableHeader></TableRow>
+                <TableRow>
+                  <TableExpandHeader />
+                  <TableHeader>
+                    Name
+                  </TableHeader>
+                </TableRow>
               </TableHead>
-              <TableBody><TableExpandRow
-                  @onExpand={{noop}}
-                  @expandHeader="toggle"
-                ><TableCell>Ada</TableCell></TableExpandRow><TableExpandedRow
-                  @colSpan={{3}}
-                >Details</TableExpandedRow></TableBody>
+              <TableBody>
+                <TableExpandRow @onExpand={{noop}} @expandHeader="toggle">
+                  <TableCell>
+                    Ada
+                  </TableCell>
+                </TableExpandRow>
+                <TableExpandedRow @colSpan={{3}}>
+                  Details
+                </TableExpandedRow>
+              </TableBody>
             </Table>
           </template>,
         );
@@ -10509,13 +11077,23 @@ module('DOM parity | Carbon React', function (hooks) {
           <template>
             <Table>
               <TableHead>
-                <TableRow><TableExpandHeader /><TableHeader
-                  >Name</TableHeader></TableRow>
+                <TableRow>
+                  <TableExpandHeader />
+                  <TableHeader>
+                    Name
+                  </TableHeader>
+                </TableRow>
               </TableHead>
-              <TableBody><TableExpandRow @onExpand={{noop}}><TableCell
-                  >Ada</TableCell></TableExpandRow><TableExpandedRow
-                  @colSpan={{3}}
-                >Details</TableExpandedRow></TableBody>
+              <TableBody>
+                <TableExpandRow @onExpand={{noop}}>
+                  <TableCell>
+                    Ada
+                  </TableCell>
+                </TableExpandRow>
+                <TableExpandedRow @colSpan={{3}}>
+                  Details
+                </TableExpandedRow>
+              </TableBody>
             </Table>
           </template>,
         );
@@ -10532,14 +11110,23 @@ module('DOM parity | Carbon React', function (hooks) {
           <template>
             <Table>
               <TableHead>
-                <TableRow><TableExpandHeader /><TableHeader
-                  >Name</TableHeader></TableRow>
+                <TableRow>
+                  <TableExpandHeader />
+                  <TableHeader>
+                    Name
+                  </TableHeader>
+                </TableRow>
               </TableHead>
-              <TableBody><TableExpandRow @onExpand={{noop}}><TableCell
-                  >Ada</TableCell></TableExpandRow><TableExpandedRow
-                  @colSpan={{3}}
-                  class="mine"
-                >Details</TableExpandedRow></TableBody>
+              <TableBody>
+                <TableExpandRow @onExpand={{noop}}>
+                  <TableCell>
+                    Ada
+                  </TableCell>
+                </TableExpandRow>
+                <TableExpandedRow @colSpan={{3}} class="mine">
+                  Details
+                </TableExpandedRow>
+              </TableBody>
             </Table>
           </template>,
         );
@@ -10564,17 +11151,28 @@ module('DOM parity | Carbon React', function (hooks) {
           <template>
             <Table>
               <TableHead>
-                <TableRow><TableExpandHeader /><TableHeader
-                  >Name</TableHeader></TableRow>
+                <TableRow>
+                  <TableExpandHeader />
+                  <TableHeader>
+                    Name
+                  </TableHeader>
+                </TableRow>
               </TableHead>
-              <TableBody><TableExpandRow @onExpand={{noop}}>
-                  <:decorator as |AILabel|><AILabel
-                      @ariaLabel="AI"
-                    /></:decorator>
-                  <:default><TableCell>Ada</TableCell></:default>
-                </TableExpandRow><TableExpandedRow
-                  @colSpan={{3}}
-                >Details</TableExpandedRow></TableBody>
+              <TableBody>
+                <TableExpandRow @onExpand={{noop}}>
+                  <:decorator as |AILabel|>
+                    <AILabel @ariaLabel="AI" />
+                  </:decorator>
+                  <:default>
+                    <TableCell>
+                      Ada
+                    </TableCell>
+                  </:default>
+                </TableExpandRow>
+                <TableExpandedRow @colSpan={{3}}>
+                  Details
+                </TableExpandedRow>
+              </TableBody>
             </Table>
           </template>,
         );
@@ -10595,12 +11193,20 @@ module('DOM parity | Carbon React', function (hooks) {
       test('default', async function (this: RenderingTestContext, assert) {
         await render(
           <template>
-            <Table><TableHead><TableRow><TableSelectAll
+            <Table>
+              <TableHead>
+                <TableRow>
+                  <TableSelectAll
                     @id="select-all"
                     @name="select-all"
                     @onSelect={{noop}}
-                  /><TableHeader
-                  >Name</TableHeader></TableRow></TableHead></Table>
+                  />
+                  <TableHeader>
+                    Name
+                  </TableHeader>
+                </TableRow>
+              </TableHead>
+            </Table>
           </template>,
         );
         assertDomParity(
@@ -10614,13 +11220,21 @@ module('DOM parity | Carbon React', function (hooks) {
       test('checked', async function (this: RenderingTestContext, assert) {
         await render(
           <template>
-            <Table><TableHead><TableRow><TableSelectAll
+            <Table>
+              <TableHead>
+                <TableRow>
+                  <TableSelectAll
                     @id="select-all"
                     @name="select-all"
                     @onSelect={{noop}}
                     @checked={{true}}
-                  /><TableHeader
-                  >Name</TableHeader></TableRow></TableHead></Table>
+                  />
+                  <TableHeader>
+                    Name
+                  </TableHeader>
+                </TableRow>
+              </TableHead>
+            </Table>
           </template>,
         );
         assertDomParity(
@@ -10634,13 +11248,21 @@ module('DOM parity | Carbon React', function (hooks) {
       test('indeterminate', async function (this: RenderingTestContext, assert) {
         await render(
           <template>
-            <Table><TableHead><TableRow><TableSelectAll
+            <Table>
+              <TableHead>
+                <TableRow>
+                  <TableSelectAll
                     @id="select-all"
                     @name="select-all"
                     @onSelect={{noop}}
                     @indeterminate={{true}}
-                  /><TableHeader
-                  >Name</TableHeader></TableRow></TableHead></Table>
+                  />
+                  <TableHeader>
+                    Name
+                  </TableHeader>
+                </TableRow>
+              </TableHead>
+            </Table>
           </template>,
         );
         assertDomParity(
@@ -10654,13 +11276,21 @@ module('DOM parity | Carbon React', function (hooks) {
       test('disabled', async function (this: RenderingTestContext, assert) {
         await render(
           <template>
-            <Table><TableHead><TableRow><TableSelectAll
+            <Table>
+              <TableHead>
+                <TableRow>
+                  <TableSelectAll
                     @id="select-all"
                     @name="select-all"
                     @onSelect={{noop}}
                     @disabled={{true}}
-                  /><TableHeader
-                  >Name</TableHeader></TableRow></TableHead></Table>
+                  />
+                  <TableHeader>
+                    Name
+                  </TableHeader>
+                </TableRow>
+              </TableHead>
+            </Table>
           </template>,
         );
         assertDomParity(
@@ -10674,13 +11304,21 @@ module('DOM parity | Carbon React', function (hooks) {
       test('aria-label', async function (this: RenderingTestContext, assert) {
         await render(
           <template>
-            <Table><TableHead><TableRow><TableSelectAll
+            <Table>
+              <TableHead>
+                <TableRow>
+                  <TableSelectAll
                     @id="select-all"
                     @name="select-all"
                     @onSelect={{noop}}
                     @ariaLabel="Select every row"
-                  /><TableHeader
-                  >Name</TableHeader></TableRow></TableHead></Table>
+                  />
+                  <TableHeader>
+                    Name
+                  </TableHeader>
+                </TableRow>
+              </TableHead>
+            </Table>
           </template>,
         );
         assertDomParity(
@@ -10694,13 +11332,21 @@ module('DOM parity | Carbon React', function (hooks) {
       test('class-name', async function (this: RenderingTestContext, assert) {
         await render(
           <template>
-            <Table><TableHead><TableRow><TableSelectAll
+            <Table>
+              <TableHead>
+                <TableRow>
+                  <TableSelectAll
                     @id="select-all"
                     @name="select-all"
                     @onSelect={{noop}}
                     class="mine"
-                  /><TableHeader
-                  >Name</TableHeader></TableRow></TableHead></Table>
+                  />
+                  <TableHeader>
+                    Name
+                  </TableHeader>
+                </TableRow>
+              </TableHead>
+            </Table>
           </template>,
         );
         assertDomParity(
@@ -10727,11 +11373,20 @@ module('DOM parity | Carbon React', function (hooks) {
       test('default', async function (this: RenderingTestContext, assert) {
         await render(
           <template>
-            <Table><TableBody><TableRow><TableSelectRow
+            <Table>
+              <TableBody>
+                <TableRow>
+                  <TableSelectRow
                     @id="select-row"
                     @name="select-row"
                     @onSelect={{noop}}
-                  /><TableCell>Ada</TableCell></TableRow></TableBody></Table>
+                  />
+                  <TableCell>
+                    Ada
+                  </TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
           </template>,
         );
         assertDomParity(
@@ -10745,12 +11400,21 @@ module('DOM parity | Carbon React', function (hooks) {
       test('checked', async function (this: RenderingTestContext, assert) {
         await render(
           <template>
-            <Table><TableBody><TableRow><TableSelectRow
+            <Table>
+              <TableBody>
+                <TableRow>
+                  <TableSelectRow
                     @id="select-row"
                     @name="select-row"
                     @onSelect={{noop}}
                     @checked={{true}}
-                  /><TableCell>Ada</TableCell></TableRow></TableBody></Table>
+                  />
+                  <TableCell>
+                    Ada
+                  </TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
           </template>,
         );
         assertDomParity(
@@ -10764,12 +11428,21 @@ module('DOM parity | Carbon React', function (hooks) {
       test('disabled', async function (this: RenderingTestContext, assert) {
         await render(
           <template>
-            <Table><TableBody><TableRow><TableSelectRow
+            <Table>
+              <TableBody>
+                <TableRow>
+                  <TableSelectRow
                     @id="select-row"
                     @name="select-row"
                     @onSelect={{noop}}
                     @disabled={{true}}
-                  /><TableCell>Ada</TableCell></TableRow></TableBody></Table>
+                  />
+                  <TableCell>
+                    Ada
+                  </TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
           </template>,
         );
         assertDomParity(
@@ -10783,12 +11456,21 @@ module('DOM parity | Carbon React', function (hooks) {
       test('aria-label', async function (this: RenderingTestContext, assert) {
         await render(
           <template>
-            <Table><TableBody><TableRow><TableSelectRow
+            <Table>
+              <TableBody>
+                <TableRow>
+                  <TableSelectRow
                     @id="select-row"
                     @name="select-row"
                     @onSelect={{noop}}
                     @ariaLabel="Select Ada"
-                  /><TableCell>Ada</TableCell></TableRow></TableBody></Table>
+                  />
+                  <TableCell>
+                    Ada
+                  </TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
           </template>,
         );
         assertDomParity(
@@ -10802,12 +11484,21 @@ module('DOM parity | Carbon React', function (hooks) {
       test('class-name', async function (this: RenderingTestContext, assert) {
         await render(
           <template>
-            <Table><TableBody><TableRow><TableSelectRow
+            <Table>
+              <TableBody>
+                <TableRow>
+                  <TableSelectRow
                     @id="select-row"
                     @name="select-row"
                     @onSelect={{noop}}
                     class="mine"
-                  /><TableCell>Ada</TableCell></TableRow></TableBody></Table>
+                  />
+                  <TableCell>
+                    Ada
+                  </TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
           </template>,
         );
         assertDomParity(
@@ -10821,12 +11512,21 @@ module('DOM parity | Carbon React', function (hooks) {
       test('radio', async function (this: RenderingTestContext, assert) {
         await render(
           <template>
-            <Table><TableBody><TableRow><TableSelectRow
+            <Table>
+              <TableBody>
+                <TableRow>
+                  <TableSelectRow
                     @id="select-row"
                     @name="select-row"
                     @onSelect={{noop}}
                     @radio={{true}}
-                  /><TableCell>Ada</TableCell></TableRow></TableBody></Table>
+                  />
+                  <TableCell>
+                    Ada
+                  </TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
           </template>,
         );
         assertDomParity(
@@ -10840,13 +11540,22 @@ module('DOM parity | Carbon React', function (hooks) {
       test('radio-checked', async function (this: RenderingTestContext, assert) {
         await render(
           <template>
-            <Table><TableBody><TableRow><TableSelectRow
+            <Table>
+              <TableBody>
+                <TableRow>
+                  <TableSelectRow
                     @id="select-row"
                     @name="select-row"
                     @onSelect={{noop}}
                     @radio={{true}}
                     @checked={{true}}
-                  /><TableCell>Ada</TableCell></TableRow></TableBody></Table>
+                  />
+                  <TableCell>
+                    Ada
+                  </TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
           </template>,
         );
         assertDomParity(
@@ -10860,13 +11569,22 @@ module('DOM parity | Carbon React', function (hooks) {
       test('radio-aria-label', async function (this: RenderingTestContext, assert) {
         await render(
           <template>
-            <Table><TableBody><TableRow><TableSelectRow
+            <Table>
+              <TableBody>
+                <TableRow>
+                  <TableSelectRow
                     @id="select-row"
                     @name="select-row"
                     @onSelect={{noop}}
                     @radio={{true}}
                     @ariaLabel="Select Ada"
-                  /><TableCell>Ada</TableCell></TableRow></TableBody></Table>
+                  />
+                  <TableCell>
+                    Ada
+                  </TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
           </template>,
         );
         assertDomParity(
@@ -10912,8 +11630,9 @@ module('DOM parity | Carbon React', function (hooks) {
         test(`size-${size}`, async function (this: RenderingTestContext, assert) {
           await render(
             <template>
-              <TableToolbar @size={{size}} as |Content|><Content
-                /></TableToolbar>
+              <TableToolbar @size={{size}} as |Content|>
+                <Content />
+              </TableToolbar>
             </template>,
           );
           assertDomParity(
@@ -10928,10 +11647,9 @@ module('DOM parity | Carbon React', function (hooks) {
       test('aria-label', async function (this: RenderingTestContext, assert) {
         await render(
           <template>
-            <TableToolbar
-              aria-label="Load balancer actions"
-              as |Content|
-            ><Content /></TableToolbar>
+            <TableToolbar aria-label="Load balancer actions" as |Content|>
+              <Content />
+            </TableToolbar>
           </template>,
         );
         assertDomParity(
@@ -10957,9 +11675,11 @@ module('DOM parity | Carbon React', function (hooks) {
       test('default', async function (this: RenderingTestContext, assert) {
         await render(
           <template>
-            <TableToolbar as |Content|><Content>
+            <TableToolbar as |Content|>
+              <Content>
                 <TableActionList />
-              </Content></TableToolbar>
+              </Content>
+            </TableToolbar>
           </template>,
         );
         assertDomParity(
@@ -11105,8 +11825,12 @@ module('DOM parity | Carbon React', function (hooks) {
                 @size={{props.size}}
                 as |Action|
               >
-                <Action>Refresh data</Action>
-                <Action>Download</Action>
+                <Action>
+                  Refresh data
+                </Action>
+                <Action>
+                  Download
+                </Action>
               </TableToolbarMenu>
             </template>,
           );
@@ -11128,7 +11852,9 @@ module('DOM parity | Carbon React', function (hooks) {
         await render(
           <template>
             <TableToolbarMenu class="custom-class" as |Action|>
-              <Action>Refresh data</Action>
+              <Action>
+                Refresh data
+              </Action>
             </TableToolbarMenu>
           </template>,
         );
@@ -11157,8 +11883,14 @@ module('DOM parity | Carbon React', function (hooks) {
               @ariaLabel="Toolbar menu"
               @open={{true}}
               as |Action|
-            ><Action>Refresh data</Action><Action
-              >Download</Action></TableToolbarMenu>
+            >
+              <Action>
+                Refresh data
+              </Action>
+              <Action>
+                Download
+              </Action>
+            </TableToolbarMenu>
           </template>,
         );
         assertDomParity(
@@ -11217,7 +11949,9 @@ module('DOM parity | Carbon React', function (hooks) {
                 @totalCount={{props.totalCount}}
                 @totalSelected={{total}}
               >
-                <TableBatchAction>Add</TableBatchAction>
+                <TableBatchAction>
+                  Add
+                </TableBatchAction>
               </TableBatchActions>
             </template>,
           );
@@ -11258,7 +11992,9 @@ module('DOM parity | Carbon React', function (hooks) {
                 @iconDescription={{props.iconDescription}}
                 @kind={{props.kind}}
                 @size={{props.size}}
-              >Add</TableBatchAction>
+              >
+                Add
+              </TableBatchAction>
             </template>,
           );
           assertDomParity(
@@ -11304,10 +12040,9 @@ module('DOM parity | Carbon React', function (hooks) {
       Element: HTMLLIElement;
       Args: { hiddenBreadcrumbs: HTMLElement[] };
     }> = <template>
-      <BreadcrumbItem
-        data-floating-menu-container="true"
-        ...attributes
-      >Overflow</BreadcrumbItem>
+      <BreadcrumbItem data-floating-menu-container="true" ...attributes>
+        Overflow
+      </BreadcrumbItem>
     </template>;
     const Icon16: TOC<{ Element: SVGSVGElement }> = <template>
       <svg width="16" height="16" ...attributes></svg>
@@ -11329,7 +12064,9 @@ module('DOM parity | Carbon React', function (hooks) {
         <template>
           <PageHeader as |PageHeader|>
             <PageHeader.Content @title="Virtual machine">
-              <PageHeader.ContentText @subtitle="Subtitle">Some text</PageHeader.ContentText>
+              <PageHeader.ContentText @subtitle="Subtitle">
+                Some text
+              </PageHeader.ContentText>
             </PageHeader.Content>
           </PageHeader>
         </template>,
@@ -11357,21 +12094,33 @@ module('DOM parity | Carbon React', function (hooks) {
                   @renderOverflowBreadcrumb={{OverflowBreadcrumb}}
                   as |BreadcrumbItem TitleBreadcrumb|
                 >
-                  <BreadcrumbItem @href="/1">Breadcrumb 1</BreadcrumbItem>
-                  <BreadcrumbItem @href="/2">Breadcrumb 2</BreadcrumbItem>
-                  <TitleBreadcrumb data-fixed="true">Virtual machine</TitleBreadcrumb>
+                  <BreadcrumbItem @href="/1">
+                    Breadcrumb 1
+                  </BreadcrumbItem>
+                  <BreadcrumbItem @href="/2">
+                    Breadcrumb 2
+                  </BreadcrumbItem>
+                  <TitleBreadcrumb data-fixed="true">
+                    Virtual machine
+                  </TitleBreadcrumb>
                 </PageHeader.BreadcrumbOverflow>
               </:default>
-              <:pageActions><div>Page actions</div></:pageActions>
+              <:pageActions>
+                <div>
+                  Page actions
+                </div>
+              </:pageActions>
             </PageHeader.BreadcrumbBar>
             <PageHeader.Content
               @title="Virtual machine"
               @titleAs="h2"
               @renderIcon={{Icon32}}
             >
-              <:contextualActions><Tag
-                  @type="blue"
-                >Tag</Tag></:contextualActions>
+              <:contextualActions>
+                <Tag @type="blue">
+                  Tag
+                </Tag>
+              </:contextualActions>
             </PageHeader.Content>
           </PageHeader>
         </template>,
@@ -11390,9 +12139,21 @@ module('DOM parity | Carbon React', function (hooks) {
           <PageHeader as |PageHeader|>
             <PageHeader.Content @title="Virtual machine" @titleTruncate={{1}} />
             <PageHeader.TabBar @disableStickyTabBar={{true}}>
-              <:default><div class="tabs">Tabs</div></:default>
-              <:tags><div class="tags">Tags</div></:tags>
-              <:scroller><div class="scroller">Scroller</div></:scroller>
+              <:default>
+                <div class="tabs">
+                  Tabs
+                </div>
+              </:default>
+              <:tags>
+                <div class="tags">
+                  Tags
+                </div>
+              </:tags>
+              <:scroller>
+                <div class="scroller">
+                  Scroller
+                </div>
+              </:scroller>
             </PageHeader.TabBar>
           </PageHeader>
         </template>,
@@ -11409,7 +12170,11 @@ module('DOM parity | Carbon React', function (hooks) {
       await render(
         <template>
           <PageHeader as |PageHeader|>
-            <PageHeader.TabBar><div class="tabs">Tabs</div></PageHeader.TabBar>
+            <PageHeader.TabBar>
+              <div class="tabs">
+                Tabs
+              </div>
+            </PageHeader.TabBar>
           </PageHeader>
         </template>,
       );
@@ -11505,12 +12270,20 @@ module('DOM parity | Carbon React', function (hooks) {
         <template>
           <PageHeader as |PageHeader|>
             <PageHeader.TabBar>
-              <:default><div class="tabs">Tabs</div></:default>
+              <:default>
+                <div class="tabs">
+                  Tabs
+                </div>
+              </:default>
               <:tags>
                 <PageHeader.TagOverflow>
                   <:default>
-                    <span id="tag-1">Tag 1</span>
-                    <span id="tag-2">Tag 2</span>
+                    <span id="tag-1">
+                      Tag 1
+                    </span>
+                    <span id="tag-2">
+                      Tag 2
+                    </span>
                   </:default>
                   <:renderOverflowTag as |hidden toggle open triggerId|>
                     <button
@@ -11518,7 +12291,9 @@ module('DOM parity | Carbon React', function (hooks) {
                       type="button"
                       aria-expanded={{if open "true" "false"}}
                       {{on "click" toggle}}
-                    >{{concat "+" hidden.length}}</button>
+                    >
+                      {{concat "+" hidden.length}}
+                    </button>
                   </:renderOverflowTag>
                   <:renderPopoverContent></:renderPopoverContent>
                 </PageHeader.TagOverflow>
