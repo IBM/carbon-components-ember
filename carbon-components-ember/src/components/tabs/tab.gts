@@ -159,25 +159,38 @@ export default class Tab extends Component<TabSignature> {
     if (this.label !== label) this.label = label;
   };
 
-  #measured = false;
+  // The list's width and the label's text when the label was cut off.
+  #cutOff?: { width: number; text: string | null };
 
   // A vertical list clamps the label to two lines (one at `sm`); Carbon
-  // React shows a clamped one in a tooltip. Measured when the label first
-  // renders and when it resizes, as React measures on mount and resize, but
-  // not when the tooltip re-creates it: that layout drops the icons, so
-  // measuring it again could undo the result, over and over.
+  // React shows a clamped one in a tooltip, without the icons. Measured when
+  // the label renders and as it or the list resizes, as React measures on
+  // mount and resize. Without its icons the label may fit, so a cut-off one
+  // is tried with them again only once the list is wider or its text changes.
   measureLabel = modifier((element: HTMLElement, [vertical]: [boolean]) => {
     if (!vertical) return;
-    let recreated = this.#measured;
-    return observeResize(element, () => {
-      if (recreated) {
-        recreated = false;
+    const list = element.closest('[role="tablist"]');
+    const measure = () => {
+      const width = list?.clientWidth ?? 0;
+      const text = element.textContent;
+      if (this.#cutOff) {
+        if (width <= this.#cutOff.width && text === this.#cutOff.text) return;
+        this.#cutOff = undefined;
+        this.isTruncated = false;
         return;
       }
-      this.#measured = true;
       const truncated = element.offsetHeight < element.scrollHeight;
+      if (truncated) this.#cutOff = { width, text };
       if (this.isTruncated !== truncated) this.isTruncated = truncated;
-    });
+    };
+    // The cut-off label is only as wide as its text, so the list's own size
+    // tells when it has more room.
+    const unobserve = [element, ...(list ? [list] : [])].map((observed) =>
+      observeResize(observed, measure),
+    );
+    return () => {
+      for (const stop of unobserve) stop();
+    };
   });
 
   select = () => {

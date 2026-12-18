@@ -10,6 +10,7 @@ import {
   waitUntil,
 } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
+import styleModifier from 'ember-style-modifier';
 import TabsVertical from '#src/components/tabs-vertical.gts';
 import Activity from '#src/components/icons/activity.ts';
 import { nonce, setupMatchMedia, waitForAnimationFrame } from '../helpers';
@@ -443,6 +444,7 @@ module('Integration | Component | TabsVertical', (hooks) => {
   });
 
   test('a label cut off only beside its icon stays cut off', async function (assert) {
+    const width = tracked('800px');
     await render(
       <template>
         {{! The icon takes most of the width, so the label fits only without it. }}
@@ -451,7 +453,10 @@ module('Integration | Component | TabsVertical', (hooks) => {
             flex: 0 0 85%;
           }
         </style>
-        <div class="tabs-vertical-test__wide-icon">
+        <div
+          class="tabs-vertical-test__wide-icon"
+          {{styleModifier width=width.value}}
+        >
           <TabsVertical as |TabListVertical|>
             <TabListVertical aria-label="Tabs" as |Tab|>
               <Tab @renderIcon={{Activity}}>Monitoring and activity</Tab>
@@ -470,6 +475,49 @@ module('Integration | Component | TabsVertical', (hooks) => {
     await settled();
     assert.strictEqual(tabs()[0], tab, 'the tab is not rendered again');
     assert.dom(tab).hasAttribute('title', 'Monitoring and activity');
+
+    // Without its icon the label fits, so measuring it that way would bring
+    // the icon back, cut off again.
+    width.value = '640px';
+    let iconShown = false;
+    for (let frame = 0; frame < 4; frame++) {
+      await waitForAnimationFrame();
+      await settled();
+      iconShown ||= !!document.querySelector('.cds--tabs__nav-item--icon');
+    }
+    assert.false(iconShown, 'narrower, it stays cut off');
+
+    width.value = '820px';
+    for (let frame = 0; frame < 6; frame++) await waitForAnimationFrame();
+    await settled();
+    assert
+      .dom(tabs()[0])
+      .hasAttribute('title', 'Monitoring and activity', 'wider, tried again');
+    assert.dom('.cds--tabs__nav-item--icon').doesNotExist();
+  });
+
+  test('a cut-off label gets its icon back once the list is wide enough', async function (assert) {
+    const width = tracked('300px');
+    await render(
+      <template>
+        <div {{styleModifier width=width.value}}>
+          <TabsVertical as |TabListVertical|>
+            <TabListVertical aria-label="Tabs" as |Tab|>
+              <Tab @renderIcon={{Activity}}>Monitoring and activity</Tab>
+            </TabListVertical>
+          </TabsVertical>
+        </div>
+      </template>,
+    );
+    for (let frame = 0; frame < 4; frame++) await waitForAnimationFrame();
+    await settled();
+    assert.dom(tabs()[0]).hasAttribute('title', 'Monitoring and activity');
+
+    width.value = '800px';
+    for (let frame = 0; frame < 6; frame++) await waitForAnimationFrame();
+    await settled();
+    assert.dom(tabs()[0]).doesNotHaveAttribute('title');
+    assert.dom('.cds--tabs__nav-item--icon').exists();
   });
 
   test('a label that is cut off gets a tooltip', async function (assert) {
