@@ -392,6 +392,30 @@ const fluidSelection = ['Option 2'];
 module('DOM parity | Carbon React', function (hooks) {
   setupRenderingTest(hooks);
 
+  test('templates here render whitespace as JSX does', async function (this: RenderingTestContext, assert) {
+    await render(
+      <template>
+        <p>
+          <span>
+            a
+          </span>
+          {{#if true}}
+            <span>b</span>
+          {{/if}}
+          Lorem ipsum dolor
+          {{" "}}
+          <span>
+            c
+          </span>
+        </p>
+      </template>,
+    );
+    assert.strictEqual(
+      this.element.firstElementChild?.outerHTML,
+      '<p><span>a</span><span>b</span>Lorem ipsum dolor <span>c</span></p>',
+    );
+  });
+
   module('Button', function () {
     test('primary-lg', async function (this: RenderingTestContext, assert) {
       await render(

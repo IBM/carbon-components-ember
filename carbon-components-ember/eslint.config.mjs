@@ -326,6 +326,14 @@ export default defineConfig([
       'ember/template-require-input-label': 'off',
     },
   },
+  {
+    files: ['tests/components/dom-parity-test.gts'],
+    rules: {
+      // `{{" "}}` is JSX's `{" "}` there: a bare space on its own line is
+      // dropped (babel.config.cjs).
+      'ember/template-no-unnecessary-curly-strings': 'off',
+    },
+  },
   /**
    * CJS node files
    */

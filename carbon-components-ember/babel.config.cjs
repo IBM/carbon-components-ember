@@ -4,6 +4,7 @@
  * (and linting)
  */
 const { buildMacros } = require('@embroider/macros/babel');
+const { jsxWhitespace } = require('../dom-parity/lib/jsx-whitespace.mjs');
 
 const macros = buildMacros({
   // Vitest sets NODE_ENV=test. Build the story tests in development, as
@@ -40,6 +41,21 @@ module.exports = {
       },
     ],
     ...macros.babelMacros,
+  ],
+
+  overrides: [
+    {
+      // Renders the text its JSX fixtures render, however it's formatted.
+      test: /\/tests\/components\/dom-parity-test\.gts$/,
+      plugins: [
+        [
+          'babel-plugin-ember-template-compilation',
+          {
+            transforms: [...macros.templateMacros, jsxWhitespace],
+          },
+        ],
+      ],
+    },
   ],
 
   generatorOpts: {
