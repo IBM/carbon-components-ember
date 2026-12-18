@@ -720,6 +720,31 @@ module('Integration | Component | Tabs', (hooks) => {
       .hasAttribute('aria-selected', 'true', 'closing does not select the tab');
   });
 
+  test('a label that changes in place names the close button once used', async function (assert) {
+    const count = tracked(1);
+    await render(
+      <template>
+        <Tabs @dismissable={{true}} as |TabList|>
+          <TabList aria-label="Tabs" as |Tab|>
+            <Tab>Inbox {{count.value}}</Tab>
+          </TabList>
+        </Tabs>
+      </template>,
+    );
+    const close = '.cds--tabs__nav-item--close-icon';
+    assert.dom(close).hasAttribute('title', 'Remove Inbox 1 tab');
+
+    count.value = 2;
+    await settled();
+    await focus(tabs()[0]!);
+    assert.dom(close).hasAttribute('title', 'Remove Inbox 2 tab', 'on focus');
+
+    count.value = 3;
+    await settled();
+    await triggerEvent(close, 'pointerenter');
+    assert.dom(close).hasAttribute('title', 'Remove Inbox 3 tab', 'on hover');
+  });
+
   test('the Delete key asks to close the focused dismissable tab', async function (assert) {
     const closed: number[] = [];
     const onClose = (index: number) => {

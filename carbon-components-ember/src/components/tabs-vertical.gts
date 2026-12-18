@@ -43,6 +43,11 @@ export default class TabsVertical extends TabsBase<TabsVerticalSignature> {
     return this.#sm.matches;
   }
 
+  // TabListVertical matches its panels' height only without one.
+  get height() {
+    return this.args.height;
+  }
+
   // eslint-disable-next-line ember/template-require-splattributes -- Carbon React's TabsVertical takes no attributes for its Grid
   <template>
     {{~#if this.isSm~}}

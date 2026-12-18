@@ -7,6 +7,7 @@ import {
   settled,
   triggerEvent,
   triggerKeyEvent,
+  waitUntil,
 } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
 import TabsVertical from '#src/components/tabs-vertical.gts';
@@ -59,7 +60,8 @@ module('Integration | Component | TabsVertical', (hooks) => {
       .exists({ count: 2 }, "the panels are the list's siblings");
     assert
       .dom('.cds--tabs--vertical [role="tablist"]')
-      .hasAria('label', 'Tabs');
+      .hasAria('label', 'Tabs')
+      .hasAria('orientation', 'vertical', 'unlike Carbon React');
     assert.dom('.cds--tab--overflow-nav-button').doesNotExist();
     assert.dom(visiblePanel()).hasText('Dashboard panel');
   });
@@ -286,6 +288,65 @@ module('Integration | Component | TabsVertical', (hooks) => {
     assert.strictEqual(list.style.height, `${tall.offsetHeight}px`);
   });
 
+  test('the list is measured again when the selected panel grows', async function (assert) {
+    const paragraphs = Array.from({ length: 12 }, (_, i) => `Paragraph ${i}`);
+    const loaded = tracked(false);
+    await render(
+      <template>
+        <TabsVertical as |TabListVertical TabPanels|>
+          <TabListVertical aria-label="Tabs" as |Tab|>
+            <Tab>Loading</Tab>
+            <Tab>Short</Tab>
+          </TabListVertical>
+          <TabPanels as |TabPanel|>
+            <TabPanel>
+              {{#if loaded.value}}
+                {{#each paragraphs as |text|}}<p>{{text}}</p>{{/each}}
+              {{/if}}
+            </TabPanel>
+            <TabPanel>Short panel</TabPanel>
+          </TabPanels>
+        </TabsVertical>
+      </template>,
+    );
+    const list = document.querySelector<HTMLElement>('.cds--tabs--vertical')!;
+    const before = list.style.height;
+
+    loaded.value = true;
+    await settled();
+    const panel = visiblePanel() as HTMLElement;
+    await waitUntil(() => list.style.height === `${panel.offsetHeight}px`, {
+      timeoutMessage: 'the list kept the height it had before the panel grew',
+    });
+    assert.notStrictEqual(list.style.height, before);
+  });
+
+  test('a @height given later replaces the measured one', async function (assert) {
+    const height = tracked(undefined as string | undefined);
+    await render(
+      <template>
+        <TabsVertical @height={{height.value}} as |TabListVertical TabPanels|>
+          <TabListVertical aria-label="Tabs" as |Tab|>
+            <Tab>Dashboard</Tab>
+          </TabListVertical>
+          <TabPanels as |TabPanel|>
+            <TabPanel>Dashboard panel</TabPanel>
+          </TabPanels>
+        </TabsVertical>
+      </template>,
+    );
+    const list = document.querySelector<HTMLElement>('.cds--tabs--vertical')!;
+    assert.notStrictEqual(list.style.height, '', 'measured');
+
+    height.value = '300px';
+    await settled();
+    assert.strictEqual(list.style.height, '', 'left to @height');
+
+    height.value = undefined;
+    await settled();
+    assert.notStrictEqual(list.style.height, '', 'measured again');
+  });
+
   test('it scrolls the selected tab into view', async function (assert) {
     await render(
       <template>
@@ -309,6 +370,31 @@ module('Integration | Component | TabsVertical', (hooks) => {
     assert.deepEqual(scrolls, [], 'a tab in view stays put');
     await click(tabs()[4]!);
     assert.deepEqual(scrolls, [{ top: 3 * 64, behavior: 'smooth' }]);
+  });
+
+  test("it scrolls by the tabs' own height", async function (assert) {
+    await render(
+      <template>
+        <TabsVertical @height="100px" as |TabListVertical TabPanels|>
+          <TabListVertical aria-label="Tabs" @size="sm" as |Tab|>
+            {{#each LABELS as |label|}}<Tab>{{label}}</Tab>{{/each}}
+          </TabListVertical>
+          <TabPanels as |TabPanel|>
+            {{#each LABELS as |label|}}<TabPanel>{{label}}</TabPanel>{{/each}}
+          </TabPanels>
+        </TabsVertical>
+      </template>,
+    );
+    const list = document.querySelector<HTMLElement>('[role="tablist"]')!;
+    const height = tabs()[0]!.offsetHeight;
+    assert.notStrictEqual(height, 64, 'shorter than Carbon React assumes');
+    const scrolls: ScrollToOptions[] = [];
+    list.scrollTo = ((options: ScrollToOptions) => {
+      scrolls.push(options);
+    }) as typeof list.scrollTo;
+
+    await click(tabs()[4]!);
+    assert.deepEqual(scrolls, [{ top: 3 * height, behavior: 'smooth' }]);
   });
 
   test('with @height, the list keeps its own height', async function (assert) {

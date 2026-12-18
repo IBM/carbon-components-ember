@@ -20,13 +20,14 @@ import type { WithBoundArgs } from '@glint/template';
 import type TabsBase from './-tabs-base.ts';
 import type { TabListSignature } from './tab-list.gts';
 
-// A vertical tab's height, which Carbon React scrolls the list by.
+// A vertical tab's height in Carbon React, which shows a gradient once half
+// a tab is out of view.
 const TAB_HEIGHT = 64;
 
 export interface TabListVerticalSignature {
   Element: HTMLDivElement;
   Args: {
-    tabs: TabsBase;
+    tabs: TabsBase & { height?: string };
     activation?: TabListSignature['Args']['activation'];
     /** Classes for the outer `.cds--tabs` element, as Carbon React's `className`. */
     className?: string;
@@ -101,43 +102,61 @@ export default class TabListVertical extends Component<TabListVerticalSignature>
   );
 
   // As Carbon React's TabPanels: without TabsVertical's @height, the list is
-  // as tall as the tallest panel, measured again as panels come and go and as
-  // the selection changes (React measures on every render).
+  // as tall as the tallest panel, measured again as panels come and go, as
+  // the selection changes and as a panel resizes (React measures on every
+  // render).
   matchPanelHeight = modifier(
-    (element: HTMLElement, [count, selectedIndex]: [number, number]) => {
+    (
+      element: HTMLElement,
+      [count, selectedIndex, height]: [number, number, string | undefined],
+    ) => {
       void count;
       void selectedIndex;
-      return afterRender(this, () => {
-        if (element.parentElement?.style.height) return;
-        const panels = this.args.tabs.panels.flatMap(({ element: panel }) =>
+      if (height) {
+        element.style.removeProperty('height');
+        return;
+      }
+      const panels = () =>
+        this.args.tabs.panels.flatMap(({ element: panel }) =>
           panel ? [panel] : [],
         );
-        if (panels.length === 0) return;
-        const hidden = panels.map((panel) => panel.hidden);
-        for (const panel of panels) panel.hidden = false;
-        const height = Math.max(...panels.map((panel) => panel.offsetHeight));
-        panels.forEach((panel, i) => (panel.hidden = hidden[i]!));
-        element.style.height = `${height}px`;
+      const measure = () => {
+        const all = panels();
+        if (all.length === 0) return;
+        const hidden = all.map((panel) => panel.hidden);
+        for (const panel of all) panel.hidden = false;
+        const max = Math.max(...all.map((panel) => panel.offsetHeight));
+        all.forEach((panel, i) => (panel.hidden = hidden[i]!));
+        element.style.height = `${max}px`;
+      };
+      let unobserve: (() => void)[] = [];
+      const cancel = afterRender(this, () => {
+        measure();
+        unobserve = panels().map((panel) => observeResize(panel, measure));
       });
+      return () => {
+        cancel();
+        for (const stop of unobserve) stop();
+      };
     },
   );
 
-  // As Carbon React: scrolls when the selected tab isn't in view with half a
-  // tab to spare.
+  // As Carbon React: when the selected tab isn't in view with half a tab to
+  // spare, scrolls the tab before it to the top. React assumes 64px tabs;
+  // this measures them, as smaller sizes are shorter.
   scrollToSelected(selectedIndex: number) {
     const { tablist } = this;
     const selected = this.args.tabs.tabs[selectedIndex]?.element;
     if (!tablist || !selected || !tablist.offsetHeight) return;
-    const height = tablist.offsetHeight;
-    const top = tablist.getBoundingClientRect().top;
-    const selectedTop = selected.getBoundingClientRect().top;
-    const half = TAB_HEIGHT / 2;
-    if (
-      selectedTop - half < top ||
-      selectedTop - top + TAB_HEIGHT + half > height
-    ) {
+    const list = tablist.getBoundingClientRect();
+    // Transforms scale the rects; scrolling is in layout pixels.
+    const scale = list.height ? tablist.offsetHeight / list.height : 1;
+    const top = (selected.getBoundingClientRect().top - list.top) * scale;
+    const height = selected.offsetHeight;
+    const half = height / 2;
+    if (top - half < 0 || top + height + half > tablist.offsetHeight) {
       tablist.scrollTo({
-        top: (selectedIndex - 1) * TAB_HEIGHT,
+        top: tablist.scrollTop + top - height,
         behavior: 'smooth',
       });
     }
@@ -172,7 +191,11 @@ export default class TabListVertical extends Component<TabListVerticalSignature>
         class="cds--tabs cds--tabs--vertical cds--tabs--contained
           {{if @size (concat 'cds--layout--size-' @size)}}
           {{@className}}"
-        {{this.matchPanelHeight @tabs.panels.length @tabs.selectedIndex}}
+        {{this.matchPanelHeight
+          @tabs.panels.length
+          @tabs.selectedIndex
+          @tabs.height
+        }}
       >
         {{#if this.isOverflowingTop}}
           <div class="cds--tab--list-gradient_top"></div>
@@ -180,6 +203,7 @@ export default class TabListVertical extends Component<TabListVerticalSignature>
         <div
           ...attributes
           role="tablist"
+          aria-orientation="vertical"
           class="cds--tab--list"
           {{this.registerTablist @tabs.tabs.length @tabs.selectedIndex}}
           {{this.rovingFocus.container}}

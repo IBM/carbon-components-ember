@@ -142,14 +142,22 @@ export default class Tab extends Component<TabSignature> {
     this.element = element;
   };
 
+  #labelElement?: HTMLElement;
+
   // The close button and a cut-off label's tooltip name the tab by its label,
   // as React does from a string child. Whitespace collapses as it renders.
   readLabel = modifier((element: HTMLElement) => {
-    const label = element.textContent?.replace(/\s+/g, ' ').trim() ?? '';
-    return afterRender(this, () => {
-      this.label = label;
-    });
+    this.#labelElement = element;
+    return afterRender(this, this.refreshLabel);
   });
+
+  // The block's text can change in place, so it's read again where the label
+  // shows: on focus, which opens the tooltip, and on hover, for the titles.
+  refreshLabel = () => {
+    const label =
+      this.#labelElement?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+    if (this.label !== label) this.label = label;
+  };
 
   #measured = false;
 
@@ -233,6 +241,8 @@ export default class Tab extends Component<TabSignature> {
           {{tooltipTrigger}}
           {{on "click" this.select}}
           {{on "keydown" this.handleKeydown}}
+          {{on "focusin" this.refreshLabel}}
+          {{on "pointerenter" this.refreshLabel}}
         >
           <div class="cds--tabs__nav-item-label-wrapper">
             {{#if this.iconLeft}}
@@ -288,6 +298,8 @@ export default class Tab extends Component<TabSignature> {
             {{tooltipTrigger}}
             {{on "click" this.select}}
             {{on "keydown" this.handleKeydown}}
+            {{on "focusin" this.refreshLabel}}
+            {{on "pointerenter" this.refreshLabel}}
           >
             <div class="cds--tabs__nav-item-label-wrapper">
               {{#if this.iconLeft}}
@@ -354,6 +366,7 @@ export default class Tab extends Component<TabSignature> {
           tabindex="-1"
           type="button"
           {{on "click" this.close}}
+          {{on "pointerenter" this.refreshLabel}}
           {{on "mouseover" this.hoverCloseButton}}
           {{on "mouseleave" this.leaveCloseButton}}
         >

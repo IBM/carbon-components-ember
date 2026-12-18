@@ -1,6 +1,8 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { click, render } from '@ember/test-helpers';
+import { click, find, render, settled, waitUntil } from '@ember/test-helpers';
+import { tracked } from '@glimmer/tracking';
+import styleModifier from 'ember-style-modifier';
 import Tabs from '#src/components/tabs.gts';
 import Activity from '#src/components/icons/activity.ts';
 import Chat from '#src/components/icons/chat.ts';
@@ -116,5 +118,43 @@ module('Integration | Component | IconTab', (hooks) => {
     assert
       .dom(chat!.closest('.cds--popover-container'))
       .doesNotHaveClass('cds--popover--open');
+  });
+
+  test('a selected icon tab in an overflowing list scrolls into view', async function (assert) {
+    const labels = Array.from({ length: 12 }, (_, i) => `Icon ${i + 1}`);
+    const selected = tracked(0);
+    const hidden = 'cds--tab--overflow-nav-button--hidden';
+    await render(
+      <template>
+        <div {{styleModifier width="200px"}}>
+          <Tabs @selectedIndex={{selected.value}} as |TabList|>
+            <TabList aria-label="Tabs" as |Tab IconTab|>
+              {{#each labels as |label|}}
+                <IconTab @label={{label}}><Activity /></IconTab>
+              {{/each}}
+            </TabList>
+          </Tabs>
+        </div>
+      </template>,
+    );
+    await waitUntil(
+      () =>
+        !find('.cds--tab--overflow-nav-button--next')?.classList.contains(
+          hidden,
+        ),
+    );
+    const list = find('[role="tablist"]') as HTMLElement;
+    const tab = tabs()[6]!;
+
+    // Selected without focus, which would scroll it into view by itself.
+    selected.value = 6;
+    await settled();
+    await waitUntil(
+      () =>
+        list.scrollLeft > 0 &&
+        tab.getBoundingClientRect().left < list.getBoundingClientRect().right,
+      { timeoutMessage: 'the selected icon tab stayed out of view' },
+    );
+    assert.dom(tab).hasAria('selected', 'true');
   });
 });

@@ -208,7 +208,17 @@ export default class TabList extends Component<TabListSignature> {
   scrollTabIntoView(tab: HTMLElement | undefined) {
     const { tablist } = this;
     if (!this.isScrollable || !tablist || !tab) return;
-    const start = tab.offsetLeft;
+    // An IconTab's offset is from its tooltip's wrapper, so add theirs up.
+    let start = 0;
+    for (
+      let element: Element | null = tab;
+      element instanceof HTMLElement &&
+      element !== tablist &&
+      tablist.contains(element);
+      element = element.offsetParent
+    ) {
+      start += element.offsetLeft;
+    }
     const end = start + tab.getBoundingClientRect().width;
     const visibleStart = tablist.scrollLeft + BUTTON_WIDTH;
     const visibleEnd = tablist.scrollLeft + tablist.clientWidth - BUTTON_WIDTH;
