@@ -97,7 +97,3 @@ patchedDependencies:
   # is being proposed to Vite; drop this patch, and the exact `vite` pin and
   # Dependabot ignore that go with it, once a release has it (#1057).
   vite@8.3.7: patches/vite@8.3.7.patch
-
-# Newer than pnpm's minimum release age when we moved to it; drop once it's older.
-minimumReleaseAgeExclude:
-  - '@embroider/addon-dev@8.7.0'
