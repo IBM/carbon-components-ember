@@ -1,6 +1,7 @@
 import Chart from './-components/chart.gts';
 import { PieChart as CarbonChartsPieChart } from '@carbon/charts';
 import Component from '@glimmer/component';
+
 import type { ChartSignature } from '../../components/charts/-components/chart.gts';
 
 export interface PieChartSignature {

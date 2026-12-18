@@ -41,6 +41,7 @@ module('Integration | Component | FileUploaderButton', (hooks) => {
 
     const input = find('input[type="file"]') as HTMLInputElement;
     let clicked = false;
+
     input.addEventListener('click', () => (clicked = true));
 
     await click('button');
@@ -52,6 +53,7 @@ module('Integration | Component | FileUploaderButton', (hooks) => {
     await render(<template><FileUploaderButton /></template>);
 
     const input = find('input[type="file"]') as HTMLInputElement;
+
     setInputFiles(input, [new File(['x'], 'report.pdf')]);
     await triggerEvent(input, 'change');
 
@@ -60,6 +62,7 @@ module('Integration | Component | FileUploaderButton', (hooks) => {
 
   test("a change of @labelText replaces the chosen files' label, as in Carbon React", async function (assert) {
     const labelText = tracked<string | undefined>(undefined);
+
     await render(
       <template>
         <FileUploaderButton @labelText={{labelText.value}} />
@@ -67,6 +70,7 @@ module('Integration | Component | FileUploaderButton', (hooks) => {
     );
 
     const input = find('input[type="file"]') as HTMLInputElement;
+
     setInputFiles(input, [new File(['x'], 'a.pdf'), new File(['y'], 'b.pdf')]);
     await triggerEvent(input, 'change');
     assert.dom('button').hasText('2 files');
@@ -90,6 +94,7 @@ module('Integration | Component | FileUploaderButton', (hooks) => {
     );
 
     const input = find('input[type="file"]') as HTMLInputElement;
+
     setInputFiles(input, [new File(['x'], 'report.pdf')]);
     await triggerEvent(input, 'change');
 
@@ -105,6 +110,7 @@ module('Integration | Component | FileUploaderButton', (hooks) => {
     );
 
     const input = find('input[type="file"]') as HTMLInputElement;
+
     setInputFiles(input, [new File(['x'], 'a.txt')]);
     await triggerEvent(input, 'change');
 
@@ -133,6 +139,7 @@ module('Integration | Component | FileUploaderButton', (hooks) => {
   test('@size sets the layout size, with none by default', async function (assert) {
     const size =
       tracked<FileUploaderButtonSignature['Args']['size']>(undefined);
+
     await render(
       <template><FileUploaderButton @size={{size.value}} /></template>,
     );

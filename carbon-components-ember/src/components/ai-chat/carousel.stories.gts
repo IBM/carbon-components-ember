@@ -5,9 +5,10 @@ import preview from '#storybook/preview.ts';
 import Card from './card.gts';
 import Carousel from './carousel.gts';
 
+import '#storybook/styles/ai-chat/carousel.css';
+
 import type { CarouselResponse } from '@carbon/utilities/carousel';
 import type { CarouselSignature } from './carousel.gts';
-import '#storybook/styles/ai-chat/carousel.css';
 
 // Mirrors `@carbon/ai-chat-components`' `Components/Carousel` stories
 // (carousel/__stories__/carousel.stories.js): eight `Card`s as views.
@@ -83,6 +84,7 @@ export const ReactingToViewChanges = meta.story({
   },
   render: (args: CarouselSignature['Args']) => {
     const state = trackedObject({ lastChange: 'none yet' });
+
     const onChange = (data: CarouselResponse) => {
       state.lastChange = `view ${data.currentIndex + 1} of ${data.totalViews}`;
       args.onChange?.(data);

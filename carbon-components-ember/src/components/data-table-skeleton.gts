@@ -67,7 +67,9 @@ export default class DataTableSkeleton extends Component<DataTableSkeletonSignat
       `cds--data-table--${this.args.size ?? 'lg'}`,
     ];
 
-    if (this.args.zebra) classes.push('cds--data-table--zebra');
+    if (this.args.zebra) {
+      classes.push('cds--data-table--zebra');
+    }
 
     return classes.join(' ');
   }

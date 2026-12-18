@@ -39,7 +39,9 @@ function createDefaultChip(attrs: TokenChipAttrs): HTMLElement {
   const label = typeof attrs.label === 'string' ? attrs.label : null;
   const value = typeof attrs.value === 'string' ? attrs.value : null;
   const trigger = typeof attrs.trigger === 'string' ? attrs.trigger : '';
+
   chip.textContent = `${trigger}${label || value || ''}`;
+
   return chip;
 }
 
@@ -50,11 +52,13 @@ export function renderTokenChip(
   const value = typeof attrs.value === 'string' ? attrs.value : null;
   const label = typeof attrs.label === 'string' ? attrs.label : null;
   const dom = document.createElement('span');
+
   dom.setAttribute('contenteditable', 'false');
   dom.setAttribute('data-token-type', type);
   dom.setAttribute('data-raw-value', value ?? label ?? '');
   dom.className = 'cds-aichat--token';
   dom.appendChild(createDefaultChip(attrs));
+
   return dom;
 }
 

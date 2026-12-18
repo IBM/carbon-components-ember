@@ -246,7 +246,10 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
     this.internalSelectedItems = args.initialSelectedItems ?? [];
     this.isOpen = Boolean(args.open);
     this.#lastOpenArg = this.isOpen;
-    if (this.isOpen) this.topItems = this.selectedItems;
+
+    if (this.isOpen) {
+      this.topItems = this.selectedItems;
+    }
   }
 
   get id() {
@@ -310,6 +313,7 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
         : feedback === 'top'
           ? this.selectedItems
           : this.topItems;
+
     return (this.args.sortItems ?? defaultSortItems)(this.availableItems, {
       selectedItems,
       itemToString: this.itemToString,
@@ -338,6 +342,7 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
         this.selectableCount > 0 && this.selectedCount === this.selectableCount
       );
     }
+
     return this.selectedItems.some((selected) => isEqual(selected, item));
   };
 
@@ -360,6 +365,7 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
     const texts = this.selectedItems
       .map((item) => this.itemToString(item))
       .join(', ');
+
     return `${clearSelectionDescription} ${this.selectedItems.length} ${texts},${clearSelectionText}`;
   }
 
@@ -412,9 +418,18 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
   }
 
   get describedBy() {
-    if (this.isInvalid && this.args.invalidText) return this.invalidId;
-    if (this.isWarn && this.args.warnText) return this.warnId;
-    if (this.showHelperText) return this.helperId;
+    if (this.isInvalid && this.args.invalidText) {
+      return this.invalidId;
+    }
+
+    if (this.isWarn && this.args.warnText) {
+      return this.warnId;
+    }
+
+    if (this.showHelperText) {
+      return this.helperId;
+    }
+
     return undefined;
   }
 
@@ -426,11 +441,13 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
 
   get wrapperClasses() {
     const classes = ['cds--multi-select__wrapper', 'cds--list-box__wrapper'];
+
     if (this.isInline) {
       classes.push(
         'cds--multi-select__wrapper--inline',
         'cds--list-box__wrapper--inline',
       );
+
       if (this.isInvalid) {
         classes.push(
           'cds--multi-select__wrapper--inline--invalid',
@@ -438,28 +455,54 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
         );
       }
     }
+
     if (this.args.isFluid && this.isInvalid) {
       classes.push('cds--list-box__wrapper--fluid--invalid');
     }
+
     return classes.join(' ');
   }
 
   // MultiSelect's own classes; ListBox adds the list-box ones.
   get multiSelectClasses() {
     const classes = ['cds--multi-select'];
-    if (this.isInvalid) classes.push('cds--multi-select--invalid');
+
+    if (this.isInvalid) {
+      classes.push('cds--multi-select--invalid');
+    }
+
     if (this.isInvalid && this.isFocused) {
       classes.push('cds--multi-select--invalid--focused');
     }
-    if (this.isWarn) classes.push('cds--multi-select--warning');
-    if (this.isInline) classes.push('cds--multi-select--inline');
+
+    if (this.isWarn) {
+      classes.push('cds--multi-select--warning');
+    }
+
+    if (this.isInline) {
+      classes.push('cds--multi-select--inline');
+    }
+
     if (this.selectedItems.length > 0) {
       classes.push('cds--multi-select--selected');
     }
-    if (this.args.direction === 'top') classes.push('cds--list-box--up');
-    if (this.isReadOnly) classes.push('cds--multi-select--readonly');
-    if (this.args.autoAlign) classes.push('cds--autoalign');
-    if (this.hasSelectAll) classes.push('cds--multi-select--selectall');
+
+    if (this.args.direction === 'top') {
+      classes.push('cds--list-box--up');
+    }
+
+    if (this.isReadOnly) {
+      classes.push('cds--multi-select--readonly');
+    }
+
+    if (this.args.autoAlign) {
+      classes.push('cds--autoalign');
+    }
+
+    if (this.hasSelectAll) {
+      classes.push('cds--multi-select--selectall');
+    }
+
     return classes.join(' ');
   }
 
@@ -467,13 +510,18 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
     (this.args.itemToString ?? defaultItemToString)(item);
 
   #setOpen(open: boolean) {
-    if (open === this.isOpen) return;
+    if (open === this.isOpen) {
+      return;
+    }
+
     this.isOpen = open;
+
     if (open) {
       this.topItems = this.selectedItems;
     } else {
       this.highlightedIndex = -1;
     }
+
     this.args.onMenuChange?.(open);
   }
 
@@ -481,8 +529,12 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
     if (this.args.selectedItems === undefined) {
       this.internalSelectedItems = selectedItems;
     }
+
     // So the next Delete is announced again.
-    if (selectedItems.length > 0) this.itemsCleared = false;
+    if (selectedItems.length > 0) {
+      this.itemsCleared = false;
+    }
+
     this.args.onChange?.({ selectedItems });
   }
 
@@ -490,22 +542,28 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
   // select-all option clears a selection or checks every enabled item, and
   // checking the last unchecked item settles on all of them.
   #toggleItem(item: T) {
-    if (this.args.disabled) return;
+    if (this.args.disabled) {
+      return;
+    }
+
     const selected = this.selectedItems;
     const available = this.availableItems;
     const selectable = available.filter(
       (candidate) => !isItemDisabled(candidate) && !isSelectAllItem(candidate),
     );
     let next: T[];
+
     if (isSelectAllItem(item)) {
       next = selected.length > 0 ? [] : selectable;
     } else {
       const index = selected.findLastIndex((candidate) =>
         isEqual(candidate, item),
       );
+
       if (index === -1) {
         next = [...selected, item];
         const disabledCount = available.filter(isItemDisabled).length;
+
         if (
           this.hasSelectAll &&
           available.length - 1 === next.length + disabledCount
@@ -519,6 +577,7 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
         );
       }
     }
+
     this.#setSelection(next);
   }
 
@@ -530,8 +589,14 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
   }
 
   clearSelection = () => {
-    if (this.args.disabled || this.args.readOnly) return;
-    if (this.selectedItems.length === 0) return;
+    if (this.args.disabled || this.args.readOnly) {
+      return;
+    }
+
+    if (this.selectedItems.length === 0) {
+      return;
+    }
+
     this.#setSelection([]);
   };
 
@@ -540,42 +605,57 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
       // A read-only field still takes focus, but doesn't open.
       event.preventDefault();
       (event.currentTarget as HTMLElement).focus();
+
       return;
     }
+
     if (this.isOpen) {
       this.#setOpen(false);
+
       return;
     }
+
     this.#setOpen(true);
     this.highlightedIndex = this.selectedItems.length > 0 ? 0 : -1;
   };
 
   handleKeydown = (event: KeyboardEvent) => {
     const { key } = event;
+
     if (this.args.readOnly) {
       if (['ArrowDown', 'ArrowUp', ' ', 'Enter'].includes(key)) {
         event.preventDefault();
       }
+
       return;
     }
+
     if (this.isOpen) {
       this.#keydownInMenu(event);
+
       return;
     }
+
     switch (key) {
       case 'Delete':
       case 'Escape':
         // As in Carbon React, both clear the closed field.
         event.stopPropagation();
+
         if (key === 'Delete' && this.selectedItems.length > 0) {
           this.itemsCleared = true;
         }
+
         this.clearSelection();
         break;
       case 'ArrowDown':
         event.preventDefault();
         this.itemsCleared = false;
-        if (this.selectedItems.length === 0) this.isFocused = false;
+
+        if (this.selectedItems.length === 0) {
+          this.isFocused = false;
+        }
+
         this.#setOpen(true);
         this.highlightedIndex = enabledIndex(this.sortedItems, 0);
         break;
@@ -597,18 +677,24 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
 
   #keydownInMenu(event: KeyboardEvent) {
     const items = this.sortedItems;
+
     switch (event.key) {
       case 'ArrowDown':
       case 'ArrowUp': {
         event.preventDefault();
         const down = event.key === 'ArrowDown';
-        if (down && this.selectedItems.length === 0) this.isFocused = false;
+
+        if (down && this.selectedItems.length === 0) {
+          this.isFocused = false;
+        }
+
         const next = nextEnabledIndex(
           items,
           this.highlightedIndex,
           down ? 1 : -1,
           { loop: false },
         );
+
         this.highlightedIndex = next < 0 ? enabledIndex(items, 0) : next;
         break;
       }
@@ -641,12 +727,14 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
         break;
       case ' ':
         event.preventDefault();
+
         // Mid-typeahead, a space is part of what's typed ("Option 1").
         if (this.searchBuffer) {
           this.#typeahead(' ');
         } else {
           this.#toggleHighlighted();
         }
+
         break;
       case 'Tab':
         this.#setOpen(false);
@@ -665,7 +753,11 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
 
   #toggleHighlighted() {
     const item = this.sortedItems[this.highlightedIndex];
-    if (item === undefined || isItemDisabled(item)) return;
+
+    if (item === undefined || isItemDisabled(item)) {
+      return;
+    }
+
     this.#toggleAndFollow(item);
   }
 
@@ -673,7 +765,11 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
   // far, skipping disabled items, as downshift does.
   #typeahead(key: string) {
     const items = this.sortedItems;
-    if (!this.searchBuffer) this.searchAnchorIndex = this.highlightedIndex;
+
+    if (!this.searchBuffer) {
+      this.searchAnchorIndex = this.highlightedIndex;
+    }
+
     this.searchBuffer += key;
     void this.resetSearchBuffer.perform();
     const index = typeaheadIndex(
@@ -683,11 +779,17 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
       this.searchBuffer,
       { current: this.highlightedIndex, anchor: this.searchAnchorIndex },
     );
-    if (index >= 0) this.highlightedIndex = index;
+
+    if (index >= 0) {
+      this.highlightedIndex = index;
+    }
   }
 
   handleItemClick = (item: T) => {
-    if (isItemDisabled(item)) return;
+    if (isItemDisabled(item)) {
+      return;
+    }
+
     this.#toggleAndFollow(item);
   };
 
@@ -697,9 +799,12 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
 
   handleBlur = () => {
     this.isFocused = false;
+
     // The menu keeps focus on the field (see keepFocus), so a blur means it
     // moved somewhere else.
-    if (this.isOpen) this.#setOpen(false);
+    if (this.isOpen) {
+      this.#setOpen(false);
+    }
   };
 
   // Keeps focus on the field when an item is pressed, as downshift does.
@@ -711,7 +816,11 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
   syncOpen = modifier(
     (_button: HTMLButtonElement, [open]: [open: boolean | undefined]) => {
       const value = Boolean(open);
-      if (value === this.#lastOpenArg) return;
+
+      if (value === this.#lastOpenArg) {
+        return;
+      }
+
       this.#lastOpenArg = value;
       afterRender(this, () => this.#setOpen(value));
     },

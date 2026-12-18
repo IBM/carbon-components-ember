@@ -3,10 +3,11 @@ import { setupRenderingTest } from 'ember-qunit';
 import { render, click, select, settled } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
 import Pagination from '#src/components/pagination.gts';
-import type { PaginationChange } from '#src/components/pagination.gts';
-import type { TOC } from '@ember/component/template-only';
 import caretLeft from '@carbon/icons/es/caret--left/32';
 import caretRight from '@carbon/icons/es/caret--right/32';
+
+import type { PaginationChange } from '#src/components/pagination.gts';
+import type { TOC } from '@ember/component/template-only';
 
 const pathOf = (icon: typeof caretLeft) => String(icon.content[0]?.attrs['d']);
 const back = '.cds--pagination__button--backward';
@@ -45,6 +46,7 @@ module('Integration | Component | Pagination', (hooks) => {
     assert.dom(back).hasAttribute('aria-label', 'Previous page');
     assert.dom(forward).hasAttribute('aria-label', 'Next page');
     const tooltips = document.querySelectorAll('.cds--tooltip-content');
+
     assert.strictEqual(tooltips[0]?.textContent?.trim(), 'Previous page');
     assert.strictEqual(tooltips[1]?.textContent?.trim(), 'Next page');
   });
@@ -68,6 +70,7 @@ module('Integration | Component | Pagination', (hooks) => {
     assert.dom(forward).hasAttribute('aria-label', 'Later');
     assert.dom('.cds--pagination__left label').hasText('Rows:');
     const tooltips = document.querySelectorAll('.cds--tooltip');
+
     assert.dom(tooltips[0]).hasClass('cds--popover--left');
     assert.dom(tooltips[1]).hasClass('cds--popover--right');
   });
@@ -77,6 +80,7 @@ module('Integration | Component | Pagination', (hooks) => {
       `${min} to ${max} (${total})`;
     const pageRangeText = (current: number, total: number) =>
       `/ ${total} (${current})`;
+
     await render(
       <template>
         <Pagination
@@ -106,6 +110,7 @@ module('Integration | Component | Pagination', (hooks) => {
         ?.textContent?.replace(/\s+/g, ' ')
         .trim(),
     );
+
     assert.deepEqual(names, ['Items per page:', 'Page of 3 pages']);
   });
 
@@ -119,6 +124,7 @@ module('Integration | Component | Pagination', (hooks) => {
 
     const text = (selector: string) =>
       [...document.querySelectorAll(selector)].map((e) => e.textContent);
+
     assert.deepEqual(text('.cds--pagination__left > label'), [
       'Items per page:',
       'Items per page:',
@@ -132,6 +138,7 @@ module('Integration | Component | Pagination', (hooks) => {
 
   test('pageSizes take numbers or { text, value }', async function (assert) {
     const sizes = [5, { text: 'Ten', value: 10 }];
+
     await render(
       <template>
         <Pagination @totalItems={{25}} @pageSizes={{sizes}} @pageSize={{10}} />
@@ -144,6 +151,7 @@ module('Integration | Component | Pagination', (hooks) => {
       option.textContent?.trim(),
       (option as HTMLOptionElement).value,
     ]);
+
     assert.deepEqual(options, [
       ['5', '5'],
       ['Ten', '10'],
@@ -169,6 +177,7 @@ module('Integration | Component | Pagination', (hooks) => {
   test('uncontrolled: the buttons page and report { page, pageSize }', async function (assert) {
     const changes: PaginationChange[] = [];
     const onChange = (change: PaginationChange) => changes.push(change);
+
     await render(
       <template>
         <Pagination
@@ -197,6 +206,7 @@ module('Integration | Component | Pagination', (hooks) => {
   test('the page select changes the page', async function (assert) {
     const changes: PaginationChange[] = [];
     const onChange = (change: PaginationChange) => changes.push(change);
+
     await render(
       <template>
         <Pagination @totalItems={{25}} @onChange={{onChange}} />
@@ -212,6 +222,7 @@ module('Integration | Component | Pagination', (hooks) => {
   test('a new page size goes back to page 1', async function (assert) {
     const changes: PaginationChange[] = [];
     const onChange = (change: PaginationChange) => changes.push(change);
+
     await render(
       <template>
         <Pagination
@@ -233,6 +244,7 @@ module('Integration | Component | Pagination', (hooks) => {
   test('controlled: @page and @pageSize follow their arguments', async function (assert) {
     const page = tracked(1);
     const pageSize = tracked(10);
+
     await render(
       <template>
         <Pagination
@@ -260,9 +272,11 @@ module('Integration | Component | Pagination', (hooks) => {
 
   test('controlled: a parent that feeds the change back', async function (assert) {
     const page = tracked(1);
+
     const onChange = (change: PaginationChange) => {
       page.value = change.page;
     };
+
     await render(
       <template>
         <Pagination
@@ -296,6 +310,7 @@ module('Integration | Component | Pagination', (hooks) => {
     const changes: PaginationChange[] = [];
     const onChange = (change: PaginationChange) => changes.push(change);
     const isLastPage = tracked(false);
+
     await render(
       <template>
         <Pagination
@@ -339,6 +354,7 @@ module('Integration | Component | Pagination', (hooks) => {
 
   test('@disabled and the input flags disable the controls', async function (assert) {
     const disabled = tracked(true);
+
     await render(
       <template>
         <Pagination
@@ -377,6 +393,7 @@ module('Integration | Component | Pagination', (hooks) => {
     );
 
     const selects = document.querySelectorAll('select');
+
     assert.dom(selects[0]).isNotDisabled();
     assert.dom(selects[1]).isDisabled();
     assert.dom(selects[2]).isDisabled();
@@ -414,6 +431,7 @@ module('Integration | Component | Pagination', (hooks) => {
 
     const changes: PaginationChange[] = [];
     const onChange = (change: PaginationChange) => changes.push(change);
+
     await render(
       <template>
         <Pagination
@@ -443,6 +461,7 @@ module('Integration | Component | Pagination', (hooks) => {
 
     const classes = (selector: string) =>
       Array.from(document.querySelector(selector)?.classList ?? []).sort();
+
     assert.deepEqual(classes(back), [
       'cds--btn',
       'cds--btn--ghost',
@@ -543,6 +562,7 @@ module('Integration | Component | Pagination', (hooks) => {
     test('onSetPage clamps the page into range and ignores non-integers', async function (assert) {
       const changes: PaginationChange[] = [];
       const onChange = (change: PaginationChange) => changes.push(change);
+
       await render(
         <template>
           <Pagination
@@ -573,6 +593,7 @@ module('Integration | Component | Pagination', (hooks) => {
     test('onSetPage does nothing while disabled or with pageInputDisabled', async function (assert) {
       const changes: PaginationChange[] = [];
       const onChange = (change: PaginationChange) => changes.push(change);
+
       await render(
         <template>
           <Pagination
@@ -593,6 +614,7 @@ module('Integration | Component | Pagination', (hooks) => {
       for (const button of document.querySelectorAll('[data-set="3"]')) {
         await click(button);
       }
+
       assert.deepEqual(changes, []);
       assert.dom('[data-custom]').exists({ count: 2 });
       assert.dom('[data-custom]').hasText('1/10');
@@ -617,6 +639,7 @@ module('Integration | Component | Pagination', (hooks) => {
           >{{@currentPageSize}}</span>{{/if}}
       </template>;
       const pageSize = tracked(10);
+
       await render(
         <template>
           <Pagination
@@ -627,6 +650,7 @@ module('Integration | Component | Pagination', (hooks) => {
       );
 
       const range = '.cds--pagination__right > .cds--pagination__text';
+
       assert.dom(range).hasText('1 of 1 page');
 
       pageSize.value = 20;
@@ -654,6 +678,7 @@ module('Integration | Component | Pagination', (hooks) => {
       const ranges = document.querySelectorAll(
         '.cds--pagination__right > .cds--pagination__text',
       );
+
       assert.dom(ranges[0]).hasText('2 of 11 pages');
       assert.dom(ranges[1]).hasText('of 11 pages');
     });
@@ -664,6 +689,7 @@ module('Integration | Component | Pagination', (hooks) => {
       const changes: PaginationChange[] = [];
       const onChange = (change: PaginationChange) => changes.push(change);
       const sizes = tracked([10, 20, 30]);
+
       await render(
         <template>
           <Pagination
@@ -687,6 +713,7 @@ module('Integration | Component | Pagination', (hooks) => {
       const changes: PaginationChange[] = [];
       const onChange = (change: PaginationChange) => changes.push(change);
       const sizes = tracked([10, 20, 30]);
+
       await render(
         <template>
           <Pagination
@@ -708,6 +735,7 @@ module('Integration | Component | Pagination', (hooks) => {
       const changes: PaginationChange[] = [];
       const onChange = (change: PaginationChange) => changes.push(change);
       const sizes = tracked([10, 20] as number[] | undefined);
+
       await render(
         <template>
           <Pagination
@@ -734,6 +762,7 @@ module('Integration | Component | Pagination', (hooks) => {
       const onChange = (change: PaginationChange) => changes.push(change);
       const sizes = tracked([10, 20]);
       const pageSize = tracked(10);
+
       await render(
         <template>
           <Pagination

@@ -127,9 +127,11 @@ FixedSideNav.test(
   'an open side nav keeps its links in the tab order',
   async ({ canvas }) => {
     const nav = canvas.getByRole('navigation', { name: 'Side navigation' });
+
     await expect(nav).toHaveClass('cds--side-nav--expanded');
     await expect(nav).not.toHaveAttribute('inert');
     const links = canvas.getAllByRole('link', { name: 'L0 link' });
+
     await expect(links[0]).toHaveAttribute('tabindex', '0');
   },
 );
@@ -342,6 +344,7 @@ FixedSideNavWMixedLinksAndButtons.test(
   'a side nav item can be a button',
   async ({ canvas, userEvent, args }) => {
     const button = canvas.getByRole('button', { name: 'Release notes' });
+
     await expect(button).toHaveClass('cds--side-nav__link');
     await userEvent.click(button);
     await expect(args.onAction).toHaveBeenCalledOnce();
@@ -500,6 +503,7 @@ SideNavRailWHeader.test(
   'the rail opens while the pointer is over it',
   async ({ canvas, userEvent }) => {
     const nav = canvas.getByRole('navigation', { name: 'Side navigation' });
+
     await expect(nav).toHaveClass('cds--side-nav--rail');
     await expect(nav).not.toHaveClass('cds--side-nav--expanded');
     await userEvent.hover(nav);

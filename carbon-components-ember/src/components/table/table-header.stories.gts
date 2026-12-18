@@ -60,18 +60,26 @@ const meta = preview.meta({
       key: null,
       direction: sortStates.NONE,
     });
+
     const sortBy = (key: Key) => () => {
       state.direction = state.key === key ? NEXT[state.direction] : 'ASC';
       state.key = state.key === key && state.direction === 'NONE' ? null : key;
     };
+
     const rows = () => {
       const { key, direction } = state;
-      if (!key || direction === 'NONE') return ROWS;
+
+      if (!key || direction === 'NONE') {
+        return ROWS;
+      }
+
       const sign = direction === 'ASC' ? 1 : -1;
+
       return [...ROWS].sort(
         (a, b) => sign * String(a[key]).localeCompare(String(b[key])),
       );
     };
+
     return <template>
       <Table @isSortable={{true}} aria-label="Load balancers">
         <TableHead>
@@ -112,6 +120,7 @@ Sorting.test(
         .slice(1)
         .map((row) => row.firstElementChild!.textContent.trim());
     const header = canvas.getByRole('columnheader', { name: /Name/ });
+
     await userEvent.click(canvas.getByRole('button', { name: /Name/ }));
     await expect(header).toHaveAttribute('aria-sort', 'ascending');
     await expect(nameCells()).toEqual([...nameCells()].sort());

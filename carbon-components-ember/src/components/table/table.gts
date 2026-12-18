@@ -7,10 +7,11 @@
 
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import type { TOC } from '@ember/component/template-only';
 import autoAlignTable from '../../modifiers/auto-align-table.ts';
-import type { TableAlignment } from '../../modifiers/auto-align-table.ts';
 import { afterRender } from '../../utils/after-render.ts';
+
+import type { TOC } from '@ember/component/template-only';
+import type { TableAlignment } from '../../modifiers/auto-align-table.ts';
 import type TableContainer from './table-container.gts';
 
 export interface TableSignature {
@@ -86,7 +87,10 @@ export default class Table extends Component<TableSignature> {
   // The table measures after it renders, and the result changes the classes
   // it rendered with.
   align = ({ body, header }: TableAlignment) => {
-    if (body === this.alignTopBody && header === this.alignTopHeader) return;
+    if (body === this.alignTopBody && header === this.alignTopHeader) {
+      return;
+    }
+
     afterRender(this, () => {
       this.alignTopBody = body;
       this.alignTopHeader = header;

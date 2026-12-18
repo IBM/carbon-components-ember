@@ -6,10 +6,11 @@
  */
 
 import Component from '@glimmer/component';
-import type Owner from '@ember/owner';
 import { tracked } from '@glimmer/tracking';
 import ChevronUp from '../icons/chevron-up.ts';
 import './reasoning-steps.scss';
+
+import type Owner from '@ember/owner';
 
 export interface ReasoningStepsToggleSignature {
   Element: HTMLButtonElement;
@@ -49,6 +50,7 @@ export default class ReasoningStepsToggle extends Component<ReasoningStepsToggle
     if (this.args.onToggle) {
       return this.args.open ?? false;
     }
+
     return this.internalOpen;
   }
 
@@ -62,7 +64,9 @@ export default class ReasoningStepsToggle extends Component<ReasoningStepsToggle
     if (this.args.disabled) {
       return;
     }
+
     const next = !this.open;
+
     this.internalOpen = next;
     this.args.onToggle?.(next);
   };

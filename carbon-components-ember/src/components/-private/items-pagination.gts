@@ -10,6 +10,7 @@ import { modifier } from 'ember-modifier';
 import { afterRender } from '../../utils/after-render.ts';
 import Pagination from '../pagination.gts';
 import PaginationSkeleton from '../pagination-skeleton.gts';
+
 import type { PaginationChange, PaginationSignature } from '../pagination.gts';
 
 const DEFAULT_PAGE_SIZES = [10, 20, 30, 40, 50, 100];
@@ -51,6 +52,7 @@ export default class ItemsPagination extends Component<ItemsPaginationSignature>
 
   get defaultPageSize() {
     const first = this.pageSizes[0];
+
     return (typeof first === 'object' ? first.value : first) ?? 10;
   }
 
@@ -64,6 +66,7 @@ export default class ItemsPagination extends Component<ItemsPaginationSignature>
 
   emit(page: number, pageSize: number) {
     const start = (page - 1) * pageSize;
+
     this.args.onSliceChange({
       page,
       itemsPerPage: pageSize,
@@ -84,10 +87,15 @@ export default class ItemsPagination extends Component<ItemsPaginationSignature>
       afterRender(this, () => {
         if (!slice?.itemsPerPage) {
           this.emit(1, this.defaultPageSize);
+
           return;
         }
+
         const pages = Math.max(Math.ceil(totalItems / slice.itemsPerPage), 1);
-        if (slice.page > pages) this.emit(pages, slice.itemsPerPage);
+
+        if (slice.page > pages) {
+          this.emit(pages, slice.itemsPerPage);
+        }
       });
     },
   );

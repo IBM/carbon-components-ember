@@ -1,5 +1,6 @@
 import Icon from '../../components/icon.gts';
 import Component from '@glimmer/component';
+
 import type ListComponent from '../../components/list.gts';
 
 export interface ListRowSignature<T> {

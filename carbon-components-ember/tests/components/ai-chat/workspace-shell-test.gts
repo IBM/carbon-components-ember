@@ -76,6 +76,7 @@ module('Integration | Component | ai-chat/WorkspaceShell', (hooks) => {
     // Its CSS hides them while they're :empty.
     for (const slot of ['toolbar', 'notification']) {
       const element = find(`.cds-aichat-workspace-shell__${slot}`)!;
+
       assert.true(element.matches(':empty'), slot);
       assert.strictEqual(getComputedStyle(element).display, 'none', slot);
     }

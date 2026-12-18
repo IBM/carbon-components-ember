@@ -6,9 +6,10 @@
  */
 
 import Component from '@glimmer/component';
-import type { WithBoundArgs } from '@glint/template';
 import ChatHistoryPanelItems from './chat-history-panel-items.gts';
 import './chat-history.scss';
+
+import type { WithBoundArgs } from '@glint/template';
 
 export interface ChatHistoryPanelSignature {
   Element: HTMLElement;

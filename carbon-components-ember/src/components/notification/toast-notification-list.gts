@@ -40,15 +40,23 @@ export default class ToastNotificationList extends Component<ToastNotificationLi
   moveIntoModal = modifier(
     (list: HTMLDivElement, [modal]: [modal: HTMLDialogElement | undefined]) => {
       const home = list.parentElement;
-      if (!modal || !home) return;
+
+      if (!modal || !home) {
+        return;
+      }
+
       modal.append(list);
+
       return () => home.append(list);
     },
   );
 
   close = (toast: Toast, event?: Event) => {
     // A timeout closes the toast whatever onClose returns, as in Carbon React.
-    if (toast.onClose?.(event) === false && event) return false;
+    if (toast.onClose?.(event) === false && event) {
+      return false;
+    }
+
     this.notifications.remove(toast);
   };
 

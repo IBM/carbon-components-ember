@@ -8,10 +8,11 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { modifier } from 'ember-modifier';
-import type { WithBoundArgs } from '@glint/template';
 import WorkspaceShellHeader from './workspace-shell-header.gts';
 import './workspace-shell.scss';
 import { observeResize } from '../../utils/resize-observer.ts';
+
+import type { WithBoundArgs } from '@glint/template';
 
 export interface WorkspaceShellSignature {
   Element: HTMLDivElement;
@@ -71,6 +72,7 @@ class CollapseTracker {
     const isCurrentlyCollapsed = Boolean(
       root.querySelector('.cds-aichat-workspace-shell__header-details'),
     );
+
     if (
       !this.expandedHeaderHeight &&
       !isCurrentlyCollapsed &&
@@ -86,6 +88,7 @@ class CollapseTracker {
       notificationHeight -
       headerHeight -
       footerHeight;
+
     return availableBodyHeight < headerHeight;
   }
 }
@@ -102,7 +105,10 @@ export default class WorkspaceShell extends Component<WorkspaceShellSignature> {
   private tracker = new CollapseTracker();
 
   observeCollapse = modifier((element: HTMLElement) => {
-    if (!this.args.autoCollapsibleHeader) return undefined;
+    if (!this.args.autoCollapsibleHeader) {
+      return undefined;
+    }
+
     return observeResize(element, () => {
       this.shouldCollapseHeader = this.tracker.measure(element);
     });

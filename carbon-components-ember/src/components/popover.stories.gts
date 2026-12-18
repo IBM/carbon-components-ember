@@ -16,8 +16,9 @@ import RadioButtonGroup from './radio-button/radio-button-group.gts';
 import CheckboxIcon from './icons/checkbox.ts';
 import Settings from './icons/settings.ts';
 
-import type { PopoverSignature } from './popover.gts';
 import '#storybook/styles/popover.css';
+
+import type { PopoverSignature } from './popover.gts';
 
 // Parity note on Carbon React's Popover stories: React's ExperimentalAutoAlign
 // stories forward a ref to the Popover to scroll it into view; here a modifier
@@ -31,13 +32,16 @@ function openState(
   initial = args.open ?? true,
 ) {
   const state = trackedObject({ open: initial });
+
   const toggle = () => {
     state.open = !state.open;
   };
+
   const close = () => {
     state.open = false;
     args.onRequestClose?.();
   };
+
   return { state, toggle, close };
 }
 
@@ -120,6 +124,7 @@ Default.test(
   async ({ canvas, canvasElement, userEvent, args }) => {
     const trigger = canvas.getByRole('button', { name: 'Checkbox' });
     const popover = canvasElement.querySelector('.cds--popover-container')!;
+
     await expect(popover).toHaveClass('cds--popover--open');
 
     await userEvent.click(trigger);
@@ -408,6 +413,7 @@ AutoAlignAtTopOfPage.test(
   async ({ canvasElement }) => {
     const popover = canvasElement.querySelector('.cds--popover-container')!;
     const content = popover.querySelector('.cds--popover-content')!;
+
     await expect(popover).toHaveClass('cds--popover--auto-align');
     await expect(content.matches(':popover-open')).toBe(true);
     await waitFor(() => expect(popover).not.toHaveClass('cds--popover--top'));

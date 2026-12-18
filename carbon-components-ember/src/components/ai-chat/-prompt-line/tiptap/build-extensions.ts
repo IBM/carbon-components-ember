@@ -5,11 +5,12 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import type { Extension } from '@tiptap/core';
 import { carbonAutocomplete } from './carbon-autocomplete.ts';
-import type { ExcludedTrigger } from './carbon-autocomplete.ts';
 import { carbonCommand, carbonMention } from './carbon-mention.ts';
 import { carbonStarterTrigger } from './carbon-starter-trigger.ts';
+
+import type { Extension } from '@tiptap/core';
+import type { ExcludedTrigger } from './carbon-autocomplete.ts';
 import type {
   AutocompleteConfig,
   StartersConfig,
@@ -46,14 +47,18 @@ export function buildCarbonExtensions(
   configs: BuildCarbonExtensionsConfig,
 ): Extension[] {
   const out: Extension[] = [];
+
   if (configs.mention) {
     out.push(carbonMention(configs.mention) as unknown as Extension);
   }
+
   if (configs.command) {
     out.push(carbonCommand(configs.command) as unknown as Extension);
   }
+
   if (configs.autocomplete) {
     const excludeTriggers: ExcludedTrigger[] = [];
+
     if (configs.mention) {
       excludeTriggers.push({
         char: configs.mention.trigger,
@@ -61,6 +66,7 @@ export function buildCarbonExtensions(
           configs.mention.triggerPosition === 'start' ? 'start' : 'anywhere',
       });
     }
+
     if (configs.command) {
       excludeTriggers.push({
         char: configs.command.trigger,
@@ -68,12 +74,15 @@ export function buildCarbonExtensions(
           configs.command.triggerPosition === 'start' ? 'start' : 'anywhere',
       });
     }
+
     out.push(carbonAutocomplete(configs.autocomplete, excludeTriggers));
   }
+
   if (configs.starters) {
     out.push(
       carbonStarterTrigger(configs.starters.items, configs.starters.isOn),
     );
   }
+
   return out;
 }

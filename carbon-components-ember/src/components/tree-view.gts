@@ -6,18 +6,19 @@
  */
 
 import Component from '@glimmer/component';
-import type Owner from '@ember/owner';
 import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
 import { concat } from '@ember/helper';
-import type { WithBoundArgs } from '@glint/template';
 import style from 'ember-style-modifier';
 import { RovingFocus } from '../utils/roving-focus.ts';
 import RouterLink from './-private/router-link.gts';
+import { isActivationKey } from '../utils/keyboard.ts';
+
+import type Owner from '@ember/owner';
+import type { WithBoundArgs } from '@glint/template';
 import type { RouteArgs } from './-private/router-link.gts';
 import type { IconComponent } from './icon.gts';
 import type { TOC } from '@ember/component/template-only';
-import { isActivationKey } from '../utils/keyboard.ts';
 
 const labelOffset = (offset: number) => ({
   marginInlineStart: `-${offset}rem`,
@@ -80,9 +81,17 @@ export interface TreeNodeSignature {
 // <a> beside it in a link node's <li>. None for a top-level node.
 function parentItem(node: HTMLElement) {
   const group = node.closest('[role="group"], [role="tree"]');
-  if (!group || group.matches('[role="tree"]')) return null;
+
+  if (!group || group.matches('[role="tree"]')) {
+    return null;
+  }
+
   const owner = group.parentElement;
-  if (!owner) return null;
+
+  if (!owner) {
+    return null;
+  }
+
   return owner.matches('[role="treeitem"]')
     ? owner
     : owner.querySelector<HTMLElement>(':scope > [role="treeitem"]');
@@ -144,6 +153,7 @@ class TreeNode extends Component<TreeNodeSignature> {
     if (this.args.onToggle) {
       return this.args.isExpanded ?? false;
     }
+
     return this.uncontrolledExpanded;
   }
 
@@ -203,7 +213,11 @@ class TreeNode extends Component<TreeNodeSignature> {
   select = (event: MouseEvent) => {
     // As Carbon React's: a disabled node's click doesn't reach its parent.
     event.stopPropagation();
-    if (this.args.disabled) return;
+
+    if (this.args.disabled) {
+      return;
+    }
+
     this.args.treeView.select(this, event);
   };
 
@@ -214,48 +228,70 @@ class TreeNode extends Component<TreeNodeSignature> {
 
   toggle = (event: MouseEvent) => {
     event.stopPropagation();
+
     // The toggle is inside a link node's link.
-    if (this.isLink) event.preventDefault();
+    if (this.isLink) {
+      event.preventDefault();
+    }
+
     this.setExpanded(!this.expanded);
   };
 
   // Up, Down, Home and End move between nodes in TreeView's RovingFocus.
   handleKeydown = (hasChildren: boolean, event: KeyboardEvent) => {
-    if (this.args.disabled) return;
+    if (this.args.disabled) {
+      return;
+    }
+
     const node = event.currentTarget as HTMLElement;
     const { rovingFocus } = this.args.treeView;
+
     if (['ArrowLeft', 'ArrowRight', 'Enter', ' '].includes(event.key)) {
       // Nodes nest, so the parent's handler would act on the same key.
       event.stopPropagation();
     }
+
     if (event.key === 'ArrowLeft') {
       event.preventDefault();
+
       if (hasChildren && this.expanded) {
         this.setExpanded(false);
       } else {
         const parent = parentItem(node);
-        if (parent) rovingFocus.focus(parent);
+
+        if (parent) {
+          rovingFocus.focus(parent);
+        }
       }
     } else if (event.key === 'ArrowRight' && hasChildren) {
       event.preventDefault();
+
       if (this.expanded) {
         // A link node's children are beside its link.
         const subtree = this.isLink ? node.parentElement : node;
         const firstChild = rovingFocus.items.find(
           (item) => item !== node && subtree?.contains(item),
         );
-        if (firstChild) rovingFocus.focus(firstChild);
+
+        if (firstChild) {
+          rovingFocus.focus(firstChild);
+        }
       } else {
         this.setExpanded(true);
       }
     } else if (isActivationKey(event)) {
       event.preventDefault();
+
       if (event.key === 'Enter' && hasChildren) {
         this.setExpanded(!this.expanded);
       }
+
       // A link node follows its link, and its click selects it.
-      if (this.isLink) node.click();
-      else this.args.treeView.select(this, event);
+      if (this.isLink) {
+        node.click();
+      } else {
+        this.args.treeView.select(this, event);
+      }
     }
   };
 
@@ -402,6 +438,7 @@ export default class TreeView extends Component<TreeViewSignature> {
     const isMultiselectClick =
       this.args.multiselect &&
       ((event as MouseEvent).metaKey || (event as MouseEvent).ctrlKey);
+
     if (isMultiselectClick) {
       this.selectedIds = this.isSelected(id)
         ? this.selectedIds.filter((selectedId) => selectedId !== id)
@@ -409,6 +446,7 @@ export default class TreeView extends Component<TreeViewSignature> {
     } else {
       this.selectedIds = [id];
     }
+
     this.activeId = id;
     this.args.onSelect?.(this.selectedIds, node);
     this.args.onActivate?.(id);

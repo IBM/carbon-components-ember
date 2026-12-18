@@ -14,12 +14,16 @@ export default class EscapeWatch {
 
   /** The dialog's keydown listener in the capture phase. */
   note = (event: KeyboardEvent) => {
-    if (event.key === 'Escape') this.#escape = { reached: false };
+    if (event.key === 'Escape') {
+      this.#escape = { reached: false };
+    }
   };
 
   /** The dialog's keydown listener, as the event bubbles back up. */
   reach = (event: KeyboardEvent) => {
-    if (event.key === 'Escape' && this.#escape) this.#escape.reached = true;
+    if (event.key === 'Escape' && this.#escape) {
+      this.#escape.reached = true;
+    }
   };
 
   /**
@@ -27,13 +31,17 @@ export default class EscapeWatch {
    * its Escape's keyup, so one after it has another cause.
    */
   forget = (event: KeyboardEvent) => {
-    if (event.key === 'Escape') this.#escape = undefined;
+    if (event.key === 'Escape') {
+      this.#escape = undefined;
+    }
   };
 
   /** Called on `cancel`: whether its Escape was used. */
   used() {
     const escape = this.#escape;
+
     this.#escape = undefined;
+
     return !!escape && !escape.reached;
   }
 }

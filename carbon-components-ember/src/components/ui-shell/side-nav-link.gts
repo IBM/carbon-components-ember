@@ -8,11 +8,12 @@
 import Component from '@glimmer/component';
 import { getOwner } from '@ember/owner';
 import Link from './-link.gts';
-import type { LinkSignature } from './-link.gts';
 import SideNavIcon from './side-nav-icon.gts';
 import SideNavItem from './side-nav-item.gts';
 import SideNavLinkText from './side-nav-link-text.gts';
 import { isCurrentRoute } from '../-private/router-link.gts';
+
+import type { LinkSignature } from './-link.gts';
 import type { IconComponent } from '../icon.gts';
 import type { SideNavState } from './side-nav-items.gts';
 
@@ -51,6 +52,7 @@ export default class SideNavLink extends Component<SideNavLinkSignature> {
   get tabindex() {
     const { isSideNavExpanded, sideNav } = this.args;
     const expanded = isSideNavExpanded ?? sideNav?.isSideNavExpanded;
+
     return !expanded && !sideNav?.isRail ? '-1' : '0';
   }
 

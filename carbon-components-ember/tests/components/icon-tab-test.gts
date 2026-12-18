@@ -34,6 +34,7 @@ module('Integration | Component | IconTab', (hooks) => {
       .hasClass('cds--tabs__icon--default')
       .doesNotHaveClass('cds--tabs__icon--lg');
     const [activity, chat] = tabs();
+
     assert
       .dom(activity)
       .hasClass('cds--tabs__nav-item--icon-only')
@@ -46,6 +47,7 @@ module('Integration | Component | IconTab', (hooks) => {
     const name = document.getElementById(
       activity!.getAttribute('aria-labelledby')!,
     );
+
     assert.dom(name).hasText('Activity');
 
     await click(chat!);
@@ -90,6 +92,7 @@ module('Integration | Component | IconTab', (hooks) => {
     );
 
     const [notifications, chat] = tabs();
+
     assert.dom('.cds--badge-indicator', notifications).exists({ count: 1 });
     assert
       .dom('.cds--badge-indicator', notifications)
@@ -112,6 +115,7 @@ module('Integration | Component | IconTab', (hooks) => {
     );
 
     const [activity, chat] = tabs();
+
     assert
       .dom(activity!.closest('.cds--popover-container'))
       .hasClass('cds--popover--open');
@@ -124,6 +128,7 @@ module('Integration | Component | IconTab', (hooks) => {
     const labels = Array.from({ length: 12 }, (_, i) => `Icon ${i + 1}`);
     const selected = tracked(0);
     const hidden = 'cds--tab--overflow-nav-button--hidden';
+
     await render(
       <template>
         <div {{styleModifier width="200px"}}>

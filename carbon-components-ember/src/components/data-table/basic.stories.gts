@@ -101,6 +101,7 @@ export const Default = meta.story();
 Default.test('links each cell to its column header', async ({ canvas }) => {
   const cell = canvas.getByRole('cell', { name: 'Load Balancer 3' });
   const header = canvas.getByRole('columnheader', { name: 'Name' });
+
   await expect(cell).toHaveAttribute('headers', header.id);
 });
 

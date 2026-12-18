@@ -18,10 +18,11 @@ import WorkspaceShell from './workspace-shell.gts';
 import WorkspaceShellBody from './workspace-shell-body.gts';
 import WorkspaceShellFooter from './workspace-shell-footer.gts';
 
+import '#storybook/styles/ai-chat/workspace-shell.css';
+
 import type { ToolbarAction } from './toolbar.gts';
 import type { WorkspaceShellSignature } from './workspace-shell.gts';
 import type { WorkspaceShellFooterAction } from './workspace-shell-footer.gts';
-import '#storybook/styles/ai-chat/workspace-shell.css';
 
 // Mirrors `@carbon/ai-chat-components`' `workspace-shell.stories.js`
 // (`Components/Workspace shell` -> `Default`). Upstream's `carbonTheme`-style
@@ -389,6 +390,7 @@ export const OrderDetails = meta.story({
   },
   render: (args) => {
     const state = trackedObject({ last: '(none yet)' });
+
     const handleAction = (footerAction: WorkspaceShellFooterAction) => {
       state.last = footerAction.label;
       args.onFooterAction(footerAction);

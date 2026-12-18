@@ -81,16 +81,19 @@ export abstract class BaseProvider {
       ready: this.config.readyLabel || 'Ready',
       error: this.config.errorLabel || 'Error',
     };
+
     return `${baseLabel} - ${stateLabels[state]}`;
   }
 
   teardown(): void {
     // Cancels the provider's tasks.
     destroy(this);
+
     if (this.container) {
       this.container.innerHTML = '';
       this.container = null;
     }
+
     this.readyCallback = null;
     this.playCallback = null;
     this.pauseCallback = null;

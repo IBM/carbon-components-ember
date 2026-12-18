@@ -109,9 +109,11 @@ module('Integration | Component | FluidMultiSelect', (hooks) => {
 
   test('passes its arguments to the MultiSelect', async function (assert) {
     const changes: string[][] = [];
+
     const onChange = (data: { selectedItems: string[] }) => {
       changes.push(data.selectedItems);
     };
+
     await render(
       <template>
         <FluidMultiSelect
@@ -133,9 +135,11 @@ module('Integration | Component | FluidMultiSelect', (hooks) => {
 
   test('@isFilterable renders a FilterableMultiSelect, in the fluid style', async function (assert) {
     const changes: string[] = [];
+
     const onInputValueChange = (data: { inputValue: string }) => {
       changes.push(data.inputValue);
     };
+
     await render(
       <template>
         <FluidMultiSelect
@@ -218,6 +222,7 @@ module('Integration | Component | FluidMultiSelect', (hooks) => {
 
   test('@isFilterable takes the blocks, @placeholder and @initialSelectedItems', async function (assert) {
     const selected = ['Option 2'];
+
     await render(
       <template>
         <FluidMultiSelect

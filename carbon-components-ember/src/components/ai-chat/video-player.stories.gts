@@ -6,8 +6,9 @@ import Button from '../button.gts';
 import Card from './card.gts';
 import VideoPlayer from './video-player.gts';
 
-import type { VideoPlayerSignature } from './video-player.gts';
 import '#storybook/styles/ai-chat/video-player.css';
+
+import type { VideoPlayerSignature } from './video-player.gts';
 
 // Mirrors `@carbon/ai-chat-components`' `video-player.stories.js`
 // (`Components/Video player`): Default, Standalone, WithMetadata, ErrorState
@@ -207,6 +208,7 @@ Native.test(
       canvas.getByRole('region', { name: 'Sample video clip' }),
     ).toBeVisible();
     const video = canvasElement.querySelector('video');
+
     await expect(video).not.toBeNull();
     await expect(video?.getAttribute('src')).toBe(sampleVideoSource);
     await expect(video).toHaveAttribute('controls');
@@ -240,6 +242,7 @@ AspectRatio.test('sizes the player box', async ({ canvasElement }) => {
   const container = canvasElement.querySelector<HTMLElement>(
     '.cds-aichat-video-player__container',
   );
+
   await expect(container?.style.paddingBlockStart).toBe('100%');
 });
 
@@ -271,6 +274,7 @@ SubtitleTracks.test(
   'adds a track element per subtitle track',
   async ({ canvasElement }) => {
     const track = canvasElement.querySelector<HTMLTrackElement>('video track');
+
     await expect(track).not.toBeNull();
     await expect(track?.kind).toBe('subtitles');
     await expect(track?.srclang).toBe('en');
@@ -317,13 +321,16 @@ export const ControllingPlayback = meta.story({
   },
   render: (args: StoryArgs) => {
     const state = trackedObject({ playing: false, status: 'paused' });
+
     const toggle = () => {
       state.playing = !state.playing;
     };
+
     const onPlay = () => {
       state.status = 'playing';
       args.onPlay?.();
     };
+
     const onPause = () => {
       state.status = 'paused';
       args.onPause?.();
@@ -351,7 +358,10 @@ ControllingPlayback.test(
     await waitFor(() => expect(args.onReady).toHaveBeenCalled());
     // Muted so the browser's autoplay policy can't block playback.
     const video = canvasElement.querySelector('video');
-    if (video) video.muted = true;
+
+    if (video) {
+      video.muted = true;
+    }
 
     await userEvent.click(canvas.getByRole('button', { name: 'Play' }));
     await waitFor(() => expect(args.onPlay).toHaveBeenCalled());

@@ -100,6 +100,7 @@ export default class Tab extends Component<TabSignature> {
 
   get isLink() {
     const { as, href, route, externalRoute, disabled } = this.args;
+
     return !as && Boolean(href || route || externalRoute) && !disabled;
   }
 
@@ -140,7 +141,11 @@ export default class Tab extends Component<TabSignature> {
 
   setElement = (element: HTMLElement) => {
     this.element = element;
-    if (!this.#refocus) return;
+
+    if (!this.#refocus) {
+      return;
+    }
+
     this.#refocus = false;
     afterRender(this, () => element.focus({ preventScroll: true }));
   };
@@ -151,6 +156,7 @@ export default class Tab extends Component<TabSignature> {
   // as React does from a string child. Whitespace collapses as it renders.
   readLabel = modifier((element: HTMLElement) => {
     this.#labelElement = element;
+
     return afterRender(this, this.refreshLabel);
   });
 
@@ -159,7 +165,10 @@ export default class Tab extends Component<TabSignature> {
   refreshLabel = () => {
     const label =
       this.#labelElement?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
-    if (this.label !== label) this.label = label;
+
+    if (this.label !== label) {
+      this.label = label;
+    }
   };
 
   #refocus = false;
@@ -167,7 +176,10 @@ export default class Tab extends Component<TabSignature> {
   // Cutting a label off moves the tab into a tooltip, as in Carbon React,
   // which renders it again; focus follows it.
   #setTruncated(truncated: boolean) {
-    if (this.isTruncated === truncated) return;
+    if (this.isTruncated === truncated) {
+      return;
+    }
+
     this.#refocus = !!this.element && this.element === document.activeElement;
     this.isTruncated = truncated;
   }
@@ -190,12 +202,17 @@ export default class Tab extends Component<TabSignature> {
       element: HTMLElement,
       [vertical, icon, size]: [boolean, unknown, unknown],
     ) => {
-      if (!vertical) return;
+      if (!vertical) {
+        return;
+      }
+
       const list = element.closest('[role="tablist"]');
+
       const measure = () => {
         const width = list?.clientWidth ?? 0;
         const text = element.textContent;
         const cutOff = this.#cutOff;
+
         if (cutOff) {
           if (
             width <= cutOff.width &&
@@ -205,34 +222,52 @@ export default class Tab extends Component<TabSignature> {
           ) {
             return;
           }
+
           this.#cutOff = undefined;
           this.#setTruncated(false);
+
           return;
         }
+
         const truncated = element.offsetHeight < element.scrollHeight;
-        if (truncated && icon) this.#cutOff = { width, text, icon, size };
+
+        if (truncated && icon) {
+          this.#cutOff = { width, text, icon, size };
+        }
+
         this.#setTruncated(truncated);
       };
+
       // A cut-off label is only as wide as its text, so the list's own size
       // tells when it has more room.
       const unobserve = [element, ...(list ? [list] : [])].map((observed) =>
         observeResize(observed, measure),
       );
+
       return () => {
-        for (const stop of unobserve) stop();
+        for (const stop of unobserve) {
+          stop();
+        }
       };
     },
   );
 
   select = () => {
-    if (this.args.disabled || this.index < 0) return;
+    if (this.args.disabled || this.index < 0) {
+      return;
+    }
+
     this.args.tabs.setSelectedIndex(this.index);
   };
 
   close = (event: Event) => {
     event.stopPropagation();
     const { tabs, disabled } = this.args;
-    if (!tabs.args.dismissable || disabled) return;
+
+    if (!tabs.args.dismissable || disabled) {
+      return;
+    }
+
     this.closing = true;
     tabs.args.onTabCloseRequest?.(this.index);
   };
@@ -249,13 +284,18 @@ export default class Tab extends Component<TabSignature> {
 
   // A dismissable contained tab doesn't highlight while its close button is hovered.
   hoverCloseButton = (event: Event) => {
-    if (!this.args.list.contained) return;
+    if (!this.args.list.contained) {
+      return;
+    }
+
     event.stopPropagation();
     this.ignoreHover = true;
   };
 
   leaveCloseButton = () => {
-    if (this.args.list.contained) this.ignoreHover = false;
+    if (this.args.list.contained) {
+      this.ignoreHover = false;
+    }
   };
 
   <template>

@@ -126,6 +126,7 @@ module('Integration | Component | TruncatedText', function (hooks) {
       bubbles: true,
       cancelable: true,
     });
+
     document.querySelector('[role="button"]')?.dispatchEvent(space);
     await settled();
     assert.true(space.defaultPrevented, "Space doesn't scroll the page");

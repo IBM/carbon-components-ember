@@ -4,6 +4,7 @@ import { render, click, waitUntil, find, findAll } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
 import Component from '@glimmer/component';
 import Carousel from '#src/components/ai-chat/carousel.gts';
+
 import type { CarouselResponse } from '@carbon/utilities/carousel';
 
 async function waitForInit() {
@@ -163,6 +164,7 @@ module('Integration | Component | ai-chat/Carousel', (hooks) => {
 
   test('@currentIndex moves to a view, and follows later changes', async function (assert) {
     const changes: number[] = [];
+
     class Host extends Component {
       @tracked index = 2;
       back = () => (this.index = 0);

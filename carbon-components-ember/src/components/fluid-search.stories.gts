@@ -5,8 +5,9 @@ import preview from '#storybook/preview.ts';
 import FluidSearch from './fluid-search.gts';
 import FluidSearchSkeleton from './fluid-search-skeleton.gts';
 
-import type { FluidSearchSignature } from './fluid-search.gts';
 import '#storybook/styles/fluid-search.css';
+
+import type { FluidSearchSignature } from './fluid-search.gts';
 
 type Args = FluidSearchSignature['Args'] & {
   /** Story-only: the `<input>`'s `autocomplete` attribute. */
@@ -90,6 +91,7 @@ Default.test(
   'reports the term and clears it',
   async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole('searchbox', { name: 'Search' });
+
     await userEvent.type(input, 'carbon');
     await expect(args.onInput).toHaveBeenCalledTimes(6);
 

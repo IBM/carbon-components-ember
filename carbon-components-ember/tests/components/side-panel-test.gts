@@ -20,6 +20,7 @@ const PANEL = 'aside.cds--side-panel';
 
 function spy<T = Event>() {
   const calls: T[] = [];
+
   return { calls, call: (value: T) => void calls.push(value) };
 }
 
@@ -194,6 +195,7 @@ module('Integration | Component | SidePanel', function (hooks) {
   module('closing', function () {
     test('the close button asks to close', async function (assert) {
       const close = spy();
+
       await render(
         <template>
           <SidePanel
@@ -211,6 +213,7 @@ module('Integration | Component | SidePanel', function (hooks) {
 
     test('Escape asks to close once, from anywhere', async function (assert) {
       const close = spy();
+
       await render(
         <template>
           <SidePanel
@@ -232,6 +235,7 @@ module('Integration | Component | SidePanel', function (hooks) {
 
     test('an Escape a tooltip in it closed on does not ask to close', async function (assert) {
       const close = spy();
+
       await render(
         <template>
           <SidePanel
@@ -259,6 +263,7 @@ module('Integration | Component | SidePanel', function (hooks) {
 
     test('a slide-in panel ignores Escape', async function (assert) {
       const close = spy();
+
       await render(
         <template>
           <SidePanel
@@ -277,6 +282,7 @@ module('Integration | Component | SidePanel', function (hooks) {
     test('it leaves the DOM after its exit animation, calling @onUnmount', async function (assert) {
       const state = new State();
       const unmounted = spy<void>();
+
       await render(
         <template>
           <SidePanel
@@ -312,6 +318,7 @@ module('Integration | Component | SidePanel', function (hooks) {
 
     test('a click on the overlay asks to close, and locks the page scroll', async function (assert) {
       const close = spy();
+
       await render(
         <template>
           <SidePanel
@@ -338,6 +345,7 @@ module('Integration | Component | SidePanel', function (hooks) {
 
     test('@preventCloseOnClickOutside keeps the overlay from closing it', async function (assert) {
       const close = spy();
+
       await render(
         <template>
           <SidePanel
@@ -356,6 +364,7 @@ module('Integration | Component | SidePanel', function (hooks) {
 
     test('the page scrolls again once the overlay is gone', async function (assert) {
       const state = new State();
+
       await render(
         <template>
           <SidePanel @open={{state.open}} @includeOverlay={{true}} />
@@ -434,6 +443,7 @@ module('Integration | Component | SidePanel', function (hooks) {
         bubbles: true,
         cancelable: true,
       });
+
       find('#last')!.dispatchEvent(forward);
       assert.true(forward.defaultPrevented);
       assert.dom('#first').isFocused();
@@ -444,6 +454,7 @@ module('Integration | Component | SidePanel', function (hooks) {
         bubbles: true,
         cancelable: true,
       });
+
       find('#first')!.dispatchEvent(backward);
       assert.true(backward.defaultPrevented);
       assert.dom('#last').isFocused();
@@ -451,6 +462,7 @@ module('Integration | Component | SidePanel', function (hooks) {
 
     test('focus returns to @launcherButtonRef when it closes', async function (assert) {
       const state = new State();
+
       await render(
         <template>
           <button type="button" id="launcher" {{capture state}}>Open</button>
@@ -474,6 +486,7 @@ module('Integration | Component | SidePanel', function (hooks) {
   module('presence', function () {
     test('a re-opened panel takes focus only once it has arrived', async function (assert) {
       const state = new State();
+
       await render(
         <template>
           <SidePanel @open={{state.open}} @title="Title">
@@ -504,6 +517,7 @@ module('Integration | Component | SidePanel', function (hooks) {
     test('opening it again during the exit keeps it, without @onUnmount', async function (assert) {
       const state = new State();
       const unmounted = spy<void>();
+
       await render(
         <template>
           <SidePanel
@@ -527,6 +541,7 @@ module('Integration | Component | SidePanel', function (hooks) {
     test('destroying it during the exit is fine', async function (assert) {
       const state = new State();
       const unmounted = spy<void>();
+
       await render(
         <template>
           {{#if state.show}}
@@ -595,8 +610,10 @@ module('Integration | Component | SidePanel', function (hooks) {
         </template>,
       );
       const panel = find(PANEL) as HTMLElement;
+
       await arrived();
       const content = find('.cds--side-panel__inner-content') as HTMLElement;
+
       await waitUntil(
         () =>
           panel.style.getPropertyValue(
@@ -623,6 +640,7 @@ module('Integration | Component | SidePanel', function (hooks) {
   module('steps', function () {
     test('a later step has a back button, which calls @onNavigationBack', async function (assert) {
       const back = spy();
+
       await render(
         <template>
           <SidePanel
@@ -655,6 +673,7 @@ module('Integration | Component | SidePanel', function (hooks) {
 
     test('the content scrolls back to the top on a new step', async function (assert) {
       const state = new State();
+
       await render(
         <template>
           <SidePanel @open={{true}} @title="Title" @currentStep={{state.step}}>
@@ -663,6 +682,7 @@ module('Integration | Component | SidePanel', function (hooks) {
         </template>,
       );
       const content = find('.cds--side-panel__inner-content')!;
+
       content.scrollTop = 40;
 
       state.step = 1;
@@ -680,6 +700,7 @@ module('Integration | Component | SidePanel', function (hooks) {
         { label: 'Cancel', kind: 'secondary' as const, onClick: cancel.call },
         { label: 'Submit', onClick: submit.call },
       ];
+
       await render(
         <template>
           <SidePanel @open={{true}} @title="Title" @actions={{actions}} />
@@ -689,6 +710,7 @@ module('Integration | Component | SidePanel', function (hooks) {
       const buttons = document.querySelectorAll(
         '.cds--side-panel__actions-container button',
       );
+
       assert.strictEqual(buttons.length, 2);
       assert
         .dom('.cds--side-panel__actions-container')
@@ -716,6 +738,7 @@ module('Integration | Component | SidePanel', function (hooks) {
           },
         },
       ];
+
       await render(
         <template><SidePanel @open={{true}} @actions={{actions}} /></template>,
       );
@@ -735,6 +758,7 @@ module('Integration | Component | SidePanel', function (hooks) {
         { label: 'Secondary', kind: 'secondary' as const },
         { label: 'Primary' },
       ];
+
       await render(
         <template><SidePanel @open={{true}} @actions={{actions}} /></template>,
       );
@@ -746,6 +770,7 @@ module('Integration | Component | SidePanel', function (hooks) {
       const buttons = document.querySelectorAll(
         '.cds--side-panel__actions-container button',
       );
+
       assert.dom(buttons[0]).hasText('Primary');
       assert.dom(buttons[2]).hasText('Ghost');
     });
@@ -755,16 +780,19 @@ module('Integration | Component | SidePanel', function (hooks) {
         { label: 'Loading', loading: true },
         { label: 'Disabled', disabled: true, kind: 'secondary' as const },
       ];
+
       await render(
         <template><SidePanel @open={{true}} @actions={{actions}} /></template>,
       );
 
       assert.dom('.cds--action-set__action-button').exists({ count: 2 });
+
       for (const button of document.querySelectorAll(
         '.cds--action-set__action-button',
       )) {
         assert.dom(button).isDisabled();
       }
+
       assert.dom('.cds--inline-loading').exists();
     });
 
@@ -783,6 +811,7 @@ module('Integration | Component | SidePanel', function (hooks) {
           },
         },
       ];
+
       await render(
         <template>
           <SidePanel
@@ -811,6 +840,7 @@ module('Integration | Component | SidePanel', function (hooks) {
     test('enable-v12-release makes the header buttons medium, as Carbon React does', async function (assert) {
       const flags = this.owner.lookup('service:carbon.feature-flags');
       const buttons = [{ label: 'Copy', renderIcon: Close }];
+
       await render(
         <template>
           <SidePanel
@@ -822,6 +852,7 @@ module('Integration | Component | SidePanel', function (hooks) {
         </template>,
       );
       const back = '.cds--side-panel__navigation-back-button';
+
       assert
         .dom('.cds--side-panel__action-toolbar-button')
         .hasClass('cds--btn--sm');
@@ -839,6 +870,7 @@ module('Integration | Component | SidePanel', function (hooks) {
   module('slide in', function () {
     test('it makes room in the page content, and gives it back', async function (assert) {
       const state = new State();
+
       await render(
         <template>
           <div id="page-content">Page</div>
@@ -891,8 +923,10 @@ module('Integration | Component | SidePanel', function (hooks) {
 
       if (window.innerWidth <= 768) {
         assert.dom('.cds--side-panel__resizer').doesNotExist();
+
         return;
       }
+
       assert.dom(PANEL).hasClass('cds--side-panel--resizable');
       assert
         .dom('.cds--side-panel__resizer')
@@ -926,11 +960,15 @@ module('Integration | Component | SidePanel', function (hooks) {
           <SidePanel @open={{true}} @title="Title" @resizable={{true}} />
         </template>,
       );
+
       if (window.innerWidth <= 768) {
         assert.expect(0);
+
         return;
       }
+
       const panel = find(PANEL) as HTMLElement;
+
       await arrived();
       const initial = panel.clientWidth;
 
@@ -942,6 +980,7 @@ module('Integration | Component | SidePanel', function (hooks) {
       const widened = panel.style.getPropertyValue(
         '--cds-side-panel-modified-size',
       );
+
       assert.true(
         parseFloat(widened) > initial,
         `a right panel grows with ArrowLeft (${widened} > ${initial})`,
@@ -966,11 +1005,15 @@ module('Integration | Component | SidePanel', function (hooks) {
           <SidePanel @open={{true}} @title="Title" @resizable={{true}} />
         </template>,
       );
+
       if (window.innerWidth <= 768) {
         assert.expect(0);
+
         return;
       }
+
       const panel = find(PANEL) as HTMLElement;
+
       await arrived();
       const initial = panel.clientWidth;
       const handle = find('.cds--side-panel__resizer') as HTMLElement;
@@ -1002,11 +1045,15 @@ module('Integration | Component | SidePanel', function (hooks) {
           <SidePanel @open={{true}} @title="Title" @resizable={{true}} />
         </template>,
       );
+
       if (window.innerWidth <= 768) {
         assert.expect(0);
+
         return;
       }
+
       const panel = find(PANEL) as HTMLElement;
+
       await triggerKeyEvent('.cds--side-panel__resizer', 'keydown', 'Home');
       assert.strictEqual(
         panel.style.getPropertyValue('--cds-side-panel-modified-size'),

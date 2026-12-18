@@ -8,8 +8,9 @@
 import Component from '@glimmer/component';
 import Loading from '../loading.gts';
 import IconIndicator from '../icon-indicator.gts';
-import type { IconIndicatorKind } from '../icon-indicator.gts';
 import './card.scss';
+
+import type { IconIndicatorKind } from '../icon-indicator.gts';
 
 export type CardStep = {
   title: string;

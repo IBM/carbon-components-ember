@@ -183,6 +183,7 @@ Default.test(
     const checkboxes = canvasElement.querySelectorAll<HTMLInputElement>(
       'tbody input[type="checkbox"]',
     );
+
     await userEvent.click(checkboxes[0]!);
     await userEvent.click(checkboxes[1]!);
     await expect(canvas.getByText('2 items selected')).toBeInTheDocument();
@@ -194,6 +195,7 @@ Default.test(
     await expect(args.onBatchAction).toHaveBeenCalledOnce();
     const [action, rows] = (args.onBatchAction as ReturnType<typeof spy>).mock
       .calls[0] as [string, DataTableRow[]];
+
     await expect(action).toBe('Delete');
     await expect(rows.map((row) => row.id)).toEqual(['a', 'b']);
 

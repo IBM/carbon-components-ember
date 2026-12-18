@@ -84,17 +84,28 @@ export const isSelectedRow = (row: {
 
 const compareStrings = (a: string, b: string, locale = 'en') => {
   const isNumeric = !isNaN(parseFloat(a)) && !isNaN(parseFloat(b));
+
   return a.localeCompare(b, locale, { numeric: isNumeric });
 };
 
 /** Compares two cell values, as Carbon React's `compare`: numbers as numbers, the rest as text. */
 export function compare(a: unknown, b: unknown, locale = 'en') {
-  if (a === null) a = '';
-  if (b === null) b = '';
-  if (typeof a === 'number' && typeof b === 'number') return a - b;
+  if (a === null) {
+    a = '';
+  }
+
+  if (b === null) {
+    b = '';
+  }
+
+  if (typeof a === 'number' && typeof b === 'number') {
+    return a - b;
+  }
+
   if (typeof a === 'string' && typeof b === 'string') {
     return compareStrings(a, b, locale);
   }
+
   return compareStrings(String(a), String(b), locale);
 }
 
@@ -114,12 +125,19 @@ export const defaultFilterRows: FilterRowsFn = ({
   inputValue,
 }) => {
   const input = inputValue.trim().toLowerCase();
-  if (!input) return rowIds;
+
+  if (!input) {
+    return rowIds;
+  }
 
   return rowIds.filter((rowId) =>
     headers.some(({ key }) => {
       const cell = cellsById[getCellId(rowId, key)];
-      if (!cell || typeof cell.value === 'boolean') return false;
+
+      if (!cell || typeof cell.value === 'boolean') {
+        return false;
+      }
+
       return String(cell.value).toLowerCase().includes(input);
     }),
   );
@@ -131,9 +149,18 @@ export function getNextSortDirection(
   sortHeaderKey: string | null,
   sortDirection: SortState,
 ): SortState {
-  if (key !== sortHeaderKey) return sortStates.ASC;
-  if (sortDirection === sortStates.NONE) return sortStates.ASC;
-  if (sortDirection === sortStates.ASC) return sortStates.DESC;
+  if (key !== sortHeaderKey) {
+    return sortStates.ASC;
+  }
+
+  if (sortDirection === sortStates.NONE) {
+    return sortStates.ASC;
+  }
+
+  if (sortDirection === sortStates.ASC) {
+    return sortStates.DESC;
+  }
+
   return sortStates.NONE;
 }
 
@@ -179,6 +206,7 @@ class Row<T = unknown> implements DataTableRow<T> {
     this.disabled = disabled;
     this.cells = cells;
     this.#flags = flags;
+
     for (const key of ['isSelected', 'isExpanded'] as const) {
       Object.defineProperty(this, key, {
         enumerable: true,
@@ -251,6 +279,7 @@ export class DataTableState {
     const cellsById: Record<string, DataTableCell> = {};
     const prevRows = this.#rows;
     const prevCells = this.#cells;
+
     this.#rows = new Map();
     this.#cells = new Map();
 
@@ -275,8 +304,10 @@ export class DataTableState {
                 hasAILabelHeader,
                 info: { header: key },
               };
+
         this.#cells.set(id, cell);
         cellsById[id] = cell;
+
         return cell;
       });
 
@@ -299,6 +330,7 @@ export class DataTableState {
                     input.isExpanded ?? false,
                   ),
             );
+
       this.#rows.set(input.id, row);
       rowsById[input.id] = row;
     }
@@ -313,12 +345,15 @@ export class DataTableState {
     const { rowIds, cellsById } = normalized;
     const { sortHeaderKey: key, sortDirection } = this;
 
-    if (key === null || sortDirection === sortStates.NONE) return rowIds;
+    if (key === null || sortDirection === sortStates.NONE) {
+      return rowIds;
+    }
 
     const { sortRow = defaultSortRow } = this.args;
     const locale = this.#locale() ?? 'en';
     const base = this.#sortBase;
     const start = base?.source === normalized ? base.ids : rowIds;
+
     return start
       .slice()
       .sort((a, b) =>
@@ -334,9 +369,13 @@ export class DataTableState {
   @cached
   get filteredRowIds() {
     const { rowIds } = this;
-    if (typeof this.filterInputValue !== 'string') return rowIds;
+
+    if (typeof this.filterInputValue !== 'string') {
+      return rowIds;
+    }
 
     const { headers, filterRows = defaultFilterRows } = this.args;
+
     return filterRows({
       cellsById: this.normalized.cellsById,
       getCellId,
@@ -349,12 +388,14 @@ export class DataTableState {
   /** The rows to render. */
   get rows(): DataTableRow[] {
     const { rowsById } = this.normalized;
+
     return this.filteredRowIds.map((id) => rowsById[id]!);
   }
 
   /** The selected rows, leaving out disabled ones. */
   get selectedRows(): DataTableRow[] {
     const { rowsById } = this.normalized;
+
     return this.rowIds
       .map((id) => rowsById[id]!)
       .filter((row) => isSelectedRow(row))
@@ -363,6 +404,7 @@ export class DataTableState {
 
   get isExpandedAll() {
     const { rowsById } = this.normalized;
+
     return this.rowIds.every((id) => rowsById[id]!.isExpanded);
   }
 
@@ -371,12 +413,15 @@ export class DataTableState {
   get showBatchActions() {
     void this.shownTick;
     const { normalized } = this;
+
     if (this.#shownSource !== normalized) {
       this.#shownSource = normalized;
+
       if (!Object.values(normalized.rowsById).some(isSelectedRow)) {
         this.#shown = false;
       }
     }
+
     return this.#shown;
   }
 
@@ -403,9 +448,13 @@ export class DataTableState {
   // Selects or unselects every row the filter shows, leaving out disabled ones.
   #selectAll(isSelected: boolean) {
     const { rowsById } = this.normalized;
+
     for (const id of this.filteredRowIds) {
       const row = rowsById[id]!;
-      if (!row.disabled) row.isSelected = isSelected;
+
+      if (!row.disabled) {
+        row.isSelected = isSelected;
+      }
     }
   }
 
@@ -413,6 +462,7 @@ export class DataTableState {
     const isSelected = !Object.values(this.normalized.rowsById).some(
       isSelectedRow,
     );
+
     this.showBatchActions = isSelected;
     this.#selectAll(isSelected);
   };
@@ -426,32 +476,44 @@ export class DataTableState {
   selectRow = (rowId: string) => {
     const { rowsById } = this.normalized;
     const row = rowsById[rowId];
-    if (!row) return;
+
+    if (!row) {
+      return;
+    }
 
     if (this.args.radio) {
       for (const each of Object.values(rowsById)) {
         each.isSelected = each.id === rowId;
       }
+
       this.showBatchActions = false;
+
       return;
     }
 
     const selectedCount = Object.values(rowsById).filter(
       (each) => each.isSelected,
     ).length;
+
     this.showBatchActions = !row.isSelected || selectedCount - 1 > 0;
     row.isSelected = !row.isSelected;
   };
 
   expandRow = (rowId: string) => {
     const row = this.normalized.rowsById[rowId];
-    if (row) row.isExpanded = !row.isExpanded;
+
+    if (row) {
+      row.isExpanded = !row.isExpanded;
+    }
   };
 
   expandAll = () => {
     const { rowsById } = this.normalized;
     const isExpanded = !this.isExpandedAll;
-    for (const row of Object.values(rowsById)) row.isExpanded = isExpanded;
+
+    for (const row of Object.values(rowsById)) {
+      row.isExpanded = isExpanded;
+    }
   };
 
   /**

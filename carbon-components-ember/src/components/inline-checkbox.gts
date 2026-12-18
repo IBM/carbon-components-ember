@@ -53,14 +53,19 @@ export default class InlineCheckbox extends Component<InlineCheckboxSignature> {
 
   handleChange = (event: Event) => {
     const input = event.target as HTMLInputElement;
+
     this.args.onChange?.(input.checked, this.args.id, event);
   };
 
   handleClick = (event: MouseEvent) => {
-    if (!this.args.onClick) return;
+    if (!this.args.onClick) {
+      return;
+    }
+
     if (this.args.indeterminate) {
       (event.target as HTMLInputElement).checked = false;
     }
+
     this.args.onClick(event);
   };
 

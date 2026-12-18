@@ -88,6 +88,7 @@ export default class Card extends Component<CardSignature> {
 
   get isLink() {
     const { href, route, externalRoute, disabled } = this.args;
+
     return Boolean(href || route || externalRoute) && !disabled;
   }
 
@@ -102,12 +103,16 @@ export default class Card extends Component<CardSignature> {
 
   // As Carbon React's, a disabled clickable card shows an error icon.
   get footerIcon() {
-    if (this.args.disabled) return ErrorIcon;
+    if (this.args.disabled) {
+      return ErrorIcon;
+    }
+
     return this.args.renderFooterIcon ?? ArrowRight;
   }
 
   get classes() {
     const { disabled, horizontal } = this.args;
+
     return [
       'cds--card',
       this.isClickable && !disabled && 'cds--card--clickable',
@@ -125,31 +130,46 @@ export default class Card extends Component<CardSignature> {
   // technology reads it as disabled. A caller's role wins only there:
   // `ownRole` puts a clickable or link card's back over it.
   get role() {
-    if (this.args.href || this.args.route || this.args.externalRoute)
+    if (this.args.href || this.args.route || this.args.externalRoute) {
       return 'link';
-    if (this.args.clickable) return 'button';
+    }
+
+    if (this.args.clickable) {
+      return 'button';
+    }
+
     return this.args.disabled ? 'group' : undefined;
   }
 
   get ownRole(): ElementAttributes | undefined {
     const { role } = this;
+
     return this.isClickable && role ? { role } : undefined;
   }
 
   get tabIndex(): '0' | '-1' | undefined {
-    if (!this.isClickable) return undefined;
+    if (!this.isClickable) {
+      return undefined;
+    }
+
     return this.args.disabled ? '-1' : '0';
   }
 
   get ariaDisabled() {
-    if (this.isClickable) return String(Boolean(this.args.disabled));
+    if (this.isClickable) {
+      return String(Boolean(this.args.disabled));
+    }
+
     return this.args.disabled ? 'true' : undefined;
   }
 
   // Carbon's styles take pointer events from a disabled card; this stops
   // the clicks left on a clickable one, such as `click()`.
   stopDisabledClick = (event: MouseEvent) => {
-    if (!this.args.disabled || !this.isClickable) return;
+    if (!this.args.disabled || !this.isClickable) {
+      return;
+    }
+
     event.preventDefault();
     event.stopImmediatePropagation();
   };
@@ -157,9 +177,18 @@ export default class Card extends Component<CardSignature> {
   // A clickable card clicks on Enter and Space, as Carbon React's does, but
   // leaves the controls inside it their keys (carbon#24510).
   clickOnKey = (event: KeyboardEvent) => {
-    if (!this.args.clickable || this.args.disabled) return;
-    if (event.target !== event.currentTarget) return;
-    if (event.key !== 'Enter' && event.key !== ' ') return;
+    if (!this.args.clickable || this.args.disabled) {
+      return;
+    }
+
+    if (event.target !== event.currentTarget) {
+      return;
+    }
+
+    if (event.key !== 'Enter' && event.key !== ' ') {
+      return;
+    }
+
     event.preventDefault();
     (event.currentTarget as HTMLElement).click();
   };

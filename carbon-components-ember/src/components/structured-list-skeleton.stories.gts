@@ -1,8 +1,9 @@
 import preview from '#storybook/preview.ts';
 import StructuredListSkeleton from './structured-list-skeleton.gts';
 
-import type { StructuredListSkeletonSignature } from './structured-list-skeleton.gts';
 import '#storybook/styles/structured-list-skeleton.css';
+
+import type { StructuredListSkeletonSignature } from './structured-list-skeleton.gts';
 
 // Carbon React has no stories of its own for StructuredListSkeleton: it's
 // the `Skeleton` story of Components/StructuredList.

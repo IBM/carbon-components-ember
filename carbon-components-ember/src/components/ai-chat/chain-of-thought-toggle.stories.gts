@@ -6,9 +6,10 @@ import ChainOfThought from './chain-of-thought.gts';
 import ChainOfThoughtToggle from './chain-of-thought-toggle.gts';
 import Markdown from './markdown.gts';
 
+import '#storybook/styles/ai-chat/chain-of-thought-toggle.css';
+
 import type { ChainOfThoughtStepStatus } from './chain-of-thought.gts';
 import type { ChainOfThoughtToggleSignature } from './chain-of-thought-toggle.gts';
-import '#storybook/styles/ai-chat/chain-of-thought-toggle.css';
 
 // Mirrors `@carbon/ai-chat-components`' `Components/Chain of thought/Toggle`
 // stories (chain-of-thought/__stories__/chain-of-thought-toggle.stories.js).
@@ -76,6 +77,7 @@ should happen, typically setting a \`ChainOfThought\`'s own \`@open\`.`,
   },
   render: (args: ChainOfThoughtToggleSignature['Args']) => {
     const state = trackedObject({ open: args.open ?? false });
+
     const toggle = (open: boolean) => {
       state.open = open;
       args.onToggle?.(open);
@@ -126,6 +128,7 @@ Default.test(
     const toggle = canvas.getByRole('button', {
       name: 'Hide chain of thought',
     });
+
     await expect(toggle).toHaveAttribute('aria-controls', args.panelId);
     await expect(panel).toHaveAttribute('aria-hidden', 'false');
 

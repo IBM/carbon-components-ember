@@ -4,9 +4,10 @@ import preview from '#storybook/preview.ts';
 import Grid from '../grid.gts';
 import Column from './column.gts';
 
+import '#storybook/styles/grid/column.css';
+
 import type { TOC } from '@ember/component/template-only';
 import type { ColumnSignature } from './column.gts';
-import '#storybook/styles/grid/column.css';
 
 // Carbon React has no stories of its own for Column: it's a subcomponent of
 // Elements/Grid and Elements/FlexGrid. The controls drive the highlighted
@@ -80,6 +81,7 @@ export const Default = meta.story();
 
 Default.test('applies the breakpoint spans', async ({ canvasElement }) => {
   const column = canvasElement.querySelector('.cds--css-grid > *');
+
   await expect(column).toHaveClass(
     'cds--css-grid-column',
     'cds--sm:col-span-2',

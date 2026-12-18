@@ -50,6 +50,7 @@ module('Integration | Component | TabsVertical', (hooks) => {
       'below md, as Carbon React',
     );
     const grid = document.querySelector<HTMLElement>('.cds--css-grid');
+
     assert.strictEqual(grid?.style.height, '400px');
     assert
       .dom('.cds--css-grid > .cds--tabs')
@@ -71,6 +72,7 @@ module('Integration | Component | TabsVertical', (hooks) => {
     const changes: number[] = [];
     const onChange = ({ selectedIndex }: { selectedIndex: number }) =>
       changes.push(selectedIndex);
+
     await render(
       <template>
         <TabsVertical @onChange={{onChange}} as |TabListVertical TabPanels|>
@@ -89,6 +91,7 @@ module('Integration | Component | TabsVertical', (hooks) => {
     );
 
     const [dashboard, , activity] = tabs();
+
     await focus(dashboard!);
     await triggerKeyEvent(dashboard!, 'keydown', 'ArrowRight');
     assert.deepEqual(changes, [], 'ArrowRight does nothing');
@@ -122,6 +125,7 @@ module('Integration | Component | TabsVertical', (hooks) => {
     );
 
     const [dashboard, activity] = tabs();
+
     await focus(dashboard!);
     await triggerKeyEvent(dashboard!, 'keydown', 'ArrowDown');
     assert.dom(activity).isFocused();
@@ -133,6 +137,7 @@ module('Integration | Component | TabsVertical', (hooks) => {
 
   test('@selectedIndex controls the selection', async function (assert) {
     const selected = tracked(1);
+
     await render(
       <template>
         <TabsVertical @selectedIndex={{selected.value}} as |TabListVertical|>
@@ -230,6 +235,7 @@ module('Integration | Component | TabsVertical', (hooks) => {
 
   test('without @height, the list is as tall as the tallest panel', async function (assert) {
     const paragraphs = Array.from({ length: 12 }, (_, i) => `Paragraph ${i}`);
+
     await render(
       <template>
         <TabsVertical as |TabListVertical TabPanels|>
@@ -248,8 +254,10 @@ module('Integration | Component | TabsVertical', (hooks) => {
     );
 
     const list = document.querySelector<HTMLElement>('.cds--tabs--vertical')!;
+
     await click(tabs()[1]!);
     const tall = visiblePanel() as HTMLElement;
+
     assert.strictEqual(list.style.height, `${tall.offsetHeight}px`);
     assert.dom(tabs()[0]).hasAria('selected', 'false');
     assert
@@ -260,6 +268,7 @@ module('Integration | Component | TabsVertical', (hooks) => {
   test('the list is measured again when the selection changes', async function (assert) {
     const paragraphs = Array.from({ length: 12 }, (_, i) => `Paragraph ${i}`);
     const loaded = tracked(false);
+
     await render(
       <template>
         <TabsVertical as |TabListVertical TabPanels|>
@@ -285,6 +294,7 @@ module('Integration | Component | TabsVertical', (hooks) => {
     await settled();
     await click(tabs()[1]!);
     const tall = visiblePanel() as HTMLElement;
+
     assert.notStrictEqual(list.style.height, before);
     assert.strictEqual(list.style.height, `${tall.offsetHeight}px`);
   });
@@ -292,6 +302,7 @@ module('Integration | Component | TabsVertical', (hooks) => {
   test('the list is measured again when the selected panel grows', async function (assert) {
     const paragraphs = Array.from({ length: 12 }, (_, i) => `Paragraph ${i}`);
     const loaded = tracked(false);
+
     await render(
       <template>
         <TabsVertical as |TabListVertical TabPanels|>
@@ -316,6 +327,7 @@ module('Integration | Component | TabsVertical', (hooks) => {
     loaded.value = true;
     await settled();
     const panel = visiblePanel() as HTMLElement;
+
     await waitUntil(() => list.style.height === `${panel.offsetHeight}px`, {
       timeoutMessage: 'the list kept the height it had before the panel grew',
     });
@@ -324,6 +336,7 @@ module('Integration | Component | TabsVertical', (hooks) => {
 
   test('a @height given later replaces the measured one', async function (assert) {
     const height = tracked(undefined as string | undefined);
+
     await render(
       <template>
         <TabsVertical @height={{height.value}} as |TabListVertical TabPanels|>
@@ -337,6 +350,7 @@ module('Integration | Component | TabsVertical', (hooks) => {
       </template>,
     );
     const list = document.querySelector<HTMLElement>('.cds--tabs--vertical')!;
+
     assert.notStrictEqual(list.style.height, '', 'measured');
 
     height.value = '300px';
@@ -363,6 +377,7 @@ module('Integration | Component | TabsVertical', (hooks) => {
     );
     const list = document.querySelector<HTMLElement>('[role="tablist"]')!;
     const scrolls: ScrollToOptions[] = [];
+
     list.scrollTo = ((options: ScrollToOptions) => {
       scrolls.push(options);
     }) as typeof list.scrollTo;
@@ -392,8 +407,10 @@ module('Integration | Component | TabsVertical', (hooks) => {
     );
     const list = document.querySelector<HTMLElement>('[role="tablist"]')!;
     const height = tabs()[0]!.offsetHeight;
+
     assert.notStrictEqual(height, 64, 'shorter than Carbon React assumes');
     const scrolls: ScrollToOptions[] = [];
+
     list.scrollTo = ((options: ScrollToOptions) => {
       scrolls.push(options);
     }) as typeof list.scrollTo;
@@ -442,6 +459,7 @@ module('Integration | Component | TabsVertical', (hooks) => {
     assert.dom('.cds--tab--list-gradient_bottom').exists();
 
     const list = document.querySelector<HTMLElement>('[role="tablist"]')!;
+
     list.style.scrollBehavior = 'auto';
     list.scrollTop = list.scrollHeight;
     await triggerEvent(list, 'scroll');
@@ -452,6 +470,7 @@ module('Integration | Component | TabsVertical', (hooks) => {
 
   test('a label cut off only beside its icon stays cut off', async function (assert) {
     const width = tracked('800px');
+
     await render(
       <template>
         {{! The icon takes most of the width, so the label fits only without it. }}
@@ -475,10 +494,14 @@ module('Integration | Component | TabsVertical', (hooks) => {
     await waitForAnimationFrame();
     await settled();
     const [tab] = tabs();
+
     assert.dom(tab).hasAttribute('title', 'Monitoring and activity');
     assert.dom('.cds--tabs__nav-item--icon').doesNotExist('no icon, as React');
 
-    for (let frame = 0; frame < 4; frame++) await waitForAnimationFrame();
+    for (let frame = 0; frame < 4; frame++) {
+      await waitForAnimationFrame();
+    }
+
     await settled();
     assert.strictEqual(tabs()[0], tab, 'the tab is not rendered again');
     assert.dom(tab).hasAttribute('title', 'Monitoring and activity');
@@ -487,16 +510,22 @@ module('Integration | Component | TabsVertical', (hooks) => {
     // the icon back, cut off again.
     width.value = '640px';
     let iconShown = false;
+
     for (let frame = 0; frame < 4; frame++) {
       await waitForAnimationFrame();
       await settled();
       iconShown ||= !!document.querySelector('.cds--tabs__nav-item--icon');
     }
+
     assert.false(iconShown, 'narrower, it stays cut off');
 
     await focus(tabs()[0]!);
     width.value = '820px';
-    for (let frame = 0; frame < 6; frame++) await waitForAnimationFrame();
+
+    for (let frame = 0; frame < 6; frame++) {
+      await waitForAnimationFrame();
+    }
+
     await settled();
     assert
       .dom(tabs()[0])
@@ -507,6 +536,7 @@ module('Integration | Component | TabsVertical', (hooks) => {
 
   test('a cut-off label gets its icon back once the list is wide enough', async function (assert) {
     const width = tracked('300px');
+
     await render(
       <template>
         <div {{styleModifier width=width.value}}>
@@ -518,12 +548,20 @@ module('Integration | Component | TabsVertical', (hooks) => {
         </div>
       </template>,
     );
-    for (let frame = 0; frame < 4; frame++) await waitForAnimationFrame();
+
+    for (let frame = 0; frame < 4; frame++) {
+      await waitForAnimationFrame();
+    }
+
     await settled();
     assert.dom(tabs()[0]).hasAttribute('title', 'Monitoring and activity');
 
     width.value = '800px';
-    for (let frame = 0; frame < 6; frame++) await waitForAnimationFrame();
+
+    for (let frame = 0; frame < 6; frame++) {
+      await waitForAnimationFrame();
+    }
+
     await settled();
     assert.dom(tabs()[0]).doesNotHaveAttribute('title');
     assert.dom('.cds--tabs__nav-item--icon').exists();
@@ -531,6 +569,7 @@ module('Integration | Component | TabsVertical', (hooks) => {
 
   test('a cut-off label is measured again at another size', async function (assert) {
     const size = tracked('sm' as 'sm' | 'xl');
+
     await render(
       <template>
         <div {{styleModifier width="800px"}}>
@@ -542,14 +581,22 @@ module('Integration | Component | TabsVertical', (hooks) => {
         </div>
       </template>,
     );
-    for (let frame = 0; frame < 4; frame++) await waitForAnimationFrame();
+
+    for (let frame = 0; frame < 4; frame++) {
+      await waitForAnimationFrame();
+    }
+
     await settled();
     assert
       .dom(tabs()[0])
       .hasAttribute('title', 'Monitoring and activity', 'one line at sm');
 
     size.value = 'xl';
-    for (let frame = 0; frame < 6; frame++) await waitForAnimationFrame();
+
+    for (let frame = 0; frame < 6; frame++) {
+      await waitForAnimationFrame();
+    }
+
     await settled();
     assert.dom(tabs()[0]).doesNotHaveAttribute('title', 'two lines at xl');
     assert.dom('.cds--tabs__nav-item--icon').exists();
@@ -557,6 +604,7 @@ module('Integration | Component | TabsVertical', (hooks) => {
 
   test('a cut-off label without an icon stays put as the list grows', async function (assert) {
     const width = tracked('800px');
+
     await render(
       <template>
         <div {{styleModifier width=width.value}}>
@@ -568,14 +616,23 @@ module('Integration | Component | TabsVertical', (hooks) => {
         </div>
       </template>,
     );
-    for (let frame = 0; frame < 4; frame++) await waitForAnimationFrame();
+
+    for (let frame = 0; frame < 4; frame++) {
+      await waitForAnimationFrame();
+    }
+
     await settled();
     const [tab] = tabs();
+
     assert.dom(tab).hasAttribute('title', LONG_LABEL);
     await focus(tab!);
 
     width.value = '1000px';
-    for (let frame = 0; frame < 4; frame++) await waitForAnimationFrame();
+
+    for (let frame = 0; frame < 4; frame++) {
+      await waitForAnimationFrame();
+    }
+
     await settled();
     assert.strictEqual(tabs()[0], tab, 'the tab is not rendered again');
     assert.dom(tab).isFocused().hasAttribute('title', LONG_LABEL);
@@ -600,6 +657,7 @@ module('Integration | Component | TabsVertical', (hooks) => {
     await settled();
 
     const [dashboard, long, wrapped] = tabs();
+
     assert.dom(dashboard).doesNotHaveAttribute('title');
     assert.dom(dashboard!.closest('.cds--popover-container')).doesNotExist();
     assert.dom(long).hasAttribute('title', LONG_LABEL);
@@ -618,6 +676,7 @@ module('Integration | Component | TabsVertical', (hooks) => {
 
     // As in Carbon React, hovering shows the title; focus opens the tooltip.
     const tooltip = long!.closest('.cds--popover-container')!;
+
     await triggerEvent(tooltip, 'mouseenter');
     assert.dom(tooltip).doesNotHaveClass('cds--popover--open');
     await focus(long!);

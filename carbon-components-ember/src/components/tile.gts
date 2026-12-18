@@ -6,11 +6,12 @@ import Checkbox from './icons/checkbox.ts';
 import CheckboxCheckedFilled from './icons/checkbox-checked-filled.ts';
 import ChevronDown from './icons/chevron-down.ts';
 import Link from './link.gts';
-import type { LinkSignature } from './link.gts';
 import { observeResize } from '../utils/resize-observer.ts';
-import type { RouteArgs } from './-private/router-link.gts';
 import { isActivationKey } from '../utils/keyboard.ts';
 import { textDefaults } from '../utils/translator.ts';
+
+import type { LinkSignature } from './link.gts';
+import type { RouteArgs } from './-private/router-link.gts';
 
 // Matches @carbon/react's ExpandableTile: while collapsed, the tile's own
 // max-height is clamped to the above-the-fold content's real height (plus
@@ -27,16 +28,22 @@ const clipExpandableTile = modifier<{
   Args: { Positional: [expanded: boolean] };
 }>((aboveFoldElement, [expanded]) => {
   const tile = aboveFoldElement.closest<HTMLElement>('.cds--tile--expandable');
-  if (!tile) return;
+
+  if (!tile) {
+    return;
+  }
 
   const applyHeight = () => {
     if (expanded) {
       tile.style.maxHeight = '';
+
       return;
     }
+
     const computed = window.getComputedStyle(tile);
     const paddingTop = parseInt(computed.paddingTop, 10) || 0;
     const paddingBottom = parseInt(computed.paddingBottom, 10) || 0;
+
     tile.style.maxHeight = `${aboveFoldElement.scrollHeight + paddingTop + paddingBottom}px`;
   };
 
@@ -166,7 +173,10 @@ export default class Tile extends Component<TileSignature> {
   // a disabled tile goes no further. Listening in the capture phase runs
   // this before the caller's handlers on the same element.
   stopDisabledClick = (event: MouseEvent) => {
-    if (!this.args.disabled) return;
+    if (!this.args.disabled) {
+      return;
+    }
+
     event.preventDefault();
     event.stopImmediatePropagation();
   };
@@ -174,8 +184,14 @@ export default class Tile extends Component<TileSignature> {
   // As Carbon React's: a clickable tile without a link clicks on Enter and
   // Space.
   clickOnKey = (event: KeyboardEvent) => {
-    if (this.clickableIsLink || this.args.disabled) return;
-    if (event.key !== 'Enter' && event.key !== ' ') return;
+    if (this.clickableIsLink || this.args.disabled) {
+      return;
+    }
+
+    if (event.key !== 'Enter' && event.key !== ' ') {
+      return;
+    }
+
     event.preventDefault();
     (event.currentTarget as HTMLElement).click();
   };

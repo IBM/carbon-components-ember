@@ -2,8 +2,9 @@ import preview from '#storybook/preview.ts';
 import FullPageError from './full-page-error.gts';
 import Link from './link.gts';
 
-import type { FullPageErrorSignature } from './full-page-error.gts';
 import '#storybook/styles/full-page-error.css';
+
+import type { FullPageErrorSignature } from './full-page-error.gts';
 
 // Mirrors Carbon React's FullPageError stories, which v12 publishes. Parity
 // gap: they frame the page with a UI Shell header and breadcrumbs; these show

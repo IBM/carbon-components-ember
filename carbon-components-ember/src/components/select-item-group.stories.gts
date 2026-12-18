@@ -42,6 +42,7 @@ Default.test('groups the options', async ({ canvas, userEvent }) => {
   await expect(canvas.getByRole('group', { name: 'Group 2' })).toBeDisabled();
 
   const select = canvas.getByRole('combobox', { name: 'Select' });
+
   await userEvent.selectOptions(select, 'Option 2');
   await expect(select).toHaveValue('option-2');
 });

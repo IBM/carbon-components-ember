@@ -8,6 +8,7 @@
 import { breakpoints } from '@carbon/layout';
 import { registerDestructor } from '@ember/destroyable';
 import { tracked } from '@glimmer/tracking';
+
 import type { BreakpointName } from '@carbon/layout';
 
 /**
@@ -46,17 +47,23 @@ export function mediaQuery(
     onChange,
   }: { defaultState?: boolean; onChange?: (matches: boolean) => void } = {},
 ): { readonly matches: boolean } {
-  if (typeof window === 'undefined') return { matches: defaultState };
+  if (typeof window === 'undefined') {
+    return { matches: defaultState };
+  }
+
   const list = window.matchMedia(query);
   const matches = tracked(list.matches);
+
   const update = (event: MediaQueryListEvent) => {
     matches.value = event.matches;
     onChange?.(event.matches);
   };
+
   list.addEventListener('change', update);
   registerDestructor(destroyable, () =>
     list.removeEventListener('change', update),
   );
+
   return {
     get matches() {
       return matches.value;

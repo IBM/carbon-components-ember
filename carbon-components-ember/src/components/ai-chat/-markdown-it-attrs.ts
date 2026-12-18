@@ -65,6 +65,7 @@ function parseAttrs(body: string): AttrPair[] {
     if (key !== '' && ALLOWED.has(key)) {
       attrs.push([key, value]);
     }
+
     key = '';
     value = '';
     parsingKey = true;
@@ -77,20 +78,24 @@ function parseAttrs(body: string): AttrPair[] {
       parsingKey = false;
       continue;
     }
+
     if (ch === '"' && !parsingKey) {
       inQuotes = !inQuotes;
       continue;
     }
+
     if (ch === ' ' && !inQuotes) {
       commit();
       continue;
     }
+
     if (parsingKey) {
       key += ch;
     } else {
       value += ch;
     }
   }
+
   commit();
 
   return attrs;
@@ -109,16 +114,19 @@ function applyAttrs(token: Token, attrs: AttrPair[]): void {
 function findMatchingOpen(tokens: Token[], closeIndex: number): Token | null {
   const close = tokens[closeIndex]!;
   const openType = close.type.replace(/_close$/, '_open');
+
   for (let i = closeIndex - 1; i >= 0; i--) {
     if (tokens[i]!.type === openType && tokens[i]!.level === close.level) {
       return tokens[i]!;
     }
   }
+
   return null;
 }
 
 function handleInlineAttributes(inlineToken: Token): boolean {
   const children = inlineToken.children;
+
   if (!children) {
     return false;
   }
@@ -126,31 +134,39 @@ function handleInlineAttributes(inlineToken: Token): boolean {
   for (let i = 1; i < children.length; i++) {
     const prev = children[i - 1]!;
     const curr = children[i]!;
+
     if (prev.nesting !== -1 || curr.type !== 'text') {
       continue;
     }
+
     if (!curr.content.startsWith(LEFT)) {
       continue;
     }
+
     const closeIdx = curr.content.indexOf(RIGHT, LEFT.length);
+
     if (closeIdx === -1) {
       continue;
     }
 
     const openToken = findMatchingOpen(children, i - 1);
+
     if (!openToken) {
       continue;
     }
 
     const body = curr.content.slice(LEFT.length, closeIdx);
+
     applyAttrs(openToken, parseAttrs(body));
 
     const remainder = curr.content.slice(closeIdx + RIGHT.length);
+
     if (remainder.length === 0) {
       children.splice(i, 1);
     } else {
       curr.content = remainder;
     }
+
     return true;
   }
 
@@ -159,30 +175,38 @@ function handleInlineAttributes(inlineToken: Token): boolean {
 
 function handleEndOfBlock(tokens: Token[], inlineIndex: number): void {
   const children = tokens[inlineIndex]!.children;
+
   if (!children || children.length === 0) {
     return;
   }
+
   const last = children[children.length - 1]!;
+
   if (last.type !== 'text' || !last.content.endsWith(RIGHT)) {
     return;
   }
+
   const openIdx = last.content.lastIndexOf(LEFT);
+
   if (openIdx === -1) {
     return;
   }
 
   let closeIdx = -1;
+
   for (let i = inlineIndex + 1; i < tokens.length; i++) {
     if (tokens[i]!.nesting === -1) {
       closeIdx = i;
       break;
     }
   }
+
   if (closeIdx === -1) {
     return;
   }
 
   const openToken = findMatchingOpen(tokens, closeIdx);
+
   if (!openToken) {
     return;
   }
@@ -191,25 +215,31 @@ function handleEndOfBlock(tokens: Token[], inlineIndex: number): void {
     openIdx + LEFT.length,
     last.content.length - RIGHT.length,
   );
+
   applyAttrs(openToken, parseAttrs(body));
 
   let trimmed = last.content.slice(0, openIdx);
+
   if (trimmed.endsWith(' ')) {
     trimmed = trimmed.slice(0, -1);
   }
+
   last.content = trimmed;
 }
 
 export function markdownItAttrs(md: MarkdownIt): void {
   md.core.ruler.before('linkify', 'curly_attributes', (state) => {
     const tokens = state.tokens;
+
     for (let i = 0; i < tokens.length; i++) {
       if (tokens[i]!.type !== 'inline') {
         continue;
       }
+
       while (handleInlineAttributes(tokens[i]!)) {
         // Loop until no more link-attribute pairs remain on this inline token.
       }
+
       handleEndOfBlock(tokens, i);
     }
   });

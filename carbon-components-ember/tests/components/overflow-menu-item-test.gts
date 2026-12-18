@@ -112,6 +112,7 @@ module('Integration | Component | OverflowMenuItem', (hooks) => {
     const options = document.querySelectorAll(
       '.cds--overflow-menu-options__btn',
     );
+
     assert.dom(options[0]).hasAttribute('title', 'Long option text');
     assert.dom(options[1]).doesNotHaveAttribute('title');
   });
@@ -183,6 +184,7 @@ module(
 
       await click('a.cds--overflow-menu-options__btn');
       const router = this.owner.lookup('service:router');
+
       assert.strictEqual(router.currentRouteName, 'settings');
       assert.dom('.cds--overflow-menu-options').doesNotExist();
     });

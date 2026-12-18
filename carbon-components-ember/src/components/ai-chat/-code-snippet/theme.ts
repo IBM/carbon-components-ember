@@ -12,10 +12,11 @@
  * properties, so the editor tracks Carbon's light/dark theme automatically.
  */
 import { EditorView, ViewPlugin } from '@codemirror/view';
-import type { ViewUpdate } from '@codemirror/view';
 import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
-import type { TagStyle } from '@codemirror/language';
 import { tags as t } from '@lezer/highlight';
+
+import type { ViewUpdate } from '@codemirror/view';
+import type { TagStyle } from '@codemirror/language';
 import type { Tag } from '@lezer/highlight';
 
 /**
@@ -36,6 +37,7 @@ export function makeScrollerFocusable() {
 
       updateScrollerTabIndex(view: EditorView) {
         const scroller = view.scrollDOM;
+
         if (scroller && scroller.getAttribute('tabindex') === '-1') {
           scroller.setAttribute('tabindex', '0');
         }
@@ -289,9 +291,11 @@ const MANUAL_TAG_NAMES = new Set(manualConfigs.map(({ tagName }) => tagName));
 const manualTokenStyles: StyleSpec[] = manualConfigs
   .map(({ tagName, style }) => {
     const tag = resolveTag(tagName);
+
     if (!tag) {
       return null;
     }
+
     return {
       tag,
       color: colorVar(toVarName(tagName)),
@@ -305,9 +309,11 @@ const autoTagStyles: StyleSpec[] = BASE_TAG_NAMES.filter(
 )
   .map((tagName) => {
     const tag = resolveTag(tagName);
+
     if (!tag) {
       return null;
     }
+
     return {
       tag,
       color: colorVar(toVarName(tagName)),

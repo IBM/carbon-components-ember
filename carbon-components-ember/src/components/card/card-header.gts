@@ -8,8 +8,9 @@
 import Component from '@glimmer/component';
 import { modifier } from 'ember-modifier';
 import AILabel from '../ai-label.gts';
-import type Card from '../card.gts';
 import { afterRender } from '../../utils/after-render.ts';
+
+import type Card from '../card.gts';
 
 export interface CardHeaderSignature {
   Element: HTMLDivElement;
@@ -42,20 +43,28 @@ export default class CardHeader extends Component<CardHeaderSignature> {
   // clickable card. The card styles itself for it once this has rendered.
   setUpDecorator = modifier((element: HTMLElement) => {
     const stop = (event: Event) => event.stopPropagation();
+
     element.addEventListener('click', stop);
     element.addEventListener('keydown', stop);
     const { card } = this.args;
     let counted = false;
     const cancel = afterRender(this, () => {
-      if (!card) return;
+      if (!card) {
+        return;
+      }
+
       card.decorators += 1;
       counted = true;
     });
+
     return () => {
       element.removeEventListener('click', stop);
       element.removeEventListener('keydown', stop);
       cancel();
-      if (card && counted) afterRender(card, () => (card.decorators -= 1));
+
+      if (card && counted) {
+        afterRender(card, () => (card.decorators -= 1));
+      }
     };
   });
 

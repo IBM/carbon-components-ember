@@ -52,6 +52,7 @@ export default class TableSelectRow extends Component<TableSelectRowSignature> {
     event: Event,
   ) => {
     const { checked } = event.target as HTMLInputElement;
+
     this.args.onChange?.(checked, name ?? '', event);
   };
 

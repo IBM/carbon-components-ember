@@ -70,8 +70,11 @@ module('Integration | Component | DefinitionTooltip', (hooks) => {
 
   test('Enter and Space toggle it, and Escape closes it there', async function (assert) {
     let escapes = 0;
+
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') escapes++;
+      if (event.key === 'Escape') {
+        escapes++;
+      }
     };
 
     await render(

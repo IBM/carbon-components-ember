@@ -4,9 +4,10 @@ import style from 'ember-style-modifier';
 import preview from '#storybook/preview.ts';
 import ButtonSet from './button-set.gts';
 
+import '#storybook/styles/button-set.css';
+
 import type { ButtonSignature } from './button.gts';
 import type { ButtonSetSignature } from './button-set.gts';
-import '#storybook/styles/button-set.css';
 
 // Mirrors Carbon React's `Components/Button/Set Of Buttons` stories,
 // including the hidden fluid ones its screenshots cover.

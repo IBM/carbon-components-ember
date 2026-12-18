@@ -150,6 +150,7 @@ export default class ChatHistoryPanelItem extends Component<ChatHistoryPanelItem
     Args: { Positional: [boolean | undefined] };
   }>((_element, [rename]) => {
     this.internalRename = Boolean(rename);
+
     if (rename) {
       // Entering rename tears the menu down without an `onClose`.
       this.#menuIsOpen = false;
@@ -183,6 +184,7 @@ export default class ChatHistoryPanelItem extends Component<ChatHistoryPanelItem
       ? [...(option.parentElement?.children ?? [])].indexOf(option)
       : -1;
     const text = this.args.actions?.[index]?.text;
+
     this.#focusedAction = text === undefined ? undefined : { index, text };
   };
 
@@ -198,9 +200,17 @@ export default class ChatHistoryPanelItem extends Component<ChatHistoryPanelItem
       [actions]: [ChatHistoryItemAction[] | undefined],
     ) => {
       const focused = this.#focusedAction;
-      if (!this.#menuIsOpen || !focused) return;
+
+      if (!this.#menuIsOpen || !focused) {
+        return;
+      }
+
       const action = actions?.[focused.index];
-      if (action && !action.disabled && action.text === focused.text) return;
+
+      if (action && !action.disabled && action.text === focused.text) {
+        return;
+      }
+
       this.menuOpen = false;
       element.querySelector<HTMLElement>('button[aria-haspopup]')?.focus();
     },

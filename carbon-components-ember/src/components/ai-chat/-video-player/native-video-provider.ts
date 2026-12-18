@@ -13,6 +13,7 @@
  */
 
 import { BaseProvider } from './base-provider.ts';
+
 import type { ProviderConfig } from './base-provider.ts';
 
 /**
@@ -52,16 +53,20 @@ export class NativeVideoProvider extends BaseProvider {
     }
 
     const videoElement = this.videoElement;
+
     if (config.subtitleTracks && config.subtitleTracks.length > 0) {
       config.subtitleTracks.forEach((track) => {
         const trackElement = document.createElement('track');
+
         trackElement.kind = track.kind || 'subtitles';
         trackElement.src = track.src;
         trackElement.srclang = track.language;
         trackElement.label = track.label;
+
         if (track.default) {
           trackElement.default = true;
         }
+
         videoElement.appendChild(trackElement);
       });
     }
@@ -70,6 +75,7 @@ export class NativeVideoProvider extends BaseProvider {
       if (this.videoElement) {
         this.updateAriaAttributes(this.videoElement, 'ready');
       }
+
       this.triggerReady();
     });
 
@@ -85,6 +91,7 @@ export class NativeVideoProvider extends BaseProvider {
       if (this.videoElement) {
         this.updateAriaAttributes(this.videoElement, 'error');
       }
+
       this.triggerError(
         new Error(this.config.errorMessage || 'Failed to load video'),
       );

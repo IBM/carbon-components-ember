@@ -43,6 +43,7 @@ const OPTION = '[role="option"]';
 
 function spy<T>() {
   const calls: T[] = [];
+
   return { calls, call: (value: T) => void calls.push(value) };
 }
 
@@ -79,6 +80,7 @@ module('Integration | Component | ComboBox', function (hooks) {
     );
 
     const input = find(INPUT)!;
+
     assert.dom('label.cds--label').hasText('Fruit');
     assert.dom('label.cds--label').hasAttribute('for', input.id);
     assert
@@ -112,6 +114,7 @@ module('Integration | Component | ComboBox', function (hooks) {
     );
 
     const [first, second] = document.querySelectorAll(INPUT);
+
     assert.dom(first).hasAttribute('aria-label', 'Choose an item');
     assert.dom(first).doesNotHaveAttribute('aria-labelledby');
     assert.dom(second).hasAttribute('aria-label', 'Fruits');
@@ -119,6 +122,7 @@ module('Integration | Component | ComboBox', function (hooks) {
 
   test('clicking an item selects it, and choosing it again reports nothing', async function (assert) {
     const onChange = spy<ComboBoxChange<Item>>();
+
     await render(
       <template>
         <ComboBox
@@ -154,6 +158,7 @@ module('Integration | Component | ComboBox', function (hooks) {
 
   test("a disabled item can't be chosen", async function (assert) {
     const onChange = spy<ComboBoxChange<Item>>();
+
     await render(
       <template>
         <ComboBox
@@ -173,6 +178,7 @@ module('Integration | Component | ComboBox', function (hooks) {
 
   test('typing opens the menu on the first item containing the text, and Enter chooses it', async function (assert) {
     const onChange = spy<ComboBoxChange<Item>>();
+
     await render(
       <template>
         <ComboBox
@@ -205,6 +211,7 @@ module('Integration | Component | ComboBox', function (hooks) {
 
   test('Enter skips a disabled match, and the menu stays open', async function (assert) {
     const onChange = spy<ComboBoxChange<Item>>();
+
     await render(
       <template>
         <ComboBox
@@ -273,6 +280,7 @@ module('Integration | Component | ComboBox', function (hooks) {
       id: `${index}`,
       text: `Item ${index}`,
     }));
+
     await render(
       <template>
         <ComboBox @items={{many}} @itemToString={{itemToString}} />
@@ -295,6 +303,7 @@ module('Integration | Component | ComboBox', function (hooks) {
 
   test('Enter confirming an IME composition chooses nothing', async function (assert) {
     const onChange = spy<ComboBoxChange<Item>>();
+
     await render(
       <template>
         <ComboBox
@@ -306,12 +315,14 @@ module('Integration | Component | ComboBox', function (hooks) {
     );
 
     await fillIn(INPUT, 'ap');
+
     // Firefox marks the keydown as composing; Safari's only has keyCode 229.
     for (const init of [{ isComposing: true }, { keyCode: 229 }]) {
       find(INPUT)!.dispatchEvent(
         new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, ...init }),
       );
     }
+
     await settled();
 
     assert.deepEqual(onChange.calls, []);
@@ -337,6 +348,7 @@ module('Integration | Component | ComboBox', function (hooks) {
 
   test('leaving with Tab chooses the highlighted item', async function (assert) {
     const onChange = spy<ComboBoxChange<Item>>();
+
     await render(
       <template>
         <ComboBox
@@ -362,6 +374,7 @@ module('Integration | Component | ComboBox', function (hooks) {
 
   test('a press elsewhere closes the menu without choosing, and drops text that matches no item', async function (assert) {
     const onChange = spy<ComboBoxChange<Item>>();
+
     await render(
       <template>
         <ComboBox
@@ -407,6 +420,7 @@ module('Integration | Component | ComboBox', function (hooks) {
 
   test('a field left empty loses its selection', async function (assert) {
     const onChange = spy<ComboBoxChange<Item>>();
+
     await render(
       <template>
         <ComboBox
@@ -429,6 +443,7 @@ module('Integration | Component | ComboBox', function (hooks) {
   test('the clear button clears the field and focuses the input', async function (assert) {
     const onChange = spy<ComboBoxChange<Item>>();
     const onInputChange = spy<string>();
+
     await render(
       <template>
         <ComboBox
@@ -455,6 +470,7 @@ module('Integration | Component | ComboBox', function (hooks) {
 
   test('@onInputChange reports each change of the text, but not the first render', async function (assert) {
     const onInputChange = spy<string>();
+
     await render(
       <template>
         <ComboBox
@@ -478,6 +494,7 @@ module('Integration | Component | ComboBox', function (hooks) {
 
   test('the toggle button opens and closes the menu, dropping text that matches no item', async function (assert) {
     const onToggleClick = spy<MouseEvent>();
+
     await render(
       <template>
         <ComboBox
@@ -511,6 +528,7 @@ module('Integration | Component | ComboBox', function (hooks) {
 
   test('Escape closes the menu, and clears a closed field', async function (assert) {
     const onChange = spy<ComboBoxChange<Item>>();
+
     await render(
       <template>
         <ComboBox
@@ -533,9 +551,13 @@ module('Integration | Component | ComboBox', function (hooks) {
 
   test("Escape doesn't reach the page", async function (assert) {
     let escapes = 0;
+
     const onKeydown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') escapes++;
+      if (event.key === 'Escape') {
+        escapes++;
+      }
     };
+
     await render(
       <template>
         {{! eslint-disable-next-line ember/template-no-invalid-interactive -- only counts the keys that reach it }}
@@ -553,9 +575,13 @@ module('Integration | Component | ComboBox', function (hooks) {
 
   test('a space typed stays in the field', async function (assert) {
     let spaces = 0;
+
     const onKeydown = (event: KeyboardEvent) => {
-      if (event.key === ' ') spaces++;
+      if (event.key === ' ') {
+        spaces++;
+      }
     };
+
     await render(
       <template>
         {{! eslint-disable-next-line ember/template-no-invalid-interactive -- only counts the keys that reach it }}
@@ -591,6 +617,7 @@ module('Integration | Component | ComboBox', function (hooks) {
 
   test('Enter on text that matches no item clears the selection, and keeps the text', async function (assert) {
     const onChange = spy<ComboBoxChange<Item>>();
+
     await render(
       <template>
         <ComboBox
@@ -620,6 +647,7 @@ module('Integration | Component | ComboBox', function (hooks) {
       itemToString: (item: Item) => string;
       inputValue: string;
     }) => toString(item).toLowerCase().includes(inputValue.toLowerCase());
+
     await render(
       <template>
         <ComboBox
@@ -663,6 +691,7 @@ module('Integration | Component | ComboBox', function (hooks) {
 
     test('leaving keeps text that matches no item as the value', async function (assert) {
       const onChange = spy<ComboBoxChange<string>>();
+
       await render(
         <template>
           <ComboBox
@@ -691,6 +720,7 @@ module('Integration | Component | ComboBox', function (hooks) {
 
     test('Enter reports text that matches no item', async function (assert) {
       const onChange = spy<ComboBoxChange<string>>();
+
       await render(
         <template>
           <ComboBox
@@ -712,6 +742,7 @@ module('Integration | Component | ComboBox', function (hooks) {
 
     test('an empty field left without a selection reports nothing', async function (assert) {
       const onChange = spy<ComboBoxChange<string>>();
+
       await render(
         <template>
           <ComboBox
@@ -734,10 +765,12 @@ module('Integration | Component | ComboBox', function (hooks) {
     test('wins over internal state, and a change from outside is reported once', async function (assert) {
       const selected = tracked<Item | null>(apple);
       const onChange = spy<ComboBoxChange<Item>>();
+
       const handleChange = (data: ComboBoxChange<Item>) => {
         onChange.call(data);
         selected.value = data.selectedItem;
       };
+
       await render(
         <template>
           <ComboBox
@@ -774,6 +807,7 @@ module('Integration | Component | ComboBox', function (hooks) {
     test('a new item with the same text is not reported', async function (assert) {
       const selected = tracked<Item | null>(cherry);
       const onChange = spy<ComboBoxChange<Item>>();
+
       await render(
         <template>
           <ComboBox
@@ -794,6 +828,7 @@ module('Integration | Component | ComboBox', function (hooks) {
 
     test('a change from outside replaces the text typed, and moves the highlight', async function (assert) {
       const selected = tracked<Item | null>(null);
+
       await render(
         <template>
           <ComboBox
@@ -891,6 +926,7 @@ module('Integration | Component | ComboBox', function (hooks) {
   test('the invalid and warning states show, unless the field is disabled or read-only', async function (assert) {
     const state = tracked<'invalid' | 'warn' | 'helper'>('invalid');
     const readOnly = tracked(false);
+
     await render(
       <template>
         <ComboBox
@@ -933,6 +969,7 @@ module('Integration | Component | ComboBox', function (hooks) {
   module('@typeahead', function () {
     test('lists the items starting with the text, and completes it', async function (assert) {
       const onChange = spy<ComboBoxChange<Item>>();
+
       await render(
         <template>
           <ComboBox
@@ -948,6 +985,7 @@ module('Integration | Component | ComboBox', function (hooks) {
       await fillIn(INPUT, 'ap');
 
       const input = find(INPUT) as HTMLInputElement;
+
       assert.dom(OPTION).exists({ count: 2 });
       assert.strictEqual(input.value, 'apple');
       assert.deepEqual(
@@ -979,6 +1017,7 @@ module('Integration | Component | ComboBox', function (hooks) {
 
     test("Tab after Escape doesn't complete the text", async function (assert) {
       const onChange = spy<ComboBoxChange<Item>>();
+
       await render(
         <template>
           <ComboBox
@@ -1014,6 +1053,7 @@ module('Integration | Component | ComboBox', function (hooks) {
 
     const menu = find('.cds--list-box__menu') as HTMLElement;
     const field = find('.cds--combo-box') as HTMLElement;
+
     assert.strictEqual(menu.style.position, 'fixed');
     assert.strictEqual(menu.style.width, `${field.clientWidth}px`);
     // Unlike Dropdown and the multi-selects, as in Carbon React.
@@ -1085,6 +1125,7 @@ module('Integration | Component | ComboBox', function (hooks) {
 
   test('items can be plain strings', async function (assert) {
     const fruits = ['Apple', 'Banana'];
+
     await render(<template><ComboBox @items={{fruits}} /></template>);
 
     await click(INPUT);
@@ -1110,6 +1151,7 @@ module('Integration | Component | ComboBox', function (hooks) {
   });
   test('@translateWithId labels the trigger and the clear button', async function (assert) {
     const translate = (id: string) => `t:${id}`;
+
     await render(
       <template>
         <ComboBox

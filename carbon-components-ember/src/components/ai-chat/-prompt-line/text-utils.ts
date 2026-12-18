@@ -51,7 +51,9 @@ export function textToDoc(text: string): JSONContent {
  */
 export function getRawText(json: JSONContent): string {
   const parts: string[] = [];
+
   collect(json, parts, { count: 0 });
+
   return parts.join('');
 }
 
@@ -63,29 +65,37 @@ function collect(
   switch (node.type) {
     case 'text':
       out.push(node.text ?? '');
+
       return;
     case 'hardBreak':
       out.push('\n');
+
       return;
     case 'paragraph':
       if (paragraphIndex.count > 0) {
         out.push('\n');
       }
+
       paragraphIndex.count += 1;
       node.content?.forEach((child) => collect(child, out, paragraphIndex));
+
       return;
     case 'doc':
       node.content?.forEach((child) => collect(child, out, paragraphIndex));
+
       return;
     default: {
       // Atom nodes like mention/command — pull `value` (or `label`) off attrs.
       const attrs = (node.attrs ?? {}) as Record<string, unknown>;
       const value = typeof attrs['value'] === 'string' ? attrs['value'] : null;
       const label = typeof attrs['label'] === 'string' ? attrs['label'] : null;
+
       if (value !== null || label !== null) {
         out.push(value ?? label ?? '');
+
         return;
       }
+
       node.content?.forEach((child) => collect(child, out, paragraphIndex));
     }
   }

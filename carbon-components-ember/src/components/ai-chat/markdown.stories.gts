@@ -203,11 +203,13 @@ Default.test('renders extended markdown syntax', async ({ canvas }) => {
   const [firstHighlight] = canvas.getAllByText(
     'comprehensive markdown rendering',
   );
+
   await expect(firstHighlight?.tagName).toBe('MARK');
   await expect(canvas.getByText('strikethrough').tagName).toBe('S');
   const [carbonLink] = canvas.getAllByRole('link', {
     name: 'Carbon Design System',
   });
+
   await expect(carbonLink).toHaveAttribute(
     'href',
     'https://carbondesignsystem.com',
@@ -233,10 +235,12 @@ export const Streaming = meta.story({
   render: (args) => {
     const chunks = comprehensiveMarkdown.match(/(?:\S*\s+){1,3}|\S+$/g) ?? [];
     const state = trackedObject({ content: '', restarts: 0 });
+
     const restart = () => {
       state.content = '';
       state.restarts++;
     };
+
     const stream = modifier<{
       Element: HTMLElement;
       Args: { Positional: [number] };
@@ -246,12 +250,16 @@ export const Streaming = meta.story({
       let index = 0;
       const interval = setInterval(() => {
         const chunk = chunks[index++];
+
         if (chunk === undefined) {
           clearInterval(interval);
+
           return;
         }
+
         state.content += chunk;
       }, 50);
+
       return () => clearInterval(interval);
     });
 
@@ -300,10 +308,12 @@ WithHTMLSanitization.test(
   'strips dangerous HTML but keeps safe HTML',
   async ({ canvas, canvasElement }) => {
     const root = canvasElement.querySelector('.cds-aichat-markdown');
+
     await expect(root?.querySelector('script')).toBeNull();
     const link = canvas.getByRole('link', {
       name: 'This link is safe, but onclick is removed',
     });
+
     await expect(link).toHaveAttribute('href', 'https://example.com');
     await expect(link).not.toHaveAttribute('onclick');
     await expect(canvas.getByText('strong tags').tagName).toBe('STRONG');
@@ -327,6 +337,7 @@ UnsafeHTMLWithoutSanitizeFlag.test(
   'sanitizes even when @sanitizeHTML is false',
   async ({ canvasElement }) => {
     const root = canvasElement.querySelector('.cds-aichat-markdown');
+
     await expect(root?.querySelector('script')).toBeNull();
     await expect(root?.querySelector('[onerror]')).toBeNull();
     await expect(root?.querySelector('a[href^="javascript:"]')).toBeNull();
@@ -352,6 +363,7 @@ WithHTMLRemoval.test(
   'does not parse raw HTML',
   async ({ canvas, canvasElement }) => {
     const root = canvasElement.querySelector('.cds-aichat-markdown');
+
     await expect(root?.querySelector('script')).toBeNull();
     await expect(
       canvas.queryByRole('link', {
@@ -376,6 +388,7 @@ Overview.test(
   'renders task lists, tables and fenced code',
   async ({ canvas, canvasElement }) => {
     const checkboxes = canvas.getAllByRole('checkbox');
+
     await expect(checkboxes).toHaveLength(2);
     await expect(checkboxes[0]).toBeChecked();
     await expect(checkboxes[0]).toBeDisabled();

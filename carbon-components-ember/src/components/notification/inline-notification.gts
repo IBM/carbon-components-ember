@@ -10,6 +10,7 @@ import { tracked } from '@glimmer/tracking';
 import Text from '../text.gts';
 import NotificationButton from './notification-button.gts';
 import NotificationIcon from './-notification-icon.gts';
+
 import type {
   NotificationArgs,
   NotificationCloseHandler,
@@ -48,7 +49,10 @@ export default class InlineNotification extends Component<InlineNotificationSign
 
   onCloseButtonClick = (event: MouseEvent) => {
     this.args.onCloseButtonClick?.(event);
-    if (this.args.onClose?.(event) !== false) this.isOpen = false;
+
+    if (this.args.onClose?.(event) !== false) {
+      this.isOpen = false;
+    }
   };
 
   <template>

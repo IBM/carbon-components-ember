@@ -17,6 +17,7 @@
  * ember-concurrency task, so tests wait for it too.
  */
 import { task, timeout } from 'ember-concurrency';
+
 import type { EditorView } from '@codemirror/view';
 
 // Calls `fn` at once, then at most once more per `ms` with the latest value.
@@ -43,10 +44,13 @@ class Throttle {
 
   private flush = task({ drop: true }, async () => {
     const remaining = this.ms - (Date.now() - this.#lastRun);
+
     if (remaining > 0) {
       await timeout(remaining);
     }
+
     const value = this.#pending;
+
     if (value !== null) {
       this.#lastRun = Date.now();
       this.#pending = null;
@@ -73,6 +77,7 @@ export function createContentSync({
 }: ContentSyncHooks): ContentSyncHandle {
   const throttled = new Throttle((content: string) => {
     const view = getEditorView();
+
     if (!view) {
       return;
     }
@@ -85,9 +90,11 @@ export function createContentSync({
 
     if (content.startsWith(current)) {
       const appended = content.slice(current.length);
+
       if (!appended.length) {
         return;
       }
+
       view.dispatch({
         changes: {
           from: current.length,

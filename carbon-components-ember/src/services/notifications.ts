@@ -1,5 +1,6 @@
 import Service from '@ember/service';
 import { tracked } from '@glimmer/tracking';
+
 import type { ComponentLike } from '@glint/template';
 import type { NotificationKind } from '../components/notification/-notification-icon.gts';
 import type { ElementAttributes } from '../modifiers/set-attributes.ts';
@@ -74,7 +75,9 @@ export default class NotificationService extends Service {
   /** Shows a toast. Returns it, to `remove` it later. */
   add(toast: Toast): Toast {
     const added = { ...toast, timeout: toast.timeout ?? defaultTimeout(toast) };
+
     this.toasts = [added, ...this.toasts];
+
     return added;
   }
 

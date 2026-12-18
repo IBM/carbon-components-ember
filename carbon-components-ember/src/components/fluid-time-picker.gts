@@ -11,6 +11,7 @@ import FluidTextInput from './fluid-text-input.gts';
 import FluidTimePickerSelect from './fluid-time-picker-select.gts';
 import WarningAltFilled from './icons/warning-alt-filled.ts';
 import WarningFilled from './icons/warning-filled.ts';
+
 import type { FluidTextInputSignature } from './fluid-text-input.gts';
 import type { WithBoundArgs } from '@glint/template';
 
@@ -56,6 +57,7 @@ export default class FluidTimePicker extends Component<FluidTimePickerSignature>
 
   get classes() {
     const { disabled, invalid, warn, className } = this.args;
+
     return [
       className,
       'cds--time-picker--fluid',
@@ -74,8 +76,14 @@ export default class FluidTimePicker extends Component<FluidTimePickerSignature>
   }
 
   get errorText() {
-    if (this.args.invalid) return this.args.invalidText;
-    if (this.args.warn) return this.args.warnText;
+    if (this.args.invalid) {
+      return this.args.invalidText;
+    }
+
+    if (this.args.warn) {
+      return this.args.warnText;
+    }
+
     return undefined;
   }
 

@@ -8,8 +8,8 @@
 import Component from '@glimmer/component';
 import { guidFor } from '@ember/object/internals';
 import RouterLink from '../-private/router-link.gts';
-import type { RouteArgs } from '../-private/router-link.gts';
 
+import type { RouteArgs } from '../-private/router-link.gts';
 import type OverflowMenu from '../overflow-menu.gts';
 
 export interface OverflowMenuItemSignature {
@@ -55,17 +55,31 @@ export default class OverflowMenuItem extends Component<OverflowMenuItemSignatur
 
   get wrapperClass() {
     const classes = ['cds--overflow-menu-options__option'];
-    if (this.args.hasDivider) classes.push('cds--overflow-menu--divider');
-    if (this.args.isDelete)
+
+    if (this.args.hasDivider) {
+      classes.push('cds--overflow-menu--divider');
+    }
+
+    if (this.args.isDelete) {
       classes.push('cds--overflow-menu-options__option--danger');
-    if (this.args.disabled)
+    }
+
+    if (this.args.disabled) {
       classes.push('cds--overflow-menu-options__option--disabled');
-    if (this.args.wrapperClassName) classes.push(this.args.wrapperClassName);
+    }
+
+    if (this.args.wrapperClassName) {
+      classes.push(this.args.wrapperClassName);
+    }
+
     return classes.join(' ');
   }
 
   get title() {
-    if (!this.args.requireTitle) return undefined;
+    if (!this.args.requireTitle) {
+      return undefined;
+    }
+
     return this.args.title || this.args.itemText;
   }
 

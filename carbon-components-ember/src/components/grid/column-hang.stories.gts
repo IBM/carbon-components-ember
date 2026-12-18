@@ -57,5 +57,6 @@ Default.test('renders inside the column', async ({ canvasElement }) => {
   const hangs = canvasElement.querySelectorAll(
     '.cds--css-grid-column > .cds--grid-column-hang',
   );
+
   await expect(hangs).toHaveLength(2);
 });

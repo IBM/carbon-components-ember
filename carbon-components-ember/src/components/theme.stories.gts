@@ -7,12 +7,13 @@ import Layer from './layer.gts';
 import Stack from './stack.gts';
 import Theme from './theme.gts';
 
-import type { TOC } from '@ember/component/template-only';
-import type ThemeService from '../services/theme.ts';
 import { THEMES, isDarkTheme, themeClass } from '../utils/theme.ts';
 
-import type { CarbonTheme } from '../utils/theme.ts';
 import '#storybook/styles/theme.css';
+
+import type { TOC } from '@ember/component/template-only';
+import type ThemeService from '../services/theme.ts';
+import type { CarbonTheme } from '../utils/theme.ts';
 
 // Carbon React's `WithLayer` storybook template: the content on the
 // background, then on two nested layers.
@@ -58,6 +59,7 @@ class PrefersDarkSchemeThemes extends Component {
 
   get themes(): Record<'theme1' | 'theme2' | 'theme3' | 'theme4', CarbonTheme> {
     const dark = this.prefersDark;
+
     return {
       theme1: dark ? 'g100' : 'white',
       theme2: dark ? 'white' : 'g100',
@@ -172,6 +174,7 @@ UseTheme.test("reveals the app's theme and a zone's", async ({ canvas }) => {
     `useTheme reveals... { theme: '${theme}', isDark: '${isDarkTheme(theme)}'}`;
 
   const [app, zone] = canvas.getAllByText(/^useTheme reveals/);
+
   await expect(app).toHaveTextContent(reveals(appTheme));
   await expect(zone).toHaveTextContent(reveals('g100'));
 });
@@ -193,6 +196,7 @@ UsePrefersDarkScheme.test(
   "picks the themes from the system's colour scheme",
   async ({ canvas }) => {
     const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+
     await expect(
       canvas.getByText(
         `usePrefersDarkScheme() is '${dark}'. Theme set to '${dark ? 'g100' : 'white'}'.`,

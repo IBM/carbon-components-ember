@@ -2,9 +2,10 @@ import { expect, userEvent, within } from 'storybook/test';
 
 import preview from '#storybook/preview.ts';
 import Breadcrumb from './breadcrumb.gts';
-import type { BreadcrumbSignature } from './breadcrumb.gts';
 import BreadcrumbItem from './breadcrumb/breadcrumb-item.gts';
 import BreadcrumbSkeleton from './breadcrumb-skeleton.gts';
+
+import type { BreadcrumbSignature } from './breadcrumb.gts';
 
 const meta = preview.meta({
   title: 'Components/Breadcrumb',
@@ -52,6 +53,7 @@ Default.test('lists the trail as links', async ({ canvas }) => {
   const nav = canvas.getByRole('navigation', {
     name: 'Breadcrumb container',
   });
+
   await expect(within(nav).getAllByRole('listitem')).toHaveLength(4);
   await expect(canvas.getByRole('link', { name: 'Breadcrumb 1' })).toHaveClass(
     'cds--link',
@@ -85,6 +87,7 @@ export const CurrentPage = meta.story({
 
 CurrentPage.test('marks the current page', async ({ canvas }) => {
   const current = canvas.getByText('Breadcrumb 3');
+
   await expect(current).toHaveAttribute('aria-current', 'true');
   await expect(current.closest('li')).toHaveClass(
     'cds--breadcrumb-item--current',
@@ -142,6 +145,7 @@ BreadcrumbWithOverflowMenu.test(
     const menu = await canvas.findByRole('menu', {
       name: 'Overflow menu in a breadcrumb',
     });
+
     await expect(menu).toHaveClass('cds--breadcrumb-menu-options');
     await expect(
       within(menu)

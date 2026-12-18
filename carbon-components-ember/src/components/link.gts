@@ -7,6 +7,7 @@
 
 import Component from '@glimmer/component';
 import RouterLink from './-private/router-link.gts';
+
 import type { RouteArgs } from './-private/router-link.gts';
 import type { IconComponent } from './icon.gts';
 
@@ -71,11 +72,27 @@ export default class Link extends Component<LinkSignature> {
 
   get classes() {
     const classes = ['cds--link'];
-    if (this.args.disabled) classes.push('cds--link--disabled');
-    if (this.args.inline) classes.push('cds--link--inline');
-    if (this.args.visited) classes.push('cds--link--visited');
-    if (this.args.size) classes.push(`cds--link--${this.args.size}`);
-    if (this.args.renderIcon) classes.push('cds--link--icon');
+
+    if (this.args.disabled) {
+      classes.push('cds--link--disabled');
+    }
+
+    if (this.args.inline) {
+      classes.push('cds--link--inline');
+    }
+
+    if (this.args.visited) {
+      classes.push('cds--link--visited');
+    }
+
+    if (this.args.size) {
+      classes.push(`cds--link--${this.args.size}`);
+    }
+
+    if (this.args.renderIcon) {
+      classes.push('cds--link--icon');
+    }
+
     return classes.join(' ');
   }
 

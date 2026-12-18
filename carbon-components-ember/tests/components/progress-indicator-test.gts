@@ -1,9 +1,10 @@
 import { module, test } from 'qunit';
-import type { RenderingTestContext } from '@ember/test-helpers';
 import { setupRenderingTest } from 'ember-qunit';
 import { render, click } from '@ember/test-helpers';
 import ProgressIndicator from '#src/components/progress-indicator.gts';
 import { tracked } from '@glimmer/tracking';
+
+import type { RenderingTestContext } from '@ember/test-helpers';
 
 module('Integration | Component | ProgressIndicator', (hooks) => {
   setupRenderingTest(hooks);
@@ -35,6 +36,7 @@ module('Integration | Component | ProgressIndicator', (hooks) => {
     );
 
     const steps = this.element.querySelectorAll('li.cds--progress-step');
+
     assert.dom(steps[0]).hasClass('cds--progress-step--complete');
     assert.dom(steps[1]).hasClass('cds--progress-step--current');
     assert.dom(steps[2]).hasClass('cds--progress-step--incomplete');
@@ -75,6 +77,7 @@ module('Integration | Component | ProgressIndicator', (hooks) => {
     );
 
     const steps = this.element.querySelectorAll('li.cds--progress-step');
+
     assert
       .dom(steps[0]?.querySelector('svg'))
       .hasClass('cds--progress__warning');
@@ -101,6 +104,7 @@ module('Integration | Component | ProgressIndicator', (hooks) => {
     );
 
     const steps = this.element.querySelectorAll('li.cds--progress-step button');
+
     await click(steps[0]!);
     assert.strictEqual(currentIndex.value, 0);
 
@@ -122,6 +126,7 @@ module('Integration | Component | ProgressIndicator', (hooks) => {
     );
 
     const steps = this.element.querySelectorAll('li.cds--progress-step button');
+
     await click(steps[1]!);
     assert.false(called, 'onChange should not be called');
   });

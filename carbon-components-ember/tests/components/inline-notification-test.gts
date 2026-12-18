@@ -29,6 +29,7 @@ module('Integration | Component | InlineNotification', (hooks) => {
 
   test('the close button closes it, unless @onClose returns false', async function (assert) {
     const keep = () => false;
+
     await render(
       <template>
         <InlineNotification @title="Quota" @onClose={{keep}} />

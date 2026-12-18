@@ -5,9 +5,10 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import AILabel from '../ai-label.gts';
+
 import type { TOC } from '@ember/component/template-only';
 import type { WithBoundArgs } from '@glint/template';
-import AILabel from '../ai-label.gts';
 
 export interface TableDecoratorRowSignature {
   Element: HTMLTableCellElement;

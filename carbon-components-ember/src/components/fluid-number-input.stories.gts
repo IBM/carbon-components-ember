@@ -7,9 +7,9 @@ import FluidNumberInputSkeleton from './fluid-number-input-skeleton.gts';
 import Information from './icons/information.ts';
 import Toggletip from './toggletip.gts';
 
-import type { FluidNumberInputSignature } from './fluid-number-input.gts';
-
 import '#storybook/styles/fluid-number-input.css';
+
+import type { FluidNumberInputSignature } from './fluid-number-input.gts';
 
 type Args = FluidNumberInputSignature['Args'];
 

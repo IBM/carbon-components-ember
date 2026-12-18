@@ -6,8 +6,9 @@
  */
 
 import Component from '@glimmer/component';
-import type { ChatButtonSize } from './chat-button.gts';
 import './chat-button.scss';
+
+import type { ChatButtonSize } from './chat-button.gts';
 
 export interface ChatButtonSkeletonSignature {
   Element: HTMLDivElement;

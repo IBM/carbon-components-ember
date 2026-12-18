@@ -64,6 +64,7 @@ module('Integration | Component | Loading', (hooks) => {
 
   test('an active overlay is a dialog that keeps focus, and gives it back when it stops', async function (assert) {
     const active = tracked(false);
+
     await render(
       <template>
         <button type="button" id="before">Before</button>
@@ -104,6 +105,7 @@ module('Integration | Component | Loading', (hooks) => {
 
   test('an overlay that goes away gives focus back', async function (assert) {
     const loading = tracked(false);
+
     await render(
       <template>
         <button type="button" id="before">Before</button>

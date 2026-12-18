@@ -139,6 +139,7 @@ module('Integration | Component | SelectableTag', (hooks) => {
 
   test('a cut-off text shows whole in a tooltip', async function (assert) {
     const text = 'Tag content with a long text description that goes on';
+
     await render(<template><SelectableTag @text={{text}} /></template>);
     await waitUntil(() => find('.cds--tag-label-tooltip'));
 

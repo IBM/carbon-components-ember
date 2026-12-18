@@ -15,6 +15,7 @@ const randoms = [0.973051493507435, 0.15334737213558558, 0.5671034553053769];
 
 function getRandomInt(min: number, max: number, n: number) {
   const random = randoms[n % randoms.length] as number;
+
   return Math.floor(random * (max - min + 1)) + min;
 }
 
@@ -71,16 +72,21 @@ export default class SkeletonText extends Component<SkeletonTextSignature> {
     const paragraph = this.paragraph;
 
     const widths: string[] = [];
+
     for (let i = 0; i < this.lineCount; i++) {
       let lineWidth = width;
+
       if (widthPercent && paragraph) {
         const randomPercentWidth = `${getRandomInt(0, 75, i)}px`;
+
         lineWidth = `calc(${width} - ${randomPercentWidth})`;
       } else if (widthPx && paragraph) {
         lineWidth = `${getRandomInt(Math.max(widthNum - 75, 0), widthNum, i)}px`;
       }
+
       widths.push(lineWidth);
     }
+
     return widths;
   }
 

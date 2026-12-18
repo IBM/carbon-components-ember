@@ -58,19 +58,23 @@ function fileName(component, title) {
     (other) => other.name === component.name,
   );
   let name = kebab(component.name);
+
   if (
     barrel !== 'components' &&
     namesakes.some((other) => barrelOf(other) !== barrel)
   ) {
     name = `${barrel}-${name}`;
   }
+
   const page = kebab(title.split('/').at(-1));
+
   if (
     page !== kebab(component.name) &&
     namesakes.filter((other) => barrelOf(other) === barrel).length > 1
   ) {
     name = `${name}-${page}`;
   }
+
   return name;
 }
 
@@ -80,14 +84,25 @@ function summary(description = '') {
     .trim()
     .split(/\n\s*\n/)[0]
     .replace(/\s+/g, ' ');
+
   return paragraph.match(/^.+?(?<!\be\.g|\bi\.e)\.(?=\s|$)/)?.[0] ?? paragraph;
 }
 
 function page(component, title) {
   const lines = [`# ${title}`, ''];
-  if (component.description) lines.push(component.description.trim(), '');
-  if (component.import) lines.push('```js', component.import, '```', '');
-  if (component.apiDescription) lines.push(component.apiDescription.trim(), '');
+
+  if (component.description) {
+    lines.push(component.description.trim(), '');
+  }
+
+  if (component.import) {
+    lines.push('```js', component.import, '```', '');
+  }
+
+  if (component.apiDescription) {
+    lines.push(component.apiDescription.trim(), '');
+  }
+
   if (component.stories?.length) {
     lines.push(
       '## Examples',
@@ -95,16 +110,25 @@ function page(component, title) {
       "Arguments written as `{{@name}}` are the story's controls; pass your own values.",
       '',
     );
+
     for (const story of component.stories) {
       lines.push(`### ${story.name}`, '');
-      if (story.description) lines.push(story.description.trim(), '');
-      if (story.snippet) lines.push('```gts', story.snippet.trim(), '```', '');
+
+      if (story.description) {
+        lines.push(story.description.trim(), '');
+      }
+
+      if (story.snippet) {
+        lines.push('```gts', story.snippet.trim(), '```', '');
+      }
     }
   }
+
   return lines.join('\n');
 }
 
 const groups = new Map();
+
 fs.rmSync(path.join(references, 'components'), {
   recursive: true,
   force: true,
@@ -112,38 +136,53 @@ fs.rmSync(path.join(references, 'components'), {
 fs.mkdirSync(path.join(references, 'components'), { recursive: true });
 
 const files = new Map();
+
 for (const [id, component] of Object.entries(components)) {
   const title = titles.get(id);
-  if (!title) throw new Error(`${id} isn't in ${storybook}/index.json`);
+
+  if (!title) {
+    throw new Error(`${id} isn't in ${storybook}/index.json`);
+  }
+
   const [group, ...rest] = title.split('/');
   const name = rest.join('/') || group;
   const file = `${fileName(component, title)}.md`;
+
   if (files.has(file)) {
     throw new Error(`${id} and ${files.get(file)} would both be ${file}`);
   }
+
   files.set(file, id);
 
   fs.writeFileSync(
     path.join(references, 'components', file),
     page(component, name),
   );
-  if (!groups.has(group)) groups.set(group, []);
+
+  if (!groups.has(group)) {
+    groups.set(group, []);
+  }
+
   groups
     .get(group)
     .push({ name, id, file, summary: summary(component.description) });
 }
 
-if (!groups.size) throw new Error(`${storybook} has no components`);
+if (!groups.size) {
+  throw new Error(`${storybook} has no components`);
+}
 
 const list = [
   '# Components',
   '',
   "Every docs page, with the first sentence of its description. Read a page for the component's import, arguments, blocks and examples.",
 ];
+
 for (const [group, pages] of [...groups].sort(([a], [b]) =>
   a.localeCompare(b),
 )) {
   list.push('', `## ${group}`, '');
+
   // By id, so a page's subpages follow it ("Prompt line/Autocomplete"
   // before "Prompt line shell").
   for (const { name, file, summary } of pages.sort((a, b) =>
@@ -154,6 +193,7 @@ for (const [group, pages] of [...groups].sort(([a], [b]) =>
     );
   }
 }
+
 fs.writeFileSync(
   path.join(references, 'components.md'),
   `${list.join('\n')}\n`,
@@ -161,10 +201,15 @@ fs.writeFileSync(
 
 // Every relative link in the skill must resolve once it's installed.
 for (const file of fs.readdirSync(skill, { recursive: true })) {
-  if (!file.endsWith('.md')) continue;
+  if (!file.endsWith('.md')) {
+    continue;
+  }
+
   const text = fs.readFileSync(path.join(skill, file), 'utf-8');
+
   for (const [, link] of text.matchAll(/\]\(((?![a-z]+:|#)[^)\s]+)\)/g)) {
     const target = path.join(skill, path.dirname(file), link.split('#')[0]);
+
     if (!fs.existsSync(target)) {
       throw new Error(`${file} links to ${link}, which doesn't exist`);
     }

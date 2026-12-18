@@ -123,6 +123,7 @@ module('Integration | Component | FluidTextInput', (hooks) => {
 
   test('should keep a TrackedObject-backed controlled value in sync while typing, matching the docs demo', async function (assert) {
     const context = trackedObject<{ value: string }>({ value: '' });
+
     const update = (event: Event) => {
       context.value = (event.target as HTMLInputElement).value;
     };
@@ -244,6 +245,7 @@ module('Integration | Component | FluidTextInput', (hooks) => {
 
   test('passes @translateWithId to the counter', async function (assert) {
     const translate = (id: string) => `t:${id}`;
+
     await render(
       <template>
         <FluidTextInput
@@ -329,6 +331,7 @@ module('Integration | Component | FluidTextInput', (hooks) => {
   test('attributes and {{on "click"}} go on the <input>, @className on the wrapper', async function (assert) {
     let clicks = 0;
     const onClick = () => clicks++;
+
     await render(
       <template>
         <FluidTextInput

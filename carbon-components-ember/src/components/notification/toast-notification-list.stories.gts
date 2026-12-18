@@ -115,9 +115,11 @@ Default.test(
         '.cds--ember-toast-notification-list',
       )!,
     );
+
     await userEvent.click(canvas.getByRole('button', { name: 'Upload' }));
     await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
     const [first, second] = list.getAllByRole('status');
+
     await expect(first).toHaveTextContent('Changes saved');
     await expect(second).toHaveTextContent('Upload failed');
 
@@ -150,13 +152,16 @@ OverAModal.test(
   'shows toasts over an open modal',
   async ({ canvasElement, userEvent }) => {
     const dialog = within(canvasElement.ownerDocument.querySelector('dialog')!);
+
     await userEvent.click(dialog.getByRole('button', { name: 'Upload' }));
     const toast = await dialog.findByRole('status');
+
     await expect(toast).toHaveTextContent('Upload failed');
 
     const close = within(toast).getByRole('button', {
       name: 'close notification',
     });
+
     close.focus();
     await expect(close).toHaveFocus();
     await userEvent.click(close);

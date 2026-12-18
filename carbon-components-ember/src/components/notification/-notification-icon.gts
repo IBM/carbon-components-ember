@@ -47,6 +47,7 @@ export default class NotificationIcon extends Component<NotificationIconSignatur
 
   get description() {
     const { kind, iconDescription } = this.args;
+
     return (
       iconDescription ||
       this.defaultText('icon-description', { kind: kind.replace('-', '_') })

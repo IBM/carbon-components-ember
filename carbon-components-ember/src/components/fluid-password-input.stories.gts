@@ -4,8 +4,9 @@ import { expect, fn } from 'storybook/test';
 import preview from '#storybook/preview.ts';
 import FluidPasswordInput from './fluid-password-input.gts';
 
-import type { FluidPasswordInputSignature } from './fluid-password-input.gts';
 import '#storybook/styles/fluid-password-input.css';
+
+import type { FluidPasswordInputSignature } from './fluid-password-input.gts';
 
 type Args = FluidPasswordInputSignature['Args'] & {
   /** Story-only: the `<input>`'s `placeholder` attribute. */
@@ -79,6 +80,7 @@ Default.test(
   'shows and hides the password',
   async ({ canvas, userEvent, args }) => {
     const input = canvas.getByLabelText('Label');
+
     await userEvent.type(input, 'secret');
     await expect(input).toHaveAttribute('type', 'password');
     await userEvent.click(

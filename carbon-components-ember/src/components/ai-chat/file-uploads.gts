@@ -11,12 +11,13 @@ import { modifier } from 'ember-modifier';
 import { task, timeout } from 'ember-concurrency';
 import FileUploadItem from './file-upload-item.gts';
 import { FileStatusValue } from './-file-uploads/types.ts';
+import './file-uploads.scss';
+import { observeResize } from '../../utils/resize-observer.ts';
+
 import type {
   FileRemoveEventDetail,
   FileUpload,
 } from './-file-uploads/types.ts';
-import './file-uploads.scss';
-import { observeResize } from '../../utils/resize-observer.ts';
 
 export interface FileUploadsSignature {
   Element: HTMLDivElement;
@@ -105,6 +106,7 @@ export default class FileUploads extends Component<FileUploadsSignature> {
       const active = (
         this.root?.getRootNode() as Document | ShadowRoot | undefined
       )?.activeElement;
+
       // Plain fields no template reads, set before this render moves the DOM.
       // eslint-disable-next-line ember/no-side-effects
       this.focusRecordedFor = this.uploads;
@@ -114,12 +116,14 @@ export default class FileUploads extends Component<FileUploadsSignature> {
           ? active
           : null;
     }
+
     const byName = (a: FileUpload, b: FileUpload) =>
       (a.file?.name ?? '').localeCompare(b.file?.name ?? '', undefined, {
         sensitivity: 'base',
       });
     const errored = this.uploads.filter((upload) => upload.isError);
     const healthy = this.uploads.filter((upload) => !upload.isError);
+
     return [...errored.sort(byName), ...healthy.sort(byName)];
   }
 
@@ -127,9 +131,16 @@ export default class FileUploads extends Component<FileUploadsSignature> {
   // 250 ms later, since a live region written as it is inserted, or with a
   // focus change, can be dropped (an NVDA bug).
   announce(text: string, priority: 'polite' | 'assertive' = 'polite') {
-    if (!text) return;
+    if (!text) {
+      return;
+    }
+
     this.pending[priority].push(text);
-    if (this.scheduled[priority]) return;
+
+    if (this.scheduled[priority]) {
+      return;
+    }
+
     this.scheduled[priority] = true;
     void this.flush.perform(priority);
   }
@@ -138,8 +149,10 @@ export default class FileUploads extends Component<FileUploadsSignature> {
     await timeout(250);
     this.scheduled[priority] = false;
     const text = this.pending[priority].join(' ');
+
     this.pending[priority] = [];
     const first = this.activeRegion[priority] === 0;
+
     if (priority === 'polite') {
       this.politeA = first ? text : '';
       this.politeB = first ? '' : text;
@@ -147,6 +160,7 @@ export default class FileUploads extends Component<FileUploadsSignature> {
       this.assertiveA = first ? text : '';
       this.assertiveB = first ? '' : text;
     }
+
     this.activeRegion[priority] = first ? 1 : 0;
   });
 
@@ -156,8 +170,13 @@ export default class FileUploads extends Component<FileUploadsSignature> {
     if (this.args.getRemoveFileLabel) {
       return this.args.getRemoveFileLabel({ name });
     }
-    if (!name) return this.args.removeFileLabel;
+
+    if (!name) {
+      return this.args.removeFileLabel;
+    }
+
     const label = this.args.removeFileLabel;
+
     return label ? `${label} - ${name}` : `Remove ${name}`;
   };
 
@@ -180,10 +199,12 @@ export default class FileUploads extends Component<FileUploadsSignature> {
   // As upstream's willUpdate: give back the focus the move dropped.
   restoreFocus() {
     const element = this.focusedBeforeMove;
+
     this.focusedBeforeMove = null;
     const active = (
       this.root?.getRootNode() as Document | ShadowRoot | undefined
     )?.activeElement;
+
     if (element?.isConnected && (!active || active === document.body)) {
       element.focus();
     }
@@ -206,6 +227,7 @@ export default class FileUploads extends Component<FileUploadsSignature> {
     const check = () => {
       this.hasOverflow = element.scrollWidth > element.clientWidth;
     };
+
     return observeResize(element, check);
   });
 
@@ -218,7 +240,9 @@ export default class FileUploads extends Component<FileUploadsSignature> {
   watchUploadsAction = modifier(
     (element: HTMLElement, positional: [FileUpload[]]) => {
       const uploads = positional[0];
+
       this.root = element;
+
       if (!this.hasSeededSnapshots) {
         // Failures stay unseeded, so the diff below announces those present at
         // mount: a blocking failure must not be swallowed when the input is
@@ -228,8 +252,10 @@ export default class FileUploads extends Component<FileUploadsSignature> {
         );
         this.hasSeededSnapshots = true;
         this.announceTransitions();
+
         return;
       }
+
       this.announceTransitions();
       this.restoreFocus();
     },
@@ -272,14 +298,17 @@ export default class FileUploads extends Component<FileUploadsSignature> {
         : addedCount === 1
           ? 'File added.'
           : `${addedCount} files added.`;
+
       this.announce(text);
     }
+
     if (uploadingCount > 0) {
       const text = this.args.getFilesUploadingText
         ? this.args.getFilesUploadingText({ count: uploadingCount })
         : uploadingCount === 1
           ? 'Uploading file.'
           : `Uploading ${uploadingCount} files.`;
+
       this.announce(text);
     }
 
@@ -298,6 +327,7 @@ export default class FileUploads extends Component<FileUploadsSignature> {
       .map(([id, snapshot]) => key(id, snapshot.errorMessage))
       .sort()
       .join('\n');
+
     if (failed.length > 0 && signature !== previousSignature) {
       this.announce(
         this.failureText(

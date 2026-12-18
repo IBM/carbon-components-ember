@@ -7,8 +7,9 @@
 
 import Component from '@glimmer/component';
 import { guidFor } from '@ember/object/internals';
-import type StructuredListRow from './structured-list-row.gts';
 import './structured-list-input.scss';
+
+import type StructuredListRow from './structured-list-row.gts';
 
 export interface StructuredListInputSignature {
   Element: HTMLInputElement;
@@ -29,6 +30,7 @@ export default class StructuredListInput extends Component<StructuredListInputSi
 
   select = (event: Event) => {
     const { value } = event.target as HTMLInputElement;
+
     this.args.row.args.wrapper?.selectRow(value);
   };
 

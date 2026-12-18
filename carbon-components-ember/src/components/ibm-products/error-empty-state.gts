@@ -5,12 +5,13 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import type { TOC } from '@ember/component/template-only';
 import EmptyStateContent from './-empty-state-content.gts';
 import EmptyStateIllustration from './-empty-state-illustration.gts';
+import './empty-state.scss';
+
+import type { TOC } from '@ember/component/template-only';
 import type { EmptyStateIllustrationSignature } from './-empty-state-illustration.gts';
 import type { EmptyStateSignature } from './empty-state.gts';
-import './empty-state.scss';
 
 export interface ErrorEmptyStateSignature {
   Element: HTMLDivElement;

@@ -12,13 +12,14 @@ import { modifier } from 'ember-modifier';
 import { afterRender } from '../../utils/after-render.ts';
 import Checkmark from '../icons/checkmark.ts';
 import CaretRight from '../icons/caret-right.ts';
+import { isActivationKey } from '../../utils/keyboard.ts';
+
 import type { IconComponent } from '../icon.gts';
 import type Menu from '../menu.gts';
 import type { MenuItemFeatures } from '../menu.gts';
 import type MenuItemRadioGroup from './menu-item-radio-group.gts';
 import type MenuItemSelectable from './menu-item-selectable.gts';
 import type { WithBoundArgs } from '@glint/template';
-import { isActivationKey } from '../../utils/keyboard.ts';
 
 export interface MenuItemSignature {
   Element: HTMLLIElement;
@@ -116,8 +117,15 @@ export default class MenuItem
 
   classesFor = (hasChildren: boolean) => {
     const classes = ['cds--menu-item'];
-    if (this.isDisabled(hasChildren)) classes.push('cds--menu-item--disabled');
-    if (this.isDanger(hasChildren)) classes.push('cds--menu-item--danger');
+
+    if (this.isDisabled(hasChildren)) {
+      classes.push('cds--menu-item--disabled');
+    }
+
+    if (this.isDanger(hasChildren)) {
+      classes.push('cds--menu-item--danger');
+    }
+
     return classes.join(' ');
   };
 
@@ -126,6 +134,7 @@ export default class MenuItem
     const { menu } = this.args;
     // Register after the render: it read the menu classes this changes.
     const cancel = afterRender(this, () => menu.registerItem(this));
+
     return () => {
       cancel();
       menu.unregisterItem(this);
@@ -133,7 +142,10 @@ export default class MenuItem
   });
 
   handleClick = (hasChildren: boolean, event: MouseEvent | KeyboardEvent) => {
-    if (this.isDisabled(hasChildren)) return;
+    if (this.isDisabled(hasChildren)) {
+      return;
+    }
+
     if (hasChildren) {
       this.submenuOpen = true;
     } else {
@@ -146,8 +158,10 @@ export default class MenuItem
       event.stopPropagation();
       event.preventDefault();
       this.submenuOpen = true;
+
       return;
     }
+
     if (isActivationKey(event)) {
       event.preventDefault();
       this.handleClick(hasChildren, event);

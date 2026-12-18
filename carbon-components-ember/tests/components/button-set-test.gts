@@ -66,6 +66,7 @@ module('Integration | Component | ButtonSet', function (hooks) {
       </template>,
     );
     const container = find('#container') as HTMLElement;
+
     const resize = async (width: string) => {
       container.style.inlineSize = width;
       await waitForAnimationFrame();
@@ -97,6 +98,7 @@ module('Integration | Component | ButtonSet', function (hooks) {
       </template>,
     );
     const container = find('#container') as HTMLElement;
+
     const resize = async (width: string) => {
       container.style.inlineSize = width;
       await waitForAnimationFrame();
@@ -117,6 +119,7 @@ module('Integration | Component | ButtonSet', function (hooks) {
     const state = { ghost: tracked(false), kind: tracked<Kind>('secondary') };
     let clicks = 0;
     const save = () => clicks++;
+
     await render(
       <template>
         <div id="container">
@@ -176,6 +179,7 @@ module('Integration | Component | ButtonSet', function (hooks) {
     await settled();
 
     const [first, last] = find('.cds--btn-set__fluid-inner')!.children;
+
     assert.dom('.cds--btn--ghost', first).exists('the tooltip moved first');
     assert.dom(last).hasText('Save');
   });
@@ -183,8 +187,10 @@ module('Integration | Component | ButtonSet', function (hooks) {
   test('a fluid set in a shadow root gives focus back to the button it moves', async function (assert) {
     const showHelp = tracked(false);
     const host = document.createElement('div');
+
     document.body.append(host);
     const root = host.attachShadow({ mode: 'open' });
+
     try {
       await render(
         <template>
@@ -199,6 +205,7 @@ module('Integration | Component | ButtonSet', function (hooks) {
         </template>,
       );
       const save = root.querySelector<HTMLElement>('.save')!;
+
       save.focus();
 
       showHelp.value = true;

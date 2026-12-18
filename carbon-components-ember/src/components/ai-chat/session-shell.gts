@@ -26,10 +26,11 @@ import Close from '../icons/close.ts';
 import RecentlyViewed from '../icons/recently-viewed.ts';
 import Edit from '../icons/edit.ts';
 import TrashCan from '../icons/trash-can.ts';
+import './session-shell.scss';
+
 import type { ChatHistoryItemAction } from './chat-history-panel-item.gts';
 import type ChatSessionService from '../../services/ai-chat-session.ts';
 import type { ChatSession } from '../../services/ai-chat-session.ts';
-import './session-shell.scss';
 
 export type SessionShellHistoryItem = {
   id: string;
@@ -207,6 +208,7 @@ export default class SessionShell extends Component<SessionShellSignature> {
     if (!detail.itemId) {
       return;
     }
+
     if (detail.action === 'Rename') {
       this.renamingId = detail.itemId;
     } else if (detail.action === 'Delete') {
@@ -225,6 +227,7 @@ export default class SessionShell extends Component<SessionShellSignature> {
 
   confirmHistoryItemDelete = (detail: { itemId?: string }): void => {
     this.deletingId = null;
+
     if (detail.itemId) {
       this.args.onHistoryItemDelete?.(detail.itemId);
     }

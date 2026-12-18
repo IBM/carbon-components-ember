@@ -15,8 +15,15 @@ export interface UnorderedListSignature {
 export default class UnorderedList extends Component<UnorderedListSignature> {
   get classes() {
     const classes = ['cds--list--unordered'];
-    if (this.args.nested) classes.push('cds--list--nested');
-    if (this.args.isExpressive) classes.push('cds--list--expressive');
+
+    if (this.args.nested) {
+      classes.push('cds--list--nested');
+    }
+
+    if (this.args.isExpressive) {
+      classes.push('cds--list--expressive');
+    }
+
     return classes.join(' ');
   }
 

@@ -7,6 +7,7 @@ const microtask = () => Promise.resolve();
 module('Unit | Utility | afterRender', function () {
   test('runs the callback after the current synchronous work', async function (assert) {
     let ran = false;
+
     afterRender({}, () => (ran = true));
 
     assert.false(ran);
@@ -17,6 +18,7 @@ module('Unit | Utility | afterRender', function () {
   test('cancelling skips the callback', async function (assert) {
     let ran = false;
     const cancel = afterRender({}, () => (ran = true));
+
     cancel();
 
     await microtask();
@@ -26,6 +28,7 @@ module('Unit | Utility | afterRender', function () {
   test('a destroyed destroyable skips the callback', async function (assert) {
     let ran = false;
     const destroyable = {};
+
     afterRender(destroyable, () => (ran = true));
     destroy(destroyable);
 

@@ -2,6 +2,7 @@ import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
 import { render } from '@ember/test-helpers';
 import CardSteps from '#src/components/ai-chat/card-steps.gts';
+
 import type { CardStep } from '#src/components/ai-chat/card-steps.gts';
 
 module('Integration | Component | ai-chat/CardSteps', (hooks) => {

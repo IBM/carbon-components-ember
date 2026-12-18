@@ -70,10 +70,12 @@ The row's \`decorator\` block puts its AI label in the row's first cell, which C
   render: (args) => {
     const state = trackedObject<Record<string, boolean>>({});
     const isOpen = (id: string) => Boolean(state[id]);
+
     const toggle = (id: string) => (event: MouseEvent) => {
       state[id] = !state[id];
       args.onExpand(event);
     };
+
     return <template>
       <Table aria-label="Load balancers">
         <TableHead>
@@ -119,6 +121,7 @@ Default.test('expands and collapses a row', async ({ canvas }) => {
   const [first] = canvas.getAllByRole('button', {
     name: 'Expand current row',
   });
+
   await expect(first).toHaveAttribute('aria-expanded', 'false');
   await userEvent.click(first!);
   await expect(first).toHaveAttribute('aria-expanded', 'true');
@@ -131,16 +134,24 @@ export const BatchExpansion = meta.story({
   render: (args: StoryArgs) => {
     const state = trackedObject<Record<string, boolean>>({});
     const allExpanded = () => ROWS.every((row) => state[row.id]);
+
     const toggleAll = (event: MouseEvent) => {
       const next = !allExpanded();
+
       args.onExpand(event);
-      for (const row of ROWS) state[row.id] = next;
+
+      for (const row of ROWS) {
+        state[row.id] = next;
+      }
     };
+
     const isOpen = (id: string) => Boolean(state[id]);
+
     const toggle = (id: string) => (event: MouseEvent) => {
       state[id] = !state[id];
       args.onExpand(event);
     };
+
     return <template>
       <Table aria-label="Load balancers">
         <TableHead>
@@ -194,10 +205,12 @@ export const AILabelWithExpansion = meta.story({
   render: (args: StoryArgs) => {
     const state = trackedObject<Record<string, boolean>>({});
     const isOpen = (id: string) => Boolean(state[id]);
+
     const toggle = (id: string) => (event: MouseEvent) => {
       state[id] = !state[id];
       args.onExpand(event);
     };
+
     return <template>
       <Table aria-label="Load balancers">
         <TableHead>

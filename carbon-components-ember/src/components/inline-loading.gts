@@ -65,7 +65,10 @@ export default class InlineLoading extends Component<InlineLoadingSignature> {
       _element: HTMLDivElement,
       [status, delay]: [InlineLoadingStatus, number],
     ) => {
-      if (status === 'finished') void this.succeed.perform(delay);
+      if (status === 'finished') {
+        void this.succeed.perform(delay);
+      }
+
       return () => void this.succeed.cancelAll();
     },
   );

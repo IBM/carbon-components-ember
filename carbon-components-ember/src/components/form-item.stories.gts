@@ -54,6 +54,7 @@ CustomAttributes.test(
   'passes attributes through to the wrapper',
   async ({ canvasElement }) => {
     const item = canvasElement.querySelector('[data-test-form-item]');
+
     await expect(item).toHaveClass('cds--form-item', 'custom-form-item');
   },
 );

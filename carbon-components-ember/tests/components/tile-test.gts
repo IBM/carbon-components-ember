@@ -1,10 +1,11 @@
 import { module, test } from 'qunit';
 import { setupApplicationTest, setupRenderingTest } from 'ember-qunit';
 import { click, render, triggerKeyEvent } from '@ember/test-helpers';
-import type { RenderingTestContext } from '@ember/test-helpers/setup-rendering-context';
 import Tile from '#src/components/tile.gts';
 import style from 'ember-style-modifier';
 import { setupRoutes, visitWith } from '../helpers';
+
+import type { RenderingTestContext } from '@ember/test-helpers/setup-rendering-context';
 
 module('Integration | Component | Tile', (hooks) => {
   setupRenderingTest(hooks);
@@ -23,6 +24,7 @@ module('Integration | Component | Tile', (hooks) => {
   test('a clickable tile takes attributes and {{on "click"}} on its link', async function (assert) {
     let clicks = 0;
     const onClick = () => clicks++;
+
     await render(
       <template>
         <Tile @clickable={{true}} class="my-tile" {{on "click" onClick}}>
@@ -51,6 +53,7 @@ module('Integration | Component | Tile', (hooks) => {
 
   test('a clickable tile without a link is focusable, and Enter and Space click it', async function (assert) {
     const onClick = () => assert.step('click');
+
     await render(
       <template>
         <Tile @clickable={{true}} {{on "click" onClick}}>
@@ -69,6 +72,7 @@ module('Integration | Component | Tile', (hooks) => {
 
   test('a disabled clickable tile is no link and ignores clicks', async function (assert) {
     const onClick = () => assert.step('click');
+
     await render(
       <template>
         <Tile
@@ -206,6 +210,7 @@ module('Integration | Component | Tile', (hooks) => {
     const belowFold = document.querySelector(
       '.cds--tile-content__below-the-fold',
     )?.parentElement;
+
     assert.dom(chevron).hasAttribute('aria-controls', belowFold?.id ?? '');
   });
 
@@ -237,6 +242,7 @@ module('Integration | Component | Tile', (hooks) => {
 
     const ICON_TEXT = '[data-test-icon-text] .cds--tile__chevron';
     const LABEL = '[data-test-label] .cds--tile__chevron';
+
     assert.dom(ICON_TEXT).hasAria('label', 'Show more');
     assert.dom(ICON_TEXT).doesNotHaveAttribute('title');
     assert.dom(`${ICON_TEXT} span`).doesNotExist();
@@ -271,6 +277,7 @@ module('Integration | Component | Tile', (hooks) => {
     const tile = this.element.querySelector(
       '.cds--tile--expandable',
     ) as HTMLElement;
+
     // The below-the-fold content is always in the DOM (see the previous
     // test), so without a real measured max-height the collapsed tile would
     // render at its full, expanded content height - `overflow: hidden` has
@@ -286,6 +293,7 @@ module('Integration | Component | Tile', (hooks) => {
       'a real, non-zero inline max-height is set while collapsed',
     );
     const collapsedHeight = tile.offsetHeight;
+
     await click(tile.querySelector('.cds--tile__chevron') as HTMLElement);
     assert.strictEqual(
       tile.style.maxHeight,
@@ -293,6 +301,7 @@ module('Integration | Component | Tile', (hooks) => {
       'max-height is cleared once expanded',
     );
     const expandedHeight = tile.offsetHeight;
+
     assert.ok(
       expandedHeight > collapsedHeight + 300,
       `expanded height (${expandedHeight}) should be well past collapsed height (${collapsedHeight}) once the 400px-tall below-the-fold content is visible`,
@@ -316,6 +325,7 @@ module('Integration | Component | Tile > with @route', function (hooks) {
     assert.dom('a.cds--tile--clickable').hasAttribute('href', '/settings');
     await click('a.cds--tile--clickable');
     const router = this.owner.lookup('service:router');
+
     assert.strictEqual(router.currentRouteName, 'settings');
   });
 

@@ -5,8 +5,9 @@ import preview from '#storybook/preview.ts';
 import CopyButton from './copy-button.gts';
 import { NewPopoverAlignments } from './popover.gts';
 
-import type { CopyButtonSignature } from './copy-button.gts';
 import '#storybook/styles/copy-button.css';
+
+import type { CopyButtonSignature } from './copy-button.gts';
 
 // Carbon React parity: Components/CopyButton only has a `Default` story,
 // which this file mirrors. React's CopyButton has no text to copy of its
@@ -92,6 +93,7 @@ Default.test(
       navigator.clipboard,
       'writeText',
     ).mockResolvedValue();
+
     await userEvent.click(button);
     await expect(args.onClick).toHaveBeenCalledOnce();
     await expect(writeText).toHaveBeenCalledOnce();
@@ -119,6 +121,7 @@ CustomFeedback.test(
   'uses the custom labels and reverts after the timeout',
   async ({ canvas, userEvent }) => {
     const button = canvas.getByRole('button', { name: 'Duplicate' });
+
     // Story events are synthetic, which the real Clipboard API refuses.
     spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
     await userEvent.click(button);

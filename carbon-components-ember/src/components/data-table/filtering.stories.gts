@@ -124,6 +124,7 @@ Default.test(
   async ({ canvas, userEvent }) => {
     await expect(canvas.getAllByRole('row')).toHaveLength(ROWS.length + 1);
     const search = canvas.getByRole('searchbox');
+
     await userEvent.type(search, 'dns');
     await expect(canvas.getAllByRole('row')).toHaveLength(3);
     await expect(canvas.getByText('Load Balancer 2')).toBeVisible();
@@ -157,6 +158,7 @@ export const ByName = meta.story({
 
 ByName.test('searches the name column only', async ({ canvas, userEvent }) => {
   const search = canvas.getByRole('searchbox');
+
   await userEvent.type(search, 'dns');
   await expect(canvas.getAllByRole('row')).toHaveLength(1);
   await userEvent.clear(search);

@@ -232,10 +232,13 @@ module('Integration | Component | TimePicker', (hooks) => {
 
     const prevented = (event: Event) => {
       find('#read-only')!.dispatchEvent(event);
+
       return event.defaultPrevented;
     };
+
     const keyDown = (key: string) =>
       new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+
     assert.true(prevented(keyDown('ArrowDown')));
     assert.true(prevented(keyDown('ArrowUp')));
     assert.true(prevented(keyDown(' ')));
@@ -373,6 +376,7 @@ module('Integration | Component | TimePicker', (hooks) => {
   test('attributes and {{on "click"}} go on the <input>, @className on the wrapper', async function (assert) {
     let clicks = 0;
     const onClick = () => clicks++;
+
     await render(
       <template>
         <TimePicker

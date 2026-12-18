@@ -7,11 +7,12 @@
 
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import type { WithBoundArgs } from '@glint/template';
 import { task, timeout } from 'ember-concurrency';
 import { modifier } from 'ember-modifier';
 import SideNavItems from './side-nav-items.gts';
 import { mediaQuery, minWidth } from '../../utils/media-query.ts';
+
+import type { WithBoundArgs } from '@glint/template';
 import type { SideNavState } from './side-nav-items.gts';
 
 export interface SideNavSignature {
@@ -105,7 +106,10 @@ export default class SideNav
 
   // Out of reach while it's closed and hidden: below `lg`, or fixed.
   get inert() {
-    if (this.args.isRail) return false;
+    if (this.args.isRail) {
+      return false;
+    }
+
     return !(this.expanded || (this.#isLg.matches && !this.args.isFixedNav));
   }
 
@@ -113,7 +117,10 @@ export default class SideNav
   setExpanded = task(
     { restartable: true },
     async (value: boolean, delayMs?: number) => {
-      if (delayMs) await timeout(delayMs);
+      if (delayMs) {
+        await timeout(delayMs);
+      }
+
       this.expandedState = value;
     },
   );
@@ -121,43 +128,70 @@ export default class SideNav
   setExpandedViaHover = task(
     { restartable: true },
     async (value: boolean, delayMs?: number) => {
-      if (delayMs) await timeout(delayMs);
+      if (delayMs) {
+        await timeout(delayMs);
+      }
+
       this.expandedViaHoverState = value;
     },
   );
 
   toggle(event: FocusEvent | KeyboardEvent | boolean, value: boolean) {
     const { enterDelayMs = 100, isRail, onToggle } = this.args;
-    if (!this.#controlled) void this.setExpanded.perform(value, enterDelayMs);
+
+    if (!this.#controlled) {
+      void this.setExpanded.perform(value, enterDelayMs);
+    }
+
     onToggle?.(event, value);
+
     if (this.#controlled || isRail) {
       void this.setExpandedViaHover.perform(value, enterDelayMs);
     }
   }
 
   openOnFocus = (event: FocusEvent) => {
-    if (this.args.addFocusListeners === false || !this.args.isRail) return;
+    if (this.args.addFocusListeners === false || !this.args.isRail) {
+      return;
+    }
+
     const nav = event.currentTarget as HTMLElement;
+
     if (!nav.contains(event.relatedTarget as Node | null)) {
       this.toggle(event, true);
     }
   };
 
   closeOnBlur = (event: FocusEvent) => {
-    if (this.args.addFocusListeners === false) return;
+    if (this.args.addFocusListeners === false) {
+      return;
+    }
+
     const nav = event.currentTarget as HTMLElement;
-    if (nav.contains(event.relatedTarget as Node | null)) return;
+
+    if (nav.contains(event.relatedTarget as Node | null)) {
+      return;
+    }
+
     const wasExpanded = this.expanded;
+
     this.toggle(event, false);
-    if (wasExpanded && !this.args.isFixedNav) this.args.onSideNavBlur?.();
+
+    if (wasExpanded && !this.args.isFixedNav) {
+      this.args.onSideNavBlur?.();
+    }
   };
 
   closeOnEscape = (event: KeyboardEvent) => {
     if (this.args.addFocusListeners === false || event.key !== 'Escape') {
       return;
     }
+
     this.toggle(event, false);
-    if (this.args.href) window.location.href = this.args.href;
+
+    if (this.args.href) {
+      window.location.href = this.args.href;
+    }
   };
 
   get followsPointer() {
@@ -165,11 +199,16 @@ export default class SideNav
   }
 
   openOnHover = () => {
-    if (this.followsPointer) this.toggle(true, true);
+    if (this.followsPointer) {
+      this.toggle(true, true);
+    }
   };
 
   closeOnLeave = () => {
-    if (!this.followsPointer) return;
+    if (!this.followsPointer) {
+      return;
+    }
+
     void this.setExpanded.perform(false);
     void this.setExpandedViaHover.perform(false);
     this.toggle(false, false);
@@ -177,7 +216,10 @@ export default class SideNav
 
   // A click opens a rail at once, without waiting for `@enterDelayMs`.
   openOnClick = () => {
-    if (!this.followsPointer) return;
+    if (!this.followsPointer) {
+      return;
+    }
+
     void this.setExpanded.perform(true);
     void this.setExpandedViaHover.perform(true);
     this.toggle(true, true);
@@ -189,6 +231,7 @@ export default class SideNav
   focusFromMenuButton = modifier((nav: HTMLElement) => {
     const listener = (event: KeyboardEvent) => {
       const focused = document.activeElement;
+
       if (
         event.key === 'Tab' &&
         this.expanded &&
@@ -199,7 +242,9 @@ export default class SideNav
         nav.focus();
       }
     };
+
     window.addEventListener('keydown', listener);
+
     return () => window.removeEventListener('keydown', listener);
   });
 

@@ -25,6 +25,7 @@ export function loadRichRuntime(): Promise<RichRuntimeModule> {
   if (!runtimePromise) {
     runtimePromise = import('./rich-controller.ts').then((module) => {
       runtime = module;
+
       return module;
     });
     // Don't memoize a rejection - a failed load (e.g. a network blip on the
@@ -34,6 +35,7 @@ export function loadRichRuntime(): Promise<RichRuntimeModule> {
       runtimePromise = null;
     });
   }
+
   return runtimePromise;
 }
 

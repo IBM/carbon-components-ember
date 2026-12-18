@@ -7,9 +7,10 @@ import Checkbox from './checkbox.gts';
 import CheckboxGroup from './checkbox-group.gts';
 import CheckboxSkeleton from './checkbox-skeleton.gts';
 
+import '#storybook/styles/checkbox.css';
+
 import type { CheckboxSignature } from './checkbox.gts';
 import type { CheckboxGroupSignature } from './checkbox-group.gts';
-import '#storybook/styles/checkbox.css';
 
 // The group stories take CheckboxGroup's args, the others Checkbox's.
 type StoryArgs = CheckboxSignature['Args'] &
@@ -70,6 +71,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   // `checked` arg, and report every change to the `onChange` action.
   render: (args) => {
     const state = trackedObject({ checked: args.checked });
+
     const onChange = (
       event: Event & { target: HTMLInputElement },
       change: { checked: boolean; id: string },
@@ -167,6 +169,7 @@ Single.test(
   'toggles and reports the checked state',
   async ({ canvas, userEvent, args }) => {
     const checkbox = canvas.getByRole('checkbox', { name: 'Checkbox label' });
+
     await expect(checkbox).not.toBeChecked();
 
     await userEvent.click(checkbox);
@@ -223,6 +226,7 @@ export const LabelInBlock = meta.story({
   },
   render: (args: StoryArgs) => {
     const state = trackedObject({ checked: args.checked });
+
     const onChange = (
       event: Event & { target: HTMLInputElement },
       change: { checked: boolean; id: string },

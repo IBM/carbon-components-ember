@@ -5,9 +5,10 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import type { ComponentLike } from '@glint/template';
 import Close from '../icons/close.ts';
 import Menu from '../icons/menu.ts';
+
+import type { ComponentLike } from '@glint/template';
 import type { TOC } from '@ember/component/template-only';
 
 export interface HeaderMenuButtonSignature {

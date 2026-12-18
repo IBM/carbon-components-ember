@@ -2,6 +2,7 @@ import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
 import { render, click, fillIn, findAll } from '@ember/test-helpers';
 import AiChatTable from '#src/components/ai-chat/table.gts';
+
 import type {
   AiChatTableRow,
   AiChatTableCell,
@@ -69,6 +70,7 @@ module('Integration | Component | ai-chat/AiChatTable', (hooks) => {
     );
 
     const [byDefault, mine] = findAll('input.cds--search-input');
+
     assert.dom(byDefault).hasAttribute('placeholder', 'Search');
     assert.dom(mine).hasAttribute('placeholder', 'Filter rows');
   });
@@ -216,6 +218,7 @@ module('Integration | Component | ai-chat/AiChatTable', (hooks) => {
     let capturedHref: string | undefined;
     // eslint-disable-next-line @typescript-eslint/unbound-method -- saved only to restore after stubbing
     const originalClick = HTMLAnchorElement.prototype.click;
+
     HTMLAnchorElement.prototype.click = function (this: HTMLAnchorElement) {
       capturedHref = this.getAttribute('href') ?? undefined;
     };
@@ -237,6 +240,7 @@ module('Integration | Component | ai-chat/AiChatTable', (hooks) => {
       const csv = decodeURIComponent(
         capturedHref!.split(',').slice(1).join(','),
       );
+
       // Leading `sep=,` line forces Excel to parse with a comma delimiter
       // regardless of the OS/Excel locale's own list separator - see
       // `download()`'s comment for why this isn't part of `stringifyCSV`

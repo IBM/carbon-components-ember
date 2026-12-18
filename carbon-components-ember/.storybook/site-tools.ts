@@ -27,7 +27,11 @@ function currentDeploy(): Deploy {
   const match = window.location.pathname.match(
     /^(.*?\/)(?:versions\/([^/]+)|pr-previews\/(pr-\d+))\//,
   );
-  if (!match) return { root: SITE, name: 'local', isVersion: false };
+
+  if (!match) {
+    return { root: SITE, name: 'local', isVersion: false };
+  }
+
   return {
     root: new URL(match[1]!, window.location.origin).href,
     name: match[2] ?? match[3]!,
@@ -38,22 +42,38 @@ function currentDeploy(): Deploy {
 /** `main` first, then release tags, newest first. */
 function sortVersions(names: string[]) {
   return [...names].sort((a, b) => {
-    if (a === 'main') return -1;
-    if (b === 'main') return 1;
+    if (a === 'main') {
+      return -1;
+    }
+
+    if (b === 'main') {
+      return 1;
+    }
+
     return b.localeCompare(a, undefined, { numeric: true });
   });
 }
 
 async function loadVersions(): Promise<string[]> {
   const cached = sessionStorage.getItem('carbon-versions');
-  if (cached) return JSON.parse(cached) as string[];
+
+  if (cached) {
+    return JSON.parse(cached) as string[];
+  }
+
   const response = await fetch(VERSIONS_API);
-  if (!response.ok) throw new Error(`GitHub API: ${response.status}`);
+
+  if (!response.ok) {
+    throw new Error(`GitHub API: ${response.status}`);
+  }
+
   const entries = (await response.json()) as { name: string; type: string }[];
   const names = sortVersions(
     entries.filter((entry) => entry.type === 'dir').map((entry) => entry.name),
   );
+
   sessionStorage.setItem('carbon-versions', JSON.stringify(names));
+
   return names;
 }
 
@@ -101,10 +121,14 @@ function VersionTool() {
 
 function EditTool() {
   const api = useStorybookApi();
+
   // Subscribes the tool to navigation, so it follows the current entry.
   useStorybookState();
   const importPath = api.getCurrentStoryData()?.importPath;
-  if (!importPath) return null;
+
+  if (!importPath) {
+    return null;
+  }
 
   const deploy = currentDeploy();
   // A release tag can only be viewed, not edited.
@@ -114,6 +138,7 @@ function EditTool() {
   }/carbon-components-ember/${importPath.replace(/^\.\//, '')}`;
 
   const label = tagged ? 'View source' : 'Edit this page';
+
   return h(
     Button,
     { asChild: true, ariaLabel: false, size: 'small', variant: 'ghost' },

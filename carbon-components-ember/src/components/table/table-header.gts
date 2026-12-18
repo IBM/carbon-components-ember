@@ -97,11 +97,14 @@ function defaultTranslateWithId(
     if (sortDirection === sortStates.NONE) {
       return `Click to sort rows by ${header} header in ascending order`;
     }
+
     if (sortDirection === sortStates.ASC) {
       return `Click to sort rows by ${header} header in descending order`;
     }
+
     return `Click to unsort rows by ${header} header`;
   }
+
   return `Click to sort rows by ${header} header in ascending order`;
 }
 
@@ -141,6 +144,7 @@ export default class TableHeader extends Component<TableHeaderSignature> {
 
   get ariaSort() {
     const { isSortHeader, sortDirection } = this.args;
+
     return !isSortHeader || !sortDirection ? 'none' : ARIA_SORT[sortDirection];
   }
 

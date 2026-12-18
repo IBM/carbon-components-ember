@@ -20,8 +20,9 @@ import Button from '../button.gts';
 import OverflowMenu from '../overflow-menu.gts';
 import Toolbar from './toolbar.gts';
 
-import type { ToolbarSignature, ToolbarAction } from './toolbar.gts';
 import '#storybook/styles/ai-chat/toolbar.css';
+
+import type { ToolbarSignature, ToolbarAction } from './toolbar.gts';
 
 // Mirrors `@carbon/ai-chat-components`' `toolbar.stories.js`
 // (`Components/Toolbar`): Default (with the same `title`/`navigation`/
@@ -231,6 +232,7 @@ Default.test(
     // The fixed Close action is always visible; actions are icon-only
     // buttons labelled by their tooltip.
     const close = await waitFor(() => buttonLabelled(canvasElement, 'Close'));
+
     await userEvent.click(close);
     await expect(args.onActionClick).toHaveBeenCalledWith('Close');
 
@@ -295,13 +297,19 @@ NarrowWithOverflow.test(
       const el = canvasElement.querySelector<HTMLElement>(
         '.cds-aichat-toolbar__actions-container .cds--overflow-menu',
       );
-      if (!el) throw new Error('overflow menu not rendered yet');
+
+      if (!el) {
+        throw new Error('overflow menu not rendered yet');
+      }
+
       return el;
     });
+
     await userEvent.click(trigger);
 
     const body = within(document.body);
     const deleteItem = await body.findByRole('menuitem', { name: 'Delete' });
+
     await userEvent.click(deleteItem);
     await expect(args.onActionClick).toHaveBeenCalledWith('Delete');
   },
@@ -358,6 +366,7 @@ Toggle.test(
     const iconMarkup = () =>
       buttonLabelled(canvasElement, 'Favourite').querySelector('svg')
         ?.innerHTML;
+
     await waitFor(() => expect(iconMarkup()).toBeTruthy());
     const before = iconMarkup();
 

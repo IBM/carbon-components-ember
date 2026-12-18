@@ -35,6 +35,7 @@ export const Default = meta.story();
 
 Default.test('exposes its value as a progressbar', async ({ canvas }) => {
   const bar = canvas.getByRole('progressbar', { name: 'Uploading files' });
+
   await expect(bar).toHaveAttribute('aria-valuenow', '75');
   await expect(bar).toHaveAttribute('aria-valuemax', '100');
 });
@@ -66,9 +67,13 @@ export const Determinate = meta.story({
       const start = setTimeout(() => {
         interval = setInterval(() => {
           state.progress = Math.min(SIZE, state.progress + Math.random() * 8);
-          if (state.progress >= SIZE) clearInterval(interval);
+
+          if (state.progress >= SIZE) {
+            clearInterval(interval);
+          }
         }, 50);
       }, 3000);
+
       return () => {
         clearTimeout(start);
         clearInterval(interval);
@@ -76,11 +81,16 @@ export const Determinate = meta.story({
     });
     const value = () => (state.progress > 0 ? state.progress : undefined);
     const status = () => (state.progress >= SIZE ? 'finished' : 'active');
+
     const helperText = () => {
-      if (state.progress >= SIZE) return 'Done';
+      if (state.progress >= SIZE) {
+        return 'Done';
+      }
+
       if (state.progress > 0) {
         return `${state.progress.toFixed(1)}MB of ${SIZE}MB`;
       }
+
       return 'Fetching assets...';
     };
 

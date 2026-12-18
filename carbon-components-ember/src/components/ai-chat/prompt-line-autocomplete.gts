@@ -10,10 +10,13 @@ import { cached, tracked } from '@glimmer/tracking';
 import { modifier } from 'ember-modifier';
 import { task, timeout } from 'ember-concurrency';
 import { guidFor } from '@ember/object/internals';
-import type { TOC } from '@ember/component/template-only';
-import type { IconComponent } from '../icon.gts';
 import SendFilled from '../icons/send-filled.ts';
 import { resetTriggerChangeState } from './-prompt-line/tiptap/trigger-utils.ts';
+import './prompt-line-autocomplete.scss';
+import './prompt-line.scss';
+
+import type { TOC } from '@ember/component/template-only';
+import type { IconComponent } from '../icon.gts';
 import type { PromptLineApi } from './prompt-line.gts';
 import type {
   AutocompleteConfig,
@@ -24,8 +27,6 @@ import type {
   TriggerChangeEventDetail,
   TriggerSuggestionConfig,
 } from './-prompt-line/tiptap/types.ts';
-import './prompt-line-autocomplete.scss';
-import './prompt-line.scss';
 
 /** Optional header shown above the list. */
 export interface HeaderConfig {
@@ -208,19 +209,24 @@ function itemsToGroups(flat: SuggestionItem[]): {
   const items: SuggestionItem[] = [];
   const groupMap = new Map<string, SuggestionItemGroup>();
   const groupOrder: string[] = [];
+
   for (const item of flat) {
     if (!item.groupId) {
       items.push(item);
       continue;
     }
+
     let group = groupMap.get(item.groupId);
+
     if (!group) {
       group = { id: item.groupId, title: item.groupTitle ?? '', items: [] };
       groupMap.set(item.groupId, group);
       groupOrder.push(item.groupId);
     }
+
     group.items.push(item);
   }
+
   return {
     items,
     groups: groupOrder
@@ -235,16 +241,21 @@ async function resolveConfigItems(
   query: string,
 ): Promise<SuggestionItem[]> {
   const minQueryLength = config.minQueryLength ?? 0;
+
   if (query.length < minQueryLength) {
     return [];
   }
+
   if (typeof config.items === 'function') {
     return Promise.resolve(config.items(query));
   }
+
   if (!query) {
     return config.items;
   }
+
   const lower = query.toLowerCase();
+
   return config.items.filter((item) =>
     item.label.toLowerCase().includes(lower),
   );
@@ -355,8 +366,10 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
     const { items, groups } = this.partition;
     const showSendIcon = !this.disableDirectSend;
     let runningIndex = 0;
+
     const makeEntry = (item: SuggestionItem): ListEntry => {
       const index = runningIndex++;
+
       return {
         item,
         index,
@@ -372,7 +385,9 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
         showSendIcon,
       };
     };
+
     const result: ListGroup[] = [];
+
     if (items.length > 0) {
       result.push({
         key: '__ungrouped__',
@@ -381,6 +396,7 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
         entries: items.map(makeEntry),
       });
     }
+
     for (const group of groups) {
       result.push({
         key: group.id,
@@ -389,15 +405,19 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
         entries: group.items.map(makeEntry),
       });
     }
+
     const allEntries = result.flatMap((g) => g.entries);
     const first = allEntries[0];
     const last = allEntries[allEntries.length - 1];
+
     if (first && !this.args.headerConfig?.showHeader) {
       first.isFirst = true;
     }
+
     if (last) {
       last.isLast = true;
     }
+
     return result;
   }
 
@@ -417,6 +437,7 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
     if (!this.userHasNavigated) {
       return undefined;
     }
+
     return this.flatEntries[this.focusedIndex]?.optionId;
   }
 
@@ -430,6 +451,7 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
     if (this.userHasNavigated === value) {
       return;
     }
+
     this.userHasNavigated = value;
     this.popupElement?.dispatchEvent(
       new CustomEvent('cds-aichat-autocomplete-navigated', {
@@ -446,20 +468,25 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
 
   private groupTitleAt(index: number): string | undefined {
     let running = 0;
+
     for (const group of this.listGroups) {
       if (index < running + group.entries.length) {
         return group.title || group.ariaLabel;
       }
+
       running += group.entries.length;
     }
+
     return undefined;
   }
 
   private get disableDirectSend(): boolean | undefined {
     const trigger = this.trigger;
+
     if (!trigger) {
       return undefined;
     }
+
     switch (trigger.type) {
       case 'starter':
         return this.args.starters?.disableDirectSend;
@@ -494,6 +521,7 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
       this.regionB = message;
       this.regionA = '';
     }
+
     this.useRegionA = !this.useRegionA;
   }
 
@@ -504,10 +532,13 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
   private readonly handleTriggerChangeEvent = (event: Event) => {
     const detail =
       (event as CustomEvent<TriggerChangeEventDetail | null>).detail ?? null;
+
     this.pendingBatch.push(detail);
+
     if (this.batchScheduled) {
       return;
     }
+
     this.batchScheduled = true;
     void Promise.resolve().then(() => this.flushTriggerBatch());
   };
@@ -515,23 +546,30 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
   private flushTriggerBatch() {
     this.batchScheduled = false;
     const batch = this.pendingBatch;
+
     this.pendingBatch = [];
+
     if (batch.length === 0 || this.isDestroying) {
       return;
     }
+
     let winner: TriggerChangeEventDetail | null = null;
+
     for (let i = batch.length - 1; i >= 0; i -= 1) {
       const candidate = batch[i];
+
       if (candidate) {
         winner = candidate;
         break;
       }
     }
+
     this.handleTriggerChange(winner);
   }
 
   private handleTriggerChange(detail: TriggerChangeEventDetail | null) {
     this.trigger = detail;
+
     if (!detail) {
       this.items = [];
       this.resolveToken++;
@@ -540,21 +578,27 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
       this.focusedIndex = -1;
       this.setUserHasNavigated(false);
       void this.announceFilter.cancelAll();
+
       return;
     }
+
     this.kickoffResolve(detail);
   }
 
   private kickoffResolve(trigger: TriggerChangeEventDetail) {
     const token = ++this.resolveToken;
+
     void (async () => {
       const items = await this.resolveItems(trigger);
+
       if (this.isDestroying || this.resolveToken !== token) {
         return;
       }
+
       this.items = items;
       this.focusedIndex = -1;
       this.setUserHasNavigated(false);
+
       if (items.length === 0) {
         this.openAnnounced = false;
         this.previousTotalItems = 0;
@@ -578,10 +622,13 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
     if (trigger.type === 'starter') {
       return this.args.starters?.items ?? [];
     }
+
     const config = this.configFor(trigger.type);
+
     if (!config) {
       return [];
     }
+
     return resolveConfigItems(config, trigger.query);
   }
 
@@ -596,8 +643,10 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
     this.focusedIndex = -1;
     this.setUserHasNavigated(false);
     void this.announceFilter.cancelAll();
+
     if (!keepCoalesced) {
       const editor = this.args.promptLine?.getEditor();
+
       if (editor) {
         resetTriggerChangeState(editor);
       }
@@ -608,6 +657,7 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
     if (!this.trigger && this.items.length === 0) {
       return;
     }
+
     this.announce(this.i18n.suggestionsClosed);
     this.closeImmediately();
     this.args.promptLine?.dismissSuggestion();
@@ -621,6 +671,7 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
     if (item.disabled) {
       return;
     }
+
     if (!this.disableDirectSend) {
       this.handleSend(item);
     } else {
@@ -630,23 +681,30 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
 
   private handleSend(item: SuggestionItem) {
     this.announce(this.i18n.itemSent(item.label));
+
     if (this.args.isSendDisabled) {
       return;
     }
+
     this.closeImmediately(true);
     this.args.onItemSend?.(item.value ?? item.label);
   }
 
   private handleSelect(item: SuggestionItem) {
     const trigger = this.trigger;
+
     if (!trigger) {
       return;
     }
+
     this.announce(this.i18n.itemInserted(item.label));
+
     if (trigger.type === 'starter') {
       const promptLine = this.args.promptLine;
+
       promptLine?.insertContent(item.value ?? item.label);
       this.closeImmediately();
+
       if (!this.args.isSendDisabled) {
         this.args.onStarterSelected?.(promptLine?.getValue() ?? '');
       }
@@ -654,6 +712,7 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
       this.args.promptLine?.selectSuggestion(item);
       this.closeImmediately();
     }
+
     this.args.onItemSelected?.(item);
   }
 
@@ -661,6 +720,7 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
     if (this.getItemAtIndex(index)?.disabled) {
       return;
     }
+
     this.focusedIndex = index;
   };
 
@@ -673,12 +733,15 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
     const total = this.totalItemCount;
     // Nothing is active yet (-1): going up wraps to the last item.
     let next = (from === -1 && direction === -1 ? total : from) + direction;
+
     while (next >= 0 && next < total) {
       if (!this.getItemAtIndex(next)?.disabled) {
         return next;
       }
+
       next += direction;
     }
+
     return from;
   }
 
@@ -699,10 +762,13 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
     async (index: number, total: number) => {
       await timeout(50);
       const item = this.getItemAtIndex(index);
+
       if (!item) {
         return;
       }
+
       const position = `${index + 1} of ${total}`;
+
       this.announce(
         this.i18n.itemNavigation(
           item.label,
@@ -723,12 +789,15 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
 
   private scrollActiveItemIntoView() {
     const index = this.focusedIndex;
+
     requestAnimationFrame(() => {
       if (this.isDestroying) {
         return;
       }
+
       const options =
         this.popupElement?.querySelectorAll<HTMLElement>('li[role="option"]');
+
       options?.[index]?.scrollIntoView({ block: 'nearest' });
     });
   }
@@ -739,6 +808,7 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
       // matches upstream's own early return, which blocks Escape here too.
       return;
     }
+
     switch (event.key) {
       case 'ArrowDown':
       case 'Tab':
@@ -758,6 +828,7 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
         // Scanning from -1 lands on the first enabled item going down, and
         // wraps to the last enabled one going up.
         const target = this.navigateTo(-1, event.key === 'Home' ? 1 : -1);
+
         this.moveTo(target === -1 ? this.focusedIndex : target);
         break;
       }
@@ -771,14 +842,18 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
         if (!this.userHasNavigated) {
           this.closeImmediately();
           this.args.promptLine?.dismissSuggestion();
+
           return;
         }
+
         event.preventDefault();
         event.stopPropagation();
         const item = this.getItemAtIndex(this.focusedIndex);
+
         if (item) {
           this.handleItemClick(item);
         }
+
         break;
       }
       default:
@@ -788,9 +863,11 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
 
   private readonly handleEditorFocusOut = (event: FocusEvent) => {
     const related = event.relatedTarget as Node | null;
+
     if (related && this.popupElement?.contains(related)) {
       return;
     }
+
     this.cancel();
   };
 
@@ -798,13 +875,17 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
     if (!this.trigger) {
       return;
     }
+
     const path = event.composedPath();
+
     if (this.popupElement && path.includes(this.popupElement)) {
       return;
     }
+
     if (this.listenTarget && path.includes(this.listenTarget)) {
       return;
     }
+
     this.cancel();
   };
 
@@ -820,7 +901,9 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
       this.args.target ??
       element.closest<HTMLElement>('.cds-aichat-prompt-line-shell') ??
       element.parentElement;
+
     this.listenTarget = target ?? null;
+
     if (target) {
       target.addEventListener(
         'cds-aichat-trigger-change',
@@ -829,7 +912,9 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
       target.addEventListener('keydown', this.handleEditorKeyDown, true);
       target.addEventListener('focusout', this.handleEditorFocusOut);
     }
+
     document.addEventListener('click', this.handleDocumentClick);
+
     return () => {
       if (target) {
         target.removeEventListener(
@@ -839,6 +924,7 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
         target.removeEventListener('keydown', this.handleEditorKeyDown, true);
         target.removeEventListener('focusout', this.handleEditorFocusOut);
       }
+
       document.removeEventListener('click', this.handleDocumentClick);
       void this.announceMove.cancelAll();
       this.popupElement = null;
@@ -865,7 +951,9 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
   }>((_element, [mention, command, autocomplete, starters]) => {
     const configs = [mention, command, autocomplete, starters];
     const changed = configs.some((config, i) => config !== this.lastConfigs[i]);
+
     this.lastConfigs = configs;
+
     if (changed && this.trigger) {
       this.kickoffResolve(this.trigger);
     }

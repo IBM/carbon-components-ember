@@ -133,6 +133,7 @@ Default.test(
     const [selectAll, first] = canvasElement.querySelectorAll<HTMLInputElement>(
       'input[type="checkbox"]',
     );
+
     await userEvent.click(first!);
     await expect(args.onSelectRow).toHaveBeenCalledOnce();
     await expect(first!.closest('tr')).toHaveClass('cds--data-table--selected');
@@ -144,6 +145,7 @@ Default.test(
     );
 
     await userEvent.click(selectAll!);
+
     for (const row of canvasElement.querySelectorAll('tbody tr')) {
       await expect(row).toHaveClass('cds--data-table--selected');
     }
@@ -159,6 +161,7 @@ WithRadioSelection.test(
   'selects one row at a time',
   async ({ canvas, userEvent }) => {
     const [first, second] = canvas.getAllByRole('radio');
+
     await userEvent.click(first!);
     await expect(first).toBeChecked();
     await userEvent.click(second!);

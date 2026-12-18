@@ -6,8 +6,9 @@
  */
 
 import SkeletonText from '../skeleton-text.gts';
-import type { TOC } from '@ember/component/template-only';
 import './chat-history.scss';
+
+import type { TOC } from '@ember/component/template-only';
 
 export interface ChatHistoryLoadingSignature {
   Element: HTMLDivElement;

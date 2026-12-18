@@ -9,8 +9,9 @@ import TextInput from './text-input.gts';
 import Tile from './tile.gts';
 import TileGroup from './tile/tile-group.gts';
 
-import type { TileSignature } from './tile.gts';
 import '#storybook/styles/tile.css';
+
+import type { TileSignature } from './tile.gts';
 
 // Parity gaps with Carbon React's Tile stories:
 // - `ClickableWithCustomIcon`: clickable tiles have no `renderIcon`.
@@ -90,6 +91,7 @@ Selectable.test(
   'toggles with click and keyboard',
   async ({ canvas, userEvent, args }) => {
     const tile = canvas.getByRole('checkbox', { name: 'Selectable' });
+
     await expect(tile).toHaveAttribute('aria-checked', 'false');
     await userEvent.click(tile);
     await expect(tile).toHaveAttribute('aria-checked', 'true');
@@ -140,6 +142,7 @@ export const Radio = meta.story({
   },
   render: (args: StoryArgs) => {
     const state = trackedObject<{ selected?: Value }>({});
+
     const onChange = (value: Value | undefined) => {
       state.selected = value;
       args.onChange?.(value);
@@ -200,6 +203,7 @@ Expandable.test(
     const toggle = canvas.getByRole('button', {
       name: 'Interact to expand Tile',
     });
+
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
     await userEvent.click(toggle);
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');

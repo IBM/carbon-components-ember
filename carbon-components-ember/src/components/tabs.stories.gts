@@ -22,13 +22,14 @@ import Settings from './icons/settings.ts';
 import Star from './icons/star.ts';
 import UserAvatar from './icons/user-avatar.ts';
 
+import '#storybook/styles/tabs.css';
+
 import type { TabsSignature } from './tabs.gts';
 import type { TabsVerticalSignature } from './tabs-vertical.gts';
 import type { IconTabSignature } from './tabs/icon-tab.gts';
 import type { TabListSignature } from './tabs/tab-list.gts';
 import type { TabListVerticalSignature } from './tabs/tab-list-vertical.gts';
 import type { IconComponent } from './icon.gts';
-import '#storybook/styles/tabs.css';
 
 // Parity gaps with Carbon React's Tabs stories:
 // - No TabList `left/rightOverflowButtonProps`.
@@ -222,14 +223,20 @@ const TABLIST_A11Y = {
 function dismissableRender(initial: TabDef[]) {
   return (args: StoryArgs) => {
     const state = trackedObject({ tabs: initial, selectedIndex: 0 });
+
     const change = ({ selectedIndex }: { selectedIndex: number }) => {
       state.selectedIndex = selectedIndex;
       args.onChange?.({ selectedIndex });
     };
+
     const close = (index: number) => {
-      if (state.tabs[index]?.disabled) return;
+      if (state.tabs[index]?.disabled) {
+        return;
+      }
+
       const selected = state.tabs[state.selectedIndex];
       const tabs = state.tabs.filter((_tab, i) => i !== index);
+
       state.selectedIndex =
         index === state.selectedIndex
           ? tabs.findIndex((tab) => !tab.disabled)
@@ -237,6 +244,7 @@ function dismissableRender(initial: TabDef[]) {
       state.tabs = tabs;
       args.onTabCloseRequest?.(index);
     };
+
     const reset = () => {
       state.tabs = initial;
     };
@@ -307,6 +315,7 @@ Dismissable.test(
   'Delete closes the focused tab',
   async ({ canvas, userEvent, args }) => {
     const tab = await canvas.findByRole('tab', { name: 'Monitoring' });
+
     tab.focus();
     await userEvent.keyboard('{Delete}');
     await expect(args.onTabCloseRequest).toHaveBeenCalledWith(1);
@@ -362,6 +371,7 @@ Manual.test(
     );
     await userEvent.keyboard('{ArrowRight}');
     const monitoring = canvas.getByRole('tab', { name: 'Monitoring' });
+
     await expect(monitoring).toHaveFocus();
     await expect(monitoring).toHaveAttribute('aria-selected', 'false');
     await userEvent.keyboard('{Enter}');
@@ -503,6 +513,7 @@ IconOnly.test(
   'names each tab by its label and shows it on focus',
   async ({ canvas, userEvent }) => {
     const activity = await canvas.findByRole('tab', { name: 'Activity' });
+
     await expect(activity).toHaveAttribute('aria-selected', 'true');
     await userEvent.keyboard('{Tab}');
     await expect(activity).toHaveFocus();
@@ -687,11 +698,13 @@ Vertical.test(
   'the arrow keys move up and down the tabs',
   async ({ canvas, userEvent, args }) => {
     const dashboard = await canvas.findByRole('tab', { name: 'Dashboard' });
+
     await userEvent.click(dashboard);
     await userEvent.keyboard('{ArrowDown}');
     const long = canvas.getByRole('tab', {
       name: /^Extra long label/,
     });
+
     await expect(long).toHaveFocus();
     await expect(long).toHaveAttribute('aria-selected', 'true');
     await expect(args.onChange).toHaveBeenCalledWith({ selectedIndex: 1 });
@@ -761,6 +774,7 @@ export const WithRenderIcon = meta.story({
 export const Controlled = meta.story({
   render: (args: StoryArgs) => {
     const state = trackedObject({ selected: 0 });
+
     const change = ({ selectedIndex }: { selectedIndex: number }) => {
       state.selected = selectedIndex;
       args.onChange?.({ selectedIndex });
@@ -793,6 +807,7 @@ Controlled.test(
     const tab = await canvas.findByRole('tab', {
       name: 'Tab Label 4 with a very long long label',
     });
+
     await userEvent.click(tab);
     await expect(args.onChange).toHaveBeenCalledWith({ selectedIndex: 2 });
     await expect(canvas.getByRole('tabpanel')).toHaveTextContent('selected: 2');
@@ -831,9 +846,11 @@ export const StandaloneTabContent = meta.story({
   render: () => {
     const state = trackedObject({ selected: 'a' });
     const isSelected = (value: string) => state.selected === value;
+
     const selectA = () => {
       state.selected = 'a';
     };
+
     const selectB = () => {
       state.selected = 'b';
     };

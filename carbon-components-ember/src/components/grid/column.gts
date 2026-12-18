@@ -7,6 +7,8 @@
 
 import Component from '@glimmer/component';
 import { BREAKPOINTS } from './-types.ts';
+import './flex-grid.scss';
+
 import type {
   ColumnSpan,
   ColumnSpanObject,
@@ -14,7 +16,6 @@ import type {
   ColumnSpanSimple,
   GridMode,
 } from './-types.ts';
-import './flex-grid.scss';
 
 export type {
   ColumnSpan,
@@ -79,17 +80,21 @@ function flexboxClasses(breakpoints: (ColumnSpan | undefined)[]): string[] {
   const classes: string[] = [];
 
   breakpoints.forEach((value, index) => {
-    if (value === undefined || value === null) return;
+    if (value === undefined || value === null) {
+      return;
+    }
 
     const name = BREAKPOINTS[index];
 
     if (value === true) {
       classes.push(`cds--col-${name}`);
+
       return;
     }
 
     if (typeof value === 'number') {
       classes.push(`cds--col-${name}-${value}`);
+
       return;
     }
 
@@ -119,24 +124,29 @@ function cssGridClasses(breakpoints: (ColumnSpan | undefined)[]): string[] {
   const classes: string[] = [];
 
   breakpoints.forEach((value, index) => {
-    if (value === undefined || value === null) return;
+    if (value === undefined || value === null) {
+      return;
+    }
 
     const name = BREAKPOINTS[index];
 
     // A boolean means the column should size itself automatically
     if (value === true) {
       classes.push(`cds--${name}:col-span-auto`);
+
       return;
     }
 
     // A string means the column should span a percentage of the grid
     if (typeof value === 'string') {
       classes.push(`cds--${name}:col-span-${value.replace('%', '')}`);
+
       return;
     }
 
     if (typeof value === 'number') {
       classes.push(`cds--${name}:col-span-${value}`);
+
       return;
     }
 
@@ -184,6 +194,7 @@ function spanClasses(value: ColumnSpan | undefined): string[] {
 
     if (span !== undefined && span !== null) {
       const resolved = typeof span === 'string' ? span.replace('%', '') : span;
+
       classes.push(`cds--col-span-${resolved}`);
     }
 

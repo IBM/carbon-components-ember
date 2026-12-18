@@ -20,13 +20,29 @@ function createIndexFiles() {
     ibmProducts: [],
     icons: [],
   };
+
   for (const addonFilename of files) {
-    if (!addonFilename.includes('.')) continue;
-    if (addonFilename.includes('.gitkeep')) continue;
-    if (/\.stories\.[gt]?[jt]s$|\.mdx$/.test(addonFilename)) continue;
+    if (!addonFilename.includes('.')) {
+      continue;
+    }
+
+    if (addonFilename.includes('.gitkeep')) {
+      continue;
+    }
+
+    if (/\.stories\.[gt]?[jt]s$|\.mdx$/.test(addonFilename)) {
+      continue;
+    }
+
     // Components' own stylesheets, imported by the components themselves.
-    if (/\.s?css$/.test(addonFilename)) continue;
-    if (addonFilename.includes('render-svg-part.ts')) continue;
+    if (/\.s?css$/.test(addonFilename)) {
+      continue;
+    }
+
+    if (addonFilename.includes('render-svg-part.ts')) {
+      continue;
+    }
+
     if (
       addonFilename.startsWith('components/icons') &&
       !addonFilename.includes('/-')
@@ -34,6 +50,7 @@ function createIndexFiles() {
       groups.icons.push(addonFilename);
       continue;
     }
+
     if (
       addonFilename.startsWith('components/') &&
       !addonFilename.includes('/-')
@@ -50,14 +67,17 @@ function createIndexFiles() {
           : addonFilename.startsWith('components/ibm-products/')
             ? groups.ibmProducts
             : groups.components;
+
       group.push(addonFilename);
     }
   }
+
   if (groups.icons.length === 0) {
     throw new Error(
       'src/components/icons/ has no icon components; run scripts/icons.mjs first',
     );
   }
+
   writeBarrel(groups.components, './src/components.ts');
   writeBarrel(groups.aiChat, './src/ai-chat.ts');
   writeBarrel(groups.charts, './src/charts.ts');
@@ -74,6 +94,7 @@ function createIndexFiles() {
 function writeBarrel(components, file) {
   const lines = [];
   const exportedFrom = new Map();
+
   for (const comp of components) {
     const camelCased = path
       .basename(comp)
@@ -85,11 +106,13 @@ function writeBarrel(components, file) {
           : word[0].toUpperCase() + word.slice(1),
       )
       .join('');
+
     if (exportedFrom.has(camelCased)) {
       throw new Error(
         `${comp} and ${exportedFrom.get(camelCased)} would both export ${camelCased} from ${file}; rename one`,
       );
     }
+
     exportedFrom.set(camelCased, comp);
     const relativePath = comp.replace('components/', '');
     const source = fs
@@ -99,10 +122,12 @@ function writeBarrel(components, file) {
       ...source.matchAll(/^export (?:class|const|function) ([A-Za-z0-9_]+)/gm),
     ].map((m) => m[1]);
     const specifiers = [`default as ${camelCased}`, ...namedExports];
+
     lines.push(
       `export { ${specifiers.join(', ')} } from './components/${relativePath}'`,
     );
   }
+
   fs.writeFileSync(file, lines.join('\n'));
 }
 

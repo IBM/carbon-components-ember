@@ -73,8 +73,10 @@ function looksLikeJSON(code: string): boolean {
   if (!code.trim().startsWith('{') && !code.trim().startsWith('[')) {
     return false;
   }
+
   try {
     JSON.parse(code);
+
     return true;
   } catch {
     return false;
@@ -85,15 +87,19 @@ function resolvePatternLanguage(code: string): string | null {
   if (MARKDOWN_PATTERN.test(code)) {
     return 'Markdown';
   }
+
   if (DIFF_PATTERN.test(code)) {
     return 'diff';
   }
+
   if (SHELL_SHEBANG.test(code.trim())) {
     return 'Shell';
   }
+
   if (looksLikeJSON(code)) {
     return 'JSON';
   }
+
   return null;
 }
 
@@ -107,9 +113,11 @@ function adjustDetectedLanguage(
   ) {
     return 'TypeScript';
   }
+
   if (!language && TYPESCRIPT_HINT_PATTERN.test(code)) {
     return 'TypeScript';
   }
+
   return language;
 }
 
@@ -155,10 +163,12 @@ export function detectLanguage(code: string): string | null {
   }
 
   const patternMatch = resolvePatternLanguage(trimmed);
+
   if (patternMatch) {
     return patternMatch;
   }
 
   const mapped = mapLanguageName(detectLanguageFromSignatures(trimmed));
+
   return adjustDetectedLanguage(mapped, trimmed) ?? mapped ?? null;
 }

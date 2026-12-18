@@ -76,6 +76,7 @@ module('Integration | Component | ai-chat/CodeSnippet', (hooks) => {
     const lines = [...document.querySelectorAll('.cm-content .cm-line')].map(
       (el) => el.textContent,
     );
+
     assert.deepEqual(lines, ['line one', 'line two']);
   });
 
@@ -99,6 +100,7 @@ module('Integration | Component | ai-chat/CodeSnippet', (hooks) => {
     assert.dom('.cm-content').hasAttribute('contenteditable', 'true');
 
     const content = find('.cm-content') as HTMLElement;
+
     content.focus();
     document.execCommand('insertText', false, 'hi');
     await settled();
@@ -227,6 +229,7 @@ module('Integration | Component | ai-chat/CodeSnippet', (hooks) => {
         <CodeSnippet @code={{pythonCode}} @detectLanguage={{true}} />
       </template>,
     );
+
     await waitForEditor();
 
     assert
@@ -294,6 +297,7 @@ module('Integration | Component | ai-chat/CodeSnippet', (hooks) => {
     const deletedLines = [
       ...document.querySelectorAll('.cm-diff-line-deleted'),
     ].map((el) => el.textContent);
+
     assert.false(insertedLines.includes('+++ b/file.txt'));
     assert.false(deletedLines.includes('--- a/file.txt'));
   });
@@ -336,7 +340,9 @@ module('Integration | Component | ai-chat/CodeSnippet', (hooks) => {
   test('two snippets load the same language together', async function (assert) {
     const warnings: unknown[] = [];
     const { warn } = console;
+
     console.warn = (...args: unknown[]) => warnings.push(args);
+
     try {
       await render(
         <template>
@@ -360,6 +366,7 @@ module('Integration | Component | ai-chat/CodeSnippet', (hooks) => {
     }
 
     assert.deepEqual(warnings, []);
+
     for (const content of findAll('.cm-content')) {
       assert.dom('.cm-line span', content).exists('it is highlighted');
     }

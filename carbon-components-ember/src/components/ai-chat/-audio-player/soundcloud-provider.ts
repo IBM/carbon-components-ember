@@ -14,8 +14,9 @@
 
 import { task, timeout } from 'ember-concurrency';
 import { BaseProvider } from './base-provider.ts';
-import type { ProviderConfig } from './base-provider.ts';
 import { ScriptLoader } from '../-media/script-loader.ts';
+
+import type { ProviderConfig } from './base-provider.ts';
 
 const SDK_URL = 'https://w.soundcloud.com/player/api.js';
 
@@ -113,6 +114,7 @@ export class SoundCloudProvider extends BaseProvider {
       if (waited >= 5000) {
         throw new Error(this.config.errorMessage);
       }
+
       await timeout(100);
     }
   });
@@ -127,9 +129,11 @@ export class SoundCloudProvider extends BaseProvider {
     }
 
     const { SC } = window;
+
     if (!SC) {
       throw new Error(this.config.errorMessage);
     }
+
     const { PLAY, PLAY_PROGRESS, PAUSE, FINISH, ERROR } = SC.Widget.Events;
 
     this.iframe.src = `https://w.soundcloud.com/player/?url=${encodeURIComponent(url)}`;
@@ -141,6 +145,7 @@ export class SoundCloudProvider extends BaseProvider {
     });
 
     const player = SC.Widget(this.iframe);
+
     this.player = player;
 
     player.bind(PLAY, () => {
@@ -149,6 +154,7 @@ export class SoundCloudProvider extends BaseProvider {
 
     player.bind(PAUSE, () => {
       const remaining = this.duration - this.currentTime;
+
       if (remaining >= 0.05) {
         this.triggerPause();
       }
@@ -166,6 +172,7 @@ export class SoundCloudProvider extends BaseProvider {
       if (this.iframe) {
         this.updateAriaAttributes(this.iframe, 'error');
       }
+
       this.triggerError(new Error(this.config.errorMessage));
     });
 
@@ -175,9 +182,11 @@ export class SoundCloudProvider extends BaseProvider {
         player.getDuration((duration) => {
           this.duration = duration / 1000;
           this.isReady = true;
+
           if (this.iframe) {
             this.updateAriaAttributes(this.iframe, 'ready');
           }
+
           this.triggerReady();
         });
       },
@@ -201,14 +210,17 @@ export class SoundCloudProvider extends BaseProvider {
       if (window.SC?.Widget?.Events) {
         const { PLAY, PLAY_PROGRESS, PAUSE, FINISH, ERROR } =
           window.SC.Widget.Events;
+
         this.player.unbind(PLAY);
         this.player.unbind(PLAY_PROGRESS);
         this.player.unbind(PAUSE);
         this.player.unbind(FINISH);
         this.player.unbind(ERROR);
       }
+
       this.player = null;
     }
+
     this.iframe = null;
     this.isReady = false;
     super.teardown();

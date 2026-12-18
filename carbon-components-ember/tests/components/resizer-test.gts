@@ -1,11 +1,12 @@
 import { module, test } from 'qunit';
-import type { RenderingTestContext } from '@ember/test-helpers';
 import { setupRenderingTest } from 'ember-qunit';
 import { render, triggerKeyEvent, waitUntil } from '@ember/test-helpers';
 import Resizer from '#src/components/resizer.gts';
 import { tracked } from '@glimmer/tracking';
 import './resizer-test.css';
 import style from 'ember-style-modifier';
+
+import type { RenderingTestContext } from '@ember/test-helpers';
 
 function mouseEvent(type: string, options: MouseEventInit = {}) {
   return new MouseEvent(type, {
@@ -23,6 +24,7 @@ module('Integration | Component | Resizer', (hooks) => {
     await render(<template><Resizer @orientation="horizontal" /></template>);
 
     const resizer = this.element.querySelector('[role="separator"]');
+
     assert.dom(resizer).exists();
     assert.dom(resizer).hasAttribute('aria-orientation', 'horizontal');
     assert.dom(resizer).hasAttribute('aria-live', 'assertive');
@@ -43,6 +45,7 @@ module('Integration | Component | Resizer', (hooks) => {
     const resizer = this.element.querySelector(
       '[role="separator"]',
     ) as HTMLElement;
+
     assert.strictEqual(resizer.style.blockSize, '0.25rem');
   });
 
@@ -54,6 +57,7 @@ module('Integration | Component | Resizer', (hooks) => {
     const resizer = this.element.querySelector(
       '[role="separator"]',
     ) as HTMLElement;
+
     assert.strictEqual(resizer.style.inlineSize, '0.5rem');
   });
 
@@ -168,6 +172,7 @@ module('Integration | Component | Resizer', (hooks) => {
     const resizer = this.element.querySelector(
       '[role="separator"]',
     ) as HTMLElement;
+
     assert.dom(resizer).hasAttribute('aria-valuemin', '0');
     assert.dom(resizer).hasAttribute('aria-valuemax', '100');
     assert.dom(resizer).hasAttribute('aria-valuenow', '50');
@@ -192,10 +197,12 @@ module('Integration | Component | Resizer', (hooks) => {
     const prev = resizer.previousElementSibling as HTMLElement;
 
     const beforeFirstPress = prev.getBoundingClientRect().height;
+
     await triggerKeyEvent(resizer, 'keydown', 'ArrowDown');
     assert.strictEqual(prev.style.height, `${beforeFirstPress + 5}px`);
 
     const beforeSecondPress = prev.getBoundingClientRect().height;
+
     await triggerKeyEvent(resizer, 'keydown', 'ArrowDown', { shiftKey: true });
     assert.strictEqual(prev.style.height, `${beforeSecondPress + 25}px`);
   });
@@ -261,6 +268,7 @@ module('Integration | Component | Resizer', (hooks) => {
     const resizer = this.element.querySelector(
       '[role="separator"]',
     ) as HTMLElement;
+
     // `triggerKeyEvent` awaits Ember's settledness, which includes the
     // ember-concurrency debounce task, so the call has already landed by
     // the time this resolves — this asserts it fires at all, not its timing.
@@ -306,6 +314,7 @@ module('Integration | Component | Resizer', (hooks) => {
       '[role="separator"]',
     ) as HTMLElement;
     const next = resizer.nextElementSibling as HTMLElement;
+
     await waitUntil(() => resizer.getAttribute('aria-valuenow') === '50');
     const nextHeight = next.getBoundingClientRect().height;
 

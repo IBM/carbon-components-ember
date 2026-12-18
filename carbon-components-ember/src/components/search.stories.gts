@@ -1,4 +1,3 @@
-import type { TOC } from '@ember/component/template-only';
 import { RenderStory } from 'ember-storybook';
 import { expect, fn } from 'storybook/test';
 
@@ -7,8 +6,10 @@ import Layer from './layer.gts';
 import Search from './search.gts';
 import SearchSkeleton from './search-skeleton.gts';
 
-import type { SearchSignature } from './search.gts';
 import '#storybook/styles/search.css';
+
+import type { TOC } from '@ember/component/template-only';
+import type { SearchSignature } from './search.gts';
 
 type Args = SearchSignature['Args'] & {
   /** Story-only: the `<input>`'s `placeholder` attribute. */
@@ -114,6 +115,7 @@ Default.test(
   'reports the term and clears it',
   async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole('searchbox', { name: 'Site search' });
+
     await userEvent.type(input, 'carbon');
     // One call per keystroke, as in Carbon React.
     await expect(args.onInput).toHaveBeenCalledTimes(6);

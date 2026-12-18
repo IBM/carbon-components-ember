@@ -58,6 +58,7 @@ module('Integration | Component | Dropdown', (hooks) => {
 
   test('clicking an item selects it, calls @onChange, and closes the menu', async function (assert) {
     let received: { selectedItem: string | null } | undefined;
+
     const onChange = (data: { selectedItem: string | null }) => {
       received = data;
     };
@@ -137,6 +138,7 @@ module('Integration | Component | Dropdown', (hooks) => {
     );
 
     const button = find('.cds--list-box__field')!;
+
     await triggerKeyEvent(button, 'keydown', 'ArrowDown');
 
     assert.dom('.cds--dropdown').hasClass('cds--dropdown--open');
@@ -167,6 +169,7 @@ module('Integration | Component | Dropdown', (hooks) => {
     );
 
     const button = find('.cds--list-box__field')!;
+
     await triggerKeyEvent(button, 'keydown', 'ArrowUp');
 
     assert.dom('.cds--dropdown').doesNotHaveClass('cds--dropdown--open');
@@ -184,6 +187,7 @@ module('Integration | Component | Dropdown', (hooks) => {
     );
 
     const button = find('.cds--list-box__field')!;
+
     assert.dom(button).hasAttribute('role', 'combobox');
     assert
       .dom(button)
@@ -195,12 +199,14 @@ module('Integration | Component | Dropdown', (hooks) => {
     await triggerKeyEvent(button, 'keydown', 'ArrowDown');
 
     const firstOption = find('[role="option"]:nth-child(1)')!;
+
     assert.dom(button).hasAttribute('aria-activedescendant', firstOption.id);
     assert.true(!!firstOption.id, 'the highlighted item has an id');
 
     await triggerKeyEvent(button, 'keydown', 'ArrowDown');
 
     const secondOption = find('[role="option"]:nth-child(2)')!;
+
     assert.dom(button).hasAttribute('aria-activedescendant', secondOption.id);
 
     await triggerKeyEvent(button, 'keydown', 'Escape');
@@ -225,6 +231,7 @@ module('Integration | Component | Dropdown', (hooks) => {
     );
 
     const button = find('.cds--list-box__field')!;
+
     await click(button);
 
     assert
@@ -255,6 +262,7 @@ module('Integration | Component | Dropdown', (hooks) => {
 
   test('typing a character while closed selects the next matching item', async function (assert) {
     let received: { selectedItem: string | null } | undefined;
+
     const onChange = (data: { selectedItem: string | null }) => {
       received = data;
     };
@@ -271,6 +279,7 @@ module('Integration | Component | Dropdown', (hooks) => {
     );
 
     const button = find('.cds--list-box__field')!;
+
     await triggerKeyEvent(button, 'keydown', 'O');
 
     assert.dom('.cds--list-box__label').hasText('Option 1');
@@ -401,6 +410,7 @@ module('Integration | Component | Dropdown', (hooks) => {
 
     const menu = find('.cds--list-box__menu') as HTMLElement;
     const field = find('.cds--dropdown') as HTMLElement;
+
     assert.strictEqual(menu.style.position, 'fixed');
     assert.strictEqual(menu.style.width, `${field.clientWidth}px`);
     assert.ok(parseFloat(menu.style.maxHeight) > 0, 'caps its height');
@@ -434,6 +444,7 @@ module('Integration | Component | Dropdown', (hooks) => {
       0,
     );
     const { height } = menu.getBoundingClientRect();
+
     assert.ok(height <= itemsHeight + 1, `${height}px for ${itemsHeight}px`);
   });
 
@@ -523,6 +534,7 @@ module('Integration | Component | Dropdown', (hooks) => {
       @tracked selected: string | null = null;
     }
     const state = new State();
+
     const onChange = (data: { selectedItem: string | null }) => {
       state.selected = data.selectedItem;
     };
@@ -637,6 +649,7 @@ module('Integration | Component | Dropdown', (hooks) => {
     );
 
     const button = find('.cds--list-box__field')!;
+
     await click(button);
 
     assert
@@ -686,6 +699,7 @@ module('Integration | Component | Dropdown', (hooks) => {
     );
 
     const button = find('.cds--list-box__field')!;
+
     await click(button);
 
     // Each `triggerKeyEvent` awaits `settled()`, which itself waits for the
@@ -722,6 +736,7 @@ module('Integration | Component | Dropdown', (hooks) => {
     );
 
     const button = find('.cds--list-box__field')!;
+
     await click(button);
 
     assert.dom('.cds--dropdown').hasClass('cds--dropdown--open');
@@ -743,6 +758,7 @@ module('Integration | Component | Dropdown', (hooks) => {
     );
 
     const button = find('.cds--list-box__field')!;
+
     await click(button);
 
     assert.dom('.cds--dropdown').hasClass('cds--dropdown--open');
@@ -765,6 +781,7 @@ module('Integration | Component | Dropdown', (hooks) => {
     );
 
     const button = find('.cds--list-box__field')!;
+
     await click(button);
     await triggerKeyEvent(button, 'keydown', 'ArrowDown');
 
@@ -948,12 +965,14 @@ module('Integration | Component | Dropdown', (hooks) => {
       .hasClass('cds--dropdown--disabled')
       .hasClass('cds--list-box--disabled', 'so an inline one has no hover');
     const button = find('#dd button')!;
+
     assert.dom('label').hasAttribute('for', button.id);
     assert.dom(button).hasAttribute('aria-labelledby', find('label')!.id);
   });
 
   test('clicking the label opens the menu, unless read-only, as in Carbon React', async function (assert) {
     const readOnly = tracked(false);
+
     await render(
       <template>
         <Dropdown
@@ -1069,6 +1088,7 @@ module('Integration | Component | Dropdown', (hooks) => {
     const [short, long] = Array.from(
       document.querySelectorAll('[role="option"]'),
     );
+
     assert.dom(short).doesNotHaveAttribute('title');
     assert.dom(long).hasAttribute('title', longItems[1]!);
   });
@@ -1137,8 +1157,11 @@ module('Integration | Component | Dropdown', (hooks) => {
 
   test("Escape closing the menu doesn't reach the page", async function (assert) {
     let escapes = 0;
+
     const onKeydown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') escapes++;
+      if (event.key === 'Escape') {
+        escapes++;
+      }
     };
 
     await render(
@@ -1173,13 +1196,16 @@ module('Integration | Component | Dropdown', (hooks) => {
       </template>,
     );
     const button = find('.cds--list-box__field')!;
+
     await click(button);
+
     // Back to back, so the typeahead buffer doesn't reset in between.
     for (const key of ['o', 'p', 't', 'i', 'o', 'n', ' ', '2']) {
       button.dispatchEvent(
         new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }),
       );
     }
+
     await settled();
 
     assert.dom('.cds--dropdown').hasClass('cds--dropdown--open');
@@ -1191,6 +1217,7 @@ module('Integration | Component | Dropdown', (hooks) => {
   test('clicking the field still reaches page-level listeners', async function (assert) {
     let clicks = 0;
     const onDocumentClick = () => clicks++;
+
     document.addEventListener('click', onDocumentClick);
 
     try {
@@ -1213,6 +1240,7 @@ module('Integration | Component | Dropdown', (hooks) => {
 
   test('puts no whitespace in its closed menu or around an option', async function (assert) {
     const items = ['Option 1', 'Option 2'];
+
     await render(
       <template>
         <Dropdown @titleText="Choose" @label="Select" @items={{items}} />
@@ -1228,6 +1256,7 @@ module('Integration | Component | Dropdown', (hooks) => {
   });
   test('@translateWithId labels the menu icon', async function (assert) {
     const translate = (id: string) => `t:${id}`;
+
     await render(
       <template>
         <Dropdown

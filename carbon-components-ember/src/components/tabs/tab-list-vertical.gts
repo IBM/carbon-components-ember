@@ -67,10 +67,16 @@ export default class TabListVertical extends Component<TabListVerticalSignature>
     loop: true,
     followFocus: false,
     onNavigate: (element) => {
-      if (this.args.activation === 'manual') return;
+      if (this.args.activation === 'manual') {
+        return;
+      }
+
       const { tabs } = this.args;
       const index = tabs.tabs.findIndex((tab) => tab.element === element);
-      if (index >= 0) tabs.setSelectedIndex(index);
+
+      if (index >= 0) {
+        tabs.setSelectedIndex(index);
+      }
     },
   });
 
@@ -80,6 +86,7 @@ export default class TabListVertical extends Component<TabListVerticalSignature>
 
   get horizontalSize() {
     const { size } = this.args;
+
     return size === 'xl' ? 'lg' : size;
   }
 
@@ -88,12 +95,15 @@ export default class TabListVertical extends Component<TabListVerticalSignature>
     (element: HTMLElement, [count, selectedIndex]: [number, number]) => {
       this.tablist = element;
       void count;
+
       const update = () => {
         this.scrollToSelected(selectedIndex);
         this.updateOverflow();
       };
+
       const cancel = afterRender(this, update);
       const unobserve = observeResize(element, update);
+
       return () => {
         cancel();
         unobserve();
@@ -111,30 +121,48 @@ export default class TabListVertical extends Component<TabListVerticalSignature>
       [count, selectedIndex, height]: [number, number, string | undefined],
     ) => {
       void count;
+
       if (height) {
         element.style.removeProperty('height');
+
         return;
       }
+
       const panels = () =>
         this.args.tabs.panels.flatMap(({ element: panel }) =>
           panel ? [panel] : [],
         );
+
       const measure = () => {
         const all = panels();
-        if (all.length === 0) return;
+
+        if (all.length === 0) {
+          return;
+        }
+
         const hidden = all.map((panel) => panel.hidden);
-        for (const panel of all) panel.hidden = false;
+
+        for (const panel of all) {
+          panel.hidden = false;
+        }
+
         const max = Math.max(...all.map((panel) => panel.offsetHeight));
+
         all.forEach((panel, i) => (panel.hidden = hidden[i]!));
         element.style.height = `${max}px`;
       };
+
       // Hidden panels don't resize, so only the shown one is watched.
       let unobserve: (() => void) | undefined;
       const cancel = afterRender(this, () => {
         measure();
         const shown = this.args.tabs.panels[selectedIndex]?.element;
-        if (shown) unobserve = observeResize(shown, measure);
+
+        if (shown) {
+          unobserve = observeResize(shown, measure);
+        }
       });
+
       return () => {
         cancel();
         unobserve?.();
@@ -148,13 +176,18 @@ export default class TabListVertical extends Component<TabListVerticalSignature>
   scrollToSelected(selectedIndex: number) {
     const { tablist } = this;
     const selected = this.args.tabs.tabs[selectedIndex]?.element;
-    if (!tablist || !selected || !tablist.offsetHeight) return;
+
+    if (!tablist || !selected || !tablist.offsetHeight) {
+      return;
+    }
+
     const list = tablist.getBoundingClientRect();
     // Transforms scale the rects; scrolling is in layout pixels.
     const scale = list.height ? tablist.offsetHeight / list.height : 1;
     const top = (selected.getBoundingClientRect().top - list.top) * scale;
     const height = selected.offsetHeight;
     const half = height / 2;
+
     if (top - half < 0 || top + height + half > tablist.offsetHeight) {
       tablist.scrollTo({
         top: tablist.scrollTop + top - height,
@@ -165,14 +198,24 @@ export default class TabListVertical extends Component<TabListVerticalSignature>
 
   updateOverflow = () => {
     const { tablist } = this;
-    if (!tablist) return;
+
+    if (!tablist) {
+      return;
+    }
+
     const half = TAB_HEIGHT / 2;
     const { scrollTop, clientHeight, scrollHeight } = tablist;
     // A tracked field is dirtied by every assignment, so only change them.
     const bottom = scrollTop + clientHeight + half <= scrollHeight;
     const top = scrollTop > half;
-    if (this.isOverflowingBottom !== bottom) this.isOverflowingBottom = bottom;
-    if (this.isOverflowingTop !== top) this.isOverflowingTop = top;
+
+    if (this.isOverflowingBottom !== bottom) {
+      this.isOverflowingBottom = bottom;
+    }
+
+    if (this.isOverflowingTop !== top) {
+      this.isOverflowingTop = top;
+    }
   };
 
   <template>

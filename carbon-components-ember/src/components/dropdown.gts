@@ -9,17 +9,11 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
 import { task, timeout } from 'ember-concurrency';
-import type Owner from '@ember/owner';
 import Checkmark from './icons/checkmark.ts';
 import WarningFilled from './icons/warning-filled.ts';
 import WarningAltFilled from './icons/warning-alt-filled.ts';
 import AILabel from './ai-label.gts';
 import ListBox from './-private/list-box/list-box.gts';
-import type {
-  ListBoxMenuArgs,
-  ListBoxSize,
-  ListBoxType,
-} from './-private/list-box/list-box.gts';
 import ListBoxMenu from './-private/list-box/list-box-menu.gts';
 import ListBoxMenuIcon from './-private/list-box/list-box-menu-icon.gts';
 import ListBoxMenuItem from './-private/list-box/list-box-menu-item.gts';
@@ -27,6 +21,13 @@ import { defaultItemToString } from './-private/list-box/items.ts';
 import { positionMenu } from './-private/list-box/menu-modifiers.ts';
 import { fieldState } from './-private/field.gts';
 import { nextIndex, typeaheadIndex } from '../utils/roving-focus.ts';
+
+import type Owner from '@ember/owner';
+import type {
+  ListBoxMenuArgs,
+  ListBoxSize,
+  ListBoxType,
+} from './-private/list-box/list-box.gts';
 import type { WithBoundArgs } from '@glint/template';
 import type {
   FieldValidationArgs,
@@ -203,9 +204,18 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
   }
 
   get describedBy() {
-    if (this.isInvalid) return this.invalidId;
-    if (this.isWarn) return this.warnId;
-    if (this.showHelperText) return this.helperId;
+    if (this.isInvalid) {
+      return this.invalidId;
+    }
+
+    if (this.isWarn) {
+      return this.warnId;
+    }
+
+    if (this.showHelperText) {
+      return this.helperId;
+    }
+
     return undefined;
   }
 
@@ -268,11 +278,13 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
 
   get wrapperClasses() {
     const classes = ['cds--dropdown__wrapper', 'cds--list-box__wrapper'];
+
     if (this.isInline) {
       classes.push(
         'cds--dropdown__wrapper--inline',
         'cds--list-box__wrapper--inline',
       );
+
       if (this.isInvalid) {
         classes.push(
           'cds--dropdown__wrapper--inline--invalid',
@@ -280,9 +292,11 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
         );
       }
     }
+
     if (this.args.isFluid && this.isInvalid) {
       classes.push('cds--list-box__wrapper--fluid--invalid');
     }
+
     return classes.join(' ');
   }
 
@@ -291,19 +305,48 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
     // No size classes without @size, so the field follows an enclosing
     // Layout's size, as in Carbon React.
     const classes = ['cds--dropdown'];
-    if (this.args.size) classes.push(`cds--dropdown--${this.args.size}`);
-    if (this.isInvalid) classes.push('cds--dropdown--invalid');
-    if (this.isWarn) classes.push('cds--dropdown--warning');
-    if (this.isOpen) classes.push('cds--dropdown--open');
+
+    if (this.args.size) {
+      classes.push(`cds--dropdown--${this.args.size}`);
+    }
+
+    if (this.isInvalid) {
+      classes.push('cds--dropdown--invalid');
+    }
+
+    if (this.isWarn) {
+      classes.push('cds--dropdown--warning');
+    }
+
+    if (this.isOpen) {
+      classes.push('cds--dropdown--open');
+    }
+
     // As in Carbon React, only while nothing is selected.
     if (this.isFocused && this.selectedItem === null) {
       classes.push('cds--dropdown--focus');
     }
-    if (this.isInline) classes.push('cds--dropdown--inline');
-    if (this.args.disabled) classes.push('cds--dropdown--disabled');
-    if (this.isReadOnly) classes.push('cds--dropdown--readonly');
-    if (this.args.direction === 'top') classes.push('cds--list-box--up');
-    if (this.args.autoAlign) classes.push('cds--autoalign');
+
+    if (this.isInline) {
+      classes.push('cds--dropdown--inline');
+    }
+
+    if (this.args.disabled) {
+      classes.push('cds--dropdown--disabled');
+    }
+
+    if (this.isReadOnly) {
+      classes.push('cds--dropdown--readonly');
+    }
+
+    if (this.args.direction === 'top') {
+      classes.push('cds--list-box--up');
+    }
+
+    if (this.args.autoAlign) {
+      classes.push('cds--autoalign');
+    }
+
     return classes.join(' ');
   }
 
@@ -315,6 +358,7 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
     const items = this.args.items;
     const selectedIndex =
       this.selectedItem !== null ? items.indexOf(this.selectedItem) : -1;
+
     this.highlightedIndex =
       selectedIndex >= 0 ? selectedIndex : items.length ? 0 : -1;
   }
@@ -328,12 +372,16 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
     if (this.args.selectedItem === undefined) {
       this.internalSelectedItem = item;
     }
+
     this.args.onChange?.({ selectedItem: item });
     this.close();
   };
 
   handleTriggerClick = () => {
-    if (this.args.disabled || this.args.readOnly) return;
+    if (this.args.disabled || this.args.readOnly) {
+      return;
+    }
+
     if (this.isOpen) {
       this.close();
     } else {
@@ -342,21 +390,30 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
   };
 
   handleTriggerKeydown = (event: KeyboardEvent) => {
-    if (this.args.disabled || this.args.readOnly) return;
+    if (this.args.disabled || this.args.readOnly) {
+      return;
+    }
+
     const items = this.args.items;
+
     switch (event.key) {
       case 'ArrowDown':
       case 'ArrowUp':
         // As in Carbon React, ArrowUp on the closed field does nothing (the
         // page can scroll); only ArrowDown opens the menu.
-        if (!this.isOpen && event.key === 'ArrowUp') break;
+        if (!this.isOpen && event.key === 'ArrowUp') {
+          break;
+        }
+
         event.preventDefault();
+
         if (!this.isOpen) {
           this.openMenu();
         } else {
           this.highlightedIndex =
             nextIndex(event.key, this.highlightedIndex, items.length) ?? -1;
         }
+
         break;
       case 'Enter':
       case ' ':
@@ -367,7 +424,9 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
           this.handleCharacterKey(' ');
           break;
         }
+
         event.preventDefault();
+
         if (!this.isOpen) {
           this.openMenu();
         } else if (
@@ -376,12 +435,14 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
         ) {
           this.selectItem(items[this.highlightedIndex] as T);
         }
+
         break;
       case 'Escape':
         if (this.isOpen) {
           event.preventDefault();
           this.close();
         }
+
         break;
       case 'Home':
       case 'End':
@@ -390,11 +451,13 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
           this.highlightedIndex =
             nextIndex(event.key, this.highlightedIndex, items.length) ?? -1;
         }
+
         break;
       case 'Tab':
         if (this.isOpen) {
           this.close();
         }
+
         break;
       default:
         if (
@@ -405,6 +468,7 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
         ) {
           this.handleCharacterKey(event.key);
         }
+
         break;
     }
   };
@@ -414,16 +478,21 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
   // `<select>` (and downshift's `useSelect`) does.
   handleCharacterKey(key: string) {
     const items = this.args.items;
-    if (!items.length) return;
+
+    if (!items.length) {
+      return;
+    }
 
     const current = this.isOpen
       ? this.highlightedIndex
       : this.selectedItem !== null
         ? items.indexOf(this.selectedItem)
         : -1;
+
     if (!this.searchBuffer) {
       this.searchAnchorIndex = current;
     }
+
     this.searchBuffer += key;
     void this.resetSearchBuffer.perform();
 
@@ -432,7 +501,11 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
       this.searchBuffer,
       { current, anchor: this.searchAnchorIndex },
     );
-    if (index < 0) return;
+
+    if (index < 0) {
+      return;
+    }
+
     if (this.isOpen) {
       this.highlightedIndex = index;
     } else {
@@ -441,7 +514,10 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
   }
 
   handleItemClick = (item: T) => {
-    if (this.args.disabled || this.args.readOnly) return;
+    if (this.args.disabled || this.args.readOnly) {
+      return;
+    }
+
     this.selectItem(item);
   };
 

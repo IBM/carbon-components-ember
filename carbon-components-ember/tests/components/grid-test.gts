@@ -8,7 +8,6 @@ import Column from '#src/components/grid/column.gts';
 import ColumnHang from '#src/components/grid/column-hang.gts';
 import GridSettings from '#src/components/grid/grid-settings.gts';
 import * as carbonDarkStyle from '../styles/carbon-gray-90.scss?inline';
-import type { RenderingTestContext } from '@ember/test-helpers/setup-rendering-context';
 import { tracked } from '@glimmer/tracking';
 import {
   getAllElementComputedStyles,
@@ -18,6 +17,8 @@ import {
   enableCarbonStyles,
   nonce,
 } from '../helpers';
+
+import type { RenderingTestContext } from '@ember/test-helpers/setup-rendering-context';
 
 module('Integration | Component | Grid', (hooks) => {
   setupRenderingTest(hooks);
@@ -37,6 +38,7 @@ module('Integration | Component | Grid', (hooks) => {
 
     await waitForAnimationFrame();
     const styles = getAllElementComputedStyles(this.element.firstElementChild!);
+
     enableCarbonStyles();
     await waitForAnimationFrame();
     const withCarbonStyles = getAllElementComputedStyles(
@@ -51,6 +53,7 @@ module('Integration | Component | Grid', (hooks) => {
   test('dark theme: should display grid', async function (this: RenderingTestContext, assert) {
     disableCarbonStyles();
     const darkStyleValue = tracked('');
+
     await render(
       <template>
         <Grid>
@@ -67,6 +70,7 @@ module('Integration | Component | Grid', (hooks) => {
 
     await waitForAnimationFrame();
     const styles = getAllElementComputedStyles(this.element.firstElementChild!);
+
     enableCarbonStyles();
     darkStyleValue.value = carbonDarkStyle.default;
     await rerender();

@@ -6,6 +6,7 @@
  */
 
 import Button from '../button.gts';
+
 import type { ButtonSignature } from '../button.gts';
 import type { TOC } from '@ember/component/template-only';
 

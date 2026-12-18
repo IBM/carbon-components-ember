@@ -1,6 +1,7 @@
 import Component from '@glimmer/component';
 import { guidFor } from '@ember/object/internals';
 import CheckmarkFilled from './icons/checkmark-filled.ts';
+
 import type RadioTileGroup from './tile/tile-group.gts';
 
 export type Value = string | number;
@@ -61,6 +62,7 @@ export default class RadioTile extends Component<RadioTileSignature> {
     if (this.args.group) {
       return this.args.group.selectedValue === this.args.value;
     }
+
     return !!this.args.checked;
   }
 

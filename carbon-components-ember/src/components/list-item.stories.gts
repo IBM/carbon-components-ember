@@ -35,6 +35,7 @@ export const Default = meta.story({
 
 Default.test('renders list items', async ({ canvas }) => {
   const items = canvas.getAllByRole('listitem');
+
   await expect(items).toHaveLength(3);
   await expect(items[0]).toHaveClass('cds--list__item');
   await expect(items[0]).toHaveTextContent('Item 1');

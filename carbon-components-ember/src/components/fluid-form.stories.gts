@@ -388,6 +388,7 @@ export const Default = meta.story({
 
 Default.test('renders a fluid form', async ({ canvas }) => {
   const form = canvas.getByRole('form', { name: 'new project setup' });
+
   await expect(form).toHaveClass('cds--form--fluid');
   await expect(
     canvas.getByRole('combobox', { name: 'Currency' }),

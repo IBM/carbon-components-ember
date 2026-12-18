@@ -7,10 +7,11 @@
 
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import type Owner from '@ember/owner';
-import type { WithBoundArgs } from '@glint/template';
 import StructuredListRow from './structured-list-row.gts';
 import { textDefaults } from '../../utils/translator.ts';
+
+import type Owner from '@ember/owner';
+import type { WithBoundArgs } from '@glint/template';
 
 export interface StructuredListWrapperSignature {
   Element: HTMLDivElement;

@@ -6,7 +6,6 @@
  */
 
 import Component from '@glimmer/component';
-import type Owner from '@ember/owner';
 import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
 import { concat } from '@ember/helper';
@@ -17,6 +16,8 @@ import WarningAltFilled from './icons/warning-alt-filled.ts';
 import Tooltip from './tooltip.gts';
 import { FieldMessage, fieldState } from './-private/field.gts';
 import { textDefaults } from '../utils/translator.ts';
+
+import type Owner from '@ember/owner';
 import type { NewPopoverAlignment } from './popover.gts';
 import type {
   FieldValidationArgs,
@@ -107,8 +108,14 @@ export default class PasswordInput extends Component<PasswordInputSignature> {
   // The invalid or warning text, else the helper text. Carbon React only
   // makes the invalid text the error message, which nothing announces.
   get describedBy() {
-    if (this.isInvalid) return this.field.invalidId;
-    if (this.isWarn) return this.field.warnId;
+    if (this.isInvalid) {
+      return this.field.invalidId;
+    }
+
+    if (this.isWarn) {
+      return this.field.warnId;
+    }
+
     return this.args.helperText ? this.field.helperId : undefined;
   }
 
@@ -146,9 +153,11 @@ export default class PasswordInput extends Component<PasswordInputSignature> {
   get tooltipAlign(): NewPopoverAlignment {
     const position = this.tooltipPosition;
     const alignment = this.tooltipAlignment;
+
     if (position === 'top' || position === 'bottom') {
       return alignment === 'center' ? position : `${position}-${alignment}`;
     }
+
     return position;
   }
 

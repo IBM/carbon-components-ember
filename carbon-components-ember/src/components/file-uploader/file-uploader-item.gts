@@ -10,9 +10,10 @@ import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
 import { modifier } from 'ember-modifier';
 import Tooltip from '../tooltip.gts';
-import type { TooltipSignature } from '../tooltip.gts';
 import { isTruncated } from '../../utils/truncation.ts';
 import FileUploaderStatusIcon from './-status-icon.gts';
+
+import type { TooltipSignature } from '../tooltip.gts';
 
 export interface FileUploaderItemSignature {
   Element: HTMLSpanElement;
@@ -86,11 +87,27 @@ export default class FileUploaderItem extends Component<FileUploaderItemSignatur
 
   get classes() {
     const classes = ['cds--file__selected-file'];
-    if (this.args.size) classes.push(`cds--layout--size-${this.args.size}`);
-    if (this.args.invalid) classes.push('cds--file__selected-file--invalid');
-    if (this.args.size === 'md') classes.push('cds--file__selected-file--md');
-    if (this.args.size === 'sm') classes.push('cds--file__selected-file--sm');
-    if (this.args.disabled) classes.push('cds--file__selected-file--disabled');
+
+    if (this.args.size) {
+      classes.push(`cds--layout--size-${this.args.size}`);
+    }
+
+    if (this.args.invalid) {
+      classes.push('cds--file__selected-file--invalid');
+    }
+
+    if (this.args.size === 'md') {
+      classes.push('cds--file__selected-file--md');
+    }
+
+    if (this.args.size === 'sm') {
+      classes.push('cds--file__selected-file--sm');
+    }
+
+    if (this.args.disabled) {
+      classes.push('cds--file__selected-file--disabled');
+    }
+
     return classes.join(' ');
   }
 

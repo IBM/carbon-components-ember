@@ -8,6 +8,7 @@ module('Integration | Component | Theme', (hooks) => {
 
   test("without @theme it keeps the theme around it, and yields the app's", async function (assert) {
     const globalTheme = this.owner.lookup('service:carbon.theme');
+
     globalTheme.theme = 'g90';
 
     await render(

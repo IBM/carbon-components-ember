@@ -6,8 +6,9 @@ import Button from '../button.gts';
 import Markdown from './markdown.gts';
 import ReasoningSteps from './reasoning-steps.gts';
 
-import type { ReasoningStepsSignature } from './reasoning-steps.gts';
 import '#storybook/styles/ai-chat/reasoning-steps.css';
+
+import type { ReasoningStepsSignature } from './reasoning-steps.gts';
 
 // Mirrors `@carbon/ai-chat-components`' `reasoning-steps.stories.js`
 // (`Components/Reasoning steps`: Default, WithStaticSteps, Controlled) AND
@@ -150,6 +151,7 @@ Default.test(
     const trigger = canvas.getByRole('button', {
       name: 'Review retrieved context',
     });
+
     await expect(trigger).toHaveAttribute('aria-expanded', 'false');
 
     await userEvent.click(trigger);
@@ -169,6 +171,7 @@ Default.test(
   'Escape collapses an open step',
   async ({ canvas, userEvent, args }) => {
     const trigger = canvas.getByRole('button', { name: 'Draft an answer' });
+
     await userEvent.click(trigger);
     await expect(trigger).toHaveAttribute('aria-expanded', 'true');
 
@@ -225,20 +228,24 @@ export const Controlled = meta.story({
       wrapperOpen: true,
     });
     const isOpen = (id: string) => state.openIds.includes(id);
+
     const toggleStep = (id: string, open: boolean) => {
       state.openIds = open
         ? [...state.openIds, id]
         : state.openIds.filter((openId) => openId !== id);
       args.onToggle(open);
     };
+
     const openAll = () => {
       state.openIds = controlledSteps
         .filter((step) => step.body)
         .map((step) => step.id);
     };
+
     const collapseAll = () => {
       state.openIds = [];
     };
+
     const toggleWrapper = () => {
       state.wrapperOpen = !state.wrapperOpen;
     };
@@ -286,6 +293,7 @@ Controlled.test(
       name: 'Gather relevant context',
     });
     const plan = canvas.getByRole('button', { name: 'Draft plan' });
+
     await expect(gather).toHaveAttribute('aria-expanded', 'true');
     await expect(plan).toHaveAttribute('aria-expanded', 'false');
 
@@ -304,6 +312,7 @@ Controlled.test(
     ).toHaveAttribute('aria-expanded', 'true');
 
     const wrapperToggle = canvas.getByRole('button', { name: 'Hide all' });
+
     await userEvent.click(wrapperToggle);
     await expect(wrapperToggle).toHaveTextContent('Show all');
     await userEvent.click(wrapperToggle);

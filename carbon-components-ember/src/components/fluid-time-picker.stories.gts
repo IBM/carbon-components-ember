@@ -7,9 +7,9 @@ import FluidTimePickerSkeleton from './fluid-time-picker-skeleton.gts';
 import Information from './icons/information.ts';
 import Toggletip from './toggletip.gts';
 
-import type { FluidTimePickerSignature } from './fluid-time-picker.gts';
-
 import '#storybook/styles/fluid-time-picker.css';
+
+import type { FluidTimePickerSignature } from './fluid-time-picker.gts';
 
 type Args = FluidTimePickerSignature['Args'] & {
   /** Story-only: the `<input>`'s `placeholder` attribute. */
@@ -144,6 +144,7 @@ Default.test(
   'gives one select the equal-width layout',
   async ({ canvasElement, canvas, userEvent, args }) => {
     const pickers = canvasElement.querySelectorAll('.cds--time-picker--fluid');
+
     await expect(pickers[0]).not.toHaveClass('cds--time-picker--equal-width');
     await expect(pickers[1]).toHaveClass('cds--time-picker--equal-width');
 

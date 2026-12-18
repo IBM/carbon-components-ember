@@ -57,6 +57,7 @@ module('Integration | Component | ai-chat/PromptLineShell', (hooks) => {
     const markers = document.querySelectorAll(
       '.cds-aichat-prompt-line-shell__text-and-actions .marker',
     );
+
     assert.strictEqual(markers[0]?.textContent, 'actions');
     assert.strictEqual(markers[1]?.textContent, 'editor');
     assert
@@ -87,6 +88,7 @@ module('Integration | Component | ai-chat/PromptLineShell', (hooks) => {
 
     const editorBefore = document.querySelector('.my-editor');
     const actionBefore = document.querySelector('.my-action');
+
     assert.ok(editorBefore, 'precondition: editor rendered');
 
     state.expanded = true;

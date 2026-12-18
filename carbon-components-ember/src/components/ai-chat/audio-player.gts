@@ -6,7 +6,6 @@
  */
 
 import Component from '@glimmer/component';
-import type Owner from '@ember/owner';
 import { tracked } from '@glimmer/tracking';
 import { modifier } from 'ember-modifier';
 import { rawTimeout, task } from 'ember-concurrency';
@@ -15,11 +14,13 @@ import {
   detectAudioSource,
   AudioSource,
 } from './-audio-player/url-detector.ts';
-import type { BaseProvider } from './-audio-player/base-provider.ts';
 import { NativeAudioProvider } from './-audio-player/native-audio-provider.ts';
 import { SoundCloudProvider } from './-audio-player/soundcloud-provider.ts';
 import { LOADING_TIMEOUT_MS } from './-media/loading-timeout.ts';
 import './audio-player.scss';
+
+import type Owner from '@ember/owner';
+import type { BaseProvider } from './-audio-player/base-provider.ts';
 
 export interface AudioPlayerSignature {
   Element: HTMLDivElement;
@@ -132,20 +133,25 @@ export default class AudioPlayer extends Component<AudioPlayerSignature> {
 
   get containerClasses(): string {
     const classes = ['cds-aichat-audio-player__container'];
+
     if (this.audioSourceType === AudioSource.SOUNDCLOUD) {
       classes.push('cds-aichat-audio-player__container--soundcloud');
     }
+
     return classes.join(' ');
   }
 
   get providerClasses(): string {
     const classes = ['cds-aichat-audio-player__provider'];
+
     if (this.hasError) {
       classes.push('cds-aichat-audio-player__provider--hidden');
     }
+
     if (this.isReady) {
       classes.push('cds-aichat-audio-player__provider--ready');
     }
+
     return classes.join(' ');
   }
 
@@ -164,6 +170,7 @@ export default class AudioPlayer extends Component<AudioPlayerSignature> {
     this.providerReady = false;
     this.loadGeneration++;
     void this.failIfStillLoading.cancelAll();
+
     if (this.provider) {
       this.provider.teardown();
       this.provider = null;
@@ -198,6 +205,7 @@ export default class AudioPlayer extends Component<AudioPlayerSignature> {
   // finishes.
   private failIfStillLoading = task({ restartable: true }, async () => {
     await rawTimeout(LOADING_TIMEOUT_MS);
+
     if (this.isLoading) {
       this.handleError();
     }
@@ -210,6 +218,7 @@ export default class AudioPlayer extends Component<AudioPlayerSignature> {
     const generation = ++this.loadGeneration;
 
     const audioSourceType = detectAudioSource(source);
+
     this.audioSourceType = audioSourceType;
     this.isLoading = true;
     this.hasError = false;
@@ -220,10 +229,13 @@ export default class AudioPlayer extends Component<AudioPlayerSignature> {
     void this.failIfStillLoading.perform();
 
     const provider = this.createProvider(audioSourceType);
+
     if (!provider) {
       this.handleError();
+
       return;
     }
+
     this.provider = provider;
 
     provider.onReady(() => {
@@ -256,6 +268,7 @@ export default class AudioPlayer extends Component<AudioPlayerSignature> {
         readyLabel: this.args.readyLabel ?? 'Ready',
         errorLabel: this.args.errorLabel ?? 'Error',
       });
+
       // Teardown may have destroyed this same provider instance while the
       // await above was pending (a fast `@source` change, or unmount) -
       // bail without touching it further, matching the destroy-while-
@@ -264,6 +277,7 @@ export default class AudioPlayer extends Component<AudioPlayerSignature> {
       if (generation !== this.loadGeneration) {
         return;
       }
+
       await provider.load(source);
     } catch {
       if (generation === this.loadGeneration) {
@@ -293,6 +307,7 @@ export default class AudioPlayer extends Component<AudioPlayerSignature> {
     if (source === this.lastLoadedSource) {
       return;
     }
+
     this.lastLoadedSource = source;
     this.teardownProvider();
     void this.loadAudio(element, source);
@@ -309,11 +324,15 @@ export default class AudioPlayer extends Component<AudioPlayerSignature> {
     if (!this.provider || !this.providerReady) {
       return;
     }
+
     const next = playing ?? false;
+
     if (next === this.lastSyncedPlaying) {
       return;
     }
+
     this.lastSyncedPlaying = next;
+
     if (next) {
       this.provider.play();
     } else {

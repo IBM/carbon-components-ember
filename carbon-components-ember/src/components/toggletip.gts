@@ -1,14 +1,14 @@
 import Component from '@glimmer/component';
-import type Owner from '@ember/owner';
 import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
-import type { WithBoundArgs } from '@glint/template';
 import ToggletipButtonComponent from './toggletip/toggletip-button.gts';
 import ToggletipContentComponent from './toggletip/toggletip-content.gts';
 import captureElement from '../modifiers/capture-element.ts';
 import closeOnOutsideClick from '../modifiers/close-on-outside-click.ts';
 import Popover from './popover.gts';
 
+import type Owner from '@ember/owner';
+import type { WithBoundArgs } from '@glint/template';
 import type { PopoverAlignment, PopoverSignature } from './popover.gts';
 
 export interface ToggletipSignature {
@@ -72,8 +72,12 @@ export default class Toggletip extends Component<ToggletipSignature> {
   };
 
   close = (focusButton = false) => {
-    if (!this.open) return;
+    if (!this.open) {
+      return;
+    }
+
     this.open = false;
+
     if (focusButton) {
       this.element?.querySelector('button')?.focus();
     }
@@ -84,7 +88,9 @@ export default class Toggletip extends Component<ToggletipSignature> {
   };
 
   onOutsideClick = () => {
-    if (this.open) this.open = false;
+    if (this.open) {
+      this.open = false;
+    }
   };
 
   onKeyDown = (event: KeyboardEvent) => {
@@ -95,7 +101,10 @@ export default class Toggletip extends Component<ToggletipSignature> {
   };
 
   onFocusOut = (event: FocusEvent) => {
-    if (this.open && event.relatedTarget === null) return;
+    if (this.open && event.relatedTarget === null) {
+      return;
+    }
+
     if (!this.element?.contains(event.relatedTarget as Node | null)) {
       this.open = false;
     }

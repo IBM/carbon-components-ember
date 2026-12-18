@@ -9,7 +9,13 @@ import type { FileUploaderButtonSignature } from './file-uploader-button.gts';
 
 /** The `cds--layout--size-*` size: `field` and `small` are the old names of `md` and `sm`. */
 export function layoutSize(size: FileUploaderButtonSignature['Args']['size']) {
-  if (size === 'field') return 'md';
-  if (size === 'small') return 'sm';
+  if (size === 'field') {
+    return 'md';
+  }
+
+  if (size === 'small') {
+    return 'sm';
+  }
+
   return size;
 }

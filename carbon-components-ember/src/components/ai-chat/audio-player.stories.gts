@@ -6,8 +6,9 @@ import Button from '../button.gts';
 import AudioPlayer from './audio-player.gts';
 import Card from './card.gts';
 
-import type { AudioPlayerSignature } from './audio-player.gts';
 import '#storybook/styles/ai-chat/audio-player.css';
+
+import type { AudioPlayerSignature } from './audio-player.gts';
 
 // Mirrors `@carbon/ai-chat-components`' `Components/Audio player` stories
 // (audio-player/__stories__/audio-player.stories.js).
@@ -217,13 +218,16 @@ own controls.`,
   },
   render: (args) => {
     const state = trackedObject({ playing: false, status: 'paused' });
+
     const toggle = () => {
       state.playing = !state.playing;
     };
+
     const onPlay = () => {
       state.status = 'playing';
       args.onPlay?.();
     };
+
     const onPause = () => {
       state.status = 'paused';
       args.onPause?.();
@@ -251,6 +255,7 @@ ControllingPlayback.test(
     const audio = canvasElement.querySelector('audio')!;
     const play = audio.play.bind(audio);
     const playSpy = fn(() => play());
+
     audio.play = playSpy;
 
     await userEvent.click(canvas.getByRole('button', { name: 'Play' }));

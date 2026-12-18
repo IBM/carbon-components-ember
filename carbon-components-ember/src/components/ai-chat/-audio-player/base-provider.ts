@@ -91,10 +91,12 @@ export abstract class BaseProvider {
   teardown(): void {
     // Cancels the provider's tasks.
     destroy(this);
+
     if (this.container) {
       this.container.innerHTML = '';
       this.container = null;
     }
+
     this.readyCallback = null;
     this.playCallback = null;
     this.pauseCallback = null;

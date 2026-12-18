@@ -53,6 +53,7 @@ function saved(): Partial<Preferences> | undefined {
     const value = JSON.parse(
       localStorage.getItem(THEME_STORAGE_KEY) ?? 'null',
     ) as Partial<Preferences> | null;
+
     return value ?? undefined;
   } catch {
     return undefined;
@@ -85,17 +86,26 @@ export default class ThemeService extends Service {
 
   constructor(owner: Owner) {
     super(owner);
-    if (typeof document === 'undefined') return;
+
+    if (typeof document === 'undefined') {
+      return;
+    }
 
     const { classList } = document.documentElement;
+
     this.#pageTheme = THEMES.find((theme) =>
       classList.contains(themeClass(theme)),
     );
     registerDestructor(this, () => {
       const index = services.indexOf(this);
-      if (index === -1) return;
+
+      if (index === -1) {
+        return;
+      }
+
       services.splice(index, 1);
       const owner = services.at(-1);
+
       if (owner) {
         owner.#apply();
       } else {
@@ -111,15 +121,22 @@ export default class ThemeService extends Service {
    */
   get theme(): CarbonTheme {
     const override = this.#override.value;
-    if (override) return override;
+
+    if (override) {
+      return override;
+    }
+
     const preferences = this.#preferences.value;
+
     if (preferences) {
       const { light, dark, preference } = preferences;
       const isDark =
         preference === 'dark' ||
         (preference === 'system' && this.prefersDarkScheme);
+
       return isDark ? dark : light;
     }
+
     return this.#pageTheme ?? 'white';
   }
 
@@ -175,6 +192,7 @@ export default class ThemeService extends Service {
       PREFERENCES.includes(previous.preference)
         ? previous.preference
         : undefined;
+
     this.#override.value = undefined;
     this.#preferences.value = {
       light,
@@ -198,13 +216,22 @@ export default class ThemeService extends Service {
   }
 
   #apply() {
-    if (typeof document === 'undefined') return;
+    if (typeof document === 'undefined') {
+      return;
+    }
+
     const { classList } = document.documentElement;
+
     if (services.length === 0) {
       pageClasses = THEME_CLASSES.filter((name) => classList.contains(name));
     }
+
     const index = services.indexOf(this);
-    if (index !== -1) services.splice(index, 1);
+
+    if (index !== -1) {
+      services.splice(index, 1);
+    }
+
     services.push(this);
     classList.remove(...THEME_CLASSES);
     classList.add(themeClass(this.theme));

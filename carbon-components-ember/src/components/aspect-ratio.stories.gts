@@ -2,8 +2,9 @@ import preview from '#storybook/preview.ts';
 import AspectRatio from './aspect-ratio.gts';
 import Grid from './grid.gts';
 
-import type { AspectRatioSignature } from './aspect-ratio.gts';
 import '#storybook/styles/aspect-ratio.css';
+
+import type { AspectRatioSignature } from './aspect-ratio.gts';
 
 // Parity gaps with Carbon React's AspectRatio stories: none. React's story
 // also spreads its args onto the `Grid`; here only `@ratio` is a control.

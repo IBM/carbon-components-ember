@@ -7,10 +7,11 @@
 
 import Component from '@glimmer/component';
 import { registerDestructor } from '@ember/destroyable';
-import type Owner from '@ember/owner';
-import type { WithBoundArgs } from '@glint/template';
 import SwitcherItem from './switcher-item.gts';
 import { byDocumentPosition, nextIndex } from '../../utils/roving-focus.ts';
+
+import type Owner from '@ember/owner';
+import type { WithBoundArgs } from '@glint/template';
 import type HeaderPanel from './header-panel.gts';
 
 export interface SwitcherSignature {
@@ -36,7 +37,11 @@ export default class Switcher extends Component<SwitcherSignature> {
   constructor(owner: Owner, args: SwitcherSignature['Args']) {
     super(owner, args);
     const { panel } = args;
-    if (!panel) return;
+
+    if (!panel) {
+      return;
+    }
+
     panel.hasSwitcher = true;
     registerDestructor(this, () => (panel.hasSwitcher = false));
   }
@@ -54,7 +59,10 @@ export default class Switcher extends Component<SwitcherSignature> {
       .sort(byDocumentPosition);
     const current = item.element ? elements.indexOf(item.element) : -1;
     const index = nextIndex(key, current, elements.length, { loop: true });
-    if (index !== undefined) elements[index]?.focus();
+
+    if (index !== undefined) {
+      elements[index]?.focus();
+    }
   }
 
   <template>

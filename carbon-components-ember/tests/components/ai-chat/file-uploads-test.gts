@@ -54,6 +54,7 @@ module('Integration | Component | ai-chat/FileUploads', (hooks) => {
     const regions = document.querySelectorAll(
       '.cds-aichat-file-uploads__live-region',
     );
+
     assert.strictEqual(regions[0]?.textContent, '');
     assert.strictEqual(regions[1]?.textContent, '');
   });
@@ -97,6 +98,7 @@ module('Integration | Component | ai-chat/FileUploads', (hooks) => {
     ]
       .map((el) => el.textContent)
       .join('');
+
     assert.true(
       text.includes('added'),
       `expected an "added" announcement, got: "${text}"`,
@@ -128,6 +130,7 @@ module('Integration | Component | ai-chat/FileUploads', (hooks) => {
     ]
       .map((el) => el.textContent)
       .join('');
+
     assert.true(
       text.includes('removed'),
       `expected a "removed" announcement, got: "${text}"`,
@@ -191,6 +194,7 @@ module('Integration | Component | ai-chat/FileUploads', (hooks) => {
       errorMessage: `${id} is too large`,
     });
     const uploads = tracked<FileUpload[]>([failure('a'), failure('b')]);
+
     await render(
       <template><FileUploads @uploads={{uploads.value}} /></template>,
     );
@@ -199,6 +203,7 @@ module('Integration | Component | ai-chat/FileUploads', (hooks) => {
         (region) => region.textContent,
       );
     const announced = regions();
+
     assert.true(announced.some(Boolean), 'announced at mount');
 
     uploads.value = [...uploads.value].reverse();
@@ -334,9 +339,11 @@ module('Integration | Component | ai-chat/FileUploads', (hooks) => {
 
     test('a focused chip keeps its focus when it moves', async function (assert) {
       let demo!: Demo;
+
       const ready = (d: Demo) => {
         demo = d;
       };
+
       await render(<template><Demo @onReady={{ready}} /></template>);
       await focus('.cds--file-close[aria-label="Remove a.txt"]');
 
@@ -350,9 +357,11 @@ module('Integration | Component | ai-chat/FileUploads', (hooks) => {
 
     test('focus the user moved elsewhere is left alone', async function (assert) {
       let demo!: Demo;
+
       const ready = (d: Demo) => {
         demo = d;
       };
+
       await render(<template><Demo @onReady={{ready}} /></template>);
       await focus('.outside');
 

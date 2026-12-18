@@ -7,9 +7,10 @@
 
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import type { WithBoundArgs } from '@glint/template';
 import { modifier } from 'ember-modifier';
 import Switcher from './switcher.gts';
+
+import type { WithBoundArgs } from '@glint/template';
 
 export interface HeaderPanelSignature {
   Element: HTMLDivElement;
@@ -55,25 +56,37 @@ export default class HeaderPanel extends Component<HeaderPanelSignature> {
   };
 
   closeOnBlur = (event: FocusEvent) => {
-    if (this.args.addFocusListeners === false) return;
+    if (this.args.addFocusListeners === false) {
+      return;
+    }
+
     const panel = event.currentTarget as HTMLElement;
+
     if (
       panel.contains(event.relatedTarget as Node | null) ||
       this.#lastClicked?.classList.contains('cds--switcher__item-link')
     ) {
       return;
     }
+
     this.expandedState = false;
     this.#lastClicked = null;
-    if (this.args.expanded) this.args.onHeaderPanelFocus?.();
+
+    if (this.args.expanded) {
+      this.args.onHeaderPanelFocus?.();
+    }
   };
 
   closeOnEscape = (event: KeyboardEvent) => {
     if (this.args.addFocusListeners === false || event.key !== 'Escape') {
       return;
     }
+
     this.close();
-    if (this.args.href) window.location.href = this.args.href;
+
+    if (this.args.href) {
+      window.location.href = this.args.href;
+    }
   };
 
   // A panel holding a Switcher closes on a click outside it and the header's
@@ -81,8 +94,13 @@ export default class HeaderPanel extends Component<HeaderPanelSignature> {
   closeOnOutsideClick = modifier((panel: HTMLElement) => {
     const listener = (event: MouseEvent) => {
       const { target } = event;
-      if (!(target instanceof Element)) return;
+
+      if (!(target instanceof Element)) {
+        return;
+      }
+
       this.#lastClicked = target;
+
       if (
         this.hasSwitcher &&
         this.args.expanded &&
@@ -93,7 +111,9 @@ export default class HeaderPanel extends Component<HeaderPanelSignature> {
         this.close();
       }
     };
+
     window.addEventListener('click', listener);
+
     return () => window.removeEventListener('click', listener);
   });
 

@@ -6,8 +6,9 @@ import Markdown from './markdown.gts';
 import ReasoningSteps from './reasoning-steps.gts';
 import ReasoningStepsToggle from './reasoning-steps-toggle.gts';
 
-import type { ReasoningStepsToggleSignature } from './reasoning-steps-toggle.gts';
 import '#storybook/styles/ai-chat/reasoning-steps-toggle.css';
+
+import type { ReasoningStepsToggleSignature } from './reasoning-steps-toggle.gts';
 
 // Mirrors `@carbon/ai-chat-components`' `reasoning-steps-toggle.stories.js`
 // (`Components/Reasoning steps/Toggle`: Default). Like upstream's demo
@@ -68,6 +69,7 @@ The toggle is DOM-decoupled from the panel (same as \`ChainOfThoughtToggle\`/\`C
   // args instead of the story-only ones declared via `preview.type()`.
   render: (args: StoryArgs) => {
     const state = trackedObject({ open: args.open ?? false });
+
     const toggle = (open: boolean) => {
       state.open = open;
       args.onToggle(open);
@@ -103,6 +105,7 @@ Default.test(
   'toggles the panel and swaps its label',
   async ({ canvas, userEvent, args }) => {
     const toggle = canvas.getByRole('button', { name: 'Hide reasoning steps' });
+
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
     await expect(toggle).toHaveAttribute(
       'aria-controls',
@@ -131,6 +134,7 @@ export const Collapsed = meta.story({
   },
   render: (args: StoryArgs) => {
     const state = trackedObject({ open: args.open ?? false });
+
     const toggle = (open: boolean) => {
       state.open = open;
       args.onToggle(open);
@@ -161,6 +165,7 @@ Collapsed.test(
     const wrapper = canvasElement.querySelector(
       '#rs-panel .cds-aichat-reasoning-steps__wrapper',
     );
+
     await expect(wrapper).toHaveAttribute('aria-hidden', 'true');
 
     await userEvent.click(toggle);
@@ -178,6 +183,7 @@ export const Disabled = meta.story({
 
 Disabled.test('ignores clicks while disabled', async ({ canvas, args }) => {
   const toggle = canvas.getByRole('button', { name: 'Hide reasoning steps' });
+
   await expect(toggle).toBeDisabled();
   await expect(args.onToggle).not.toHaveBeenCalled();
 });

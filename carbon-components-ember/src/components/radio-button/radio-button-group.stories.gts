@@ -66,6 +66,7 @@ Default.test(
       canvas.getByRole('group', { name: 'Radio Button group' }),
     ).toBeVisible();
     const [first, second] = canvas.getAllByRole('radio');
+
     await expect(second).toBeChecked();
 
     await userEvent.click(first!);

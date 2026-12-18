@@ -96,6 +96,7 @@ export interface IconButtonSignature {
 export default class IconButton extends Component<IconButtonSignature> {
   get badgeId() {
     const { badgeCount, disabled } = this.args;
+
     return !disabled && badgeCount !== undefined
       ? `${guidFor(this)}-badge-indicator`
       : undefined;
@@ -103,6 +104,7 @@ export default class IconButton extends Component<IconButtonSignature> {
 
   get tooltipClasses() {
     const { wrapperClasses, disabled } = this.args;
+
     return [
       wrapperClasses,
       'cds--icon-tooltip',
@@ -122,6 +124,7 @@ export default class IconButton extends Component<IconButtonSignature> {
 
   get badgeCount() {
     const { badgeCount } = this.args;
+
     return badgeCount && badgeCount > 0 ? badgeCount : undefined;
   }
 

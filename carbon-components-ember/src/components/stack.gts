@@ -44,9 +44,11 @@ export default class Stack extends Component<StackSignature> {
 
   get classes() {
     const classes = [`cds--stack-${this.orientation}`];
+
     if (typeof this.args.gap === 'number') {
       classes.push(`cds--stack-scale-${this.args.gap}`);
     }
+
     return classes.join(' ');
   }
 

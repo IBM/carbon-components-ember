@@ -8,6 +8,7 @@ const DIALOG = 'dialog.cds--modal';
 
 function spy<T = Event>() {
   const calls: T[] = [];
+
   return { calls, call: (value: T) => void calls.push(value) };
 }
 
@@ -19,13 +20,16 @@ function clickOverlay() {
   dialog().dispatchEvent(
     new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }),
   );
+
   return settled();
 }
 
 // What the browser fires on Escape: no synthetic keydown triggers it.
 function cancel() {
   const event = new Event('cancel', { cancelable: true });
+
   dialog().dispatchEvent(event);
+
   return settled();
 }
 
@@ -36,6 +40,7 @@ async function closeAnyway() {
   const closed = new Promise((resolve) =>
     dialog().addEventListener('close', resolve, { once: true }),
   );
+
   dialog().close();
   await closed;
   await settled();
@@ -212,6 +217,7 @@ module('Integration | Component | ComposedModal', function (hooks) {
         { buttonText: 'Keep both' },
         { buttonText: 'Cancel' },
       ];
+
       await render(
         <template>
           <ComposedModal @open={{true}} as |ModalHeader ModalBody ModalFooter|>
@@ -235,6 +241,7 @@ module('Integration | Component | ComposedModal', function (hooks) {
   module('parts coming and going', function () {
     test('once its footer is gone, it is passive', async function (assert) {
       const footer = tracked(true);
+
       await render(
         <template>
           <ComposedModal @open={{true}} as |ModalHeader ModalBody ModalFooter|>
@@ -258,6 +265,7 @@ module('Integration | Component | ComposedModal', function (hooks) {
 
     test("its name follows its header's label, else its title", async function (assert) {
       const label = tracked<string | undefined>('Account resources');
+
       await render(
         <template>
           <ComposedModal @open={{true}} as |ModalHeader|>
@@ -274,6 +282,7 @@ module('Integration | Component | ComposedModal', function (hooks) {
 
     test('an empty @secondaryButtons renders no secondary button', async function (assert) {
       const secondaryButtons: [] = [];
+
       await render(
         <template>
           <ComposedModal @open={{true}} as |ModalHeader ModalBody ModalFooter|>
@@ -307,6 +316,7 @@ module('Integration | Component | ComposedModal', function (hooks) {
       );
 
       const calls: unknown[] = [];
+
       (find('#second') as HTMLElement).scrollIntoView = (options) =>
         void calls.push(options);
       await focus('#first');
@@ -328,6 +338,7 @@ module('Integration | Component | ComposedModal', function (hooks) {
       );
 
       const labelId = find('.cds--modal-header__label')!.id;
+
       assert
         .dom('.cds--modal-content')
         .hasClass('cds--modal-scroll-content')
@@ -347,6 +358,7 @@ module('Integration | Component | ComposedModal', function (hooks) {
       );
 
       const titleId = find('.cds--modal-header__heading')!.id;
+
       assert
         .dom('.cds--modal-content')
         .hasAttribute('aria-labelledby', titleId);
@@ -434,6 +446,7 @@ module('Integration | Component | ComposedModal', function (hooks) {
     test('once its primary button is gone, it focuses the close button', async function (assert) {
       const open = tracked(true);
       const text = tracked<string | undefined>('Add');
+
       await render(
         <template>
           <ComposedModal
@@ -542,6 +555,7 @@ module('Integration | Component | ComposedModal', function (hooks) {
   module('closing', function () {
     test('Escape leaves it open when @onClose returns false', async function (assert) {
       const onClose = () => false;
+
       await render(
         <template>
           <ComposedModal @open={{true}} @onClose={{onClose}} as |ModalHeader|>
@@ -556,6 +570,7 @@ module('Integration | Component | ComposedModal', function (hooks) {
 
     test('when the browser closes it anyway, it calls @onClose and stays closed', async function (assert) {
       const onClose = spy();
+
       await render(
         <template>
           <ComposedModal
@@ -575,6 +590,7 @@ module('Integration | Component | ComposedModal', function (hooks) {
 
     test('when the browser closes it anyway and @onClose returns false, it opens again', async function (assert) {
       const onClose = () => false;
+
       await render(
         <template>
           <ComposedModal @open={{true}} @onClose={{onClose}} as |ModalHeader|>
@@ -590,6 +606,7 @@ module('Integration | Component | ComposedModal', function (hooks) {
     test('the close button calls @onClose and @buttonOnClick, and closes it', async function (assert) {
       const onClose = spy();
       const buttonOnClick = spy<MouseEvent>();
+
       await render(
         <template>
           <ComposedModal
@@ -611,6 +628,7 @@ module('Integration | Component | ComposedModal', function (hooks) {
 
     test('it stays open when @onClose returns false', async function (assert) {
       const onClose = () => false;
+
       await render(
         <template>
           <ComposedModal @open={{true}} @onClose={{onClose}} as |ModalHeader|>
@@ -625,6 +643,7 @@ module('Integration | Component | ComposedModal', function (hooks) {
 
     test('Escape closes it', async function (assert) {
       const onClose = spy();
+
       await render(
         <template>
           <ComposedModal
@@ -644,6 +663,7 @@ module('Integration | Component | ComposedModal', function (hooks) {
 
     test('it opens again when @open does', async function (assert) {
       const open = tracked(true);
+
       await render(
         <template>
           <ComposedModal @open={{open.value}} as |ModalHeader|>
@@ -666,6 +686,7 @@ module('Integration | Component | ComposedModal', function (hooks) {
       const onClose = spy();
       const onRequestClose = spy<MouseEvent>();
       const onRequestSubmit = spy<MouseEvent>();
+
       await render(
         <template>
           <ComposedModal
@@ -701,6 +722,7 @@ module('Integration | Component | ComposedModal', function (hooks) {
         { buttonText: 'Keep both', onClick: kept.call },
         { buttonText: 'Cancel' },
       ];
+
       await render(
         <template>
           <ComposedModal @open={{true}} as |ModalHeader ModalBody ModalFooter|>

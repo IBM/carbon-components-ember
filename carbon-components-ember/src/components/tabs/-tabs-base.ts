@@ -57,6 +57,7 @@ export default class TabsBase<
   // disabled, so the tablist stays reachable.
   get tabStop(): Tab | undefined {
     const selected = this.tabs[this.selectedIndex];
+
     return selected && !selected.args.disabled
       ? selected
       : this.tabs.find((tab) => !tab.args.disabled);
@@ -70,6 +71,7 @@ export default class TabsBase<
     ) {
       this.uncontrolledIndex = index;
     }
+
     this.args.onChange?.({ selectedIndex: index });
   };
 
@@ -80,13 +82,19 @@ export default class TabsBase<
 
   unregisterTab(tab: Tab) {
     const index = this.tabs.indexOf(tab);
+
     this.tabs = this.tabs.filter((other) => other !== tab);
-    if (!tab.closing) return;
+
+    if (!tab.closing) {
+      return;
+    }
+
     // The closed tab had focus; hand it to the next enabled tab, else the previous.
     const isEnabled = (other: Tab) => !other.args.disabled;
     const next =
       this.tabs.slice(index).find(isEnabled) ??
       this.tabs.slice(0, index).reverse().find(isEnabled);
+
     afterRender(this, () => {
       if (!document.activeElement || document.activeElement === document.body) {
         next?.element?.focus();
@@ -107,8 +115,14 @@ export default class TabsBase<
   // the rest. TabsVertical replaces them all at the md breakpoint.
   #inDocumentOrder<T extends { element?: HTMLElement }>(items: T[]): T[] {
     return items.sort(({ element: a }, { element: b }) => {
-      if (!a || !b) return 0;
-      if (a.isConnected !== b.isConnected) return a.isConnected ? -1 : 1;
+      if (!a || !b) {
+        return 0;
+      }
+
+      if (a.isConnected !== b.isConnected) {
+        return a.isConnected ? -1 : 1;
+      }
+
       return byDocumentPosition(a, b);
     });
   }
@@ -117,12 +131,21 @@ export default class TabsBase<
   // disabled, select the first enabled one. Registered tabs queue their
   // registration in render order, so this runs after the first ones.
   #selectFirstEnabledTab() {
-    if (this.#checkedInitialTab) return;
+    if (this.#checkedInitialTab) {
+      return;
+    }
+
     this.#checkedInitialTab = true;
     afterRender(this, () => {
-      if (!this.tabs[this.selectedIndex]?.args.disabled) return;
+      if (!this.tabs[this.selectedIndex]?.args.disabled) {
+        return;
+      }
+
       const first = this.tabs.findIndex((tab) => !tab.args.disabled);
-      if (first >= 0) this.setSelectedIndex(first);
+
+      if (first >= 0) {
+        this.setSelectedIndex(first);
+      }
     });
   }
 }

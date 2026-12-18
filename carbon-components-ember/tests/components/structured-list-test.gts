@@ -78,6 +78,7 @@ module('Integration | Component | StructuredList', (hooks) => {
     const chosen: string[] = [];
     const choose = (event: Event) =>
       chosen.push((event.target as HTMLInputElement).value);
+
     await render(
       <template>
         <StructuredListWrapper @selection={{true}} as |StructuredListRow|>
@@ -131,6 +132,7 @@ module('Integration | Component | StructuredList', (hooks) => {
     const [first, second] = Array.from(
       document.querySelectorAll<HTMLInputElement>('[value^="row-"]'),
     );
+
     assert.notStrictEqual(first?.name, second?.name, 'Tab visits every row');
     assert.notStrictEqual(first?.id, second?.id);
     assert
@@ -209,6 +211,7 @@ module('Integration | Component | StructuredList', (hooks) => {
     );
 
     const row = '.cds--structured-list-tbody .cds--structured-list-row';
+
     assert.dom(row).doesNotHaveAttribute('tabindex');
     await focus('a');
     assert
@@ -255,6 +258,7 @@ module('Integration | Component | StructuredList', (hooks) => {
     );
 
     const focused = 'cds--structured-list-row--focused-within';
+
     await focus('[value="row-2"]');
     assert.dom('[data-test-row="2"]').hasClass(focused, 'none selected yet');
     await blur('[value="row-2"]');
@@ -275,6 +279,7 @@ module('Integration | Component | StructuredList', (hooks) => {
   test("a row's click and keydown reach the caller through its attributes", async function (assert) {
     const events: string[] = [];
     const record = (event: Event) => events.push(event.type);
+
     await render(
       <template>
         <StructuredListWrapper as |StructuredListRow|>

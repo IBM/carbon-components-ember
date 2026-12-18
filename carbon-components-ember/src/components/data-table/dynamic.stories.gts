@@ -109,20 +109,25 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
       state.rows.filter((row) =>
         matches(row, state.search.trim().toLowerCase()),
       );
+
     const search = (_event: unknown, value?: string) => {
       state.search = value ?? '';
     };
+
     // Every column: the expand and select cells, and the headers.
     const colSpan = () => state.headers.length + 2;
+
     const addHeader = () => {
       const length = state.headers.length;
       const header = { key: `header_${length}`, header: `Header ${length}` };
+
       state.rows = state.rows.map((row) => ({
         ...row,
         [header.key]: header.header,
       }));
       state.headers = [...state.headers, header];
     };
+
     const addRow = () => {
       const id = state.id + 1;
       const row: DataTableInputRow = {
@@ -134,10 +139,15 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
         attached_groups: `Row ${id}'s VM Groups`,
         status: 'Starting',
       };
+
       for (const { key, header } of state.headers) {
-        if (row[key] === undefined) row[key] = header;
+        if (row[key] === undefined) {
+          row[key] = header;
+        }
       }
+
       const index = (id * 2) % (state.rows.length + 1);
+
       state.id = id;
       state.rows = [
         ...state.rows.slice(0, index),
@@ -291,6 +301,7 @@ Default.test(
       canvasElement.querySelectorAll<HTMLInputElement>(
         'tbody input[type="checkbox"]',
       );
+
     await userEvent.click(checkboxes()[1]!);
     await expect(checkboxes()[1]).toBeChecked();
     await expect(

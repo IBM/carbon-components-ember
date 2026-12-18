@@ -64,7 +64,9 @@ export default {
     addon.appReexports(['services/**/*.js'], {
       mapFilename: (filename) => {
         const parts = filename.split(sep);
+
         parts.splice(1, 0, 'carbon');
+
         return parts.join(sep);
       },
     }),
@@ -133,6 +135,7 @@ export default {
           carbonStyles,
           sassOptions,
         );
+
         this.emitFile({
           type: 'asset',
           fileName: 'styles.css',

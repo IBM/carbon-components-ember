@@ -7,8 +7,9 @@ import ColumnHang from './grid/column-hang.gts';
 import Row from './grid/row.gts';
 import GridSettings from './grid/grid-settings.gts';
 
-import type { TOC } from '@ember/component/template-only';
 import '#storybook/styles/grid.css';
+
+import type { TOC } from '@ember/component/template-only';
 
 // Mirrors Carbon React's `Elements/Grid` stories (the CSS Grid). The Flexbox
 // grid (React's `Elements/FlexGrid`) lives in `grid/flex-grid.stories.gts`.
@@ -108,6 +109,7 @@ export const Default = meta.story({
 
 Default.test('renders a CSS Grid with columns', async ({ canvasElement }) => {
   const grid = canvasElement.querySelector('.cds--css-grid');
+
   await expect(grid).not.toBeNull();
   await expect(grid!.querySelectorAll('.cds--css-grid-column')).toHaveLength(4);
   await expect(grid!.querySelector('.cds--sm\\:col-span-4')).not.toBeNull();

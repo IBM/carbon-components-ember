@@ -11,7 +11,6 @@ import {
 } from '@ember/test-helpers';
 import IconIndicator from '#src/components/icon-indicator.gts';
 import * as carbonDarkStyle from '../styles/carbon-gray-90.scss?inline';
-import type { RenderingTestContext } from '@ember/test-helpers/setup-rendering-context';
 import { tracked } from '@glimmer/tracking';
 import {
   getAllElementComputedStyles,
@@ -21,6 +20,8 @@ import {
   enableCarbonStyles,
   nonce,
 } from '../helpers';
+
+import type { RenderingTestContext } from '@ember/test-helpers/setup-rendering-context';
 
 module('Integration | Component | IconIndicator', (hooks) => {
   setupRenderingTest(hooks);
@@ -34,6 +35,7 @@ module('Integration | Component | IconIndicator', (hooks) => {
     );
 
     const styles = getAllElementComputedStyles(this.element.firstElementChild!);
+
     enableCarbonStyles();
     await waitForAnimationFrame();
     const withCarbonStyles = getAllElementComputedStyles(
@@ -48,6 +50,7 @@ module('Integration | Component | IconIndicator', (hooks) => {
   test('dark theme: should display icon indicator', async function (this: RenderingTestContext, assert) {
     disableCarbonStyles();
     const darkStyleValue = tracked('');
+
     await render(
       <template>
         <IconIndicator @kind="succeeded" @label="Succeeded" />
@@ -58,6 +61,7 @@ module('Integration | Component | IconIndicator', (hooks) => {
     );
 
     const styles = getAllElementComputedStyles(this.element.firstElementChild!);
+
     enableCarbonStyles();
     darkStyleValue.value = carbonDarkStyle.default;
     await rerender();
@@ -205,11 +209,13 @@ module('Integration | Component | IconIndicator', (hooks) => {
 
     const trigger = '.cds--icon-indicator__button';
     const container = '.cds--popover-container';
+
     assert
       .dom(trigger)
       .hasTagName('button')
       .hasAttribute('aria-expanded', 'false');
     const tooltipId = find(trigger)?.getAttribute('aria-controls') ?? '';
+
     assert.ok(tooltipId, 'the trigger references the tooltip panel');
     assert
       .dom(document.getElementById(tooltipId))

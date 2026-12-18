@@ -5,11 +5,12 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import type { WithBoundArgs } from '@glint/template';
 import ChatHistoryPanelItem from './chat-history-panel-item.gts';
 import ChatHistoryPanelMenu from './chat-history-panel-menu.gts';
-import type { TOC } from '@ember/component/template-only';
 import './chat-history.scss';
+
+import type { WithBoundArgs } from '@glint/template';
+import type { TOC } from '@ember/component/template-only';
 
 export interface ChatHistoryPanelItemsSignature {
   Element: HTMLDivElement;

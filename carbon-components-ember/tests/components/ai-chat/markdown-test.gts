@@ -1,10 +1,11 @@
 import { module, test } from 'qunit';
-import type { RenderingTestContext } from '@ember/test-helpers';
 import { setupRenderingTest } from 'ember-qunit';
 import { render, rerender, settled } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
 import Component from '@glimmer/component';
 import Markdown from '#src/components/ai-chat/markdown.gts';
+
+import type { RenderingTestContext } from '@ember/test-helpers';
 
 module('Integration | Component | ai-chat/Markdown', (hooks) => {
   setupRenderingTest(hooks);
@@ -58,6 +59,7 @@ module('Integration | Component | ai-chat/Markdown', (hooks) => {
     const checkboxes = this.element.querySelectorAll<HTMLInputElement>(
       '.cds-aichat-markdown__checkbox',
     );
+
     assert.strictEqual(checkboxes.length, 2, 'renders both checkboxes');
     assert.true(checkboxes[0]?.checked, 'first item is checked');
     assert.true(checkboxes[0]?.disabled, 'checkboxes are read-only');
@@ -100,6 +102,7 @@ module('Integration | Component | ai-chat/Markdown', (hooks) => {
     await render(<template><Markdown @markdown={{source}} /></template>);
 
     const link = this.element.querySelector('.cds-aichat-markdown a');
+
     assert.notOk(
       link?.getAttribute('href')?.startsWith('javascript:'),
       'no javascript: href reaches the DOM',

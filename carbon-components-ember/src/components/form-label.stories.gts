@@ -5,9 +5,10 @@ import FormLabel from './form-label.gts';
 import Toggletip from './toggletip.gts';
 import Information from './icons/information.ts';
 
+import '#storybook/styles/form-label.css';
+
 import type { FormLabelSignature } from './form-label.gts';
 import type { PopoverAlignment } from './popover.gts';
-import '#storybook/styles/form-label.css';
 
 // Mirrors Carbon React's `Components/FormLabel` stories (`Default`,
 // `WithToggletip`). `label` (the yielded text) and `align` (the Toggletip's

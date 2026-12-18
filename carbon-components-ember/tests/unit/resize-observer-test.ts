@@ -6,6 +6,7 @@ const nextFrames = (count: number) =>
   new Promise<void>((resolve) => {
     const step = (left: number) =>
       left ? requestAnimationFrame(() => step(left - 1)) : resolve();
+
     step(count);
   });
 
@@ -27,6 +28,7 @@ module('Unit | Utility | observeResize', function (hooks) {
     const stop = observeResize(element, (entry) =>
       widths.push(entry.contentRect.width),
     );
+
     await waitUntil(() => widths.length > 0);
     widths.length = 0;
 
@@ -42,6 +44,7 @@ module('Unit | Utility | observeResize', function (hooks) {
     let second = 0;
     const stopFirst = observeResize(element, () => first++);
     const stopSecond = observeResize(element, () => second++);
+
     await waitUntil(() => first > 0 && second > 0);
 
     stopFirst();
@@ -57,6 +60,7 @@ module('Unit | Utility | observeResize', function (hooks) {
   test('stops observing once every callback has stopped', async function (assert) {
     let calls = 0;
     const stop = observeResize(element, () => calls++);
+
     await waitUntil(() => calls > 0);
 
     stop();
@@ -71,9 +75,11 @@ module('Unit | Utility | observeResize', function (hooks) {
     let first = 0;
     let second = 0;
     const stopFirst = observeResize(element, () => first++);
+
     await waitUntil(() => first > 0);
 
     const stopSecond = observeResize(element, () => second++);
+
     await waitUntil(() => second > 0);
     stopFirst();
     stopSecond();
@@ -86,6 +92,7 @@ module('Unit | Utility | observeResize', function (hooks) {
     const callback = () => calls++;
     const stopOne = observeResize(element, callback);
     const stopTwo = observeResize(element, callback);
+
     await waitUntil(() => calls > 0);
 
     stopOne();
@@ -100,6 +107,7 @@ module('Unit | Utility | observeResize', function (hooks) {
   test('stopping while a resize is pending drops it', async function (assert) {
     let calls = 0;
     const stop = observeResize(element, () => calls++);
+
     await waitUntil(() => calls > 0);
     calls = 0;
 

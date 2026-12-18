@@ -8,9 +8,9 @@ import FluidSelectSkeleton from './fluid-select-skeleton.gts';
 import Information from './icons/information.ts';
 import Toggletip from './toggletip.gts';
 
-import type { FluidSelectSignature } from './fluid-select.gts';
-
 import '#storybook/styles/fluid-select.css';
+
+import type { FluidSelectSignature } from './fluid-select.gts';
 
 type Args = FluidSelectSignature['Args'] & {
   /** Story-only: called on each `change`, through `{{on "change"}}`. */
@@ -93,6 +93,7 @@ Default.test(
   'reports the chosen option',
   async ({ canvas, userEvent, args }) => {
     const select = canvas.getByRole('combobox', { name: 'Select an option' });
+
     await userEvent.selectOptions(select, 'option-2');
     await expect(select).toHaveValue('option-2');
     await expect(args.onChange).toHaveBeenCalledOnce();

@@ -132,9 +132,11 @@ module('Integration | Component | FluidDropdown', (hooks) => {
 
   test('passes its arguments to the Dropdown', async function (assert) {
     const changes: Array<string | null> = [];
+
     const onChange = (data: { selectedItem: string | null }) => {
       changes.push(data.selectedItem);
     };
+
     await render(
       <template>
         <FluidDropdown

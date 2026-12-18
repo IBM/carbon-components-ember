@@ -43,6 +43,7 @@ module('Integration | Component | FileUploaderItem', (hooks) => {
 
   test('edit status renders a delete button that calls @onDelete with the uuid', async function (assert) {
     let received: { uuid: string } | undefined;
+
     const onDelete = (_event: Event, data: { uuid: string }) => {
       received = data;
     };

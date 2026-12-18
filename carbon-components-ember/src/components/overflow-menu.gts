@@ -157,8 +157,15 @@ export default class OverflowMenu extends Component<OverflowMenuSignature> {
   get triggerClasses() {
     const { size } = this.args;
     const classes = ['cds--overflow-menu'];
-    if (size) classes.push(`cds--overflow-menu--${size}`);
-    if (this.isOpen) classes.push('cds--overflow-menu--open');
+
+    if (size) {
+      classes.push(`cds--overflow-menu--${size}`);
+    }
+
+    if (this.isOpen) {
+      classes.push('cds--overflow-menu--open');
+    }
+
     return classes.join(' ');
   }
 
@@ -168,6 +175,7 @@ export default class OverflowMenu extends Component<OverflowMenuSignature> {
 
   get isFlipped() {
     const alignment = this.placement?.split('-')[1];
+
     return alignment ? alignment === 'end' : Boolean(this.args.flipped);
   }
 
@@ -176,29 +184,53 @@ export default class OverflowMenu extends Component<OverflowMenuSignature> {
     const classes = [
       'cds--overflow-menu-options cds--overflow-menu-options--open',
     ];
-    if (this.isFlipped) classes.push('cds--overflow-menu--flip');
+
+    if (this.isFlipped) {
+      classes.push('cds--overflow-menu--flip');
+    }
+
     if (size) {
       classes.push(
         `cds--overflow-menu-options--${size} cds--layout--size-${size}`,
       );
     }
-    if (menuOptionsClass) classes.push(menuOptionsClass);
+
+    if (menuOptionsClass) {
+      classes.push(menuOptionsClass);
+    }
+
     return classes.join(' ');
   }
 
   #setOpen(open: boolean) {
-    if (open === this.isOpen) return;
+    if (open === this.isOpen) {
+      return;
+    }
+
     this.isOpen = open;
-    if (!open) this.placement = undefined;
-    if (open) this.args.onOpen?.();
-    else this.args.onClose?.();
+
+    if (!open) {
+      this.placement = undefined;
+    }
+
+    if (open) {
+      this.args.onOpen?.();
+    } else {
+      this.args.onClose?.();
+    }
   }
 
   /** Closes the menu, returning focus to the trigger when the menu had it. */
   close = ({ focusTrigger = true } = {}) => {
-    if (!this.isOpen) return;
+    if (!this.isOpen) {
+      return;
+    }
+
     this.#setOpen(false);
-    if (focusTrigger) this.trigger?.focus();
+
+    if (focusTrigger) {
+      this.trigger?.focus();
+    }
   };
 
   toggle = () => {
@@ -212,13 +244,17 @@ export default class OverflowMenu extends Component<OverflowMenuSignature> {
   handleFocusOut = (event: FocusEvent) => {
     const wrapper = event.currentTarget as HTMLElement;
     const next = event.relatedTarget;
+
     if (next instanceof Node && !wrapper.contains(next)) {
       this.close({ focusTrigger: false });
     }
   };
 
   handleMenuKeyDown = (event: KeyboardEvent) => {
-    if (event.key !== 'Escape' && event.key !== 'Tab') return;
+    if (event.key !== 'Escape' && event.key !== 'Tab') {
+      return;
+    }
+
     // Stopped, so a Modal the menu is in stays open.
     event.stopPropagation();
     event.preventDefault();
@@ -227,8 +263,11 @@ export default class OverflowMenu extends Component<OverflowMenuSignature> {
 
   registerTrigger = modifier((element: OverflowMenuSignature['Element']) => {
     this.trigger = element;
+
     return () => {
-      if (this.trigger === element) this.trigger = undefined;
+      if (this.trigger === element) {
+        this.trigger = undefined;
+      }
     };
   });
 
@@ -236,7 +275,11 @@ export default class OverflowMenu extends Component<OverflowMenuSignature> {
   syncOpen = modifier(
     (_element: HTMLElement, [open]: [open: boolean | undefined]) => {
       const value = Boolean(open);
-      if (value === this.#lastOpenArg) return;
+
+      if (value === this.#lastOpenArg) {
+        return;
+      }
+
       this.#lastOpenArg = value;
       afterRender(this, () => this.#setOpen(value));
     },
@@ -244,7 +287,11 @@ export default class OverflowMenu extends Component<OverflowMenuSignature> {
 
   position = modifier((menu: HTMLElement) => {
     const trigger = this.trigger;
-    if (!trigger) return;
+
+    if (!trigger) {
+      return;
+    }
+
     const direction = this.direction;
     const side = direction === 'top' ? 'bottom' : 'top';
     const flipped = Boolean(this.args.flipped);
@@ -256,16 +303,19 @@ export default class OverflowMenu extends Component<OverflowMenuSignature> {
     let fallbackPlacements: Placement[] = [side];
     let mainAxis = 0;
     let crossAxis = 0;
+
     if (menuOffset) {
       const { top = 0, left = 0 } =
         typeof menuOffset === 'function'
           ? menuOffset(menu, direction, trigger, flipped)
           : menuOffset;
+
       mainAxis = top;
       // Floating UI mirrors the cross axis in RTL; Carbon React's `left` isn't.
       crossAxis = getComputedStyle(menu).direction === 'rtl' ? -left : left;
     } else {
       const [start, end] = flipped ? ['end', 'start'] : ['start', 'end'];
+
       placement = `${direction}-${start}` as Placement;
       fallbackPlacements = [
         `${direction}-${end}`,
@@ -285,19 +335,27 @@ export default class OverflowMenu extends Component<OverflowMenuSignature> {
         hide(() => ({ boundary: clippingBoundary(trigger) })),
       ],
       onUpdate: ({ placement: placed }) => {
-        if (this.placement !== placed) this.placement = placed;
+        if (this.placement !== placed) {
+          this.placement = placed;
+        }
       },
     });
+
     afterRender(this, () => this.focusInitial(menu));
+
     return teardown;
   });
 
   focusInitial(menu: HTMLElement) {
-    if (!this.isOpen || menu.contains(document.activeElement)) return;
+    if (!this.isOpen || menu.contains(document.activeElement)) {
+      return;
+    }
+
     const selector =
       this.args.selectorPrimaryFocus ?? '[data-floating-menu-primary-focus]';
     const primary = menu.querySelector<HTMLElement>(selector);
     const first = this.rovingFocus.items[0];
+
     // Without scrolling: Floating UI may not have placed the menu yet.
     (primary ?? first ?? menu).focus({ preventScroll: true });
   }

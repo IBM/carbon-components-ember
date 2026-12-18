@@ -5,6 +5,7 @@ import ColorScale from '../../charts/-components/color/scale.gts';
 import { modifier } from 'ember-modifier';
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
+
 import type {
   AxisChartOptions,
   Chart as CarbonChartsChart,
@@ -70,12 +71,23 @@ export default class Chart extends Component<ChartSignature> {
     const axes: AxisChartOptions['axes'] = {};
     const scale: Record<string, string> = {};
     let pairing: ColorPairing['pairing'] | undefined;
+
     for (const part of this.parts) {
-      if (part instanceof Axis) axes[part.args.axis] = part.options;
-      if (part instanceof ColorScale) scale[part.args.name] = part.args.color;
-      if (part instanceof ColorPairing) pairing = part.pairing;
+      if (part instanceof Axis) {
+        axes[part.args.axis] = part.options;
+      }
+
+      if (part instanceof ColorScale) {
+        scale[part.args.name] = part.args.color;
+      }
+
+      if (part instanceof ColorPairing) {
+        pairing = part.pairing;
+      }
     }
+
     const hasScale = this.parts.some((part) => part instanceof ColorScale);
+
     return {
       axes,
       color: {
@@ -118,6 +130,7 @@ export default class Chart extends Component<ChartSignature> {
     ) => {
       const optionsChanged = options !== this.appliedOptions;
       const dataChanged = data !== this.appliedData;
+
       this.appliedOptions = options;
       this.appliedData = data;
 
@@ -126,7 +139,11 @@ export default class Chart extends Component<ChartSignature> {
         if (!data.length || !options.axes?.left || !options.axes?.bottom) {
           return;
         }
-        if (!this.args.ChartClass) return;
+
+        if (!this.args.ChartClass) {
+          return;
+        }
+
         this.chartContainer = document.createElement('div');
         this.chartContainer.style.height = element.style.height;
         element.appendChild(this.chartContainer);
@@ -135,14 +152,21 @@ export default class Chart extends Component<ChartSignature> {
           data: data.slice(),
         });
         this.chart.model.setOptions(options);
+
         return;
       }
 
       if (this.chartContainer) {
         this.chartContainer.style.height = element.style.height;
       }
-      if (optionsChanged) this.chart.model.setOptions(options);
-      if (dataChanged) this.chart.model.setData(data.slice());
+
+      if (optionsChanged) {
+        this.chart.model.setOptions(options);
+      }
+
+      if (dataChanged) {
+        this.chart.model.setData(data.slice());
+      }
     },
   );
 

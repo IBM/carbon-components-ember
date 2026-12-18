@@ -85,6 +85,7 @@ export function createCarbonFoldMarker(
           'http://www.w3.org/2000/svg',
           'path',
         );
+
         Object.entries(item.attrs).forEach(([key, value]) => {
           path.setAttribute(key, String(value));
         });
@@ -113,6 +114,7 @@ export function carbonFoldMarkerKeyHandler() {
   return EditorView.domEventHandlers({
     keydown(event) {
       const target = event.target as HTMLElement;
+
       if (
         target.tagName === 'svg' &&
         target.getAttribute('role') === 'button' &&
@@ -125,9 +127,12 @@ export function carbonFoldMarkerKeyHandler() {
           bubbles: true,
           cancelable: true,
         });
+
         target.dispatchEvent(mouseEvent);
+
         return true;
       }
+
       return false;
     },
   });

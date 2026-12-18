@@ -6,10 +6,10 @@ import MenuItemDivider from './menu/menu-item-divider.gts';
 import CopyFile from './icons/copy-file.ts';
 import Export from './icons/export.ts';
 
+import '#storybook/styles/combo-button.css';
+
 import type { ComboButtonSignature } from './combo-button.gts';
 import type { MenuItemSignature } from './menu/menu-item.gts';
-
-import '#storybook/styles/combo-button.css';
 
 // Mirrors Carbon React's ComboButton stories.
 //
@@ -123,6 +123,7 @@ Default.test(
     const menu = await within(document.body).findByRole('menu', {
       name: 'Additional actions',
     });
+
     await userEvent.click(
       menu.querySelector<HTMLElement>('[role="menuitem"]')!,
     );

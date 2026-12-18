@@ -1,9 +1,10 @@
 import Component from '@glimmer/component';
-import type { TrustedHTML } from '@ember/template';
-import type { ComponentLike } from '@glint/template';
 import Loading from '../components/loading.gts';
 import renderSvgPart from '../components/icon/render-svg-part.ts';
 import './icon.scss';
+
+import type { TrustedHTML } from '@ember/template';
+import type { ComponentLike } from '@glint/template';
 
 /** An icon descriptor from `@carbon/icons` (e.g. `@carbon/icons/es/add/16`). */
 export type IconType = {
@@ -91,7 +92,11 @@ export default class Icon extends Component<IconSignature> {
 
   get classes() {
     const classes: string[] = [];
-    if (this.args.info) classes.push('cds--icon--info');
+
+    if (this.args.info) {
+      classes.push('cds--icon--info');
+    }
+
     return classes.join(' ');
   }
 
@@ -99,6 +104,7 @@ export default class Icon extends Component<IconSignature> {
     if (typeof this.args.icon === 'string') {
       return IconMap[this.args.icon];
     }
+
     return this.args.icon;
   }
 

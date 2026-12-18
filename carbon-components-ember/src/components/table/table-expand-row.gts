@@ -6,11 +6,12 @@
  */
 
 import Component from '@glimmer/component';
-import type { WithBoundArgs } from '@glint/template';
-import type AILabel from '../ai-label.gts';
 import ChevronRight from '../icons/chevron-right.ts';
 import TableCell from './table-cell.gts';
 import TableDecoratorRow from './table-decorator-row.gts';
+
+import type { WithBoundArgs } from '@glint/template';
+import type AILabel from '../ai-label.gts';
 
 export interface TableExpandRowSignature {
   Element: HTMLTableRowElement;
@@ -55,6 +56,7 @@ export interface TableExpandRowSignature {
 export default class TableExpandRow extends Component<TableExpandRowSignature> {
   get ariaExpanded() {
     const { isExpanded } = this.args;
+
     return isExpanded === undefined ? undefined : String(isExpanded);
   }
 

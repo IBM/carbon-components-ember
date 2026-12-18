@@ -8,9 +8,10 @@ import DatePicker from './date-picker.gts';
 import DatePickerSkeleton from './date-picker-skeleton.gts';
 import DatePickerInput from './date-picker-input.gts';
 
+import '#storybook/styles/date-picker.css';
+
 import type { DatePickerSignature } from './date-picker.gts';
 import type { DatePickerInputSignature } from './date-picker-input.gts';
-import '#storybook/styles/date-picker.css';
 
 // Carbon React parity gaps (Components/DatePicker):
 // - No `inline`, `disable`/`enable` date lists or `parseDate`/`invalidText`
@@ -138,6 +139,7 @@ export const Simple = meta.story({
 
 Simple.test('accepts typed dates', async ({ canvas, userEvent }) => {
   const input = canvas.getByLabelText('Date Picker label');
+
   await userEvent.type(input, '01/15/2024');
   await expect(input).toHaveValue('01/15/2024');
 });
@@ -153,14 +155,17 @@ SingleWithCalendar.test(
   'picks a date from the calendar',
   async ({ canvas, canvasElement, userEvent, args }) => {
     const input = canvas.getByLabelText('Date Picker label');
+
     await userEvent.click(input);
 
     const calendar = canvasElement.querySelector('.flatpickr-calendar')!;
+
     await expect(calendar).toHaveClass('open');
 
     const day = calendar.querySelector<HTMLElement>(
       '.flatpickr-day:not(.prevMonthDay):not(.nextMonthDay)',
     )!;
+
     await userEvent.click(day);
 
     await expect(args.onChange).toHaveBeenCalled();
@@ -182,6 +187,7 @@ RangeWithCalendar.test(
   async ({ canvas, canvasElement, userEvent, args }) => {
     const start = canvas.getByLabelText('Start date');
     const end = canvas.getByLabelText('End date');
+
     await userEvent.click(start);
 
     // flatpickr redraws the days after each pick, so query them every time.
@@ -189,6 +195,7 @@ RangeWithCalendar.test(
       canvasElement.querySelectorAll<HTMLElement>(
         '.flatpickr-day:not(.prevMonthDay):not(.nextMonthDay)',
       )[n - 1]!;
+
     await userEvent.click(day(3));
     await userEvent.click(day(6));
 
@@ -257,6 +264,7 @@ export const ReadOnly = meta.story({
 
 ReadOnly.test('shows the value read-only', async ({ canvas }) => {
   const input = canvas.getByLabelText('Read-only');
+
   await expect(input).toHaveValue('01/15/2024');
   await expect(input).toHaveAttribute('readonly');
 });

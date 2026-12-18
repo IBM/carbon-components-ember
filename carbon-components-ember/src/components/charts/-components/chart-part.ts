@@ -1,7 +1,8 @@
 import Component from '@glimmer/component';
-import type Owner from '@ember/owner';
 import { registerDestructor } from '@ember/destroyable';
 import { afterRender } from '../../../utils/after-render.ts';
+
+import type Owner from '@ember/owner';
 import type CarbonChart from './chart.gts';
 
 /**
@@ -19,7 +20,11 @@ export default class ChartPart<
     // during that render would trip the backtracking-rerender assertion.
     afterRender(this, () => {
       const chart = args.chart;
-      if (!chart) return;
+
+      if (!chart) {
+        return;
+      }
+
       chart.register(this);
       registerDestructor(this, () => chart.unregister(this));
     });

@@ -2,8 +2,9 @@ import preview from '#storybook/preview.ts';
 import TruncatedText from './truncated-text.gts';
 import { PopoverAlignments } from './popover.gts';
 
-import type { TruncatedTextSignature } from './truncated-text.gts';
 import '#storybook/styles/truncated-text.css';
+
+import type { TruncatedTextSignature } from './truncated-text.gts';
 
 // Mirrors Carbon React's TruncatedText stories, which v12 publishes.
 

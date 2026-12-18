@@ -8,11 +8,12 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { rawTimeout, task } from 'ember-concurrency';
-import type { TaskInstance } from 'ember-concurrency';
 import { modifier } from 'ember-modifier';
 import Text from '../text.gts';
 import NotificationButton from './notification-button.gts';
 import NotificationIcon from './-notification-icon.gts';
+
+import type { TaskInstance } from 'ember-concurrency';
 import type {
   NotificationArgs,
   NotificationCaptionArgs,
@@ -62,7 +63,10 @@ export default class ToastNotification extends Component<ToastNotificationSignat
 
   onCloseButtonClick = (event: MouseEvent) => {
     this.args.onCloseButtonClick?.(event);
-    if (this.args.onClose?.(event) !== false) this.isOpen = false;
+
+    if (this.args.onClose?.(event) !== false) {
+      this.isOpen = false;
+    }
   };
 
   // rawTimeout, not timeout: settled() mustn't wait for a toast to close, or
@@ -76,7 +80,10 @@ export default class ToastNotification extends Component<ToastNotificationSignat
 
   // Counts `timeout` down while neither the pointer nor focus is on the toast.
   countdown = modifier((element: HTMLDivElement, [timeout]: [number?]) => {
-    if (!timeout) return;
+    if (!timeout) {
+      return;
+    }
+
     let remaining = timeout;
     let startedAt = 0;
     let timer: TaskInstance<void> | undefined;
@@ -85,6 +92,7 @@ export default class ToastNotification extends Component<ToastNotificationSignat
 
     const update = () => {
       const paused = hovered || focused;
+
       if (paused && timer) {
         void timer.cancel();
         timer = undefined;
@@ -94,18 +102,22 @@ export default class ToastNotification extends Component<ToastNotificationSignat
         timer = this.closeAfter.perform(remaining);
       }
     };
+
     const onMouseEnter = () => {
       hovered = true;
       update();
     };
+
     const onMouseLeave = () => {
       hovered = false;
       update();
     };
+
     const onFocusIn = () => {
       focused = true;
       update();
     };
+
     const onFocusOut = (event: FocusEvent) => {
       focused = element.contains(event.relatedTarget as Node | null);
       update();

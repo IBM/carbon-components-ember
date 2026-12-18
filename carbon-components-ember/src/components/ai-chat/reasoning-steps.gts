@@ -8,9 +8,10 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
-import type { WithBoundArgs } from '@glint/template';
 import ChevronDown from '../icons/chevron-down.ts';
 import './reasoning-steps.scss';
+
+import type { WithBoundArgs } from '@glint/template';
 
 export interface ReasoningStepSignature {
   Element: HTMLDivElement;
@@ -47,18 +48,22 @@ class ReasoningStep extends Component<ReasoningStepSignature> {
 
   toggle = () => {
     const next = !this.isOpen;
+
     if (!this.args.controlled) {
       this.internalOpen = next;
     }
+
     this.args.onToggle?.(next);
   };
 
   handleKeydown = (event: KeyboardEvent) => {
     if (this.isOpen && (event.key === 'Escape' || event.key === 'Esc')) {
       event.stopPropagation();
+
       if (!this.args.controlled) {
         this.internalOpen = false;
       }
+
       this.args.onToggle?.(false);
     }
   };

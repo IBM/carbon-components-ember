@@ -9,12 +9,13 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
 import { modifier } from 'ember-modifier';
-import type { WithBoundArgs } from '@glint/template';
 import InlineLoading from '../inline-loading.gts';
 import CheckmarkFilled from '../icons/checkmark-filled.ts';
 import ChevronRight from '../icons/chevron-right.ts';
 import ErrorFilled from '../icons/error-filled.ts';
 import './chain-of-thought.scss';
+
+import type { WithBoundArgs } from '@glint/template';
 
 export type ChainOfThoughtStepStatus = 'processing' | 'failure' | 'success';
 
@@ -66,10 +67,13 @@ class ChainOfThoughtStep extends Component<ChainOfThoughtStepSignature> {
     if (this.args.labelText) {
       return this.args.labelText;
     }
+
     if (this.args.stepNumber && this.args.stepNumber > 0) {
       const formatted = numberFormatter.format(this.args.stepNumber);
+
       return `${formatted}: ${this.args.title ?? ''}`;
     }
+
     return this.args.title ?? '';
   }
 
@@ -81,6 +85,7 @@ class ChainOfThoughtStep extends Component<ChainOfThoughtStepSignature> {
     if (!this.args.stepNumber || this.args.stepNumber <= 0) {
       return '';
     }
+
     return this.args.stepNumber % 2 === 0
       ? 'cds-aichat-chain-of-thought-step--even'
       : 'cds-aichat-chain-of-thought-step--odd';
@@ -91,18 +96,22 @@ class ChainOfThoughtStep extends Component<ChainOfThoughtStepSignature> {
 
   toggle = () => {
     const next = !this.isOpen;
+
     if (!this.args.controlled) {
       this.internalOpen = next;
     }
+
     this.args.onToggle?.(next);
   };
 
   handleKeydown = (event: KeyboardEvent) => {
     if (this.isOpen && (event.key === 'Escape' || event.key === 'Esc')) {
       event.stopPropagation();
+
       if (!this.args.controlled) {
         this.internalOpen = false;
       }
+
       this.args.onToggle?.(false);
     }
   };
@@ -275,6 +284,7 @@ export default class ChainOfThought extends Component<ChainOfThoughtSignature> {
     if (this.previousOpen !== undefined && this.previousOpen !== open) {
       this.args.onToggle?.(open);
     }
+
     this.previousOpen = open;
   });
 

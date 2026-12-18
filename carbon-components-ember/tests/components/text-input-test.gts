@@ -224,6 +224,7 @@ module('Integration | Component | TextInput', (hooks) => {
   test('attributes and {{on "click"}} go on the <input>, @className on the wrapper', async function (assert) {
     let clicks = 0;
     const onClick = () => clicks++;
+
     await render(
       <template>
         <TextInput
@@ -247,6 +248,7 @@ module('Integration | Component | TextInput', (hooks) => {
 
   test('links its invalid, warning and helper texts by id', async function (assert) {
     const input = 'input.cds--text-input';
+
     await render(
       <template>
         <TextInput
@@ -257,6 +259,7 @@ module('Integration | Component | TextInput', (hooks) => {
       </template>,
     );
     const error = find('.cds--form-requirement')!;
+
     assert.dom(error).hasText('Required').hasAttribute('dir', 'auto');
     assert.dom(input).hasAttribute('aria-errormessage', error.id);
     assert.dom(input).hasAttribute('aria-describedby', error.id);
@@ -321,6 +324,7 @@ module('Integration | Component | TextInput', (hooks) => {
     // Emptied first and announced a second later, so screen readers read it.
     assert.dom(alert).hasNoText();
     const left = await waitForAnnouncement(alert);
+
     assert.strictEqual(left.text, '10 characters left.');
     assert.true(left.elapsed > 900, `announced after ${left.elapsed}ms`);
 
@@ -357,6 +361,7 @@ module('Integration | Component | TextInput', (hooks) => {
       id: string,
       args?: { count: number; maxCount: number },
     ) => `${id} ${args?.count}/${args?.maxCount}`;
+
     await render(
       <template>
         <TextInput

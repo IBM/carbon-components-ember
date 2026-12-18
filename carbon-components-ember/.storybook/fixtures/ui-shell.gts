@@ -6,8 +6,9 @@ import Button from '../../src/components/button.gts';
 import Modal from '../../src/components/modal.gts';
 import Content from '../../src/components/ui-shell/content.gts';
 
-import type { Decorator } from 'ember-storybook';
 import '#storybook/styles/fixtures/ui-shell.css';
+
+import type { Decorator } from 'ember-storybook';
 
 // The page and frame the UI Shell story pages share, and their args.
 

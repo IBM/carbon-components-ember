@@ -8,9 +8,9 @@ import FluidTextAreaSkeleton from './fluid-text-area-skeleton.gts';
 import Information from './icons/information.ts';
 import Toggletip from './toggletip.gts';
 
-import type { FluidTextAreaSignature } from './fluid-text-area.gts';
-
 import '#storybook/styles/fluid-text-area.css';
+
+import type { FluidTextAreaSignature } from './fluid-text-area.gts';
 
 type Args = FluidTextAreaSignature['Args'] & {
   /** Story-only: the `<textarea>`'s `placeholder` attribute. */
@@ -91,6 +91,7 @@ export const Default = meta.story();
 
 Default.test('reports typed text', async ({ canvas, userEvent, args }) => {
   const textarea = canvas.getByRole('textbox', { name: 'Text Area label' });
+
   await userEvent.type(textarea, 'Hello');
   await expect(textarea).toHaveValue('Hello');
   await expect(args.onInput).toHaveBeenCalledTimes(5);

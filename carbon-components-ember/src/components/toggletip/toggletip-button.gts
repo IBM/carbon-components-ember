@@ -1,5 +1,6 @@
 import Component from '@glimmer/component';
 import { textDefaults } from '../../utils/translator.ts';
+
 import type { PopoverSignature } from '../popover.gts';
 
 export interface ToggletipButtonSignature {

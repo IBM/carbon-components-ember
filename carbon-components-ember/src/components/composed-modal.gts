@@ -15,6 +15,7 @@ import ModalFooter from './composed-modal/modal-footer.gts';
 import ModalHeader from './composed-modal/modal-header.gts';
 import ModalDialog from './-private/modal-dialog.gts';
 import { afterRender } from '../utils/after-render.ts';
+
 import type { ModalDialogSignature } from './-private/modal-dialog.gts';
 import type { ModalSignature } from './modal.gts';
 import type { WithBoundArgs } from '@glint/template';
@@ -93,6 +94,7 @@ export default class ComposedModal extends Component<ComposedModalSignature> {
   // A modal with no footer is passive, as in Carbon React.
   get closesOnOutsideClick() {
     const { preventCloseOnClickOutside } = this.args;
+
     return this.footer
       ? preventCloseOnClickOutside === false
       : !preventCloseOnClickOutside;
@@ -107,7 +109,10 @@ export default class ComposedModal extends Component<ComposedModalSignature> {
   // Opening it again after it closed itself, as `@open` changes.
   watchOpen = modifier(
     (_dialog: HTMLDialogElement, [open]: [open: boolean | undefined]) => {
-      if (open === this.#lastOpen) return;
+      if (open === this.#lastOpen) {
+        return;
+      }
+
       this.#lastOpen = open;
       afterRender(this, () => {
         this.dismissed = false;
@@ -116,7 +121,9 @@ export default class ComposedModal extends Component<ComposedModalSignature> {
   );
 
   closeModal = (event: Event) => {
-    if (this.args.onClose?.(event) !== false) this.dismissed = true;
+    if (this.args.onClose?.(event) !== false) {
+      this.dismissed = true;
+    }
   };
 
   // As in Carbon React: the `@selectorPrimaryFocus` match, or a danger
@@ -127,6 +134,7 @@ export default class ComposedModal extends Component<ComposedModalSignature> {
     const selector = this.args.danger
       ? '.cds--btn--secondary'
       : (this.args.selectorPrimaryFocus ?? '[data-modal-primary-focus]');
+
     return (
       body?.querySelector<HTMLElement>(selector) ??
       this.footer?.primaryButton ??
@@ -135,13 +143,21 @@ export default class ComposedModal extends Component<ComposedModalSignature> {
   };
 
   register(part: ModalHeader | ModalFooter) {
-    if (part instanceof ModalHeader) this.header = part;
-    else this.footer = part;
+    if (part instanceof ModalHeader) {
+      this.header = part;
+    } else {
+      this.footer = part;
+    }
   }
 
   unregister(part: ModalHeader | ModalFooter) {
-    if (this.header === part) this.header = undefined;
-    if (this.footer === part) this.footer = undefined;
+    if (this.header === part) {
+      this.header = undefined;
+    }
+
+    if (this.footer === part) {
+      this.footer = undefined;
+    }
   }
 
   <template>

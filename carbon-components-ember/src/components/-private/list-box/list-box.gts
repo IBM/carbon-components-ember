@@ -56,7 +56,9 @@ export interface ListBoxSignature {
 // does Escape on a closed field). React's ListBox also stops clicks; that
 // would keep an open Popover elsewhere from closing on them, so it doesn't.
 const stopEscape = (event: KeyboardEvent) => {
-  if (event.key === 'Escape') event.stopPropagation();
+  if (event.key === 'Escape') {
+    event.stopPropagation();
+  }
 };
 
 const ListBox: TOC<ListBoxSignature> = <template>

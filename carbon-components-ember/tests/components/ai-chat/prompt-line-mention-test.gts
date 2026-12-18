@@ -2,7 +2,6 @@ import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
 import { render, triggerKeyEvent, settled } from '@ember/test-helpers';
 import PromptLine from '#src/components/ai-chat/prompt-line.gts';
-import type { PromptLineApi } from '#src/components/ai-chat/prompt-line.gts';
 import { resetRichRuntimeForTests } from '#src/components/ai-chat/-prompt-line/rich-loader.ts';
 import { buildCarbonExtensions } from '#src/components/ai-chat/-prompt-line/tiptap/build-extensions.ts';
 import {
@@ -11,11 +10,13 @@ import {
 } from '#src/components/ai-chat/-prompt-line/tiptap/carbon-mention.ts';
 import { carbonAutocomplete } from '#src/components/ai-chat/-prompt-line/tiptap/carbon-autocomplete.ts';
 import { carbonStarterTrigger } from '#src/components/ai-chat/-prompt-line/tiptap/carbon-starter-trigger.ts';
+import { waitForAnimationFrame } from '../../helpers';
+
+import type { PromptLineApi } from '#src/components/ai-chat/prompt-line.gts';
 import type {
   SuggestionItem,
   TriggerChangeEventDetail,
 } from '#src/components/ai-chat/-prompt-line/tiptap/types.ts';
-import { waitForAnimationFrame } from '../../helpers';
 
 module(
   'Integration | Component | ai-chat/PromptLine mention/autocomplete/starter extensions',
@@ -259,6 +260,7 @@ module(
       // exactly `Meta` on Mac and `Ctrl` elsewhere - an exact modifier-set match
       // is required, so the "other" modifier alone would never fire the binding.
       const isMac = /Mac|iP(hone|[oa]d)/.test(navigator.platform);
+
       await triggerKeyEvent(
         '.cds-aichat-prompt-line__pm-content',
         'keydown',
@@ -313,6 +315,7 @@ module(
 
       // A real user-edit deletion (a plain command chain, no host-origin tag).
       const editor = api.getEditor()!;
+
       editor.chain().focus().deleteRange({ from: 1, to: 2 }).run();
       await settled();
 

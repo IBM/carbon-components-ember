@@ -86,7 +86,10 @@ export default class ActionSet extends Component<ActionSetSignature> {
   }
 
   get stacking() {
-    if (this.args.disableStacking) return false;
+    if (this.args.disableStacking) {
+      return false;
+    }
+
     return (
       this.size === 'sm' || (this.size === 'md' && this.args.actions.length > 2)
     );
@@ -94,6 +97,7 @@ export default class ActionSet extends Component<ActionSetSignature> {
 
   get ordered() {
     const direction = this.stacking ? -1 : 1;
+
     return [...this.args.actions].sort(
       (a, b) => (order(a) - order(b)) * direction,
     );
@@ -105,6 +109,7 @@ export default class ActionSet extends Component<ActionSetSignature> {
       ? undefined
       : (['single', 'double', 'triple', 'quadruple'][Math.min(count, 4) - 1] ??
         undefined);
+
     return [
       'cds--btn-set',
       this.stacking && 'cds--btn-set--stacked',
@@ -121,6 +126,7 @@ export default class ActionSet extends Component<ActionSetSignature> {
     return this.ordered.map((action) => {
       const ghost = action.kind === 'ghost' || action.kind === 'danger--ghost';
       const expressive = action.isExpressive ?? true;
+
       return {
         action,
         size: this.args.buttonSize ?? action.size,

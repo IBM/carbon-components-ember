@@ -279,6 +279,7 @@ module('Integration | Component | TextArea', (hooks) => {
   test('attributes and {{on "click"}} go on the <textarea>, @className on the wrapper', async function (assert) {
     let clicks = 0;
     const onClick = () => clicks++;
+
     await render(
       <template>
         <TextArea
@@ -326,6 +327,7 @@ module('Integration | Component | TextArea', (hooks) => {
       </template>,
     );
     const error = find('.cds--form-requirement')!;
+
     assert.dom(error).hasAttribute('role', 'alert');
     assert
       .dom('textarea')
@@ -374,6 +376,7 @@ module('Integration | Component | TextArea', (hooks) => {
     assert.dom('#notes-counter-desc').hasText('Word limit 3');
     // Two seconds in word mode, as in Carbon React.
     const left = await waitForAnnouncement(alert);
+
     assert.strictEqual(left.text, '3 words left.');
     assert.true(left.elapsed > 1900, `announced after ${left.elapsed}ms`);
 
@@ -393,6 +396,7 @@ module('Integration | Component | TextArea', (hooks) => {
       id: string,
       args?: { count: number; maxCount: number },
     ) => `${id} ${args?.count}/${args?.maxCount}`;
+
     await render(
       <template>
         <TextArea

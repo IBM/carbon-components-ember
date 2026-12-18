@@ -106,10 +106,13 @@ export default class Dialog extends Component<DialogSignature> {
     const cancel = afterRender(this, () => {
       this[field] = id;
     });
+
     return () => {
       cancel();
       afterRender(this, () => {
-        if (this[field] === id) this[field] = undefined;
+        if (this[field] === id) {
+          this[field] = undefined;
+        }
       });
     };
   }
@@ -125,28 +128,42 @@ export default class Dialog extends Component<DialogSignature> {
         // Showing one that's already open throws, as it is once Escape closes
         // it and `@open` stays true.
         if (!dialog.open) {
-          if (modal) dialog.showModal();
-          else dialog.show();
+          if (modal) {
+            dialog.showModal();
+          } else {
+            dialog.show();
+          }
         }
       } else if (dialog.open) {
         const token = waiter.beginAsync();
+
         dialog.addEventListener('close', () => waiter.endAsync(token), {
           once: true,
         });
         dialog.close();
       }
-      if (!open || !dialog.matches(':modal')) return;
+
+      if (!open || !dialog.matches(':modal')) {
+        return;
+      }
+
       // Until it closes, by `@open` or by the browser.
       let removeLayer: (() => void) | undefined = this.layers.addModal(dialog);
+
       const release = () => {
         removeLayer?.();
         removeLayer = undefined;
       };
+
       // A close queued before it opened again comes late.
       const handleClose = () => {
-        if (!dialog.open) release();
+        if (!dialog.open) {
+          release();
+        }
       };
+
       dialog.addEventListener('close', handleClose);
+
       return () => {
         dialog.removeEventListener('close', handleClose);
         release();
@@ -158,9 +175,12 @@ export default class Dialog extends Component<DialogSignature> {
   returnFocus = modifier(
     (_dialog: HTMLDialogElement, [open]: [open: boolean | undefined]) => {
       const closed = this.#wasOpen && !open;
+
       this.#wasOpen = !!open;
-      if (closed)
+
+      if (closed) {
         afterRender(this, () => this.args.focusAfterCloseRef?.focus());
+      }
     },
   );
 
@@ -170,29 +190,42 @@ export default class Dialog extends Component<DialogSignature> {
   nameFromTitle = modifier(
     (dialog: HTMLDialogElement, [titleId]: [titleId: string | undefined]) => {
       let set: string | undefined;
+
       const sync = () => {
         const current = dialog.getAttribute('aria-labelledby');
         const own = set !== undefined && current === set;
         const named =
           !!dialog.getAttribute('aria-label') || (!!current && !own);
+
         if (titleId && !named) {
-          if (!own) dialog.setAttribute('aria-labelledby', titleId);
+          if (!own) {
+            dialog.setAttribute('aria-labelledby', titleId);
+          }
+
           set = titleId;
         } else if (own) {
           dialog.removeAttribute('aria-labelledby');
           set = undefined;
         }
       };
+
       sync();
       const observer = new MutationObserver(sync);
+
       observer.observe(dialog, {
         attributeFilter: ['aria-label', 'aria-labelledby'],
       });
+
       return () => {
         observer.disconnect();
+
         // Only its own: the caller may have named the dialog since.
-        if (set !== undefined && dialog.getAttribute('aria-labelledby') === set)
+        if (
+          set !== undefined &&
+          dialog.getAttribute('aria-labelledby') === set
+        ) {
           dialog.removeAttribute('aria-labelledby');
+        }
       };
     },
   );
@@ -221,7 +254,9 @@ export default class Dialog extends Component<DialogSignature> {
   // `onClick`.
   handleClick = (event: MouseEvent) => {
     const pressedInside = this.#pressedInside && event.detail > 0;
+
     this.#pressedInside = false;
+
     if (
       !pressedInside &&
       this.args.open &&

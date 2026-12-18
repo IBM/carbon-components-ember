@@ -94,7 +94,11 @@ export default class TabList extends Component<TabListSignature> {
     onNavigate: (element) => {
       const { tabs } = this.args;
       const index = tabs.tabs.findIndex((tab) => tab.element === element);
-      if (index < 0) return;
+
+      if (index < 0) {
+        return;
+      }
+
       if (this.args.activation === 'manual') {
         this.scrollTabIntoView(element);
       } else {
@@ -154,6 +158,7 @@ export default class TabList extends Component<TabListSignature> {
 
   registerContainer = modifier((element: HTMLElement) => {
     this.container = element;
+
     return observeResize(element, this.updateOverflow);
   });
 
@@ -166,10 +171,13 @@ export default class TabList extends Component<TabListSignature> {
       this.tablist = element;
       void count;
       void isScrollable;
+
       return afterRender(this, () => {
         this.updateOverflow();
         const selected = this.args.tabs.tabs[selectedIndex]?.element;
+
         this.scrollTabIntoView(selected);
+
         if (this.args.scrollIntoView && selected && !this.#didScrollIntoView) {
           this.#didScrollIntoView = true;
           selected.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -180,7 +188,11 @@ export default class TabList extends Component<TabListSignature> {
 
   updateOverflow = () => {
     const { container, tablist } = this;
-    if (!container || !tablist) return;
+
+    if (!container || !tablist) {
+      return;
+    }
+
     // 1px more for Firefox.
     const hasOverflow = tablist.scrollWidth > container.clientWidth + 1;
     // Scrolled content has a negative scrollLeft in right-to-left.
@@ -190,26 +202,42 @@ export default class TabList extends Component<TabListSignature> {
     const isPreviousVisible = hasOverflow && scrolled > 0;
     const isNextVisible =
       hasOverflow && scrolled + tablist.clientWidth + 1 < tablist.scrollWidth;
-    if (this.rtl !== rtl) this.rtl = rtl;
+
+    if (this.rtl !== rtl) {
+      this.rtl = rtl;
+    }
+
     if (this.isPreviousVisible !== isPreviousVisible) {
       this.isPreviousVisible = isPreviousVisible;
     }
+
     if (this.isNextVisible !== isNextVisible) {
       this.isNextVisible = isNextVisible;
     }
-    if (this.isScrollable !== hasOverflow) this.isScrollable = hasOverflow;
+
+    if (this.isScrollable !== hasOverflow) {
+      this.isScrollable = hasOverflow;
+    }
   };
 
   scrollTo = (left: number) => {
     this.scrollPosition = left;
-    if (this.tablist) this.tablist.scrollLeft = left;
+
+    if (this.tablist) {
+      this.tablist.scrollLeft = left;
+    }
   };
 
   scrollTabIntoView(tab: HTMLElement | undefined) {
     const { tablist } = this;
-    if (!this.isScrollable || !tablist || !tab) return;
+
+    if (!this.isScrollable || !tablist || !tab) {
+      return;
+    }
+
     // An IconTab's offset is from its tooltip's wrapper, so add theirs up.
     let start = 0;
+
     for (
       let element: Element | null = tab;
       element instanceof HTMLElement &&
@@ -219,10 +247,15 @@ export default class TabList extends Component<TabListSignature> {
     ) {
       start += element.offsetLeft;
     }
+
     const end = start + tab.getBoundingClientRect().width;
     const visibleStart = tablist.scrollLeft + BUTTON_WIDTH;
     const visibleEnd = tablist.scrollLeft + tablist.clientWidth - BUTTON_WIDTH;
-    if (start < visibleStart) this.scrollTo(start - BUTTON_WIDTH);
+
+    if (start < visibleStart) {
+      this.scrollTo(start - BUTTON_WIDTH);
+    }
+
     if (end > visibleEnd) {
       this.scrollTo(end + BUTTON_WIDTH - tablist.clientWidth);
     }
@@ -230,7 +263,11 @@ export default class TabList extends Component<TabListSignature> {
 
   syncScrollPosition = task({ restartable: true }, async () => {
     await timeout(this.args.scrollDebounceWait ?? 200);
-    if (this.tablist) this.scrollPosition = this.tablist.scrollLeft;
+
+    if (this.tablist) {
+      this.scrollPosition = this.tablist.scrollLeft;
+    }
+
     this.updateOverflow();
   });
 
@@ -241,10 +278,15 @@ export default class TabList extends Component<TabListSignature> {
 
   scrollByStep(direction: Direction) {
     const { tablist } = this;
-    if (!tablist) return;
+
+    if (!tablist) {
+      return;
+    }
+
     const step = (tablist.scrollWidth / this.args.tabs.tabs.length) * 1.5;
     const maxScroll = tablist.scrollWidth - tablist.clientWidth;
     const position = this.scrollPosition;
+
     if (direction === 'previous') {
       this.scrollTo(
         this.rtl ? Math.min(position + step, 0) : Math.max(position - step, 0),
@@ -262,12 +304,18 @@ export default class TabList extends Component<TabListSignature> {
   holdToScroll = task({ restartable: true }, async (direction: Direction) => {
     await timeout(LONG_PRESS_DELAY);
     const { tablist } = this;
-    if (!tablist) return;
+
+    if (!tablist) {
+      return;
+    }
+
     this.#longPressed = true;
     const delta = (direction === 'next') !== this.rtl ? 5 : -5;
     // Smooth scrolling would lag behind the steps.
     const behavior = tablist.style.scrollBehavior;
+
     tablist.style.scrollBehavior = 'auto';
+
     try {
       for (;;) {
         tablist.scrollLeft += delta;
@@ -284,24 +332,33 @@ export default class TabList extends Component<TabListSignature> {
       event.preventDefault();
       void this.holdToScroll.perform(direction);
     };
+
     const end = () => {
       void this.holdToScroll.cancelAll();
     };
+
     const cancel = () => {
       end();
       this.#longPressed = false;
     };
+
     const click = () => {
-      if (!this.#longPressed) this.scrollByStep(direction);
+      if (!this.#longPressed) {
+        this.scrollByStep(direction);
+      }
+
       this.#longPressed = false;
     };
+
     const contextMenu = (event: Event) => event.preventDefault();
+
     element.addEventListener('pointerdown', start);
     element.addEventListener('pointerup', end);
     element.addEventListener('pointercancel', cancel);
     element.addEventListener('pointerleave', cancel);
     element.addEventListener('click', click);
     element.addEventListener('contextmenu', contextMenu);
+
     return () => {
       element.removeEventListener('pointerdown', start);
       element.removeEventListener('pointerup', end);

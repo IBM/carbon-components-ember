@@ -35,6 +35,7 @@ module('Unit | Utility | roving-focus', function () {
 
   test('horizontal uses ArrowLeft and ArrowRight, swapped in right-to-left', function (assert) {
     const horizontal = { orientation: 'horizontal' } as const;
+
     assert.strictEqual(nextIndex('ArrowRight', 0, 3, horizontal), 1);
     assert.strictEqual(nextIndex('ArrowLeft', 1, 3, horizontal), 0);
     assert.strictEqual(nextIndex('ArrowDown', 0, 3, horizontal), undefined);
@@ -173,11 +174,14 @@ module('Integration | Utility | RovingFocus', function (hooks) {
       </template>,
     );
     const list = find('ul')!;
+
     list.style.overflow = 'auto';
     list.style.height = '40px';
+
     for (const item of list.querySelectorAll('li')) {
       item.style.height = '20px';
     }
+
     const press = (key: string) =>
       triggerKeyEvent(document.activeElement!, 'keydown', key);
 

@@ -68,6 +68,7 @@ export default class ModalDialog extends Component<ModalDialogSignature> {
   syncOpen = modifier(
     (dialog: HTMLDialogElement, [open]: [open: boolean | undefined]) => {
       this.dialog = dialog;
+
       if (open && !dialog.open) {
         this.opener =
           document.activeElement instanceof HTMLElement
@@ -78,21 +79,28 @@ export default class ModalDialog extends Component<ModalDialogSignature> {
       } else if (!open && dialog.open) {
         this.close(dialog);
       }
+
       const removeLayer = open ? this.layers.addModal(dialog) : undefined;
+
       return () => {
         removeLayer?.();
-        if (dialog.open) this.close(dialog);
+
+        if (dialog.open) {
+          this.close(dialog);
+        }
       };
     },
   );
 
   close(dialog: HTMLDialogElement) {
     const token = waiter.beginAsync();
+
     dialog.addEventListener('close', () => waiter.endAsync(token), {
       once: true,
     });
     this.closing += 1;
     dialog.close();
+
     // A dialog removed while open doesn't return focus by itself.
     if (document.activeElement === document.body && this.opener?.isConnected) {
       this.opener.focus();
@@ -101,13 +109,17 @@ export default class ModalDialog extends Component<ModalDialogSignature> {
 
   focusInitial = () => {
     const dialog = this.dialog;
-    if (dialog?.open) this.args.focusTarget(dialog)?.focus();
+
+    if (dialog?.open) {
+      this.args.focusTarget(dialog)?.focus();
+    }
   };
 
   // Escape asks to close; `@open` decides.
   handleCancel = (event: Event) => {
     event.preventDefault();
     const used = this.escapes.used();
+
     // One the browser won't let us prevent is followed by `close`.
     if (!event.cancelable) {
       this.keepOpen = used;
@@ -126,17 +138,29 @@ export default class ModalDialog extends Component<ModalDialogSignature> {
   handleClose = (event: Event) => {
     if (this.closing > 0) {
       this.closing -= 1;
+
       return;
     }
-    if (this.keepOpen) this.keepOpen = false;
-    else this.args.onRequestClose?.(event);
+
+    if (this.keepOpen) {
+      this.keepOpen = false;
+    } else {
+      this.args.onRequestClose?.(event);
+    }
+
     const dialog = event.currentTarget as HTMLDialogElement;
     const refocus = this.refocus;
+
     this.refocus = undefined;
+
     if (this.args.open && dialog.isConnected && !dialog.open) {
       dialog.showModal();
-      if (refocus && dialog.contains(refocus)) refocus.focus();
-      else this.focusInitial();
+
+      if (refocus && dialog.contains(refocus)) {
+        refocus.focus();
+      } else {
+        this.focusInitial();
+      }
     }
   };
 
@@ -148,7 +172,9 @@ export default class ModalDialog extends Component<ModalDialogSignature> {
 
   handleClick = (event: MouseEvent) => {
     const pressedInside = this.pressedInside && event.detail > 0;
+
     this.pressedInside = false;
+
     if (
       this.args.closesOnOutsideClick &&
       !pressedInside &&
@@ -162,6 +188,7 @@ export default class ModalDialog extends Component<ModalDialogSignature> {
   // the content's fade, as in Carbon React.
   handleFocusOut = (event: FocusEvent) => {
     const next = event.relatedTarget;
+
     if (
       next instanceof HTMLElement &&
       this.isInside(next) &&
@@ -175,6 +202,7 @@ export default class ModalDialog extends Component<ModalDialogSignature> {
   // into it is inside.
   isInside(target: EventTarget | null) {
     const dialog = this.dialog;
+
     return (
       target instanceof Node && target !== dialog && !!dialog?.contains(target)
     );

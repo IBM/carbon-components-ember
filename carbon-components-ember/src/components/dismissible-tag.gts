@@ -109,14 +109,19 @@ export default class DismissibleTag extends Component<DismissibleTagSignature> {
   }
 
   close = (event: MouseEvent) => {
-    if (!this.args.onClose) return;
+    if (!this.args.onClose) {
+      return;
+    }
+
     event.stopPropagation();
     this.args.onClose(event);
   };
 
   watchTruncation = modifier((label: HTMLElement) =>
     observeTruncation(label, (truncated) => {
-      if (this.truncated !== truncated) this.truncated = truncated;
+      if (this.truncated !== truncated) {
+        this.truncated = truncated;
+      }
     }),
   );
 

@@ -16,6 +16,7 @@ import type { FileUploaderSignature } from '#src/components/file-uploader.gts';
 
 async function selectFiles(files: File[]) {
   const input = find('input[type="file"]') as HTMLInputElement;
+
   setInputFiles(input, files);
   await triggerEvent(input, 'change');
 }
@@ -56,6 +57,7 @@ module('Integration | Component | FileUploader', (hooks) => {
 
   test('@size sizes the selected files, which have no size by default', async function (assert) {
     const size = tracked<FileUploaderSignature['Args']['size']>(undefined);
+
     await render(
       <template>
         <FileUploader @filenameStatus="complete" @size={{size.value}} />
@@ -117,6 +119,7 @@ module('Integration | Component | FileUploader', (hooks) => {
     let addFilesCount = 0;
     let changeAction: string | undefined;
     const onAddFiles = () => addFilesCount++;
+
     const onChange = (_event: Event, data: { action: string }) => {
       changeAction = data.action;
     };
@@ -139,6 +142,7 @@ module('Integration | Component | FileUploader', (hooks) => {
 
   test('with @filenameStatus="edit", activating a file removes it and calls @onDelete', async function (assert) {
     let deletedName: string | undefined;
+
     const onDelete = (
       _event: Event,
       data: { deletedFile: { name: string } },
@@ -172,6 +176,7 @@ module('Integration | Component | FileUploader', (hooks) => {
 
   test('the yielded clearFiles action resets the selected-file list and fires @onChange with a "clear" action', async function (assert) {
     let changeAction: string | undefined;
+
     const onChange = (_event: Event, data: { action: string }) => {
       changeAction = data.action;
     };

@@ -51,6 +51,7 @@ module('Integration | Component | InlineLoading', (hooks) => {
 
   test('finished and error show icons labelled with the status', async function (assert) {
     const state = trackedObject({ status: 'finished' as 'finished' | 'error' });
+
     await render(
       <template>
         <InlineLoading @status={{state.status}} @successDelay={{0}} />
@@ -86,6 +87,7 @@ module('Integration | Component | InlineLoading', (hooks) => {
       calls: 0,
     });
     const onSuccess = () => state.calls++;
+
     await render(
       <template>
         <InlineLoading
@@ -105,6 +107,7 @@ module('Integration | Component | InlineLoading', (hooks) => {
   test('a @successDelay of 0 calls @onSuccess right away', async function (assert) {
     const state = trackedObject({ calls: 0 });
     const onSuccess = () => state.calls++;
+
     await render(
       <template>
         <InlineLoading
@@ -124,6 +127,7 @@ module('Integration | Component | InlineLoading', (hooks) => {
       calls: 0,
     });
     const onSuccess = () => state.calls++;
+
     await render(
       <template>
         <InlineLoading

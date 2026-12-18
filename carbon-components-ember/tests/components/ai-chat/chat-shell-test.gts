@@ -215,6 +215,7 @@ module('Integration | Component | ai-chat/ChatShell', (hooks) => {
 
     // Its CSS hides it while it's :empty.
     const element = find('[data-panel-slot="panels"]')!;
+
     assert.true(element.matches(':empty'));
     assert.strictEqual(getComputedStyle(element).display, 'none');
   });

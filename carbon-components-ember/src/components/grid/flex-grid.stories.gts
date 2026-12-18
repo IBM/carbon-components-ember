@@ -5,8 +5,9 @@ import Column from './column.gts';
 import FlexGrid from './flex-grid.gts';
 import Row from './row.gts';
 
-import type { TOC } from '@ember/component/template-only';
 import '#storybook/styles/grid/flex-grid.css';
+
+import type { TOC } from '@ember/component/template-only';
 
 // Mirrors Carbon React's `Elements/FlexGrid` stories; `grid.stories.gts`
 // covers the CSS Grid (`Elements/Grid`).
@@ -81,6 +82,7 @@ AutoColumns.test(
   'renders flexbox rows and auto columns',
   async ({ canvasElement }) => {
     const row = canvasElement.querySelector('.cds--grid > .cds--row');
+
     await expect(row).not.toBeNull();
     await expect(row!.querySelectorAll(':scope > .cds--col')).toHaveLength(4);
   },

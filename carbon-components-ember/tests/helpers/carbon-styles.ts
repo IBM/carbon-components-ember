@@ -5,11 +5,13 @@ const ID = 'carbon-styles';
 
 function carbonStyleElement() {
   const element = document.getElementById(ID);
+
   if (!(element instanceof HTMLStyleElement)) {
     throw new Error(
       'Carbon styles are not installed; see tests/test-helper.ts',
     );
   }
+
   return element;
 }
 
@@ -19,6 +21,7 @@ function carbonStyleElement() {
  */
 export function installCarbonStyles() {
   const style = document.createElement('style');
+
   style.id = ID;
   style.nonce = nonce ?? '';
   style.textContent = carbonStyles.default;

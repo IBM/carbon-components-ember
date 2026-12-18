@@ -5,10 +5,11 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import type { TOC } from '@ember/component/template-only';
-import type { WithBoundArgs } from '@glint/template';
 import TableToolbarMenu from './table-toolbar-menu.gts';
 import TableToolbarSearch from './table-toolbar-search.gts';
+
+import type { TOC } from '@ember/component/template-only';
+import type { WithBoundArgs } from '@glint/template';
 import type { TableToolbarSignature } from './table-toolbar.gts';
 
 export interface TableToolbarContentSignature {

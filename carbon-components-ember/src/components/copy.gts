@@ -3,6 +3,7 @@ import { tracked } from '@glimmer/tracking';
 import { task, timeout } from 'ember-concurrency';
 import CopyTrigger from './-private/copy-trigger.gts';
 import { textDefaults } from '../utils/translator.ts';
+
 import type { ButtonSignature } from './button.gts';
 import type { PopoverAlignment } from './popover.gts';
 
@@ -61,7 +62,10 @@ export default class Copy extends Component<CopySignature> {
 
   // As Carbon React: a click handler that prevents the default skips it.
   showFeedback = (event: MouseEvent) => {
-    if (event.defaultPrevented) return;
+    if (event.defaultPrevented) {
+      return;
+    }
+
     this.showingFeedback = true;
     void this.hideFeedback.perform();
   };

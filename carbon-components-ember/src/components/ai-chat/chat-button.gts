@@ -8,9 +8,10 @@
 import Component from '@glimmer/component';
 import { modifier } from 'ember-modifier';
 import Button from '../button.gts';
-import type { ButtonSignature } from '../button.gts';
 import './chat-button.scss';
 import './chat-history.scss';
+
+import type { ButtonSignature } from '../button.gts';
 
 export type ChatButtonKind = NonNullable<ButtonSignature['Args']['kind']>;
 export type ChatButtonSize = 'sm' | 'md' | 'lg';
@@ -47,7 +48,9 @@ const blockProgrammaticClickWhenSelected = modifier(
         event.stopImmediatePropagation();
       }
     };
+
     element.addEventListener('click', handler, { capture: true });
+
     return () =>
       element.removeEventListener('click', handler, { capture: true });
   },
@@ -76,12 +79,18 @@ export default class ChatButton extends Component<ChatButtonSignature> {
   }
 
   get effectiveSize(): ChatButtonSize {
-    if (this.args.isQuickAction) return 'sm';
+    if (this.args.isQuickAction) {
+      return 'sm';
+    }
+
     return this.args.size ?? 'lg';
   }
 
   get effectiveKind(): ChatButtonKind {
-    if (this.args.kind) return this.args.kind;
+    if (this.args.kind) {
+      return this.args.kind;
+    }
+
     return this.args.isQuickAction ? 'ghost' : 'primary';
   }
 

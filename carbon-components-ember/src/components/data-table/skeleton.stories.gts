@@ -2,8 +2,9 @@ import { HEADERS } from '#storybook/fixtures/data-table.gts';
 import preview from '#storybook/preview.ts';
 import DataTableSkeleton from '../data-table-skeleton.gts';
 
-import type { DataTableSkeletonSignature } from '../data-table-skeleton.gts';
 import '#storybook/styles/data-table/skeleton.css';
+
+import type { DataTableSkeletonSignature } from '../data-table-skeleton.gts';
 
 // Carbon React's `DataTable/Skeleton` page: `Skeleton`.
 //

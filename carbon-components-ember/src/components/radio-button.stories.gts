@@ -7,9 +7,10 @@ import RadioButton from './radio-button.gts';
 import RadioButtonSkeleton from './radio-button-skeleton.gts';
 import RadioButtonGroup from './radio-button/radio-button-group.gts';
 
+import '#storybook/styles/radio-button.css';
+
 import type { RadioButtonGroupSignature as GroupSignature } from './radio-button/radio-button-group.gts';
 import type { Value } from './radio-button.gts';
-import '#storybook/styles/radio-button.css';
 
 // Carbon React parity gaps (Components/RadioButton):
 // - RadioButtonGroup has no `helperText`, `invalid`/`invalidText` or
@@ -84,6 +85,7 @@ Default.test(
   'selects one option at a time',
   async ({ canvas, userEvent, args }) => {
     const [first, second, third] = canvas.getAllByRole('radio');
+
     await expect(second).toBeChecked();
 
     await userEvent.click(third!);
@@ -179,6 +181,7 @@ export const CustomHeading = meta.story({
   },
   render: (args: StoryArgs) => {
     const state = trackedObject<{ selected?: Value }>({});
+
     const onChange = (
       value: Value | undefined,
       name: string | undefined,
@@ -217,6 +220,7 @@ export const Standalone = meta.story({
   },
   render: () => {
     const state = trackedObject({ checked: false });
+
     const onChange = () => {
       state.checked = true;
     };
@@ -244,6 +248,7 @@ Standalone.test(
   'checks the controlled radio',
   async ({ canvas, userEvent }) => {
     const radio = canvas.getByRole('radio', { name: 'click me' });
+
     await userEvent.click(radio);
     await expect(radio).toBeChecked();
     await expect(canvas.getByText('is checked: true')).toBeInTheDocument();

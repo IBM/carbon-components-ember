@@ -18,6 +18,7 @@ module('Unit | Utility | media-query', function (hooks) {
     const lg = mediaQuery(owner, minWidth('lg'), {
       onChange: (matches) => changes.push(matches),
     });
+
     assert.strictEqual(media().media, '(min-width: 66rem)');
     assert.false(lg.matches);
 

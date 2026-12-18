@@ -90,6 +90,7 @@ module('Integration | Component | FluidSelect', (hooks) => {
     const values: string[] = [];
     const onChange = (event: Event) =>
       void values.push((event.target as HTMLSelectElement).value);
+
     await render(
       <template>
         <FluidSelect

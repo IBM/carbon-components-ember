@@ -83,6 +83,7 @@ WithUnreadCount.test(
     const button = canvas.getByRole('button', {
       name: 'Open chat. 3 unread messages',
     });
+
     await expect(
       button.querySelector('.cds-aichat-launcher__count-indicator'),
     ).toHaveTextContent('3');
@@ -110,6 +111,7 @@ WithUnreadIndicator.test('shows an empty indicator dot', async ({ canvas }) => {
   const indicator = button.querySelector(
     '.cds-aichat-launcher__count-indicator',
   );
+
   await expect(indicator).not.toBeNull();
   await expect(indicator).toHaveTextContent('');
 });

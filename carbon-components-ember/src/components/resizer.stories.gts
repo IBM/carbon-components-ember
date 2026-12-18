@@ -6,9 +6,10 @@ import preview from '#storybook/preview.ts';
 import Resizer from './resizer.gts';
 import DragVertical from './icons/drag-vertical.ts';
 
-import type { ResizerSignature } from './resizer.gts';
 import style from 'ember-style-modifier';
 import '#storybook/styles/resizer.css';
+
+import type { ResizerSignature } from './resizer.gts';
 
 // Mirrors Carbon React's Resizer stories (`Utilities/Resizer`). The only
 // gap: `With custom handles` ports two of React's seven handle styles (the
@@ -64,6 +65,7 @@ SinglePanelNoBoundaries.test(
     const panel =
       canvasElement.querySelector<HTMLElement>('[data-test-panel]')!;
     const before = panel.getBoundingClientRect().height;
+
     canvas.getByRole('separator').focus();
     await userEvent.keyboard('{ArrowDown}');
     await expect(panel.getBoundingClientRect().height).toBeCloseTo(
@@ -89,11 +91,13 @@ export const SinglePanelBounded = meta.story({
   },
   render: (args: StoryArgs) => {
     const state = trackedObject({ lastHeight: 'initial' });
+
     const announce = (
       event: MouseEvent | KeyboardEvent,
       element: HTMLDivElement,
     ) => {
       const panel = element.previousElementSibling as HTMLElement | null;
+
       state.lastHeight = panel?.style.height || 'initial';
       args.onResizeEnd?.(event, element);
     };
@@ -185,6 +189,7 @@ TwoPanelsVertical.test(
   async ({ canvas, canvasElement, userEvent }) => {
     const left = canvasElement.querySelector<HTMLElement>('[data-test-left]')!;
     const before = left.getBoundingClientRect().width;
+
     canvas.getByRole('separator').focus();
     await userEvent.keyboard('{ArrowRight}');
     await expect(left.getBoundingClientRect().width).toBeCloseTo(before + 5, 0);
@@ -227,6 +232,7 @@ export const TwoPanelsVerticalGrid = meta.story({
   },
   render: (args: StoryArgs) => {
     const state = trackedObject({ fraction: 0.5 });
+
     const onResize = (event: MouseEvent | KeyboardEvent, delta: number) => {
       state.fraction = Math.max(
         0.1,
@@ -234,10 +240,12 @@ export const TwoPanelsVerticalGrid = meta.story({
       );
       args.onResize?.(event, delta);
     };
+
     const reset = (event: MouseEvent) => {
       state.fraction = 0.5;
       args.onDoubleClick?.(event);
     };
+
     const gridStyle = (fraction: number) => ({
       display: 'grid',
       gridTemplateColumns: `${fraction}fr auto ${1 - fraction}fr`,
@@ -269,6 +277,7 @@ TwoPanelsVerticalGrid.test(
   async ({ canvas, canvasElement, userEvent, args }) => {
     const grid = canvasElement.querySelector<HTMLElement>('[data-test-grid]')!;
     const separator = canvas.getByRole('separator');
+
     separator.focus();
     await userEvent.keyboard('{ArrowRight}');
     await expect(args.onResize).toHaveBeenCalledWith(expect.anything(), 5);

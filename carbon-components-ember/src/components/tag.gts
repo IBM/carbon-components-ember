@@ -2,14 +2,15 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
 import { modifier } from 'ember-modifier';
-import type { IconComponent } from './icon.gts';
 import AILabel from './ai-label.gts';
 import DefinitionTooltip from './definition-tooltip.gts';
 import RouterLink from './-private/router-link.gts';
-import type { RouteArgs } from './-private/router-link.gts';
 import { observeTruncation } from '../utils/truncation.ts';
 import { tagClasses } from './-private/tag-classes.ts';
 import './tag.scss';
+
+import type { IconComponent } from './icon.gts';
+import type { RouteArgs } from './-private/router-link.gts';
 import type { WithBoundArgs } from '@glint/template';
 
 export interface TagSignature {
@@ -90,6 +91,7 @@ export default class Tag extends Component<TagSignature> {
       'red magenta purple blue cyan teal green gray cool-gray warm-gray high-contrast outline'.split(
         ' ',
       );
+
     if (!types.includes(this.args.type)) {
       console.error(
         `${
@@ -97,6 +99,7 @@ export default class Tag extends Component<TagSignature> {
         } not supported type for Tag, supported are:${types.join(',')}`,
       );
     }
+
     return this.args.type;
   }
 
@@ -130,6 +133,7 @@ export default class Tag extends Component<TagSignature> {
         element.title = title;
       } else {
         const text = textOf(element);
+
         if (text) {
           element.title = text;
         }
@@ -143,7 +147,9 @@ export default class Tag extends Component<TagSignature> {
 
   watchTruncation = modifier((label: HTMLElement) =>
     observeTruncation(label, (truncated) => {
-      if (this.truncated !== truncated) this.truncated = truncated;
+      if (this.truncated !== truncated) {
+        this.truncated = truncated;
+      }
     }),
   );
 

@@ -9,6 +9,7 @@ import Component from '@glimmer/component';
 import { registerDestructor } from '@ember/destroyable';
 import FluidSelect from './fluid-select.gts';
 import { afterRender } from '../utils/after-render.ts';
+
 import type Owner from '@ember/owner';
 import type FluidTimePicker from './fluid-time-picker.gts';
 import type { FluidSelectSignature } from './fluid-select.gts';
@@ -33,7 +34,11 @@ export default class FluidTimePickerSelect extends Component<FluidTimePickerSele
   constructor(owner: Owner, args: FluidTimePickerSelectSignature['Args']) {
     super(owner, args);
     const { picker } = args;
-    if (!picker) return;
+
+    if (!picker) {
+      return;
+    }
+
     // The picker sizes its selects by how many there are.
     afterRender(this, () => {
       picker.registerSelect();
@@ -49,6 +54,7 @@ export default class FluidTimePickerSelect extends Component<FluidTimePickerSele
 
   get readOnly() {
     const picker = this.args.picker?.args;
+
     return picker && !picker.disabled && picker.readOnly
       ? true
       : this.args.readOnly;

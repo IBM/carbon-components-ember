@@ -9,16 +9,17 @@ import {
   findAll,
 } from '@ember/test-helpers';
 import PromptLine from '#src/components/ai-chat/prompt-line.gts';
-import type { PromptLineApi } from '#src/components/ai-chat/prompt-line.gts';
 import PromptLineAutocomplete from '#src/components/ai-chat/prompt-line-autocomplete.gts';
 import { resetRichRuntimeForTests } from '#src/components/ai-chat/-prompt-line/rich-loader.ts';
 import { buildCarbonExtensions } from '#src/components/ai-chat/-prompt-line/tiptap/build-extensions.ts';
+import { waitForAnimationFrame } from '../../helpers';
+import { tracked } from '@glimmer/tracking';
+
+import type { PromptLineApi } from '#src/components/ai-chat/prompt-line.gts';
 import type {
   SuggestionItem,
   TriggerChangeEventDetail,
 } from '#src/components/ai-chat/-prompt-line/tiptap/types.ts';
-import { waitForAnimationFrame } from '../../helpers';
-import { tracked } from '@glimmer/tracking';
 
 module('Integration | Component | ai-chat/PromptLineAutocomplete', (hooks) => {
   setupRenderingTest(hooks);
@@ -65,6 +66,7 @@ module('Integration | Component | ai-chat/PromptLineAutocomplete', (hooks) => {
   function apiHandle() {
     const handle = tracked<PromptLineApi | undefined>(undefined);
     const onReady = (fn: PromptLineApi) => (handle.value = fn);
+
     return { handle, onReady };
   }
 
@@ -76,6 +78,7 @@ module('Integration | Component | ai-chat/PromptLineAutocomplete', (hooks) => {
   // independent of real Tiptap extension timing.
   function dispatch(detail: TriggerChangeEventDetail | null) {
     const container = find('[data-test-container]')!;
+
     container.dispatchEvent(
       new CustomEvent<TriggerChangeEventDetail | null>(
         'cds-aichat-trigger-change',
@@ -188,6 +191,7 @@ module('Integration | Component | ai-chat/PromptLineAutocomplete', (hooks) => {
       dispatch({ type: 'mention', query: '', triggerOffset: 0 });
       await settled();
       const [alice, bob] = findAll('.cds-aichat-autocomplete-item');
+
       assert
         .dom(alice)
         .hasAttribute(
@@ -200,6 +204,7 @@ module('Integration | Component | ai-chat/PromptLineAutocomplete', (hooks) => {
       await settled();
 
       const [aliceAfter, bobAfter] = findAll('.cds-aichat-autocomplete-item');
+
       assert.strictEqual(aliceAfter, alice, 'keeps the first option node');
       assert.strictEqual(bobAfter, bob, 'keeps the second option node');
       assert.dom(alice).hasAttribute('aria-selected', 'false');
@@ -218,6 +223,7 @@ module('Integration | Component | ai-chat/PromptLineAutocomplete', (hooks) => {
         trigger: '@',
         items: (query: string) => {
           queries.push(query);
+
           return PEOPLE;
         },
       };
@@ -357,6 +363,7 @@ module('Integration | Component | ai-chat/PromptLineAutocomplete', (hooks) => {
     const autocompleteConfig = {
       items: (query: string) => {
         queries.push(query);
+
         return [];
       },
     };
@@ -466,26 +473,40 @@ module('Integration | Component | ai-chat/PromptLineAutocomplete', (hooks) => {
       );
       await api.value!.ensureEditor();
       const editor = api.value!.getEditor()!;
+
       for (const text of typed) {
-        if (text === '\n') editor.commands.setHardBreak();
-        else editor.commands.insertContent(text);
+        if (text === '\n') {
+          editor.commands.setHardBreak();
+        } else {
+          editor.commands.insertContent(text);
+        }
+
         await settled();
-        if (text === '@') await click('.cds-aichat-autocomplete-item');
+
+        if (text === '@') {
+          await click('.cds-aichat-autocomplete-item');
+        }
       }
+
       // Tiptap warns, and falls back, on content ProseMirror rejects.
       const warnings: unknown[] = [];
       const { warn } = console;
+
       console.warn = (...args: unknown[]) => warnings.push(args);
+
       try {
         await click('.cds-aichat-autocomplete-item');
       } finally {
         console.warn = warn;
       }
+
       assert.deepEqual(warnings, [], 'no warnings');
 
       const parts: string[] = [];
+
       editor.state.doc.firstChild?.forEach((node) => {
         const { value = '' } = node.attrs as { value?: string };
+
         parts.push(node.isText ? (node.text ?? '') : `<${value}>`);
       });
       assert.deepEqual(parts, expected);
@@ -710,6 +731,7 @@ module('Integration | Component | ai-chat/PromptLineAutocomplete', (hooks) => {
     await settled();
 
     const pmContent = '.cds-aichat-prompt-line__pm-content';
+
     assert
       .dom('.cds-aichat-autocomplete-item--active')
       .doesNotExist('nothing is active until the user navigates');
@@ -854,10 +876,12 @@ module('Integration | Component | ai-chat/PromptLineAutocomplete', (hooks) => {
     const groupTitles = findAll(
       '.cds-aichat-autocomplete-item-group__title',
     ).map((el) => el.textContent?.trim());
+
     assert.deepEqual(groupTitles, ['People', 'Items']);
     const itemLabels = findAll('.cds-aichat-autocomplete-item').map((el) =>
       el.textContent?.trim(),
     );
+
     assert.deepEqual(
       itemLabels,
       ['Bare', 'Alice', 'widget'],
@@ -881,6 +905,7 @@ module('Integration | Component | ai-chat/PromptLineAutocomplete', (hooks) => {
       const { handle: api, onReady } = apiHandle();
       const mentionConfig = { trigger: '@', items };
       const extensions = buildCarbonExtensions({ mention: mentionConfig });
+
       await render(
         <template>
           <div class="cds-aichat-prompt-line-shell" data-test-shell>
@@ -900,6 +925,7 @@ module('Integration | Component | ai-chat/PromptLineAutocomplete', (hooks) => {
       await api.value!.ensureEditor();
       api.value!.getEditor()!.commands.insertContent(query);
       await settled();
+
       return api;
     }
 
@@ -924,6 +950,7 @@ module('Integration | Component | ai-chat/PromptLineAutocomplete', (hooks) => {
 
     test('Enter before navigating picks nothing and closes the list', async function (assert) {
       const api = await openList();
+
       assert.dom('.cds-aichat-autocomplete-item--active').doesNotExist();
 
       await triggerKeyEvent(pmContent, 'keydown', 'Enter');
@@ -939,6 +966,7 @@ module('Integration | Component | ai-chat/PromptLineAutocomplete', (hooks) => {
     test('navigating fires cds-aichat-autocomplete-navigated', async function (assert) {
       await openList();
       const seen: boolean[] = [];
+
       find('[data-test-shell]')!.addEventListener(
         'cds-aichat-autocomplete-navigated',
         (event) =>
@@ -959,6 +987,7 @@ module('Integration | Component | ai-chat/PromptLineAutocomplete', (hooks) => {
         findAll('.cds-aichat-autocomplete__live-region')
           .map((region) => region.textContent?.trim())
           .join(' ');
+
       assert.true(announced().includes('3 suggestions'), 'the opening count');
 
       api.value!.getEditor()!.commands.insertContent('Al');

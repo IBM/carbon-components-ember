@@ -6,9 +6,10 @@
  */
 
 import Component from '@glimmer/component';
-import type Owner from '@ember/owner';
 import { tracked } from '@glimmer/tracking';
 import MenuItem from './menu-item.gts';
+
+import type Owner from '@ember/owner';
 import type Menu from '../menu.gts';
 
 export interface MenuItemRadioGroupSignature<Item = string> {
@@ -69,6 +70,7 @@ export default class MenuItemRadioGroup<Item = string> extends Component<
 
   get entries() {
     const toString = this.args.itemToString ?? ((item: Item) => String(item));
+
     return (this.args.items ?? []).map((item) => ({
       item,
       label: toString(item),

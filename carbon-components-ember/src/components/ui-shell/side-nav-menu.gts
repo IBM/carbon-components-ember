@@ -7,10 +7,11 @@
 
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import type { WithBoundArgs } from '@glint/template';
 import ChevronDown from '../icons/chevron-down.ts';
 import SideNavIcon from './side-nav-icon.gts';
 import SideNavMenuItem from './side-nav-menu-item.gts';
+
+import type { WithBoundArgs } from '@glint/template';
 import type { IconComponent } from '../icon.gts';
 import type { SideNavState } from './side-nav-items.gts';
 
@@ -56,7 +57,10 @@ export default class SideNavMenu extends Component<SideNavMenuSignature> {
   // As in Carbon React, a rail's menus close while it's collapsed, and those
   // that were open open again when it expands.
   get isExpanded() {
-    if (this.args.sideNav?.isRail && !this.isSideNavExpanded) return false;
+    if (this.args.sideNav?.isRail && !this.isSideNavExpanded) {
+      return false;
+    }
+
     return this.expandedState;
   }
 
@@ -69,7 +73,11 @@ export default class SideNavMenu extends Component<SideNavMenuSignature> {
 
   get tabindex() {
     const { tabIndex, sideNav } = this.args;
-    if (tabIndex !== undefined) return String(tabIndex);
+
+    if (tabIndex !== undefined) {
+      return String(tabIndex);
+    }
+
     return !this.isSideNavExpanded && !sideNav?.isRail ? '-1' : '0';
   }
 
@@ -86,7 +94,9 @@ export default class SideNavMenu extends Component<SideNavMenuSignature> {
   };
 
   closeOnEscape = (event: KeyboardEvent) => {
-    if (event.key === 'Escape') this.expandedState = false;
+    if (event.key === 'Escape') {
+      this.expandedState = false;
+    }
   };
 
   <template>

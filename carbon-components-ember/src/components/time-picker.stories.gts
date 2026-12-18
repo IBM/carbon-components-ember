@@ -74,6 +74,7 @@ Default.test(
   'accepts a typed time and a period',
   async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole('textbox', { name: 'Select a time' });
+
     await userEvent.type(input, '11:30');
     await expect(input).toHaveValue('11:30');
     await expect(args.onInput).toHaveBeenLastCalledWith(
@@ -81,6 +82,7 @@ Default.test(
     );
 
     const [period] = canvas.getAllByRole('combobox');
+
     await userEvent.selectOptions(period!, 'PM');
     await expect(period).toHaveValue('PM');
   },
@@ -100,6 +102,7 @@ export const Controlled = meta.story({
   },
   render: (args: Args) => {
     const state = trackedObject({ value: args.value });
+
     const onInput = (event: Event) => {
       state.value = (event.target as HTMLInputElement).value;
       args.onInput(event);
@@ -118,6 +121,7 @@ export const Controlled = meta.story({
 
 Controlled.test('reflects the typed value', async ({ canvas, userEvent }) => {
   const input = canvas.getByRole('textbox', { name: 'Select a time' });
+
   await userEvent.clear(input);
   await userEvent.type(input, '09:15');
   await expect(canvas.getByText('value: 09:15')).toBeInTheDocument();
@@ -194,10 +198,12 @@ ReadOnly.test(
   'cannot be typed into or changed',
   async ({ canvas, userEvent }) => {
     const input = canvas.getByRole('textbox', { name: 'Select a time' });
+
     await userEvent.type(input, '2');
     await expect(input).toHaveValue('11:00');
 
     const select = canvas.getByRole('combobox', { name: 'Period' });
+
     select.focus();
     await userEvent.keyboard('{ArrowDown}');
     await expect(select).toHaveValue('AM');

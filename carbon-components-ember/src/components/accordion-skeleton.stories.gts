@@ -1,8 +1,9 @@
 import preview from '#storybook/preview.ts';
 import AccordionSkeleton from './accordion-skeleton.gts';
 
-import type { AccordionSkeletonSignature } from './accordion-skeleton.gts';
 import '#storybook/styles/accordion-skeleton.css';
+
+import type { AccordionSkeletonSignature } from './accordion-skeleton.gts';
 
 // Carbon React has no stories of its own for AccordionSkeleton: it's the
 // `Skeleton` story of Components/Accordion.

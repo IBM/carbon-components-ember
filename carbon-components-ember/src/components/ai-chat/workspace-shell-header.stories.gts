@@ -8,8 +8,9 @@ import WorkspaceShell from './workspace-shell.gts';
 import WorkspaceShellBody from './workspace-shell-body.gts';
 import WorkspaceShellHeader from './workspace-shell-header.gts';
 
-import type { WorkspaceShellHeaderSignature } from './workspace-shell-header.gts';
 import '#storybook/styles/ai-chat/workspace-shell-header.css';
+
+import type { WorkspaceShellHeaderSignature } from './workspace-shell-header.gts';
 
 // Mirrors `@carbon/ai-chat-components`' `workspace-shell-header.stories.js`
 // (`Components/Workspace shell/Header`): `Default`, `WithDescription`,
@@ -165,6 +166,7 @@ Collapsible.test(
   async ({ canvasElement, userEvent, args }) => {
     const details = canvasElement.querySelector('details')!;
     const summary = details.querySelector('summary')!;
+
     await expect(details.open).toBe(false);
 
     await userEvent.click(summary);

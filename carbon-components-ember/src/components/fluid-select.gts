@@ -7,6 +7,7 @@
 
 import { concat } from '@ember/helper';
 import Select from './select.gts';
+
 import type { SelectSignature } from './select.gts';
 import type { TOC } from '@ember/component/template-only';
 

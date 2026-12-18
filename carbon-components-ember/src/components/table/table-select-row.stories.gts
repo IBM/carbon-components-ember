@@ -47,6 +47,7 @@ const meta = preview.meta({
       selected: null,
     });
     const isSelected = (id: string) => state.selected === id;
+
     const select = (id: string) => (event: MouseEvent) => {
       state.selected = id;
       args.onSelect(event);

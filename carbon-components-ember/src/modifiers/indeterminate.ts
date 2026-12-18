@@ -15,8 +15,10 @@ export default modifier(
     const apply = () => {
       element.indeterminate = indeterminate ?? false;
     };
+
     apply();
     element.addEventListener('change', apply);
+
     return () => element.removeEventListener('change', apply);
   },
 );

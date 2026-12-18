@@ -129,6 +129,7 @@ Disabled.test(
   'does not call onClick and drops the href',
   async ({ canvas, userEvent, args }) => {
     const link = canvas.getByRole('link', { name: 'Disabled link' });
+
     await expect(link).not.toHaveAttribute('href');
     await expect(link).toHaveAttribute('aria-disabled', 'true');
     await userEvent.click(link);

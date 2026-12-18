@@ -125,8 +125,12 @@ const caretStaticSide = {
 } as const;
 
 function toPixels(value: string): number | undefined {
-  if (!value) return undefined;
+  if (!value) {
+    return undefined;
+  }
+
   const number = parseFloat(value);
+
   return value.includes('px') ? number : number * 16;
 }
 
@@ -241,6 +245,7 @@ export default class Popover extends Component<PopoverSignature> {
    */
   trigger = modifier((element: HTMLElement) => {
     this.#triggerElement.value = element;
+
     return () => {
       if (this.#triggerElement.value === element) {
         this.#triggerElement.value = undefined;
@@ -279,7 +284,10 @@ export default class Popover extends Component<PopoverSignature> {
   }
 
   get caret() {
-    if (this.v12Release) return false;
+    if (this.v12Release) {
+      return false;
+    }
+
     return this.args.caret ?? !this.args.isTabTip;
   }
 
@@ -294,6 +302,7 @@ export default class Popover extends Component<PopoverSignature> {
   get baseAlign(): NewPopoverAlignment {
     const align =
       this.args.align ?? (this.args.isTabTip ? 'bottom-start' : 'bottom');
+
     return mapPopoverAlign(align);
   }
 
@@ -303,31 +312,41 @@ export default class Popover extends Component<PopoverSignature> {
 
   get classes() {
     const classes = ['cds--popover-container'];
+
     if (this.caret) {
       classes.push('cds--popover--caret');
     }
+
     if (this.dropShadow) {
       classes.push('cds--popover--drop-shadow');
     }
+
     if (this.args.border) {
       classes.push('cds--popover--border');
     }
+
     if (this.args.highContrast) {
       classes.push('cds--popover--high-contrast');
     }
+
     if (this.args.open) {
       classes.push('cds--popover--open');
     }
+
     if (this.floating) {
       classes.push('cds--popover--auto-align', 'cds--autoalign');
     }
+
     classes.push(`cds--popover--${this.align}`);
+
     if (this.args.isTabTip) {
       classes.push('cds--popover--tab-tip');
     }
+
     if (this.args.backgroundToken === 'background' && !this.args.highContrast) {
       classes.push('cds--popover--background-token__background');
     }
+
     return classes.join(' ');
   }
 
@@ -350,7 +369,10 @@ export default class Popover extends Component<PopoverSignature> {
    * marks, else the first child that isn't the content, as in Carbon React.
    */
   positionContent = modifier((container: HTMLElement) => {
-    if (!this.floating || !this.args.open) return;
+    if (!this.floating || !this.args.open) {
+      return;
+    }
+
     const reference =
       this.#triggerElement.value ??
       container.querySelector<HTMLElement>(':scope > :not(.cds--popover)');
@@ -359,7 +381,11 @@ export default class Popover extends Component<PopoverSignature> {
       container.querySelector<HTMLElement>(
         ':scope > .cds--popover > .cds--popover-content',
       );
-    if (!reference || !content) return;
+
+    if (!reference || !content) {
+      return;
+    }
+
     const caretElement =
       this.caretElement ??
       content.querySelector<HTMLElement>(':scope > .cds--popover-caret');
@@ -374,8 +400,10 @@ export default class Popover extends Component<PopoverSignature> {
     )
       ? 7
       : 6;
+
     if (caret) {
       const style = getComputedStyle(container);
+
       popoverOffset =
         toPixels(style.getPropertyValue('--cds-popover-offset')) ??
         popoverOffset;
@@ -417,12 +445,17 @@ export default class Popover extends Component<PopoverSignature> {
         if (this.placement !== placement) {
           this.placement = placement;
         }
-        if (!caret || !caretElement || !middlewareData.arrow) return;
+
+        if (!caret || !caretElement || !middlewareData.arrow) {
+          return;
+        }
+
         const { x, y } = middlewareData.arrow;
         const staticSide =
           caretStaticSide[
             placement.split('-')[0] as keyof typeof caretStaticSide
           ];
+
         caretElement.style.left = x == null ? '' : `${x}px`;
         caretElement.style.top = y == null ? '' : `${y}px`;
         caretElement.style.right = '';
@@ -449,14 +482,17 @@ export default class Popover extends Component<PopoverSignature> {
     ) {
       return;
     }
+
     const target = event.target;
     const content =
       target instanceof Element
         ? target.closest('.cds--popover-content')
         : null;
+
     if (content?.parentElement?.parentElement !== this.containerElement) {
       return;
     }
+
     event.stopPropagation();
     this.args.onRequestClose?.();
     this.containerElement
@@ -506,7 +542,9 @@ export class PopoverContent extends Component<PopoverContentSignature> {
 
   register = modifier((content: HTMLElement) => {
     const { popover } = this.args;
+
     popover.contentElement = content;
+
     return () => {
       if (popover.contentElement === content) {
         popover.contentElement = undefined;
@@ -516,7 +554,9 @@ export class PopoverContent extends Component<PopoverContentSignature> {
 
   registerCaret = modifier((caret: HTMLElement) => {
     const { popover } = this.args;
+
     popover.caretElement = caret;
+
     return () => {
       if (popover.caretElement === caret) {
         popover.caretElement = undefined;

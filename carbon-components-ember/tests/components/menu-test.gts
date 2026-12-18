@@ -1,5 +1,4 @@
 import { module, test } from 'qunit';
-import type { TestContext } from '@ember/test-helpers';
 import { setupRenderingTest } from 'ember-qunit';
 import {
   render,
@@ -8,7 +7,6 @@ import {
   settled,
   triggerKeyEvent,
 } from '@ember/test-helpers';
-import type { RenderingTestContext } from '@ember/test-helpers/setup-rendering-context';
 import { tracked } from '@glimmer/tracking';
 import Menu from '#src/components/menu.gts';
 import Modal from '#src/components/modal.gts';
@@ -16,6 +14,9 @@ import MenuItemDivider from '#src/components/menu/menu-item-divider.gts';
 import MenuItemGroup from '#src/components/menu/menu-item-group.gts';
 import { Copy } from '#src/icons.ts';
 import { waitForAnimationFrame } from '../helpers';
+
+import type { TestContext } from '@ember/test-helpers';
+import type { RenderingTestContext } from '@ember/test-helpers/setup-rendering-context';
 
 module('Integration | Component | Menu', (hooks) => {
   setupRenderingTest(hooks);
@@ -38,6 +39,7 @@ module('Integration | Component | Menu', (hooks) => {
     container: HTMLElement;
   }, assert) {
     const target = this.container;
+
     await render(
       <template>
         <Menu
@@ -58,6 +60,7 @@ module('Integration | Component | Menu', (hooks) => {
     container: HTMLElement;
   }, assert) {
     const target = this.container;
+
     await render(
       <template>
         <Menu
@@ -86,6 +89,7 @@ module('Integration | Component | Menu', (hooks) => {
 
   test("renders in the carbon.layers service's root, where tests look", async function (this: RenderingTestContext, assert) {
     const layers = this.owner.lookup('service:carbon.layers');
+
     layers.root = document.querySelector('#ember-testing');
 
     await render(
@@ -106,14 +110,17 @@ module('Integration | Component | Menu', (hooks) => {
   }, assert) {
     let clicked = false;
     let closed = false;
+
     const onClick = () => {
       clicked = true;
     };
+
     const onClose = () => {
       closed = true;
     };
 
     const target = this.container;
+
     await render(
       <template>
         <Menu
@@ -139,11 +146,13 @@ module('Integration | Component | Menu', (hooks) => {
     container: HTMLElement;
   }, assert) {
     let clicked = false;
+
     const onClick = () => {
       clicked = true;
     };
 
     const target = this.container;
+
     await render(
       <template>
         <Menu
@@ -174,6 +183,7 @@ module('Integration | Component | Menu', (hooks) => {
     container: HTMLElement;
   }, assert) {
     const target = this.container;
+
     await render(
       <template>
         <Menu
@@ -204,6 +214,7 @@ module('Integration | Component | Menu', (hooks) => {
     const state = new State();
 
     const target = this.container;
+
     await render(
       <template>
         <Menu
@@ -255,6 +266,7 @@ module('Integration | Component | Menu', (hooks) => {
     container: HTMLElement;
   }, assert) {
     const target = this.container;
+
     await render(
       <template>
         <Menu
@@ -287,11 +299,13 @@ module('Integration | Component | Menu', (hooks) => {
     container: HTMLElement;
   }, assert) {
     let checked: boolean | undefined;
+
     const onChange = (value: boolean) => {
       checked = value;
     };
 
     const target = this.container;
+
     await render(
       <template>
         <Menu
@@ -330,6 +344,7 @@ module('Integration | Component | Menu', (hooks) => {
     container: HTMLElement;
   }, assert) {
     const target = this.container;
+
     await render(
       <template>
         <Menu
@@ -361,11 +376,13 @@ module('Integration | Component | Menu', (hooks) => {
     container: HTMLElement;
   }, assert) {
     let selected: string | undefined;
+
     const onChange = (value: string) => {
       selected = value;
     };
 
     const target = this.container;
+
     await render(
       <template>
         <Menu
@@ -411,6 +428,7 @@ module('Integration | Component | Menu', (hooks) => {
     container: HTMLElement;
   }, assert) {
     const target = this.container;
+
     await render(
       <template>
         <Menu
@@ -461,6 +479,7 @@ module('Integration | Component | Menu', (hooks) => {
     container: HTMLElement;
   }, assert) {
     const target = this.container;
+
     // A `transform` makes `target` the containing block for every
     // `position: fixed` menu rendered inside it (root and submenus alike),
     // which is what a shadow-DOM docs preview does. Offsetting the target
@@ -511,6 +530,7 @@ module('Integration | Component | Menu', (hooks) => {
 
     anchor = submenu.querySelector('[aria-haspopup="true"]')!;
     const nestedSubmenu = submenu.querySelector('.cds--menu-item .cds--menu')!;
+
     anchorRect = anchor.getBoundingClientRect();
     const nestedRect = nestedSubmenu.getBoundingClientRect();
 
@@ -537,6 +557,7 @@ module('Integration | Component | Menu', (hooks) => {
 
     await waitForAnimationFrame();
     const menu = document.querySelector('[role="menu"]');
+
     assert.strictEqual(menu?.parentElement, document.querySelector('dialog'));
     assert.dom('.cds--menu-item', menu).isFocused();
   });
@@ -545,11 +566,13 @@ module('Integration | Component | Menu', (hooks) => {
     container: HTMLElement;
   }, assert) {
     let closed = false;
+
     const onClose = () => {
       closed = true;
     };
 
     const target = this.container;
+
     await render(
       <template>
         <Menu
@@ -579,11 +602,14 @@ module('Integration | Component | Menu', (hooks) => {
   }, assert) {
     const open = tracked(false);
     let closes = 0;
+
     const onClose = () => {
       closes++;
       open.value = false;
     };
+
     const target = this.container;
+
     await render(
       <template>
         <button type="button" id="trigger">Open</button>
@@ -626,6 +652,7 @@ module('Integration | Component | Menu', (hooks) => {
     container: HTMLElement;
   }, assert) {
     const target = this.container;
+
     await render(
       <template>
         <Menu
@@ -664,6 +691,7 @@ module('Integration | Component | Menu', (hooks) => {
     container: HTMLElement;
   }, assert) {
     const target = this.container;
+
     await render(
       <template>
         <Menu
@@ -698,6 +726,7 @@ module('Integration | Component | Menu', (hooks) => {
       .lookup('service:carbon.feature-flags')
       .enable('enable-v12-release');
     const target = this.container;
+
     await render(
       <template>
         <Menu
@@ -719,6 +748,7 @@ module('Integration | Component | Menu', (hooks) => {
     container: HTMLElement;
   }, assert) {
     const target = this.container;
+
     await render(
       <template>
         <Menu
@@ -768,6 +798,7 @@ module('Integration | Component | Menu', (hooks) => {
     container: HTMLElement;
   }, assert) {
     const target = this.container;
+
     await render(
       <template>
         <Menu
@@ -800,6 +831,7 @@ module('Integration | Component | Menu', (hooks) => {
     container: HTMLElement;
   }, assert) {
     const target = this.container;
+
     await render(
       <template>
         <Menu
@@ -836,6 +868,7 @@ module('Integration | Component | Menu', (hooks) => {
     container: HTMLElement;
   }, assert) {
     const target = this.container;
+
     await render(
       <template>
         <Menu
@@ -876,6 +909,7 @@ module('Integration | Component | Menu', (hooks) => {
     container: HTMLElement;
   }, assert) {
     const target = this.container;
+
     await render(
       <template>
         <Menu
@@ -894,6 +928,7 @@ module('Integration | Component | Menu', (hooks) => {
     await waitForAnimationFrame();
 
     const parent = this.container.querySelector('[aria-haspopup="true"]')!;
+
     assert.dom(parent).doesNotHaveClass('cds--menu-item--disabled');
     assert.dom(parent).doesNotHaveAttribute('aria-disabled');
     // As Carbon React's, it's no tab stop and the arrows skip it.
@@ -912,6 +947,7 @@ module('Integration | Component | Menu', (hooks) => {
     container: HTMLElement;
   }, assert) {
     const target = this.container;
+
     await render(
       <template>
         <Menu
@@ -955,6 +991,7 @@ module('Integration | Component | Menu', (hooks) => {
     container: HTMLElement;
   }, assert) {
     const target = this.container;
+
     await render(
       <template>
         <Menu
@@ -971,6 +1008,7 @@ module('Integration | Component | Menu', (hooks) => {
 
     for (const slot of ['__selection-icon', '__icon']) {
       const element = target.querySelector(`.cds--menu-item${slot}`)!;
+
       assert.true(element.matches(':empty'), slot);
     }
   });

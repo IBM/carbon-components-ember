@@ -7,6 +7,7 @@
 
 import { concat } from '@ember/helper';
 import TextArea from './text-area.gts';
+
 import type { TextAreaSignature } from './text-area.gts';
 import type { TOC } from '@ember/component/template-only';
 

@@ -47,8 +47,10 @@ module('Unit | Service | feature-flags', (hooks) => {
 
   test("takes the flags set on @carbon/feature-flags' global scope", function (assert) {
     FeatureFlags.enable('enable-v12-release');
+
     try {
       const flags = this.owner.lookup('service:carbon.feature-flags');
+
       assert.true(flags.enabled('enable-v12-autoalign'));
     } finally {
       FeatureFlags.disable('enable-v12-release');
@@ -81,8 +83,10 @@ module('Unit | Service | feature-flags', (hooks) => {
 
   test('takes a flag set while rendering, before anything reads it', async function (assert) {
     const flags = this.owner.lookup('service:carbon.feature-flags');
+
     const enablePresence = () => {
       flags.enable('enable-presence');
+
       return '';
     };
 

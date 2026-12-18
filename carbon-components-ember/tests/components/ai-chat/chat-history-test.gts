@@ -21,6 +21,7 @@ module('Integration | Component | ai-chat/ChatHistory', (hooks) => {
     const children = Array.from(
       document.querySelectorAll('.cds-aichat-history-shell > div'),
     ).map((el) => el.className);
+
     assert.deepEqual(children, ['my-header', 'my-toolbar', 'my-content']);
   });
 

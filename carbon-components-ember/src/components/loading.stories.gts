@@ -22,6 +22,7 @@ const OVERLAY_LOADING_DURATION_MS = 2000;
 function overlayState() {
   const state = trackedObject({ active: false, modalOpen: false });
   let timer: ReturnType<typeof setTimeout> | undefined;
+
   const startLoading = () => {
     clearTimeout(timer);
     state.active = true;
@@ -29,7 +30,9 @@ function overlayState() {
       state.active = false;
     }, OVERLAY_LOADING_DURATION_MS);
   };
+
   const cleanup = modifier(() => () => clearTimeout(timer));
+
   return { state, startLoading, cleanup };
 }
 
@@ -114,9 +117,11 @@ export const OverlayLoadingBehindModal = meta.story({
   },
   render: (args: LoadingSignature['Args']) => {
     const { state, startLoading, cleanup } = overlayState();
+
     const openModal = () => {
       state.modalOpen = true;
     };
+
     const closeModal = () => {
       state.modalOpen = false;
     };

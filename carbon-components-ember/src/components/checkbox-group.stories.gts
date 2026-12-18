@@ -63,6 +63,7 @@ Invalid.test(
   async ({ canvas }) => {
     await expect(canvas.getByText('Invalid message goes here')).toBeVisible();
     await expect(canvas.queryByText('Helper text goes here')).toBeNull();
+
     for (const checkbox of canvas.getAllByRole('checkbox')) {
       await expect(checkbox).toHaveAttribute('data-invalid', 'true');
     }

@@ -11,7 +11,11 @@ const nextTask = () => new Promise((resolve) => setTimeout(resolve));
 
 function describe(violation: SecurityPolicyViolationEvent) {
   const { target } = violation;
-  if (target instanceof Element) return target.outerHTML.slice(0, 200);
+
+  if (target instanceof Element) {
+    return target.outerHTML.slice(0, 200);
+  }
+
   return `${violation.sourceFile}:${violation.lineNumber}`;
 }
 
@@ -33,6 +37,7 @@ export function failOnCspViolations() {
   );
   QUnit.hooks.afterEach(async (assert) => {
     await nextTask();
+
     for (const violation of violations.splice(0)) {
       assert.pushResult({
         result: false,
@@ -47,5 +52,6 @@ export function failOnCspViolations() {
 /** Takes the violations a test caused on purpose, so they don't fail it. */
 export async function takeCspViolations() {
   await nextTask();
+
   return violations.splice(0);
 }

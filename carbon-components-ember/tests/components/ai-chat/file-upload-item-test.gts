@@ -196,6 +196,7 @@ module('Integration | Component | ai-chat/FileUploadItem', (hooks) => {
     const src = find('.cds-aichat-file-upload-item__preview')?.getAttribute(
       'src',
     );
+
     assert.ok(
       src?.startsWith('blob:'),
       'renders a blob: object URL for the preview src',
@@ -215,6 +216,7 @@ module('Integration | Component | ai-chat/FileUploadItem', (hooks) => {
     const src = find('.cds-aichat-file-upload-item__preview')?.getAttribute(
       'src',
     );
+
     assert.ok(
       src?.startsWith('blob:'),
       'renders a blob: object URL for the preview src',
@@ -225,6 +227,7 @@ module('Integration | Component | ai-chat/FileUploadItem', (hooks) => {
     // eslint-disable-next-line @typescript-eslint/unbound-method -- saved only to restore after stubbing
     const originalRevoke = URL.revokeObjectURL;
     const revoked: string[] = [];
+
     URL.revokeObjectURL = (url: string) => {
       revoked.push(url);
       originalRevoke.call(URL, url);
@@ -293,6 +296,7 @@ module('Integration | Component | ai-chat/FileUploadItem', (hooks) => {
     );
 
     const [first, second] = [...document.querySelectorAll('.cds--file-close')];
+
     assert.dom(first).hasAttribute('aria-label', 'Drop notes.txt');
     assert.dom(second).hasAttribute('aria-label', 'Remove file');
   });

@@ -1,6 +1,7 @@
 import Chart from './-components/chart.gts';
 import { SimpleBarChart as CarbonChartsSimpleBarChart } from '@carbon/charts';
 import Component from '@glimmer/component';
+
 import type { ChartSignature } from './-components/chart.gts';
 
 export interface SimpleBarChartSignature {

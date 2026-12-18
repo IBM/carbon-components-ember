@@ -63,8 +63,10 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   argTypes: DATA_TABLE_ARG_TYPES,
   render: (args: StoryArgs) => {
     const state = trackedObject({ search: '', page: 1, pageSize: 10 });
+
     const filtered = () => {
       const search = state.search.trim().toLowerCase();
+
       return search === ''
         ? args.rows
         : args.rows.filter((row) =>
@@ -73,6 +75,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
             ),
           );
     };
+
     const page = () =>
       filtered().slice(
         (state.page - 1) * state.pageSize,
@@ -80,10 +83,12 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
       );
     const length = () => filtered().length;
     const paginationSize = () => (args.size === 'xl' ? 'lg' : args.size);
+
     const search = (_event: unknown, value?: string) => {
       state.search = value ?? '';
       state.page = 1;
     };
+
     const change = (change: PaginationChange) => {
       state.page = change.page;
       state.pageSize = change.pageSize;
@@ -163,6 +168,7 @@ Default.test(
   'pages through the rows and searches them',
   async ({ canvas, userEvent }) => {
     const body = () => canvas.getAllByRole('rowgroup')[1]!;
+
     await expect(body().querySelectorAll('tr')).toHaveLength(10);
     await expect(canvas.getByText('Load Balancer 1')).toBeVisible();
     await expect(canvas.queryByText('Load Balancer 11')).toBeNull();

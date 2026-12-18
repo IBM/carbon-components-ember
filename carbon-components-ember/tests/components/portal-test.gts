@@ -1,16 +1,18 @@
 import { module, test } from 'qunit';
-import type { RenderingTestContext } from '@ember/test-helpers';
 import { setupRenderingTest } from 'ember-qunit';
 import { find, render, settled } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
 import Modal from '#src/components/modal.gts';
 import Portal from '#src/components/portal.gts';
 
+import type { RenderingTestContext } from '@ember/test-helpers';
+
 module('Integration | Component | Portal', (hooks) => {
   setupRenderingTest(hooks);
 
   test('it renders its content into a custom container', async function (this: RenderingTestContext, assert) {
     const container = document.createElement('div');
+
     document.body.appendChild(container);
 
     await render(
@@ -22,6 +24,7 @@ module('Integration | Component | Portal', (hooks) => {
     );
 
     const content = container.querySelector('[data-test-portal-content]');
+
     assert.dom(content).exists();
     assert.dom(content).hasText('Hello');
     assert.notOk(
@@ -32,6 +35,7 @@ module('Integration | Component | Portal', (hooks) => {
 
   test('it keeps what is already in the container', async function (assert) {
     const container = document.createElement('div');
+
     container.innerHTML = '<p data-test-existing>Existing</p>';
     document.body.appendChild(container);
 
@@ -50,6 +54,7 @@ module('Integration | Component | Portal', (hooks) => {
 
   test('without @container it renders into an open Modal, and back', async function (assert) {
     const open = tracked(true);
+
     await render(
       <template>
         <Portal><span data-test-layer>Layer</span></Portal>
@@ -79,6 +84,7 @@ module('Integration | Component | Portal', (hooks) => {
     );
 
     const content = document.querySelector('[data-test-body-portal]');
+
     assert.strictEqual(content?.parentElement, document.body);
     assert.ok(
       document.getElementById('qunit-fixture'),
@@ -88,6 +94,7 @@ module('Integration | Component | Portal', (hooks) => {
 
   test("without @container it renders into the carbon.layers service's root", async function (this: RenderingTestContext, assert) {
     const root = document.querySelector('#ember-testing');
+
     this.owner.lookup('service:carbon.layers').root = root;
 
     await render(

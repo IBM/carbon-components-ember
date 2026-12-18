@@ -19,6 +19,7 @@ export interface BadgeIndicatorSignature {
 export default class BadgeIndicator extends Component<BadgeIndicatorSignature> {
   get displayCount() {
     const { count } = this.args;
+
     return count && count > 999 ? '999+' : count;
   }
 

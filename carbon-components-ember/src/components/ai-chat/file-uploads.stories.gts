@@ -5,12 +5,13 @@ import preview from '#storybook/preview.ts';
 import FileUploads from './file-uploads.gts';
 import { FileStatusValue } from './-file-uploads/types.ts';
 
+import '#storybook/styles/ai-chat/file-uploads.css';
+
 import type { FileUploadsSignature } from './file-uploads.gts';
 import type {
   FileRemoveEventDetail,
   FileUpload,
 } from './-file-uploads/types.ts';
-import '#storybook/styles/ai-chat/file-uploads.css';
 
 // `@carbon/ai-chat-components` ships no stories for `cds-aichat-file-uploads`,
 // so these are based on the docs-app page; the title follows upstream's
@@ -79,6 +80,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   // file when it's removed, and report every removal to `onRemove`.
   render: (args: StoryArgs) => {
     const state = trackedObject({ uploads: args.uploads ?? sampleUploads() });
+
     const remove = (detail: FileRemoveEventDetail) => {
       state.uploads = state.uploads.filter(
         (upload) => upload.id !== detail.fileId,

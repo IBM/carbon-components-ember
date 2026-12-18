@@ -1,5 +1,6 @@
 import toBool from '../-helpers/to-bool.ts';
 import ChartPart from './chart-part.ts';
+
 import type CarbonChart from '../../charts/-components/chart.gts';
 import type { ScaleTypes } from '@carbon/charts';
 

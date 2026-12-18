@@ -6,6 +6,7 @@
  */
 
 import PasswordInput from './password-input.gts';
+
 import type { PasswordInputSignature } from './password-input.gts';
 import type { TOC } from '@ember/component/template-only';
 

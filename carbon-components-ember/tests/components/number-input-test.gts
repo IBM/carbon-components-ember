@@ -194,6 +194,7 @@ module('Integration | Component | NumberInput', (hooks) => {
 
   test('should update a bound @value through @onChange when used as a controlled input, mirroring the docs demo', async function (assert) {
     const context = trackedObject<{ value?: number | '' }>({});
+
     const update = (_event: Event, { value }: { value: number | '' }) => {
       context.value = value;
     };
@@ -245,6 +246,7 @@ module('Integration | Component | NumberInput', (hooks) => {
   test('attributes and {{on "click"}} go on the <input>, @className on the wrapper', async function (assert) {
     let clicks = 0;
     const onClick = () => clicks++;
+
     await render(
       <template>
         <NumberInput
@@ -303,6 +305,7 @@ module('Integration | Component | NumberInput', (hooks) => {
   test('labels the steppers with @translateWithId, and with @iconDescription only when it gives none', async function (assert) {
     const translate = (id: string) => `t:${id}`;
     const none = () => '';
+
     await render(
       <template>
         <div id="translated">

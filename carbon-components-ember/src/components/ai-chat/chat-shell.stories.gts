@@ -12,9 +12,10 @@ import ChatShell from './chat-shell.gts';
 import PromptLine from './prompt-line.gts';
 import PromptLineShell from './prompt-line-shell.gts';
 
-import type { ChatShellSignature } from './chat-shell.gts';
 import style from 'ember-style-modifier';
 import '#storybook/styles/ai-chat/chat-shell.css';
+
+import type { ChatShellSignature } from './chat-shell.gts';
 
 // Mirrors `@carbon/ai-chat-components`' `Preview/Chat shell` stories
 // (chat-shell/__stories__/shell.stories.js) and, as `Input`/
@@ -133,9 +134,11 @@ component) into it.`,
         boolean
       >,
     );
+
     const toggle = (name: SlotName) => {
       visible[name] = !visible[name];
     };
+
     const isVisible = (name: SlotName) => visible[name];
 
     return <template>
@@ -254,6 +257,7 @@ Default.test('slots can be toggled off', async ({ canvas, userEvent }) => {
 export const SidebarWorkspace = meta.story({
   render: (args: StoryArgs) => {
     const state = trackedObject({ open: false });
+
     const toggle = () => {
       state.open = !state.open;
     };
@@ -316,6 +320,7 @@ SidebarWorkspace.test(
       canvas.getByRole('button', { name: 'Open workspace' }),
     );
     const workspace = await canvas.findByRole('region', { name: 'Workspace' });
+
     await userEvent.click(
       within(workspace).getByRole('button', { name: 'Close' }),
     );
@@ -362,9 +367,11 @@ export const Input = meta.story({
   ],
   render: (args: StoryArgs) => {
     const state = trackedObject({ draft: '' });
+
     const update = (value: string) => {
       state.draft = value;
     };
+
     const send = () => {
       args.onSend?.(state.draft);
       state.draft = '';
@@ -400,9 +407,11 @@ export const Input = meta.story({
 export const InputExpanded = Input.extend({
   render: (args: StoryArgs) => {
     const state = trackedObject({ draft: '' });
+
     const update = (value: string) => {
       state.draft = value;
     };
+
     const send = () => {
       args.onSend?.(state.draft);
       state.draft = '';
@@ -470,17 +479,24 @@ export const WithPromptLine = meta.story({
       draft: '',
     });
     const messages = trackedArray(['Hello! How can I help?']);
+
     const toggleHistory = () => {
       state.showHistory = !state.showHistory;
     };
+
     const toggleWorkspace = () => {
       state.showWorkspace = !state.showWorkspace;
     };
+
     const updateDraft = (value: string) => {
       state.draft = value;
     };
+
     const send = () => {
-      if (!state.draft.trim()) return;
+      if (!state.draft.trim()) {
+        return;
+      }
+
       messages.push(state.draft);
       args.onSend?.(state.draft);
       state.draft = '';
@@ -551,6 +567,7 @@ WithPromptLine.test(
     await userEvent.type(canvas.getByRole('textbox'), 'Hi there{Enter}');
     await expect(args.onSend).toHaveBeenCalledWith('Hi there');
     const messages = canvas.getByRole('region', { name: 'Chat messages' });
+
     await expect(within(messages).getByText('Hi there')).toBeVisible();
 
     await userEvent.click(

@@ -6,11 +6,12 @@
  */
 
 import { Extension } from '@tiptap/core';
-import type { Editor } from '@tiptap/core';
 import {
   dispatchTriggerChange,
   resetTriggerChangeState,
 } from './trigger-utils.ts';
+
+import type { Editor } from '@tiptap/core';
 import type { SuggestionItem } from './types.ts';
 
 /**
@@ -71,10 +72,13 @@ function maybeEmit(editor: Editor): void {
     editor.isEditable &&
     editor.isFocused &&
     editor.isEmpty;
+
   if (!isActive) {
     dispatchTriggerChange(editor, null);
+
     return;
   }
+
   dispatchTriggerChange(editor, {
     type: 'starter',
     query: '',

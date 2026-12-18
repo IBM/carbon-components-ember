@@ -5,9 +5,13 @@
  * this reads the `nonce` property.
  */
 export function cspNonce(): string | undefined {
-  if (typeof document === 'undefined') return undefined;
+  if (typeof document === 'undefined') {
+    return undefined;
+  }
+
   const meta = document.querySelector<HTMLMetaElement>(
     'meta[property="csp-nonce"]',
   );
+
   return meta?.nonce || undefined;
 }

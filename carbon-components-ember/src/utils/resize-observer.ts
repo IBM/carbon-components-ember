@@ -21,7 +21,9 @@ let frame = 0;
 function deliver() {
   frame = 0;
   const entries = [...pending];
+
   pending.clear();
+
   for (const [element, entry] of entries) {
     for (const { callback } of registrations.get(element) ?? []) {
       // One failing callback mustn't starve the others in this frame.
@@ -48,15 +50,21 @@ export function observeResize(
   callback: ResizeCallback,
 ): () => void {
   observer ??= new ResizeObserver((entries) => {
-    for (const entry of entries) pending.set(entry.target, entry);
+    for (const entry of entries) {
+      pending.set(entry.target, entry);
+    }
+
     frame ||= requestAnimationFrame(deliver);
   });
   let elementRegistrations = registrations.get(element);
+
   if (!elementRegistrations) {
     elementRegistrations = new Set();
     registrations.set(element, elementRegistrations);
   }
+
   const registration = { callback };
+
   elementRegistrations.add(registration);
   // Observing afresh gives the new callback its first call too (calling
   // observe() on an observed element doesn't, in Chrome).
@@ -65,6 +73,7 @@ export function observeResize(
 
   return () => {
     elementRegistrations.delete(registration);
+
     if (
       elementRegistrations.size === 0 &&
       registrations.get(element) === elementRegistrations

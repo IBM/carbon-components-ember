@@ -12,6 +12,7 @@ function snapshotWriter(app) {
   app.post(/^\/__snapshots__\//, (req, res) => {
     const file = join(__dirname, 'tests', decodeURI(req.path));
     let body = '';
+
     req.setEncoding('utf8');
     req.on('data', (chunk) => (body += chunk));
     req.on('end', () => {

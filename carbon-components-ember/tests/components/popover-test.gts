@@ -181,6 +181,7 @@ module('Integration | Component | Popover', (hooks) => {
 
   test('@isTabTip styles the element the yielded trigger marks, and follows @isTabTip', async function (assert) {
     const isTabTip = tracked(true);
+
     await render(
       <template>
         <Popover
@@ -377,12 +378,14 @@ module('Integration | Component | Popover', (hooks) => {
     // Only ever called with .apply(document, …).
     // eslint-disable-next-line @typescript-eslint/unbound-method
     const { addEventListener, removeEventListener } = document;
+
     document.addEventListener = (
       ...args: Parameters<typeof addEventListener>
     ) => {
       listening.set(args[0], count(args[0]) + 1);
       addEventListener.apply(document, args);
     };
+
     document.removeEventListener = (
       ...args: Parameters<typeof removeEventListener>
     ) => {
@@ -450,6 +453,7 @@ module('Integration | Component | Popover', (hooks) => {
 
     test('positions once its trigger renders after it opens', async function (assert) {
       const showTrigger = tracked(false);
+
       await render(
         <template>
           <Popover
@@ -466,6 +470,7 @@ module('Integration | Component | Popover', (hooks) => {
       );
 
       const content = find('.cds--popover-content') as HTMLElement;
+
       assert.false(content.matches(':popover-open'), 'nothing to anchor to');
 
       showTrigger.value = true;
@@ -503,6 +508,7 @@ module('Integration | Component | Popover', (hooks) => {
       ).getBoundingClientRect();
       const trigger = find('button')!.getBoundingClientRect();
       const centre = (rect: DOMRect) => rect.left + rect.width / 2;
+
       assert.true(
         Math.abs(centre(content) - centre(trigger)) < 2,
         'the content is centred under the trigger',
@@ -525,6 +531,7 @@ module('Integration | Component | Popover', (hooks) => {
 
       const content = find('.cds--popover-content') as HTMLElement;
       const trigger = find('button')!;
+
       assert.true(content.matches(':popover-open'));
       assert.strictEqual(content.style.position, 'fixed');
       assert.dom('.cds--popover-container').hasClass('cds--popover--bottom');
@@ -535,6 +542,7 @@ module('Integration | Component | Popover', (hooks) => {
       const caret = find(
         '.cds--popover-content > .cds--popover-caret',
       ) as HTMLElement;
+
       assert.strictEqual(caret.style.top, '-6px', 'caret sits on the top edge');
       assert.notStrictEqual(
         caret.style.left,
@@ -571,6 +579,7 @@ module('Integration | Component | Popover', (hooks) => {
 
       const content = find('.cds--popover-content')!.getBoundingClientRect();
       const trigger = find('button')!.getBoundingClientRect();
+
       assert.strictEqual(Math.round(content.left - trigger.left), 20);
     });
 
@@ -602,6 +611,7 @@ module('Integration | Component | Popover', (hooks) => {
 
       const trigger = find('button')!.getBoundingClientRect();
       const scroller = find('.hide-test__scroller')!.getBoundingClientRect();
+
       assert.true(trigger.top > scroller.bottom, 'clipped by the scroller');
       assert.true(trigger.bottom < window.innerHeight, 'inside the viewport');
       assert.strictEqual(
@@ -646,6 +656,7 @@ module('Integration | Component | Popover', (hooks) => {
       );
 
       const content = find('[data-test-content]') as HTMLElement;
+
       assert.true(content.matches(':popover-open'));
       assert.notStrictEqual(content.style.visibility, 'hidden');
     });
@@ -684,6 +695,7 @@ module('Integration | Component | Popover', (hooks) => {
 
       const trigger = find('[data-test-trigger]')!.getBoundingClientRect();
       const scroller = find('.hide-test__scroller')!.getBoundingClientRect();
+
       assert.true(trigger.top > scroller.bottom, 'clipped by the scroller');
       assert.strictEqual(
         (find('[data-test-content]') as HTMLElement).style.visibility,
@@ -792,6 +804,7 @@ module('Integration | Component | Popover', (hooks) => {
       await settled();
 
       const content = find('.cds--popover-content') as HTMLElement;
+
       assert.dom('.cds--popover-content > .cds--popover-caret').exists();
       assert.true(content.matches(':popover-open'));
       assert.strictEqual(content.style.position, 'fixed');
@@ -821,6 +834,7 @@ module('Integration | Component | Popover', (hooks) => {
       await settled();
 
       const content = find('#second') as HTMLElement;
+
       assert.true(content.matches(':popover-open'));
       assert.strictEqual(content.style.position, 'fixed');
     });
@@ -858,6 +872,7 @@ module('Integration | Component | Popover', (hooks) => {
         .lookup('service:carbon.feature-flags')
         .enable('enable-v12-autoalign');
       const autoAlign = tracked<boolean | undefined>(undefined);
+
       await render(
         <template>
           <Popover
@@ -1049,6 +1064,7 @@ module('Integration | Component | Popover', (hooks) => {
       );
 
       const content = find('.cds--popover-content') as HTMLElement;
+
       assert.true(content.matches(':popover-open'));
       assert.true(
         content.getBoundingClientRect().top >=
@@ -1079,6 +1095,7 @@ module('Integration | Component | Popover', (hooks) => {
 
     test('a floating tab tip sits 4px below its trigger under enable-v12-release', async function (assert) {
       const flags = this.owner.lookup('service:carbon.feature-flags');
+
       flags.enable('enable-v12-dynamic-floating-styles');
       await render(
         <template>
@@ -1097,6 +1114,7 @@ module('Integration | Component | Popover', (hooks) => {
           find('.cds--popover-content')!.getBoundingClientRect().top -
             find('button')!.getBoundingClientRect().bottom,
         );
+
       assert.strictEqual(gap(), 0);
 
       flags.enable('enable-v12-release');

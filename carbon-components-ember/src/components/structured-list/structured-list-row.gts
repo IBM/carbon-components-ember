@@ -64,15 +64,25 @@ export default class StructuredListRow extends Component<StructuredListRowSignat
   // As Carbon React: with selection, only the selected row shows focus, or
   // any row while none is selected.
   get isFocusedWithin() {
-    if (!this.hasFocusWithin) return false;
-    if (!this.args.selection) return true;
+    if (!this.hasFocusWithin) {
+      return false;
+    }
+
+    if (!this.args.selection) {
+      return true;
+    }
+
     const selected = this.args.wrapper?.selectedRow ?? null;
+
     return selected === null || selected === this.rowId;
   }
 
   select = () => {
     this.args.wrapper?.selectRow(this.rowId);
-    if (this.args.selection) this.hasFocusWithin = true;
+
+    if (this.args.selection) {
+      this.hasFocusWithin = true;
+    }
   };
 
   focusIn = (event: FocusEvent) => {

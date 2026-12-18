@@ -67,6 +67,7 @@ module('Integration | Component | PageHeader', function (hooks) {
   setupRenderingTest(hooks);
 
   let original: typeof IntersectionObserver;
+
   hooks.beforeEach(function () {
     original = window.IntersectionObserver;
     FakeIntersectionObserver.instances = [];
@@ -100,6 +101,7 @@ module('Integration | Component | PageHeader', function (hooks) {
     const offset = parseFloat(
       header.style.getPropertyValue('--cds-page-header-breadcrumb-top'),
     );
+
     assert.false(Number.isNaN(offset));
     assert.strictEqual(
       header.style.getPropertyValue('--cds-page-header-header-top'),
@@ -134,7 +136,9 @@ module('Integration | Component | PageHeader', function (hooks) {
     const observers = FakeIntersectionObserver.instances.filter(
       (observer) => observer.targets.size > 0,
     );
+
     assert.strictEqual(observers.length, 2, 'the content and its title');
+
     for (const { options } of observers) {
       assert.strictEqual(options.root, document.querySelector('.scroller'));
       assert.strictEqual(
@@ -164,7 +168,9 @@ module('Integration | Component | PageHeader', function (hooks) {
     const observers = FakeIntersectionObserver.instances.filter(
       (observer) => observer.targets.size > 0,
     );
+
     assert.true(observers.length > 0);
+
     for (const { options } of observers) {
       assert.notStrictEqual(options.root, document.querySelector('.clipper'));
     }
@@ -191,6 +197,7 @@ module('Integration | Component | PageHeader', function (hooks) {
         .hasClass('cds--css-grid--full-width')
         .hasClass('cds--css-grid--narrow');
     }
+
     assert
       .dom('.cds--page-header')
       .doesNotHaveClass('cds--page-header--width--xl');
@@ -214,6 +221,7 @@ module('Integration | Component | PageHeader', function (hooks) {
     const titles = document.querySelectorAll(
       '.cds--page-header__content__title',
     );
+
     assert.strictEqual(titles[0]?.tagName, 'H3');
     assert
       .dom('.cds--truncated-text__text-content', titles[0])
@@ -377,6 +385,7 @@ module('Integration | Component | PageHeader', function (hooks) {
 
     const inBar =
       '.cds--page-header__breadcrumb__content-actions-with-global-actions';
+
     assert.dom(inBar).doesNotHaveClass(`${inBar.slice(1)}--show`);
 
     FakeIntersectionObserver.report(
@@ -524,6 +533,7 @@ module('Integration | Component | PageHeader', function (hooks) {
     );
 
     const items = [...document.querySelectorAll('.bc .cds--breadcrumb > li')];
+
     assert.strictEqual(items.length, 5);
     assert.dom('.cds--page-header-breadcrumb-overflow').hasClass('bc');
     assert.true(
@@ -536,6 +546,7 @@ module('Integration | Component | PageHeader', function (hooks) {
     );
     assert.dom(items[3]).hasAttribute('data-fixed', 'true');
     const hidden = items.filter((item) => item.hasAttribute('data-hidden'));
+
     assert.true(hidden.length > 0, 'some are hidden');
     assert.dom('.hidden-count').hasText(String(hidden.length));
     assert.false(items[3]!.hasAttribute('data-hidden'));
@@ -627,6 +638,7 @@ module('Integration | Component | PageHeader', function (hooks) {
     const items = [...document.querySelectorAll('.cds--menu-item')].map(
       (item) => item.textContent?.trim(),
     );
+
     assert.true(items.length > 0, 'the hidden actions are menu items');
     assert.true(
       items.every((text) => text?.startsWith('Menu ')),
@@ -840,6 +852,7 @@ module('Integration | Component | PageHeader', function (hooks) {
     const describedBy = document
       .querySelector('.cds--page-header--scroller-button')
       ?.getAttribute('aria-describedby');
+
     assert.dom(`#${describedBy}`).hasText('Danger');
     assert
       .dom('.cds--icon-tooltip:has(.cds--page-header--scroller-button)')
@@ -869,6 +882,7 @@ module('Integration | Component | PageHeader', function (hooks) {
 
   test('TabBar takes tags and a scroller, and can disable the sticky tab bar', async function (assert) {
     const state = { disable: true };
+
     await render(
       <template>
         <PageHeader as |PageHeader|>
@@ -895,6 +909,7 @@ module('Integration | Component | PageHeader', function (hooks) {
 
   test('the tab bar sticks again once its disableStickyTabBar goes', async function (assert) {
     const state = trackedObject({ disable: true, shown: true });
+
     await render(
       <template>
         <PageHeader as |PageHeader|>
@@ -908,6 +923,7 @@ module('Integration | Component | PageHeader', function (hooks) {
     );
 
     const sticky = 'cds--page-header--disable-sticky-tab-bar';
+
     assert.dom('.cds--page-header').hasClass(sticky);
 
     state.disable = false;
@@ -924,6 +940,7 @@ module('Integration | Component | PageHeader', function (hooks) {
 
   test('its observers disconnect when the header goes', async function (assert) {
     const state = trackedObject({ shown: true });
+
     await render(
       <template>
         {{#if state.shown}}
@@ -938,6 +955,7 @@ module('Integration | Component | PageHeader', function (hooks) {
     const observers = FakeIntersectionObserver.instances.filter(
       (observer) => observer.targets.size > 0,
     );
+
     assert.true(observers.length >= 2, 'observing the content and its parts');
 
     state.shown = false;
@@ -951,6 +969,7 @@ module('Integration | Component | PageHeader', function (hooks) {
 
   test('the overflow breadcrumb stays before the last breadcrumb as breadcrumbs come and go', async function (assert) {
     const state = trackedObject({ middle: false, last: false });
+
     await render(
       <template>
         <PageHeader as |PageHeader|>
@@ -978,6 +997,7 @@ module('Integration | Component | PageHeader', function (hooks) {
           ? 'overflow'
           : li.textContent?.trim(),
       );
+
     assert.deepEqual(order(), ['One', 'overflow', 'Two']);
 
     state.middle = true;
@@ -1042,6 +1062,7 @@ module('Integration | Component | PageHeader', function (hooks) {
     const ids = [
       ...document.querySelectorAll('.cds--truncated-text__text-content'),
     ].map((element) => element.id);
+
     assert.strictEqual(ids.length, 2);
     assert.notStrictEqual(ids[0], ids[1]);
   });
@@ -1056,6 +1077,7 @@ module('Integration | Component | PageHeader', function (hooks) {
         menuItem: { label: `Menu ${id}` },
       }));
     const state = trackedObject({ actions: make(['a', 'b', 'c', 'd']) });
+
     await render(
       <template>
         <style nonce={{nonce}}>
@@ -1078,6 +1100,7 @@ module('Integration | Component | PageHeader', function (hooks) {
       </template>,
     );
     const offset = '.cds--page-header__content__page-actions li[data-offset]';
+
     await waitUntil(
       () => !document.querySelector(offset)?.hasAttribute('data-hidden'),
     );
@@ -1098,6 +1121,7 @@ module('Integration | Component | PageHeader', function (hooks) {
     const make = (ids: string[]) =>
       ids.map((id) => ({ id, label: `Action ${id}`, renderIcon: Add }));
     const state = trackedObject({ actions: make(['a', 'b', 'c', 'd', 'e']) });
+
     await render(
       <template>
         <style nonce={{nonce}}>
@@ -1123,6 +1147,7 @@ module('Integration | Component | PageHeader', function (hooks) {
       </template>,
     );
     const offset = '.cds--page-header__breadcrumb-page-actions__overflow-item';
+
     await waitUntil(
       () => !document.querySelector(offset)?.hasAttribute('data-hidden'),
     );

@@ -7,9 +7,10 @@ import Asset from './icons/asset.ts';
 import Group from './icons/group.ts';
 import User from './icons/user.ts';
 
+import '#storybook/styles/menu-button.css';
+
 import type { MenuButtonSignature } from './menu-button.gts';
 import type { MenuItemSignature } from './menu/menu-item.gts';
-import '#storybook/styles/menu-button.css';
 
 // Mirrors Carbon React's MenuButton stories. Parity gaps: none.
 

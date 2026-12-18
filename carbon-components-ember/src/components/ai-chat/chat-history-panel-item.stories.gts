@@ -6,11 +6,12 @@ import Edit from '../icons/edit.ts';
 import TrashCan from '../icons/trash-can.ts';
 import ChatHistoryPanelItem from './chat-history-panel-item.gts';
 
+import '#storybook/styles/ai-chat/chat-history-panel-item.css';
+
 import type {
   ChatHistoryPanelItemSignature,
   ChatHistoryItemAction,
 } from './chat-history-panel-item.gts';
-import '#storybook/styles/ai-chat/chat-history-panel-item.css';
 
 // Upstream documents `cds-aichat-history-panel-item` only inside its
 // `Components/Chat history` stories (see chat-history.stories.gts); these
@@ -45,6 +46,7 @@ const meta = preview.meta({
   },
   render: (args: ChatHistoryPanelItemSignature['Args']) => {
     const state = trackedObject({ selected: '(none yet)' });
+
     const handleSelect = (detail: { itemId?: string; itemName?: string }) => {
       state.selected = detail.itemName ?? '';
       args.onSelect?.(detail);
@@ -89,6 +91,7 @@ Default.test(
 
     await userEvent.click(canvasElement.querySelector('.cds--overflow-menu')!);
     const body = within(canvasElement.ownerDocument.body);
+
     await userEvent.click(await body.findByText('Rename'));
     await expect(args.onMenuAction).toHaveBeenCalledWith(
       expect.objectContaining({ action: 'Rename', itemId: 'chat-1' }),

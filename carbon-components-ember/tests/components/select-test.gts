@@ -9,6 +9,7 @@ const SELECT = 'select';
 
 function spy<T>() {
   const calls: T[] = [];
+
   return { calls, call: (value: T) => void calls.push(value) };
 }
 
@@ -16,6 +17,7 @@ function spy<T>() {
 // the live select, so its value is read when the call happens.
 function valueSpy() {
   const calls: string[] = [];
+
   return {
     calls,
     call: (event: Event) =>
@@ -27,6 +29,7 @@ function valueSpy() {
 // action prevented.
 function prevented(event: Event) {
   find(SELECT)!.dispatchEvent(event);
+
   return event.defaultPrevented;
 }
 
@@ -246,6 +249,7 @@ module('Integration | Component | Select', function (hooks) {
       await render(<template><Select /></template>);
 
       const id = find(SELECT)!.id;
+
       assert.ok(id, 'the select has an id');
       assert.dom('label').hasAttribute('for', id);
     });
@@ -448,6 +452,7 @@ module('Integration | Component | Select', function (hooks) {
       // Changed by a key, as type-ahead does: it goes back to the option it
       // had as the key went down.
       const element = find(SELECT) as HTMLSelectElement;
+
       element.value = 'option-2';
       element.dispatchEvent(keyDown('o'));
       element.value = 'option-3';

@@ -77,6 +77,7 @@ export default class PageHeaderContentPageActions extends Component<PageHeaderCo
 
   get clipped() {
     const { pageHeader, inBreadcrumbBar } = this.args;
+
     // In the breadcrumb bar the actions show once the content's have scrolled
     // out of view.
     return inBreadcrumbBar
@@ -94,8 +95,12 @@ export default class PageHeaderContentPageActions extends Component<PageHeaderCo
 
   // The title's grid column makes room for the menu button.
   sizeTitleGrid = modifier((element: HTMLElement, [visible]: [boolean]) => {
-    if (!visible) return;
+    if (!visible) {
+      return;
+    }
+
     const width = element.offsetWidth;
+
     (this.args.pageHeader.rootElement ?? element).style.setProperty(
       '--cds-page-header-title-grid-width',
       `${width}px`,
@@ -103,7 +108,10 @@ export default class PageHeaderContentPageActions extends Component<PageHeaderCo
   });
 
   manageOverflow = modifier((container: HTMLElement, [actions]: [unknown]) => {
-    if (!Array.isArray(actions) || actions.length === 0) return;
+    if (!Array.isArray(actions) || actions.length === 0) {
+      return;
+    }
+
     const handler = createOverflowHandler({
       container,
       // Not the hidden menu button.
@@ -112,9 +120,13 @@ export default class PageHeaderContentPageActions extends Component<PageHeaderCo
         this.hiddenItems = (actions as PageHeaderContentPageAction[]).slice(
           visible.length,
         );
-        if (hidden.length > 0) this.menuButtonVisible = true;
+
+        if (hidden.length > 0) {
+          this.menuButtonVisible = true;
+        }
       },
     });
+
     return () => handler.disconnect();
   });
 

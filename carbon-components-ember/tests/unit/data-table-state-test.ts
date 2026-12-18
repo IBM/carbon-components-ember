@@ -28,6 +28,7 @@ class Args implements DataTableStateArgs {
 
 const setup = () => {
   const args = new Args();
+
   return { args, state: new DataTableState(() => args) };
 };
 
@@ -73,6 +74,7 @@ module('Unit | data-table state', function () {
 
   test("a header's decorator or slug marks its cells, as in Carbon React", function (assert) {
     const { args, state } = setup();
+
     args.headers = [
       { key: 'name', header: 'Name', decorator: true },
       { key: 'port', header: 'Port', slug: true },
@@ -129,12 +131,14 @@ module('Unit | data-table state', function () {
 
   test("the filter matches any cell's text, but not booleans", function (assert) {
     const { args, state } = setup();
+
     args.rows = [...ROWS, { id: 'd', name: 'true', port: true }];
 
     state.onInputChange('', ' BALANCER 1 ');
     assert.deepEqual(ids(state), ['a', 'c']);
 
     const input = document.createElement('input');
+
     input.addEventListener('input', (event) => state.onInputChange(event));
     input.value = '80';
     input.dispatchEvent(new Event('input'));
@@ -193,6 +197,7 @@ module('Unit | data-table state', function () {
 
   test('with @radio, one row is selected at a time', function (assert) {
     const { args, state } = setup();
+
     args.radio = true;
 
     state.selectRow('a');
@@ -265,6 +270,7 @@ module('Unit | data-table state', function () {
   test('rows and cells that changed are replaced, keeping the state of their row', function (assert) {
     const { args, state } = setup();
     const [a, b] = state.rows;
+
     state.selectRow('a');
 
     args.rows = [{ ...ROWS[0]!, port: 8080 }, ROWS[1]!, ROWS[2]!];
@@ -279,6 +285,7 @@ module('Unit | data-table state', function () {
 
   test('a changed isSelected on a row that stays is ignored', function (assert) {
     const { args, state } = setup();
+
     state.selectRow('b');
 
     args.rows = [
@@ -294,6 +301,7 @@ module('Unit | data-table state', function () {
 
   test('rows are plain-object like, and selectedRows are snapshots', function (assert) {
     const { state } = setup();
+
     state.selectRow('a');
     const [row] = state.rows;
 
@@ -303,6 +311,7 @@ module('Unit | data-table state', function () {
     assert.true((JSON.parse(JSON.stringify(row)) as DataTableRow).isSelected);
 
     const [snapshot] = state.selectedRows;
+
     state.selectRow('a');
     assert.true(snapshot!.isSelected, 'the snapshot keeps its selection');
     assert.false(row!.isSelected);
@@ -310,6 +319,7 @@ module('Unit | data-table state', function () {
 
   test('the batch actions stay hidden when new rows leave none selected', function (assert) {
     const { args, state } = setup();
+
     state.selectRow('a');
     assert.true(state.shouldShowBatchActions);
 
@@ -322,6 +332,7 @@ module('Unit | data-table state', function () {
 
   test('a row that leaves the rows loses its selection and expansion', function (assert) {
     const { args, state } = setup();
+
     state.selectRow('a');
     state.expandRow('a');
     state.selectRow('b');
@@ -335,12 +346,14 @@ module('Unit | data-table state', function () {
 
     args.rows = ROWS;
     const a = state.rows.find((row) => row.id === 'a')!;
+
     assert.false(a.isSelected, 'back as its own row says');
     assert.false(a.isExpanded);
   });
 
   test('a returning row starts from its own isSelected and isExpanded', function (assert) {
     const { args, state } = setup();
+
     args.rows = [{ ...ROWS[0]!, isSelected: true, isExpanded: true }];
     state.selectRow('a');
     assert.false(state.rows[0]!.isSelected);
@@ -381,6 +394,7 @@ module('Unit | data-table state', function () {
 
   test('new rows sort from their own order', function (assert) {
     const { args, state } = setup();
+
     state.sortBy('port');
     state.sortBy('port');
     args.rows = [...ROWS].reverse();
@@ -389,6 +403,7 @@ module('Unit | data-table state', function () {
 
   test('every row is expanded when there are none, as in Carbon React', function (assert) {
     const { args, state } = setup();
+
     args.rows = [];
     assert.true(state.isExpandedAll);
     assert.false(state.shouldShowBatchActions);

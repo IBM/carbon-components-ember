@@ -107,7 +107,9 @@ export default class AILabel extends Component<AILabelSignature> {
   // An inline label's visible text names it; a default one reads its
   // `@aiText` followed by `@textLabel` or `@ariaLabel`.
   get buttonLabel() {
-    if (this.kind === 'inline') return '';
+    if (this.kind === 'inline') {
+      return '';
+    }
 
     return `${this.aiText} ${this.args.textLabel ?? this.args.ariaLabel ?? this.defaultText('aria-label')}`;
   }
@@ -123,8 +125,9 @@ export default class AILabel extends Component<AILabelSignature> {
       `cds--ai-label__button--${this.kind}`,
     ];
 
-    if (this.inlineText)
+    if (this.inlineText) {
       classes.push('cds--ai-label__button--inline-with-content');
+    }
 
     return classes.join(' ');
   }

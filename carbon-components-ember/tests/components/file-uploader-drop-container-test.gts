@@ -34,6 +34,7 @@ module('Integration | Component | FileUploaderDropContainer', (hooks) => {
 
   test('dropping files calls @onAddFiles with the dropped files', async function (assert) {
     let received: File[] = [];
+
     const onAddFiles = (_event: Event, data: { addedFiles: File[] }) => {
       received = data.addedFiles;
     };
@@ -45,6 +46,7 @@ module('Integration | Component | FileUploaderDropContainer', (hooks) => {
     );
 
     const file = new File(['content'], 'photo.png', { type: 'image/png' });
+
     await triggerEvent('.cds--file', 'drop', {
       dataTransfer: { files: [file] },
     });
@@ -55,6 +57,7 @@ module('Integration | Component | FileUploaderDropContainer', (hooks) => {
 
   test('@maxFileSize marks oversized files as invalid but still includes them', async function (assert) {
     let received: (File & { invalidFileType?: boolean })[] = [];
+
     const onAddFiles = (
       _event: Event,
       data: { addedFiles: (File & { invalidFileType?: boolean })[] },
@@ -72,6 +75,7 @@ module('Integration | Component | FileUploaderDropContainer', (hooks) => {
     );
 
     const file = new File(['this is longer than five bytes'], 'big.txt');
+
     await triggerEvent('.cds--file', 'drop', {
       dataTransfer: { files: [file] },
     });
@@ -82,6 +86,7 @@ module('Integration | Component | FileUploaderDropContainer', (hooks) => {
 
   test('@accept filters out files whose extension is not accepted', async function (assert) {
     let received: (File & { invalidFileType?: boolean })[] = [];
+
     const onAddFiles = (
       _event: Event,
       data: { addedFiles: (File & { invalidFileType?: boolean })[] },
@@ -99,6 +104,7 @@ module('Integration | Component | FileUploaderDropContainer', (hooks) => {
     );
 
     const file = new File(['x'], 'notes.txt');
+
     await triggerEvent('.cds--file', 'drop', {
       dataTransfer: { files: [file] },
     });
@@ -110,6 +116,7 @@ module('Integration | Component | FileUploaderDropContainer', (hooks) => {
   test('attributes and {{on "click"}} go on the drop area, as in Carbon React', async function (assert) {
     let clicks = 0;
     const onClick = () => clicks++;
+
     await render(
       <template>
         <FileUploaderDropContainer
@@ -130,6 +137,7 @@ module('Integration | Component | FileUploaderDropContainer', (hooks) => {
 
   test('a click handler that prevents the default keeps the picker closed', async function (assert) {
     const preventDefault = (event: MouseEvent) => event.preventDefault();
+
     await render(
       <template>
         <FileUploaderDropContainer {{on "click" preventDefault}} />
@@ -138,6 +146,7 @@ module('Integration | Component | FileUploaderDropContainer', (hooks) => {
 
     const input = find('input[type="file"]') as HTMLInputElement;
     let opened = false;
+
     input.addEventListener('click', () => (opened = true));
     await click('.cds--file-browse-btn');
 
@@ -149,6 +158,7 @@ module('Integration | Component | FileUploaderDropContainer', (hooks) => {
 
     const input = find('input[type="file"]') as HTMLInputElement;
     let clicked = false;
+
     input.addEventListener('click', () => (clicked = true));
 
     await click('.cds--file-browse-btn');
@@ -158,6 +168,7 @@ module('Integration | Component | FileUploaderDropContainer', (hooks) => {
 
   test('selecting a file via the input calls @onAddFiles', async function (assert) {
     let received: File[] = [];
+
     const onAddFiles = (_event: Event, data: { addedFiles: File[] }) => {
       received = data.addedFiles;
     };
@@ -169,6 +180,7 @@ module('Integration | Component | FileUploaderDropContainer', (hooks) => {
     );
 
     const input = find('input[type="file"]') as HTMLInputElement;
+
     setInputFiles(input, [new File(['x'], 'a.txt')]);
     await triggerEvent(input, 'change');
 
@@ -182,6 +194,7 @@ module('Integration | Component | FileUploaderDropContainer', (hooks) => {
 
     const input = find('input[type="file"]') as HTMLInputElement;
     let clicked = false;
+
     input.addEventListener('click', () => (clicked = true));
 
     await click('.cds--file-browse-btn');

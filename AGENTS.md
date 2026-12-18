@@ -146,9 +146,10 @@ Parity means matching Carbon React's **public API surface and behaviour**, not i
 Yield child components pre-bound with parent-supplied args using `WithBoundArgs`. If the parent needs ordering or child lists (e.g. `Tabs`), let children register themselves with the parent on construction and deregister via `registerDestructor`:
 
 ```typescript
-import type Owner from '@ember/owner';
 import { registerDestructor } from '@ember/destroyable';
 import { afterRender } from '../utils/after-render.ts';
+
+import type Owner from '@ember/owner';
 
 export default class Tab extends Component<TabSignature> {
   constructor(owner: Owner, args: TabSignature['Args']) {
@@ -332,6 +333,7 @@ Stories live as `src/components/**/<name>.stories.gts` next to their components.
 ## Linting
 
 - **Templates are linted by ESLint**, not ember-template-lint (being deprecated, emberjs/rfcs#1214): `eslint.config.mjs` spreads `eslint-plugin-ember`'s `template-lint-migration` config, so `pnpm lint:js` covers both.
+- **`eslint.config.mjs` stays as the addon blueprint writes it**, so blueprint updates apply as they are. Our own rules and ignores go in `eslint.project.mjs`, which it spreads last. Among them: type imports go last, after one empty line; every `if` gets braces; blank lines go after declarations, around blocks and before a `return`.
 - Silence a template rule with `{{! eslint-disable-next-line ember/template-<rule> }}` directly above the line, with a comment saying why. A bare `{{! eslint-disable ... }}` disables the rule for the rest of the file.
 - **Stylesheets are linted by Stylelint** (`pnpm lint:css`, `stylelint.config.mjs`, on `stylelint-config-standard`, and its `-scss` variant for SCSS); Prettier still formats them. Class names are BEM, like Carbon's. Silence a rule with `/* stylelint-disable-next-line <rule> */` (plain CSS has no `//` comments) and a comment saying why.
 - **Markdown is linted by markdownlint** (`pnpm lint:md` at the root, with `.markdownlint-cli2.mjs`: its defaults without line length). `pnpm lint:md --fix` fixes most findings.

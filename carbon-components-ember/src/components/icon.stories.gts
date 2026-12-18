@@ -6,8 +6,9 @@ import Icon, { registerIcon } from './icon.gts';
 // eslint-disable-next-line no-restricted-imports -- the gallery story lists every icon
 import * as Icons from '../icons.ts';
 
-import type { IconSignature } from './icon.gts';
 import '#storybook/styles/icon.css';
+
+import type { IconSignature } from './icon.gts';
 
 // Carbon React has no `Icon` component story to mirror (React consumes
 // `@carbon/icons-react` components directly). The equivalents here are the
@@ -50,6 +51,7 @@ export const Default = meta.story({
 
 Default.test('renders the registered SVG', async ({ canvasElement }) => {
   const svg = canvasElement.querySelector('svg');
+
   await expect(svg).not.toBeNull();
   await expect(svg).toHaveAttribute('aria-hidden', 'true');
 });

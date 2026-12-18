@@ -6,8 +6,9 @@ import Add from '../icons/add.ts';
 import Link from '../icons/link.ts';
 import ChatButton from './chat-button.gts';
 
-import type { ChatButtonSignature } from './chat-button.gts';
 import '#storybook/styles/ai-chat/chat-button.css';
+
+import type { ChatButtonSignature } from './chat-button.gts';
 
 // Mirrors `@carbon/ai-chat-components`' `Components/Chat button` stories
 // (chat-button/__stories__/chat-button.stories.js). Its `Skeleton` story is
@@ -131,6 +132,7 @@ QuickActionSelected.test(
   'a selected quick action ignores clicks',
   async ({ canvasElement, args }) => {
     const button = canvasElement.querySelector('button')!;
+
     await expect(button).toHaveAttribute('inert');
     button.click();
     await expect(args.onClick).not.toHaveBeenCalled();
@@ -186,6 +188,7 @@ export const SelectingQuickActions = meta.story({
   },
   render: (args: StoryArgs) => {
     const state = trackedObject({ selected: 'red' });
+
     const select = (value: string) => {
       state.selected = value;
       args.onClick?.();
@@ -216,6 +219,7 @@ SelectingQuickActions.test(
   'selecting a chip deselects the previous one',
   async ({ canvas, userEvent, args }) => {
     const green = canvas.getByRole('button', { name: 'green' });
+
     await userEvent.click(green);
     await expect(args.onClick).toHaveBeenCalledTimes(1);
     await expect(green).toHaveAttribute('data-is-selected');

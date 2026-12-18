@@ -6,10 +6,8 @@
  */
 
 import Component from '@glimmer/component';
-import type { TOC } from '@ember/component/template-only';
 import DefinitionTooltip from './definition-tooltip.gts';
 import style from 'ember-style-modifier';
-import type { PopoverAlignment } from './popover.gts';
 import Critical from './icons/critical.ts';
 import CriticalSeverity from './icons/critical-severity.ts';
 import Caution from './icons/caution.ts';
@@ -17,6 +15,9 @@ import DiamondFill from './icons/diamond-fill.ts';
 import LowSeverity from './icons/low-severity.ts';
 import CircleFill from './icons/circle-fill.ts';
 import CircleStroke from './icons/circle-stroke.ts';
+
+import type { TOC } from '@ember/component/template-only';
+import type { PopoverAlignment } from './popover.gts';
 
 export const ShapeIndicatorKinds = [
   'failed',
@@ -109,7 +110,11 @@ export default class ShapeIndicator extends Component<ShapeIndicatorSignature> {
 
   get classes() {
     const classes = ['cds--shape-indicator'];
-    if (this.args.textSize === 14) classes.push('cds--shape-indicator--14');
+
+    if (this.args.textSize === 14) {
+      classes.push('cds--shape-indicator--14');
+    }
+
     return classes.join(' ');
   }
 

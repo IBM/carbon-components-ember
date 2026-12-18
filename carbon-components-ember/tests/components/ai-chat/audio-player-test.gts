@@ -11,6 +11,7 @@ import { tracked } from '@glimmer/tracking';
 import Component from '@glimmer/component';
 import AudioPlayer from '#src/components/ai-chat/audio-player.gts';
 import { ScriptLoader } from '#src/components/ai-chat/-media/script-loader.ts';
+
 import type { SoundCloudWidget } from '#src/components/ai-chat/-audio-player/soundcloud-provider.ts';
 
 // A real, tiny (10-sample, 8kHz mono) WAV encoded as a data URI - loads
@@ -25,6 +26,7 @@ const SOUNDCLOUD_SDK_URL = 'https://w.soundcloud.com/player/api.js';
 
 function stubSoundCloudSDK() {
   const script = document.createElement('script');
+
   script.src = SOUNDCLOUD_SDK_URL;
   document.head.appendChild(script);
 
@@ -33,6 +35,7 @@ function stubSoundCloudSDK() {
   const widget = {
     bind(event: string, callback: Listener) {
       const existing = listeners.get(event) ?? [];
+
       existing.push(callback);
       listeners.set(event, existing);
     },
@@ -153,6 +156,7 @@ module('Integration | Component | ai-chat/AudioPlayer', (hooks) => {
     const audioElement = find(
       '.cds-aichat-audio-player__provider audio',
     ) as HTMLAudioElement;
+
     audioElement.dispatchEvent(new Event('play'));
     audioElement.dispatchEvent(new Event('pause'));
     await settled();
@@ -167,12 +171,16 @@ module('Integration | Component | ai-chat/AudioPlayer', (hooks) => {
     const originalPause = HTMLMediaElement.prototype.pause;
     let playCalls = 0;
     let pauseCalls = 0;
+
     HTMLMediaElement.prototype.play = function (this: HTMLMediaElement) {
       playCalls += 1;
+
       return originalPlay.call(this).catch(() => {});
     };
+
     HTMLMediaElement.prototype.pause = function (this: HTMLMediaElement) {
       pauseCalls += 1;
+
       return originalPause.call(this);
     };
 
@@ -196,6 +204,7 @@ module('Integration | Component | ai-chat/AudioPlayer', (hooks) => {
       await waitForReady();
 
       const callsBeforeToggle = playCalls;
+
       state.playing = true;
       await rerender();
       assert.strictEqual(

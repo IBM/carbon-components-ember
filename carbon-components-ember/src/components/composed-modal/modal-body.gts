@@ -7,6 +7,7 @@
 
 import Component from '@glimmer/component';
 import ModalContentSize from '../-private/modal-content-size.ts';
+
 import type ComposedModal from '../composed-modal.gts';
 
 export interface ModalBodySignature {
@@ -42,6 +43,7 @@ export default class ModalBody extends Component<ModalBodySignature> {
 
   get labelledBy() {
     const header = this.args.modal.header;
+
     return header?.labelId ?? header?.titleId;
   }
 

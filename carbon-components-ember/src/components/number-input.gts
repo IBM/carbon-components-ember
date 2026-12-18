@@ -94,6 +94,7 @@ export interface NumberInputSignature {
 
 function decimalPlaces(num: number): number {
   const parts = num.toString().split('.');
+
   return parts[1] ? parts[1].length : 0;
 }
 
@@ -126,10 +127,13 @@ export default class NumberInput extends Component<NumberInputSignature> {
 
   get isOutOfRange() {
     const value = this.value;
+
     if (value === '') {
       return !this.args.allowEmpty;
     }
+
     const { min, max } = this.args;
+
     return (
       (min !== undefined && value < min) || (max !== undefined && value > max)
     );
@@ -150,8 +154,14 @@ export default class NumberInput extends Component<NumberInputSignature> {
 
   // As Carbon React's: the invalid or warning text, else the helper text.
   get describedBy() {
-    if (this.isInvalid) return this.field.invalidId;
-    if (this.isWarn) return this.field.warnId;
+    if (this.isInvalid) {
+      return this.field.invalidId;
+    }
+
+    if (this.isWarn) {
+      return this.field.warnId;
+    }
+
     return this.args.helperText ? this.field.helperId : undefined;
   }
 
@@ -182,6 +192,7 @@ export default class NumberInput extends Component<NumberInputSignature> {
     if (this.args.value === undefined) {
       this.internalValue = newValue;
     }
+
     this.args.onChange?.(event, { value: newValue, direction });
   }
 
@@ -195,6 +206,7 @@ export default class NumberInput extends Component<NumberInputSignature> {
       previousValue < newValue
         ? 'up'
         : 'down';
+
     this.setValue(newValue, event, direction);
   };
 
@@ -210,6 +222,7 @@ export default class NumberInput extends Component<NumberInputSignature> {
     const current = value === '' ? NaN : value;
 
     let rawValue: number;
+
     if (Number.isNaN(current)) {
       if (stepStartValue) {
         rawValue = stepStartValue;
@@ -258,7 +271,10 @@ export default class NumberInput extends Component<NumberInputSignature> {
   };
 
   get fluidClasses() {
-    if (!this.args.isFluid) return undefined;
+    if (!this.args.isFluid) {
+      return undefined;
+    }
+
     return [
       this.isInvalid && 'cds--number-input--fluid--invalid',
       this.isFocused && 'cds--number-input--fluid--focus',

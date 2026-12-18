@@ -4,6 +4,7 @@ import { render, click, fillIn } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
 import Component from '@glimmer/component';
 import Feedback from '#src/components/ai-chat/feedback.gts';
+
 import type { FeedbackDetails } from '#src/components/ai-chat/feedback.gts';
 
 module('Integration | Component | ai-chat/Feedback', (hooks) => {

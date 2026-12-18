@@ -7,9 +7,10 @@
 
 import Component from '@glimmer/component';
 import { registerDestructor } from '@ember/destroyable';
-import type Owner from '@ember/owner';
 import captureElement from '../../modifiers/capture-element.ts';
 import { afterRender } from '../../utils/after-render.ts';
+
+import type Owner from '@ember/owner';
 import type TabsBase from './-tabs-base.ts';
 
 export interface TabPanelSignature {

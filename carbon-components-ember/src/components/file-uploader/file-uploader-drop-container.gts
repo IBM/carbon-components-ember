@@ -75,8 +75,15 @@ export default class FileUploaderDropContainer extends Component<FileUploaderDro
 
   get dropareaClasses() {
     const classes = ['cds--file__drop-container', 'cds--file-browse-btn'];
-    if (this.isActive) classes.push('cds--file__drop-container--drag-over');
-    if (this.args.disabled) classes.push('cds--file-browse-btn--disabled');
+
+    if (this.isActive) {
+      classes.push('cds--file__drop-container--drag-over');
+    }
+
+    if (this.args.disabled) {
+      classes.push('cds--file-browse-btn--disabled');
+    }
+
     return classes.join(' ');
   }
 
@@ -98,14 +105,18 @@ export default class FileUploaderDropContainer extends Component<FileUploaderDro
         result.push(file);
         continue;
       }
+
       if (!accept.length) {
         result.push(file);
         continue;
       }
+
       const extension = file.name.match(extensionRegExp)?.[0];
+
       if (extension === undefined) {
         continue;
       }
+
       if (
         acceptedTypes.has(file.type) ||
         acceptedTypes.has(extension.toLowerCase())
@@ -113,38 +124,62 @@ export default class FileUploaderDropContainer extends Component<FileUploaderDro
         result.push(file);
         continue;
       }
+
       file.invalidFileType = true;
       result.push(file);
     }
+
     return result;
   }
 
   getAddedFiles(files: File[]): FileUploaderAddedFile[] {
-    if (!files.length) return [];
+    if (!files.length) {
+      return [];
+    }
+
     const filesToValidate = this.args.multiple ? files : [files[0] as File];
+
     return this.validateFiles(filesToValidate);
   }
 
   handleDragOver = (event: DragEvent) => {
     event.stopPropagation();
     event.preventDefault();
-    if (this.args.disabled) return;
+
+    if (this.args.disabled) {
+      return;
+    }
+
     this.isActive = true;
-    if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy';
+
+    if (event.dataTransfer) {
+      event.dataTransfer.dropEffect = 'copy';
+    }
   };
 
   handleDragLeave = (event: DragEvent) => {
     event.stopPropagation();
     event.preventDefault();
-    if (this.args.disabled) return;
+
+    if (this.args.disabled) {
+      return;
+    }
+
     this.isActive = false;
-    if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
+
+    if (event.dataTransfer) {
+      event.dataTransfer.dropEffect = 'move';
+    }
   };
 
   handleDrop = (event: DragEvent) => {
     event.stopPropagation();
     event.preventDefault();
-    if (this.args.disabled) return;
+
+    if (this.args.disabled) {
+      return;
+    }
+
     this.isActive = false;
 
     const items = event.dataTransfer?.items
@@ -152,15 +187,26 @@ export default class FileUploaderDropContainer extends Component<FileUploaderDro
       : [];
     const files = items.length
       ? items.reduce<File[]>((acc, item) => {
-          if (item.kind !== 'file') return acc;
+          if (item.kind !== 'file') {
+            return acc;
+          }
+
           const entry = (
             item as DataTransferItem & {
               webkitGetAsEntry?: () => { isDirectory?: boolean } | null;
             }
           ).webkitGetAsEntry?.();
-          if (entry?.isDirectory) return acc;
+
+          if (entry?.isDirectory) {
+            return acc;
+          }
+
           const file = item.getAsFile();
-          if (file) acc.push(file);
+
+          if (file) {
+            acc.push(file);
+          }
+
           return acc;
         }, [])
       : Array.from(event.dataTransfer?.files ?? []);
@@ -170,6 +216,7 @@ export default class FileUploaderDropContainer extends Component<FileUploaderDro
     if (this.inputElement) {
       try {
         const dataTransfer = new DataTransfer();
+
         addedFiles.forEach((file) => dataTransfer.items.add(file));
         this.inputElement.files = dataTransfer.files;
       } catch {
@@ -182,6 +229,7 @@ export default class FileUploaderDropContainer extends Component<FileUploaderDro
 
   handleInputChange = (event: Event) => {
     const files = Array.from((event.target as HTMLInputElement).files ?? []);
+
     this.args.onAddFiles?.(event, { addedFiles: this.getAddedFiles(files) });
   };
 
@@ -191,7 +239,10 @@ export default class FileUploaderDropContainer extends Component<FileUploaderDro
 
   // As in Carbon React, a click handler can keep the picker closed.
   handleButtonClick = (event: Event) => {
-    if (event.defaultPrevented || this.args.disabled) return;
+    if (event.defaultPrevented || this.args.disabled) {
+      return;
+    }
+
     this.inputElement?.click();
   };
 

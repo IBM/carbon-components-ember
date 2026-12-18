@@ -78,6 +78,7 @@ module('Integration | Component | TableToolbar', (hooks) => {
   test('the search expands on focus and collapses on blur while empty', async function (assert) {
     const events: Array<[boolean]> = [];
     const onExpand = (_event: Event, value: boolean) => events.push([value]);
+
     await render(
       <template><TableToolbarSearch @onExpand={{onExpand}} /></template>,
     );
@@ -131,12 +132,14 @@ module('Integration | Component | TableToolbar', (hooks) => {
 
   test('@onFocus replaces expanding, and gets the handler', async function (assert) {
     let received: unknown;
+
     const onFocus = (
       _event: FocusEvent,
       handleExpand: (event: Event, value?: boolean) => void,
     ) => {
       received = handleExpand;
     };
+
     await render(
       <template><TableToolbarSearch @onFocus={{onFocus}} /></template>,
     );
@@ -163,6 +166,7 @@ module('Integration | Component | TableToolbar', (hooks) => {
     const calls: Array<[string, string | undefined]> = [];
     const onChange = (event: '' | Event, value?: string) =>
       calls.push([typeof event === 'string' ? event : event.type, value]);
+
     await render(
       <template>
         <TableToolbarSearch @defaultValue="Load" @onChange={{onChange}} />
@@ -179,6 +183,7 @@ module('Integration | Component | TableToolbar', (hooks) => {
   test('clearing calls @onClear', async function (assert) {
     let cleared = 0;
     const onClear = () => cleared++;
+
     await render(
       <template>
         <TableToolbarSearch @defaultValue="Load" @onClear={{onClear}} />
@@ -192,6 +197,7 @@ module('Integration | Component | TableToolbar', (hooks) => {
 
   test('label, placeholder and translateWithId', async function (assert) {
     const translate = (id: string) => `t:${id}`;
+
     await render(
       <template>
         <TableToolbarSearch @translateWithId={{translate}} />
@@ -210,6 +216,7 @@ module('Integration | Component | TableToolbar', (hooks) => {
   test('the menu opens, runs an action and closes', async function (assert) {
     let clicked = 0;
     const refresh = () => clicked++;
+
     await render(
       <template>
         <TableToolbar as |Content|>
@@ -269,6 +276,7 @@ module('Integration | Component | TableToolbar', (hooks) => {
     }
     const state = new State();
     const cancel = () => (state.selected = 0);
+
     await render(
       <template>
         <TableBatchActions
@@ -324,6 +332,7 @@ module('Integration | Component | TableToolbar', (hooks) => {
     const cancel = () => calls.push('cancel');
     const selectAll = () => calls.push('selectAll');
     const translate = (id: string) => `t:${id}`;
+
     await render(
       <template>
         <TableBatchActions

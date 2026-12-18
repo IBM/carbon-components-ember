@@ -1,5 +1,4 @@
 import Component from '@glimmer/component';
-import type Owner from '@ember/owner';
 import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
 import WarningFilled from './icons/warning-filled.ts';
@@ -12,6 +11,7 @@ import CounterAlert, {
 import { translator } from '../utils/translator.ts';
 import './text-area.scss';
 
+import type Owner from '@ember/owner';
 import type { WithBoundArgs } from '@glint/template';
 import type {
   FieldValidationArgs,
@@ -136,19 +136,27 @@ export default class TextArea extends Component<TextAreaSignature> {
   // As Carbon React's: the warning, else the helper text and the counter's
   // limit. The invalid text is the textarea's error message instead.
   get describedBy() {
-    if (this.isInvalid) return undefined;
-    if (this.isWarn && !this.args.isFluid) return this.field.warnId;
+    if (this.isInvalid) {
+      return undefined;
+    }
+
+    if (this.isWarn && !this.args.isFluid) {
+      return this.field.warnId;
+    }
+
     const ids = [
       this.args.helperText && !this.args.isFluid
         ? this.field.helperId
         : undefined,
       this.counterDescriptionId,
     ].filter(Boolean);
+
     return ids.length > 0 ? ids.join(' ') : undefined;
   }
 
   get wordCount() {
     const trimmed = this.value.trim();
+
     return trimmed === '' ? 0 : trimmed.split(/\s+/).length;
   }
 
@@ -175,6 +183,7 @@ export default class TextArea extends Component<TextAreaSignature> {
 
   get counterDescription() {
     const maxCount = this.args.maxCount ?? 0;
+
     return this.t(
       this.args.counterMode === 'word'
         ? 'carbon.text-area.counter.words.limit'

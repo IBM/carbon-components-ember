@@ -1,7 +1,8 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import type { WithBoundArgs } from '@glint/template';
 import RadioTile from '../radio-tile.gts';
+
+import type { WithBoundArgs } from '@glint/template';
 import type { Value } from '../radio-tile.gts';
 
 export interface TileGroupSignature {

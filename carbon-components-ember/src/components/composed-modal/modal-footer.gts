@@ -7,12 +7,13 @@
 
 import Component from '@glimmer/component';
 import { registerDestructor } from '@ember/destroyable';
-import type Owner from '@ember/owner';
 import { modifier } from 'ember-modifier';
 import Button from '../button.gts';
 import ButtonSet from '../button-set.gts';
 import InlineLoading from '../inline-loading.gts';
 import { afterRender } from '../../utils/after-render.ts';
+
+import type Owner from '@ember/owner';
 import type { ButtonSetSignature } from '../button-set.gts';
 import type ComposedModal from '../composed-modal.gts';
 import type { ModalSecondaryButton, ModalSignature } from '../modal.gts';
@@ -96,6 +97,7 @@ export default class ModalFooter extends Component<ModalFooterSignature> {
   // one, as in Carbon React.
   get secondaryButtons() {
     const buttons = this.args.secondaryButtons;
+
     return Array.isArray(buttons) && buttons.length <= 2 ? buttons : undefined;
   }
 
@@ -109,8 +111,11 @@ export default class ModalFooter extends Component<ModalFooterSignature> {
 
   capturePrimary = modifier((button: HTMLElement) => {
     this.primaryButton = button;
+
     return () => {
-      if (this.primaryButton === button) this.primaryButton = undefined;
+      if (this.primaryButton === button) {
+        this.primaryButton = undefined;
+      }
     };
   });
 
@@ -123,8 +128,11 @@ export default class ModalFooter extends Component<ModalFooterSignature> {
     button: ModalSecondaryButton,
     event: MouseEvent,
   ) => {
-    if (button.onClick) button.onClick(event);
-    else this.handleRequestClose(event);
+    if (button.onClick) {
+      button.onClick(event);
+    } else {
+      this.handleRequestClose(event);
+    }
   };
 
   handlePrimaryClick = (event: MouseEvent) => {

@@ -10,8 +10,14 @@
  * item itself, or an object's string `label`.
  */
 export function defaultItemToString(item: unknown): string {
-  if (typeof item === 'string') return item;
-  if (typeof item === 'number') return `${item}`;
+  if (typeof item === 'string') {
+    return item;
+  }
+
+  if (typeof item === 'number') {
+    return `${item}`;
+  }
+
   if (
     item !== null &&
     typeof item === 'object' &&
@@ -20,6 +26,7 @@ export function defaultItemToString(item: unknown): string {
   ) {
     return item.label;
   }
+
   return '';
 }
 
@@ -43,9 +50,13 @@ export function enabledIndex(
   backwards = false,
 ): number {
   const step = backwards ? -1 : 1;
+
   for (let index = start; index >= 0 && index < items.length; index += step) {
-    if (!isItemDisabled(items[index])) return index;
+    if (!isItemDisabled(items[index])) {
+      return index;
+    }
   }
+
   return -1;
 }
 
@@ -61,18 +72,32 @@ export function nextEnabledIndex(
   { loop = true }: { loop?: boolean } = {},
 ): number {
   const last = items.length - 1;
-  if (last < 0) return -1;
+
+  if (last < 0) {
+    return -1;
+  }
+
   const start =
     current < 0 || current > last ? (offset > 0 ? -1 : last + 1) : current;
   let index = start + offset;
-  if (index < 0) index = loop ? last : 0;
-  else if (index > last) index = loop ? 0 : last;
+
+  if (index < 0) {
+    index = loop ? last : 0;
+  } else if (index > last) {
+    index = loop ? 0 : last;
+  }
+
   const backwards = offset < 0;
   let next = enabledIndex(items, index, backwards);
+
   if (next < 0 && loop) {
     next = enabledIndex(items, backwards ? last : 0, backwards);
   }
-  if (next < 0) return start > last ? -1 : start;
+
+  if (next < 0) {
+    return start > last ? -1 : start;
+  }
+
   return next;
 }
 
@@ -93,21 +118,31 @@ export function isSelectAllItem(item: unknown): boolean {
  * equals itself.
  */
 export function isEqual(a: unknown, b: unknown): boolean {
-  if (Object.is(a, b)) return true;
+  if (Object.is(a, b)) {
+    return true;
+  }
+
   if (a instanceof Date && b instanceof Date) {
     return a.getTime() === b.getTime();
   }
+
   if (a instanceof RegExp && b instanceof RegExp) {
     return String(a) === String(b);
   }
+
   if (Array.isArray(a) && Array.isArray(b)) {
     return (
       a.length === b.length &&
       a.every((value, index) => isEqual(value, b[index]))
     );
   }
-  if (!isPlainObject(a) || !isPlainObject(b)) return false;
+
+  if (!isPlainObject(a) || !isPlainObject(b)) {
+    return false;
+  }
+
   const keys = Object.keys(a);
+
   return (
     keys.length === Object.keys(b).length &&
     keys.every((key) => Object.hasOwn(b, key) && isEqual(a[key], b[key]))
@@ -115,8 +150,12 @@ export function isEqual(a: unknown, b: unknown): boolean {
 }
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
-  if (value === null || typeof value !== 'object') return false;
+  if (value === null || typeof value !== 'object') {
+    return false;
+  }
+
   const prototype: unknown = Object.getPrototypeOf(value);
+
   return prototype === Object.prototype || prototype === null;
 }
 
@@ -160,12 +199,25 @@ export function defaultSortItems<T>(
   { selectedItems, itemToString, compareItems, locale }: SortItemsOptions<T>,
 ): T[] {
   return [...items].sort((itemA, itemB) => {
-    if (isSelectAllItem(itemA)) return -1;
-    if (isSelectAllItem(itemB)) return 1;
+    if (isSelectAllItem(itemA)) {
+      return -1;
+    }
+
+    if (isSelectAllItem(itemB)) {
+      return 1;
+    }
+
     const hasItemA = selectedItems.includes(itemA);
     const hasItemB = selectedItems.includes(itemB);
-    if (hasItemA && !hasItemB) return -1;
-    if (hasItemB && !hasItemA) return 1;
+
+    if (hasItemA && !hasItemB) {
+      return -1;
+    }
+
+    if (hasItemB && !hasItemA) {
+      return 1;
+    }
+
     return compareItems(itemToString(itemA), itemToString(itemB), { locale });
   });
 }

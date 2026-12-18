@@ -3,9 +3,9 @@ import { expect, fn as spy } from 'storybook/test';
 import preview from '#storybook/preview.ts';
 import PaginationNav from './pagination-nav.gts';
 
-import type { PaginationNavSignature } from './pagination-nav.gts';
-
 import '#storybook/styles/pagination-nav.css';
+
+import type { PaginationNavSignature } from './pagination-nav.gts';
 
 // Mirrors Carbon React's PaginationNav story.
 

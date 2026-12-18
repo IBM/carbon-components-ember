@@ -24,6 +24,7 @@ Default.test(
   'reports the committed value through onChange',
   async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole('textbox', { name: 'Label' });
+
     await userEvent.type(input, 'Hello');
     await userEvent.tab();
     await expect(args.onChange).toHaveBeenLastCalledWith('Hello');
@@ -45,6 +46,7 @@ export const WithErrors = meta.story({
 
 WithErrors.test('marks the input invalid', async ({ canvas }) => {
   const input = canvas.getByRole('textbox', { name: 'Label' });
+
   await expect(input).toHaveAttribute('aria-invalid', 'true');
   await expect(canvas.getByText('some error')).toBeVisible();
 });

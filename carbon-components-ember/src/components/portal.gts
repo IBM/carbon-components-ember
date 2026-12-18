@@ -7,6 +7,7 @@
 
 import Component from '@glimmer/component';
 import { service } from '@ember/service';
+
 import type LayersService from '../services/layers.ts';
 
 export interface PortalSignature {

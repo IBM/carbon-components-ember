@@ -110,6 +110,7 @@ Default.test(
       name: 'Expand current row',
     });
     const parentRow = first!.closest('tr')!;
+
     await userEvent.click(first!);
     await expect(args.onExpand).toHaveBeenCalledOnce();
     await expect(parentRow).toHaveClass('cds--expandable-row');
@@ -129,6 +130,7 @@ StickyHeader.test('expands a row', async ({ canvas, userEvent }) => {
   const [first] = canvas.getAllByRole('button', {
     name: 'Expand current row',
   });
+
   await userEvent.click(first!);
   await expect(first).toHaveAttribute('aria-expanded', 'true');
 });
@@ -189,12 +191,15 @@ BatchExpansion.test(
   'expands every row, then collapses them',
   async ({ canvas, userEvent }) => {
     const all = canvas.getByRole('button', { name: 'Expand all rows' });
+
     await userEvent.click(all);
+
     for (const button of canvas.getAllByRole('button', {
       name: 'Collapse current row',
     })) {
       await expect(button).toHaveAttribute('aria-expanded', 'true');
     }
+
     await userEvent.click(
       canvas.getByRole('button', { name: 'Collapse all rows' }),
     );

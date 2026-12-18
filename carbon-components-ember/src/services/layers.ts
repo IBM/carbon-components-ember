@@ -46,6 +46,7 @@ export default class LayersService extends Service {
     afterRender(this, () => {
       this.modals = [...this.modals, dialog];
     });
+
     return () => {
       afterRender(this, () => {
         this.modals = this.modals.filter((open) => open !== dialog);

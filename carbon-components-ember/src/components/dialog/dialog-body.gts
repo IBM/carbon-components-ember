@@ -42,6 +42,7 @@ export default class DialogBody extends Component<DialogBodySignature> {
 
   get labelledBy() {
     const { dialog } = this.args;
+
     return dialog?.subtitleId ?? dialog?.titleId;
   }
 

@@ -7,8 +7,9 @@
 
 import Component from '@glimmer/component';
 import Button from '../button.gts';
-import type { IconComponent } from '../icon.gts';
 import './card.scss';
+
+import type { IconComponent } from '../icon.gts';
 
 /**
  * Subset of Carbon's `BUTTON_KIND` this addon's own `Button` component can

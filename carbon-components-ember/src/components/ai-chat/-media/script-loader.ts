@@ -23,6 +23,7 @@ export class ScriptLoader {
    */
   static load(url: string): Promise<void> {
     const existing = this.loadedScripts.get(url);
+
     if (existing) {
       return existing;
     }
@@ -32,10 +33,12 @@ export class ScriptLoader {
 
       if (existingScript) {
         resolve();
+
         return;
       }
 
       const script = document.createElement('script');
+
       script.src = url;
       script.async = true;
 
@@ -52,6 +55,7 @@ export class ScriptLoader {
     });
 
     this.loadedScripts.set(url, promise);
+
     return promise;
   }
 

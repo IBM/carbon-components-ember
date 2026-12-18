@@ -7,11 +7,12 @@
 
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import type { ComponentLike, WithBoundArgs } from '@glint/template';
 import ChevronDown from '../icons/chevron-down.ts';
 import captureElement from '../../modifiers/capture-element.ts';
 import { isActivationKey } from '../../utils/keyboard.ts';
 import HeaderMenuItem from './header-menu-item.gts';
+
+import type { ComponentLike, WithBoundArgs } from '@glint/template';
 
 export interface HeaderMenuSignature {
   Element: HTMLLIElement;
@@ -70,18 +71,25 @@ export default class HeaderMenu extends Component<HeaderMenuSignature> {
     if (!(event.target instanceof Node && this.list?.contains(event.target))) {
       event.preventDefault();
     }
+
     this.expanded = !this.expanded;
   };
 
   toggleOnKey = (event: KeyboardEvent) => {
-    if (!isActivationKey(event)) return;
+    if (!isActivationKey(event)) {
+      return;
+    }
+
     event.stopPropagation();
     event.preventDefault();
     this.expanded = !this.expanded;
   };
 
   closeOnEscape = (event: KeyboardEvent) => {
-    if (event.key !== 'Escape' || !this.expanded) return;
+    if (event.key !== 'Escape' || !this.expanded) {
+      return;
+    }
+
     event.stopPropagation();
     event.preventDefault();
     this.expanded = false;

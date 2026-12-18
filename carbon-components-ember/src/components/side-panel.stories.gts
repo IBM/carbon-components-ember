@@ -14,8 +14,9 @@ import preview from '#storybook/preview.ts';
 import Button from './button.gts';
 import SidePanel from './side-panel.gts';
 
-import type { SidePanelSignature } from './side-panel.gts';
 import '#storybook/styles/side-panel.css';
+
+import type { SidePanelSignature } from './side-panel.gts';
 
 // Parity gaps with Carbon React's SidePanel stories (Components/SidePanel):
 // - No `aiLabel` or `slug` controls: both are deprecated props, replaced by
@@ -89,6 +90,7 @@ export const SlideOver = meta.story({
   args: { includeOverlay: true },
   render: (args: StoryArgs) => {
     const demo = panelState(args.onRequestClose);
+
     return <template>
       <Button {{captureLauncher demo.state}} {{on "click" demo.toggle}}>
         {{if demo.state.open "Close panel" "Open panel"}}
@@ -121,6 +123,7 @@ SlideOver.test(
   'opens focused on the panel, and the close button asks to close',
   async ({ canvas, userEvent, args }) => {
     const panel = await canvas.findByRole('complementary');
+
     await waitFor(() =>
       expect(panel.contains(document.activeElement)).toBe(true),
     );
@@ -146,6 +149,7 @@ export const SlideIn = meta.story({
   },
   render: (args: StoryArgs) => {
     const demo = panelState(args.onRequestClose);
+
     return <template>
       <div id="side-panel-story-page">
         <Button {{captureLauncher demo.state}} {{on "click" demo.toggle}}>
@@ -176,6 +180,7 @@ SlideIn.test('pushes the page content aside', async ({ canvasElement }) => {
   const page = canvasElement.querySelector<HTMLElement>(
     '#side-panel-story-page',
   )!;
+
   await waitFor(() => expect(page.style.marginInlineEnd).toBe('30rem'));
 });
 
@@ -183,6 +188,7 @@ export const WithActionToolbar = meta.story({
   name: 'With action toolbar',
   render: (args: StoryArgs) => {
     const demo = panelState(args.onRequestClose);
+
     return <template>
       <Button {{captureLauncher demo.state}} {{on "click" demo.toggle}}>
         {{if demo.state.open "Close panel" "Open panel"}}
@@ -217,6 +223,7 @@ export const PanelWithSecondStep = meta.story({
   args: { includeOverlay: true },
   render: (args: StoryArgs) => {
     const demo = panelState(args.onRequestClose);
+
     return <template>
       <Button {{captureLauncher demo.state}} {{on "click" demo.toggle}}>
         {{if demo.state.open "Close panel" "Open panel"}}
@@ -258,6 +265,7 @@ export const WithAILabel = meta.story({
   args: { includeOverlay: true },
   render: (args: StoryArgs) => {
     const demo = panelState(args.onRequestClose);
+
     return <template>
       <Button {{captureLauncher demo.state}} {{on "click" demo.toggle}}>
         {{if demo.state.open "Close panel" "Open panel"}}
@@ -289,6 +297,7 @@ export const SpecifyElementToHaveInitialFocus = meta.story({
   args: { selectorPrimaryFocus: '#side-panel-story-text-input-a' },
   render: (args: StoryArgs) => {
     const demo = panelState(args.onRequestClose);
+
     return <template>
       <Button {{captureLauncher demo.state}} {{on "click" demo.toggle}}>
         {{if demo.state.open "Close panel" "Open panel"}}
@@ -322,6 +331,7 @@ export const WithStaticTitle = meta.story({
   args: { animateTitle: false, includeOverlay: true },
   render: (args: StoryArgs) => {
     const demo = panelState(args.onRequestClose);
+
     return <template>
       <Button {{captureLauncher demo.state}} {{on "click" demo.toggle}}>
         {{if demo.state.open "Close panel" "Open panel"}}
@@ -353,6 +363,7 @@ export const WithoutTitle = meta.story({
   },
   render: (args: StoryArgs) => {
     const demo = panelState(args.onRequestClose);
+
     return <template>
       <Button {{captureLauncher demo.state}} {{on "click" demo.toggle}}>
         {{if demo.state.open "Close panel" "Open panel"}}

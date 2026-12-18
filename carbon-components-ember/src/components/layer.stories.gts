@@ -1,8 +1,9 @@
 import preview from '#storybook/preview.ts';
 import Layer from './layer.gts';
 
-import type { LayerSignature } from './layer.gts';
 import '#storybook/styles/layer.css';
+
+import type { LayerSignature } from './layer.gts';
 
 // Carbon React parity gaps:
 // - `useLayer` story: Ember has no `useLayer()` hook (nor ambient

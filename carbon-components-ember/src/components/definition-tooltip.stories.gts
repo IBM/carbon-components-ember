@@ -5,8 +5,9 @@ import preview from '#storybook/preview.ts';
 import DefinitionTooltip from './definition-tooltip.gts';
 import { PopoverAlignments } from './popover.gts';
 
-import type { DefinitionTooltipSignature } from './definition-tooltip.gts';
 import '#storybook/styles/definition-tooltip.css';
+
+import type { DefinitionTooltipSignature } from './definition-tooltip.gts';
 
 // Parity gap with Carbon React's DefinitionTooltip stories: one `align`
 // control lists the deprecated values too, where React has a second one.
@@ -65,6 +66,7 @@ Default.test(
   'a press shows the definition',
   async ({ canvas, canvasElement, userEvent }) => {
     const term = canvas.getByRole('button', { name: 'URL' });
+
     await expect(term).toHaveAttribute('aria-expanded', 'false');
 
     await userEvent.click(term);

@@ -24,22 +24,27 @@ const BARRELS = {
  */
 function barrelExports() {
   const byFile = new Map<string, { barrel: string; names: Set<string> }>();
+
   for (const [barrel, file] of Object.entries(BARRELS)) {
     const source = readFileSync(new URL(file, import.meta.url), 'utf8');
+
     for (const [, specifiers = '', path = ''] of source.matchAll(
       /export \{([^}]*)\} from '\.\/components\/([^']+?)\.g?[jt]s'/g,
     )) {
       const names = specifiers
         .split(',')
         .map((name) => name.replace(/^\s*default as /, '').trim());
+
       byFile.set(path, { barrel, names: new Set(names) });
     }
   }
+
   return byFile;
 }
 
 export const experimental_manifests = (manifests: Manifests | undefined) => {
   const byFile = barrelExports();
+
   for (const component of Object.values(
     manifests?.components?.components ?? {},
   )) {
@@ -49,9 +54,11 @@ export const experimental_manifests = (manifests: Manifests | undefined) => {
       /carbon-components-ember\/components\/([^'"]+)/,
     )?.[1];
     const exported = file ? byFile.get(file) : undefined;
+
     if (exported?.names.has(component.name)) {
       component.import = `import { ${component.name} } from 'carbon-components-ember/${exported.barrel}';`;
     }
   }
+
   return manifests;
 };

@@ -85,13 +85,19 @@ export default class SelectableTag extends Component<SelectableTagSignature> {
 
   toggle = () => {
     const selected = !this.selected;
-    if (this.args.selected === undefined) this.ownSelected = selected;
+
+    if (this.args.selected === undefined) {
+      this.ownSelected = selected;
+    }
+
     this.args.onChange?.(selected);
   };
 
   watchTruncation = modifier((label: HTMLElement) =>
     observeTruncation(label, (truncated) => {
-      if (this.truncated !== truncated) this.truncated = truncated;
+      if (this.truncated !== truncated) {
+        this.truncated = truncated;
+      }
     }),
   );
 

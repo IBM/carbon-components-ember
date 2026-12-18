@@ -4,8 +4,9 @@ import { expect, fn } from 'storybook/test';
 import preview from '#storybook/preview.ts';
 import ChatHistorySearchItem from './chat-history-search-item.gts';
 
-import type { ChatHistorySearchItemSignature } from './chat-history-search-item.gts';
 import '#storybook/styles/ai-chat/chat-history-search-item.css';
+
+import type { ChatHistorySearchItemSignature } from './chat-history-search-item.gts';
 
 // Upstream documents `cds-aichat-history-search-item` only inside its
 // `Components/Chat history` stories (`SearchResults`, see
@@ -28,6 +29,7 @@ const meta = preview.meta({
   },
   render: (args: ChatHistorySearchItemSignature['Args']) => {
     const state = trackedObject({ selected: '(none yet)' });
+
     const handleSelect = (detail: { itemId?: string; itemName?: string }) => {
       state.selected = detail.itemName ?? '';
       args.onSelect?.(detail);

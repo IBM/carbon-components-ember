@@ -16,13 +16,14 @@ import Copy from '../../src/components/icons/copy.ts';
 import Settings from '../../src/components/icons/settings.ts';
 import TrashCan from '../../src/components/icons/trash-can.ts';
 
+import '#storybook/styles/side-panel.css';
+
 import type {
   SidePanelAction,
   SidePanelToolbarButton,
 } from '../../src/components/side-panel.gts';
 import type { TOC } from '@ember/component/template-only';
 import type { Decorator } from 'ember-storybook';
-import '#storybook/styles/side-panel.css';
 
 // Carbon React's SidePanel stories share one body, a toolbar and the page the
 // panel sits over.
@@ -71,6 +72,7 @@ export function panelState(
     step: number;
     launcher: HTMLElement | null;
   }>({ open, step: 0, launcher: null });
+
   return {
     state,
     toggle: () => {

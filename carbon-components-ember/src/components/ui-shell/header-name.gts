@@ -6,6 +6,7 @@
  */
 
 import Link from './-link.gts';
+
 import type { LinkSignature } from './-link.gts';
 import type { TOC } from '@ember/component/template-only';
 

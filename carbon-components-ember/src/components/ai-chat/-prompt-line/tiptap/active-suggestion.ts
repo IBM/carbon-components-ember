@@ -5,9 +5,10 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import { exitSuggestion } from '@tiptap/suggestion';
+
 import type { Editor } from '@tiptap/core';
 import type { PluginKey } from '@tiptap/pm/state';
-import { exitSuggestion } from '@tiptap/suggestion';
 import type { SuggestionItem } from './types.ts';
 
 /**
@@ -58,10 +59,13 @@ export function selectActiveSuggestion(
   item: SuggestionItem,
 ): boolean {
   const active = activeByEditor.get(editor);
+
   if (!active) {
     return false;
   }
+
   active.command(item);
+
   return true;
 }
 
@@ -73,9 +77,12 @@ export function selectActiveSuggestion(
  */
 export function dismissActiveSuggestion(editor: Editor): boolean {
   const active = activeByEditor.get(editor);
+
   if (!active) {
     return false;
   }
+
   exitSuggestion(editor.view, active.pluginKey);
+
   return true;
 }

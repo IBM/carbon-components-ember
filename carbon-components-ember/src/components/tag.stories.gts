@@ -11,10 +11,11 @@ import Tag from './tag.gts';
 import TagSkeleton from './tag-skeleton.gts';
 import Asleep from './icons/asleep.ts';
 
+import '#storybook/styles/tag.css';
+
 import type { DismissibleTagSignature } from './dismissible-tag.gts';
 import type { OperationalTagSignature } from './operational-tag.gts';
 import type { TagSignature } from './tag.gts';
-import '#storybook/styles/tag.css';
 
 // Parity gaps with Carbon React's Tag stories:
 // - No `filter` arg: Carbon React deprecates it for DismissibleTag.
@@ -281,6 +282,7 @@ export const Selectable = meta.story({
   render: (args: StoryArgs) => {
     const state = trackedObject({ selected: [2] as number[] });
     const isSelected = (id: number) => state.selected.includes(id);
+
     const change = (id: number, selected: boolean) => {
       state.selected = selected
         ? [...state.selected, id]
@@ -309,6 +311,7 @@ Selectable.test(
   'a press selects a tag and calls onChange',
   async ({ canvas, userEvent, args }) => {
     const tag = canvas.getByRole('button', { name: 'Tag content 2' });
+
     await expect(tag).toHaveAttribute('aria-pressed', 'false');
 
     await userEvent.click(tag);
@@ -331,14 +334,17 @@ export const Operational = meta.story({
   },
   render: (args: StoryArgs) => {
     const state = trackedObject({ open: false, openHighContrast: false });
+
     const toggle = () => {
       state.openHighContrast = false;
       state.open = !state.open;
     };
+
     const toggleHighContrast = () => {
       state.open = false;
       state.openHighContrast = !state.openHighContrast;
     };
+
     const close = () => (state.open = false);
     const closeHighContrast = () => (state.openHighContrast = false);
 
@@ -475,10 +481,12 @@ export const Dismissible = meta.story({
   },
   render: (args: StoryArgs) => {
     const state = trackedObject({ tags: DISMISSIBLE });
+
     const dismiss = (tag: (typeof DISMISSIBLE)[number], event: MouseEvent) => {
       state.tags = state.tags.filter((other) => other !== tag);
       args.onClose?.(event);
     };
+
     const reset = () => (state.tags = DISMISSIBLE);
 
     return <template>
@@ -506,9 +514,11 @@ Dismissible.test(
   'a dismiss button calls onClose and the story removes its tag',
   async ({ canvas, canvasElement, userEvent, args }) => {
     const tags = () => canvasElement.querySelectorAll('.cds--tag--filter');
+
     await expect(tags()).toHaveLength(12);
 
     const tag = canvas.getByText('Tag content 1').closest('.cds--tag')!;
+
     await userEvent.click(tag.querySelector('.cds--tag__close-icon')!);
 
     await expect(args.onClose).toHaveBeenCalledOnce();

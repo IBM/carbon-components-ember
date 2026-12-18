@@ -30,6 +30,7 @@ module('Integration | Component | MenuButton', (hooks) => {
     container: HTMLElement;
   }, assert) {
     const target = this.container;
+
     await render(
       <template>
         <MenuButton
@@ -59,6 +60,7 @@ module('Integration | Component | MenuButton', (hooks) => {
 
     const menu = target.querySelector<HTMLElement>('[role="menu"]')!;
     const trigger = document.querySelector('.cds--menu-button__trigger')!;
+
     assert
       .dom(menu)
       .hasAttribute('aria-label', 'Actions')
@@ -76,6 +78,7 @@ module('Integration | Component | MenuButton', (hooks) => {
 
     const triggerRect = trigger.getBoundingClientRect();
     const menuRect = menu.getBoundingClientRect();
+
     assert.strictEqual(
       Math.round(menuRect.top),
       Math.round(triggerRect.bottom),
@@ -92,6 +95,7 @@ module('Integration | Component | MenuButton', (hooks) => {
     let chosen = 0;
     const choose = () => chosen++;
     const target = this.container;
+
     await render(
       <template>
         <MenuButton @label="Actions" @menuTarget={{target}} as |MenuItem|>
@@ -112,6 +116,7 @@ module('Integration | Component | MenuButton', (hooks) => {
     container: HTMLElement;
   }, assert) {
     const target = this.container;
+
     await render(
       <template>
         <MenuButton @label="Actions" @menuTarget={{target}} as |MenuItem|>
@@ -138,6 +143,7 @@ module('Integration | Component | MenuButton', (hooks) => {
     container: HTMLElement;
   }, assert) {
     const target = this.container;
+
     await render(
       <template>
         <MenuButton
@@ -180,6 +186,7 @@ module('Integration | Component | MenuButton', (hooks) => {
     container: HTMLElement;
   }, assert) {
     const target = this.container;
+
     await render(
       <template>
         <div id="low">
@@ -205,6 +212,7 @@ module('Integration | Component | MenuButton', (hooks) => {
     await waitForAnimationFrame();
     const menu = target.querySelector('[role="menu"]')!;
     const trigger = document.querySelector('.cds--menu-button__trigger')!;
+
     assert.strictEqual(
       Math.round(menu.getBoundingClientRect().bottom),
       Math.round(trigger.getBoundingClientRect().top),

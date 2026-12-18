@@ -4,8 +4,9 @@ import { expect, fn, waitFor } from 'storybook/test';
 import preview from '#storybook/preview.ts';
 import ChatHistoryPanelItemInput from './chat-history-panel-item-input.gts';
 
-import type { ChatHistoryPanelItemInputSignature } from './chat-history-panel-item-input.gts';
 import '#storybook/styles/ai-chat/chat-history-panel-item-input.css';
+
+import type { ChatHistoryPanelItemInputSignature } from './chat-history-panel-item-input.gts';
 
 // Upstream documents `cds-aichat-history-panel-item-input` only through the
 // rename flow of its `Components/Chat history` stories (see
@@ -32,10 +33,12 @@ const meta = preview.meta({
   },
   render: (args: ChatHistoryPanelItemInputSignature['Args']) => {
     const state = trackedObject({ result: '(none yet)' });
+
     const handleSave = (value: string) => {
       state.result = `saved "${value}"`;
       args.onSave?.(value);
     };
+
     const handleCancel = () => {
       state.result = 'canceled';
       args.onCancel?.();
@@ -65,6 +68,7 @@ Default.test(
   'saves on Enter and cancels on Escape',
   async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole('textbox', { name: 'Chat name' });
+
     // The input focuses and selects itself on the next animation frame.
     await waitFor(() => expect(input).toHaveFocus());
     await userEvent.clear(input);

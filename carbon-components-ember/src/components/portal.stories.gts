@@ -60,6 +60,7 @@ Default.test(
     const origin = canvasElement.querySelector<HTMLElement>(
       '[data-test-portal-origin]',
     )!;
+
     await expect(
       within(target).getByText(/rendered into the target above/),
     ).toBeInTheDocument();
@@ -84,6 +85,7 @@ DocumentBody.test(
   'appends its block to document.body without replacing the page',
   async ({ canvasElement }) => {
     const content = document.querySelector('[data-test-body-portal]');
+
     await expect(content?.parentElement).toBe(document.body);
     await expect(document.body).toContainElement(canvasElement);
   },

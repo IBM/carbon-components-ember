@@ -63,6 +63,7 @@ module('Integration | Component | Copy', (hooks) => {
 
   test('a click handler that prevents the default skips the feedback, as in Carbon React', async function (assert) {
     const prevent = (event: MouseEvent) => event.preventDefault();
+
     await render(
       <template>
         <Copy @ariaLabel="Copy" {{on "click" prevent}}>npm</Copy>
@@ -90,6 +91,7 @@ module('Integration | Component | Copy', (hooks) => {
     find('.cds--tooltip')!.dispatchEvent(new MouseEvent('mouseleave'));
     // Longer than the 100ms it waits to close without feedback.
     const left = performance.now();
+
     await waitUntil(() => performance.now() - left > 200);
     assert.dom('.cds--tooltip').hasClass('cds--popover--open');
 

@@ -5,8 +5,9 @@ import IconIndicator, { IconIndicatorKinds } from './icon-indicator.gts';
 
 import { NewPopoverAlignments } from './popover.gts';
 
-import type { IconIndicatorKind } from './icon-indicator.gts';
 import '#storybook/styles/icon-indicator.css';
+
+import type { IconIndicatorKind } from './icon-indicator.gts';
 
 // Carbon React parity gaps: none. (React's `className` is covered by
 // Ember's `...attributes`.)
@@ -14,6 +15,7 @@ import '#storybook/styles/icon-indicator.css';
 // "caution-major" -> "Caution major", matching Carbon React's story labels.
 const KINDS = IconIndicatorKinds.map((kind) => {
   const words = kind.replace('-', ' ');
+
   return { kind, label: words.charAt(0).toUpperCase() + words.slice(1) };
 });
 
@@ -122,6 +124,7 @@ Compact.test(
     const definition = canvasElement.ownerDocument.getElementById(
       trigger.getAttribute('aria-describedby')!,
     );
+
     await expect(definition).toHaveTextContent('Failed');
     await expect(trigger).toHaveAttribute('aria-expanded', 'false');
 

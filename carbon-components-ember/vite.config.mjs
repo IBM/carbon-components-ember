@@ -21,7 +21,10 @@ const screenshotSuffix = `-chromium-${process.platform}.png`;
 
 /** The stories with a screenshot to compare with on this platform. */
 function storiesWithScreenshots() {
-  if (!existsSync(screenshotDir)) return [];
+  if (!existsSync(screenshotDir)) {
+    return [];
+  }
+
   return readdirSync(screenshotDir, { recursive: true })
     .filter((file) => file.endsWith(screenshotSuffix))
     .map((file) => file.slice(0, -screenshotSuffix.length));
@@ -41,14 +44,19 @@ const fromCarbon = createRequire(
 const servingPlex = new WeakSet();
 
 async function servePlexLocally({ context }) {
-  if (servingPlex.has(context)) return;
+  if (servingPlex.has(context)) {
+    return;
+  }
+
   servingPlex.add(context);
   await context.route(plexOnCdn, async (route) => {
     const [, family, file] = plexOnCdn.exec(route.request().url());
+
     try {
       const plex = fromCarbon.resolve(
         `@ibm/plex-${family.toLowerCase()}/package.json`,
       );
+
       await route.fulfill({
         path: join(dirname(plex), file),
         headers: { 'Access-Control-Allow-Origin': '*' },
@@ -74,8 +82,10 @@ function snapshotWriter() {
         if (req.method !== 'POST' || !req.url?.startsWith('/__snapshots__/')) {
           return next();
         }
+
         const file = resolve('tests', '.' + decodeURI(req.url));
         let body = '';
+
         req.on('data', (chunk) => (body += chunk));
         req.on('end', () => {
           mkdirSync(dirname(file), { recursive: true });
@@ -107,12 +117,18 @@ function logFailedRequests() {
           console.error(
             `[requests] ${new Date().toISOString()} ${outcome} ${req.url} (${Date.now() - start}ms)`,
           );
+
         res.on('finish', () => {
           finished = true;
-          if (res.statusCode >= 400) log(res.statusCode);
+
+          if (res.statusCode >= 400) {
+            log(res.statusCode);
+          }
         });
         res.on('close', () => {
-          if (!finished) log('cut off');
+          if (!finished) {
+            log('cut off');
+          }
         });
         next();
       });

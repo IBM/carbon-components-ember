@@ -3,8 +3,9 @@ import { expect } from 'storybook/test';
 import preview from '#storybook/preview.ts';
 import ShapeIndicator, { ShapeIndicatorKinds } from './shape-indicator.gts';
 
-import type { ShapeIndicatorKind } from './shape-indicator.gts';
 import '#storybook/styles/shape-indicator.css';
+
+import type { ShapeIndicatorKind } from './shape-indicator.gts';
 
 // Carbon React parity gaps:
 // - `align` and `autoAlign` (placement of the compact-mode tooltip) aren't
@@ -113,6 +114,7 @@ Compact.test(
     const definition = canvasElement.ownerDocument.getElementById(
       trigger.getAttribute('aria-describedby')!,
     );
+
     await expect(definition).toHaveTextContent('Failed');
     await expect(trigger).toHaveAttribute('aria-expanded', 'false');
 

@@ -8,9 +8,10 @@ import { expect, waitFor } from 'storybook/test';
 import preview from '#storybook/preview.ts';
 import LineChart from './line-chart.gts';
 
+import '#storybook/styles/charts/line-chart.css';
+
 import type { ChartData } from './-components/chart.gts';
 import type Owner from '@ember/owner';
-import '#storybook/styles/charts/line-chart.css';
 
 // Mirrors the line stories of `@carbon/charts`' own storybook ("Line
 // (discrete)", "Line (time series)") with comparable demo data, plus the
@@ -63,10 +64,12 @@ class Sinus extends Component<SinusSignature> {
     const values: ChartData[] = [];
     const s = (this.start * 2 * Math.PI) / 100;
     let c = 0;
+
     for (let i = s; i < s + 2 * Math.PI; i += Math.PI / 50) {
       c++;
       values.push({ group: 'sinus', date: c, value: Math.sin(i) });
     }
+
     return values;
   }
 
@@ -166,6 +169,7 @@ Discrete.test(
   'toggles a dataset from the legend',
   async ({ canvas, canvasElement, userEvent }) => {
     const lines = () => canvasElement.querySelectorAll('path.line');
+
     await waitFor(() => expect(lines()).toHaveLength(4));
 
     await userEvent.click(canvas.getByText('Dataset 1'));
@@ -290,10 +294,12 @@ export const SineWave = meta.story({
 
 SineWave.test('redraws when its data changes', async ({ canvasElement }) => {
   const line = () => canvasElement.querySelector('path.line');
+
   await waitFor(() => expect(line()?.getAttribute('d')).toBeTruthy(), {
     timeout: 5000,
   });
   const first = line()!.getAttribute('d');
+
   await waitFor(() => expect(line()!.getAttribute('d')).not.toBe(first), {
     timeout: 5000,
   });

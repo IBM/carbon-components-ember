@@ -43,6 +43,7 @@ module('Integration | Component | ComboButton', function (hooks) {
     const tooltipId = find('.cds--combo-button__trigger')?.getAttribute(
       'aria-labelledby',
     );
+
     assert.dom(`[id="${tooltipId}"]`).hasText('Additional actions');
     assert.dom('[role="menu"]').doesNotExist();
   });
@@ -78,6 +79,7 @@ module('Integration | Component | ComboButton', function (hooks) {
   test('@onClick gets clicks on the primary action', async function (assert) {
     const clicks: MouseEvent[] = [];
     const onClick = (event: MouseEvent) => clicks.push(event);
+
     await render(
       <template>
         <ComboButton @label="Save" @onClick={{onClick}} as |MenuItem|>
@@ -107,6 +109,7 @@ module('Integration | Component | ComboButton', function (hooks) {
 
     const menu = find('[role="menu"]') as HTMLElement;
     const container = find('.cds--combo-button__container') as HTMLElement;
+
     assert
       .dom(menu)
       .hasAria('label', 'Additional actions')
@@ -122,6 +125,7 @@ module('Integration | Component | ComboButton', function (hooks) {
       .hasAria('controls', menu.id);
 
     const containerRect = container.getBoundingClientRect();
+
     // offsetWidth is the layout width, which the scaled test container's
     // client rects aren't; it rounds.
     assert.true(
@@ -206,6 +210,7 @@ module('Integration | Component | ComboButton', function (hooks) {
       await waitForAnimationFrame();
       await settled();
       const menu = find('[role="menu"]') as HTMLElement | null;
+
       return menu ? menu.style.visibility || 'visible' : 'closed';
     };
 
@@ -247,6 +252,7 @@ module('Integration | Component | ComboButton', function (hooks) {
       );
       await click('.cds--combo-button__trigger');
       await waitForAnimationFrame();
+
       return {
         menu: find('[role="menu"]') as HTMLElement,
         container: find(
@@ -258,6 +264,7 @@ module('Integration | Component | ComboButton', function (hooks) {
     // Carbon's top classes also move the menu up, which it mustn't add to
     // where Floating UI puts it.
     let { menu, container } = await renderWithRoomAbove('top');
+
     assert
       .dom(menu)
       .hasClass('cds--combo-button__top')
@@ -285,6 +292,7 @@ module('Integration | Component | ComboButton', function (hooks) {
 
   test('@translateWithId names the trigger and the menu', async function (assert) {
     const t = () => 'More actions';
+
     await render(
       <template>
         <ComboButton @label="Save" @translateWithId={{t}} as |MenuItem|>
@@ -296,6 +304,7 @@ module('Integration | Component | ComboButton', function (hooks) {
     const tooltipId = find('.cds--combo-button__trigger')?.getAttribute(
       'aria-labelledby',
     );
+
     assert.dom(`[id="${tooltipId}"]`).hasText('More actions');
     await click('.cds--combo-button__trigger');
     assert.dom('[role="menu"]').hasAria('label', 'More actions');
@@ -324,6 +333,7 @@ module('Integration | Component | ComboButton', function (hooks) {
   test('choosing an item closes the menu', async function (assert) {
     let chosen = 0;
     const choose = () => chosen++;
+
     await render(
       <template>
         <ComboButton @label="Save" as |MenuItem|>

@@ -61,8 +61,11 @@ export default class IconTab extends Component<IconTabSignature> {
   readIconSize = modifier((element: HTMLElement) => {
     const icon = element.querySelector('.cds--tabs__nav-item-label svg');
     const hasSize20 = icon?.getAttribute('width') === '20';
+
     return afterRender(this, () => {
-      if (this.hasSize20 !== hasSize20) this.hasSize20 = hasSize20;
+      if (this.hasSize20 !== hasSize20) {
+        this.hasSize20 = hasSize20;
+      }
     });
   });
 

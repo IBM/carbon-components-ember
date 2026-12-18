@@ -86,6 +86,7 @@ module('Integration | Component | FluidForm', (hooks) => {
     assert.dom('.cds--search--fluid #find').exists();
     assert.dom('.cds--select--fluid #currency').exists();
     const fluidListBox = '.cds--list-box__wrapper--fluid';
+
     assert.dom(`${fluidListBox} .cds--dropdown`).exists({ count: 1 });
     assert
       .dom(

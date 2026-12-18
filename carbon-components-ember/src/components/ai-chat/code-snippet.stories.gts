@@ -361,6 +361,7 @@ class StreamedCode extends Component<{
   restart = () => {
     clearInterval(this.interval);
     let index = 0;
+
     this.code = '';
     this.interval = setInterval(() => {
       if (index < multilineCode.length) {
@@ -493,6 +494,7 @@ detection re-runs as you type when no explicit \`@language\` is set.`,
   },
   render: (args: StoryArgs) => {
     const state = trackedObject({ code: args.code ?? '' });
+
     const onChange = (value: string) => {
       state.code = value;
       args.onChange?.(value);
@@ -517,11 +519,16 @@ Editable.test(
     const editor = await waitFor(
       () => {
         const content = canvasElement.querySelector<HTMLElement>('.cm-content');
-        if (!content) throw new Error('CodeMirror has not rendered yet');
+
+        if (!content) {
+          throw new Error('CodeMirror has not rendered yet');
+        }
+
         return content;
       },
       { timeout: 10_000 },
     );
+
     await userEvent.type(editor, '#done');
     await waitFor(() =>
       expect(args.onChange).toHaveBeenLastCalledWith(

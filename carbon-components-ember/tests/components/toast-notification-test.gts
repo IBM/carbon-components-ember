@@ -81,10 +81,13 @@ module('Integration | Component | ToastNotification', (hooks) => {
 
   test('the close button closes it, unless @onClose returns false', async function (assert) {
     let keepOpen = true;
+
     const onClose = () => {
       assert.step('onClose');
+
       return keepOpen ? false : undefined;
     };
+
     const onCloseButtonClick = () => assert.step('onCloseButtonClick');
 
     await render(
@@ -124,6 +127,7 @@ module('Integration | Component | ToastNotification', (hooks) => {
     const onClose = (event?: Event) => {
       assert.step(event ? 'onClose with an event' : 'onClose');
     };
+
     await render(
       <template>
         <ToastNotification

@@ -30,6 +30,7 @@ module('Unit | ListBox | items', function () {
 
   test('enabledIndex finds the next enabled item either way', function (assert) {
     const items = [{ disabled: true }, 'b', { disabled: true }, 'd'];
+
     assert.strictEqual(enabledIndex(items, 0), 1);
     assert.strictEqual(enabledIndex(items, 2), 3);
     assert.strictEqual(enabledIndex(items, 2, true), 1);
@@ -39,6 +40,7 @@ module('Unit | ListBox | items', function () {
 
   test('nextEnabledIndex steps, wraps around and skips disabled items', function (assert) {
     const items = ['a', { disabled: true }, 'c', 'd'];
+
     assert.strictEqual(
       nextEnabledIndex(items, -1, 1),
       0,
@@ -57,6 +59,7 @@ module('Unit | ListBox | items', function () {
 
   test('nextEnabledIndex jumps past either end to the other one, as downshift pages', function (assert) {
     const items = Array.from({ length: 15 }, (_, index) => index);
+
     assert.strictEqual(nextEnabledIndex(items, 3, 10), 13);
     assert.strictEqual(nextEnabledIndex(items, 10, 10), 0);
     assert.strictEqual(nextEnabledIndex(items, 3, -10), 14);
@@ -64,6 +67,7 @@ module('Unit | ListBox | items', function () {
 
   test('nextEnabledIndex finds nothing when every item is disabled', function (assert) {
     const items = [{ disabled: true }, { disabled: true }];
+
     assert.strictEqual(nextEnabledIndex(items, -1, 1), -1);
     assert.strictEqual(nextEnabledIndex([], 0, 1), -1);
   });
@@ -71,6 +75,7 @@ module('Unit | ListBox | items', function () {
   test('nextEnabledIndex can stop at the ends instead of wrapping, as a select does', function (assert) {
     const items = ['a', 'b', { disabled: true }];
     const noLoop = { loop: false };
+
     assert.strictEqual(nextEnabledIndex(items, 1, 1, noLoop), 1, 'stays put');
     assert.strictEqual(nextEnabledIndex(items, 0, -1, noLoop), 0);
     assert.strictEqual(nextEnabledIndex(items, -1, 1, noLoop), 0);
@@ -101,6 +106,7 @@ module('Unit | ListBox | items', function () {
 
   test('isEqual compares dates by time, and other objects by identity', function (assert) {
     const first = new Date('2026-01-01');
+
     assert.true(isEqual(first, new Date('2026-01-01')));
     assert.false(isEqual(first, new Date('2026-02-01')));
     assert.false(
@@ -115,12 +121,14 @@ module('Unit | ListBox | items', function () {
       }
     }
     const record = new Record(1);
+
     assert.true(isEqual(record, record));
     assert.false(isEqual(record, new Record(1)));
   });
 
   test('withoutUndefinedValues drops objects with an undefined value', function (assert) {
     const kept = { text: 'Kept' };
+
     assert.deepEqual(
       withoutUndefinedValues(['a', kept, { text: undefined }, null]),
       ['a', kept, null],
@@ -139,6 +147,7 @@ module('Unit | ListBox | items', function () {
       compareItems: defaultCompareItems,
       locale: 'en',
     });
+
     assert.deepEqual(sorted, [all, two, apple, ten], 'numbers by value');
     assert.deepEqual(
       items,

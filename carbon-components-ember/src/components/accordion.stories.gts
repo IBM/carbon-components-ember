@@ -73,6 +73,7 @@ Default.test(
   'expands and collapses an item from its heading',
   async ({ canvas, userEvent }) => {
     const heading = canvas.getByRole('button', { name: 'Choose your plan' });
+
     await expect(heading).toHaveAttribute('aria-expanded', 'false');
 
     await userEvent.click(heading);
@@ -80,6 +81,7 @@ Default.test(
 
     // Opening another item closes the first one.
     const other = canvas.getByRole('button', { name: 'Add team members' });
+
     await userEvent.click(other);
     await expect(other).toHaveAttribute('aria-expanded', 'true');
     await expect(heading).toHaveAttribute('aria-expanded', 'false');

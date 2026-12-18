@@ -9,9 +9,10 @@ import FluidDatePickerInput from './fluid-date-picker-input.gts';
 import Information from './icons/information.ts';
 import Toggletip from './toggletip.gts';
 
+import '#storybook/styles/fluid-date-picker.css';
+
 import type { FluidDatePickerSignature } from './fluid-date-picker.gts';
 import type { FluidDatePickerInputSignature } from './fluid-date-picker-input.gts';
-import '#storybook/styles/fluid-date-picker.css';
 
 // Carbon React parity gaps (Components/Fluid Components/FluidDatePicker):
 // - `FluidDatePickerSkeleton` has its own page, as in the other fluid
@@ -142,9 +143,11 @@ Single.test(
   'picks a date from the calendar',
   async ({ canvas, canvasElement, userEvent, args }) => {
     const input = canvas.getByLabelText('Label');
+
     await userEvent.click(input);
 
     const calendar = canvasElement.querySelector('.flatpickr-calendar')!;
+
     await expect(calendar).toHaveClass('open');
     await expect(calendar).toHaveClass('cds--date-picker__calendar--fluid');
 
@@ -179,6 +182,7 @@ export const ReadOnly = meta.story({
 
 ReadOnly.test('shows the value read-only', async ({ canvas }) => {
   const input = canvas.getByLabelText('Label');
+
   await expect(input).toHaveValue('01/15/2024');
   await expect(input).toHaveAttribute('readonly');
 });

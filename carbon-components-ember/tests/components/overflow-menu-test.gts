@@ -26,6 +26,7 @@ const item = (name: string) =>
 
 function spy() {
   const calls: unknown[][] = [];
+
   return { calls, call: (...args: unknown[]) => void calls.push(args) };
 }
 
@@ -109,6 +110,7 @@ module('Integration | Component | OverflowMenu', (hooks) => {
     );
 
     const badge = find(`${TRIGGER} .cds--badge-indicator`);
+
     assert.dom(badge).hasText('3');
     assert
       .dom(TRIGGER)
@@ -146,6 +148,7 @@ module('Integration | Component | OverflowMenu', (hooks) => {
     await click(TRIGGER);
 
     const menu = find(MENU) as HTMLElement;
+
     assert
       .dom(MENU)
       .hasClass('cds--overflow-menu-options--open')
@@ -192,6 +195,7 @@ module('Integration | Component | OverflowMenu', (hooks) => {
       const icon = option
         .querySelector('.cds--overflow-menu-options__option-icon')
         ?.getBoundingClientRect();
+
       return {
         start: start - box.left,
         iconEnd: icon && box.right - icon.right,
@@ -199,6 +203,7 @@ module('Integration | Component | OverflowMenu', (hooks) => {
     };
 
     const padding = offsets('Stop app').start;
+
     assert.strictEqual(offsets('Docs').start, padding, 'a link lines up');
     assert.strictEqual(
       offsets('Export').start,
@@ -214,9 +219,11 @@ module('Integration | Component | OverflowMenu', (hooks) => {
 
   test("opening doesn't scroll the page", async function (assert) {
     const spacer = document.createElement('div');
+
     spacer.style.height = '300vh';
     document.body.append(spacer);
     window.scrollTo(0, 1000);
+
     try {
       await render(
         <template>
@@ -291,6 +298,7 @@ module('Integration | Component | OverflowMenu', (hooks) => {
 
   test('runs an item and closes, returning focus to the trigger', async function (assert) {
     const onClick = spy();
+
     await render(
       <template>
         <OverflowMenu as |Item|>
@@ -313,6 +321,7 @@ module('Integration | Component | OverflowMenu', (hooks) => {
     let closedFirst: boolean | undefined;
     const onClose = () => (closed = true);
     const onClick = () => (closedFirst = closed);
+
     await render(
       <template>
         <OverflowMenu @onClose={{onClose}} as |Item|>
@@ -367,6 +376,7 @@ module('Integration | Component | OverflowMenu', (hooks) => {
     const open = tracked(false);
     const onOpen = spy();
     const onClose = spy();
+
     await render(
       <template>
         <OverflowMenu
@@ -399,6 +409,7 @@ module('Integration | Component | OverflowMenu', (hooks) => {
 
   test("lines the menu up with the trigger's start edge, or its end edge when @flipped", async function (assert) {
     const flipped = tracked(false);
+
     await render(
       <template>
         <style nonce={{nonce}}>
@@ -417,6 +428,7 @@ module('Integration | Component | OverflowMenu', (hooks) => {
     await click(TRIGGER);
     let trigger = find(TRIGGER)!.getBoundingClientRect();
     let menu = find(MENU)!.getBoundingClientRect();
+
     assert.true(Math.abs(menu.left - trigger.left) < 1, 'start edges');
     assert.true(menu.top >= trigger.bottom - 1, 'below the trigger');
     assert.dom(MENU).doesNotHaveClass('cds--overflow-menu--flip');
@@ -432,6 +444,7 @@ module('Integration | Component | OverflowMenu', (hooks) => {
 
   test('moves the menu by @menuOffset from centered on the trigger', async function (assert) {
     const offset = { top: 10, left: 20 };
+
     await render(
       <template>
         <style nonce={{nonce}}>
@@ -451,6 +464,7 @@ module('Integration | Component | OverflowMenu', (hooks) => {
     const trigger = find(TRIGGER)!.getBoundingClientRect();
     const menu = find(MENU)!.getBoundingClientRect();
     const center = (rect: DOMRect) => rect.left + rect.width / 2;
+
     assert.true(Math.abs(center(menu) - center(trigger) - 20) < 1, 'left');
     assert.true(Math.abs(menu.top - trigger.bottom - 10) < 1, 'top');
   });
@@ -465,6 +479,7 @@ module('Integration | Component | OverflowMenu', (hooks) => {
     );
 
     const menu = find(MENU) as HTMLElement;
+
     assert.true(menu.matches(':popover-open'));
     assert.true(
       menu.getBoundingClientRect().top >=
@@ -541,6 +556,7 @@ module('Integration | Component | OverflowMenu', (hooks) => {
     await click(TRIGGER);
     const trigger = find(TRIGGER)!.getBoundingClientRect();
     const menu = find(MENU)!.getBoundingClientRect();
+
     assert.true(menu.bottom <= trigger.top + 1, 'above the trigger');
     assert.dom(MENU).hasAttribute('data-floating-menu-direction', 'top');
   });
@@ -567,16 +583,20 @@ module('Integration | Component | OverflowMenu', (hooks) => {
     await click(TRIGGER);
     const trigger = find(TRIGGER)!.getBoundingClientRect();
     const menu = find(MENU)!.getBoundingClientRect();
+
     assert.true(menu.bottom <= trigger.top + 1, 'above the trigger');
     assert.dom(MENU).hasAttribute('data-floating-menu-direction', 'top');
   });
 
   test('works the offset out with a @menuOffset function', async function (assert) {
     const calls: unknown[][] = [];
+
     const menuOffset = (...args: unknown[]) => {
       calls.push(args);
+
       return { top: 4, left: 0 };
     };
+
     await render(
       <template>
         <style nonce={{nonce}}>
@@ -594,17 +614,20 @@ module('Integration | Component | OverflowMenu', (hooks) => {
 
     await click(TRIGGER);
     const [menuBody, direction, trigger, flipped] = calls[0]!;
+
     assert.strictEqual(menuBody, find(MENU));
     assert.strictEqual(direction, 'bottom');
     assert.strictEqual(trigger, find(TRIGGER));
     assert.false(flipped);
     const triggerRect = find(TRIGGER)!.getBoundingClientRect();
     const menuRect = find(MENU)!.getBoundingClientRect();
+
     assert.true(Math.abs(menuRect.top - triggerRect.bottom - 4) < 1, 'top');
   });
 
   test('works in a Modal, even one a transformed, clipped box holds', async function (assert) {
     const onRequestClose = spy();
+
     await render(
       <template>
         {{! A transform makes the box hold the fixed dialog for Floating UI,

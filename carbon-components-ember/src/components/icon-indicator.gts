@@ -7,7 +7,6 @@
 
 import Component from '@glimmer/component';
 import DefinitionTooltip from './definition-tooltip.gts';
-import type { PopoverAlignment } from './popover.gts';
 import ErrorFilled from './icons/error-filled.ts';
 import CheckmarkFilled from './icons/checkmark-filled.ts';
 import CheckmarkOutline from './icons/checkmark-outline.ts';
@@ -20,6 +19,8 @@ import CircleDash from './icons/circle-dash.ts';
 import PendingFilled from './icons/pending-filled.ts';
 import UnknownFilled from './icons/unknown-filled.ts';
 import WarningSquareFilled from './icons/warning-square-filled.ts';
+
+import type { PopoverAlignment } from './popover.gts';
 
 export const IconIndicatorKinds = [
   'failed',
@@ -117,7 +118,11 @@ export default class IconIndicator extends Component<IconIndicatorSignature> {
 
   get classes() {
     const classes = ['cds--icon-indicator'];
-    if (this.size === 20) classes.push('cds--icon-indicator--20');
+
+    if (this.size === 20) {
+      classes.push('cds--icon-indicator--20');
+    }
+
     return classes.join(' ');
   }
 

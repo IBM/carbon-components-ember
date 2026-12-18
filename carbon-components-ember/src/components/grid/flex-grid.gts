@@ -7,9 +7,10 @@
 
 import Grid from '../grid.gts';
 
+import './flex-grid.scss';
+
 import type { GridAlign, GridSignature } from '../grid.gts';
 import type { TOC } from '@ember/component/template-only';
-import './flex-grid.scss';
 
 export interface FlexGridSignature {
   Element: GridSignature['Element'];

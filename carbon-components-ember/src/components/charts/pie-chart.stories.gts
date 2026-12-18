@@ -73,6 +73,7 @@ Default.test(
         expect(canvasElement.querySelectorAll('path.slice')).toHaveLength(5),
       { timeout: 5000 },
     );
+
     for (const group of ['Quantity', 'Leads', 'Sold', 'Restocking', 'Misc']) {
       await expect(canvasElement).toHaveTextContent(group);
     }

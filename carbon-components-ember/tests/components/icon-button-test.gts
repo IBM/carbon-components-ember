@@ -12,6 +12,7 @@ module('Integration | Component | IconButton', function (hooks) {
   test('shows its icon in a tooltip that names it', async function (assert) {
     let clicks = 0;
     const onClick = () => clicks++;
+
     await render(
       <template>
         <IconButton
@@ -32,6 +33,7 @@ module('Integration | Component | IconButton', function (hooks) {
       .hasAttribute('data-test-edit')
       .hasAttribute('type', 'button');
     const label = find('button')?.getAttribute('aria-labelledby');
+
     assert.dom(`[id="${label}"]`).hasText('Edit', 'the tooltip names it');
     assert.dom('button svg').exists();
 
@@ -41,6 +43,7 @@ module('Integration | Component | IconButton', function (hooks) {
 
   test('@badgeCount shows a badge that describes the button', async function (assert) {
     const count = tracked<number | undefined>(4);
+
     await render(
       <template>
         <IconButton
@@ -57,6 +60,7 @@ module('Integration | Component | IconButton', function (hooks) {
       .hasClass('cds--badge-indicator--count')
       .hasText('4');
     const badge = find('.cds--badge-indicator')?.id;
+
     assert.dom('button').hasAttribute('aria-describedby', badge ?? '');
 
     count.value = 1000;
@@ -125,6 +129,7 @@ module('Integration | Component | IconButton', function (hooks) {
     );
 
     const description = find('button')?.getAttribute('aria-describedby');
+
     assert
       .dom(`[id="${description}"]`)
       .hasText('Permanently deletes this item');
@@ -132,6 +137,7 @@ module('Integration | Component | IconButton', function (hooks) {
 
   test('@isSelected marks a ghost button as pressed', async function (assert) {
     const kind = tracked<'ghost' | 'primary'>('ghost');
+
     await render(
       <template>
         <IconButton @label="Edit" @kind={{kind.value}} @isSelected={{true}}>
@@ -155,6 +161,7 @@ module('Integration | Component | IconButton', function (hooks) {
 
   test('activating it closes the tooltip unless @closeOnActivation is false', async function (assert) {
     const closeOnActivation = tracked(true);
+
     await render(
       <template>
         <IconButton
@@ -197,6 +204,7 @@ module('Integration | Component | IconButton', function (hooks) {
 
   test('a link that becomes a button while disabled stays named by its tooltip', async function (assert) {
     const disabled = tracked(false);
+
     await render(
       <template>
         <IconButton @label="Docs" @href="#docs" @disabled={{disabled.value}}>
@@ -205,6 +213,7 @@ module('Integration | Component | IconButton', function (hooks) {
       </template>,
     );
     const id = find('.cds--tooltip-content')!.id;
+
     assert.dom('a.cds--btn').hasAttribute('aria-labelledby', id);
 
     disabled.value = true;
@@ -230,6 +239,7 @@ module('Integration | Component | IconButton', function (hooks) {
     );
 
     const badge = find('a .cds--badge-indicator');
+
     assert.dom(badge).hasText('4');
     assert.dom('a').hasAttribute('aria-describedby', badge?.id ?? '');
   });

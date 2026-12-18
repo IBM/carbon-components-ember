@@ -24,6 +24,7 @@ module('Integration | Component | Callout', (hooks) => {
 
   test('its action is described by the title', async function (assert) {
     const onActionButtonClick = () => assert.step('action');
+
     await render(
       <template>
         <Callout

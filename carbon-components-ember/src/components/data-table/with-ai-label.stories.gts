@@ -503,6 +503,7 @@ ColumnAILabelSort.test(
     const header = canvas.getByRole('columnheader', {
       name: /Attached groups/,
     });
+
     await userEvent.click(
       canvas.getByRole('button', { name: /Attached groups/ }),
     );

@@ -6,6 +6,7 @@
  */
 
 import { modifier } from 'ember-modifier';
+
 import type { TOC } from '@ember/component/template-only';
 import type Select from './select.gts';
 
@@ -40,6 +41,7 @@ const notifySelect = modifier(
     // re-run when it changes; nothing else here uses it.
     void value;
     select?.optionsChanged();
+
     return () => select?.optionsChanged();
   },
 );

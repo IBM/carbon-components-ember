@@ -12,6 +12,7 @@ import WarningAltFilled from './icons/warning-alt-filled.ts';
 import WarningFilled from './icons/warning-filled.ts';
 import indeterminate from '../modifiers/indeterminate.ts';
 import { fieldState } from './-private/field.gts';
+
 import type { WithBoundArgs } from '@glint/template';
 import type {
   FieldHelperArgs,
@@ -95,12 +96,18 @@ export default class Checkbox extends Component<CheckboxSignature> {
 
   // A read-only checkbox doesn't toggle or report a change, as in Carbon React.
   preventToggle = (event: MouseEvent) => {
-    if (this.args.readOnly) event.preventDefault();
+    if (this.args.readOnly) {
+      event.preventDefault();
+    }
   };
 
   handleChange = (event: Event) => {
-    if (this.args.readOnly) return;
+    if (this.args.readOnly) {
+      return;
+    }
+
     const input = event.target as HTMLInputElement;
+
     this.args.onChange?.(event as Event & { target: HTMLInputElement }, {
       checked: input.checked,
       id: this.id,

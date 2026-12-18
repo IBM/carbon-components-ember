@@ -47,6 +47,7 @@ function nameOf(element: HTMLElement) {
     ?.split(' ')
     .map((id) => root.getElementById(id)?.textContent ?? '')
     .join(' ');
+
   return (
     element.getAttribute('aria-label') ||
     labelledBy ||
@@ -89,6 +90,7 @@ export default class CardActions extends Component<CardActionsSignature> {
 
   get hiddenActions(): HiddenAction[] {
     void this.opened;
+
     return this.hidden.map((element) => {
       const control = element.querySelector<HTMLElement>(
         'button, a[href], [role="button"]',
@@ -96,6 +98,7 @@ export default class CardActions extends Component<CardActionsSignature> {
       const index = [...(element.parentElement?.children ?? [])].indexOf(
         element,
       );
+
       return {
         label:
           nameOf(control ?? element) ||
@@ -113,6 +116,7 @@ export default class CardActions extends Component<CardActionsSignature> {
       this,
       () => (this.actions = [...this.actions, element]),
     );
+
     return () => {
       cancel();
       afterRender(
@@ -134,28 +138,40 @@ export default class CardActions extends Component<CardActionsSignature> {
         child.hasAttribute('data-offset'),
       );
       const items = children.filter((child) => child !== offset);
+
       if (!items.length) {
         // No actions, so no menu.
         offset?.setAttribute('data-hidden', 'true');
-        if (!this.#reported.length) return;
+
+        if (!this.#reported.length) {
+          return;
+        }
+
         this.#reported = [];
+
         return afterRender(this, () => (this.hidden = []));
       }
+
       const gap = parseFloat(getComputedStyle(container).columnGap) || 0;
       const size = '--cds--card--actions-inline-size';
+
       const publishNaturalSize = () => {
         const natural = items.reduce(
           (sum, item) => sum + getSize(item, 'width', gap),
           -gap,
         );
+
         container.style.setProperty(size, `${Math.ceil(natural)}px`);
       };
+
       let previousHiddenItems = this.#reported;
+
       const update = () => {
         // In the order they're in now, which a keyed {{#each}} can change.
         const ordered = ([...container.children] as HTMLElement[]).filter(
           (child) => child !== offset,
         );
+
         previousHiddenItems = updateOverflowHandler({
           container,
           items: ordered,
@@ -173,7 +189,9 @@ export default class CardActions extends Component<CardActionsSignature> {
           gap,
         });
       };
+
       let stopped = false;
+
       publishNaturalSize();
       // React measures again on each render: a shown action can change its
       // width.
@@ -186,13 +204,18 @@ export default class CardActions extends Component<CardActionsSignature> {
           }),
         ),
       ];
+
       void waitForPromise(
         document.fonts.ready.then(() => {
-          if (stopped) return;
+          if (stopped) {
+            return;
+          }
+
           publishNaturalSize();
           update();
         }),
       );
+
       return () => {
         stopped = true;
         stops.forEach((stop) => stop());

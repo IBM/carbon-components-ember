@@ -40,6 +40,7 @@ export function configureLocale(owner: Owner, global: unknown) {
     typeof global === 'string' && global !== 'en' && global !== 'pseudo'
       ? global
       : undefined;
+
   document.documentElement.lang = locale ?? 'en';
   owner
     .lookup('service:carbon.i18n')

@@ -6,7 +6,6 @@
  */
 
 import Component from '@glimmer/component';
-import type Owner from '@ember/owner';
 import { tracked } from '@glimmer/tracking';
 import { modifier } from 'ember-modifier';
 import { rawTimeout, task } from 'ember-concurrency';
@@ -16,16 +15,18 @@ import {
   detectVideoSource,
   VideoSource,
 } from './-video-player/url-detector.ts';
-import type {
-  BaseProvider,
-  SubtitleTrack,
-} from './-video-player/base-provider.ts';
 import { NativeVideoProvider } from './-video-player/native-video-provider.ts';
 import { YouTubeProvider } from './-video-player/youtube-provider.ts';
 import { VimeoProvider } from './-video-player/vimeo-provider.ts';
 import { KalturaProvider } from './-video-player/kaltura-provider.ts';
 import { LOADING_TIMEOUT_MS } from './-media/loading-timeout.ts';
 import './video-player.scss';
+
+import type Owner from '@ember/owner';
+import type {
+  BaseProvider,
+  SubtitleTrack,
+} from './-video-player/base-provider.ts';
 
 const DEFAULT_ASPECT_RATIO_PERCENTAGE = 56.25;
 
@@ -122,6 +123,7 @@ export default class VideoPlayer extends Component<VideoPlayerSignature> {
 
   get aspectRatioPercentage(): number {
     const value = this.args.aspectRatioPercentage;
+
     return typeof value === 'number' && Number.isFinite(value) && value > 0
       ? value
       : DEFAULT_ASPECT_RATIO_PERCENTAGE;
@@ -133,12 +135,15 @@ export default class VideoPlayer extends Component<VideoPlayerSignature> {
 
   get providerClasses(): string {
     const classes = ['cds-aichat-video-player__provider'];
+
     if (this.hasError) {
       classes.push('cds-aichat-video-player__provider--hidden');
     }
+
     if (this.isReady) {
       classes.push('cds-aichat-video-player__provider--ready');
     }
+
     return classes.join(' ');
   }
 
@@ -161,6 +166,7 @@ export default class VideoPlayer extends Component<VideoPlayerSignature> {
     this.providerReady = false;
     this.loadGeneration++;
     void this.failIfStillLoading.cancelAll();
+
     if (this.provider) {
       this.provider.teardown();
       this.provider = null;
@@ -195,6 +201,7 @@ export default class VideoPlayer extends Component<VideoPlayerSignature> {
   // finishes.
   private failIfStillLoading = task({ restartable: true }, async () => {
     await rawTimeout(LOADING_TIMEOUT_MS);
+
     if (this.isLoading) {
       this.handleError();
     }
@@ -207,6 +214,7 @@ export default class VideoPlayer extends Component<VideoPlayerSignature> {
     const generation = ++this.loadGeneration;
 
     const videoSourceType = detectVideoSource(source);
+
     this.isLoading = true;
     this.hasError = false;
     this.isReady = false;
@@ -216,10 +224,13 @@ export default class VideoPlayer extends Component<VideoPlayerSignature> {
     void this.failIfStillLoading.perform();
 
     const provider = this.createProvider(videoSourceType);
+
     if (!provider) {
       this.handleError();
+
       return;
     }
+
     this.provider = provider;
 
     provider.onReady(() => {
@@ -253,9 +264,11 @@ export default class VideoPlayer extends Component<VideoPlayerSignature> {
         readyLabel: this.args.readyLabel ?? 'Ready',
         errorLabel: this.args.errorLabel ?? 'Error',
       });
+
       if (generation !== this.loadGeneration) {
         return;
       }
+
       await provider.load(source);
     } catch {
       if (generation === this.loadGeneration) {
@@ -275,6 +288,7 @@ export default class VideoPlayer extends Component<VideoPlayerSignature> {
     if (source === this.lastLoadedSource) {
       return;
     }
+
     this.lastLoadedSource = source;
     this.teardownProvider();
     void this.loadVideo(element, source);
@@ -287,11 +301,15 @@ export default class VideoPlayer extends Component<VideoPlayerSignature> {
     if (!this.provider || !this.providerReady) {
       return;
     }
+
     const next = playing ?? false;
+
     if (next === this.lastSyncedPlaying) {
       return;
     }
+
     this.lastSyncedPlaying = next;
+
     if (next) {
       this.provider.play();
     } else {

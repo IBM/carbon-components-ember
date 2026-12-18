@@ -14,8 +14,9 @@
 
 import { task, timeout } from 'ember-concurrency';
 import { BaseProvider } from './base-provider.ts';
-import type { ProviderConfig } from './base-provider.ts';
 import { ScriptLoader } from '../-media/script-loader.ts';
+
+import type { ProviderConfig } from './base-provider.ts';
 
 const SDK_URL = 'https://cdn.embed.ly/player-0.1.0.min.js';
 
@@ -101,6 +102,7 @@ export class KalturaProvider extends BaseProvider {
       if (waited >= 5000) {
         throw new Error('player.js API failed to load');
       }
+
       await timeout(100);
     }
   });
@@ -123,10 +125,13 @@ export class KalturaProvider extends BaseProvider {
     });
 
     const { playerjs } = window;
+
     if (!playerjs) {
       throw new Error(this.config.errorMessage);
     }
+
     const player = new playerjs.Player(this.iframe);
+
     this.player = player;
 
     player.on('ready', () => void this.markReady.perform());
@@ -136,9 +141,11 @@ export class KalturaProvider extends BaseProvider {
     // Arbitrary timeout required for event listeners to work, matching
     // upstream (player.js docs call this out as a known quirk).
     await timeout(500);
+
     if (this.iframe) {
       this.updateAriaAttributes(this.iframe, 'ready');
     }
+
     this.isReady = true;
     this.addListeners();
     this.triggerReady();
@@ -165,6 +172,7 @@ export class KalturaProvider extends BaseProvider {
       if (this.iframe) {
         this.updateAriaAttributes(this.iframe, 'error');
       }
+
       this.triggerError(
         new Error(this.config.errorMessage || 'Failed to load video'),
       );

@@ -73,6 +73,7 @@ Default.test(
   'reports typed text through the input event',
   async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole('textbox', { name: 'Label' });
+
     await userEvent.type(input, 'Hello');
     await expect(input).toHaveValue('Hello');
     await expect(args.onInput).toHaveBeenLastCalledWith(
@@ -90,6 +91,7 @@ export const ReadOnly = meta.story({
 
 ReadOnly.test('cannot be typed into', async ({ canvas, userEvent }) => {
   const input = canvas.getByRole('textbox', { name: 'Label' });
+
   await userEvent.type(input, 'more');
   await expect(input).toHaveValue("This is read only, you can't type more.");
 });
@@ -116,6 +118,7 @@ export const Controlled = meta.story({
   },
   render: (args: Args) => {
     const state = trackedObject({ value: args.value });
+
     const onInput = (event: Event) => {
       state.value = (event.target as HTMLInputElement).value;
       args.onInput(event);

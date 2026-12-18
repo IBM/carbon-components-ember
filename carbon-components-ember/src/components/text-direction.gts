@@ -1,4 +1,5 @@
 import Component from '@glimmer/component';
+
 import type { TextDir } from './text.gts';
 
 export interface TextDirectionSignature {

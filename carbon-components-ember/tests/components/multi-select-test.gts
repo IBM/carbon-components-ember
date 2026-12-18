@@ -38,6 +38,7 @@ const OPTION = '[role="option"]';
 
 function spy<T>() {
   const calls: T[] = [];
+
   return { calls, call: (value: T) => void calls.push(value) };
 }
 
@@ -96,6 +97,7 @@ module('Integration | Component | MultiSelect', function (hooks) {
 
   test('clicking items checks and unchecks them, and the menu stays open', async function (assert) {
     const onChange = spy<MultiSelectChange<Item>>();
+
     await render(
       <template>
         <MultiSelect
@@ -141,6 +143,7 @@ module('Integration | Component | MultiSelect', function (hooks) {
 
   test('Space, Enter and ArrowDown open the field, and Enter or Space checks the highlighted item', async function (assert) {
     const onChange = spy<MultiSelectChange<Item>>();
+
     await render(
       <template>
         <MultiSelect
@@ -242,6 +245,7 @@ module('Integration | Component | MultiSelect', function (hooks) {
 
   test('Escape closes the menu, and Escape or Delete clears the closed field', async function (assert) {
     const onChange = spy<MultiSelectChange<Item>>();
+
     await render(
       <template>
         <MultiSelect
@@ -280,9 +284,13 @@ module('Integration | Component | MultiSelect', function (hooks) {
 
   test("Escape doesn't reach the page", async function (assert) {
     let escapes = 0;
+
     const onKeydown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') escapes++;
+      if (event.key === 'Escape') {
+        escapes++;
+      }
     };
+
     await render(
       <template>
         {{! eslint-disable-next-line ember/template-no-invalid-interactive -- only counts the keys that reach it }}
@@ -331,6 +339,7 @@ module('Integration | Component | MultiSelect', function (hooks) {
 
   test('the tag counts the selection, and its button clears it', async function (assert) {
     const onChange = spy<MultiSelectChange<Item>>();
+
     await render(
       <template>
         <MultiSelect
@@ -435,6 +444,7 @@ module('Integration | Component | MultiSelect', function (hooks) {
 
   test('@sortItems orders the items', async function (assert) {
     const asGiven = (list: readonly Item[]) => [...list];
+
     await render(
       <template>
         <MultiSelect
@@ -494,6 +504,7 @@ module('Integration | Component | MultiSelect', function (hooks) {
           text: `Item ${i}`,
         })),
       ];
+
       await render(
         <template>
           <MultiSelect
@@ -508,11 +519,13 @@ module('Integration | Component | MultiSelect', function (hooks) {
       await triggerKeyEvent(FIELD, 'keydown', 'End');
       const menu = find('.cds--list-box__menu')!.getBoundingClientRect();
       const last = find(`${OPTION}:last-of-type`)!.getBoundingClientRect();
+
       assert.true(last.bottom <= menu.bottom + 1, 'the last option is in view');
     });
 
     test('checks every enabled item, and unchecks them all', async function (assert) {
       const onChange = spy<MultiSelectChange<Item>>();
+
       await render(
         <template>
           <MultiSelect
@@ -559,6 +572,7 @@ module('Integration | Component | MultiSelect', function (hooks) {
 
     test('shows a partial selection when items are added', async function (assert) {
       const list = tracked(roles);
+
       await render(
         <template>
           <MultiSelect
@@ -582,10 +596,12 @@ module('Integration | Component | MultiSelect', function (hooks) {
     test('wins over internal state, and follows changes from outside', async function (assert) {
       const selected = tracked<Item[]>([apple]);
       const onChange = spy<MultiSelectChange<Item>>();
+
       const handleChange = (data: MultiSelectChange<Item>) => {
         onChange.call(data);
         selected.value = data.selectedItems;
       };
+
       await render(
         <template>
           <MultiSelect
@@ -611,6 +627,7 @@ module('Integration | Component | MultiSelect', function (hooks) {
 
     test('compares items by value, as Carbon React does', async function (assert) {
       const copies = [{ ...apple }];
+
       await render(
         <template>
           <MultiSelect
@@ -631,6 +648,7 @@ module('Integration | Component | MultiSelect', function (hooks) {
   test('@onMenuChange reports the menu opening and closing, and @open drives it', async function (assert) {
     const open = tracked(false);
     const onMenuChange = spy<boolean>();
+
     await render(
       <template>
         <MultiSelect
@@ -678,6 +696,7 @@ module('Integration | Component | MultiSelect', function (hooks) {
 
   test('a read-only field can be focused, but not opened or cleared', async function (assert) {
     const onChange = spy<MultiSelectChange<Item>>();
+
     await render(
       <template>
         <MultiSelect
@@ -748,6 +767,7 @@ module('Integration | Component | MultiSelect', function (hooks) {
   test('the invalid and warning states show, unless the field is disabled or read-only', async function (assert) {
     const state = tracked<'invalid' | 'warn'>('invalid');
     const readOnly = tracked(false);
+
     await render(
       <template>
         <MultiSelect
@@ -816,6 +836,7 @@ module('Integration | Component | MultiSelect', function (hooks) {
 
   test('items with an undefined value are left out, as in Carbon React', async function (assert) {
     const withUndefined = [...items, { id: 'fig', text: undefined }] as Item[];
+
     await render(
       <template>
         <MultiSelect
@@ -872,6 +893,7 @@ module('Integration | Component | MultiSelect', function (hooks) {
     await click(FIELD);
 
     const menu = find('.cds--list-box__menu') as HTMLElement;
+
     assert.strictEqual(menu.style.position, 'fixed');
     assert.strictEqual(
       menu.style.width,
@@ -906,6 +928,7 @@ module('Integration | Component | MultiSelect', function (hooks) {
   });
   test('@translateWithId labels the menu icon and the clear button', async function (assert) {
     const translate = (id: string) => `t:${id}`;
+
     await render(
       <template>
         <MultiSelect

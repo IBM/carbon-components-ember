@@ -9,9 +9,10 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
 import FileUploaderButton from './file-uploader/file-uploader-button.gts';
-import type { FileUploaderButtonSignature } from './file-uploader/file-uploader-button.gts';
 import { layoutSize } from './file-uploader/-layout-size.ts';
 import FileUploaderStatusIcon from './file-uploader/-status-icon.gts';
+
+import type { FileUploaderButtonSignature } from './file-uploader/file-uploader-button.gts';
 import type { FileUploaderAddedFile } from './file-uploader/file-uploader-drop-container.gts';
 
 export interface FileUploaderFileItem {
@@ -109,11 +110,19 @@ export default class FileUploader extends Component<FileUploaderSignature> {
   get selectedFileClasses() {
     const { size } = this.args;
     const classes = ['cds--file__selected-file'];
-    if (size) classes.push(`cds--layout--size-${layoutSize(size)}`);
-    if (size === 'field' || size === 'md')
+
+    if (size) {
+      classes.push(`cds--layout--size-${layoutSize(size)}`);
+    }
+
+    if (size === 'field' || size === 'md') {
       classes.push('cds--file__selected-file--md');
-    if (size === 'small' || size === 'sm')
+    }
+
+    if (size === 'small' || size === 'sm') {
       classes.push('cds--file__selected-file--sm');
+    }
+
     return classes.join(' ');
   }
 
@@ -124,7 +133,10 @@ export default class FileUploader extends Component<FileUploaderSignature> {
   /** Resets the selected-file list, e.g. after a successful upload. Yielded to callers as `clearFiles`. */
   clear = () => {
     const previousItems = this.fileItems;
-    if (!previousItems.length) return;
+
+    if (!previousItems.length) {
+      return;
+    }
 
     this.fileItems = [];
     this.args.onChange?.(new Event('change'), {
@@ -150,7 +162,10 @@ export default class FileUploader extends Component<FileUploaderSignature> {
     this.args.onAddFiles?.(event, { addedFiles: files });
 
     const validFiles = files.filter((file) => !file.invalidFileType);
-    if (!validFiles.length) return;
+
+    if (!validFiles.length) {
+      return;
+    }
 
     const newItems: FileUploaderFileItem[] = validFiles.map((file) => ({
       name: file.name,
@@ -159,8 +174,10 @@ export default class FileUploader extends Component<FileUploaderSignature> {
     }));
 
     let updated: FileUploaderFileItem[];
+
     if (this.args.multiple) {
       const existingNames = new Set(this.fileItems.map((item) => item.name));
+
       updated = [
         ...this.fileItems,
         ...newItems.filter((item) => !existingNames.has(item.name)),
@@ -179,11 +196,18 @@ export default class FileUploader extends Component<FileUploaderSignature> {
   };
 
   handleItemActivate = (index: number, event: Event) => {
-    if (this.args.filenameStatus !== 'edit') return;
+    if (this.args.filenameStatus !== 'edit') {
+      return;
+    }
+
     const deletedFile = this.fileItems[index];
-    if (!deletedFile) return;
+
+    if (!deletedFile) {
+      return;
+    }
 
     const remaining = this.fileItems.filter((_, i) => i !== index);
+
     this.fileItems = remaining;
 
     this.args.onDelete?.(event, { deletedFile, remainingFiles: remaining });

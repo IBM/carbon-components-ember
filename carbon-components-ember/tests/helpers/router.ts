@@ -1,5 +1,6 @@
 import EmberRouter from '@ember/routing/router';
 import { visit } from '@ember/test-helpers';
+
 import type { TestContext } from '@ember/test-helpers';
 
 interface Registry {
@@ -29,6 +30,7 @@ export function setupRoutes(hooks: NestedHooks, more?: RouterMap) {
       more?.call(this);
     });
     const owner = this.owner as unknown as Registry;
+
     owner.unregister('router:main');
     owner.register('router:main', Router);
   });

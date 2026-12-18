@@ -30,6 +30,7 @@ type Sizes = { prev: Size; next: Size };
 
 function sizeOf(element: Element | null): Size {
   const rect = element?.getBoundingClientRect();
+
   return { width: rect?.width ?? 0, height: rect?.height ?? 0 };
 }
 
@@ -127,18 +128,28 @@ const attachResizer = modifier<{
     // whose caller sets `aria-valuenow` keeps that value instead.
     const callerOwnsValue =
       Boolean(onResize) && element.hasAttribute('aria-valuenow');
+
     const updateValue = () => {
       const prop = orientation === 'horizontal' ? 'height' : 'width';
       const prev = sizeOf(prevSibling())[prop];
       const total = prev + sizeOf(nextSibling())[prop];
       const value = total > 0 ? Math.round((prev / total) * 100) : 50;
+
       element.setAttribute('aria-valuenow', String(value));
     };
-    if (!callerOwnsValue) updateValue();
+
+    if (!callerOwnsValue) {
+      updateValue();
+    }
+
     const onPaneResize = () => {
       initialSizes ??= measure();
-      if (!callerOwnsValue) updateValue();
+
+      if (!callerOwnsValue) {
+        updateValue();
+      }
     };
+
     const stopObserving = [prevSibling(), nextSibling()]
       .filter((sibling) => sibling !== null)
       .map((sibling) => observeResize(sibling, onPaneResize));
@@ -146,13 +157,21 @@ const attachResizer = modifier<{
     const updateSizes = (event: MouseEvent | KeyboardEvent, delta: number) => {
       if (onResize) {
         onResize(event, delta);
+
         return;
       }
+
       const prop = orientation === 'horizontal' ? 'height' : 'width';
       const prev = prevSibling();
       const next = nextSibling();
-      if (prev) prev.style[prop] = `${dragSizes.prev[prop] + delta}px`;
-      if (next) next.style[prop] = `${dragSizes.next[prop] - delta}px`;
+
+      if (prev) {
+        prev.style[prop] = `${dragSizes.prev[prop] + delta}px`;
+      }
+
+      if (next) {
+        next.style[prop] = `${dragSizes.next[prop] - delta}px`;
+      }
     };
 
     const handleMouseMove = (event: MouseEvent) => {
@@ -162,6 +181,7 @@ const attachResizer = modifier<{
         orientation === 'horizontal'
           ? event.clientY - startPos.y
           : event.clientX - startPos.x;
+
       updateSizes(event, delta);
     };
 
@@ -171,16 +191,32 @@ const attachResizer = modifier<{
       onResizeEnd?.(event, element);
       const prev = prevSibling();
       const next = nextSibling();
-      if (prev) prev.style.transition = '';
-      if (next) next.style.transition = '';
+
+      if (prev) {
+        prev.style.transition = '';
+      }
+
+      if (next) {
+        next.style.transition = '';
+      }
     };
 
     const handleMouseDown = (event: MouseEvent) => {
-      if (event.button !== 0) return;
+      if (event.button !== 0) {
+        return;
+      }
+
       const prev = prevSibling();
       const next = nextSibling();
-      if (prev) prev.style.transition = 'none';
-      if (next) next.style.transition = 'none';
+
+      if (prev) {
+        prev.style.transition = 'none';
+      }
+
+      if (next) {
+        next.style.transition = 'none';
+      }
+
       startPos = { x: event.clientX, y: event.clientY };
       dragSizes = measure();
       initialSizes ??= dragSizes;
@@ -190,20 +226,33 @@ const attachResizer = modifier<{
 
     const handleDoubleClick = (event: MouseEvent) => {
       event.preventDefault();
+
       if (onDoubleClick) {
         onDoubleClick(event);
+
         return;
       }
+
       const prop = orientation === 'horizontal' ? 'height' : 'width';
       const prev = prevSibling();
       const next = nextSibling();
+
       initialSizes ??= measure();
-      if (prev) prev.style[prop] = `${initialSizes.prev[prop]}px`;
-      if (next) next.style[prop] = `${initialSizes.next[prop]}px`;
+
+      if (prev) {
+        prev.style[prop] = `${initialSizes.prev[prop]}px`;
+      }
+
+      if (next) {
+        next.style[prop] = `${initialSizes.next[prop]}px`;
+      }
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (!NAVIGATION_KEYS.includes(event.key)) return;
+      if (!NAVIGATION_KEYS.includes(event.key)) {
+        return;
+      }
+
       event.preventDefault();
       event.stopPropagation();
 
@@ -216,16 +265,28 @@ const attachResizer = modifier<{
 
       switch (event.key) {
         case 'ArrowUp':
-          if (isHorizontal) delta = -step;
+          if (isHorizontal) {
+            delta = -step;
+          }
+
           break;
         case 'ArrowDown':
-          if (isHorizontal) delta = step;
+          if (isHorizontal) {
+            delta = step;
+          }
+
           break;
         case 'ArrowLeft':
-          if (!isHorizontal) delta = -step;
+          if (!isHorizontal) {
+            delta = -step;
+          }
+
           break;
         case 'ArrowRight':
-          if (!isHorizontal) delta = step;
+          if (!isHorizontal) {
+            delta = step;
+          }
+
           break;
         case 'Home':
           delta = isHorizontal ? -dragSizes.prev.height : -dragSizes.prev.width;
@@ -244,7 +305,10 @@ const attachResizer = modifier<{
     element.addEventListener('keydown', handleKeyDown);
 
     return () => {
-      for (const stop of stopObserving) stop();
+      for (const stop of stopObserving) {
+        stop();
+      }
+
       element.removeEventListener('mousedown', handleMouseDown);
       element.removeEventListener('dblclick', handleDoubleClick);
       element.removeEventListener('keydown', handleKeyDown);

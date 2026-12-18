@@ -6,12 +6,13 @@ import ChainOfThought from './chain-of-thought.gts';
 import ChainOfThoughtToggle from './chain-of-thought-toggle.gts';
 import Markdown from './markdown.gts';
 
+import '#storybook/styles/ai-chat/chain-of-thought.css';
+
 import type {
   ChainOfThoughtSignature,
   ChainOfThoughtStepStatus,
 } from './chain-of-thought.gts';
 import type { TOC } from '@ember/component/template-only';
-import '#storybook/styles/ai-chat/chain-of-thought.css';
 
 // Mirrors `@carbon/ai-chat-components`' `Components/Chain of thought`
 // stories (chain-of-thought/__stories__/chain-of-thought.stories.js) and, as
@@ -231,6 +232,7 @@ independently and shows a status icon (success/failure/processing).`,
   // that drives the panel's `open`.
   render: (args: StoryArgs) => {
     const state = trackedObject({ open: args.open ?? false });
+
     const toggle = (open: boolean) => {
       state.open = open;
     };
@@ -272,6 +274,7 @@ Default.test(
     const toggle = canvas.getByRole('button', {
       name: 'Show chain of thought',
     });
+
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
     await userEvent.click(toggle);
     await expect(
@@ -338,6 +341,7 @@ Statuses.test(
   'each step toggles independently',
   async ({ canvas, userEvent }) => {
     const [first, second] = canvas.getAllByRole('button');
+
     await expect(first).toHaveAttribute('aria-expanded', 'false');
     await userEvent.click(first!);
     await expect(first).toHaveAttribute('aria-expanded', 'true');
@@ -406,6 +410,7 @@ truth, and a click only calls \`@onToggle\` without changing anything itself.`,
   },
   render: (args: StoryArgs) => {
     const state = trackedObject({ open: false });
+
     const toggle = (next: boolean) => {
       state.open = next;
       args.onToggle?.(next);
@@ -433,6 +438,7 @@ ControlledSteps.test(
   'a click only reports the toggle; the host opens the step',
   async ({ canvas, userEvent, args }) => {
     const step = canvas.getByRole('button');
+
     await userEvent.click(step);
     await expect(args.onToggle).toHaveBeenCalledWith(true);
     await expect(step).toHaveAttribute('aria-expanded', 'true');

@@ -10,6 +10,7 @@ module('Integration | Modifier | closeOnOutsideClick', (hooks) => {
     let calls = 0;
     const onOutsideClick = () => void calls++;
     const elsewhere = document.createElement('div');
+
     document.body.append(elsewhere);
     const inside = (node: Node) => elsewhere.contains(node);
 
@@ -38,8 +39,10 @@ module('Integration | Modifier | closeOnOutsideClick', (hooks) => {
     let calls = 0;
     const onOutsideClick = () => void calls++;
     const host = document.createElement('div');
+
     document.body.append(host);
     const root = host.attachShadow({ mode: 'open' });
+
     // A click crosses out of a shadow root, as `click()`'s events don't.
     const press = (target: Element) => {
       for (const type of ['pointerdown', 'mousedown', 'mouseup', 'click']) {

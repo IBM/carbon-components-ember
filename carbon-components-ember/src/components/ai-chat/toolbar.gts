@@ -8,13 +8,14 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { modifier } from 'ember-modifier';
-import type { IconComponent } from '../icon.gts';
 import OverflowMenu from '../overflow-menu.gts';
 import TruncatedText from './truncated-text.gts';
 import ToolbarActionButton from './-toolbar-action.gts';
 import './toolbar.scss';
 import './workspace-shell.scss';
 import { observeResize } from '../../utils/resize-observer.ts';
+
+import type { IconComponent } from '../icon.gts';
 import type { RouteArgs } from '../-private/router-link.gts';
 
 export type ToolbarAction = RouteArgs & {
@@ -89,8 +90,14 @@ function isToggle(action: ToolbarAction) {
 
 function sortByFixed(actions: ToolbarAction[]) {
   return [...actions].sort((a, b) => {
-    if (a.fixed && !b.fixed) return -1;
-    if (!a.fixed && b.fixed) return 1;
+    if (a.fixed && !b.fixed) {
+      return -1;
+    }
+
+    if (!a.fixed && b.fixed) {
+      return 1;
+    }
+
     return 0;
   });
 }
@@ -148,8 +155,14 @@ export default class Toolbar extends Component<ToolbarSignature> {
   }
 
   get displayedVisibleActions() {
-    if (!this.args.overflow) return this.args.actions ?? [];
-    if (!this.measured) return this.sortedActions;
+    if (!this.args.overflow) {
+      return this.args.actions ?? [];
+    }
+
+    if (!this.measured) {
+      return this.sortedActions;
+    }
+
     return this.showOverflowMenu
       ? this.visibleActions
       : [...this.visibleActions, ...this.hiddenActions];
@@ -185,11 +198,17 @@ export default class Toolbar extends Component<ToolbarSignature> {
     const decorator = endContainer.querySelector<HTMLElement>(
       '.cds-aichat-toolbar__decorator-container',
     );
-    if (!actionsContainer || !measureRow) return;
+
+    if (!actionsContainer || !measureRow) {
+      return;
+    }
 
     const actionsContainerWidth =
       actionsContainer.getBoundingClientRect().width;
-    if (actionsContainerWidth === 0) return;
+
+    if (actionsContainerWidth === 0) {
+      return;
+    }
 
     const fixedActionsWidth = fixedActions?.getBoundingClientRect().width || 0;
     const decoratorWidth = decorator?.getBoundingClientRect().width || 0;
@@ -205,9 +224,14 @@ export default class Toolbar extends Component<ToolbarSignature> {
 
     let currentWidth = 0;
     let idx = 0;
+
     for (const el of measureChildren) {
       const newWidth = currentWidth + el.getBoundingClientRect().width;
-      if (newWidth >= availableWidth) break;
+
+      if (newWidth >= availableWidth) {
+        break;
+      }
+
       currentWidth = newWidth;
       idx += 1;
     }
@@ -217,10 +241,17 @@ export default class Toolbar extends Component<ToolbarSignature> {
     // loop above can never push one of them past it, even when there isn't
     // enough room for them either.
     const fixedCount = sorted.filter((a) => a.fixed).length;
-    if (idx < fixedCount) idx = fixedCount;
+
+    if (idx < fixedCount) {
+      idx = fixedCount;
+    }
 
     this.measured = true;
-    if (idx === this.lastIdx) return;
+
+    if (idx === this.lastIdx) {
+      return;
+    }
+
     this.lastIdx = idx;
     this.splitIndex = idx;
   };
@@ -232,7 +263,10 @@ export default class Toolbar extends Component<ToolbarSignature> {
   // feedback loop `recomputeOverflow` would otherwise create by rewriting
   // `splitIndex`, whose actions render inside this same subtree.
   observeOverflow = modifier((element: HTMLElement) => {
-    if (!this.args.overflow) return undefined;
+    if (!this.args.overflow) {
+      return undefined;
+    }
+
     return observeResize(element, () => this.recomputeOverflow(element));
   });
 

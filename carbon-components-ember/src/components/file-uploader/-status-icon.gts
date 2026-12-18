@@ -11,6 +11,7 @@ import Close from '../icons/close.ts';
 import CheckmarkFilled from '../icons/checkmark-filled.ts';
 import WarningFilled from '../icons/warning-filled.ts';
 import { textDefaults } from '../../utils/translator.ts';
+
 import type { LoadingSignature } from '../loading.gts';
 import type { IconComponent } from '../icon.gts';
 

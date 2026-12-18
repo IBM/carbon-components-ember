@@ -6,8 +6,9 @@ import Stack from './stack.gts';
 import Tag from './tag.gts';
 import TextInput from './text-input.gts';
 
-import type { TOC } from '@ember/component/template-only';
 import '#storybook/styles/layout.css';
+
+import type { TOC } from '@ember/component/template-only';
 
 // Carbon React parity gaps: none (Carbon React's `HStack`/`VStack` in the
 // demo become `Stack @orientation`).

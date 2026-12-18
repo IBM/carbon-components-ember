@@ -15,13 +15,14 @@ import CardFooter from './card-footer.gts';
 import CardSteps from './card-steps.gts';
 import Toolbar from './toolbar.gts';
 
+import style from 'ember-style-modifier';
+import '#storybook/styles/ai-chat/card-steps.css';
+
 import type Owner from '@ember/owner';
 import type { IconIndicatorKind } from '../icon-indicator.gts';
 import type { CardFooterAction } from './card-footer.gts';
 import type { CardStepsSignature, CardStep } from './card-steps.gts';
 import type { ToolbarAction } from './toolbar.gts';
-import style from 'ember-style-modifier';
-import '#storybook/styles/ai-chat/card-steps.css';
 
 // Mirrors `@carbon/ai-chat-components`' `Components/Card/Preview Card`
 // stories (card/__stories__/preview-card.stories.js), which is where upstream
@@ -285,12 +286,14 @@ class ProgressingSteps extends Component<{
 
   proceed(current: number) {
     const steps = [...this.state.steps];
+
     steps[current] = {
       ...steps[current]!,
       kind: 'succeeded',
       description: 'Completed successfully',
     };
     const next = current + 1;
+
     if (steps[next]) {
       steps[next] = {
         ...steps[next],
@@ -301,6 +304,7 @@ class ProgressingSteps extends Component<{
     } else {
       this.state.status = 'completed';
     }
+
     this.state.steps = steps;
   }
 

@@ -5,9 +5,10 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import type { TOC } from '@ember/component/template-only';
 import style from 'ember-style-modifier';
 import AspectRatio from '../aspect-ratio.gts';
+
+import type { TOC } from '@ember/component/template-only';
 import type { AspectRatioSignature } from '../aspect-ratio.gts';
 
 export interface CardMediaSignature {

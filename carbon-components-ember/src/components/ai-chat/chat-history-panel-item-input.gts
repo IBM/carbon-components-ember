@@ -6,7 +6,6 @@
  */
 
 import Component from '@glimmer/component';
-import type Owner from '@ember/owner';
 import { tracked } from '@glimmer/tracking';
 import { modifier } from 'ember-modifier';
 import Button from '../button.gts';
@@ -14,6 +13,8 @@ import Checkmark from '../icons/checkmark.ts';
 import Close from '../icons/close.ts';
 import WarningFilled from '../icons/warning-filled.ts';
 import './chat-history.scss';
+
+import type Owner from '@ember/owner';
 
 export interface ChatHistoryPanelItemInputSignature {
   Element: HTMLDivElement;
@@ -76,7 +77,10 @@ export default class ChatHistoryPanelItemInput extends Component<ChatHistoryPane
   };
 
   handleSave = () => {
-    if (!this.canSave) return;
+    if (!this.canSave) {
+      return;
+    }
+
     this.actionTriggered = true;
     this.args.onSave?.(this.value);
   };
@@ -96,13 +100,17 @@ export default class ChatHistoryPanelItemInput extends Component<ChatHistoryPane
   handleFocusOut = (event: FocusEvent) => {
     if (this.actionTriggered) {
       this.actionTriggered = false;
+
       return;
     }
+
     const related = event.relatedTarget as Node | null;
     const container = event.currentTarget;
+
     if (related && container instanceof Node && container.contains(related)) {
       return;
     }
+
     // Deferred to a microtask: a `focusout` here isn't always a genuine
     // user-driven blur - removing this component's DOM (e.g. a host
     // flipping `@rename` back to `false` externally, or a sibling item
@@ -120,6 +128,7 @@ export default class ChatHistoryPanelItemInput extends Component<ChatHistoryPane
       if (this.isDestroying || this.isDestroyed) {
         return;
       }
+
       if (this.canSave) {
         this.handleSave();
       } else {

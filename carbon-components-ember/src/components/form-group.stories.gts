@@ -64,6 +64,7 @@ export const Default = meta.story();
 
 Default.test('labels the group with its legend', async ({ canvas }) => {
   const group = canvas.getByRole('group', { name: 'FormGroup Legend' });
+
   await expect(group).toBeEnabled();
   await expect(canvas.getByRole('radio', { name: 'Option 1' })).toBeChecked();
 });

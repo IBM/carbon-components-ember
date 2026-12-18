@@ -3,7 +3,6 @@ import { setupRenderingTest } from 'ember-qunit';
 import { render, rerender } from '@ember/test-helpers';
 import OrderedList from '#src/components/ordered-list.gts';
 import * as carbonDarkStyle from '../styles/carbon-gray-90.scss?inline';
-import type { RenderingTestContext } from '@ember/test-helpers/setup-rendering-context';
 import { tracked } from '@glimmer/tracking';
 import {
   getAllElementComputedStyles,
@@ -13,6 +12,8 @@ import {
   enableCarbonStyles,
   nonce,
 } from '../helpers';
+
+import type { RenderingTestContext } from '@ember/test-helpers/setup-rendering-context';
 
 module('Integration | Component | OrderedList', (hooks) => {
   setupRenderingTest(hooks);
@@ -30,6 +31,7 @@ module('Integration | Component | OrderedList', (hooks) => {
 
     await waitForAnimationFrame();
     const styles = getAllElementComputedStyles(this.element.firstElementChild!);
+
     enableCarbonStyles();
     await waitForAnimationFrame();
     const withCarbonStyles = getAllElementComputedStyles(
@@ -44,6 +46,7 @@ module('Integration | Component | OrderedList', (hooks) => {
   test('dark theme: should display list', async function (this: RenderingTestContext, assert) {
     disableCarbonStyles();
     const darkStyleValue = tracked('');
+
     await render(
       <template>
         <OrderedList as |Item|>
@@ -58,6 +61,7 @@ module('Integration | Component | OrderedList', (hooks) => {
 
     await waitForAnimationFrame();
     const styles = getAllElementComputedStyles(this.element.firstElementChild!);
+
     enableCarbonStyles();
     darkStyleValue.value = carbonDarkStyle.default;
     await rerender();

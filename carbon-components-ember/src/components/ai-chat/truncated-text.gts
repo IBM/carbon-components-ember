@@ -11,10 +11,11 @@ import { guidFor } from '@ember/object/internals';
 import { modifier } from 'ember-modifier';
 import style from 'ember-style-modifier';
 import { default as Tooltip } from '../tooltip.gts';
-import type { PopoverAlignment } from '../popover.gts';
 import './truncated-text.scss';
 import { observeResize } from '../../utils/resize-observer.ts';
 import { isActivationKey } from '../../utils/keyboard.ts';
+
+import type { PopoverAlignment } from '../popover.gts';
 
 export interface TruncatedTextSignature {
   Element: HTMLDivElement;
@@ -129,7 +130,9 @@ export default class TruncatedText extends Component<TruncatedTextSignature> {
       if (pendingRaf !== undefined) {
         cancelAnimationFrame(pendingRaf);
       }
+
       stopObserving();
+
       if (this.contentElement === element) {
         this.contentElement = undefined;
       }
@@ -150,12 +153,15 @@ export default class TruncatedText extends Component<TruncatedTextSignature> {
 
   updateOverflowStatus = () => {
     const element = this.contentElement;
+
     if (!element || this.lines <= 0) {
       return;
     }
+
     this.updateMaxHeight();
     const { scrollHeight, clientHeight } = element;
     const buffer = this.lineHeight / 2;
+
     this.isOverflowing = scrollHeight > clientHeight + buffer;
   };
 
@@ -163,6 +169,7 @@ export default class TruncatedText extends Component<TruncatedTextSignature> {
     if (this.type !== 'expand') {
       return;
     }
+
     this.maxHeight =
       this.lines > 0 && !this.isExpanded
         ? `${this.lines * this.lineHeight}px`

@@ -41,15 +41,20 @@ export function monthTextPlugin(locale: string): Plugin {
   const monthFirst = datePartsOrder.isMonthFirst(
     LANGUAGE_TAGS[locale] ?? locale,
   );
+
   return (fp) => ({
     onReady: [
       () => {
-        if (!fp.monthElements) return;
+        if (!fp.monthElements) {
+          return;
+        }
+
         const months = fp.monthElements.map((select) => {
           select.remove();
           const month = fp._createElement<HTMLSpanElement>('span', 'cur-month');
           const year = fp.yearElements[0]?.closest('.numInputWrapper');
           const header = year?.closest('.flatpickr-current-month');
+
           if (year && header) {
             if (monthFirst) {
               header.insertBefore(month, year);
@@ -57,8 +62,10 @@ export function monthTextPlugin(locale: string): Plugin {
               header.append(month);
             }
           }
+
           return month;
         });
+
         fp.monthElements.splice(0, fp.monthElements.length, ...months);
         updateCurrentMonth(fp);
         fp.loadedPlugins.push('carbonFlatpickrMonthSelectPlugin');
