@@ -1,15 +1,16 @@
-import Tooltip from '../tooltip.gts';
-import ButtonBase from './button-base.gts';
-import type { TOC } from '@ember/component/template-only';
+import Component from '@glimmer/component';
+import IconButton from '../icon-button.gts';
+
 import type { ButtonSignature } from '../button.gts';
+import type { IconButtonSignature } from '../icon-button.gts';
 import type { ButtonBaseSignature } from './button-base.gts';
-import type { PopoverAlignment } from '../popover.gts';
 
 export interface CopyTriggerSignature {
-  Element: ButtonSignature['Element'];
+  Element: IconButtonSignature['Element'];
   Args: {
-    align: PopoverAlignment;
+    align: IconButtonSignature['Args']['align'];
     autoAlign?: boolean;
+    badgeCount?: IconButtonSignature['Args']['badgeCount'];
     disabled?: boolean;
     /** Defaults to `primary`, as Carbon React's Copy. */
     kind?: ButtonBaseSignature['Args']['kind'];
@@ -17,6 +18,8 @@ export interface CopyTriggerSignature {
     label: string;
     /** How long the tooltip stays after the pointer leaves. */
     leaveDelayMs: number;
+    /** Text a live region announces, for feedback only the tooltip shows. */
+    announce?: string;
     size?: ButtonSignature['Args']['size'];
   };
   Blocks: {
@@ -26,26 +29,36 @@ export interface CopyTriggerSignature {
 
 // Carbon React's Copy, for Copy and CopyButton: an icon button named by its
 // tooltip, which stays open on a click to show the feedback.
-const CopyTrigger: TOC<CopyTriggerSignature> = <template>
-  <Tooltip
-    class="cds--icon-tooltip {{if @disabled 'cds--icon-tooltip--disabled'}}"
-    @align={{@align}}
-    @autoAlign={{@autoAlign}}
-    @label={{@label}}
-    @closeOnActivation={{false}}
-    @leaveDelayMs={{@leaveDelayMs}}
-  >
-    <ButtonBase
-      @kind={{@kind}}
-      @hasIconOnly={{true}}
-      @size={{@size}}
-      @disabled={{@disabled}}
+export default class CopyTrigger extends Component<CopyTriggerSignature> {
+  // Wider than IconButton's types, as Carbon React's CopyButton passes them
+  // on: IconButton hands them to ButtonBase, where `''` leaves the kind class
+  // out.
+  get kind() {
+    return this.args.kind as IconButtonSignature['Args']['kind'];
+  }
+
+  get size() {
+    return this.args.size as IconButtonSignature['Args']['size'];
+  }
+
+  <template>
+    <IconButton
       class="cds--copy"
+      @align={{@align}}
+      @autoAlign={{@autoAlign}}
+      @badgeCount={{@badgeCount}}
+      @closeOnActivation={{false}}
+      @disabled={{@disabled}}
+      @kind={{this.kind}}
+      @label={{@label}}
+      @leaveDelayMs={{@leaveDelayMs}}
+      @size={{this.size}}
       ...attributes
     >
       {{~yield~}}
-    </ButtonBase>
-  </Tooltip>
-</template>;
-
-export default CopyTrigger;
+    </IconButton>{{#unless (eq @announce undefined)}}<span
+        class="cds--visually-hidden"
+        aria-live="polite"
+      >{{@announce}}</span>{{/unless}}
+  </template>
+}

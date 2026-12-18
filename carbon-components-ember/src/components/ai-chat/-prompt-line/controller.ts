@@ -39,7 +39,8 @@ export interface EditingSurfaceController {
   insertContent(text: string, opts?: { at?: number }): void;
   clearContent(): void;
   getEditor(): Editor | null;
-  focus(): void;
+  /** `synchronous` focuses now rather than on a queue; for a focus restored after a disable. */
+  focus(synchronous?: boolean): void;
   blur(): void;
   hasFocus(): boolean;
   getSelection(): { from: number; to: number };
@@ -57,6 +58,8 @@ export interface EditingSurfaceController {
    * `TextareaController` never rebuilds, so it's a no-op there.
    */
   setComposing(composing: boolean): void;
+  /** Drops the undo history, keeping the content and focus. A no-op for a textarea, which keeps the browser's own stack. */
+  resetHistory(): void;
   undo(): boolean;
   redo(): boolean;
   /**

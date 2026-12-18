@@ -11,6 +11,7 @@ import { modifier } from 'ember-modifier';
 import Loading from './loading.gts';
 import CheckmarkFilled from './icons/checkmark-filled.ts';
 import ErrorFilled from './icons/error-filled.ts';
+import { textDefaults } from '../utils/translator.ts';
 
 type InlineLoadingStatus = 'inactive' | 'active' | 'finished' | 'error';
 
@@ -31,6 +32,13 @@ export interface InlineLoadingSignature {
 }
 
 export default class InlineLoading extends Component<InlineLoadingSignature> {
+  // As in Carbon React, a finished or failed icon is named by its status.
+  defaultText = textDefaults<'icon-description', { status: string }>(
+    this,
+    'inline-loading',
+    (_, { status }) => (status === 'active' ? 'loading' : status),
+  );
+
   get status(): InlineLoadingStatus {
     return this.args.status ?? 'active';
   }
@@ -42,7 +50,7 @@ export default class InlineLoading extends Component<InlineLoadingSignature> {
   get iconLabel() {
     return (
       this.args.iconDescription ??
-      (this.status === 'active' ? 'loading' : this.status)
+      this.defaultText('icon-description', { status: this.status })
     );
   }
 

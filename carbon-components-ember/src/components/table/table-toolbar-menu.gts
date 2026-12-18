@@ -10,6 +10,7 @@ import type { WithBoundArgs } from '@glint/template';
 import OverflowMenu from '../overflow-menu.gts';
 import Settings from '../icons/settings.ts';
 import TableToolbarAction from './table-toolbar-action.gts';
+import { textDefaults } from '../../utils/translator.ts';
 import type { OverflowMenuSignature } from '../overflow-menu.gts';
 import type { TableToolbarSignature } from './table-toolbar.gts';
 
@@ -37,6 +38,10 @@ export interface TableToolbarMenuSignature {
  * an overflow menu with a settings icon. Its actions are `TableToolbarAction`s.
  */
 export default class TableToolbarMenu extends Component<TableToolbarMenuSignature> {
+  defaultText = textDefaults(this, 'table-toolbar-menu', {
+    'icon-description': 'Settings',
+  });
+
   get flipped() {
     return this.args.flipped ?? true;
   }
@@ -46,7 +51,7 @@ export default class TableToolbarMenu extends Component<TableToolbarMenuSignatur
   }
 
   get iconDescription() {
-    return this.args.iconDescription ?? 'Settings';
+    return this.args.iconDescription ?? this.defaultText('icon-description');
   }
 
   <template>
@@ -54,7 +59,9 @@ export default class TableToolbarMenu extends Component<TableToolbarMenuSignatur
       @align={{@align}}
       @ariaLabel={{@ariaLabel}}
       @autoAlign={{@autoAlign}}
+      @badgeCount={{@badgeCount}}
       @closeOnActivation={{@closeOnActivation}}
+      @dangerDescription={{@dangerDescription}}
       @defaultOpen={{@defaultOpen}}
       @direction={{@direction}}
       @disabled={{@disabled}}
@@ -64,6 +71,7 @@ export default class TableToolbarMenu extends Component<TableToolbarMenuSignatur
       @highContrast={{@highContrast}}
       @iconClass={{@iconClass}}
       @iconDescription={{this.iconDescription}}
+      @isSelected={{@isSelected}}
       @leaveDelayMs={{@leaveDelayMs}}
       @menuOffset={{@menuOffset}}
       @menuOffsetFlip={{@menuOffsetFlip}}

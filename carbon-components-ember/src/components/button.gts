@@ -1,8 +1,10 @@
 import Component from '@glimmer/component';
-import type { IconComponent } from './icon.gts';
 import ButtonBase from './-private/button-base.gts';
+import IconButton from './icon-button.gts';
+
+import type { IconComponent } from './icon.gts';
+import type { IconButtonSignature } from './icon-button.gts';
 import type { RouteArgs } from './-private/router-link.gts';
-import Tooltip from './tooltip.gts';
 import type { NewPopoverAlignment } from './popover.gts';
 
 export interface ButtonSignature {
@@ -19,9 +21,14 @@ export interface ButtonSignature {
      */
     autoAlign?: boolean;
     /**
+     * **Experimental:** Shows a badge on an icon-only button: a dot for `0`,
+     * the count above it. Use it with `@kind="ghost"` and `@size="lg"`.
+     */
+    badgeCount?: number;
+    /**
      * Describes what a danger button does, for assistive technology: a
      * visually hidden span the button points to with `aria-describedby`.
-     * For the `danger`, `danger--tertiary` and `danger--ghost` kinds.
+     * For the danger kinds.
      */
     dangerDescription?: string;
     /**
@@ -95,40 +102,45 @@ export default class Button extends Component<ButtonSignature> {
     return alignment === 'center' ? position : `${position}-${alignment}`;
   }
 
+  // Carbon React passes these on as they are, though IconButton takes fewer
+  // sizes and needs a label.
+  get iconButtonSize() {
+    return this.args.size as IconButtonSignature['Args']['size'];
+  }
+
+  get iconButtonLabel() {
+    return this.args.iconDescription as string;
+  }
+
   <template>
     {{#if @hasIconOnly~}}
-      {{! Carbon React's IconButton: the button in a tooltip naming it. ~}}
-      <Tooltip
-        class="cds--icon-tooltip {{if @disabled 'cds--icon-tooltip--disabled'}}"
+      <IconButton
         @align={{this.tooltipAlign}}
+        @as={{@as}}
         @autoAlign={{@autoAlign}}
-        @label={{@iconDescription}}
-        @highContrast={{@tooltipHighContrast}}
+        @badgeCount={{@badgeCount}}
+        @dangerDescription={{@dangerDescription}}
+        @disabled={{@disabled}}
         @dropShadow={{@tooltipDropShadow}}
-        @closeOnActivation={{true}}
-        @leaveDelayMs={{100}}
-      ><ButtonBase
-          @as={{@as}}
-          @dangerDescription={{@dangerDescription}}
-          @disabled={{@disabled}}
-          @hasIconOnly={{true}}
-          @href={{@href}}
-          @route={{@route}}
-          @externalRoute={{@externalRoute}}
-          @models={{@models}}
-          @query={{@query}}
-          @isExpressive={{@isExpressive}}
-          @isSelected={{@isSelected}}
-          @kind={{@kind}}
-          @size={{@size}}
-          ...attributes
-        >
-          {{~#if @renderIcon~}}
-            <@renderIcon @size={{16}} />
-          {{~else~}}
-            {{~yield~}}
-          {{~/if~}}
-        </ButtonBase></Tooltip>
+        @highContrast={{@tooltipHighContrast}}
+        @href={{@href}}
+        @route={{@route}}
+        @externalRoute={{@externalRoute}}
+        @models={{@models}}
+        @query={{@query}}
+        @isExpressive={{@isExpressive}}
+        @isSelected={{@isSelected}}
+        @kind={{@kind}}
+        @label={{this.iconButtonLabel}}
+        @size={{this.iconButtonSize}}
+        ...attributes
+      >
+        {{~#if @renderIcon~}}
+          <@renderIcon @size={{16}} />
+        {{~else~}}
+          {{~yield~}}
+        {{~/if~}}
+      </IconButton>
     {{~else~}}
       <ButtonBase
         @as={{@as}}

@@ -6,9 +6,11 @@
  */
 
 import { concat } from '@ember/helper';
-import type { TOC } from '@ember/component/template-only';
-import type { WithBoundArgs } from '@glint/template';
+import Component from '@glimmer/component';
 import TableToolbarContent from './table-toolbar-content.gts';
+import { textDefaults } from '../../utils/translator.ts';
+
+import type { WithBoundArgs } from '@glint/template';
 
 export interface TableToolbarSignature {
   Element: HTMLElement;
@@ -31,15 +33,19 @@ export interface TableToolbarSignature {
  * The toolbar above a table, as Carbon React's `TableToolbar`. It is a group
  * named "data table toolbar" unless you set `aria-label`.
  */
-const TableToolbar: TOC<TableToolbarSignature> = <template>
-  <section
-    role="group"
-    aria-label="data table toolbar"
-    class="cds--table-toolbar
-      {{if @size (concat 'cds--table-toolbar--' @size)}}
-      {{if @size (concat 'cds--layout--size-' @size)}}"
-    ...attributes
-  >{{yield (component TableToolbarContent toolbarSize=@size)}}</section>
-</template>;
+export default class TableToolbar extends Component<TableToolbarSignature> {
+  defaultText = textDefaults(this, 'table-toolbar', {
+    'aria-label': 'data table toolbar',
+  });
 
-export default TableToolbar;
+  <template>
+    <section
+      role="group"
+      aria-label={{this.defaultText "aria-label"}}
+      class="cds--table-toolbar
+        {{if @size (concat 'cds--table-toolbar--' @size)}}
+        {{if @size (concat 'cds--layout--size-' @size)}}"
+      ...attributes
+    >{{yield (component TableToolbarContent toolbarSize=@size)}}</section>
+  </template>
+}

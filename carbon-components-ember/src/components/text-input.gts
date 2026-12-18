@@ -7,12 +7,31 @@ import WarningFilled from './icons/warning-filled.ts';
 import WarningAltFilled from './icons/warning-alt-filled.ts';
 import AILabel from './ai-label.gts';
 import { FieldMessage, fieldState } from './-private/field.gts';
+import CounterAlert, {
+  counterAnnouncement,
+} from './-private/counter-alert.gts';
+import { translator } from '../utils/translator.ts';
+
 import type { WithBoundArgs } from '@glint/template';
 import type {
   FieldValidationArgs,
   FieldHelperArgs,
   FieldLabelArgs,
 } from './-private/field.gts';
+import type { CounterTranslationArgs } from './-private/counter-alert.gts';
+
+/** The messages of a TextInput's counter, as Carbon React's. */
+export type TextInputTranslationId =
+  | 'carbon.text-input.counter.characters.remaining'
+  | 'carbon.text-input.counter.characters.max-reached';
+
+const defaultTranslateWithId = (
+  id: TextInputTranslationId,
+  { count = 0 }: Partial<CounterTranslationArgs> = {},
+) =>
+  id === 'carbon.text-input.counter.characters.remaining'
+    ? `${count} ${count === 1 ? 'character' : 'characters'} left.`
+    : 'Maximum characters reached.';
 
 export interface TextInputSignature {
   Args: FieldValidationArgs &
@@ -26,18 +45,22 @@ export interface TextInputSignature {
       id?: string;
       value?: string;
       defaultValue?: string;
-      placeholder?: string;
-      type?: string;
       size?: 'sm' | 'md' | 'lg';
       disabled?: boolean;
+      /** Shows the count against `@maxCount`, and stops typing at it. */
       enableCounter?: boolean;
+      /** The most characters, announced as the value nears it. */
       maxCount?: number;
       light?: boolean;
       /**
-       * Called with the `input` event on each change, as Carbon React's
-       * `onChange`; the value is `event.target.value`.
+       * Returns the text for each message: what the counter announces, or
+       * `undefined` for the app's translation (`carbon.i18n`), else Carbon's
+       * English.
        */
-      onChange?: (event: Event & { target: HTMLInputElement }) => void;
+      translateWithId?: (
+        id: TextInputTranslationId,
+        args?: CounterTranslationArgs,
+      ) => string | undefined;
       /**
        * @internal Set by FluidTextInput, as Carbon React's `FormContext`: the
        * fluid style, with the invalid or warning text inside the field.
@@ -83,10 +106,6 @@ export default class TextInput extends Component<TextInputSignature> {
     return this.args.id ?? `text-input-${this.guid}`;
   }
 
-  get type() {
-    return this.args.type ?? 'text';
-  }
-
   get field() {
     return fieldState(this.id, this.args);
   }
@@ -115,14 +134,31 @@ export default class TextInput extends Component<TextInputSignature> {
     return !!this.args.enableCounter && this.args.maxCount !== undefined;
   }
 
-  get isOverCountLimit() {
-    return this.showCounter && this.count > (this.args.maxCount as number);
+  get maxLength() {
+    return this.showCounter ? this.args.maxCount : undefined;
   }
 
+  get announcement() {
+    return counterAnnouncement(
+      this.count,
+      this.args.maxCount,
+      {
+        remaining: 'carbon.text-input.counter.characters.remaining',
+        maxReached: 'carbon.text-input.counter.characters.max-reached',
+      },
+      this.t,
+    );
+  }
+
+  t = translator<TextInputTranslationId, CounterTranslationArgs>(
+    this,
+    'text-input',
+    () => this.args.translateWithId,
+    defaultTranslateWithId,
+  );
+
   updateValue = (event: Event) => {
-    const value = (event.target as HTMLInputElement).value;
-    this.internalValue = value;
-    this.args.onChange?.(event as Event & { target: HTMLInputElement });
+    this.internalValue = (event.target as HTMLInputElement).value;
   };
 
   <template>
@@ -150,11 +186,12 @@ export default class TextInput extends Component<TextInputSignature> {
           </label>
         {{/if}}
         {{#if this.showCounter}}
-          <label
-            class="cds--label cds--text-input__label-counter"
-            aria-live="polite"
-            aria-atomic="true"
-          >{{this.count}}/{{@maxCount}}</label>
+          <div
+            class="cds--label
+              {{if this.field.disabled 'cds--label--disabled'}}
+              cds--text-input__label-counter"
+            dir="auto"
+          >{{this.count}}/{{@maxCount}}</div>
         {{/if}}
       </div>
       <div class="cds--text-input__field-outer-wrapper">
@@ -168,14 +205,14 @@ export default class TextInput extends Component<TextInputSignature> {
           data-invalid={{if this.isInvalid "true"}}
         >
           <input
+            maxlength={{this.maxLength}}
             aria-describedby={{this.describedBy}}
             aria-errormessage={{if this.isInvalid this.field.invalidId}}
-            placeholder={{@placeholder}}
+            type="text"
             disabled={{this.field.disabled}}
             readonly={{this.field.readOnly}}
             ...attributes
             id={{this.id}}
-            type={{this.type}}
             class="cds--text-input
               {{if @size (concat 'cds--text-input--' @size)}}
               {{if @size (concat 'cds--layout--size-' @size)}}
@@ -203,14 +240,11 @@ export default class TextInput extends Component<TextInputSignature> {
               {{~yield (component AILabel size="mini") to="decorator"~}}
             </div>
           {{/if}}
-          <span
+          <CounterAlert
             class="cds--text-input__counter-alert"
-            role="alert"
-            aria-live="assertive"
-            aria-atomic="true"
-          >
-            {{~#if this.isOverCountLimit}}{{this.count}}/{{@maxCount}}{{/if~}}
-          </span>
+            @message={{this.announcement}}
+            @delay={{1000}}
+          />
           {{#if @isFluid}}
             <hr class="cds--text-input__divider" />
             <FieldMessage

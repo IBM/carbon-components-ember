@@ -319,12 +319,16 @@ async function resolveConfigItems(
 export default class PromptLineAutocomplete extends Component<PromptLineAutocompleteSignature> {
   @tracked private trigger: TriggerChangeEventDetail | null = null;
   @tracked private items: SuggestionItem[] = [];
-  @tracked private focusedIndex = 0;
+  // -1 until the user moves through the list: nothing is active, and Enter
+  // keeps sending the prompt.
+  @tracked private focusedIndex = -1;
+  @tracked private userHasNavigated = false;
   @tracked private regionA = '';
   @tracked private regionB = '';
 
   private useRegionA = true;
   private openAnnounced = false;
+  private previousTotalItems = 0;
   private resolveToken = 0;
   private pendingBatch: Array<TriggerChangeEventDetail | null> = [];
   private batchScheduled = false;
@@ -410,7 +414,30 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
   }
 
   get activeOptionId(): string | undefined {
+    if (!this.userHasNavigated) {
+      return undefined;
+    }
     return this.flatEntries[this.focusedIndex]?.optionId;
+  }
+
+  /** The index highlighted in the list: none until the user navigates. */
+  get activeIndex(): number {
+    return this.userHasNavigated ? this.focusedIndex : -1;
+  }
+
+  /** Tells the shell (the send control, in particular) whether the list is being navigated. */
+  private setUserHasNavigated(value: boolean) {
+    if (this.userHasNavigated === value) {
+      return;
+    }
+    this.userHasNavigated = value;
+    this.popupElement?.dispatchEvent(
+      new CustomEvent('cds-aichat-autocomplete-navigated', {
+        detail: { navigated: value },
+        bubbles: true,
+        composed: true,
+      }),
+    );
   }
 
   private getItemAtIndex(index: number): SuggestionItem | undefined {
@@ -509,6 +536,10 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
       this.items = [];
       this.resolveToken++;
       this.openAnnounced = false;
+      this.previousTotalItems = 0;
+      this.focusedIndex = -1;
+      this.setUserHasNavigated(false);
+      void this.announceFilter.cancelAll();
       return;
     }
     this.kickoffResolve(detail);
@@ -522,13 +553,21 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
         return;
       }
       this.items = items;
-      this.focusedIndex = this.firstEnabledIndex();
+      this.focusedIndex = -1;
+      this.setUserHasNavigated(false);
       if (items.length === 0) {
         this.openAnnounced = false;
+        this.previousTotalItems = 0;
+        void this.announceFilter.cancelAll();
         this.announce(this.i18n.noSuggestions);
       } else if (!this.openAnnounced) {
         this.openAnnounced = true;
+        this.previousTotalItems = items.length;
         this.announce(this.i18n.suggestionsAvailable(items.length));
+      } else if (items.length !== this.previousTotalItems) {
+        // Debounced, so typing isn't interrupted by an announcement per key.
+        this.previousTotalItems = items.length;
+        void this.announceFilter.perform(items.length);
       }
     })();
   }
@@ -546,15 +585,6 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
     return resolveConfigItems(config, trigger.query);
   }
 
-  private firstEnabledIndex(): number {
-    const total = this.totalItemCount;
-    let index = 0;
-    while (index < total && this.getItemAtIndex(index)?.disabled) {
-      index++;
-    }
-    return index < total ? index : 0;
-  }
-
   /** Clears local state (and, unless `keepCoalesced`, the trigger-utils coalescing cache) immediately, dropping any queued-but-unflushed batch — used by every explicit user action so a stale event can't fight it. */
   private closeImmediately(keepCoalesced = false) {
     this.pendingBatch = [];
@@ -562,6 +592,10 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
     this.items = [];
     this.resolveToken++;
     this.openAnnounced = false;
+    this.previousTotalItems = 0;
+    this.focusedIndex = -1;
+    this.setUserHasNavigated(false);
+    void this.announceFilter.cancelAll();
     if (!keepCoalesced) {
       const editor = this.args.promptLine?.getEditor();
       if (editor) {
@@ -637,7 +671,8 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
 
   private navigateTo(from: number, direction: 1 | -1): number {
     const total = this.totalItemCount;
-    let next = from + direction;
+    // Nothing is active yet (-1): going up wraps to the last item.
+    let next = (from === -1 && direction === -1 ? total : from) + direction;
     while (next >= 0 && next < total) {
       if (!this.getItemAtIndex(next)?.disabled) {
         return next;
@@ -646,6 +681,14 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
     }
     return from;
   }
+
+  private announceFilter = task(
+    { restartable: true },
+    async (total: number) => {
+      await timeout(250);
+      this.announce(this.i18n.suggestionsAvailable(total));
+    },
+  );
 
   private scheduleMoveAnnouncement() {
     void this.announceMove.perform(this.focusedIndex, this.totalItemCount);
@@ -671,6 +714,13 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
     },
   );
 
+  private moveTo(index: number) {
+    this.focusedIndex = index;
+    this.setUserHasNavigated(index !== -1);
+    this.scheduleMoveAnnouncement();
+    this.scrollActiveItemIntoView();
+  }
+
   private scrollActiveItemIntoView() {
     const index = this.focusedIndex;
     requestAnimationFrame(() => {
@@ -691,42 +741,24 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
     }
     switch (event.key) {
       case 'ArrowDown':
+      case 'Tab':
         event.preventDefault();
         event.stopPropagation();
-        this.focusedIndex = this.navigateTo(this.focusedIndex, 1);
-        this.scheduleMoveAnnouncement();
-        this.scrollActiveItemIntoView();
+        this.moveTo(this.navigateTo(this.focusedIndex, 1));
         break;
       case 'ArrowUp':
         event.preventDefault();
         event.stopPropagation();
-        this.focusedIndex = this.navigateTo(this.focusedIndex, -1);
-        this.scheduleMoveAnnouncement();
-        this.scrollActiveItemIntoView();
+        this.moveTo(this.navigateTo(this.focusedIndex, -1));
         break;
-      case 'Home': {
-        event.preventDefault();
-        event.stopPropagation();
-        const total = this.totalItemCount;
-        let first = 0;
-        while (first < total && this.getItemAtIndex(first)?.disabled) {
-          first++;
-        }
-        this.focusedIndex = first < total ? first : this.focusedIndex;
-        this.scheduleMoveAnnouncement();
-        this.scrollActiveItemIntoView();
-        break;
-      }
+      case 'Home':
       case 'End': {
         event.preventDefault();
         event.stopPropagation();
-        let last = this.totalItemCount - 1;
-        while (last >= 0 && this.getItemAtIndex(last)?.disabled) {
-          last--;
-        }
-        this.focusedIndex = last >= 0 ? last : this.focusedIndex;
-        this.scheduleMoveAnnouncement();
-        this.scrollActiveItemIntoView();
+        // Scanning from -1 lands on the first enabled item going down, and
+        // wraps to the last enabled one going up.
+        const target = this.navigateTo(-1, event.key === 'Home' ? 1 : -1);
+        this.moveTo(target === -1 ? this.focusedIndex : target);
         break;
       }
       case 'Escape':
@@ -735,6 +767,12 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
         this.cancel();
         break;
       case 'Enter': {
+        // Until the user has moved through the list, Enter sends the prompt.
+        if (!this.userHasNavigated) {
+          this.closeImmediately();
+          this.args.promptLine?.dismissSuggestion();
+          return;
+        }
         event.preventDefault();
         event.stopPropagation();
         const item = this.getItemAtIndex(this.focusedIndex);
@@ -891,7 +929,7 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
                   {{#each group.entries key="optionId" as |entry|}}
                     <ItemRow
                       @entry={{entry}}
-                      @isActive={{eq entry.index this.focusedIndex}}
+                      @isActive={{eq entry.index this.activeIndex}}
                       @onItemClick={{this.handleItemClick}}
                       @onItemMouseEnter={{this.handleItemMouseEnter}}
                     />
@@ -901,7 +939,7 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
                 {{#each group.entries key="optionId" as |entry|}}
                   <ItemRow
                     @entry={{entry}}
-                    @isActive={{eq entry.index this.focusedIndex}}
+                    @isActive={{eq entry.index this.activeIndex}}
                     @onItemClick={{this.handleItemClick}}
                     @onItemMouseEnter={{this.handleItemMouseEnter}}
                   />

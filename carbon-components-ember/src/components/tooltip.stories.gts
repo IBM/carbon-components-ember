@@ -2,6 +2,7 @@ import { modifier } from 'ember-modifier';
 import { RenderStory } from 'ember-storybook';
 import { expect, waitFor } from 'storybook/test';
 
+import { skipLabelInName } from '#storybook/a11y.ts';
 import preview from '#storybook/preview.ts';
 import Button from './button.gts';
 import Tooltip from './tooltip.gts';
@@ -12,9 +13,7 @@ import type { TooltipSignature } from './tooltip.gts';
 import '#storybook/styles/tooltip.css';
 
 // Parity with Carbon React's Tooltip stories (Default, Alignment,
-// ExperimentalAutoAlign, Duration): React's `Default` is the
-// `IconTrigger` story here; the existing `Default` keeps a plain text
-// button.
+// ExperimentalAutoAlign, Duration).
 
 const scrollIntoView = modifier((element: HTMLElement) => {
   element.scrollIntoView({ block: 'center', inline: 'center' });
@@ -27,7 +26,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          'Tooltips display additional information upon hover or focus. The information should be contextual, useful, and nonessential. A tooltip is attached to the element yielded in its default block and shows after a short delay on hover, or immediately on keyboard focus. Pressing `Escape` dismisses it.\n\nUse `@label` when the tooltip names the trigger (exposed as `aria-labelledby`), or `@description` when it adds extra information (exposed as `aria-describedby`). For rich content, use the `:content` block instead. Placement is controlled with `@align`.',
+          "Tooltips display additional information upon hover or focus. The information should be contextual, useful, and nonessential. A tooltip is attached to the element yielded in its default block and shows after a short delay on hover, or immediately on keyboard focus. Pressing `Escape` dismisses it.\n\nUse `@label` when the tooltip names the trigger (exposed as `aria-labelledby`), or `@description` when it adds extra information (exposed as `aria-describedby`). Put the block's `trigger` modifier on the trigger, so the name follows it if the element is replaced; without it, the first element in the block gets it. For rich content, use the `:content` block instead. Placement is controlled with `@align`.",
       },
     },
   },
@@ -35,7 +34,7 @@ const meta = preview.meta({
     align: { control: 'select', options: PopoverAlignments },
   },
   args: {
-    label: 'Occasionally, services are updated in a specified time window.',
+    label: 'Options',
     align: 'bottom',
   },
   // Leave room around the trigger so the popover stays inside the canvas.
@@ -46,6 +45,7 @@ const meta = preview.meta({
       </div>
     </template>,
   ],
+  // As Carbon React's Default: an icon-only button the tooltip names.
   render: (args) => <template>
     <Tooltip
       @label={{args.label}}
@@ -53,15 +53,25 @@ const meta = preview.meta({
       @defaultOpen={{args.defaultOpen}}
       @highContrast={{args.highContrast}}
       @dropShadow={{args.dropShadow}}
+      @closeOnActivation={{args.closeOnActivation}}
+      as |trigger|
     >
-      <button class="cds--btn cds--btn--primary" type="button">
-        Hover or focus me
+      <button
+        {{trigger}}
+        class="cds--btn cds--btn--ghost cds--btn--icon-only"
+        type="button"
+      >
+        <OverflowMenuVertical @size="16" @svgClass="cds--btn__icon" />
       </button>
     </Tooltip>
   </template>,
 });
 
-export const Default = meta.story();
+export const Default = meta.story({
+  args: {
+    closeOnActivation: false,
+  },
+});
 
 export const Open = meta.story({
   args: {
@@ -94,36 +104,17 @@ Default.test(
   },
 );
 
-// Carbon React's Default story: an icon-only button named by the tooltip.
-export const IconTrigger = meta.story({
-  args: {
-    label: 'Options',
-    closeOnActivation: false,
-  },
-  render: (args: TooltipSignature['Args']) => <template>
-    <Tooltip
-      @label={{args.label}}
-      @align={{args.align}}
-      @closeOnActivation={{args.closeOnActivation}}
-    >
-      <button
-        class="cds--btn cds--btn--ghost cds--btn--icon-only"
-        type="button"
-      >
-        <OverflowMenuVertical @size="16" @svgClass="cds--btn__icon" />
-      </button>
-    </Tooltip>
-  </template>,
-});
-
 export const Alignment = meta.story({
+  // As Carbon React's story: `@label` names a button with its own text.
+  // `@description` suits that trigger (see Description).
+  parameters: { a11y: skipLabelInName },
   args: {
     label: 'Tooltip alignment',
     align: 'bottom-left',
   },
   render: (args: TooltipSignature['Args']) => <template>
-    <Tooltip @label={{args.label}} @align={{args.align}}>
-      <Button @kind="secondary">This button has a tooltip</Button>
+    <Tooltip @label={{args.label}} @align={{args.align}} as |trigger|>
+      <Button {{trigger}} @kind="secondary">This button has a tooltip</Button>
     </Tooltip>
   </template>,
 });
@@ -137,8 +128,12 @@ export const Description = meta.story({
       'Occasionally, services are updated in a specified time window to ensure no down time for customers.',
   },
   render: (args: TooltipSignature['Args']) => <template>
-    <Tooltip @description={{args.description}} @align={{args.align}}>
-      <Button @kind="secondary">Large text</Button>
+    <Tooltip
+      @description={{args.description}}
+      @align={{args.align}}
+      as |trigger|
+    >
+      <Button {{trigger}} @kind="secondary">Large text</Button>
     </Tooltip>
   </template>,
 });
@@ -156,7 +151,7 @@ export const CustomContent = meta.story({
       @dropShadow={{args.dropShadow}}
       @highContrast={{args.highContrast}}
     >
-      <:default><Button @kind="secondary">Low contrast</Button></:default>
+      <:default as |trigger|><Button {{trigger}} @kind="secondary">Low contrast</Button></:default>
       <:content><strong>Custom</strong> content</:content>
     </Tooltip>
   </template>,
@@ -172,6 +167,9 @@ export const ExperimentalAutoAlign = meta.story({
     autoAlign: true,
   },
   parameters: {
+    // As Carbon React's story: `@label` names a button with its own text.
+    // `@description` suits that trigger (see Description).
+    a11y: skipLabelInName,
     docs: { story: { inline: false, iframeHeight: '400px' } },
   },
   render: (args: TooltipSignature['Args']) => <template>
@@ -180,8 +178,9 @@ export const ExperimentalAutoAlign = meta.story({
         @label={{args.label}}
         @align={{args.align}}
         @autoAlign={{args.autoAlign}}
+        as |trigger|
       >
-        <Button {{scrollIntoView}}>This button has a tooltip</Button>
+        <Button {{trigger}} {{scrollIntoView}}>This button has a tooltip</Button>
       </Tooltip>
     </div>
   </template>,
@@ -190,6 +189,9 @@ export const ExperimentalAutoAlign = meta.story({
 // `@enterDelayMs` and `@leaveDelayMs` control how long the tooltip waits
 // before showing and hiding on hover.
 export const Duration = meta.story({
+  // As Carbon React's story: `@label` names a button with its own text.
+  // `@description` suits that trigger (see Description).
+  parameters: { a11y: skipLabelInName },
   args: {
     label: 'Label one',
     enterDelayMs: 0,
@@ -201,8 +203,9 @@ export const Duration = meta.story({
       @align={{args.align}}
       @enterDelayMs={{args.enterDelayMs}}
       @leaveDelayMs={{args.leaveDelayMs}}
+      as |trigger|
     >
-      <Button>This button has a tooltip</Button>
+      <Button {{trigger}}>This button has a tooltip</Button>
     </Tooltip>
   </template>,
 });

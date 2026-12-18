@@ -30,7 +30,7 @@ const meta = preview.meta({
   },
   render: (args) => <template>
     <Layout @size="xl">
-      <TextInput @labelText="Outside of LayoutConstraint" @placeholder="xl" />
+      <TextInput @labelText="Outside of LayoutConstraint" placeholder="xl" />
       <br />
       <LayoutConstraint
         @as={{args.as}}
@@ -39,7 +39,7 @@ const meta = preview.meta({
       >
         <TextInput
           @labelText="Inside of LayoutConstraint"
-          @placeholder="Placeholder"
+          placeholder="Placeholder"
         />
       </LayoutConstraint>
     </Layout>

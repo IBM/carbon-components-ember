@@ -66,7 +66,10 @@ recorded per component.
    `lib/components.mjs`, describing how to render the `@carbon/react`
    component for that variant. A Carbon for IBM Products component is marked
    `ibmProducts: true` and rendered from `@carbon/ibm-products`, the third
-   argument `createElement` gets; its fixture records that version too.
+   argument `createElement` gets; its fixture records that version too. One
+   that Carbon v12 moves into Carbon React, before Carbon React has it, is
+   also marked `movesToCarbonReact`: its fixture gets the `cds--` prefix and
+   `data-component-name` that v12 gives it.
    A variant with Carbon's feature flags on is wrapped in `withFlags()`;
    its fixture records the flags.
 2. Run `pnpm --filter dom-parity generate` to (re)write its fixture.
@@ -84,6 +87,11 @@ recorded per component.
    value, like `cds--btn--lg`, only needs one entry per distinct value, not
    one per variant that happens to use that value).
 
+One deliberate difference is handled in the test instead, as it's in every
+component with a tooltip: `liftTooltipAttributes` (`lib/normalize-dom.mjs`)
+moves the `id`, `role` and `aria-hidden` our Tooltip keeps on its content
+span to the `.cds--popover` span, where Carbon React puts them.
+
 ## Argument parity
 
 `arg-parity.mjs` compares each component's arguments with the props of the
@@ -93,9 +101,10 @@ TypeScript types: `@carbon/react`'s and `@carbon/ibm-products`'
 declarations, and the addon's signatures, which it emits with `ember-tsc`
 first (a few seconds).
 
-A component `@carbon/ibm-products` exports under a namespace
-(`preview__PageHeader`) is compared through `ibm-products-types.ts`, which
-re-exports it under its own name.
+A component `@carbon/react` exports only under a namespace (`preview__Dialog`)
+is compared through `react-types.ts`, which re-exports it under its own name.
+So is one it doesn't export yet but v12 does: its own copy (TruncatedText), or
+Carbon for IBM Products' (FullPageError).
 
 ```sh
 pnpm --filter dom-parity args                     # components that differ

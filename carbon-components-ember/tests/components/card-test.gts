@@ -2,16 +2,35 @@ import { module, test } from 'qunit';
 import { setupApplicationTest, setupRenderingTest } from 'ember-qunit';
 import {
   click,
+  fillIn,
   find,
+  findAll,
   render,
   rerender,
+  settled,
   triggerKeyEvent,
 } from '@ember/test-helpers';
 import { trackedObject } from '@ember/reactive/collections';
+import styleModifier from 'ember-style-modifier';
+import Button from '#src/components/button.gts';
 import Card from '#src/components/card.gts';
 import ErrorIcon from '#src/components/icons/error.ts';
 import Share from '#src/components/icons/share.ts';
-import { setupRoutes, visitWith } from '../helpers';
+import { setupRoutes, visitWith, waitForAnimationFrame } from '../helpers';
+
+// Whether a keydown on the element keeps its default, with which a button
+// presses itself.
+const keepsDefault = (selector: string, key: string) => {
+  const element = find(selector);
+  if (!element) throw new Error(`Nothing matches ${selector}`);
+  const event = new KeyboardEvent('keydown', {
+    key,
+    bubbles: true,
+    cancelable: true,
+  });
+  element.dispatchEvent(event);
+  return !event.defaultPrevented;
+};
 
 module('Integration | Component | Card', function (hooks) {
   setupRenderingTest(hooks);
@@ -29,8 +48,8 @@ module('Integration | Component | Card', function (hooks) {
               </card.Title>
             </:default>
             <:actions>
-              <card.Actions>
-                <card.Action><button type="button">Edit</button></card.Action>
+              <card.Actions as |Action|>
+                <Action><button type="button">Edit</button></Action>
               </card.Actions>
             </:actions>
           </card.Header>
@@ -55,8 +74,8 @@ module('Integration | Component | Card', function (hooks) {
     assert.dom('.cds--card__title > .cds--card__title-media').hasText('Logo');
     assert.dom('.cds--card__title-text > .cds--card__label').hasText('Label');
     assert
-      .dom('.cds--card__title-text > .cds--card__title-text-row')
-      .hasText('Title');
+      .dom('.cds--card__title-text > h2.cds--card__title-text-row')
+      .hasText('Title', 'the title is a heading, an h2 by default');
     assert
       .dom('.cds--card__title-text > .cds--card__description')
       .hasText('Description');
@@ -108,6 +127,9 @@ module('Integration | Component | Card', function (hooks) {
             <card.Body @isFlush={{true}}>Body</card.Body>
           </card.Content>
         </Card>
+        <Card @horizontal={{true}} id="default-width" as |card|>
+          <card.Media>Media</card.Media>
+        </Card>
       </template>,
     );
 
@@ -120,6 +142,13 @@ module('Integration | Component | Card', function (hooks) {
     assert.strictEqual(
       (media as HTMLElement).style.getPropertyValue('--cds--card--media-width'),
       '40%',
+    );
+    assert.strictEqual(
+      (
+        find('#default-width .cds--card__media') as HTMLElement
+      ).style.getPropertyValue('--cds--card--media-width'),
+      '',
+      "without @mediaWidth, Carbon's CSS or a class sets it",
     );
     assert
       .dom('.cds--card > .cds--card__content > .cds--card__body')
@@ -164,6 +193,101 @@ module('Integration | Component | Card', function (hooks) {
     assert.strictEqual(clicks, 3);
   });
 
+  test('a clickable card leaves the controls inside it their keys', async function (assert) {
+    let cardClicks = 0;
+    const clickCard = () => cardClicks++;
+    await render(
+      <template>
+        <Card
+          @clickable={{true}}
+          aria-label="Project"
+          {{on "click" clickCard}}
+          as |card|
+        >
+          <card.Header>
+            <:default><card.Title>Project</card.Title></:default>
+            <:actions>
+              <card.Actions as |Action|>
+                <Action><button type="button">Edit</button></Action>
+              </card.Actions>
+            </:actions>
+          </card.Header>
+        </Card>
+      </template>,
+    );
+
+    const action = '.cds--card__action button';
+    assert.true(keepsDefault(action, 'Enter'), 'Enter presses the button');
+    assert.true(keepsDefault(action, ' '), 'Space presses the button');
+    assert.strictEqual(
+      cardClicks,
+      0,
+      "and the card doesn't click in its place",
+    );
+  });
+
+  test("a clickable card's role wins over a caller's as its args change", async function (assert) {
+    const state = trackedObject({
+      clickable: true,
+      disabled: false,
+      role: 'article',
+    });
+    await render(
+      <template>
+        <Card
+          @clickable={{state.clickable}}
+          @disabled={{state.disabled}}
+          aria-label="Report"
+          id="plain"
+        />
+        <Card
+          @clickable={{state.clickable}}
+          @disabled={{state.disabled}}
+          role={{state.role}}
+          aria-label="Report"
+          id="own-role"
+          as |card|
+        >
+          <card.Body><input aria-label="Note" /></card.Body>
+        </Card>
+      </template>,
+    );
+    const card = find('#own-role');
+    await fillIn('#own-role input', 'kept');
+
+    assert.dom('#plain').hasAttribute('role', 'button');
+    assert.dom('#own-role').hasAttribute('role', 'button');
+
+    state.clickable = false;
+    await settled();
+    assert.dom('#plain').doesNotHaveAttribute('role');
+    assert
+      .dom('#own-role')
+      .hasAttribute('role', 'article', "a static card takes the caller's")
+      .doesNotHaveAttribute('tabindex');
+
+    state.disabled = true;
+    await settled();
+    assert.dom('#plain').hasAttribute('role', 'group');
+    assert.dom('#own-role').hasAttribute('role', 'article');
+
+    state.clickable = true;
+    await settled();
+    assert.dom('#plain').hasAttribute('role', 'button');
+    assert.dom('#own-role').hasAttribute('role', 'button');
+
+    state.clickable = false;
+    await settled();
+    assert.dom('#plain').hasAttribute('role', 'group');
+    assert.dom('#own-role').hasAttribute('role', 'article');
+    assert.strictEqual(
+      find('#own-role'),
+      card,
+      'the card stays the same element',
+    );
+    assert.dom('#own-role input').hasValue('kept', 'and keeps what it holds');
+  });
+
   test('a disabled card is not clickable', async function (assert) {
     let clicks = 0;
     const onClick = () => clicks++;
@@ -176,6 +300,14 @@ module('Integration | Component | Card', function (hooks) {
           {{on "click" onClick}}
         />
         <Card @disabled={{true}} id="plain" />
+        <Card @disabled={{true}} role="article" id="own-role" />
+        <Card
+          @clickable={{true}}
+          role="article"
+          aria-label="Report"
+          id="own-role-clickable"
+        />
+        <Card @href="/reports" @disabled={{true}} role="article" id="link" />
         <div id="error-icon"><ErrorIcon /></div>
       </template>,
     );
@@ -197,7 +329,18 @@ module('Integration | Component | Card', function (hooks) {
     assert
       .dom('#plain')
       .hasAttribute('aria-disabled', 'true')
-      .doesNotHaveAttribute('role');
+      .hasAttribute('role', 'group', 'a disabled card is a group');
+    assert.dom('#own-role').hasAttribute('role', 'article', "a caller's wins");
+    assert
+      .dom('#own-role-clickable')
+      .hasAttribute(
+        'role',
+        'button',
+        "a clickable card's wins over a caller's",
+      );
+    assert
+      .dom('#link')
+      .hasAttribute('role', 'link', "and a disabled link card's");
 
     (find('#clickable') as HTMLElement).click();
     await triggerKeyEvent('#clickable', 'keydown', 'Enter');
@@ -235,6 +378,7 @@ module('Integration | Component | Card', function (hooks) {
       <template>
         <Card as |card|>
           <card.Title
+            @as="h3"
             @titleTruncate={{2}}
             @maxWidth="10rem"
             @label="Label"
@@ -253,6 +397,7 @@ module('Integration | Component | Card', function (hooks) {
     const row = find('.cds--card__title-text-row') as HTMLElement;
     assert
       .dom(row)
+      .hasTagName('h3')
       .hasClass('cds--card__title-text-row--truncate-multi')
       .hasClass('cds--card__title-text-row--with-start-icon');
     assert.strictEqual(
@@ -338,6 +483,216 @@ module('Integration | Component | Card', function (hooks) {
     state.decorated = false;
     await rerender();
     assert.dom('.cds--card').doesNotHaveClass('cds--card--has-ai-label');
+  });
+
+  test("the header's actions that don't fit move into an overflow menu", async function (assert) {
+    const state = trackedObject({ width: '640px', count: 6, disabled: 'Copy' });
+    const clicked: string[] = [];
+    let cardClicks = 0;
+    const clickCard = () => cardClicks++;
+    const record = (label: string) => () => clicked.push(label);
+    const labels = ['Edit', 'Download', 'Settings', 'Delete', 'Share', 'Copy'];
+    const widthStyle = (width: string) => ({ 'inline-size': width });
+    const shown = (count: number) => labels.slice(0, count);
+    const resize = async () => {
+      await rerender();
+      await waitForAnimationFrame();
+      await settled();
+    };
+    await render(
+      <template>
+        <div {{styleModifier (widthStyle state.width)}}>
+          <Card @clickable={{true}} {{on "click" clickCard}} as |card|>
+            <card.Header>
+              <:default><card.Title>Project</card.Title></:default>
+              <:actions>
+                <card.Actions as |Action|>
+                  {{#each (shown state.count) as |label|}}
+                    <Action>
+                      <Button
+                        @kind="ghost"
+                        @hasIconOnly={{true}}
+                        @iconDescription={{label}}
+                        @renderIcon={{Share}}
+                        @size="sm"
+                        disabled={{eq label state.disabled}}
+                        {{on "click" (record label)}}
+                      />
+                    </Action>
+                  {{/each}}
+                </card.Actions>
+              </:actions>
+            </card.Header>
+          </Card>
+        </div>
+      </template>,
+    );
+    await resize();
+    assert.dom('.cds--card__action[data-hidden]').doesNotExist();
+    assert
+      .dom('.cds--card__actions [data-offset]')
+      .hasClass('cds--card__actions-overflow')
+      .hasAttribute('data-hidden');
+
+    // The rendering root is scaled to 50%, which getBoundingClientRect sees
+    // and clientWidth doesn't, so the actions measure half as wide as they
+    // are: the card has to be narrower than in an app to overflow.
+    state.width = '150px';
+    await resize();
+    const hidden = findAll('.cds--card__action[data-hidden]');
+    assert.ok(hidden.length > 0, 'some actions are hidden');
+    assert
+      .dom('.cds--card__actions [data-offset]')
+      .doesNotHaveAttribute('data-hidden');
+
+    const trigger = '.cds--card__actions [data-offset] .cds--overflow-menu';
+    assert.true(keepsDefault(trigger, 'Enter'), 'Enter presses the trigger');
+    assert.true(keepsDefault(trigger, ' '), 'Space presses the trigger');
+    assert.strictEqual(
+      cardClicks,
+      0,
+      "and the card doesn't click in its place",
+    );
+
+    await click(trigger);
+    const items = findAll('.cds--overflow-menu-options__btn');
+    assert.deepEqual(
+      items.map((item) => item.textContent?.trim()),
+      labels.slice(labels.length - hidden.length),
+      'the hidden actions, named as their buttons are',
+    );
+    assert.dom(items.at(-1)).isDisabled('a disabled action stays disabled');
+
+    cardClicks = 0;
+    await click(items[0]!);
+    assert.deepEqual(
+      clicked,
+      [labels[labels.length - hidden.length]],
+      "the menu item clicks the action's button",
+    );
+    assert.strictEqual(cardClicks, 1, 'the card gets the click once, from it');
+
+    state.disabled = labels[labels.length - hidden.length]!;
+    await settled();
+    await click('.cds--card__actions [data-offset] .cds--overflow-menu');
+    assert
+      .dom('.cds--overflow-menu-options__btn')
+      .isDisabled('the menu reads the actions as it opens');
+    await triggerKeyEvent('.cds--overflow-menu-options', 'keydown', 'Escape');
+
+    state.count = 0;
+    await resize();
+    assert
+      .dom('.cds--card__actions [data-offset]')
+      .hasAttribute('data-hidden', 'true', 'no menu without actions');
+
+    state.count = 2;
+    await resize();
+    assert.dom('.cds--card__action[data-hidden]').doesNotExist();
+    assert.dom('.cds--card__actions [data-offset]').hasAttribute('data-hidden');
+  });
+
+  test('the menu names a header action as Carbon React does, and the actions are measured again when one changes', async function (assert) {
+    const state = trackedObject({ width: '640px', label: 'Edit' });
+    const widthStyle = (width: string) => ({ 'inline-size': width });
+    const naturalSize = () =>
+      parseFloat(
+        (find('.cds--card__actions') as HTMLElement).style.getPropertyValue(
+          '--cds--card--actions-inline-size',
+        ),
+      );
+    const resize = async () => {
+      await rerender();
+      await waitForAnimationFrame();
+      await settled();
+    };
+    await render(
+      <template>
+        <div {{styleModifier (widthStyle state.width)}}>
+          <Card as |card|>
+            <card.Header>
+              <:default><card.Title>Project</card.Title></:default>
+              <:actions>
+                <card.Actions as |Action|>
+                  <Action><button
+                      type="button"
+                    >{{state.label}}</button></Action>
+                  <Action><button type="button"></button></Action>
+                  <Action><button
+                      type="button"
+                      aria-label="Share"
+                    >S</button></Action>
+                </card.Actions>
+              </:actions>
+            </card.Header>
+          </Card>
+        </div>
+      </template>,
+    );
+    await resize();
+    const before = naturalSize();
+
+    state.label = 'Edit the project at some length';
+    await resize();
+    assert.ok(naturalSize() > before, 'a wider action widens the actions');
+
+    state.width = '40px';
+    await resize();
+    await click('.cds--card__actions [data-offset] .cds--overflow-menu');
+    assert.deepEqual(
+      findAll('.cds--overflow-menu-options__btn').map((item) =>
+        item.textContent?.trim(),
+      ),
+      ['Edit the project at some length', 'Action 2', 'Share'],
+    );
+  });
+
+  test('the menu names hidden icon-only actions in a shadow root', async function (assert) {
+    const host = document.createElement('div');
+    document.body.append(host);
+    const root = host.attachShadow({ mode: 'open' });
+    try {
+      // Without Carbon's styles in the shadow root, the actions are blocks
+      // as wide as their container, so neither fits beside the menu.
+      await render(
+        <template>
+          {{#in-element root insertBefore=null}}
+            <Card as |card|>
+              <card.Header>
+                <:default><card.Title>Project</card.Title></:default>
+                <:actions>
+                  <card.Actions as |Action|>
+                    {{#each (array "Edit" "Share") as |label|}}
+                      <Action>
+                        <Button
+                          @kind="ghost"
+                          @hasIconOnly={{true}}
+                          @iconDescription={{label}}
+                          @renderIcon={{Share}}
+                          @size="sm"
+                        />
+                      </Action>
+                    {{/each}}
+                  </card.Actions>
+                </:actions>
+              </card.Header>
+            </Card>
+          {{/in-element}}
+        </template>,
+      );
+      await waitForAnimationFrame();
+      await settled();
+
+      await click(root.querySelector('[data-offset] .cds--overflow-menu')!);
+      assert.deepEqual(
+        [...root.querySelectorAll('.cds--overflow-menu-options__btn')].map(
+          (item) => item.textContent?.trim(),
+        ),
+        ['Edit', 'Share'],
+      );
+    } finally {
+      host.remove();
+    }
   });
 });
 

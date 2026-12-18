@@ -1,8 +1,7 @@
 {
   "component": "TruncatedText",
-  "generatedAt": "2026-12-08T08:18:36.020Z",
-  "carbonReactVersion": "1.122.1",
-  "ibmProductsVersion": "2.104.0",
+  "generatedAt": "2026-12-17T17:07:22.239Z",
+  "carbonReactVersion": "1.123.0",
   "reactVersion": "19.3.1",
   "variants": {
     "default": {
@@ -13,10 +12,10 @@
         "type": "element",
         "tag": "div",
         "classes": [
-          "c4p--truncated-text"
+          "cds--truncated-text"
         ],
         "attributes": {
-          "data-carbon-devtools-id": "c4p--TruncatedText"
+          "data-component-name": "TruncatedText"
         },
         "style": {},
         "children": [
@@ -24,7 +23,7 @@
             "type": "element",
             "tag": "span",
             "classes": [
-              "c4p--truncated-text__text-content"
+              "cds--truncated-text__text-content"
             ],
             "attributes": {
               "id": "#1"
@@ -51,10 +50,10 @@
         "type": "element",
         "tag": "div",
         "classes": [
-          "c4p--truncated-text"
+          "cds--truncated-text"
         ],
         "attributes": {
-          "data-carbon-devtools-id": "c4p--TruncatedText"
+          "data-component-name": "TruncatedText"
         },
         "style": {},
         "children": [
@@ -62,7 +61,7 @@
             "type": "element",
             "tag": "span",
             "classes": [
-              "c4p--truncated-text__text-content"
+              "cds--truncated-text__text-content"
             ],
             "attributes": {
               "id": "#1"
@@ -91,10 +90,10 @@
         "type": "element",
         "tag": "div",
         "classes": [
-          "c4p--truncated-text"
+          "cds--truncated-text"
         ],
         "attributes": {
-          "data-carbon-devtools-id": "c4p--TruncatedText"
+          "data-component-name": "TruncatedText"
         },
         "style": {},
         "children": [
@@ -102,7 +101,7 @@
             "type": "element",
             "tag": "span",
             "classes": [
-              "c4p--truncated-text__text-content"
+              "cds--truncated-text__text-content"
             ],
             "attributes": {
               "id": "#1"
@@ -130,11 +129,11 @@
         "type": "element",
         "tag": "div",
         "classes": [
-          "c4p--truncated-text",
+          "cds--truncated-text",
           "custom-class"
         ],
         "attributes": {
-          "data-carbon-devtools-id": "c4p--TruncatedText"
+          "data-component-name": "TruncatedText"
         },
         "style": {},
         "children": [
@@ -142,7 +141,7 @@
             "type": "element",
             "tag": "span",
             "classes": [
-              "c4p--truncated-text__text-content"
+              "cds--truncated-text__text-content"
             ],
             "attributes": {
               "id": "#1"

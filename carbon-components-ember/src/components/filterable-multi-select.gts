@@ -10,16 +10,10 @@ import { cached, tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
 import { service } from '@ember/service';
 import { modifier } from 'ember-modifier';
-import type Owner from '@ember/owner';
 import WarningFilled from './icons/warning-filled.ts';
 import WarningAltFilled from './icons/warning-alt-filled.ts';
 import AILabel from './ai-label.gts';
 import ListBox from './-private/list-box/list-box.gts';
-import type {
-  ListBoxMenuArgs,
-  ListBoxSize,
-  ListBoxType,
-} from './-private/list-box/list-box.gts';
 import ListBoxCheckbox from './-private/list-box/list-box-checkbox.gts';
 import ListBoxMenu from './-private/list-box/list-box-menu.gts';
 import ListBoxMenuItem from './-private/list-box/list-box-menu-item.gts';
@@ -40,6 +34,14 @@ import {
   scrollToHighlighted,
 } from './-private/list-box/menu-modifiers.ts';
 import { afterRender } from '../utils/after-render.ts';
+import { appLocale, textDefaults } from '../utils/translator.ts';
+
+import type Owner from '@ember/owner';
+import type {
+  ListBoxMenuArgs,
+  ListBoxSize,
+  ListBoxType,
+} from './-private/list-box/list-box.gts';
 import type FeatureFlagsService from '../services/feature-flags.ts';
 import type {
   CompareItems,
@@ -51,11 +53,17 @@ import type {
   FieldHelperArgs,
   FieldLabelArgs,
 } from './-private/field.gts';
+import type { ListBoxMenuIconTranslationId } from './-private/list-box/list-box-menu-icon.gts';
+import type { ListBoxSelectionTranslationId } from './-private/list-box/list-box-selection.gts';
 
 export interface FilterableMultiSelectChange<T> {
   /** The selected items, without a select-all option. */
   selectedItems: T[];
 }
+
+/** The messages of a FilterableMultiSelect, as Carbon React's. */
+export type FilterableMultiSelectTranslationId =
+  ListBoxMenuIconTranslationId | ListBoxSelectionTranslationId;
 
 export interface FilterableMultiSelectSignature<T> {
   Element: HTMLDivElement;
@@ -132,7 +140,10 @@ export interface FilterableMultiSelectSignature<T> {
        * `localeCompare` in `@locale`, with numbers compared by value.
        */
       compareItems?: CompareItems;
-      /** The locale the default `@compareItems` sorts in. Defaults to `en`. */
+      /**
+       * The locale the default `@compareItems` sorts in. Defaults to the
+       * app's (`carbon.i18n`), else `en`.
+       */
       locale?: string;
       /**
        * Read to assistive technology with the number selected. Defaults to
@@ -153,8 +164,20 @@ export interface FilterableMultiSelectSignature<T> {
       size?: ListBoxSize;
       /** Specify if the control should be disabled, or not. */
       disabled?: boolean;
+      /**
+       * Returns the text for each message, or `undefined` for the app's
+       * translation (`carbon.i18n`), else Carbon's English.
+       */
+      translateWithId?: (
+        id: FilterableMultiSelectTranslationId,
+      ) => string | undefined;
       /** `inline` lays the field out next to its label. */
       type?: ListBoxType;
+      /**
+       * @internal Set by the Fluid wrappers, as Carbon React's `FormContext`:
+       * the fluid style, with a divider under the field.
+       */
+      isFluid?: boolean;
     };
   Blocks: {
     /** Renders each item's text in the menu. Defaults to `@itemToString`. */
@@ -209,6 +232,11 @@ export default class FilterableMultiSelect<T> extends Component<
   FilterableMultiSelectSignature<T>
 > {
   @service('carbon.feature-flags') declare featureFlags: FeatureFlagsService;
+  #appLocale = appLocale(this);
+  defaultText = textDefaults(this, 'filterable-multi-select', {
+    'clear-selection-description': 'Total items selected: ',
+    'clear-selection-text': 'To clear selection, press Delete or Backspace',
+  });
   @tracked isOpen: boolean;
   @tracked inputValue = '';
   @tracked highlightedIndex = -1;
@@ -321,7 +349,7 @@ export default class FilterableMultiSelect<T> extends Component<
       selectedItems,
       itemToString: this.itemToString,
       compareItems: this.args.compareItems ?? defaultCompareItems,
-      locale: this.args.locale ?? 'en',
+      locale: this.args.locale ?? this.#appLocale() ?? 'en',
     });
     const selectAllItem = this.args.items.find(isSelectAllItem);
     return selectAllItem !== undefined && this.selectableItems.length > 0
@@ -357,8 +385,10 @@ export default class FilterableMultiSelect<T> extends Component<
   // What assistive technology reads with the label.
   get selectionSummary() {
     const {
-      clearSelectionDescription = 'Total items selected: ',
-      clearSelectionText = 'To clear selection, press Delete or Backspace',
+      clearSelectionDescription = this.defaultText(
+        'clear-selection-description',
+      ),
+      clearSelectionText = this.defaultText('clear-selection-text'),
     } = this.args;
     const count = this.selectedItems.length;
     return count > 0
@@ -441,6 +471,9 @@ export default class FilterableMultiSelect<T> extends Component<
     }
     if (this.args.direction === 'top') classes.push('cds--list-box--up');
     if (this.args.autoAlign) classes.push('cds--autoalign');
+    if (this.args.isFluid && this.isInvalid) {
+      classes.push('cds--list-box__wrapper--fluid--invalid');
+    }
     return classes.join(' ');
   }
 
@@ -759,6 +792,7 @@ export default class FilterableMultiSelect<T> extends Component<
         @size={{@size}}
         @type={{if this.isInline "inline" "default"}}
         @disabled={{@disabled}}
+        @isFluid={{@isFluid}}
         @isOpen={{and (not @readOnly) this.isOpen}}
         @invalid={{this.isInvalid}}
         @invalidText={{@invalidText}}
@@ -770,6 +804,7 @@ export default class FilterableMultiSelect<T> extends Component<
         <div class="cds--list-box__field">
           {{#if this.selectedItems.length}}
             <ListBoxSelection
+              @translateWithId={{@translateWithId}}
               @selectionCount={{this.selectionCount}}
               @clearSelection={{this.clearSelectionAndFocus}}
               @disabled={{@disabled}}
@@ -810,6 +845,7 @@ export default class FilterableMultiSelect<T> extends Component<
           {{/if}}
           {{#if this.inputValue}}
             <ListBoxSelection
+              @translateWithId={{@translateWithId}}
               @clearSelection={{this.clearInput}}
               @disabled={{@disabled}}
               @readOnly={{@readOnly}}
@@ -818,6 +854,7 @@ export default class FilterableMultiSelect<T> extends Component<
             />
           {{/if}}
           <ListBoxTrigger
+            @translateWithId={{@translateWithId}}
             id={{this.toggleId}}
             aria-controls={{this.menuId}}
             aria-expanded={{if this.isOpen "true" "false"}}

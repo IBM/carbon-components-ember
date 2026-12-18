@@ -13,8 +13,8 @@ import type { DatePickerInputSignature } from './date-picker-input.gts';
 import '#storybook/styles/date-picker.css';
 
 // Carbon React parity gaps (Components/DatePicker):
-// - No `locale`, `inline`, `disable`/`enable` date lists or
-//   `parseDate`/`invalidText` per-picker args.
+// - No `inline`, `disable`/`enable` date lists or `parseDate`/`invalidText`
+//   per-picker args.
 
 type InputArgs = DatePickerInputSignature['Args'];
 
@@ -25,7 +25,6 @@ type StoryArgs = DatePickerSignature['Args'] &
   Pick<
     InputArgs,
     | 'labelText'
-    | 'placeholder'
     | 'size'
     | 'disabled'
     | 'invalid'
@@ -33,7 +32,10 @@ type StoryArgs = DatePickerSignature['Args'] &
     | 'warn'
     | 'warnText'
     | 'helperText'
-  >;
+  > & {
+    /** Story-only: the `<input>`'s `placeholder` attribute. */
+    placeholder?: string;
+  };
 
 const isRange = (type: string | undefined) => type === 'range';
 
@@ -74,6 +76,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
     <DatePicker
       @datePickerType={{args.datePickerType}}
       @dateFormat={{args.dateFormat}}
+      @locale={{args.locale}}
       @value={{args.value}}
       @minDate={{args.minDate}}
       @maxDate={{args.maxDate}}
@@ -92,7 +95,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
           "Start date"
           args.labelText
         }}
-        @placeholder={{args.placeholder}}
+        placeholder={{args.placeholder}}
         @size={{args.size}}
         @disabled={{args.disabled}}
         @invalid={{args.invalid}}
@@ -104,7 +107,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
       {{#if (isRange args.datePickerType)}}
         <Input
           @labelText="End date"
-          @placeholder={{args.placeholder}}
+          placeholder={{args.placeholder}}
           @size={{args.size}}
           @disabled={{args.disabled}}
           @invalid={{args.invalid}}
@@ -281,7 +284,7 @@ export const WithAILabel = meta.story({
       @onChange={{args.onChange}}
       as |Input|
     >
-      <Input @labelText={{args.labelText}} @placeholder={{args.placeholder}}>
+      <Input @labelText={{args.labelText}} placeholder={{args.placeholder}}>
         <:decorator as |AILabel|>
           <AILabel @align="bottom-start" as |label|>
             <label.Content><AIExplanation /></label.Content>

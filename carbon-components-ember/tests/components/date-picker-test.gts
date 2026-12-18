@@ -3,13 +3,20 @@ import { setupRenderingTest } from 'ember-qunit';
 import {
   render,
   click,
+  fillIn,
   findAll,
+  focus,
+  triggerEvent,
+  triggerKeyEvent,
   waitUntil,
   settled,
 } from '@ember/test-helpers';
 import DatePicker from '#src/components/date-picker.gts';
+import Modal from '#src/components/modal.gts';
 import { waitForAnimationFrame } from '../helpers';
 import { tracked } from '@glimmer/tracking';
+
+import type { DatePickerLocale } from '#src/components/date-picker.gts';
 
 // `DatePicker` defaults flatpickr's calendar to append inside its own
 // container (so it can't escape a shadow root - see `appendTo`'s doc
@@ -39,6 +46,24 @@ function ariaLabelFor(date: Date) {
   return `${date.toLocaleDateString('en-US', { month: 'long' })} ${date.getDate()}, ${date.getFullYear()}`;
 }
 
+const inputs = () =>
+  Array.from(
+    document.querySelectorAll<HTMLInputElement>(
+      'input.cds--date-picker__input',
+    ),
+  );
+const isOpen = () => !!flatpickrCalendar()?.classList.contains('open');
+
+// Focuses an input, which opens the calendar. Carbon's days transition
+// their visibility, and a hidden day can't take focus.
+async function focusInput(input: HTMLInputElement) {
+  await focus(input);
+  await waitUntil(() => {
+    const day = flatpickrCalendar()?.querySelector('.flatpickr-day');
+    return day && getComputedStyle(day).visibility === 'visible';
+  });
+}
+
 function mdyFor(date: Date) {
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
@@ -52,7 +77,7 @@ module('Integration | Component | DatePicker', (hooks) => {
     await render(
       <template>
         <DatePicker @datePickerType="simple" as |Input|>
-          <Input @labelText="Date" @placeholder="mm/dd/yyyy" />
+          <Input @labelText="Date" placeholder="mm/dd/yyyy" />
         </DatePicker>
       </template>,
     );
@@ -63,6 +88,30 @@ module('Integration | Component | DatePicker', (hooks) => {
       .dom('input.cds--date-picker__input')
       .hasAttribute('placeholder', 'mm/dd/yyyy');
     assert.notOk(flatpickrCalendar(), 'no flatpickr calendar is created');
+  });
+
+  test('its input takes type and pattern attributes over its defaults', async function (assert) {
+    await render(
+      <template>
+        <DatePicker @datePickerType="simple" as |Input|>
+          <Input @labelText="Default" />
+        </DatePicker>
+        <DatePicker @datePickerType="simple" as |Input|>
+          <Input @labelText="Mine" type="tel" pattern="[0-9/]+" />
+        </DatePicker>
+      </template>,
+    );
+
+    const [byDefault, mine] = findAll('input.cds--date-picker__input');
+    assert
+      .dom(byDefault)
+      .hasAttribute('type', 'text')
+      .hasAttribute('pattern', '\\d{1,2}\\/\\d{1,2}\\/\\d{4}')
+      .doesNotHaveAttribute('placeholder');
+    assert
+      .dom(mine)
+      .hasAttribute('type', 'tel')
+      .hasAttribute('pattern', '[0-9/]+');
   });
 
   test('simple: seeds the input from @value', async function (assert) {
@@ -181,6 +230,197 @@ module('Integration | Component | DatePicker', (hooks) => {
       '16',
       'next arrow svg has an explicit height',
     );
+  });
+
+  test('single: labels the month arrows as Carbon React does, or with @nextMonthAriaLabel and @prevMonthAriaLabel, without rebuilding the calendar', async function (assert) {
+    const labels = {
+      next: tracked<string | undefined>(undefined),
+      prev: tracked<string | undefined>(undefined),
+    };
+    await render(
+      <template>
+        <DatePicker
+          @datePickerType="single"
+          @nextMonthAriaLabel={{labels.next.value}}
+          @prevMonthAriaLabel={{labels.prev.value}}
+          as |Input|
+        >
+          <Input @labelText="Date" />
+        </DatePicker>
+      </template>,
+    );
+    await openCalendar();
+
+    const arrow = (which: string) =>
+      document.querySelector(`.flatpickr-${which}-month svg`);
+    assert.strictEqual(arrow('next')?.getAttribute('aria-label'), 'Next month');
+    assert.strictEqual(arrow('next')?.getAttribute('role'), 'img');
+    assert.strictEqual(
+      arrow('prev')?.getAttribute('aria-label'),
+      'Previous month',
+    );
+
+    labels.next.value = 'Mois "suivant"';
+    labels.prev.value = 'Mois précédent';
+    await settled();
+
+    assert
+      .dom('.flatpickr-calendar')
+      .hasClass('open', 'the open calendar keeps its state');
+    assert.strictEqual(
+      arrow('next')?.getAttribute('aria-label'),
+      'Mois "suivant"',
+    );
+    assert.strictEqual(
+      arrow('prev')?.getAttribute('aria-label'),
+      'Mois précédent',
+    );
+  });
+
+  test("single: the calendar's header shows the month as text, as Carbon React does", async function (assert) {
+    const value = tracked(new Date(2024, 0, 10));
+    await render(
+      <template>
+        <DatePicker @datePickerType="single" @value={{value.value}} as |Input|>
+          <Input @labelText="Date" />
+        </DatePicker>
+      </template>,
+    );
+    await openCalendar();
+
+    const header = document.querySelector('.flatpickr-current-month')!;
+    const month = () => header.querySelector('.cur-month')?.textContent;
+    assert.dom('select', header).doesNotExist();
+    assert.deepEqual(
+      [...header.children].map((child) => child.className),
+      ['cur-month', 'numInputWrapper'],
+    );
+    assert.strictEqual(month(), 'January');
+    assert.deepEqual(
+      findAll('.flatpickr-weekday').map((day) => day.textContent?.trim()),
+      ['S', 'M', 'T', 'W', 'Th', 'F', 'S'],
+      'English weekdays, shortened as Carbon React shortens them',
+    );
+
+    await click('.flatpickr-next-month');
+    assert.strictEqual(month(), 'February');
+
+    value.value = new Date(2024, 5, 1);
+    await settled();
+    assert.strictEqual(month(), 'June');
+  });
+
+  test("@locale names the calendar's months and days, and puts the month where the locale does", async function (assert) {
+    const locale = tracked<DatePickerLocale>('fr');
+    const date = new Date(2024, 0, 10);
+    await render(
+      <template>
+        <DatePicker
+          @datePickerType="single"
+          @locale={{locale.value}}
+          @value={{date}}
+          as |Input|
+        >
+          <Input @labelText="Date" />
+        </DatePicker>
+      </template>,
+    );
+
+    const header = () => document.querySelector('.flatpickr-current-month')!;
+    const parts = () => [...header().children].map((child) => child.className);
+    const month = () => header().querySelector('.cur-month')?.textContent;
+    const firstDay = () =>
+      document.querySelector('.flatpickr-weekday')?.textContent?.trim();
+
+    await openCalendar();
+    assert.strictEqual(month(), 'janvier');
+    assert.strictEqual(firstDay(), 'lun');
+    assert.deepEqual(parts(), ['cur-month', 'numInputWrapper']);
+
+    locale.value = 'ja';
+    await settled();
+    await openCalendar();
+    assert.strictEqual(month(), '1月');
+    assert.deepEqual(
+      parts(),
+      ['numInputWrapper', 'cur-month'],
+      'the month follows the year',
+    );
+
+    locale.value = { locale: 'fr', firstDayOfWeek: 0 };
+    await settled();
+    await openCalendar();
+    assert.strictEqual(month(), 'janvier', 'an object extends its locale');
+    assert.strictEqual(firstDay(), 'dim');
+
+    locale.value = 'default';
+    await settled();
+    await openCalendar();
+    assert.strictEqual(firstDay(), 'S', "English's short weekdays");
+
+    locale.value = 'zh_tw';
+    await settled();
+    await openCalendar();
+    assert.strictEqual(month(), '一月', "a key that isn't a language tag");
+    assert.deepEqual(parts(), ['numInputWrapper', 'cur-month']);
+  });
+
+  test('@locale formats the dates in range and simple pickers', async function (assert) {
+    const range = [new Date(2024, 0, 10), new Date(2024, 1, 5)];
+    const day = new Date(2024, 0, 10);
+    await render(
+      <template>
+        <DatePicker
+          @datePickerType="range"
+          @locale="fr"
+          @dateFormat="F j, Y"
+          @value={{range}}
+          as |Input|
+        >
+          <Input @labelText="Start" />
+          <Input @labelText="End" />
+        </DatePicker>
+        <DatePicker
+          @datePickerType="simple"
+          @locale="fr"
+          @dateFormat="F j, Y"
+          @value={{day}}
+          as |Input|
+        >
+          <Input @labelText="Day" />
+        </DatePicker>
+      </template>,
+    );
+
+    assert.deepEqual(
+      findAll('input.cds--date-picker__input').map(
+        (input) => (input as HTMLInputElement).value,
+      ),
+      ['janvier 10, 2024', 'février 5, 2024', 'janvier 10, 2024'],
+    );
+  });
+
+  test("a year past @maxDate moves the header's month with it", async function (assert) {
+    const value = new Date(2024, 5, 15);
+    const max = new Date(2025, 2, 31);
+    await render(
+      <template>
+        <DatePicker
+          @datePickerType="single"
+          @value={{value}}
+          @maxDate={{max}}
+          as |Input|
+        >
+          <Input @labelText="Date" />
+        </DatePicker>
+      </template>,
+    );
+    await openCalendar();
+
+    const year = document.querySelector<HTMLInputElement>('.cur-year')!;
+    year.value = '2025';
+    await triggerEvent(year, 'keyup');
+    assert.dom('.flatpickr-current-month .cur-month').hasText('March');
   });
 
   test("single: without @appendTo, the calendar dropdown defaults into the picker's own container instead of document.body", async function (assert) {
@@ -470,6 +710,61 @@ module('Integration | Component | DatePicker', (hooks) => {
     assert.dom('input.cds--date-picker__input').hasValue('01/20/2024');
   });
 
+  test('single: an @value before minDate shows once a new minDate allows it', async function (assert) {
+    const jan5 = new Date(2024, 0, 5);
+    const minDate = tracked(new Date(2024, 0, 10));
+
+    await render(
+      <template>
+        <DatePicker
+          @datePickerType="single"
+          @value={{jan5}}
+          @minDate={{minDate.value}}
+          as |Input|
+        >
+          <Input @labelText="Date" />
+        </DatePicker>
+      </template>,
+    );
+    minDate.value = new Date(2024, 0, 1);
+    await settled();
+
+    assert.dom('input.cds--date-picker__input').hasValue('01/05/2024');
+  });
+
+  test('range: a rebuild keeps its two dates', async function (assert) {
+    const value = [new Date(2024, 0, 10), new Date(2024, 0, 12)];
+    const minDate = tracked(new Date(2024, 0, 1));
+
+    await render(
+      <template>
+        <DatePicker
+          @datePickerType="range"
+          @value={{value}}
+          @minDate={{minDate.value}}
+          as |Input|
+        >
+          <Input @labelText="Start" />
+          <Input @labelText="End" />
+        </DatePicker>
+      </template>,
+    );
+    minDate.value = new Date(2024, 0, 2);
+    await settled();
+
+    const [start] = findAll('input.cds--date-picker__input');
+    const calendar = (
+      start as unknown as { _flatpickr: { selectedDates: Date[] } }
+    )._flatpickr;
+    assert.deepEqual(calendar.selectedDates, value);
+    assert.deepEqual(
+      findAll('input.cds--date-picker__input').map(
+        (input) => (input as HTMLInputElement).value,
+      ),
+      ['01/10/2024', '01/12/2024'],
+    );
+  });
+
   test('@allowInput={{false}} does not make the input read-only, as in Carbon React', async function (assert) {
     await render(
       <template>
@@ -697,5 +992,729 @@ module('Integration | Component | DatePicker', (hooks) => {
       .hasAttribute('data-test-date');
     await click('input.cds--date-picker__input');
     assert.strictEqual(clicks, 1);
+  });
+
+  module('keyboard', function () {
+    // flatpickr reads keyCode.
+    const keyCodes: Record<string, number> = {
+      Backspace: 8,
+      Tab: 9,
+      Enter: 13,
+      Escape: 27,
+      ArrowDown: 40,
+      Delete: 46,
+    };
+
+    // Dispatches a cancelable key event, as a key press would, and says
+    // whether the picker stopped the browser's default action.
+    async function press(
+      target: Element,
+      key: string,
+      { shiftKey = false, type = 'keydown' } = {},
+    ) {
+      const event = new KeyboardEvent(type, {
+        key,
+        keyCode: keyCodes[key],
+        shiftKey,
+        bubbles: true,
+        cancelable: true,
+      });
+      target.dispatchEvent(event);
+      await settled();
+      return event.defaultPrevented;
+    }
+
+    async function blur(input: HTMLInputElement) {
+      input.dispatchEvent(new FocusEvent('blur'));
+      await settled();
+    }
+
+    test('single: Tab moves into the calendar, and Tab there leaves it from the input and closes it', async function (assert) {
+      const jan15 = new Date(2024, 0, 15);
+      let closes = 0;
+      const handleClose = () => void closes++;
+      await render(
+        <template>
+          <DatePicker
+            @datePickerType="single"
+            @value={{jan15}}
+            @onClose={{handleClose}}
+            as |Input|
+          >
+            <Input @labelText="Date" />
+          </DatePicker>
+        </template>,
+      );
+      const [input] = inputs();
+      await focusInput(input!);
+      assert.true(isOpen());
+
+      assert.true(await press(input!, 'Tab'), 'the browser does not move on');
+      assert.strictEqual(
+        document.activeElement,
+        flatpickrDay('January 15, 2024'),
+      );
+
+      assert.false(
+        await press(document.activeElement!, 'Tab'),
+        'the browser moves on from the input',
+      );
+      assert.strictEqual(document.activeElement, input);
+      assert.false(isOpen());
+      assert.strictEqual(closes, 1);
+    });
+
+    test("single: Tab focuses today's date without a selected one, and Shift+Tab returns to the input", async function (assert) {
+      await render(
+        <template>
+          <DatePicker @datePickerType="single" as |Input|>
+            <Input @labelText="Date" />
+          </DatePicker>
+        </template>,
+      );
+      const [input] = inputs();
+      await focusInput(input!);
+
+      await press(input!, 'Tab');
+      assert.dom(document.activeElement).hasClass('today');
+
+      assert.true(
+        await press(document.activeElement!, 'Tab', { shiftKey: true }),
+      );
+      assert.strictEqual(document.activeElement, input);
+      assert.true(isOpen());
+    });
+
+    test('range: Tab from the start date goes to the end date while only the start is set', async function (assert) {
+      const value = [new Date(2024, 0, 10)];
+      await render(
+        <template>
+          <DatePicker @datePickerType="range" @value={{value}} as |Input|>
+            <Input @labelText="Start date" />
+            <Input @labelText="End date" />
+          </DatePicker>
+        </template>,
+      );
+      const [start, end] = inputs();
+      await focusInput(start!);
+
+      assert.true(await press(start!, 'Tab'));
+      assert.strictEqual(document.activeElement, end);
+    });
+
+    test('range: Tab from the start date goes to the calendar when the end date is disabled', async function (assert) {
+      const value = [new Date(2024, 0, 10)];
+      await render(
+        <template>
+          <DatePicker @datePickerType="range" @value={{value}} as |Input|>
+            <Input @labelText="Start date" />
+            <Input @labelText="End date" @disabled={{true}} />
+          </DatePicker>
+        </template>,
+      );
+      const [start] = inputs();
+      await focusInput(start!);
+
+      assert.true(await press(start!, 'Tab'));
+      assert.strictEqual(
+        document.activeElement,
+        flatpickrDay('January 10, 2024'),
+      );
+    });
+
+    test('range: Tab from the end date leaves the picker when the start date is disabled', async function (assert) {
+      await render(
+        <template>
+          <DatePicker @datePickerType="range" as |Input|>
+            <Input @labelText="Start date" @disabled={{true}} />
+            <Input @labelText="End date" />
+          </DatePicker>
+        </template>,
+      );
+      const [, end] = inputs();
+      await focus(end!);
+      assert.false(isOpen(), 'flatpickr opens no calendar');
+
+      assert.false(await press(end!, 'Tab'), 'the browser moves on');
+      assert.false(isOpen());
+    });
+
+    test('range: Tab in the calendar goes to the end date, and closes it only when coming from there', async function (assert) {
+      const value = [new Date(2024, 0, 10), new Date(2024, 0, 20)];
+      await render(
+        <template>
+          <DatePicker @datePickerType="range" @value={{value}} as |Input|>
+            <Input @labelText="Start date" />
+            <Input @labelText="End date" />
+          </DatePicker>
+        </template>,
+      );
+      const [start, end] = inputs();
+
+      await focusInput(start!);
+      await press(start!, 'Tab');
+      assert.dom(document.activeElement).hasClass('flatpickr-day');
+      assert.true(await press(document.activeElement!, 'Tab'));
+      assert.strictEqual(document.activeElement, end);
+      assert.true(isOpen());
+
+      await press(end!, 'Tab');
+      assert.dom(document.activeElement).hasClass('flatpickr-day');
+      assert.true(
+        await press(document.activeElement!, 'Tab', { shiftKey: true }),
+      );
+      assert.strictEqual(
+        document.activeElement,
+        end,
+        'Shift+Tab goes back to the end date',
+      );
+
+      await press(end!, 'Tab');
+      assert.false(await press(document.activeElement!, 'Tab'));
+      assert.strictEqual(document.activeElement, end);
+      assert.false(isOpen());
+    });
+
+    test('Shift+Tab from the start date closes the calendar', async function (assert) {
+      let closes = 0;
+      const handleClose = () => void closes++;
+      await render(
+        <template>
+          <DatePicker
+            @datePickerType="single"
+            @onClose={{handleClose}}
+            as |Input|
+          >
+            <Input @labelText="Date" />
+          </DatePicker>
+        </template>,
+      );
+      const [input] = inputs();
+      await focusInput(input!);
+
+      assert.false(await press(input!, 'Tab', { shiftKey: true }));
+      assert.false(isOpen());
+      assert.strictEqual(closes, 1);
+    });
+
+    test('Escape closes the calendar from the input, and ArrowDown opens it', async function (assert) {
+      await render(
+        <template>
+          <DatePicker @datePickerType="single" as |Input|>
+            <Input @labelText="Date" />
+          </DatePicker>
+        </template>,
+      );
+      const [input] = inputs();
+      await focusInput(input!);
+
+      await press(input!, 'Escape');
+      assert.false(isOpen());
+      assert.true(await press(input!, 'ArrowDown'));
+      assert.true(isOpen());
+    });
+
+    test('Tab after Escape opens the calendar, so a click outside closes it', async function (assert) {
+      await render(
+        <template>
+          <div id="outside"></div>
+          <DatePicker @datePickerType="single" as |Input|>
+            <Input @labelText="Date" />
+          </DatePicker>
+        </template>,
+      );
+      const [input] = inputs();
+      await focusInput(input!);
+      await press(input!, 'Escape');
+
+      await press(input!, 'Tab');
+      assert.true(isOpen());
+
+      await click('#outside');
+      assert.false(isOpen());
+    });
+
+    test('Escape closes only the calendar in a Modal', async function (assert) {
+      let requests = 0;
+      const handleRequestClose = () => void requests++;
+      await render(
+        <template>
+          <Modal @open={{true}} @onRequestClose={{handleRequestClose}}>
+            <DatePicker @datePickerType="single" as |Input|>
+              <Input @labelText="Date" />
+            </DatePicker>
+          </Modal>
+        </template>,
+      );
+      const dialog = document.querySelector('dialog.cds--modal')!;
+      let reached = 0;
+      dialog.addEventListener('keydown', (event) => {
+        if ((event as KeyboardEvent).key === 'Escape') reached++;
+      });
+      // The browser fires `cancel` for an Escape keydown nothing prevented.
+      const escape = async (target: Element) => {
+        if (!(await press(target, 'Escape'))) {
+          dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
+          await settled();
+        }
+      };
+      const [input] = inputs();
+      await focusInput(input!);
+
+      await press(input!, 'Tab');
+      await escape(document.activeElement!);
+      assert.false(isOpen(), 'from a day');
+      assert.strictEqual(requests, 0, 'the Modal stays open');
+
+      await press(input!, 'ArrowDown');
+      await escape(input!);
+      assert.false(isOpen(), 'from the input');
+      assert.strictEqual(requests, 0, 'the Modal stays open');
+      assert.strictEqual(reached, 0, 'the Modal never sees those');
+
+      await escape(input!);
+      assert.strictEqual(requests, 1, 'the Modal closes once the calendar has');
+    });
+
+    test('range: Escape in the end date closes the calendar', async function (assert) {
+      await render(
+        <template>
+          <DatePicker @datePickerType="range" as |Input|>
+            <Input @labelText="Start date" />
+            <Input @labelText="End date" />
+          </DatePicker>
+        </template>,
+      );
+      const [, end] = inputs();
+      await focusInput(end!);
+      assert.true(isOpen());
+
+      assert.true(await press(end!, 'Escape'));
+      assert.false(isOpen());
+    });
+
+    test('range: Enter sets the typed dates, and closes the calendar from the end date', async function (assert) {
+      let received: Date[] = [];
+      const handleChange = (dates: Date[]) => void (received = dates);
+      await render(
+        <template>
+          <DatePicker
+            @datePickerType="range"
+            @onChange={{handleChange}}
+            as |Input|
+          >
+            <Input @labelText="Start date" />
+            <Input @labelText="End date" />
+          </DatePicker>
+        </template>,
+      );
+      const [start, end] = inputs();
+      await focusInput(end!);
+      start!.value = '01/10/2024';
+      end!.value = '01/20/2024';
+
+      await press(end!, 'Enter');
+      assert.deepEqual(received.map(mdyFor), ['01/10/2024', '01/20/2024']);
+      await waitForAnimationFrame();
+      await waitUntil(() => !isOpen());
+      assert.false(isOpen());
+    });
+
+    test('range: with @closeOnSelect={{false}}, Enter in the end date leaves the calendar open', async function (assert) {
+      await render(
+        <template>
+          <DatePicker
+            @datePickerType="range"
+            @closeOnSelect={{false}}
+            as |Input|
+          >
+            <Input @labelText="Start date" />
+            <Input @labelText="End date" />
+          </DatePicker>
+        </template>,
+      );
+      const [start, end] = inputs();
+      await focusInput(end!);
+      start!.value = '01/10/2024';
+      end!.value = '01/20/2024';
+
+      await press(end!, 'Enter');
+      await waitForAnimationFrame();
+      await waitForAnimationFrame();
+      assert.true(isOpen());
+    });
+
+    test('single: Enter sets the typed date, and the input keeps focus', async function (assert) {
+      let received: Date[] = [];
+      const handleChange = (dates: Date[]) => void (received = dates);
+      await render(
+        <template>
+          <DatePicker
+            @datePickerType="single"
+            @onChange={{handleChange}}
+            as |Input|
+          >
+            <Input @labelText="Date" />
+          </DatePicker>
+        </template>,
+      );
+      const [input] = inputs();
+      await focusInput(input!);
+      input!.value = '02/03/2024';
+
+      await press(input!, 'Enter');
+      assert.deepEqual(received.map(mdyFor), ['02/03/2024']);
+      assert.strictEqual(document.activeElement, input);
+      assert.true(isOpen(), 'the keypress that follows closes it');
+    });
+
+    test('single: a fully typed date is set as it is typed, and Enter closes the calendar', async function (assert) {
+      let received: Date[] = [];
+      const handleChange = (dates: Date[]) => void (received = dates);
+      await render(
+        <template>
+          <DatePicker
+            @datePickerType="single"
+            @onChange={{handleChange}}
+            as |Input|
+          >
+            <Input @labelText="Date" />
+          </DatePicker>
+        </template>,
+      );
+      const [input] = inputs();
+      await focusInput(input!);
+
+      await fillIn(input!, '02/03/20');
+      assert.deepEqual(received, [], 'a partly typed date is not set');
+      await fillIn(input!, '02/03/2024');
+      assert.deepEqual(received.map(mdyFor), ['02/03/2024']);
+      assert.true(isOpen());
+
+      await press(input!, 'Enter', { type: 'keypress' });
+      assert.false(isOpen());
+    });
+
+    test('single: with @closeOnSelect={{false}}, Enter leaves the calendar open', async function (assert) {
+      await render(
+        <template>
+          <DatePicker
+            @datePickerType="single"
+            @closeOnSelect={{false}}
+            as |Input|
+          >
+            <Input @labelText="Date" />
+          </DatePicker>
+        </template>,
+      );
+      const [input] = inputs();
+      await focusInput(input!);
+
+      await press(input!, 'Enter', { type: 'keypress' });
+      assert.true(isOpen());
+    });
+
+    test('range: a date typed in the end date is set when it loses focus', async function (assert) {
+      let received: Date[] = [];
+      const handleChange = (dates: Date[]) => void (received = dates);
+      const value = [new Date(2024, 0, 10), new Date(2024, 0, 20)];
+      await render(
+        <template>
+          <DatePicker
+            @datePickerType="range"
+            @value={{value}}
+            @onChange={{handleChange}}
+            as |Input|
+          >
+            <Input @labelText="Start date" />
+            <Input @labelText="End date" />
+          </DatePicker>
+        </template>,
+      );
+      const [, end] = inputs();
+      end!.value = '01/25/2024';
+      await blur(end!);
+
+      assert.deepEqual(received.map(mdyFor), ['01/10/2024', '01/25/2024']);
+    });
+
+    test('range: a date typed in the end date is set when it loses focus after only the start date is', async function (assert) {
+      let received: Date[] = [];
+      const handleChange = (dates: Date[]) => void (received = dates);
+      const value = [new Date(2024, 0, 10)];
+      await render(
+        <template>
+          <DatePicker
+            @datePickerType="range"
+            @value={{value}}
+            @onChange={{handleChange}}
+            as |Input|
+          >
+            <Input @labelText="Start date" />
+            <Input @labelText="End date" />
+          </DatePicker>
+        </template>,
+      );
+      const [, end] = inputs();
+      end!.value = 'soon';
+      await blur(end!);
+      assert.deepEqual(received, [], 'not a date');
+
+      end!.value = '01/25/2024';
+      await blur(end!);
+      assert.deepEqual(received.map(mdyFor), ['01/10/2024', '01/25/2024']);
+    });
+
+    test('without @allowInput, Backspace and Delete do not clear the date, and Escape closes the calendar', async function (assert) {
+      const jan15 = new Date(2024, 0, 15);
+      await render(
+        <template>
+          <DatePicker
+            @datePickerType="single"
+            @value={{jan15}}
+            @allowInput={{false}}
+            as |Input|
+          >
+            <Input @labelText="Date" />
+          </DatePicker>
+        </template>,
+      );
+      const [input] = inputs();
+      await focusInput(input!);
+
+      assert.true(await press(input!, 'Backspace'));
+      assert.true(await press(input!, 'Delete'));
+      assert.dom(input).hasValue('01/15/2024');
+      assert.true(isOpen());
+
+      await press(input!, 'Escape');
+      assert.false(isOpen());
+      assert.false(
+        await press(input!, 'Tab', { shiftKey: true }),
+        'Tab is left to the browser',
+      );
+    });
+
+    test('read-only: Tab does nothing special, and ArrowDown does not open the calendar', async function (assert) {
+      const jan15 = new Date(2024, 0, 15);
+      let opens = 0;
+      const handleOpen = () => void opens++;
+      await render(
+        <template>
+          <DatePicker
+            @datePickerType="single"
+            @value={{jan15}}
+            @readOnly={{true}}
+            @onOpen={{handleOpen}}
+            as |Input|
+          >
+            <Input @labelText="Date" />
+          </DatePicker>
+        </template>,
+      );
+      const [input] = inputs();
+      await focus(input!);
+
+      assert.false(await press(input!, 'Tab'));
+      assert.strictEqual(document.activeElement, input);
+      await press(input!, 'ArrowDown');
+      assert.false(isOpen());
+      assert.strictEqual(opens, 0);
+    });
+
+    test('the keyboard follows @readOnly as it changes', async function (assert) {
+      const readOnly = tracked(false);
+      await render(
+        <template>
+          <DatePicker
+            @datePickerType="single"
+            @readOnly={{readOnly.value}}
+            as |Input|
+          >
+            <Input @labelText="Date" />
+          </DatePicker>
+        </template>,
+      );
+      readOnly.value = true;
+      await settled();
+      const [input] = inputs();
+      await focus(input!);
+
+      assert.false(await press(input!, 'Tab'));
+      assert.strictEqual(document.activeElement, input);
+    });
+
+    test('the calendar has an application role, as in Carbon React', async function (assert) {
+      await render(
+        <template>
+          <DatePicker @datePickerType="single" as |Input|>
+            <Input @labelText="Date" />
+          </DatePicker>
+        </template>,
+      );
+
+      assert
+        .dom(flatpickrCalendar())
+        .hasAttribute('role', 'application')
+        .hasAria('label', 'calendar-container');
+    });
+  });
+
+  module('closing', function () {
+    test('a click outside closes the calendar, even one stopped on its way or with no press', async function (assert) {
+      await render(
+        <template>
+          <div id="stops"></div>
+          <div id="plain"></div>
+          <DatePicker @datePickerType="single" as |Input|>
+            <Input @labelText="Date" />
+          </DatePicker>
+        </template>,
+      );
+      const stop = (event: Event) => event.stopPropagation();
+      const stops = document.querySelector('#stops')!;
+      stops.addEventListener('mousedown', stop);
+      stops.addEventListener('click', stop);
+      const [input] = inputs();
+
+      await focusInput(input!);
+      await click(stops);
+      assert.false(isOpen(), 'its mousedown stopped');
+
+      await focusInput(input!);
+      await triggerEvent('#plain', 'click');
+      assert.false(isOpen(), 'no press, as from the keyboard');
+    });
+
+    test('a press that starts in the picker leaves it open, as does a click in a calendar appended elsewhere', async function (assert) {
+      const elsewhere = document.createElement('div');
+      document.body.append(elsewhere);
+
+      try {
+        await render(
+          <template>
+            <div id="outside"></div>
+            <DatePicker
+              @datePickerType="single"
+              @appendTo={{elsewhere}}
+              as |Input|
+            >
+              <Input @labelText="Date" />
+            </DatePicker>
+          </template>,
+        );
+        const [input] = inputs();
+        await focusInput(input!);
+
+        // A drag fires its click on the common ancestor.
+        const outside = document.querySelector('#outside')!;
+        await triggerEvent(input!, 'pointerdown');
+        await triggerEvent(input!, 'mousedown');
+        await triggerEvent(outside, 'mouseup');
+        await triggerEvent(outside.parentElement!, 'click', { detail: 1 });
+        assert.true(isOpen(), 'a press that ends outside');
+
+        await click(
+          flatpickrCalendar()!.querySelector<HTMLElement>(
+            '.flatpickr-next-month',
+          )!,
+        );
+        assert.true(isOpen(), 'a click in the calendar');
+      } finally {
+        elsewhere.remove();
+      }
+    });
+
+    test('range: a click outside keeps the typed dates', async function (assert) {
+      let received: Date[] = [];
+      const handleChange = (dates: Date[]) => void (received = dates);
+      await render(
+        <template>
+          <button id="outside" type="button">Outside</button>
+          <DatePicker
+            @datePickerType="range"
+            @onChange={{handleChange}}
+            as |Input|
+          >
+            <Input @labelText="Start date" />
+            <Input @labelText="End date" />
+          </DatePicker>
+        </template>,
+      );
+      const [start, end] = inputs();
+      await focusInput(start!);
+      await fillIn(start!, '01/10/2024');
+      await focusInput(end!);
+      await fillIn(end!, '01/20/2024');
+
+      await click('#outside');
+      await waitForAnimationFrame();
+
+      assert.false(isOpen());
+      assert.dom('#outside').isFocused();
+      assert.deepEqual(
+        [start!.value, end!.value],
+        ['01/10/2024', '01/20/2024'],
+      );
+      assert.deepEqual(received.map(mdyFor), ['01/10/2024', '01/20/2024']);
+    });
+
+    test('range: focus leaving a typed end date stays where it went', async function (assert) {
+      let received: Date[] = [];
+      const handleChange = (dates: Date[]) => void (received = dates);
+      const value = [new Date(2024, 0, 10), new Date(2024, 0, 20)];
+      await render(
+        <template>
+          <DatePicker
+            @datePickerType="range"
+            @value={{value}}
+            @onChange={{handleChange}}
+            as |Input|
+          >
+            <Input @labelText="Start date" />
+            <Input @labelText="End date" />
+          </DatePicker>
+        </template>,
+      );
+      const [start, end] = inputs();
+      await focusInput(end!);
+      await fillIn(end!, '01/25/2024');
+
+      await focus(start!);
+      await waitForAnimationFrame();
+
+      assert.strictEqual(document.activeElement, start);
+      assert.deepEqual(received.map(mdyFor), ['01/10/2024', '01/25/2024']);
+    });
+
+    test('range: Tab from a typed end date keeps focus in the picker', async function (assert) {
+      let received: Date[] = [];
+      const handleChange = (dates: Date[]) => void (received = dates);
+      const value = [new Date(2024, 0, 10), new Date(2024, 0, 20)];
+      await render(
+        <template>
+          <DatePicker
+            @datePickerType="range"
+            @value={{value}}
+            @onChange={{handleChange}}
+            as |Input|
+          >
+            <Input @labelText="Start date" />
+            <Input @labelText="End date" />
+          </DatePicker>
+        </template>,
+      );
+      const [, end] = inputs();
+      await focusInput(end!);
+      await fillIn(end!, '01/25/2024');
+
+      // Setting the date redraws the day focus went to.
+      await triggerKeyEvent(end!, 'keydown', 'Tab');
+      await waitForAnimationFrame();
+
+      assert.notStrictEqual(document.activeElement, document.body);
+      assert.true(document.activeElement!.isConnected);
+      assert.deepEqual(received.map(mdyFor), ['01/10/2024', '01/25/2024']);
+    });
   });
 });

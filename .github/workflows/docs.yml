@@ -181,6 +181,9 @@ jobs:
 
       - name: Build Storybook
         run: pnpm build:storybook
+        env:
+          # The published site loads IBM's analytics (.storybook/main.ts).
+          IBM_ANALYTICS: ${{ github.ref == 'refs/heads/main' || github.ref_type == 'tag' }}
 
       # Which Carbon React stories this build matches, and what changed from
       # main's, in the job summary. Informational, so a network hiccup

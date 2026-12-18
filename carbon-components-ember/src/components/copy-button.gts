@@ -5,10 +5,13 @@ import { task, timeout } from 'ember-concurrency';
 import captureElement from '../modifiers/capture-element.ts';
 import copyToClipboard from '../modifiers/copy-to-clipboard.ts';
 import { textOf } from '../utils/clipboard.ts';
+import { textDefaults } from '../utils/translator.ts';
 import CopyTrigger from './-private/copy-trigger.gts';
 import CopyIcon from './icons/copy.ts';
 import { LayoutConstraint } from './layout.gts';
+
 import type { ButtonSignature } from './button.gts';
+import type { IconButtonSignature } from './icon-button.gts';
 import type { PopoverAlignment } from './popover.gts';
 
 export interface CopyButtonSignature {
@@ -19,6 +22,8 @@ export interface CopyButtonSignature {
     inline?: boolean;
     align?: PopoverAlignment;
     autoAlign?: boolean;
+    /** IconButton's `@badgeCount`. */
+    badgeCount?: IconButtonSignature['Args']['badgeCount'];
     disabled?: boolean;
     feedback?: string;
     feedbackTimeout?: number;
@@ -64,6 +69,11 @@ export default class CopyButton extends Component<CopyButtonSignature> {
 
   codeId = `${guidFor(this)}-code`;
 
+  defaultText = textDefaults(this, 'copy-button', {
+    feedback: 'Copied!',
+    'icon-description': 'Copy to clipboard',
+  });
+
   get align(): PopoverAlignment {
     return this.args.align ?? 'bottom';
   }
@@ -78,8 +88,8 @@ export default class CopyButton extends Component<CopyButtonSignature> {
 
   get label() {
     return this.didCopy
-      ? (this.args.feedback ?? 'Copied!')
-      : (this.args.iconDescription ?? 'Copy to clipboard');
+      ? (this.args.feedback ?? this.defaultText('feedback'))
+      : (this.args.iconDescription ?? this.defaultText('icon-description'));
   }
 
   // As Carbon React: the feedback stays up for its timeout after the
@@ -118,6 +128,7 @@ export default class CopyButton extends Component<CopyButtonSignature> {
       <CopyTrigger
         @align={{this.align}}
         @autoAlign={{@autoAlign}}
+        @badgeCount={{@badgeCount}}
         @disabled={{@disabled}}
         @label={{this.label}}
         @leaveDelayMs={{this.leaveDelayMs}}
@@ -136,6 +147,7 @@ export default class CopyButton extends Component<CopyButtonSignature> {
         <CopyTrigger
           @align={{this.align}}
           @autoAlign={{@autoAlign}}
+          @badgeCount={{@badgeCount}}
           @disabled={{@disabled}}
           @kind={{if @kind @kind ""}}
           @label={{this.label}}

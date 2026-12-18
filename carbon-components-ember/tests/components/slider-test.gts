@@ -225,6 +225,102 @@ module('Integration | Component | Slider', (hooks) => {
     assert.dom('input.cds--slider-text-input').hasValue('100');
   });
 
+  test('says when it corrects a typed value, as Carbon React does', async function (assert) {
+    const value = tracked(50);
+    const onChange = (data: { value: number }) => {
+      value.value = data.value;
+    };
+
+    await render(
+      <template>
+        <Slider
+          @labelText="Slider label"
+          @min={{0}}
+          @max={{100}}
+          @value={{value.value}}
+          @onChange={{onChange}}
+        />
+      </template>,
+    );
+    const input = 'input.cds--slider-text-input';
+
+    await fillIn(input, '500');
+    assert.dom('.cds--slider__status-msg').doesNotExist();
+
+    await blur(input);
+    assert
+      .dom('.cds--slider__status-msg')
+      .hasAttribute('role', 'alert')
+      .hasText(
+        'The inputted value "500" was corrected to the nearest allowed digit.',
+      );
+    // With one handle, Carbon React marks no input.
+    assert.dom(input).doesNotHaveClass('cds--slider-text-input--warn');
+
+    await fillIn(input, '40');
+    assert.dom('.cds--slider__status-msg').doesNotExist();
+    assert.strictEqual(value.value, 40);
+
+    // Enter commits a typed value too.
+    await fillIn(input, '-5');
+    await triggerKeyEvent(input, 'keydown', 'Enter');
+    assert.strictEqual(value.value, 0);
+    assert
+      .dom('.cds--slider__status-msg')
+      .hasText(
+        'The inputted value "-5" was corrected to the nearest allowed digit.',
+      );
+  });
+
+  test('marks the two-handle input it corrected, and @translateWithId gives the message', async function (assert) {
+    const translate = (_id: string, args?: { correctedValue?: string }) =>
+      `corrected ${args?.correctedValue}`;
+    const values = { value: tracked(20), valueUpper: tracked(80) };
+    const onChange = (data: { value: number; valueUpper?: number }) => {
+      values.value.value = data.value;
+      values.valueUpper.value = data.valueUpper ?? 80;
+    };
+
+    await render(
+      <template>
+        <Slider
+          @labelText="Slider label"
+          @min={{0}}
+          @max={{100}}
+          @value={{values.value.value}}
+          @valueUpper={{values.valueUpper.value}}
+          @onChange={{onChange}}
+          @translateWithId={{translate}}
+        />
+      </template>,
+    );
+    const lower = 'input.cds--slider-text-input--lower';
+    const upper = 'input.cds--slider-text-input--upper';
+
+    await fillIn(lower, '90');
+    await blur(lower);
+
+    assert.strictEqual(values.value.value, 80);
+    assert.dom('.cds--slider__status-msg').hasText('corrected 90');
+    assert.dom(lower).hasClass('cds--slider-text-input--warn');
+    assert.dom(upper).doesNotHaveClass('cds--slider-text-input--warn');
+
+    await triggerKeyEvent(
+      '.cds--slider__thumb--upper',
+      'keydown',
+      'ArrowRight',
+    );
+    assert.dom('.cds--slider__status-msg').doesNotExist();
+    assert.dom(lower).doesNotHaveClass('cds--slider-text-input--warn');
+
+    await fillIn(upper, '5');
+    await blur(upper);
+    assert.strictEqual(values.valueUpper.value, values.value.value);
+    assert.dom('.cds--slider__status-msg').hasText('corrected 5');
+    assert.dom(upper).hasClass('cds--slider-text-input--warn');
+    assert.dom(lower).doesNotHaveClass('cds--slider-text-input--warn');
+  });
+
   test('@invalid shows the invalid text', async function (assert) {
     await render(
       <template>

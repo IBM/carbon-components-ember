@@ -2,6 +2,7 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { task, timeout } from 'ember-concurrency';
 import CopyTrigger from './-private/copy-trigger.gts';
+import { textDefaults } from '../utils/translator.ts';
 import type { ButtonSignature } from './button.gts';
 import type { PopoverAlignment } from './popover.gts';
 
@@ -37,6 +38,8 @@ export interface CopySignature {
 export default class Copy extends Component<CopySignature> {
   @tracked showingFeedback = false;
 
+  defaultText = textDefaults(this, 'copy', { feedback: 'Copied!' });
+
   get align(): PopoverAlignment {
     return this.args.align ?? 'bottom';
   }
@@ -47,7 +50,7 @@ export default class Copy extends Component<CopySignature> {
 
   get label() {
     return this.showingFeedback
-      ? (this.args.feedback ?? 'Copied!')
+      ? (this.args.feedback ?? this.defaultText('feedback'))
       : (this.args.ariaLabel ?? '');
   }
 

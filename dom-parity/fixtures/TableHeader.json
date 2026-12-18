@@ -1,7 +1,7 @@
 {
   "component": "TableHeader",
-  "generatedAt": "2026-12-08T08:18:35.901Z",
-  "carbonReactVersion": "1.122.1",
+  "generatedAt": "2026-12-17T17:07:22.156Z",
+  "carbonReactVersion": "1.123.0",
   "reactVersion": "19.3.1",
   "variants": {
     "default": {
@@ -792,7 +792,7 @@
                             ],
                             "attributes": {
                               "aria-expanded": "false",
-                              "aria-controls": "id-_r_ml_",
+                              "aria-controls": "id-_r_188_",
                               "aria-label": "AI Show information",
                               "type": "button"
                             },
@@ -1017,7 +1017,7 @@
                         ],
                         "attributes": {
                           "aria-expanded": "false",
-                          "aria-controls": "id-_r_mp_",
+                          "aria-controls": "id-_r_18c_",
                           "aria-label": "AI Show information",
                           "type": "button"
                         },

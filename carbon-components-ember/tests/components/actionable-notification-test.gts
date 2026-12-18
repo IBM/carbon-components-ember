@@ -8,6 +8,7 @@ import {
   triggerKeyEvent,
 } from '@ember/test-helpers';
 import ActionableNotification from '#src/components/notification/actionable-notification.gts';
+import NotificationActionButton from '#src/components/notification/notification-action-button.gts';
 
 module('Integration | Component | ActionableNotification', (hooks) => {
   setupRenderingTest(hooks);
@@ -142,5 +143,33 @@ module('Integration | Component | ActionableNotification', (hooks) => {
     assert
       .dom('.cds--actionable-notification__action-button')
       .hasClass('cds--btn--ghost');
+  });
+
+  test("the action button takes Button's arguments, as in Carbon React", async function (assert) {
+    await render(
+      <template>
+        <NotificationActionButton
+          class="default"
+        >Stay</NotificationActionButton>
+        <NotificationActionButton
+          class="custom"
+          @kind="secondary"
+          @size="md"
+          @disabled={{true}}
+        >Stay</NotificationActionButton>
+      </template>,
+    );
+
+    assert
+      .dom('.default')
+      .hasClass('cds--actionable-notification__action-button')
+      .hasClass('cds--btn--tertiary')
+      .hasClass('cds--btn--sm');
+    assert
+      .dom('.custom')
+      .hasClass('cds--btn--secondary')
+      .hasClass('cds--btn--md')
+      .doesNotHaveClass('cds--btn--sm')
+      .isDisabled();
   });
 });

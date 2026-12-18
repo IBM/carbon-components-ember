@@ -5,8 +5,9 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import type { TOC } from '@ember/component/template-only';
+import Component from '@glimmer/component';
 import InlineCheckbox from '../inline-checkbox.gts';
+import { textDefaults } from '../../utils/translator.ts';
 
 export interface TableSelectAllSignature {
   Element: HTMLTableCellElement;
@@ -34,23 +35,31 @@ export interface TableSelectAllSignature {
  * The header cell that selects every row, as Carbon React's
  * `TableSelectAll`. `class` and the other attributes go on the `<th>`.
  */
-const TableSelectAll: TOC<TableSelectAllSignature> = <template>
-  <th
-    aria-live="off"
-    scope="col"
-    class="cds--table-column-checkbox"
-    ...attributes
-  >
-    <InlineCheckbox
-      @ariaLabel={{if @ariaLabel @ariaLabel "Select all rows in the table"}}
-      @checked={{@checked}}
-      @id={{@id}}
-      @indeterminate={{@indeterminate}}
-      @name={{@name}}
-      @onClick={{@onSelect}}
-      @disabled={{@disabled}}
-    />
-  </th>
-</template>;
+export default class TableSelectAll extends Component<TableSelectAllSignature> {
+  defaultText = textDefaults(this, 'table-select-all', {
+    'aria-label': 'Select all rows in the table',
+  });
 
-export default TableSelectAll;
+  get ariaLabel() {
+    return this.args.ariaLabel || this.defaultText('aria-label');
+  }
+
+  <template>
+    <th
+      aria-live="off"
+      scope="col"
+      class="cds--table-column-checkbox"
+      ...attributes
+    >
+      <InlineCheckbox
+        @ariaLabel={{this.ariaLabel}}
+        @checked={{@checked}}
+        @id={{@id}}
+        @indeterminate={{@indeterminate}}
+        @name={{@name}}
+        @onClick={{@onSelect}}
+        @disabled={{@disabled}}
+      />
+    </th>
+  </template>
+}

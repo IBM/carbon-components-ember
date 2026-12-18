@@ -7,6 +7,7 @@ import Button from './button.gts';
 import CopyButton from './copy-button.gts';
 import ChevronDown from './icons/chevron-down.ts';
 import { observeResize } from '../utils/resize-observer.ts';
+import { textDefaults } from '../utils/translator.ts';
 import './code-snippet.scss';
 import type { CopyButtonSignature } from './copy-button.gts';
 import type { PopoverAlignment } from './popover.gts';
@@ -78,6 +79,12 @@ export default class CodeSnippet extends Component<CodeSnippetSignature> {
 
   codeId = `${guidFor(this)}-code`;
 
+  defaultText = textDefaults(this, 'code-snippet', {
+    'aria-label': 'Copy to clipboard',
+    'show-less-text': 'Show less',
+    'show-more-text': 'Show more',
+  });
+
   captureCode = modifier((element: HTMLElement) => {
     this.codeElement = element;
   });
@@ -113,7 +120,7 @@ export default class CodeSnippet extends Component<CodeSnippetSignature> {
   }
 
   get ariaLabel() {
-    return this.args.ariaLabel ?? 'Copy to clipboard';
+    return this.args.ariaLabel ?? this.defaultText('aria-label');
   }
 
   get maxCollapsedNumberOfRows() {
@@ -134,8 +141,8 @@ export default class CodeSnippet extends Component<CodeSnippetSignature> {
 
   get expandText() {
     return this.expanded
-      ? (this.args.showLessText ?? 'Show less')
-      : (this.args.showMoreText ?? 'Show more');
+      ? (this.args.showLessText ?? this.defaultText('show-less-text'))
+      : (this.args.showMoreText ?? this.defaultText('show-more-text'));
   }
 
   get classes() {

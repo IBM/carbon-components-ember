@@ -320,7 +320,7 @@ function passedOnProps(checker, reactModule, name, seen = new Set([name])) {
  */
 export function readTypes({
   declarations,
-  react = '@carbon/react',
+  react = path.join(import.meta.dirname, 'react-types'),
   barrel = 'components',
 }) {
   declarations = path.resolve(declarations);

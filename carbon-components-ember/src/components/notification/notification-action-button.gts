@@ -11,7 +11,7 @@ import type { ButtonSignature } from '../button.gts';
 
 export interface NotificationActionButtonSignature {
   Element: ButtonSignature['Element'];
-  Args: {
+  Args: ButtonSignature['Args'] & {
     /**
      * Specify if the visual treatment of the button should be for an inline
      * notification: a ghost button instead of a tertiary one.
@@ -25,14 +25,33 @@ export interface NotificationActionButtonSignature {
 }
 
 /**
- * The action button of `ActionableNotification` and `Callout`. Handle its
- * clicks with `{{on "click"}}`.
+ * The action button of `ActionableNotification` and `Callout`. It takes
+ * Button's arguments; handle its clicks with `{{on "click"}}`.
  */
 const NotificationActionButton: TOC<NotificationActionButtonSignature> =
   <template>
     <Button
-      @kind={{if @inline "ghost" "tertiary"}}
-      @size="sm"
+      @as={{@as}}
+      @autoAlign={{@autoAlign}}
+      @badgeCount={{@badgeCount}}
+      @dangerDescription={{@dangerDescription}}
+      @disabled={{@disabled}}
+      @externalRoute={{@externalRoute}}
+      @hasIconOnly={{@hasIconOnly}}
+      @href={{@href}}
+      @iconDescription={{@iconDescription}}
+      @isExpressive={{@isExpressive}}
+      @isSelected={{@isSelected}}
+      @kind={{if @kind @kind (if @inline "ghost" "tertiary")}}
+      @models={{@models}}
+      @query={{@query}}
+      @renderIcon={{@renderIcon}}
+      @route={{@route}}
+      @size={{if @size @size "sm"}}
+      @tooltipAlignment={{@tooltipAlignment}}
+      @tooltipDropShadow={{@tooltipDropShadow}}
+      @tooltipHighContrast={{@tooltipHighContrast}}
+      @tooltipPosition={{@tooltipPosition}}
       class="cds--actionable-notification__action-button"
       ...attributes
     >

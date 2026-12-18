@@ -162,7 +162,10 @@ module('Integration | Component | SidePanel', function (hooks) {
         </template>,
       );
 
-      assert.dom('.cds--side-panel__close-button').exists();
+      assert
+        .dom('.cds--side-panel__close-button')
+        .doesNotHaveClass('cds--btn--sm', 'no size, as in Carbon React')
+        .doesNotHaveClass('cds--btn--md');
       assert.dom(PANEL).includesText('Dismiss');
 
       await render(
@@ -803,6 +806,33 @@ module('Integration | Component | SidePanel', function (hooks) {
         .hasClass('cds--side-panel__action-toolbar-button')
         .hasClass('extra')
         .hasAttribute('aria-haspopup', 'dialog');
+    });
+
+    test('enable-v12-release makes the header buttons medium, as Carbon React does', async function (assert) {
+      const flags = this.owner.lookup('service:carbon.feature-flags');
+      const buttons = [{ label: 'Copy', renderIcon: Close }];
+      await render(
+        <template>
+          <SidePanel
+            @open={{true}}
+            @title="Title"
+            @currentStep={{1}}
+            @actionToolbarButtons={{buttons}}
+          />
+        </template>,
+      );
+      const back = '.cds--side-panel__navigation-back-button';
+      assert
+        .dom('.cds--side-panel__action-toolbar-button')
+        .hasClass('cds--btn--sm');
+      assert.dom(back).hasClass('cds--btn--sm');
+
+      flags.enable('enable-v12-release');
+      await rerender();
+      assert
+        .dom('.cds--side-panel__action-toolbar-button')
+        .hasClass('cds--btn--md');
+      assert.dom(back).hasClass('cds--btn--md');
     });
   });
 

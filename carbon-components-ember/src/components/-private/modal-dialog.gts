@@ -10,8 +10,10 @@ import { service } from '@ember/service';
 import { buildWaiter } from '@ember/test-waiters';
 import { modifier } from 'ember-modifier';
 import { afterRender } from '../../utils/after-render.ts';
-import type LayersService from '../../services/layers.ts';
+import EscapeWatch from './escape-watch.ts';
 import '../modal.scss';
+
+import type LayersService from '../../services/layers.ts';
 
 const waiter = buildWaiter('carbon-components-ember:modal');
 
@@ -50,10 +52,9 @@ export default class ModalDialog extends Component<ModalDialogSignature> {
   // aren't taken for the browser's.
   closing = 0;
 
-  // An Escape pressed in the modal, and whether it got back up to the
-  // dialog: a component in it that closes on Escape, such as an open menu,
-  // stops it on the way, as in Carbon React.
-  escape?: { reached: boolean };
+  // A component in it that closes on Escape, such as an open menu, stops
+  // it on the way back up, as in Carbon React.
+  escapes = new EscapeWatch();
 
   // The browser closes the dialog on an Escape that a component in it used.
   keepOpen = false;
@@ -103,20 +104,10 @@ export default class ModalDialog extends Component<ModalDialogSignature> {
     if (dialog?.open) this.args.focusTarget(dialog)?.focus();
   };
 
-  noteEscape = (event: KeyboardEvent) => {
-    if (event.key === 'Escape') this.escape = { reached: false };
-  };
-
-  reachEscape = (event: KeyboardEvent) => {
-    if (event.key === 'Escape' && this.escape) this.escape.reached = true;
-  };
-
   // Escape asks to close; `@open` decides.
   handleCancel = (event: Event) => {
     event.preventDefault();
-    const escape = this.escape;
-    this.escape = undefined;
-    const used = !!escape && !escape.reached;
+    const used = this.escapes.used();
     // One the browser won't let us prevent is followed by `close`.
     if (!event.cancelable) {
       this.keepOpen = used;
@@ -201,8 +192,9 @@ export default class ModalDialog extends Component<ModalDialogSignature> {
       {{! eslint-disable-next-line ember/template-no-pointer-down-event-binding -- only the press shows a drag out of the modal, which isn't a click outside }}
       {{on "pointerdown" this.handlePointerDown}}
       {{on "click" this.handleClick}}
-      {{on "keydown" this.noteEscape capture=true}}
-      {{on "keydown" this.reachEscape}}
+      {{on "keydown" this.escapes.note capture=true}}
+      {{on "keydown" this.escapes.reach}}
+      {{on "keyup" this.escapes.forget capture=true}}
       {{on "focusout" this.handleFocusOut}}
     >{{yield}}</dialog>
   </template>

@@ -12,14 +12,19 @@ import {
   registerSuggestionCommand,
   unregisterSuggestionCommand,
 } from './active-suggestion.ts';
+import { getRawText } from '../text-utils.ts';
 import { dispatchTriggerChange } from './trigger-utils.ts';
+import type { JSONContent, Range } from '@tiptap/core';
+import type { Node as ProseMirrorNode } from '@tiptap/pm/model';
 import type { AutocompleteConfig, SuggestionItem } from './types.ts';
 
 /**
- * Ported from `@carbon/ai-chat-components`' `tiptap/carbon-autocomplete.ts`,
- * unchanged in substance. Wraps `@tiptap/suggestion` directly (no `Mention`
- * node) — selection inserts plain text rather than a schema node. Activates
- * whenever the input has any non-empty trailing word.
+ * Ported from `@carbon/ai-chat-components`' `tiptap/carbon-autocomplete.ts`.
+ * Its query gives a chip its text, where upstream's has `\0`, and a selection
+ * keeps the chips before it, where upstream's turns them into text. Wraps
+ * `@tiptap/suggestion` directly (no `Mention` node) — selection inserts plain
+ * text rather than a schema node. Activates whenever the input has any
+ * non-empty trailing word.
  */
 
 /**
@@ -62,27 +67,32 @@ export function carbonAutocomplete(
             if (!text || text.length === 0) {
               return null;
             }
+            // Stand down for an excluded trigger when it starts the trailing word.
             const trailing = /\S+$/.exec(text);
-            if (!trailing) {
-              return null;
+            if (trailing) {
+              const trailingWord = trailing[0];
+              for (const excluded of excludeTriggers) {
+                if (!trailingWord.startsWith(excluded.char)) {
+                  continue;
+                }
+                if (excluded.position === 'anywhere') {
+                  return null;
+                }
+                if (text === trailingWord) {
+                  return null;
+                }
+              }
             }
-            const query = trailing[0];
-            for (const excluded of excludeTriggers) {
-              if (!query.startsWith(excluded.char)) {
-                continue;
-              }
-              if (excluded.position === 'anywhere') {
-                return null;
-              }
-              if (text === query) {
-                return null;
-              }
-            }
-            const matchStart =
-              $position.start() + $position.parentOffset - query.length;
+            // The whole paragraph is the query, so spaces are included. A chip
+            // in it is its text, where upstream passes on textBetween's `\0`.
+            const query = getRawText(
+              $position.parent
+                .cut(0, $position.parentOffset)
+                .toJSON() as JSONContent,
+            );
             return {
               range: {
-                from: matchStart,
+                from: $position.start(),
                 to: $position.start() + $position.parentOffset,
               },
               query,
@@ -92,11 +102,21 @@ export function carbonAutocomplete(
           items: ({ query }) => resolveItems(config, query),
           command: ({ editor: ed, range, props }) => {
             const item = props as SuggestionItem;
-            const insertText = item.value ?? item.label;
-            ed.chain()
-              .focus()
-              .insertContentAt(range, [{ type: 'text', text: insertText }])
-              .run();
+            const insert = afterChips(
+              ed.state.doc,
+              range,
+              item.value ?? item.label,
+            );
+            const chain = ed.chain().focus();
+            // ProseMirror rejects an empty text node.
+            if (insert.text) {
+              chain.insertContentAt(insert.range, [
+                { type: 'text', text: insert.text },
+              ]);
+            } else {
+              chain.deleteRange(insert.range);
+            }
+            chain.run();
             config.onSelect?.(item);
           },
           render: () => ({
@@ -124,7 +144,7 @@ export function carbonAutocomplete(
             onExit: (props) => {
               lastQuery = null;
               unregisterSuggestionCommand(props.editor, pluginKey);
-              dispatchTriggerChange(props.editor, null);
+              dispatchTriggerChange(props.editor, null, 'autocomplete');
             },
             onKeyDown: () => false,
           }),
@@ -132,6 +152,50 @@ export function carbonAutocomplete(
       ];
     },
   });
+}
+
+/**
+ * Where a suggestion goes so the chips before the cursor stay: over the text
+ * after the last one. A suggestion that completes the whole query, chips'
+ * text included (in any case), gives only what follows them. Chips are the
+ * nodes `getRawText` gives the text of, so a hard break isn't one.
+ */
+function afterChips(
+  doc: ProseMirrorNode,
+  range: Range,
+  text: string,
+): { range: Range; text: string } {
+  let chipEnd = range.from;
+  doc.nodesBetween(range.from, range.to, (node, pos) => {
+    if (!node.isText && isChip(node)) {
+      chipEnd = pos + node.nodeSize;
+    }
+  });
+  if (chipEnd === range.from) {
+    return { range, text };
+  }
+  const before = getRawText(
+    doc
+      .resolve(range.from)
+      .parent.cut(0, chipEnd - range.from)
+      .toJSON() as JSONContent,
+  );
+  // Lowercasing can change a string's length, so compare the same length.
+  if (text.slice(0, before.length).toLowerCase() === before.toLowerCase()) {
+    return {
+      range: { from: chipEnd, to: range.to },
+      text: text.slice(before.length),
+    };
+  }
+  // Keep the space between the chip and the text it replaces. A hard break
+  // takes a position, so it needs a character here.
+  const space = doc.textBetween(chipEnd, range.to, '\n', '\n').search(/\S|$/);
+  return { range: { from: chipEnd + space, to: range.to }, text };
+}
+
+function isChip(node: ProseMirrorNode): boolean {
+  const { value, label } = node.attrs as Record<string, unknown>;
+  return typeof value === 'string' || typeof label === 'string';
 }
 
 async function resolveItems(

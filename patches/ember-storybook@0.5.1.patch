@@ -3490,10 +3490,10 @@ index cc05140..49bd7f7 100644
 \ No newline at end of file
 diff --git a/dist/provider-BbziwkSc.mjs b/dist/provider-BbziwkSc.mjs
 new file mode 100644
-index 0000000..371db45
+index 0000000..29fafb5
 --- /dev/null
 +++ b/dist/provider-BbziwkSc.mjs
-@@ -0,0 +1,1575 @@
+@@ -0,0 +1,1634 @@
 +import { r as buildArgTypes, t as unwrapBlockParams$1 } from "./block-params-c1BiQCEC.mjs";
 +import { n as resolveTemplateArgs, t as componentSource } from "./source-code-CDIq8m7g.mjs";
 +import { createRequire } from "node:module";
@@ -4502,6 +4502,7 @@ index 0000000..371db45
 +		case "NumericLiteral":
 +		case "BooleanLiteral": return node.value;
 +		case "NullLiteral": return;
++		case "Identifier": return node.name === "undefined" ? void 0 : NOT_STATIC;
 +		case "TemplateLiteral": {
 +			const quasis = node.quasis;
 +			return node.expressions.length === 0 ? (quasis[0]?.value).cooked : NOT_STATIC;
@@ -4539,11 +4540,36 @@ index 0000000..371db45
 +	}
 +	return result;
 +}
++/**
++* The names of an object literal's properties, static or not; undefined when a
++* spread or a computed key hides some.
++*/
++function propertyNames(node) {
++	if (node === void 0) return [];
++	if (!isNode(node) || node.type !== "ObjectExpression") return void 0;
++	const names = [];
++	for (const property of node.properties) {
++		const key = property.type === "ObjectProperty" || property.type === "ObjectMethod" ? propertyKey(property) : void 0;
++		if (key === void 0) return void 0;
++		names.push(key);
++	}
++	return names;
++}
 +function staticPropertyNode(node, name) {
 +	if (!isNode(node) || node.type !== "ObjectExpression") return void 0;
 +	for (const property of node.properties) if (property.type === "ObjectProperty" && propertyKey(property) === name) return property.value;
 +}
 +/** `parameters.docs.description.<kind>`, when it's a string literal. */
++/**
++* `base`'s args with a story's own over them. Of `names`, the args the story
++* sets, one it sets to a value it can't read drops the base's.
++*/
++function mergeArgs(base, own, names) {
++	return Object.fromEntries(Object.entries({
++		...base,
++		...own
++	}).filter(([name]) => Object.hasOwn(own, name) || !names?.includes(name)));
++}
 +function docsDescription(parameters, kind) {
 +	const value = staticProperties(staticPropertyNode(staticPropertyNode(parameters, "docs"), "description"))[kind];
 +	return typeof value === "string" ? value : void 0;
@@ -4756,12 +4782,13 @@ index 0000000..371db45
 +		subcomponentNames = readSubcomponentNames(csf._metaAnnotations.subcomponents);
 +		docs = {
 +			args: staticProperties(csf._metaAnnotations.args),
++			argNames: propertyNames(csf._metaAnnotations.args),
 +			description: docsDescription(csf._metaAnnotations.parameters, "component"),
-+			stories: Object.fromEntries(stories.map((story) => {
-+				const exportName = story.localName ?? story.name;
-+				const annotations = exportName ? csf._storyAnnotations[exportName] ?? {} : {};
++			stories: Object.fromEntries(Object.entries(csf._stories).map(([exportName, story]) => {
++				const annotations = csf._storyAnnotations[exportName] ?? {};
 +				return [story.id, {
 +					args: staticProperties(annotations.args),
++					argNames: propertyNames(annotations.args),
 +					description: docsDescription(annotations.parameters, "story")
 +				}];
 +			}))
@@ -4772,6 +4799,7 @@ index 0000000..371db45
 +	const exportStack = [];
 +	const storiesByExport = /* @__PURE__ */ new Map();
 +	const extendedStories = /* @__PURE__ */ new Map();
++	const spreadStories = /* @__PURE__ */ new Set();
 +	let metaDepth = 0;
 +	let metaRenderDepth = 0;
 +	let metaTemplate;
@@ -4811,6 +4839,8 @@ index 0000000..371db45
 +			if (story) storiesByExport.set(name, story);
 +			const init = first.init;
 +			if (init?.type === "CallExpression" && init.callee.type === "MemberExpression" && !init.callee.computed && init.callee.object.type === "Identifier" && init.callee.property.type === "Identifier" && init.callee.property.name === "extend") extendedStories.set(name, init.callee.object.name);
++			const annotations = init?.type === "CallExpression" ? init.arguments[0] : init;
++			if (annotations?.type === "ObjectExpression" && annotations.properties.some((property) => property.type === "SpreadElement")) spreadStories.add(name);
 +			exportStack.push(story);
 +		},
 +		"ExportNamedDeclaration:exit"() {
@@ -4873,6 +4903,28 @@ index 0000000..371db45
 +		return metaRender ? metaTemplate ?? helperTemplate(metaRender) : void 0;
 +	};
 +	for (const [name, story] of storiesByExport) story.inlineTemplate ??= inheritedTemplate(name, /* @__PURE__ */ new Set([name]));
++	const inheritedArgs = (name, seen) => {
++		const id = storiesByExport.get(name)?.id;
++		if (id === void 0 || !Object.hasOwn(docs.stories, id)) return { args: {} };
++		const own = docs.stories[id];
++		const argNames = spreadStories.has(name) && !storyAnnotations[name]?.args ? void 0 : own.argNames;
++		const base = extendedStories.get(name);
++		if (!base) return {
++			args: own.args,
++			argNames
++		};
++		if (seen.has(base)) return { args: own.args };
++		const inherited = inheritedArgs(base, seen.add(base));
++		return {
++			args: argNames === void 0 ? own.args : mergeArgs(inherited.args, own.args, argNames),
++			argNames: inherited.argNames && argNames ? [.../* @__PURE__ */ new Set([...inherited.argNames, ...argNames])] : void 0
++		};
++	};
++	const storyArgs = [...storiesByExport].filter(([, story]) => Object.hasOwn(docs.stories, story.id)).map(([name, story]) => [story.id, inheritedArgs(name, /* @__PURE__ */ new Set([name]))]);
++	for (const [id, { args, argNames }] of storyArgs) Object.assign(docs.stories[id], {
++		args,
++		argNames
++	});
 +	const resolve = (localName) => resolveComponentReference(storyPath, importMap, localName);
 +	return {
 +		meta,
@@ -4972,16 +5024,23 @@ index 0000000..371db45
 +		signature
 +	};
 +}
++const passedThrough = Symbol("passed through");
++function argsOf(docs) {
++	return {
++		...Object.fromEntries((docs?.argNames ?? []).map((name) => [name, passedThrough])),
++		...docs?.args
++	};
++}
 +/** Each story's example: its own template, else the component invoked with its args. */
 +function storyExamples(parsed, component, entries) {
 +	return entries.filter((entry) => entry.type === "story" && entry.subtype !== "test").map((entry) => {
 +		const story = parsed?.stories.find((candidate) => candidate.id === entry.id);
 +		const docs = parsed?.docs.stories[entry.id];
-+		const args = {
-+			...parsed?.docs.args,
-+			...docs?.args
-+		};
-+		const snippet = story?.inlineTemplate ? resolveTemplateArgs(story.inlineTemplate, args) : componentSource(component.name, component.signature, args, {});
++		const omitUnset = parsed?.docs.argNames !== void 0 && docs?.argNames !== void 0;
++		const snippet = story?.inlineTemplate ? resolveTemplateArgs(story.inlineTemplate, {
++			...argsOf(parsed?.docs),
++			...argsOf(docs)
++		}, { omitUnset }) : componentSource(component.name, component.signature, mergeArgs(parsed?.docs.args ?? {}, docs?.args ?? {}, docs?.argNames), {});
 +		return {
 +			id: entry.id,
 +			name: entry.name,
@@ -5071,10 +5130,10 @@ index 0000000..371db45
 +
 diff --git a/dist/source-code-CDIq8m7g.mjs b/dist/source-code-CDIq8m7g.mjs
 new file mode 100644
-index 0000000..b8972db
+index 0000000..479701e
 --- /dev/null
 +++ b/dist/source-code-CDIq8m7g.mjs
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,61 @@
 +import { n as unwrapBlockParamsShallow } from "./block-params-c1BiQCEC.mjs";
 +//#region src/client/docs/source-code.ts
 +function toArgument(key, value, argTypes) {
@@ -5107,14 +5166,17 @@ index 0000000..b8972db
 +}
 +/**
 +* Fill a story template's `{{args.name}}` with the story's values: as an
-+* attribute or argument value (`@name="Ada"`) or as text (`Hello, Ada`).
++* attribute or argument value (`@name="Ada"`) or as text (`Hello, Ada`). A
++* value it can't print passes through as `{{@name}}`. An attribute or argument
++* bound to an arg without a value is left out, unless `omitUnset` is false.
 +*/
-+function resolveTemplateArgs(template, args) {
-+	return template.replaceAll(/(=)?\{\{args\.(\w+)\}\}/g, (_match, assign, key) => {
++function resolveTemplateArgs(template, args, { omitUnset = true } = {}) {
++	return template.replaceAll(/(\s+[^\s"'<>/={}]+=)?\{\{args\.(\w+)\}\}/g, (_match, binding, key) => {
 +		const value = args[key];
-+		if (typeof value === "string") return assign ? `=${JSON.stringify(value)}` : value;
-+		if (typeof value === "number" || typeof value === "boolean") return assign ? `={{${String(value)}}}` : String(value);
-+		return `${assign ?? ""}{{@${key}}}`;
++		if (typeof value === "string") return binding ? `${binding}${JSON.stringify(value)}` : value;
++		if (typeof value === "number" || typeof value === "boolean") return binding ? `${binding}{{${String(value)}}}` : String(value);
++		if (binding && omitUnset && (value === void 0 || value === null)) return "";
++		return `${binding ?? ""}{{@${key}}}`;
 +	});
 +}
 +/** An invocation of the component with the given args, for a story without its own template. */

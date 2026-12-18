@@ -1,8 +1,8 @@
 {
   "component": "NotFoundEmptyState",
-  "generatedAt": "2026-12-08T08:18:35.999Z",
-  "carbonReactVersion": "1.122.1",
-  "ibmProductsVersion": "2.104.0",
+  "generatedAt": "2026-12-17T17:07:22.252Z",
+  "carbonReactVersion": "1.123.0",
+  "ibmProductsVersion": "2.105.0",
   "reactVersion": "19.3.1",
   "variants": {
     "light": {

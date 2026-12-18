@@ -209,6 +209,53 @@ module('Integration | Component | Tile', (hooks) => {
     assert.dom(chevron).hasAttribute('aria-controls', belowFold?.id ?? '');
   });
 
+  test("@expandable takes ExpandableTile's text arguments", async function (assert) {
+    await render(
+      <template>
+        <Tile
+          @expandable={{true}}
+          @tileCollapsedIconText="Show more"
+          @tileExpandedIconText="Show less"
+          data-test-icon-text
+        >
+          <:above>Above</:above>
+          <:below>Below</:below>
+        </Tile>
+        <Tile
+          @expandable={{true}}
+          @tileCollapsedIconText="Show more"
+          @tileExpandedIconText="Show less"
+          @tileCollapsedLabel="More"
+          @tileExpandedLabel="Less"
+          data-test-label
+        >
+          <:above>Above</:above>
+          <:below>Below</:below>
+        </Tile>
+      </template>,
+    );
+
+    const ICON_TEXT = '[data-test-icon-text] .cds--tile__chevron';
+    const LABEL = '[data-test-label] .cds--tile__chevron';
+    assert.dom(ICON_TEXT).hasAria('label', 'Show more');
+    assert.dom(ICON_TEXT).doesNotHaveAttribute('title');
+    assert.dom(`${ICON_TEXT} span`).doesNotExist();
+    assert.dom(`${LABEL} span`).hasText('More');
+    assert
+      .dom(LABEL)
+      .doesNotHaveAria('label', 'the visible label names it')
+      .hasAttribute('title', 'Show more');
+
+    await click(ICON_TEXT);
+    await click(LABEL);
+    assert.dom(ICON_TEXT).hasAria('label', 'Show less');
+    assert.dom(`${LABEL} span`).hasText('Less');
+    assert
+      .dom(LABEL)
+      .doesNotHaveAria('label')
+      .hasAttribute('title', 'Show less');
+  });
+
   test('@expandable actually clips the collapsed tile to the above-the-fold content height, not just visually', async function (this: RenderingTestContext, assert) {
     await render(
       <template>

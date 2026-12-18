@@ -2,10 +2,7 @@ import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
 import { render, click, find, triggerEvent } from '@ember/test-helpers';
 import FileUploaderDropContainer from '#src/components/file-uploader/file-uploader-drop-container.gts';
-
-function setInputFiles(input: HTMLInputElement, files: File[]) {
-  Object.defineProperty(input, 'files', { value: files, configurable: true });
-}
+import { setInputFiles } from '../helpers';
 
 module('Integration | Component | FileUploaderDropContainer', (hooks) => {
   setupRenderingTest(hooks);

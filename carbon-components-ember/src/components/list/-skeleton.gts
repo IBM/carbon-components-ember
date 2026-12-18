@@ -10,12 +10,9 @@ const ListSkeleton: TOC<ListSkeletonSignature> = <template>
       <div
         class="cds--structured-list-row cds--structured-list-row--header-row"
       >
-        <div class="cds--structured-list-th">
-          Item
-        </div>
-        <div class="cds--structured-list-th">
-          Details
-        </div>
+        {{! Carbon React's StructuredListSkeleton: Carbon styles these spans as placeholders. }}
+        <div class="cds--structured-list-th"><span></span></div>
+        <div class="cds--structured-list-th"><span></span></div>
       </div>
     </div>
     <div class="cds--structured-list-tbody">

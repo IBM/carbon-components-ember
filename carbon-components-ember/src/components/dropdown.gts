@@ -25,6 +25,7 @@ import ListBoxMenuIcon from './-private/list-box/list-box-menu-icon.gts';
 import ListBoxMenuItem from './-private/list-box/list-box-menu-item.gts';
 import { defaultItemToString } from './-private/list-box/items.ts';
 import { positionMenu } from './-private/list-box/menu-modifiers.ts';
+import { fieldState } from './-private/field.gts';
 import { nextIndex, typeaheadIndex } from '../utils/roving-focus.ts';
 import type { WithBoundArgs } from '@glint/template';
 import type {
@@ -32,6 +33,10 @@ import type {
   FieldHelperArgs,
   FieldLabelArgs,
 } from './-private/field.gts';
+import type { ListBoxMenuIconTranslationId } from './-private/list-box/list-box-menu-icon.gts';
+
+/** The messages of a Dropdown, as Carbon React's. */
+export type DropdownTranslationId = ListBoxMenuIconTranslationId;
 
 export interface DropdownSignature<T> {
   Element: HTMLDivElement;
@@ -40,9 +45,8 @@ export interface DropdownSignature<T> {
     FieldHelperArgs &
     Pick<FieldLabelArgs, 'hideLabel'> & {
       /**
-       * The id of the underlying field button. Also used to derive the ids of
-       * the label and menu, so the ARIA wiring between them stays consistent.
-       * Auto-generated when omitted.
+       * The list box's id, as in Carbon React. The ids of the label, the field
+       * button and the menu derive from it, or from a generated one without it.
        */
       id?: string;
       /**
@@ -94,6 +98,16 @@ export interface DropdownSignature<T> {
        * visually hide it.
        */
       type?: ListBoxType;
+      /**
+       * Returns the text for each message, or `undefined` for the app's
+       * translation (`carbon.i18n`), else Carbon's English.
+       */
+      translateWithId?: (id: DropdownTranslationId) => string | undefined;
+      /**
+       * @internal Set by the Fluid wrappers, as Carbon React's `FormContext`:
+       * the fluid style, with a divider under the field.
+       */
+      isFluid?: boolean;
     };
   Blocks: {
     /**
@@ -164,20 +178,28 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
     return `${this.id}-label`;
   }
 
+  get buttonId() {
+    return `${this.id}-toggle-button`;
+  }
+
   get menuId() {
     return `${this.id}-menu`;
   }
 
+  get field() {
+    return fieldState(this.id, this.args);
+  }
+
   get invalidId() {
-    return `${this.id}-error-msg`;
+    return this.field.invalidId;
   }
 
   get warnId() {
-    return `${this.id}-warn-msg`;
+    return this.field.warnId;
   }
 
   get helperId() {
-    return `${this.id}-helper-text`;
+    return this.field.helperId;
   }
 
   get describedBy() {
@@ -202,6 +224,7 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
     return !!(
       this.args.helperText &&
       !this.isInline &&
+      !this.args.isFluid &&
       !this.isInvalid &&
       !this.isWarn
     );
@@ -218,16 +241,15 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
   }
 
   get isInvalid() {
-    return !!this.args.invalid;
+    return this.field.invalid;
   }
 
   get isWarn() {
-    return this.isInvalid ? false : !!this.args.warn;
+    return this.field.warn;
   }
 
-  // Disabled wins over read-only, as in Carbon React.
   get isReadOnly() {
-    return Boolean(this.args.readOnly && !this.args.disabled);
+    return this.field.readOnly;
   }
 
   get direction() {
@@ -257,6 +279,9 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
           'cds--list-box__wrapper--inline--invalid',
         );
       }
+    }
+    if (this.args.isFluid && this.isInvalid) {
+      classes.push('cds--list-box__wrapper--fluid--invalid');
     }
     return classes.join(' ');
   }
@@ -452,16 +477,19 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
     >
       <label
         id={{this.labelId}}
+        for={{this.buttonId}}
         class="cds--label
           {{if @disabled 'cds--label--disabled'}}
           {{if this.isReadOnly 'cds--label--readonly'}}
           {{if @hideLabel 'cds--visually-hidden'}}"
       >{{@titleText}}</label>
       <ListBox
+        id={{@id}}
         class={{this.dropdownClasses}}
         @size={{@size}}
         @type={{if this.isInline "inline" "default"}}
         @disabled={{@disabled}}
+        @isFluid={{@isFluid}}
         @isOpen={{this.isOpen}}
         @invalid={{this.isInvalid}}
         @invalidText={{@invalidText}}
@@ -480,10 +508,11 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
         {{/if}}
         <button
           type="button"
-          id={{this.id}}
+          id={{this.buttonId}}
           class="cds--list-box__field"
           title={{this.triggerText}}
           role="combobox"
+          tabindex="0"
           aria-haspopup="listbox"
           aria-expanded={{if this.isOpen "true" "false"}}
           aria-controls={{this.menuId}}
@@ -498,7 +527,10 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
           {{on "blur" this.handleBlur}}
         >
           <span class="cds--list-box__label">{{this.triggerText}}</span>
-          <ListBoxMenuIcon @isOpen={{this.isOpen}} />
+          <ListBoxMenuIcon
+            @isOpen={{this.isOpen}}
+            @translateWithId={{@translateWithId}}
+          />
         </button>
         {{#if (has-block "decorator")}}
           <div class="cds--list-box__inner-wrapper--decorator">

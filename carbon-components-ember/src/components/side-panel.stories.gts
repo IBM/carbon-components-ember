@@ -25,7 +25,7 @@ import '#storybook/styles/side-panel.css';
 //   `actions` to a list of `{ label, kind }` objects. The toolbar's icons are
 //   components, so only `WithActionToolbar` has a toolbar.
 
-type StoryArgs = Omit<SidePanelSignature['Args'], 'open'> & {
+type StoryArgs = SidePanelSignature['Args'] & {
   /** Logs a click on an action or toolbar button. */
   onAction: (label: string) => void;
 };
@@ -71,6 +71,8 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
     },
   },
   args: {
+    // Each story opens its panel from a button.
+    open: false,
     title: TITLE,
     subtitle: SUBTITLE,
     size: 'md',

@@ -16,6 +16,7 @@ import WarningFilled from './icons/warning-filled.ts';
 import WarningAltFilled from './icons/warning-alt-filled.ts';
 import Tooltip from './tooltip.gts';
 import { FieldMessage, fieldState } from './-private/field.gts';
+import { textDefaults } from '../utils/translator.ts';
 import type { NewPopoverAlignment } from './popover.gts';
 import type {
   FieldValidationArgs,
@@ -30,7 +31,6 @@ export interface PasswordInputSignature {
       id?: string;
       value?: string;
       defaultValue?: string;
-      placeholder?: string;
       type?: 'password' | 'text';
       size?: 'xs' | 'sm' | 'md' | 'lg';
       disabled?: boolean;
@@ -40,11 +40,6 @@ export interface PasswordInputSignature {
       showPasswordLabel?: string;
       tooltipPosition?: 'top' | 'right' | 'bottom' | 'left';
       tooltipAlignment?: 'start' | 'center' | 'end';
-      /**
-       * Called with the `input` event on each change, as Carbon React's
-       * `onChange`; the value is `event.target.value`.
-       */
-      onChange?: (event: Event & { target: HTMLInputElement }) => void;
       onTogglePasswordVisibility?: (event: MouseEvent) => void;
       /**
        * @internal Set by FluidTextInput, as Carbon React's `FormContext`: the
@@ -67,6 +62,11 @@ export default class PasswordInput extends Component<PasswordInputSignature> {
   @tracked passwordVisible: boolean;
 
   guid = guidFor(this);
+
+  defaultText = textDefaults(this, 'password-input', {
+    'hide-password-label': 'Hide password',
+    'show-password-label': 'Show password',
+  });
 
   constructor(owner: Owner, args: PasswordInputSignature['Args']) {
     super(owner, args);
@@ -113,11 +113,15 @@ export default class PasswordInput extends Component<PasswordInputSignature> {
   }
 
   get hidePasswordLabel() {
-    return this.args.hidePasswordLabel ?? 'Hide password';
+    return (
+      this.args.hidePasswordLabel ?? this.defaultText('hide-password-label')
+    );
   }
 
   get showPasswordLabel() {
-    return this.args.showPasswordLabel ?? 'Show password';
+    return (
+      this.args.showPasswordLabel ?? this.defaultText('show-password-label')
+    );
   }
 
   get toggleLabel() {
@@ -126,9 +130,22 @@ export default class PasswordInput extends Component<PasswordInputSignature> {
       : this.showPasswordLabel;
   }
 
+  get tooltipPosition() {
+    return this.args.tooltipPosition ?? 'bottom';
+  }
+
+  get tooltipAlignment() {
+    return this.args.tooltipAlignment ?? 'end';
+  }
+
+  // Carbon's old tooltip classes, which Carbon React still puts on it.
+  get toggleClasses() {
+    return `cds--tooltip--${this.tooltipPosition} cds--tooltip--align-${this.tooltipAlignment}`;
+  }
+
   get tooltipAlign(): NewPopoverAlignment {
-    const position = this.args.tooltipPosition ?? 'bottom';
-    const alignment = this.args.tooltipAlignment ?? 'end';
+    const position = this.tooltipPosition;
+    const alignment = this.tooltipAlignment;
     if (position === 'top' || position === 'bottom') {
       return alignment === 'center' ? position : `${position}-${alignment}`;
     }
@@ -136,9 +153,7 @@ export default class PasswordInput extends Component<PasswordInputSignature> {
   }
 
   updateValue = (event: Event) => {
-    const value = (event.target as HTMLInputElement).value;
-    this.internalValue = value;
-    this.args.onChange?.(event as Event & { target: HTMLInputElement });
+    this.internalValue = (event.target as HTMLInputElement).value;
   };
 
   toggleVisibility = (event: MouseEvent) => {
@@ -197,7 +212,6 @@ export default class PasswordInput extends Component<PasswordInputSignature> {
           <input
             aria-describedby={{this.describedBy}}
             aria-errormessage={{if this.isInvalid this.field.invalidId}}
-            placeholder={{@placeholder}}
             disabled={{@disabled}}
             readonly={{this.field.readOnly}}
             ...attributes
@@ -225,12 +239,15 @@ export default class PasswordInput extends Component<PasswordInputSignature> {
             @label={{this.toggleLabel}}
             @align={{this.tooltipAlign}}
             class="cds--toggle-password-tooltip cds--icon-tooltip"
+            as |trigger|
           >
             <button
               type="button"
-              class="cds--text-input--password__visibility__toggle cds--btn cds--btn--icon-only cds--tooltip__trigger cds--tooltip--a11y"
+              class="cds--text-input--password__visibility__toggle cds--btn cds--tooltip__trigger cds--tooltip--a11y
+                {{this.toggleClasses}}"
               disabled={{@disabled}}
               {{on "click" this.toggleVisibility}}
+              {{trigger}}
             >
               {{#if this.passwordVisible}}
                 <ViewOff @size="16" @svgClass="cds--icon-visibility-off" />

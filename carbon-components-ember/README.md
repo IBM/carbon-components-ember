@@ -16,7 +16,7 @@ pnpm 12 stops the first install at dependencies' build scripts. Carbon's package
 
 ## Set Up
 
-Load Carbon's styles, then the addon's own, once in your app's entry point:
+Load Carbon's styles (`@carbon/styles` 1.121 or later), then the addon's own, once in your app's entry point:
 
 ```ts
 import '@carbon/styles/css/styles.css';
@@ -77,7 +77,7 @@ import Add from 'carbon-components-ember/components/icons/add';
 </template>
 ```
 
-Icons are components too: import each one from `carbon-components-ember/components/icons/<name>`. They're 16px unless given a `@size`, as in `@carbon/icons-react`. The [Carbon AI Chat](https://github.com/carbon-design-system/carbon-ai-chat) components come from `carbon-components-ember/ai-chat`, under upstream's names (`ChatShell`, `CodeSnippet`), the charts from `carbon-components-ember/charts`, under [`@carbon/charts-react`](https://charts.carbondesignsystem.com/react)'s names (`SimpleBarChart`, `LineChart`, `PieChart`), and [Carbon for IBM Products](https://github.com/carbon-design-system/ibm-products)' components from `carbon-components-ember/ibm-products`, under its names (`EmptyState`, `FullPageError`). Their styles are in `styles.css` too.
+Icons are components too: import each one from `carbon-components-ember/components/icons/<name>`. They're 16px unless given a `@size`, as in `@carbon/icons-react`. The [Carbon AI Chat](https://github.com/carbon-design-system/carbon-ai-chat) components come from `carbon-components-ember/ai-chat`, under upstream's names (`ChatShell`, `CodeSnippet`), the charts from `carbon-components-ember/charts`, under [`@carbon/charts-react`](https://charts.carbondesignsystem.com/react)'s names (`SimpleBarChart`, `LineChart`, `PieChart`), and [Carbon for IBM Products](https://github.com/carbon-design-system/ibm-products)' components from `carbon-components-ember/ibm-products`, under its names (`EmptyState`, `NoDataEmptyState`). Their styles are in `styles.css` too. The ones Carbon v12 moves into Carbon React, such as `PageHeader` and `FullPageError`, come from `carbon-components-ember/components`.
 
 > [!IMPORTANT]
 > **Strict mode only.** Import components, icons and modifiers as above. Loose-mode `.hbs` templates can't resolve them by name: `<Carbon::TextInput>` and `{{component "carbon/text-input"}}` don't work. Write the templates that use them as `.gts` or `.gjs`.
@@ -87,6 +87,8 @@ Components forward `...attributes` to their main element, so `class`, `id`, ARIA
 Components don't render `style` attributes, which a Content Security Policy without `'unsafe-inline'` blocks. They set inline styles through CSSOM instead, with the `{{style}}` modifier from [ember-style-modifier](https://github.com/jelhan/ember-style-modifier), and their tests run under `style-src-attr 'none'`. Under such a policy, style them with classes rather than `style="..."`, and set values you compute with `{{style}}` (add ember-style-modifier to your app's dependencies).
 
 AI Chat's `CodeSnippet` adds the editor's styles as `<style>` elements, which a policy without `'unsafe-inline'` only allows with its nonce. Put the nonce in a `<meta property="csp-nonce" nonce="…">` tag, the one Vite emits when you set `html.cspNonce`; in a classic build, add the tag to `app/index.html`. Either way, your server fills in each response's nonce. The tests run under `style-src-elem 'self' 'nonce-…'` too.
+
+### Services
 
 Unlike components, services are looked up by name, under `carbon.`:
 
@@ -104,39 +106,58 @@ class Save extends Component {
 
 That service shows toasts in a `ToastNotificationList`, which you render once in the application template. While a `Modal` is open, the list moves into it, so its toasts can be used over the modal. A toast's `attributes` go on its element, such as an `id` your tests find it by, and its `content` is a component rendered in it: rich text, or a link in a toast with an action.
 
-An [ember-engines](https://ember-engines.com) engine shares them with its host, as it does the router: list `carbon.feature-flags`, `carbon.layers`, `carbon.notifications` and `carbon.theme` in its `dependencies.services`, and `carbon.ai-chat-session` if it uses AI Chat's session shell.
+An [ember-engines](https://ember-engines.com) engine shares them with its host, as it does the router: list them in the engine's `dependencies` and in the host's `engines` entry for it. `serviceNames` names them all, so an upgrade that adds one needs no change:
 
-An app whose resolver sees only `App#modules`, without Embroider's compat layer, doesn't get the services from the package's app tree, so list them in `modules`, with `./services/carbon/ai-chat-session` too if it uses AI Chat's session shell.
+```ts
+import { serviceNames } from 'carbon-components-ember/services';
+
+// The engine
+export default class Admin extends Engine {
+  dependencies = { services: ['router', ...serviceNames] };
+}
+
+// The host app
+export default class App extends Application {
+  engines = {
+    admin: { dependencies: { services: ['router', ...serviceNames] } },
+  };
+}
+```
+
+An app whose resolver sees only `App#modules`, without Embroider's compat layer, doesn't get the services from the package's app tree, so add them to `modules` with `serviceModules`:
 
 ```ts
 import Application from '@ember/application';
-import FeatureFlagsService from 'carbon-components-ember/services/feature-flags';
-import LayersService from 'carbon-components-ember/services/layers';
-import NotificationService from 'carbon-components-ember/services/notifications';
-import ThemeService from 'carbon-components-ember/services/theme';
+import { serviceModules } from 'carbon-components-ember/services';
 
 export default class App extends Application {
   modules = {
     // …the app's own modules
-    './services/carbon/feature-flags': FeatureFlagsService,
-    './services/carbon/layers': LayersService,
-    './services/carbon/notifications': NotificationService,
-    './services/carbon/theme': ThemeService,
+    ...serviceModules,
   };
 }
 ```
 
 ## Test
 
-Menus and portals render into `document.body`, outside your tests' root, so `click`, `find` and `assert.dom` don't find them. Point the `carbon.layers` service at that root before each test, in the `setupRenderingTest` and `setupApplicationTest` of `tests/helpers/index.ts`, after they call ember-qunit's own:
+Menus and portals render into `document.body`, outside your tests' root, so `click`, `find` and `assert.dom` don't find them. Call `setupCarbon` in the `setupRenderingTest` and `setupApplicationTest` of `tests/helpers/index.ts`, after they call ember-qunit's own, and it renders them in the test root:
 
 ```ts
-import type LayersService from 'carbon-components-ember/services/layers';
+import { setupRenderingTest as upstreamSetupRenderingTest } from 'ember-qunit';
+import { setupCarbon } from 'carbon-components-ember/test-support';
 
-hooks.beforeEach(function () {
-  const layers = this.owner.lookup('service:carbon.layers') as LayersService;
-  layers.root = document.querySelector('#ember-testing');
-});
+export function setupRenderingTest(hooks: NestedHooks) {
+  upstreamSetupRenderingTest(hooks);
+  setupCarbon(hooks);
+}
+```
+
+`selectItem` picks an item by its text in a Dropdown, ComboBox, MultiSelect or FilterableMultiSelect, fluid or not, opening its menu first. It fails when the menu doesn't open or the item is missing or disabled:
+
+```ts
+import { selectItem } from 'carbon-components-ember/test-support';
+
+await selectItem('[data-test-region]', 'Europe');
 ```
 
 ## Use with AI agents
@@ -187,6 +208,32 @@ export default class ApplicationRoute extends Route {
 ```
 
 The service also has `disable()` and `merge()`, and starts from `@carbon/feature-flags`' global scope, so flags set there before it's first used apply too. Some flags change Carbon's styles too, and `@carbon/styles/css/styles.css` has them compiled in at their defaults: for those, build Carbon's styles from its Sass with the same flags (with the prebuilt stylesheet, `enable-v12-release` leaves ProgressBar's bar empty and the select-all divider of MultiSelect and FilterableMultiSelect unstyled), as [`@carbon/feature-flags`' README](https://github.com/carbon-design-system/carbon/tree/main/packages/feature-flags#readme) shows.
+
+## Translations
+
+The components' text is Carbon's English until you translate it. As in Carbon React, a component's `@translateWithId` and text arguments change it for that component. The `carbon.i18n` service changes it for the whole app: configure it in the application route with your app's locale and a function that translates Carbon's messages, such as ember-intl's:
+
+```ts
+import Route from '@ember/routing/route';
+import { service } from '@ember/service';
+import type I18nService from 'carbon-components-ember/services/i18n';
+import type { IntlService } from 'ember-intl';
+
+export default class ApplicationRoute extends Route {
+  @service('carbon.i18n') declare carbonI18n: I18nService;
+  @service declare intl: IntlService;
+
+  beforeModel() {
+    this.carbonI18n.configure({
+      locale: () => this.intl.primaryLocale,
+      translate: (id, values) =>
+        this.intl.exists(id) ? this.intl.t(id, values) : undefined,
+    });
+  }
+}
+```
+
+`translate` gets each message's id, such as `carbon.number-input.increment.number`, its values, such as a counter's `count`, and its English text. A text argument's default is a message too, named after the component and the argument, such as `carbon.modal.close-button-label`; an argument the caller passes still wins. Text that isn't an argument is named after what it is, such as `carbon.tab-list.scroll-left`. Returning `undefined` keeps the English, and returning the English pseudo-localized shows what isn't translatable yet. `carbon-components-ember/translations/en.json` lists every message with its English as an ICU message and a description, in formatjs's extracted format, to translate from. The components call both functions as they render, so they follow a change of locale. DatePicker's calendar and the order MultiSelect, FilterableMultiSelect and DataTable sort in follow the locale too, unless their `@locale` sets one.
 
 ## Contributing
 

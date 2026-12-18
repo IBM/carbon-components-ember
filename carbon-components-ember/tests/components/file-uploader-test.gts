@@ -10,11 +10,9 @@ import {
 } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
 import FileUploader from '#src/components/file-uploader.gts';
-import type { FileUploaderSignature } from '#src/components/file-uploader.gts';
+import { setInputFiles } from '../helpers';
 
-function setInputFiles(input: HTMLInputElement, files: File[]) {
-  Object.defineProperty(input, 'files', { value: files, configurable: true });
-}
+import type { FileUploaderSignature } from '#src/components/file-uploader.gts';
 
 async function selectFiles(files: File[]) {
   const input = find('input[type="file"]') as HTMLInputElement;

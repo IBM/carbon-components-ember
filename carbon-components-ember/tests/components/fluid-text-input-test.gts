@@ -5,6 +5,7 @@ import { tracked } from '@glimmer/tracking';
 import { trackedObject } from '@ember/reactive/collections';
 import FluidTextInput from '#src/components/fluid-text-input.gts';
 import Toggletip from '#src/components/toggletip.gts';
+import { waitForAnnouncement } from '../helpers';
 
 module('Integration | Component | FluidTextInput', (hooks) => {
   setupRenderingTest(hooks);
@@ -22,7 +23,7 @@ module('Integration | Component | FluidTextInput', (hooks) => {
   test('should support a labelText block for rich label content', async function (assert) {
     await render(
       <template>
-        <FluidTextInput @placeholder="Placeholder text">
+        <FluidTextInput placeholder="Placeholder text">
           <:labelText>Custom Label</:labelText>
         </FluidTextInput>
       </template>,
@@ -34,7 +35,7 @@ module('Integration | Component | FluidTextInput', (hooks) => {
   test('should open a Toggletip rendered in the labelText block when its button is clicked', async function (assert) {
     await render(
       <template>
-        <FluidTextInput @placeholder="Placeholder text">
+        <FluidTextInput placeholder="Placeholder text">
           <:labelText>
             <Toggletip as |t|>
               <t.Button @label="Show information">i</t.Button>
@@ -80,19 +81,21 @@ module('Integration | Component | FluidTextInput', (hooks) => {
       .doesNotHaveClass('cds--text-input-wrapper--readonly');
   });
 
-  test('should call onChange with the input event when typed into, as Carbon React does', async function (assert) {
-    let received: (Event & { target: HTMLInputElement }) | undefined;
-    const handleChange = (event: Event & { target: HTMLInputElement }) =>
-      (received = event);
+  test('an input handler hears the input event when typed into', async function (assert) {
+    let received: Event | undefined;
+    const handleInput = (event: Event) => (received = event);
 
     await render(
-      <template><FluidTextInput @onChange={{handleChange}} /></template>,
+      <template><FluidTextInput {{on "input" handleInput}} /></template>,
     );
 
     await fillIn('input.cds--text-input', 'new value');
 
     assert.strictEqual(received?.type, 'input');
-    assert.strictEqual(received?.target.value, 'new value');
+    assert.strictEqual(
+      (received?.target as HTMLInputElement).value,
+      'new value',
+    );
   });
 
   test('should reflect external updates to a controlled value', async function (assert) {
@@ -100,12 +103,12 @@ module('Integration | Component | FluidTextInput', (hooks) => {
       @tracked value = '';
     }
     const state = new State();
-    const update = (event: Event & { target: HTMLInputElement }) =>
-      (state.value = event.target.value);
+    const update = (event: Event) =>
+      (state.value = (event.target as HTMLInputElement).value);
 
     await render(
       <template>
-        <FluidTextInput @value={{state.value}} @onChange={{update}} />
+        <FluidTextInput @value={{state.value}} {{on "input" update}} />
       </template>,
     );
 
@@ -120,8 +123,8 @@ module('Integration | Component | FluidTextInput', (hooks) => {
 
   test('should keep a TrackedObject-backed controlled value in sync while typing, matching the docs demo', async function (assert) {
     const context = trackedObject<{ value: string }>({ value: '' });
-    const update = (event: Event & { target: HTMLInputElement }) => {
-      context.value = event.target.value;
+    const update = (event: Event) => {
+      context.value = (event.target as HTMLInputElement).value;
     };
 
     await render(
@@ -129,7 +132,7 @@ module('Integration | Component | FluidTextInput', (hooks) => {
         <FluidTextInput
           @labelText="Controlled"
           @value={{context.value}}
-          @onChange={{update}}
+          {{on "input" update}}
         />
         <div id="display">value: {{context.value}}</div>
       </template>,
@@ -143,15 +146,15 @@ module('Integration | Component | FluidTextInput', (hooks) => {
 
   test('should keep a tracked-value-backed controlled value in sync while typing, matching the docs demo', async function (assert) {
     const value = tracked('');
-    const update = (event: Event & { target: HTMLInputElement }) =>
-      (value.value = event.target.value);
+    const update = (event: Event) =>
+      (value.value = (event.target as HTMLInputElement).value);
 
     await render(
       <template>
         <FluidTextInput
           @labelText="Controlled"
           @value={{value.value}}
-          @onChange={{update}}
+          {{on "input" update}}
         />
         <div id="display">value: {{value.value}}</div>
       </template>,
@@ -222,7 +225,7 @@ module('Integration | Component | FluidTextInput', (hooks) => {
     assert.dom('.cds--text-input__label-counter').hasText('5/10');
   });
 
-  test('should show the counter alert when over the maxCount limit', async function (assert) {
+  test('announces that the limit is reached, as Carbon React does', async function (assert) {
     await render(
       <template>
         <FluidTextInput
@@ -233,7 +236,28 @@ module('Integration | Component | FluidTextInput', (hooks) => {
       </template>,
     );
 
-    assert.dom('.cds--text-input__counter-alert').hasText('11/5');
+    assert.strictEqual(
+      (await waitForAnnouncement('.cds--text-input__counter-alert')).text,
+      'Maximum characters reached.',
+    );
+  });
+
+  test('passes @translateWithId to the counter', async function (assert) {
+    const translate = (id: string) => `t:${id}`;
+    await render(
+      <template>
+        <FluidTextInput
+          @defaultValue="hello"
+          @maxCount={{5}}
+          @translateWithId={{translate}}
+        />
+      </template>,
+    );
+
+    assert.strictEqual(
+      (await waitForAnnouncement('.cds--text-input__counter-alert')).text,
+      't:carbon.text-input.counter.characters.max-reached',
+    );
   });
 
   test('should render a password toggle when isPassword is set', async function (assert) {
@@ -342,14 +366,36 @@ module('Integration | Component | FluidTextInput', (hooks) => {
   });
 
   test('renders no label without one, as Carbon React', async function (assert) {
-    await render(<template><FluidTextInput @placeholder="Name" /></template>);
+    await render(<template><FluidTextInput placeholder="Name" /></template>);
     assert.dom('label.cds--label').doesNotExist();
 
     await render(
       <template>
-        <FluidTextInput @placeholder="Password" @isPassword={{true}} />
+        <FluidTextInput placeholder="Password" @isPassword={{true}} />
       </template>,
     );
     assert.dom('label.cds--label').doesNotExist();
+  });
+
+  test('with @isPassword, @className goes on the <input> without the fluid class, as Carbon React does', async function (assert) {
+    await render(
+      <template>
+        <FluidTextInput
+          @id="secret"
+          @labelText="Password"
+          @isPassword={{true}}
+          @className="my-password"
+        />
+      </template>,
+    );
+
+    assert
+      .dom('input#secret')
+      .doesNotHaveClass('cds--text-input--fluid')
+      .hasClass('my-password')
+      .hasAttribute('type', 'password');
+    assert
+      .dom('.cds--password-input-wrapper')
+      .hasClass('cds--text-input--fluid');
   });
 });

@@ -9,24 +9,24 @@ catalogs:
   # The Carbon packages we keep in parity with; @carbon/react leads, and
   # AGENTS.md says where the others' versions come from.
   carbon:
-    '@carbon/ai-chat-components': 1.11.0
+    '@carbon/ai-chat-components': 1.16.0
     '@carbon/feature-flags': ^1.12.0
-    '@carbon/grid': ^11.67.0
-    '@carbon/icon-helpers': ^10.86.0
-    '@carbon/ibm-products': 2.104.0
-    '@carbon/ibm-products-styles': 2.100.0
-    '@carbon/icons': ^11.93.0
-    '@carbon/layout': ^11.64.0
-    '@carbon/react': 1.122.1
-    '@carbon/styles': ^1.121.0
-    '@carbon/themes': 11.87.0
-    '@carbon/utilities': 0.31.0
+    '@carbon/grid': ^11.68.0
+    '@carbon/icon-helpers': ^10.87.0
+    '@carbon/ibm-products': 2.105.0
+    '@carbon/ibm-products-styles': 2.101.0
+    '@carbon/icons': ^11.94.0
+    '@carbon/layout': ^11.65.0
+    '@carbon/react': 1.123.0
+    '@carbon/styles': ^1.122.0
+    '@carbon/themes': 11.88.0
+    '@carbon/utilities': 0.32.0
   # TypeScript 7 type-checks through ember-content-mapper. `typescript` stays on
   # 6 for typescript-eslint and the build, which load its JS API, and for
   # ember-tsc's declarations until the mapper emits them.
   typescript:
     typescript: 6.0.3
-    typescript-7: npm:typescript@7.1.1-rc
+    typescript-7: npm:typescript@7.1.2
 
 allowBuilds:
   '@carbon-labs/react-resizer': false
@@ -70,18 +70,8 @@ overrides:
   # Security floors for transitive dev tooling that pins a vulnerable range,
   # so no in-range update can fix it. Everything else is kept current by
   # updating within ranges; re-check `pnpm audit` before adding to this list.
-  # ember-cli-babel@7 pins an old @babel/runtime.
-  '@babel/runtime@<7.26.10': ^7.29.7
-  compression@<1.8.2: ^1.8.2
-  http-cache-semantics@<=4.2.0: ^4.3.0
-  postcss-selector-parser@<7.1.6: ^7.1.6
-  proxy-addr@>=1.1.0 <2.0.8: ^2.0.8
-  shell-quote@>=1.8.4 <1.11.0: ^1.11.0
-  source-map-js@>=1.0.0 <1.2.2: ^1.2.2
-  # Old broccoli tooling (watch-detector, can-symlink) pins tmp@0.0.x.
-  tmp: ^0.2.7
-  # socket.io-adapter (via testem) pins ws with a ~ range.
-  ws@8: ^8.21.0
+  # micromark-extension-math (via markdownlint) pins katex ^0.16.
+  katex@<0.18.2: ^0.18.2
 
 patchedDependencies:
   # Unreleased ember-storybook fixes: a build of upstream main (0.5.1 and
@@ -97,6 +87,10 @@ patchedDependencies:
   #   component's block is (ember-integrations/ember-storybook#117)
   # - Storybook's docgen server, off unless its feature flag is set
   #   (ember-integrations/ember-storybook#122)
+  # - "Show code" and the manifest leave out attributes and arguments bound to
+  #   args a story leaves unset, and the manifest reads the args of stories
+  #   with multi-word names and the ones they inherit through extend()
+  #   (ember-integrations/ember-storybook#122 and #137)
   # Drop once all are released.
   ember-storybook@0.5.1: patches/ember-storybook@0.5.1.patch
   # Vite's dependency optimizer hashes every discovered dependency again each
@@ -105,8 +99,30 @@ patchedDependencies:
   # before the first bundle starts. This hashes the scanned batch once. A fix
   # is being proposed to Vite; drop this patch, and the exact `vite` pin and
   # Dependabot ignore that go with it, once a release has it (#1057).
-  vite@8.3.4: patches/vite@8.3.4.patch
+  vite@8.3.7: patches/vite@8.3.7.patch
 
 # Newer than pnpm's minimum release age when we moved to it; drop once it's older.
 minimumReleaseAgeExclude:
-  - ember-storybook@0.5.1
+  - '@embroider/addon-dev@8.7.0'
+  - typescript@7.1.2
+  - '@typescript/typescript-aix-ppc64@7.1.2'
+  - '@typescript/typescript-android-arm64@7.1.2'
+  - '@typescript/typescript-darwin-arm64@7.1.2'
+  - '@typescript/typescript-darwin-x64@7.1.2'
+  - '@typescript/typescript-freebsd-arm64@7.1.2'
+  - '@typescript/typescript-freebsd-x64@7.1.2'
+  - '@typescript/typescript-linux-arm64@7.1.2'
+  - '@typescript/typescript-linux-arm@7.1.2'
+  - '@typescript/typescript-linux-loong64@7.1.2'
+  - '@typescript/typescript-linux-mips64el@7.1.2'
+  - '@typescript/typescript-linux-ppc64@7.1.2'
+  - '@typescript/typescript-linux-riscv64@7.1.2'
+  - '@typescript/typescript-linux-s390x@7.1.2'
+  - '@typescript/typescript-linux-x64@7.1.2'
+  - '@typescript/typescript-netbsd-arm64@7.1.2'
+  - '@typescript/typescript-netbsd-x64@7.1.2'
+  - '@typescript/typescript-openbsd-arm64@7.1.2'
+  - '@typescript/typescript-openbsd-x64@7.1.2'
+  - '@typescript/typescript-sunos-x64@7.1.2'
+  - '@typescript/typescript-win32-arm64@7.1.2'
+  - '@typescript/typescript-win32-x64@7.1.2'

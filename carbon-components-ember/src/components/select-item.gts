@@ -24,10 +24,6 @@ export interface SelectItemSignature {
      * Specify whether the <SelectItem> should be disabled
      */
     disabled?: boolean;
-    /**
-     * Specify whether the <SelectItem> is hidden
-     */
-    hidden?: boolean;
     /** Bound by the `Select` that yields this item. */
     select?: Select;
   };
@@ -53,7 +49,6 @@ const SelectItem: TOC<SelectItemSignature> = <template>
     class="cds--select-option"
     value={{@value}}
     disabled={{@disabled}}
-    hidden={{@hidden}}
     ...attributes
     {{notifySelect @select @value}}
   >{{@text}}</option>

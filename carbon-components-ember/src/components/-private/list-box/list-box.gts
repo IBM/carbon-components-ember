@@ -39,6 +39,8 @@ export interface ListBoxSignature {
     invalidTextId?: string;
     warnTextId?: string;
     type?: ListBoxType;
+    /** Renders the fluid divider, as Carbon React's ListBox in a fluid form. */
+    isFluid?: boolean;
   };
   Blocks: {
     default: [];
@@ -73,6 +75,7 @@ const ListBox: TOC<ListBoxSignature> = <template>
   >
     {{~yield~}}
   </div>
+  {{~#if @isFluid~}}<hr class="cds--list-box__divider" />{{~/if~}}
   {{~#if @invalid~}}
     <div
       id={{@invalidTextId}}

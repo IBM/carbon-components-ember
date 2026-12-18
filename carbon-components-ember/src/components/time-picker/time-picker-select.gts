@@ -11,6 +11,10 @@ import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
 import { modifier } from 'ember-modifier';
 import ChevronDown from '../icons/chevron-down.ts';
+import readOnlySelect from '../../modifiers/read-only-select.ts';
+import { textDefaults } from '../../utils/translator.ts';
+
+import type TimePicker from '../time-picker.gts';
 
 export interface TimePickerSelectSignature {
   Args: {
@@ -28,6 +32,11 @@ export interface TimePickerSelectSignature {
      */
     disabled?: boolean;
     /**
+     * Specify whether the `<select>` is read-only. One a read-only
+     * `TimePicker` yields always is, unless it's disabled.
+     */
+    readOnly?: boolean;
+    /**
      * Specify the value of the `<select>`
      */
     value?: string;
@@ -35,11 +44,8 @@ export interface TimePickerSelectSignature {
      * Optionally provide the default value of the `<select>`
      */
     defaultValue?: string;
-    /**
-     * Called with the `change` event on each change, as Carbon React's
-     * `onChange`; the value is `event.target.value`.
-     */
-    onChange?: (event: Event & { target: HTMLSelectElement }) => void;
+    /** Bound by the `TimePicker` that yields this select. */
+    picker?: TimePicker;
   };
   Element: HTMLSelectElement;
   Blocks: {
@@ -55,6 +61,10 @@ export default class TimePickerSelect extends Component<TimePickerSelectSignatur
 
   guid = guidFor(this);
 
+  defaultText = textDefaults(this, 'time-picker-select', {
+    'aria-label': 'open list of options',
+  });
+
   constructor(owner: Owner, args: TimePickerSelectSignature['Args']) {
     super(owner, args);
     this.internalValue = args.defaultValue;
@@ -68,6 +78,18 @@ export default class TimePickerSelect extends Component<TimePickerSelectSignatur
     return this.args.value ?? this.internalValue;
   }
 
+  // As Carbon React's TimePicker passes them to its selects.
+  get disabled() {
+    return this.args.disabled ?? this.args.picker?.args.disabled;
+  }
+
+  get readOnly() {
+    return (
+      !!(this.args.readOnly || this.args.picker?.args.readOnly) &&
+      !this.disabled
+    );
+  }
+
   // Glimmer sets a <select>'s value before its options render, so a value
   // attribute would select nothing. Select it once they're in.
   syncValue = modifier(
@@ -79,18 +101,21 @@ export default class TimePickerSelect extends Component<TimePickerSelectSignatur
   handleChange = (event: Event) => {
     const select = event.currentTarget as HTMLSelectElement;
     this.internalValue = select.value;
-    this.args.onChange?.(event as Event & { target: HTMLSelectElement });
     // A controlled select goes back to `@value` if the change didn't update it.
     if (this.args.value !== undefined) select.value = this.args.value;
   };
 
   <template>
-    <div class="cds--select cds--time-picker__select {{@className}}">
+    <div
+      class="cds--select cds--time-picker__select {{@className}}"
+      {{readOnlySelect this.readOnly}}
+    >
       <select
-        aria-label="open list of options"
+        aria-label={{this.defaultText "aria-label"}}
         class="cds--select-input"
         id={{this.id}}
-        disabled={{@disabled}}
+        disabled={{this.disabled}}
+        aria-readonly={{if this.readOnly "true"}}
         ...attributes
         {{this.syncValue this.value}}
         {{on "change" this.handleChange}}

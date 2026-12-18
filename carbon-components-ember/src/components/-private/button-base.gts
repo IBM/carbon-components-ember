@@ -15,11 +15,18 @@ export interface ButtonBaseSignature {
   Args: Omit<ButtonSignature['Args'], 'kind'> & {
     /** Defaults to `primary`. `''` leaves the kind class out, as in React. */
     kind?: ButtonSignature['Args']['kind'] | '';
+    /** An id for `aria-describedby` without a danger description, as IconButton's badge. */
+    describedBy?: string;
   };
   Blocks: ButtonSignature['Blocks'];
 }
 
-const DANGER_DESCRIBED = ['danger', 'danger--tertiary', 'danger--ghost'];
+const DANGER_DESCRIBED = [
+  'danger',
+  'danger--primary',
+  'danger--tertiary',
+  'danger--ghost',
+];
 
 /**
  * Carbon React's `ButtonBase`: the `<button>` (or `<a>`, with `@href`) that
@@ -68,6 +75,10 @@ export default class ButtonBase extends Component<ButtonBaseSignature> {
       : undefined;
   }
 
+  get describedBy() {
+    return this.dangerDescriptionId ?? this.args.describedBy;
+  }
+
   get ariaPressed() {
     if (!this.args.hasIconOnly || this.kind !== 'ghost') return undefined;
     return this.args.isSelected === undefined
@@ -84,9 +95,10 @@ export default class ButtonBase extends Component<ButtonBaseSignature> {
         @models={{@models}}
         @query={{@query}}
         class={{this.classes}}
+        aria-describedby={{@describedBy}}
         ...attributes
       >
-        {{~! Carbon React keeps the description in a link, without aria-describedby. ~}}
+        {{~! Carbon React keeps a danger description in a link, without aria-describedby. ~}}
         {{~#if this.dangerDescriptionId~}}
           <span id={{this.dangerDescriptionId}} class="cds--visually-hidden">
             {{~@dangerDescription~}}
@@ -104,7 +116,7 @@ export default class ButtonBase extends Component<ButtonBaseSignature> {
           disabled={{@disabled}}
           type="button"
           href={{if @as @href}}
-          aria-describedby={{this.dangerDescriptionId}}
+          aria-describedby={{this.describedBy}}
           aria-pressed={{this.ariaPressed}}
           ...attributes
         >

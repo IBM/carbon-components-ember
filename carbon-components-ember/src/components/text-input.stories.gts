@@ -9,7 +9,12 @@ import TextInputSkeleton from './text-input-skeleton.gts';
 
 import type { TextInputSignature } from './text-input.gts';
 
-type Args = TextInputSignature['Args'];
+type Args = TextInputSignature['Args'] & {
+  /** Story-only: the `<input>`'s `placeholder` attribute. */
+  placeholder?: string;
+  /** Story-only: called on each `input`, through `{{on "input"}}`. */
+  onInput: (event: Event) => void;
+};
 
 // Carbon React parity gaps (Components/TextInput):
 // - `Inline`: no `inline` arg.
@@ -17,16 +22,14 @@ type Args = TextInputSignature['Args'];
 //   PasswordInput and FluidTextInput are their own components with their
 //   own stories.
 
-// No `render`: every arg is passed straight through as a named argument
-// (`@labelText`, `@placeholder`, ...).
-const meta = preview.meta({
+const meta = preview.type<{ args: Args }>().meta({
   title: 'Components/TextInput',
   component: TextInput,
   parameters: {
     docs: {
       description: {
         component:
-          'TextInput allows the user to enter a single line of text.\n\nPass `@defaultValue` for an uncontrolled field, or `@value` with `@onChange` to control it; `@onChange` receives the `input` event, as in Carbon React, so the value is `event.target.value`.',
+          'TextInput allows the user to enter a single line of text.\n\nPass `@defaultValue` for an uncontrolled field, or `@value` and update it from `{{on "input"}}` to control it. Attributes go to the `<input>`, so the handler gets the `input` event and the value is `event.target.value`.',
       },
     },
   },
@@ -36,19 +39,43 @@ const meta = preview.meta({
   args: {
     labelText: 'Label',
     placeholder: 'Placeholder text',
-    onChange: fn(),
+    onInput: fn(),
   },
+  render: (args: Args) => <template>
+    <TextInput
+      @id={{args.id}}
+      @className={{args.className}}
+      @labelText={{args.labelText}}
+      @hideLabel={{args.hideLabel}}
+      @helperText={{args.helperText}}
+      @value={{args.value}}
+      @defaultValue={{args.defaultValue}}
+      @size={{args.size}}
+      @disabled={{args.disabled}}
+      @readOnly={{args.readOnly}}
+      @invalid={{args.invalid}}
+      @invalidText={{args.invalidText}}
+      @warn={{args.warn}}
+      @warnText={{args.warnText}}
+      @enableCounter={{args.enableCounter}}
+      @maxCount={{args.maxCount}}
+      @light={{args.light}}
+      @translateWithId={{args.translateWithId}}
+      placeholder={{args.placeholder}}
+      {{on "input" args.onInput}}
+    />
+  </template>,
 });
 
 export const Default = meta.story();
 
 Default.test(
-  'reports typed text through onChange',
+  'reports typed text through the input event',
   async ({ canvas, userEvent, args }) => {
     const input = canvas.getByRole('textbox', { name: 'Label' });
     await userEvent.type(input, 'Hello');
     await expect(input).toHaveValue('Hello');
-    await expect(args.onChange).toHaveBeenLastCalledWith(
+    await expect(args.onInput).toHaveBeenLastCalledWith(
       expect.objectContaining({ target: input }),
     );
   },
@@ -83,23 +110,23 @@ export const Controlled = meta.story({
     docs: {
       description: {
         story:
-          'With `@value`, the field shows exactly that value; the story keeps it in tracked state and updates it from `@onChange`.',
+          'With `@value`, the field shows exactly that value; the story keeps it in tracked state and updates it from `{{on "input"}}`.',
       },
     },
   },
   render: (args: Args) => {
     const state = trackedObject({ value: args.value });
-    const onChange = (event: Event & { target: HTMLInputElement }) => {
-      state.value = event.target.value;
-      args.onChange?.(event);
+    const onInput = (event: Event) => {
+      state.value = (event.target as HTMLInputElement).value;
+      args.onInput(event);
     };
 
     return <template>
       <TextInput
         @labelText={{args.labelText}}
-        @placeholder={{args.placeholder}}
+        placeholder={{args.placeholder}}
         @value={{state.value}}
-        @onChange={{onChange}}
+        {{on "input" onInput}}
       />
       <p>value: {{state.value}}</p>
     </template>;
@@ -163,12 +190,12 @@ export const Disabled = meta.story({
 });
 
 export const WithAILabel = meta.story({
-  render: (args: TextInputSignature['Args']) => <template>
+  render: (args: Args) => <template>
     <TextInput
       @labelText={{args.labelText}}
       @hideLabel={{args.hideLabel}}
       @defaultValue={{args.defaultValue}}
-      @placeholder={{args.placeholder}}
+      placeholder={{args.placeholder}}
       @helperText={{args.helperText}}
       @size={{args.size}}
       @disabled={{args.disabled}}
@@ -178,7 +205,7 @@ export const WithAILabel = meta.story({
       @warn={{args.warn}}
       @warnText={{args.warnText}}
       @light={{args.light}}
-      @onChange={{args.onChange}}
+      {{on "input" args.onInput}}
     >
       <:decorator as |AILabel|>
         <AILabel @align="bottom-end" as |label|>

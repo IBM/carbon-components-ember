@@ -27,21 +27,14 @@
       "ariaLabel"
     ]
   },
-  "Button": {
-    "missing": [
-      "badgeCount"
-    ]
-  },
   "ComboBox": {
     "missing": [
-      "downshiftActions",
-      "translateWithId"
+      "downshiftActions"
     ]
   },
   "CopyButton": {
     "missing": [
       "as",
-      "badgeCount",
       "dangerDescription",
       "hasIconOnly",
       "href",
@@ -65,16 +58,12 @@
   "DatePicker": {
     "missing": [
       "invalid",
-      "locale",
-      "nextMonthAriaLabel",
-      "prevMonthAriaLabel",
       "warn"
     ]
   },
   "Dropdown": {
     "missing": [
-      "renderSelectedItem",
-      "translateWithId"
+      "renderSelectedItem"
     ]
   },
   "FileUploaderButton": {
@@ -89,14 +78,30 @@
   },
   "FilterableMultiSelect": {
     "missing": [
-      "inputProps",
-      "translateWithId"
+      "inputProps"
+    ]
+  },
+  "FluidComboBox": {
+    "missing": [
+      "downshiftActions"
+    ]
+  },
+  "FluidDropdown": {
+    "missing": [
+      "renderSelectedItem"
+    ]
+  },
+  "FluidNumberInput": {
+    "missing": [
+      "disableWheel",
+      "formatOptions",
+      "inputMode",
+      "locale",
+      "pattern",
+      "type"
     ]
   },
   "FluidTextInput": {
-    "missing": [
-      "translateWithId"
-    ],
     "extra": [
       "hidePasswordLabel",
       "onTogglePasswordVisibility",
@@ -120,32 +125,6 @@
       "kind"
     ]
   },
-  "MultiSelect": {
-    "missing": [
-      "translateWithId"
-    ]
-  },
-  "NotificationActionButton": {
-    "missing": [
-      "as",
-      "badgeCount",
-      "dangerDescription",
-      "hasIconOnly",
-      "href",
-      "iconDescription",
-      "isExpressive",
-      "isSelected",
-      "kind",
-      "rel",
-      "renderIcon",
-      "size",
-      "target",
-      "tooltipAlignment",
-      "tooltipDropShadow",
-      "tooltipHighContrast",
-      "tooltipPosition"
-    ]
-  },
   "NumberInput": {
     "missing": [
       "disableWheel",
@@ -154,17 +133,12 @@
       "locale",
       "onStepperBlur",
       "pattern",
-      "translateWithId",
       "type",
       "validate"
     ]
   },
   "OverflowMenu": {
     "missing": [
-      "badgeCount",
-      "dangerDescription",
-      "isSelected",
-      "label",
       "menuAlignment",
       "menuTarget",
       "tooltipAlignment",
@@ -226,7 +200,6 @@
     "missing": [
       "inputType",
       "onInputKeyUp",
-      "translateWithId",
       "unstable_ariaLabelInputUpper",
       "unstable_nameUpper",
       "unstable_valueUpper"
@@ -241,13 +214,6 @@
     "missing": [
       "ariaLabel",
       "unstable_ariaLabelHandleUpper"
-    ]
-  },
-  "TableToolbarMenu": {
-    "missing": [
-      "badgeCount",
-      "dangerDescription",
-      "isSelected"
     ]
   },
   "TableToolbarSearch": {
@@ -267,15 +233,9 @@
       "as"
     ]
   },
-  "TextArea": {
-    "missing": [
-      "translateWithId"
-    ]
-  },
   "TextInput": {
     "missing": [
-      "inline",
-      "translateWithId"
+      "inline"
     ],
     "values": [
       "size"

@@ -1,5 +1,3 @@
-declare module '@carbon/icons/es/index.js';
-
 // @carbon/feature-flags ships no types.
 declare module '@carbon/feature-flags' {
   interface FeatureFlagScope {
@@ -15,7 +13,3 @@ declare module '@carbon/feature-flags' {
     flags?: Record<string, boolean>,
   ): FeatureFlagScope;
 }
-
-// Each component imports its own stylesheet; the build compiles them into
-// styles.css (see rollup.config.mjs).
-declare module '*.scss';

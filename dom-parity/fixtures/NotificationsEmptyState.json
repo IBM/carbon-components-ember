@@ -1,8 +1,8 @@
 {
   "component": "NotificationsEmptyState",
-  "generatedAt": "2026-12-08T08:18:36.002Z",
-  "carbonReactVersion": "1.122.1",
-  "ibmProductsVersion": "2.104.0",
+  "generatedAt": "2026-12-17T17:07:22.257Z",
+  "carbonReactVersion": "1.123.0",
+  "ibmProductsVersion": "2.105.0",
   "reactVersion": "19.3.1",
   "variants": {
     "light": {

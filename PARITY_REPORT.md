@@ -1,44 +1,27 @@
 # Carbon React Parity Report
-Generated: 2026-12-14T21:05:48.282Z
+Generated: 2026-12-17T17:13:48.808Z
 Upstream: carbon-design-system/carbon
-Version: v11.122.1 (pinned)
-Commit: a2cee90 (2026-12-03T21:55:33Z)
+Version: v11.123.0 (pinned)
+Commit: 472442b (2026-12-16T15:04:45Z)
 
 ## Summary
-- Total Upstream Components: 111
-- Total Ember Components (in this namespace): 214
-- Parity: 77%
-- Outdated Components: 14
+- Total Upstream Components: 113
+- Total Ember Components (in this namespace): 259
+- Parity: 93%
+- Outdated Components: 10
 - Issue creation for this source: enabled
 
-## Missing in Ember (25)
+## Missing in Ember (8)
 - [ ] ChatButton
 - [ ] Coachmark
-- [ ] ComboButton
 - [ ] ContainedList
 - [ ] ContentSwitcher
 - [ ] ContextMenu
-- [ ] Dialog
 - [ ] ExpandableSearch
-- [ ] FluidComboBox
-- [ ] FluidDatePicker
-- [ ] FluidDatePickerInput
-- [ ] FluidDropdown
-- [ ] FluidForm
-- [ ] FluidMultiSelect
-- [ ] FluidNumberInput
-- [ ] FluidSearch
-- [ ] FluidSelect
-- [ ] FluidTextArea
-- [ ] FluidTimePicker
-- [ ] FluidTimePickerSelect
 - [ ] Heading
-- [ ] IconButton
-- [ ] OverflowMenuV2
-- [ ] PaginationNav
 - [ ] Tearsheet
 
-## Implemented in Both (86)
+## Implemented in Both (105)
 - [x] AILabel
 - [x] Accordion
 - [x] AspectRatio
@@ -51,6 +34,7 @@ Commit: a2cee90 (2026-12-03T21:55:33Z)
 - [x] CheckboxGroup
 - [x] CodeSnippet
 - [x] ComboBox
+- [x] ComboButton
 - [x] ComposedModal
 - [x] Copy
 - [x] CopyButton
@@ -58,16 +42,31 @@ Commit: a2cee90 (2026-12-03T21:55:33Z)
 - [x] DataTableSkeleton
 - [x] DatePicker
 - [x] DatePickerInput
+- [x] Dialog
 - [x] Dropdown
 - [x] FileUploader
 - [x] FlexGrid
+- [x] FluidComboBox
+- [x] FluidDatePicker
+- [x] FluidDatePickerInput
+- [x] FluidDropdown
+- [x] FluidForm
+- [x] FluidMultiSelect
+- [x] FluidNumberInput
+- [x] FluidSearch
+- [x] FluidSelect
+- [x] FluidTextArea
 - [x] FluidTextInput
+- [x] FluidTimePicker
+- [x] FluidTimePickerSelect
 - [x] Form
 - [x] FormGroup
 - [x] FormItem
 - [x] FormLabel
+- [x] FullPageError
 - [x] Grid
 - [x] Icon
+- [x] IconButton
 - [x] IconIndicator
 - [x] InlineCheckbox
 - [x] InlineLoading
@@ -86,7 +85,9 @@ Commit: a2cee90 (2026-12-03T21:55:33Z)
 - [x] OrderedList
 - [x] OverflowMenu
 - [x] OverflowMenuItem
+- [x] PageHeader
 - [x] Pagination
+- [x] PaginationNav
 - [x] PasswordInput
 - [x] Popover
 - [x] Portal
@@ -123,31 +124,28 @@ Commit: a2cee90 (2026-12-03T21:55:33Z)
 - [x] Toggletip
 - [x] Tooltip
 - [x] TreeView
+- [x] TruncatedText
 - [x] UIShell
 - [x] UnorderedList
 
 
-## Outdated Components (14)
+## Outdated Components (10)
 These components exist in Ember but have updates upstream that need to be synced:
 
 - [ ] Button (2 source files)
-- [ ] Card (9 source files)
 - [ ] ComposedModal (1 source files)
 - [ ] CopyButton (1 source files)
 - [ ] DataTable (5 source files)
 - [ ] Modal (1 source files)
 - [ ] MultiSelect (2 source files)
-- [ ] NumberInput (1 source files)
 - [ ] OverflowMenu (1 source files)
 - [ ] Search (1 source files)
 - [ ] Slider (1 source files)
-- [ ] Tag (6 source files)
-- [ ] Toggletip (1 source files)
 - [ ] UIShell (7 source files)
 
 
 
-## Ember-Specific (128)
+## Ember-Specific (154)
 - AISkeletonIcon
 - AISkeletonPlaceholder
 - AISkeletonText
@@ -161,10 +159,8 @@ These components exist in Ember but have updates upstream that need to be synced
 - CardBody
 - CardFooter
 - CardHeader
-- CardHeaderMedia
 - CardMedia
 - CardTitle
-- CardTitleMedia
 - CheckboxSkeleton
 - CodeSnippetSkeleton
 - Column
@@ -172,6 +168,13 @@ These components exist in Ember but have updates upstream that need to be synced
 - Content
 - DatePickerSkeleton
 - DefinitionTooltip
+- DialogBody
+- DialogCloseButton
+- DialogControls
+- DialogFooter
+- DialogHeader
+- DialogSubtitle
+- DialogTitle
 - DismissibleTag
 - DropdownSkeleton
 - FileUploaderButton
@@ -179,7 +182,17 @@ These components exist in Ember but have updates upstream that need to be synced
 - FileUploaderItem
 - FileUploaderSkeleton
 - FilterableMultiSelect
+- FluidComboBoxSkeleton
+- FluidDatePickerSkeleton
+- FluidDropdownSkeleton
+- FluidMultiSelectSkeleton
+- FluidNumberInputSkeleton
+- FluidPasswordInput
+- FluidSearchSkeleton
+- FluidSelectSkeleton
+- FluidTextAreaSkeleton
 - FluidTextInputSkeleton
+- FluidTimePickerSkeleton
 - FormInput
 - GridSettings
 - Header
@@ -207,6 +220,17 @@ These components exist in Ember but have updates upstream that need to be synced
 - NotificationButton
 - NumberInputSkeleton
 - OperationalTag
+- PageHeaderBreadcrumbBar
+- PageHeaderBreadcrumbOverflow
+- PageHeaderBreadcrumbPageActions
+- PageHeaderContent
+- PageHeaderContentPageActions
+- PageHeaderContentText
+- PageHeaderHeroImage
+- PageHeaderScrollButton
+- PageHeaderTabBar
+- PageHeaderTagOverflow
+- PageHeaderTitleBreadcrumb
 - PaginationSkeleton
 - ProgressIndicatorSkeleton
 - RadioButtonSkeleton
@@ -281,15 +305,16 @@ These components exist in Ember but have updates upstream that need to be synced
 
 ## Stories
 
-Matched **349 of 483** Carbon React stories (72%). 32 React pages have no page of ours.
+Matched **403 of 502** Carbon React stories (80%). 17 React pages have no page of ours.
 
-### Pages missing stories (11)
+### Pages missing stories (12)
 
 | Page | Matched | Missing |
 | --- | --- | --- |
 | Components/Accordion | 3/4 | `Controlled` |
-| Components/Button | 9/11 | `Icon Button With Badge`, `Radius` |
+| Components/Button | 10/11 | `Radius` |
 | Components/Dropdown | 7/8 | `Test Invalid Text No Overlap` |
+| Components/Fluid Components/FluidDatePicker | 3/4 | `Skeleton` |
 | Components/Layer | 3/4 | `Use Layer` |
 | Components/NumberInput | 3/6 | `With Type Of Custom Validation`, `With Type Of Text`, `With Type Of Text Controlled` |
 | Components/Pagination | 6/7 | `Tooltip Hover` |
@@ -299,39 +324,24 @@ Matched **349 of 483** Carbon React stories (72%). 32 React pages have no page o
 | Preview/preview__Card | 16/17 | `With Densities` |
 | Preview/preview_Text | 3/4 | `Usage Examples` |
 
-### React pages with no page of ours (32)
+### React pages with no page of ours (17)
 
 - Components/ClassPrefix (1)
-- Components/ComboButton (4)
 - Components/ContainedList (11)
 - Components/ContentSwitcher (6)
 - Components/ErrorBoundary (2)
-- Components/Fluid Components/FluidComboBox (4)
-- Components/Fluid Components/FluidDatePicker (4)
-- Components/Fluid Components/FluidDropdown (4)
-- Components/Fluid Components/FluidForm (1)
-- Components/Fluid Components/FluidMultiSelect (6)
-- Components/Fluid Components/FluidNumberInput (2)
-- Components/Fluid Components/FluidPasswordInput (1)
-- Components/Fluid Components/FluidSearch (2)
-- Components/Fluid Components/FluidSelect (3)
-- Components/Fluid Components/FluidTextArea (4)
-- Components/Fluid Components/FluidTimePicker (2)
 - Components/Heading (2)
-- Components/IconButton (2)
 - Components/IdPrefix (1)
 - Components/Onboarding/Coachmark (2)
-- Components/PageHeader (9)
-- Components/PaginationNav (1)
 - Components/Tearsheet (10)
 - Elements/IBM Plex (8)
 - Elements/Icons (2)
-- Examples/EmptyState (3)
+- Examples/EmptyState (10)
 - Helpers/HideAtBreakpoint (1)
 - Preview/preview__ChatButton (2)
 - Preview/preview__DatePicker (9)
-- Preview/preview__Dialog (5)
 - Preview/preview__OverflowMenuV2 (1)
+- Preview/preview__SidePanel (12)
 - Utilities/OverflowHandler (1)
 
 ### Not tracked
@@ -344,19 +354,26 @@ Matched **349 of 483** Carbon React stories (72%). 32 React pages have no page o
 ---
 
 # Carbon AI Chat Parity Report
-Generated: 2026-12-14T21:05:49.205Z
+Generated: 2026-12-17T17:13:50.381Z
 Upstream: carbon-design-system/carbon-ai-chat
-Version: @carbon/ai-chat-components@1.11.0 (pinned)
-Commit: 27001f3 (2026-09-21T14:44:52Z)
+Version: @carbon/ai-chat-components@1.16.0 (pinned)
+Commit: 7e494b9 (2026-12-07T20:37:37Z)
 
 ## Summary
-- Total Upstream Components: 20
-- Parity: 100%
-- Outdated Components: 0
+- Total Upstream Components: 28
+- Parity: 71%
+- Outdated Components: 13
 - Issue creation for this source: enabled
 
-## Missing in Ember (0)
-
+## Missing in Ember (8)
+- [ ] conversational-search
+- [ ] inline-error
+- [ ] message-byline
+- [ ] message-item-shell
+- [ ] messages-shell
+- [ ] system-message
+- [ ] user-avatar
+- [ ] user-message-content
 
 ## Implemented in Both (20)
 - [x] audio-player
@@ -380,6 +397,23 @@ Commit: 27001f3 (2026-09-21T14:44:52Z)
 - [x] video-player
 - [x] workspace-shell
 
+
+## Outdated Components (13)
+These components exist in Ember but have updates upstream that need to be synced:
+
+- [ ] carousel (1 source files)
+- [ ] chat-button (1 source files)
+- [ ] chat-history (4 source files)
+- [ ] chat-shell (4 source files)
+- [ ] code-snippet (4 source files)
+- [ ] file-uploads (4 source files)
+- [ ] markdown (13 source files)
+- [ ] prompt-line (28 source files)
+- [ ] reasoning-steps (3 source files)
+- [ ] table (2 source files)
+- [ ] toolbar (1 source files)
+- [ ] video-player (1 source files)
+- [ ] workspace-shell (2 source files)
 
 
 

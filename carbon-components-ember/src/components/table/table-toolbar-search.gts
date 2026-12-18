@@ -10,6 +10,8 @@ import { guidFor } from '@ember/object/internals';
 import { tracked } from '@glimmer/tracking';
 import Search from '../search.gts';
 import { afterRender } from '../../utils/after-render.ts';
+import { translator } from '../../utils/translator.ts';
+
 import type { SearchSignature } from '../search.gts';
 import type { TableToolbarSignature } from './table-toolbar.gts';
 
@@ -26,8 +28,6 @@ export type TableToolbarSearchHandleExpand = (
 export interface TableToolbarSearchSignature {
   Element: SearchSignature['Element'];
   Args: {
-    /** The input's `autocomplete`. Defaults to `off`. */
-    autoComplete?: SearchSignature['Args']['autoComplete'];
     /** Classes for the search's wrapper. `class` and other attributes go on the `<input>`. */
     className?: string;
     /** Names the clear button. Defaults to "Clear search input". */
@@ -68,8 +68,6 @@ export interface TableToolbarSearchSignature {
     ) => void;
     /** Keeps the search open, rather than expanding on focus. */
     persistent?: boolean;
-    /** The input's placeholder. Defaults to "Filter table". */
-    placeholder?: string;
     /** More classes for the search's wrapper. */
     searchContainerClass?: string;
     /** The search's size. Defaults to the toolbar's. */
@@ -79,10 +77,13 @@ export interface TableToolbarSearchSignature {
      * the `TableToolbarContent` that yields it.
      */
     toolbarSize?: TableToolbarSignature['Args']['size'];
-    /** Returns the text for each message. */
-    translateWithId?: (id: TableToolbarSearchTranslationId) => string;
-    /** The input's `type`. Defaults to `search`. */
-    type?: SearchSignature['Args']['type'];
+    /**
+     * Returns the text for each message, or `undefined` for the app's
+     * translation (`carbon.i18n`), else Carbon's English.
+     */
+    translateWithId?: (
+      id: TableToolbarSearchTranslationId,
+    ) => string | undefined;
     /** The field's value. A new one replaces what was typed. */
     value?: SearchSignature['Args']['value'];
   };
@@ -134,18 +135,19 @@ export default class TableToolbarSearch extends Component<TableToolbarSearchSign
       .join(' ');
   }
 
-  private t(id: TableToolbarSearchTranslationId) {
-    return (this.args.translateWithId ?? ((i) => defaultTranslations[i]))(id);
-  }
+  private t = translator(
+    this,
+    'table-toolbar-search',
+    () => this.args.translateWithId,
+    defaultTranslations,
+  );
 
   get labelText() {
     return this.args.labelText || this.t('carbon.table.toolbar.search.label');
   }
 
   get placeholder() {
-    return (
-      this.args.placeholder || this.t('carbon.table.toolbar.search.placeholder')
-    );
+    return this.t('carbon.table.toolbar.search.placeholder');
   }
 
   handleExpand: TableToolbarSearchHandleExpand = (
@@ -159,9 +161,10 @@ export default class TableToolbarSearch extends Component<TableToolbarSearchSign
     this.args.onExpand?.(event, newValue);
   };
 
-  handleChange = (event: Event & { target: HTMLInputElement }) => {
-    this.value = event.target.value;
-    this.args.onChange?.(event, event.target.value);
+  handleInput = (event: Event) => {
+    const { value } = event.target as HTMLInputElement;
+    this.value = value;
+    this.args.onChange?.(event as Event & { target: HTMLInputElement }, value);
   };
 
   handleFocus = (event: FocusEvent) => {
@@ -176,7 +179,6 @@ export default class TableToolbarSearch extends Component<TableToolbarSearchSign
 
   <template>
     <Search
-      @autoComplete={{@autoComplete}}
       @className={{this.classes}}
       @closeButtonLabelText={{@closeButtonLabelText}}
       @defaultValue={{@defaultValue}}
@@ -185,13 +187,12 @@ export default class TableToolbarSearch extends Component<TableToolbarSearchSign
       @id={{if @id @id this.uniqueId}}
       @isExpanded={{this.expanded}}
       @labelText={{this.labelText}}
-      @onChange={{this.handleChange}}
       @onClear={{@onClear}}
-      @placeholder={{this.placeholder}}
       @size={{this.size}}
-      @type={{@type}}
       @value={{@value}}
+      placeholder={{this.placeholder}}
       tabindex="0"
+      {{on "input" this.handleInput}}
       {{on "focus" this.handleFocus}}
       {{on "blur" this.handleBlur}}
       ...attributes

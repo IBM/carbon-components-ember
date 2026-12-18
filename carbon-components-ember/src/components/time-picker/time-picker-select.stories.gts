@@ -4,35 +4,44 @@ import preview from '#storybook/preview.ts';
 import TimePicker from '../time-picker.gts';
 import TimePickerSelect from './time-picker-select.gts';
 
+import type { TimePickerSelectSignature } from './time-picker-select.gts';
+
+type Args = TimePickerSelectSignature['Args'] & {
+  /** Story-only: called on each `change`, through `{{on "change"}}`. */
+  onChange: (event: Event) => void;
+};
+
 // Carbon React has no stories of its own for TimePickerSelect: it's a
 // subcomponent of Components/TimePicker, so it's rendered inside one here,
 // next to a second (fixed) time zone select.
 
-const meta = preview.meta({
+const meta = preview.type<{ args: Args }>().meta({
   title: 'Components/TimePicker/TimePickerSelect',
   component: TimePickerSelect,
   parameters: {
     docs: {
       description: {
         component:
-          'A compact native `<select>` rendered next to the `TimePicker` field, e.g. for AM/PM or a time zone. Pass it, filled with `<option>`s, as the `TimePicker` block, and name it with `aria-label` (it defaults to "open list of options"). Pass `@defaultValue` for an uncontrolled select, or `@value` with `@onChange` to control it.',
+          'A compact native `<select>` rendered next to the `TimePicker` field, e.g. for AM/PM or a time zone. Render it, filled with `<option>`s, with the one `TimePicker` yields (`<TimePicker as |TimePickerSelect|>`), which takes the picker\'s `@disabled` and `@readOnly`, and name it with `aria-label` (it defaults to "open list of options"). Pass `@defaultValue` for an uncontrolled select, or `@value` to control it: the select goes back to it after a change that isn\'t passed back.',
       },
     },
   },
   args: {
     defaultValue: 'PM',
     disabled: false,
+    readOnly: false,
     onChange: fn(),
   },
-  render: (args) => <template>
-    <TimePicker @labelText="Select a time">
+  render: (args: Args) => <template>
+    <TimePicker @labelText="Select a time" as |TimePickerSelect|>
       <TimePickerSelect
         @id={{args.id}}
         @defaultValue={{args.defaultValue}}
         @value={{args.value}}
         @disabled={{args.disabled}}
-        @onChange={{args.onChange}}
+        @readOnly={{args.readOnly}}
         aria-label="Period"
+        {{on "change" args.onChange}}
       >
         <option value="AM">AM</option>
         <option value="PM">PM</option>

@@ -6,12 +6,16 @@
  */
 
 import Component from '@glimmer/component';
-import type Owner from '@ember/owner';
 import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
 import { concat } from '@ember/helper';
 import WarningFilled from './icons/warning-filled.ts';
 import WarningAltFilled from './icons/warning-alt-filled.ts';
+import TimePickerSelect from './time-picker/time-picker-select.gts';
+import { textDefaults } from '../utils/translator.ts';
+
+import type Owner from '@ember/owner';
+import type { WithBoundArgs } from '@glint/template';
 import type {
   FieldValidationArgs,
   FieldHelperArgs,
@@ -39,23 +43,6 @@ export interface TimePickerSignature {
        * Optionally provide the initial value of the `<input>` when uncontrolled
        */
       defaultValue?: string;
-      /**
-       * Specify the placeholder attribute for the `<input>`
-       */
-      placeholder?: string;
-      /**
-       * Specify the regular expression working as the pattern of the time
-       * string in `<input>`
-       */
-      pattern?: string;
-      /**
-       * Specify the maximum length of the time string in `<input>`
-       */
-      maxLength?: number;
-      /**
-       * Specify the type of the `<input>`
-       */
-      type?: string;
       /**
        * Specify the size of the Time Picker
        */
@@ -89,23 +76,17 @@ export interface TimePickerSignature {
        * wraps the `<input>` and select option(s)
        */
       pickerClassName?: string;
-      /**
-       * Called with the `input` event on each change, as Carbon React's
-       * `onChange`; the value is `event.target.value`.
-       */
-      onChange?: (event: Event & { target: HTMLInputElement }) => void;
-      /**
-       * Optionally provide an `onBlur` handler that is called whenever the
-       * `<input>` loses focus
-       */
-      onBlur?: (event: FocusEvent) => void;
     };
   Element: HTMLInputElement;
   Blocks: {
     /**
-     * Pass in `TimePickerSelect` components to render next to the `<input>`
+     * Render `TimePickerSelect`s next to the `<input>` with the one it yields.
+     * As in Carbon React, it takes the picker's `@disabled` unless given its
+     * own, and is read-only while the picker is, unless it's disabled.
      */
-    default: [];
+    default: [
+      TimePickerSelect: WithBoundArgs<typeof TimePickerSelect, 'picker'>,
+    ];
   };
 }
 
@@ -113,6 +94,8 @@ export default class TimePicker extends Component<TimePickerSignature> {
   @tracked internalValue: string;
 
   guid = guidFor(this);
+
+  defaultText = textDefaults(this, 'time-picker', { placeholder: 'hh:mm' });
 
   constructor(owner: Owner, args: TimePickerSignature['Args']) {
     super(owner, args);
@@ -125,22 +108,6 @@ export default class TimePicker extends Component<TimePickerSignature> {
 
   get value() {
     return this.args.value ?? this.internalValue;
-  }
-
-  get maxLength() {
-    return this.args.maxLength ?? 5;
-  }
-
-  get pattern() {
-    return this.args.pattern ?? '(1[012]|[1-9]):[0-5][0-9](\\s)?';
-  }
-
-  get placeholder() {
-    return this.args.placeholder ?? 'hh:mm';
-  }
-
-  get type() {
-    return this.args.type ?? 'text';
   }
 
   get size() {
@@ -160,15 +127,7 @@ export default class TimePicker extends Component<TimePickerSignature> {
   }
 
   handleChange = (event: Event) => {
-    if (this.args.disabled || this.args.readOnly) return;
-    const value = (event.target as HTMLInputElement).value;
-    this.internalValue = value;
-    this.args.onChange?.(event as Event & { target: HTMLInputElement });
-  };
-
-  handleBlur = (event: FocusEvent) => {
-    if (this.args.disabled) return;
-    this.args.onBlur?.(event);
+    this.internalValue = (event.target as HTMLInputElement).value;
   };
 
   <template>
@@ -193,24 +152,23 @@ export default class TimePicker extends Component<TimePickerSignature> {
       >
         <div class="cds--time-picker__input">
           <input
-            placeholder={{this.placeholder}}
+            type="text"
+            placeholder={{this.defaultText "placeholder"}}
+            maxlength="5"
+            pattern="(1[012]|[1-9]):[0-5][0-9](\s)?"
             disabled={{@disabled}}
             readonly={{this.isReadOnly}}
             ...attributes
             id={{this.id}}
-            type={{this.type}}
             class="cds--time-picker__input-field cds--text-input
               {{@inputClassName}}
               {{if @light 'cds--text-input--light'}}
               {{if this.isInvalid 'cds--time-picker__input-field-error'}}
               {{if this.isWarn 'cds--time-picker__input-field-error'}}"
-            maxlength={{this.maxLength}}
-            pattern={{this.pattern}}
             value={{this.value}}
             aria-invalid={{if this.isInvalid "true"}}
             data-invalid={{if this.isInvalid "true"}}
             {{on "input" this.handleChange}}
-            {{on "blur" this.handleBlur}}
           />
           {{#if this.isInvalid}}
             <div class="cds--time-picker__error__icon">
@@ -228,7 +186,7 @@ export default class TimePicker extends Component<TimePickerSignature> {
             </div>
           {{/if}}
         </div>
-        {{~yield~}}
+        {{~yield (component TimePickerSelect picker=this)~}}
       </div>
       {{#if this.isInvalid}}
         <div class="cds--form-requirement">{{@invalidText}}</div>

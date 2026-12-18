@@ -1,0 +1,32 @@
+.fluid-form-story__container {
+  max-width: 40rem;
+}
+
+.fluid-form-story__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.fluid-form-story__col {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.fluid-form-story__row--dates {
+  align-items: flex-start;
+}
+
+.fluid-form-story__date {
+  flex: 0 1 auto;
+}
+
+.fluid-form-story__col--wide {
+  flex: 2 1 16rem;
+  min-width: 0;
+}
+
+.fluid-form-story__col--narrow {
+  flex: 1 1 8rem;
+  min-width: 0;
+}

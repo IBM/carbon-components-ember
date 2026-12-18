@@ -19,7 +19,8 @@ import TableSelectRow from './table-select-row.gts';
 const meta = preview.meta({
   title: 'Components/Table/TableSelectRow',
   component: TableSelectRow,
-  args: { onSelect: spy() },
+  // Each row's id is this prefix and the row's own id.
+  args: { id: 'select', onSelect: spy() },
   parameters: {
     docs: {
       description: {
@@ -64,7 +65,7 @@ const meta = preview.meta({
           {{#each ROWS key="id" as |row|}}
             <TableRow @isSelected={{isSelected row.id}}>
               <TableSelectRow
-                @id="select-{{row.id}}"
+                @id="{{args.id}}-{{row.id}}"
                 @name="rows"
                 @radio={{true}}
                 @ariaLabel="Select {{row.name}}"

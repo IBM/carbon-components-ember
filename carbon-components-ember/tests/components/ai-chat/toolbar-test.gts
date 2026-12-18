@@ -36,6 +36,98 @@ module('Integration | Component | ai-chat/Toolbar', (hooks) => {
     assert.strictEqual(clicks, 1);
   });
 
+  test('isSelected makes an action a toggle, and feedback shows after a click', async function (assert) {
+    const actions = [
+      { text: 'Pin', icon: Add, isSelected: true },
+      { text: 'Copy', feedback: 'Copied!', onClick: () => {} },
+    ];
+
+    await render(<template><Toolbar @actions={{actions}} /></template>);
+
+    const [pin, copy] = [
+      ...document.querySelectorAll(
+        '.cds-aichat-toolbar__actions-container button',
+      ),
+    ];
+    assert.dom(pin).hasAttribute('aria-pressed', 'true');
+    assert.dom(copy).doesNotHaveAttribute('aria-pressed');
+    assert.dom(copy!.querySelector('svg')).exists('a copy icon by default');
+
+    await click(copy!);
+    const tooltip = copy!
+      .closest('.cds--tooltip')!
+      .querySelector('.cds--tooltip-content');
+    assert.dom(tooltip).hasAttribute('aria-hidden', 'false');
+    assert.dom(tooltip).hasText('Copied!');
+    assert
+      .dom(copy!.closest('.cds--tooltip')!.nextElementSibling)
+      .hasAttribute('aria-live', 'polite')
+      .hasText('Copied!');
+  });
+
+  test('feedback reverts to the label after @feedbackTimeout', async function (assert) {
+    const actions = [
+      { text: 'Copy', feedback: 'Copied!', feedbackTimeout: 20 },
+    ];
+
+    await render(<template><Toolbar @actions={{actions}} /></template>);
+    const content = () =>
+      find('.cds-aichat-toolbar .cds--tooltip-content')?.textContent?.trim();
+    assert.strictEqual(content(), 'Copy');
+
+    await click('.cds-aichat-toolbar__actions-container button');
+    assert.strictEqual(content(), 'Copied!');
+
+    await waitUntil(() => content() === 'Copy');
+    assert.strictEqual(content(), 'Copy', 'reverted');
+  });
+
+  test('in the overflow menu a toggle is a menuitemcheckbox with aria-checked', async function (assert) {
+    const actions = [
+      { text: 'Pin', icon: Add, isSelected: true, onClick: () => {} },
+      { text: 'Star', icon: Add, isSelected: false, onClick: () => {} },
+      { text: 'Settings', icon: Settings, onClick: () => {} },
+      { text: 'Settings 2', icon: Settings, onClick: () => {} },
+    ];
+
+    await render(
+      <template>
+        <div {{style maxInlineSize="40px"}}>
+          <Toolbar @overflow={{true}} @actions={{actions}} />
+        </div>
+      </template>,
+    );
+    await waitUntil(() => find('.cds-aichat-toolbar .cds--overflow-menu'));
+    await click('.cds-aichat-toolbar .cds--overflow-menu');
+
+    const items = [
+      ...document.querySelectorAll('.cds--overflow-menu-options__btn'),
+    ];
+    assert.strictEqual(items.length, 4, 'every action is in the menu');
+    assert.dom(items[0]).hasAttribute('role', 'menuitemcheckbox');
+    assert.dom(items[0]).hasAttribute('aria-checked', 'true');
+    assert.dom(items[1]).hasAttribute('role', 'menuitemcheckbox');
+    assert.dom(items[1]).hasAttribute('aria-checked', 'false');
+    assert.dom(items[2]).hasAttribute('role', 'menuitem');
+    assert.dom(items[2]).doesNotHaveAttribute('aria-checked');
+  });
+
+  test('an action with feedback ignores href, as upstream', async function (assert) {
+    const actions = [
+      {
+        text: 'Copy',
+        feedback: 'Copied!',
+        href: '#nowhere',
+        onClick: () => {},
+      },
+    ];
+
+    await render(<template><Toolbar @actions={{actions}} /></template>);
+
+    assert.dom('.cds-aichat-toolbar__actions-container a').doesNotExist();
+    assert.dom('.cds-aichat-toolbar__actions-container button').exists();
+  });
+
   test('a navigation block renders in the leading area', async function (assert) {
     await render(
       <template>
@@ -89,6 +181,47 @@ module('Integration | Component | ai-chat/Toolbar', (hooks) => {
     assert.true(
       visibleButtons.length < actions.length,
       'fewer than all actions render as visible buttons',
+    );
+  });
+
+  test('@overflow measures an action with feedback once', async function (assert) {
+    const actions = (feedback?: string) =>
+      ['1', '2', '3', '4'].map((n) => ({
+        text: `Copy ${n}`,
+        icon: Add,
+        feedback,
+        testId: `action-${n}`,
+        onClick: () => {},
+      }));
+    const plain = actions();
+    const withFeedback = actions('Copied!');
+
+    await render(
+      <template>
+        <div class="plain" {{style maxInlineSize="300px"}}>
+          <Toolbar @overflow={{true}} @actions={{plain}} />
+        </div>
+        <div class="feedback" {{style maxInlineSize="300px"}}>
+          <Toolbar @overflow={{true}} @actions={{withFeedback}} />
+        </div>
+      </template>,
+    );
+    await waitUntil(
+      () =>
+        find('.plain .cds--overflow-menu') &&
+        find('.feedback .cds--overflow-menu'),
+    );
+
+    const visible = (root: string) =>
+      document.querySelectorAll(
+        `${root} .cds-aichat-toolbar__actions-container [data-testid]`,
+      ).length;
+    const fit = visible('.plain');
+    assert.true(fit > 0 && fit < 4, 'some actions fit, not all');
+    assert.strictEqual(
+      visible('.feedback'),
+      visible('.plain'),
+      'as many fit with feedback as without',
     );
   });
 

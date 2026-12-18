@@ -223,13 +223,19 @@ export class DataTableState {
   #shownSource: object | null = null;
 
   #args: () => DataTableStateArgs;
+  #locale: () => string | undefined;
   #rows = new Map<string, Row>();
   #cells = new Map<string, DataTableCell>();
   // The order a sort starts from: the one the last click saw, as React's.
   #sortBase: { source: object; ids: string[] } | null = null;
 
-  constructor(args: () => DataTableStateArgs) {
+  // `locale` replaces the args' `locale`, as DataTable's falls back to the app's.
+  constructor(
+    args: () => DataTableStateArgs,
+    locale: () => string | undefined = () => this.args.locale,
+  ) {
     this.#args = args;
+    this.#locale = locale;
   }
 
   get args() {
@@ -309,7 +315,8 @@ export class DataTableState {
 
     if (key === null || sortDirection === sortStates.NONE) return rowIds;
 
-    const { locale = 'en', sortRow = defaultSortRow } = this.args;
+    const { sortRow = defaultSortRow } = this.args;
+    const locale = this.#locale() ?? 'en';
     const base = this.#sortBase;
     const start = base?.source === normalized ? base.ids : rowIds;
     return start

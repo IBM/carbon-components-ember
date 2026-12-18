@@ -18,32 +18,42 @@ export interface CloseOnOutsideClickOptions {
    * user switches to another application or browser tab).
    */
   onWindowBlur?: boolean;
+  /**
+   * Counts other nodes as inside too, such as content rendered elsewhere.
+   */
+  inside?: (node: Node) => boolean;
 }
 
 /**
  * Invokes `onOutsideClick` when a click both starts and ends outside the
- * modified element, and (optionally) when the window loses focus. Shared by
- * `Popover` and `Toggletip`, whose previously-independent implementations
- * of this differed only in capture-phase and window-blur handling.
+ * modified element, and (optionally) when the window loses focus.
  */
 export default modifier(
   (
     element: HTMLElement,
     [onOutsideClick]: [(event?: MouseEvent) => void],
-    { capture = false, onWindowBlur = false }: CloseOnOutsideClickOptions = {},
+    {
+      capture = false,
+      onWindowBlur = false,
+      inside,
+    }: CloseOnOutsideClickOptions = {},
   ) => {
+    // The document sees an event from a shadow root as its host's.
+    const targetOf = (event: Event) => event.composedPath()[0] ?? event.target;
+    const isInside = (node: Node) =>
+      element.contains(node) || Boolean(inside?.(node));
     // A drag from inside to outside (selecting text) fires its click on a
     // common ancestor, outside the element. Keyboard and programmatic clicks
     // (`detail` 0) have no press of their own, so they always count.
     let pressedInside = false;
     const handlePointerDown = (event: PointerEvent) => {
-      pressedInside =
-        event.target instanceof Node && element.contains(event.target);
+      const target = targetOf(event);
+      pressedInside = target instanceof Node && isInside(target);
     };
     const handleClick = (event: MouseEvent) => {
-      const target = event.target;
+      const target = targetOf(event);
       const dragged = pressedInside && event.detail > 0;
-      if (!dragged && target instanceof Node && !element.contains(target)) {
+      if (!dragged && target instanceof Node && !isInside(target)) {
         onOutsideClick(event);
       }
     };

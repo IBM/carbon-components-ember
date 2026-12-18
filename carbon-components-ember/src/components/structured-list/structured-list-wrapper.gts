@@ -10,6 +10,7 @@ import { tracked } from '@glimmer/tracking';
 import type Owner from '@ember/owner';
 import type { WithBoundArgs } from '@glint/template';
 import StructuredListRow from './structured-list-row.gts';
+import { textDefaults } from '../../utils/translator.ts';
 
 export interface StructuredListWrapperSignature {
   Element: HTMLDivElement;
@@ -42,6 +43,10 @@ export interface StructuredListWrapperSignature {
 export default class StructuredListWrapper extends Component<StructuredListWrapperSignature> {
   @tracked selectedRow: string | null;
 
+  defaultText = textDefaults(this, 'structured-list-wrapper', {
+    'aria-label': 'Structured list section',
+  });
+
   constructor(owner: Owner, args: StructuredListWrapperSignature['Args']) {
     super(owner, args);
     this.selectedRow = args.selectedInitialRow ?? null;
@@ -54,7 +59,7 @@ export default class StructuredListWrapper extends Component<StructuredListWrapp
   <template>
     <div
       role="table"
-      aria-label="Structured list section"
+      aria-label={{this.defaultText "aria-label"}}
       ...attributes
       class="cds--structured-list
         {{if @selection 'cds--structured-list--selection'}}

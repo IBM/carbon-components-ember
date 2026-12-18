@@ -3,6 +3,15 @@ import { createRequire } from 'node:module';
 
 import { defineMain } from 'ember-storybook/node';
 
+import { getIbmAnalyticsHeads } from './ibm-analytics.ts';
+
+// Only the published site counts: the docs workflow sets IBM_ANALYTICS when
+// it builds main or a release, not for local runs, tests or PR previews.
+const { managerAnalyticsHead, previewAnalyticsHead } =
+  process.env['IBM_ANALYTICS'] === 'true'
+    ? getIbmAnalyticsHeads('CarbonEmberStorybook')
+    : { managerAnalyticsHead: '', previewAnalyticsHead: '' };
+
 // The manager (sidebar, toolbar) uses IBM Plex, like @carbon/react's
 // Storybook. Carbon's stylesheet declares the Plex faces (served from IBM's
 // CDN); the preview loads all of it, the manager only needs these rules.
@@ -39,6 +48,7 @@ export default defineMain({
   managerHead: (head) => `${head}
     <link rel="icon" type="image/svg+xml" href="images/ember-carbon-components.svg" />
     <style>${plexFontFaces ?? ''}</style>
+    ${managerAnalyticsHead}
   `,
 
   previewHead: (head) => `${head}
@@ -79,6 +89,7 @@ export default defineMain({
         }
       }
     </style>
+    ${previewAnalyticsHead}
   `,
 
   core: {

@@ -5,8 +5,9 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import Component from '@glimmer/component';
 import BreadcrumbItem from './breadcrumb/breadcrumb-item.gts';
-import type { TOC } from '@ember/component/template-only';
+import { textDefaults } from '../utils/translator.ts';
 
 export interface BreadcrumbSignature {
   Element: HTMLElement;
@@ -27,16 +28,20 @@ export interface BreadcrumbSignature {
   };
 }
 
-const Breadcrumb: TOC<BreadcrumbSignature> = <template>
-  <nav aria-label="Breadcrumb" ...attributes>
-    <ol
-      class="cds--breadcrumb
-        {{if @noTrailingSlash 'cds--breadcrumb--no-trailing-slash'}}
-        {{if (eq @size 'sm') 'cds--breadcrumb--sm'}}"
-    >
-      {{~yield BreadcrumbItem~}}
-    </ol>
-  </nav>
-</template>;
+export default class Breadcrumb extends Component<BreadcrumbSignature> {
+  defaultText = textDefaults(this, 'breadcrumb', {
+    'aria-label': 'Breadcrumb',
+  });
 
-export default Breadcrumb;
+  <template>
+    <nav aria-label={{this.defaultText "aria-label"}} ...attributes>
+      <ol
+        class="cds--breadcrumb
+          {{if @noTrailingSlash 'cds--breadcrumb--no-trailing-slash'}}
+          {{if (eq @size 'sm') 'cds--breadcrumb--sm'}}"
+      >
+        {{~yield BreadcrumbItem~}}
+      </ol>
+    </nav>
+  </template>
+}

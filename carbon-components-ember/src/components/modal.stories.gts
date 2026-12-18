@@ -111,7 +111,7 @@ export const Default = meta.story({
         </p>
         <TextInput
           @labelText="Domain name"
-          @placeholder="For example, GitHub.com"
+          placeholder="For example, GitHub.com"
           class="modal-story__field"
           data-modal-primary-focus
         />
@@ -303,7 +303,7 @@ export const WithScrollingContent = meta.story({
         </p>
         <TextInput
           @labelText="Domain name"
-          @placeholder="For example, GitHub.com"
+          placeholder="For example, GitHub.com"
           class="modal-story__field"
           data-modal-primary-focus
         />
@@ -358,7 +358,7 @@ export const WithStateManager = meta.story({
         </p>
         <TextInput
           @labelText="Domain name"
-          @placeholder="e.g. github.com"
+          placeholder="e.g. github.com"
           data-modal-primary-focus
         />
       </Modal>
@@ -511,7 +511,7 @@ export const WithAILabel = meta.story({
           </p>
           <TextInput
             @labelText="Domain name"
-            @placeholder="For example, GitHub.com"
+            placeholder="For example, GitHub.com"
             class="modal-story__field"
             data-modal-primary-focus
           />

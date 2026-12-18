@@ -10,6 +10,7 @@ import { concat } from '@ember/helper';
 import { modifier } from 'ember-modifier';
 import { task, timeout } from 'ember-concurrency';
 import { observeResize } from '../utils/resize-observer.ts';
+import { textDefaults } from '../utils/translator.ts';
 
 const DEBOUNCE_DELAY = 100;
 
@@ -268,6 +269,11 @@ const attachResizer = modifier<{
  * ```
  */
 export default class Resizer extends Component<ResizerSignature> {
+  defaultText = textDefaults(this, 'resizer', {
+    instructions:
+      'Use arrow keys to resize, hold Shift for larger steps. Double-click to reset.',
+  });
+
   get thickness() {
     return this.args.thickness ?? 4;
   }
@@ -307,8 +313,7 @@ export default class Resizer extends Component<ResizerSignature> {
       ...attributes
     >
       <span class="cds--visually-hidden">
-        Use arrow keys to resize, hold Shift for larger steps. Double-click to
-        reset.
+        {{~this.defaultText "instructions"~}}
       </span>
       {{~yield~}}
     </div>

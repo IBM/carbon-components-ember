@@ -281,3 +281,45 @@ function textBeside(node, sibling) {
   }
   return text;
 }
+
+const TOOLTIP_ATTRIBUTES = ['id', 'role', 'aria-hidden'];
+
+/**
+ * Our Tooltip puts its `id`, `role` and `aria-hidden` on the
+ * `.cds--tooltip-content` span, where Carbon React puts them on the
+ * `.cds--popover` span around it. Carbon hides the content span while the
+ * tooltip is closed, and testing-library leaves hidden content out of a name
+ * unless it's referenced itself, so React's markup leaves an icon-only button
+ * unnamed in tests. Moves them up, so the rest of the tooltip is compared.
+ */
+export function liftTooltipAttributes(node) {
+  if (node?.type !== 'element') return node;
+  const children = node.children.map(liftTooltipAttributes);
+  const content = children.find(
+    (child) =>
+      child.type === 'element' &&
+      child.classes.includes('cds--tooltip-content'),
+  );
+  if (!node.classes.includes('cds--popover') || !content) {
+    return { ...node, children };
+  }
+  // One the popover has too stays on both, so the difference shows.
+  const names = TOOLTIP_ATTRIBUTES.filter(
+    (name) => name in content.attributes && !(name in node.attributes),
+  );
+  const lifted = Object.fromEntries(
+    names.map((name) => [name, content.attributes[name]]),
+  );
+  const rest = Object.fromEntries(
+    Object.entries(content.attributes).filter(
+      ([name]) => !names.includes(name),
+    ),
+  );
+  return {
+    ...node,
+    attributes: { ...node.attributes, ...lifted },
+    children: children.map((child) =>
+      child === content ? { ...content, attributes: rest } : child,
+    ),
+  };
+}

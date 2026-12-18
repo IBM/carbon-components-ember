@@ -1,6 +1,7 @@
 import { expect, fn, spyOn, waitFor } from 'storybook/test';
 
 import { withLayer } from '#storybook/decorators.gts';
+import { skipLabelInName } from '#storybook/a11y.ts';
 import preview from '#storybook/preview.ts';
 import CodeSnippet from './code-snippet.gts';
 import CodeSnippetSkeleton from './code-snippet-skeleton.gts';
@@ -110,6 +111,8 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
 });
 
 export const Inline = meta.story({
+  // As Carbon React's: the code is the button's text, and its label names it.
+  parameters: { a11y: skipLabelInName },
   args: {
     type: 'inline',
     code: 'node -v',
@@ -192,6 +195,8 @@ export const InlineInText = meta.story({
     code: 'inline code',
   },
   parameters: {
+    // As Carbon React's: the code is the button's text, and its label names it.
+    a11y: skipLabelInName,
     docs: {
       description: {
         story: 'An inline snippet flows within a sentence.',

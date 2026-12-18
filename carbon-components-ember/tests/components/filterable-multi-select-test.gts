@@ -727,4 +727,27 @@ module('Integration | Component | FilterableMultiSelect', function (hooks) {
       .dom(`${OPTION} .cds--checkbox-label-text strong`)
       .exists({ count: 4 });
   });
+  test('@translateWithId labels the trigger and the clear buttons', async function (assert) {
+    const translate = (id: string) => `t:${id}`;
+    await render(
+      <template>
+        <FilterableMultiSelect
+          @items={{items}}
+          @itemToString={{itemToString}}
+          @initialSelectedItems={{array cherry}}
+          @translateWithId={{translate}}
+        />
+      </template>,
+    );
+    await fillIn(INPUT, 'ch');
+    assert
+      .dom('.cds--tag__close-icon')
+      .hasAttribute('aria-label', 't:clear.selection');
+    assert
+      .dom('.cds--list-box__selection')
+      .hasAttribute('aria-label', 't:clear.selection');
+    assert
+      .dom('button.cds--list-box__menu-icon')
+      .hasAttribute('aria-label', 't:close.menu');
+  });
 });

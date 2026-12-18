@@ -6,16 +6,32 @@
  */
 
 import Component from '@glimmer/component';
-import type Owner from '@ember/owner';
 import { tracked } from '@glimmer/tracking';
 import { registerDestructor } from '@ember/destroyable';
 import { afterRender } from '../utils/after-render.ts';
-import type { WithBoundArgs } from '@glint/template';
 import CheckmarkOutline from './icons/checkmark-outline.ts';
 import Warning from './icons/warning.ts';
 import CircleDash from './icons/circle-dash.ts';
 import Incomplete from './icons/incomplete.ts';
 import { isActivationKey } from '../utils/keyboard.ts';
+import { translator } from '../utils/translator.ts';
+
+import type Owner from '@ember/owner';
+import type { WithBoundArgs } from '@glint/template';
+
+/** The messages of a ProgressStep, as Carbon React's. */
+export type ProgressStepTranslationId =
+  | 'carbon.progress-step.complete'
+  | 'carbon.progress-step.incomplete'
+  | 'carbon.progress-step.current'
+  | 'carbon.progress-step.invalid';
+
+const defaultTranslations: Record<ProgressStepTranslationId, string> = {
+  'carbon.progress-step.complete': 'Complete',
+  'carbon.progress-step.incomplete': 'Incomplete',
+  'carbon.progress-step.current': 'Current',
+  'carbon.progress-step.invalid': 'Invalid',
+};
 
 export interface ProgressStepSignature {
   Args: {
@@ -50,12 +66,25 @@ export interface ProgressStepSignature {
      * considered complete.
      */
     complete?: boolean;
+    /**
+     * Returns the text for each message: the step's state for screen
+     * readers, or `undefined` for the app's translation (`carbon.i18n`), else
+     * Carbon's English.
+     */
+    translateWithId?: (id: ProgressStepTranslationId) => string | undefined;
     indicator: ProgressIndicator;
   };
   Element: HTMLButtonElement;
 }
 
 class ProgressStep extends Component<ProgressStepSignature> {
+  t = translator(
+    this,
+    'progress-step',
+    () => this.args.translateWithId,
+    defaultTranslations,
+  );
+
   constructor(owner: Owner, args: ProgressStep['args']) {
     super(owner, args);
     afterRender(this, () => {
@@ -95,16 +124,10 @@ class ProgressStep extends Component<ProgressStepSignature> {
   }
 
   get message() {
-    if (this.args.invalid) {
-      return 'Invalid';
-    }
-    if (this.isCurrent) {
-      return 'Current';
-    }
-    if (this.isComplete) {
-      return 'Complete';
-    }
-    return 'Incomplete';
+    if (this.args.invalid) return this.t('carbon.progress-step.invalid');
+    if (this.isCurrent) return this.t('carbon.progress-step.current');
+    if (this.isComplete) return this.t('carbon.progress-step.complete');
+    return this.t('carbon.progress-step.incomplete');
   }
 
   get liClasses() {

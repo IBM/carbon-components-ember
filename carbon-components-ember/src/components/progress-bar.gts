@@ -5,6 +5,8 @@ import CheckmarkFilled from '../components/icons/checkmark-filled.ts';
 import ErrorFilled from '../components/icons/error-filled.ts';
 import { concat } from '@ember/helper';
 import style from 'ember-style-modifier';
+import { textDefaults } from '../utils/translator.ts';
+
 import type FeatureFlagsService from '../services/feature-flags.ts';
 
 export interface ProgressBarSignature {
@@ -30,6 +32,17 @@ export interface ProgressBarSignature {
 
 export default class ProgressBar extends Component<ProgressBarSignature> {
   @service('carbon.feature-flags') declare featureFlags: FeatureFlagsService;
+
+  defaultText = textDefaults(this, 'progress-bar', {
+    done: 'Done',
+    error: 'Error',
+    loading: 'Loading',
+  });
+
+  get statusText() {
+    if (this.isFinished) return this.defaultText('done');
+    return this.defaultText(this.isError ? 'error' : 'loading');
+  }
 
   get guid() {
     return guidFor(this);
@@ -159,7 +172,7 @@ export default class ProgressBar extends Component<ProgressBarSignature> {
             aria-live="polite"
             id="progress-bar-helper-{{this.guid}}"
           >
-            {{~if this.isFinished "Done" (if this.isError "Error" "Loading")~}}
+            {{~this.statusText~}}
           </div>
         </div>
       {{/if}}

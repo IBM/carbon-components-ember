@@ -13,6 +13,7 @@ import InlineLoading from './inline-loading.gts';
 import ModalCloseButton from './-private/modal-close-button.gts';
 import ModalContentSize from './-private/modal-content-size.ts';
 import ModalDialog from './-private/modal-dialog.gts';
+import { textDefaults } from '../utils/translator.ts';
 import type { InlineLoadingSignature } from './inline-loading.gts';
 import type { WithBoundArgs } from '@glint/template';
 
@@ -156,8 +157,10 @@ export default class Modal extends Component<ModalSignature> {
 
   guid = guidFor(this);
 
+  defaultText = textDefaults(this, 'modal', { 'close-button-label': 'Close' });
+
   get closeButtonLabel() {
-    return this.args.closeButtonLabel ?? 'Close';
+    return this.args.closeButtonLabel ?? this.defaultText('close-button-label');
   }
 
   get labelId() {

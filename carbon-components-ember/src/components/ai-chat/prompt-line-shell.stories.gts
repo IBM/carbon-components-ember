@@ -198,10 +198,9 @@ export const Disabled = meta.story({
 Disabled.test(
   'disables the editor and the send control',
   async ({ canvas }) => {
-    // PromptLine's textarea goes read-only rather than disabled.
     await expect(
       canvas.getByRole('textbox', { name: 'Message' }),
-    ).toHaveAttribute('readonly');
+    ).toBeDisabled();
     await expect(canvas.getByRole('button', { name: 'Send' })).toBeDisabled();
   },
 );

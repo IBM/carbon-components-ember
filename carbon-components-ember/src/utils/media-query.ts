@@ -20,6 +20,14 @@ export function minWidth(breakpoint: BreakpointName): string {
 }
 
 /**
+ * The media query for viewports at most as wide as one of Carbon's
+ * breakpoints: `maxWidth('sm')` is `(max-width: 20rem)`.
+ */
+export function maxWidth(breakpoint: BreakpointName): string {
+  return `(max-width: ${breakpoints[breakpoint].width})`;
+}
+
+/**
  * Whether `query` matches, as Carbon React's `useMatchMedia`. `matches`
  * follows the media query until `destroyable` is torn down, so a getter or
  * template reading it updates with it, and `onChange` is called when it
