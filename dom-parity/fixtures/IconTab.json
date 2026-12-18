@@ -1,0 +1,2984 @@
+{
+  "component": "IconTab",
+  "generatedAt": "2026-12-17T23:54:30.015Z",
+  "carbonReactVersion": "1.123.0",
+  "reactVersion": "19.3.1",
+  "variants": {
+    "icon-size-default": {
+      "props": {
+        "iconSize": "default"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--tabs",
+          "cds--tabs__icon--default"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "button",
+            "classes": [
+              "cds--tab--overflow-nav-button",
+              "cds--tab--overflow-nav-button--hidden",
+              "cds--tab--overflow-nav-button--previous"
+            ],
+            "attributes": {
+              "aria-hidden": "true",
+              "tabindex": "-1",
+              "aria-label": "Scroll left",
+              "type": "button"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "svg",
+                "classes": [],
+                "attributes": {
+                  "focusable": "false",
+                  "preserveAspectRatio": "xMidYMid meet",
+                  "fill": "currentColor",
+                  "width": "16",
+                  "height": "16",
+                  "viewBox": "0 0 16 16",
+                  "aria-hidden": "true",
+                  "xmlns": "http://www.w3.org/2000/svg"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "path",
+                    "classes": [],
+                    "attributes": {
+                      "d": "M5 8 10 3 10.7 3.7 6.4 8 10.7 12.3 10 13z"
+                    },
+                    "style": {},
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--tab--list"
+            ],
+            "attributes": {
+              "aria-label": "List of tabs",
+              "role": "tablist"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--icon-tooltip",
+                  "cds--popover--bottom",
+                  "cds--popover--caret",
+                  "cds--popover--high-contrast",
+                  "cds--popover-container",
+                  "cds--tooltip"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "div",
+                    "classes": [
+                      "cds--tooltip-trigger__wrapper"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "button",
+                        "classes": [
+                          "cds--tabs__nav-item",
+                          "cds--tabs__nav-item--icon-only",
+                          "cds--tabs__nav-item--selected",
+                          "cds--tabs__nav-link"
+                        ],
+                        "attributes": {
+                          "aria-labelledby": "#2",
+                          "aria-controls": "#7",
+                          "aria-selected": "true",
+                          "id": "#1",
+                          "role": "tab",
+                          "tabindex": "0",
+                          "type": "button"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "div",
+                            "classes": [
+                              "cds--tabs__nav-item-label-wrapper"
+                            ],
+                            "attributes": {},
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "span",
+                                "classes": [
+                                  "cds--tabs__nav-item-label"
+                                ],
+                                "attributes": {
+                                  "dir": "auto"
+                                },
+                                "style": {},
+                                "children": [
+                                  {
+                                    "type": "element",
+                                    "tag": "svg",
+                                    "classes": [],
+                                    "attributes": {
+                                      "focusable": "false",
+                                      "preserveAspectRatio": "xMidYMid meet",
+                                      "fill": "currentColor",
+                                      "width": "16",
+                                      "height": "16",
+                                      "viewBox": "0 0 32 32",
+                                      "aria-hidden": "true",
+                                      "xmlns": "http://www.w3.org/2000/svg"
+                                    },
+                                    "style": {},
+                                    "children": [
+                                      {
+                                        "type": "element",
+                                        "tag": "path",
+                                        "classes": [],
+                                        "attributes": {
+                                          "d": "M12,29a1,1,0,0,1-.92-.62L6.33,17H2V15H7a1,1,0,0,1,.92.62L12,25.28,20.06,3.65A1,1,0,0,1,21,3a1,1,0,0,1,.93.68L25.72,15H30v2H25a1,1,0,0,1-.95-.68L21,7,12.94,28.35A1,1,0,0,1,12,29Z"
+                                        },
+                                        "style": {},
+                                        "children": []
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "element",
+                        "tag": "div",
+                        "classes": [
+                          "cds--tabs__nav-item--close--hidden"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "button",
+                            "classes": [
+                              "cds--tabs__nav-item--close-icon--selected",
+                              "cds--visually-hidden"
+                            ],
+                            "attributes": {
+                              "type": "button",
+                              "tabindex": "-1",
+                              "aria-hidden": "true",
+                              "title": "Remove  tab"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "svg",
+                                "classes": [],
+                                "attributes": {
+                                  "focusable": "false",
+                                  "preserveAspectRatio": "xMidYMid meet",
+                                  "fill": "currentColor",
+                                  "aria-hidden": "true",
+                                  "aria-label": "Press delete to remove  tab",
+                                  "width": "16",
+                                  "height": "16",
+                                  "viewBox": "0 0 32 32",
+                                  "role": "img",
+                                  "xmlns": "http://www.w3.org/2000/svg"
+                                },
+                                "style": {},
+                                "children": [
+                                  {
+                                    "type": "element",
+                                    "tag": "path",
+                                    "classes": [],
+                                    "attributes": {
+                                      "d": "M17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859 17.4141 16z"
+                                    },
+                                    "style": {},
+                                    "children": []
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [
+                      "cds--popover"
+                    ],
+                    "attributes": {
+                      "aria-hidden": "true",
+                      "id": "#2",
+                      "role": "tooltip"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--popover-content",
+                          "cds--tooltip-content"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "Activity"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--popover-caret"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--icon-tooltip",
+                  "cds--popover--bottom",
+                  "cds--popover--caret",
+                  "cds--popover--high-contrast",
+                  "cds--popover-container",
+                  "cds--tooltip"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "div",
+                    "classes": [
+                      "cds--tooltip-trigger__wrapper"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "button",
+                        "classes": [
+                          "cds--tabs__nav-item",
+                          "cds--tabs__nav-item--icon-only",
+                          "cds--tabs__nav-link"
+                        ],
+                        "attributes": {
+                          "aria-labelledby": "#4",
+                          "aria-controls": "#8",
+                          "aria-selected": "false",
+                          "id": "#3",
+                          "role": "tab",
+                          "tabindex": "-1",
+                          "type": "button"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "div",
+                            "classes": [
+                              "cds--tabs__nav-item-label-wrapper"
+                            ],
+                            "attributes": {},
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "span",
+                                "classes": [
+                                  "cds--tabs__nav-item-label"
+                                ],
+                                "attributes": {
+                                  "dir": "auto"
+                                },
+                                "style": {},
+                                "children": [
+                                  {
+                                    "type": "element",
+                                    "tag": "svg",
+                                    "classes": [],
+                                    "attributes": {
+                                      "focusable": "false",
+                                      "preserveAspectRatio": "xMidYMid meet",
+                                      "fill": "currentColor",
+                                      "width": "16",
+                                      "height": "16",
+                                      "viewBox": "0 0 32 32",
+                                      "aria-hidden": "true",
+                                      "xmlns": "http://www.w3.org/2000/svg"
+                                    },
+                                    "style": {},
+                                    "children": [
+                                      {
+                                        "type": "element",
+                                        "tag": "path",
+                                        "classes": [],
+                                        "attributes": {
+                                          "d": "M17.74,30,16,29l4-7h6a2,2,0,0,0,2-2V8a2,2,0,0,0-2-2H6A2,2,0,0,0,4,8V20a2,2,0,0,0,2,2h9v2H6a4,4,0,0,1-4-4V8A4,4,0,0,1,6,4H26a4,4,0,0,1,4,4V20a4,4,0,0,1-4,4H21.16Z"
+                                        },
+                                        "style": {},
+                                        "children": []
+                                      },
+                                      {
+                                        "type": "element",
+                                        "tag": "path",
+                                        "classes": [],
+                                        "attributes": {
+                                          "d": "M8 10H24V12H8z"
+                                        },
+                                        "style": {},
+                                        "children": []
+                                      },
+                                      {
+                                        "type": "element",
+                                        "tag": "path",
+                                        "classes": [],
+                                        "attributes": {
+                                          "d": "M8 16H18V18H8z"
+                                        },
+                                        "style": {},
+                                        "children": []
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "element",
+                        "tag": "div",
+                        "classes": [
+                          "cds--tabs__nav-item--close--hidden"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "button",
+                            "classes": [
+                              "cds--visually-hidden"
+                            ],
+                            "attributes": {
+                              "type": "button",
+                              "tabindex": "-1",
+                              "aria-hidden": "true",
+                              "title": "Remove  tab"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "svg",
+                                "classes": [],
+                                "attributes": {
+                                  "focusable": "false",
+                                  "preserveAspectRatio": "xMidYMid meet",
+                                  "fill": "currentColor",
+                                  "aria-hidden": "true",
+                                  "aria-label": "Press delete to remove  tab",
+                                  "width": "16",
+                                  "height": "16",
+                                  "viewBox": "0 0 32 32",
+                                  "role": "img",
+                                  "xmlns": "http://www.w3.org/2000/svg"
+                                },
+                                "style": {},
+                                "children": [
+                                  {
+                                    "type": "element",
+                                    "tag": "path",
+                                    "classes": [],
+                                    "attributes": {
+                                      "d": "M17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859 17.4141 16z"
+                                    },
+                                    "style": {},
+                                    "children": []
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [
+                      "cds--popover"
+                    ],
+                    "attributes": {
+                      "aria-hidden": "true",
+                      "id": "#4",
+                      "role": "tooltip"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--popover-content",
+                          "cds--tooltip-content"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "Chat"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--popover-caret"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--icon-tooltip",
+                  "cds--popover--bottom",
+                  "cds--popover--caret",
+                  "cds--popover--high-contrast",
+                  "cds--popover-container",
+                  "cds--tooltip"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "div",
+                    "classes": [
+                      "cds--tooltip-trigger__wrapper"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "button",
+                        "classes": [
+                          "cds--tabs__nav-item",
+                          "cds--tabs__nav-item--icon-only",
+                          "cds--tabs__nav-link"
+                        ],
+                        "attributes": {
+                          "aria-labelledby": "#6",
+                          "aria-controls": "#9",
+                          "aria-selected": "false",
+                          "id": "#5",
+                          "role": "tab",
+                          "tabindex": "-1",
+                          "type": "button"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "div",
+                            "classes": [
+                              "cds--tabs__nav-item-label-wrapper"
+                            ],
+                            "attributes": {},
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "span",
+                                "classes": [
+                                  "cds--tabs__nav-item-label"
+                                ],
+                                "attributes": {
+                                  "dir": "auto"
+                                },
+                                "style": {},
+                                "children": [
+                                  {
+                                    "type": "element",
+                                    "tag": "svg",
+                                    "classes": [],
+                                    "attributes": {
+                                      "focusable": "false",
+                                      "preserveAspectRatio": "xMidYMid meet",
+                                      "fill": "currentColor",
+                                      "width": "16",
+                                      "height": "16",
+                                      "viewBox": "0 0 16 16",
+                                      "aria-hidden": "true",
+                                      "xmlns": "http://www.w3.org/2000/svg"
+                                    },
+                                    "style": {},
+                                    "children": [
+                                      {
+                                        "type": "element",
+                                        "tag": "path",
+                                        "classes": [],
+                                        "attributes": {
+                                          "d": "M14.4,10.1L13,8.8V6.5c0-2.6-1.9-4.7-4.5-5v-1h-1v1C5,1.8,3,3.9,3,6.5v2.3l-1.4,1.3c-0.1,0.1-0.2,0.2-0.1,0.4V12 c0,0.3,0.2,0.5,0.4,0.5c0,0,0,0,0.1,0h3.5C5.5,13.9,6.6,15,8,15s2.5-1.1,2.5-2.5H14c0.3,0,0.5-0.2,0.5-0.4c0,0,0,0,0-0.1v-1.5 C14.5,10.4,14.4,10.2,14.4,10.1z M8,14c-0.8,0-1.5-0.7-1.5-1.5h3C9.5,13.3,8.8,14,8,14z M13.5,11.5h-11v-0.8l1.3-1.4 C3.9,9.3,4,9.1,4,9V6.5c0-2.2,1.8-4,4-4s4,1.8,4,4V9c0,0.1,0.1,0.3,0.1,0.4l1.4,1.3V11.5z"
+                                        },
+                                        "style": {},
+                                        "children": []
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "element",
+                        "tag": "div",
+                        "classes": [
+                          "cds--tabs__nav-item--close--hidden"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "button",
+                            "classes": [
+                              "cds--visually-hidden"
+                            ],
+                            "attributes": {
+                              "type": "button",
+                              "tabindex": "-1",
+                              "aria-hidden": "true",
+                              "title": "Remove  tab"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "svg",
+                                "classes": [],
+                                "attributes": {
+                                  "focusable": "false",
+                                  "preserveAspectRatio": "xMidYMid meet",
+                                  "fill": "currentColor",
+                                  "aria-hidden": "true",
+                                  "aria-label": "Press delete to remove  tab",
+                                  "width": "16",
+                                  "height": "16",
+                                  "viewBox": "0 0 32 32",
+                                  "role": "img",
+                                  "xmlns": "http://www.w3.org/2000/svg"
+                                },
+                                "style": {},
+                                "children": [
+                                  {
+                                    "type": "element",
+                                    "tag": "path",
+                                    "classes": [],
+                                    "attributes": {
+                                      "d": "M17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859 17.4141 16z"
+                                    },
+                                    "style": {},
+                                    "children": []
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [
+                      "cds--popover"
+                    ],
+                    "attributes": {
+                      "aria-hidden": "true",
+                      "id": "#6",
+                      "role": "tooltip"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--popover-content",
+                          "cds--tooltip-content"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "Notification"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--popover-caret"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "button",
+            "classes": [
+              "cds--tab--overflow-nav-button",
+              "cds--tab--overflow-nav-button--hidden",
+              "cds--tab--overflow-nav-button--next"
+            ],
+            "attributes": {
+              "aria-hidden": "true",
+              "tabindex": "-1",
+              "aria-label": "Scroll right",
+              "type": "button"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "svg",
+                "classes": [],
+                "attributes": {
+                  "focusable": "false",
+                  "preserveAspectRatio": "xMidYMid meet",
+                  "fill": "currentColor",
+                  "width": "16",
+                  "height": "16",
+                  "viewBox": "0 0 16 16",
+                  "aria-hidden": "true",
+                  "xmlns": "http://www.w3.org/2000/svg"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "path",
+                    "classes": [],
+                    "attributes": {
+                      "d": "M11 8 6 13 5.3 12.3 9.6 8 5.3 3.7 6 3z"
+                    },
+                    "style": {},
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "icon-size-lg": {
+      "props": {
+        "iconSize": "lg"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--layout--size-lg",
+          "cds--tabs",
+          "cds--tabs__icon--lg"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "button",
+            "classes": [
+              "cds--tab--overflow-nav-button",
+              "cds--tab--overflow-nav-button--hidden",
+              "cds--tab--overflow-nav-button--previous"
+            ],
+            "attributes": {
+              "aria-hidden": "true",
+              "tabindex": "-1",
+              "aria-label": "Scroll left",
+              "type": "button"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "svg",
+                "classes": [],
+                "attributes": {
+                  "focusable": "false",
+                  "preserveAspectRatio": "xMidYMid meet",
+                  "fill": "currentColor",
+                  "width": "16",
+                  "height": "16",
+                  "viewBox": "0 0 16 16",
+                  "aria-hidden": "true",
+                  "xmlns": "http://www.w3.org/2000/svg"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "path",
+                    "classes": [],
+                    "attributes": {
+                      "d": "M5 8 10 3 10.7 3.7 6.4 8 10.7 12.3 10 13z"
+                    },
+                    "style": {},
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--tab--list"
+            ],
+            "attributes": {
+              "aria-label": "List of tabs",
+              "role": "tablist"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--icon-tooltip",
+                  "cds--popover--bottom",
+                  "cds--popover--caret",
+                  "cds--popover--high-contrast",
+                  "cds--popover-container",
+                  "cds--tooltip"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "div",
+                    "classes": [
+                      "cds--tooltip-trigger__wrapper"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "button",
+                        "classes": [
+                          "cds--tabs__nav-item",
+                          "cds--tabs__nav-item--icon-only",
+                          "cds--tabs__nav-item--icon-only__20",
+                          "cds--tabs__nav-item--selected",
+                          "cds--tabs__nav-link"
+                        ],
+                        "attributes": {
+                          "aria-labelledby": "#2",
+                          "aria-controls": "#7",
+                          "aria-selected": "true",
+                          "id": "#1",
+                          "role": "tab",
+                          "tabindex": "0",
+                          "type": "button"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "div",
+                            "classes": [
+                              "cds--tabs__nav-item-label-wrapper"
+                            ],
+                            "attributes": {},
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "span",
+                                "classes": [
+                                  "cds--tabs__nav-item-label"
+                                ],
+                                "attributes": {
+                                  "dir": "auto"
+                                },
+                                "style": {},
+                                "children": [
+                                  {
+                                    "type": "element",
+                                    "tag": "svg",
+                                    "classes": [],
+                                    "attributes": {
+                                      "focusable": "false",
+                                      "preserveAspectRatio": "xMidYMid meet",
+                                      "fill": "currentColor",
+                                      "width": "20",
+                                      "height": "20",
+                                      "viewBox": "0 0 32 32",
+                                      "aria-hidden": "true",
+                                      "xmlns": "http://www.w3.org/2000/svg"
+                                    },
+                                    "style": {},
+                                    "children": [
+                                      {
+                                        "type": "element",
+                                        "tag": "path",
+                                        "classes": [],
+                                        "attributes": {
+                                          "d": "M12,29a1,1,0,0,1-.92-.62L6.33,17H2V15H7a1,1,0,0,1,.92.62L12,25.28,20.06,3.65A1,1,0,0,1,21,3a1,1,0,0,1,.93.68L25.72,15H30v2H25a1,1,0,0,1-.95-.68L21,7,12.94,28.35A1,1,0,0,1,12,29Z"
+                                        },
+                                        "style": {},
+                                        "children": []
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "element",
+                        "tag": "div",
+                        "classes": [
+                          "cds--tabs__nav-item--close--hidden"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "button",
+                            "classes": [
+                              "cds--tabs__nav-item--close-icon--selected",
+                              "cds--visually-hidden"
+                            ],
+                            "attributes": {
+                              "type": "button",
+                              "tabindex": "-1",
+                              "aria-hidden": "true",
+                              "title": "Remove  tab"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "svg",
+                                "classes": [],
+                                "attributes": {
+                                  "focusable": "false",
+                                  "preserveAspectRatio": "xMidYMid meet",
+                                  "fill": "currentColor",
+                                  "aria-hidden": "true",
+                                  "aria-label": "Press delete to remove  tab",
+                                  "width": "16",
+                                  "height": "16",
+                                  "viewBox": "0 0 32 32",
+                                  "role": "img",
+                                  "xmlns": "http://www.w3.org/2000/svg"
+                                },
+                                "style": {},
+                                "children": [
+                                  {
+                                    "type": "element",
+                                    "tag": "path",
+                                    "classes": [],
+                                    "attributes": {
+                                      "d": "M17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859 17.4141 16z"
+                                    },
+                                    "style": {},
+                                    "children": []
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [
+                      "cds--popover"
+                    ],
+                    "attributes": {
+                      "aria-hidden": "true",
+                      "id": "#2",
+                      "role": "tooltip"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--popover-content",
+                          "cds--tooltip-content"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "Activity"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--popover-caret"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--icon-tooltip",
+                  "cds--popover--bottom",
+                  "cds--popover--caret",
+                  "cds--popover--high-contrast",
+                  "cds--popover-container",
+                  "cds--tooltip"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "div",
+                    "classes": [
+                      "cds--tooltip-trigger__wrapper"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "button",
+                        "classes": [
+                          "cds--tabs__nav-item",
+                          "cds--tabs__nav-item--icon-only",
+                          "cds--tabs__nav-item--icon-only__20",
+                          "cds--tabs__nav-link"
+                        ],
+                        "attributes": {
+                          "aria-labelledby": "#4",
+                          "aria-controls": "#8",
+                          "aria-selected": "false",
+                          "id": "#3",
+                          "role": "tab",
+                          "tabindex": "-1",
+                          "type": "button"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "div",
+                            "classes": [
+                              "cds--tabs__nav-item-label-wrapper"
+                            ],
+                            "attributes": {},
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "span",
+                                "classes": [
+                                  "cds--tabs__nav-item-label"
+                                ],
+                                "attributes": {
+                                  "dir": "auto"
+                                },
+                                "style": {},
+                                "children": [
+                                  {
+                                    "type": "element",
+                                    "tag": "svg",
+                                    "classes": [],
+                                    "attributes": {
+                                      "focusable": "false",
+                                      "preserveAspectRatio": "xMidYMid meet",
+                                      "fill": "currentColor",
+                                      "width": "20",
+                                      "height": "20",
+                                      "viewBox": "0 0 32 32",
+                                      "aria-hidden": "true",
+                                      "xmlns": "http://www.w3.org/2000/svg"
+                                    },
+                                    "style": {},
+                                    "children": [
+                                      {
+                                        "type": "element",
+                                        "tag": "path",
+                                        "classes": [],
+                                        "attributes": {
+                                          "d": "M17.74,30,16,29l4-7h6a2,2,0,0,0,2-2V8a2,2,0,0,0-2-2H6A2,2,0,0,0,4,8V20a2,2,0,0,0,2,2h9v2H6a4,4,0,0,1-4-4V8A4,4,0,0,1,6,4H26a4,4,0,0,1,4,4V20a4,4,0,0,1-4,4H21.16Z"
+                                        },
+                                        "style": {},
+                                        "children": []
+                                      },
+                                      {
+                                        "type": "element",
+                                        "tag": "path",
+                                        "classes": [],
+                                        "attributes": {
+                                          "d": "M8 10H24V12H8z"
+                                        },
+                                        "style": {},
+                                        "children": []
+                                      },
+                                      {
+                                        "type": "element",
+                                        "tag": "path",
+                                        "classes": [],
+                                        "attributes": {
+                                          "d": "M8 16H18V18H8z"
+                                        },
+                                        "style": {},
+                                        "children": []
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "element",
+                        "tag": "div",
+                        "classes": [
+                          "cds--tabs__nav-item--close--hidden"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "button",
+                            "classes": [
+                              "cds--visually-hidden"
+                            ],
+                            "attributes": {
+                              "type": "button",
+                              "tabindex": "-1",
+                              "aria-hidden": "true",
+                              "title": "Remove  tab"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "svg",
+                                "classes": [],
+                                "attributes": {
+                                  "focusable": "false",
+                                  "preserveAspectRatio": "xMidYMid meet",
+                                  "fill": "currentColor",
+                                  "aria-hidden": "true",
+                                  "aria-label": "Press delete to remove  tab",
+                                  "width": "16",
+                                  "height": "16",
+                                  "viewBox": "0 0 32 32",
+                                  "role": "img",
+                                  "xmlns": "http://www.w3.org/2000/svg"
+                                },
+                                "style": {},
+                                "children": [
+                                  {
+                                    "type": "element",
+                                    "tag": "path",
+                                    "classes": [],
+                                    "attributes": {
+                                      "d": "M17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859 17.4141 16z"
+                                    },
+                                    "style": {},
+                                    "children": []
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [
+                      "cds--popover"
+                    ],
+                    "attributes": {
+                      "aria-hidden": "true",
+                      "id": "#4",
+                      "role": "tooltip"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--popover-content",
+                          "cds--tooltip-content"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "Chat"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--popover-caret"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--icon-tooltip",
+                  "cds--popover--bottom",
+                  "cds--popover--caret",
+                  "cds--popover--high-contrast",
+                  "cds--popover-container",
+                  "cds--tooltip"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "div",
+                    "classes": [
+                      "cds--tooltip-trigger__wrapper"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "button",
+                        "classes": [
+                          "cds--tabs__nav-item",
+                          "cds--tabs__nav-item--icon-only",
+                          "cds--tabs__nav-item--icon-only__20",
+                          "cds--tabs__nav-link"
+                        ],
+                        "attributes": {
+                          "aria-labelledby": "#6",
+                          "aria-controls": "#9",
+                          "aria-selected": "false",
+                          "id": "#5",
+                          "role": "tab",
+                          "tabindex": "-1",
+                          "type": "button"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "div",
+                            "classes": [
+                              "cds--tabs__nav-item-label-wrapper"
+                            ],
+                            "attributes": {},
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "span",
+                                "classes": [
+                                  "cds--tabs__nav-item-label"
+                                ],
+                                "attributes": {
+                                  "dir": "auto"
+                                },
+                                "style": {},
+                                "children": [
+                                  {
+                                    "type": "element",
+                                    "tag": "svg",
+                                    "classes": [],
+                                    "attributes": {
+                                      "focusable": "false",
+                                      "preserveAspectRatio": "xMidYMid meet",
+                                      "fill": "currentColor",
+                                      "width": "20",
+                                      "height": "20",
+                                      "viewBox": "0 0 32 32",
+                                      "aria-hidden": "true",
+                                      "xmlns": "http://www.w3.org/2000/svg"
+                                    },
+                                    "style": {},
+                                    "children": [
+                                      {
+                                        "type": "element",
+                                        "tag": "path",
+                                        "classes": [],
+                                        "attributes": {
+                                          "d": "M28.7071,19.293,26,16.5859V13a10.0136,10.0136,0,0,0-9-9.9492V1H15V3.0508A10.0136,10.0136,0,0,0,6,13v3.5859L3.2929,19.293A1,1,0,0,0,3,20v3a1,1,0,0,0,1,1h7v.7768a5.152,5.152,0,0,0,4.5,5.1987A5.0057,5.0057,0,0,0,21,25V24h7a1,1,0,0,0,1-1V20A1,1,0,0,0,28.7071,19.293ZM19,25a3,3,0,0,1-6,0V24h6Zm8-3H5V20.4141L7.707,17.707A1,1,0,0,0,8,17V13a8,8,0,0,1,16,0v4a1,1,0,0,0,.293.707L27,20.4141Z"
+                                        },
+                                        "style": {},
+                                        "children": []
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "element",
+                        "tag": "div",
+                        "classes": [
+                          "cds--tabs__nav-item--close--hidden"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "button",
+                            "classes": [
+                              "cds--visually-hidden"
+                            ],
+                            "attributes": {
+                              "type": "button",
+                              "tabindex": "-1",
+                              "aria-hidden": "true",
+                              "title": "Remove  tab"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "svg",
+                                "classes": [],
+                                "attributes": {
+                                  "focusable": "false",
+                                  "preserveAspectRatio": "xMidYMid meet",
+                                  "fill": "currentColor",
+                                  "aria-hidden": "true",
+                                  "aria-label": "Press delete to remove  tab",
+                                  "width": "16",
+                                  "height": "16",
+                                  "viewBox": "0 0 32 32",
+                                  "role": "img",
+                                  "xmlns": "http://www.w3.org/2000/svg"
+                                },
+                                "style": {},
+                                "children": [
+                                  {
+                                    "type": "element",
+                                    "tag": "path",
+                                    "classes": [],
+                                    "attributes": {
+                                      "d": "M17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859 17.4141 16z"
+                                    },
+                                    "style": {},
+                                    "children": []
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [
+                      "cds--popover"
+                    ],
+                    "attributes": {
+                      "aria-hidden": "true",
+                      "id": "#6",
+                      "role": "tooltip"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--popover-content",
+                          "cds--tooltip-content"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "Notification"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--popover-caret"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "button",
+            "classes": [
+              "cds--tab--overflow-nav-button",
+              "cds--tab--overflow-nav-button--hidden",
+              "cds--tab--overflow-nav-button--next"
+            ],
+            "attributes": {
+              "aria-hidden": "true",
+              "tabindex": "-1",
+              "aria-label": "Scroll right",
+              "type": "button"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "svg",
+                "classes": [],
+                "attributes": {
+                  "focusable": "false",
+                  "preserveAspectRatio": "xMidYMid meet",
+                  "fill": "currentColor",
+                  "width": "16",
+                  "height": "16",
+                  "viewBox": "0 0 16 16",
+                  "aria-hidden": "true",
+                  "xmlns": "http://www.w3.org/2000/svg"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "path",
+                    "classes": [],
+                    "attributes": {
+                      "d": "M11 8 6 13 5.3 12.3 9.6 8 5.3 3.7 6 3z"
+                    },
+                    "style": {},
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "badge-indicator": {
+      "props": {
+        "iconSize": "default"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--tabs",
+          "cds--tabs__icon--default"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "button",
+            "classes": [
+              "cds--tab--overflow-nav-button",
+              "cds--tab--overflow-nav-button--hidden",
+              "cds--tab--overflow-nav-button--previous"
+            ],
+            "attributes": {
+              "aria-hidden": "true",
+              "tabindex": "-1",
+              "aria-label": "Scroll left",
+              "type": "button"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "svg",
+                "classes": [],
+                "attributes": {
+                  "focusable": "false",
+                  "preserveAspectRatio": "xMidYMid meet",
+                  "fill": "currentColor",
+                  "width": "16",
+                  "height": "16",
+                  "viewBox": "0 0 16 16",
+                  "aria-hidden": "true",
+                  "xmlns": "http://www.w3.org/2000/svg"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "path",
+                    "classes": [],
+                    "attributes": {
+                      "d": "M5 8 10 3 10.7 3.7 6.4 8 10.7 12.3 10 13z"
+                    },
+                    "style": {},
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--tab--list"
+            ],
+            "attributes": {
+              "aria-label": "List of tabs",
+              "role": "tablist"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--icon-tooltip",
+                  "cds--popover--bottom",
+                  "cds--popover--caret",
+                  "cds--popover--high-contrast",
+                  "cds--popover-container",
+                  "cds--tooltip"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "div",
+                    "classes": [
+                      "cds--tooltip-trigger__wrapper"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "button",
+                        "classes": [
+                          "cds--tabs__nav-item",
+                          "cds--tabs__nav-item--icon-only",
+                          "cds--tabs__nav-item--selected",
+                          "cds--tabs__nav-link"
+                        ],
+                        "attributes": {
+                          "aria-labelledby": "#2",
+                          "aria-controls": "#7",
+                          "aria-selected": "true",
+                          "id": "#1",
+                          "role": "tab",
+                          "tabindex": "0",
+                          "type": "button"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "div",
+                            "classes": [
+                              "cds--tabs__nav-item-label-wrapper"
+                            ],
+                            "attributes": {},
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "span",
+                                "classes": [
+                                  "cds--tabs__nav-item-label"
+                                ],
+                                "attributes": {
+                                  "dir": "auto"
+                                },
+                                "style": {},
+                                "children": [
+                                  {
+                                    "type": "element",
+                                    "tag": "svg",
+                                    "classes": [],
+                                    "attributes": {
+                                      "focusable": "false",
+                                      "preserveAspectRatio": "xMidYMid meet",
+                                      "fill": "currentColor",
+                                      "width": "16",
+                                      "height": "16",
+                                      "viewBox": "0 0 32 32",
+                                      "aria-hidden": "true",
+                                      "xmlns": "http://www.w3.org/2000/svg"
+                                    },
+                                    "style": {},
+                                    "children": [
+                                      {
+                                        "type": "element",
+                                        "tag": "path",
+                                        "classes": [],
+                                        "attributes": {
+                                          "d": "M12,29a1,1,0,0,1-.92-.62L6.33,17H2V15H7a1,1,0,0,1,.92.62L12,25.28,20.06,3.65A1,1,0,0,1,21,3a1,1,0,0,1,.93.68L25.72,15H30v2H25a1,1,0,0,1-.95-.68L21,7,12.94,28.35A1,1,0,0,1,12,29Z"
+                                        },
+                                        "style": {},
+                                        "children": []
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "element",
+                        "tag": "div",
+                        "classes": [
+                          "cds--tabs__nav-item--close--hidden"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "button",
+                            "classes": [
+                              "cds--tabs__nav-item--close-icon--selected",
+                              "cds--visually-hidden"
+                            ],
+                            "attributes": {
+                              "type": "button",
+                              "tabindex": "-1",
+                              "aria-hidden": "true",
+                              "title": "Remove  tab"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "svg",
+                                "classes": [],
+                                "attributes": {
+                                  "focusable": "false",
+                                  "preserveAspectRatio": "xMidYMid meet",
+                                  "fill": "currentColor",
+                                  "aria-hidden": "true",
+                                  "aria-label": "Press delete to remove  tab",
+                                  "width": "16",
+                                  "height": "16",
+                                  "viewBox": "0 0 32 32",
+                                  "role": "img",
+                                  "xmlns": "http://www.w3.org/2000/svg"
+                                },
+                                "style": {},
+                                "children": [
+                                  {
+                                    "type": "element",
+                                    "tag": "path",
+                                    "classes": [],
+                                    "attributes": {
+                                      "d": "M17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859 17.4141 16z"
+                                    },
+                                    "style": {},
+                                    "children": []
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [
+                      "cds--popover"
+                    ],
+                    "attributes": {
+                      "aria-hidden": "true",
+                      "id": "#2",
+                      "role": "tooltip"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--popover-content",
+                          "cds--tooltip-content"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "Activity"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--popover-caret"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--icon-tooltip",
+                  "cds--popover--bottom",
+                  "cds--popover--caret",
+                  "cds--popover--high-contrast",
+                  "cds--popover-container",
+                  "cds--tooltip"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "div",
+                    "classes": [
+                      "cds--tooltip-trigger__wrapper"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "button",
+                        "classes": [
+                          "cds--tabs__nav-item",
+                          "cds--tabs__nav-item--icon-only",
+                          "cds--tabs__nav-link"
+                        ],
+                        "attributes": {
+                          "aria-labelledby": "#4",
+                          "aria-controls": "#8",
+                          "aria-selected": "false",
+                          "id": "#3",
+                          "role": "tab",
+                          "tabindex": "-1",
+                          "type": "button"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "div",
+                            "classes": [
+                              "cds--tabs__nav-item-label-wrapper"
+                            ],
+                            "attributes": {},
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "span",
+                                "classes": [
+                                  "cds--tabs__nav-item-label"
+                                ],
+                                "attributes": {
+                                  "dir": "auto"
+                                },
+                                "style": {},
+                                "children": [
+                                  {
+                                    "type": "element",
+                                    "tag": "svg",
+                                    "classes": [],
+                                    "attributes": {
+                                      "focusable": "false",
+                                      "preserveAspectRatio": "xMidYMid meet",
+                                      "fill": "currentColor",
+                                      "width": "16",
+                                      "height": "16",
+                                      "viewBox": "0 0 32 32",
+                                      "aria-hidden": "true",
+                                      "xmlns": "http://www.w3.org/2000/svg"
+                                    },
+                                    "style": {},
+                                    "children": [
+                                      {
+                                        "type": "element",
+                                        "tag": "path",
+                                        "classes": [],
+                                        "attributes": {
+                                          "d": "M17.74,30,16,29l4-7h6a2,2,0,0,0,2-2V8a2,2,0,0,0-2-2H6A2,2,0,0,0,4,8V20a2,2,0,0,0,2,2h9v2H6a4,4,0,0,1-4-4V8A4,4,0,0,1,6,4H26a4,4,0,0,1,4,4V20a4,4,0,0,1-4,4H21.16Z"
+                                        },
+                                        "style": {},
+                                        "children": []
+                                      },
+                                      {
+                                        "type": "element",
+                                        "tag": "path",
+                                        "classes": [],
+                                        "attributes": {
+                                          "d": "M8 10H24V12H8z"
+                                        },
+                                        "style": {},
+                                        "children": []
+                                      },
+                                      {
+                                        "type": "element",
+                                        "tag": "path",
+                                        "classes": [],
+                                        "attributes": {
+                                          "d": "M8 16H18V18H8z"
+                                        },
+                                        "style": {},
+                                        "children": []
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "element",
+                        "tag": "div",
+                        "classes": [
+                          "cds--tabs__nav-item--close--hidden"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "button",
+                            "classes": [
+                              "cds--visually-hidden"
+                            ],
+                            "attributes": {
+                              "type": "button",
+                              "tabindex": "-1",
+                              "aria-hidden": "true",
+                              "title": "Remove  tab"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "svg",
+                                "classes": [],
+                                "attributes": {
+                                  "focusable": "false",
+                                  "preserveAspectRatio": "xMidYMid meet",
+                                  "fill": "currentColor",
+                                  "aria-hidden": "true",
+                                  "aria-label": "Press delete to remove  tab",
+                                  "width": "16",
+                                  "height": "16",
+                                  "viewBox": "0 0 32 32",
+                                  "role": "img",
+                                  "xmlns": "http://www.w3.org/2000/svg"
+                                },
+                                "style": {},
+                                "children": [
+                                  {
+                                    "type": "element",
+                                    "tag": "path",
+                                    "classes": [],
+                                    "attributes": {
+                                      "d": "M17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859 17.4141 16z"
+                                    },
+                                    "style": {},
+                                    "children": []
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [
+                      "cds--popover"
+                    ],
+                    "attributes": {
+                      "aria-hidden": "true",
+                      "id": "#4",
+                      "role": "tooltip"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--popover-content",
+                          "cds--tooltip-content"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "Chat"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--popover-caret"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--icon-tooltip",
+                  "cds--popover--bottom",
+                  "cds--popover--caret",
+                  "cds--popover--high-contrast",
+                  "cds--popover-container",
+                  "cds--tooltip"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "div",
+                    "classes": [
+                      "cds--tooltip-trigger__wrapper"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "button",
+                        "classes": [
+                          "cds--tabs__nav-item",
+                          "cds--tabs__nav-item--icon-only",
+                          "cds--tabs__nav-link"
+                        ],
+                        "attributes": {
+                          "aria-labelledby": "#6",
+                          "aria-controls": "#9",
+                          "aria-selected": "false",
+                          "id": "#5",
+                          "role": "tab",
+                          "tabindex": "-1",
+                          "type": "button"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "div",
+                            "classes": [
+                              "cds--tabs__nav-item-label-wrapper"
+                            ],
+                            "attributes": {},
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "span",
+                                "classes": [
+                                  "cds--tabs__nav-item-label"
+                                ],
+                                "attributes": {
+                                  "dir": "auto"
+                                },
+                                "style": {},
+                                "children": [
+                                  {
+                                    "type": "element",
+                                    "tag": "svg",
+                                    "classes": [],
+                                    "attributes": {
+                                      "focusable": "false",
+                                      "preserveAspectRatio": "xMidYMid meet",
+                                      "fill": "currentColor",
+                                      "width": "16",
+                                      "height": "16",
+                                      "viewBox": "0 0 16 16",
+                                      "aria-hidden": "true",
+                                      "xmlns": "http://www.w3.org/2000/svg"
+                                    },
+                                    "style": {},
+                                    "children": [
+                                      {
+                                        "type": "element",
+                                        "tag": "path",
+                                        "classes": [],
+                                        "attributes": {
+                                          "d": "M14.4,10.1L13,8.8V6.5c0-2.6-1.9-4.7-4.5-5v-1h-1v1C5,1.8,3,3.9,3,6.5v2.3l-1.4,1.3c-0.1,0.1-0.2,0.2-0.1,0.4V12 c0,0.3,0.2,0.5,0.4,0.5c0,0,0,0,0.1,0h3.5C5.5,13.9,6.6,15,8,15s2.5-1.1,2.5-2.5H14c0.3,0,0.5-0.2,0.5-0.4c0,0,0,0,0-0.1v-1.5 C14.5,10.4,14.4,10.2,14.4,10.1z M8,14c-0.8,0-1.5-0.7-1.5-1.5h3C9.5,13.3,8.8,14,8,14z M13.5,11.5h-11v-0.8l1.3-1.4 C3.9,9.3,4,9.1,4,9V6.5c0-2.2,1.8-4,4-4s4,1.8,4,4V9c0,0.1,0.1,0.3,0.1,0.4l1.4,1.3V11.5z"
+                                        },
+                                        "style": {},
+                                        "children": []
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "type": "element",
+                            "tag": "div",
+                            "classes": [
+                              "cds--badge-indicator"
+                            ],
+                            "attributes": {},
+                            "style": {},
+                            "children": []
+                          }
+                        ]
+                      },
+                      {
+                        "type": "element",
+                        "tag": "div",
+                        "classes": [
+                          "cds--tabs__nav-item--close--hidden"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "button",
+                            "classes": [
+                              "cds--visually-hidden"
+                            ],
+                            "attributes": {
+                              "type": "button",
+                              "tabindex": "-1",
+                              "aria-hidden": "true",
+                              "title": "Remove  tab"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "svg",
+                                "classes": [],
+                                "attributes": {
+                                  "focusable": "false",
+                                  "preserveAspectRatio": "xMidYMid meet",
+                                  "fill": "currentColor",
+                                  "aria-hidden": "true",
+                                  "aria-label": "Press delete to remove  tab",
+                                  "width": "16",
+                                  "height": "16",
+                                  "viewBox": "0 0 32 32",
+                                  "role": "img",
+                                  "xmlns": "http://www.w3.org/2000/svg"
+                                },
+                                "style": {},
+                                "children": [
+                                  {
+                                    "type": "element",
+                                    "tag": "path",
+                                    "classes": [],
+                                    "attributes": {
+                                      "d": "M17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859 17.4141 16z"
+                                    },
+                                    "style": {},
+                                    "children": []
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [
+                      "cds--popover"
+                    ],
+                    "attributes": {
+                      "aria-hidden": "true",
+                      "id": "#6",
+                      "role": "tooltip"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--popover-content",
+                          "cds--tooltip-content"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "Notification"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--popover-caret"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "button",
+            "classes": [
+              "cds--tab--overflow-nav-button",
+              "cds--tab--overflow-nav-button--hidden",
+              "cds--tab--overflow-nav-button--next"
+            ],
+            "attributes": {
+              "aria-hidden": "true",
+              "tabindex": "-1",
+              "aria-label": "Scroll right",
+              "type": "button"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "svg",
+                "classes": [],
+                "attributes": {
+                  "focusable": "false",
+                  "preserveAspectRatio": "xMidYMid meet",
+                  "fill": "currentColor",
+                  "width": "16",
+                  "height": "16",
+                  "viewBox": "0 0 16 16",
+                  "aria-hidden": "true",
+                  "xmlns": "http://www.w3.org/2000/svg"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "path",
+                    "classes": [],
+                    "attributes": {
+                      "d": "M11 8 6 13 5.3 12.3 9.6 8 5.3 3.7 6 3z"
+                    },
+                    "style": {},
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "disabled": {
+      "props": {
+        "iconSize": "default"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--tabs",
+          "cds--tabs__icon--default"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "button",
+            "classes": [
+              "cds--tab--overflow-nav-button",
+              "cds--tab--overflow-nav-button--hidden",
+              "cds--tab--overflow-nav-button--previous"
+            ],
+            "attributes": {
+              "aria-hidden": "true",
+              "tabindex": "-1",
+              "aria-label": "Scroll left",
+              "type": "button"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "svg",
+                "classes": [],
+                "attributes": {
+                  "focusable": "false",
+                  "preserveAspectRatio": "xMidYMid meet",
+                  "fill": "currentColor",
+                  "width": "16",
+                  "height": "16",
+                  "viewBox": "0 0 16 16",
+                  "aria-hidden": "true",
+                  "xmlns": "http://www.w3.org/2000/svg"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "path",
+                    "classes": [],
+                    "attributes": {
+                      "d": "M5 8 10 3 10.7 3.7 6.4 8 10.7 12.3 10 13z"
+                    },
+                    "style": {},
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--tab--list"
+            ],
+            "attributes": {
+              "aria-label": "List of tabs",
+              "role": "tablist"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--icon-tooltip",
+                  "cds--popover--bottom",
+                  "cds--popover--caret",
+                  "cds--popover--high-contrast",
+                  "cds--popover-container",
+                  "cds--tooltip"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "div",
+                    "classes": [
+                      "cds--tooltip-trigger__wrapper"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "button",
+                        "classes": [
+                          "cds--tabs__nav-item",
+                          "cds--tabs__nav-item--disabled",
+                          "cds--tabs__nav-item--icon-only",
+                          "cds--tabs__nav-link"
+                        ],
+                        "attributes": {
+                          "aria-labelledby": "#2",
+                          "aria-controls": "#7",
+                          "aria-disabled": "true",
+                          "aria-selected": "false",
+                          "id": "#1",
+                          "role": "tab",
+                          "disabled": true,
+                          "tabindex": "-1",
+                          "type": "button"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "div",
+                            "classes": [
+                              "cds--tabs__nav-item-label-wrapper"
+                            ],
+                            "attributes": {},
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "span",
+                                "classes": [
+                                  "cds--tabs__nav-item-label"
+                                ],
+                                "attributes": {
+                                  "dir": "auto"
+                                },
+                                "style": {},
+                                "children": [
+                                  {
+                                    "type": "element",
+                                    "tag": "svg",
+                                    "classes": [],
+                                    "attributes": {
+                                      "focusable": "false",
+                                      "preserveAspectRatio": "xMidYMid meet",
+                                      "fill": "currentColor",
+                                      "width": "16",
+                                      "height": "16",
+                                      "viewBox": "0 0 32 32",
+                                      "aria-hidden": "true",
+                                      "xmlns": "http://www.w3.org/2000/svg"
+                                    },
+                                    "style": {},
+                                    "children": [
+                                      {
+                                        "type": "element",
+                                        "tag": "path",
+                                        "classes": [],
+                                        "attributes": {
+                                          "d": "M12,29a1,1,0,0,1-.92-.62L6.33,17H2V15H7a1,1,0,0,1,.92.62L12,25.28,20.06,3.65A1,1,0,0,1,21,3a1,1,0,0,1,.93.68L25.72,15H30v2H25a1,1,0,0,1-.95-.68L21,7,12.94,28.35A1,1,0,0,1,12,29Z"
+                                        },
+                                        "style": {},
+                                        "children": []
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "element",
+                        "tag": "div",
+                        "classes": [
+                          "cds--tabs__nav-item--close--hidden"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "button",
+                            "classes": [
+                              "cds--tabs__nav-item--close-icon--disabled",
+                              "cds--visually-hidden"
+                            ],
+                            "attributes": {
+                              "type": "button",
+                              "tabindex": "-1",
+                              "aria-disabled": "true",
+                              "aria-hidden": "true",
+                              "disabled": true,
+                              "title": "Remove  tab"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "svg",
+                                "classes": [],
+                                "attributes": {
+                                  "focusable": "false",
+                                  "preserveAspectRatio": "xMidYMid meet",
+                                  "fill": "currentColor",
+                                  "aria-hidden": "true",
+                                  "aria-label": "Press delete to remove  tab",
+                                  "width": "16",
+                                  "height": "16",
+                                  "viewBox": "0 0 32 32",
+                                  "role": "img",
+                                  "xmlns": "http://www.w3.org/2000/svg"
+                                },
+                                "style": {},
+                                "children": [
+                                  {
+                                    "type": "element",
+                                    "tag": "path",
+                                    "classes": [],
+                                    "attributes": {
+                                      "d": "M17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859 17.4141 16z"
+                                    },
+                                    "style": {},
+                                    "children": []
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [
+                      "cds--popover"
+                    ],
+                    "attributes": {
+                      "aria-hidden": "true",
+                      "id": "#2",
+                      "role": "tooltip"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--popover-content",
+                          "cds--tooltip-content"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "Activity"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--popover-caret"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--icon-tooltip",
+                  "cds--popover--bottom",
+                  "cds--popover--caret",
+                  "cds--popover--high-contrast",
+                  "cds--popover-container",
+                  "cds--tooltip"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "div",
+                    "classes": [
+                      "cds--tooltip-trigger__wrapper"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "button",
+                        "classes": [
+                          "cds--tabs__nav-item",
+                          "cds--tabs__nav-item--icon-only",
+                          "cds--tabs__nav-item--selected",
+                          "cds--tabs__nav-link"
+                        ],
+                        "attributes": {
+                          "aria-labelledby": "#4",
+                          "aria-controls": "#8",
+                          "aria-selected": "true",
+                          "id": "#3",
+                          "role": "tab",
+                          "tabindex": "0",
+                          "type": "button"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "div",
+                            "classes": [
+                              "cds--tabs__nav-item-label-wrapper"
+                            ],
+                            "attributes": {},
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "span",
+                                "classes": [
+                                  "cds--tabs__nav-item-label"
+                                ],
+                                "attributes": {
+                                  "dir": "auto"
+                                },
+                                "style": {},
+                                "children": [
+                                  {
+                                    "type": "element",
+                                    "tag": "svg",
+                                    "classes": [],
+                                    "attributes": {
+                                      "focusable": "false",
+                                      "preserveAspectRatio": "xMidYMid meet",
+                                      "fill": "currentColor",
+                                      "width": "16",
+                                      "height": "16",
+                                      "viewBox": "0 0 32 32",
+                                      "aria-hidden": "true",
+                                      "xmlns": "http://www.w3.org/2000/svg"
+                                    },
+                                    "style": {},
+                                    "children": [
+                                      {
+                                        "type": "element",
+                                        "tag": "path",
+                                        "classes": [],
+                                        "attributes": {
+                                          "d": "M17.74,30,16,29l4-7h6a2,2,0,0,0,2-2V8a2,2,0,0,0-2-2H6A2,2,0,0,0,4,8V20a2,2,0,0,0,2,2h9v2H6a4,4,0,0,1-4-4V8A4,4,0,0,1,6,4H26a4,4,0,0,1,4,4V20a4,4,0,0,1-4,4H21.16Z"
+                                        },
+                                        "style": {},
+                                        "children": []
+                                      },
+                                      {
+                                        "type": "element",
+                                        "tag": "path",
+                                        "classes": [],
+                                        "attributes": {
+                                          "d": "M8 10H24V12H8z"
+                                        },
+                                        "style": {},
+                                        "children": []
+                                      },
+                                      {
+                                        "type": "element",
+                                        "tag": "path",
+                                        "classes": [],
+                                        "attributes": {
+                                          "d": "M8 16H18V18H8z"
+                                        },
+                                        "style": {},
+                                        "children": []
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "element",
+                        "tag": "div",
+                        "classes": [
+                          "cds--tabs__nav-item--close--hidden"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "button",
+                            "classes": [
+                              "cds--tabs__nav-item--close-icon--selected",
+                              "cds--visually-hidden"
+                            ],
+                            "attributes": {
+                              "type": "button",
+                              "tabindex": "-1",
+                              "aria-hidden": "true",
+                              "title": "Remove  tab"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "svg",
+                                "classes": [],
+                                "attributes": {
+                                  "focusable": "false",
+                                  "preserveAspectRatio": "xMidYMid meet",
+                                  "fill": "currentColor",
+                                  "aria-hidden": "true",
+                                  "aria-label": "Press delete to remove  tab",
+                                  "width": "16",
+                                  "height": "16",
+                                  "viewBox": "0 0 32 32",
+                                  "role": "img",
+                                  "xmlns": "http://www.w3.org/2000/svg"
+                                },
+                                "style": {},
+                                "children": [
+                                  {
+                                    "type": "element",
+                                    "tag": "path",
+                                    "classes": [],
+                                    "attributes": {
+                                      "d": "M17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859 17.4141 16z"
+                                    },
+                                    "style": {},
+                                    "children": []
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [
+                      "cds--popover"
+                    ],
+                    "attributes": {
+                      "aria-hidden": "true",
+                      "id": "#4",
+                      "role": "tooltip"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--popover-content",
+                          "cds--tooltip-content"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "Chat"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--popover-caret"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--icon-tooltip",
+                  "cds--popover--bottom",
+                  "cds--popover--caret",
+                  "cds--popover--high-contrast",
+                  "cds--popover-container",
+                  "cds--tooltip"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "div",
+                    "classes": [
+                      "cds--tooltip-trigger__wrapper"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "button",
+                        "classes": [
+                          "cds--tabs__nav-item",
+                          "cds--tabs__nav-item--icon-only",
+                          "cds--tabs__nav-link"
+                        ],
+                        "attributes": {
+                          "aria-labelledby": "#6",
+                          "aria-controls": "#9",
+                          "aria-selected": "false",
+                          "id": "#5",
+                          "role": "tab",
+                          "tabindex": "-1",
+                          "type": "button"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "div",
+                            "classes": [
+                              "cds--tabs__nav-item-label-wrapper"
+                            ],
+                            "attributes": {},
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "span",
+                                "classes": [
+                                  "cds--tabs__nav-item-label"
+                                ],
+                                "attributes": {
+                                  "dir": "auto"
+                                },
+                                "style": {},
+                                "children": [
+                                  {
+                                    "type": "element",
+                                    "tag": "svg",
+                                    "classes": [],
+                                    "attributes": {
+                                      "focusable": "false",
+                                      "preserveAspectRatio": "xMidYMid meet",
+                                      "fill": "currentColor",
+                                      "width": "16",
+                                      "height": "16",
+                                      "viewBox": "0 0 16 16",
+                                      "aria-hidden": "true",
+                                      "xmlns": "http://www.w3.org/2000/svg"
+                                    },
+                                    "style": {},
+                                    "children": [
+                                      {
+                                        "type": "element",
+                                        "tag": "path",
+                                        "classes": [],
+                                        "attributes": {
+                                          "d": "M14.4,10.1L13,8.8V6.5c0-2.6-1.9-4.7-4.5-5v-1h-1v1C5,1.8,3,3.9,3,6.5v2.3l-1.4,1.3c-0.1,0.1-0.2,0.2-0.1,0.4V12 c0,0.3,0.2,0.5,0.4,0.5c0,0,0,0,0.1,0h3.5C5.5,13.9,6.6,15,8,15s2.5-1.1,2.5-2.5H14c0.3,0,0.5-0.2,0.5-0.4c0,0,0,0,0-0.1v-1.5 C14.5,10.4,14.4,10.2,14.4,10.1z M8,14c-0.8,0-1.5-0.7-1.5-1.5h3C9.5,13.3,8.8,14,8,14z M13.5,11.5h-11v-0.8l1.3-1.4 C3.9,9.3,4,9.1,4,9V6.5c0-2.2,1.8-4,4-4s4,1.8,4,4V9c0,0.1,0.1,0.3,0.1,0.4l1.4,1.3V11.5z"
+                                        },
+                                        "style": {},
+                                        "children": []
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "element",
+                        "tag": "div",
+                        "classes": [
+                          "cds--tabs__nav-item--close--hidden"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "button",
+                            "classes": [
+                              "cds--visually-hidden"
+                            ],
+                            "attributes": {
+                              "type": "button",
+                              "tabindex": "-1",
+                              "aria-hidden": "true",
+                              "title": "Remove  tab"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "svg",
+                                "classes": [],
+                                "attributes": {
+                                  "focusable": "false",
+                                  "preserveAspectRatio": "xMidYMid meet",
+                                  "fill": "currentColor",
+                                  "aria-hidden": "true",
+                                  "aria-label": "Press delete to remove  tab",
+                                  "width": "16",
+                                  "height": "16",
+                                  "viewBox": "0 0 32 32",
+                                  "role": "img",
+                                  "xmlns": "http://www.w3.org/2000/svg"
+                                },
+                                "style": {},
+                                "children": [
+                                  {
+                                    "type": "element",
+                                    "tag": "path",
+                                    "classes": [],
+                                    "attributes": {
+                                      "d": "M17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859 17.4141 16z"
+                                    },
+                                    "style": {},
+                                    "children": []
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [
+                      "cds--popover"
+                    ],
+                    "attributes": {
+                      "aria-hidden": "true",
+                      "id": "#6",
+                      "role": "tooltip"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--popover-content",
+                          "cds--tooltip-content"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "Notification"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--popover-caret"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "button",
+            "classes": [
+              "cds--tab--overflow-nav-button",
+              "cds--tab--overflow-nav-button--hidden",
+              "cds--tab--overflow-nav-button--next"
+            ],
+            "attributes": {
+              "aria-hidden": "true",
+              "tabindex": "-1",
+              "aria-label": "Scroll right",
+              "type": "button"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "svg",
+                "classes": [],
+                "attributes": {
+                  "focusable": "false",
+                  "preserveAspectRatio": "xMidYMid meet",
+                  "fill": "currentColor",
+                  "width": "16",
+                  "height": "16",
+                  "viewBox": "0 0 16 16",
+                  "aria-hidden": "true",
+                  "xmlns": "http://www.w3.org/2000/svg"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "path",
+                    "classes": [],
+                    "attributes": {
+                      "d": "M11 8 6 13 5.3 12.3 9.6 8 5.3 3.7 6 3z"
+                    },
+                    "style": {},
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,2101 @@
+{
+  "component": "TabsVertical",
+  "generatedAt": "2026-12-17T23:54:30.023Z",
+  "carbonReactVersion": "1.123.0",
+  "reactVersion": "19.3.1",
+  "variants": {
+    "default": {
+      "props": {},
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--css-grid"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--tabs",
+              "cds--tabs--contained",
+              "cds--tabs--vertical"
+            ],
+            "attributes": {},
+            "style": {
+              "height": "0px"
+            },
+            "children": [
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--tab--list"
+                ],
+                "attributes": {
+                  "aria-label": "List of tabs",
+                  "role": "tablist"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "button",
+                    "classes": [
+                      "cds--tabs__nav-item",
+                      "cds--tabs__nav-item--selected",
+                      "cds--tabs__nav-link"
+                    ],
+                    "attributes": {
+                      "aria-controls": "#4",
+                      "aria-selected": "true",
+                      "id": "#1",
+                      "role": "tab",
+                      "tabindex": "0",
+                      "type": "button"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "div",
+                        "classes": [
+                          "cds--tabs__nav-item-label-wrapper"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "span",
+                            "classes": [
+                              "cds--tabs__nav-item-label"
+                            ],
+                            "attributes": {
+                              "dir": "auto"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "text",
+                                "text": "First tab"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "div",
+                    "classes": [
+                      "cds--tabs__nav-item--close--hidden"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "button",
+                        "classes": [
+                          "cds--tabs__nav-item--close-icon--selected",
+                          "cds--visually-hidden"
+                        ],
+                        "attributes": {
+                          "type": "button",
+                          "tabindex": "-1",
+                          "aria-hidden": "true",
+                          "title": "Remove First tab tab"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "svg",
+                            "classes": [],
+                            "attributes": {
+                              "focusable": "false",
+                              "preserveAspectRatio": "xMidYMid meet",
+                              "fill": "currentColor",
+                              "aria-hidden": "true",
+                              "aria-label": "Press delete to remove First tab tab",
+                              "width": "16",
+                              "height": "16",
+                              "viewBox": "0 0 32 32",
+                              "role": "img",
+                              "xmlns": "http://www.w3.org/2000/svg"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "path",
+                                "classes": [],
+                                "attributes": {
+                                  "d": "M17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859 17.4141 16z"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "button",
+                    "classes": [
+                      "cds--tabs__nav-item",
+                      "cds--tabs__nav-link"
+                    ],
+                    "attributes": {
+                      "aria-controls": "#5",
+                      "aria-selected": "false",
+                      "id": "#2",
+                      "role": "tab",
+                      "tabindex": "-1",
+                      "type": "button"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "div",
+                        "classes": [
+                          "cds--tabs__nav-item-label-wrapper"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "span",
+                            "classes": [
+                              "cds--tabs__nav-item-label"
+                            ],
+                            "attributes": {
+                              "dir": "auto"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "text",
+                                "text": "Second tab"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "div",
+                    "classes": [
+                      "cds--tabs__nav-item--close--hidden"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "button",
+                        "classes": [
+                          "cds--visually-hidden"
+                        ],
+                        "attributes": {
+                          "type": "button",
+                          "tabindex": "-1",
+                          "aria-hidden": "true",
+                          "title": "Remove Second tab tab"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "svg",
+                            "classes": [],
+                            "attributes": {
+                              "focusable": "false",
+                              "preserveAspectRatio": "xMidYMid meet",
+                              "fill": "currentColor",
+                              "aria-hidden": "true",
+                              "aria-label": "Press delete to remove Second tab tab",
+                              "width": "16",
+                              "height": "16",
+                              "viewBox": "0 0 32 32",
+                              "role": "img",
+                              "xmlns": "http://www.w3.org/2000/svg"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "path",
+                                "classes": [],
+                                "attributes": {
+                                  "d": "M17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859 17.4141 16z"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "button",
+                    "classes": [
+                      "cds--tabs__nav-item",
+                      "cds--tabs__nav-link"
+                    ],
+                    "attributes": {
+                      "aria-controls": "#6",
+                      "aria-selected": "false",
+                      "id": "#3",
+                      "role": "tab",
+                      "tabindex": "-1",
+                      "type": "button"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "div",
+                        "classes": [
+                          "cds--tabs__nav-item-label-wrapper"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "span",
+                            "classes": [
+                              "cds--tabs__nav-item-label"
+                            ],
+                            "attributes": {
+                              "dir": "auto"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "text",
+                                "text": "Third tab"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "div",
+                    "classes": [
+                      "cds--tabs__nav-item--close--hidden"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "button",
+                        "classes": [
+                          "cds--visually-hidden"
+                        ],
+                        "attributes": {
+                          "type": "button",
+                          "tabindex": "-1",
+                          "aria-hidden": "true",
+                          "title": "Remove Third tab tab"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "svg",
+                            "classes": [],
+                            "attributes": {
+                              "focusable": "false",
+                              "preserveAspectRatio": "xMidYMid meet",
+                              "fill": "currentColor",
+                              "aria-hidden": "true",
+                              "aria-label": "Press delete to remove Third tab tab",
+                              "width": "16",
+                              "height": "16",
+                              "viewBox": "0 0 32 32",
+                              "role": "img",
+                              "xmlns": "http://www.w3.org/2000/svg"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "path",
+                                "classes": [],
+                                "attributes": {
+                                  "d": "M17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859 17.4141 16z"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--tab-content"
+            ],
+            "attributes": {
+              "aria-labelledby": "#1",
+              "id": "#4",
+              "role": "tabpanel"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "First tab content"
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--tab-content"
+            ],
+            "attributes": {
+              "aria-labelledby": "#2",
+              "id": "#5",
+              "role": "tabpanel",
+              "hidden": true
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "Second tab content"
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--tab-content"
+            ],
+            "attributes": {
+              "aria-labelledby": "#3",
+              "id": "#6",
+              "role": "tabpanel",
+              "hidden": true
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "Third tab content"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "size-sm": {
+      "props": {
+        "size": "sm"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--css-grid"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--layout--size-sm",
+              "cds--tabs",
+              "cds--tabs--contained",
+              "cds--tabs--vertical"
+            ],
+            "attributes": {},
+            "style": {
+              "height": "0px"
+            },
+            "children": [
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--tab--list"
+                ],
+                "attributes": {
+                  "aria-label": "List of tabs",
+                  "role": "tablist"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "button",
+                    "classes": [
+                      "cds--tabs__nav-item",
+                      "cds--tabs__nav-item--selected",
+                      "cds--tabs__nav-link"
+                    ],
+                    "attributes": {
+                      "aria-controls": "#4",
+                      "aria-selected": "true",
+                      "id": "#1",
+                      "role": "tab",
+                      "tabindex": "0",
+                      "type": "button"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "div",
+                        "classes": [
+                          "cds--tabs__nav-item-label-wrapper"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "span",
+                            "classes": [
+                              "cds--tabs__nav-item-label"
+                            ],
+                            "attributes": {
+                              "dir": "auto"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "text",
+                                "text": "First tab"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "div",
+                    "classes": [
+                      "cds--tabs__nav-item--close--hidden"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "button",
+                        "classes": [
+                          "cds--tabs__nav-item--close-icon--selected",
+                          "cds--visually-hidden"
+                        ],
+                        "attributes": {
+                          "type": "button",
+                          "tabindex": "-1",
+                          "aria-hidden": "true",
+                          "title": "Remove First tab tab"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "svg",
+                            "classes": [],
+                            "attributes": {
+                              "focusable": "false",
+                              "preserveAspectRatio": "xMidYMid meet",
+                              "fill": "currentColor",
+                              "aria-hidden": "true",
+                              "aria-label": "Press delete to remove First tab tab",
+                              "width": "16",
+                              "height": "16",
+                              "viewBox": "0 0 32 32",
+                              "role": "img",
+                              "xmlns": "http://www.w3.org/2000/svg"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "path",
+                                "classes": [],
+                                "attributes": {
+                                  "d": "M17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859 17.4141 16z"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "button",
+                    "classes": [
+                      "cds--tabs__nav-item",
+                      "cds--tabs__nav-link"
+                    ],
+                    "attributes": {
+                      "aria-controls": "#5",
+                      "aria-selected": "false",
+                      "id": "#2",
+                      "role": "tab",
+                      "tabindex": "-1",
+                      "type": "button"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "div",
+                        "classes": [
+                          "cds--tabs__nav-item-label-wrapper"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "span",
+                            "classes": [
+                              "cds--tabs__nav-item-label"
+                            ],
+                            "attributes": {
+                              "dir": "auto"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "text",
+                                "text": "Second tab"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "div",
+                    "classes": [
+                      "cds--tabs__nav-item--close--hidden"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "button",
+                        "classes": [
+                          "cds--visually-hidden"
+                        ],
+                        "attributes": {
+                          "type": "button",
+                          "tabindex": "-1",
+                          "aria-hidden": "true",
+                          "title": "Remove Second tab tab"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "svg",
+                            "classes": [],
+                            "attributes": {
+                              "focusable": "false",
+                              "preserveAspectRatio": "xMidYMid meet",
+                              "fill": "currentColor",
+                              "aria-hidden": "true",
+                              "aria-label": "Press delete to remove Second tab tab",
+                              "width": "16",
+                              "height": "16",
+                              "viewBox": "0 0 32 32",
+                              "role": "img",
+                              "xmlns": "http://www.w3.org/2000/svg"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "path",
+                                "classes": [],
+                                "attributes": {
+                                  "d": "M17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859 17.4141 16z"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "button",
+                    "classes": [
+                      "cds--tabs__nav-item",
+                      "cds--tabs__nav-link"
+                    ],
+                    "attributes": {
+                      "aria-controls": "#6",
+                      "aria-selected": "false",
+                      "id": "#3",
+                      "role": "tab",
+                      "tabindex": "-1",
+                      "type": "button"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "div",
+                        "classes": [
+                          "cds--tabs__nav-item-label-wrapper"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "span",
+                            "classes": [
+                              "cds--tabs__nav-item-label"
+                            ],
+                            "attributes": {
+                              "dir": "auto"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "text",
+                                "text": "Third tab"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "div",
+                    "classes": [
+                      "cds--tabs__nav-item--close--hidden"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "button",
+                        "classes": [
+                          "cds--visually-hidden"
+                        ],
+                        "attributes": {
+                          "type": "button",
+                          "tabindex": "-1",
+                          "aria-hidden": "true",
+                          "title": "Remove Third tab tab"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "svg",
+                            "classes": [],
+                            "attributes": {
+                              "focusable": "false",
+                              "preserveAspectRatio": "xMidYMid meet",
+                              "fill": "currentColor",
+                              "aria-hidden": "true",
+                              "aria-label": "Press delete to remove Third tab tab",
+                              "width": "16",
+                              "height": "16",
+                              "viewBox": "0 0 32 32",
+                              "role": "img",
+                              "xmlns": "http://www.w3.org/2000/svg"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "path",
+                                "classes": [],
+                                "attributes": {
+                                  "d": "M17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859 17.4141 16z"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--tab-content"
+            ],
+            "attributes": {
+              "aria-labelledby": "#1",
+              "id": "#4",
+              "role": "tabpanel"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "First tab content"
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--tab-content"
+            ],
+            "attributes": {
+              "aria-labelledby": "#2",
+              "id": "#5",
+              "role": "tabpanel",
+              "hidden": true
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "Second tab content"
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--tab-content"
+            ],
+            "attributes": {
+              "aria-labelledby": "#3",
+              "id": "#6",
+              "role": "tabpanel",
+              "hidden": true
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "Third tab content"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "selected-index": {
+      "props": {
+        "defaultSelectedIndex": 1
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--css-grid"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--tabs",
+              "cds--tabs--contained",
+              "cds--tabs--vertical"
+            ],
+            "attributes": {},
+            "style": {
+              "height": "0px"
+            },
+            "children": [
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--tab--list"
+                ],
+                "attributes": {
+                  "aria-label": "List of tabs",
+                  "role": "tablist"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "button",
+                    "classes": [
+                      "cds--tabs__nav-item",
+                      "cds--tabs__nav-link"
+                    ],
+                    "attributes": {
+                      "aria-controls": "#4",
+                      "aria-selected": "false",
+                      "id": "#1",
+                      "role": "tab",
+                      "tabindex": "-1",
+                      "type": "button"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "div",
+                        "classes": [
+                          "cds--tabs__nav-item-label-wrapper"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "span",
+                            "classes": [
+                              "cds--tabs__nav-item-label"
+                            ],
+                            "attributes": {
+                              "dir": "auto"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "text",
+                                "text": "First tab"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "div",
+                    "classes": [
+                      "cds--tabs__nav-item--close--hidden"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "button",
+                        "classes": [
+                          "cds--visually-hidden"
+                        ],
+                        "attributes": {
+                          "type": "button",
+                          "tabindex": "-1",
+                          "aria-hidden": "true",
+                          "title": "Remove First tab tab"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "svg",
+                            "classes": [],
+                            "attributes": {
+                              "focusable": "false",
+                              "preserveAspectRatio": "xMidYMid meet",
+                              "fill": "currentColor",
+                              "aria-hidden": "true",
+                              "aria-label": "Press delete to remove First tab tab",
+                              "width": "16",
+                              "height": "16",
+                              "viewBox": "0 0 32 32",
+                              "role": "img",
+                              "xmlns": "http://www.w3.org/2000/svg"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "path",
+                                "classes": [],
+                                "attributes": {
+                                  "d": "M17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859 17.4141 16z"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "button",
+                    "classes": [
+                      "cds--tabs__nav-item",
+                      "cds--tabs__nav-item--selected",
+                      "cds--tabs__nav-link"
+                    ],
+                    "attributes": {
+                      "aria-controls": "#5",
+                      "aria-selected": "true",
+                      "id": "#2",
+                      "role": "tab",
+                      "tabindex": "0",
+                      "type": "button"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "div",
+                        "classes": [
+                          "cds--tabs__nav-item-label-wrapper"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "span",
+                            "classes": [
+                              "cds--tabs__nav-item-label"
+                            ],
+                            "attributes": {
+                              "dir": "auto"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "text",
+                                "text": "Second tab"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "div",
+                    "classes": [
+                      "cds--tabs__nav-item--close--hidden"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "button",
+                        "classes": [
+                          "cds--tabs__nav-item--close-icon--selected",
+                          "cds--visually-hidden"
+                        ],
+                        "attributes": {
+                          "type": "button",
+                          "tabindex": "-1",
+                          "aria-hidden": "true",
+                          "title": "Remove Second tab tab"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "svg",
+                            "classes": [],
+                            "attributes": {
+                              "focusable": "false",
+                              "preserveAspectRatio": "xMidYMid meet",
+                              "fill": "currentColor",
+                              "aria-hidden": "true",
+                              "aria-label": "Press delete to remove Second tab tab",
+                              "width": "16",
+                              "height": "16",
+                              "viewBox": "0 0 32 32",
+                              "role": "img",
+                              "xmlns": "http://www.w3.org/2000/svg"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "path",
+                                "classes": [],
+                                "attributes": {
+                                  "d": "M17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859 17.4141 16z"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "button",
+                    "classes": [
+                      "cds--tabs__nav-item",
+                      "cds--tabs__nav-link"
+                    ],
+                    "attributes": {
+                      "aria-controls": "#6",
+                      "aria-selected": "false",
+                      "id": "#3",
+                      "role": "tab",
+                      "tabindex": "-1",
+                      "type": "button"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "div",
+                        "classes": [
+                          "cds--tabs__nav-item-label-wrapper"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "span",
+                            "classes": [
+                              "cds--tabs__nav-item-label"
+                            ],
+                            "attributes": {
+                              "dir": "auto"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "text",
+                                "text": "Third tab"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "div",
+                    "classes": [
+                      "cds--tabs__nav-item--close--hidden"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "button",
+                        "classes": [
+                          "cds--visually-hidden"
+                        ],
+                        "attributes": {
+                          "type": "button",
+                          "tabindex": "-1",
+                          "aria-hidden": "true",
+                          "title": "Remove Third tab tab"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "svg",
+                            "classes": [],
+                            "attributes": {
+                              "focusable": "false",
+                              "preserveAspectRatio": "xMidYMid meet",
+                              "fill": "currentColor",
+                              "aria-hidden": "true",
+                              "aria-label": "Press delete to remove Third tab tab",
+                              "width": "16",
+                              "height": "16",
+                              "viewBox": "0 0 32 32",
+                              "role": "img",
+                              "xmlns": "http://www.w3.org/2000/svg"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "path",
+                                "classes": [],
+                                "attributes": {
+                                  "d": "M17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859 17.4141 16z"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--tab-content"
+            ],
+            "attributes": {
+              "aria-labelledby": "#1",
+              "id": "#4",
+              "role": "tabpanel",
+              "hidden": true
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "First tab content"
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--tab-content"
+            ],
+            "attributes": {
+              "aria-labelledby": "#2",
+              "id": "#5",
+              "role": "tabpanel"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "Second tab content"
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--tab-content"
+            ],
+            "attributes": {
+              "aria-labelledby": "#3",
+              "id": "#6",
+              "role": "tabpanel",
+              "hidden": true
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "Third tab content"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "disabled-tab": {
+      "props": {},
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--css-grid"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--tabs",
+              "cds--tabs--contained",
+              "cds--tabs--vertical"
+            ],
+            "attributes": {},
+            "style": {
+              "height": "0px"
+            },
+            "children": [
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--tab--list"
+                ],
+                "attributes": {
+                  "aria-label": "List of tabs",
+                  "role": "tablist"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "button",
+                    "classes": [
+                      "cds--tabs__nav-item",
+                      "cds--tabs__nav-item--selected",
+                      "cds--tabs__nav-link"
+                    ],
+                    "attributes": {
+                      "aria-controls": "#4",
+                      "aria-selected": "true",
+                      "id": "#1",
+                      "role": "tab",
+                      "tabindex": "0",
+                      "type": "button"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "div",
+                        "classes": [
+                          "cds--tabs__nav-item-label-wrapper"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "span",
+                            "classes": [
+                              "cds--tabs__nav-item-label"
+                            ],
+                            "attributes": {
+                              "dir": "auto"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "text",
+                                "text": "First tab"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "div",
+                    "classes": [
+                      "cds--tabs__nav-item--close--hidden"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "button",
+                        "classes": [
+                          "cds--tabs__nav-item--close-icon--selected",
+                          "cds--visually-hidden"
+                        ],
+                        "attributes": {
+                          "type": "button",
+                          "tabindex": "-1",
+                          "aria-hidden": "true",
+                          "title": "Remove First tab tab"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "svg",
+                            "classes": [],
+                            "attributes": {
+                              "focusable": "false",
+                              "preserveAspectRatio": "xMidYMid meet",
+                              "fill": "currentColor",
+                              "aria-hidden": "true",
+                              "aria-label": "Press delete to remove First tab tab",
+                              "width": "16",
+                              "height": "16",
+                              "viewBox": "0 0 32 32",
+                              "role": "img",
+                              "xmlns": "http://www.w3.org/2000/svg"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "path",
+                                "classes": [],
+                                "attributes": {
+                                  "d": "M17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859 17.4141 16z"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "button",
+                    "classes": [
+                      "cds--tabs__nav-item",
+                      "cds--tabs__nav-item--disabled",
+                      "cds--tabs__nav-link"
+                    ],
+                    "attributes": {
+                      "aria-controls": "#5",
+                      "aria-disabled": "true",
+                      "aria-selected": "false",
+                      "id": "#2",
+                      "role": "tab",
+                      "disabled": true,
+                      "tabindex": "-1",
+                      "type": "button"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "div",
+                        "classes": [
+                          "cds--tabs__nav-item-label-wrapper"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "span",
+                            "classes": [
+                              "cds--tabs__nav-item-label"
+                            ],
+                            "attributes": {
+                              "dir": "auto"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "text",
+                                "text": "Second tab"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "div",
+                    "classes": [
+                      "cds--tabs__nav-item--close--hidden"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "button",
+                        "classes": [
+                          "cds--tabs__nav-item--close-icon--disabled",
+                          "cds--visually-hidden"
+                        ],
+                        "attributes": {
+                          "type": "button",
+                          "tabindex": "-1",
+                          "aria-disabled": "true",
+                          "aria-hidden": "true",
+                          "disabled": true,
+                          "title": "Remove Second tab tab"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "svg",
+                            "classes": [],
+                            "attributes": {
+                              "focusable": "false",
+                              "preserveAspectRatio": "xMidYMid meet",
+                              "fill": "currentColor",
+                              "aria-hidden": "true",
+                              "aria-label": "Press delete to remove Second tab tab",
+                              "width": "16",
+                              "height": "16",
+                              "viewBox": "0 0 32 32",
+                              "role": "img",
+                              "xmlns": "http://www.w3.org/2000/svg"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "path",
+                                "classes": [],
+                                "attributes": {
+                                  "d": "M17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859 17.4141 16z"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "button",
+                    "classes": [
+                      "cds--tabs__nav-item",
+                      "cds--tabs__nav-link"
+                    ],
+                    "attributes": {
+                      "aria-controls": "#6",
+                      "aria-selected": "false",
+                      "id": "#3",
+                      "role": "tab",
+                      "tabindex": "-1",
+                      "type": "button"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "div",
+                        "classes": [
+                          "cds--tabs__nav-item-label-wrapper"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "span",
+                            "classes": [
+                              "cds--tabs__nav-item-label"
+                            ],
+                            "attributes": {
+                              "dir": "auto"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "text",
+                                "text": "Third tab"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "div",
+                    "classes": [
+                      "cds--tabs__nav-item--close--hidden"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "button",
+                        "classes": [
+                          "cds--visually-hidden"
+                        ],
+                        "attributes": {
+                          "type": "button",
+                          "tabindex": "-1",
+                          "aria-hidden": "true",
+                          "title": "Remove Third tab tab"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "svg",
+                            "classes": [],
+                            "attributes": {
+                              "focusable": "false",
+                              "preserveAspectRatio": "xMidYMid meet",
+                              "fill": "currentColor",
+                              "aria-hidden": "true",
+                              "aria-label": "Press delete to remove Third tab tab",
+                              "width": "16",
+                              "height": "16",
+                              "viewBox": "0 0 32 32",
+                              "role": "img",
+                              "xmlns": "http://www.w3.org/2000/svg"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "path",
+                                "classes": [],
+                                "attributes": {
+                                  "d": "M17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859 17.4141 16z"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--tab-content"
+            ],
+            "attributes": {
+              "aria-labelledby": "#1",
+              "id": "#4",
+              "role": "tabpanel"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "First tab content"
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--tab-content"
+            ],
+            "attributes": {
+              "aria-labelledby": "#2",
+              "id": "#5",
+              "role": "tabpanel",
+              "hidden": true
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "Second tab content"
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--tab-content"
+            ],
+            "attributes": {
+              "aria-labelledby": "#3",
+              "id": "#6",
+              "role": "tabpanel",
+              "hidden": true
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "Third tab content"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "height": {
+      "props": {
+        "height": "400px"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--css-grid"
+        ],
+        "attributes": {},
+        "style": {
+          "height": "400px"
+        },
+        "children": [
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--tabs",
+              "cds--tabs--contained",
+              "cds--tabs--vertical"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--tab--list"
+                ],
+                "attributes": {
+                  "aria-label": "List of tabs",
+                  "role": "tablist"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "button",
+                    "classes": [
+                      "cds--tabs__nav-item",
+                      "cds--tabs__nav-item--selected",
+                      "cds--tabs__nav-link"
+                    ],
+                    "attributes": {
+                      "aria-controls": "#4",
+                      "aria-selected": "true",
+                      "id": "#1",
+                      "role": "tab",
+                      "tabindex": "0",
+                      "type": "button"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "div",
+                        "classes": [
+                          "cds--tabs__nav-item-label-wrapper"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "span",
+                            "classes": [
+                              "cds--tabs__nav-item-label"
+                            ],
+                            "attributes": {
+                              "dir": "auto"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "text",
+                                "text": "First tab"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "div",
+                    "classes": [
+                      "cds--tabs__nav-item--close--hidden"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "button",
+                        "classes": [
+                          "cds--tabs__nav-item--close-icon--selected",
+                          "cds--visually-hidden"
+                        ],
+                        "attributes": {
+                          "type": "button",
+                          "tabindex": "-1",
+                          "aria-hidden": "true",
+                          "title": "Remove First tab tab"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "svg",
+                            "classes": [],
+                            "attributes": {
+                              "focusable": "false",
+                              "preserveAspectRatio": "xMidYMid meet",
+                              "fill": "currentColor",
+                              "aria-hidden": "true",
+                              "aria-label": "Press delete to remove First tab tab",
+                              "width": "16",
+                              "height": "16",
+                              "viewBox": "0 0 32 32",
+                              "role": "img",
+                              "xmlns": "http://www.w3.org/2000/svg"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "path",
+                                "classes": [],
+                                "attributes": {
+                                  "d": "M17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859 17.4141 16z"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "button",
+                    "classes": [
+                      "cds--tabs__nav-item",
+                      "cds--tabs__nav-link"
+                    ],
+                    "attributes": {
+                      "aria-controls": "#5",
+                      "aria-selected": "false",
+                      "id": "#2",
+                      "role": "tab",
+                      "tabindex": "-1",
+                      "type": "button"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "div",
+                        "classes": [
+                          "cds--tabs__nav-item-label-wrapper"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "span",
+                            "classes": [
+                              "cds--tabs__nav-item-label"
+                            ],
+                            "attributes": {
+                              "dir": "auto"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "text",
+                                "text": "Second tab"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "div",
+                    "classes": [
+                      "cds--tabs__nav-item--close--hidden"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "button",
+                        "classes": [
+                          "cds--visually-hidden"
+                        ],
+                        "attributes": {
+                          "type": "button",
+                          "tabindex": "-1",
+                          "aria-hidden": "true",
+                          "title": "Remove Second tab tab"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "svg",
+                            "classes": [],
+                            "attributes": {
+                              "focusable": "false",
+                              "preserveAspectRatio": "xMidYMid meet",
+                              "fill": "currentColor",
+                              "aria-hidden": "true",
+                              "aria-label": "Press delete to remove Second tab tab",
+                              "width": "16",
+                              "height": "16",
+                              "viewBox": "0 0 32 32",
+                              "role": "img",
+                              "xmlns": "http://www.w3.org/2000/svg"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "path",
+                                "classes": [],
+                                "attributes": {
+                                  "d": "M17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859 17.4141 16z"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "button",
+                    "classes": [
+                      "cds--tabs__nav-item",
+                      "cds--tabs__nav-link"
+                    ],
+                    "attributes": {
+                      "aria-controls": "#6",
+                      "aria-selected": "false",
+                      "id": "#3",
+                      "role": "tab",
+                      "tabindex": "-1",
+                      "type": "button"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "div",
+                        "classes": [
+                          "cds--tabs__nav-item-label-wrapper"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "span",
+                            "classes": [
+                              "cds--tabs__nav-item-label"
+                            ],
+                            "attributes": {
+                              "dir": "auto"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "text",
+                                "text": "Third tab"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "div",
+                    "classes": [
+                      "cds--tabs__nav-item--close--hidden"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "button",
+                        "classes": [
+                          "cds--visually-hidden"
+                        ],
+                        "attributes": {
+                          "type": "button",
+                          "tabindex": "-1",
+                          "aria-hidden": "true",
+                          "title": "Remove Third tab tab"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "svg",
+                            "classes": [],
+                            "attributes": {
+                              "focusable": "false",
+                              "preserveAspectRatio": "xMidYMid meet",
+                              "fill": "currentColor",
+                              "aria-hidden": "true",
+                              "aria-label": "Press delete to remove Third tab tab",
+                              "width": "16",
+                              "height": "16",
+                              "viewBox": "0 0 32 32",
+                              "role": "img",
+                              "xmlns": "http://www.w3.org/2000/svg"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "path",
+                                "classes": [],
+                                "attributes": {
+                                  "d": "M17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859 17.4141 16z"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--tab-content"
+            ],
+            "attributes": {
+              "aria-labelledby": "#1",
+              "id": "#4",
+              "role": "tabpanel"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "First tab content"
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--tab-content"
+            ],
+            "attributes": {
+              "aria-labelledby": "#2",
+              "id": "#5",
+              "role": "tabpanel",
+              "hidden": true
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "Second tab content"
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--tab-content"
+            ],
+            "attributes": {
+              "aria-labelledby": "#3",
+              "id": "#6",
+              "role": "tabpanel",
+              "hidden": true
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "Third tab content"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

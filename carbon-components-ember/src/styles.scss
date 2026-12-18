@@ -6,13 +6,16 @@
  */
 
 // What an app's own CSS uses from Carbon that its compiled stylesheet leaves
-// out: the type classes, and the spacing tokens on `:root` (it sets them only
-// inside the components that use them).
+// out: the type classes, and the spacing and type tokens on `:root` (it sets
+// them only inside the components that use them). Carbon's vertical tabs read
+// a type token with no fallback, too.
 @use "@carbon/styles/scss/spacing";
 @use "@carbon/styles/scss/type";
 @include type.type-classes;
 
 :root {
+  @include type.emit-type-custom-properties;
+
   @each $name, $value in spacing.$spacing {
     --cds-#{$name}: #{$value};
   }

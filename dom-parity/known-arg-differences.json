@@ -223,11 +223,6 @@
       "tooltipAlignment"
     ]
   },
-  "TabList": {
-    "missing": [
-      "iconSize"
-    ]
-  },
   "Tag": {
     "missing": [
       "as"
