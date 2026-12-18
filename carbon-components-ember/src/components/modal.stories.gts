@@ -15,8 +15,9 @@ import StructuredListWrapper from './structured-list/structured-list-wrapper.gts
 import TextArea from './text-area.gts';
 import TextInput from './text-input.gts';
 
-import type { ModalSignature } from './modal.gts';
 import '#storybook/styles/modal.css';
+
+import type { ModalSignature } from './modal.gts';
 
 // Carbon React parity gaps (Components/Modal):
 // - The forms leave out Select, ComboBox and MultiSelect, still to add,

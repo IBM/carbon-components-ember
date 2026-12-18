@@ -4,8 +4,9 @@ import { expect, fn } from 'storybook/test';
 import preview from '#storybook/preview.ts';
 import ChatHistoryPanelMenu from './chat-history-panel-menu.gts';
 
-import type { ChatHistoryPanelMenuSignature } from './chat-history-panel-menu.gts';
 import '#storybook/styles/ai-chat/chat-history-panel-menu.css';
+
+import type { ChatHistoryPanelMenuSignature } from './chat-history-panel-menu.gts';
 
 // Upstream documents `cds-aichat-history-panel-menu` only inside its
 // `Components/Chat history` stories (see chat-history.stories.gts); these

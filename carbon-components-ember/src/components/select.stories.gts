@@ -9,8 +9,9 @@ import SelectItem from './select-item.gts';
 import SelectItemGroup from './select-item-group.gts';
 import SelectSkeleton from './select-skeleton.gts';
 
-import type { SelectSignature } from './select.gts';
 import '#storybook/styles/select.css';
+
+import type { SelectSignature } from './select.gts';
 
 // Carbon React parity gaps (Components/Select): none.
 

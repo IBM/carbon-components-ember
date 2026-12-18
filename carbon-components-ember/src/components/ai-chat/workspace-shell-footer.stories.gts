@@ -6,11 +6,12 @@ import WorkspaceShell from './workspace-shell.gts';
 import WorkspaceShellBody from './workspace-shell-body.gts';
 import WorkspaceShellFooter from './workspace-shell-footer.gts';
 
+import '#storybook/styles/ai-chat/workspace-shell-footer.css';
+
 import type {
   WorkspaceShellFooterSignature,
   WorkspaceShellFooterAction,
 } from './workspace-shell-footer.gts';
-import '#storybook/styles/ai-chat/workspace-shell-footer.css';
 
 // Mirrors `@carbon/ai-chat-components`' `workspace-shell-footer.stories.js`
 // (`Components/Workspace shell/Footer`): `Default`, `ThreeButtons`,

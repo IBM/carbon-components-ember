@@ -15,11 +15,12 @@ import StructuredListHead from './structured-list/structured-list-head.gts';
 import StructuredListWrapper from './structured-list/structured-list-wrapper.gts';
 import TextInput from './text-input.gts';
 
+import '#storybook/styles/composed-modal.css';
+
 import type { ComposedModalSignature } from './composed-modal.gts';
 import type { ModalFooterSignature } from './composed-modal/modal-footer.gts';
 import type { ModalHeaderSignature } from './composed-modal/modal-header.gts';
 import type { TOC } from '@ember/component/template-only';
-import '#storybook/styles/composed-modal.css';
 
 // Carbon React parity gaps (Components/ComposedModal):
 // - The Feature Flags pages aren't ported: the native <dialog> is always on,

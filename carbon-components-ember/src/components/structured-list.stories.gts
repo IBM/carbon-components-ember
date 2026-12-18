@@ -10,8 +10,9 @@ import StructuredListWrapper from './structured-list/structured-list-wrapper.gts
 import StructuredListSkeleton from './structured-list-skeleton.gts';
 import CheckmarkFilled from './icons/checkmark-filled.ts';
 
-import type { TOC } from '@ember/component/template-only';
 import '#storybook/styles/structured-list.css';
+
+import type { TOC } from '@ember/component/template-only';
 
 // Ember-only stories: `Condensed` and `Flush`.
 

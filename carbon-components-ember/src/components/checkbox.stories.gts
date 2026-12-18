@@ -7,9 +7,10 @@ import Checkbox from './checkbox.gts';
 import CheckboxGroup from './checkbox-group.gts';
 import CheckboxSkeleton from './checkbox-skeleton.gts';
 
+import '#storybook/styles/checkbox.css';
+
 import type { CheckboxSignature } from './checkbox.gts';
 import type { CheckboxGroupSignature } from './checkbox-group.gts';
-import '#storybook/styles/checkbox.css';
 
 // The group stories take CheckboxGroup's args, the others Checkbox's.
 type StoryArgs = CheckboxSignature['Args'] &

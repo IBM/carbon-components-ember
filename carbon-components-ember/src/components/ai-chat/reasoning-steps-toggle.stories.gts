@@ -6,8 +6,9 @@ import Markdown from './markdown.gts';
 import ReasoningSteps from './reasoning-steps.gts';
 import ReasoningStepsToggle from './reasoning-steps-toggle.gts';
 
-import type { ReasoningStepsToggleSignature } from './reasoning-steps-toggle.gts';
 import '#storybook/styles/ai-chat/reasoning-steps-toggle.css';
+
+import type { ReasoningStepsToggleSignature } from './reasoning-steps-toggle.gts';
 
 // Mirrors `@carbon/ai-chat-components`' `reasoning-steps-toggle.stories.js`
 // (`Components/Reasoning steps/Toggle`: Default). Like upstream's demo

@@ -5,8 +5,9 @@ import preview from '#storybook/preview.ts';
 import Feedback from './feedback.gts';
 import FeedbackButtons from './feedback-buttons.gts';
 
-import type { FeedbackDetails } from './feedback.gts';
 import '#storybook/styles/ai-chat/feedback-buttons.css';
+
+import type { FeedbackDetails } from './feedback.gts';
 
 // Mirrors `@carbon/ai-chat-components`' `feedback-buttons.stories.js`
 // (`Default`, `WithDetailsPanel`). Upstream's `Default` `alert()`s on click;

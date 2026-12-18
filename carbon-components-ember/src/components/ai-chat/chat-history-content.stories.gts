@@ -3,8 +3,9 @@ import { expect } from 'storybook/test';
 import preview from '#storybook/preview.ts';
 import ChatHistoryContent from './chat-history-content.gts';
 
-import type { ChatHistoryContentSignature } from './chat-history-content.gts';
 import '#storybook/styles/ai-chat/chat-history-content.css';
+
+import type { ChatHistoryContentSignature } from './chat-history-content.gts';
 
 // Upstream documents `cds-aichat-history-content` only inside its
 // `Components/Chat history` stories (see chat-history.stories.gts); these

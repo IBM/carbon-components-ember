@@ -3,10 +3,10 @@ import FolderOpen from '../../src/components/icons/folder-open.ts';
 import Folders from '../../src/components/icons/folders.ts';
 import View from '../../src/components/icons/view.ts';
 
+import './ai-label.scss';
+
 import type { TOC } from '@ember/component/template-only';
 import type { AILabelSignature } from '../../src/components/ai-label.gts';
-
-import './ai-label.scss';
 
 // The explanation Carbon React's AI label stories show in the label's content.
 export const AIExplanation: TOC<object> = <template>

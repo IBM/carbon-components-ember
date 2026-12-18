@@ -7,8 +7,9 @@ import Send from '../icons/send.ts';
 import PromptLine from './prompt-line.gts';
 import PromptLineShell from './prompt-line-shell.gts';
 
-import type { PromptLineShellSignature } from './prompt-line-shell.gts';
 import '#storybook/styles/ai-chat/prompt-line-shell.css';
+
+import type { PromptLineShellSignature } from './prompt-line-shell.gts';
 
 // `@carbon/ai-chat-components` has no stories of its own for
 // `cds-aichat-prompt-line-shell`: the shell's variants (`rounded`,

@@ -7,9 +7,10 @@ import preview from '#storybook/preview.ts';
 import FluidDropdown from './fluid-dropdown.gts';
 import FluidDropdownSkeleton from './fluid-dropdown-skeleton.gts';
 
+import '#storybook/styles/fluid-dropdown.css';
+
 import type { FluidDropdownSignature } from './fluid-dropdown.gts';
 import type { FluidListBoxItem } from '#storybook/fixtures/fluid-list-box.ts';
-import '#storybook/styles/fluid-dropdown.css';
 
 // Carbon React parity gaps (Components/Fluid Components/FluidDropdown):
 // - No `renderSelectedItem` or `downshiftProps`, as Dropdown isn't built on

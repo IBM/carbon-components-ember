@@ -5,8 +5,9 @@ import IconIndicator, { IconIndicatorKinds } from './icon-indicator.gts';
 
 import { NewPopoverAlignments } from './popover.gts';
 
-import type { IconIndicatorKind } from './icon-indicator.gts';
 import '#storybook/styles/icon-indicator.css';
+
+import type { IconIndicatorKind } from './icon-indicator.gts';
 
 // Carbon React parity gaps: none. (React's `className` is covered by
 // Ember's `...attributes`.)

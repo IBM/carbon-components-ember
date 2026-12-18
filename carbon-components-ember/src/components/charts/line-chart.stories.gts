@@ -8,9 +8,10 @@ import { expect, waitFor } from 'storybook/test';
 import preview from '#storybook/preview.ts';
 import LineChart from './line-chart.gts';
 
+import '#storybook/styles/charts/line-chart.css';
+
 import type { ChartData } from './-components/chart.gts';
 import type Owner from '@ember/owner';
-import '#storybook/styles/charts/line-chart.css';
 
 // Mirrors the line stories of `@carbon/charts`' own storybook ("Line
 // (discrete)", "Line (time series)") with comparable demo data, plus the

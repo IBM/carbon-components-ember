@@ -8,6 +8,8 @@ import preview from '#storybook/preview.ts';
 import SessionShell from './session-shell.gts';
 import { afterRender } from '../../utils/after-render.ts';
 
+import '#storybook/styles/ai-chat/session-shell.css';
+
 import type Owner from '@ember/owner';
 import type ChatSessionService from '../../services/ai-chat-session.ts';
 import type {
@@ -18,7 +20,6 @@ import type {
   SessionShellHistoryItem,
   SessionShellSignature,
 } from './session-shell.gts';
-import '#storybook/styles/ai-chat/session-shell.css';
 
 // `@carbon/ai-chat-components` has no `SessionShell`: it is this addon's
 // Ember-native equivalent of `@carbon/ai-chat`'s React `AppShell`, so these

@@ -3,8 +3,9 @@ import { expect } from 'storybook/test';
 import preview from '#storybook/preview.ts';
 import ShapeIndicator, { ShapeIndicatorKinds } from './shape-indicator.gts';
 
-import type { ShapeIndicatorKind } from './shape-indicator.gts';
 import '#storybook/styles/shape-indicator.css';
+
+import type { ShapeIndicatorKind } from './shape-indicator.gts';
 
 // Carbon React parity gaps:
 // - `align` and `autoAlign` (placement of the compact-mode tooltip) aren't

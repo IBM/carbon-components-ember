@@ -22,8 +22,9 @@ import Tag from './tag.gts';
 import PageHeader from './page-header.gts';
 import TruncatedText from './truncated-text.gts';
 
-import type { PageHeaderStoryArgs } from '#storybook/fixtures/page-header.gts';
 import '#storybook/styles/page-header.css';
+
+import type { PageHeaderStoryArgs } from '#storybook/fixtures/page-header.gts';
 
 // Mirrors Carbon React's PageHeader stories. Parity gaps:
 // - Tabs: this addon's Tabs renders its tab list with its panels, so the

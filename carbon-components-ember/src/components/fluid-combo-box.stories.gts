@@ -7,9 +7,10 @@ import preview from '#storybook/preview.ts';
 import FluidComboBox from './fluid-combo-box.gts';
 import FluidComboBoxSkeleton from './fluid-combo-box-skeleton.gts';
 
+import '#storybook/styles/fluid-combo-box.css';
+
 import type { FluidComboBoxSignature } from './fluid-combo-box.gts';
 import type { FluidListBoxItem } from '#storybook/fixtures/fluid-list-box.ts';
-import '#storybook/styles/fluid-combo-box.css';
 
 // Carbon React parity gaps (Components/Fluid Components/FluidComboBox):
 // - No `downshiftProps`, `downshiftActions` or `inputProps`, as ComboBox isn't

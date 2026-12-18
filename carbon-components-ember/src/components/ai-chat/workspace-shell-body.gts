@@ -5,8 +5,9 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import type { TOC } from '@ember/component/template-only';
 import './workspace-shell.scss';
+
+import type { TOC } from '@ember/component/template-only';
 
 export interface WorkspaceShellBodySignature {
   Element: HTMLDivElement;

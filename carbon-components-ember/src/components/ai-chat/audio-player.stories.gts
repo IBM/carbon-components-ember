@@ -6,8 +6,9 @@ import Button from '../button.gts';
 import AudioPlayer from './audio-player.gts';
 import Card from './card.gts';
 
-import type { AudioPlayerSignature } from './audio-player.gts';
 import '#storybook/styles/ai-chat/audio-player.css';
+
+import type { AudioPlayerSignature } from './audio-player.gts';
 
 // Mirrors `@carbon/ai-chat-components`' `Components/Audio player` stories
 // (audio-player/__stories__/audio-player.stories.js).

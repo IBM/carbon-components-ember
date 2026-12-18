@@ -4,8 +4,9 @@ import { expect, fn } from 'storybook/test';
 import preview from '#storybook/preview.ts';
 import ChatHistoryHeader from './chat-history-header.gts';
 
-import type { ChatHistoryHeaderSignature } from './chat-history-header.gts';
 import '#storybook/styles/ai-chat/chat-history-header.css';
+
+import type { ChatHistoryHeaderSignature } from './chat-history-header.gts';
 
 // Upstream documents `cds-aichat-history-header` only inside its
 // `Components/Chat history` stories (see chat-history.stories.gts); these

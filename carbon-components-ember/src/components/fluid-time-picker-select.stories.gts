@@ -3,8 +3,9 @@ import { expect, fn } from 'storybook/test';
 import preview from '#storybook/preview.ts';
 import FluidTimePickerSelect from './fluid-time-picker-select.gts';
 
-import type { FluidTimePickerSelectSignature } from './fluid-time-picker-select.gts';
 import '#storybook/styles/fluid-time-picker-select.css';
+
+import type { FluidTimePickerSelectSignature } from './fluid-time-picker-select.gts';
 
 type Args = FluidTimePickerSelectSignature['Args'] & {
   /** Story-only: called on each `change`, through `{{on "change"}}`. */

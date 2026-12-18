@@ -8,9 +8,9 @@ import FluidTextAreaSkeleton from './fluid-text-area-skeleton.gts';
 import Information from './icons/information.ts';
 import Toggletip from './toggletip.gts';
 
-import type { FluidTextAreaSignature } from './fluid-text-area.gts';
-
 import '#storybook/styles/fluid-text-area.css';
+
+import type { FluidTextAreaSignature } from './fluid-text-area.gts';
 
 type Args = FluidTextAreaSignature['Args'] & {
   /** Story-only: the `<textarea>`'s `placeholder` attribute. */

@@ -7,8 +7,9 @@ import ColumnHang from './grid/column-hang.gts';
 import Row from './grid/row.gts';
 import GridSettings from './grid/grid-settings.gts';
 
-import type { TOC } from '@ember/component/template-only';
 import '#storybook/styles/grid.css';
+
+import type { TOC } from '@ember/component/template-only';
 
 // Mirrors Carbon React's `Elements/Grid` stories (the CSS Grid). The Flexbox
 // grid (React's `Elements/FlexGrid`) lives in `grid/flex-grid.stories.gts`.

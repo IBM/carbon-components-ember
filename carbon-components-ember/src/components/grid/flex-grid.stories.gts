@@ -5,8 +5,9 @@ import Column from './column.gts';
 import FlexGrid from './flex-grid.gts';
 import Row from './row.gts';
 
-import type { TOC } from '@ember/component/template-only';
 import '#storybook/styles/grid/flex-grid.css';
+
+import type { TOC } from '@ember/component/template-only';
 
 // Mirrors Carbon React's `Elements/FlexGrid` stories; `grid.stories.gts`
 // covers the CSS Grid (`Elements/Grid`).

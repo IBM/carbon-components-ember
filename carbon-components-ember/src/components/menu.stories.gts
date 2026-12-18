@@ -15,8 +15,9 @@ import TextBold from './icons/text-bold.ts';
 import TextItalic from './icons/text-italic.ts';
 import TrashCan from './icons/trash-can.ts';
 
-import type { MenuSignature } from './menu.gts';
 import '#storybook/styles/menu.css';
+
+import type { MenuSignature } from './menu.gts';
 
 // Mirrors Carbon React's single Menu story (`Default`); `Opening from a
 // trigger` and `Sizes` port the docs-app demos. The item components' API

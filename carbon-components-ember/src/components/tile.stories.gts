@@ -9,8 +9,9 @@ import TextInput from './text-input.gts';
 import Tile from './tile.gts';
 import TileGroup from './tile/tile-group.gts';
 
-import type { TileSignature } from './tile.gts';
 import '#storybook/styles/tile.css';
+
+import type { TileSignature } from './tile.gts';
 
 // Parity gaps with Carbon React's Tile stories:
 // - `ClickableWithCustomIcon`: clickable tiles have no `renderIcon`.

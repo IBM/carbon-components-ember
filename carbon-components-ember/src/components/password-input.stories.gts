@@ -5,8 +5,9 @@ import { expect, fn } from 'storybook/test';
 import preview from '#storybook/preview.ts';
 import PasswordInput from './password-input.gts';
 
-import type { PasswordInputSignature } from './password-input.gts';
 import '#storybook/styles/password-input.css';
+
+import type { PasswordInputSignature } from './password-input.gts';
 
 type Args = PasswordInputSignature['Args'] & {
   /** Story-only: the `<input>`'s `placeholder` attribute. */

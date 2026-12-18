@@ -5,8 +5,9 @@ import preview from '#storybook/preview.ts';
 import Card from './card.gts';
 import Table from './table.gts';
 
-import type { TableSignature } from './table.gts';
 import '#storybook/styles/ai-chat/table.css';
+
+import type { TableSignature } from './table.gts';
 
 // Mirrors `@carbon/ai-chat-components`' `table.stories.js` (`Default`,
 // `Loading`), including its `useCard` wrapper toggle (renders the table in

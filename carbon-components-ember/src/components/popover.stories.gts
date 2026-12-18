@@ -16,8 +16,9 @@ import RadioButtonGroup from './radio-button/radio-button-group.gts';
 import CheckboxIcon from './icons/checkbox.ts';
 import Settings from './icons/settings.ts';
 
-import type { PopoverSignature } from './popover.gts';
 import '#storybook/styles/popover.css';
+
+import type { PopoverSignature } from './popover.gts';
 
 // Parity note on Carbon React's Popover stories: React's ExperimentalAutoAlign
 // stories forward a ref to the Popover to scroll it into view; here a modifier

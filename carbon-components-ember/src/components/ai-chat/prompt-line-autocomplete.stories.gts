@@ -15,6 +15,8 @@ import PromptLineAutocomplete from './prompt-line-autocomplete.gts';
 import PromptLineShell from './prompt-line-shell.gts';
 import { buildCarbonExtensions } from './-prompt-line/tiptap/build-extensions.ts';
 
+import '#storybook/styles/ai-chat/prompt-line-autocomplete.css';
+
 import type { userEvent as UserEventApi } from 'storybook/test';
 import type { PromptLineApi } from './prompt-line.gts';
 import type { PromptLineAutocompleteSignature } from './prompt-line-autocomplete.gts';
@@ -24,7 +26,6 @@ import type {
   SuggestionItem,
   TriggerSuggestionConfig,
 } from './-prompt-line/tiptap/types.ts';
-import '#storybook/styles/ai-chat/prompt-line-autocomplete.css';
 
 // Mirrors `@carbon/ai-chat-components`' `autocomplete.stories.js` (upstream
 // title `Preview/Prompt line/Autocomplete`): `Default`, `WithHeader`,

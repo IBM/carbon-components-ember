@@ -4,8 +4,9 @@ import { expect, fn } from 'storybook/test';
 import preview from '#storybook/preview.ts';
 import ChatHistoryDeletePanel from './chat-history-delete-panel.gts';
 
-import type { ChatHistoryDeletePanelSignature } from './chat-history-delete-panel.gts';
 import '#storybook/styles/ai-chat/chat-history-delete-panel.css';
+
+import type { ChatHistoryDeletePanelSignature } from './chat-history-delete-panel.gts';
 
 // Upstream documents `cds-aichat-history-delete-panel` only as part of the
 // `DeleteFlow` story of `Components/Chat history` (see

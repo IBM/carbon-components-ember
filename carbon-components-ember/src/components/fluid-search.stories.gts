@@ -5,8 +5,9 @@ import preview from '#storybook/preview.ts';
 import FluidSearch from './fluid-search.gts';
 import FluidSearchSkeleton from './fluid-search-skeleton.gts';
 
-import type { FluidSearchSignature } from './fluid-search.gts';
 import '#storybook/styles/fluid-search.css';
+
+import type { FluidSearchSignature } from './fluid-search.gts';
 
 type Args = FluidSearchSignature['Args'] & {
   /** Story-only: the `<input>`'s `autocomplete` attribute. */

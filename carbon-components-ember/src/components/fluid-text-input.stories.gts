@@ -9,8 +9,9 @@ import Information from './icons/information.ts';
 import Toggletip from './toggletip.gts';
 import ToggletipLabel from './toggletip/toggletip-label.gts';
 
-import type { FluidTextInputSignature } from './fluid-text-input.gts';
 import '#storybook/styles/fluid-text-input.css';
+
+import type { FluidTextInputSignature } from './fluid-text-input.gts';
 
 type Args = FluidTextInputSignature['Args'] & {
   /** Story-only: the `<input>`'s `placeholder` attribute. */

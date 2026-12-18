@@ -6,12 +6,13 @@ import ChainOfThought from './chain-of-thought.gts';
 import ChainOfThoughtToggle from './chain-of-thought-toggle.gts';
 import Markdown from './markdown.gts';
 
+import '#storybook/styles/ai-chat/chain-of-thought.css';
+
 import type {
   ChainOfThoughtSignature,
   ChainOfThoughtStepStatus,
 } from './chain-of-thought.gts';
 import type { TOC } from '@ember/component/template-only';
-import '#storybook/styles/ai-chat/chain-of-thought.css';
 
 // Mirrors `@carbon/ai-chat-components`' `Components/Chain of thought`
 // stories (chain-of-thought/__stories__/chain-of-thought.stories.js) and, as

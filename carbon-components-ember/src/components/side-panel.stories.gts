@@ -14,8 +14,9 @@ import preview from '#storybook/preview.ts';
 import Button from './button.gts';
 import SidePanel from './side-panel.gts';
 
-import type { SidePanelSignature } from './side-panel.gts';
 import '#storybook/styles/side-panel.css';
+
+import type { SidePanelSignature } from './side-panel.gts';
 
 // Parity gaps with Carbon React's SidePanel stories (Components/SidePanel):
 // - No `aiLabel` or `slug` controls: both are deprecated props, replaced by

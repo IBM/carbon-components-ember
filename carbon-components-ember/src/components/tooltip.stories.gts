@@ -9,8 +9,9 @@ import Tooltip from './tooltip.gts';
 import { PopoverAlignments } from './popover.gts';
 import OverflowMenuVertical from './icons/overflow-menu-vertical.ts';
 
-import type { TooltipSignature } from './tooltip.gts';
 import '#storybook/styles/tooltip.css';
+
+import type { TooltipSignature } from './tooltip.gts';
 
 // Parity with Carbon React's Tooltip stories (Default, Alignment,
 // ExperimentalAutoAlign, Duration).

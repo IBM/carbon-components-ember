@@ -4,8 +4,9 @@ import { expect, fn, waitFor } from 'storybook/test';
 import preview from '#storybook/preview.ts';
 import ChatHistoryToolbar from './chat-history-toolbar.gts';
 
-import type { ChatHistoryToolbarSignature } from './chat-history-toolbar.gts';
 import '#storybook/styles/ai-chat/chat-history-toolbar.css';
+
+import type { ChatHistoryToolbarSignature } from './chat-history-toolbar.gts';
 
 // Upstream documents `cds-aichat-history-toolbar` only inside its
 // `Components/Chat history` stories (see chat-history.stories.gts); these

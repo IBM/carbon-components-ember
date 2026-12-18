@@ -4,8 +4,9 @@ import { expect, fn, waitFor } from 'storybook/test';
 import preview from '#storybook/preview.ts';
 import ChatHistoryPanelItemInput from './chat-history-panel-item-input.gts';
 
-import type { ChatHistoryPanelItemInputSignature } from './chat-history-panel-item-input.gts';
 import '#storybook/styles/ai-chat/chat-history-panel-item-input.css';
+
+import type { ChatHistoryPanelItemInputSignature } from './chat-history-panel-item-input.gts';
 
 // Upstream documents `cds-aichat-history-panel-item-input` only through the
 // rename flow of its `Components/Chat history` stories (see

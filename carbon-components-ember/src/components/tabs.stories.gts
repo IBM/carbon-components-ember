@@ -14,10 +14,11 @@ import Settings from './icons/settings.ts';
 import Star from './icons/star.ts';
 import UserAvatar from './icons/user-avatar.ts';
 
+import '#storybook/styles/tabs.css';
+
 import type { TabsSignature } from './tabs.gts';
 import type { TabListSignature } from './tabs/tab-list.gts';
 import type { IconComponent } from './icon.gts';
-import '#storybook/styles/tabs.css';
 
 // Parity gaps with Carbon React's Tabs stories:
 // - `IconOnly` / `Icon20Only` (+ their visual snapshots): no IconTab and no

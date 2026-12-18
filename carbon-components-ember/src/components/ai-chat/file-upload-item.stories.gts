@@ -4,8 +4,9 @@ import preview from '#storybook/preview.ts';
 import FileUploadItem from './file-upload-item.gts';
 import { FileStatusValue } from './-file-uploads/types.ts';
 
-import type { FileUploadItemSignature } from './file-upload-item.gts';
 import '#storybook/styles/ai-chat/file-upload-item.css';
+
+import type { FileUploadItemSignature } from './file-upload-item.gts';
 
 // `@carbon/ai-chat-components` ships no stories for
 // `cds-aichat-file-upload-item`, so these are based on the docs-app page;

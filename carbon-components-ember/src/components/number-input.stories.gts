@@ -6,8 +6,9 @@ import preview from '#storybook/preview.ts';
 import NumberInput from './number-input.gts';
 import NumberInputSkeleton from './number-input-skeleton.gts';
 
-import type { NumberInputSignature } from './number-input.gts';
 import '#storybook/styles/number-input.css';
+
+import type { NumberInputSignature } from './number-input.gts';
 
 // Carbon React parity gaps (Components/NumberInput):
 // - `WithTypeOfText` / `WithTypeOfTextControlled` /

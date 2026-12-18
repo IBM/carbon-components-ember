@@ -28,6 +28,8 @@ import PromptLineShell from './prompt-line-shell.gts';
 import { FileStatusValue } from './-file-uploads/types.ts';
 import { buildCarbonExtensions } from './-prompt-line/tiptap/build-extensions.ts';
 
+import '#storybook/styles/ai-chat/prompt-line.css';
+
 import type { TOC } from '@ember/component/template-only';
 import type { IconComponent } from '../icon.gts';
 import type { userEvent as UserEventApi } from 'storybook/test';
@@ -43,7 +45,6 @@ import type {
   SuggestionItem,
   TriggerSuggestionConfig,
 } from './-prompt-line/tiptap/types.ts';
-import '#storybook/styles/ai-chat/prompt-line.css';
 
 // Mirrors `@carbon/ai-chat-components`' `prompt-line.stories.js` (upstream
 // title `Preview/Prompt line`), which composes the shell, the prompt line

@@ -6,8 +6,9 @@ import Button from '../button.gts';
 import Card from './card.gts';
 import VideoPlayer from './video-player.gts';
 
-import type { VideoPlayerSignature } from './video-player.gts';
 import '#storybook/styles/ai-chat/video-player.css';
+
+import type { VideoPlayerSignature } from './video-player.gts';
 
 // Mirrors `@carbon/ai-chat-components`' `video-player.stories.js`
 // (`Components/Video player`): Default, Standalone, WithMetadata, ErrorState

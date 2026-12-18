@@ -15,8 +15,9 @@ import ChatHistoryPanel from './chat-history-panel.gts';
 import ChatHistorySearchItem from './chat-history-search-item.gts';
 import ChatHistoryToolbar from './chat-history-toolbar.gts';
 
-import type { ChatHistoryItemAction } from './chat-history-panel-item.gts';
 import '#storybook/styles/ai-chat/chat-history.css';
+
+import type { ChatHistoryItemAction } from './chat-history-panel-item.gts';
 
 // Mirrors `@carbon/ai-chat-components`' `Components/Chat history` stories
 // (chat-history/__stories__/chat-history.stories.js). Every sub-component

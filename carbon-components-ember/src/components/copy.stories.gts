@@ -5,8 +5,9 @@ import preview from '#storybook/preview.ts';
 import Copy from './copy.gts';
 import CopyIcon from './icons/copy.ts';
 
-import type { CopySignature } from './copy.gts';
 import '#storybook/styles/copy.css';
+
+import type { CopySignature } from './copy.gts';
 
 // Carbon React has no Copy stories; this page shows it on its own.
 

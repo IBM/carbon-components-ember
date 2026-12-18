@@ -6,11 +6,12 @@ import Edit from '../icons/edit.ts';
 import TrashCan from '../icons/trash-can.ts';
 import ChatHistoryPanelItem from './chat-history-panel-item.gts';
 
+import '#storybook/styles/ai-chat/chat-history-panel-item.css';
+
 import type {
   ChatHistoryPanelItemSignature,
   ChatHistoryItemAction,
 } from './chat-history-panel-item.gts';
-import '#storybook/styles/ai-chat/chat-history-panel-item.css';
 
 // Upstream documents `cds-aichat-history-panel-item` only inside its
 // `Components/Chat history` stories (see chat-history.stories.gts); these

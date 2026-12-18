@@ -2,8 +2,9 @@ import { RenderStory } from 'ember-storybook';
 
 import Layer from '../src/components/layer.gts';
 
-import type { Decorator } from 'ember-storybook';
 import '#storybook/styles/decorators.css';
+
+import type { Decorator } from 'ember-storybook';
 
 // Renders the story on the background and on two nested layers, like
 // Carbon React's `WithLayer` story template.

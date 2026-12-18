@@ -7,10 +7,11 @@ import TreeView from './tree-view.gts';
 import DocumentIcon from './icons/document.ts';
 import Folder from './icons/folder.ts';
 
+import '#storybook/styles/tree-view.css';
+
 import type { TreeViewSignature } from './tree-view.gts';
 import type { IconComponent } from './icon.gts';
 import type { TOC } from '@ember/component/template-only';
-import '#storybook/styles/tree-view.css';
 
 // Parity gaps with Carbon React's TreeView stories:
 // - TreeNode has no `value` arg (selection reports node ids), and labels

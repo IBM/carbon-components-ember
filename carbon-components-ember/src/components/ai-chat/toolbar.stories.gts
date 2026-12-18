@@ -20,8 +20,9 @@ import Button from '../button.gts';
 import OverflowMenu from '../overflow-menu.gts';
 import Toolbar from './toolbar.gts';
 
-import type { ToolbarSignature, ToolbarAction } from './toolbar.gts';
 import '#storybook/styles/ai-chat/toolbar.css';
+
+import type { ToolbarSignature, ToolbarAction } from './toolbar.gts';
 
 // Mirrors `@carbon/ai-chat-components`' `toolbar.stories.js`
 // (`Components/Toolbar`): Default (with the same `title`/`navigation`/

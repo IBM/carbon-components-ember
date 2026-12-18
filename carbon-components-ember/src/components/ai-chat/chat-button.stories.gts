@@ -6,8 +6,9 @@ import Add from '../icons/add.ts';
 import Link from '../icons/link.ts';
 import ChatButton from './chat-button.gts';
 
-import type { ChatButtonSignature } from './chat-button.gts';
 import '#storybook/styles/ai-chat/chat-button.css';
+
+import type { ChatButtonSignature } from './chat-button.gts';
 
 // Mirrors `@carbon/ai-chat-components`' `Components/Chat button` stories
 // (chat-button/__stories__/chat-button.stories.js). Its `Skeleton` story is

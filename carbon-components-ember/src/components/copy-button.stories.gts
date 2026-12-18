@@ -5,8 +5,9 @@ import preview from '#storybook/preview.ts';
 import CopyButton from './copy-button.gts';
 import { NewPopoverAlignments } from './popover.gts';
 
-import type { CopyButtonSignature } from './copy-button.gts';
 import '#storybook/styles/copy-button.css';
+
+import type { CopyButtonSignature } from './copy-button.gts';
 
 // Carbon React parity: Components/CopyButton only has a `Default` story,
 // which this file mirrors. React's CopyButton has no text to copy of its

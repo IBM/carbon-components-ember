@@ -8,9 +8,10 @@ import DatePicker from './date-picker.gts';
 import DatePickerSkeleton from './date-picker-skeleton.gts';
 import DatePickerInput from './date-picker-input.gts';
 
+import '#storybook/styles/date-picker.css';
+
 import type { DatePickerSignature } from './date-picker.gts';
 import type { DatePickerInputSignature } from './date-picker-input.gts';
-import '#storybook/styles/date-picker.css';
 
 // Carbon React parity gaps (Components/DatePicker):
 // - No `inline`, `disable`/`enable` date lists or `parseDate`/`invalidText`

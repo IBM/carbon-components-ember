@@ -26,10 +26,11 @@ import Time from './icons/time.ts';
 import TrashCan from './icons/trash-can.ts';
 import View from './icons/view.ts';
 
+import '#storybook/styles/card.css';
+
 import type { TOC } from '@ember/component/template-only';
 import type { ButtonSignature } from './button.gts';
 import type { CardSignature } from './card.gts';
-import '#storybook/styles/card.css';
 
 // Parity gaps with Carbon React's Card stories:
 // - The header's overflow menu is the classic `OverflowMenu`: React's is the

@@ -30,6 +30,7 @@ Carbon defines its colours only under a theme's class, which the `carbon.theme` 
 ```ts
 import Route from '@ember/routing/route';
 import { service } from '@ember/service';
+
 import type ThemeService from 'carbon-components-ember/services/theme';
 
 export default class ApplicationRoute extends Route {
@@ -95,6 +96,7 @@ Unlike components, services are looked up by name, under `carbon.`:
 ```ts
 import Component from '@glimmer/component';
 import { service } from '@ember/service';
+
 import type NotificationService from 'carbon-components-ember/services/notifications';
 
 class Save extends Component {
@@ -196,6 +198,7 @@ Carbon's feature flags, which Carbon React sets with `<FeatureFlags>`, are the `
 ```ts
 import Route from '@ember/routing/route';
 import { service } from '@ember/service';
+
 import type FeatureFlagsService from 'carbon-components-ember/services/feature-flags';
 
 export default class ApplicationRoute extends Route {
@@ -216,6 +219,7 @@ The components' text is Carbon's English until you translate it. As in Carbon Re
 ```ts
 import Route from '@ember/routing/route';
 import { service } from '@ember/service';
+
 import type I18nService from 'carbon-components-ember/services/i18n';
 import type { IntlService } from 'ember-intl';
 

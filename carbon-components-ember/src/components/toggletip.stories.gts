@@ -10,8 +10,9 @@ import ToggletipLabel from './toggletip/toggletip-label.gts';
 import Information from './icons/information.ts';
 import { NewPopoverAlignments } from './popover.gts';
 
-import type { ToggletipSignature } from './toggletip.gts';
 import '#storybook/styles/toggletip.css';
+
+import type { ToggletipSignature } from './toggletip.gts';
 
 // Parity gap with Carbon React's Toggletip stories: the deprecated
 // `alignDeprecated` values aren't accepted.

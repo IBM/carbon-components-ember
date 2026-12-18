@@ -6,8 +6,9 @@ import Button from '../button.gts';
 import Markdown from './markdown.gts';
 import ReasoningSteps from './reasoning-steps.gts';
 
-import type { ReasoningStepsSignature } from './reasoning-steps.gts';
 import '#storybook/styles/ai-chat/reasoning-steps.css';
+
+import type { ReasoningStepsSignature } from './reasoning-steps.gts';
 
 // Mirrors `@carbon/ai-chat-components`' `reasoning-steps.stories.js`
 // (`Components/Reasoning steps`: Default, WithStaticSteps, Controlled) AND

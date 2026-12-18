@@ -7,9 +7,10 @@ import RadioButton from './radio-button.gts';
 import RadioButtonSkeleton from './radio-button-skeleton.gts';
 import RadioButtonGroup from './radio-button/radio-button-group.gts';
 
+import '#storybook/styles/radio-button.css';
+
 import type { RadioButtonGroupSignature as GroupSignature } from './radio-button/radio-button-group.gts';
 import type { Value } from './radio-button.gts';
-import '#storybook/styles/radio-button.css';
 
 // Carbon React parity gaps (Components/RadioButton):
 // - RadioButtonGroup has no `helperText`, `invalid`/`invalidText` or

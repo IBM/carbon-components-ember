@@ -1,8 +1,9 @@
 import preview from '#storybook/preview.ts';
 import ChatHistoryPanel from './chat-history-panel.gts';
 
-import type { ChatHistoryPanelSignature } from './chat-history-panel.gts';
 import '#storybook/styles/ai-chat/chat-history-panel.css';
+
+import type { ChatHistoryPanelSignature } from './chat-history-panel.gts';
 
 // Upstream documents `cds-aichat-history-panel` only inside its
 // `Components/Chat history` stories (see chat-history.stories.gts); this

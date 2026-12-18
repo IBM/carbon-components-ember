@@ -4,8 +4,9 @@ import preview from '#storybook/preview.ts';
 import Grid from '../grid.gts';
 import Row from './row.gts';
 
-import type { TOC } from '@ember/component/template-only';
 import '#storybook/styles/grid/row.css';
+
+import type { TOC } from '@ember/component/template-only';
 
 // Carbon React has no stories of its own for Row: it's a subcomponent of
 // Elements/FlexGrid (`flex-grid.stories.gts`, next to this file). Both rows

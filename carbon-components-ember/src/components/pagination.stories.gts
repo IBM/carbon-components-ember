@@ -4,9 +4,10 @@ import { expect, fn as spy, waitFor } from 'storybook/test';
 import preview from '#storybook/preview.ts';
 import Pagination from './pagination.gts';
 
+import '#storybook/styles/pagination.css';
+
 import type { PaginationSignature } from './pagination.gts';
 import type { TOC } from '@ember/component/template-only';
-import '#storybook/styles/pagination.css';
 
 // Parity gaps with Carbon React's Pagination stories:
 // - `WithRenderPageSelect` is hidden upstream (`!dev`, `!autodocs`) and

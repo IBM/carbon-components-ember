@@ -13,10 +13,11 @@ import FileUploaderSkeleton from './file-uploader/file-uploader-skeleton.gts';
 import FormItem from './form-item.gts';
 import { NewPopoverAlignments } from './popover.gts';
 
+import '#storybook/styles/file-uploader.css';
+
 import type { FileUploaderSignature } from './file-uploader.gts';
 import type { FileUploaderAddedFile } from './file-uploader/file-uploader-drop-container.gts';
 import type { FileUploaderItemSignature } from './file-uploader/file-uploader-item.gts';
-import '#storybook/styles/file-uploader.css';
 
 // Mirrors Carbon React's `Components/FileUploader` stories: `Default`,
 // `FileUploaderItem`, `FileUploaderDropContainer`, the two drag-and-drop

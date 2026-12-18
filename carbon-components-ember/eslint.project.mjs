@@ -44,7 +44,9 @@ export default defineConfig([
     rules: {
       // Every `if` gets braces, even around a lone `return`.
       curly: ['error', 'all'],
-      // A blank line after declarations, around blocks and before a return.
+      // A blank line after declarations, around blocks and before a return. A
+      // declaration whose value ends in a block, such as an arrow function's
+      // body, counts as a block.
       '@stylistic/padding-line-between-statements': [
         'error',
         { blankLine: 'always', prev: ['const', 'let'], next: '*' },
@@ -102,9 +104,15 @@ export default defineConfig([
         },
       ],
       'ember/template-no-deprecated': 'error',
-      // Signature conventions; see AGENTS.md.
       'no-restricted-syntax': [
         'error',
+        // import-x/order skips side-effect imports.
+        {
+          selector:
+            "ImportDeclaration[importKind='type'] ~ ImportDeclaration[importKind='value'][specifiers.length=0]",
+          message: 'Type imports go last, after side-effect imports too.',
+        },
+        // Signature conventions; see AGENTS.md.
         {
           selector: 'TSTypeAliasDeclaration[id.name=/Signature$/]',
           message: 'Declare signatures with `interface`.',

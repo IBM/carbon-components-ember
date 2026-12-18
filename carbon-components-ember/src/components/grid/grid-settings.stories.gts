@@ -3,8 +3,9 @@ import { expect } from 'storybook/test';
 import preview from '#storybook/preview.ts';
 import GridSettings from './grid-settings.gts';
 
-import type { TOC } from '@ember/component/template-only';
 import '#storybook/styles/grid/grid-settings.css';
+
+import type { TOC } from '@ember/component/template-only';
 
 // Carbon React's GridSettings has no stories of its own (it's the
 // `WithGridSettings` story of Elements/Grid).

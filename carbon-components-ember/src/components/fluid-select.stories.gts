@@ -8,9 +8,9 @@ import FluidSelectSkeleton from './fluid-select-skeleton.gts';
 import Information from './icons/information.ts';
 import Toggletip from './toggletip.gts';
 
-import type { FluidSelectSignature } from './fluid-select.gts';
-
 import '#storybook/styles/fluid-select.css';
+
+import type { FluidSelectSignature } from './fluid-select.gts';
 
 type Args = FluidSelectSignature['Args'] & {
   /** Story-only: called on each `change`, through `{{on "change"}}`. */

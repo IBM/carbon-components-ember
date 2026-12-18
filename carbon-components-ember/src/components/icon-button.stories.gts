@@ -6,9 +6,9 @@ import IconButton, { IconButtonKinds } from './icon-button.gts';
 import Edit from './icons/edit.ts';
 import Notification from './icons/notification.ts';
 
-import type { IconButtonSignature } from './icon-button.gts';
-
 import '#storybook/styles/icon-button.css';
+
+import type { IconButtonSignature } from './icon-button.gts';
 
 type StoryArgs = IconButtonSignature['Args'] & {
   /** Story-only: called on click, through `{{on "click"}}`. */

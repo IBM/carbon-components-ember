@@ -6,9 +6,10 @@ import ChainOfThought from './chain-of-thought.gts';
 import ChainOfThoughtToggle from './chain-of-thought-toggle.gts';
 import Markdown from './markdown.gts';
 
+import '#storybook/styles/ai-chat/chain-of-thought-toggle.css';
+
 import type { ChainOfThoughtStepStatus } from './chain-of-thought.gts';
 import type { ChainOfThoughtToggleSignature } from './chain-of-thought-toggle.gts';
-import '#storybook/styles/ai-chat/chain-of-thought-toggle.css';
 
 // Mirrors `@carbon/ai-chat-components`' `Components/Chain of thought/Toggle`
 // stories (chain-of-thought/__stories__/chain-of-thought-toggle.stories.js).
