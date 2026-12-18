@@ -1,10 +1,11 @@
 import { module, test } from 'qunit';
 import { setupApplicationTest, setupRenderingTest } from 'ember-qunit';
 import { click, render, triggerKeyEvent } from '@ember/test-helpers';
-import type { RenderingTestContext } from '@ember/test-helpers/setup-rendering-context';
 import Tile from '#src/components/tile.gts';
 import style from 'ember-style-modifier';
 import { setupRoutes, visitWith } from '../helpers';
+
+import type { RenderingTestContext } from '@ember/test-helpers/setup-rendering-context';
 
 module('Integration | Component | Tile', (hooks) => {
   setupRenderingTest(hooks);

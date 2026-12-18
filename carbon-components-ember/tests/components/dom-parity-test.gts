@@ -2,8 +2,6 @@ import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
 import { render, waitUntil, click } from '@ember/test-helpers';
 import { concat } from '@ember/helper';
-import type { TOC } from '@ember/component/template-only';
-import type { RenderingTestContext } from '@ember/test-helpers/setup-rendering-context';
 import Button from '#src/components/button.gts';
 import IconButton from '#src/components/icon-button.gts';
 import PaginationNav from '#src/components/pagination-nav.gts';
@@ -42,34 +40,18 @@ import SliderSkeleton from '#src/components/slider-skeleton.gts';
 import FileUploaderSkeleton from '#src/components/file-uploader/file-uploader-skeleton.gts';
 import CheckboxGroup from '#src/components/checkbox-group.gts';
 import Checkbox from '#src/components/checkbox.gts';
-import type { CheckboxSignature } from '#src/components/checkbox.gts';
 import InlineCheckbox from '#src/components/inline-checkbox.gts';
 import RadioButton from '#src/components/radio-button.gts';
 import RadioButtonGroup from '#src/components/radio-button/radio-button-group.gts';
 import Toggle from '#src/components/toggle.gts';
-import type { ToggleSignature } from '#src/components/toggle.gts';
 import TextInput from '#src/components/text-input.gts';
 import Breadcrumb from '#src/components/breadcrumb.gts';
 import Select from '#src/components/select.gts';
 import Pagination from '#src/components/pagination.gts';
-import type { PaginationSignature } from '#src/components/pagination.gts';
-import type { SelectSignature } from '#src/components/select.gts';
-import type { FluidSelectSignature } from '#src/components/fluid-select.gts';
-import type { FluidTextAreaSignature } from '#src/components/fluid-text-area.gts';
-import type { FluidNumberInputSignature } from '#src/components/fluid-number-input.gts';
-import type { FluidPasswordInputSignature } from '#src/components/fluid-password-input.gts';
-import type { FluidTimePickerSignature } from '#src/components/fluid-time-picker.gts';
 import Modal from '#src/components/modal.gts';
 import ComposedModal from '#src/components/composed-modal.gts';
 import Dialog from '#src/components/dialog.gts';
-import type { ModalSecondaryButton } from '#src/components/modal.gts';
-import type { ModalSignature } from '#src/components/modal.gts';
 import OverflowMenu from '#src/components/overflow-menu.gts';
-import type { OverflowMenuSignature } from '#src/components/overflow-menu.gts';
-import type { TableBatchActionSignature } from '#src/components/table/table-batch-action.gts';
-import type { TableBatchActionsSignature } from '#src/components/table/table-batch-actions.gts';
-import type { TableToolbarMenuSignature } from '#src/components/table/table-toolbar-menu.gts';
-import type { TableToolbarSearchSignature } from '#src/components/table/table-toolbar-search.gts';
 import TextArea from '#src/components/text-area.gts';
 import PasswordInput from '#src/components/password-input.gts';
 import NumberInput from '#src/components/number-input.gts';
@@ -146,7 +128,6 @@ import {
   liftTooltipAttributes,
   normalizeElement,
 } from '../../../dom-parity/lib/normalize-dom.mjs';
-import type { NormalizedNode } from '../../../dom-parity/lib/normalize-dom.mjs';
 import {
   diffNormalized,
   applyKnownDifferences,
@@ -298,6 +279,25 @@ import notFoundEmptyStateFixture from '../../../dom-parity/fixtures/NotFoundEmpt
 import notificationsEmptyStateFixture from '../../../dom-parity/fixtures/NotificationsEmptyState.json';
 import unauthorizedEmptyStateFixture from '../../../dom-parity/fixtures/UnauthorizedEmptyState.json';
 
+import type { TOC } from '@ember/component/template-only';
+import type { RenderingTestContext } from '@ember/test-helpers/setup-rendering-context';
+import type { CheckboxSignature } from '#src/components/checkbox.gts';
+import type { ToggleSignature } from '#src/components/toggle.gts';
+import type { PaginationSignature } from '#src/components/pagination.gts';
+import type { SelectSignature } from '#src/components/select.gts';
+import type { FluidSelectSignature } from '#src/components/fluid-select.gts';
+import type { FluidTextAreaSignature } from '#src/components/fluid-text-area.gts';
+import type { FluidNumberInputSignature } from '#src/components/fluid-number-input.gts';
+import type { FluidPasswordInputSignature } from '#src/components/fluid-password-input.gts';
+import type { FluidTimePickerSignature } from '#src/components/fluid-time-picker.gts';
+import type { ModalSecondaryButton } from '#src/components/modal.gts';
+import type { ModalSignature } from '#src/components/modal.gts';
+import type { OverflowMenuSignature } from '#src/components/overflow-menu.gts';
+import type { TableBatchActionSignature } from '#src/components/table/table-batch-action.gts';
+import type { TableBatchActionsSignature } from '#src/components/table/table-batch-actions.gts';
+import type { TableToolbarMenuSignature } from '#src/components/table/table-toolbar-menu.gts';
+import type { TableToolbarSearchSignature } from '#src/components/table/table-toolbar-search.gts';
+import type { NormalizedNode } from '../../../dom-parity/lib/normalize-dom.mjs';
 import type { CheckboxGroupSignature } from '#src/components/checkbox-group.gts';
 
 // JSON imports widen string literals (`"type": "element"` reads as `string`),

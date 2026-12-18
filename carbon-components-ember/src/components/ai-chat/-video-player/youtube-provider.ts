@@ -14,8 +14,9 @@
 
 import { task, timeout } from 'ember-concurrency';
 import { BaseProvider } from './base-provider.ts';
-import type { ProviderConfig } from './base-provider.ts';
 import { ScriptLoader } from '../-media/script-loader.ts';
+
+import type { ProviderConfig } from './base-provider.ts';
 
 const SDK_URL = 'https://www.youtube.com/iframe_api';
 const MATCH_URL_YOUTUBE =

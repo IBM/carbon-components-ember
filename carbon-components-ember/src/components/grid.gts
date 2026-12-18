@@ -9,9 +9,10 @@ import Component from '@glimmer/component';
 import Column from './grid/column.gts';
 import ColumnHang from './grid/column-hang.gts';
 import Row from './grid/row.gts';
+import './grid/flex-grid.scss';
+
 import type { GridAlign, GridMode, SubgridMode } from './grid/-types.ts';
 import type { WithBoundArgs } from '@glint/template';
-import './grid/flex-grid.scss';
 
 export type { GridAlign, GridMode, SubgridMode };
 

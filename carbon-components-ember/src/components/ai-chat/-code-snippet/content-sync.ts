@@ -17,6 +17,7 @@
  * ember-concurrency task, so tests wait for it too.
  */
 import { task, timeout } from 'ember-concurrency';
+
 import type { EditorView } from '@codemirror/view';
 
 // Calls `fn` at once, then at most once more per `ms` with the latest value.

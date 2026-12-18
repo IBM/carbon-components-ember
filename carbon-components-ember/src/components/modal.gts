@@ -14,6 +14,7 @@ import ModalCloseButton from './-private/modal-close-button.gts';
 import ModalContentSize from './-private/modal-content-size.ts';
 import ModalDialog from './-private/modal-dialog.gts';
 import { textDefaults } from '../utils/translator.ts';
+
 import type { InlineLoadingSignature } from './inline-loading.gts';
 import type { WithBoundArgs } from '@glint/template';
 

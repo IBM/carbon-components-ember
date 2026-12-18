@@ -6,18 +6,19 @@
  */
 
 import Component from '@glimmer/component';
-import type Owner from '@ember/owner';
 import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
 import { concat } from '@ember/helper';
-import type { WithBoundArgs } from '@glint/template';
 import style from 'ember-style-modifier';
 import { RovingFocus } from '../utils/roving-focus.ts';
 import RouterLink from './-private/router-link.gts';
+import { isActivationKey } from '../utils/keyboard.ts';
+
+import type Owner from '@ember/owner';
+import type { WithBoundArgs } from '@glint/template';
 import type { RouteArgs } from './-private/router-link.gts';
 import type { IconComponent } from './icon.gts';
 import type { TOC } from '@ember/component/template-only';
-import { isActivationKey } from '../utils/keyboard.ts';
 
 const labelOffset = (offset: number) => ({
   marginInlineStart: `-${offset}rem`,

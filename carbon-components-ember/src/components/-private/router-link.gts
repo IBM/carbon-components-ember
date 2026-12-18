@@ -9,6 +9,7 @@ import Component from '@glimmer/component';
 import { getOwner } from '@ember/owner';
 import { getEngineParent } from '@ember/engine';
 import { LinkTo } from '@ember/routing';
+
 import type EngineInstance from '@ember/engine/instance';
 import type RouterService from '@ember/routing/router-service';
 

@@ -12,9 +12,10 @@
  * lines).
  */
 import { ViewPlugin, Decoration } from '@codemirror/view';
+import { RangeSetBuilder } from '@codemirror/state';
+
 import type { EditorView } from '@codemirror/view';
 import type { DecorationSet, ViewUpdate } from '@codemirror/view';
-import { RangeSetBuilder } from '@codemirror/state';
 
 const insertedLineDeco = Decoration.line({ class: 'cm-diff-line-inserted' });
 const deletedLineDeco = Decoration.line({ class: 'cm-diff-line-deleted' });

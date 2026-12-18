@@ -2,9 +2,10 @@ import { expect, userEvent, within } from 'storybook/test';
 
 import preview from '#storybook/preview.ts';
 import Breadcrumb from './breadcrumb.gts';
-import type { BreadcrumbSignature } from './breadcrumb.gts';
 import BreadcrumbItem from './breadcrumb/breadcrumb-item.gts';
 import BreadcrumbSkeleton from './breadcrumb-skeleton.gts';
+
+import type { BreadcrumbSignature } from './breadcrumb.gts';
 
 const meta = preview.meta({
   title: 'Components/Breadcrumb',

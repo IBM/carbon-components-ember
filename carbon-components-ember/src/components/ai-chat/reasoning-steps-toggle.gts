@@ -6,10 +6,11 @@
  */
 
 import Component from '@glimmer/component';
-import type Owner from '@ember/owner';
 import { tracked } from '@glimmer/tracking';
 import ChevronUp from '../icons/chevron-up.ts';
 import './reasoning-steps.scss';
+
+import type Owner from '@ember/owner';
 
 export interface ReasoningStepsToggleSignature {
   Element: HTMLButtonElement;

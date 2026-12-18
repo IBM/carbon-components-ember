@@ -7,8 +7,9 @@
 
 import Component from '@glimmer/component';
 import { guidFor } from '@ember/object/internals';
-import type StructuredListRow from './structured-list-row.gts';
 import './structured-list-input.scss';
+
+import type StructuredListRow from './structured-list-row.gts';
 
 export interface StructuredListInputSignature {
   Element: HTMLInputElement;

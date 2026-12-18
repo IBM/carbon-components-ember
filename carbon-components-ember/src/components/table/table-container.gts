@@ -7,8 +7,9 @@
 
 import Component from '@glimmer/component';
 import { guidFor } from '@ember/object/internals';
-import type { WithBoundArgs } from '@glint/template';
 import Table from './table.gts';
+
+import type { WithBoundArgs } from '@glint/template';
 
 export interface TableContainerSignature {
   Element: HTMLElement;

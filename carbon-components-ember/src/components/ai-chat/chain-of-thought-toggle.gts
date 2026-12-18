@@ -6,10 +6,11 @@
  */
 
 import Component from '@glimmer/component';
-import type Owner from '@ember/owner';
 import { tracked } from '@glimmer/tracking';
 import ChevronDown from '../icons/chevron-down.ts';
 import './chain-of-thought.scss';
+
+import type Owner from '@ember/owner';
 
 export interface ChainOfThoughtToggleSignature {
   Element: HTMLButtonElement;

@@ -7,12 +7,13 @@ import Layer from './layer.gts';
 import Stack from './stack.gts';
 import Theme from './theme.gts';
 
-import type { TOC } from '@ember/component/template-only';
-import type ThemeService from '../services/theme.ts';
 import { THEMES, isDarkTheme, themeClass } from '../utils/theme.ts';
 
-import type { CarbonTheme } from '../utils/theme.ts';
 import '#storybook/styles/theme.css';
+
+import type { TOC } from '@ember/component/template-only';
+import type ThemeService from '../services/theme.ts';
+import type { CarbonTheme } from '../utils/theme.ts';
 
 // Carbon React's `WithLayer` storybook template: the content on the
 // background, then on two nested layers.

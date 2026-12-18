@@ -8,11 +8,12 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { rawTimeout, task } from 'ember-concurrency';
-import type { TaskInstance } from 'ember-concurrency';
 import { modifier } from 'ember-modifier';
 import Text from '../text.gts';
 import NotificationButton from './notification-button.gts';
 import NotificationIcon from './-notification-icon.gts';
+
+import type { TaskInstance } from 'ember-concurrency';
 import type {
   NotificationArgs,
   NotificationCaptionArgs,

@@ -9,7 +9,6 @@ import {
   waitUntil,
 } from '@ember/test-helpers';
 import style from 'ember-style-modifier';
-import type { RenderingTestContext } from '@ember/test-helpers/setup-rendering-context';
 import { tracked } from '@glimmer/tracking';
 import { trackedObject } from '@ember/reactive/collections';
 import Table from '#src/components/table/table.gts';
@@ -27,6 +26,8 @@ import TableHeader, {
 import TableRow from '#src/components/table/table-row.gts';
 import TableSelectAll from '#src/components/table/table-select-all.gts';
 import TableSelectRow from '#src/components/table/table-select-row.gts';
+
+import type { RenderingTestContext } from '@ember/test-helpers/setup-rendering-context';
 
 const noop = () => {};
 

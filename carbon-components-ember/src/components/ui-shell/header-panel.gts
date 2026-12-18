@@ -7,9 +7,10 @@
 
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import type { WithBoundArgs } from '@glint/template';
 import { modifier } from 'ember-modifier';
 import Switcher from './switcher.gts';
+
+import type { WithBoundArgs } from '@glint/template';
 
 export interface HeaderPanelSignature {
   Element: HTMLDivElement;

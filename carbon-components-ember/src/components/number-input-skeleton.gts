@@ -5,8 +5,9 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import type { TOC } from '@ember/component/template-only';
 import { concat } from '@ember/helper';
+
+import type { TOC } from '@ember/component/template-only';
 import type { NumberInputSignature } from './number-input.gts';
 
 export interface NumberInputSkeletonSignature {

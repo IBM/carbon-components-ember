@@ -7,10 +7,11 @@
 
 import Component from '@glimmer/component';
 import { registerDestructor } from '@ember/destroyable';
-import type Owner from '@ember/owner';
-import type { WithBoundArgs } from '@glint/template';
 import SwitcherItem from './switcher-item.gts';
 import { byDocumentPosition, nextIndex } from '../../utils/roving-focus.ts';
+
+import type Owner from '@ember/owner';
+import type { WithBoundArgs } from '@glint/template';
 import type HeaderPanel from './header-panel.gts';
 
 export interface SwitcherSignature {

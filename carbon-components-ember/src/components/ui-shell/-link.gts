@@ -6,6 +6,7 @@
  */
 
 import RouterLink from '../-private/router-link.gts';
+
 import type { RouteArgs } from '../-private/router-link.gts';
 import type { TOC } from '@ember/component/template-only';
 

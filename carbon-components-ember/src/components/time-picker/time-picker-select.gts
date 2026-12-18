@@ -6,7 +6,6 @@
  */
 
 import Component from '@glimmer/component';
-import type Owner from '@ember/owner';
 import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
 import { modifier } from 'ember-modifier';
@@ -14,6 +13,7 @@ import ChevronDown from '../icons/chevron-down.ts';
 import readOnlySelect from '../../modifiers/read-only-select.ts';
 import { textDefaults } from '../../utils/translator.ts';
 
+import type Owner from '@ember/owner';
 import type TimePicker from '../time-picker.gts';
 
 export interface TimePickerSelectSignature {

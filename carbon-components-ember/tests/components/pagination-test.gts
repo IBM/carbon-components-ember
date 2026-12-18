@@ -3,10 +3,11 @@ import { setupRenderingTest } from 'ember-qunit';
 import { render, click, select, settled } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
 import Pagination from '#src/components/pagination.gts';
-import type { PaginationChange } from '#src/components/pagination.gts';
-import type { TOC } from '@ember/component/template-only';
 import caretLeft from '@carbon/icons/es/caret--left/32';
 import caretRight from '@carbon/icons/es/caret--right/32';
+
+import type { PaginationChange } from '#src/components/pagination.gts';
+import type { TOC } from '@ember/component/template-only';
 
 const pathOf = (icon: typeof caretLeft) => String(icon.content[0]?.attrs['d']);
 const back = '.cds--pagination__button--backward';

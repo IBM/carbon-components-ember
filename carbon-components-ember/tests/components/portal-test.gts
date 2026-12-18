@@ -1,10 +1,11 @@
 import { module, test } from 'qunit';
-import type { RenderingTestContext } from '@ember/test-helpers';
 import { setupRenderingTest } from 'ember-qunit';
 import { find, render, settled } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
 import Modal from '#src/components/modal.gts';
 import Portal from '#src/components/portal.gts';
+
+import type { RenderingTestContext } from '@ember/test-helpers';
 
 module('Integration | Component | Portal', (hooks) => {
   setupRenderingTest(hooks);

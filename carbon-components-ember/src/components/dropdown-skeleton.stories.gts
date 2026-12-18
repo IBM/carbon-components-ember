@@ -1,9 +1,10 @@
 import preview from '#storybook/preview.ts';
 import DropdownSkeleton from './dropdown-skeleton.gts';
 
-import type { DropdownSkeletonSignature } from './dropdown-skeleton.gts';
 import '#storybook/styles/dropdown-skeleton.css';
 import { listBoxSizes } from './-private/list-box/list-box.gts';
+
+import type { DropdownSkeletonSignature } from './dropdown-skeleton.gts';
 
 // Carbon React has no stories of its own for DropdownSkeleton: it's the
 // `Skeleton` story of Components/Dropdown.

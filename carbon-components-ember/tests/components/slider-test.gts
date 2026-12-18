@@ -10,7 +10,6 @@ import {
 import Slider from '#src/components/slider.gts';
 import SliderSkeleton from '#src/components/slider-skeleton.gts';
 import * as carbonDarkStyle from '../styles/carbon-gray-90.scss?inline';
-import type { RenderingTestContext } from '@ember/test-helpers/setup-rendering-context';
 import { tracked } from '@glimmer/tracking';
 import {
   getAllElementComputedStyles,
@@ -20,6 +19,8 @@ import {
   enableCarbonStyles,
   nonce,
 } from '../helpers';
+
+import type { RenderingTestContext } from '@ember/test-helpers/setup-rendering-context';
 
 module('Integration | Component | Slider', (hooks) => {
   setupRenderingTest(hooks);

@@ -1,5 +1,4 @@
 import { module, test } from 'qunit';
-import type { TestContext } from '@ember/test-helpers';
 import { setupRenderingTest } from 'ember-qunit';
 import {
   render,
@@ -13,10 +12,12 @@ import {
 import Component from '@glimmer/component';
 import { registerDestructor } from '@ember/destroyable';
 import { service } from '@ember/service';
-import type Owner from '@ember/owner';
 import SessionShell from '#src/components/ai-chat/session-shell.gts';
-import type ChatSessionService from '#src/services/ai-chat-session.ts';
 import { findButton } from '../../helpers';
+
+import type { TestContext } from '@ember/test-helpers';
+import type Owner from '@ember/owner';
+import type ChatSessionService from '#src/services/ai-chat-session.ts';
 
 module('Integration | Component | ai-chat/SessionShell', (hooks) => {
   setupRenderingTest(hooks);

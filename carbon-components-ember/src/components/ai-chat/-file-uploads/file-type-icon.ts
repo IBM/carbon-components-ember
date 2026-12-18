@@ -5,7 +5,6 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import type { IconComponent } from '../../icon.gts';
 import Csv from '../../icons/csv.ts';
 import Doc from '../../icons/doc.ts';
 import Html from '../../icons/html.ts';
@@ -15,6 +14,8 @@ import Ppt from '../../icons/ppt.ts';
 import Txt from '../../icons/txt.ts';
 import Xls from '../../icons/xls.ts';
 import Zip from '../../icons/zip.ts';
+
+import type { IconComponent } from '../../icon.gts';
 
 interface FileTypeIconEntry {
   icon: IconComponent;

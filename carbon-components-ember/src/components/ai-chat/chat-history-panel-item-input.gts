@@ -6,7 +6,6 @@
  */
 
 import Component from '@glimmer/component';
-import type Owner from '@ember/owner';
 import { tracked } from '@glimmer/tracking';
 import { modifier } from 'ember-modifier';
 import Button from '../button.gts';
@@ -14,6 +13,8 @@ import Checkmark from '../icons/checkmark.ts';
 import Close from '../icons/close.ts';
 import WarningFilled from '../icons/warning-filled.ts';
 import './chat-history.scss';
+
+import type Owner from '@ember/owner';
 
 export interface ChatHistoryPanelItemInputSignature {
   Element: HTMLDivElement;

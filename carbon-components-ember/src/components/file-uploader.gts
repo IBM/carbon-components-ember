@@ -9,9 +9,10 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
 import FileUploaderButton from './file-uploader/file-uploader-button.gts';
-import type { FileUploaderButtonSignature } from './file-uploader/file-uploader-button.gts';
 import { layoutSize } from './file-uploader/-layout-size.ts';
 import FileUploaderStatusIcon from './file-uploader/-status-icon.gts';
+
+import type { FileUploaderButtonSignature } from './file-uploader/file-uploader-button.gts';
 import type { FileUploaderAddedFile } from './file-uploader/file-uploader-drop-container.gts';
 
 export interface FileUploaderFileItem {

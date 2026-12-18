@@ -9,12 +9,13 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import Search from '../search.gts';
 import Pagination from '../pagination.gts';
-import type { PaginationChange } from '../pagination.gts';
 import Button from '../button.gts';
 import Download from '../icons/download.ts';
 import { stringifyCSV } from './-csv.ts';
-import type { ComponentLike } from '@glint/template';
 import './table.scss';
+
+import type { PaginationChange } from '../pagination.gts';
+import type { ComponentLike } from '@glint/template';
 
 export type AiChatTableCell = {
   text: string;

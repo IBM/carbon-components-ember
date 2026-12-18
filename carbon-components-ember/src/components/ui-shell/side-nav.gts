@@ -7,11 +7,12 @@
 
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import type { WithBoundArgs } from '@glint/template';
 import { task, timeout } from 'ember-concurrency';
 import { modifier } from 'ember-modifier';
 import SideNavItems from './side-nav-items.gts';
 import { mediaQuery, minWidth } from '../../utils/media-query.ts';
+
+import type { WithBoundArgs } from '@glint/template';
 import type { SideNavState } from './side-nav-items.gts';
 
 export interface SideNavSignature {

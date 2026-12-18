@@ -1,5 +1,6 @@
 import EmberRouter from '@ember/routing/router';
 import { visit } from '@ember/test-helpers';
+
 import type { TestContext } from '@ember/test-helpers';
 
 interface Registry {

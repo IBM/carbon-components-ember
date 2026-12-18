@@ -7,11 +7,12 @@
 
 import Component from '@glimmer/component';
 import { getOwner } from '@ember/owner';
-import type Owner from '@ember/owner';
 import Link from './-link.gts';
-import type { LinkSignature } from './-link.gts';
 import captureElement from '../../modifiers/capture-element.ts';
 import { isCurrentRoute } from '../-private/router-link.gts';
+
+import type Owner from '@ember/owner';
+import type { LinkSignature } from './-link.gts';
 import type Switcher from './switcher.gts';
 
 export interface SwitcherItemSignature {

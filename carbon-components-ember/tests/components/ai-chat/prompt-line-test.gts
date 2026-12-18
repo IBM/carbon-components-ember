@@ -12,9 +12,10 @@ import {
 import { tracked } from '@glimmer/tracking';
 import Component from '@glimmer/component';
 import PromptLine from '#src/components/ai-chat/prompt-line.gts';
-import type { PromptLineApi } from '#src/components/ai-chat/prompt-line.gts';
 import { resetRichRuntimeForTests } from '#src/components/ai-chat/-prompt-line/rich-loader.ts';
 import { waitForAnimationFrame } from '../../helpers';
+
+import type { PromptLineApi } from '#src/components/ai-chat/prompt-line.gts';
 
 /** Dispatches a real, untrusted `paste` event carrying plain text - matches
  * how `RichController`'s `PlainTextPaste` plugin reads `event.clipboardData`. */

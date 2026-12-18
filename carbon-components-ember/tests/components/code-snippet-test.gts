@@ -3,8 +3,9 @@ import { setupRenderingTest } from 'ember-qunit';
 import { tracked } from '@glimmer/tracking';
 import { render, rerender, click, find, waitUntil } from '@ember/test-helpers';
 import CodeSnippet from '#src/components/code-snippet.gts';
-import type { CodeSnippetSignature } from '#src/components/code-snippet.gts';
 import { setupClipboard } from '../helpers';
+
+import type { CodeSnippetSignature } from '#src/components/code-snippet.gts';
 
 const longCode = Array.from({ length: 30 }, (_, i) => `line ${i + 1}`).join(
   '\n',

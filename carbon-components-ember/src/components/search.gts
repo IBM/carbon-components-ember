@@ -3,12 +3,13 @@ import { guidFor } from '@ember/object/internals';
 import { tracked } from '@glimmer/tracking';
 import { concat } from '@ember/helper';
 import { registerDestructor } from '@ember/destroyable';
-import type Owner from '@ember/owner';
 import { modifier } from 'ember-modifier';
 import { afterRender } from '../utils/after-render.ts';
 import { textDefaults } from '../utils/translator.ts';
 import Close from './icons/close.ts';
 import SearchIcon from './icons/search.ts';
+
+import type Owner from '@ember/owner';
 
 export interface SearchSignature {
   Args: {

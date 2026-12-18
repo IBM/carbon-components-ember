@@ -2,6 +2,7 @@ import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
 import { render, click, fillIn, findAll } from '@ember/test-helpers';
 import AiChatTable from '#src/components/ai-chat/table.gts';
+
 import type {
   AiChatTableRow,
   AiChatTableCell,

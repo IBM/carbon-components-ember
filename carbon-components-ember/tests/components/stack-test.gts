@@ -3,7 +3,6 @@ import { setupRenderingTest } from 'ember-qunit';
 import { render, rerender } from '@ember/test-helpers';
 import Stack from '#src/components/stack.gts';
 import * as carbonDarkStyle from '../styles/carbon-gray-90.scss?inline';
-import type { RenderingTestContext } from '@ember/test-helpers/setup-rendering-context';
 import { tracked } from '@glimmer/tracking';
 import {
   getAllElementComputedStyles,
@@ -13,6 +12,8 @@ import {
   enableCarbonStyles,
   nonce,
 } from '../helpers';
+
+import type { RenderingTestContext } from '@ember/test-helpers/setup-rendering-context';
 
 module('Integration | Component | Stack', (hooks) => {
   setupRenderingTest(hooks);

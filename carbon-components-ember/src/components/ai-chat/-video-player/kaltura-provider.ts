@@ -14,8 +14,9 @@
 
 import { task, timeout } from 'ember-concurrency';
 import { BaseProvider } from './base-provider.ts';
-import type { ProviderConfig } from './base-provider.ts';
 import { ScriptLoader } from '../-media/script-loader.ts';
+
+import type { ProviderConfig } from './base-provider.ts';
 
 const SDK_URL = 'https://cdn.embed.ly/player-0.1.0.min.js';
 

@@ -3,10 +3,11 @@ import { setupApplicationTest, setupRenderingTest } from 'ember-qunit';
 import { render, click, waitUntil, find, settled } from '@ember/test-helpers';
 import { trackedObject } from '@ember/reactive/collections';
 import Toolbar from '#src/components/ai-chat/toolbar.gts';
-import type { ToolbarAction } from '#src/components/ai-chat/toolbar.gts';
 import { Add, Settings } from '#src/icons.ts';
 import style from 'ember-style-modifier';
 import { setupRoutes, visitWith } from '../../helpers';
+
+import type { ToolbarAction } from '#src/components/ai-chat/toolbar.gts';
 
 const noActions: ToolbarAction[] = [];
 

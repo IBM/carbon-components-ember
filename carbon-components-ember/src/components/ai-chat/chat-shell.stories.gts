@@ -12,9 +12,10 @@ import ChatShell from './chat-shell.gts';
 import PromptLine from './prompt-line.gts';
 import PromptLineShell from './prompt-line-shell.gts';
 
-import type { ChatShellSignature } from './chat-shell.gts';
 import style from 'ember-style-modifier';
 import '#storybook/styles/ai-chat/chat-shell.css';
+
+import type { ChatShellSignature } from './chat-shell.gts';
 
 // Mirrors `@carbon/ai-chat-components`' `Preview/Chat shell` stories
 // (chat-shell/__stories__/shell.stories.js) and, as `Input`/

@@ -1,9 +1,10 @@
 import { module, test } from 'qunit';
-import type { RenderingTestContext } from '@ember/test-helpers';
 import { setupRenderingTest } from 'ember-qunit';
 import { render, click } from '@ember/test-helpers';
 import ProgressIndicator from '#src/components/progress-indicator.gts';
 import { tracked } from '@glimmer/tracking';
+
+import type { RenderingTestContext } from '@ember/test-helpers';
 
 module('Integration | Component | ProgressIndicator', (hooks) => {
   setupRenderingTest(hooks);

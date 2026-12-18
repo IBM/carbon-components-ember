@@ -6,6 +6,7 @@
  */
 
 import SideNavIcon from './side-nav-icon.gts';
+
 import type { IconComponent } from '../icon.gts';
 import type { TOC } from '@ember/component/template-only';
 

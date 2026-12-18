@@ -6,6 +6,7 @@
  */
 
 import { modifier } from 'ember-modifier';
+
 import type { TOC } from '@ember/component/template-only';
 import type Select from './select.gts';
 

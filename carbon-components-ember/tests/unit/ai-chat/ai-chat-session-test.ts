@@ -1,8 +1,9 @@
 import { module, test } from 'qunit';
 import { settled } from '@ember/test-helpers';
-import type { TestContext } from '@ember/test-helpers';
 import { setupTest } from '../../helpers';
 import { DEFAULT_CHAT_SESSION_ID } from '#src/services/ai-chat-session.ts';
+
+import type { TestContext } from '@ember/test-helpers';
 import type { ChatSessionStorage } from '#src/services/ai-chat-session.ts';
 
 module('Unit | Service | ai-chat-session', function (hooks) {

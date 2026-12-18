@@ -9,17 +9,11 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
 import { task, timeout } from 'ember-concurrency';
-import type Owner from '@ember/owner';
 import Checkmark from './icons/checkmark.ts';
 import WarningFilled from './icons/warning-filled.ts';
 import WarningAltFilled from './icons/warning-alt-filled.ts';
 import AILabel from './ai-label.gts';
 import ListBox from './-private/list-box/list-box.gts';
-import type {
-  ListBoxMenuArgs,
-  ListBoxSize,
-  ListBoxType,
-} from './-private/list-box/list-box.gts';
 import ListBoxMenu from './-private/list-box/list-box-menu.gts';
 import ListBoxMenuIcon from './-private/list-box/list-box-menu-icon.gts';
 import ListBoxMenuItem from './-private/list-box/list-box-menu-item.gts';
@@ -27,6 +21,13 @@ import { defaultItemToString } from './-private/list-box/items.ts';
 import { positionMenu } from './-private/list-box/menu-modifiers.ts';
 import { fieldState } from './-private/field.gts';
 import { nextIndex, typeaheadIndex } from '../utils/roving-focus.ts';
+
+import type Owner from '@ember/owner';
+import type {
+  ListBoxMenuArgs,
+  ListBoxSize,
+  ListBoxType,
+} from './-private/list-box/list-box.gts';
 import type { WithBoundArgs } from '@glint/template';
 import type {
   FieldValidationArgs,

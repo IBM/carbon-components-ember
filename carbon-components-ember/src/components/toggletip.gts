@@ -1,14 +1,14 @@
 import Component from '@glimmer/component';
-import type Owner from '@ember/owner';
 import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
-import type { WithBoundArgs } from '@glint/template';
 import ToggletipButtonComponent from './toggletip/toggletip-button.gts';
 import ToggletipContentComponent from './toggletip/toggletip-content.gts';
 import captureElement from '../modifiers/capture-element.ts';
 import closeOnOutsideClick from '../modifiers/close-on-outside-click.ts';
 import Popover from './popover.gts';
 
+import type Owner from '@ember/owner';
+import type { WithBoundArgs } from '@glint/template';
 import type { PopoverAlignment, PopoverSignature } from './popover.gts';
 
 export interface ToggletipSignature {

@@ -11,12 +11,13 @@ import { modifier } from 'ember-modifier';
 import { task, timeout } from 'ember-concurrency';
 import FileUploadItem from './file-upload-item.gts';
 import { FileStatusValue } from './-file-uploads/types.ts';
+import './file-uploads.scss';
+import { observeResize } from '../../utils/resize-observer.ts';
+
 import type {
   FileRemoveEventDetail,
   FileUpload,
 } from './-file-uploads/types.ts';
-import './file-uploads.scss';
-import { observeResize } from '../../utils/resize-observer.ts';
 
 export interface FileUploadsSignature {
   Element: HTMLDivElement;

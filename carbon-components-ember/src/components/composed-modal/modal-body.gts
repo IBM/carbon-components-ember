@@ -7,6 +7,7 @@
 
 import Component from '@glimmer/component';
 import ModalContentSize from '../-private/modal-content-size.ts';
+
 import type ComposedModal from '../composed-modal.gts';
 
 export interface ModalBodySignature {

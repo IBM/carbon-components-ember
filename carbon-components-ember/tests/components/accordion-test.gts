@@ -3,7 +3,6 @@ import { setupRenderingTest } from 'ember-qunit';
 import { render, click, find, rerender } from '@ember/test-helpers';
 import Accordion from '#src/components/accordion.gts';
 import * as carbonDarkStyle from '../styles/carbon-gray-90.scss?inline';
-import type { RenderingTestContext } from '@ember/test-helpers/setup-rendering-context';
 import { tracked } from '@glimmer/tracking';
 import {
   getAllElementComputedStyles,
@@ -13,6 +12,8 @@ import {
   enableCarbonStyles,
   nonce,
 } from '../helpers';
+
+import type { RenderingTestContext } from '@ember/test-helpers/setup-rendering-context';
 
 module('Integration | Component | Accordion', (hooks) => {
   setupRenderingTest(hooks);

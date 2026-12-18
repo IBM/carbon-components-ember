@@ -142,6 +142,26 @@ export default defineConfig([
         { fixStyle: 'separate-type-imports', disallowTypeAnnotations: false },
       ],
       'import-x/consistent-type-specifier-style': ['error', 'prefer-top-level'],
+      // Type imports go last, after one empty line.
+      'import-x/order': [
+        'error',
+        {
+          groups: [
+            [
+              'builtin',
+              'external',
+              'internal',
+              'parent',
+              'sibling',
+              'index',
+              'object',
+              'unknown',
+            ],
+            'type',
+          ],
+          'newlines-between': 'always-and-inside-groups',
+        },
+      ],
       'ember/template-no-deprecated': 'error',
       // Signature conventions; see AGENTS.md.
       'no-restricted-syntax': [

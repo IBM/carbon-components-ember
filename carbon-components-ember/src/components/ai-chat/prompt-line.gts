@@ -7,18 +7,19 @@
 
 import Component from '@glimmer/component';
 import { modifier } from 'ember-modifier';
-import type Owner from '@ember/owner';
-import type { Editor, Extension } from '@tiptap/core';
-import type { EditingSurfaceController } from './-prompt-line/controller.ts';
 import {
   getRichRuntimeIfLoaded,
   loadRichRuntime,
 } from './-prompt-line/rich-loader.ts';
 import { TextareaController } from './-prompt-line/textarea-controller.ts';
 import { textOffsetToDocPos } from './-prompt-line/text-utils.ts';
-import type { SuggestionItem } from './-prompt-line/tiptap/types.ts';
 import './prompt-line-autocomplete.scss';
 import './prompt-line.scss';
+
+import type Owner from '@ember/owner';
+import type { Editor, Extension } from '@tiptap/core';
+import type { EditingSurfaceController } from './-prompt-line/controller.ts';
+import type { SuggestionItem } from './-prompt-line/tiptap/types.ts';
 
 /**
  * Imperative handle to the live editing surface, handed to `@onReady` once

@@ -1,6 +1,7 @@
 import { trustHTML } from '@ember/template';
-import type { TrustedHTML } from '@ember/template';
 import { guidFor } from '@ember/object/internals';
+
+import type { TrustedHTML } from '@ember/template';
 import type { IconType } from '../icon.gts';
 
 const cache = new Map<string, string>();

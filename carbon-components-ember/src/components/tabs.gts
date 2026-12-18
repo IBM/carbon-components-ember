@@ -8,11 +8,12 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
-import type { WithBoundArgs } from '@glint/template';
 import TabList from './tabs/tab-list.gts';
 import TabPanels from './tabs/tab-panels.gts';
 import { afterRender } from '../utils/after-render.ts';
 import { byDocumentPosition } from '../utils/roving-focus.ts';
+
+import type { WithBoundArgs } from '@glint/template';
 import type Tab from './tabs/tab.gts';
 import type TabPanel from './tabs/tab-panel.gts';
 

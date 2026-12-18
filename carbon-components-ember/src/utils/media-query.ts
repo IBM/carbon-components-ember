@@ -8,6 +8,7 @@
 import { breakpoints } from '@carbon/layout';
 import { registerDestructor } from '@ember/destroyable';
 import { tracked } from '@glimmer/tracking';
+
 import type { BreakpointName } from '@carbon/layout';
 
 /**

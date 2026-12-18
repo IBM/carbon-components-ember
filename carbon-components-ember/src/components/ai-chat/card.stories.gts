@@ -6,10 +6,11 @@ import CardFooter from './card-footer.gts';
 import ArrowRight from '../icons/arrow-right.ts';
 import Launch from '../icons/launch.ts';
 
-import type { CardSignature } from './card.gts';
-import type { CardFooterAction } from './card-footer.gts';
 import style from 'ember-style-modifier';
 import '#storybook/styles/ai-chat/card.css';
+
+import type { CardSignature } from './card.gts';
+import type { CardFooterAction } from './card-footer.gts';
 
 // Mirrors `@carbon/ai-chat-components`' `Components/Card` stories
 // (card/__stories__/card.stories.js). Upstream's `CardFooter` story lives in

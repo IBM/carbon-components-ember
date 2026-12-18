@@ -1,9 +1,10 @@
 import Component from '@glimmer/component';
-import type { TrustedHTML } from '@ember/template';
-import type { ComponentLike } from '@glint/template';
 import Loading from '../components/loading.gts';
 import renderSvgPart from '../components/icon/render-svg-part.ts';
 import './icon.scss';
+
+import type { TrustedHTML } from '@ember/template';
+import type { ComponentLike } from '@glint/template';
 
 /** An icon descriptor from `@carbon/icons` (e.g. `@carbon/icons/es/add/16`). */
 export type IconType = {

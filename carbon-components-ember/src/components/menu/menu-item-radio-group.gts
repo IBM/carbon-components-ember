@@ -6,9 +6,10 @@
  */
 
 import Component from '@glimmer/component';
-import type Owner from '@ember/owner';
 import { tracked } from '@glimmer/tracking';
 import MenuItem from './menu-item.gts';
+
+import type Owner from '@ember/owner';
 import type Menu from '../menu.gts';
 
 export interface MenuItemRadioGroupSignature<Item = string> {

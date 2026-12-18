@@ -7,6 +7,7 @@
 
 import Component from '@glimmer/component';
 import RouterLink from './-private/router-link.gts';
+
 import type { RouteArgs } from './-private/router-link.gts';
 import type { IconComponent } from './icon.gts';
 

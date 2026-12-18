@@ -11,6 +11,7 @@ import { tracked } from '@glimmer/tracking';
 import Component from '@glimmer/component';
 import AudioPlayer from '#src/components/ai-chat/audio-player.gts';
 import { ScriptLoader } from '#src/components/ai-chat/-media/script-loader.ts';
+
 import type { SoundCloudWidget } from '#src/components/ai-chat/-audio-player/soundcloud-provider.ts';
 
 // A real, tiny (10-sample, 8kHz mono) WAV encoded as a data URI - loads

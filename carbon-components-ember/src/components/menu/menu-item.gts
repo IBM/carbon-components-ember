@@ -12,13 +12,14 @@ import { modifier } from 'ember-modifier';
 import { afterRender } from '../../utils/after-render.ts';
 import Checkmark from '../icons/checkmark.ts';
 import CaretRight from '../icons/caret-right.ts';
+import { isActivationKey } from '../../utils/keyboard.ts';
+
 import type { IconComponent } from '../icon.gts';
 import type Menu from '../menu.gts';
 import type { MenuItemFeatures } from '../menu.gts';
 import type MenuItemRadioGroup from './menu-item-radio-group.gts';
 import type MenuItemSelectable from './menu-item-selectable.gts';
 import type { WithBoundArgs } from '@glint/template';
-import { isActivationKey } from '../../utils/keyboard.ts';
 
 export interface MenuItemSignature {
   Element: HTMLLIElement;

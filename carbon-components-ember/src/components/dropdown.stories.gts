@@ -8,9 +8,10 @@ import preview from '#storybook/preview.ts';
 import Dropdown from './dropdown.gts';
 import DropdownSkeleton from './dropdown-skeleton.gts';
 
-import type { DropdownSignature } from './dropdown.gts';
 import '#storybook/styles/dropdown.css';
 import { listBoxSizes } from './-private/list-box/list-box.gts';
+
+import type { DropdownSignature } from './dropdown.gts';
 
 // Carbon React parity gaps (Components/Dropdown):
 // - Items can't be disabled (React's `Option 3` is `disabled: true`).

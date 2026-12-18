@@ -11,9 +11,10 @@ import {
 import { tracked } from '@glimmer/tracking';
 import Tag from '#src/components/tag.gts';
 import { Add } from '#src/icons.ts';
+import { setupRoutes, visitWith, waitForAnimationFrame } from '../helpers';
+
 import type { RenderingTestContext } from '@ember/test-helpers/setup-rendering-context';
 import type { TOC } from '@ember/component/template-only';
-import { setupRoutes, visitWith, waitForAnimationFrame } from '../helpers';
 
 module('Integration | Component | Tag', (hooks) => {
   setupRenderingTest(hooks);

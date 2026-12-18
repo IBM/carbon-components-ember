@@ -10,6 +10,7 @@ import { tracked } from '@glimmer/tracking';
 import Text from '../text.gts';
 import NotificationButton from './notification-button.gts';
 import NotificationIcon from './-notification-icon.gts';
+
 import type {
   NotificationArgs,
   NotificationCloseHandler,

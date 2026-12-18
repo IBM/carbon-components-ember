@@ -8,9 +8,10 @@
 import Component from '@glimmer/component';
 import { modifier } from 'ember-modifier';
 import Button from '../button.gts';
-import type { ButtonSignature } from '../button.gts';
 import './chat-button.scss';
 import './chat-history.scss';
+
+import type { ButtonSignature } from '../button.gts';
 
 export type ChatButtonKind = NonNullable<ButtonSignature['Args']['kind']>;
 export type ChatButtonSize = 'sm' | 'md' | 'lg';

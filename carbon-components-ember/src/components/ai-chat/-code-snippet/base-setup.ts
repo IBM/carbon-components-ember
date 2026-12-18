@@ -29,13 +29,14 @@ import {
 import { defaultKeymap } from '@codemirror/commands';
 import { closeBrackets, closeBracketsKeymap } from '@codemirror/autocomplete';
 import { lintKeymap } from '@codemirror/lint';
-import type { Extension } from '@codemirror/state';
 import {
   createCarbonFoldMarker,
   carbonFoldMarkerKeyHandler,
 } from './marker-utils.ts';
 import { createCarbonHighlightStyle } from './theme.ts';
 import { createDiffDecorator } from './diff-decorator.ts';
+
+import type { Extension } from '@codemirror/state';
 
 export interface BaseCodeMirrorSetupOptions {
   foldCollapseLabel?: string;

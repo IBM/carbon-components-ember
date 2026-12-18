@@ -8,9 +8,10 @@ import {
   triggerEvent,
 } from '@ember/test-helpers';
 import CardFooter from '#src/components/ai-chat/card-footer.gts';
-import type { CardFooterAction } from '#src/components/ai-chat/card-footer.gts';
 import Checkmark from '#src/components/icons/checkmark.ts';
 import style from 'ember-style-modifier';
+
+import type { CardFooterAction } from '#src/components/ai-chat/card-footer.gts';
 
 module('Integration | Component | ai-chat/CardFooter', (hooks) => {
   setupRenderingTest(hooks);

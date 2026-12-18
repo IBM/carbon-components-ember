@@ -14,6 +14,7 @@ import {
 } from './active-suggestion.ts';
 import { getRawText } from '../text-utils.ts';
 import { dispatchTriggerChange } from './trigger-utils.ts';
+
 import type { JSONContent, Range } from '@tiptap/core';
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model';
 import type { AutocompleteConfig, SuggestionItem } from './types.ts';

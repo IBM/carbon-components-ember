@@ -8,8 +8,8 @@
 import Component from '@glimmer/component';
 import { guidFor } from '@ember/object/internals';
 import RouterLink from '../-private/router-link.gts';
-import type { RouteArgs } from '../-private/router-link.gts';
 
+import type { RouteArgs } from '../-private/router-link.gts';
 import type OverflowMenu from '../overflow-menu.gts';
 
 export interface OverflowMenuItemSignature {

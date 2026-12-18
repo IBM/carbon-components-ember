@@ -6,13 +6,14 @@
  */
 
 import Component from '@glimmer/component';
-import type Owner from '@ember/owner';
 import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
-import type { WithBoundArgs } from '@glint/template';
 import ChatHistoryPanelItem from './chat-history-panel-item.gts';
 import ChevronDown from '../icons/chevron-down.ts';
 import './chat-history.scss';
+
+import type Owner from '@ember/owner';
+import type { WithBoundArgs } from '@glint/template';
 
 export interface ChatHistoryPanelMenuSignature {
   Element: HTMLDivElement;

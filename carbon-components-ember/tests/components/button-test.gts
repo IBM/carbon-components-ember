@@ -4,7 +4,6 @@ import { render, click, find, rerender } from '@ember/test-helpers';
 import Button from '#src/components/button.gts';
 import Add from '#src/components/icons/add.ts';
 import * as carbonDarkStyle from '../styles/carbon-gray-90.scss?inline';
-import type { RenderingTestContext } from '@ember/test-helpers/setup-rendering-context';
 import { tracked } from '@glimmer/tracking';
 import {
   getAllElementComputedStyles,
@@ -16,6 +15,8 @@ import {
   setupRoutes,
   visitWith,
 } from '../helpers';
+
+import type { RenderingTestContext } from '@ember/test-helpers/setup-rendering-context';
 
 module('Integration | Component | Button', (hooks) => {
   setupRenderingTest(hooks);

@@ -5,9 +5,10 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import TabPanel from './tab-panel.gts';
+
 import type { TOC } from '@ember/component/template-only';
 import type { WithBoundArgs } from '@glint/template';
-import TabPanel from './tab-panel.gts';
 import type Tabs from '../tabs.gts';
 
 export interface TabPanelsSignature {

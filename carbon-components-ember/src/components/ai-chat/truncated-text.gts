@@ -11,10 +11,11 @@ import { guidFor } from '@ember/object/internals';
 import { modifier } from 'ember-modifier';
 import style from 'ember-style-modifier';
 import { default as Tooltip } from '../tooltip.gts';
-import type { PopoverAlignment } from '../popover.gts';
 import './truncated-text.scss';
 import { observeResize } from '../../utils/resize-observer.ts';
 import { isActivationKey } from '../../utils/keyboard.ts';
+
+import type { PopoverAlignment } from '../popover.gts';
 
 export interface TruncatedTextSignature {
   Element: HTMLDivElement;

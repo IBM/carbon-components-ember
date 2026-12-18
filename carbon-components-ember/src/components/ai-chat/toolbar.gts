@@ -8,13 +8,14 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { modifier } from 'ember-modifier';
-import type { IconComponent } from '../icon.gts';
 import OverflowMenu from '../overflow-menu.gts';
 import TruncatedText from './truncated-text.gts';
 import ToolbarActionButton from './-toolbar-action.gts';
 import './toolbar.scss';
 import './workspace-shell.scss';
 import { observeResize } from '../../utils/resize-observer.ts';
+
+import type { IconComponent } from '../icon.gts';
 import type { RouteArgs } from '../-private/router-link.gts';
 
 export type ToolbarAction = RouteArgs & {

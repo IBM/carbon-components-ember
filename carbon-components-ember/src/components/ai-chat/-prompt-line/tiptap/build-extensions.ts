@@ -5,11 +5,12 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import type { Extension } from '@tiptap/core';
 import { carbonAutocomplete } from './carbon-autocomplete.ts';
-import type { ExcludedTrigger } from './carbon-autocomplete.ts';
 import { carbonCommand, carbonMention } from './carbon-mention.ts';
 import { carbonStarterTrigger } from './carbon-starter-trigger.ts';
+
+import type { Extension } from '@tiptap/core';
+import type { ExcludedTrigger } from './carbon-autocomplete.ts';
 import type {
   AutocompleteConfig,
   StartersConfig,

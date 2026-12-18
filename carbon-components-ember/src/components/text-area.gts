@@ -1,5 +1,4 @@
 import Component from '@glimmer/component';
-import type Owner from '@ember/owner';
 import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
 import WarningFilled from './icons/warning-filled.ts';
@@ -12,6 +11,7 @@ import CounterAlert, {
 import { translator } from '../utils/translator.ts';
 import './text-area.scss';
 
+import type Owner from '@ember/owner';
 import type { WithBoundArgs } from '@glint/template';
 import type {
   FieldValidationArgs,

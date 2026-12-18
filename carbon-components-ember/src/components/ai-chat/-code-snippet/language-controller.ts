@@ -14,12 +14,13 @@
  */
 import { buildWaiter } from '@ember/test-waiters';
 import { task, timeout } from 'ember-concurrency';
-import type { Compartment } from '@codemirror/state';
 import { LanguageDescription } from '@codemirror/language';
-import type { LanguageSupport } from '@codemirror/language';
 import { languages } from './languages.ts';
-import type { EditorView } from '@codemirror/view';
 import { detectLanguage, mapLanguageName } from './language-utils.ts';
+
+import type { Compartment } from '@codemirror/state';
+import type { LanguageSupport } from '@codemirror/language';
+import type { EditorView } from '@codemirror/view';
 
 export interface LanguageStateUpdate {
   detectedLanguage?: string | null;

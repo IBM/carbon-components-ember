@@ -9,16 +9,11 @@ import Component from '@glimmer/component';
 import { cached, tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
 import { modifier } from 'ember-modifier';
-import type Owner from '@ember/owner';
 import Checkmark from './icons/checkmark.ts';
 import WarningFilled from './icons/warning-filled.ts';
 import WarningAltFilled from './icons/warning-alt-filled.ts';
 import AILabel from './ai-label.gts';
 import ListBox from './-private/list-box/list-box.gts';
-import type {
-  ListBoxMenuArgs,
-  ListBoxSize,
-} from './-private/list-box/list-box.gts';
 import ListBoxMenu from './-private/list-box/list-box-menu.gts';
 import ListBoxMenuItem from './-private/list-box/list-box-menu-item.gts';
 import ListBoxSelection from './-private/list-box/list-box-selection.gts';
@@ -35,6 +30,12 @@ import {
 } from './-private/list-box/items.ts';
 import { afterRender } from '../utils/after-render.ts';
 import { textDefaults } from '../utils/translator.ts';
+
+import type Owner from '@ember/owner';
+import type {
+  ListBoxMenuArgs,
+  ListBoxSize,
+} from './-private/list-box/list-box.gts';
 import type { WithBoundArgs } from '@glint/template';
 import type {
   FieldValidationArgs,

@@ -1,13 +1,11 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
 import { render, waitUntil } from '@ember/test-helpers';
-import type { RenderingTestContext } from '@ember/test-helpers/setup-rendering-context';
 import Processing from '#src/components/ai-chat/processing.gts';
 import ReasoningSteps from '#src/components/ai-chat/reasoning-steps.gts';
 import Markdown from '#src/components/ai-chat/markdown.gts';
 import FileUploads from '#src/components/ai-chat/file-uploads.gts';
 import WorkspaceShellHeader from '#src/components/ai-chat/workspace-shell-header.gts';
-import type { FileUpload } from '#src/components/ai-chat/-file-uploads/types.ts';
 
 // Registers the real custom elements as a side effect.
 import '@carbon/ai-chat-components/es/components/processing/index.js';
@@ -21,7 +19,6 @@ import {
   diffNormalized,
   applyKnownDifferences,
 } from '../../../../dom-parity/lib/diff-normalized.mjs';
-import type { Difference } from '../../../../dom-parity/lib/diff-normalized.mjs';
 import { stripClasses } from '../../../../dom-parity/lib/strip-classes.mjs';
 import {
   flattenComposedTree,
@@ -29,6 +26,10 @@ import {
 } from '../../../../dom-parity/lib/flatten-composed-tree.mjs';
 import knownDifferences from '../../../../dom-parity/known-differences.json';
 import { takeCspViolations } from '../../helpers';
+
+import type { RenderingTestContext } from '@ember/test-helpers/setup-rendering-context';
+import type { FileUpload } from '#src/components/ai-chat/-file-uploads/types.ts';
+import type { Difference } from '../../../../dom-parity/lib/diff-normalized.mjs';
 
 /**
  * DOM parity against `@carbon/ai-chat-components` - the Lit widget library

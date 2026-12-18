@@ -3,11 +3,12 @@ import { expect, fn as spy } from 'storybook/test';
 import { skipLabelInName } from '#storybook/a11y.ts';
 import preview from '#storybook/preview.ts';
 import Button from './button.gts';
-import type { ButtonSignature } from './button.gts';
 import ButtonSkeleton from './button-skeleton.gts';
 import Add from './icons/add.ts';
 import Notification from './icons/notification.ts';
 import '#storybook/styles/button.css';
+
+import type { ButtonSignature } from './button.gts';
 
 // Carbon React parity gaps (Components/Button):
 // - `Radius`: no corner-radius tokens.

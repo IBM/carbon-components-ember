@@ -15,6 +15,7 @@ import ModalFooter from './composed-modal/modal-footer.gts';
 import ModalHeader from './composed-modal/modal-header.gts';
 import ModalDialog from './-private/modal-dialog.gts';
 import { afterRender } from '../utils/after-render.ts';
+
 import type { ModalDialogSignature } from './-private/modal-dialog.gts';
 import type { ModalSignature } from './modal.gts';
 import type { WithBoundArgs } from '@glint/template';

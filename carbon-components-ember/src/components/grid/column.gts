@@ -7,6 +7,8 @@
 
 import Component from '@glimmer/component';
 import { BREAKPOINTS } from './-types.ts';
+import './flex-grid.scss';
+
 import type {
   ColumnSpan,
   ColumnSpanObject,
@@ -14,7 +16,6 @@ import type {
   ColumnSpanSimple,
   GridMode,
 } from './-types.ts';
-import './flex-grid.scss';
 
 export type {
   ColumnSpan,

@@ -1,11 +1,12 @@
 import { module, test } from 'qunit';
-import type { RenderingTestContext } from '@ember/test-helpers';
 import { setupRenderingTest } from 'ember-qunit';
 import { render, triggerKeyEvent, waitUntil } from '@ember/test-helpers';
 import Resizer from '#src/components/resizer.gts';
 import { tracked } from '@glimmer/tracking';
 import './resizer-test.css';
 import style from 'ember-style-modifier';
+
+import type { RenderingTestContext } from '@ember/test-helpers';
 
 function mouseEvent(type: string, options: MouseEventInit = {}) {
   return new MouseEvent(type, {

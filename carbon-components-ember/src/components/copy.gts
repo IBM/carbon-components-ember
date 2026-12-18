@@ -3,6 +3,7 @@ import { tracked } from '@glimmer/tracking';
 import { task, timeout } from 'ember-concurrency';
 import CopyTrigger from './-private/copy-trigger.gts';
 import { textDefaults } from '../utils/translator.ts';
+
 import type { ButtonSignature } from './button.gts';
 import type { PopoverAlignment } from './popover.gts';
 

@@ -5,10 +5,11 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import type { TOC } from '@ember/component/template-only';
 import Text from '../text.gts';
 import NotificationActionButton from './notification-action-button.gts';
 import NotificationIcon from './-notification-icon.gts';
+
+import type { TOC } from '@ember/component/template-only';
 
 export interface CalloutSignature {
   Element: HTMLDivElement;

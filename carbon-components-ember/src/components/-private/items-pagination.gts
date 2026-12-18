@@ -10,6 +10,7 @@ import { modifier } from 'ember-modifier';
 import { afterRender } from '../../utils/after-render.ts';
 import Pagination from '../pagination.gts';
 import PaginationSkeleton from '../pagination-skeleton.gts';
+
 import type { PaginationChange, PaginationSignature } from '../pagination.gts';
 
 const DEFAULT_PAGE_SIZES = [10, 20, 30, 40, 50, 100];

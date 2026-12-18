@@ -1,4 +1,3 @@
-import type { Decorator } from 'ember-storybook';
 import { RenderStory } from 'ember-storybook';
 import { expect, fn } from 'storybook/test';
 
@@ -6,8 +5,10 @@ import preview from '#storybook/preview.ts';
 import DatePicker from './date-picker.gts';
 import DatePickerInput from './date-picker-input.gts';
 
-import type { DatePickerInputSignature } from './date-picker-input.gts';
 import '#storybook/styles/date-picker-input.css';
+
+import type { Decorator } from 'ember-storybook';
+import type { DatePickerInputSignature } from './date-picker-input.gts';
 
 type Args = DatePickerInputSignature['Args'] & {
   /** Story-only: the `<input>`'s `placeholder` attribute. */

@@ -7,12 +7,13 @@
 
 import Component from '@glimmer/component';
 import { registerDestructor } from '@ember/destroyable';
-import type Owner from '@ember/owner';
 import { modifier } from 'ember-modifier';
 import Button from '../button.gts';
 import ButtonSet from '../button-set.gts';
 import InlineLoading from '../inline-loading.gts';
 import { afterRender } from '../../utils/after-render.ts';
+
+import type Owner from '@ember/owner';
 import type { ButtonSetSignature } from '../button-set.gts';
 import type ComposedModal from '../composed-modal.gts';
 import type { ModalSecondaryButton, ModalSignature } from '../modal.gts';

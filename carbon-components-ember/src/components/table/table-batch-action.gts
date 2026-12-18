@@ -9,6 +9,7 @@ import Component from '@glimmer/component';
 import Button from '../button.gts';
 import AddFilled from '../icons/add-filled.ts';
 import { textDefaults } from '../../utils/translator.ts';
+
 import type { ButtonSignature } from '../button.gts';
 
 export interface TableBatchActionSignature {

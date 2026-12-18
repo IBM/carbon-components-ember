@@ -6,7 +6,6 @@
  */
 
 import Component from '@glimmer/component';
-import type Owner from '@ember/owner';
 import { tracked } from '@glimmer/tracking';
 import { modifier } from 'ember-modifier';
 import { rawTimeout, task } from 'ember-concurrency';
@@ -16,16 +15,18 @@ import {
   detectVideoSource,
   VideoSource,
 } from './-video-player/url-detector.ts';
-import type {
-  BaseProvider,
-  SubtitleTrack,
-} from './-video-player/base-provider.ts';
 import { NativeVideoProvider } from './-video-player/native-video-provider.ts';
 import { YouTubeProvider } from './-video-player/youtube-provider.ts';
 import { VimeoProvider } from './-video-player/vimeo-provider.ts';
 import { KalturaProvider } from './-video-player/kaltura-provider.ts';
 import { LOADING_TIMEOUT_MS } from './-media/loading-timeout.ts';
 import './video-player.scss';
+
+import type Owner from '@ember/owner';
+import type {
+  BaseProvider,
+  SubtitleTrack,
+} from './-video-player/base-provider.ts';
 
 const DEFAULT_ASPECT_RATIO_PERCENTAGE = 56.25;
 

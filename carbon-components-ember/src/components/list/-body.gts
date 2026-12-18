@@ -1,5 +1,6 @@
 import ListRow from './-row.gts';
 import Component from '@glimmer/component';
+
 import type { WithBoundArgs } from '@glint/template';
 import type ListRowComponent from '../list/-row.gts';
 import type ListComponent from '../list.gts';

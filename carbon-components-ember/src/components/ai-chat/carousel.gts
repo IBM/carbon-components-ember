@@ -10,14 +10,15 @@ import { tracked } from '@glimmer/tracking';
 import { modifier } from 'ember-modifier';
 import { task, timeout } from 'ember-concurrency';
 import { initCarousel } from '@carbon/utilities/carousel';
-import type {
-  CarouselResponse,
-  InitCarousel,
-} from '@carbon/utilities/carousel';
 import Button from '../button.gts';
 import ChevronLeft from '../icons/chevron-left.ts';
 import ChevronRight from '../icons/chevron-right.ts';
 import './carousel.scss';
+
+import type {
+  CarouselResponse,
+  InitCarousel,
+} from '@carbon/utilities/carousel';
 
 export interface CarouselSignature {
   Element: HTMLDivElement;

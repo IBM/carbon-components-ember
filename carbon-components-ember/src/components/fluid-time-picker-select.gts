@@ -9,6 +9,7 @@ import Component from '@glimmer/component';
 import { registerDestructor } from '@ember/destroyable';
 import FluidSelect from './fluid-select.gts';
 import { afterRender } from '../utils/after-render.ts';
+
 import type Owner from '@ember/owner';
 import type FluidTimePicker from './fluid-time-picker.gts';
 import type { FluidSelectSignature } from './fluid-select.gts';

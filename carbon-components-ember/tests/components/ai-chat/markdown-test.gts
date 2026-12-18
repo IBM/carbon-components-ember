@@ -1,10 +1,11 @@
 import { module, test } from 'qunit';
-import type { RenderingTestContext } from '@ember/test-helpers';
 import { setupRenderingTest } from 'ember-qunit';
 import { render, rerender, settled } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
 import Component from '@glimmer/component';
 import Markdown from '#src/components/ai-chat/markdown.gts';
+
+import type { RenderingTestContext } from '@ember/test-helpers';
 
 module('Integration | Component | ai-chat/Markdown', (hooks) => {
   setupRenderingTest(hooks);

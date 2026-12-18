@@ -10,10 +10,13 @@ import { cached, tracked } from '@glimmer/tracking';
 import { modifier } from 'ember-modifier';
 import { task, timeout } from 'ember-concurrency';
 import { guidFor } from '@ember/object/internals';
-import type { TOC } from '@ember/component/template-only';
-import type { IconComponent } from '../icon.gts';
 import SendFilled from '../icons/send-filled.ts';
 import { resetTriggerChangeState } from './-prompt-line/tiptap/trigger-utils.ts';
+import './prompt-line-autocomplete.scss';
+import './prompt-line.scss';
+
+import type { TOC } from '@ember/component/template-only';
+import type { IconComponent } from '../icon.gts';
 import type { PromptLineApi } from './prompt-line.gts';
 import type {
   AutocompleteConfig,
@@ -24,8 +27,6 @@ import type {
   TriggerChangeEventDetail,
   TriggerSuggestionConfig,
 } from './-prompt-line/tiptap/types.ts';
-import './prompt-line-autocomplete.scss';
-import './prompt-line.scss';
 
 /** Optional header shown above the list. */
 export interface HeaderConfig {

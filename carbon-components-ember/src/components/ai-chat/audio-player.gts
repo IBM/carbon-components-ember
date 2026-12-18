@@ -6,7 +6,6 @@
  */
 
 import Component from '@glimmer/component';
-import type Owner from '@ember/owner';
 import { tracked } from '@glimmer/tracking';
 import { modifier } from 'ember-modifier';
 import { rawTimeout, task } from 'ember-concurrency';
@@ -15,11 +14,13 @@ import {
   detectAudioSource,
   AudioSource,
 } from './-audio-player/url-detector.ts';
-import type { BaseProvider } from './-audio-player/base-provider.ts';
 import { NativeAudioProvider } from './-audio-player/native-audio-provider.ts';
 import { SoundCloudProvider } from './-audio-player/soundcloud-provider.ts';
 import { LOADING_TIMEOUT_MS } from './-media/loading-timeout.ts';
 import './audio-player.scss';
+
+import type Owner from '@ember/owner';
+import type { BaseProvider } from './-audio-player/base-provider.ts';
 
 export interface AudioPlayerSignature {
   Element: HTMLDivElement;

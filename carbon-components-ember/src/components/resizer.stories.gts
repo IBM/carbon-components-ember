@@ -6,9 +6,10 @@ import preview from '#storybook/preview.ts';
 import Resizer from './resizer.gts';
 import DragVertical from './icons/drag-vertical.ts';
 
-import type { ResizerSignature } from './resizer.gts';
 import style from 'ember-style-modifier';
 import '#storybook/styles/resizer.css';
+
+import type { ResizerSignature } from './resizer.gts';
 
 // Mirrors Carbon React's Resizer stories (`Utilities/Resizer`). The only
 // gap: `With custom handles` ports two of React's seven handle styles (the

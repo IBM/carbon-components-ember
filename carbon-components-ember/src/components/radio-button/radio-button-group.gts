@@ -1,9 +1,10 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
-import type { WithBoundArgs } from '@glint/template';
 import AILabel from '../ai-label.gts';
 import RadioButton from '../radio-button.gts';
+
+import type { WithBoundArgs } from '@glint/template';
 import type { Value } from '../radio-button.gts';
 import type { FieldHelperArgs } from '../-private/field.gts';
 

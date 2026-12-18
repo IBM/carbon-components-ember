@@ -9,6 +9,7 @@ import Component from '@glimmer/component';
 import { concat } from '@ember/helper';
 import style from 'ember-style-modifier';
 import captureElement from '../../modifiers/capture-element.ts';
+
 import type { HandlePosition } from '../slider.gts';
 
 export interface SliderThumbSignature {

@@ -14,6 +14,7 @@ import NotificationActionButton from './notification-action-button.gts';
 import NotificationButton from './notification-button.gts';
 import NotificationIcon from './-notification-icon.gts';
 import { tabbables } from '../../utils/tabbable.ts';
+
 import type {
   NotificationArgs,
   NotificationCaptionArgs,

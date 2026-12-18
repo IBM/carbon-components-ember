@@ -6,7 +6,6 @@
  */
 
 import Component from '@glimmer/component';
-import type Owner from '@ember/owner';
 import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
 import { concat } from '@ember/helper';
@@ -17,6 +16,8 @@ import WarningAltFilled from './icons/warning-alt-filled.ts';
 import Tooltip from './tooltip.gts';
 import { FieldMessage, fieldState } from './-private/field.gts';
 import { textDefaults } from '../utils/translator.ts';
+
+import type Owner from '@ember/owner';
 import type { NewPopoverAlignment } from './popover.gts';
 import type {
   FieldValidationArgs,

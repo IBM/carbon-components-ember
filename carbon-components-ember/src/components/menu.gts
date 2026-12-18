@@ -13,6 +13,7 @@ import { RovingFocus } from '../utils/roving-focus.ts';
 import MenuItem from './menu/menu-item.gts';
 import MenuItemRadioGroup from './menu/menu-item-radio-group.gts';
 import MenuItemSelectable from './menu/menu-item-selectable.gts';
+
 import type LayersService from '../services/layers.ts';
 import type FeatureFlagsService from '../services/feature-flags.ts';
 import type { TOC } from '@ember/component/template-only';

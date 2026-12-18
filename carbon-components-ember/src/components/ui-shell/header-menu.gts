@@ -7,11 +7,12 @@
 
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import type { ComponentLike, WithBoundArgs } from '@glint/template';
 import ChevronDown from '../icons/chevron-down.ts';
 import captureElement from '../../modifiers/capture-element.ts';
 import { isActivationKey } from '../../utils/keyboard.ts';
 import HeaderMenuItem from './header-menu-item.gts';
+
+import type { ComponentLike, WithBoundArgs } from '@glint/template';
 
 export interface HeaderMenuSignature {
   Element: HTMLLIElement;

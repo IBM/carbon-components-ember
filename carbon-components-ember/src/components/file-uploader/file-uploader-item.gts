@@ -10,9 +10,10 @@ import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
 import { modifier } from 'ember-modifier';
 import Tooltip from '../tooltip.gts';
-import type { TooltipSignature } from '../tooltip.gts';
 import { isTruncated } from '../../utils/truncation.ts';
 import FileUploaderStatusIcon from './-status-icon.gts';
+
+import type { TooltipSignature } from '../tooltip.gts';
 
 export interface FileUploaderItemSignature {
   Element: HTMLSpanElement;

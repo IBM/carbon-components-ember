@@ -6,11 +6,12 @@
  */
 
 import Component from '@glimmer/component';
-import type { WithBoundArgs } from '@glint/template';
 import OverflowMenu from '../overflow-menu.gts';
 import Settings from '../icons/settings.ts';
 import TableToolbarAction from './table-toolbar-action.gts';
 import { textDefaults } from '../../utils/translator.ts';
+
+import type { WithBoundArgs } from '@glint/template';
 import type { OverflowMenuSignature } from '../overflow-menu.gts';
 import type { TableToolbarSignature } from './table-toolbar.gts';
 

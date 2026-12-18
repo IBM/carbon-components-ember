@@ -9,12 +9,13 @@ import Button from './button.gts';
 import FilterableMultiSelect from './filterable-multi-select.gts';
 import MultiSelect from './multi-select.gts';
 
+import '#storybook/styles/multi-select.css';
+import { listBoxSizes } from './-private/list-box/list-box.gts';
+
 import type {
   MultiSelectChange,
   MultiSelectSignature,
 } from './multi-select.gts';
-import '#storybook/styles/multi-select.css';
-import { listBoxSizes } from './-private/list-box/list-box.gts';
 
 // Carbon React parity gaps (Components/MultiSelect):
 // - No `translateWithId` or (on FilterableMultiSelect) `inputProps`, and no

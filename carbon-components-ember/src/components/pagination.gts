@@ -16,6 +16,7 @@ import captureElement from '../modifiers/capture-element.ts';
 import CaretLeft from './icons/caret-left.ts';
 import CaretRight from './icons/caret-right.ts';
 import { textDefaults } from '../utils/translator.ts';
+
 import type { ComponentLike } from '@glint/template';
 
 type TooltipPosition = 'top' | 'right' | 'bottom' | 'left';

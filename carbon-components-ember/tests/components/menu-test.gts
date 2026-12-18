@@ -1,5 +1,4 @@
 import { module, test } from 'qunit';
-import type { TestContext } from '@ember/test-helpers';
 import { setupRenderingTest } from 'ember-qunit';
 import {
   render,
@@ -8,7 +7,6 @@ import {
   settled,
   triggerKeyEvent,
 } from '@ember/test-helpers';
-import type { RenderingTestContext } from '@ember/test-helpers/setup-rendering-context';
 import { tracked } from '@glimmer/tracking';
 import Menu from '#src/components/menu.gts';
 import Modal from '#src/components/modal.gts';
@@ -16,6 +14,9 @@ import MenuItemDivider from '#src/components/menu/menu-item-divider.gts';
 import MenuItemGroup from '#src/components/menu/menu-item-group.gts';
 import { Copy } from '#src/icons.ts';
 import { waitForAnimationFrame } from '../helpers';
+
+import type { TestContext } from '@ember/test-helpers';
+import type { RenderingTestContext } from '@ember/test-helpers/setup-rendering-context';
 
 module('Integration | Component | Menu', (hooks) => {
   setupRenderingTest(hooks);

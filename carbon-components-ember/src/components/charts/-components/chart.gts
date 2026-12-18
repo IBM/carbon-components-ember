@@ -5,6 +5,7 @@ import ColorScale from '../../charts/-components/color/scale.gts';
 import { modifier } from 'ember-modifier';
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
+
 import type {
   AxisChartOptions,
   Chart as CarbonChartsChart,

@@ -10,31 +10,32 @@ import { tracked } from '@glimmer/tracking';
 import { modifier } from 'ember-modifier';
 import { waitForPromise } from '@ember/test-waiters';
 import style from 'ember-style-modifier';
-import type Owner from '@ember/owner';
-import type { EditorView } from '@codemirror/view';
-import type { Compartment } from '@codemirror/state';
 import Button from '../button.gts';
 import SkeletonText from '../skeleton-text.gts';
 import AiChatToolbar from './toolbar.gts';
-import type { ToolbarAction } from './toolbar.gts';
 import Copy from '../icons/copy.ts';
 import ChevronDown from '../icons/chevron-down.ts';
 import { writeToClipboard } from '../../utils/clipboard.ts';
 import { observeResize } from '../../utils/resize-observer.ts';
-import type {
-  LanguageController,
-  LanguageStateUpdate,
-} from './-code-snippet/language-controller.ts';
-import type { ContentSyncHandle } from './-code-snippet/content-sync.ts';
 import {
   buildContainerStyles,
   evaluateShowMoreButton,
 } from './-code-snippet/layout-utils.ts';
 import { defaultLineCountText } from './-code-snippet/formatters.ts';
-import type { LineCountFormatter } from './-code-snippet/formatters.ts';
 import { loadCodeMirrorRuntime } from './-code-snippet/codemirror-loader.ts';
-import type { CodeMirrorRuntimeModule } from './-code-snippet/codemirror-loader.ts';
 import './code-snippet.scss';
+
+import type Owner from '@ember/owner';
+import type { EditorView } from '@codemirror/view';
+import type { Compartment } from '@codemirror/state';
+import type { ToolbarAction } from './toolbar.gts';
+import type {
+  LanguageController,
+  LanguageStateUpdate,
+} from './-code-snippet/language-controller.ts';
+import type { ContentSyncHandle } from './-code-snippet/content-sync.ts';
+import type { LineCountFormatter } from './-code-snippet/formatters.ts';
+import type { CodeMirrorRuntimeModule } from './-code-snippet/codemirror-loader.ts';
 
 export interface CodeSnippetSignature {
   Element: HTMLDivElement;

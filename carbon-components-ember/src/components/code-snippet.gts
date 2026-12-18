@@ -9,6 +9,7 @@ import ChevronDown from './icons/chevron-down.ts';
 import { observeResize } from '../utils/resize-observer.ts';
 import { textDefaults } from '../utils/translator.ts';
 import './code-snippet.scss';
+
 import type { CopyButtonSignature } from './copy-button.gts';
 import type { PopoverAlignment } from './popover.gts';
 

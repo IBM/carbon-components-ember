@@ -12,9 +12,10 @@ import View from '../icons/view.ts';
 import Card from './card.gts';
 import CardFooter from './card-footer.gts';
 
-import type { CardFooterSignature, CardFooterAction } from './card-footer.gts';
 import style from 'ember-style-modifier';
 import '#storybook/styles/ai-chat/card-footer.css';
+
+import type { CardFooterSignature, CardFooterAction } from './card-footer.gts';
 
 // Upstream has no stories file of its own for `cds-aichat-card-footer`: it's
 // the `CardFooter` story in `Components/Card` (card/__stories__/

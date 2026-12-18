@@ -6,6 +6,7 @@
  */
 
 import Component from '@glimmer/component';
+
 import type { WithBoundArgs } from '@glint/template';
 
 export type LayerLevel = 0 | 1 | 2;

@@ -8,6 +8,7 @@
 import Component from '@glimmer/component';
 import { guidFor } from '@ember/object/internals';
 import RouterLink from './router-link.gts';
+
 import type { ButtonSignature } from '../button.gts';
 
 export interface ButtonBaseSignature {

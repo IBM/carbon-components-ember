@@ -1,5 +1,6 @@
 import Service from '@ember/service';
 import { tracked } from '@glimmer/tracking';
+
 import type { ComponentLike } from '@glint/template';
 import type { NotificationKind } from '../components/notification/-notification-icon.gts';
 import type { ElementAttributes } from '../modifiers/set-attributes.ts';

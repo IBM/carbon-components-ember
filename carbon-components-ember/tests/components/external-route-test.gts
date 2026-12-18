@@ -10,6 +10,7 @@ import Tag from '#src/components/tag.gts';
 import Tile from '#src/components/tile.gts';
 import RouterLink from '#src/components/-private/router-link.gts';
 import { setupRoutes } from '../helpers';
+
 import type { TestContext } from '@ember/test-helpers';
 
 interface Registry {

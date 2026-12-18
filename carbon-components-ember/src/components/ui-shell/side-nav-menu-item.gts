@@ -8,12 +8,13 @@
 import Component from '@glimmer/component';
 import { registerDestructor } from '@ember/destroyable';
 import { getOwner } from '@ember/owner';
-import type Owner from '@ember/owner';
 import Link from './-link.gts';
-import type { LinkSignature } from './-link.gts';
 import SideNavLinkText from './side-nav-link-text.gts';
 import { isCurrentRoute } from '../-private/router-link.gts';
 import { afterRender } from '../../utils/after-render.ts';
+
+import type Owner from '@ember/owner';
+import type { LinkSignature } from './-link.gts';
 import type SideNavMenu from './side-nav-menu.gts';
 
 export interface SideNavMenuItemSignature {

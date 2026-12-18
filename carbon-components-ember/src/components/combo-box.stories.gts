@@ -8,9 +8,10 @@ import preview from '#storybook/preview.ts';
 import Button from './button.gts';
 import ComboBox from './combo-box.gts';
 
-import type { ComboBoxChange, ComboBoxSignature } from './combo-box.gts';
 import '#storybook/styles/combo-box.css';
 import { listBoxSizes } from './-private/list-box/list-box.gts';
+
+import type { ComboBoxChange, ComboBoxSignature } from './combo-box.gts';
 
 // Carbon React parity gaps (Components/ComboBox):
 // - No `translateWithId` or `downshiftActions`, and no `downshiftProps`, as

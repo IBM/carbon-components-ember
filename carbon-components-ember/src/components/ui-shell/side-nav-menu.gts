@@ -7,10 +7,11 @@
 
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import type { WithBoundArgs } from '@glint/template';
 import ChevronDown from '../icons/chevron-down.ts';
 import SideNavIcon from './side-nav-icon.gts';
 import SideNavMenuItem from './side-nav-menu-item.gts';
+
+import type { WithBoundArgs } from '@glint/template';
 import type { IconComponent } from '../icon.gts';
 import type { SideNavState } from './side-nav-items.gts';
 

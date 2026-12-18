@@ -8,8 +8,9 @@
 import Component from '@glimmer/component';
 import { modifier } from 'ember-modifier';
 import AILabel from '../ai-label.gts';
-import type Card from '../card.gts';
 import { afterRender } from '../../utils/after-render.ts';
+
+import type Card from '../card.gts';
 
 export interface CardHeaderSignature {
   Element: HTMLDivElement;

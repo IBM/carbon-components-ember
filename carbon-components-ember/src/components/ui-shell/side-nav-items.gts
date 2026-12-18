@@ -6,9 +6,10 @@
  */
 
 import Component from '@glimmer/component';
-import type { WithBoundArgs } from '@glint/template';
 import SideNavLink from './side-nav-link.gts';
 import SideNavMenu from './side-nav-menu.gts';
+
+import type { WithBoundArgs } from '@glint/template';
 
 /** What a side nav's links and menus follow, as Carbon React's SideNavContext. */
 export interface SideNavState {

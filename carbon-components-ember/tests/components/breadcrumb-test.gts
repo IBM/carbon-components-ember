@@ -3,7 +3,6 @@ import { setupApplicationTest, setupRenderingTest } from 'ember-qunit';
 import { render, rerender, click, find } from '@ember/test-helpers';
 import Breadcrumb from '#src/components/breadcrumb.gts';
 import * as carbonDarkStyle from '../styles/carbon-gray-90.scss?inline';
-import type { RenderingTestContext } from '@ember/test-helpers/setup-rendering-context';
 import { tracked } from '@glimmer/tracking';
 import {
   getAllElementComputedStyles,
@@ -15,6 +14,8 @@ import {
   setupRoutes,
   visitWith,
 } from '../helpers';
+
+import type { RenderingTestContext } from '@ember/test-helpers/setup-rendering-context';
 
 module('Integration | Component | Breadcrumb', (hooks) => {
   setupRenderingTest(hooks);

@@ -8,10 +8,11 @@
 import Component from '@glimmer/component';
 import { registerDestructor } from '@ember/destroyable';
 import { guidFor } from '@ember/object/internals';
-import type Owner from '@ember/owner';
 import ModalCloseButton from '../-private/modal-close-button.gts';
 import { afterRender } from '../../utils/after-render.ts';
 import { textDefaults } from '../../utils/translator.ts';
+
+import type Owner from '@ember/owner';
 import type ComposedModal from '../composed-modal.gts';
 
 export interface ModalHeaderSignature {

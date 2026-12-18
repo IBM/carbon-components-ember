@@ -5,9 +5,10 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import { exitSuggestion } from '@tiptap/suggestion';
+
 import type { Editor } from '@tiptap/core';
 import type { PluginKey } from '@tiptap/pm/state';
-import { exitSuggestion } from '@tiptap/suggestion';
 import type { SuggestionItem } from './types.ts';
 
 /**

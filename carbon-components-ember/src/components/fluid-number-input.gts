@@ -7,6 +7,7 @@
 
 import { concat } from '@ember/helper';
 import NumberInput from './number-input.gts';
+
 import type { NumberInputSignature } from './number-input.gts';
 import type { TOC } from '@ember/component/template-only';
 

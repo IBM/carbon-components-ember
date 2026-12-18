@@ -10,9 +10,10 @@ import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
 import { service } from '@ember/service';
 import Popover from './popover.gts';
-import type { PopoverAlignment } from './popover.gts';
 import { isActivationKey } from '../utils/keyboard.ts';
 import { floats } from '../utils/auto-align.ts';
+
+import type { PopoverAlignment } from './popover.gts';
 import type FeatureFlagsService from '../services/feature-flags.ts';
 
 export interface DefinitionTooltipSignature {

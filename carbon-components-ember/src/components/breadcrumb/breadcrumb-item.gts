@@ -8,6 +8,7 @@
 import Link from '../link.gts';
 import OverflowMenu from '../overflow-menu.gts';
 import OverflowMenuHorizontal from '../icons/overflow-menu-horizontal.ts';
+
 import type { RouteArgs } from '../-private/router-link.gts';
 import type { TOC } from '@ember/component/template-only';
 import type { WithBoundArgs } from '@glint/template';

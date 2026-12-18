@@ -6,8 +6,6 @@
  */
 
 import Mention from '@tiptap/extension-mention';
-import type { Editor, Range } from '@tiptap/core';
-import type { Node as PMNode } from '@tiptap/pm/model';
 import { Plugin, PluginKey } from '@tiptap/pm/state';
 import { isHostOrigin } from './origin-meta.ts';
 import {
@@ -16,6 +14,9 @@ import {
 } from './active-suggestion.ts';
 import { CarbonTokenNodeView } from './token-chip.ts';
 import { dispatchTriggerChange } from './trigger-utils.ts';
+
+import type { Editor, Range } from '@tiptap/core';
+import type { Node as PMNode } from '@tiptap/pm/model';
 import type { SuggestionItem, TriggerSuggestionConfig } from './types.ts';
 
 /**

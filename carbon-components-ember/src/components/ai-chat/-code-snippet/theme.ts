@@ -12,10 +12,11 @@
  * properties, so the editor tracks Carbon's light/dark theme automatically.
  */
 import { EditorView, ViewPlugin } from '@codemirror/view';
-import type { ViewUpdate } from '@codemirror/view';
 import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
-import type { TagStyle } from '@codemirror/language';
 import { tags as t } from '@lezer/highlight';
+
+import type { ViewUpdate } from '@codemirror/view';
+import type { TagStyle } from '@codemirror/language';
 import type { Tag } from '@lezer/highlight';
 
 /**

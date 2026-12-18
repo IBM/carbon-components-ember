@@ -1,4 +1,5 @@
 import ChartPart from '../chart-part.ts';
+
 import type CarbonChart from '../../../../components/charts/-components/chart.gts';
 
 export interface ColorScaleSignature {

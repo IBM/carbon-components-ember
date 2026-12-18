@@ -26,10 +26,11 @@ import Close from '../icons/close.ts';
 import RecentlyViewed from '../icons/recently-viewed.ts';
 import Edit from '../icons/edit.ts';
 import TrashCan from '../icons/trash-can.ts';
+import './session-shell.scss';
+
 import type { ChatHistoryItemAction } from './chat-history-panel-item.gts';
 import type ChatSessionService from '../../services/ai-chat-session.ts';
 import type { ChatSession } from '../../services/ai-chat-session.ts';
-import './session-shell.scss';
 
 export type SessionShellHistoryItem = {
   id: string;
