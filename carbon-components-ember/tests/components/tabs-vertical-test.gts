@@ -192,6 +192,39 @@ module('Integration | Component | TabsVertical', (hooks) => {
     assert.dom(tabs()[0]).hasAria('selected', 'true');
   });
 
+  test('tabs keep their order across the breakpoint', async function (assert) {
+    await render(
+      <template>
+        <TabsVertical as |TabListVertical TabPanels|>
+          <TabListVertical aria-label="Tabs" as |Tab|>
+            {{#each LABELS as |label|}}<Tab>{{label}}</Tab>{{/each}}
+          </TabListVertical>
+          <TabPanels as |TabPanel|>
+            {{#each LABELS as |label|}}<TabPanel>{{label}}</TabPanel>{{/each}}
+          </TabPanels>
+        </TabsVertical>
+      </template>,
+    );
+    const indices = () =>
+      tabs().map((tab) => Number(tab.id.slice(tab.id.lastIndexOf('-') + 1)));
+    const panels = () =>
+      Array.from(document.querySelectorAll('[role="tabpanel"]'), (panel) =>
+        Number(panel.id.slice(panel.id.lastIndexOf('-') + 1)),
+      );
+    const inOrder = LABELS.map((_, i) => i);
+
+    for (const sm of [true, false, true, false, true, false]) {
+      mediaQueryList().change(sm);
+      await settled();
+      assert.deepEqual(indices(), inOrder, `tabs, ${sm ? 'below' : 'from'} md`);
+      assert.deepEqual(
+        panels(),
+        inOrder,
+        `panels, ${sm ? 'below' : 'from'} md`,
+      );
+    }
+  });
+
   test('without @height, the list is as tall as the tallest panel', async function (assert) {
     const paragraphs = Array.from({ length: 12 }, (_, i) => `Paragraph ${i}`);
     await render(

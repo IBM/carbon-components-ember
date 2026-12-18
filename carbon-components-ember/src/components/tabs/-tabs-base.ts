@@ -102,10 +102,15 @@ export default class TabsBase<
     this.panels = this.panels.filter((other) => other !== panel);
   }
 
+  // Detached elements, of tabs and panels about to unregister, go last: the
+  // browser orders them against the document arbitrarily, which can scramble
+  // the rest. TabsVertical replaces them all at the md breakpoint.
   #inDocumentOrder<T extends { element?: HTMLElement }>(items: T[]): T[] {
-    return items.sort((a, b) =>
-      a.element && b.element ? byDocumentPosition(a.element, b.element) : 0,
-    );
+    return items.sort(({ element: a }, { element: b }) => {
+      if (!a || !b) return 0;
+      if (a.isConnected !== b.isConnected) return a.isConnected ? -1 : 1;
+      return byDocumentPosition(a, b);
+    });
   }
 
   // Once, as Carbon React does on mount: when the tab selected at the start is
