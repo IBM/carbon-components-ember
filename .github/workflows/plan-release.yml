@@ -4,10 +4,9 @@ on:
     branches:
       - main
       - master
-  pull_request_target: # This workflow has permissions on the repo, do NOT run code from PRs in this workflow. See https://securitylab.github.com/research/github-actions-preventing-pwn-requests/
-    types:
-      - labeled
-      - unlabeled
+  # Run it by hand after changing a merged PR's labels. GitHub blocks
+  # pull_request_target on public repositories by default.
+  workflow_dispatch:
 
 concurrency:
   group: plan-release # only the latest one of these should ever be running
@@ -43,9 +42,8 @@ jobs:
       pull-requests: write
     outputs:
       explanation: ${{ steps.explanation.outputs.text }}
-    # only run on push event if plan wasn't updated (don't create a release plan when we're releasing)
-    # only run on labeled event if the PR has already been merged
-    if: (github.event_name == 'push' && needs.check-plan.outputs.command != 'release') || (github.event_name == 'pull_request_target' && github.event.pull_request.merged == true)
+    # Don't create a release plan when we're releasing.
+    if: needs.check-plan.outputs.command != 'release'
 
     steps:
       - uses: actions/checkout@v7
@@ -80,7 +78,7 @@ jobs:
             # placeholder file instead, so a PR still gets created/updated to
             # surface which PRs need labels. Keep this filename clear of the
             # ".release-plan.json" substring the release-trigger `grep -w -q`
-            # check below (and the same check in publish.yml) looks for, so
+            # check in check-plan (and the same check in publish.yml) looks for, so
             # merging this placeholder-only PR never fires a real release.
             cp release-plan-stderr.txt .release-plan-pending.md
           else
