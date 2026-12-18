@@ -10033,7 +10033,6 @@ module('DOM parity | Carbon React', function (hooks) {
     }
 
     const Case: TOC<{ Args: CaseArgs }> = <template>
-      {{~! no whitespace beside the table ~}}
       <DataTable
         @rows={{@rows}}
         @headers={{headers}}
@@ -10043,7 +10042,6 @@ module('DOM parity | Carbon React', function (hooks) {
         @useZebraStyles={{@useZebraStyles}}
         as |table|
       >
-        {{~! the block is the root, so no whitespace beside it ~}}
         <table.TableContainer @title="Team" as |Table|>
           {{#if @batchActions}}
             <table.TableToolbar>
@@ -10107,9 +10105,7 @@ module('DOM parity | Carbon React', function (hooks) {
             </TableBody>
           </Table>
         </table.TableContainer>
-        {{~! ~}}
       </DataTable>
-      {{~! ~}}
     </template>;
 
     const cases: Array<[string, CaseArgs]> = [
@@ -11745,7 +11741,7 @@ module('DOM parity | Carbon React', function (hooks) {
             <template>
               <TableToolbar @size={{size}} as |Content|>
                 <Content as |Search|>
-                  {{~#let
+                  {{#let
                     (component
                       Search
                       className=props.className
@@ -11760,14 +11756,14 @@ module('DOM parity | Carbon React', function (hooks) {
                       size=props.size
                     )
                     as |ToolbarSearch|
-                  ~}}
+                  }}
                     {{! Without a placeholder, keep the search's own. }}
-                    {{~#if props.placeholder~}}
+                    {{#if props.placeholder}}
                       <ToolbarSearch placeholder={{props.placeholder}} />
-                    {{~else~}}
+                    {{else}}
                       <ToolbarSearch />
-                    {{~/if~}}
-                  {{~/let~}}
+                    {{/if}}
+                  {{/let}}
                 </Content>
               </TableToolbar>
             </template>,
