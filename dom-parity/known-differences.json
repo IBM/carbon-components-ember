@@ -1188,5 +1188,12 @@
       "reason": "In a browser an open dialog focuses its close button, which opens its tooltip. jsdom, where the fixture is rendered, focuses nothing.",
       "variant": "title-only"
     }
+  ],
+  "TabsVertical": [
+    {
+      "path": "div > div[0].style.height",
+      "variant": ["default", "size-sm", "selected-index", "disabled-tab"],
+      "reason": "Both sides make the list as tall as the tallest panel, measured into an inline `height` (Carbon React in TabPanels, Ember in TabListVertical's `matchPanelHeight`). The fixture comes from jsdom, which has no layout, so upstream's value is always `0px`; tabs-vertical-test.gts checks the real height. With TabsVertical's `height` neither side sets it."
+    }
   ]
 }

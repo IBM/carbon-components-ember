@@ -11,27 +11,37 @@ import { registerDestructor } from '@ember/destroyable';
 import { modifier } from 'ember-modifier';
 import captureElement from '../../modifiers/capture-element.ts';
 import { afterRender } from '../../utils/after-render.ts';
+import { observeResize } from '../../utils/resize-observer.ts';
+import BadgeIndicator from '../-private/badge-indicator.gts';
 import RouterLink from '../-private/router-link.gts';
+import TruncationTooltip from './-truncation-tooltip.gts';
 import { textDefaults } from '../../utils/translator.ts';
 import './tab.scss';
 
 import type Owner from '@ember/owner';
 import type { RouteArgs } from '../-private/router-link.gts';
 import type { IconComponent } from '../icon.gts';
-import type Tabs from '../tabs.gts';
+import type TabsBase from './-tabs-base.ts';
 import type TabList from './tab-list.gts';
+import type TabListVertical from './tab-list-vertical.gts';
 
 export interface TabSignature {
   /** The `<button>`, or a link tab's `<a>`. */
   Element: HTMLButtonElement | HTMLAnchorElement;
   Args: RouteArgs & {
-    tabs: Tabs;
-    list: TabList;
+    tabs: TabsBase;
+    list: TabList | TabListVertical;
     /**
      * The element to render in place of the `<button>` (or, with `@href`,
      * the `<a>`). It overrides `@route`.
      */
     as?: keyof HTMLElementTagNameMap;
+    /**
+     * **Experimental**: shows a dot on the tab, as `IconTab`'s
+     * `@badgeIndicator`, which Carbon React hands its tab. Not on a disabled
+     * tab.
+     */
+    badgeIndicator?: boolean;
     /** Whether the tab can't be selected. */
     disabled?: boolean;
     /**
@@ -56,6 +66,7 @@ export default class Tab extends Component<TabSignature> {
   closing = false;
   @tracked label = '';
   @tracked ignoreHover = false;
+  @tracked isTruncated = false;
 
   defaultText = textDefaults<
     'remove-title' | 'remove-label',
@@ -109,15 +120,55 @@ export default class Tab extends Component<TabSignature> {
       .join(' ');
   }
 
+  // Carbon React leaves the icons, the dot and the close button off a tab
+  // whose label is cut off.
+  get showBadge() {
+    return this.args.badgeIndicator && !this.args.disabled && !this.isTruncated;
+  }
+
+  get iconLeft() {
+    return this.args.tabs.args.dismissable && !this.isTruncated
+      ? this.args.renderIcon
+      : undefined;
+  }
+
+  get iconRight() {
+    return this.args.tabs.args.dismissable || this.isTruncated
+      ? undefined
+      : this.args.renderIcon;
+  }
+
   setElement = (element: HTMLElement) => {
     this.element = element;
   };
 
-  // The close button names the tab by its label, as React does from a string child.
+  // The close button and a cut-off label's tooltip name the tab by its label,
+  // as React does from a string child. Whitespace collapses as it renders.
   readLabel = modifier((element: HTMLElement) => {
-    const label = element.textContent?.trim() ?? '';
+    const label = element.textContent?.replace(/\s+/g, ' ').trim() ?? '';
     return afterRender(this, () => {
       this.label = label;
+    });
+  });
+
+  #measured = false;
+
+  // A vertical list clamps the label to two lines (one at `sm`); Carbon
+  // React shows a clamped one in a tooltip. Measured when the label first
+  // renders and when it resizes, as React measures on mount and resize, but
+  // not when the tooltip re-creates it: that layout drops the icons, so
+  // measuring it again could undo the result, over and over.
+  measureLabel = modifier((element: HTMLElement, [vertical]: [boolean]) => {
+    if (!vertical) return;
+    let recreated = this.#measured;
+    return observeResize(element, () => {
+      if (recreated) {
+        recreated = false;
+        return;
+      }
+      this.#measured = true;
+      const truncated = element.offsetHeight < element.scrollHeight;
+      if (this.isTruncated !== truncated) this.isTruncated = truncated;
     });
   });
 
@@ -146,95 +197,60 @@ export default class Tab extends Component<TabSignature> {
 
   // A dismissable contained tab doesn't highlight while its close button is hovered.
   hoverCloseButton = (event: Event) => {
-    if (!this.args.list.args.contained) return;
+    if (!this.args.list.contained) return;
     event.stopPropagation();
     this.ignoreHover = true;
   };
 
   leaveCloseButton = () => {
-    if (this.args.list.args.contained) this.ignoreHover = false;
+    if (this.args.list.contained) this.ignoreHover = false;
   };
 
   <template>
-    {{#if this.isLink}}
-      <RouterLink
-        @href={{@href}}
-        @route={{@route}}
-        @externalRoute={{@externalRoute}}
-        @models={{@models}}
-        @query={{@query}}
-        ...attributes
-        aria-controls="{{@tabs.baseId}}-tabpanel-{{this.index}}"
-        aria-selected="{{if this.isSelected 'true' 'false'}}"
-        id="{{@tabs.baseId}}-tab-{{this.index}}"
-        role="tab"
-        class={{this.classes}}
-        tabindex={{if this.isTabStop "0" "-1"}}
-        {{captureElement this.setElement}}
-        {{@list.rovingFocus.item}}
-        {{on "click" this.select}}
-        {{on "keydown" this.handleKeydown}}
-      >
-        <div class="cds--tabs__nav-item-label-wrapper">
-          {{#if (and @tabs.args.dismissable @renderIcon)}}
-            <div class="cds--tabs__nav-item--icon-left">
-              <@renderIcon @size="16" />
-            </div>
-          {{/if}}
-          <span class="cds--tabs__nav-item-label" dir="auto" {{this.readLabel}}>
-            {{~yield~}}
-          </span>
-          {{#if (and (not @tabs.args.dismissable) @renderIcon)}}
-            <div class="cds--tabs__nav-item--icon">
-              <@renderIcon @size="16" />
-            </div>
-          {{/if}}
-        </div>
-        {{#if (and @list.hasSecondaryLabelTabs @secondaryLabel)}}
-          <div
-            class="cds--tabs__nav-item-secondary-label"
-            title={{@secondaryLabel}}
-            dir="auto"
-          >
-            {{~@secondaryLabel~}}
-          </div>
-        {{/if}}
-      </RouterLink>
-    {{else}}
-      {{#let (element this.tag) as |Tag|}}
-        <Tag
+    <TruncationTooltip
+      @truncated={{this.isTruncated}}
+      @label={{this.label}}
+      as |tooltipTrigger|
+    >
+      {{~#if this.isLink~}}
+        <RouterLink
+          @href={{@href}}
+          @route={{@route}}
+          @externalRoute={{@externalRoute}}
+          @models={{@models}}
+          @query={{@query}}
+          title={{if this.isTruncated this.label}}
           ...attributes
           aria-controls="{{@tabs.baseId}}-tabpanel-{{this.index}}"
           aria-selected="{{if this.isSelected 'true' 'false'}}"
-          aria-disabled={{if @disabled "true"}}
-          disabled={{@disabled}}
           id="{{@tabs.baseId}}-tab-{{this.index}}"
+          {{! eslint-disable-next-line ember/template-require-context-role -- the TabList or TabListVertical rendering this is the role="tablist" }}
           role="tab"
           class={{this.classes}}
           tabindex={{if this.isTabStop "0" "-1"}}
-          type="button"
-          href={{if @as @href}}
           {{captureElement this.setElement}}
-          {{@list.rovingFocus.item disabled=@disabled}}
+          {{@list.rovingFocus.item}}
+          {{tooltipTrigger}}
           {{on "click" this.select}}
           {{on "keydown" this.handleKeydown}}
         >
           <div class="cds--tabs__nav-item-label-wrapper">
-            {{#if (and @tabs.args.dismissable @renderIcon)}}
+            {{#if this.iconLeft}}
               <div class="cds--tabs__nav-item--icon-left">
-                <@renderIcon @size="16" />
+                <this.iconLeft @size="16" />
               </div>
             {{/if}}
             <span
               class="cds--tabs__nav-item-label"
               dir="auto"
               {{this.readLabel}}
+              {{this.measureLabel @list.vertical}}
             >
               {{~yield~}}
             </span>
-            {{#if (and (not @tabs.args.dismissable) @renderIcon)}}
+            {{#if this.iconRight}}
               <div class="cds--tabs__nav-item--icon">
-                <@renderIcon @size="16" />
+                <this.iconRight @size="16" />
               </div>
             {{/if}}
           </div>
@@ -247,61 +263,125 @@ export default class Tab extends Component<TabSignature> {
               {{~@secondaryLabel~}}
             </div>
           {{/if}}
-        </Tag>
-      {{/let}}
-    {{/if}}
-    {{! A sibling of the tab, not inside it: a button in a tab would be invalid. Rendered for every tab even when not dismissable, visually hidden, as Carbon React does: Carbon's tab CSS selects it (the contained selected tab's separator). }}
-    <div
-      class={{if
-        @tabs.args.dismissable
-        "cds--tabs__nav-item--close"
-        "cds--tabs__nav-item--close--hidden"
-      }}
-    >
-      {{! It is aria-hidden and tabindex -1, so assistive tech and the tab order only see the tabs. }}
-      <button
-        title={{this.defaultText "remove-title" (hash label=this.label)}}
-        aria-hidden={{if
-          (and this.isSelected @tabs.args.dismissable)
-          "false"
-          "true"
+          {{#if this.showBadge}}
+            <BadgeIndicator />
+          {{/if}}
+        </RouterLink>
+      {{~else~}}
+        {{#let (element this.tag) as |Tag|~}}
+          <Tag
+            title={{if this.isTruncated this.label}}
+            ...attributes
+            aria-controls="{{@tabs.baseId}}-tabpanel-{{this.index}}"
+            aria-selected="{{if this.isSelected 'true' 'false'}}"
+            aria-disabled={{if @disabled "true"}}
+            disabled={{@disabled}}
+            id="{{@tabs.baseId}}-tab-{{this.index}}"
+            {{! eslint-disable-next-line ember/template-require-context-role -- the TabList or TabListVertical rendering this is the role="tablist" }}
+            role="tab"
+            class={{this.classes}}
+            tabindex={{if this.isTabStop "0" "-1"}}
+            type="button"
+            href={{if @as @href}}
+            {{captureElement this.setElement}}
+            {{@list.rovingFocus.item disabled=@disabled}}
+            {{tooltipTrigger}}
+            {{on "click" this.select}}
+            {{on "keydown" this.handleKeydown}}
+          >
+            <div class="cds--tabs__nav-item-label-wrapper">
+              {{#if this.iconLeft}}
+                <div class="cds--tabs__nav-item--icon-left">
+                  <this.iconLeft @size="16" />
+                </div>
+              {{/if}}
+              <span
+                class="cds--tabs__nav-item-label"
+                dir="auto"
+                {{this.readLabel}}
+                {{this.measureLabel @list.vertical}}
+              >
+                {{~yield~}}
+              </span>
+              {{#if this.iconRight}}
+                <div class="cds--tabs__nav-item--icon">
+                  <this.iconRight @size="16" />
+                </div>
+              {{/if}}
+            </div>
+            {{#if (and @list.hasSecondaryLabelTabs @secondaryLabel)}}
+              <div
+                class="cds--tabs__nav-item-secondary-label"
+                title={{@secondaryLabel}}
+                dir="auto"
+              >
+                {{~@secondaryLabel~}}
+              </div>
+            {{/if}}
+            {{#if this.showBadge}}
+              <BadgeIndicator />
+            {{/if}}
+          </Tag>
+        {{~/let}}
+      {{~/if~}}
+    </TruncationTooltip>
+    {{#unless this.isTruncated}}
+      {{! A sibling of the tab, not inside it: a button in a tab would be invalid. Rendered for every tab even when not dismissable, visually hidden, as Carbon React does: Carbon's tab CSS selects it (the contained selected tab's separator). }}
+      <div
+        class={{if
+          @tabs.args.dismissable
+          "cds--tabs__nav-item--close"
+          "cds--tabs__nav-item--close--hidden"
         }}
-        aria-disabled={{if @disabled "true"}}
-        class="{{if
-            @tabs.args.dismissable
-            'cds--tabs__nav-item--close-icon'
-            'cds--visually-hidden'
-          }}
-          {{if this.isSelected 'cds--tabs__nav-item--close-icon--selected'}}
-          {{if @disabled 'cds--tabs__nav-item--close-icon--disabled'}}"
-        disabled={{@disabled}}
-        tabindex="-1"
-        type="button"
-        {{on "click" this.close}}
-        {{on "mouseover" this.hoverCloseButton}}
-        {{on "mouseleave" this.leaveCloseButton}}
       >
-        <svg
-          focusable="false"
-          preserveAspectRatio="xMidYMid meet"
-          xmlns="http://www.w3.org/2000/svg"
-          fill="currentColor"
-          width="16"
-          height="16"
-          viewBox="0 0 32 32"
+        {{! It is aria-hidden and tabindex -1, so assistive tech and the tab order only see the tabs. }}
+        <button
+          title={{this.defaultText "remove-title" (hash label=this.label)}}
           aria-hidden={{if
             (and this.isSelected @tabs.args.dismissable)
             "false"
             "true"
           }}
-          aria-label={{this.defaultText "remove-label" (hash label=this.label)}}
-          role="img"
+          aria-disabled={{if @disabled "true"}}
+          class="{{if
+              @tabs.args.dismissable
+              'cds--tabs__nav-item--close-icon'
+              'cds--visually-hidden'
+            }}
+            {{if this.isSelected 'cds--tabs__nav-item--close-icon--selected'}}
+            {{if @disabled 'cds--tabs__nav-item--close-icon--disabled'}}"
+          disabled={{@disabled}}
+          tabindex="-1"
+          type="button"
+          {{on "click" this.close}}
+          {{on "mouseover" this.hoverCloseButton}}
+          {{on "mouseleave" this.leaveCloseButton}}
         >
-          <path
-            d="M17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859 17.4141 16z"
-          ></path>
-        </svg>
-      </button>
-    </div>
+          <svg
+            focusable="false"
+            preserveAspectRatio="xMidYMid meet"
+            xmlns="http://www.w3.org/2000/svg"
+            fill="currentColor"
+            width="16"
+            height="16"
+            viewBox="0 0 32 32"
+            aria-hidden={{if
+              (and this.isSelected @tabs.args.dismissable)
+              "false"
+              "true"
+            }}
+            aria-label={{this.defaultText
+              "remove-label"
+              (hash label=this.label)
+            }}
+            role="img"
+          >
+            <path
+              d="M17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859 17.4141 16z"
+            ></path>
+          </svg>
+        </button>
+      </div>
+    {{/unless}}
   </template>
 }

@@ -587,7 +587,7 @@ import { TruncatedText as CarbonTruncatedText } from '@carbon/react/lib/componen
 import { createRequire } from 'node:module';
 
 // `@carbon/icons-react` is `@carbon/react`'s dependency, not this package's.
-const { Add } = createRequire(
+const { Activity, Add, Chat, Notification } = createRequire(
   createRequire(import.meta.url).resolve('@carbon/react'),
 )('@carbon/icons-react');
 
@@ -2297,6 +2297,88 @@ const tabs = (
   // `pickPanel` compares the given panel instead of the tablist - `1` is the
   // first `TabPanel`, since `TabList`'s root is container child `0`.
   pickRoot: (container) => container.children[pickPanel ?? 0],
+  idScope: (container) => container,
+});
+
+// `IconTab`s inside a `TabList`, compared as `tabs` compares a TabList (the
+// panels resolve the tabs' `aria-controls`); each renders inside its
+// Tooltip. `iconSize` "lg" gets 20px icons, as in Carbon React's Icon20Only
+// story.
+const ICON_TABS = [
+  ['Activity', Activity],
+  ['Chat', Chat],
+  ['Notification', Notification],
+];
+const iconTabs = (name, props, { tabOverrides = {} } = {}) => ({
+  name,
+  props,
+  createElement: (React, Carbon) =>
+    React.createElement(
+      Carbon.Tabs,
+      null,
+      React.createElement(
+        Carbon.TabList,
+        { 'aria-label': 'List of tabs', ...props },
+        ICON_TABS.map(([label, Icon], i) =>
+          React.createElement(
+            Carbon.IconTab,
+            { key: String(i), label, ...tabOverrides[i] },
+            React.createElement(
+              Icon,
+              props.iconSize === 'lg' ? { size: 20 } : null,
+            ),
+          ),
+        ),
+      ),
+      React.createElement(
+        Carbon.TabPanels,
+        null,
+        ICON_TABS.map(([label], i) =>
+          React.createElement(Carbon.TabPanel, { key: String(i) }, label),
+        ),
+      ),
+    ),
+  pickRoot: (container) => container.children[0],
+  idScope: (container) => container,
+});
+
+// `TabsVertical` renders a Grid around its `TabListVertical` and panels (from
+// the `md` breakpoint, which jsdom's matchMedia never matches below), so the
+// Grid is the root compared.
+const tabsVertical = (
+  name,
+  props,
+  { tabsProps = {}, tabOverrides = {} } = {},
+) => ({
+  name,
+  props: { ...tabsProps, ...props },
+  createElement: (React, Carbon) =>
+    React.createElement(
+      Carbon.TabsVertical,
+      tabsProps,
+      React.createElement(
+        Carbon.TabListVertical,
+        { 'aria-label': 'List of tabs', ...props },
+        TAB_TITLES.map((title, i) =>
+          React.createElement(
+            Carbon.Tab,
+            { key: String(i), ...tabOverrides[i] },
+            title,
+          ),
+        ),
+      ),
+      React.createElement(
+        Carbon.TabPanels,
+        null,
+        TAB_TITLES.map((title, i) =>
+          React.createElement(
+            Carbon.TabPanel,
+            { key: String(i) },
+            `${title} content`,
+          ),
+        ),
+      ),
+    ),
   idScope: (container) => container,
 });
 
@@ -4357,6 +4439,41 @@ export const COMPONENTS = [
         { tabsProps: { dismissable: true, onTabCloseRequest: () => {} } },
       ),
       tabs('selected-panel', {}, { pickPanel: 1 }),
+    ],
+  },
+  {
+    name: 'IconTab',
+    variants: [
+      iconTabs('icon-size-default', { iconSize: 'default' }),
+      iconTabs('icon-size-lg', { iconSize: 'lg' }),
+      iconTabs(
+        'badge-indicator',
+        { iconSize: 'default' },
+        { tabOverrides: { 2: { badgeIndicator: true } } },
+      ),
+      iconTabs(
+        'disabled',
+        { iconSize: 'default' },
+        { tabOverrides: { 0: { disabled: true } } },
+      ),
+    ],
+  },
+  {
+    name: 'TabsVertical',
+    variants: [
+      tabsVertical('default', {}),
+      tabsVertical('size-sm', { size: 'sm' }),
+      tabsVertical(
+        'selected-index',
+        {},
+        { tabsProps: { defaultSelectedIndex: 1 } },
+      ),
+      tabsVertical(
+        'disabled-tab',
+        {},
+        { tabOverrides: { 1: { disabled: true } } },
+      ),
+      tabsVertical('height', {}, { tabsProps: { height: '400px' } }),
     ],
   },
   {

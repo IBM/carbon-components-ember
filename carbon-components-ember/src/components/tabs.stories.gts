@@ -3,26 +3,34 @@ import { expect, fn, waitFor } from 'storybook/test';
 
 import preview from '#storybook/preview.ts';
 import Button from './button.gts';
+import Checkbox from './checkbox.gts';
+import Layer from './layer.gts';
+import RadioButtonGroup from './radio-button/radio-button-group.gts';
+import Stack from './stack.gts';
 import TabContent from './tab-content.gts';
 import Tabs from './tabs.gts';
 import TabsSkeleton from './tabs-skeleton.gts';
+import TabsVertical from './tabs-vertical.gts';
+import TextInput from './text-input.gts';
 import Activity from './icons/activity.ts';
+import Chat from './icons/chat.ts';
 import CloudMonitoring from './icons/cloud-monitoring.ts';
 import Dashboard from './icons/dashboard.ts';
 import IbmWatsonDiscovery from './icons/ibm-watson-discovery.ts';
+import Notification from './icons/notification.ts';
 import Settings from './icons/settings.ts';
 import Star from './icons/star.ts';
 import UserAvatar from './icons/user-avatar.ts';
 
 import type { TabsSignature } from './tabs.gts';
+import type { TabsVerticalSignature } from './tabs-vertical.gts';
+import type { IconTabSignature } from './tabs/icon-tab.gts';
 import type { TabListSignature } from './tabs/tab-list.gts';
+import type { TabListVerticalSignature } from './tabs/tab-list-vertical.gts';
 import type { IconComponent } from './icon.gts';
 import '#storybook/styles/tabs.css';
 
 // Parity gaps with Carbon React's Tabs stories:
-// - `IconOnly` / `Icon20Only` (+ their visual snapshots): no IconTab and no
-//   TabList `iconSize` (#1279).
-// - `Vertical`: no TabsVertical / TabListVertical (#1280).
 // - No TabList `left/rightOverflowButtonProps`.
 // - In right-to-left, ArrowLeft moves to the next tab (React keeps
 //   ArrowRight), as the ARIA tabs pattern recommends.
@@ -46,7 +54,26 @@ type StoryArgs = TabsSignature['Args'] &
     | 'size'
     | 'scrollDebounceWait'
     | 'scrollIntoView'
-  > & { ariaLabel?: string; tabs: TabDef[] };
+  > & { ariaLabel?: string; tabs: TabDef[] } & IconStoryArgs &
+  VerticalStoryArgs;
+
+// IconTab's args in the icon stories, under the names React's stories give
+// them: the controls show them as `className`, `disabled` and `label`.
+type IconStoryArgs = Pick<
+  IconTabSignature['Args'],
+  'badgeIndicator' | 'defaultOpen' | 'enterDelayMs' | 'leaveDelayMs'
+> & {
+  iconTabClassName?: string;
+  iconTabDisabled?: boolean;
+  iconTabLabel: IconTabSignature['Args']['label'];
+};
+
+// TabListVertical's sizes include `xl`, which TabList's don't, so the
+// Vertical story's `size` control sets `verticalSize`.
+type VerticalStoryArgs = Pick<TabsVerticalSignature['Args'], 'height'> & {
+  className?: TabListVerticalSignature['Args']['className'];
+  verticalSize?: TabListVerticalSignature['Args']['size'];
+};
 
 // Gives each tab the panel text React's stories use: "Tab Panel 1", ...
 const withPanels = (defs: Omit<TabDef, 'panel'>[]): TabDef[] =>
@@ -66,7 +93,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
     docs: {
       description: {
         component:
-          "`Tabs` holds the selection and yields `TabList` and `TabPanels`, as Carbon React's composed API. `TabList` yields a `Tab` for each tab, `TabPanels` a `TabPanel` for each panel, and the nth tab controls the nth panel. The selection is uncontrolled (`@defaultSelectedIndex`) or controlled with `@selectedIndex` and `@onChange`. A `Tab` with `@href`, or `@route` (plus `@models` and `@query`), is a link, as Carbon React's `as` given a router `Link`: clicking it selects the tab and follows the link.",
+          "`Tabs` holds the selection and yields `TabList` and `TabPanels`, as Carbon React's composed API. `TabList` yields a `Tab` for each tab, and an `IconTab` for a tab shown as an icon; `TabPanels` yields a `TabPanel` for each panel, and the nth tab controls the nth panel. The selection is uncontrolled (`@defaultSelectedIndex`) or controlled with `@selectedIndex` and `@onChange`. A `Tab` with `@href`, or `@route` (plus `@models` and `@query`), is a link, as Carbon React's `as` given a router `Link`: clicking it selects the tab and follows the link. `TabsVertical` takes the same selection args and yields `TabListVertical` and `TabPanels`, with the tabs in a column beside the panels from the md breakpoint up.",
       },
     },
   },
@@ -79,10 +106,13 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
     activation: 'automatic',
     scrollDebounceWait: 200,
     onChange: fn(),
+    // IconTab requires a label; only the icon stories show this control.
+    iconTabLabel: 'New Notifications',
   },
   argTypes: {
     activation: { control: 'select', options: ['automatic', 'manual'] },
     size: { control: 'select', options: ['sm', 'md', 'lg'] },
+    iconTabLabel: { table: { disable: true } },
   },
   render: (args: StoryArgs) => <template>
     <Tabs
@@ -175,12 +205,12 @@ const SECONDARY_LABEL_TABS = withPanels([
   { label: 'Monitoring', secondaryLabel: '(0/10)', disabled: true },
 ]);
 
-// Tabs renders each tab's close button next to it inside role="tablist",
-// as @carbon/react does (checked by the DOM-parity tests). The selected
-// dismissable tab's close button is exposed to assistive technology there,
-// which axe reports as a tablist owning a non-tab (aria-required-children).
-// That's Carbon React's own markup, kept for parity: only that rule is off.
-const DISMISSABLE_A11Y = {
+// Carbon React renders a dismissable tab's close button, and an IconTab's
+// tooltip, next to the tab inside role="tablist" (checked by the DOM-parity
+// tests). Axe reports the ones exposed to assistive technology, the selected
+// tab's close button and an open tooltip, as a tablist owning a non-tab
+// (aria-required-children). Kept for parity: only that rule is off.
+const TABLIST_A11Y = {
   a11y: {
     config: { rules: [{ id: 'aria-required-children', enabled: false }] },
   },
@@ -251,7 +281,7 @@ const DISMISSABLE_TABS = withPanels([
 ]);
 
 export const Dismissable = meta.story({
-  parameters: DISMISSABLE_A11Y,
+  parameters: TABLIST_A11Y,
   args: {
     onTabCloseRequest: fn(),
   },
@@ -285,7 +315,7 @@ Dismissable.test(
 );
 
 export const DismissableContained = meta.story({
-  parameters: DISMISSABLE_A11Y,
+  parameters: TABLIST_A11Y,
   args: {
     contained: true,
     onTabCloseRequest: fn(),
@@ -294,7 +324,7 @@ export const DismissableContained = meta.story({
 });
 
 export const DismissableWithIcons = meta.story({
-  parameters: DISMISSABLE_A11Y,
+  parameters: TABLIST_A11Y,
   args: {
     onTabCloseRequest: fn(),
   },
@@ -336,6 +366,153 @@ Manual.test(
     await expect(monitoring).toHaveAttribute('aria-selected', 'false');
     await userEvent.keyboard('{Enter}');
     await expect(monitoring).toHaveAttribute('aria-selected', 'true');
+  },
+);
+
+// IconTab's controls, which React's icon stories share.
+const ICON_STORY_ARGS = {
+  badgeIndicator: false,
+  defaultOpen: false,
+  iconTabClassName: '',
+  iconTabDisabled: false,
+};
+
+const ICON_STORY_ARG_TYPES = {
+  badgeIndicator: { control: 'boolean' },
+  defaultOpen: { control: 'boolean' },
+  enterDelayMs: { control: 'number' },
+  iconTabClassName: { name: 'className', control: 'text' },
+  iconTabDisabled: { name: 'disabled', control: 'boolean' },
+  iconTabLabel: { name: 'label', control: 'text', table: { disable: false } },
+  leaveDelayMs: { control: 'number' },
+} as const;
+
+const ICON_STORY_CONTROLS = [
+  'badgeIndicator',
+  'defaultOpen',
+  'enterDelayMs',
+  'className',
+  'disabled',
+  'label',
+  'leaveDelayMs',
+];
+
+export const Icon20Only = meta.story({
+  parameters: {
+    ...TABLIST_A11Y,
+    controls: { include: ICON_STORY_CONTROLS },
+    docs: {
+      description: {
+        story:
+          'With `@iconSize="lg"`, `TabList` sizes its `IconTab`s for 20px icons. Give each icon `@size={{20}}`.',
+      },
+    },
+  },
+  args: ICON_STORY_ARGS,
+  argTypes: ICON_STORY_ARG_TYPES,
+  render: (args: StoryArgs) => <template>
+    <Tabs as |TabList TabPanels|>
+      <TabList aria-label="List of tabs" @iconSize="lg" as |Tab IconTab|>
+        <IconTab @label="Analyze" @disabled={{true}}>
+          <IbmWatsonDiscovery @size={{20}} @ariaLabel="Analyze" />
+        </IconTab>
+        <IconTab @label="Activity">
+          <Activity @size={{20}} @ariaLabel="Activity" />
+        </IconTab>
+        <IconTab
+          class={{args.iconTabClassName}}
+          @badgeIndicator={{args.badgeIndicator}}
+          @defaultOpen={{args.defaultOpen}}
+          @disabled={{args.iconTabDisabled}}
+          @enterDelayMs={{args.enterDelayMs}}
+          @label={{args.iconTabLabel}}
+          @leaveDelayMs={{args.leaveDelayMs}}
+        >
+          <Notification @size={{20}} @ariaLabel="Notification" />
+        </IconTab>
+        <IconTab @label="Chat">
+          <Chat @size={{20}} @ariaLabel="Chat" />
+        </IconTab>
+      </TabList>
+      <TabPanels as |TabPanel|>
+        <TabPanel>Tab Panel 1</TabPanel>
+        <TabPanel>Tab Panel 2</TabPanel>
+        <TabPanel>Tab Panel 3</TabPanel>
+        <TabPanel>Tab Panel 4</TabPanel>
+      </TabPanels>
+    </Tabs>
+  </template>,
+});
+
+export const IconOnly = meta.story({
+  parameters: {
+    ...TABLIST_A11Y,
+    controls: { include: [...ICON_STORY_CONTROLS, 'size'] },
+    docs: {
+      description: {
+        story:
+          "`IconTab` is a tab shown as an icon, its block. Its `@label` names the tab and shows in a tooltip, as in `IconButton`. `TabList`'s `@iconSize` sizes the tabs for the icons: `default` for 16px ones, `lg` for 20px ones. `@badgeIndicator` shows a dot on the tab.",
+      },
+    },
+  },
+  args: { ...ICON_STORY_ARGS, size: 'md' },
+  argTypes: {
+    ...ICON_STORY_ARG_TYPES,
+    size: { control: 'select', options: ['sm', 'md'] },
+  },
+  render: (args: StoryArgs) => <template>
+    <Tabs as |TabList TabPanels|>
+      <TabList
+        aria-label="List of tabs"
+        @iconSize="default"
+        @size={{args.size}}
+        as |Tab IconTab|
+      >
+        <IconTab @label="Analyze" @disabled={{true}}>
+          <IbmWatsonDiscovery @ariaLabel="Analyze" />
+        </IconTab>
+        <IconTab @label="Activity">
+          <Activity @ariaLabel="Activity" />
+        </IconTab>
+        <IconTab
+          class={{args.iconTabClassName}}
+          @badgeIndicator={{args.badgeIndicator}}
+          @defaultOpen={{args.defaultOpen}}
+          @disabled={{args.iconTabDisabled}}
+          @enterDelayMs={{args.enterDelayMs}}
+          @label={{args.iconTabLabel}}
+          @leaveDelayMs={{args.leaveDelayMs}}
+        >
+          <Notification @ariaLabel="Notification" />
+        </IconTab>
+        <IconTab @label="Chat">
+          <Chat @ariaLabel="Chat" />
+        </IconTab>
+      </TabList>
+      <TabPanels as |TabPanel|>
+        <TabPanel>Tab Panel 1</TabPanel>
+        <TabPanel>Tab Panel 2</TabPanel>
+        <TabPanel>Tab Panel 3</TabPanel>
+        <TabPanel>Tab Panel 4</TabPanel>
+      </TabPanels>
+    </Tabs>
+  </template>,
+});
+
+IconOnly.test(
+  'names each tab by its label and shows it on focus',
+  async ({ canvas, userEvent }) => {
+    const activity = await canvas.findByRole('tab', { name: 'Activity' });
+    await expect(activity).toHaveAttribute('aria-selected', 'true');
+    await userEvent.keyboard('{Tab}');
+    await expect(activity).toHaveFocus();
+    await expect(
+      await canvas.findByRole('tooltip', { name: 'Activity' }),
+    ).toBeVisible();
+    await userEvent.keyboard('{ArrowRight}');
+    await expect(
+      canvas.getByRole('tab', { name: 'New Notifications' }),
+    ).toHaveAttribute('aria-selected', 'true');
   },
 );
 
@@ -397,6 +574,131 @@ export const ContainedFullWidth = meta.story({
     ]),
   },
 });
+
+export const Vertical = meta.story({
+  parameters: {
+    controls: {
+      include: [
+        'activation',
+        'ariaLabel',
+        'className',
+        'defaultSelectedIndex',
+        'height',
+        'onChange',
+        'scrollIntoView',
+        'selectedIndex',
+        'size',
+      ],
+    },
+    docs: {
+      description: {
+        story:
+          "`TabsVertical` lists the tabs in a column beside the panels, which `TabListVertical` makes as tall as the tallest panel unless `@height` sets the height. The up and down arrow keys move between the tabs, and a label too long for two lines is cut off, with a tooltip showing all of it. Below the md breakpoint the tabs are contained ones above the panels, as `TabList`'s.",
+      },
+    },
+  },
+  args: {
+    defaultSelectedIndex: 0,
+    height: '',
+    verticalSize: 'xl',
+  },
+  argTypes: {
+    size: { table: { disable: true } },
+    verticalSize: {
+      name: 'size',
+      control: 'select',
+      options: ['sm', 'md', 'lg', 'xl'],
+    },
+  },
+  render: (args: StoryArgs) => <template>
+    <TabsVertical
+      @defaultSelectedIndex={{args.defaultSelectedIndex}}
+      @height={{args.height}}
+      @onChange={{args.onChange}}
+      @selectedIndex={{args.selectedIndex}}
+      as |TabListVertical TabPanels|
+    >
+      <TabListVertical
+        aria-label={{args.ariaLabel}}
+        @activation={{args.activation}}
+        @className={{args.className}}
+        @scrollIntoView={{args.scrollIntoView}}
+        @size={{args.verticalSize}}
+        as |Tab|
+      >
+        <Tab>Dashboard</Tab>
+        <Tab>Extra long label that will go two lines then truncate when it goes
+          beyond the Tab length</Tab>
+        <Tab>Activity</Tab>
+        <Tab>Analyze</Tab>
+        <Tab>Investigate</Tab>
+        <Tab>Learn</Tab>
+        <Tab @disabled={{true}}>Settings</Tab>
+      </TabListVertical>
+      <TabPanels as |TabPanel|>
+        <TabPanel>Tab Panel 1</TabPanel>
+        <TabPanel>
+          <Layer>
+            <form class="tabs-story__form">
+              <Stack @gap={{7}}>
+                <TextInput @id="one" @labelText="First Name" />
+                <TextInput @id="three" @labelText="Middle Initial" />
+                <TextInput @id="two" @labelText="Last Name" />
+                <RadioButtonGroup
+                  @legendText="Radio button heading"
+                  @name="formgroup-default-radio-button-group"
+                  @defaultSelected="radio-1"
+                  as |RadioButton|
+                >
+                  <RadioButton
+                    @labelText="Option 1"
+                    @value="radio-1"
+                    @id="radio-1"
+                  />
+                  <RadioButton
+                    @labelText="Option 2"
+                    @value="radio-2"
+                    @id="radio-2"
+                  />
+                  <RadioButton
+                    @labelText="Option 3"
+                    @value="radio-3"
+                    @id="radio-3"
+                  />
+                </RadioButtonGroup>
+                <Checkbox @id="checkbox-label-1" @labelText="Checkbox one" />
+                <Checkbox @id="checkbox-label-2" @labelText="Checkbox two" />
+                <Button>Submit</Button>
+              </Stack>
+            </form>
+          </Layer>
+        </TabPanel>
+        <TabPanel>Tab Panel 3</TabPanel>
+        <TabPanel>Tab Panel 4</TabPanel>
+        <TabPanel>Tab Panel 5</TabPanel>
+        <TabPanel>Tab Panel 6</TabPanel>
+        <TabPanel>Tab Panel 7</TabPanel>
+      </TabPanels>
+    </TabsVertical>
+  </template>,
+});
+
+Vertical.test(
+  'the arrow keys move up and down the tabs',
+  async ({ canvas, userEvent, args }) => {
+    const dashboard = await canvas.findByRole('tab', { name: 'Dashboard' });
+    await userEvent.click(dashboard);
+    await userEvent.keyboard('{ArrowDown}');
+    const long = canvas.getByRole('tab', {
+      name: /^Extra long label/,
+    });
+    await expect(long).toHaveFocus();
+    await expect(long).toHaveAttribute('aria-selected', 'true');
+    await expect(args.onChange).toHaveBeenCalledWith({ selectedIndex: 1 });
+    await userEvent.keyboard('{ArrowUp}{ArrowUp}');
+    await expect(canvas.getByRole('tab', { name: 'Learn' })).toHaveFocus();
+  },
+);
 
 export const Skeleton = meta.story({
   parameters: {

@@ -10,12 +10,12 @@ import { registerDestructor } from '@ember/destroyable';
 import type Owner from '@ember/owner';
 import captureElement from '../../modifiers/capture-element.ts';
 import { afterRender } from '../../utils/after-render.ts';
-import type Tabs from '../tabs.gts';
+import type TabsBase from './-tabs-base.ts';
 
 export interface TabPanelSignature {
   Element: HTMLDivElement;
   Args: {
-    tabs: Tabs;
+    tabs: TabsBase;
   };
   Blocks: {
     default: [];
