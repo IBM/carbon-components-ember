@@ -141,6 +141,10 @@ import TableToolbarMenu from '#src/components/table/table-toolbar-menu.gts';
 import TableSelectAll from '#src/components/table/table-select-all.gts';
 import TableSelectRow from '#src/components/table/table-select-row.gts';
 import Tabs from '#src/components/tabs.gts';
+import TabsVertical from '#src/components/tabs-vertical.gts';
+import Activity from '#src/components/icons/activity.ts';
+import Chat from '#src/components/icons/chat.ts';
+import Notification from '#src/components/icons/notification.ts';
 import TabContent from '#src/components/tab-content.gts';
 import {
   liftTooltipAttributes,
@@ -275,6 +279,8 @@ import tableToolbarSearchFixture from '../../../dom-parity/fixtures/TableToolbar
 import tableSelectAllFixture from '../../../dom-parity/fixtures/TableSelectAll.json';
 import tableSelectRowFixture from '../../../dom-parity/fixtures/TableSelectRow.json';
 import tabsFixture from '../../../dom-parity/fixtures/Tabs.json';
+import iconTabFixture from '../../../dom-parity/fixtures/IconTab.json';
+import tabsVerticalFixture from '../../../dom-parity/fixtures/TabsVertical.json';
 import tabContentFixture from '../../../dom-parity/fixtures/TabContent.json';
 import EmptyState from '#src/components/ibm-products/empty-state.gts';
 import FullPageError from '#src/components/full-page-error.gts';
@@ -9562,6 +9568,249 @@ module('DOM parity | Carbon React', function (hooks) {
         'dismissable',
         'selected-panel',
       ]);
+    });
+  });
+
+  module('IconTab', function () {
+    test('icon-size-default', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <Tabs as |TabList TabPanels|><TabList
+              aria-label="List of tabs"
+              @iconSize="default"
+              as |Tab IconTab|
+            ><IconTab @label="Activity"><Activity /></IconTab><IconTab
+                @label="Chat"
+              ><Chat /></IconTab><IconTab @label="Notification"><Notification
+                /></IconTab></TabList><TabPanels as |TabPanel|><TabPanel
+              >Activity</TabPanel><TabPanel>Chat</TabPanel><TabPanel
+              >Notification</TabPanel></TabPanels></Tabs>
+        </template>,
+      );
+      await waitUntil(
+        () => this.element.querySelectorAll('[role="tab"]').length === 3,
+      );
+      assertDomParity(
+        assert,
+        iconTabFixture,
+        'icon-size-default',
+        this.element.firstElementChild,
+        this.element as Element,
+      );
+    });
+
+    test('icon-size-lg', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <Tabs as |TabList TabPanels|><TabList
+              aria-label="List of tabs"
+              @iconSize="lg"
+              as |Tab IconTab|
+            ><IconTab @label="Activity"><Activity
+                  @size={{20}}
+                /></IconTab><IconTab @label="Chat"><Chat
+                  @size={{20}}
+                /></IconTab><IconTab @label="Notification"><Notification
+                  @size={{20}}
+                /></IconTab></TabList><TabPanels as |TabPanel|><TabPanel
+              >Activity</TabPanel><TabPanel>Chat</TabPanel><TabPanel
+              >Notification</TabPanel></TabPanels></Tabs>
+        </template>,
+      );
+      await waitUntil(
+        () => this.element.querySelectorAll('[role="tab"]').length === 3,
+      );
+      assertDomParity(
+        assert,
+        iconTabFixture,
+        'icon-size-lg',
+        this.element.firstElementChild,
+        this.element as Element,
+      );
+    });
+
+    test('badge-indicator', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <Tabs as |TabList TabPanels|><TabList
+              aria-label="List of tabs"
+              @iconSize="default"
+              as |Tab IconTab|
+            ><IconTab @label="Activity"><Activity /></IconTab><IconTab
+                @label="Chat"
+              ><Chat /></IconTab><IconTab
+                @label="Notification"
+                @badgeIndicator={{true}}
+              ><Notification /></IconTab></TabList><TabPanels
+              as |TabPanel|
+            ><TabPanel>Activity</TabPanel><TabPanel>Chat</TabPanel><TabPanel
+              >Notification</TabPanel></TabPanels></Tabs>
+        </template>,
+      );
+      await waitUntil(
+        () => this.element.querySelectorAll('[role="tab"]').length === 3,
+      );
+      assertDomParity(
+        assert,
+        iconTabFixture,
+        'badge-indicator',
+        this.element.firstElementChild,
+        this.element as Element,
+      );
+    });
+
+    test('disabled', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <Tabs as |TabList TabPanels|><TabList
+              aria-label="List of tabs"
+              @iconSize="default"
+              as |Tab IconTab|
+            ><IconTab @label="Activity" @disabled={{true}}><Activity
+                /></IconTab><IconTab @label="Chat"><Chat /></IconTab><IconTab
+                @label="Notification"
+              ><Notification /></IconTab></TabList><TabPanels
+              as |TabPanel|
+            ><TabPanel>Activity</TabPanel><TabPanel>Chat</TabPanel><TabPanel
+              >Notification</TabPanel></TabPanels></Tabs>
+        </template>,
+      );
+      await waitUntil(
+        () => this.element.querySelectorAll('[role="tab"]').length === 3,
+      );
+      assertDomParity(
+        assert,
+        iconTabFixture,
+        'disabled',
+        this.element.firstElementChild,
+        this.element as Element,
+      );
+    });
+  });
+
+  module('TabsVertical', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <TabsVertical as |TabListVertical TabPanels|><TabListVertical
+              aria-label="List of tabs"
+              as |Tab|
+            ><Tab>First tab</Tab><Tab>Second tab</Tab><Tab>Third tab</Tab></TabListVertical><TabPanels
+              as |TabPanel|
+            ><TabPanel>First tab content</TabPanel><TabPanel>Second tab content</TabPanel><TabPanel
+              >Third tab content</TabPanel></TabPanels></TabsVertical>
+        </template>,
+      );
+      await waitUntil(
+        () => this.element.querySelectorAll('[role="tab"]').length === 3,
+      );
+      assertDomParity(
+        assert,
+        tabsVerticalFixture,
+        'default',
+        this.element.firstElementChild,
+        this.element as Element,
+      );
+    });
+
+    test('size-sm', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <TabsVertical as |TabListVertical TabPanels|><TabListVertical
+              aria-label="List of tabs"
+              @size="sm"
+              as |Tab|
+            ><Tab>First tab</Tab><Tab>Second tab</Tab><Tab>Third tab</Tab></TabListVertical><TabPanels
+              as |TabPanel|
+            ><TabPanel>First tab content</TabPanel><TabPanel>Second tab content</TabPanel><TabPanel
+              >Third tab content</TabPanel></TabPanels></TabsVertical>
+        </template>,
+      );
+      await waitUntil(
+        () => this.element.querySelectorAll('[role="tab"]').length === 3,
+      );
+      assertDomParity(
+        assert,
+        tabsVerticalFixture,
+        'size-sm',
+        this.element.firstElementChild,
+        this.element as Element,
+      );
+    });
+
+    test('selected-index', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <TabsVertical
+            @defaultSelectedIndex={{1}}
+            as |TabListVertical TabPanels|
+          ><TabListVertical aria-label="List of tabs" as |Tab|><Tab>First tab</Tab><Tab
+              >Second tab</Tab><Tab>Third tab</Tab></TabListVertical><TabPanels
+              as |TabPanel|
+            ><TabPanel>First tab content</TabPanel><TabPanel>Second tab content</TabPanel><TabPanel
+              >Third tab content</TabPanel></TabPanels></TabsVertical>
+        </template>,
+      );
+      await waitUntil(
+        () => this.element.querySelectorAll('[role="tab"]').length === 3,
+      );
+      assertDomParity(
+        assert,
+        tabsVerticalFixture,
+        'selected-index',
+        this.element.firstElementChild,
+        this.element as Element,
+      );
+    });
+
+    test('disabled-tab', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <TabsVertical as |TabListVertical TabPanels|><TabListVertical
+              aria-label="List of tabs"
+              as |Tab|
+            ><Tab>First tab</Tab><Tab @disabled={{true}}>Second tab</Tab><Tab
+              >Third tab</Tab></TabListVertical><TabPanels
+              as |TabPanel|
+            ><TabPanel>First tab content</TabPanel><TabPanel>Second tab content</TabPanel><TabPanel
+              >Third tab content</TabPanel></TabPanels></TabsVertical>
+        </template>,
+      );
+      await waitUntil(
+        () => this.element.querySelectorAll('[role="tab"]').length === 3,
+      );
+      assertDomParity(
+        assert,
+        tabsVerticalFixture,
+        'disabled-tab',
+        this.element.firstElementChild,
+        this.element as Element,
+      );
+    });
+
+    test('height', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <TabsVertical
+            @height="400px"
+            as |TabListVertical TabPanels|
+          ><TabListVertical aria-label="List of tabs" as |Tab|><Tab>First tab</Tab><Tab
+              >Second tab</Tab><Tab>Third tab</Tab></TabListVertical><TabPanels
+              as |TabPanel|
+            ><TabPanel>First tab content</TabPanel><TabPanel>Second tab content</TabPanel><TabPanel
+              >Third tab content</TabPanel></TabPanels></TabsVertical>
+        </template>,
+      );
+      await waitUntil(
+        () => this.element.querySelectorAll('[role="tab"]').length === 3,
+      );
+      assertDomParity(
+        assert,
+        tabsVerticalFixture,
+        'height',
+        this.element.firstElementChild,
+        this.element as Element,
+      );
     });
   });
 

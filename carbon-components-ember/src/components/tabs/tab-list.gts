@@ -10,6 +10,7 @@ import { tracked } from '@glimmer/tracking';
 import { concat } from '@ember/helper';
 import { modifier } from 'ember-modifier';
 import { animationFrame, task, timeout } from 'ember-concurrency';
+import IconTab from './icon-tab.gts';
 import Tab from './tab.gts';
 import { afterRender } from '../../utils/after-render.ts';
 import { mediaQuery, minWidth } from '../../utils/media-query.ts';
@@ -18,7 +19,7 @@ import { RovingFocus } from '../../utils/roving-focus.ts';
 import { textDefaults } from '../../utils/translator.ts';
 
 import type { WithBoundArgs } from '@glint/template';
-import type Tabs from '../tabs.gts';
+import type TabsBase from './-tabs-base.ts';
 
 // The width of the scroll buttons, which tabs scroll clear of.
 const BUTTON_WIDTH = 44;
@@ -31,7 +32,7 @@ type Direction = 'previous' | 'next';
 export interface TabListSignature {
   Element: HTMLDivElement;
   Args: {
-    tabs: Tabs;
+    tabs: TabsBase;
     /**
      * `automatic` (default) selects a tab as soon as an arrow key moves focus
      * to it. `manual` only moves focus; pressing the tab selects it.
@@ -46,6 +47,8 @@ export interface TabListSignature {
      * breakpoint and with fewer than 9 tabs.
      */
     fullWidth?: boolean;
+    /** With `IconTab`s, the size of their icons: `default` (16) or `lg` (20). */
+    iconSize?: 'default' | 'lg';
     /** Deprecated in Carbon React in favor of `Layer`. */
     light?: boolean;
     /**
@@ -62,7 +65,10 @@ export interface TabListSignature {
     size?: 'sm' | 'md' | 'lg';
   };
   Blocks: {
-    default: [Tab: WithBoundArgs<typeof Tab, 'tabs' | 'list'>];
+    default: [
+      Tab: WithBoundArgs<typeof Tab, 'tabs' | 'list'>,
+      IconTab: WithBoundArgs<typeof IconTab, 'tabs' | 'list'>,
+    ];
   };
 }
 
@@ -79,6 +85,7 @@ export default class TabList extends Component<TabListSignature> {
   #longPressed = false;
   // Carbon React reads the same breakpoint.
   #lg = mediaQuery(this, minWidth('lg'), { defaultState: true });
+  readonly vertical = false;
 
   rovingFocus = new RovingFocus({
     orientation: 'horizontal',
@@ -201,7 +208,17 @@ export default class TabList extends Component<TabListSignature> {
   scrollTabIntoView(tab: HTMLElement | undefined) {
     const { tablist } = this;
     if (!this.isScrollable || !tablist || !tab) return;
-    const start = tab.offsetLeft;
+    // An IconTab's offset is from its tooltip's wrapper, so add theirs up.
+    let start = 0;
+    for (
+      let element: Element | null = tab;
+      element instanceof HTMLElement &&
+      element !== tablist &&
+      tablist.contains(element);
+      element = element.offsetParent
+    ) {
+      start += element.offsetLeft;
+    }
     const end = start + tab.getBoundingClientRect().width;
     const visibleStart = tablist.scrollLeft + BUTTON_WIDTH;
     const visibleEnd = tablist.scrollLeft + tablist.clientWidth - BUTTON_WIDTH;
@@ -300,6 +317,8 @@ export default class TabList extends Component<TabListSignature> {
       class="cds--tabs
         {{if @contained 'cds--tabs--contained'}}
         {{if @light 'cds--tabs--light'}}
+        {{if (eq @iconSize 'default') 'cds--tabs__icon--default'}}
+        {{if (eq @iconSize 'lg') 'cds--tabs__icon--lg cds--layout--size-lg'}}
         {{if this.showSizeClass (concat 'cds--layout--size-' @size)}}
         {{if this.hasSecondaryLabelTabs 'cds--tabs--tall'}}
         {{if this.showFullWidthClass 'cds--tabs--full-width'}}
@@ -344,7 +363,10 @@ export default class TabList extends Component<TabListSignature> {
         {{this.rovingFocus.container}}
         {{on "scroll" this.handleScroll}}
       >
-        {{~yield (component Tab tabs=@tabs list=this)~}}
+        {{~yield
+          (component Tab tabs=@tabs list=this)
+          (component IconTab tabs=@tabs list=this)
+        ~}}
       </div>
       <button
         aria-hidden="true"
