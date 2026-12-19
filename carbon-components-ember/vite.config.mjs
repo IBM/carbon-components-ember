@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { stripVTControlCharacters } from 'node:util';
 import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
 import { playwright } from '@vitest/browser-playwright';
 
@@ -136,6 +137,42 @@ function logFailedRequests() {
   };
 }
 
+/**
+ * Fails the run when Vite optimizes a dependency its scan didn't find. It
+ * does that mid-run and can reload the page, which fails whichever stories
+ * are running then, with errors that don't name the dependency.
+ */
+function failOnLateOptimizedDeps() {
+  let vitest;
+
+  return {
+    name: 'fail-on-late-optimized-deps',
+    configureVitest(context) {
+      vitest = context.vitest;
+    },
+    configResolved({ logger }) {
+      const info = logger.info.bind(logger);
+
+      logger.info = (message, options) => {
+        const deps = stripVTControlCharacters(String(message)).match(
+          /^dependenc(?:y|ies) optimized: (.+)$/,
+        )?.[1];
+
+        if (deps) {
+          vitest?.state.catchError(
+            new Error(
+              `Vite optimized ${deps} mid-run, which can reload the page. Add ${deps.includes(',') ? 'them' : 'it'} to optimizeDeps.include.`,
+            ),
+            'Unhandled Error',
+          );
+        }
+
+        info(message, options);
+      };
+    },
+  };
+}
+
 export default defineConfig({
   plugins: [
     ember(),
@@ -164,6 +201,7 @@ export default defineConfig({
         extends: true,
         plugins: [
           logFailedRequests(),
+          failOnLateOptimizedDeps(),
           storybookTest({
             configDir,
             storybookScript: 'pnpm storybook --no-open',
