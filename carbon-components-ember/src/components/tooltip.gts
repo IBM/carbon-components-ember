@@ -8,6 +8,7 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
+import { registerDestructor } from '@ember/destroyable';
 import { modifier } from 'ember-modifier';
 import { task, timeout } from 'ember-concurrency';
 import { scheduleTask } from 'ember-lifeline';
@@ -119,6 +120,10 @@ export default class Tooltip extends Component<TooltipSignature> {
   constructor(owner: Owner, args: TooltipSignature['Args']) {
     super(owner, args);
     this.open = args.defaultOpen ?? false;
+    // A press can outlive the tooltip, as when it's released outside the window.
+    registerDestructor(this, () =>
+      document.removeEventListener('mouseup', this.#endPress, { capture: true }),
+    );
   }
 
   get id() {

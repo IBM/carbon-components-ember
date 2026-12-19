@@ -413,6 +413,40 @@ module('Integration | Component | Tooltip', (hooks) => {
     assert.dom('.cds--tooltip').doesNotHaveClass('cds--popover--open');
   });
 
+  test('stops waiting for a press to end when it goes away', async function (assert) {
+    const state = trackedObject({ shown: true });
+    const removed: string[] = [];
+    const remove = document.removeEventListener.bind(document);
+
+    document.removeEventListener = ((
+      type: string,
+      ...rest: [EventListenerOrEventListenerObject, (boolean | EventListenerOptions)?]
+    ) => {
+      removed.push(type);
+      remove(type, ...rest);
+    }) as typeof document.removeEventListener;
+
+    try {
+      await render(
+        <template>
+          {{#if state.shown}}
+            <Tooltip @label="Close">
+              <button type="button">Trigger</button>
+            </Tooltip>
+          {{/if}}
+        </template>,
+      );
+
+      await triggerEvent('button', 'mousedown');
+      state.shown = false;
+      await settled();
+
+      assert.true(removed.includes('mouseup'));
+    } finally {
+      Reflect.deleteProperty(document, 'removeEventListener');
+    }
+  });
+
   test('a mouse press keeps a pending hover open', async function (assert) {
     await render(
       <template>
