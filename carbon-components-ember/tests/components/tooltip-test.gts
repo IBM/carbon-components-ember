@@ -375,6 +375,41 @@ module('Integration | Component | Tooltip', (hooks) => {
     assert.dom('.cds--tooltip').doesNotHaveClass('cds--popover--open');
   });
 
+  test('ignores focus from a mouse press and opens on focus after blur', async function (assert) {
+    await render(
+      <template>
+        <Tooltip @label="Close">
+          <button type="button">Trigger</button>
+        </Tooltip>
+      </template>,
+    );
+
+    await triggerEvent('button', 'mousedown');
+    await focus('button');
+    assert.dom('.cds--tooltip').doesNotHaveClass('cds--popover--open');
+    await triggerEvent('button', 'mouseup');
+
+    await blur('button');
+    await focus('button');
+    assert.dom('.cds--tooltip').hasClass('cds--popover--open');
+  });
+
+  test('a press released outside without focusing does not block later focus', async function (assert) {
+    await render(
+      <template>
+        <Tooltip @label="Close">
+          <button type="button">Trigger</button>
+        </Tooltip>
+        <div class="outside"></div>
+      </template>,
+    );
+
+    await triggerEvent('button', 'mousedown');
+    await triggerEvent('.outside', 'mouseup');
+    await focus('button');
+    assert.dom('.cds--tooltip').hasClass('cds--popover--open');
+  });
+
   test('opens on mouseenter and closes on mouseleave', async function (assert) {
     await render(
       <template>

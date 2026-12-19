@@ -51,17 +51,36 @@ function describe(
 }
 
 /**
- * Calls `onClick` on a click in the wrapper before the trigger's own
- * handlers, as Carbon React puts the tooltip's click handler on the trigger
- * itself: a trigger that stops the click, as DismissibleTag's button does,
- * still closes the tooltip.
+ * Observe a press before the trigger takes focus, even if the trigger stops
+ * propagation. Capture clicks too so DismissibleTag's button still closes
+ * the tooltip. A release outside the wrapper ends the press as well.
  */
-const onClickFirst = modifier(
-  (wrapper: HTMLElement, [onClick]: [(event: MouseEvent) => void]) => {
-    wrapper.addEventListener('click', onClick, { capture: true });
+const onTriggerEvents = modifier(
+  (
+    wrapper: HTMLElement,
+    [onClick, onMouseDown, onMouseUp]: [
+      (event: MouseEvent) => void,
+      (event: MouseEvent) => void,
+      () => void,
+    ],
+  ) => {
+    const controller = new AbortController();
+    const options = { capture: true, signal: controller.signal };
 
-    return () =>
-      wrapper.removeEventListener('click', onClick, { capture: true });
+    wrapper.addEventListener('click', onClick, options);
+    wrapper.addEventListener(
+      'mousedown',
+      (event) => {
+        onMouseDown(event);
+        wrapper.ownerDocument.addEventListener('mouseup', onMouseUp, {
+          ...options,
+          once: true,
+        });
+      },
+      options,
+    );
+
+    return () => controller.abort();
   },
 );
 
@@ -115,6 +134,7 @@ export interface TooltipSignature {
 
 export default class Tooltip extends Component<TooltipSignature> {
   @tracked open: boolean;
+  #focusByMouse = false;
 
   constructor(owner: Owner, args: TooltipSignature['Args']) {
     super(owner, args);
@@ -220,7 +240,21 @@ export default class Tooltip extends Component<TooltipSignature> {
     void this.setOpen.perform(false, this.args.leaveDelayMs ?? 300);
   };
 
+  onMouseDown = (event: MouseEvent) => {
+    this.#focusByMouse = this.#isTrigger(event.target);
+  };
+
+  onMouseUp = () => {
+    this.#focusByMouse = false;
+  };
+
   onFocusIn = () => {
+    // A press can focus the trigger before the hover delay has elapsed.
+    // Leave the pending hover task alone in that case.
+    if (this.#focusByMouse) {
+      return;
+    }
+
     void this.setOpen.cancelAll();
     // Deferred via the runloop: a focusin/focusout can fire synchronously as
     // a side effect of a DOM mutation (e.g. a focused trigger becoming
@@ -233,6 +267,7 @@ export default class Tooltip extends Component<TooltipSignature> {
   };
 
   onFocusOut = () => {
+    this.#focusByMouse = false;
     void this.setOpen.cancelAll();
     scheduleTask(this, 'actions', () => {
       this.open = false;
@@ -306,7 +341,7 @@ export default class Tooltip extends Component<TooltipSignature> {
         class="cds--tooltip-trigger__wrapper"
         {{reference}}
         {{this.describeFirstElement this.triggerAttribute this.id}}
-        {{onClickFirst this.onClick}}
+        {{onTriggerEvents this.onClick this.onMouseDown this.onMouseUp}}
       >
         {{~yield this.trigger~}}
       </div>
