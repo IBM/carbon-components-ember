@@ -42,6 +42,12 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "@types/markdown-it"
         update-types: ["version-update:semver-major"]
+      # Storybook 11 waits for ember-storybook to support it (#1432, which
+      # follows ember-integrations/ember-storybook#134).
+      - dependency-name: "storybook"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@storybook/*"
+        update-types: ["version-update:semver-major"]
     # One PR for each kind of update instead of one per package. Majors
     # stay apart, as they're the ones that need code changes.
     groups:
