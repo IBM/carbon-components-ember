@@ -169,6 +169,12 @@ export default defineConfig({
             storybookScript: 'pnpm storybook --no-open',
           }),
         ],
+        optimizeDeps: {
+          // The Ember app ember-storybook boots loads these through its
+          // addons' app modules, which Vite's scan doesn't follow. Found
+          // mid-run, they reload the page and the run fails.
+          include: ['ember-page-title', 'ember-page-title/services/page-title'],
+        },
         test: {
           name: 'storybook',
           setupFiles: ['.storybook/vitest.setup.ts'],
