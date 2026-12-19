@@ -420,7 +420,10 @@ module('Integration | Component | Tooltip', (hooks) => {
 
     document.removeEventListener = ((
       type: string,
-      ...rest: [EventListenerOrEventListenerObject, (boolean | EventListenerOptions)?]
+      ...rest: [
+        EventListenerOrEventListenerObject,
+        (boolean | EventListenerOptions)?,
+      ]
     ) => {
       removed.push(type);
       remove(type, ...rest);
