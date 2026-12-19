@@ -170,23 +170,10 @@ export default defineConfig({
           }),
         ],
         optimizeDeps: {
-          // Scan every story up front, so dependencies aren't discovered
-          // mid-run (Vite then reloads the page and the run breaks).
-          entries: ['.storybook/preview.ts', 'src/**/*.stories.{gjs,gts}'],
-          // Imports Vite would otherwise only discover mid-run and then reload
-          // the tests for: the addons the CSF Next preview (imported by every
-          // story) registers.
-          include: [
-            '@storybook/addon-a11y',
-            // Loaded lazily by @storybook/addon-a11y.
-            '@storybook/addon-a11y > axe-core',
-            // Pulled in by the Ember app ember-storybook boots.
-            'ember-page-title',
-            'ember-page-title/services/page-title',
-            '@storybook/addon-docs',
-            '@storybook/addon-themes',
-            '@storybook/addon-vitest',
-          ],
+          // The Ember app ember-storybook boots loads these through its
+          // addons' app modules, which Vite's scan doesn't follow. Found
+          // mid-run, they reload the page and the run fails.
+          include: ['ember-page-title', 'ember-page-title/services/page-title'],
         },
         test: {
           name: 'storybook',
