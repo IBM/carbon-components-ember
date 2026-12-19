@@ -121,8 +121,9 @@ export default class Tooltip extends Component<TooltipSignature> {
     super(owner, args);
     this.open = args.defaultOpen ?? false;
     // A press can outlive the tooltip, as when it's released outside the window.
+    // There's no document in SSR.
     registerDestructor(this, () =>
-      document.removeEventListener('mouseup', this.#endPress, {
+      globalThis.document?.removeEventListener('mouseup', this.#endPress, {
         capture: true,
       }),
     );
