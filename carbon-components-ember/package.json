@@ -158,7 +158,7 @@
     "qunit-dom": "^3.6.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "rollup": "^4.71.1",
+    "rollup": "^5.0.2",
     "rollup-plugin-copy": "^3.5.0",
     "rollup-plugin-sass": "1.15.3",
     "sass-embedded": "^2.1.0",
