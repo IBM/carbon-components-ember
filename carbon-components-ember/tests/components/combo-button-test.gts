@@ -5,6 +5,7 @@ import {
   find,
   render,
   settled,
+  triggerEvent,
   triggerKeyEvent,
 } from '@ember/test-helpers';
 import ComboButton from '#src/components/combo-button.gts';
@@ -46,6 +47,23 @@ module('Integration | Component | ComboButton', function (hooks) {
 
     assert.dom(`[id="${tooltipId}"]`).hasText('Additional actions');
     assert.dom('[role="menu"]').doesNotExist();
+  });
+
+  test("pressing the trigger doesn't open its tooltip", async function (assert) {
+    await render(
+      <template>
+        <ComboButton @label="Save" as |MenuItem|>
+          <MenuItem @label="Save as" />
+        </ComboButton>
+      </template>,
+    );
+
+    await triggerEvent('.cds--combo-button__trigger', 'mousedown');
+
+    assert.dom('.cds--combo-button__trigger').isFocused();
+    assert
+      .dom('.cds--icon-tooltip:has(.cds--combo-button__trigger)')
+      .doesNotHaveClass('cds--popover--open');
   });
 
   test('@size, @disabled and @tooltipAlignment', async function (assert) {

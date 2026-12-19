@@ -8,6 +8,7 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
+import { registerDestructor } from '@ember/destroyable';
 import { modifier } from 'ember-modifier';
 import { task, timeout } from 'ember-concurrency';
 import { scheduleTask } from 'ember-lifeline';
@@ -119,6 +120,13 @@ export default class Tooltip extends Component<TooltipSignature> {
   constructor(owner: Owner, args: TooltipSignature['Args']) {
     super(owner, args);
     this.open = args.defaultOpen ?? false;
+    // A press can outlive the tooltip, as when it's released outside the window.
+    // There's no document in SSR.
+    registerDestructor(this, () =>
+      globalThis.document?.removeEventListener('mouseup', this.#endPress, {
+        capture: true,
+      }),
+    );
   }
 
   get id() {
@@ -220,7 +228,33 @@ export default class Tooltip extends Component<TooltipSignature> {
     void this.setOpen.perform(false, this.args.leaveDelayMs ?? 300);
   };
 
+  // Focus from a mouse press on the trigger doesn't open it, as in Carbon
+  // React: a hover opens it after `@enterDelayMs`.
+  #focusByMouse = false;
+
+  onMouseDown = (event: MouseEvent) => {
+    if (!this.#isTrigger(event.target)) {
+      return;
+    }
+
+    this.#focusByMouse = true;
+    // Unlike React, also once the press ends: a press that doesn't focus the
+    // trigger (Safari's) would otherwise keep the next keyboard focus out.
+    document.addEventListener('mouseup', this.#endPress, {
+      capture: true,
+      once: true,
+    });
+  };
+
+  #endPress = () => {
+    this.#focusByMouse = false;
+  };
+
   onFocusIn = () => {
+    if (this.#focusByMouse) {
+      return;
+    }
+
     void this.setOpen.cancelAll();
     // Deferred via the runloop: a focusin/focusout can fire synchronously as
     // a side effect of a DOM mutation (e.g. a focused trigger becoming
@@ -233,6 +267,7 @@ export default class Tooltip extends Component<TooltipSignature> {
   };
 
   onFocusOut = () => {
+    this.#focusByMouse = false;
     void this.setOpen.cancelAll();
     scheduleTask(this, 'actions', () => {
       this.open = false;
@@ -296,6 +331,9 @@ export default class Tooltip extends Component<TooltipSignature> {
       ...attributes
       {{on "mouseenter" this.onMouseEnter}}
       {{on "mouseleave" this.onMouseLeave}}
+      {{! In the capture phase, before a trigger that focuses itself on mousedown, as ComboButton's does }}
+      {{! eslint-disable-next-line ember/template-no-pointer-down-event-binding -- the focus a press gives comes before mouseup }}
+      {{on "mousedown" this.onMouseDown capture=true}}
       {{on "focusin" this.onFocusIn}}
       {{on "focusout" this.onFocusOut}}
       {{on "keydown" this.onKeyDown}}

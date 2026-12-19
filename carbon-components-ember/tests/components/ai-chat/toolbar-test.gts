@@ -1,6 +1,13 @@
 import { module, test } from 'qunit';
 import { setupApplicationTest, setupRenderingTest } from 'ember-qunit';
-import { render, click, waitUntil, find, settled } from '@ember/test-helpers';
+import {
+  render,
+  click,
+  triggerEvent,
+  waitUntil,
+  find,
+  settled,
+} from '@ember/test-helpers';
 import { trackedObject } from '@ember/reactive/collections';
 import Toolbar from '#src/components/ai-chat/toolbar.gts';
 import { Add, Settings } from '#src/icons.ts';
@@ -55,6 +62,8 @@ module('Integration | Component | ai-chat/Toolbar', (hooks) => {
     assert.dom(copy).doesNotHaveAttribute('aria-pressed');
     assert.dom(copy!.querySelector('svg')).exists('a copy icon by default');
 
+    // A mouse press doesn't open a tooltip, the hover before it does.
+    await triggerEvent(copy!.closest('.cds--tooltip')!, 'mouseenter');
     await click(copy!);
     const tooltip = copy!
       .closest('.cds--tooltip')!

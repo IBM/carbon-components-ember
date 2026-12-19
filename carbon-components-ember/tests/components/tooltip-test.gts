@@ -375,6 +375,124 @@ module('Integration | Component | Tooltip', (hooks) => {
     assert.dom('.cds--tooltip').doesNotHaveClass('cds--popover--open');
   });
 
+  test("doesn't open on focus from a mouse press, as in Carbon React", async function (assert) {
+    await render(
+      <template>
+        <Tooltip @label="Close">
+          <button type="button">Trigger</button>
+        </Tooltip>
+      </template>,
+    );
+
+    await triggerEvent('button', 'mousedown');
+    await focus('button');
+    assert.dom('.cds--tooltip').doesNotHaveClass('cds--popover--open');
+
+    await blur('button');
+    await focus('button');
+    assert
+      .dom('.cds--tooltip')
+      .hasClass('cds--popover--open', 'keyboard focus after a blur opens it');
+  });
+
+  test('a trigger that focuses itself on mousedown stays closed', async function (assert) {
+    const focusSelf = (event: MouseEvent) =>
+      (event.currentTarget as HTMLElement).focus();
+
+    await render(
+      <template>
+        <Tooltip @label="Close">
+          {{! eslint-disable-next-line ember/template-no-pointer-down-event-binding -- as ComboButton's trigger }}
+          <button type="button" {{on "mousedown" focusSelf}}>Trigger</button>
+        </Tooltip>
+      </template>,
+    );
+
+    await triggerEvent('button', 'mousedown');
+    assert.dom('button').isFocused();
+    assert.dom('.cds--tooltip').doesNotHaveClass('cds--popover--open');
+  });
+
+  test('stops waiting for a press to end when it goes away', async function (assert) {
+    const state = trackedObject({ shown: true });
+    const removed: string[] = [];
+    const remove = document.removeEventListener.bind(document);
+
+    document.removeEventListener = ((
+      type: string,
+      ...rest: [
+        EventListenerOrEventListenerObject,
+        (boolean | EventListenerOptions)?,
+      ]
+    ) => {
+      removed.push(type);
+      remove(type, ...rest);
+    }) as typeof document.removeEventListener;
+
+    try {
+      await render(
+        <template>
+          {{#if state.shown}}
+            <Tooltip @label="Close">
+              <button type="button">Trigger</button>
+            </Tooltip>
+          {{/if}}
+        </template>,
+      );
+
+      await triggerEvent('button', 'mousedown');
+      state.shown = false;
+      await settled();
+
+      assert.true(removed.includes('mouseup'));
+    } finally {
+      Reflect.deleteProperty(document, 'removeEventListener');
+    }
+  });
+
+  test('a mouse press keeps a pending hover open', async function (assert) {
+    await render(
+      <template>
+        <Tooltip @label="Close" @enterDelayMs={{50}}>
+          <button type="button">Trigger</button>
+        </Tooltip>
+      </template>,
+    );
+
+    find('.cds--tooltip')!.dispatchEvent(new MouseEvent('mouseenter'));
+    await click('button');
+    assert.dom('.cds--tooltip').hasClass('cds--popover--open');
+  });
+
+  test('a mouse press that gives no focus leaves keyboard focus opening it', async function (assert) {
+    await render(
+      <template>
+        <Tooltip @label="Close">
+          <button type="button">Trigger</button>
+        </Tooltip>
+      </template>,
+    );
+
+    await triggerEvent('button', 'mousedown');
+    await triggerEvent('button', 'mouseup');
+    await focus('button');
+    assert.dom('.cds--tooltip').hasClass('cds--popover--open');
+  });
+
+  test('a mouse press on the tooltip outside the trigger leaves focus opening it', async function (assert) {
+    await render(
+      <template>
+        <Tooltip @label="Close">
+          <button type="button">Trigger</button>
+        </Tooltip>
+      </template>,
+    );
+
+    await triggerEvent('.cds--tooltip-content', 'mousedown');
+    await focus('button');
+    assert.dom('.cds--tooltip').hasClass('cds--popover--open');
+  });
+
   test('opens on mouseenter and closes on mouseleave', async function (assert) {
     await render(
       <template>
