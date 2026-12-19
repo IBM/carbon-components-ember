@@ -1,0 +1,1 @@
+import{n}from"./rolldown-runtime-Db735jMf.js";var e;function r(){return(r=n(()=>{e={config:{rules:[{id:"label-content-name-mismatch",enabled:!1}]}}}))()}export{e as n,r as t};

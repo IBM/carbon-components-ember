@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-Db735jMf.js";import{C as r,S as t}from"./preview-VQZ19joG.js";var o;function a(){return(a=e(()=>{t(),o=r((e,[r])=>{const t=e.getAttribute("aria-labelledby"),o=e.querySelector(":scope > legend");!r&&t&&o&&(o.id=t)})}))()}export{o as n,a as t};
