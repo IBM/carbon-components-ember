@@ -6,7 +6,7 @@
     "ember-addon"
   ],
   "repository": "https://github.com/IBM/carbon-components-ember",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "author": "Patrick Pircher",
   "imports": {
     "#src/*": "./src/*",

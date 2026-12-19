@@ -245,4 +245,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). [AGENTS.md](AGENTS.md) holds the convent
 
 ## License
 
-[Apache License 2.0](LICENSE.md).
+[Apache License 2.0](LICENSE).

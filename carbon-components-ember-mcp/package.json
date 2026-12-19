@@ -13,7 +13,7 @@
     "url": "https://github.com/IBM/carbon-components-ember",
     "directory": "carbon-components-ember-mcp"
   },
-  "license": "MIT",
+  "license": "Apache-2.0",
   "type": "module",
   "bin": {
     "carbon-components-ember-mcp": "./bin.mjs"
