@@ -323,8 +323,9 @@ export default class Tooltip extends Component<TooltipSignature> {
       ...attributes
       {{on "mouseenter" this.onMouseEnter}}
       {{on "mouseleave" this.onMouseLeave}}
+      {{! In the capture phase, before a trigger that focuses itself on mousedown, as ComboButton's does }}
       {{! eslint-disable-next-line ember/template-no-pointer-down-event-binding -- the focus a press gives comes before mouseup }}
-      {{on "mousedown" this.onMouseDown}}
+      {{on "mousedown" this.onMouseDown capture=true}}
       {{on "focusin" this.onFocusIn}}
       {{on "focusout" this.onFocusOut}}
       {{on "keydown" this.onKeyDown}}

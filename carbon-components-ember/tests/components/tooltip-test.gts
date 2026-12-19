@@ -395,6 +395,24 @@ module('Integration | Component | Tooltip', (hooks) => {
       .hasClass('cds--popover--open', 'keyboard focus after a blur opens it');
   });
 
+  test('a trigger that focuses itself on mousedown stays closed', async function (assert) {
+    const focusSelf = (event: MouseEvent) =>
+      (event.currentTarget as HTMLElement).focus();
+
+    await render(
+      <template>
+        <Tooltip @label="Close">
+          {{! eslint-disable-next-line ember/template-no-pointer-down-event-binding -- as ComboButton's trigger }}
+          <button type="button" {{on "mousedown" focusSelf}}>Trigger</button>
+        </Tooltip>
+      </template>,
+    );
+
+    await triggerEvent('button', 'mousedown');
+    assert.dom('button').isFocused();
+    assert.dom('.cds--tooltip').doesNotHaveClass('cds--popover--open');
+  });
+
   test('a mouse press keeps a pending hover open', async function (assert) {
     await render(
       <template>
