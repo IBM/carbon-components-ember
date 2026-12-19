@@ -220,7 +220,33 @@ export default class Tooltip extends Component<TooltipSignature> {
     void this.setOpen.perform(false, this.args.leaveDelayMs ?? 300);
   };
 
+  // Focus from a mouse press on the trigger doesn't open it, as in Carbon
+  // React: a hover opens it after `@enterDelayMs`.
+  #focusByMouse = false;
+
+  onMouseDown = (event: MouseEvent) => {
+    if (!this.#isTrigger(event.target)) {
+      return;
+    }
+
+    this.#focusByMouse = true;
+    // Unlike React, also once the press ends: a press that doesn't focus the
+    // trigger (Safari's) would otherwise keep the next keyboard focus out.
+    document.addEventListener('mouseup', this.#endPress, {
+      capture: true,
+      once: true,
+    });
+  };
+
+  #endPress = () => {
+    this.#focusByMouse = false;
+  };
+
   onFocusIn = () => {
+    if (this.#focusByMouse) {
+      return;
+    }
+
     void this.setOpen.cancelAll();
     // Deferred via the runloop: a focusin/focusout can fire synchronously as
     // a side effect of a DOM mutation (e.g. a focused trigger becoming
@@ -233,6 +259,7 @@ export default class Tooltip extends Component<TooltipSignature> {
   };
 
   onFocusOut = () => {
+    this.#focusByMouse = false;
     void this.setOpen.cancelAll();
     scheduleTask(this, 'actions', () => {
       this.open = false;
@@ -296,6 +323,8 @@ export default class Tooltip extends Component<TooltipSignature> {
       ...attributes
       {{on "mouseenter" this.onMouseEnter}}
       {{on "mouseleave" this.onMouseLeave}}
+      {{! eslint-disable-next-line ember/template-no-pointer-down-event-binding -- the focus a press gives comes before mouseup }}
+      {{on "mousedown" this.onMouseDown}}
       {{on "focusin" this.onFocusIn}}
       {{on "focusout" this.onFocusOut}}
       {{on "keydown" this.onKeyDown}}

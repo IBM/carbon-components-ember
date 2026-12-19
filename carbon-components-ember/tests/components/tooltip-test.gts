@@ -375,6 +375,69 @@ module('Integration | Component | Tooltip', (hooks) => {
     assert.dom('.cds--tooltip').doesNotHaveClass('cds--popover--open');
   });
 
+  test("doesn't open on focus from a mouse press, as in Carbon React", async function (assert) {
+    await render(
+      <template>
+        <Tooltip @label="Close">
+          <button type="button">Trigger</button>
+        </Tooltip>
+      </template>,
+    );
+
+    await triggerEvent('button', 'mousedown');
+    await focus('button');
+    assert.dom('.cds--tooltip').doesNotHaveClass('cds--popover--open');
+
+    await blur('button');
+    await focus('button');
+    assert
+      .dom('.cds--tooltip')
+      .hasClass('cds--popover--open', 'keyboard focus after a blur opens it');
+  });
+
+  test('a mouse press keeps a pending hover open', async function (assert) {
+    await render(
+      <template>
+        <Tooltip @label="Close" @enterDelayMs={{50}}>
+          <button type="button">Trigger</button>
+        </Tooltip>
+      </template>,
+    );
+
+    find('.cds--tooltip')!.dispatchEvent(new MouseEvent('mouseenter'));
+    await click('button');
+    assert.dom('.cds--tooltip').hasClass('cds--popover--open');
+  });
+
+  test('a mouse press that gives no focus leaves keyboard focus opening it', async function (assert) {
+    await render(
+      <template>
+        <Tooltip @label="Close">
+          <button type="button">Trigger</button>
+        </Tooltip>
+      </template>,
+    );
+
+    await triggerEvent('button', 'mousedown');
+    await triggerEvent('button', 'mouseup');
+    await focus('button');
+    assert.dom('.cds--tooltip').hasClass('cds--popover--open');
+  });
+
+  test('a mouse press on the tooltip outside the trigger leaves focus opening it', async function (assert) {
+    await render(
+      <template>
+        <Tooltip @label="Close">
+          <button type="button">Trigger</button>
+        </Tooltip>
+      </template>,
+    );
+
+    await triggerEvent('.cds--tooltip-content', 'mousedown');
+    await focus('button');
+    assert.dom('.cds--tooltip').hasClass('cds--popover--open');
+  });
+
   test('opens on mouseenter and closes on mouseleave', async function (assert) {
     await render(
       <template>
