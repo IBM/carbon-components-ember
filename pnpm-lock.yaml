@@ -346,9 +346,6 @@ importers:
       ember-concurrency:
         specifier: ^5.3.1
         version: 5.3.1(@glint/template@1.11.2)
-      ember-lifeline:
-        specifier: ^7.1.0
-        version: 7.1.0(@ember/test-helpers@5.8.1(@babel/core@8.1.8))
       ember-modifier:
         specifier: ^4.2.2
         version: 4.3.0(@babel/core@8.1.8)
@@ -5199,15 +5196,6 @@ packages:
 
   ember-estree@0.9.0:
     resolution: {integrity: sha512-CExL0d6FbbffZaQkD0+zA5PaIgle3fbpzapuLVQ+QZfI2KLalnhuof0e85Zvfy/fh8+q9liw7dqUhQX4gibMBA==}
-
-  ember-lifeline@7.1.0:
-    resolution: {integrity: sha512-hd3r0jwZLgXNn3l2YSX6wVnD1KD5h+WUG6P/xo4rJXFboy7nOwix38fZt9SbuO66QVZSkdqMeUqW6Z/NPWa9kg==}
-    engines: {node: 16.* || >= 18}
-    peerDependencies:
-      '@ember/test-helpers': '>= 1.0.0'
-    peerDependenciesMeta:
-      '@ember/test-helpers':
-        optional: true
 
   ember-modifier@4.3.0:
     resolution: {integrity: sha512-O0rirSLQbGg0VJ/NqoQ4uN1bh2iAekZC/Ykma+FkjCM2ofrO38u+d8n3+AK6uVWeMJmogGX2KL+Is5fofoInJg==}
@@ -14318,12 +14306,6 @@ snapshots:
       '@glimmer/syntax': 0.97.0
       content-tag: 4.3.0
       oxc-parser: 0.130.0
-
-  ember-lifeline@7.1.0(@ember/test-helpers@5.8.1(@babel/core@8.1.8)):
-    dependencies:
-      '@embroider/addon-shim': 1.11.0
-    optionalDependencies:
-      '@ember/test-helpers': 5.8.1(@babel/core@8.1.8)
 
   ember-modifier@4.3.0(@babel/core@8.1.8):
     dependencies:

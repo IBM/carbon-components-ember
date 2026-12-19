@@ -209,6 +209,7 @@ module('Integration | Component | ai-chat/SessionShell', (hooks) => {
     assert.dom(findButton('Send')).isDisabled();
 
     svc.draft = 'should not send';
+    await settled();
     assert.dom('.cds-aichat-prompt-line__field').isDisabled();
     // A disabled field takes no key events from a user; send one anyway.
     find('.cds-aichat-prompt-line__field')!.dispatchEvent(

@@ -375,6 +375,28 @@ module('Integration | Component | Tooltip', (hooks) => {
     assert.dom('.cds--tooltip').doesNotHaveClass('cds--popover--open');
   });
 
+  test('closes when its focused trigger is removed', async function (assert) {
+    const state = trackedObject({ shown: true });
+
+    await render(
+      <template>
+        <Tooltip @label="Close">
+          {{#if state.shown}}
+            <button type="button">Trigger</button>
+          {{/if}}
+        </Tooltip>
+      </template>,
+    );
+
+    await focus('button');
+    assert.dom('.cds--tooltip').hasClass('cds--popover--open');
+
+    // The browser blurs it in the middle of the render.
+    state.shown = false;
+    await settled();
+    assert.dom('.cds--tooltip').doesNotHaveClass('cds--popover--open');
+  });
+
   test("doesn't open on focus from a mouse press, as in Carbon React", async function (assert) {
     await render(
       <template>

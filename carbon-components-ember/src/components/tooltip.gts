@@ -11,7 +11,6 @@ import { guidFor } from '@ember/object/internals';
 import { registerDestructor } from '@ember/destroyable';
 import { modifier } from 'ember-modifier';
 import { task, timeout } from 'ember-concurrency';
-import { scheduleTask } from 'ember-lifeline';
 import Popover from './popover.gts';
 import { isActivationKey } from '../utils/keyboard.ts';
 import { afterRender } from '../utils/after-render.ts';
@@ -256,12 +255,9 @@ export default class Tooltip extends Component<TooltipSignature> {
     }
 
     void this.setOpen.cancelAll();
-    // Deferred via the runloop: a focusin/focusout can fire synchronously as
-    // a side effect of a DOM mutation (e.g. a focused trigger becoming
-    // `disabled`, which browsers blur automatically), which can happen while
-    // Glimmer is still mid-render. Setting a tracked property directly in
-    // that window trips the "already used in this computation" assertion.
-    scheduleTask(this, 'actions', () => {
+    // A focus event can fire mid-render, as when the focused trigger is
+    // removed and the browser blurs it, so this waits for the render to end.
+    afterRender(this, () => {
       this.open = true;
     });
   };
@@ -269,7 +265,7 @@ export default class Tooltip extends Component<TooltipSignature> {
   onFocusOut = () => {
     this.#focusByMouse = false;
     void this.setOpen.cancelAll();
-    scheduleTask(this, 'actions', () => {
+    afterRender(this, () => {
       this.open = false;
     });
   };
