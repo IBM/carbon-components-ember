@@ -1,7 +1,7 @@
 ---
 name: carbon-components-ember
 description: Build Ember UIs with carbon-components-ember, IBM's Carbon Design System as Ember components. Use when writing or changing templates that use its components (Button, TextInput, DataTable, Dropdown, Tabs, the notifications and the rest), when choosing a Carbon component for a piece of UI, or when working from Carbon's docs or a Figma design.
-license: MIT
+license: Apache-2.0
 ---
 
 # carbon-components-ember
