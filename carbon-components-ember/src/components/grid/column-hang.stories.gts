@@ -24,7 +24,7 @@ const meta = preview.meta({
     as: { control: 'text' },
   },
   render: (args) => <template>
-    <Grid @mode="css-grid" as |g|>
+    <Grid as |g|>
       <g.Column
         @sm={{2}}
         @md={{4}}

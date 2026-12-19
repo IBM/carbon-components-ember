@@ -14,9 +14,11 @@ module('Unit | Service | feature-flags', (hooks) => {
     );
   });
 
-  test("starts from Carbon's defaults", function (assert) {
+  test("starts from Carbon React's defaults", function (assert) {
     const flags = this.owner.lookup('service:carbon.feature-flags');
 
+    assert.true(flags.enabled('enable-css-grid'));
+    assert.true(flags.enabled('enable-css-custom-properties'));
     assert.true(flags.enabled('enable-v11-release'));
     assert.false(flags.enabled('enable-v12-release'));
     assert.false(flags.enabled('enable-v12-autoalign'));
@@ -54,6 +56,22 @@ module('Unit | Service | feature-flags', (hooks) => {
       assert.true(flags.enabled('enable-v12-autoalign'));
     } finally {
       FeatureFlags.disable('enable-v12-release');
+    }
+  });
+
+  test("keeps Carbon React's flags on over the global scope's defaults", function (assert) {
+    const before = FeatureFlags.enabled('enable-css-grid');
+
+    FeatureFlags.disable('enable-css-grid');
+
+    try {
+      const flags = this.owner.lookup('service:carbon.feature-flags');
+
+      assert.true(flags.enabled('enable-css-grid'));
+      flags.disable('enable-css-grid');
+      assert.false(flags.enabled('enable-css-grid'));
+    } finally {
+      FeatureFlags.merge({ 'enable-css-grid': before });
     }
   });
 

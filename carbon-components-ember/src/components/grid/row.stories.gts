@@ -1,7 +1,7 @@
 import { expect } from 'storybook/test';
 
 import preview from '#storybook/preview.ts';
-import Grid from '../grid.gts';
+import FlexGrid from './flex-grid.gts';
 import Row from './row.gts';
 
 import '#storybook/styles/grid/row.css';
@@ -27,7 +27,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          'A row of the Flexbox grid: render it (the `Row` yielded by `Grid`) inside a flexbox `Grid` or `FlexGrid`, and the columns inside it. The CSS Grid has no rows. `@condensed` and `@narrow` change the gutter of a single row. See *Elements/FlexGrid* for examples.',
+          'A row of the flexbox grid: render it (the `Row` yielded by `FlexGrid`) inside a `FlexGrid`, and the columns inside it. The CSS Grid has no rows. `@condensed` and `@narrow` change the gutter of a single row. See *Elements/FlexGrid* for examples.',
       },
     },
   },
@@ -39,7 +39,7 @@ const meta = preview.meta({
     narrow: false,
   },
   render: (args) => <template>
-    <Grid as |g|>
+    <FlexGrid as |g|>
       <Row
         @as={{args.as}}
         @condensed={{args.condensed}}
@@ -58,7 +58,7 @@ const meta = preview.meta({
         <g.Column><DemoContent>1/2</DemoContent></g.Column>
         <g.Column><DemoContent>1/2</DemoContent></g.Column>
       </Row>
-    </Grid>
+    </FlexGrid>
   </template>,
 });
 

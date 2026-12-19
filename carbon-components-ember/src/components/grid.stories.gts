@@ -15,8 +15,7 @@ import type { TOC } from '@ember/component/template-only';
 // grid (React's `Elements/FlexGrid`) lives in `grid/flex-grid.stories.gts`.
 // Story-only extras from the docs-app page: `SubgridGutterModes` and
 // `Alignment`. No parity gaps: every React Grid/Column/ColumnHang/
-// GridSettings prop exists here; the grid mode is picked with `@mode`
-// instead of importing a different component.
+// GridSettings prop exists here.
 
 const Box: TOC<{ Blocks: { default: [] } }> = <template>
   <div class="grid-story__cell">
@@ -45,12 +44,12 @@ const meta = preview.meta({
     layout: 'fullscreen',
     docs: {
       description: {
-        component: `The 2x Grid is a flexible, 16-column grid system that can be used to build custom layouts. Carbon ships two layout engines for it, and \`Grid\` renders either one:
+        component: `The 2x Grid is a flexible, 16-column grid system that can be used to build custom layouts. Carbon ships two layout engines for it:
 
-- **Flexbox grid** (the default, \`@mode="flexbox"\`) — a \`Grid\` renders one or more \`Row\`s, and each \`Row\` renders one or more \`Column\`s. See *Elements/FlexGrid*.
-- **CSS Grid** (\`@mode="css-grid"\`, these stories) — there are no rows; columns are direct children of the \`Grid\`. This mode additionally supports subgrids, percentage spans, and explicit \`start\`/\`end\` placement.
+- **CSS Grid** (\`Grid\`, these stories) — there are no rows; columns are direct children of the \`Grid\`. It also supports subgrids, percentage spans, and explicit \`start\`/\`end\` placement.
+- **Flexbox grid** (\`FlexGrid\`) — a \`FlexGrid\` renders one or more \`Row\`s, and each \`Row\` renders one or more \`Column\`s. See *Elements/FlexGrid*. \`Grid\` renders it too when the \`enable-css-grid\` feature flag is off, as in Carbon React.
 
-\`Grid\` yields \`Grid\`, \`Column\`, \`Row\` and \`ColumnHang\` components that are already bound to the surrounding grid's mode, so the mode is only picked once.
+\`Grid\` yields \`Grid\`, \`Column\`, \`Row\` and \`ColumnHang\` set up for it: its \`Column\` is a CSS Grid column, and its \`Grid\` a subgrid.
 
 ### Column span shorthand
 
@@ -60,12 +59,11 @@ const meta = preview.meta({
 - a \`number\` — the column spans that many columns
 - an object like \`{{hash span=4 offset=2}}\` — the column spans \`span\` columns and is offset by \`offset\` columns
 
-In \`css-grid\` mode a column additionally accepts a percentage (\`'25%'\`, \`'50%'\`, \`'75%'\`, \`'100%'\`) and \`start\`/\`end\` grid lines.`,
+In the CSS Grid a column also accepts a percentage (\`'25%'\`, \`'50%'\`, \`'75%'\`, \`'100%'\`) and \`start\`/\`end\` grid lines.`,
       },
     },
   },
   args: {
-    mode: 'css-grid',
     align: 'center',
     condensed: false,
     fullWidth: false,
@@ -74,12 +72,10 @@ In \`css-grid\` mode a column additionally accepts a percentage (\`'25%'\`, \`'5
   },
   argTypes: {
     align: { control: 'radio', options: ['start', 'center', 'end'] },
-    mode: { control: 'radio', options: ['css-grid', 'flexbox'] },
   },
   render: (args) => <template>
     <Frame>
       <Grid
-        @mode={{args.mode}}
         @align={{args.align}}
         @condensed={{args.condensed}}
         @fullWidth={{args.fullWidth}}
@@ -101,7 +97,7 @@ export const Default = meta.story({
     docs: {
       description: {
         story:
-          'Pass `@mode="css-grid"` and render the yielded `Column` directly — the CSS Grid has no row element.',
+          'Render the yielded `Column` directly — the CSS Grid has no row element.',
       },
     },
   },
@@ -127,7 +123,6 @@ export const WithRowGap = meta.story({
   },
   render: (args) => <template>
     <Grid
-      @mode={{args.mode}}
       @align={{args.align}}
       @condensed={{args.condensed}}
       @fullWidth={{args.fullWidth}}
@@ -199,7 +194,6 @@ export const Responsive = meta.story({
   },
   render: (args) => <template>
     <Grid
-      @mode={{args.mode}}
       @align={{args.align}}
       @condensed={{args.condensed}}
       @fullWidth={{args.fullWidth}}
@@ -257,7 +251,6 @@ export const Subgrid = meta.story({
   },
   render: (args) => <template>
     <Grid
-      @mode={{args.mode}}
       @align={{args.align}}
       @condensed={{args.condensed}}
       @fullWidth={{args.fullWidth}}
@@ -322,7 +315,7 @@ export const SubgridGutterModes = meta.story({
   },
   render: () => <template>
     <h2 class="cds--label">Wide</h2>
-    <Grid @mode="css-grid" as |g|>
+    <Grid as |g|>
       <g.Column @sm={{4}} @md={{8}} @lg={{16}}>
         <g.Grid as |sub|>
           <sub.Column @sm={{4}} @md={{4}} @lg={{8}}><Box>wide</Box></sub.Column>
@@ -332,7 +325,7 @@ export const SubgridGutterModes = meta.story({
     </Grid>
 
     <h2 class="cds--label">Narrow</h2>
-    <Grid @mode="css-grid" @narrow={{true}} as |g|>
+    <Grid @narrow={{true}} as |g|>
       <g.Column @sm={{4}} @md={{8}} @lg={{16}}>
         <g.Grid @narrow={{true}} as |sub|>
           <sub.Column @sm={{4}} @md={{4}} @lg={{8}}><Box
@@ -344,7 +337,7 @@ export const SubgridGutterModes = meta.story({
     </Grid>
 
     <h2 class="cds--label">Condensed</h2>
-    <Grid @mode="css-grid" @condensed={{true}} as |g|>
+    <Grid @condensed={{true}} as |g|>
       <g.Column @sm={{4}} @md={{8}} @lg={{16}}>
         <g.Grid @condensed={{true}} as |sub|>
           <sub.Column @sm={{4}} @md={{4}} @lg={{8}}><Box
@@ -368,7 +361,6 @@ export const SubgridWithRowGap = meta.story({
   },
   render: (args) => <template>
     <Grid
-      @mode={{args.mode}}
       @align={{args.align}}
       @condensed={{args.condensed}}
       @fullWidth={{args.fullWidth}}
@@ -399,7 +391,6 @@ export const MixedGutterModes = meta.story({
   },
   render: (args) => <template>
     <Grid
-      @mode={{args.mode}}
       @align={{args.align}}
       @fullWidth={{args.fullWidth}}
       @withRowGap={{args.withRowGap}}
@@ -444,7 +435,6 @@ export const GridStartEnd = meta.story({
   },
   render: (args) => <template>
     <Grid
-      @mode={{args.mode}}
       @align={{args.align}}
       @condensed={{args.condensed}}
       @fullWidth={{args.fullWidth}}
@@ -488,7 +478,6 @@ export const Offset = meta.story({
   },
   render: (args) => <template>
     <Grid
-      @mode={{args.mode}}
       @align={{args.align}}
       @condensed={{args.condensed}}
       @fullWidth={{args.fullWidth}}
@@ -536,21 +525,21 @@ export const Alignment = meta.story({
     docs: {
       description: {
         story:
-          '`@align` positions the grid within its container. It defaults to `center` and only applies in `css-grid` mode. `@align` only has room to move the grid once its container is wider than the grid’s own max width, so the examples are placed in an artificially wide, dashed-outline container that’s wider than the grid itself.',
+          '`@align` positions the grid within its container. It defaults to `center`. `@align` only has room to move the grid once its container is wider than the grid’s own max width, so the examples are placed in an artificially wide, dashed-outline container that’s wider than the grid itself.',
       },
     },
   },
   render: () => <template>
     <h2 class="cds--label">start</h2>
     <div class="grid-story__wide-outline">
-      <Grid @mode="css-grid" @align="start" as |g|>
+      <Grid @align="start" as |g|>
         <g.Column @sm={{4}}><Box>Column</Box></g.Column>
       </Grid>
     </div>
     <br />
     <h2 class="cds--label">end</h2>
     <div class="grid-story__wide-outline">
-      <Grid @mode="css-grid" @align="end" as |g|>
+      <Grid @align="end" as |g|>
         <g.Column @sm={{4}}><Box>Column</Box></g.Column>
       </Grid>
     </div>
@@ -566,16 +555,16 @@ export const WithGridSettings = meta.story({
     },
   },
   parameters: {
-    controls: { include: ['mode', 'subgrid'] },
+    controls: { include: ['subgrid'] },
     docs: {
       description: {
         story:
-          '`GridSettings` renders no markup of its own. It yields `Grid`, `Column`, `Row` and `ColumnHang` already bound to a mode, which is handy when a whole section of an app should share one grid mode. Passing `@subgrid={{true}}` makes the yielded `Grid` render as a subgrid of a surrounding CSS Grid.',
+          '`GridSettings` renders no markup of its own. It yields `Grid`, `Column`, `Row` and `ColumnHang` as Carbon React’s `GridSettings` context sets them up: the `Column` for `@mode`’s grid, here the CSS Grid. Passing `@subgrid={{true}}` makes the yielded `Grid` render as a subgrid of a surrounding CSS Grid.',
       },
     },
   },
   render: (args) => <template>
-    <GridSettings @mode={{args.mode}} @subgrid={{args.subgrid}} as |g|>
+    <GridSettings @mode="css-grid" @subgrid={{args.subgrid}} as |g|>
       <g.Grid>
         <g.Column @sm={{4}} @md={{4}} @lg={{4}}><Box>Column 1</Box></g.Column>
         <g.Column @sm={{4}} @md={{4}} @lg={{4}}><Box>Column 2</Box></g.Column>

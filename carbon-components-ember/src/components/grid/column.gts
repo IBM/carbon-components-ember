@@ -29,9 +29,8 @@ export interface ColumnSignature {
   Args: {
     as?: keyof HTMLElementTagNameMap;
     /**
-     * Which grid engine the surrounding `Grid` uses. Normally inherited by
-     * invoking the `Column` yielded from `Grid`, but can be set explicitly
-     * when a column is rendered on its own.
+     * Which grid the column is in. The `Column` a `Grid`, `FlexGrid` or
+     * `GridSettings` yields has it set.
      *
      * @defaultValue 'flexbox'
      */

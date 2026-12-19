@@ -17,7 +17,7 @@ import type { GridMode } from './-types.ts';
 export interface GridSettingsSignature {
   Args: {
     /**
-     * Specify the gutter mode the yielded grid components should use.
+     * Which grid the yielded `Column` is for.
      *
      * @defaultValue 'flexbox'
      */
@@ -34,11 +34,11 @@ export interface GridSettingsSignature {
 
 /**
  * Renders nothing itself, but yields `Grid`, `Column`, `Row` and `ColumnHang`
- * pre-configured with the given grid mode -- the Ember equivalent of React's
- * `GridSettings` context provider.
+ * set up as Carbon React's `GridSettings` context sets them up: the `Column`
+ * for `@mode`'s grid, and the `Grid` a subgrid with `@subgrid`.
  *
  * ```gts
- * <GridSettings @mode="css-grid" as |g|>
+ * <GridSettings @mode="css-grid" @subgrid={{true}} as |g|>
  *   <g.Grid>
  *     <g.Column @sm={{4}}>Column</g.Column>
  *   </g.Grid>
@@ -58,7 +58,7 @@ export default class GridSettings extends Component<GridSettingsSignature> {
   <template>
     {{yield
       (hash
-        Grid=(component Grid mode=this.mode subgrid=this.subgrid)
+        Grid=(component Grid subgrid=this.subgrid)
         Column=(component Column mode=this.mode)
         Row=Row
         ColumnHang=ColumnHang

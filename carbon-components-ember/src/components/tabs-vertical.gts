@@ -56,7 +56,7 @@ export default class TabsVertical extends TabsBase<TabsVerticalSignature> {
         (component TabPanels tabs=this)
       }}
     {{~else~}}
-      <Grid @mode="css-grid" {{style height=@height}}>
+      <Grid {{style height=@height}}>
         {{~yield
           (component TabListVertical tabs=this)
           (component TabPanels tabs=this)

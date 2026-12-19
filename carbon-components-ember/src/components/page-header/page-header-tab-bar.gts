@@ -37,7 +37,6 @@ const PageHeaderTabBar: TOC<PageHeaderTabBarSignature> = <template>
     ...attributes
   >
     <Grid
-      @mode="css-grid"
       @condensed={{true}}
       @fullWidth={{@pageHeader.isFullWidthGrid}}
       @narrow={{@pageHeader.isNarrowGrid}}

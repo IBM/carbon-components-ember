@@ -34,9 +34,16 @@ export const FEATURE_FLAGS = [
 
 export type FeatureFlagName = (typeof FEATURE_FLAGS)[number];
 
-// The global scope's flags as they are when the service is created.
-function fromGlobalScope() {
-  const scope = createScope();
+// The flags Carbon React turns on when it's imported (its feature-flags.js).
+const CARBON_REACT_FLAGS: Partial<Record<FeatureFlagName, boolean>> = {
+  'enable-css-custom-properties': true,
+  'enable-css-grid': true,
+};
+
+// Carbon React's flags, then the global scope's as they are when the service
+// is created.
+function initialScope() {
+  const scope = createScope(CARBON_REACT_FLAGS);
 
   scope.mergeWithScope(FeatureFlags);
 
@@ -45,12 +52,14 @@ function fromGlobalScope() {
 
 /**
  * Carbon's feature flags, which Carbon React sets with `<FeatureFlags>` and
- * reads with `useFeatureFlag()`. They apply to the whole app, and start from
+ * reads with `useFeatureFlag()`. They apply to the whole app. They start as
+ * in Carbon React, with `enable-css-grid` and `enable-css-custom-properties`
+ * on, which only the service turns off, and take the rest from
  * `@carbon/feature-flags`' global scope as it is when the service is first
  * used. `enable-v12-release` turns on every v12 flag, as in Carbon React.
  */
 export default class FeatureFlagsService extends Service {
-  #scope = fromGlobalScope();
+  #scope = initialScope();
   // Changes write #changes without reading it, so one made during a render
   // doesn't count as a read.
   #version = 0;

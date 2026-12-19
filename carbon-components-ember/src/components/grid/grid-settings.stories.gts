@@ -24,19 +24,15 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          '`GridSettings` renders no markup of its own. It yields `Grid`, `Column`, `Row` and `ColumnHang` already bound to `@mode`, which is handy when a whole section of an app should share one grid mode. `@subgrid={{true}}` makes the yielded `Grid` render as a subgrid of a surrounding CSS Grid. See *Elements/Grid*.',
+          '`GridSettings` renders no markup of its own. It yields `Grid`, `Column`, `Row` and `ColumnHang` as Carbon React’s `GridSettings` context sets them up: the `Column` for `@mode`’s grid. `@subgrid={{true}}` makes the yielded `Grid` render as a subgrid of a surrounding CSS Grid. See *Elements/Grid*.',
       },
     },
   },
-  argTypes: {
-    mode: { control: 'radio', options: ['css-grid', 'flexbox'] },
-  },
   args: {
-    mode: 'css-grid',
     subgrid: false,
   },
   render: (args) => <template>
-    <GridSettings @mode={{args.mode}} @subgrid={{args.subgrid}} as |g|>
+    <GridSettings @mode="css-grid" @subgrid={{args.subgrid}} as |g|>
       <g.Grid>
         <g.Column @sm={{4}} @md={{4}} @lg={{4}}><Box>Column 1</Box></g.Column>
         <g.Column @sm={{4}} @md={{4}} @lg={{4}}><Box>Column 2</Box></g.Column>
@@ -50,7 +46,7 @@ const meta = preview.meta({
 export const Default = meta.story();
 
 Default.test(
-  'binds the mode to the yielded grid',
+  'binds the mode to the yielded column',
   async ({ canvasElement }) => {
     const grid = canvasElement.querySelector('.cds--css-grid');
 

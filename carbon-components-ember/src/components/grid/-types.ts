@@ -13,8 +13,7 @@
 export type GridMode = 'flexbox' | 'css-grid';
 
 /**
- * Horizontal alignment of a CSS Grid. Only applies when
- * `mode` is `css-grid`.
+ * Horizontal alignment of a CSS Grid.
  */
 export type GridAlign = 'start' | 'center' | 'end';
 
