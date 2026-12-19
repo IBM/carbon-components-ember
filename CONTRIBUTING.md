@@ -4,6 +4,8 @@ This is a pnpm workspace. The addon is in [`carbon-components-ember/`](carbon-co
 
 The conventions the code follows are in [AGENTS.md](AGENTS.md), for people and AI agents alike: read it before your first component. Step-by-step procedures are skills in [`.claude/skills/`](.claude/skills). Agents load them, and they read as plain docs too.
 
+Before you start on an issue, check that nobody has taken it: it has no assignee and no linked pull request. Then say on it that you're taking it, or assign it to yourself if you can, so two people don't do the same work.
+
 ## Setup
 
 1. Clone the repository, or your fork if you can't push to it: `git clone https://github.com/IBM/carbon-components-ember.git`, then `cd carbon-components-ember`.
@@ -28,7 +30,7 @@ If the tests can't find Chromium, run `pnpm --filter carbon-components-ember exe
 
 ## Building or aligning a component
 
-The weekly parity check files an issue for each gap with Carbon React: `[Parity Check] Investigate X component` for a component we don't have, `[Parity Check] Update X component` for upstream changes to one we have. Pick one, and assign it to yourself or say on it that you're taking it.
+The weekly parity check files an issue for each gap with Carbon React: `[Parity Check] Investigate X component` for a component we don't have, `[Parity Check] Update X component` for upstream changes to one we have. Pick one that nobody has taken, and take it as above.
 
 Then follow the [implement-component](.claude/skills/implement-component/SKILL.md) steps. For Tag, which we have, they lead to these:
 
