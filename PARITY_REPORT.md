@@ -6,7 +6,7 @@ Commit: 472442b (2026-12-16T15:04:45Z)
 
 ## Summary
 - Total Upstream Components: 113
-- Total Ember Components (in this namespace): 259
+- Total Ember Components (in this namespace): 258
 - Parity: 93%
 - Outdated Components: 10
 - Issue creation for this source: enabled
@@ -145,7 +145,7 @@ These components exist in Ember but have updates upstream that need to be synced
 
 
 
-## Ember-Specific (154)
+## Ember-Specific (153)
 - AISkeletonIcon
 - AISkeletonPlaceholder
 - AISkeletonText
@@ -207,7 +207,6 @@ These components exist in Ember but have updates upstream that need to be synced
 - HeaderPanel
 - HeaderSideNavItems
 - InlineNotification
-- List
 - MenuItem
 - MenuItemDivider
 - MenuItemGroup

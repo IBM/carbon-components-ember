@@ -1,8 +1,11 @@
 import { concat } from '@ember/helper';
+import { trackedObject } from '@ember/reactive/collections';
 import { expect } from 'storybook/test';
 
 import preview from '#storybook/preview.ts';
 import Layer from './layer.gts';
+import Pagination from './pagination.gts';
+import Search from './search.gts';
 import StructuredListBody from './structured-list/structured-list-body.gts';
 import StructuredListCell from './structured-list/structured-list-cell.gts';
 import StructuredListHead from './structured-list/structured-list-head.gts';
@@ -13,8 +16,9 @@ import CheckmarkFilled from './icons/checkmark-filled.ts';
 import '#storybook/styles/structured-list.css';
 
 import type { TOC } from '@ember/component/template-only';
+import type { PaginationChange } from './pagination.gts';
 
-// Ember-only stories: `Condensed` and `Flush`.
+// Ember-only stories: `Condensed`, `Flush` and `WithSearchAndPagination`.
 
 const SELECTION_ROWS = [
   {
@@ -291,6 +295,123 @@ export const Flush = Default.extend({
     },
   },
 });
+
+const SERVICES = [
+  { service: 'API gateway', status: 'Online', region: 'Frankfurt' },
+  { service: 'Data warehouse', status: 'Maintenance', region: 'Dallas' },
+  { service: 'Identity', status: 'Online', region: 'London' },
+  { service: 'Message queue', status: 'Online', region: 'Sydney' },
+  { service: 'Object storage', status: 'Degraded', region: 'Tokyo' },
+  { service: 'Search index', status: 'Online', region: 'Frankfurt' },
+  { service: 'Billing', status: 'Online', region: 'Dallas' },
+  { service: 'Notifications', status: 'Offline', region: 'London' },
+];
+
+const PAGE_SIZES = [5, 10];
+
+interface ServiceQuery {
+  query: string;
+  page: number;
+  pageSize: number;
+}
+
+const matching = (query: string) =>
+  SERVICES.filter(({ service, region }) =>
+    `${service} ${region}`.toLowerCase().includes(query.trim().toLowerCase()),
+  );
+
+const onPage = (services: typeof SERVICES, { page, pageSize }: ServiceQuery) =>
+  services.slice((page - 1) * pageSize, page * pageSize);
+
+export const WithSearchAndPagination = meta.story({
+  args: {
+    'aria-label': 'Services',
+  },
+  parameters: {
+    controls: { include: ['aria-label'] },
+    docs: {
+      description: {
+        story:
+          'A list the user filters with `Search` and pages through with `Pagination`. The story keeps the term, page and page size, and renders the rows that match on the current page.',
+      },
+    },
+  },
+  render: (args: StoryArgs) => {
+    const state = trackedObject<ServiceQuery>({
+      query: '',
+      page: 1,
+      pageSize: 5,
+    });
+
+    const search = (event: Event) => {
+      state.query = (event.target as HTMLInputElement).value;
+      state.page = 1;
+    };
+
+    const turnPage = ({ page, pageSize }: PaginationChange) => {
+      state.page = page;
+      state.pageSize = pageSize;
+    };
+
+    return <template>
+      <Search
+        @labelText="Filter services"
+        placeholder="Filter by service or region"
+        {{on "input" search}}
+      />
+      {{#let (matching state.query) as |services|}}
+        <StructuredListWrapper
+          aria-label={{args.aria-label}}
+          as |StructuredListRow|
+        >
+          <StructuredListHead>
+            <StructuredListRow @head={{true}}>
+              <StructuredListCell @head={{true}}>Service</StructuredListCell>
+              <StructuredListCell @head={{true}}>Status</StructuredListCell>
+              <StructuredListCell @head={{true}}>Region</StructuredListCell>
+            </StructuredListRow>
+          </StructuredListHead>
+          <StructuredListBody>
+            {{#each (onPage services state) as |row|}}
+              <StructuredListRow>
+                <StructuredListCell
+                  @noWrap={{true}}
+                >{{row.service}}</StructuredListCell>
+                <StructuredListCell>{{row.status}}</StructuredListCell>
+                <StructuredListCell>{{row.region}}</StructuredListCell>
+              </StructuredListRow>
+            {{/each}}
+          </StructuredListBody>
+        </StructuredListWrapper>
+        <Pagination
+          @page={{state.page}}
+          @pageSize={{state.pageSize}}
+          @pageSizes={{PAGE_SIZES}}
+          @totalItems={{services.length}}
+          @onChange={{turnPage}}
+        />
+      {{/let}}
+    </template>;
+  },
+});
+
+WithSearchAndPagination.test(
+  'filters the rows and pages through them',
+  async ({ canvas, userEvent }) => {
+    // The first row is the header.
+    const rows = () => canvas.getAllByRole('row').slice(1);
+
+    await expect(rows()).toHaveLength(5);
+    await userEvent.click(canvas.getByRole('button', { name: 'Next page' }));
+    await expect(rows()).toHaveLength(3);
+
+    await userEvent.type(canvas.getByRole('searchbox'), 'london');
+    await expect(rows().map((row) => row.textContent?.trim())).toEqual([
+      expect.stringContaining('Identity'),
+      expect.stringContaining('Notifications'),
+    ]);
+  },
+);
 
 export const Skeleton = meta.story({
   args: {
