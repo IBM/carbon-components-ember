@@ -109,20 +109,29 @@ function getStylesDiff(
   return stylesDiff;
 }
 
+/**
+ * Waits for the next frames, then for the transitions and animations running
+ * by then to finish, as Carbon's do when its styles are turned on.
+ */
 export async function waitForAnimationFrame() {
-  await new Promise((resolve) => {
-    requestAnimationFrame(() => {
-      resolve(true);
-    });
-  });
-  await new Promise((resolve) => {
-    requestAnimationFrame(() => {
-      resolve(true);
-    });
-  });
-  await new Promise((resolve) => {
-    setTimeout(resolve, 150);
-  });
+  // Three: `observeResize` calls back in the frame after a resize, and what
+  // it changes can start a transition.
+  for (let frame = 0; frame < 3; frame++) {
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+  }
+
+  // Settled, as one cancelled midway rejects.
+  await Promise.allSettled(
+    document
+      .getAnimations()
+      // An infinite or paused one never finishes.
+      .filter(
+        (animation) =>
+          animation.playState === 'running' &&
+          animation.effect?.getComputedTiming().endTime !== Infinity,
+      )
+      .map((animation) => animation.finished),
+  );
 }
 
 export { waitForAnnouncement } from './announcement.ts';
