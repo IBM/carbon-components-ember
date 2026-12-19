@@ -20,6 +20,7 @@ import UnorderedList from '#src/components/unordered-list.gts';
 import OrderedList from '#src/components/ordered-list.gts';
 import ListItem from '#src/components/list-item.gts';
 import Grid from '#src/components/grid.gts';
+import FlexGrid from '#src/components/grid/flex-grid.gts';
 import Row from '#src/components/grid/row.gts';
 import Column from '#src/components/grid/column.gts';
 import ColumnHang from '#src/components/grid/column-hang.gts';
@@ -154,6 +155,7 @@ import unorderedListFixture from '../../../dom-parity/fixtures/UnorderedList.jso
 import orderedListFixture from '../../../dom-parity/fixtures/OrderedList.json';
 import listItemFixture from '../../../dom-parity/fixtures/ListItem.json';
 import gridFixture from '../../../dom-parity/fixtures/Grid.json';
+import flexGridFixture from '../../../dom-parity/fixtures/FlexGrid.json';
 import gridRowFixture from '../../../dom-parity/fixtures/Row.json';
 import gridColumnFixture from '../../../dom-parity/fixtures/Column.json';
 import gridColumnHangFixture from '../../../dom-parity/fixtures/ColumnHang.json';
@@ -2528,10 +2530,6 @@ module('DOM parity | Carbon React', function (hooks) {
     });
   });
 
-  // See dom-parity/lib/components.mjs's top-of-file comment for why these
-  // compare against `Carbon.FlexGrid`/`Row`/`Column`/`ColumnHang` rather
-  // than `Carbon.Grid` (feature-flag dependent) and use plain-text
-  // children instead of nesting Grid components inside each other.
   module('Grid', function () {
     test('default', async function (this: RenderingTestContext, assert) {
       await render(
@@ -2603,8 +2601,158 @@ module('DOM parity | Carbon React', function (hooks) {
       );
     });
 
+    test('align-start', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <Grid @align="start">Grid content</Grid>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        gridFixture,
+        'align-start',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('align-end', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <Grid @align="end">Grid content</Grid>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        gridFixture,
+        'align-end',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('columns', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <Grid as |g|><g.Column
+              @sm={{4}}
+              @md={{hash span=4 offset=2}}
+              @lg="75%"
+            >Spans</g.Column><g.Column
+              @lg={{hash start=3 end=9}}
+              @span={{8}}
+            >Lines</g.Column></Grid>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        gridFixture,
+        'columns',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('subgrid', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <Grid as |g|><g.Grid @narrow={{true}} @withRowGap={{true}}>Subgrid
+              content</g.Grid></Grid>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        gridFixture,
+        'subgrid',
+        this.element.firstElementChild,
+      );
+    });
+
     test('every fixture variant is covered', function (assert) {
       assertFullCoverage(assert, gridFixture, [
+        'default',
+        'condensed',
+        'narrow',
+        'full-width',
+        'with-row-gap',
+        'align-start',
+        'align-end',
+        'columns',
+        'subgrid',
+      ]);
+    });
+  });
+
+  module('FlexGrid', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FlexGrid>Grid content</FlexGrid>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        flexGridFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('condensed', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FlexGrid @condensed={{true}}>Grid content</FlexGrid>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        flexGridFixture,
+        'condensed',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('narrow', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FlexGrid @narrow={{true}}>Grid content</FlexGrid>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        flexGridFixture,
+        'narrow',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('full-width', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FlexGrid @fullWidth={{true}}>Grid content</FlexGrid>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        flexGridFixture,
+        'full-width',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('with-row-gap', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FlexGrid @withRowGap={{true}}>Grid content</FlexGrid>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        flexGridFixture,
+        'with-row-gap',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, flexGridFixture, [
         'default',
         'condensed',
         'narrow',

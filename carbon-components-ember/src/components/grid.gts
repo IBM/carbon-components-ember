@@ -6,29 +6,32 @@
  */
 
 import Component from '@glimmer/component';
+import { service } from '@ember/service';
 import Column from './grid/column.gts';
 import ColumnHang from './grid/column-hang.gts';
 import Row from './grid/row.gts';
+import { flexGridClasses } from './grid/-classes.ts';
 import './grid/flex-grid.scss';
 
 import type { GridAlign, GridMode, SubgridMode } from './grid/-types.ts';
+import type FeatureFlagsService from '../services/feature-flags.ts';
 import type { WithBoundArgs } from '@glint/template';
 
 export type { GridAlign, GridMode, SubgridMode };
 
 export interface GridBlock {
   /**
-   * A nested `Grid`. In `css-grid` mode this renders a subgrid that inherits
+   * A nested `Grid`. Inside a CSS Grid it renders a subgrid that inherits
    * the parent's column tracks.
    */
-  Grid: WithBoundArgs<typeof Grid, 'mode' | 'subgrid'>;
+  Grid: WithBoundArgs<typeof Grid, 'subgrid'>;
   /**
-   * A `Column` already bound to this grid's mode.
+   * A `Column` for this grid: a CSS Grid column in a CSS Grid, a flexbox
+   * column in a flexbox grid.
    */
   Column: WithBoundArgs<typeof Column, 'mode'>;
   /**
-   * A `Row`. Only meaningful in `flexbox` mode -- the CSS Grid has no
-   * row elements.
+   * A `Row`, for the flexbox grid. The CSS Grid has no rows.
    */
   Row: typeof Row;
   /**
@@ -37,7 +40,7 @@ export interface GridBlock {
    */
   ColumnHang: typeof ColumnHang;
   /**
-   * The resolved grid mode.
+   * Which grid this is.
    */
   mode: GridMode;
 }
@@ -47,8 +50,7 @@ export interface GridSignature {
   Args: {
     as?: keyof HTMLElementTagNameMap;
     /**
-     * Specify grid alignment. Default is center.
-     * Only applies when `mode` is `css-grid`.
+     * Specify grid alignment. Default is center
      */
     align?: GridAlign;
     /**
@@ -61,24 +63,18 @@ export interface GridSignature {
      */
     fullWidth?: boolean;
     /**
-     * Which layout engine to use. `flexbox` renders `cds--grid`/`cds--row`/
-     * `cds--col-*`, `css-grid` renders `cds--css-grid`/`cds--css-grid-column`.
-     *
-     * @defaultValue 'flexbox'
-     */
-    mode?: GridMode;
-    /**
      * Container hangs 16px into the gutter. Useful for
      * typographic alignment with and without containers.
      */
     narrow?: boolean;
     /**
-     * Render as a subgrid of a surrounding CSS Grid instead of as a new
-     * grid. Set automatically for the `Grid` yielded from another `Grid`.
+     * Render as a subgrid of the surrounding CSS Grid. Set on the `Grid`
+     * a CSS Grid yields.
      */
     subgrid?: boolean;
     /**
      * Add a row gap to the grid that matches the current gutter size.
+     * This is useful when you want consistent vertical spacing between rows.
      */
     withRowGap?: boolean;
   };
@@ -88,23 +84,26 @@ export interface GridSignature {
 }
 
 /**
- * The 2x Grid. Renders Carbon's Flexbox grid by default; pass
- * `@mode="css-grid"` to render the CSS Grid instead, which additionally
- * supports subgrids, percentage spans and `start`/`end` placement.
+ * The 2x Grid. Renders the CSS Grid, or the flexbox grid `FlexGrid` renders
+ * when the `enable-css-grid` feature flag is off, as in Carbon React.
  *
  * ```gts
- * <Grid @mode="css-grid" as |g|>
+ * <Grid as |g|>
  *   <g.Column @sm={{4}} @md={{8}} @lg={{16}}>Content</g.Column>
  * </Grid>
  * ```
  */
 export default class Grid extends Component<GridSignature> {
+  @service('carbon.feature-flags') declare featureFlags: FeatureFlagsService;
+
   get tag(): keyof HTMLElementTagNameMap {
     return this.args.as ?? 'div';
   }
 
   get mode(): GridMode {
-    return this.args.mode ?? 'flexbox';
+    return this.featureFlags.enabled('enable-css-grid')
+      ? 'css-grid'
+      : 'flexbox';
   }
 
   /**
@@ -134,29 +133,11 @@ export default class Grid extends Component<GridSignature> {
   }
 
   get classes() {
-    const classes: string[] = [];
-
     if (this.mode === 'flexbox') {
-      classes.push('cds--grid');
-
-      if (this.args.condensed) {
-        classes.push('cds--grid--condensed');
-      }
-
-      if (this.args.narrow) {
-        classes.push('cds--grid--narrow');
-      }
-
-      if (this.args.fullWidth) {
-        classes.push('cds--grid--full-width');
-      }
-
-      if (this.args.withRowGap) {
-        classes.push('cds--grid--with-row-gap');
-      }
-
-      return classes.join(' ');
+      return flexGridClasses(this.args);
     }
+
+    const classes: string[] = [];
 
     if (this.isSubgrid) {
       classes.push('cds--subgrid', `cds--subgrid--${this.gutterMode}`);
@@ -202,7 +183,7 @@ export default class Grid extends Component<GridSignature> {
       <Tag class={{this.classes}} ...attributes>
         {{~yield
           (hash
-            Grid=(component Grid mode=this.mode subgrid=this.nestedSubgrid)
+            Grid=(component Grid subgrid=this.nestedSubgrid)
             Column=(component Column mode=this.mode)
             Row=Row
             ColumnHang=ColumnHang

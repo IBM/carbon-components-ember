@@ -148,7 +148,7 @@ const noControls = { controls: { disable: true } };
 
 export const Default = meta.story({
   render: (args: StoryArgs) => <template>
-    <Grid @mode="css-grid" as |g|>
+    <Grid as |g|>
       <g.Column @sm={{4}} @md={{4}} @lg={{4}}>
         <Card
           @density={{args.density}}
@@ -216,7 +216,7 @@ export const Clickable = meta.story({
   // As Carbon React's: the title names each card, whose body text shows too.
   parameters: { ...noControls, a11y: skipLabelInName },
   render: (args: StoryArgs) => <template>
-    <Grid @mode="css-grid" @withRowGap={{true}} as |g|>
+    <Grid @withRowGap={{true}} as |g|>
       <g.Column @sm={{4}} @md={{4}} @lg={{4}}>
         <Card
           @clickable={{true}}
@@ -371,7 +371,7 @@ export const Disabled = meta.story({
     };
 
     return <template>
-      <Grid @mode="css-grid" @withRowGap={{true}} as |g|>
+      <Grid @withRowGap={{true}} as |g|>
         <g.Column @sm={{4}} @md={{4}} @lg={{4}}>
           <Card
             @disabled={{state.disabled}}
@@ -424,7 +424,7 @@ export const Disabled = meta.story({
 export const Minimal = meta.story({
   parameters: noControls,
   render: () => <template>
-    <Grid @mode="css-grid" @withRowGap={{true}} as |g|>
+    <Grid @withRowGap={{true}} as |g|>
       <g.Column @sm={{4}} @md={{4}} @lg={{4}}>
         <Card as |card|>
           <card.Body>A minimal card with just body content.</card.Body>
@@ -451,7 +451,7 @@ export const Minimal = meta.story({
 export const ProductiveAndExpressive = meta.story({
   parameters: noControls,
   render: () => <template>
-    <Grid @mode="css-grid" @withRowGap={{true}} as |g|>
+    <Grid @withRowGap={{true}} as |g|>
       <g.Column @sm={{4}} @md={{4}} @lg={{4}}>
         <Card as |card|>
           <card.Header>
@@ -501,7 +501,7 @@ export const ProductiveAndExpressive = meta.story({
 export const WithAILabel = meta.story({
   parameters: noControls,
   render: (args: StoryArgs) => <template>
-    <Grid @mode="css-grid" @withRowGap={{true}} as |g|>
+    <Grid @withRowGap={{true}} as |g|>
       <g.Column @sm={{4}} @md={{4}} @lg={{4}}>
         <Card as |card|>
           <card.Header>
@@ -628,7 +628,7 @@ export const WithAILabel = meta.story({
 export const WithFlushBody = meta.story({
   parameters: noControls,
   render: () => <template>
-    <Grid @mode="css-grid" @withRowGap={{true}} as |g|>
+    <Grid @withRowGap={{true}} as |g|>
       <g.Column @sm={{4}} @md={{4}} @lg={{4}}>
         <Card as |card|>
           <card.Header>
@@ -656,7 +656,7 @@ export const WithFlushBody = meta.story({
 export const WithHeaderActions = meta.story({
   parameters: noControls,
   render: (args: StoryArgs) => <template>
-    <Grid @mode="css-grid" @withRowGap={{true}} as |g|>
+    <Grid @withRowGap={{true}} as |g|>
       <g.Column @sm={{4}} @md={{4}} @lg={{4}}>
         <Card {{on "click" args.onClick}} as |card|>
           <card.Header>
@@ -906,7 +906,7 @@ export const WithHeaderActions = meta.story({
 export const WithHeaderMedia = meta.story({
   parameters: noControls,
   render: (args: StoryArgs) => <template>
-    <Grid @mode="css-grid" @withRowGap={{true}} as |g|>
+    <Grid @withRowGap={{true}} as |g|>
       <g.Column @sm={{4}} @md={{4}} @lg={{4}}>
         <Card as |card|>
           <card.Header>
@@ -1000,7 +1000,7 @@ export const WithHeaderMedia = meta.story({
 export const WithHorizontalMedia = meta.story({
   parameters: noControls,
   render: () => <template>
-    <Grid @mode="css-grid" @withRowGap={{true}} as |g|>
+    <Grid @withRowGap={{true}} as |g|>
       <g.Column @sm={{4}} @md={{4}} @lg={{8}}>
         <Card @horizontal={{true}} as |card|>
           <card.Media>
@@ -1136,7 +1136,7 @@ export const WithHorizontalMedia = meta.story({
 export const WithIcon = meta.story({
   parameters: noControls,
   render: () => <template>
-    <Grid @mode="css-grid" @withRowGap={{true}} as |g|>
+    <Grid @withRowGap={{true}} as |g|>
       <g.Column @sm={{4}} @md={{4}} @lg={{4}}>
         <Card as |card|>
           <card.Header>
@@ -1273,7 +1273,7 @@ export const WithIcon = meta.story({
 export const WithMedia = meta.story({
   parameters: noControls,
   render: () => <template>
-    <Grid @mode="css-grid" @withRowGap={{true}} as |g|>
+    <Grid @withRowGap={{true}} as |g|>
       <g.Column @sm={{4}} @md={{4}} @lg={{4}}>
         <Card as |card|>
           <card.Media @ratio="16x9">
@@ -1338,7 +1338,7 @@ export const WithMedia = meta.story({
 export const WithTitleLeadingIcon = meta.story({
   parameters: noControls,
   render: () => <template>
-    <Grid @mode="css-grid" @withRowGap={{true}} as |g|>
+    <Grid @withRowGap={{true}} as |g|>
       <g.Column @sm={{4}} @md={{4}} @lg={{4}}>
         <Card as |card|>
           <card.Header>
@@ -1388,7 +1388,7 @@ export const WithTitleLeadingIcon = meta.story({
 export const WithTitleMedia = meta.story({
   parameters: noControls,
   render: (args: StoryArgs) => <template>
-    <Grid @mode="css-grid" @withRowGap={{true}} as |g|>
+    <Grid @withRowGap={{true}} as |g|>
       <g.Column @sm={{4}} @md={{4}} @lg={{4}}>
         <Card as |card|>
           <card.Header>
@@ -1554,7 +1554,7 @@ export const WithTitleMedia = meta.story({
 export const WithTitleTrailingIcon = meta.story({
   parameters: noControls,
   render: () => <template>
-    <Grid @mode="css-grid" @withRowGap={{true}} as |g|>
+    <Grid @withRowGap={{true}} as |g|>
       <g.Column @sm={{4}} @md={{4}} @lg={{4}}>
         <Card as |card|>
           <card.Header>
@@ -1604,7 +1604,7 @@ export const WithTitleTrailingIcon = meta.story({
 export const WithTruncatedTitle = meta.story({
   parameters: noControls,
   render: () => <template>
-    <Grid @mode="css-grid" @withRowGap={{true}} as |g|>
+    <Grid @withRowGap={{true}} as |g|>
       <g.Column @sm={{4}} @md={{4}} @lg={{4}}>
         <Card as |card|>
           <card.Header>
@@ -1682,7 +1682,7 @@ export const WithVideo = meta.story({
     screenshot: { disable: true },
   },
   render: () => <template>
-    <Grid @mode="css-grid" @withRowGap={{true}} as |g|>
+    <Grid @withRowGap={{true}} as |g|>
       <g.Column @sm={{4}} @md={{4}} @lg={{4}}>
         <Card as |card|>
           <card.Header>

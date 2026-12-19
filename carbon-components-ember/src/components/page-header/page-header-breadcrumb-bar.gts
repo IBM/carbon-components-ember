@@ -75,7 +75,6 @@ export default class PageHeaderBreadcrumbBar extends Component<PageHeaderBreadcr
       ...attributes
     >
       <Grid
-        @mode="css-grid"
         @fullWidth={{@pageHeader.isFullWidthGrid}}
         @narrow={{@pageHeader.isNarrowGrid}}
         as |grid|

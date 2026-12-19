@@ -3,6 +3,7 @@ import { expect } from 'storybook/test';
 import preview from '#storybook/preview.ts';
 import Grid from '../grid.gts';
 import Column from './column.gts';
+import FlexGrid from './flex-grid.gts';
 
 import '#storybook/styles/grid/column.css';
 
@@ -50,9 +51,9 @@ const meta = preview.meta({
     layout: 'fullscreen',
     docs: {
       description: {
-        component: `A column of the 2x Grid. Render the \`Column\` yielded by \`Grid\` (or \`GridSettings\`), which already has the grid's \`@mode\`: in the CSS Grid it's a direct child of the \`Grid\`, in the Flexbox grid it goes inside a \`Row\`.
+        component: `A column of the 2x Grid. Render the \`Column\` yielded by \`Grid\`, \`FlexGrid\` or \`GridSettings\`, which is set up for its grid: in the CSS Grid it's a direct child of the \`Grid\`, in the flexbox grid it goes inside a \`Row\`.
 
-Each breakpoint arg (\`@sm\`, \`@md\`, \`@lg\`, \`@xlg\`, \`@max\`) takes \`true\` (an equal share of the remaining space), a number of columns, or an object like \`{{hash span=4 offset=2}}\`. In \`css-grid\` mode a column also takes a percentage (\`'25%'\` ... \`'100%'\`), \`start\`/\`end\` grid lines, and a breakpoint-independent \`@span\`. See *Elements/Grid* for examples.`,
+Each breakpoint arg (\`@sm\`, \`@md\`, \`@lg\`, \`@xlg\`, \`@max\`) takes \`true\` (an equal share of the remaining space), a number of columns, or an object like \`{{hash span=4 offset=2}}\`. In the CSS Grid a column also takes a percentage (\`'25%'\` ... \`'100%'\`), \`start\`/\`end\` grid lines, and a breakpoint-independent \`@span\`. See *Elements/Grid* for examples.`,
       },
     },
   },
@@ -67,13 +68,13 @@ Each breakpoint arg (\`@sm\`, \`@md\`, \`@lg\`, \`@xlg\`, \`@max\`) takes \`true
     lg: 8,
   },
   render: (args) => <template>
-    <Grid @mode={{args.mode}} as |g|>
-      {{#if (isFlexbox args.mode)}}
+    {{#if (isFlexbox args.mode)}}
+      <FlexGrid as |g|>
         <g.Row><Columns @args={{args}} /></g.Row>
-      {{else}}
-        <Columns @args={{args}} />
-      {{/if}}
-    </Grid>
+      </FlexGrid>
+    {{else}}
+      <Grid><Columns @args={{args}} /></Grid>
+    {{/if}}
   </template>,
 });
 

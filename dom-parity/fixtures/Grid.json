@@ -1,6 +1,6 @@
 {
   "component": "Grid",
-  "generatedAt": "2026-12-17T17:07:21.554Z",
+  "generatedAt": "2026-12-19T06:25:18.896Z",
   "carbonReactVersion": "1.123.0",
   "reactVersion": "19.3.1",
   "variants": {
@@ -10,7 +10,7 @@
         "type": "element",
         "tag": "div",
         "classes": [
-          "cds--grid"
+          "cds--css-grid"
         ],
         "attributes": {},
         "style": {},
@@ -30,8 +30,8 @@
         "type": "element",
         "tag": "div",
         "classes": [
-          "cds--grid",
-          "cds--grid--condensed"
+          "cds--css-grid",
+          "cds--css-grid--condensed"
         ],
         "attributes": {},
         "style": {},
@@ -51,8 +51,8 @@
         "type": "element",
         "tag": "div",
         "classes": [
-          "cds--grid",
-          "cds--grid--narrow"
+          "cds--css-grid",
+          "cds--css-grid--narrow"
         ],
         "attributes": {},
         "style": {},
@@ -72,8 +72,8 @@
         "type": "element",
         "tag": "div",
         "classes": [
-          "cds--grid",
-          "cds--grid--full-width"
+          "cds--css-grid",
+          "cds--css-grid--full-width"
         ],
         "attributes": {},
         "style": {},
@@ -93,8 +93,8 @@
         "type": "element",
         "tag": "div",
         "classes": [
-          "cds--grid",
-          "cds--grid--with-row-gap"
+          "cds--css-grid",
+          "cds--css-grid--with-row-gap"
         ],
         "attributes": {},
         "style": {},
@@ -102,6 +102,130 @@
           {
             "type": "text",
             "text": "Grid content"
+          }
+        ]
+      }
+    },
+    "align-start": {
+      "props": {
+        "align": "start"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--css-grid",
+          "cds--css-grid--start"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "text",
+            "text": "Grid content"
+          }
+        ]
+      }
+    },
+    "align-end": {
+      "props": {
+        "align": "end"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--css-grid",
+          "cds--css-grid--end"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "text",
+            "text": "Grid content"
+          }
+        ]
+      }
+    },
+    "columns": {
+      "props": {},
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--css-grid"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--css-grid-column",
+              "cds--lg:col-span-75",
+              "cds--md:col-span-4",
+              "cds--md:col-start-3",
+              "cds--sm:col-span-4"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "Spans"
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--col-span-8",
+              "cds--css-grid-column",
+              "cds--lg:col-end-9",
+              "cds--lg:col-start-3"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "Lines"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "subgrid": {
+      "props": {},
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--css-grid"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--subgrid",
+              "cds--subgrid--narrow",
+              "cds--subgrid--with-row-gap"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "Subgrid content"
+              }
+            ]
           }
         ]
       }

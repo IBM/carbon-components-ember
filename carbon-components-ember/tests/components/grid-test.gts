@@ -27,12 +27,12 @@ module('Integration | Component | Grid', (hooks) => {
     disableCarbonStyles();
     await render(
       <template>
-        <Grid>
+        <FlexGrid>
           <Row>
             <Column>Column 1</Column>
             <Column>Column 2</Column>
           </Row>
-        </Grid>
+        </FlexGrid>
       </template>,
     );
 
@@ -56,12 +56,12 @@ module('Integration | Component | Grid', (hooks) => {
 
     await render(
       <template>
-        <Grid>
+        <FlexGrid>
           <Row>
             <Column>Column 1</Column>
             <Column>Column 2</Column>
           </Row>
-        </Grid>
+        </FlexGrid>
         <style nonce={{nonce}}>
           {{darkStyleValue.value}}
         </style>
@@ -84,65 +84,35 @@ module('Integration | Component | Grid', (hooks) => {
     assert.snapshot(stylesDiff, 'should correctly switch to dark styles');
   });
 
-  test('renders the base grid class', async function (assert) {
+  test('FlexGrid renders the base grid class', async function (assert) {
     await render(
       <template>
-        <Grid>content</Grid>
+        <FlexGrid>content</FlexGrid>
       </template>,
     );
 
     assert.dom('.cds--grid').exists();
+    assert.dom('.cds--css-grid').doesNotExist();
   });
 
-  test('@condensed adds the condensed class', async function (assert) {
+  test('FlexGrid modifier arguments add the grid modifier classes', async function (assert) {
     await render(
       <template>
-        <Grid @condensed={{true}}>content</Grid>
+        <FlexGrid
+          @condensed={{true}}
+          @narrow={{true}}
+          @fullWidth={{true}}
+          @withRowGap={{true}}
+        >content</FlexGrid>
       </template>,
     );
 
-    assert.dom('.cds--grid--condensed').exists();
-  });
-
-  test('@narrow adds the narrow class', async function (assert) {
-    await render(
-      <template>
-        <Grid @narrow={{true}}>content</Grid>
-      </template>,
-    );
-
-    assert.dom('.cds--grid--narrow').exists();
-  });
-
-  test('@fullWidth adds the full-width class', async function (assert) {
-    await render(
-      <template>
-        <Grid @fullWidth={{true}}>content</Grid>
-      </template>,
-    );
-
-    assert.dom('.cds--grid--full-width').exists();
-  });
-
-  test('@withRowGap adds the with-row-gap class', async function (assert) {
-    await render(
-      <template>
-        <Grid @withRowGap={{true}}>content</Grid>
-      </template>,
-    );
-
-    assert.dom('.cds--grid--with-row-gap').exists();
-  });
-
-  test('@as renders a custom element type', async function (assert) {
-    await render(
-      <template>
-        <Grid @as="section">content</Grid>
-      </template>,
-    );
-
-    assert.dom('div.cds--grid').doesNotExist();
-    assert.dom('section.cds--grid').exists();
+    assert
+      .dom('.cds--grid')
+      .hasClass('cds--grid--condensed')
+      .hasClass('cds--grid--narrow')
+      .hasClass('cds--grid--full-width')
+      .hasClass('cds--grid--with-row-gap');
   });
 
   test('Row renders the base row class', async function (assert) {
@@ -209,7 +179,7 @@ module('Integration | Component | Grid', (hooks) => {
     assert.dom('.cds--offset-sm-3').exists();
   });
 
-  test('FlexGrid renders the flexbox grid', async function (assert) {
+  test('FlexGrid yields its Row and flexbox Column', async function (assert) {
     await render(
       <template>
         <FlexGrid @condensed={{true}} as |grid|>
@@ -233,6 +203,19 @@ module('Integration | Component | Grid', (hooks) => {
     assert.dom('section.cds--grid.custom[data-test-grid]').hasText('content');
   });
 
+  test('a Grid nested in a FlexGrid is a CSS Grid of its own', async function (assert) {
+    await render(
+      <template>
+        <FlexGrid as |g|>
+          <g.Grid>nested</g.Grid>
+        </FlexGrid>
+      </template>,
+    );
+
+    assert.dom('.cds--grid > .cds--css-grid').hasText('nested');
+    assert.dom('.cds--subgrid').doesNotExist();
+  });
+
   test('ColumnHang renders the column hang class', async function (assert) {
     await render(
       <template>
@@ -243,11 +226,11 @@ module('Integration | Component | Grid', (hooks) => {
     assert.dom('.cds--grid-column-hang').exists().hasText('Text');
   });
 
-  module('css-grid mode', function () {
-    test('@mode="css-grid" renders the css grid class', async function (assert) {
+  module('Grid', function () {
+    test('renders the CSS Grid', async function (assert) {
       await render(
         <template>
-          <Grid @mode="css-grid">content</Grid>
+          <Grid>content</Grid>
         </template>,
       );
 
@@ -255,11 +238,41 @@ module('Integration | Component | Grid', (hooks) => {
       assert.dom('.cds--grid').doesNotExist();
     });
 
+    test('@as renders a custom element type', async function (assert) {
+      await render(
+        <template>
+          <Grid @as="section">content</Grid>
+        </template>,
+      );
+
+      assert.dom('section.cds--css-grid').hasText('content');
+    });
+
+    test('renders the flexbox grid with enable-css-grid off', async function (this: RenderingTestContext, assert) {
+      this.owner
+        .lookup('service:carbon.feature-flags')
+        .disable('enable-css-grid');
+
+      await render(
+        <template>
+          <Grid @condensed={{true}} as |g|>
+            <g.Row><g.Column @sm={{2}}>content</g.Column></g.Row>
+            <g.Grid>nested</g.Grid>
+          </Grid>
+        </template>,
+      );
+
+      assert.dom('.cds--css-grid').doesNotExist();
+      assert.dom('.cds--grid.cds--grid--condensed').exists();
+      assert.dom('.cds--row .cds--col-sm-2').hasText('content');
+      assert.dom('.cds--grid .cds--grid').hasText('nested');
+      assert.dom('.cds--subgrid').doesNotExist();
+    });
+
     test('modifier arguments add the css grid modifier classes', async function (assert) {
       await render(
         <template>
           <Grid
-            @mode="css-grid"
             @condensed={{true}}
             @fullWidth={{true}}
             @withRowGap={{true}}
@@ -275,11 +288,7 @@ module('Integration | Component | Grid', (hooks) => {
     test('@narrow takes precedence over @condensed', async function (assert) {
       await render(
         <template>
-          <Grid
-            @mode="css-grid"
-            @narrow={{true}}
-            @condensed={{true}}
-          >content</Grid>
+          <Grid @narrow={{true}} @condensed={{true}}>content</Grid>
         </template>,
       );
 
@@ -290,9 +299,9 @@ module('Integration | Component | Grid', (hooks) => {
     test('@align adds the alignment class', async function (assert) {
       await render(
         <template>
-          <Grid @mode="css-grid" @align="start">content</Grid>
-          <Grid @mode="css-grid" @align="end">content</Grid>
-          <Grid @mode="css-grid" @align="center">content</Grid>
+          <Grid @align="start">content</Grid>
+          <Grid @align="end">content</Grid>
+          <Grid @align="center">content</Grid>
         </template>,
       );
 
@@ -303,7 +312,7 @@ module('Integration | Component | Grid', (hooks) => {
     test('the yielded Column renders css grid column classes', async function (assert) {
       await render(
         <template>
-          <Grid @mode="css-grid" as |g|>
+          <Grid as |g|>
             <g.Column @sm={{4}} @md={{true}} @lg="75%">content</g.Column>
           </Grid>
         </template>,
@@ -318,7 +327,7 @@ module('Integration | Component | Grid', (hooks) => {
     test('the yielded Column supports offset, start and end', async function (assert) {
       await render(
         <template>
-          <Grid @mode="css-grid" as |g|>
+          <Grid as |g|>
             <g.Column @sm={{hash span=1 offset=3}}>offset</g.Column>
             <g.Column @md={{hash start=3 end=9}}>start/end</g.Column>
           </Grid>
@@ -334,7 +343,7 @@ module('Integration | Component | Grid', (hooks) => {
     test('the yielded Column supports a breakpoint-independent @span', async function (assert) {
       await render(
         <template>
-          <Grid @mode="css-grid" as |g|>
+          <Grid as |g|>
             <g.Column @span={{8}}>span</g.Column>
             <g.Column @span={{hash start=2 end=6}}>start/end</g.Column>
           </Grid>
@@ -349,7 +358,7 @@ module('Integration | Component | Grid', (hooks) => {
     test('a nested Grid renders as a subgrid', async function (assert) {
       await render(
         <template>
-          <Grid @mode="css-grid" as |g|>
+          <Grid as |g|>
             <g.Column @sm={{4}}>
               <g.Grid @narrow={{true}} @withRowGap={{true}}>nested</g.Grid>
             </g.Column>
@@ -366,7 +375,7 @@ module('Integration | Component | Grid', (hooks) => {
     test('a nested Grid defaults to the wide subgrid gutter mode', async function (assert) {
       await render(
         <template>
-          <Grid @mode="css-grid" as |g|>
+          <Grid as |g|>
             <g.Grid>nested</g.Grid>
           </Grid>
         </template>,
@@ -374,23 +383,10 @@ module('Integration | Component | Grid', (hooks) => {
 
       assert.dom('.cds--subgrid--wide').exists();
     });
-
-    test('a nested Grid in flexbox mode stays a flexbox grid', async function (assert) {
-      await render(
-        <template>
-          <Grid as |g|>
-            <g.Grid>nested</g.Grid>
-          </Grid>
-        </template>,
-      );
-
-      assert.dom('.cds--grid').exists({ count: 2 });
-      assert.dom('.cds--subgrid').doesNotExist();
-    });
   });
 
   module('GridSettings', function () {
-    test('yields components bound to the given mode', async function (assert) {
+    test('yields a Column for the given mode', async function (assert) {
       await render(
         <template>
           <GridSettings @mode="css-grid" as |g|>
@@ -419,22 +415,18 @@ module('Integration | Component | Grid', (hooks) => {
       assert.dom('.cds--css-grid').doesNotExist();
     });
 
-    test('defaults to flexbox mode', async function (assert) {
+    test('yields a flexbox Column by default', async function (assert) {
       await render(
         <template>
           <GridSettings as |g|>
-            <g.Grid>
-              <g.Row>
-                <g.Column @sm={{2}}>content</g.Column>
-              </g.Row>
-            </g.Grid>
+            <g.Row>
+              <g.Column @sm={{2}}>content</g.Column>
+            </g.Row>
           </GridSettings>
         </template>,
       );
 
-      assert.dom('.cds--grid').exists();
-      assert.dom('.cds--row').exists();
-      assert.dom('.cds--col-sm-2').exists();
+      assert.dom('.cds--row > .cds--col-sm-2').hasText('content');
     });
   });
 });

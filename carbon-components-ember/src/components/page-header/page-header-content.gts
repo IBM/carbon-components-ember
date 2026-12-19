@@ -59,7 +59,6 @@ const PageHeaderContent: TOC<PageHeaderContentSignature> = <template>
     ...attributes
   >
     <Grid
-      @mode="css-grid"
       @fullWidth={{@pageHeader.isFullWidthGrid}}
       @narrow={{@pageHeader.isNarrowGrid}}
       as |grid|

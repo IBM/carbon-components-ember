@@ -35,7 +35,7 @@ const meta = preview.type<{ args: AspectRatioSignature['Args'] }>().meta({
 export const Default = meta.story({
   render: (args: AspectRatioSignature['Args']) => <template>
     <div class="aspect-ratio-story__frame">
-      <Grid @mode="css-grid" as |g|>
+      <Grid as |g|>
         <g.Column @sm={{1}} @md={{2}} @lg={{4}}>
           <AspectRatio @ratio={{args.ratio}}>Content</AspectRatio>
         </g.Column>

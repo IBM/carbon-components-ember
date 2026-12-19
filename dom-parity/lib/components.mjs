@@ -194,19 +194,17 @@
  *   `max-height` entirely once expanded, so both sides render no `style`
  *   attribute there.
  *
- * Both covered branches are feature-flag dependent the same way Grid's
- * entry below is - at this pinned `@carbon/react` version (`generate`
+ * Both covered branches are feature-flag dependent - at this pinned
+ * `@carbon/react` version (`generate`
  * prints "... is available but not enabled" for both), `ClickableTile`
  * renders with `enable-v12-tile-default-icons` off (no default
  * `ArrowRight`/`Error` icon Ember's `ClickableTile` has no counterpart
  * for) and `RadioTile` renders with `enable-v12-tile-radio-icons` off
  * (`CheckmarkFilled`, matching Ember's hardcoded icon, rather than the
- * flagged `RadioButton`/`RadioButtonChecked` pair). Unlike Grid there's no
- * non-flagged equivalent component to route around the flag with, so
- * nothing needs to change in either fixture today - but a future
- * `@carbon/react` bump that flips either v12 default will silently change
- * what these fixtures assert, the same risk Grid's entry already calls
- * out.
+ * flagged `RadioButton`/`RadioButtonChecked` pair). Nothing needs to
+ * change in either fixture today - but a future `@carbon/react` bump that
+ * flips either v12 default will silently change what these fixtures
+ * assert.
  *
  * One more RadioTile/TileGroup interaction worth flagging rather than
  * silently leaving unexercised: a `RadioTile` inside a `@disabled` `TileGroup`
@@ -224,24 +222,11 @@
  * descendant control unfocusable regardless of its own `tabindex` - not
  * worth its own variant.
  *
- * Grid (Grid/Column/Row/ColumnHang) is covered below. The
- * naive comparison target, `@carbon/react`'s `Grid`, is feature-flag
- * dependent - at this pinned version it renders CSS Grid by default
- * (`enable-css-grid` defaults on), not the flexbox grid Ember's `Grid`
- * defaults to. Rather than depend on that flag's default (which could flip
- * again on a future @carbon/react bump and silently change what this
- * fixture asserts) or change Ember's own default, every variant below
- * renders against `Carbon.FlexGrid`/`Carbon.Row`/`Carbon.Column`/
- * `Carbon.ColumnHang` directly - the same components `Grid` delegates to
- * internally once the flag resolves to flexbox mode, but reachable without
- * going through the flag at all. `css-grid` mode is out of scope here for
- * the same reason Breadcrumb/Tile are: it's a real, separate comparison
- * (`Carbon.CSSGrid`, not directly exported - only reachable through the
- * flag) that deserves its own pass. Each component is exercised with a
- * plain-text child (not nested Grid components) so the `ember-view`/
- * auto-id artifact already documented for Link (Grid/Column/Row/
- * ColumnHang all render their root tag via the `element` helper too)
- * shows up once per fixture instead of once per nesting depth.
+ * Grid renders `Carbon.Grid`, which is the CSS Grid with `enable-css-grid`
+ * on, as Carbon React and Ember's feature-flags service default it, and
+ * FlexGrid renders `Carbon.FlexGrid`. Row, Column and ColumnHang render
+ * their own exports, so Column's entry is the flexbox column; the CSS Grid
+ * column is Grid's `columns` variant.
  *
  * The notifications (ToastNotification, InlineNotification,
  * ActionableNotification, Callout and their two buttons) map 1:1 to their
@@ -268,7 +253,7 @@
  * Accordion/StructuredList/Tabs/TabContent ones, maps 1:1 to its own real
  * export) - of the remaining ~45, `FormInput` and
  * `TextDirection` (verified while working the layout/scaffolding-wrappers
- * batch) join `Resizer`/`Portal`/`GridSettings`/`FlexGrid` (see the
+ * batch) join `Resizer`/`Portal`/`GridSettings` (see the
  * "explicit non-goals" bullets further down) as components with no real
  * upstream DOM for this harness to ever diff against - counted here at
  * face value like the rest of that list, not subtracted, so the ~45
@@ -556,17 +541,8 @@
  *   counterpart, but neither renders any DOM of its own: `Portal` only
  *   relocates its own yielded content (see `portal.gts`), and
  *   `GridSettings` only yields `Grid`/`Column`/`Row`/`ColumnHang`
- *   pre-configured with a mode (see `grid/grid-settings.gts`) - there's no
- *   wrapper markup for this harness to diff either way. `GridSettings` is
- *   the natural vehicle for this file's already-flagged css-grid-mode
- *   follow-up (see the Grid entry above) once that's picked up, rather
- *   than its own separate todo.
- * - `FlexGrid` is already effectively covered, not scheduled: Ember's
- *   `FlexGrid` is just `Grid` with its `mode` getter hardcoded to
- *   `'flexbox'` (see `grid.gts`), identical output to what the existing
- *   Grid fixture already renders, since that fixture already targets
- *   `Carbon.FlexGrid` directly for the same reason (see the Grid entry
- *   above).
+ *   pre-configured (see `grid/grid-settings.gts`) - there's no
+ *   wrapper markup for this harness to diff either way.
  *
  * To add a component or variant: add/extend an entry here, run
  * `pnpm generate` in this package to (re)write its fixture, then add a
@@ -714,10 +690,18 @@ const orderedList = (name, props) => ({
     ),
 });
 
-// See this file's top-of-file comment for why these render against
-// `Carbon.FlexGrid`/`Carbon.Row`/`Carbon.Column`/`Carbon.ColumnHang`
-// directly rather than `Carbon.Grid`.
-const grid = (name, props) => ({
+const grid = (name, props, children = 'Grid content') => ({
+  name,
+  props,
+  createElement: (React, Carbon) =>
+    React.createElement(
+      Carbon.Grid,
+      props,
+      typeof children === 'function' ? children(React, Carbon) : children,
+    ),
+});
+
+const flexGrid = (name, props) => ({
   name,
   props,
   createElement: (React, Carbon) =>
@@ -2865,6 +2849,37 @@ export const COMPONENTS = [
       grid('narrow', { narrow: true }),
       grid('full-width', { fullWidth: true }),
       grid('with-row-gap', { withRowGap: true }),
+      grid('align-start', { align: 'start' }),
+      grid('align-end', { align: 'end' }),
+      grid('columns', {}, (React, Carbon) => [
+        React.createElement(
+          Carbon.Column,
+          { key: 'a', sm: 4, md: { span: 4, offset: 2 }, lg: '75%' },
+          'Spans',
+        ),
+        React.createElement(
+          Carbon.Column,
+          { key: 'b', lg: { start: 3, end: 9 }, span: 8 },
+          'Lines',
+        ),
+      ]),
+      grid('subgrid', {}, (React, Carbon) =>
+        React.createElement(
+          Carbon.Grid,
+          { narrow: true, withRowGap: true },
+          'Subgrid content',
+        ),
+      ),
+    ],
+  },
+  {
+    name: 'FlexGrid',
+    variants: [
+      flexGrid('default', {}),
+      flexGrid('condensed', { condensed: true }),
+      flexGrid('narrow', { narrow: true }),
+      flexGrid('full-width', { fullWidth: true }),
+      flexGrid('with-row-gap', { withRowGap: true }),
     ],
   },
   {

@@ -23,7 +23,7 @@ export interface ColumnHangSignature {
  * trying to align content across different gutter modes.
  *
  * ```gts
- * <Grid @mode="css-grid" as |g|>
+ * <Grid as |g|>
  *   <g.Column>
  *     <g.ColumnHang>Text</g.ColumnHang>
  *   </g.Column>

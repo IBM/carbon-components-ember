@@ -40,7 +40,7 @@ const FullPageError: TOC<FullPageErrorSignature> = <template>
     role="main"
   >
     <div class="cds--full-page-error__container">
-      <Grid @mode="css-grid" class="cds--full-page-error__grid" as |grid|>
+      <Grid class="cds--full-page-error__grid" as |grid|>
         <grid.Column
           @sm={{4}}
           @md={{3}}

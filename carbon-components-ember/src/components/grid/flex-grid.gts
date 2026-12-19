@@ -5,12 +5,15 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import Component from '@glimmer/component';
 import Grid from '../grid.gts';
-
+import Column from './column.gts';
+import ColumnHang from './column-hang.gts';
+import Row from './row.gts';
+import { flexGridClasses } from './-classes.ts';
 import './flex-grid.scss';
 
 import type { GridAlign, GridSignature } from '../grid.gts';
-import type { TOC } from '@ember/component/template-only';
 
 export interface FlexGridSignature {
   Element: GridSignature['Element'];
@@ -37,6 +40,7 @@ export interface FlexGridSignature {
     narrow?: boolean;
     /**
      * Add a row gap to the grid that matches the current gutter size.
+     * This is useful when you want consistent vertical spacing between rows.
      */
     withRowGap?: boolean;
   };
@@ -44,22 +48,38 @@ export interface FlexGridSignature {
 }
 
 /**
- * A `Grid` that always renders Carbon's Flexbox grid: rows of columns.
+ * The flexbox grid: rows of columns.
+ *
+ * ```gts
+ * <FlexGrid as |g|>
+ *   <g.Row>
+ *     <g.Column @sm={{2}} @lg={{8}}>Content</g.Column>
+ *   </g.Row>
+ * </FlexGrid>
+ * ```
  */
-const FlexGrid: TOC<FlexGridSignature> = <template>
-  <Grid
-    @mode="flexbox"
-    @as={{@as}}
-    @align={{@align}}
-    @condensed={{@condensed}}
-    @fullWidth={{@fullWidth}}
-    @narrow={{@narrow}}
-    @withRowGap={{@withRowGap}}
-    ...attributes
-    as |grid|
-  >
-    {{~yield grid~}}
-  </Grid>
-</template>;
+export default class FlexGrid extends Component<FlexGridSignature> {
+  get tag(): keyof HTMLElementTagNameMap {
+    return this.args.as ?? 'div';
+  }
 
-export default FlexGrid;
+  get classes(): string {
+    return flexGridClasses(this.args);
+  }
+
+  <template>
+    {{#let (element this.tag) as |Tag|~}}
+      <Tag class={{this.classes}} ...attributes>
+        {{~yield
+          (hash
+            Grid=(component Grid subgrid=false)
+            Column=(component Column mode="flexbox")
+            Row=Row
+            ColumnHang=ColumnHang
+            mode="flexbox"
+          )
+        ~}}
+      </Tag>
+    {{~/let}}
+  </template>
+}

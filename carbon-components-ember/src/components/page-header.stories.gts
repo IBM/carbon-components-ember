@@ -181,7 +181,7 @@ export const ContentWithContextualActions = meta.story({
 export const ContentWithHeroImage = meta.story({
   render: () => <template>
     <PageHeader as |PageHeader|>
-      <Grid @mode="css-grid" as |grid|>
+      <Grid as |grid|>
         <grid.Column @lg={{8}} @md={{4}} @sm={{4}}>
           <PageHeader.BreadcrumbBar
             @border={{false}}
