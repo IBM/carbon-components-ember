@@ -21,7 +21,7 @@
   },
   "dependencies": {
     "@octokit/rest": "^22.0.1",
-    "playwright": "^1.66.0"
+    "playwright": "^1.66.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
