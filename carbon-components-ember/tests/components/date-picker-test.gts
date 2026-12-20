@@ -13,20 +13,19 @@ import {
 } from '@ember/test-helpers';
 import DatePicker from '#src/components/date-picker.gts';
 import Modal from '#src/components/modal.gts';
+import Popover from '#src/components/popover.gts';
+import Toggletip from '#src/components/toggletip.gts';
+import { setupCarbon } from '#src/test-support.ts';
 import { waitForAnimationFrame } from '../helpers';
 import { tracked } from '@glimmer/tracking';
+import { trackedObject } from '@ember/reactive/collections';
 
+import type { RenderingTestContext } from '@ember/test-helpers';
 import type { DatePickerLocale } from '#src/components/date-picker.gts';
 
-// `DatePicker` defaults flatpickr's calendar to append inside its own
-// container (so it can't escape a shadow root - see `appendTo`'s doc
-// comment on the component), but that's still a sibling subtree flatpickr
-// manages itself outside Ember's render tree, and an explicit `@appendTo`
-// can redirect it anywhere, including straight to `document.body` (see the
-// addon's `in-element portal test pattern` convention - same idea, just
-// from a third-party library instead of `{{in-element}}`). These helpers go
-// through the real `document` instead of relying on `assert.dom`'s default
-// `#ember-testing`-scoped context.
+// DatePicker appends flatpickr's calendar to `document.body`, or to the Modal
+// or popover it's in, outside Ember's render tree, so these helpers query the
+// whole document rather than `#ember-testing`.
 function flatpickrCalendar() {
   return document.querySelector<HTMLElement>('.flatpickr-calendar');
 }
@@ -40,6 +39,33 @@ function flatpickrDay(ariaLabel: string) {
 async function openCalendar() {
   await click('input.cds--date-picker__input');
   await waitUntil(() => flatpickrCalendar()?.classList.contains('open'));
+}
+
+// Whether the calendar opens just below or above the input, lined up with
+// it.
+function nextToInput(calendar: Element) {
+  const input = document
+    .querySelector('input.cds--date-picker__input')!
+    .getBoundingClientRect();
+  const rect = calendar.getBoundingClientRect();
+
+  return (
+    (Math.abs(rect.top - input.bottom) < 10 ||
+      Math.abs(rect.bottom - input.top) < 10) &&
+    Math.abs(rect.left - input.left) < 5
+  );
+}
+
+// Whether nothing covers or clips the calendar's middle.
+function onTop(calendar: Element) {
+  const rect = calendar.getBoundingClientRect();
+
+  return calendar.contains(
+    document.elementFromPoint(
+      rect.left + rect.width / 2,
+      rect.top + rect.height / 2,
+    ),
+  );
 }
 
 function ariaLabelFor(date: Date) {
@@ -74,6 +100,7 @@ function mdyFor(date: Date) {
 
 module('Integration | Component | DatePicker', (hooks) => {
   setupRenderingTest(hooks);
+  setupCarbon(hooks);
 
   test('simple: renders a plain input with no calendar', async function (assert) {
     await render(
@@ -435,27 +462,212 @@ module('Integration | Component | DatePicker', (hooks) => {
     assert.dom('.flatpickr-current-month .cur-month').hasText('March');
   });
 
-  test("single: without @appendTo, the calendar dropdown defaults into the picker's own container instead of document.body", async function (assert) {
+  test('single: without @appendTo, the calendar opens in document.body, outside an overflow: hidden ancestor, as in Carbon React', async function (this: RenderingTestContext, assert) {
+    // As in an app: only `setupCarbon` puts it in the test root.
+    this.owner.lookup('service:carbon.layers').root = null;
+
     await render(
       <template>
-        <DatePicker @datePickerType="single" as |Input|>
-          <Input @labelText="Date" />
-        </DatePicker>
+        <div id="clip">
+          <DatePicker @datePickerType="single" as |Input|>
+            <Input @labelText="Date" />
+          </DatePicker>
+        </div>
+      </template>,
+    );
+    const clip = document.querySelector<HTMLElement>('#clip')!;
+
+    clip.style.overflow = 'hidden';
+    clip.style.height = '80px';
+
+    await openCalendar();
+    // Its fade-in moves it.
+    await waitForAnimationFrame();
+
+    const calendar = flatpickrCalendar()!;
+
+    assert.strictEqual(calendar.parentElement, document.body);
+    assert.true(nextToInput(calendar), 'next to its input');
+    assert.true(onTop(calendar), 'not clipped');
+  });
+
+  test('single: a calendar that would run past the viewport lines up with the right edge of its input, as flatpickr places it', async function (this: RenderingTestContext, assert) {
+    this.owner.lookup('service:carbon.layers').root = null;
+
+    await render(
+      <template>
+        <div id="far-right">
+          <DatePicker @datePickerType="single" as |Input|>
+            <Input @labelText="Date" />
+          </DatePicker>
+        </div>
+      </template>,
+    );
+    // Past the right edge, however wide the window.
+    document.querySelector<HTMLElement>('#far-right')!.style.marginLeft =
+      '4000px';
+
+    await openCalendar();
+    // Its fade-in moves it.
+    await waitForAnimationFrame();
+
+    const calendar = flatpickrCalendar()!;
+    const input = document
+      .querySelector('input.cds--date-picker__input')!
+      .getBoundingClientRect();
+
+    assert.dom(calendar).hasClass('rightMost');
+    assert.true(
+      Math.abs(calendar.getBoundingClientRect().right - input.right) < 5,
+    );
+  });
+
+  test('single: in a Modal, the calendar opens in its dialog, though the Modal opens in the same render', async function (assert) {
+    await render(
+      <template>
+        <Modal @open={{true}} @modalHeading="Pick a date">
+          <DatePicker @datePickerType="single" as |Input|>
+            <Input @labelText="Date" />
+          </DatePicker>
+        </Modal>
+      </template>,
+    );
+
+    // Its opening transition moves the input.
+    await waitForAnimationFrame();
+    await openCalendar();
+    // Its fade-in moves it.
+    await waitForAnimationFrame();
+
+    const calendar = flatpickrCalendar()!;
+
+    assert.strictEqual(
+      calendar.parentElement,
+      document.querySelector('dialog.cds--modal'),
+    );
+    assert.true(nextToInput(calendar), 'next to its input');
+    assert.true(onTop(calendar), 'over the modal, not under it');
+  });
+
+  test('single: in a Modal that closes and opens again, the calendar opens in its dialog again', async function (assert) {
+    const state = trackedObject({ open: true });
+
+    await render(
+      <template>
+        <Modal @open={{state.open}} @modalHeading="Pick a date">
+          <DatePicker @datePickerType="single" as |Input|>
+            <Input @labelText="Date" />
+          </DatePicker>
+        </Modal>
+      </template>,
+    );
+
+    await openCalendar();
+    await triggerKeyEvent(document.activeElement!, 'keydown', 'Escape');
+    state.open = false;
+    await settled();
+    state.open = true;
+    await settled();
+    await waitForAnimationFrame();
+    await openCalendar();
+    // Its fade-in moves it.
+    await waitForAnimationFrame();
+
+    const calendar = flatpickrCalendar()!;
+
+    assert.strictEqual(
+      calendar.parentElement,
+      document.querySelector('dialog.cds--modal'),
+    );
+    assert.true(nextToInput(calendar), 'next to its input');
+    assert.true(onTop(calendar), 'over the modal');
+  });
+
+  test('single: in a Modal, @appendTo still wins', async function (assert) {
+    const container = document.createElement('div');
+
+    document.body.append(container);
+
+    try {
+      await render(
+        <template>
+          <Modal @open={{true}} @modalHeading="Pick a date">
+            <DatePicker
+              @datePickerType="single"
+              @appendTo={{container}}
+              as |Input|
+            >
+              <Input @labelText="Date" />
+            </DatePicker>
+          </Modal>
+        </template>,
+      );
+
+      await openCalendar();
+
+      assert.strictEqual(flatpickrCalendar()?.parentElement, container);
+    } finally {
+      container.remove();
+    }
+  });
+
+  test('single: in an open popover in the top layer, the calendar opens in it', async function (assert) {
+    await render(
+      <template>
+        <Popover @open={{true}} @autoAlign={{true}} as |PopoverContent trigger|>
+          <button type="button" {{trigger}}>Trigger</button>
+          <PopoverContent>
+            <DatePicker @datePickerType="single" as |Input|>
+              <Input @labelText="Date" />
+            </DatePicker>
+          </PopoverContent>
+        </Popover>
+      </template>,
+    );
+
+    await openCalendar();
+    await waitForAnimationFrame();
+
+    const content = document.querySelector('.cds--popover-content')!;
+    const calendar = flatpickrCalendar()!;
+
+    assert.true(content.matches(':popover-open'));
+    assert.strictEqual(calendar.parentElement, content);
+    assert.true(nextToInput(calendar), 'next to its input');
+    assert.true(onTop(calendar), 'over the popover, not under it');
+  });
+
+  test('single: in a Toggletip, the calendar opens in its content, so picking a day keeps it open', async function (assert) {
+    await render(
+      <template>
+        <Toggletip @defaultOpen={{true}} as |t|>
+          <t.Button @label="Pick a date">i</t.Button>
+          <t.Content>
+            <DatePicker @datePickerType="single" as |Input|>
+              <Input @labelText="Date" />
+            </DatePicker>
+          </t.Content>
+        </Toggletip>
       </template>,
     );
 
     await openCalendar();
 
+    const calendar = flatpickrCalendar()!;
+
     assert.strictEqual(
-      flatpickrCalendar()?.parentElement,
-      document.querySelector('.cds--form-item'),
-      "the calendar defaults into the picker's own .cds--form-item container, so it stays inside whatever root (shadow or document) the picker itself renders into",
+      calendar.parentElement,
+      document.querySelector('.cds--popover-content'),
     );
-    assert.notStrictEqual(
-      flatpickrCalendar()?.parentElement,
-      document.body,
-      'the calendar is not appended directly to document.body by default',
+
+    await click(
+      calendar.querySelector<HTMLElement>(
+        '.flatpickr-day:not(.prevMonthDay):not(.nextMonthDay)',
+      )!,
     );
+
+    assert.dom('input.cds--date-picker__input').hasAnyValue();
+    assert.dom('.cds--popover-container').hasClass('cds--popover--open');
   });
 
   test('single: @appendTo redirects the calendar dropdown into a custom root instead of document.body', async function (assert) {
@@ -489,18 +701,8 @@ module('Integration | Component | DatePicker', (hooks) => {
   });
 
   test('single: the calendar dropdown lands next to its input even when @appendTo sits under a position:relative ancestor', async function (assert) {
-    // flatpickr's own positioning assumes the calendar's containing
-    // block sits at the document origin (true for its own default of
-    // appending straight to `document.body`) - a `position: relative`
-    // ancestor between `@appendTo` and `<body>`, offset from the
-    // document origin, is exactly what used to detach the calendar from
-    // its input (see `positionCalendarWithinAppendTo`'s doc comment).
-    // `.flatpickr-calendar`'s `position: absolute` only comes from real
-    // `@carbon/styles` CSS (flatpickr's own stylesheet is never
-    // imported), which test-app's dev-mode build doesn't reliably load
-    // for a component under test - inject it directly so this test
-    // actually exercises real layout instead of the browser's static
-    // default.
+    // flatpickr places the calendar in document coordinates, which a
+    // positioned ancestor away from the document's origin would offset.
     const ancestor = document.createElement('div');
 
     ancestor.style.position = 'relative';
@@ -524,23 +726,11 @@ module('Integration | Component | DatePicker', (hooks) => {
           </DatePicker>
         </template>,
       );
-      await waitForAnimationFrame();
 
       await openCalendar();
+      await waitForAnimationFrame();
 
-      const inputRect = document
-        .querySelector('input.cds--date-picker__input')!
-        .getBoundingClientRect();
-      const calendarRect = flatpickrCalendar()!.getBoundingClientRect();
-
-      assert.ok(
-        Math.abs(calendarRect.left - inputRect.left) < 5,
-        `calendar left (${calendarRect.left}) is close to input left (${inputRect.left})`,
-      );
-      assert.ok(
-        Math.abs(calendarRect.top - inputRect.bottom) < 10,
-        `calendar top (${calendarRect.top}) is close to input bottom (${inputRect.bottom})`,
-      );
+      assert.true(nextToInput(flatpickrCalendar()!));
     } finally {
       ancestor.remove();
     }

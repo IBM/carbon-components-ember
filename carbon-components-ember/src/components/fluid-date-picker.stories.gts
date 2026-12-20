@@ -146,7 +146,10 @@ Single.test(
 
     await userEvent.click(input);
 
-    const calendar = canvasElement.querySelector('.flatpickr-calendar')!;
+    // It opens in the document's body, as in Carbon React.
+    const calendar = canvasElement.ownerDocument.querySelector(
+      '.flatpickr-calendar',
+    )!;
 
     await expect(calendar).toHaveClass('open');
     await expect(calendar).toHaveClass('cds--date-picker__calendar--fluid');

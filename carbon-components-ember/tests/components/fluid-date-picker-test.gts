@@ -5,11 +5,13 @@ import DatePicker from '#src/components/date-picker.gts';
 import FluidDatePicker from '#src/components/fluid-date-picker.gts';
 import FluidDatePickerInput from '#src/components/fluid-date-picker-input.gts';
 import FluidDatePickerSkeleton from '#src/components/fluid-date-picker-skeleton.gts';
+import { setupCarbon } from '#src/test-support.ts';
 
 import type { RenderingTestContext } from '@ember/test-helpers';
 
 module('Integration | Component | FluidDatePicker', (hooks) => {
   setupRenderingTest(hooks);
+  setupCarbon(hooks);
 
   test('renders a picker in the fluid style, with fixed dates', async function (assert) {
     const value = new Date(2026, 0, 15);

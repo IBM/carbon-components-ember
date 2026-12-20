@@ -850,7 +850,7 @@ module('Integration | i18n', function (hooks) {
     await waitUntil(() => document.querySelector('.flatpickr-calendar.open'));
 
     assert
-      .dom('.flatpickr-calendar .flatpickr-day.selected')
+      .dom('.flatpickr-calendar .flatpickr-day.selected', document.body)
       .hasText('10', 'the date, which the English string no longer parses as');
     assert.dom('#single').hasValue('janvier 10, 2024');
     assert.dom('#simple').hasValue('02/20/2024', "what's typed");
@@ -883,8 +883,10 @@ module('Integration | i18n', function (hooks) {
     await waitUntil(() => document.querySelector('.flatpickr-calendar.open'));
 
     assert
-      .dom('.flatpickr-calendar .cur-month')
+      .dom('.flatpickr-calendar .cur-month', document.body)
       .hasText('Januar', "the app's language");
-    assert.dom('.flatpickr-weekday').hasText('So', "the object's first day");
+    assert
+      .dom('.flatpickr-weekday', document.body)
+      .hasText('So', "the object's first day");
   });
 });

@@ -513,8 +513,8 @@ export default class Popover extends Component<PopoverSignature> {
     }
   };
 
-  // As in Carbon React: a DatePicker's calendar `@appendTo` put elsewhere
-  // counts as inside.
+  // As in Carbon React: a DatePicker's calendar counts as inside, though it
+  // goes to the body or its `@appendTo`.
   isInDatePicker = (node: Node) => {
     const calendar =
       node instanceof Element ? node.closest('.flatpickr-calendar') : null;
