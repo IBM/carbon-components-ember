@@ -1,6 +1,6 @@
 {
   "component": "FluidComboBox",
-  "generatedAt": "2026-12-17T17:07:21.904Z",
+  "generatedAt": "2026-12-20T19:23:34.016Z",
   "carbonReactVersion": "1.123.0",
   "reactVersion": "19.3.1",
   "variants": {
@@ -1261,6 +1261,334 @@
                   "aria-labelledby": "#1"
                 },
                 "style": {},
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "hr",
+            "classes": [
+              "cds--list-box__divider"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    "floating-styles": {
+      "props": {},
+      "flags": {
+        "enableV12DynamicFloatingStyles": true
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--list-box__wrapper",
+          "cds--list-box__wrapper--fluid"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "label",
+            "classes": [
+              "cds--label"
+            ],
+            "attributes": {
+              "id": "#1",
+              "for": "#2",
+              "dir": "auto"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "Label"
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--autoalign",
+              "cds--combo-box",
+              "cds--list-box"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--list-box__field"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "input",
+                    "classes": [
+                      "cds--text-input",
+                      "cds--text-input--empty"
+                    ],
+                    "attributes": {
+                      "tabindex": "0",
+                      "aria-haspopup": "listbox",
+                      "aria-activedescendant": "",
+                      "aria-autocomplete": "list",
+                      "aria-controls": "#4",
+                      "aria-expanded": "false",
+                      "aria-labelledby": "#1",
+                      "autocomplete": "off",
+                      "id": "#2",
+                      "role": "combobox",
+                      "label": "Choose an option",
+                      "type": "text",
+                      "value": "",
+                      "title": ""
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "type": "element",
+                    "tag": "button",
+                    "classes": [
+                      "cds--list-box__menu-icon"
+                    ],
+                    "attributes": {
+                      "aria-controls": "#4",
+                      "aria-expanded": "false",
+                      "id": "#3",
+                      "tabindex": "-1",
+                      "aria-label": "Open",
+                      "title": "Open",
+                      "type": "button"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "svg",
+                        "classes": [],
+                        "attributes": {
+                          "focusable": "false",
+                          "preserveAspectRatio": "xMidYMid meet",
+                          "fill": "currentColor",
+                          "width": "16",
+                          "height": "16",
+                          "viewBox": "0 0 16 16",
+                          "aria-hidden": "true",
+                          "xmlns": "http://www.w3.org/2000/svg"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "path",
+                            "classes": [],
+                            "attributes": {
+                              "d": "M8 11 3 6 3.7 5.3 8 9.6 12.3 5.3 13 6z"
+                            },
+                            "style": {},
+                            "children": []
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "ul",
+                "classes": [
+                  "cds--list-box__menu"
+                ],
+                "attributes": {
+                  "id": "#4",
+                  "role": "listbox",
+                  "aria-labelledby": "#1"
+                },
+                "style": {
+                  "position": "fixed",
+                  "left": "0px",
+                  "top": "0px",
+                  "visibility": "visible",
+                  "transform": "translate(0px, 0px)"
+                },
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "hr",
+            "classes": [
+              "cds--list-box__divider"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    "v12-autoalign": {
+      "props": {},
+      "flags": {
+        "enableV12Autoalign": true
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--list-box__wrapper",
+          "cds--list-box__wrapper--fluid"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "label",
+            "classes": [
+              "cds--label"
+            ],
+            "attributes": {
+              "id": "#1",
+              "for": "#2",
+              "dir": "auto"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "Label"
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--autoalign",
+              "cds--combo-box",
+              "cds--list-box"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--list-box__field"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "input",
+                    "classes": [
+                      "cds--text-input",
+                      "cds--text-input--empty"
+                    ],
+                    "attributes": {
+                      "tabindex": "0",
+                      "aria-haspopup": "listbox",
+                      "aria-activedescendant": "",
+                      "aria-autocomplete": "list",
+                      "aria-controls": "#4",
+                      "aria-expanded": "false",
+                      "aria-labelledby": "#1",
+                      "autocomplete": "off",
+                      "id": "#2",
+                      "role": "combobox",
+                      "label": "Choose an option",
+                      "type": "text",
+                      "value": "",
+                      "title": ""
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "type": "element",
+                    "tag": "button",
+                    "classes": [
+                      "cds--list-box__menu-icon"
+                    ],
+                    "attributes": {
+                      "aria-controls": "#4",
+                      "aria-expanded": "false",
+                      "id": "#3",
+                      "tabindex": "-1",
+                      "aria-label": "Open",
+                      "title": "Open",
+                      "type": "button"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "svg",
+                        "classes": [],
+                        "attributes": {
+                          "focusable": "false",
+                          "preserveAspectRatio": "xMidYMid meet",
+                          "fill": "currentColor",
+                          "width": "16",
+                          "height": "16",
+                          "viewBox": "0 0 16 16",
+                          "aria-hidden": "true",
+                          "xmlns": "http://www.w3.org/2000/svg"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "path",
+                            "classes": [],
+                            "attributes": {
+                              "d": "M8 11 3 6 3.7 5.3 8 9.6 12.3 5.3 13 6z"
+                            },
+                            "style": {},
+                            "children": []
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "ul",
+                "classes": [
+                  "cds--list-box__menu"
+                ],
+                "attributes": {
+                  "id": "#4",
+                  "role": "listbox",
+                  "aria-labelledby": "#1"
+                },
+                "style": {
+                  "position": "fixed",
+                  "left": "0px",
+                  "top": "0px",
+                  "visibility": "visible",
+                  "transform": "translate(0px, 0px)"
+                },
                 "children": []
               }
             ]

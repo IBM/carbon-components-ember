@@ -11,7 +11,8 @@ import {
 } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
 import Dropdown from '#src/components/dropdown.gts';
-import { nonce } from '../helpers';
+import FeatureFlags from '#src/components/feature-flags.gts';
+import { FloatingLayout, nonce, waitForAnimationFrame } from '../helpers';
 
 module('Integration | Component | Dropdown', (hooks) => {
   setupRenderingTest(hooks);
@@ -80,6 +81,37 @@ module('Integration | Component | Dropdown', (hooks) => {
     assert.dom('.cds--list-box__label').hasText('Option 2');
     assert.strictEqual(received?.selectedItem, 'Option 2');
     assert.dom('.cds--dropdown').doesNotHaveClass('cds--dropdown--open');
+  });
+
+  test('choosing the selected item again closes the menu without calling @onChange, as in Carbon React', async function (assert) {
+    const changes: unknown[] = [];
+
+    const onChange = (data: { selectedItem: string | null }) => {
+      changes.push(data);
+    };
+
+    await render(
+      <template>
+        <Dropdown
+          @titleText="Choose an option"
+          @label="Select an option"
+          @items={{items}}
+          @initialSelectedItem="Option 2"
+          @onChange={{onChange}}
+        />
+      </template>,
+    );
+
+    await click('.cds--list-box__field');
+    await click('[role="option"]:nth-child(2)');
+
+    assert.dom('.cds--dropdown').doesNotHaveClass('cds--dropdown--open');
+
+    await click('.cds--list-box__field');
+    await triggerKeyEvent('.cds--list-box__field', 'keydown', 'Enter');
+
+    assert.dom('.cds--dropdown').doesNotHaveClass('cds--dropdown--open');
+    assert.deepEqual(changes, []);
   });
 
   test('@selectedItem (controlled) always wins over internal state', async function (assert) {
@@ -235,25 +267,24 @@ module('Integration | Component | Dropdown', (hooks) => {
     await click(button);
 
     assert
+      .dom('.cds--list-box__menu-item--highlighted')
+      .doesNotExist(
+        'opening with nothing selected highlights nothing, as in Carbon React',
+      );
+
+    await triggerKeyEvent(button, 'keydown', 'O');
+
+    assert
       .dom('[role="option"]:nth-child(1)')
       .hasClass(
         'cds--list-box__menu-item--highlighted',
-        'opening with nothing selected highlights the first item',
+        'all options start with "o", so typeahead highlights the first',
       );
 
     await triggerKeyEvent(button, 'keydown', 'O');
 
     assert
       .dom('[role="option"]:nth-child(2)')
-      .hasClass(
-        'cds--list-box__menu-item--highlighted',
-        'all options start with "o", so typeahead advances past the already-highlighted item',
-      );
-
-    await triggerKeyEvent(button, 'keydown', 'O');
-
-    assert
-      .dom('[role="option"]:nth-child(3)')
       .hasClass(
         'cds--list-box__menu-item--highlighted',
         'repeating the same character cycles to the next match',
@@ -446,6 +477,131 @@ module('Integration | Component | Dropdown', (hooks) => {
     const { height } = menu.getBoundingClientRect();
 
     assert.ok(height <= itemsHeight + 1, `${height}px for ${itemsHeight}px`);
+  });
+
+  module('the floating flags', () => {
+    test('enable-v12-dynamic-floating-styles floats the menu without auto-aligning it', async function (assert) {
+      await render(
+        <template>
+          <FeatureFlags @enableV12DynamicFloatingStyles={{true}}>
+            <FloatingLayout @layout="clipped">
+              <Dropdown
+                @titleText="Choose an option"
+                @label="Select an option"
+                @items={{items}}
+              />
+            </FloatingLayout>
+          </FeatureFlags>
+        </template>,
+      );
+      // Only auto-aligning sets it, as in Carbon React.
+      assert.dom('.cds--dropdown').doesNotHaveClass('cds--autoalign');
+
+      await click('.cds--list-box__field');
+
+      const menu = find('.cds--list-box__menu') as HTMLElement;
+      const field = find('.cds--dropdown') as HTMLElement;
+
+      assert.strictEqual(menu.style.position, 'fixed');
+      assert.strictEqual(menu.style.width, `${field.clientWidth}px`);
+      assert.notStrictEqual(menu.style.visibility, 'hidden', 'never hides');
+    });
+
+    test('enable-v12-autoalign auto-aligns it unless @autoAlign is false', async function (assert) {
+      const autoAlign = tracked<boolean | undefined>(undefined);
+
+      await render(
+        <template>
+          <FeatureFlags @enableV12Autoalign={{true}}>
+            <FloatingLayout @layout="clipped">
+              <Dropdown
+                @titleText="Choose an option"
+                @label="Select an option"
+                @items={{items}}
+                @autoAlign={{autoAlign.value}}
+              />
+            </FloatingLayout>
+          </FeatureFlags>
+        </template>,
+      );
+      assert.dom('.cds--dropdown').hasClass('cds--autoalign');
+
+      await click('.cds--list-box__field');
+
+      const menu = find('.cds--list-box__menu') as HTMLElement;
+
+      assert.strictEqual(menu.style.position, 'fixed');
+      assert.strictEqual(
+        menu.style.visibility,
+        'hidden',
+        'hides with its field',
+      );
+
+      autoAlign.value = false;
+      await settled();
+
+      assert.dom('.cds--dropdown').doesNotHaveClass('cds--autoalign');
+      assert.strictEqual(
+        menu.style.cssText,
+        '',
+        'takes off every style it set',
+      );
+    });
+
+    test('with both flags, it flips the menu to the side with room unless @autoAlign is false', async function (assert) {
+      const autoAlign = tracked<boolean | undefined>(undefined);
+
+      await render(
+        <template>
+          <FeatureFlags
+            @enableV12DynamicFloatingStyles={{true}}
+            @enableV12Autoalign={{true}}
+          >
+            <FloatingLayout @layout="bottom">
+              <Dropdown
+                @titleText="Choose an option"
+                @label="Select an option"
+                @items={{items}}
+                @autoAlign={{autoAlign.value}}
+              />
+            </FloatingLayout>
+          </FeatureFlags>
+        </template>,
+      );
+      await click('.cds--list-box__field');
+
+      const menu = find('.cds--list-box__menu') as HTMLElement;
+      const listBox = menu.parentElement!;
+
+      assert.ok(
+        menu.getBoundingClientRect().bottom <=
+          listBox.getBoundingClientRect().top + 1,
+        'flips above',
+      );
+
+      autoAlign.value = false;
+      await settled();
+
+      assert.dom('.cds--dropdown').doesNotHaveClass('cds--autoalign');
+      // A teardown that ran after this run would have taken it off.
+      assert.strictEqual(menu.style.insetBlockEnd, 'auto');
+      assert.strictEqual(menu.style.position, 'fixed');
+      assert.ok(
+        menu.getBoundingClientRect().top >=
+          listBox.getBoundingClientRect().bottom - 1,
+        'stays below',
+      );
+      // Carbon's styles transition the menu's max-height.
+      await waitForAnimationFrame();
+      assert.ok(
+        menu.getBoundingClientRect().bottom <=
+          document
+            .querySelector('#ember-testing-container')!
+            .getBoundingClientRect().bottom +
+            1,
+        'no taller than the room below',
+      );
+    });
   });
 
   test('supports a custom item block for menu item rendering', async function (assert) {
@@ -653,11 +809,8 @@ module('Integration | Component | Dropdown', (hooks) => {
     await click(button);
 
     assert
-      .dom('[role="option"]:nth-child(1)')
-      .hasClass(
-        'cds--list-box__menu-item--highlighted',
-        'opens highlighting the first item',
-      );
+      .dom('.cds--list-box__menu-item--highlighted')
+      .doesNotExist('opens highlighting nothing');
 
     // Fire both keydowns back-to-back with no awaited settle in between, so
     // neither one lets the 500ms search-buffer-reset window elapse first.
@@ -708,16 +861,16 @@ module('Integration | Component | Dropdown', (hooks) => {
     await triggerKeyEvent(button, 'keydown', 'O');
 
     assert
-      .dom('[role="option"]:nth-child(2)')
+      .dom('[role="option"]:nth-child(1)')
       .hasClass(
         'cds--list-box__menu-item--highlighted',
-        '"o" alone matches "Olive"',
+        '"o" alone matches "Orange"',
       );
 
     await triggerKeyEvent(button, 'keydown', 'P');
 
     assert
-      .dom('[role="option"]:nth-child(2)')
+      .dom('[role="option"]:nth-child(1)')
       .hasClass(
         'cds--list-box__menu-item--highlighted',
         'no item starts with "p" alone, so the highlight is unchanged - it never sees the accumulated "op"',
@@ -769,6 +922,59 @@ module('Integration | Component | Dropdown', (hooks) => {
     assert.dom('.cds--dropdown').doesNotHaveClass('cds--dropdown--focus');
   });
 
+  test('Enter or Space with nothing highlighted closes the menu without choosing, as in Carbon React', async function (assert) {
+    const changes: unknown[] = [];
+
+    const onChange = (data: unknown) => {
+      changes.push(data);
+    };
+
+    await render(
+      <template>
+        <Dropdown
+          @titleText="Choose an option"
+          @label="Select an option"
+          @items={{items}}
+          @onChange={{onChange}}
+        />
+      </template>,
+    );
+
+    const button = find('.cds--list-box__field')!;
+
+    for (const key of ['Enter', ' ']) {
+      await click(button);
+      assert.dom('.cds--dropdown').hasClass('cds--dropdown--open');
+
+      await triggerKeyEvent(button, 'keydown', key);
+      assert
+        .dom('.cds--dropdown')
+        .doesNotHaveClass('cds--dropdown--open', `"${key}" closes it`);
+    }
+
+    assert.deepEqual(changes, []);
+    assert.dom('.cds--list-box__label').hasText('Select an option');
+  });
+
+  test('Alt+ArrowDown opens the menu on nothing, as in Carbon React', async function (assert) {
+    await render(
+      <template>
+        <Dropdown
+          @titleText="Choose an option"
+          @label="Select an option"
+          @items={{items}}
+        />
+      </template>,
+    );
+
+    await triggerKeyEvent('.cds--list-box__field', 'keydown', 'ArrowDown', {
+      altKey: true,
+    });
+
+    assert.dom('.cds--dropdown').hasClass('cds--dropdown--open');
+    assert.dom('.cds--list-box__menu-item--highlighted').doesNotExist();
+  });
+
   test('Home and End jump the highlight to the first and last item', async function (assert) {
     await render(
       <template>
@@ -786,8 +992,11 @@ module('Integration | Component | Dropdown', (hooks) => {
     await triggerKeyEvent(button, 'keydown', 'ArrowDown');
 
     assert
-      .dom('[role="option"]:nth-child(2)')
-      .hasClass('cds--list-box__menu-item--highlighted');
+      .dom('[role="option"]:nth-child(1)')
+      .hasClass(
+        'cds--list-box__menu-item--highlighted',
+        'ArrowDown from no highlight goes to the first item',
+      );
 
     await triggerKeyEvent(button, 'keydown', 'End');
 
@@ -806,6 +1015,195 @@ module('Integration | Component | Dropdown', (hooks) => {
         'cds--list-box__menu-item--highlighted',
         'Home jumps to the first item',
       );
+  });
+
+  module('disabled items', () => {
+    interface Fruit {
+      text: string;
+      disabled?: boolean;
+    }
+
+    const fruits: Fruit[] = [
+      { text: 'Apple', disabled: true },
+      { text: 'Banana' },
+      { text: 'Blueberry', disabled: true },
+      { text: 'Cherry' },
+      { text: 'Date', disabled: true },
+    ];
+    const fruitText = (fruit: Fruit) => fruit.text;
+    const highlighted = '.cds--list-box__menu-item--highlighted';
+
+    test("are marked disabled, and clicking or hovering one doesn't choose or highlight it", async function (assert) {
+      const changes: unknown[] = [];
+
+      const onChange = (data: { selectedItem: Fruit | null }) => {
+        changes.push(data);
+      };
+
+      await render(
+        <template>
+          <Dropdown
+            @titleText="Choose a fruit"
+            @label="Select a fruit"
+            @items={{fruits}}
+            @itemToString={{fruitText}}
+            @onChange={{onChange}}
+          />
+        </template>,
+      );
+
+      await click('.cds--list-box__field');
+
+      assert
+        .dom('[role="option"]:nth-child(1)')
+        .hasAttribute('aria-disabled', 'true')
+        .hasAttribute('disabled');
+      assert
+        .dom('[role="option"]:nth-child(2)')
+        .doesNotHaveAttribute('aria-disabled')
+        .doesNotHaveAttribute('disabled');
+
+      await triggerEvent('[role="option"]:nth-child(3)', 'mouseenter');
+
+      assert
+        .dom('[role="option"]:nth-child(3)')
+        .doesNotHaveClass('cds--list-box__menu-item--highlighted');
+
+      await click('[role="option"]:nth-child(1)');
+
+      assert.dom('.cds--list-box__label').hasText('Select a fruit');
+      assert.dom('.cds--dropdown').hasClass('cds--dropdown--open');
+      assert.deepEqual(changes, []);
+    });
+
+    test('ArrowDown opens the menu on nothing when the first item is disabled, as in Carbon React', async function (assert) {
+      await render(
+        <template>
+          <Dropdown
+            @titleText="Choose a fruit"
+            @label="Select a fruit"
+            @items={{fruits}}
+            @itemToString={{fruitText}}
+          />
+        </template>,
+      );
+
+      const button = find('.cds--list-box__field')!;
+
+      await triggerKeyEvent(button, 'keydown', 'ArrowDown');
+      assert.dom('.cds--dropdown').hasClass('cds--dropdown--open');
+      assert.dom(highlighted).doesNotExist();
+
+      await triggerKeyEvent(button, 'keydown', 'ArrowDown');
+      assert.dom(highlighted).hasText('Banana');
+    });
+
+    test('the arrow keys, Home and End skip them', async function (assert) {
+      const banana = fruits[1];
+
+      await render(
+        <template>
+          <Dropdown
+            @titleText="Choose a fruit"
+            @label="Select a fruit"
+            @items={{fruits}}
+            @itemToString={{fruitText}}
+            @initialSelectedItem={{banana}}
+          />
+        </template>,
+      );
+
+      const button = find('.cds--list-box__field')!;
+
+      await triggerKeyEvent(button, 'keydown', 'ArrowDown');
+      assert.dom(`[role="option"]:nth-child(2)${highlighted}`).exists();
+
+      await triggerKeyEvent(button, 'keydown', 'ArrowDown');
+      assert.dom(`[role="option"]:nth-child(4)${highlighted}`).exists();
+
+      await triggerKeyEvent(button, 'keydown', 'ArrowDown');
+      assert
+        .dom(`[role="option"]:nth-child(4)${highlighted}`)
+        .exists('stays on the last enabled item');
+
+      await triggerKeyEvent(button, 'keydown', 'Home');
+      assert.dom(`[role="option"]:nth-child(2)${highlighted}`).exists();
+
+      await triggerKeyEvent(button, 'keydown', 'ArrowUp');
+      assert
+        .dom(`[role="option"]:nth-child(2)${highlighted}`)
+        .exists('stays on the first enabled item');
+
+      await triggerKeyEvent(button, 'keydown', 'End');
+      assert.dom(`[role="option"]:nth-child(4)${highlighted}`).exists();
+
+      await triggerKeyEvent(button, 'keydown', 'Enter');
+      assert.dom('.cds--list-box__label').hasText('Cherry');
+    });
+
+    test('Enter on a disabled selected item closes the menu without choosing it', async function (assert) {
+      const date = fruits[4];
+      const changes: unknown[] = [];
+
+      const onChange = (data: { selectedItem: Fruit | null }) => {
+        changes.push(data);
+      };
+
+      await render(
+        <template>
+          <Dropdown
+            @titleText="Choose a fruit"
+            @label="Select a fruit"
+            @items={{fruits}}
+            @itemToString={{fruitText}}
+            @initialSelectedItem={{date}}
+            @onChange={{onChange}}
+          />
+        </template>,
+      );
+
+      const button = find('.cds--list-box__field')!;
+
+      await click(button);
+      assert.dom(`[role="option"]:nth-child(5)${highlighted}`).exists();
+
+      await triggerKeyEvent(button, 'keydown', 'Enter');
+      assert.dom('.cds--dropdown').doesNotHaveClass('cds--dropdown--open');
+      assert.dom('.cds--list-box__label').hasText('Date');
+      assert.deepEqual(changes, []);
+    });
+
+    test('typing skips them', async function (assert) {
+      await render(
+        <template>
+          <Dropdown
+            @titleText="Choose a fruit"
+            @label="Select a fruit"
+            @items={{fruits}}
+            @itemToString={{fruitText}}
+          />
+        </template>,
+      );
+
+      const button = find('.cds--list-box__field')!;
+
+      await triggerKeyEvent(button, 'keydown', 'D');
+      assert
+        .dom('.cds--list-box__label')
+        .hasText('Select a fruit', 'the closed field selects nothing');
+
+      await triggerKeyEvent(button, 'keydown', 'C');
+      assert.dom('.cds--list-box__label').hasText('Cherry');
+
+      await click(button);
+      await triggerKeyEvent(button, 'keydown', 'B');
+      assert.dom(`[role="option"]:nth-child(2)${highlighted}`).exists();
+
+      await triggerKeyEvent(button, 'keydown', 'B');
+      assert
+        .dom(`[role="option"]:nth-child(2)${highlighted}`)
+        .exists('passes over Blueberry back to Banana');
+    });
   });
 
   test('aria-describedby points at the helper text element', async function (assert) {

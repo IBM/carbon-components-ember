@@ -10,23 +10,34 @@ import { modifier } from 'ember-modifier';
 import { clippingBoundary, float } from '../../../utils/floating.ts';
 
 /**
- * With `@autoAlign`, positions the open menu below or above its field (the
- * ListBox it's in), as wide as the field, as Carbon React does with
- * Floating UI. With `fitHeight`, as in Dropdown and the multi-selects, the
- * menu is no taller than the room on its side.
+ * When `enabled`, floats the open menu below or above its field (the ListBox
+ * it's in), as wide as it, as Carbon React does when it auto-aligns or has
+ * `enable-v12-dynamic-floating-styles`. `autoAlign` flips it to the side with
+ * room and hides it with its field; without `flipCrossAxis`, as in the
+ * multi-selects, overflow to the left or right doesn't flip it. `fitHeight`
+ * keeps it within the room on its side.
  */
 export const positionMenu = modifier(
   (
     menu: HTMLElement,
     _positional: [],
     {
+      enabled,
       placement,
+      autoAlign = true,
+      flipCrossAxis = true,
       fitHeight = false,
-    }: { placement: 'top' | 'bottom'; fitHeight?: boolean },
+    }: {
+      enabled: boolean;
+      placement: 'top' | 'bottom';
+      autoAlign?: boolean;
+      flipCrossAxis?: boolean;
+      fitHeight?: boolean;
+    },
   ) => {
     const field = menu.parentElement;
 
-    if (!field) {
+    if (!enabled || !field) {
       return;
     }
 
@@ -41,7 +52,7 @@ export const positionMenu = modifier(
     const stop = float(field, menu, {
       placement,
       middleware: [
-        flip(),
+        autoAlign && flip({ crossAxis: flipCrossAxis }),
         fitHeight &&
           size(() => ({
             ...boundary(),
@@ -51,7 +62,7 @@ export const positionMenu = modifier(
               }
             },
           })),
-        hide(boundary),
+        autoAlign && hide(boundary),
       ],
       onUpdate: () => {
         menu.style.width = `${field.clientWidth}px`;

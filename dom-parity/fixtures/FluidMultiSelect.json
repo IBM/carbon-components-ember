@@ -1,6 +1,6 @@
 {
   "component": "FluidMultiSelect",
-  "generatedAt": "2026-12-17T17:07:21.915Z",
+  "generatedAt": "2026-12-20T20:05:14.838Z",
   "carbonReactVersion": "1.123.0",
   "reactVersion": "19.3.1",
   "variants": {
@@ -1473,6 +1473,376 @@
         ]
       }
     },
+    "floating-styles": {
+      "props": {},
+      "flags": {
+        "enableV12DynamicFloatingStyles": true
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--list-box__wrapper",
+          "cds--list-box__wrapper--fluid",
+          "cds--multi-select__wrapper"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "label",
+            "classes": [
+              "cds--label"
+            ],
+            "attributes": {
+              "id": "#1",
+              "for": "#3"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "Label"
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--autoalign",
+              "cds--list-box",
+              "cds--multi-select"
+            ],
+            "attributes": {
+              "id": "#2"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--list-box__field--wrapper"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "button",
+                    "classes": [
+                      "cds--list-box__field"
+                    ],
+                    "attributes": {
+                      "type": "button",
+                      "aria-controls": "#5",
+                      "aria-expanded": "false",
+                      "aria-haspopup": "listbox",
+                      "aria-labelledby": "#1",
+                      "id": "#3",
+                      "role": "combobox",
+                      "tabindex": "0"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--list-box__label"
+                        ],
+                        "attributes": {
+                          "id": "#4"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "Choose an option"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "element",
+                        "tag": "div",
+                        "classes": [
+                          "cds--list-box__menu-icon"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "svg",
+                            "classes": [],
+                            "attributes": {
+                              "focusable": "false",
+                              "preserveAspectRatio": "xMidYMid meet",
+                              "fill": "currentColor",
+                              "name": "chevron--down",
+                              "aria-label": "Open menu",
+                              "width": "16",
+                              "height": "16",
+                              "viewBox": "0 0 16 16",
+                              "role": "img",
+                              "xmlns": "http://www.w3.org/2000/svg"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "path",
+                                "classes": [],
+                                "attributes": {
+                                  "d": "M8 11 3 6 3.7 5.3 8 9.6 12.3 5.3 13 6z"
+                                },
+                                "style": {},
+                                "children": []
+                              },
+                              {
+                                "type": "element",
+                                "tag": "title",
+                                "classes": [],
+                                "attributes": {},
+                                "style": {},
+                                "children": [
+                                  {
+                                    "type": "text",
+                                    "text": "Open menu"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "ul",
+                "classes": [
+                  "cds--list-box__menu"
+                ],
+                "attributes": {
+                  "id": "#5",
+                  "role": "listbox",
+                  "aria-labelledby": "#1",
+                  "hidden": true
+                },
+                "style": {
+                  "position": "fixed",
+                  "left": "0px",
+                  "top": "0px",
+                  "visibility": "visible",
+                  "transform": "translate(0px, 0px)"
+                },
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "hr",
+            "classes": [
+              "cds--list-box__divider"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    "v12-autoalign": {
+      "props": {},
+      "flags": {
+        "enableV12Autoalign": true
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--list-box__wrapper",
+          "cds--list-box__wrapper--fluid",
+          "cds--multi-select__wrapper"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "label",
+            "classes": [
+              "cds--label"
+            ],
+            "attributes": {
+              "id": "#1",
+              "for": "#3"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "Label"
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--autoalign",
+              "cds--list-box",
+              "cds--multi-select"
+            ],
+            "attributes": {
+              "id": "#2"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--list-box__field--wrapper"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "button",
+                    "classes": [
+                      "cds--list-box__field"
+                    ],
+                    "attributes": {
+                      "type": "button",
+                      "aria-controls": "#5",
+                      "aria-expanded": "false",
+                      "aria-haspopup": "listbox",
+                      "aria-labelledby": "#1",
+                      "id": "#3",
+                      "role": "combobox",
+                      "tabindex": "0"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--list-box__label"
+                        ],
+                        "attributes": {
+                          "id": "#4"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "Choose an option"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "element",
+                        "tag": "div",
+                        "classes": [
+                          "cds--list-box__menu-icon"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "svg",
+                            "classes": [],
+                            "attributes": {
+                              "focusable": "false",
+                              "preserveAspectRatio": "xMidYMid meet",
+                              "fill": "currentColor",
+                              "name": "chevron--down",
+                              "aria-label": "Open menu",
+                              "width": "16",
+                              "height": "16",
+                              "viewBox": "0 0 16 16",
+                              "role": "img",
+                              "xmlns": "http://www.w3.org/2000/svg"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "path",
+                                "classes": [],
+                                "attributes": {
+                                  "d": "M8 11 3 6 3.7 5.3 8 9.6 12.3 5.3 13 6z"
+                                },
+                                "style": {},
+                                "children": []
+                              },
+                              {
+                                "type": "element",
+                                "tag": "title",
+                                "classes": [],
+                                "attributes": {},
+                                "style": {},
+                                "children": [
+                                  {
+                                    "type": "text",
+                                    "text": "Open menu"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "ul",
+                "classes": [
+                  "cds--list-box__menu"
+                ],
+                "attributes": {
+                  "id": "#5",
+                  "role": "listbox",
+                  "aria-labelledby": "#1",
+                  "hidden": true
+                },
+                "style": {
+                  "position": "fixed",
+                  "left": "0px",
+                  "top": "0px",
+                  "visibility": "visible",
+                  "transform": "translate(0px, 0px)"
+                },
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "hr",
+            "classes": [
+              "cds--list-box__divider"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": []
+          }
+        ]
+      }
+    },
     "filterable": {
       "props": {
         "isFilterable": true
@@ -2110,6 +2480,361 @@
                   "hidden": true
                 },
                 "style": {},
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "hr",
+            "classes": [
+              "cds--list-box__divider"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    "filterable-floating-styles": {
+      "props": {
+        "isFilterable": true
+      },
+      "flags": {
+        "enableV12DynamicFloatingStyles": true
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--list-box__wrapper",
+          "cds--list-box__wrapper--fluid",
+          "cds--multi-select--filterable__wrapper",
+          "cds--multi-select__wrapper"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "label",
+            "classes": [
+              "cds--label"
+            ],
+            "attributes": {
+              "id": "#1",
+              "for": "#3"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "Label"
+              },
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--visually-hidden"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Total items selected: 0."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--combo-box",
+              "cds--list-box",
+              "cds--multi-select",
+              "cds--multi-select--filterable"
+            ],
+            "attributes": {
+              "id": "#2"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--list-box__field"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "input",
+                    "classes": [
+                      "cds--text-input",
+                      "cds--text-input--empty"
+                    ],
+                    "attributes": {
+                      "aria-activedescendant": "",
+                      "aria-autocomplete": "list",
+                      "aria-expanded": "false",
+                      "autocomplete": "off",
+                      "id": "#3",
+                      "role": "combobox",
+                      "aria-haspopup": "listbox",
+                      "value": ""
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "type": "element",
+                    "tag": "button",
+                    "classes": [
+                      "cds--list-box__menu-icon"
+                    ],
+                    "attributes": {
+                      "aria-controls": "#5",
+                      "aria-expanded": "false",
+                      "id": "#4",
+                      "tabindex": "-1",
+                      "aria-label": "Open",
+                      "title": "Open",
+                      "type": "button"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "svg",
+                        "classes": [],
+                        "attributes": {
+                          "focusable": "false",
+                          "preserveAspectRatio": "xMidYMid meet",
+                          "fill": "currentColor",
+                          "width": "16",
+                          "height": "16",
+                          "viewBox": "0 0 16 16",
+                          "aria-hidden": "true",
+                          "xmlns": "http://www.w3.org/2000/svg"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "path",
+                            "classes": [],
+                            "attributes": {
+                              "d": "M8 11 3 6 3.7 5.3 8 9.6 12.3 5.3 13 6z"
+                            },
+                            "style": {},
+                            "children": []
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "ul",
+                "classes": [
+                  "cds--list-box__menu"
+                ],
+                "attributes": {
+                  "id": "#5",
+                  "role": "listbox",
+                  "aria-labelledby": "#1",
+                  "hidden": true
+                },
+                "style": {},
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "hr",
+            "classes": [
+              "cds--list-box__divider"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    "filterable-v12-autoalign": {
+      "props": {
+        "isFilterable": true
+      },
+      "flags": {
+        "enableV12Autoalign": true
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--autoalign",
+          "cds--list-box__wrapper",
+          "cds--list-box__wrapper--fluid",
+          "cds--multi-select--filterable__wrapper",
+          "cds--multi-select__wrapper"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "label",
+            "classes": [
+              "cds--label"
+            ],
+            "attributes": {
+              "id": "#1",
+              "for": "#3"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "Label"
+              },
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--visually-hidden"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Total items selected: 0."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--combo-box",
+              "cds--list-box",
+              "cds--multi-select",
+              "cds--multi-select--filterable"
+            ],
+            "attributes": {
+              "id": "#2"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--list-box__field"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "input",
+                    "classes": [
+                      "cds--text-input",
+                      "cds--text-input--empty"
+                    ],
+                    "attributes": {
+                      "aria-activedescendant": "",
+                      "aria-autocomplete": "list",
+                      "aria-expanded": "false",
+                      "autocomplete": "off",
+                      "id": "#3",
+                      "role": "combobox",
+                      "aria-haspopup": "listbox",
+                      "value": ""
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "type": "element",
+                    "tag": "button",
+                    "classes": [
+                      "cds--list-box__menu-icon"
+                    ],
+                    "attributes": {
+                      "aria-controls": "#5",
+                      "aria-expanded": "false",
+                      "id": "#4",
+                      "tabindex": "-1",
+                      "aria-label": "Open",
+                      "title": "Open",
+                      "type": "button"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "svg",
+                        "classes": [],
+                        "attributes": {
+                          "focusable": "false",
+                          "preserveAspectRatio": "xMidYMid meet",
+                          "fill": "currentColor",
+                          "width": "16",
+                          "height": "16",
+                          "viewBox": "0 0 16 16",
+                          "aria-hidden": "true",
+                          "xmlns": "http://www.w3.org/2000/svg"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "path",
+                            "classes": [],
+                            "attributes": {
+                              "d": "M8 11 3 6 3.7 5.3 8 9.6 12.3 5.3 13 6z"
+                            },
+                            "style": {},
+                            "children": []
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "ul",
+                "classes": [
+                  "cds--list-box__menu"
+                ],
+                "attributes": {
+                  "id": "#5",
+                  "role": "listbox",
+                  "aria-labelledby": "#1",
+                  "hidden": true
+                },
+                "style": {
+                  "position": "fixed",
+                  "left": "0px",
+                  "top": "0px",
+                  "visibility": "visible",
+                  "transform": "translate(0px, 0px)"
+                },
                 "children": []
               }
             ]

@@ -330,12 +330,28 @@
   "FluidDropdown": [
     {
       "path": "div > div[1] > button[0].attributes.aria-activedescendant",
-      "variant": ["default", "condensed", "disabled", "read-only", "selected"],
+      "variant": [
+        "default",
+        "condensed",
+        "disabled",
+        "read-only",
+        "selected",
+        "floating-styles",
+        "v12-autoalign"
+      ],
       "reason": "React renders an empty `aria-activedescendant` while nothing is highlighted; here it's left out, which is the same to assistive technology."
     },
     {
       "path": "div > div[1] > button[0] > div[1] > svg[0].attributes.name",
-      "variant": ["default", "condensed", "disabled", "read-only", "selected"],
+      "variant": [
+        "default",
+        "condensed",
+        "disabled",
+        "read-only",
+        "selected",
+        "floating-styles",
+        "v12-autoalign"
+      ],
       "reason": "Carbon React's ListBoxMenuIcon passes `name` to the chevron, which its icon renders as an attribute; this one is only decorative."
     },
     {
@@ -352,6 +368,11 @@
       "path": "div > div[1].classes[cds--list-box--disabled]",
       "variant": "disabled",
       "reason": "Carbon React's Dropdown doesn't pass `disabled` to its ListBox, as its ComboBox does, so an inline disabled Dropdown takes `cds--list-box--inline`'s hover background. With the class, it stays transparent."
+    },
+    {
+      "path": "div > div[1] > ul[1].style",
+      "variant": ["floating-styles", "v12-autoalign"],
+      "reason": "The menu floats (with the floating flags) only while it's open. Carbon React's `useFloating` also writes its initial styles on the closed, empty one. As Popover's `style` entry."
     }
   ],
   "FluidComboBox": [
@@ -371,17 +392,37 @@
       "path": "div > div[1] > div[0] > input[0].attributes.value",
       "variant": "selected",
       "reason": "React's controlled input reflects its text as the `value` attribute; here it's the property only."
+    },
+    {
+      "path": "div > div[1] > ul[1].style",
+      "variant": ["floating-styles", "v12-autoalign"],
+      "reason": "The menu floats (with the floating flags) only while it's open. Carbon React's `useFloating` also writes its initial styles on the closed, empty one. As Popover's `style` entry."
     }
   ],
   "FluidMultiSelect": [
     {
       "path": "div > div[1] > div[0] > button[0] > div[1] > svg[0].attributes.name",
-      "variant": ["default", "condensed", "disabled", "read-only"],
+      "variant": [
+        "default",
+        "condensed",
+        "disabled",
+        "read-only",
+        "floating-styles",
+        "v12-autoalign"
+      ],
       "reason": "Carbon React's ListBoxMenuIcon passes `name` to the chevron, which its icon renders as an attribute; this one is only decorative."
     },
     {
       "path": "div > div[1] > span[2]",
-      "variant": ["default", "condensed", "disabled", "read-only", "selected"],
+      "variant": [
+        "default",
+        "condensed",
+        "disabled",
+        "read-only",
+        "selected",
+        "floating-styles",
+        "v12-autoalign"
+      ],
       "reason": "MultiSelect's live region, there from the start so a screen reader reads \"all items have been cleared\" when it fills in. Carbon React adds its own only once the items are cleared, with the message as an `aria-label`, which isn't announced."
     },
     {
@@ -431,7 +472,12 @@
     },
     {
       "path": "div > div[1] > div[0] > input[0].attributes.aria-activedescendant",
-      "variant": ["filterable", "filterable-invalid"],
+      "variant": [
+        "filterable",
+        "filterable-invalid",
+        "filterable-floating-styles",
+        "filterable-v12-autoalign"
+      ],
       "reason": "React renders an empty `aria-activedescendant` while nothing is highlighted; here it's left out, which is the same to assistive technology."
     },
     {
@@ -443,6 +489,15 @@
       "path": "div > div[1] > div[0] > input[1].attributes.aria-activedescendant",
       "variant": "filterable-selected",
       "reason": "React renders an empty `aria-activedescendant` while nothing is highlighted; here it's left out, which is the same to assistive technology."
+    },
+    {
+      "path": "div > div[1] > ul[1].style",
+      "variant": [
+        "floating-styles",
+        "v12-autoalign",
+        "filterable-v12-autoalign"
+      ],
+      "reason": "The menu floats (with the floating flags) only while it's open. Carbon React's `useFloating` also writes its initial styles on the closed, empty one. As Popover's `style` entry."
     }
   ],
   "FileUploaderDropContainer": [

@@ -34,6 +34,7 @@ import {
 } from './-private/list-box/menu-modifiers.ts';
 import { afterRender } from '../utils/after-render.ts';
 import { appLocale, textDefaults } from '../utils/translator.ts';
+import { resolveAutoAlign } from '../utils/auto-align.ts';
 import { ScopedFeatureFlags } from '../utils/feature-flags.ts';
 
 import type Owner from '@ember/owner';
@@ -409,8 +410,12 @@ export default class FilterableMultiSelect<T> extends Component<
     return this.args.direction ?? 'bottom';
   }
 
+  get autoAlign() {
+    return resolveAutoAlign(this.featureFlags, this.args.autoAlign);
+  }
+
   get floatsMenu() {
-    return Boolean(this.args.autoAlign && this.isOpen);
+    return this.autoAlign && this.isOpen;
   }
 
   get isInline() {
@@ -494,7 +499,7 @@ export default class FilterableMultiSelect<T> extends Component<
       classes.push('cds--list-box--up');
     }
 
-    if (this.args.autoAlign) {
+    if (this.autoAlign) {
       classes.push('cds--autoalign');
     }
 
@@ -992,8 +997,10 @@ export default class FilterableMultiSelect<T> extends Component<
           {{! eslint-disable-next-line ember/template-no-pointer-down-event-binding -- keeps focus in the input, see keepFocus }}
           {{on "mousedown" this.keepFocus}}
           {{scrollToHighlighted this.highlightedIndex}}
-          {{(if this.floatsMenu positionMenu)
+          {{positionMenu
+            enabled=this.floatsMenu
             placement=this.direction
+            flipCrossAxis=false
             fitHeight=true
           }}
         >

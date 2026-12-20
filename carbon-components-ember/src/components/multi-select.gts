@@ -37,6 +37,7 @@ import {
 import { afterRender } from '../utils/after-render.ts';
 import { appLocale, textDefaults } from '../utils/translator.ts';
 import { typeaheadIndex } from '../utils/roving-focus.ts';
+import { floats, resolveAutoAlign } from '../utils/auto-align.ts';
 import { ScopedFeatureFlags } from '../utils/feature-flags.ts';
 
 import type Owner from '@ember/owner';
@@ -378,8 +379,18 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
     return this.args.direction ?? 'bottom';
   }
 
+  get autoAlign() {
+    return resolveAutoAlign(this.featureFlags, this.args.autoAlign);
+  }
+
+  // As in Carbon React, the menu floats, and gets `cds--autoalign`, with the
+  // `enable-v12-dynamic-floating-styles` flag too.
+  get floats() {
+    return floats(this.featureFlags, this.args.autoAlign);
+  }
+
   get floatsMenu() {
-    return Boolean(this.args.autoAlign && this.isOpen);
+    return this.floats && this.isOpen;
   }
 
   get isInline() {
@@ -494,7 +505,7 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
       classes.push('cds--multi-select--readonly');
     }
 
-    if (this.args.autoAlign) {
+    if (this.floats) {
       classes.push('cds--autoalign');
     }
 
@@ -926,8 +937,11 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
           {{! eslint-disable-next-line ember/template-no-pointer-down-event-binding -- keeps focus on the field, see keepFocus }}
           {{on "mousedown" this.keepFocus}}
           {{scrollToHighlighted this.highlightedIndex}}
-          {{(if this.floatsMenu positionMenu)
+          {{positionMenu
+            enabled=this.floatsMenu
             placement=this.direction
+            autoAlign=this.autoAlign
+            flipCrossAxis=false
             fitHeight=true
           }}
         >

@@ -6276,6 +6276,50 @@ module('DOM parity | Carbon React', function (hooks) {
       );
     });
 
+    test('floating-styles', async function (this: RenderingTestContext, assert) {
+      this.owner
+        .lookup('service:carbon.feature-flags')
+        .enable('enable-v12-dynamic-floating-styles');
+      await render(
+        <template>
+          <FluidDropdown
+            @id="fluid-dropdown-1"
+            @titleText="Label"
+            @label="Choose an option"
+            @items={{fluidItems}}
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidDropdownFixture,
+        'floating-styles',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('v12-autoalign', async function (this: RenderingTestContext, assert) {
+      this.owner
+        .lookup('service:carbon.feature-flags')
+        .enable('enable-v12-autoalign');
+      await render(
+        <template>
+          <FluidDropdown
+            @id="fluid-dropdown-1"
+            @titleText="Label"
+            @label="Choose an option"
+            @items={{fluidItems}}
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidDropdownFixture,
+        'v12-autoalign',
+        this.element.firstElementChild,
+      );
+    });
+
     test('every fixture variant is covered', function (assert) {
       assertFullCoverage(assert, fluidDropdownFixture, [
         'default',
@@ -6285,6 +6329,8 @@ module('DOM parity | Carbon React', function (hooks) {
         'disabled',
         'read-only',
         'selected',
+        'floating-styles',
+        'v12-autoalign',
       ]);
     });
   });
@@ -6440,6 +6486,48 @@ module('DOM parity | Carbon React', function (hooks) {
       );
     });
 
+    test('floating-styles', async function (this: RenderingTestContext, assert) {
+      this.owner
+        .lookup('service:carbon.feature-flags')
+        .enable('enable-v12-dynamic-floating-styles');
+      await render(
+        <template>
+          <FluidComboBox
+            @id="fluid-combo-box-1"
+            @titleText="Label"
+            @items={{fluidItems}}
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidComboBoxFixture,
+        'floating-styles',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('v12-autoalign', async function (this: RenderingTestContext, assert) {
+      this.owner
+        .lookup('service:carbon.feature-flags')
+        .enable('enable-v12-autoalign');
+      await render(
+        <template>
+          <FluidComboBox
+            @id="fluid-combo-box-1"
+            @titleText="Label"
+            @items={{fluidItems}}
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidComboBoxFixture,
+        'v12-autoalign',
+        this.element.firstElementChild,
+      );
+    });
+
     test('every fixture variant is covered', function (assert) {
       assertFullCoverage(assert, fluidComboBoxFixture, [
         'default',
@@ -6449,6 +6537,8 @@ module('DOM parity | Carbon React', function (hooks) {
         'disabled',
         'read-only',
         'selected',
+        'floating-styles',
+        'v12-autoalign',
       ]);
     });
   });
@@ -6674,6 +6764,96 @@ module('DOM parity | Carbon React', function (hooks) {
       );
     });
 
+    test('floating-styles', async function (this: RenderingTestContext, assert) {
+      this.owner
+        .lookup('service:carbon.feature-flags')
+        .enable('enable-v12-dynamic-floating-styles');
+      await render(
+        <template>
+          <FluidMultiSelect
+            @id="fluid-multi-select-1"
+            @titleText="Label"
+            @label="Choose an option"
+            @items={{fluidItems}}
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidMultiSelectFixture,
+        'floating-styles',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('v12-autoalign', async function (this: RenderingTestContext, assert) {
+      this.owner
+        .lookup('service:carbon.feature-flags')
+        .enable('enable-v12-autoalign');
+      await render(
+        <template>
+          <FluidMultiSelect
+            @id="fluid-multi-select-1"
+            @titleText="Label"
+            @label="Choose an option"
+            @items={{fluidItems}}
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidMultiSelectFixture,
+        'v12-autoalign',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('filterable-floating-styles', async function (this: RenderingTestContext, assert) {
+      this.owner
+        .lookup('service:carbon.feature-flags')
+        .enable('enable-v12-dynamic-floating-styles');
+      await render(
+        <template>
+          <FluidMultiSelect
+            @id="fluid-multi-select-1"
+            @titleText="Label"
+            @label="Choose an option"
+            @items={{fluidItems}}
+            @isFilterable={{true}}
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidMultiSelectFixture,
+        'filterable-floating-styles',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('filterable-v12-autoalign', async function (this: RenderingTestContext, assert) {
+      this.owner
+        .lookup('service:carbon.feature-flags')
+        .enable('enable-v12-autoalign');
+      await render(
+        <template>
+          <FluidMultiSelect
+            @id="fluid-multi-select-1"
+            @titleText="Label"
+            @label="Choose an option"
+            @items={{fluidItems}}
+            @isFilterable={{true}}
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidMultiSelectFixture,
+        'filterable-v12-autoalign',
+        this.element.firstElementChild,
+      );
+    });
+
     test('every fixture variant is covered', function (assert) {
       assertFullCoverage(assert, fluidMultiSelectFixture, [
         'default',
@@ -6683,9 +6863,13 @@ module('DOM parity | Carbon React', function (hooks) {
         'disabled',
         'read-only',
         'selected',
+        'floating-styles',
+        'v12-autoalign',
         'filterable',
         'filterable-invalid',
         'filterable-selected',
+        'filterable-floating-styles',
+        'filterable-v12-autoalign',
       ]);
     });
   });
