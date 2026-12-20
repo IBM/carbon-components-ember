@@ -1,6 +1,6 @@
 {
   "component": "Layer",
-  "generatedAt": "2026-12-17T17:07:22.074Z",
+  "generatedAt": "2026-12-20T01:12:42.716Z",
   "carbonReactVersion": "1.123.0",
   "reactVersion": "19.3.1",
   "variants": {
@@ -79,6 +79,46 @@
           {
             "type": "text",
             "text": "Layer content"
+          }
+        ]
+      }
+    },
+    "nested": {
+      "props": {},
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--layer-two"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--layer-three"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--layer-three"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Layer content"
+                  }
+                ]
+              }
+            ]
           }
         ]
       }

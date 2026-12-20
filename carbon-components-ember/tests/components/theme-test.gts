@@ -27,6 +27,29 @@ module('Integration | Component | Theme', (hooks) => {
     assert.dom('[data-test-dark]').hasText('dark');
   });
 
+  test('without @theme it yields the theme of the Theme around it', async function (assert) {
+    const globalTheme = this.owner.lookup('service:carbon.theme');
+
+    globalTheme.theme = 'white';
+
+    await render(
+      <template>
+        <Theme @theme="g100">
+          <section>
+            <Theme data-test-inner as |ctx|>
+              <span data-test-theme>{{ctx.theme}}</span>
+              <span data-test-dark>{{if ctx.isDark "dark" "light"}}</span>
+            </Theme>
+          </section>
+        </Theme>
+      </template>,
+    );
+
+    assert.dom('[data-test-inner]').doesNotHaveClass('cds--g100');
+    assert.dom('[data-test-theme]').hasText('g100');
+    assert.dom('[data-test-dark]').hasText('dark');
+  });
+
   test('@theme applies the matching zone class', async function (assert) {
     await render(
       <template>

@@ -7,6 +7,7 @@
 
 import Component from '@glimmer/component';
 import { service } from '@ember/service';
+import { ContextBridge } from '../utils/context.ts';
 
 import type LayersService from '../services/layers.ts';
 
@@ -31,10 +32,13 @@ export interface PortalSignature {
  * portal will render into the topmost open `Modal`, else the `carbon.layers`
  * service's `root`, else `document.body`. You can customize this behavior
  * with the `@container` argument. Any content yielded to this component will
- * be rendered inside of the container.
+ * be rendered inside of the container, and still sees the `Layer`, `Theme` and
+ * `FeatureFlags` around the portal, as in Carbon React.
  */
 export default class Portal extends Component<PortalSignature> {
   @service('carbon.layers') declare layers: LayersService;
+
+  bridge = new ContextBridge();
 
   get destination() {
     return this.args.container ?? this.layers.target;
@@ -42,8 +46,11 @@ export default class Portal extends Component<PortalSignature> {
 
   // eslint-disable-next-line ember/template-require-splattributes -- renders its block elsewhere; no element of its own
   <template>
+    {{~this.bridge.outer~}}
     {{#in-element this.destination insertBefore=null}}
+      {{~(this.bridge.start)~}}
       {{~yield~}}
+      {{~(this.bridge.end)~}}
     {{/in-element}}
   </template>
 }

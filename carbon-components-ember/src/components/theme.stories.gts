@@ -19,11 +19,11 @@ import type { CarbonTheme } from '../utils/theme.ts';
 // background, then on two nested layers.
 const WithLayerTemplate: TOC<{ Blocks: { default: [] } }> = <template>
   {{yield}}
-  <Layer @withBackground={{true}} as |L|>
+  <Layer @withBackground={{true}}>
     {{yield}}
-    <L @withBackground={{true}}>
+    <Layer @withBackground={{true}}>
       {{yield}}
-    </L>
+    </Layer>
   </Layer>
 </template>;
 

@@ -49,11 +49,11 @@ const renderOnLayers = (args: Args) => <template>
   <div class="search-story__padded">
     <SearchOnLayer @args={{args}} @layer="background" />
   </div>
-  <Layer @withBackground={{true}} class="search-story__padded" as |NextLayer|>
+  <Layer @withBackground={{true}} class="search-story__padded">
     <SearchOnLayer @args={{args}} @layer="layer 1" />
-    <NextLayer @withBackground={{true}} class="search-story__next-layer">
+    <Layer @withBackground={{true}} class="search-story__next-layer">
       <SearchOnLayer @args={{args}} @layer="layer 2" />
-    </NextLayer>
+    </Layer>
   </Layer>
 </template>;
 

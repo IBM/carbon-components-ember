@@ -6,9 +6,8 @@ import '#storybook/styles/layer.css';
 import type { LayerSignature } from './layer.gts';
 
 // Carbon React parity gaps:
-// - `useLayer` story: Ember has no `useLayer()` hook (nor ambient
-//   `LayerContext`), and Layer doesn't yield its own level, so content can't
-//   read the current layer level.
+// - `useLayer` story: Ember has no `useLayer()` hook, and Layer doesn't yield
+//   its own level, so content can't read the current layer level.
 
 // `label` isn't one of Layer's args: it's the text rendered on each layer.
 const meta = preview
@@ -22,14 +21,7 @@ const meta = preview
         description: {
           component: `The \`Layer\` component renders content on a specific Carbon layer. Each layer has a set of token values associated with it, which other components (like \`Tile\`) key off of to determine their own background. You can use these tokens directly, or use contextual tokens from Carbon's styles package like \`$layer\` or \`$field\`.
 
-\`Layer\`s can be nested up to three levels deep; past that, the level stays clamped at the third level. Ember has no equivalent of React's ambient \`LayerContext\`, so a bare \`<Layer>\` always renders as the first level of nesting; to nest \`Layer\`s more than one level deep, use the component yielded to the block, which is pre-bound to the correct next level:
-
-\`\`\`hbs
-<Layer as |L|>
-  ...
-  <L>...</L>
-</Layer>
-\`\`\``,
+A \`Layer\` inside another is one level up, to three levels deep; past that, the level stays at the third. A \`Theme\` starts again from the page's level.`,
         },
       },
     },
@@ -41,11 +33,11 @@ const meta = preview
     },
     render: (args) => <template>
       <div class="layer-story__box">{{args.label}}</div>
-      <Layer as |L|>
+      <Layer>
         <div class="layer-story__box">{{args.label}}</div>
-        <L>
+        <Layer>
           <div class="layer-story__box">{{args.label}}</div>
-        </L>
+        </Layer>
       </Layer>
     </template>,
   });
@@ -63,11 +55,11 @@ export const WithBackground = meta.story({
   },
   render: (args) => <template>
     <div class="layer-story__box-no-background">{{args.label}}</div>
-    <Layer @withBackground={{true}} as |L|>
+    <Layer @withBackground={{true}}>
       <div class="layer-story__box-no-background">{{args.label}}</div>
-      <L @withBackground={{true}}>
+      <Layer @withBackground={{true}}>
         <div class="layer-story__box-no-background">{{args.label}}</div>
-      </L>
+      </Layer>
     </Layer>
   </template>,
 });
@@ -104,11 +96,11 @@ export const ResetLevel = meta.story({
     },
   },
   render: (args) => <template>
-    <Layer as |L|>
+    <Layer>
       <div class="layer-story__box">{{args.label}} (layer two)</div>
-      <L @level={{0}}>
+      <Layer @level={{0}}>
         <div class="layer-story__box">{{args.label}} (reset to layer one)</div>
-      </L>
+      </Layer>
     </Layer>
   </template>,
 });
