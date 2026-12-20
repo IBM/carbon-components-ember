@@ -42,8 +42,23 @@ export interface AILabelSignature {
     kind?: 'default' | 'inline';
     /** Defaults to `xs`. Components that host an AI label pass their own. */
     size?: AILabelSize;
-    /** Where the label's content opens relative to its button. */
+    /**
+     * Where the label's content opens relative to its button. Defaults to
+     * `bottom`.
+     */
     align?: PopoverAlignment;
+    /**
+     * Offsets the content along its alignment axis when it floats. Defaults
+     * to `-24` for the `mini`, `2xs` and `xs` sizes, otherwise `0`.
+     */
+    alignmentAxisOffset?: ToggletipSignature['Args']['alignmentAxisOffset'];
+    /**
+     * Keeps the content within the viewport, flipping it to another side when
+     * it doesn't fit. Defaults to `true`.
+     */
+    autoAlign?: boolean;
+    /** The element `@autoAlign` keeps the content within. */
+    autoAlignBoundary?: ToggletipSignature['Args']['autoAlignBoundary'];
     /** Opens the content on first render. */
     defaultOpen?: boolean;
     /**
@@ -100,6 +115,17 @@ export default class AILabel extends Component<AILabelSignature> {
     return this.args.size ?? 'xs';
   }
 
+  get autoAlign() {
+    return this.args.autoAlign ?? true;
+  }
+
+  get alignmentAxisOffset() {
+    return (
+      this.args.alignmentAxisOffset ??
+      (['mini', '2xs', 'xs'].includes(this.size) ? -24 : 0)
+    );
+  }
+
   get inlineText() {
     return this.kind === 'inline' ? this.args.textLabel : undefined;
   }
@@ -153,6 +179,9 @@ export default class AILabel extends Component<AILabelSignature> {
       {{else}}
         <Toggletip
           @align={{@align}}
+          @alignmentAxisOffset={{this.alignmentAxisOffset}}
+          @autoAlign={{this.autoAlign}}
+          @autoAlignBoundary={{@autoAlignBoundary}}
           @defaultOpen={{@defaultOpen}}
           ...attributes
           as |toggletip|

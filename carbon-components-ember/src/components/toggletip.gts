@@ -15,14 +15,25 @@ export interface ToggletipSignature {
   Args: {
     /**
      * Specify how the toggletip should align with its trigger button.
+     * Defaults to `bottom`.
      */
     align?: PopoverAlignment;
+    /**
+     * **Experimental:** Offsets the toggletip along its alignment axis, as
+     * `Popover`'s does, when it floats.
+     */
+    alignmentAxisOffset?: PopoverSignature['Args']['alignmentAxisOffset'];
     /**
      * **Experimental:** Keeps the toggletip within the viewport, as
      * `Popover`'s `autoAlign` does. Defaults to the `enable-v12-autoalign`
      * feature flag.
      */
     autoAlign?: boolean;
+    /**
+     * **Experimental:** The element `autoAlign` keeps the toggletip within.
+     * Defaults to the viewport.
+     */
+    autoAlignBoundary?: PopoverSignature['Args']['autoAlignBoundary'];
     /**
      * Specify if the toggletip should be open by default.
      */
@@ -61,10 +72,6 @@ export default class Toggletip extends Component<ToggletipSignature> {
 
   get id() {
     return `toggletip-${this.guid}`;
-  }
-
-  get align() {
-    return this.args.align ?? 'top';
   }
 
   toggle = () => {
@@ -113,8 +120,10 @@ export default class Toggletip extends Component<ToggletipSignature> {
   <template>
     <Popover
       class="cds--toggletip {{if this.open 'cds--toggletip--open'}}"
-      @align={{this.align}}
+      @align={{@align}}
+      @alignmentAxisOffset={{@alignmentAxisOffset}}
       @autoAlign={{@autoAlign}}
+      @autoAlignBoundary={{@autoAlignBoundary}}
       @caret={{true}}
       @dropShadow={{false}}
       @highContrast={{true}}

@@ -1,8 +1,8 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { render, click } from '@ember/test-helpers';
+import { render, click, find } from '@ember/test-helpers';
 import AILabel from '#src/components/ai-label.gts';
-import { findButton } from '../helpers';
+import { findButton, nonce } from '../helpers';
 
 module('Integration | Component | AILabel', (hooks) => {
   setupRenderingTest(hooks);
@@ -20,6 +20,125 @@ module('Integration | Component | AILabel', (hooks) => {
     assert
       .dom('.cds--ai-label__button')
       .hasAria('label', 'AI Show information');
+  });
+
+  test('opens to the bottom and auto-aligns by default, as Carbon React does', async function (assert) {
+    await render(<template><AILabel /></template>);
+
+    assert
+      .dom('.cds--popover-container')
+      .hasClass('cds--popover--bottom')
+      .hasClass('cds--popover--auto-align')
+      .hasClass('cds--autoalign');
+  });
+
+  test('@autoAlign={{false}} keeps the content on its side', async function (assert) {
+    await render(<template><AILabel @autoAlign={{false}} /></template>);
+
+    assert
+      .dom('.cds--popover-container')
+      .doesNotHaveClass('cds--popover--auto-align')
+      .doesNotHaveClass('cds--autoalign');
+  });
+
+  module('the offset along the alignment axis', () => {
+    // How far left of its button a label's content starts. The labels sit
+    // away from the container's edge, so auto-align has no reason to move
+    // them.
+    const offsetIn = (selector: string) => {
+      const button = find(
+        `${selector} .cds--ai-label__button`,
+      )!.getBoundingClientRect();
+      const content = find(
+        `${selector} .cds--popover-content`,
+      )!.getBoundingClientRect();
+
+      return Math.round(content.left - button.left);
+    };
+
+    test('is -24px for a small label, as in Carbon React', async function (assert) {
+      await render(
+        <template>
+          <style nonce={{nonce}}>
+            .offset-test__label {
+              display: inline-block;
+              margin-inline-start: 4rem;
+            }
+          </style>
+          <div class="offset-test__label" data-test-xs>
+            <AILabel @align="bottom-start" @defaultOpen={{true}} as |label|>
+              <label.Content>Explanation</label.Content>
+            </AILabel>
+          </div>
+        </template>,
+      );
+
+      assert.strictEqual(offsetIn('[data-test-xs]'), -24);
+    });
+
+    test('is 0 for a larger label', async function (assert) {
+      await render(
+        <template>
+          <style nonce={{nonce}}>
+            .offset-test__label {
+              display: inline-block;
+              margin-inline-start: 4rem;
+            }
+          </style>
+          <div class="offset-test__label" data-test-default>
+            <AILabel
+              @size="md"
+              @align="bottom-start"
+              @defaultOpen={{true}}
+              as |label|
+            >
+              <label.Content>Explanation</label.Content>
+            </AILabel>
+          </div>
+          <div class="offset-test__label" data-test-zero>
+            <AILabel
+              @size="md"
+              @align="bottom-start"
+              @alignmentAxisOffset={{0}}
+              @defaultOpen={{true}}
+              as |label|
+            >
+              <label.Content>Explanation</label.Content>
+            </AILabel>
+          </div>
+        </template>,
+      );
+
+      assert.strictEqual(
+        offsetIn('[data-test-default]'),
+        offsetIn('[data-test-zero]'),
+      );
+    });
+
+    test('is @alignmentAxisOffset when given', async function (assert) {
+      await render(
+        <template>
+          <style nonce={{nonce}}>
+            .offset-test__label {
+              display: inline-block;
+              margin-inline-start: 4rem;
+            }
+          </style>
+          <div class="offset-test__label" data-test-given>
+            <AILabel
+              @align="bottom-start"
+              @alignmentAxisOffset={{-40}}
+              @defaultOpen={{true}}
+              as |label|
+            >
+              <label.Content>Explanation</label.Content>
+            </AILabel>
+          </div>
+        </template>,
+      );
+
+      assert.strictEqual(offsetIn('[data-test-given]'), -40);
+    });
   });
 
   test('should take its text, size and label from args', async function (assert) {
