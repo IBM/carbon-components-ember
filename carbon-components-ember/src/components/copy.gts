@@ -33,8 +33,8 @@ export interface CopySignature {
 
 /**
  * Carbon React's Copy: a button whose tooltip shows feedback when it's
- * clicked. It copies nothing itself; copy in a click handler, or use
- * `CopyButton`, which copies.
+ * clicked. It copies nothing itself; copy with the `{{copyToClipboard}}`
+ * modifier or a click handler.
  */
 export default class Copy extends Component<CopySignature> {
   @tracked showingFeedback = false;

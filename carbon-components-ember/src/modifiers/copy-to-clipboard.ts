@@ -18,7 +18,8 @@ export interface CopyToClipboardOptions {
 }
 
 /**
- * Copies `text`, or `target`'s text, when the element is clicked.
+ * Copies `text`, or `target`'s text, when the element is clicked, unless a
+ * click handler before it prevented the default.
  *
  * ```gjs
  * <button type="button" {{copyToClipboard target="api-key"}}>Copy</button>
@@ -55,7 +56,7 @@ export default modifier(
       onSuccess?.(value);
     };
 
-    // As in Carbon React, a click handler can cancel the copy.
+    // A click handler that runs first can cancel the copy.
     const handleClick = (event: Event) => {
       if (!event.defaultPrevented) {
         void copy();

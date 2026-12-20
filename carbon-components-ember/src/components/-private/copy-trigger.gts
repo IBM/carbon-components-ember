@@ -9,9 +9,14 @@ export interface CopyTriggerSignature {
   Element: IconButtonSignature['Element'];
   Args: {
     align: IconButtonSignature['Args']['align'];
+    as?: IconButtonSignature['Args']['as'];
     autoAlign?: boolean;
     badgeCount?: IconButtonSignature['Args']['badgeCount'];
+    dangerDescription?: IconButtonSignature['Args']['dangerDescription'];
     disabled?: boolean;
+    href?: IconButtonSignature['Args']['href'];
+    isExpressive?: IconButtonSignature['Args']['isExpressive'];
+    isSelected?: IconButtonSignature['Args']['isSelected'];
     /** Defaults to `primary`, as Carbon React's Copy. */
     kind?: ButtonBaseSignature['Args']['kind'];
     /** The tooltip, which names the button. */
@@ -20,6 +25,7 @@ export interface CopyTriggerSignature {
     leaveDelayMs: number;
     /** Text a live region announces, for feedback only the tooltip shows. */
     announce?: string;
+    renderIcon?: IconButtonSignature['Args']['renderIcon'];
     size?: ButtonSignature['Args']['size'];
   };
   Blocks: {
@@ -45,13 +51,19 @@ export default class CopyTrigger extends Component<CopyTriggerSignature> {
     <IconButton
       class="cds--copy"
       @align={{@align}}
+      @as={{@as}}
       @autoAlign={{@autoAlign}}
       @badgeCount={{@badgeCount}}
       @closeOnActivation={{false}}
+      @dangerDescription={{@dangerDescription}}
       @disabled={{@disabled}}
+      @href={{@href}}
+      @isExpressive={{@isExpressive}}
+      @isSelected={{@isSelected}}
       @kind={{this.kind}}
       @label={{@label}}
       @leaveDelayMs={{@leaveDelayMs}}
+      @renderIcon={{@renderIcon}}
       @size={{this.size}}
       ...attributes
     >

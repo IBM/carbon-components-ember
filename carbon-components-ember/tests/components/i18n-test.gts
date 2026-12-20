@@ -284,7 +284,7 @@ module('Integration | i18n', function (hooks) {
           <ModalHeader @title="Composed" />
         </ComposedModal>
         <Copy data-test-copy>npm install</Copy>
-        <CopyButton data-test-copy-button>npm install</CopyButton>
+        <CopyButton data-test-copy-button />
         <DataTableSkeleton />
         <DatePicker @datePickerType="single" as |Input|>
           <Input @labelText="Date" />

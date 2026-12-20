@@ -4,17 +4,20 @@ import { guidFor } from '@ember/object/internals';
 import { modifier } from 'ember-modifier';
 import style from 'ember-style-modifier';
 import Button from './button.gts';
+import Copy from './copy.gts';
 import CopyButton from './copy-button.gts';
 import ChevronDown from './icons/chevron-down.ts';
+import copyToClipboard from '../modifiers/copy-to-clipboard.ts';
+import { textOf } from '../utils/clipboard.ts';
 import { observeResize } from '../utils/resize-observer.ts';
 import { textDefaults } from '../utils/translator.ts';
 import './code-snippet.scss';
 
-import type { CopyButtonSignature } from './copy-button.gts';
+import type { CopySignature } from './copy.gts';
 import type { PopoverAlignment } from './popover.gts';
 
 export interface CodeSnippetSignature {
-  Element: HTMLDivElement | HTMLSpanElement | CopyButtonSignature['Element'];
+  Element: HTMLDivElement | HTMLSpanElement | CopySignature['Element'];
   Args: {
     /** The variant: `single` (one line, the default), `multi` or `inline`. */
     type?: 'single' | 'multi' | 'inline';
@@ -39,7 +42,10 @@ export interface CodeSnippetSignature {
     feedbackTimeout?: number;
     /** Leaves out the copy button. */
     hideCopyButton?: boolean;
-    /** Called when the copy button is clicked. */
+    /**
+     * Called when the copy button is clicked, after the copy. Preventing the
+     * default skips the feedback.
+     */
     onClick?: (event: MouseEvent) => void;
     /** Wraps long lines instead of scrolling them. */
     wrapText?: boolean;
@@ -70,12 +76,29 @@ export interface CodeSnippetSignature {
 
 const noop = () => '';
 
+// Drops the template's own indentation around the copied text, keeping the
+// code's.
+function dedent(text: string) {
+  const lines = text
+    .replace(/^\s*\n/, '')
+    .trimEnd()
+    .split('\n');
+  const indents = lines
+    .filter((line) => line.trim())
+    .map((line) => /^[ \t]*/.exec(line)![0].length);
+  const indent = Math.min(...indents, Infinity);
+
+  return lines
+    .map((line) => line.slice(Number.isFinite(indent) ? indent : 0))
+    .join('\n');
+}
+
 // Carbon React's row height, which the row limits multiply.
 const ROW_HEIGHT = 16;
 
 export default class CodeSnippet extends Component<CodeSnippetSignature> {
   @tracked expanded = false;
-  @tracked codeElement?: HTMLElement;
+  codeElement?: HTMLElement;
   @tracked showMoreLess = false;
 
   codeId = `${guidFor(this)}-code`;
@@ -89,6 +112,10 @@ export default class CodeSnippet extends Component<CodeSnippetSignature> {
   captureCode = modifier((element: HTMLElement) => {
     this.codeElement = element;
   });
+
+  textToCopy = () =>
+    this.args.copyText ??
+    (this.codeElement ? dedent(textOf(this.codeElement)) : '');
 
   toggleExpanded = () => {
     this.expanded = !this.expanded;
@@ -220,21 +247,23 @@ export default class CodeSnippet extends Component<CodeSnippetSignature> {
           <code id={{this.codeId}}>{{yield}}</code>
         </span>
       {{~else~}}
-        <CopyButton
-          @inline={{true}}
+        <Copy
           @align={{@align}}
+          @ariaLabel={{this.ariaLabel}}
           @autoAlign={{@autoAlign}}
-          @copyText={{@copyText}}
           @disabled={{@disabled}}
           @feedback={{@feedback}}
           @feedbackTimeout={{@feedbackTimeout}}
-          @iconDescription={{this.ariaLabel}}
-          class={{if @wrapText "cds--snippet--wraptext"}}
+          class={{this.classes}}
           ...attributes
+          aria-describedby={{this.codeId}}
+          {{copyToClipboard text=this.textToCopy}}
           {{on "click" this.handleCopyClick}}
         >
-          {{~yield~}}
-        </CopyButton>
+          <code id={{this.codeId}} {{this.captureCode}}>
+            {{~yield~}}
+          </code>
+        </Copy>
       {{~/if}}
     {{else~}}
       <div class={{this.classes}} ...attributes>
@@ -265,15 +294,14 @@ export default class CodeSnippet extends Component<CodeSnippetSignature> {
         </div>
         {{#unless @hideCopyButton}}
           <CopyButton
-            @targetElement={{this.codeElement}}
             @align={{@align}}
             @autoAlign={{@autoAlign}}
-            @copyText={{@copyText}}
             @disabled={{@disabled}}
             @feedback={{@feedback}}
             @feedbackTimeout={{@feedbackTimeout}}
             @iconDescription={{@copyButtonDescription}}
             @size={{if this.isMulti "sm" "md"}}
+            {{copyToClipboard text=this.textToCopy}}
             {{on "click" this.handleCopyClick}}
           />
         {{/unless}}

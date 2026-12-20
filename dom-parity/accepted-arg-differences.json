@@ -26,6 +26,20 @@
       "query": "Query params for @route, as LinkTo's @query (#1040)."
     }
   },
+  "CopyButton": {
+    "missing": {
+      "hasIconOnly": "Carbon React's IconButton sets it over the caller's, so the button is always icon-only.",
+      "rel": "A plain attribute, through `...attributes`, as on a native `<a>`.",
+      "target": "A plain attribute, through `...attributes`, as on a native `<a>`.",
+      "tooltipAlignment": "Carbon React's types take it from Button, but its IconButton puts it on the element, where it does nothing: IconButton's own props, such as `align`, set up the tooltip.",
+      "tooltipDropShadow": "Carbon React's types take it from Button, but its IconButton puts it on the element, where it does nothing: IconButton's own props, such as `align`, set up the tooltip.",
+      "tooltipHighContrast": "Carbon React's types take it from Button, but its IconButton puts it on the element, where it does nothing: IconButton's own props, such as `align`, set up the tooltip.",
+      "tooltipPosition": "Carbon React's types take it from Button, but its IconButton puts it on the element, where it does nothing: IconButton's own props, such as `align`, set up the tooltip."
+    },
+    "values": {
+      "as": "Carbon React types `as` for a `<button>`, but passes it on to ButtonBase, which renders any element, as it does for Button."
+    }
+  },
   "FluidNumberInput": {
     "missing": {
       "inputMode": "An attribute: it reaches the <input> through ...attributes, after the component's default, so a caller's wins.",
@@ -43,6 +57,7 @@
     "extra": {
       "as": "Button's `@as`, which Carbon React's Button passes on to its icon-only IconButton at runtime, though IconButton's types leave it out.",
       "isExpressive": "Button's `@isExpressive`, which Carbon React's Button passes on to its icon-only IconButton at runtime, though IconButton's types leave it out.",
+      "renderIcon": "Carbon React's IconButton passes `renderIcon` on to ButtonBase at runtime, though its types leave it out (CopyButton passes it).",
       "route": "Ember-only, for links within the app, as on Button (#1040).",
       "externalRoute": "Ember-only, for links out of an ember-engines engine to its external routes, as on Button (#1040).",
       "models": "The models for @route's dynamic segments, as on Button (#1040).",
