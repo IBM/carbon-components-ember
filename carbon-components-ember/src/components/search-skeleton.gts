@@ -17,8 +17,7 @@ export interface SearchSkeletonSignature {
 }
 
 /**
- * A loading placeholder for a `Search` field. A `Search` that's already
- * rendered can show `@isLoading` instead.
+ * A loading placeholder for a `Search` field.
  */
 const SearchSkeleton: TOC<SearchSkeletonSignature> = <template>
   <div

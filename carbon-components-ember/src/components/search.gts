@@ -10,6 +10,7 @@ import Close from './icons/close.ts';
 import SearchIcon from './icons/search.ts';
 
 import type Owner from '@ember/owner';
+import type { IconComponent } from './icon.gts';
 
 export interface SearchSignature {
   Args: {
@@ -26,11 +27,9 @@ export interface SearchSignature {
     /** The field's initial value, when it isn't controlled by `@value`. */
     defaultValue?: string;
     size?: 'xs' | 'sm' | 'md' | 'lg';
-    isLoading?: boolean;
     /**
-     * Gives the search the table toolbar's styles, as TableToolbarSearch
-     * does: expandable when true, persistent when false. Leave it out for a
-     * plain search.
+     * Gives the search a table toolbar search's styles: expandable when true,
+     * persistent when false. Leave it out for a plain search.
      */
     expandable?: boolean;
     /**
@@ -41,6 +40,8 @@ export interface SearchSignature {
      * empty.
      */
     isExpanded?: boolean;
+    /** The magnifier's icon. Defaults to the search icon. */
+    renderIcon?: IconComponent;
     light?: boolean;
     disabled?: boolean;
     id?: string;
@@ -106,6 +107,10 @@ export default class Search extends Component<SearchSignature> {
       : container;
   }
 
+  get isClearHidden() {
+    return !this.hasInput || this.args.isExpanded === false;
+  }
+
   get hasInput() {
     return this.value !== '';
   }
@@ -169,7 +174,8 @@ export default class Search extends Component<SearchSignature> {
   };
 
   activate = (mouseEvent: Event) => {
-    if (this.isActive) {
+    // Only the toolbar's classes show it.
+    if (this.isActive || this.args.expandable === undefined) {
       return;
     }
 
@@ -208,20 +214,20 @@ export default class Search extends Component<SearchSignature> {
 
   <template>
     <div
-      data-search
       role="search"
       aria-labelledby="search-input-label-{{this.guid}}"
       class="cds--search
         {{if @size (concat 'cds--search--' @size)}}
         {{if @size (concat 'cds--layout--size-' @size)}}
         {{if @light 'cds--search--light'}}
-        {{if @isLoading 'cds--skeleton'}}
         {{if @disabled 'cds--search--disabled'}}
         {{this.toolbarClasses}}
         {{@className}}"
     >
-      <div class="cds--search-magnifier">
-        <SearchIcon @size="16" @svgClass="cds--search-magnifier-icon" />
+      <div class="cds--search-magnifier" tabindex="-1">
+        {{#let (if @renderIcon @renderIcon SearchIcon) as |Magnifier|}}
+          <Magnifier @svgClass="cds--search-magnifier-icon" />
+        {{/let}}
       </div>
       <label
         id="search-input-label-{{this.guid}}"
@@ -246,19 +252,17 @@ export default class Search extends Component<SearchSignature> {
         {{! eslint-disable-next-line ember/template-no-pointer-down-event-binding }}
         {{on "mousedown" this.activate}}
       />
-      {{#if this.hasInput}}
-        <button
-          class="cds--search-close
-            {{if (eq @isExpanded false) 'cds--search-close--hidden'}}"
-          title={{this.closeButtonLabelText}}
-          aria-label={{this.closeButtonLabelText}}
-          type="button"
-          disabled={{@disabled}}
-          {{on "click" this.clear}}
-        >
-          <Close @size="16" />
-        </button>
-      {{/if}}
+      <button
+        class="cds--search-close
+          {{if this.isClearHidden 'cds--search-close--hidden'}}"
+        title={{this.closeButtonLabelText}}
+        aria-label={{this.closeButtonLabelText}}
+        type="button"
+        disabled={{@disabled}}
+        {{on "click" this.clear}}
+      >
+        <Close @size="16" />
+      </button>
     </div>
   </template>
 }

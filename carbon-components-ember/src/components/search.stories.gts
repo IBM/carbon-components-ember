@@ -24,7 +24,7 @@ type Args = SearchSignature['Args'] & {
 // - `Expandable`: there is no separate ExpandableSearch; `@expandable`
 //   only switches to the expandable toolbar styling, so the field doesn't
 //   collapse to its icon.
-// - There is no `renderIcon` or `isExpanded`/`onExpand`.
+// - There is no `onExpand` or `tooltipAlignment`.
 
 // Renders a search on the background and on two nested layers, like
 // Carbon React's `WithLayer` story template. Each search is a `search`
@@ -88,9 +88,9 @@ const meta = preview.type<{ args: Args }>().meta({
       @value={{args.value}}
       @defaultValue={{args.defaultValue}}
       @size={{args.size}}
-      @isLoading={{args.isLoading}}
       @expandable={{args.expandable}}
       @isExpanded={{args.isExpanded}}
+      @renderIcon={{args.renderIcon}}
       @light={{args.light}}
       @disabled={{args.disabled}}
       @closeButtonLabelText={{args.closeButtonLabelText}}
@@ -147,19 +147,6 @@ export const ExpandableWithLayer = Expandable.extend({
   render: renderOnLayers,
 });
 
-export const Loading = meta.story({
-  args: {
-    isLoading: true,
-  },
-  parameters: {
-    docs: {
-      description: {
-        story: '`@isLoading` shows the field in its skeleton state.',
-      },
-    },
-  },
-});
-
 export const WithValue = meta.story({
   args: {
     labelText: 'Search',
@@ -194,7 +181,7 @@ export const Skeleton = meta.story({
     docs: {
       description: {
         story:
-          '`SearchSkeleton` stands in for the component while its content loads. Its own page has controls for its arguments. A rendered `Search` can show `@isLoading` instead (see Loading).',
+          '`SearchSkeleton` stands in for the component while its content loads. Its own page has controls for its arguments.',
       },
     },
   },
