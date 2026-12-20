@@ -19,6 +19,7 @@ import Breadcrumb from '#src/components/breadcrumb.gts';
 import CardActions from '#src/components/card/card-actions.gts';
 import CodeSnippet from '#src/components/code-snippet.gts';
 import ComboBox from '#src/components/combo-box.gts';
+import Button from '#src/components/button.gts';
 import ComboButton from '#src/components/combo-button.gts';
 import ComposedModal from '#src/components/composed-modal.gts';
 import Copy from '#src/components/copy.gts';
@@ -69,6 +70,7 @@ import Tag from '#src/components/tag.gts';
 import TextArea from '#src/components/text-area.gts';
 import TextInput from '#src/components/text-input.gts';
 import Tabs from '#src/components/tabs.gts';
+import Tearsheet from '#src/components/tearsheet.gts';
 import Tile from '#src/components/tile.gts';
 import TimePicker from '#src/components/time-picker.gts';
 import Toggle from '#src/components/toggle.gts';
@@ -394,6 +396,46 @@ module('Integration | i18n', function (hooks) {
     await click('.cds--text-input--password__visibility__toggle');
     await fillIn('[data-test-search]', 'abc');
     await click('.cds--tile__chevron');
+
+    await render(
+      <template>
+        <Tearsheet @open={{true}} @variant="narrow">
+          <:header as |Header|>
+            <Header as |HeaderContent NavigationBar|>
+              <HeaderContent @title="Title">
+                <:headerActions as |HeaderActions|>
+                  <HeaderActions as |HeaderActionItem|>
+                    {{#each TAGS}}
+                      <HeaderActionItem @overflowItemLabel="Action">
+                        <Button @kind="tertiary" @size="sm">Action</Button>
+                      </HeaderActionItem>
+                    {{/each}}
+                  </HeaderActions>
+                </:headerActions>
+              </HeaderContent>
+              <NavigationBar>
+                <:default>Navigation</:default>
+                <:scroller as |ScrollButton|>
+                  <ScrollButton data-test-tearsheet-scroll />
+                </:scroller>
+              </NavigationBar>
+            </Header>
+          </:header>
+          <:influencer as |Influencer|>
+            <Influencer @influencerPanelOpen={{true}}>Influencer</Influencer>
+          </:influencer>
+          <:body as |Body|>
+            <Body as |MainContent SummaryContent|>
+              <MainContent>Main</MainContent>
+              <SummaryContent
+                @summaryPanelOpen={{true}}
+              >Summary</SummaryContent>
+            </Body>
+          </:body>
+        </Tearsheet>
+      </template>,
+    );
+    await click('[data-test-tearsheet-scroll]');
 
     await render(
       <template>

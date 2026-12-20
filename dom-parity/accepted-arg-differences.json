@@ -612,5 +612,30 @@
     "extra": {
       "label": "Carbon React's DialogCloseButton sets `label` to \"Close\" before spreading its rest props, so a label overrides it at runtime, though its types leave it out."
     }
+  },
+  "Tearsheet": {
+    "missing": {
+      "danger": "A tearsheet has no danger style; Carbon React's Tearsheet inherits the prop from ComposedModal and hides it in its Storybook.",
+      "decorator": "A named block of TearsheetHeaderContent, which renders the decorator in the header, and tells the tearsheet whether it's an AI label.",
+      "disablePortal": "A tearsheet is a native <dialog> in the top layer, rendered where it's written: no portal.",
+      "isFullWidth": "A tearsheet always sets it; Carbon React hides the prop in its Storybook.",
+      "portalTarget": "A tearsheet is a native <dialog> in the top layer, rendered where it's written: no portal.",
+      "selectorsFloatingMenus": "Menus, tooltips and the date picker's calendar render inside the <dialog>, so a click in them is never a click outside.",
+      "size": "A tearsheet sets it from `variant`; Carbon React hides the prop in its Storybook."
+    }
+  },
+  "TearsheetHeaderActionItem": {
+    "missing": {
+      "id": "Carbon React reads it only as a key for the item's menu entry, which an `{{#each}}` keys by the item itself."
+    },
+    "extra": {
+      "renderIcon": "The icon of the item's menu entry once it doesn't fit, which Carbon React takes from the `renderIcon` prop of the button it's given; Ember can't read a block's arguments."
+    }
+  },
+  "TearsheetScrollButton": {
+    "missing": {
+      "rel": "A plain attribute, through `...attributes`, as on a native `<a>`.",
+      "target": "A plain attribute, through `...attributes`, as on a native `<a>`."
+    }
   }
 }

@@ -439,6 +439,34 @@
     "defaultMessage": "Filter table",
     "description": "The table toolbar search's placeholder."
   },
+  "carbon.tearsheet-header-actions.menu-button-label": {
+    "defaultMessage": "Actions",
+    "description": "The menu of a Tearsheet's header actions that don't fit."
+  },
+  "carbon.tearsheet-header-content.close-icon-description": {
+    "defaultMessage": "Close",
+    "description": "Tearsheet's close button."
+  },
+  "carbon.tearsheet-influencer.influencer-panel-aria-label": {
+    "defaultMessage": "Influencer panel",
+    "description": "Names a Tearsheet's influencer when it's a side panel."
+  },
+  "carbon.tearsheet-scroll-button.collapse-text": {
+    "defaultMessage": "Collapse",
+    "description": "Tearsheet's scroll button while its header shows."
+  },
+  "carbon.tearsheet-scroll-button.expand-text": {
+    "defaultMessage": "Expand",
+    "description": "Tearsheet's scroll button once its header has collapsed."
+  },
+  "carbon.tearsheet-scroll-button.header": {
+    "defaultMessage": "header",
+    "description": "The word after Collapse or Expand in Tearsheet's scroll button's label."
+  },
+  "carbon.tearsheet-summary-content.summary-panel-aria-label": {
+    "defaultMessage": "Summary panel",
+    "description": "Names a Tearsheet's summary content when it's a side panel."
+  },
   "carbon.text-area.counter.characters.limit": {
     "defaultMessage": "Character limit {maxCount}",
     "description": "Describes a TextArea's character counter. maxCount: the limit."

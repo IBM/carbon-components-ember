@@ -2,6 +2,7 @@ import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
 import { render, waitUntil, click } from '@ember/test-helpers';
 import { concat } from '@ember/helper';
+import { waitForAnimationFrame } from '../helpers';
 import Button from '#src/components/button.gts';
 import IconButton from '#src/components/icon-button.gts';
 import PaginationNav from '#src/components/pagination-nav.gts';
@@ -52,6 +53,7 @@ import Pagination from '#src/components/pagination.gts';
 import Modal from '#src/components/modal.gts';
 import ComposedModal from '#src/components/composed-modal.gts';
 import Dialog from '#src/components/dialog.gts';
+import Tearsheet from '#src/components/tearsheet.gts';
 import OverflowMenu from '#src/components/overflow-menu.gts';
 import TextArea from '#src/components/text-area.gts';
 import PasswordInput from '#src/components/password-input.gts';
@@ -190,6 +192,7 @@ import paginationFixture from '../../../dom-parity/fixtures/Pagination.json';
 import modalFixture from '../../../dom-parity/fixtures/Modal.json';
 import composedModalFixture from '../../../dom-parity/fixtures/ComposedModal.json';
 import dialogFixture from '../../../dom-parity/fixtures/Dialog.json';
+import tearsheetFixture from '../../../dom-parity/fixtures/Tearsheet.json';
 import overflowMenuFixture from '../../../dom-parity/fixtures/OverflowMenu.json';
 import textAreaFixture from '../../../dom-parity/fixtures/TextArea.json';
 import passwordInputFixture from '../../../dom-parity/fixtures/PasswordInput.json';
@@ -4885,6 +4888,215 @@ module('DOM parity | Carbon React', function (hooks) {
 
     test('every fixture variant is covered', function (assert) {
       assertFullCoverage(assert, composedModalFixture, Object.keys(variants));
+    });
+  });
+
+  module('Tearsheet', function () {
+    // The props dom-parity/lib/components.mjs renders each variant with: the
+    // tearsheet's, and its parts'.
+    type Variant = {
+      variant?: 'wide' | 'narrow';
+      class?: string;
+      containerClassName?: string;
+      ariaLabel?: string;
+      keepMounted?: boolean;
+      header?: { hideCloseButton?: boolean; closeIconDescription?: string };
+      content?: {
+        description?: null;
+        label?: null;
+        titleEnd?: boolean;
+      };
+      influencer?: { isFlush?: boolean };
+      flush?: boolean;
+      headerActions?: number;
+      navigationBar?: boolean;
+      decorator?: boolean;
+      footer?: 'custom' | 'none' | { buttonSize: 'lg' };
+      v12?: boolean;
+    };
+    const variants: Record<string, Variant> = {
+      default: {},
+      narrow: { variant: 'narrow' },
+      'class-name': {
+        class: 'custom-class',
+        containerClassName: 'custom-container',
+      },
+      'aria-label': { ariaLabel: 'Customer data' },
+      'hide-close-button': { header: { hideCloseButton: true } },
+      'close-icon-description': { header: { closeIconDescription: 'Dismiss' } },
+      'no-description': { content: { description: null } },
+      'no-label': { content: { label: null } },
+      'title-end': { content: { titleEnd: true } },
+      'header-actions': { headerActions: 2 },
+      'navigation-bar': { navigationBar: true },
+      'ai-label': { decorator: true },
+      influencer: { influencer: {} },
+      flush: { influencer: { isFlush: true }, flush: true },
+      'custom-footer': { footer: 'custom' },
+      'footer-button-size': { footer: { buttonSize: 'lg' } },
+      passive: { footer: 'none' },
+      'keep-mounted': { keepMounted: true },
+      'v12-release': { v12: true, decorator: true },
+    };
+    const actionCount = (count = 0) =>
+      Array.from({ length: count }, (_, i) => i + 1);
+    const footerActions = [
+      { kind: 'ghost' as const, label: 'Cancel' },
+      { kind: 'secondary' as const, label: 'Back' },
+      { kind: 'primary' as const, label: 'Submit' },
+    ];
+
+    for (const [variant, props] of Object.entries(variants)) {
+      test(variant, async function (this: RenderingTestContext, assert) {
+        if (props.v12) {
+          this.owner
+            .lookup('service:carbon.feature-flags')
+            .enable('enable-v12-release');
+        }
+
+        const description =
+          props.content?.description === null
+            ? undefined
+            : 'A description of the flow.';
+        const label =
+          props.content?.label === null ? undefined : 'Customer data';
+        const footer = props.footer;
+
+        await render(
+          <template>
+            <Tearsheet
+              class={{props.class}}
+              @open={{true}}
+              @variant={{props.variant}}
+              @containerClassName={{props.containerClassName}}
+              @ariaLabel={{props.ariaLabel}}
+              @keepMounted={{props.keepMounted}}
+            >
+              <:header as |Header|>
+                <Header
+                  @hideCloseButton={{props.header.hideCloseButton}}
+                  @closeIconDescription={{props.header.closeIconDescription}}
+                  as |HeaderContent NavigationBar|
+                >
+                  {{#if (and props.headerActions props.decorator)}}
+                    <HeaderContent
+                      @label={{label}}
+                      @title="Title of the tearsheet"
+                      @description={{description}}
+                    >
+                      <:headerActions as |HeaderActions|>
+                        <HeaderActions as |HeaderActionItem|>
+                          {{#each
+                            (actionCount props.headerActions)
+                            as |number|
+                          }}
+                            <HeaderActionItem
+                              @overflowItemLabel="Action {{number}}"
+                            ><Button @kind="tertiary" @size="sm">Action
+                                {{number}}</Button></HeaderActionItem>
+                          {{/each}}
+                        </HeaderActions>
+                      </:headerActions>
+                      <:decorator as |AILabel|><AILabel as |AI|><AI.Content>AI
+                            explained</AI.Content></AILabel></:decorator>
+                    </HeaderContent>
+                  {{else if props.headerActions}}
+                    <HeaderContent
+                      @label={{label}}
+                      @title="Title of the tearsheet"
+                      @description={{description}}
+                    >
+                      <:headerActions as |HeaderActions|>
+                        <HeaderActions as |HeaderActionItem|>
+                          {{#each
+                            (actionCount props.headerActions)
+                            as |number|
+                          }}
+                            <HeaderActionItem
+                              @overflowItemLabel="Action {{number}}"
+                            ><Button @kind="tertiary" @size="sm">Action
+                                {{number}}</Button></HeaderActionItem>
+                          {{/each}}
+                        </HeaderActions>
+                      </:headerActions>
+                    </HeaderContent>
+                  {{else if props.decorator}}
+                    <HeaderContent
+                      @label={{label}}
+                      @title="Title of the tearsheet"
+                      @description={{description}}
+                    >
+                      <:decorator as |AILabel|><AILabel as |AI|><AI.Content>AI
+                            explained</AI.Content></AILabel></:decorator>
+                    </HeaderContent>
+                  {{else if props.content.titleEnd}}
+                    <HeaderContent
+                      @label={{label}}
+                      @title="Title of the tearsheet"
+                      @description={{description}}
+                    >
+                      <:titleStart>Start</:titleStart>
+                      <:titleEnd>End</:titleEnd>
+                    </HeaderContent>
+                  {{else}}
+                    <HeaderContent
+                      @label={{label}}
+                      @title="Title of the tearsheet"
+                      @description={{description}}
+                    />
+                  {{/if}}
+                  {{#if props.navigationBar}}
+                    <NavigationBar>
+                      <:default><p>Navigation</p></:default>
+                      <:scroller as |ScrollButton|><ScrollButton /></:scroller>
+                    </NavigationBar>
+                  {{/if}}
+                </Header>
+              </:header>
+              <:influencer as |Influencer|>
+                {{#if props.influencer}}
+                  <Influencer @isFlush={{props.influencer.isFlush}}><p
+                    >Influencer</p></Influencer>
+                {{/if}}
+              </:influencer>
+              <:body as |Body|>
+                <Body as |MainContent SummaryContent|>
+                  <MainContent @isFlush={{props.flush}}><p>Main content</p></MainContent>
+                  <SummaryContent @isFlush={{props.flush}}><p
+                    >Summary</p></SummaryContent>
+                </Body>
+              </:body>
+              <:footer as |Footer|>
+                {{#unless (eq footer "none")}}
+                  {{#if (eq footer "custom")}}
+                    <Footer><Button @size="2xl">Save</Button></Footer>
+                  {{else}}
+                    <Footer
+                      @actions={{footerActions}}
+                      @buttonSize={{footer.buttonSize}}
+                    />
+                  {{/if}}
+                {{/unless}}
+              </:footer>
+            </Tearsheet>
+          </template>,
+        );
+
+        // What it measures once the dialog is shown, such as the header
+        // actions that overflow, settles in the next frames.
+        await waitForAnimationFrame();
+
+        assertDomParity(
+          assert,
+          tearsheetFixture,
+          variant,
+          document.querySelector('.cds--tearsheet'),
+        );
+      });
+    }
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, tearsheetFixture, Object.keys(variants));
     });
   });
 

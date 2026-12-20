@@ -1212,5 +1212,234 @@
       "path": "div > div[0] > div[0].attributes.aria-orientation",
       "reason": "An accessibility fix Carbon React doesn't have: a tablist is horizontal unless it says otherwise, and this one moves with the up and down arrows. Below the md breakpoint the list is horizontal and has none, as in React."
     }
+  ],
+  "Tearsheet": [
+    {
+      "path": "div",
+      "reason": "Deliberate: this addon's overlay is the native <dialog> itself (opened with showModal()), so the dialog's role, label and modality are the <dialog>'s, not the container's, and it's open by being shown, not by `aria-hidden`. Carbon React's Tearsheet is a ComposedModal rendered as `<div role=\"presentation\">` with `role=\"dialog\"`, `aria-modal` and the label on the container."
+    },
+    {
+      "path": "div.classes[cds--ember-modal]",
+      "reason": "This addon's ComposedModal marks its native <dialog> with `cds--ember-modal`, which Carbon's styles don't use."
+    },
+    {
+      "path": "div.attributes.role",
+      "reason": "Deliberate: this addon's overlay is the native <dialog> itself (opened with showModal()), so the dialog's role, label and modality are the <dialog>'s, not the container's, and it's open by being shown, not by `aria-hidden`. Carbon React's Tearsheet is a ComposedModal rendered as `<div role=\"presentation\">` with `role=\"dialog\"`, `aria-modal` and the label on the container."
+    },
+    {
+      "path": "div.attributes.aria-hidden",
+      "reason": "Deliberate: this addon's overlay is the native <dialog> itself (opened with showModal()), so the dialog's role, label and modality are the <dialog>'s, not the container's, and it's open by being shown, not by `aria-hidden`. Carbon React's Tearsheet is a ComposedModal rendered as `<div role=\"presentation\">` with `role=\"dialog\"`, `aria-modal` and the label on the container."
+    },
+    {
+      "path": "div.attributes.aria-labelledby",
+      "reason": "Deliberate: this addon's overlay is the native <dialog> itself (opened with showModal()), so the dialog's role, label and modality are the <dialog>'s, not the container's, and it's open by being shown, not by `aria-hidden`. Carbon React's Tearsheet is a ComposedModal rendered as `<div role=\"presentation\">` with `role=\"dialog\"`, `aria-modal` and the label on the container."
+    },
+    {
+      "path": "div.attributes.open",
+      "reason": "Deliberate: this addon's overlay is the native <dialog> itself (opened with showModal()), so the dialog's role, label and modality are the <dialog>'s, not the container's, and it's open by being shown, not by `aria-hidden`. Carbon React's Tearsheet is a ComposedModal rendered as `<div role=\"presentation\">` with `role=\"dialog\"`, `aria-modal` and the label on the container."
+    },
+    {
+      "path": "div > div[0].attributes.role",
+      "reason": "Deliberate: this addon's overlay is the native <dialog> itself (opened with showModal()), so the dialog's role, label and modality are the <dialog>'s, not the container's, and it's open by being shown, not by `aria-hidden`. Carbon React's Tearsheet is a ComposedModal rendered as `<div role=\"presentation\">` with `role=\"dialog\"`, `aria-modal` and the label on the container."
+    },
+    {
+      "path": "div > div[0].attributes.aria-modal",
+      "reason": "Deliberate: this addon's overlay is the native <dialog> itself (opened with showModal()), so the dialog's role, label and modality are the <dialog>'s, not the container's, and it's open by being shown, not by `aria-hidden`. Carbon React's Tearsheet is a ComposedModal rendered as `<div role=\"presentation\">` with `role=\"dialog\"`, `aria-modal` and the label on the container."
+    },
+    {
+      "path": "div > div[0].attributes.aria-labelledby",
+      "reason": "Deliberate: this addon's overlay is the native <dialog> itself (opened with showModal()), so the dialog's role, label and modality are the <dialog>'s, not the container's, and it's open by being shown, not by `aria-hidden`. Carbon React's Tearsheet is a ComposedModal rendered as `<div role=\"presentation\">` with `role=\"dialog\"`, `aria-modal` and the label on the container."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[1].classes[cds--modal-scroll-content--no-fade]",
+      "reason": "Carbon React's ModalBody adds it when its content is 300px tall or less, which jsdom (height 0) always is. The Tearsheet's body is a flex layout in a taller container, where React doesn't add it in a browser either."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[1] > div[0].classes[undefined]",
+      "variant": [
+        "default",
+        "narrow",
+        "class-name",
+        "aria-label",
+        "hide-close-button",
+        "close-icon-description",
+        "no-description",
+        "no-label",
+        "title-end",
+        "header-actions",
+        "navigation-bar",
+        "ai-label",
+        "custom-footer",
+        "footer-button-size",
+        "passive",
+        "keep-mounted",
+        "v12-release"
+      ],
+      "reason": "Carbon React's Tearsheet interpolates a missing class name into `className`, so it renders the class `undefined`. A bug upstream that no style selects."
+    },
+    {
+      "path": "div.attributes.aria-label",
+      "variant": "aria-label",
+      "reason": "Deliberate: this addon's overlay is the native <dialog> itself (opened with showModal()), so the dialog's role, label and modality are the <dialog>'s, not the container's, and it's open by being shown, not by `aria-hidden`. Carbon React's Tearsheet is a ComposedModal rendered as `<div role=\"presentation\">` with `role=\"dialog\"`, `aria-modal` and the label on the container."
+    },
+    {
+      "path": "div > div[0].attributes.aria-label",
+      "variant": "aria-label",
+      "reason": "Deliberate: this addon's overlay is the native <dialog> itself (opened with showModal()), so the dialog's role, label and modality are the <dialog>'s, not the container's, and it's open by being shown, not by `aria-hidden`. Carbon React's Tearsheet is a ComposedModal rendered as `<div role=\"presentation\">` with `role=\"dialog\"`, `aria-modal` and the label on the container."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[1] > span[0].classes[cds--popover--open]",
+      "variant": "hide-close-button",
+      "reason": "Carbon React's close button is focused when the tearsheet opens, which opens its tooltip. This addon's tooltip opens on keyboard focus only, and `showModal()` doesn't focus it that way (see Modal's `cds--popover--open` entry)."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[1] > span[0] > span[1].attributes.aria-hidden",
+      "variant": "hide-close-button",
+      "reason": "Carbon React's close button is focused when the tearsheet opens, which opens its tooltip. This addon's tooltip opens on keyboard focus only, and `showModal()` doesn't focus it that way (see Modal's `cds--popover--open` entry)."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[0] > div[0] > div[0].classes[undefined]",
+      "variant": "header-actions",
+      "reason": "Carbon React's Tearsheet interpolates a missing class name into `className`, so it renders the class `undefined`. A bug upstream that no style selects."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[0] > div[0] > div[0] > div[0].classes[undefined]",
+      "variant": "header-actions",
+      "reason": "Carbon React's Tearsheet interpolates a missing class name into `className`, so it renders the class `undefined`. A bug upstream that no style selects."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[0] > div[0] > div[0] > div[1].classes[undefined]",
+      "variant": "header-actions",
+      "reason": "Carbon React's Tearsheet interpolates a missing class name into `className`, so it renders the class `undefined`. A bug upstream that no style selects."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[1] > span[1] > span[0] > span[1] > span[0].style.position",
+      "variant": "navigation-bar",
+      "reason": "Popover positions floating content (`@autoAlign`, or the v12 flags) only while it is open. Carbon React's `useFloating` also writes its initial styles on a closed one, which Carbon's CSS hides either way."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[1] > span[1] > span[0] > span[1] > span[0].style.left",
+      "variant": "navigation-bar",
+      "reason": "Popover positions floating content (`@autoAlign`, or the v12 flags) only while it is open. Carbon React's `useFloating` also writes its initial styles on a closed one, which Carbon's CSS hides either way."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[1] > span[1] > span[0] > span[1] > span[0].style.top",
+      "variant": "navigation-bar",
+      "reason": "Popover positions floating content (`@autoAlign`, or the v12 flags) only while it is open. Carbon React's `useFloating` also writes its initial styles on a closed one, which Carbon's CSS hides either way."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[1] > span[1] > span[0] > span[1] > span[0].style.visibility",
+      "variant": "navigation-bar",
+      "reason": "Popover positions floating content (`@autoAlign`, or the v12 flags) only while it is open. Carbon React's `useFloating` also writes its initial styles on a closed one, which Carbon's CSS hides either way."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[1] > span[1] > span[0] > span[1] > span[0].style.transform",
+      "variant": "navigation-bar",
+      "reason": "Popover positions floating content (`@autoAlign`, or the v12 flags) only while it is open. Carbon React's `useFloating` also writes its initial styles on a closed one, which Carbon's CSS hides either way."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[0] > div[0] > div[0] > span[0] > span[1].attributes.id",
+      "variant": ["ai-label", "v12-release"],
+      "reason": "The AI label's popover id: Carbon React puts it on the content's wrapper, this addon on its content, as the AILabel entries describe."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[0] > div[0] > div[0] > span[0] > span[1] > span[0].attributes.id",
+      "variant": ["ai-label", "v12-release"],
+      "reason": "The AI label's popover id: Carbon React puts it on the content's wrapper, this addon on its content, as the AILabel entries describe."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[0] > div[0] > div[0] > span[0] > span[1] > span[0].style.position",
+      "variant": ["ai-label", "v12-release"],
+      "reason": "Popover positions floating content (`@autoAlign`, or the v12 flags) only while it is open. Carbon React's `useFloating` also writes its initial styles on a closed one, which Carbon's CSS hides either way."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[0] > div[0] > div[0] > span[0] > span[1] > span[0].style.left",
+      "variant": ["ai-label", "v12-release"],
+      "reason": "Popover positions floating content (`@autoAlign`, or the v12 flags) only while it is open. Carbon React's `useFloating` also writes its initial styles on a closed one, which Carbon's CSS hides either way."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[0] > div[0] > div[0] > span[0] > span[1] > span[0].style.top",
+      "variant": ["ai-label", "v12-release"],
+      "reason": "Popover positions floating content (`@autoAlign`, or the v12 flags) only while it is open. Carbon React's `useFloating` also writes its initial styles on a closed one, which Carbon's CSS hides either way."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[0] > div[0] > div[0] > span[0] > span[1] > span[0].style.visibility",
+      "variant": ["ai-label", "v12-release"],
+      "reason": "Popover positions floating content (`@autoAlign`, or the v12 flags) only while it is open. Carbon React's `useFloating` also writes its initial styles on a closed one, which Carbon's CSS hides either way."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[0] > div[0] > div[0] > span[0] > span[1] > span[0].style.transform",
+      "variant": ["ai-label", "v12-release"],
+      "reason": "Popover positions floating content (`@autoAlign`, or the v12 flags) only while it is open. Carbon React's `useFloating` also writes its initial styles on a closed one, which Carbon's CSS hides either way."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[1] > div[1].classes[undefined]",
+      "variant": ["influencer", "flush"],
+      "reason": "Carbon React's Tearsheet interpolates a missing class name into `className`, so it renders the class `undefined`. A bug upstream that no style selects."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[0] > div[1] > span[0] > span[1] > span[0].attributes.popover",
+      "variant": "v12-release",
+      "reason": "Focus decides it: Ember's close button is focused when the tearsheet opens and its v12 floating tooltip opens with it (positioned, with the `popover` attribute), while Carbon React's tooltip stays closed in jsdom. Carbon's CSS hides a closed one and shows an open one, so it isn't visible."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[0] > div[1] > span[0] > span[1] > span[0].style.left",
+      "variant": "v12-release",
+      "reason": "Focus decides it: Ember's close button is focused when the tearsheet opens and its v12 floating tooltip opens with it (positioned, with the `popover` attribute), while Carbon React's tooltip stays closed in jsdom. Carbon's CSS hides a closed one and shows an open one, so it isn't visible."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[0] > div[1] > span[0] > span[1] > span[0].style.top",
+      "variant": "v12-release",
+      "reason": "Focus decides it: Ember's close button is focused when the tearsheet opens and its v12 floating tooltip opens with it (positioned, with the `popover` attribute), while Carbon React's tooltip stays closed in jsdom. Carbon's CSS hides a closed one and shows an open one, so it isn't visible."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[0] > div[1] > span[0] > span[1] > span[0].style.visibility",
+      "variant": "v12-release",
+      "reason": "Focus decides it: Ember's close button is focused when the tearsheet opens and its v12 floating tooltip opens with it (positioned, with the `popover` attribute), while Carbon React's tooltip stays closed in jsdom. Carbon's CSS hides a closed one and shows an open one, so it isn't visible."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[0] > div[1] > span[0] > span[1] > span[0].style.transform",
+      "variant": "v12-release",
+      "reason": "Focus decides it: Ember's close button is focused when the tearsheet opens and its v12 floating tooltip opens with it (positioned, with the `popover` attribute), while Carbon React's tooltip stays closed in jsdom. Carbon's CSS hides a closed one and shows an open one, so it isn't visible."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[1] > span[0] > span[1] > span[0].style.position",
+      "variant": "v12-release",
+      "reason": "Popover positions floating content (`@autoAlign`, or the v12 flags) only while it is open. Carbon React's `useFloating` also writes its initial styles on a closed one, which Carbon's CSS hides either way."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[1] > span[0] > span[1] > span[0].style.left",
+      "variant": "v12-release",
+      "reason": "Popover positions floating content (`@autoAlign`, or the v12 flags) only while it is open. Carbon React's `useFloating` also writes its initial styles on a closed one, which Carbon's CSS hides either way."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[1] > span[0] > span[1] > span[0].style.top",
+      "variant": "v12-release",
+      "reason": "Popover positions floating content (`@autoAlign`, or the v12 flags) only while it is open. Carbon React's `useFloating` also writes its initial styles on a closed one, which Carbon's CSS hides either way."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[1] > span[0] > span[1] > span[0].style.visibility",
+      "variant": "v12-release",
+      "reason": "Popover positions floating content (`@autoAlign`, or the v12 flags) only while it is open. Carbon React's `useFloating` also writes its initial styles on a closed one, which Carbon's CSS hides either way."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[1] > span[0] > span[1] > span[0].style.transform",
+      "variant": "v12-release",
+      "reason": "Popover positions floating content (`@autoAlign`, or the v12 flags) only while it is open. Carbon React's `useFloating` also writes its initial styles on a closed one, which Carbon's CSS hides either way."
+    },
+    {
+      "path": "div.style.--tearsheet-header-title-grid-width",
+      "variant": "header-actions",
+      "reason": "Carbon React writes it on the document's root element, and only once the actions overflow, which they never do in jsdom. This addon writes it on the tearsheet's own element, once they overflow in the browser."
+    },
+    {
+      "path": "div.style.--tearsheet-header-action-offset",
+      "reason": "Carbon React writes it on the document's root element, which every tearsheet shares and which keeps it after they close. This addon writes it on the tearsheet's own element, where Carbon's styles read it all the same."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[0] > div[0] > div[0] > span[2].attributes.data-hidden",
+      "variant": "header-actions",
+      "reason": "Carbon's `createOverflowHandler` sets `data-hidden` on every item it measures, the menu button's wrapper too, to `\"\"` once it has run. jsdom never runs it, so Carbon React keeps the attribute it renders (`true`)."
+    }
   ]
 }
