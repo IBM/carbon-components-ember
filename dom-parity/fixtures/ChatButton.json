@@ -1,0 +1,257 @@
+{
+  "component": "ChatButton",
+  "generatedAt": "2026-12-20T13:43:18.521Z",
+  "carbonReactVersion": "1.123.0",
+  "reactVersion": "19.3.1",
+  "variants": {
+    "default": {
+      "props": {},
+      "dom": {
+        "type": "element",
+        "tag": "button",
+        "classes": ["cds--btn", "cds--btn--primary", "cds--chat-btn"],
+        "attributes": {
+          "type": "button"
+        },
+        "style": {},
+        "children": [
+          {
+            "type": "text",
+            "text": "Ask AI"
+          }
+        ]
+      }
+    },
+    "secondary-md": {
+      "props": {
+        "kind": "secondary",
+        "size": "md"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "button",
+        "classes": [
+          "cds--btn",
+          "cds--btn--md",
+          "cds--btn--secondary",
+          "cds--chat-btn",
+          "cds--layout--size-md"
+        ],
+        "attributes": {
+          "type": "button"
+        },
+        "style": {},
+        "children": [
+          {
+            "type": "text",
+            "text": "Ask AI"
+          }
+        ]
+      }
+    },
+    "ghost-sm": {
+      "props": {
+        "kind": "ghost",
+        "size": "sm"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "button",
+        "classes": [
+          "cds--btn",
+          "cds--btn--ghost",
+          "cds--btn--sm",
+          "cds--chat-btn",
+          "cds--layout--size-sm"
+        ],
+        "attributes": {
+          "type": "button"
+        },
+        "style": {},
+        "children": [
+          {
+            "type": "text",
+            "text": "Ask AI"
+          }
+        ]
+      }
+    },
+    "danger": {
+      "props": {
+        "kind": "danger"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "button",
+        "classes": ["cds--btn", "cds--btn--danger", "cds--chat-btn"],
+        "attributes": {
+          "type": "button"
+        },
+        "style": {},
+        "children": [
+          {
+            "type": "text",
+            "text": "Ask AI"
+          }
+        ]
+      }
+    },
+    "tertiary": {
+      "props": {
+        "kind": "tertiary"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "button",
+        "classes": ["cds--btn", "cds--btn--tertiary", "cds--chat-btn"],
+        "attributes": {
+          "type": "button"
+        },
+        "style": {},
+        "children": [
+          {
+            "type": "text",
+            "text": "Ask AI"
+          }
+        ]
+      }
+    },
+    "with-icon": {
+      "props": {
+        "renderIcon": "Add"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "button",
+        "classes": [
+          "cds--btn",
+          "cds--btn--primary",
+          "cds--chat-btn",
+          "cds--chat-btn--with-icon"
+        ],
+        "attributes": {
+          "type": "button"
+        },
+        "style": {},
+        "children": [
+          {
+            "type": "text",
+            "text": "Ask AI"
+          },
+          {
+            "type": "element",
+            "tag": "svg",
+            "classes": ["cds--btn__icon"],
+            "attributes": {
+              "focusable": "false",
+              "preserveAspectRatio": "xMidYMid meet",
+              "fill": "currentColor",
+              "aria-hidden": "true",
+              "width": "16",
+              "height": "16",
+              "viewBox": "0 0 32 32",
+              "xmlns": "http://www.w3.org/2000/svg"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "path",
+                "classes": [],
+                "attributes": {
+                  "d": "M17 15 17 8 15 8 15 15 8 15 8 17 15 17 15 24 17 24 17 17 24 17 24 15z"
+                },
+                "style": {},
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "quick-action": {
+      "props": {
+        "isQuickAction": true,
+        "kind": "primary",
+        "size": "lg"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "button",
+        "classes": [
+          "cds--btn",
+          "cds--btn--ghost",
+          "cds--btn--sm",
+          "cds--chat-btn",
+          "cds--chat-btn--quick-action",
+          "cds--layout--size-sm"
+        ],
+        "attributes": {
+          "type": "button"
+        },
+        "style": {},
+        "children": [
+          {
+            "type": "text",
+            "text": "Ask AI"
+          }
+        ]
+      }
+    },
+    "quick-action-selected": {
+      "props": {
+        "isQuickAction": true,
+        "isSelected": true
+      },
+      "dom": {
+        "type": "element",
+        "tag": "button",
+        "classes": [
+          "cds--btn",
+          "cds--btn--ghost",
+          "cds--btn--sm",
+          "cds--chat-btn",
+          "cds--chat-btn--quick-action",
+          "cds--chat-btn--quick-action--selected",
+          "cds--layout--size-sm"
+        ],
+        "attributes": {
+          "type": "button"
+        },
+        "style": {},
+        "children": [
+          {
+            "type": "text",
+            "text": "Ask AI"
+          }
+        ]
+      }
+    },
+    "disabled": {
+      "props": {
+        "disabled": true
+      },
+      "dom": {
+        "type": "element",
+        "tag": "button",
+        "classes": [
+          "cds--btn",
+          "cds--btn--disabled",
+          "cds--btn--primary",
+          "cds--chat-btn"
+        ],
+        "attributes": {
+          "disabled": true,
+          "type": "button"
+        },
+        "style": {},
+        "children": [
+          {
+            "type": "text",
+            "text": "Ask AI"
+          }
+        ]
+      }
+    }
+  }
+}

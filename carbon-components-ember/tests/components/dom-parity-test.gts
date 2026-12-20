@@ -5,6 +5,8 @@ import { concat } from '@ember/helper';
 import { waitForAnimationFrame } from '../helpers';
 import Button from '#src/components/button.gts';
 import IconButton from '#src/components/icon-button.gts';
+import ChatButton from '#src/components/chat-button.gts';
+import ChatButtonSkeleton from '#src/components/chat-button-skeleton.gts';
 import PaginationNav from '#src/components/pagination-nav.gts';
 import Add from '#src/components/icons/add.ts';
 import Tag from '#src/components/tag.gts';
@@ -148,6 +150,8 @@ import {
 import knownDifferences from '../../../dom-parity/known-differences.json';
 import buttonFixture from '../../../dom-parity/fixtures/Button.json';
 import iconButtonFixture from '../../../dom-parity/fixtures/IconButton.json';
+import chatButtonFixture from '../../../dom-parity/fixtures/ChatButton.json';
+import chatButtonSkeletonFixture from '../../../dom-parity/fixtures/ChatButtonSkeleton.json';
 import paginationNavFixture from '../../../dom-parity/fixtures/PaginationNav.json';
 import tagFixture from '../../../dom-parity/fixtures/Tag.json';
 import dismissibleTagFixture from '../../../dom-parity/fixtures/DismissibleTag.json';
@@ -1249,6 +1253,156 @@ module('DOM parity | Carbon React', function (hooks) {
         'badge-dot',
         'href-badge',
       ]);
+    });
+  });
+
+  module('ChatButton', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <ChatButton>Ask AI</ChatButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        chatButtonFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('secondary-md', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <ChatButton @kind="secondary" @size="md">Ask AI</ChatButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        chatButtonFixture,
+        'secondary-md',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('ghost-sm', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <ChatButton @kind="ghost" @size="sm">Ask AI</ChatButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        chatButtonFixture,
+        'ghost-sm',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('danger', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <ChatButton @kind="danger">Ask AI</ChatButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        chatButtonFixture,
+        'danger',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('tertiary', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <ChatButton @kind="tertiary">Ask AI</ChatButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        chatButtonFixture,
+        'tertiary',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('with-icon', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <ChatButton @renderIcon={{Add}}>Ask AI</ChatButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        chatButtonFixture,
+        'with-icon',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('quick-action', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <ChatButton @isQuickAction={{true}} @kind="primary" @size="lg">Ask AI</ChatButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        chatButtonFixture,
+        'quick-action',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('quick-action-selected', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <ChatButton @isQuickAction={{true}} @isSelected={{true}}>Ask AI</ChatButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        chatButtonFixture,
+        'quick-action-selected',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('disabled', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <ChatButton @disabled={{true}}>Ask AI</ChatButton>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        chatButtonFixture,
+        'disabled',
+        this.element.firstElementChild,
+      );
+    });
+  });
+
+  module('ChatButtonSkeleton', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(<template><ChatButtonSkeleton /></template>);
+      assertDomParity(
+        assert,
+        chatButtonSkeletonFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('size-sm', async function (this: RenderingTestContext, assert) {
+      await render(<template><ChatButtonSkeleton @size="sm" /></template>);
+      assertDomParity(
+        assert,
+        chatButtonSkeletonFixture,
+        'size-sm',
+        this.element.firstElementChild,
+      );
     });
   });
 

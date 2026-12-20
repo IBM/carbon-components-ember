@@ -517,6 +517,26 @@ const iconButton = (name, props) => ({
     ),
 });
 
+// ChatButton is exported only as `preview__ChatButton`/`unstable__ChatButton`,
+// as IconIndicator is. Its icon goes in by name, as Button's does.
+const chatButton = (name, props) => ({
+  name,
+  props,
+  createElement: (React, Carbon) =>
+    React.createElement(
+      Carbon.preview__ChatButton,
+      { ...props, ...(props.renderIcon && { renderIcon: Add }) },
+      'Ask AI',
+    ),
+});
+
+const chatButtonSkeleton = (name, props) => ({
+  name,
+  props,
+  createElement: (React, Carbon) =>
+    React.createElement(Carbon.preview__ChatButtonSkeleton, props),
+});
+
 const paginationNav = (name, props) => ({
   name,
   props,
@@ -2640,6 +2660,34 @@ export const COMPONENTS = [
         size: 'lg',
         badgeCount: 4,
       }),
+    ],
+  },
+  {
+    name: 'ChatButton',
+    variants: [
+      chatButton('default', {}),
+      chatButton('secondary-md', { kind: 'secondary', size: 'md' }),
+      chatButton('ghost-sm', { kind: 'ghost', size: 'sm' }),
+      chatButton('danger', { kind: 'danger' }),
+      chatButton('tertiary', { kind: 'tertiary' }),
+      chatButton('with-icon', { renderIcon: 'Add' }),
+      chatButton('quick-action', {
+        isQuickAction: true,
+        kind: 'primary',
+        size: 'lg',
+      }),
+      chatButton('quick-action-selected', {
+        isQuickAction: true,
+        isSelected: true,
+      }),
+      chatButton('disabled', { disabled: true }),
+    ],
+  },
+  {
+    name: 'ChatButtonSkeleton',
+    variants: [
+      chatButtonSkeleton('default', {}),
+      chatButtonSkeleton('size-sm', { size: 'sm' }),
     ],
   },
   {
