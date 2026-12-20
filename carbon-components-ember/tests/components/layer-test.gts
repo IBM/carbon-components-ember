@@ -4,6 +4,7 @@ import { render, settled } from '@ember/test-helpers';
 import { trackedArray, trackedObject } from '@ember/reactive/collections';
 import { tracked } from '@glimmer/tracking';
 import Layer from '#src/components/layer.gts';
+import ComposedModal from '#src/components/composed-modal.gts';
 import Modal from '#src/components/modal.gts';
 import Portal from '#src/components/portal.gts';
 import Theme from '#src/components/theme.gts';
@@ -242,5 +243,23 @@ module('Integration | Component | Layer', (hooks) => {
     assert.dom('#my-layer').exists();
     assert.dom('div').hasClass('custom-class');
     assert.dom('div').hasClass('cds--layer-two');
+  });
+  test('a Layer in a Modal is the second layer, and in its body the third, as in Carbon React', async function (assert) {
+    await render(
+      <template>
+        <Modal @open={{true}} @modalHeading="Edit">
+          <Layer data-test-modal-body />
+        </Modal>
+        <ComposedModal @open={{true}} as |ModalHeader ModalBody|>
+          <ModalHeader @title="Edit" />
+          <Layer data-test-composed />
+          <ModalBody><Layer data-test-composed-body /></ModalBody>
+        </ComposedModal>
+      </template>,
+    );
+
+    assert.dom('[data-test-modal-body]').hasClass('cds--layer-three');
+    assert.dom('[data-test-composed]').hasClass('cds--layer-two');
+    assert.dom('[data-test-composed-body]').hasClass('cds--layer-three');
   });
 });
