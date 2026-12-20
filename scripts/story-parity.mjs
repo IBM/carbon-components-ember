@@ -17,10 +17,6 @@ export const EMBER_INDEX_URL =
 
 // React stories we don't mirror, and why.
 export const SKIPPED = [
-  {
-    title: /\/Feature Flags?$/i,
-    reason: 'React behaviour behind a feature flag',
-  },
   { title: /^Deprecated\//, reason: 'deprecated in React' },
   { title: /^Hooks\//, reason: 'React hooks' },
   {

@@ -28,7 +28,7 @@ test('matches stories by page and name, ignoring case and punctuation', () => {
   const { matched, total, pages } = compareStories(react, ember);
 
   assert.equal(matched, 2);
-  assert.equal(total, 4);
+  assert.equal(total, 5);
   assert.deepEqual(pages, [
     {
       title: 'Components/Button',
@@ -42,14 +42,19 @@ test('matches stories by page and name, ignoring case and punctuation', () => {
       matched: [],
       missing: ['Default'],
     },
+    {
+      title: 'Components/Tile/Feature Flag',
+      hasPage: false,
+      matched: [],
+      missing: ['Default'],
+    },
   ]);
 });
 
-test('skips feature flags and visual snapshots, counting them', () => {
+test('skips visual snapshots, counting them', () => {
   const { skipped } = compareStories(react, ember);
 
   assert.deepEqual(skipped, [
-    { reason: 'React behaviour behind a feature flag', count: 1 },
     { reason: "visual-regression fixtures for React's own tests", count: 1 },
   ]);
 });
@@ -80,10 +85,14 @@ test('lists the stories one comparison matches and the other does not', () => {
 test('reports missing stories and pages', () => {
   const report = storyReport(compareStories(react, ember));
 
-  assert.match(report, /Matched \*\*2 of 4\*\* Carbon React stories \(50%\)/);
+  assert.match(report, /Matched \*\*2 of 5\*\* Carbon React stories \(40%\)/);
   assert.match(report, /\| Components\/Button \| 2\/3 \| `Danger Ghost` \|/);
   assert.match(report, /- Components\/ComboBox \(1\)/);
-  assert.match(report, /- 1 story: React behaviour behind a feature flag/);
+  assert.match(report, /- Components\/Tile\/Feature Flag \(1\)/);
+  assert.match(
+    report,
+    /- 1 story: visual-regression fixtures for React's own tests/,
+  );
 });
 
 test('summarises the changes from a baseline', () => {
@@ -93,7 +102,7 @@ test('summarises the changes from a baseline', () => {
     lost: [],
   });
 
-  assert.match(summary, /Matches \*\*2 of 4\*\*/);
+  assert.match(summary, /Matches \*\*2 of 5\*\*/);
   assert.match(
     summary,
     /Newly matched \(1\):\n\n- Components\/Button: Default/,
