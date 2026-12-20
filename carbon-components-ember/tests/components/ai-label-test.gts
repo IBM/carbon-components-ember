@@ -1,6 +1,6 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { render, click, find } from '@ember/test-helpers';
+import { render, click, find, focus } from '@ember/test-helpers';
 import AILabel from '#src/components/ai-label.gts';
 import { findButton, nonce } from '../helpers';
 
@@ -206,6 +206,104 @@ module('Integration | Component | AILabel', (hooks) => {
 
     await click(findButton('Revert to AI input'));
     assert.verifySteps(['revert']);
+  });
+
+  test('@onRevertClick gets the click event', async function (assert) {
+    let received: unknown;
+    const onRevertClick = (event: MouseEvent) => (received = event);
+
+    await render(
+      <template>
+        <AILabel @revertActive={{true}} @onRevertClick={{onRevertClick}} />
+      </template>,
+    );
+
+    await click(findButton('Revert to AI input'));
+    assert.true(received instanceof MouseEvent);
+  });
+
+  test('an empty @textLabel falls back on the aria label', async function (assert) {
+    await render(
+      <template><AILabel @textLabel="" @ariaLabel="More" /></template>,
+    );
+
+    assert.dom('.cds--ai-label__button').hasAria('label', 'AI More');
+  });
+
+  test('@dropShadow and @highContrast go to the content, and the revert button tooltip', async function (assert) {
+    await render(
+      <template>
+        <AILabel @dropShadow={{true}} @highContrast={{false}} />
+        <AILabel
+          @revertActive={{true}}
+          @dropShadow={{true}}
+          @highContrast={{false}}
+          @className="reverting"
+        />
+      </template>,
+    );
+
+    assert
+      .dom('.cds--toggletip')
+      .hasClass('cds--popover--drop-shadow')
+      .doesNotHaveClass('cds--popover--high-contrast');
+    assert
+      .dom('.reverting .cds--popover-container')
+      .hasClass('cds--popover--drop-shadow')
+      .doesNotHaveClass('cds--popover--high-contrast');
+  });
+
+  test("the revert button's tooltip has high contrast and no drop shadow by default", async function (assert) {
+    await render(<template><AILabel @revertActive={{true}} /></template>);
+
+    assert
+      .dom('.cds--popover-container')
+      .hasClass('cds--popover--high-contrast')
+      .doesNotHaveClass('cds--popover--drop-shadow');
+  });
+
+  test("@defaultOpen opens the revert button's tooltip, as in Carbon React", async function (assert) {
+    await render(
+      <template>
+        <AILabel @revertActive={{true}} @defaultOpen={{true}} />
+      </template>,
+    );
+
+    assert.dom('.cds--popover-container').hasClass('cds--popover--open');
+  });
+
+  test('@border, @backgroundToken and @isTabTip go to the toggletip', async function (assert) {
+    await render(
+      <template>
+        <AILabel
+          @border={{true}}
+          @backgroundToken="background"
+          @highContrast={{false}}
+          @isTabTip={{true}}
+        />
+      </template>,
+    );
+
+    assert
+      .dom('.cds--toggletip')
+      .hasClass('cds--popover--border')
+      .hasClass('cds--popover--background-token__background')
+      .hasClass('cds--popover--tab-tip');
+  });
+
+  test('@onRequestClose is called when focus leaves the label', async function (assert) {
+    const onRequestClose = () => assert.step('close');
+
+    await render(
+      <template>
+        <button type="button" id="outside">outside</button>
+        <AILabel @defaultOpen={{true}} @onRequestClose={{onRequestClose}} />
+      </template>,
+    );
+
+    await focus('.cds--ai-label__button');
+    await focus('#outside');
+    assert.verifySteps(['close']);
   });
 
   test('class and attributes go on the toggletip, @className on the wrapper, as Carbon React does', async function (assert) {

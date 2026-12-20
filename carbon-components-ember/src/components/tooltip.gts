@@ -78,6 +78,13 @@ export interface TooltipSignature {
     /** Description text for the trigger, linked through `aria-describedby` */
     description?: string;
     /**
+     * **Experimental:** Offsets the tooltip along its alignment axis, as
+     * `Popover`'s `alignmentAxisOffset` does.
+     */
+    alignmentAxisOffset?: PopoverSignature['Args']['alignmentAxisOffset'];
+    /** The element type to render the outermost node as. Defaults to `span`. */
+    as?: PopoverSignature['Args']['as'];
+    /**
      * **Experimental:** Keeps the tooltip within the viewport (or
      * `autoAlignBoundary`, if provided), as `Popover`'s `autoAlign` does.
      * Defaults to the `enable-v12-autoalign` feature flag.
@@ -88,6 +95,12 @@ export interface TooltipSignature {
      * calculations. The viewport is used by default.
      */
     autoAlignBoundary?: PopoverSignature['Args']['autoAlignBoundary'];
+    /** Specify the background token to use, as `Popover`'s does. */
+    backgroundToken?: PopoverSignature['Args']['backgroundToken'];
+    /** Render a border on the tooltip. */
+    border?: PopoverSignature['Args']['border'];
+    /** Render a caret, as `Popover`'s `caret` does. */
+    caret?: PopoverSignature['Args']['caret'];
     /** Close the tooltip when the trigger is activated (click, Enter, Space) */
     closeOnActivation?: boolean;
     /** Render the tooltip open on initial render */
@@ -98,8 +111,16 @@ export interface TooltipSignature {
     enterDelayMs?: number;
     /** Render with the high contrast theme */
     highContrast?: boolean;
+    /** Render the tab tip variant, as `Popover`'s `isTabTip` does. */
+    isTabTip?: PopoverSignature['Args']['isTabTip'];
     /** Delay in ms before the tooltip hides after the pointer leaves */
     leaveDelayMs?: number;
+    /**
+     * Called when focus leaves the tooltip, or on a click outside it while
+     * it's open, as `Popover`'s `onRequestClose` is. The tooltip closes
+     * itself either way.
+     */
+    onRequestClose?: PopoverSignature['Args']['onRequestClose'];
   };
   Blocks: {
     /**
@@ -319,10 +340,17 @@ export default class Tooltip extends Component<TooltipSignature> {
     <Popover
       class="cds--tooltip"
       @align={{this.align}}
+      @alignmentAxisOffset={{@alignmentAxisOffset}}
+      @as={{@as}}
       @autoAlign={{@autoAlign}}
       @autoAlignBoundary={{@autoAlignBoundary}}
+      @backgroundToken={{@backgroundToken}}
+      @border={{@border}}
+      @caret={{@caret}}
       @dropShadow={{this.dropShadow}}
       @highContrast={{this.highContrast}}
+      @isTabTip={{@isTabTip}}
+      @onRequestClose={{@onRequestClose}}
       @open={{this.open}}
       ...attributes
       {{on "mouseenter" this.onMouseEnter}}

@@ -1,7 +1,11 @@
-import type { TOC } from '@ember/component/template-only';
+import Component from '@glimmer/component';
 
 export interface ToggletipLabelSignature {
   Element: HTMLSpanElement;
+  Args: {
+    /** The element type to render the label as. Defaults to `span`. */
+    as?: keyof HTMLElementTagNameMap;
+  };
   Blocks: {
     default: [];
   };
@@ -10,10 +14,18 @@ export interface ToggletipLabelSignature {
 /**
  * Used to render the label for a `Toggletip`.
  */
-const ToggletipLabel: TOC<ToggletipLabelSignature> = <template>
-  <span class="cds--toggletip-label" ...attributes>
-    {{~yield~}}
-  </span>
-</template>;
+export default class ToggletipLabel extends Component<ToggletipLabelSignature> {
+  // Typed as the span `@as` stands in for, so callers can pass a `<span>`'s
+  // attributes.
+  get tag() {
+    return (this.args.as ?? 'span') as 'span';
+  }
 
-export default ToggletipLabel;
+  <template>
+    {{#let (element this.tag) as |Tag|~}}
+      <Tag class="cds--toggletip-label" ...attributes>
+        {{~yield~}}
+      </Tag>
+    {{~/let}}
+  </template>
+}

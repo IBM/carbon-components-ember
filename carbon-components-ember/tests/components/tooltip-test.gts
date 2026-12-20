@@ -787,4 +787,84 @@ module('Integration | Component | Tooltip', (hooks) => {
       'Open',
     );
   });
+
+  test('@as renders the tooltip as another element', async function (assert) {
+    await render(
+      <template>
+        <Tooltip @label="Close" @as="div"><button
+            type="button"
+          >x</button></Tooltip>
+      </template>,
+    );
+
+    assert.dom('div.cds--tooltip').exists();
+  });
+
+  test('passes @border, @backgroundToken, @caret and @isTabTip to its Popover', async function (assert) {
+    await render(
+      <template>
+        <Tooltip
+          @label="Close"
+          @border={{true}}
+          @backgroundToken="background"
+          @highContrast={{false}}
+          @caret={{false}}
+          @isTabTip={{true}}
+        ><button type="button">x</button></Tooltip>
+      </template>,
+    );
+
+    assert
+      .dom('.cds--tooltip')
+      .hasClass('cds--popover--border')
+      .hasClass('cds--popover--background-token__background')
+      .hasClass('cds--popover--tab-tip')
+      .doesNotHaveClass('cds--popover--caret');
+  });
+
+  test('@alignmentAxisOffset reaches its Popover', async function (assert) {
+    await render(
+      <template>
+        {{! Wide enough that the caret fits without shifting the content }}
+        <style nonce={{nonce}}>
+          .offset-test__trigger {
+            display: block;
+            width: 12rem;
+          }
+        </style>
+        <Tooltip
+          @label="Close"
+          @align="bottom-start"
+          @autoAlign={{true}}
+          @alignmentAxisOffset={{20}}
+          @defaultOpen={{true}}
+        >
+          <button type="button" class="offset-test__trigger">x</button>
+        </Tooltip>
+      </template>,
+    );
+
+    const content = find('.cds--tooltip-content')!.getBoundingClientRect();
+    const trigger = find('.offset-test__trigger')!.getBoundingClientRect();
+
+    assert.strictEqual(Math.round(content.left - trigger.left), 20);
+  });
+
+  test('@onRequestClose is called when focus leaves it', async function (assert) {
+    const onRequestClose = () => assert.step('close');
+
+    await render(
+      <template>
+        <button type="button" id="outside">outside</button>
+        <Tooltip @label="Close" @onRequestClose={{onRequestClose}}><button
+            type="button"
+            id="trigger"
+          >x</button></Tooltip>
+      </template>,
+    );
+
+    await focus('#trigger');
+    await focus('#outside');
+    assert.verifySteps(['close']);
+  });
 });

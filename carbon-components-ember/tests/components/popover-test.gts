@@ -4,12 +4,18 @@ import {
   render,
   click,
   find,
+  focus,
+  blur,
   settled,
   triggerEvent,
   triggerKeyEvent,
+  waitUntil,
 } from '@ember/test-helpers';
+import Button from '#src/components/button.gts';
+import DatePicker from '#src/components/date-picker.gts';
 import Modal from '#src/components/modal.gts';
 import Popover from '#src/components/popover.gts';
+import Toggletip from '#src/components/toggletip.gts';
 import { tracked } from '@glimmer/tracking';
 import { modifier } from 'ember-modifier';
 import { nonce } from '../helpers';
@@ -206,6 +212,33 @@ module('Integration | Component | Popover', (hooks) => {
     assert.dom('button').doesNotHaveClass('cds--popover--tab-tip__button');
   });
 
+  test('@isTabTip leaves a ToggletipButton and a non-button trigger unmarked', async function (assert) {
+    await render(
+      <template>
+        <Toggletip @isTabTip={{true}} as |t|>
+          <t.Button @label="Info">i</t.Button>
+          <t.Content>Content</t.Content>
+        </Toggletip>
+        <Popover @open={{true}} @isTabTip={{true}} as |PopoverContent trigger|>
+          <a href="#x" {{trigger}}>Link</a>
+          <PopoverContent>Content</PopoverContent>
+        </Popover>
+        <Popover @open={{true}} @isTabTip={{true}} as |PopoverContent trigger|>
+          <Button id="carbon-button" {{trigger}}>Button</Button>
+          <PopoverContent>Content</PopoverContent>
+        </Popover>
+      </template>,
+    );
+
+    assert
+      .dom('.cds--toggletip-button')
+      .doesNotHaveClass('cds--popover--tab-tip__button');
+    assert.dom('a').doesNotHaveClass('cds--popover--tab-tip__button');
+    assert
+      .dom('#carbon-button')
+      .doesNotHaveClass('cds--popover--tab-tip__button');
+  });
+
   test('@as renders a custom element type', async function (assert) {
     await render(
       <template>
@@ -241,6 +274,38 @@ module('Integration | Component | Popover', (hooks) => {
     assert.true(open.value);
     await click('#outside');
     assert.false(open.value);
+  });
+
+  test('a click outside with focus inside calls onRequestClose once', async function (assert) {
+    const open = tracked(true);
+
+    const onRequestClose = () => {
+      assert.step('close');
+      open.value = false;
+    };
+
+    await render(
+      <template>
+        <button type="button" id="outside">outside</button>
+        <Popover
+          @open={{open.value}}
+          @onRequestClose={{onRequestClose}}
+          as |PopoverContent trigger|
+        >
+          <button type="button" {{trigger}}>Trigger</button>
+          <PopoverContent>
+            <button type="button" id="inner">Inner</button>
+          </PopoverContent>
+        </Popover>
+      </template>,
+    );
+
+    await focus('#inner');
+    await click('#outside');
+    assert.verifySteps(
+      ['close'],
+      'focus leaving asks, and the click sees it closed',
+    );
   });
 
   test('clicking inside the popover content does not call onRequestClose', async function (assert) {
@@ -314,9 +379,13 @@ module('Integration | Component | Popover', (hooks) => {
     assert.false(open.value);
   });
 
-  test('pressing Escape while focus is inside the content calls onRequestClose', async function (assert) {
+  test('pressing Escape while focus is inside the content calls onRequestClose once', async function (assert) {
     const open = tracked(true);
-    const onRequestClose = () => (open.value = false);
+
+    const onRequestClose = () => {
+      assert.step('close');
+      open.value = false;
+    };
 
     await render(
       <template>
@@ -333,8 +402,252 @@ module('Integration | Component | Popover', (hooks) => {
       </template>,
     );
 
+    await focus('#inner');
     await triggerKeyEvent('#inner', 'keydown', 'Escape');
     assert.false(open.value);
+    assert.dom('button', find('.cds--popover-container')).isFocused();
+    assert.verifySteps(['close'], 'focus moving to the trigger asks nothing');
+  });
+
+  test('focus leaving the popover calls onRequestClose', async function (assert) {
+    const open = tracked(true);
+    const onRequestClose = () => (open.value = false);
+
+    await render(
+      <template>
+        <button type="button" id="outside">outside</button>
+        <Popover
+          @open={{open.value}}
+          @onRequestClose={{onRequestClose}}
+          as |PopoverContent trigger|
+        >
+          <button type="button" id="trigger" {{trigger}}>Trigger</button>
+          <PopoverContent>
+            <button type="button" id="inner">Inner</button>
+          </PopoverContent>
+        </Popover>
+      </template>,
+    );
+
+    await focus('#trigger');
+    await focus('#inner');
+    assert.true(open.value, 'focus moving inside stays open');
+
+    await focus('#outside');
+    assert.false(open.value);
+  });
+
+  test('focus blurring to nothing calls onRequestClose, unless the content was pressed', async function (assert) {
+    const open = tracked(true);
+    const onRequestClose = () => (open.value = false);
+
+    await render(
+      <template>
+        <Popover
+          @open={{open.value}}
+          @onRequestClose={{onRequestClose}}
+          as |PopoverContent trigger|
+        >
+          <button type="button" id="trigger" {{trigger}}>Trigger</button>
+          <PopoverContent>Content</PopoverContent>
+        </Popover>
+      </template>,
+    );
+
+    await focus('#trigger');
+    // A press and its blur come in one task, before the press is forgotten.
+    find('.cds--popover-content')!.dispatchEvent(
+      new MouseEvent('mousedown', { bubbles: true }),
+    );
+    (find('#trigger') as HTMLElement).blur();
+    await settled();
+    assert.true(open.value, 'a press on the content keeps it open');
+
+    await focus('#trigger');
+    await blur('#trigger');
+    assert.false(open.value);
+  });
+
+  test('a press on content written out by hand keeps it open too', async function (assert) {
+    const open = tracked(true);
+    const onRequestClose = () => (open.value = false);
+
+    await render(
+      <template>
+        <Popover
+          @open={{open.value}}
+          @onRequestClose={{onRequestClose}}
+          as |_PopoverContent trigger|
+        >
+          <button type="button" id="trigger" {{trigger}}>Trigger</button>
+          <span class="cds--popover">
+            <span class="cds--popover-content">Content</span>
+          </span>
+        </Popover>
+      </template>,
+    );
+
+    await focus('#trigger');
+    find('.cds--popover-content')!.dispatchEvent(
+      new MouseEvent('mousedown', { bubbles: true }),
+    );
+    (find('#trigger') as HTMLElement).blur();
+    await settled();
+    assert.true(open.value);
+  });
+
+  test('focus moving to the floating content does not call onRequestClose', async function (assert) {
+    const open = tracked(true);
+    const onRequestClose = () => (open.value = false);
+
+    await render(
+      <template>
+        <Popover
+          @open={{open.value}}
+          @autoAlign={{true}}
+          @onRequestClose={{onRequestClose}}
+          as |PopoverContent trigger|
+        >
+          <button type="button" id="trigger" {{trigger}}>Trigger</button>
+          <PopoverContent>
+            <button type="button" id="inner">Inner</button>
+          </PopoverContent>
+        </Popover>
+      </template>,
+    );
+
+    await focus('#trigger');
+    await focus('#inner');
+    assert.true(open.value);
+  });
+
+  test('focus moving to a focusable ancestor keeps the popover open', async function (assert) {
+    const open = tracked(true);
+    const onRequestClose = () => (open.value = false);
+
+    await render(
+      <template>
+        <div id="card" tabindex="-1">
+          <Popover
+            @open={{open.value}}
+            @onRequestClose={{onRequestClose}}
+            as |PopoverContent trigger|
+          >
+            <button type="button" id="trigger" {{trigger}}>Trigger</button>
+            <PopoverContent>Content</PopoverContent>
+          </Popover>
+        </div>
+      </template>,
+    );
+
+    await focus('#trigger');
+    await focus('#card');
+    assert.true(open.value);
+  });
+
+  test('focus leaving a closed popover still calls onRequestClose, as in Carbon React', async function (assert) {
+    const calls = tracked(0);
+    const onRequestClose = () => calls.value++;
+
+    await render(
+      <template>
+        <Popover
+          @open={{false}}
+          @onRequestClose={{onRequestClose}}
+          as |PopoverContent trigger|
+        >
+          <button type="button" id="trigger" {{trigger}}>Trigger</button>
+          <PopoverContent>Content</PopoverContent>
+        </Popover>
+        <button type="button" id="outside">Outside</button>
+      </template>,
+    );
+
+    await focus('#trigger');
+    await focus('#outside');
+    assert.strictEqual(calls.value, 1);
+  });
+
+  test('a focused element a render removes asks the popover to close after that render', async function (assert) {
+    const open = tracked(true);
+    const inner = tracked(true);
+    const onRequestClose = () => (open.value = false);
+
+    await render(
+      <template>
+        <Popover
+          @open={{open.value}}
+          @onRequestClose={{onRequestClose}}
+          as |PopoverContent trigger|
+        >
+          <button type="button" {{trigger}}>Trigger</button>
+          <PopoverContent>
+            {{#if inner.value}}
+              <button type="button" id="inner">Inner</button>
+            {{/if}}
+          </PopoverContent>
+        </Popover>
+      </template>,
+    );
+
+    await focus('#inner');
+    inner.value = false;
+    await settled();
+
+    assert.false(open.value);
+    assert
+      .dom('.cds--popover-container')
+      .doesNotHaveClass('cds--popover--open');
+  });
+
+  test("a DatePicker's calendar mounted elsewhere counts as inside, as in Carbon React", async function (assert) {
+    const open = tracked(true);
+    const onRequestClose = () => (open.value = false);
+    const elsewhere = document.createElement('div');
+
+    document.body.appendChild(elsewhere);
+
+    try {
+      await render(
+        <template>
+          <Popover
+            @open={{open.value}}
+            @onRequestClose={{onRequestClose}}
+            as |PopoverContent trigger|
+          >
+            <button type="button" {{trigger}}>Trigger</button>
+            <PopoverContent>
+              <DatePicker
+                @datePickerType="single"
+                @appendTo={{elsewhere}}
+                as |Input|
+              >
+                <Input @labelText="Date" />
+              </DatePicker>
+            </PopoverContent>
+          </Popover>
+        </template>,
+      );
+
+      await click('input.cds--date-picker__input');
+      // A hidden day can't take focus, and Carbon's days fade in.
+      await waitUntil(() => {
+        const day = elsewhere.querySelector('.flatpickr-day');
+
+        return day && getComputedStyle(day).visibility === 'visible';
+      });
+
+      const day = elsewhere.querySelector<HTMLElement>('.flatpickr-day')!;
+
+      await focus(day);
+      assert.strictEqual(document.activeElement, day);
+      assert.true(open.value, 'focus moving into the calendar keeps it open');
+
+      await click(elsewhere.querySelector('.flatpickr-weekdays')!);
+      assert.true(open.value, 'a click in the calendar keeps it open');
+    } finally {
+      elsewhere.remove();
+    }
   });
 
   test('Escape closes only the innermost Popover', async function (assert) {
