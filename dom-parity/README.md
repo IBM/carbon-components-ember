@@ -81,7 +81,10 @@ recorded per component.
 4. Run the addon's test suite (`pnpm test`). Genuine, intentional gaps (not test bugs) go in
    `known-differences.json` with a `path` (matching the diff output's
    `path`) and a `reason` - don't silently drop a real difference just to
-   get a green suite. An entry applies to every variant of the component by
+   get a green suite. An entry matches only the difference at its `path`,
+   not the elements inside, which are compared even when the tags differ;
+   one for an element's `classes`, `attributes` or `style` (`ul.style`)
+   matches each of them. An entry applies to every variant of the component by
    default; add a `variant` field (one name or a list) to scope it when the gap only
    reproduces there (e.g. a class name that embeds the variant's own arg
    value, like `cds--btn--lg`, only needs one entry per distinct value, not

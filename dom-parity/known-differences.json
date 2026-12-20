@@ -16,13 +16,6 @@
       "reason": "Popover positions floating content (the v12 flags) only while it is open. Carbon React's `useFloating` also writes its initial styles on a closed one, which Carbon's CSS hides either way. As DefinitionTooltip's `style.position` entry."
     }
   ],
-  "Link": [
-    {
-      "path": "button.attributes.id",
-      "variant": "as-button",
-      "reason": "Same auto-generated-id artifact as the `a.attributes.id` entry above, for the as-button variant's <button> root."
-    }
-  ],
   "AiChatFileUploads": [
     {
       "path": "div > div[2] > text(\"There was an error uploading the file. Too large\")[0]",
@@ -89,9 +82,14 @@
   ],
   "TableDecoratorRow": [
     {
-      "path": "td > div[0]",
-      "reason": "The cell's AI label is this addon's AILabel, whose popover markup and button label differ from Carbon React's (auto-align classes, the generated id and the label's wording). The comparison stops at that tag; ai-label-test checks the label.",
-      "variant": "ai-label"
+      "path": "td > div[0] > span[0].classes",
+      "variant": "ai-label",
+      "reason": "The AI label's popover classes: Carbon React's AILabel opens to the bottom and auto-aligns by default, the addon's to the top (#1538). The label is AILabel's to align, not the row's."
+    },
+    {
+      "path": "td > div[0] > span[0] > button[0].attributes.aria-controls",
+      "variant": "ai-label",
+      "reason": "The AI label's own toggletip id, which differs per render."
     }
   ],
   "TileGroup": [
@@ -132,9 +130,14 @@
   ],
   "CheckboxGroup": [
     {
-      "path": "fieldset > div[1] > div[0] > span[0]",
+      "path": "fieldset > div[1] > div[0] > span[0].classes",
       "variant": "decorator",
-      "reason": "The AI label's popover classes: Carbon React's AILabel opens to the bottom and auto-aligns by default, the addon's to the top. The label is AILabel's to align, not the group's."
+      "reason": "The AI label's popover classes: Carbon React's AILabel opens to the bottom and auto-aligns by default, the addon's to the top (#1538). The label is AILabel's to align, not the group's."
+    },
+    {
+      "path": "fieldset > div[1] > div[0] > span[0] > button[0].attributes.aria-controls",
+      "variant": "decorator",
+      "reason": "The AI label's own toggletip id, which differs per render."
     }
   ],
   "RadioButton": [
@@ -446,6 +449,16 @@
       "reason": "Carbon React's selection badge clears with a <div role=\"button\">; here it's a <button>, which takes `disabled` and activates on Enter and Space itself."
     },
     {
+      "path": "div > div[1] > div[0] > div[0] > div[1].attributes.role",
+      "variant": "selected",
+      "reason": "The other side of the `<button>` entry above: a `<button>` has its own role, and takes `type`."
+    },
+    {
+      "path": "div > div[1] > div[0] > div[0] > div[1].attributes.type",
+      "variant": "selected",
+      "reason": "The other side of the `<button>` entry above: a `<button>` has its own role, and takes `type`."
+    },
+    {
       "path": "div > div[1] > div[0] > button[1] > div[1] > svg[0].attributes.name",
       "variant": "selected",
       "reason": "Carbon React's ListBoxMenuIcon passes `name` to the chevron, which its icon renders as an attribute; this one is only decorative."
@@ -488,13 +501,6 @@
       "reason": "Same `Text`-wrapper `dir='auto'` gap as the `p[0]` entry above, at the index `labelDescription`'s `<p>` occupies once the `labelTitle` heading precedes it."
     }
   ],
-  "ProgressBar": [
-    {
-      "path": "div > div[1] > div[0].style.transform",
-      "variant": "indeterminate",
-      "reason": "Harness artifact of upstream's own quirky indeterminate math, not a missing Ember feature worth reproducing: @carbon/react's `useIsomorphicEffect` always computes `percentage = (cappedValue ?? NaN) / max` and sets `ref.current.style.transform = 'scaleX(' + percentage + ')'` whenever the bar isn't finished/error - with no value passed (the indeterminate case), this literally becomes the broken CSS value `scaleX(NaN)`, which has no visual effect in a real browser. Ember's `{{if @value ...}}` guard simply omits the `style` attribute entirely when `@value` is absent, which is the more sensible behavior; reproducing upstream's `NaN` output here would mean intentionally copying its own bug."
-    }
-  ],
   "ProgressIndicator": [
     {
       "path": "ul > li[0] > button[0].attributes.index",
@@ -509,23 +515,11 @@
       "reason": "@carbon/react's `ProgressIndicator` clones each child with `{ complete, current, index, onClick }` via `React.Children.map`/`cloneElement`, and `ProgressStep`'s own destructuring (`{ label, description, className, current, complete, invalid, secondaryLabel, disabled, onClick, translateWithId: t, ...rest }`) never picks `index` out of its props - it falls into `...rest` and gets spread onto the `<button>` as a literal, non-standard `index` attribute. Ember's `progress-indicator.gts` has no equivalent - a harmless React-only quirk, not a real feature to reproduce. Applies to every variant."
     }
   ],
-  "IconIndicator": [
-    {
-      "path": "div > span[0] > span[1].attributes.id",
-      "variant": "compact",
-      "reason": "The panel side of the same id-canonicalization side effect as the trigger's `aria-controls` entry above - the id is rendered on the same `.cds--popover` span as upstream, it just canonicalizes to `#2`."
-    }
-  ],
   "ShapeIndicator": [
     {
       "path": "div > svg[0].attributes.size",
       "variant": "incomplete",
       "reason": "@carbon/react's `incompleteIcon` fallback (used when a `ShapeIndicatorKind` has no real @carbon/icons-react icon) spreads `{ size, className }` straight onto a hand-written `<svg>`, so the `size: 16` prop it's always called with lands as a literal, non-standard `size=\"16\"` DOM attribute (SVG has no `size` attribute - this has no visual effect, the icon's real dimensions come from its `width`/`height`). Ember's own matching `IncompleteIcon` (shape-indicator.gts) hardcodes `width`/`height` and takes no `@size` arg at all, so it never renders this stray attribute."
-    },
-    {
-      "path": "div > span[0] > span[1].attributes.id",
-      "variant": "compact",
-      "reason": "The panel side of the same id-canonicalization side effect as the trigger's `aria-controls` entry above - the id is rendered on the same `.cds--popover` span as upstream, it just canonicalizes to `#2`."
     }
   ],
   "Slider": [
@@ -555,21 +549,40 @@
   ],
   "StructuredList": [
     {
-      "path": "div > div[1] > div[1] > input[1].attributes.checked",
-      "variant": "selection-initial-row",
-      "reason": "Same harness limitation as RadioTile's `div > input[0].attributes.checked` entry: Glimmer sets a bound `checked={{...}}` as the DOM `checked` property, not a reflected attribute, so `normalizeElement` (which only reads `el.attributes`) can't see it - `structured-list-test.gts`'s `selection rows keep to cells, with a radio icon, and the header names the selection column` test asserts `isChecked()` on the initially selected row's input."
-    },
-    {
       "path": "div > div[0] > div[0] > span[0] > span[0]",
       "reason": "Deliberate a11y divergence: @carbon/react leaves the selection column's header cell empty, which axe flags as an empty column header (empty-table-header). The Ember port puts visually hidden \"Selection\" text in it."
     },
     {
       "path": "div > div[1] > div[0] > input[1]",
-      "reason": "Deliberate a11y divergence (axe aria-required-children/aria-required-parent): @carbon/react puts each row's visually hidden selection <input> directly inside role=\"row\", which may only own cells. The Ember port wraps it in an out-of-flow, visually hidden role=\"cell\" <div>, so the row only owns cells and no visible column is added. The input itself, its attributes and its behaviour are unchanged (see structured-list-test.gts)."
+      "reason": "Deliberate a11y divergence (axe aria-required-children/aria-required-parent): @carbon/react puts each row's visually hidden selection <input> directly inside role=\"row\", which may only own cells. The Ember port wraps it in an out-of-flow, visually hidden role=\"cell\" <div>, so the row only owns cells and no visible column is added. The input itself is unchanged; parity doesn't reach it inside the cell, so structured-list-test.gts checks it."
+    },
+    {
+      "path": "div > div[1] > div[0] > input[1].classes",
+      "reason": "As the entry for this row's `<input>`: the cell that wraps it has none of its classes or attributes, and holds it."
+    },
+    {
+      "path": "div > div[1] > div[0] > input[1].attributes",
+      "reason": "As the entry for this row's `<input>`: the cell that wraps it has none of its classes or attributes, and holds it."
+    },
+    {
+      "path": "div > div[1] > div[0] > input[1] > input[0]",
+      "reason": "As the entry for this row's `<input>`: the cell that wraps it has none of its classes or attributes, and holds it."
     },
     {
       "path": "div > div[1] > div[1] > input[1]",
-      "reason": "Deliberate a11y divergence (axe aria-required-children/aria-required-parent): @carbon/react puts each row's visually hidden selection <input> directly inside role=\"row\", which may only own cells. The Ember port wraps it in an out-of-flow, visually hidden role=\"cell\" <div>, so the row only owns cells and no visible column is added. The input itself, its attributes and its behaviour are unchanged (see structured-list-test.gts)."
+      "reason": "Deliberate a11y divergence (axe aria-required-children/aria-required-parent): @carbon/react puts each row's visually hidden selection <input> directly inside role=\"row\", which may only own cells. The Ember port wraps it in an out-of-flow, visually hidden role=\"cell\" <div>, so the row only owns cells and no visible column is added. The input itself is unchanged; parity doesn't reach it inside the cell, so structured-list-test.gts checks it."
+    },
+    {
+      "path": "div > div[1] > div[1] > input[1].classes",
+      "reason": "As the entry for this row's `<input>`: the cell that wraps it has none of its classes or attributes, and holds it."
+    },
+    {
+      "path": "div > div[1] > div[1] > input[1].attributes",
+      "reason": "As the entry for this row's `<input>`: the cell that wraps it has none of its classes or attributes, and holds it."
+    },
+    {
+      "path": "div > div[1] > div[1] > input[1] > input[0]",
+      "reason": "As the entry for this row's `<input>`: the cell that wraps it has none of its classes or attributes, and holds it."
     }
   ],
   "Modal": [
@@ -691,7 +704,7 @@
       "reason": "The gradient refers to another with SVG 2's `href` here, which Glint types, where Carbon for IBM Products uses the deprecated `xlink:href` (and declares `xmlns:xlink`)."
     },
     {
-      "path": "div > section[1] > h2[0]",
+      "path": "div > section[1] > h2[0] > text(\"Start by adding data assets\")[0]",
       "variant": "light",
       "reason": "Carbon for IBM Products' NoTagsEmptyState passes `title={(title = '')}`, which blanks the title; ours shows it."
     },
@@ -731,7 +744,7 @@
       "reason": "The gradient refers to another with SVG 2's `href` here, which Glint types, where Carbon for IBM Products uses the deprecated `xlink:href` (and declares `xmlns:xlink`)."
     },
     {
-      "path": "div > section[1] > h2[0]",
+      "path": "div > section[1] > h2[0] > text(\"Start by adding data assets\")[0]",
       "variant": "dark-small",
       "reason": "Carbon for IBM Products' NoTagsEmptyState passes `title={(title = '')}`, which blanks the title; ours shows it."
     }
@@ -841,12 +854,32 @@
     {
       "path": "div > div[0] > div[0] > div[0] > div[0] > div[1] > ul[1] > li[0] > div[0]",
       "variant": "breadcrumb-page-actions",
-      "reason": "Carbon React renders the overflow menu with the v12 OverflowMenu (the `enableV12Overflowmenu` flag), a Menu in a `<div>`. This addon's OverflowMenu is the v11 one, a `<span>`, until #1363; the comparison stops at that tag."
+      "reason": "Carbon React renders the overflow menu with the v12 OverflowMenu (the `enableV12Overflowmenu` flag), a Menu in a `<div>`. This addon's OverflowMenu is the v11 one, a `<span>`, until #1363."
     },
     {
-      "path": "div > span[0] > span[1] > span[0].style",
-      "variant": "scroll-button",
-      "reason": "Popover positions floating content (the v12 flags) only while it is open. Carbon React's `useFloating` also writes its initial styles on a closed one, which Carbon's CSS hides either way. As DefinitionTooltip's `style.position` entry."
+      "path": "div > div[0] > div[0] > div[0] > div[0] > div[1] > ul[1] > li[0] > div[0].classes",
+      "variant": "breadcrumb-page-actions",
+      "reason": "The v12 OverflowMenu of the entry above, until #1363: its container, its trigger and the trigger's icon."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[0] > div[1] > ul[1] > li[0] > div[0].attributes.aria-label",
+      "variant": "breadcrumb-page-actions",
+      "reason": "The v12 OverflowMenu of the entry above, until #1363: its container, its trigger and the trigger's icon."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[0] > div[1] > ul[1] > li[0] > div[0] > span[0] > div[0] > button[0].classes[cds--btn--sm]",
+      "variant": "breadcrumb-page-actions",
+      "reason": "The v12 OverflowMenu of the entry above, until #1363: its container, its trigger and the trigger's icon."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[0] > div[1] > ul[1] > li[0] > div[0] > span[0] > div[0] > button[0].attributes.tabindex",
+      "variant": "breadcrumb-page-actions",
+      "reason": "The v12 OverflowMenu of the entry above, until #1363: its container, its trigger and the trigger's icon."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[0] > div[1] > ul[1] > li[0] > div[0] > span[0] > div[0] > button[0] > svg[0].attributes",
+      "variant": "breadcrumb-page-actions",
+      "reason": "The v12 OverflowMenu of the entry above, until #1363: its container, its trigger and the trigger's icon."
     }
   ],
   "DefinitionTooltip": [
@@ -992,9 +1025,9 @@
   ],
   "TableHeader": [
     {
-      "path": "th > div[0] > div[1] > div[0] > span[0]",
+      "path": "th > div[0] > div[1] > div[0] > span[0].classes",
       "variant": "decorator",
-      "reason": "The AI label's popover classes: Carbon React's AILabel opens to the bottom and auto-aligns by default, the addon's to the top. The label is AILabel's to align, not the header's."
+      "reason": "The AI label's popover classes: Carbon React's AILabel opens to the bottom and auto-aligns by default, the addon's to the top (#1538). The label is AILabel's to align, not the header's."
     },
     {
       "path": "th > div[0] > div[1] > div[0] > span[0] > button[0].attributes.aria-controls",
@@ -1002,9 +1035,9 @@
       "reason": "The AI label's own toggletip id, which differs per render."
     },
     {
-      "path": "th > div[2] > div[0] > span[0]",
+      "path": "th > div[2] > div[0] > span[0].classes",
       "variant": "sortable-decorator",
-      "reason": "The AI label's popover classes: Carbon React's AILabel opens to the bottom and auto-aligns by default, the addon's to the top. The label is AILabel's to align, not the header's."
+      "reason": "The AI label's popover classes: Carbon React's AILabel opens to the bottom and auto-aligns by default, the addon's to the top (#1538). The label is AILabel's to align, not the header's."
     },
     {
       "path": "th > div[2] > div[0] > span[0] > button[0].attributes.aria-controls",

@@ -1,9 +1,10 @@
 /**
  * Diffs two trees produced by `normalizeElement` (see normalize-dom.mjs)
  * and returns a flat list of differences. Each difference carries a `path`
- * (e.g. `div > svg[1].classes`) so a known, accepted gap can be silenced by
- * an exact or prefix match in the known-differences allowlist rather than
- * by skipping the whole component.
+ * (e.g. `div > svg[1].classes[cds--icon]`) so a known, accepted gap can be
+ * silenced by an entry in the known-differences allowlist rather than by
+ * skipping the whole component. Elements whose tags differ are still
+ * compared, so an entry for the tag doesn't hide what's inside.
  */
 
 function describeNode(node) {
@@ -112,7 +113,6 @@ function diffNode(react, ember, path, out) {
       kind: 'tag',
       detail: { react: react.tag, ember: ember.tag },
     });
-    return;
   }
 
   if (react.whitespaceAround !== ember.whitespaceAround) {
@@ -156,22 +156,24 @@ export function diffNormalized(reactTree, emberTree) {
 
 /**
  * Filters out differences matched by the known-differences allowlist for a
- * given component/variant. An entry matches when its `path` is an exact
- * match or a prefix (`path + " "` or `path + "."`) of the difference's
- * path, and either carries no `variant` (applies to every variant of the
- * component) or names this `variant`, alone or in a list.
+ * given component/variant. An entry matches the difference at its `path`,
+ * and an entry for an element's `classes`, `attributes` or `style` matches
+ * each of them. It either carries no `variant` (applies to every variant of
+ * the component) or names this `variant`, alone or in a list.
  */
 export function applyKnownDifferences(differences, knownDifferences, variant) {
   const applicable = knownDifferences.filter(
     (known) => !known.variant || [known.variant].flat().includes(variant),
   );
-  return differences.filter((diff) => {
-    return !applicable.some((known) => {
-      if (known.path === diff.path) return true;
-      return (
-        diff.path.startsWith(`${known.path} `) ||
-        diff.path.startsWith(`${known.path}.`)
-      );
-    });
-  });
+  return differences.filter(
+    (diff) => !applicable.some((known) => matches(known.path, diff.path)),
+  );
+}
+
+function matches(knownPath, path) {
+  if (knownPath === path) return true;
+  return (
+    /\.(classes|attributes|style)$/.test(knownPath) &&
+    (path.startsWith(`${knownPath}.`) || path.startsWith(`${knownPath}[`))
+  );
 }
