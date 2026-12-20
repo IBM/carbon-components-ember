@@ -82,7 +82,7 @@ export default class ButtonSet extends Component<ButtonSetSignature> {
   }
 
   // Reversed when stacked, as Carbon React's.
-  get sortedNodes() {
+  get sortedButtons() {
     const direction = this.isStacked ? -1 : 1;
 
     return this.buttons
@@ -91,7 +91,7 @@ export default class ButtonSet extends Component<ButtonSetSignature> {
           (order(a.args.kind) - order(b.args.kind)) * direction ||
           written(a, b),
       )
-      .flatMap((button) => (button.node ? [button.node] : []));
+      .filter((button) => button.node);
   }
 
   watchStacking = modifier((element: HTMLElement) => {
@@ -130,27 +130,32 @@ export default class ButtonSet extends Component<ButtonSetSignature> {
 
   // Moves the buttons into order, and gives focus back to one it took it
   // from, as React does after a commit.
-  sortButtons = modifier((inner: HTMLElement, [nodes]: [Element[]]) => {
-    const sorted = nodes.filter((node) => node.parentElement === inner);
-    const placed = [...inner.children].filter((node) => sorted.includes(node));
+  sortButtons = modifier(
+    (inner: HTMLElement, [buttons]: [ButtonSetButton[]]) => {
+      const sorted = buttons.filter(
+        (button) => button.node?.parentElement === inner,
+      );
+      const nodes = sorted.map((button) => button.node);
+      const placed = [...inner.children].filter((node) => nodes.includes(node));
 
-    if (placed.every((node, i) => node === sorted[i])) {
-      return;
-    }
+      if (placed.every((node, i) => node === nodes[i])) {
+        return;
+      }
 
-    const root = inner.getRootNode() as Document | ShadowRoot;
-    const focused = root.activeElement;
+      const root = inner.getRootNode() as Document | ShadowRoot;
+      const focused = root.activeElement;
 
-    inner.append(...sorted);
+      inner.append(...sorted.flatMap((button) => button.nodes));
 
-    if (
-      focused instanceof HTMLElement &&
-      focused !== root.activeElement &&
-      inner.contains(focused)
-    ) {
-      focused.focus({ preventScroll: true });
-    }
-  });
+      if (
+        focused instanceof HTMLElement &&
+        focused !== root.activeElement &&
+        inner.contains(focused)
+      ) {
+        focused.focus({ preventScroll: true });
+      }
+    },
+  );
 
   <template>
     <div
@@ -164,7 +169,7 @@ export default class ButtonSet extends Component<ButtonSetSignature> {
           class="cds--btn-set__fluid-inner cds--btn-set__fluid-inner--auto-stack"
           {{this.watchStacking}}
           {{this.captureInner}}
-          {{this.sortButtons this.sortedNodes}}
+          {{this.sortButtons this.sortedButtons}}
         >{{yield (component ButtonSetButton set=this)}}</div>
       {{else}}
         {{yield (component ButtonSetButton set=this)}}

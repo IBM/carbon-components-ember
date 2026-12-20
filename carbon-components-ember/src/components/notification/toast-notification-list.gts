@@ -11,6 +11,7 @@ import { modifier } from 'ember-modifier';
 import setAttributes from '../../modifiers/set-attributes.ts';
 import ActionableNotification from './actionable-notification.gts';
 import ToastNotification from './toast-notification.gts';
+import { ContextBridge } from '../../utils/context.ts';
 import './toast-notification-list.scss';
 
 import type LayersService from '../../services/layers.ts';
@@ -33,6 +34,9 @@ export interface ToastNotificationListSignature {
 export default class ToastNotificationList extends Component<ToastNotificationListSignature> {
   @service('carbon.layers') declare layers: LayersService;
   @service('carbon.notifications') declare notifications: NotificationService;
+
+  // Toasts see the context around the list, wherever it is.
+  bridge = new ContextBridge();
 
   // Moving the list, rather than rendering it into the modal, keeps its
   // toasts' countdowns and focus. Its parent is never moved, so Glimmer can
@@ -61,11 +65,14 @@ export default class ToastNotificationList extends Component<ToastNotificationLi
   };
 
   <template>
-    <div class="cds--ember-toast-notification-list__home"><div
+    <div class="cds--ember-toast-notification-list__home">
+      {{~this.bridge.outer~}}
+      <div
         class="cds--ember-toast-notification-list"
         ...attributes
         {{this.moveIntoModal this.layers.modal}}
       >
+        {{~(this.bridge.start)~}}
         {{~#each this.notifications.toasts as |toast|}}
           {{#if toast.actionButtonLabel}}
             <ActionableNotification

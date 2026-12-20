@@ -8,7 +8,6 @@
 import Component from '@glimmer/component';
 import { cached, tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
-import { service } from '@ember/service';
 import { rawTimeout, task } from 'ember-concurrency';
 import { modifier } from 'ember-modifier';
 import WarningFilled from './icons/warning-filled.ts';
@@ -38,6 +37,7 @@ import {
 import { afterRender } from '../utils/after-render.ts';
 import { appLocale, textDefaults } from '../utils/translator.ts';
 import { typeaheadIndex } from '../utils/roving-focus.ts';
+import { ScopedFeatureFlags } from '../utils/feature-flags.ts';
 
 import type Owner from '@ember/owner';
 import type {
@@ -45,7 +45,6 @@ import type {
   ListBoxSize,
   ListBoxType,
 } from './-private/list-box/list-box.gts';
-import type FeatureFlagsService from '../services/feature-flags.ts';
 import type {
   CompareItems,
   SortItemsOptions,
@@ -210,7 +209,7 @@ export interface MultiSelectSignature<T> {
  * ```
  */
 export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
-  @service('carbon.feature-flags') declare featureFlags: FeatureFlagsService;
+  featureFlags = new ScopedFeatureFlags(this);
   #appLocale = appLocale(this);
   defaultText = textDefaults(this, 'multi-select', {
     'clear-announcement': 'all items have been cleared',
@@ -827,6 +826,7 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
   );
 
   <template>
+    {{~this.featureFlags.marker~}}
     <div
       class="{{this.wrapperClasses}}
         {{if (has-block 'decorator') 'cds--list-box__wrapper--decorator'}}"

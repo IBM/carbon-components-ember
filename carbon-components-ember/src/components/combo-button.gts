@@ -8,7 +8,6 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
-import { service } from '@ember/service';
 import { modifier } from 'ember-modifier';
 import { flip, hide, size } from '@floating-ui/dom';
 import Button from './button.gts';
@@ -18,12 +17,12 @@ import ChevronDown from './icons/chevron-down.ts';
 import captureElement from '../modifiers/capture-element.ts';
 import { clippingBoundary, float } from '../utils/floating.ts';
 import { translator } from '../utils/translator.ts';
+import { ScopedFeatureFlags } from '../utils/feature-flags.ts';
 
 import type { Middleware } from '@floating-ui/dom';
 import type { IconButtonSignature } from './icon-button.gts';
 import type { MenuSignature } from './menu.gts';
 import type { MenuButtonSignature } from './menu-button.gts';
-import type FeatureFlagsService from '../services/feature-flags.ts';
 
 export type ComboButtonTranslationId = 'carbon.combo-button.additional-actions';
 
@@ -63,7 +62,7 @@ export interface ComboButtonSignature {
  * ComboButton.
  */
 export default class ComboButton extends Component<ComboButtonSignature> {
-  @service('carbon.feature-flags') declare featureFlags: FeatureFlagsService;
+  featureFlags = new ScopedFeatureFlags(this);
 
   @tracked open = false;
 
@@ -160,6 +159,7 @@ export default class ComboButton extends Component<ComboButtonSignature> {
   });
 
   <template>
+    {{~this.featureFlags.marker~}}
     <div
       class="cds--combo-button__container cds--combo-button__container--{{this.size}}
         {{if this.open 'cds--combo-button__container--open'}}"

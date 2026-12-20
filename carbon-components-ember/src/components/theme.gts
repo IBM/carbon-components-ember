@@ -40,7 +40,8 @@ export interface ThemeSignature {
  *
  * The block receives `theme` and `isDark`, the Ember analog of React's
  * `useTheme` hook; without `@theme`, they are the `Theme`'s around it, or
- * else the app's, from the `carbon.theme` service.
+ * else the app's, from the `carbon.theme` service. With server-side
+ * rendering, they're the app's.
  */
 export default class Theme extends Component<ThemeSignature> {
   @service('carbon.theme') declare globalTheme: ThemeService;

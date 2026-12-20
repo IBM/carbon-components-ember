@@ -184,6 +184,40 @@ module('Integration | Component | ButtonSet', function (hooks) {
     assert.dom(last).hasText('Save');
   });
 
+  test('a fluid set keeps its other buttons when a moved icon-only button goes', async function (assert) {
+    const shown = tracked(true);
+
+    await render(
+      <template>
+        <div id="container">
+          <ButtonSet @fluid={{true}} as |SetButton|>
+            {{#if shown.value}}
+              <SetButton
+                @hasIconOnly={{true}}
+                @iconDescription="Help"
+                @renderIcon={{Help}}
+              />
+            {{/if}}
+            <SetButton @kind="ghost">Cancel</SetButton>
+          </ButtonSet>
+        </div>
+      </template>,
+    );
+    (find('#container') as HTMLElement).style.inlineSize = '1000px';
+    await waitForAnimationFrame();
+    await settled();
+
+    const inner = find('.cds--btn-set__fluid-inner')!;
+
+    assert.dom('.cds--btn--primary', inner.lastElementChild).exists();
+
+    shown.value = false;
+    await settled();
+
+    assert.strictEqual(inner.children.length, 1);
+    assert.dom(inner.firstElementChild).hasText('Cancel');
+  });
+
   test('a fluid set in a shadow root gives focus back to the button it moves', async function (assert) {
     const showHelp = tracked(false);
     const host = document.createElement('div');

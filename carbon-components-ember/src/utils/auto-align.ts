@@ -5,14 +5,14 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import type FeatureFlagsService from '../services/feature-flags.ts';
+import type { ScopedFeatureFlags } from './feature-flags.ts';
 
 /**
  * Carbon React's `useAutoAlign`: the `autoAlign` argument, or the
  * `enable-v12-autoalign` flag when it isn't given.
  */
 export function resolveAutoAlign(
-  flags: FeatureFlagsService,
+  flags: ScopedFeatureFlags,
   autoAlign: boolean | undefined,
 ): boolean {
   return autoAlign ?? flags.enabled('enable-v12-autoalign');
@@ -24,7 +24,7 @@ export function resolveAutoAlign(
  * `enable-v12-dynamic-floating-styles` flag.
  */
 export function floats(
-  flags: FeatureFlagsService,
+  flags: ScopedFeatureFlags,
   autoAlign: boolean | undefined,
 ): boolean {
   return (

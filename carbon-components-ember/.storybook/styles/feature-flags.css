@@ -1,0 +1,9 @@
+.feature-flags-story__row {
+  display: flex;
+  gap: 12rem;
+  padding: 1rem 1rem 8rem;
+}
+
+.feature-flags-story__content {
+  padding: 1rem;
+}

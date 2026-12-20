@@ -1,13 +1,11 @@
 import Component from '@glimmer/component';
 import { guidFor } from '@ember/object/internals';
-import { service } from '@ember/service';
 import CheckmarkFilled from '../components/icons/checkmark-filled.ts';
 import ErrorFilled from '../components/icons/error-filled.ts';
 import { concat } from '@ember/helper';
 import style from 'ember-style-modifier';
 import { textDefaults } from '../utils/translator.ts';
-
-import type FeatureFlagsService from '../services/feature-flags.ts';
+import { ScopedFeatureFlags } from '../utils/feature-flags.ts';
 
 export interface ProgressBarSignature {
   Element: HTMLDivElement;
@@ -31,7 +29,7 @@ export interface ProgressBarSignature {
 }
 
 export default class ProgressBar extends Component<ProgressBarSignature> {
-  @service('carbon.feature-flags') declare featureFlags: FeatureFlagsService;
+  featureFlags = new ScopedFeatureFlags(this);
 
   defaultText = textDefaults(this, 'progress-bar', {
     done: 'Done',
@@ -148,6 +146,7 @@ export default class ProgressBar extends Component<ProgressBarSignature> {
   }
 
   <template>
+    {{~this.featureFlags.marker~}}
     <div class={{this.classes}} ...attributes>
       <div
         class="cds--progress-bar__label

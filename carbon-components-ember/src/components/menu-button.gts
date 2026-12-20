@@ -8,17 +8,16 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
-import { service } from '@ember/service';
 import { modifier } from 'ember-modifier';
 import { flip, size } from '@floating-ui/dom';
 import Button from './button.gts';
 import Menu from './menu.gts';
 import ChevronDown from './icons/chevron-down.ts';
 import { float } from '../utils/floating.ts';
+import { ScopedFeatureFlags } from '../utils/feature-flags.ts';
 
 import type { Middleware } from '@floating-ui/dom';
 import type { MenuSignature } from './menu.gts';
-import type FeatureFlagsService from '../services/feature-flags.ts';
 
 export interface MenuButtonSignature {
   Element: HTMLDivElement;
@@ -59,7 +58,7 @@ const preventDefault = (event: Event) => event.preventDefault();
  * A button that opens a menu of actions, as Carbon React's MenuButton.
  */
 export default class MenuButton extends Component<MenuButtonSignature> {
-  @service('carbon.feature-flags') declare featureFlags: FeatureFlagsService;
+  featureFlags = new ScopedFeatureFlags(this);
 
   @tracked open = false;
 
@@ -132,6 +131,7 @@ export default class MenuButton extends Component<MenuButtonSignature> {
   });
 
   <template>
+    {{~this.featureFlags.marker~}}
     <div
       class="cds--menu-button__container"
       ...attributes

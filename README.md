@@ -193,7 +193,7 @@ claude mcp add carbon-components-ember -- npx --no carbon-components-ember-mcp
 
 ## Feature flags
 
-Carbon's feature flags, which Carbon React sets with `<FeatureFlags>`, are the `carbon.feature-flags` service here, and the components that support a flag read it from there. They apply to the whole app. The `enable-v12-*` flags preview Carbon v12's behaviour, and `enable-v12-release` turns them all on. Set them before the app renders, in the application route:
+Carbon's feature flags for the whole app are the `carbon.feature-flags` service's. The `enable-v12-*` flags preview Carbon v12's behaviour, and `enable-v12-release` turns them all on. Set them before the app renders, in the application route:
 
 ```ts
 import Route from '@ember/routing/route';
@@ -209,6 +209,20 @@ export default class ApplicationRoute extends Route {
   }
 }
 ```
+
+`<FeatureFlags>` sets flags for part of the page, as in Carbon React, over the flags around it:
+
+```gjs
+import { FeatureFlags, Tooltip } from 'carbon-components-ember/components';
+
+<template>
+  <FeatureFlags @enableV12Autoalign={{true}}>
+    <Tooltip @label="Copied">…</Tooltip>
+  </FeatureFlags>
+</template>
+```
+
+With server-side rendering, the components in it get the app's flags.
 
 The service also has `disable()` and `merge()`. It starts as Carbon React does, with `enable-css-grid` and `enable-css-custom-properties` on, which only the service's `disable()` turns off, and takes the other flags from `@carbon/feature-flags`' global scope, so ones set there before it's first used apply too. Some flags change Carbon's styles too, and `@carbon/styles/css/styles.css` has them compiled in at their defaults: for those, build Carbon's styles from its Sass with the same flags (with the prebuilt stylesheet, `enable-v12-release` leaves ProgressBar's bar empty and the select-all divider of MultiSelect and FilterableMultiSelect unstyled), as [`@carbon/feature-flags`' README](https://github.com/carbon-design-system/carbon/tree/main/packages/feature-flags#readme) shows.
 
