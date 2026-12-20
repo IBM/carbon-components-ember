@@ -6,6 +6,13 @@ import ReasoningSteps from '#src/components/ai-chat/reasoning-steps.gts';
 import Markdown from '#src/components/ai-chat/markdown.gts';
 import FileUploads from '#src/components/ai-chat/file-uploads.gts';
 import WorkspaceShellHeader from '#src/components/ai-chat/workspace-shell-header.gts';
+import UserAvatar from '#src/components/ai-chat/user-avatar.gts';
+import InlineError from '#src/components/ai-chat/inline-error.gts';
+import MessageByline from '#src/components/ai-chat/message-byline.gts';
+import MessageItemShell from '#src/components/ai-chat/message-item-shell.gts';
+import SystemMessage from '#src/components/ai-chat/system-message.gts';
+import UserMessageContent from '#src/components/ai-chat/user-message-content.gts';
+import Headset from '#src/components/icons/headset.ts';
 
 // Registers the real custom elements as a side effect.
 import '@carbon/ai-chat-components/es/components/processing/index.js';
@@ -13,6 +20,13 @@ import '@carbon/ai-chat-components/es/components/reasoning-steps/index.js';
 import '@carbon/ai-chat-components/es/components/markdown/index.js';
 import '@carbon/ai-chat-components/es/components/file-uploads/index.js';
 import '@carbon/ai-chat-components/es/components/workspace-shell/index.js';
+import '@carbon/ai-chat-components/es/components/user-avatar/index.js';
+import '@carbon/ai-chat-components/es/components/inline-error/index.js';
+import '@carbon/ai-chat-components/es/components/message-byline/index.js';
+import '@carbon/ai-chat-components/es/components/message-item-shell/index.js';
+import '@carbon/ai-chat-components/es/components/system-message/index.js';
+import '@carbon/ai-chat-components/es/components/user-message-content/index.js';
+import HeadsetIcon from '@carbon/icons/es/headset/16';
 
 import { normalizeElement } from '../../../../dom-parity/lib/normalize-dom.mjs';
 import {
@@ -424,6 +438,407 @@ module('DOM parity | Carbon AI Chat', function (hooks) {
         'subtitle-action',
         root,
         this.element.firstElementChild,
+      );
+      cleanup();
+    });
+  });
+
+  module('UserAvatar', function () {
+    const PIXEL =
+      'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+
+    test('initial', async function (this: RenderingTestContext, assert) {
+      const { root, cleanup } = await mountUpstream(
+        'cds-aichat-user-avatar',
+        (host) => {
+          host.setAttribute('name', 'Alice');
+          host.setAttribute('label', 'Agent avatar');
+        },
+      );
+
+      await render(
+        <template><UserAvatar @name="Alice" @label="Agent avatar" /></template>,
+      );
+      assertAiChatDomParity(
+        assert,
+        'AiChatUserAvatar',
+        'initial',
+        root,
+        this.element.firstElementChild,
+      );
+      cleanup();
+    });
+
+    test('initial without a label', async function (this: RenderingTestContext, assert) {
+      const { root, cleanup } = await mountUpstream(
+        'cds-aichat-user-avatar',
+        (host) => {
+          host.setAttribute('name', 'Alice');
+        },
+      );
+
+      await render(<template><UserAvatar @name="Alice" /></template>);
+      assertAiChatDomParity(
+        assert,
+        'AiChatUserAvatar',
+        'initial-no-label',
+        root,
+        this.element.firstElementChild,
+      );
+      cleanup();
+    });
+
+    test('image', async function (this: RenderingTestContext, assert) {
+      const { root, cleanup } = await mountUpstream(
+        'cds-aichat-user-avatar',
+        (host) => {
+          host.setAttribute('image', PIXEL);
+          host.setAttribute('label', 'Agent avatar');
+        },
+      );
+
+      await render(
+        <template>
+          <UserAvatar @image={{PIXEL}} @label="Agent avatar" />
+        </template>,
+      );
+      assertAiChatDomParity(
+        assert,
+        'AiChatUserAvatar',
+        'image',
+        root,
+        this.element.firstElementChild,
+      );
+      cleanup();
+    });
+
+    test('icon', async function (this: RenderingTestContext, assert) {
+      const { root, cleanup } = await mountUpstream(
+        'cds-aichat-user-avatar',
+        (host) => {
+          host.setAttribute('label', 'Agent avatar');
+        },
+      );
+
+      await render(<template><UserAvatar @label="Agent avatar" /></template>);
+      assertAiChatDomParity(
+        assert,
+        'AiChatUserAvatar',
+        'icon',
+        root,
+        this.element.firstElementChild,
+      );
+      cleanup();
+    });
+  });
+
+  module('InlineError', function () {
+    test('with an icon label', async function (this: RenderingTestContext, assert) {
+      const { root, cleanup } = await mountUpstream(
+        'cds-aichat-inline-error',
+        (host) => {
+          host.setAttribute('icon-label', 'Error');
+          host.textContent = 'Something broke';
+        },
+      );
+
+      await render(
+        <template>
+          <InlineError @iconLabel="Error">Something broke</InlineError>
+        </template>,
+      );
+      assertAiChatDomParity(
+        assert,
+        'AiChatInlineError',
+        'icon-label',
+        root,
+        this.element.firstElementChild,
+      );
+      cleanup();
+    });
+
+    test('without an icon label', async function (this: RenderingTestContext, assert) {
+      const { root, cleanup } = await mountUpstream(
+        'cds-aichat-inline-error',
+        (host) => {
+          host.textContent = 'Something broke';
+        },
+      );
+
+      await render(
+        <template>
+          <InlineError>Something broke</InlineError>
+        </template>,
+      );
+      assertAiChatDomParity(
+        assert,
+        'AiChatInlineError',
+        'no-icon-label',
+        root,
+        this.element.firstElementChild,
+      );
+      cleanup();
+    });
+  });
+
+  module('MessageByline', function () {
+    test('label and timestamp', async function (this: RenderingTestContext, assert) {
+      const { root, cleanup } = await mountUpstream(
+        'cds-aichat-message-byline',
+        (host) => {
+          host.setAttribute('label', 'Assistant');
+          host.setAttribute('timestamp', '10:42 AM');
+        },
+      );
+
+      await render(
+        <template>
+          <MessageByline @label="Assistant" @timestamp="10:42 AM" />
+        </template>,
+      );
+      assertAiChatDomParity(
+        assert,
+        'AiChatMessageByline',
+        'label-timestamp',
+        root,
+        this.element.firstElementChild,
+      );
+      cleanup();
+    });
+
+    test('avatar and reasoning', async function (this: RenderingTestContext, assert) {
+      const { root, cleanup } = await mountUpstream(
+        'cds-aichat-message-byline',
+        (host) => {
+          host.setAttribute('label', 'Assistant');
+
+          const avatar = document.createElement('span');
+
+          avatar.slot = 'avatar';
+          avatar.textContent = 'A';
+          host.appendChild(avatar);
+
+          const reasoning = document.createElement('button');
+
+          reasoning.type = 'button';
+          reasoning.slot = 'reasoning';
+          reasoning.textContent = 'Show';
+          host.appendChild(reasoning);
+        },
+        // The avatar box renders once a MutationObserver has seen the avatar.
+        (host) => host.shadowRoot?.querySelector('span') !== null,
+      );
+
+      await render(
+        <template>
+          <MessageByline @label="Assistant">
+            <:avatar><span>A</span></:avatar>
+            <:reasoning><button type="button">Show</button></:reasoning>
+          </MessageByline>
+        </template>,
+      );
+      assertAiChatDomParity(
+        assert,
+        'AiChatMessageByline',
+        'avatar-reasoning',
+        root,
+        this.element.firstElementChild,
+      );
+      cleanup();
+    });
+  });
+
+  module('SystemMessage', function () {
+    // With an icon: upstream renders two roots, as the port's root and its
+    // children do. Without one it renders only the text, so its root is the
+    // text span, where the port's is the status line around it.
+    test('with an icon', async function (this: RenderingTestContext, assert) {
+      const { root, cleanup } = await mountUpstream(
+        'cds-aichat-system-message',
+        (host) => {
+          (host as HTMLElement & { icon: unknown }).icon = HeadsetIcon;
+          host.textContent = 'The agent joined';
+        },
+        (host) => host.shadowRoot?.querySelector('svg') !== null,
+      );
+
+      await render(
+        <template>
+          <SystemMessage @icon={{Headset}}>The agent joined</SystemMessage>
+        </template>,
+      );
+      assertAiChatDomParity(
+        assert,
+        'AiChatSystemMessage',
+        'with-icon',
+        root,
+        this.element.firstElementChild,
+      );
+      cleanup();
+    });
+  });
+
+  module('MessageItemShell', function () {
+    test('response with byline, content and footer', async function (this: RenderingTestContext, assert) {
+      const { root, cleanup } = await mountUpstream(
+        'cds-aichat-message-item-shell',
+        (host) => {
+          host.setAttribute('row-type', 'response');
+
+          const byline = document.createElement('cds-aichat-message-byline');
+
+          byline.slot = 'byline';
+          byline.setAttribute('label', 'Assistant');
+          host.appendChild(byline);
+
+          const content = document.createElement('p');
+
+          content.textContent = 'Hello';
+          host.appendChild(content);
+
+          const footer = document.createElement('div');
+
+          footer.slot = 'footer';
+          footer.textContent = 'Footer';
+          host.appendChild(footer);
+        },
+      );
+
+      await render(
+        <template>
+          <MessageItemShell @rowType="response">
+            <:byline as |Byline|><Byline @label="Assistant" /></:byline>
+            <:default><p>Hello</p></:default>
+            <:footer><div>Footer</div></:footer>
+          </MessageItemShell>
+        </template>,
+      );
+      assertAiChatDomParity(
+        assert,
+        'AiChatMessageItemShell',
+        'response',
+        root,
+        this.element.firstElementChild,
+      );
+      cleanup();
+    });
+  });
+
+  module('UserMessageContent', function () {
+    const textOnly = {
+      type: 'doc',
+      content: [
+        {
+          type: 'paragraph',
+          content: [{ type: 'text', text: 'Please **review** the draft' }],
+        },
+      ],
+    };
+    const withChip = {
+      type: 'doc',
+      content: [
+        {
+          type: 'paragraph',
+          content: [
+            { type: 'text', text: 'Ask **Jane** ' },
+            {
+              type: 'mention',
+              attrs: { id: 'u1', label: 'Jane Smith', value: 'Jane Smith' },
+            },
+            { type: 'hardBreak' },
+            { type: 'text', text: ' to [review](https://example.com) it' },
+            { type: 'text', text: ' ' },
+            {
+              type: 'command',
+              attrs: { label: 'summarize', trigger: '/' },
+            },
+          ],
+        },
+      ],
+    };
+
+    test('pure text', async function (this: RenderingTestContext, assert) {
+      const { root, cleanup } = await mountUpstream(
+        'cds-aichat-user-message-content',
+        (host) => {
+          (host as HTMLElement & { content: unknown }).content = textOnly;
+        },
+        (host) =>
+          host.shadowRoot?.querySelector('cds-aichat-markdown') !== null,
+      );
+
+      await render(
+        <template><UserMessageContent @content={{textOnly}} /></template>,
+      );
+      assertAiChatDomParity(
+        assert,
+        'AiChatUserMessageContent',
+        'pure-text',
+        root,
+        // Upstream's host element is the box the port's root draws, so the
+        // comparison starts at the text wrapper inside it.
+        this.element.querySelector('.cds-aichat-user-message-content__text'),
+      );
+      cleanup();
+    });
+
+    test('a heading-like run beside a chip', async function (this: RenderingTestContext, assert) {
+      const heading = {
+        type: 'doc',
+        content: [
+          {
+            type: 'paragraph',
+            content: [
+              { type: 'text', text: '# Title **b** ' },
+              { type: 'mention', attrs: { label: 'Jane', value: 'Jane' } },
+            ],
+          },
+        ],
+      };
+      const { root, cleanup } = await mountUpstream(
+        'cds-aichat-user-message-content',
+        (host) => {
+          (host as HTMLElement & { content: unknown }).content = heading;
+        },
+        (host) =>
+          host.shadowRoot?.querySelector(
+            '.cds-aichat-user-message-content__plain',
+          ) !== null,
+      );
+
+      await render(
+        <template><UserMessageContent @content={{heading}} /></template>,
+      );
+      assertAiChatDomParity(
+        assert,
+        'AiChatUserMessageContent',
+        'heading-like',
+        root,
+        this.element.querySelector('.cds-aichat-user-message-content__text'),
+      );
+      cleanup();
+    });
+
+    test('text with a chip and a hard break', async function (this: RenderingTestContext, assert) {
+      const { root, cleanup } = await mountUpstream(
+        'cds-aichat-user-message-content',
+        (host) => {
+          (host as HTMLElement & { content: unknown }).content = withChip;
+        },
+        (host) => host.shadowRoot?.querySelector('.cds-aichat--token') !== null,
+      );
+
+      await render(
+        <template><UserMessageContent @content={{withChip}} /></template>,
+      );
+      assertAiChatDomParity(
+        assert,
+        'AiChatUserMessageContent',
+        'chip-and-break',
+        root,
+        // Upstream's host element is the box the port's root draws, so the
+        // comparison starts at the text wrapper inside it.
+        this.element.querySelector('.cds-aichat-user-message-content__text'),
       );
       cleanup();
     });

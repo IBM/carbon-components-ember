@@ -1,0 +1,135 @@
+// Ember port of `@carbon/ai-chat-components`' user-message-content.scss.
+@use "@carbon/layout";
+@use "@carbon/styles/scss/motion";
+@use "@carbon/styles/scss/theme";
+@use "@carbon/styles/scss/type";
+
+.cds-aichat-user-message-content {
+  @include type.type-style("body-01");
+
+  position: relative;
+  display: block;
+  border: solid 1px theme.$chat-bubble-user;
+  border-radius: layout.$spacing-03;
+  background: theme.$chat-bubble-user;
+  border-start-end-radius: 0;
+  color: theme.$text-primary;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+  padding-block: layout.$spacing-03;
+  padding-inline: layout.$spacing-04;
+}
+
+.cds-aichat-user-message-content__text {
+  display: flex;
+}
+
+.cds-aichat-user-message-content .cds-aichat--token {
+  white-space: normal;
+}
+
+.cds-aichat-user-message-content
+  .cds-aichat--token[data-token-context="historical"] {
+  color: theme.$link-secondary;
+}
+
+.cds-aichat-user-message-content__plain {
+  white-space: pre-wrap;
+}
+
+// Ported from upstream's `inlineMarkdownStyles`: a text run beside a chip is
+// styled like the markdown path.
+.cds-aichat-inline-markdown {
+  @include type.type-style("body-01");
+}
+
+.cds-aichat-inline-markdown
+  :where(
+    a,
+    abbr,
+    b,
+    code,
+    del,
+    em,
+    i,
+    img,
+    ins,
+    kbd,
+    mark,
+    q,
+    s,
+    samp,
+    small,
+    span,
+    strong,
+    sub,
+    sup,
+    u,
+    var
+  ) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  font-size: 1em;
+  vertical-align: baseline;
+}
+
+.cds-aichat-inline-markdown mark {
+  border-radius: layout.$spacing-02;
+  background-color: theme.$highlight;
+  color: theme.$text-primary;
+}
+
+.cds-aichat-inline-markdown b,
+.cds-aichat-inline-markdown strong {
+  font-weight: 700;
+}
+
+.cds-aichat-inline-markdown em,
+.cds-aichat-inline-markdown i {
+  font-style: italic;
+}
+
+.cds-aichat-inline-markdown a {
+  color: theme.$link-primary;
+  outline: none;
+  text-decoration: none;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: color 70ms motion.motion(standard, productive);
+  }
+
+  &:visited {
+    color: theme.$link-primary;
+  }
+
+  &:hover,
+  &:visited:hover {
+    color: theme.$link-primary-hover;
+  }
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus,
+  &:active {
+    outline: 1px solid theme.$focus;
+    text-decoration: underline;
+
+    @media screen and (prefers-contrast) {
+      outline-style: dotted;
+    }
+  }
+
+  &:active,
+  &:active:visited,
+  &:active:visited:hover {
+    color: theme.$link-primary;
+  }
+}
+
+.cds-aichat-inline-markdown img {
+  max-inline-size: 100%;
+}

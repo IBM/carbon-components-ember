@@ -1,0 +1,400 @@
+import { module, test } from 'qunit';
+import { setupRenderingTest } from 'ember-qunit';
+import { render } from '@ember/test-helpers';
+import UserMessageContent from '#src/components/ai-chat/user-message-content.gts';
+import { splitRunBreaks } from '#src/components/ai-chat/-split-run-breaks.ts';
+
+import type { RenderingTestContext } from '@ember/test-helpers';
+import type { JSONContent } from '@tiptap/core';
+
+const doc = (...content: JSONContent[]): JSONContent => ({
+  type: 'doc',
+  content,
+});
+const paragraph = (...content: JSONContent[]): JSONContent => ({
+  type: 'paragraph',
+  content,
+});
+const text = (value: string): JSONContent => ({ type: 'text', text: value });
+const mention = (label: string, extra = {}): JSONContent => ({
+  type: 'mention',
+  attrs: { id: 'u1', label, value: label, ...extra },
+});
+
+module('Integration | Component | ai-chat/UserMessageContent', (hooks) => {
+  setupRenderingTest(hooks);
+
+  test('it renders nothing without @content', async function (assert) {
+    await render(<template><UserMessageContent /></template>);
+
+    assert.dom('.cds-aichat-user-message-content').doesNotExist();
+  });
+
+  test('a text-only document renders through Markdown, in a level 2 heading', async function (assert) {
+    const content = doc(paragraph(text('Please **review** the draft')));
+
+    await render(
+      <template><UserMessageContent @content={{content}} /></template>,
+    );
+
+    assert
+      .dom('[role="heading"]')
+      .hasAttribute('aria-level', '2')
+      .hasText('Please review the draft');
+    assert.dom('.cds-aichat-markdown strong').hasText('review');
+    assert.dom('.cds-aichat-user-message-content__content').doesNotExist();
+  });
+
+  test('text-only paragraphs and hard breaks keep their breaks', async function (assert) {
+    const content = doc(
+      paragraph(text('one'), { type: 'hardBreak' }, text('two')),
+      paragraph(text('three')),
+    );
+
+    await render(
+      <template><UserMessageContent @content={{content}} /></template>,
+    );
+
+    assert.dom('.cds-aichat-markdown p').exists({ count: 2 });
+    assert.dom('.cds-aichat-markdown p:first-child br').exists();
+  });
+
+  test('HTML in text-only content shows as escaped source', async function (assert) {
+    const content = doc(
+      paragraph(text('<b>bold</b> <img src=x onerror=alert(1)>')),
+    );
+
+    await render(
+      <template><UserMessageContent @content={{content}} /></template>,
+    );
+
+    assert.dom('.cds-aichat-markdown b').doesNotExist();
+    assert.dom('.cds-aichat-markdown img').doesNotExist();
+    assert.dom('.cds-aichat-markdown').includesText('<b>bold</b>');
+  });
+
+  test('a mention shows a chip inline with the text around it', async function (assert) {
+    const content = doc(
+      paragraph(text('Ask '), mention('Jane Smith'), text(' to **review** it')),
+    );
+
+    await render(
+      <template><UserMessageContent @content={{content}} /></template>,
+    );
+
+    assert
+      .dom('.cds-aichat-user-message-content__content p')
+      .exists({ count: 1 });
+    assert
+      .dom('p .cds-aichat--token')
+      .hasText('Jane Smith')
+      .hasAttribute('data-token-type', 'mention')
+      .hasAttribute('data-raw-value', 'Jane Smith')
+      .hasAttribute('data-token-context', 'historical')
+      .hasAttribute('contenteditable', 'false');
+    assert.dom('p .cds-aichat--token > span').hasText('Jane Smith');
+    assert.dom('p strong').hasText('review');
+    assert.dom('p').hasText('Ask Jane Smith to review it');
+    assert.dom('.cds-aichat-markdown').doesNotExist();
+  });
+
+  test('each text run beside a chip is wrapped as inline markdown', async function (assert) {
+    const content = doc(
+      paragraph(text('Ask **Jane** '), mention('Jane'), text(' [here](/x)')),
+    );
+
+    await render(
+      <template><UserMessageContent @content={{content}} /></template>,
+    );
+
+    assert.dom('p > .cds-aichat-inline-markdown').exists({ count: 2 });
+    assert.dom('p > .cds-aichat-inline-markdown strong').hasText('Jane');
+    assert
+      .dom('p > .cds-aichat-inline-markdown a')
+      .hasText('here')
+      .hasAttribute('target', '_blank');
+    assert.dom('p > .cds-aichat--token').exists({ count: 1 });
+  });
+
+  test('the inline markdown styles reach a link and an image beside a chip', async function (assert) {
+    const content = doc(
+      paragraph(mention('Jane'), text(' [here](/x) ![alt](/pic.png)')),
+    );
+
+    await render(
+      <template><UserMessageContent @content={{content}} /></template>,
+    );
+
+    assert
+      .dom('.cds-aichat-inline-markdown a')
+      .hasStyle({ textDecorationLine: 'none' });
+    assert
+      .dom('.cds-aichat-inline-markdown img')
+      .hasStyle({ maxWidth: '100%' });
+  });
+
+  test('data-raw-value takes only a string value, then a string label, else is empty', async function (assert) {
+    const content = doc(
+      paragraph(
+        { type: 'mention', attrs: { value: 42, label: 'Jane' } },
+        { type: 'mention', attrs: { value: 42, label: 7 } },
+      ),
+    );
+
+    await render(
+      <template><UserMessageContent @content={{content}} /></template>,
+    );
+
+    const chips = document.querySelectorAll('.cds-aichat--token');
+
+    assert.strictEqual(chips[0]?.getAttribute('data-raw-value'), 'Jane');
+    assert.strictEqual(chips[1]?.getAttribute('data-raw-value'), '');
+  });
+
+  test('a run that reads as a block shows as plain text, marker kept', async function (this: RenderingTestContext, assert) {
+    const runs = [
+      '# heading **b**',
+      '- item',
+      '> quote',
+      '1. one',
+      '```\ncode\n```',
+    ];
+
+    for (const run of runs) {
+      const content = doc(paragraph(text(run), mention('Jane')));
+
+      await render(
+        <template><UserMessageContent @content={{content}} /></template>,
+      );
+
+      const plain = this.element.querySelector(
+        'p > .cds-aichat-user-message-content__plain',
+      );
+
+      assert.strictEqual(plain?.textContent, run, run);
+      assert.dom('p > .cds-aichat-inline-markdown').doesNotExist(run);
+      assert
+        .dom('p h1, p ul, p blockquote, p ol, p pre, p strong')
+        .doesNotExist(run);
+    }
+  });
+
+  test('a chip shows its trigger before its label', async function (assert) {
+    const content = doc(
+      paragraph({
+        type: 'command',
+        attrs: { label: 'summarize', trigger: '/' },
+      }),
+    );
+
+    await render(
+      <template><UserMessageContent @content={{content}} /></template>,
+    );
+
+    assert
+      .dom('.cds-aichat--token')
+      .hasText('/summarize')
+      .hasAttribute('data-token-type', 'command');
+  });
+
+  test('a chip takes the link color, as a sent message shows it', async function (assert) {
+    const content = doc(paragraph(mention('Jane')));
+    const root = document.documentElement;
+
+    root.style.setProperty('--cds-link-secondary', 'rgb(1, 2, 3)');
+
+    try {
+      await render(
+        <template><UserMessageContent @content={{content}} /></template>,
+      );
+
+      assert.dom('.cds-aichat--token').hasStyle({ color: 'rgb(1, 2, 3)' });
+    } finally {
+      root.style.removeProperty('--cds-link-secondary');
+    }
+  });
+
+  test('HTML in text next to a chip shows as escaped source', async function (assert) {
+    const content = doc(paragraph(mention('Jane'), text(' <b>hi</b>')));
+
+    await render(
+      <template><UserMessageContent @content={{content}} /></template>,
+    );
+
+    assert.dom('p b').doesNotExist();
+    assert.dom('p').includesText('<b>hi</b>');
+  });
+
+  test('a node that is not a chip shows its label, else its value', async function (assert) {
+    const content = doc(
+      paragraph(
+        { type: 'tileChip', attrs: { label: 'Summarize', value: 'sum' } },
+        text(' '),
+        { type: 'tileChip', attrs: { value: 'only-value' } },
+      ),
+    );
+
+    await render(
+      <template><UserMessageContent @content={{content}} /></template>,
+    );
+
+    assert.dom('p').hasText('Summarize only-value');
+    assert.dom('.cds-aichat--token').doesNotExist();
+  });
+
+  test('a hard break beside a chip comes back as a line break', async function (assert) {
+    const content = doc(
+      paragraph(
+        text('one'),
+        { type: 'hardBreak' },
+        mention('Jane'),
+        {
+          type: 'hardBreak',
+        },
+        text('two'),
+      ),
+    );
+
+    await render(
+      <template><UserMessageContent @content={{content}} /></template>,
+    );
+
+    assert.dom('p br').exists({ count: 2 });
+  });
+
+  test('a break at the start or end of a paragraph is dropped', async function (assert) {
+    const content = doc(
+      paragraph({ type: 'hardBreak' }, text('a'), mention('Jane'), text('b'), {
+        type: 'hardBreak',
+      }),
+    );
+
+    await render(
+      <template><UserMessageContent @content={{content}} /></template>,
+    );
+
+    assert.dom('p br').doesNotExist();
+  });
+
+  test('a node block gets the path of a mention and of a block node', async function (assert) {
+    const content = doc(
+      paragraph(text('Run '), { type: 'tileChip', attrs: { label: 'T' } }),
+      { type: 'tileBlock', attrs: { label: 'Block' } },
+    );
+    const seen: string[] = [];
+
+    const record = (path: string, type: string) => {
+      seen.push(`${path}:${type}`);
+    };
+
+    await render(
+      <template>
+        <UserMessageContent @content={{content}}>
+          <:node as |node|>{{record node.path node.type}}</:node>
+        </UserMessageContent>
+      </template>,
+    );
+
+    assert.deepEqual(seen, ['0.1:tileChip', '1:tileBlock']);
+    assert.dom('.cds-aichat-user-message-content__block').exists({ count: 1 });
+  });
+
+  test('the node block receives the node attrs and takes the node over', async function (assert) {
+    const content = doc(
+      paragraph(text('Run '), {
+        type: 'tileChip',
+        attrs: { label: 'Summarize', description: 'Recap' },
+      }),
+    );
+
+    await render(
+      <template>
+        <UserMessageContent @content={{content}}>
+          <:node as |node|>
+            <b data-test-host>{{node.attrs.description}}</b>
+          </:node>
+        </UserMessageContent>
+      </template>,
+    );
+
+    assert.dom('[data-test-host]').hasText('Recap');
+    assert.dom('p').doesNotIncludeText('Summarize');
+  });
+
+  test('node.Default renders the fallback, a chip for a mention', async function (assert) {
+    const content = doc(
+      paragraph(mention('Jane'), text(' and '), mention('Joe')),
+    );
+
+    await render(
+      <template>
+        <UserMessageContent @content={{content}}>
+          <:node as |node|>
+            {{#if (eq node.path "0.0")}}
+              <b data-test-host>host</b>
+            {{else}}
+              <node.Default />
+            {{/if}}
+          </:node>
+        </UserMessageContent>
+      </template>,
+    );
+
+    assert.dom('[data-test-host]').exists({ count: 1 });
+    assert.dom('.cds-aichat--token').exists({ count: 1 }).hasText('Joe');
+  });
+
+  test('...attributes land on the root', async function (assert) {
+    const content = doc(paragraph(text('x')));
+
+    await render(
+      <template>
+        <UserMessageContent @content={{content}} data-test-umc class="extra" />
+      </template>,
+    );
+
+    assert
+      .dom('.cds-aichat-user-message-content')
+      .hasAttribute('data-test-umc')
+      .hasClass('extra');
+  });
+
+  module('splitRunBreaks', function () {
+    test('splits the newlines at the edges from the body', function (assert) {
+      assert.deepEqual(splitRunBreaks('\n\nab\n', false, false), {
+        leading: '\n\n',
+        body: 'ab',
+        trailing: '\n',
+      });
+    });
+
+    test('leaves a break at the start of the first run for the renderer to drop', function (assert) {
+      assert.deepEqual(splitRunBreaks('\nab', true, false), {
+        leading: '',
+        body: '\nab',
+        trailing: '',
+      });
+    });
+
+    test('leaves a break at the end of the last run for the renderer to drop', function (assert) {
+      assert.deepEqual(splitRunBreaks('ab\n', false, true), {
+        leading: '',
+        body: 'ab\n',
+        trailing: '',
+      });
+    });
+
+    test('a run of only breaks counts each break once', function (assert) {
+      assert.deepEqual(splitRunBreaks('\n\n', false, false), {
+        leading: '\n\n',
+        body: '',
+        trailing: '',
+      });
+      assert.deepEqual(splitRunBreaks('\n\n', false, true), {
+        leading: '',
+        body: '\n\n',
+        trailing: '',
+      });
+    });
+  });
+});

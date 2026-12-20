@@ -48,6 +48,12 @@
       "variant": "one-upload-error"
     }
   ],
+  "AiChatSystemMessage": [
+    {
+      "path": "div.attributes.role",
+      "reason": "Harness limitation, not a real gap: upstream sets `role=\"status\"` on its own host element, which `flattenComposedTree` does not merge onto its shadow content, so only the port's copy (on the root) shows up as extra."
+    }
+  ],
   "AiChatReasoningSteps": [
     {
       "path": "div > div[0] > div[0] > div[0].attributes.role",

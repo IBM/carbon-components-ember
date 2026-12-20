@@ -1,0 +1,58 @@
+// Ember port of `@carbon/ai-chat-components`' user-avatar.scss. The host's
+// styles sit on the root with the avatar's, as there is no shadow root.
+@use "@carbon/layout";
+@use "@carbon/styles/scss/type";
+
+.cds-aichat-user-avatar {
+  @include type.type-style("body-01");
+
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 50%;
+  block-size: layout.$spacing-07;
+  inline-size: layout.$spacing-07;
+  vertical-align: middle;
+}
+
+.cds-aichat-user-avatar__image {
+  block-size: 100%;
+  inline-size: 100%;
+  object-fit: cover;
+}
+
+.cds-aichat-user-avatar__initial {
+  box-sizing: border-box;
+  padding: layout.$spacing-01;
+  border: 2px solid currentcolor;
+  border-radius: 50%;
+  background-color: transparent;
+  block-size: 100%;
+  font-weight: bold;
+  inline-size: 100%;
+}
+
+.cds-aichat-user-avatar__letter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  block-size: 100%;
+  line-height: 1;
+  text-align: center;
+}
+
+.cds-aichat-user-avatar__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  block-size: 100%;
+  inline-size: 100%;
+}
+
+.cds-aichat-user-avatar__icon-svg {
+  block-size: 100%;
+  fill: currentcolor;
+  inline-size: 100%;
+}

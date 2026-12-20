@@ -1,0 +1,51 @@
+// Ember port of `@carbon/ai-chat-components`' system-message.scss.
+@use "@carbon/layout";
+@use "@carbon/styles/scss/theme";
+@use "@carbon/styles/scss/type";
+
+.cds-aichat-system-message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+// Lines between messages carry their own outer spacing. Inline lines sit
+// inside a message bubble, which owns the spacing.
+.cds-aichat-system-message:not(.cds-aichat-system-message--inline) {
+  margin-block: layout.$spacing-07 0;
+  margin-inline: layout.$spacing-05;
+}
+
+.cds-aichat-system-message--divider {
+  border-block-start: 1px solid;
+  border-block-start-color: theme.$border-subtle;
+  padding-block-start: layout.$spacing-05;
+}
+
+.cds-aichat-system-message.cds-aichat-system-message--response-stopped {
+  margin-block-start: layout.$spacing-05;
+}
+
+.cds-aichat-system-message__icon {
+  display: flex;
+  align-items: center;
+  margin-inline-end: layout.$spacing-03;
+
+  svg {
+    fill: theme.$text-secondary;
+  }
+}
+
+.cds-aichat-system-message__text {
+  @include type.type-style("helper-text-01");
+
+  color: theme.$text-secondary;
+  line-height: layout.$spacing-05;
+  text-align: center;
+}
+
+.cds-aichat-system-message__text--response-stopped {
+  @include type.type-style("body-01");
+
+  font-style: italic;
+}
