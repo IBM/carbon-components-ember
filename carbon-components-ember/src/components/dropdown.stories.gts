@@ -44,6 +44,8 @@ const items: Item[] = [
 
 const itemToString = (item: Item) => item.text;
 
+const noOverlapItems: Item[] = [items[0]!];
+
 // Dropdown is generic over its item type, which signature inference can't
 // follow, so declare the story's args explicitly.
 type StoryArgs = DropdownSignature<Item>['Args'];
@@ -306,6 +308,34 @@ export const Skeleton = meta.story({
   render: () => <template>
     <div class="dropdown-story__skeleton">
       <DropdownSkeleton />
+    </div>
+  </template>,
+});
+
+// Hidden, for screenshots, as in Carbon React: the invalid text must not
+// overlap the field below it (carbon#19960).
+export const TestInvalidTextNoOverlap = meta.story({
+  tags: ['!dev', '!autodocs'],
+  parameters: { controls: { disable: true } },
+  render: () => <template>
+    <div class="dropdown-story__no-overlap">
+      <Dropdown
+        @titleText="Label"
+        @helperText="Helper text"
+        @label="Choose an option"
+        @items={{noOverlapItems}}
+        @itemToString={{itemToString}}
+        @invalid={{true}}
+        @invalidText="Error message goes here"
+        @id="test-1"
+      />
+      <Dropdown
+        @titleText="Label"
+        @label="Choose an option"
+        @items={{noOverlapItems}}
+        @itemToString={{itemToString}}
+        @id="test-2"
+      />
     </div>
   </template>,
 });

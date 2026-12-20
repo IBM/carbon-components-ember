@@ -7,6 +7,8 @@ import preview from '#storybook/preview.ts';
 import TextInput from './text-input.gts';
 import TextInputSkeleton from './text-input-skeleton.gts';
 
+import '#storybook/styles/text-input.css';
+
 import type { TextInputSignature } from './text-input.gts';
 
 type Args = TextInputSignature['Args'] & {
@@ -16,10 +18,8 @@ type Args = TextInputSignature['Args'] & {
   onInput: (event: Event) => void;
 };
 
-// Carbon React parity gaps (Components/TextInput):
-// - No `TestInvalidTextNoOverlap` visual-regression story.
-//   PasswordInput and FluidTextInput are their own components with their
-//   own stories.
+// Carbon React parity gaps (Components/TextInput): none. PasswordInput and
+// FluidTextInput are their own components with their own stories.
 
 const meta = preview.type<{ args: Args }>().meta({
   title: 'Components/TextInput',
@@ -237,4 +237,23 @@ export const Skeleton = meta.story({
     },
   },
   render: () => <template><TextInputSkeleton /></template>,
+});
+
+// Hidden, for screenshots, as in Carbon React: the invalid text must not
+// overlap the field below it (carbon#19960).
+export const TestInvalidTextNoOverlap = meta.story({
+  tags: ['!dev', '!autodocs'],
+  parameters: { controls: { disable: true } },
+  render: () => <template>
+    <div class="text-input-story__no-overlap">
+      <TextInput
+        @id="text-input-1"
+        @labelText="test invalid text, the invalid text should not overlap"
+        @invalid={{true}}
+        @invalidText="invalid text, this should not overlap with the component below"
+        type="text"
+      />
+      <TextInput @id="text-input-2" @labelText="test label" type="text" />
+    </div>
+  </template>,
 });

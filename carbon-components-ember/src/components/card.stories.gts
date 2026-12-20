@@ -448,28 +448,23 @@ export const Minimal = meta.story({
   </template>,
 });
 
-export const ProductiveAndExpressive = meta.story({
+export const WithDensities = meta.story({
   parameters: noControls,
   render: () => <template>
     <Grid @withRowGap={{true}} as |g|>
       <g.Column @sm={{4}} @md={{4}} @lg={{4}}>
         <Card as |card|>
           <card.Header>
-            <card.Title
-              @label="Category"
-              @description="Uses heading-compact-02"
-            >Productive Card</card.Title>
+            <card.Title @label="Category" @description="Card description">Card
+              title</card.Title>
           </card.Header>
-          <card.Body>
-            Productive density uses compact headings (heading-compact-02) for a
-            more condensed layout.
-          </card.Body>
+          <card.Body>5,240 active users across 12 regions.</card.Body>
           <card.Footer>
             <card.Action>
               <Button
                 @kind="ghost"
                 @size="md"
-                aria-label="View details for Productive Card"
+                aria-label="View details for Card title (default density)"
               >View details</Button>
             </card.Action>
           </card.Footer>
@@ -478,17 +473,18 @@ export const ProductiveAndExpressive = meta.story({
       <g.Column @sm={{4}} @md={{4}} @lg={{4}}>
         <Card @density="expressive" as |card|>
           <card.Header>
-            <card.Title
-              @label="Category"
-              @description="Uses heading-03"
-            >Expressive Card</card.Title>
+            <card.Title @label="Category" @description="Card description">Card
+              title</card.Title>
           </card.Header>
-          <card.Body>
-            Expressive density uses larger headings (heading-03) for a more
-            spacious layout.
-          </card.Body>
+          <card.Body>5,240 active users across 12 regions.</card.Body>
           <card.Footer>
-            <IconIndicator @kind="succeeded" @size={{16}} @label="Succeeded" />
+            <card.Action>
+              <Button
+                @kind="ghost"
+                @size="md"
+                aria-label="View details for Card title (expressive density)"
+              >View details</Button>
+            </card.Action>
           </card.Footer>
         </Card>
       </g.Column>

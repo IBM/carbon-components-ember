@@ -18,3 +18,7 @@
 .dropdown-story__skeleton {
   width: 300px;
 }
+
+.dropdown-story__no-overlap {
+  width: 400px;
+}

@@ -15,9 +15,6 @@ import type { FluidDatePickerSignature } from './fluid-date-picker.gts';
 import type { FluidDatePickerInputSignature } from './fluid-date-picker-input.gts';
 
 // Carbon React parity gaps (Components/Fluid Components/FluidDatePicker):
-// - `FluidDatePickerSkeleton` has its own page, as in the other fluid
-//   components, so React's `Skeleton` story (all three variants in one) is
-//   there.
 // - React's `className` is the `class` attribute, and its `style` is
 //   `{{style}}`.
 
@@ -76,17 +73,19 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
         class="fluid-date-picker-story"
         {{style (widthStyle context.args.defaultWidth)}}
       >
-        {{! Interactive content is invalid in a label, so the toggletip sits next to it. }}
-        <span class="fluid-date-picker-story__toggletip">
-          <Toggletip @align="top-start" as |t|>
-            <t.Button @label="Show information">
-              <Information />
-            </t.Button>
-            <t.Content>
-              <p>Additional field information here.</p>
-            </t.Content>
-          </Toggletip>
-        </span>
+        {{#unless context.parameters.withoutToggletip}}
+          {{! Interactive content is invalid in a label, so the toggletip sits next to it. }}
+          <span class="fluid-date-picker-story__toggletip">
+            <Toggletip @align="top-start" as |t|>
+              <t.Button @label="Show information">
+                <Information />
+              </t.Button>
+              <t.Content>
+                <p>Additional field information here.</p>
+              </t.Content>
+            </Toggletip>
+          </span>
+        {{/unless}}
         <RenderStory @story={{Story}} @args={{context.args}} />
       </div>
     </template>,
@@ -185,4 +184,28 @@ ReadOnly.test('shows the value read-only', async ({ canvas }) => {
 
   await expect(input).toHaveValue('01/15/2024');
   await expect(input).toHaveAttribute('readonly');
+});
+
+export const Skeleton = meta.story({
+  args: { defaultWidth: 300 },
+  parameters: {
+    controls: { disable: true },
+    // The meta decorator's toggletip belongs to the field, not its skeleton.
+    withoutToggletip: true,
+    docs: {
+      description: {
+        story:
+          '`FluidDatePickerSkeleton` stands in for the component while its content loads, in the variant `@datePickerType` names: `simple`, `single` or `range`.',
+      },
+    },
+  },
+  render: () => <template>
+    <FluidDatePickerSkeleton @datePickerType="simple" id="input-1" />
+    <br />
+    <br />
+    <FluidDatePickerSkeleton @datePickerType="single" id="input-2" />
+    <br />
+    <br />
+    <FluidDatePickerSkeleton @datePickerType="range" id="input-3" />
+  </template>,
 });

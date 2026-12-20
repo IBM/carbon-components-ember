@@ -8,8 +8,8 @@ import TextDirection from './text-direction.gts';
 //   callback, and Text doesn't read an enclosing TextDirection (it always
 //   defaults to `dir="auto"`); TextDirection only sets a fixed or `auto`
 //   `dir` on its wrapper. The story below shows that instead.
-// - `UsageExamples`: depends on `Heading`, `ContentSwitcher`/`Switch` and
-//   Dropdown's `itemToElement`, which the Ember addon doesn't have.
+// - `UsageExamples`: needs `Heading` (#452) and `ContentSwitcher`'s `Switch`
+//   (#421). Dropdown's default block is React's `itemToElement`.
 
 const meta = preview.meta({
   title: 'Preview/preview_Text',
