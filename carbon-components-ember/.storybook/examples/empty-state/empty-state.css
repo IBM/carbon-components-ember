@@ -1,0 +1,80 @@
+/* The recipe's styles, from Carbon React's examples/EmptyState
+   (`_empty-state.scss`), in plain CSS. Carbon's own stylesheet has none for
+   this pattern. The spacing and type tokens are custom properties on `:root`
+   (the addon's `styles.css` sets them), with the values Carbon gives them as
+   fallbacks. */
+
+.cds--empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  inline-size: fit-content;
+  max-inline-size: 22.75rem;
+  min-inline-size: 10.375rem;
+}
+
+.cds--empty-state__illustration--md {
+  flex-shrink: 0;
+  block-size: 5rem;
+  fill: var(--cds-icon-primary, #161616);
+  inline-size: 5rem;
+  margin-block-end: var(--cds-spacing-05, 1rem);
+}
+
+.cds--empty-state__illustration--sm {
+  flex-shrink: 0;
+  block-size: 4rem;
+  fill: var(--cds-icon-primary, #161616);
+  inline-size: 4rem;
+  margin-block-end: var(--cds-spacing-04, 0.75rem);
+}
+
+.cds--empty-state__content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.cds--empty-state__heading--md {
+  font-size: var(--cds-productive-heading-03-font-size, 1.25rem);
+  font-weight: var(--cds-productive-heading-03-font-weight, 400);
+  line-height: var(--cds-productive-heading-03-line-height, 1.4);
+  letter-spacing: var(--cds-productive-heading-03-letter-spacing, 0);
+  color: var(--cds-text-primary, #161616);
+  margin-block: 0;
+}
+
+.cds--empty-state__heading--sm {
+  font-size: var(--cds-heading-compact-01-font-size, 0.875rem);
+  font-weight: var(--cds-heading-compact-01-font-weight, 600);
+  line-height: var(--cds-heading-compact-01-line-height, 1.28572);
+  letter-spacing: var(--cds-heading-compact-01-letter-spacing, 0.16px);
+  color: var(--cds-text-primary, #161616);
+  margin-block: 0;
+}
+
+.cds--empty-state__subtitle {
+  font-size: var(--cds-body-compact-01-font-size, 0.875rem);
+  font-weight: var(--cds-body-compact-01-font-weight, 400);
+  line-height: var(--cds-body-compact-01-line-height, 1.28572);
+  letter-spacing: var(--cds-body-compact-01-letter-spacing, 0.16px);
+  color: var(--cds-text-secondary, #525252);
+  margin-block: 0;
+}
+
+.cds--empty-state__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cds-spacing-03, 0.5rem);
+  margin-block-end: var(--cds-spacing-04, 0.75rem);
+}
+
+.cds--empty-state__action {
+  margin-block: 0;
+}
+
+.cds--empty-state__link {
+  display: inline-flex;
+  align-items: center;
+}

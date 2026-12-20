@@ -1,0 +1,70 @@
+/* The layout of the Empty State in a UI story, from Carbon React's
+   examples/EmptyState (`_story-styles.scss`). Carbon's type styles are their
+   custom properties, with the fallback the mixin writes. */
+
+.examples-empty-state-story__empty-wrap {
+  display: flex;
+  padding: var(--cds-spacing-07, 2rem) var(--cds-spacing-05, 1rem);
+  background-color: var(--cds-layer);
+}
+
+.examples-empty-state-story__empty-wrap--centre {
+  justify-content: center;
+}
+
+.examples-empty-state-story__empty-wrap--left {
+  justify-content: flex-start;
+}
+
+.examples-empty-state-story__col--span-2 {
+  display: flex;
+  flex-direction: column;
+  grid-row: span 2;
+}
+
+.examples-empty-state-story__tile {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: var(--cds-spacing-05, 1rem);
+  block-size: 100%;
+}
+
+.examples-empty-state-story__tile-label {
+  margin-block-end: var(--cds-spacing-02, 0.25rem);
+  color: var(--cds-text-secondary);
+  font-size: var(--cds-label-01-font-size, 0.75rem);
+  font-weight: var(--cds-label-01-font-weight, 400);
+  letter-spacing: var(--cds-label-01-letter-spacing, 0.32px);
+  line-height: var(--cds-label-01-line-height, 1.33333);
+}
+
+.examples-empty-state-story__tile-title {
+  margin-block-end: var(--cds-spacing-05, 1rem);
+  font-size: var(--cds-heading-compact-01-font-size, 0.875rem);
+  font-weight: var(--cds-heading-compact-01-font-weight, 600);
+  letter-spacing: var(--cds-heading-compact-01-letter-spacing, 0.16px);
+  line-height: var(--cds-heading-compact-01-line-height, 1.28572);
+}
+
+.examples-empty-state-story__tile-empty--vertical {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.examples-empty-state-story__tile-empty--vertical--centre {
+  align-items: center;
+}
+
+.examples-empty-state-story__tile-empty--horizontal {
+  display: flex;
+  justify-content: flex-start;
+  inline-size: 100%;
+}
+
+.examples-empty-state-story__tile-empty--horizontal--centre {
+  justify-content: center;
+}

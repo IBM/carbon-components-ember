@@ -109,6 +109,7 @@
     "@babel/runtime": "^8.1.8",
     "@carbon/ai-chat-components": "catalog:carbon",
     "@carbon/ibm-products-styles": "catalog:carbon",
+    "@carbon/pictograms": "catalog:carbon",
     "@carbon/themes": "catalog:carbon",
     "@ember/app-tsconfig": "^2.1.0",
     "@ember/library-tsconfig": "^3.0.0",

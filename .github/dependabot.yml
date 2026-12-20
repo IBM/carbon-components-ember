@@ -29,6 +29,7 @@ updates:
       - dependency-name: "@carbon/icon-helpers"
       - dependency-name: "@carbon/icons"
       - dependency-name: "@carbon/layout"
+      - dependency-name: "@carbon/pictograms"
       - dependency-name: "@carbon/react"
       - dependency-name: "@carbon/styles"
       - dependency-name: "@carbon/themes"
