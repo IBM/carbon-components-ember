@@ -1,3 +1,11 @@
 .accordion-story__container {
   width: 500px;
 }
+
+.accordion-story__controls {
+  padding-block-end: 0.5rem;
+}
+
+.accordion-story__control {
+  max-inline-size: 13.25rem;
+}

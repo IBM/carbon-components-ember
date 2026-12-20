@@ -1,6 +1,6 @@
 {
   "component": "Tag",
-  "generatedAt": "2026-12-17T17:07:21.476Z",
+  "generatedAt": "2026-12-20T08:51:08.643Z",
   "carbonReactVersion": "1.123.0",
   "reactVersion": "19.3.1",
   "variants": {
@@ -544,6 +544,45 @@
         ],
         "attributes": {
           "id": "#1"
+        },
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [
+              "cds--tag__label"
+            ],
+            "attributes": {
+              "title": "Tag content",
+              "dir": "auto"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "Tag content"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "as-button": {
+      "props": {
+        "type": "gray",
+        "as": "button"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "button",
+        "classes": [
+          "cds--tag",
+          "cds--tag--gray"
+        ],
+        "attributes": {
+          "id": "#1",
+          "type": "button"
         },
         "style": {},
         "children": [

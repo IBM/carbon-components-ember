@@ -16,6 +16,12 @@ import type { WithBoundArgs } from '@glint/template';
 export interface TagSignature {
   Args: RouteArgs & {
     /**
+     * The element to render, as Carbon React's `as`: a `<div>` by default. A
+     * `<button>` gets `type="button"`. `@href` goes on the element itself, so
+     * `@as="a"` with `@href` is a link, as in Carbon React; `@route` doesn't apply.
+     */
+    as?: keyof HTMLElementTagNameMap;
+    /**
      * Specify the id for the tag.
      */
     id?: string;
@@ -62,7 +68,7 @@ export interface TagSignature {
       | 'high-contrast'
       | 'outline';
   };
-  Element: HTMLDivElement;
+  Element: HTMLDivElement | HTMLButtonElement | HTMLAnchorElement;
   Blocks: {
     default: [];
     /**
@@ -103,16 +109,21 @@ export default class Tag extends Component<TagSignature> {
     return this.args.type;
   }
 
+  // Typed as the elements `@as` usually is, so callers can pass `type` or
+  // `target`, as Carbon React's types do for `as`.
+  get tag() {
+    return (this.args.as ?? 'div') as 'div' | 'button' | 'a';
+  }
+
   get classes() {
     return tagClasses({ ...this.args, type: this.type });
   }
 
-  // A disabled one is no link.
+  // Rendered `@as` another element, or disabled, it's no link.
   get isLink() {
-    return (
-      Boolean(this.args.href || this.args.route || this.args.externalRoute) &&
-      !this.args.disabled
-    );
+    const { as, href, route, externalRoute, disabled } = this.args;
+
+    return !as && Boolean(href || route || externalRoute) && !disabled;
   }
 
   // The label of a linked tag gets no tooltip.
@@ -154,81 +165,87 @@ export default class Tag extends Component<TagSignature> {
   );
 
   <template>
-    <div
-      class={{this.classes}}
-      id={{this.id}}
-      {{! @glint-expect-error: matches @carbon/react, which renders disabled on the tag's div }}
-      disabled={{if @disabled true}}
-      {{! eslint-disable-next-line ember/template-no-positive-tabindex -- the caller's tab order, as Carbon React's tabIndex }}
-      tabindex={{unless this.hasDefinitionTooltip @tabIndex}}
-      ...attributes
-    >
-      {{! The link holds the icon and label, so the decorator's button isn't inside it. }}
-      {{#if this.isLink}}
-        <RouterLink
-          @href={{@href}}
-          @route={{@route}}
-          @externalRoute={{@externalRoute}}
-          @models={{@models}}
-          @query={{@query}}
-          class="cds--ember-tag__link"
-        >
+    {{#let (element this.tag) as |Tag|~}}
+      <Tag
+        class={{this.classes}}
+        id={{this.id}}
+        disabled={{if @disabled true}}
+        type={{if (eq this.tag "button") "button"}}
+        href={{if @as @href}}
+        {{! eslint-disable-next-line ember/template-no-positive-tabindex -- the caller's tab order, as Carbon React's tabIndex }}
+        tabindex={{unless this.hasDefinitionTooltip @tabIndex}}
+        ...attributes
+      >
+        {{! The link holds the icon and label, so the decorator's button isn't inside it. }}
+        {{#if this.isLink}}
+          <RouterLink
+            @href={{@href}}
+            @route={{@route}}
+            @externalRoute={{@externalRoute}}
+            @models={{@models}}
+            @query={{@query}}
+            class="cds--ember-tag__link"
+          >
+            {{#if this.showIcon}}
+              <div class="cds--tag__custom-icon">
+                <@renderIcon />
+              </div>
+            {{/if}}
+            <span
+              class="cds--tag__label"
+              dir="auto"
+              {{this.syncLabelTitle @title}}
+            >
+              {{~yield~}}
+            </span>
+          </RouterLink>
+        {{else}}
           {{#if this.showIcon}}
             <div class="cds--tag__custom-icon">
               <@renderIcon />
             </div>
           {{/if}}
-          <span
-            class="cds--tag__label"
-            dir="auto"
-            {{this.syncLabelTitle @title}}
-          >
-            {{~yield~}}
-          </span>
-        </RouterLink>
-      {{else}}
-        {{#if this.showIcon}}
-          <div class="cds--tag__custom-icon">
-            <@renderIcon />
+          {{! A linked tag's label gets no tooltip: its trigger, a button, can't sit inside the link. }}
+          {{#if this.truncated}}
+            {{! As in Carbon React, the tooltip shows the block again. }}
+            <DefinitionTooltip
+              @openOnHover={{false}}
+              @className="cds--definition--tooltip--tag"
+              {{! eslint-disable-next-line ember/template-no-positive-tabindex -- the caller's tab order, as Carbon React's tabIndex }}
+              tabindex={{@tabIndex}}
+            >
+              <:default>
+                <span
+                  class="cds--tag__label"
+                  dir="auto"
+                  {{this.syncLabelTitle @title}}
+                  {{this.watchTruncation}}
+                >
+                  {{~yield~}}
+                </span>
+              </:default>
+              <:definition>{{yield}}</:definition>
+            </DefinitionTooltip>
+          {{else}}
+            <span
+              class="cds--tag__label"
+              dir="auto"
+              {{this.syncLabelTitle @title}}
+              {{this.watchTruncation}}
+            >
+              {{~yield~}}
+            </span>
+          {{/if}}
+        {{/if}}
+        {{#if (has-block "decorator")}}
+          <div class="cds--tag__decorator">
+            {{~yield
+              (component AILabel size="sm" kind="inline")
+              to="decorator"
+            ~}}
           </div>
         {{/if}}
-        {{! A linked tag's label gets no tooltip: its trigger, a button, can't sit inside the link. }}
-        {{#if this.truncated}}
-          {{! As in Carbon React, the tooltip shows the block again. }}
-          <DefinitionTooltip
-            @openOnHover={{false}}
-            @className="cds--definition--tooltip--tag"
-            {{! eslint-disable-next-line ember/template-no-positive-tabindex -- the caller's tab order, as Carbon React's tabIndex }}
-            tabindex={{@tabIndex}}
-          >
-            <:default>
-              <span
-                class="cds--tag__label"
-                dir="auto"
-                {{this.syncLabelTitle @title}}
-                {{this.watchTruncation}}
-              >
-                {{~yield~}}
-              </span>
-            </:default>
-            <:definition>{{yield}}</:definition>
-          </DefinitionTooltip>
-        {{else}}
-          <span
-            class="cds--tag__label"
-            dir="auto"
-            {{this.syncLabelTitle @title}}
-            {{this.watchTruncation}}
-          >
-            {{~yield~}}
-          </span>
-        {{/if}}
-      {{/if}}
-      {{#if (has-block "decorator")}}
-        <div class="cds--tag__decorator">
-          {{~yield (component AILabel size="sm" kind="inline") to="decorator"~}}
-        </div>
-      {{/if}}
-    </div>
+      </Tag>
+    {{~/let}}
   </template>
 }

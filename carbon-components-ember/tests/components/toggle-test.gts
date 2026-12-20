@@ -51,14 +51,59 @@ module('Integration | Component | Toggle', (hooks) => {
     assert.dom('.cds--toggle__label-text').hasText('Wi-Fi');
   });
 
-  test('its own aria-labelledby wins', async function (assert) {
+  test('@aria-labelledby wins, and the label leaves out its for', async function (assert) {
     await render(
       <template>
-        <Toggle @labelText="Wi-Fi" aria-labelledby="elsewhere" />
+        <Toggle @labelText="Wi-Fi" @aria-labelledby="elsewhere" />
       </template>,
     );
 
     assert.dom(BUTTON).hasAttribute('aria-labelledby', 'elsewhere');
+    assert.dom('label.cds--toggle__label').doesNotHaveAttribute('for');
+
+    await render(
+      <template><Toggle @labelText="Wi-Fi" @aria-labelledby="" /></template>,
+    );
+
+    assert
+      .dom(BUTTON)
+      .hasAttribute('aria-labelledby', '', 'an empty one stays, as in React');
+    assert.dom('label.cds--toggle__label').hasAttribute('for');
+  });
+
+  test('with a label and @aria-labelledby, a click on the switch toggles it once', async function (assert) {
+    const onToggle = spy<boolean>();
+
+    await render(
+      <template>
+        <Toggle
+          @labelText="Wi-Fi"
+          @aria-labelledby="elsewhere"
+          @onToggle={{onToggle.call}}
+        />
+      </template>,
+    );
+
+    await click('.cds--toggle__switch');
+
+    assert.dom(BUTTON).hasAttribute('aria-checked', 'true');
+    assert.dom(BUTTON).isFocused();
+    assert.deepEqual(onToggle.calls, [true]);
+  });
+
+  test('a click on the label of a labelled toggle toggles it once', async function (assert) {
+    const onToggle = spy<boolean>();
+
+    await render(
+      <template>
+        <Toggle @labelText="Wi-Fi" @onToggle={{onToggle.call}} />
+      </template>,
+    );
+
+    await click('.cds--toggle__switch');
+
+    assert.dom(BUTTON).hasAttribute('aria-checked', 'true');
+    assert.deepEqual(onToggle.calls, [true]);
   });
 
   test('@defaultToggled seeds it, and a click switches it and calls @onToggle', async function (assert) {

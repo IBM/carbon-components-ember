@@ -1,4 +1,8 @@
 {
+  "carbon.accordion-item.title": {
+    "defaultMessage": "title",
+    "description": "An AccordionItem's heading without a @title or <:title> block, as Carbon React's placeholder."
+  },
   "carbon.ai-label.ai-text": {
     "defaultMessage": "AI",
     "description": "AILabel's text, and the start of its button's name."

@@ -83,7 +83,7 @@ export const WithAccessibleLabels = meta.story({
       <div>
         <div id="toggle-6-label" class="toggle-story__label">Internal aria-label
           toggle</div>
-        <Toggle @id="toggle-6" aria-labelledby="toggle-6-label" />
+        <Toggle @id="toggle-6" @aria-labelledby="toggle-6-label" />
       </div>
       <div>
         <label
@@ -91,7 +91,7 @@ export const WithAccessibleLabels = meta.story({
           for="toggle-7"
           class="toggle-story__label toggle-story__label--block"
         >External toggle label</label>
-        <Toggle @id="toggle-7" aria-labelledby="toggle-7-label" />
+        <Toggle @id="toggle-7" @aria-labelledby="toggle-7-label" />
       </div>
     </Stack>
   </template>,

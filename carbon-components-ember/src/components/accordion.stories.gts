@@ -1,18 +1,14 @@
+import { trackedObject } from '@ember/reactive/collections';
 import { expect } from 'storybook/test';
 
 import { withLayer } from '#storybook/decorators.gts';
 import preview from '#storybook/preview.ts';
 import Accordion from './accordion.gts';
 import AccordionSkeleton from './accordion-skeleton.gts';
+import ButtonSet from './button-set.gts';
 import Tag from './tag.gts';
 import '#storybook/styles/accordion.css';
 
-// Carbon React parity gaps (Components/Accordion):
-// - `Controlled`: AccordionItem has no `onHeadingClick` callback, so the
-//   open state can't be driven from outside per item.
-// - Accordion has no `isFlush` or `ordered` args.
-// - Only one item can be open at a time (React lets every item toggle on
-//   its own), unless `@open` opens all of them.
 const meta = preview.meta({
   title: 'Components/Accordion',
   component: Accordion,
@@ -20,14 +16,15 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          'An accordion component is an element that organizes content into collapsible sections, enabling users to expand or collapse them for efficient information presentation and navigation.\n\nThe yielded `Item` is already bound to its accordion: pass each one a `@title` and its content as the block. A title with markup goes in its `<:title>` block, with the content in `<:default>`.',
+          'An accordion component is an element that organizes content into collapsible sections, enabling users to expand or collapse them for efficient information presentation and navigation.\n\nThe yielded `Item` is already bound to its accordion: pass each one a `@title` and its content as the block. A title with markup goes in its `<:title>` block, with the content in `<:default>`.\n\nEach item opens and closes on its own, as in Carbon React. `@open` opens one from outside, and its heading still toggles it until `@open` changes; `@onHeadingClick` reports whether a click opened it.',
       },
     },
   },
   args: {
     align: 'end',
     disabled: false,
-    open: false,
+    isFlush: false,
+    ordered: false,
   },
   argTypes: {
     align: { control: 'inline-radio', options: ['start', 'end'] },
@@ -36,7 +33,8 @@ const meta = preview.meta({
     <Accordion
       @align={{args.align}}
       @disabled={{args.disabled}}
-      @open={{args.open}}
+      @isFlush={{args.isFlush}}
+      @ordered={{args.ordered}}
       as |Item|
     >
       <Item @title="Choose your plan">
@@ -70,23 +68,21 @@ const meta = preview.meta({
 export const Default = meta.story();
 
 Default.test(
-  'expands and collapses an item from its heading',
+  'opens and closes each item from its heading, on its own',
   async ({ canvas, userEvent }) => {
     const heading = canvas.getByRole('button', { name: 'Choose your plan' });
+    const other = canvas.getByRole('button', { name: 'Add team members' });
 
     await expect(heading).toHaveAttribute('aria-expanded', 'false');
 
     await userEvent.click(heading);
+    await userEvent.click(other);
     await expect(heading).toHaveAttribute('aria-expanded', 'true');
-
-    // Opening another item closes the first one.
-    const other = canvas.getByRole('button', { name: 'Add team members' });
-
-    await userEvent.click(other);
     await expect(other).toHaveAttribute('aria-expanded', 'true');
-    await expect(heading).toHaveAttribute('aria-expanded', 'false');
 
+    await userEvent.click(heading);
     await userEvent.click(other);
+    await expect(heading).toHaveAttribute('aria-expanded', 'false');
     await expect(other).toHaveAttribute('aria-expanded', 'false');
   },
 );
@@ -104,17 +100,170 @@ export const AlignStart = meta.story({
   },
 });
 
-export const AllOpen = meta.story({
+export const Flush = meta.story({
   args: {
-    open: true,
+    isFlush: true,
+  },
+});
+
+export const Ordered = meta.story({
+  args: {
+    ordered: true,
   },
   parameters: {
     docs: {
       description: {
-        story: '`@open={{true}}` expands every item.',
+        story: '`@ordered` renders an `<ol>` in place of the `<ul>`.',
       },
     },
   },
+});
+
+Ordered.test('renders an ordered list', async ({ canvasElement }) => {
+  await expect(canvasElement.querySelector('ol.cds--accordion')).not.toBeNull();
+});
+
+export const Controlled = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Each item's `@open` comes from the story's state, which its `@onHeadingClick` keeps in step, so the buttons outside open or close every item, as in Carbon React.",
+      },
+    },
+  },
+  render: (args) => {
+    const open = trackedObject({
+      plan: false,
+      members: false,
+      payment: false,
+      review: false,
+    });
+
+    const setAll = (value: boolean) => {
+      open.plan = open.members = open.payment = open.review = value;
+    };
+
+    const keep =
+      (id: keyof typeof open) =>
+      ({ isOpen }: { isOpen: boolean }) => {
+        open[id] = isOpen;
+      };
+
+    return <template>
+      <ButtonSet class="accordion-story__controls" as |Button|>
+        <Button
+          class="accordion-story__control"
+          {{on "click" (fn setAll true)}}
+        >Open all</Button>
+        <Button
+          class="accordion-story__control"
+          {{on "click" (fn setAll false)}}
+        >Close all</Button>
+      </ButtonSet>
+      <Accordion
+        @align={{args.align}}
+        @disabled={{args.disabled}}
+        @isFlush={{args.isFlush}}
+        @ordered={{args.ordered}}
+        as |Item|
+      >
+        <Item
+          @title="Choose your plan"
+          @open={{open.plan}}
+          @onHeadingClick={{keep "plan"}}
+        >
+          <p>Compare plan features and select the option that best matches your
+            team's expected usage.</p>
+        </Item>
+        <Item
+          @title="Add team members"
+          @open={{open.members}}
+          @onHeadingClick={{keep "members"}}
+        >
+          <p>Invite collaborators by email and assign their workspace roles
+            before launch.</p>
+        </Item>
+        <Item
+          @title="Set payment details"
+          @open={{open.payment}}
+          @onHeadingClick={{keep "payment"}}
+        >
+          <p>Add billing information and choose whether to receive invoices by
+            email.</p>
+        </Item>
+        <Item
+          @title="Review and confirm"
+          @open={{open.review}}
+          @onHeadingClick={{keep "review"}}
+        >
+          <p>Check your setup summary, then confirm to create the workspace for
+            your team.</p>
+        </Item>
+      </Accordion>
+    </template>;
+  },
+});
+
+Controlled.test(
+  'opens and closes every item from outside, after a heading did',
+  async ({ canvas, userEvent }) => {
+    const heading = canvas.getByRole('button', { name: 'Review and confirm' });
+    const openAll = canvas.getByRole('button', { name: 'Open all' });
+
+    await userEvent.click(openAll);
+    await expect(heading).toHaveAttribute('aria-expanded', 'true');
+    await userEvent.click(heading);
+    await expect(heading).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(openAll);
+    await expect(heading).toHaveAttribute('aria-expanded', 'true');
+    await userEvent.click(canvas.getByRole('button', { name: 'Close all' }));
+    await expect(heading).toHaveAttribute('aria-expanded', 'false');
+  },
+);
+
+export const AllOpen = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story: '`@open={{true}}` on every item opens them all.',
+      },
+    },
+  },
+  render: (args) => <template>
+    <Accordion
+      @align={{args.align}}
+      @disabled={{args.disabled}}
+      @isFlush={{args.isFlush}}
+      @ordered={{args.ordered}}
+      as |Item|
+    >
+      <Item @title="Choose your plan" @open={{true}}>
+        <p>
+          Compare plan features and select the option that best matches your
+          team's expected usage.
+        </p>
+      </Item>
+      <Item @title="Add team members" @open={{true}}>
+        <p>
+          Invite collaborators by email and assign their workspace roles before
+          launch.
+        </p>
+      </Item>
+      <Item @title="Set payment details" @open={{true}}>
+        <p>
+          Add billing information and choose whether to receive invoices by
+          email.
+        </p>
+      </Item>
+      <Item @title="Review and confirm" @open={{true}}>
+        <p>
+          Check your setup summary, then confirm to create the workspace for
+          your team.
+        </p>
+      </Item>
+    </Accordion>
+  </template>,
 });
 
 export const Disabled = meta.story({
@@ -145,7 +294,8 @@ export const TitleWithMarkup = meta.story({
     <Accordion
       @align={{args.align}}
       @disabled={{args.disabled}}
-      @open={{args.open}}
+      @isFlush={{args.isFlush}}
+      @ordered={{args.ordered}}
       as |Item|
     >
       <Item>
