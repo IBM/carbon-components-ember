@@ -141,6 +141,10 @@ export default class MenuItem
     };
   });
 
+  // Whether Enter or Space went down on this item, which its keyup then
+  // activates.
+  #pendingKeyboardClick = false;
+
   handleClick = (hasChildren: boolean, event: MouseEvent | KeyboardEvent) => {
     if (this.isDisabled(hasChildren)) {
       return;
@@ -149,11 +153,14 @@ export default class MenuItem
     if (hasChildren) {
       this.submenuOpen = true;
     } else {
+      this.args.menu.closeRoot();
       this.args.onClick?.(event);
     }
   };
 
   handleKeyDown = (hasChildren: boolean, event: KeyboardEvent) => {
+    this.#pendingKeyboardClick = isActivationKey(event);
+
     if (hasChildren && event.key === 'ArrowRight') {
       event.stopPropagation();
       event.preventDefault();
@@ -164,8 +171,18 @@ export default class MenuItem
 
     if (isActivationKey(event)) {
       event.preventDefault();
+    }
+  };
+
+  // Enter and Space choose the item on keyup, as in Carbon React: chosen on
+  // keydown, focus would be back on the trigger for Space's keyup, which can
+  // click it again.
+  handleKeyUp = (hasChildren: boolean, event: KeyboardEvent) => {
+    if (this.#pendingKeyboardClick && isActivationKey(event)) {
       this.handleClick(hasChildren, event);
     }
+
+    this.#pendingKeyboardClick = false;
   };
 
   closeSubmenu = () => {
@@ -186,6 +203,7 @@ export default class MenuItem
         title={{@label}}
         {{on "click" (fn this.handleClick hasChildren)}}
         {{on "keydown" (fn this.handleKeyDown hasChildren)}}
+        {{on "keyup" (fn this.handleKeyUp hasChildren)}}
         {{this.registerWithMenu}}
         {{@menu.rovingFocus.item disabled=@disabled}}
         ...attributes
@@ -225,6 +243,7 @@ export default class MenuItem
             @open={{this.submenuOpen}}
             @isRoot={{false}}
             @anchor={{this.liElement}}
+            @closeRoot={{@menu.closeRoot}}
             @onClose={{this.closeSubmenu}}
             as |Item Selectable RadioGroup|
           >

@@ -112,6 +112,11 @@ export interface MenuSignature {
      * `MenuItem`. Not part of the public API.
      */
     anchor?: HTMLElement;
+    /**
+     * @internal Closes the root menu, for a submenu's items. Set
+     * automatically by `MenuItem`. Not part of the public API.
+     */
+    closeRoot?: () => void;
   };
   Blocks: {
     /**
@@ -145,7 +150,6 @@ const MenuList: TOC<MenuListSignature> = <template>
     tabindex="-1"
     {{on "keydown" @menu.handleKeyDown}}
     {{on "focusout" @menu.handleBlur}}
-    {{on "click" @menu.handleClick}}
     {{@menu.rovingFocus.container}}
     {{@menu.positionMenu}}
     ...attributes
@@ -415,26 +419,16 @@ export default class Menu extends Component<MenuSignature> {
     this.close(Boolean(related));
   };
 
-  handleClick = (event: MouseEvent) => {
-    if (!this.isRoot) {
-      return;
+  /**
+   * @internal What an item calls when it's chosen, as Carbon React's
+   * `requestCloseRoot`: a submenu passes it on to its root.
+   */
+  closeRoot = () => {
+    if (this.isRoot) {
+      this.close();
+    } else {
+      this.args.closeRoot?.();
     }
-
-    const item = (event.target as HTMLElement).closest('.cds--menu-item');
-
-    if (!item) {
-      return;
-    }
-
-    if (item.getAttribute('aria-disabled') === 'true') {
-      return;
-    }
-
-    if (item.getAttribute('aria-haspopup') === 'true') {
-      return;
-    }
-
-    this.close();
   };
 
   <template>
