@@ -12,14 +12,10 @@ export const withLayer: Decorator = (Story, context) => <template>
   <div class="decorators-story__padded">
     <RenderStory @story={{Story}} @args={{context.args}} />
   </div>
-  <Layer
-    @withBackground={{true}}
-    class="decorators-story__padded"
-    as |NextLayer|
-  >
+  <Layer @withBackground={{true}} class="decorators-story__padded">
     <RenderStory @story={{Story}} @args={{context.args}} />
-    <NextLayer @withBackground={{true}} class="decorators-story__next-layer">
+    <Layer @withBackground={{true}} class="decorators-story__next-layer">
       <RenderStory @story={{Story}} @args={{context.args}} />
-    </NextLayer>
+    </Layer>
   </Layer>
 </template>;

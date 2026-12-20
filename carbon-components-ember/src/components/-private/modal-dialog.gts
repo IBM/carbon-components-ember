@@ -11,9 +11,12 @@ import { buildWaiter } from '@ember/test-waiters';
 import { modifier } from 'ember-modifier';
 import { afterRender } from '../../utils/after-render.ts';
 import EscapeWatch from './escape-watch.ts';
+import { LayerContext } from './layer-context.ts';
+import { ContextProvider } from '../../utils/context.ts';
 import '../modal.scss';
 
 import type LayersService from '../../services/layers.ts';
+import type { LayerLevel } from '../layer.gts';
 
 const waiter = buildWaiter('carbon-components-ember:modal');
 
@@ -39,6 +42,8 @@ export interface ModalDialogSignature {
  * `showModal()`, which Carbon styles as `.cds--modal`.
  */
 export default class ModalDialog extends Component<ModalDialogSignature> {
+  // Like Carbon React's `<Layer level={0}>`, a Layer inside is the second.
+  layerProvider = new ContextProvider(LayerContext, (): LayerLevel => 1);
   @service('carbon.layers') declare layers: LayersService;
 
   dialog?: HTMLDialogElement;
@@ -224,6 +229,6 @@ export default class ModalDialog extends Component<ModalDialogSignature> {
       {{on "keydown" this.escapes.reach}}
       {{on "keyup" this.escapes.forget capture=true}}
       {{on "focusout" this.handleFocusOut}}
-    >{{yield}}</dialog>
+    >{{this.layerProvider.start}}{{yield}}</dialog>
   </template>
 }

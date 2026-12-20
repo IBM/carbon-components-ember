@@ -11,6 +11,7 @@ import { registerDestructor } from '@ember/destroyable';
 import { modifier } from 'ember-modifier';
 import Button from '../button.gts';
 import { afterRender } from '../../utils/after-render.ts';
+import { ContextBridge } from '../../utils/context.ts';
 
 import type Owner from '@ember/owner';
 import type ButtonSet from '../button-set.gts';
@@ -31,11 +32,13 @@ export interface ButtonSetButtonSignature {
  */
 export default class ButtonSetButton extends Component<ButtonSetButtonSignature> {
   // What it renders in a fluid set: the button, or an icon-only button's
-  // tooltip. The set moves it.
+  // tooltip. The set sorts the buttons by it, and moves their `nodes`.
   @tracked node?: Element;
   // Where the caller wrote it: buttons of a kind keep that order. There's
   // no document to make it in on the server, where a fluid set renders none.
   readonly marker = globalThis.document?.createComment('');
+  // In a fluid set, what it renders is in the set's inner element.
+  readonly bridge = new ContextBridge(this.marker);
 
   constructor(owner: Owner, args: ButtonSetButtonSignature['Args']) {
     super(owner, args);
@@ -49,6 +52,27 @@ export default class ButtonSetButton extends Component<ButtonSetButtonSignature>
   // button renders where it's written.
   get inner() {
     return this.args.set.fluid ? this.args.set.fluidInner : undefined;
+  }
+
+  // What it renders in a fluid set, which the set moves together: Glimmer
+  // removes a block from its first node to its last.
+  get nodes(): Node[] {
+    const { first, last } = this.bridge;
+    const nodes: Node[] = [];
+
+    for (
+      let node: Node | null | undefined = first;
+      node;
+      node = node.nextSibling
+    ) {
+      nodes.push(node);
+
+      if (node === last) {
+        break;
+      }
+    }
+
+    return nodes;
   }
 
   captureNode = modifier((element: Element, [inner]: [Element]) => {
@@ -91,12 +115,13 @@ export default class ButtonSetButton extends Component<ButtonSetButtonSignature>
     ~}}
       {{~#if this.inner~}}
         {{~this.marker~}}
-        {{~! One node, so the set can move it. ~}}
         {{~#in-element this.inner insertBefore=null~}}
+          {{~(this.bridge.start)~}}
           <SetButton
             ...attributes
             {{this.captureNode this.inner}}
           >{{yield}}</SetButton>
+          {{~(this.bridge.end)~}}
         {{~/in-element~}}
       {{~else~}}
         <SetButton ...attributes>{{yield}}</SetButton>

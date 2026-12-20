@@ -7915,12 +7915,27 @@ module('DOM parity | Carbon React', function (hooks) {
       );
     });
 
+    test('nested', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <Layer><Layer><Layer>Layer content</Layer></Layer></Layer>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        layerFixture,
+        'nested',
+        this.element.firstElementChild,
+      );
+    });
+
     test('every fixture variant is covered', function (assert) {
       assertFullCoverage(assert, layerFixture, [
         'default',
         'level-0',
         'level-2',
         'with-background',
+        'nested',
       ]);
     });
   });

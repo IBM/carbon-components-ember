@@ -14,8 +14,7 @@ import type { MenuItemSignature } from './menu/menu-item.gts';
 // Mirrors Carbon React's ComboButton stories.
 //
 // Parity gaps:
-// - No "Feature Flag" page: `enable-v12-dynamic-floating-styles` is app-wide,
-//   set through the carbon.feature-flags service.
+// - No "Feature Flag" page yet (#1535).
 
 type StoryArgs = ComboButtonSignature['Args'] & {
   onItemClick: NonNullable<MenuItemSignature['Args']['onClick']>;

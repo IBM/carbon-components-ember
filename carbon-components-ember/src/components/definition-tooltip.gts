@@ -8,13 +8,12 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
-import { service } from '@ember/service';
 import Popover from './popover.gts';
 import { isActivationKey } from '../utils/keyboard.ts';
 import { floats } from '../utils/auto-align.ts';
+import { ScopedFeatureFlags } from '../utils/feature-flags.ts';
 
 import type { PopoverAlignment } from './popover.gts';
-import type FeatureFlagsService from '../services/feature-flags.ts';
 
 export interface DefinitionTooltipSignature {
   Element: HTMLButtonElement;
@@ -75,7 +74,7 @@ export interface DefinitionTooltipSignature {
  * `class` landing there, so changing it isn't an option.
  */
 export default class DefinitionTooltip extends Component<DefinitionTooltipSignature> {
-  @service('carbon.feature-flags') declare featureFlags: FeatureFlagsService;
+  featureFlags = new ScopedFeatureFlags(this);
 
   // Floating content holds its caret, as in PopoverContent.
   get floating() {
@@ -123,6 +122,7 @@ export default class DefinitionTooltip extends Component<DefinitionTooltipSignat
   };
 
   <template>
+    {{~this.featureFlags.marker~}}
     <Popover
       @align={{this.align}}
       @autoAlign={{@autoAlign}}

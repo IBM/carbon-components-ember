@@ -8,15 +8,14 @@
 import Component from '@glimmer/component';
 import { guidFor } from '@ember/object/internals';
 import { concat } from '@ember/helper';
-import { service } from '@ember/service';
 import Calendar from './icons/calendar.ts';
 import WarningFilled from './icons/warning-filled.ts';
 import WarningAltFilled from './icons/warning-alt-filled.ts';
 import AILabel from './ai-label.gts';
 import { fieldState } from './-private/field.gts';
+import { ScopedFeatureFlags } from '../utils/feature-flags.ts';
 
 import type { WithBoundArgs } from '@glint/template';
-import type FeatureFlagsService from '../services/feature-flags.ts';
 import type {
   FieldValidationArgs,
   FieldHelperArgs,
@@ -72,7 +71,7 @@ export interface DatePickerInputSignature {
  * flatpickr; pass `@value` to `DatePicker` instead.
  */
 export default class DatePickerInput extends Component<DatePickerInputSignature> {
-  @service('carbon.feature-flags') declare featureFlags: FeatureFlagsService;
+  featureFlags = new ScopedFeatureFlags(this);
 
   guid = guidFor(this);
 
@@ -145,6 +144,7 @@ export default class DatePickerInput extends Component<DatePickerInputSignature>
   }
 
   <template>
+    {{~this.featureFlags.marker~}}
     <div
       class="cds--date-picker-container
         {{unless @labelText 'cds--date-picker--nolabel'}}

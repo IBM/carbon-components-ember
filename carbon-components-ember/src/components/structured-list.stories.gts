@@ -50,15 +50,15 @@ const WithLayer: TOC<{ Blocks: { default: [number] } }> = <template>
   <div class="structured-list-story__annotation">
     {{yield 0}}
   </div>
-  <Layer @withBackground={{true}} as |L|>
+  <Layer @withBackground={{true}}>
     <div class="structured-list-story__annotation">
       {{yield 1}}
     </div>
-    <L @withBackground={{true}}>
+    <Layer @withBackground={{true}}>
       <div class="structured-list-story__annotation">
         {{yield 2}}
       </div>
-    </L>
+    </Layer>
   </Layer>
 </template>;
 

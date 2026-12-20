@@ -8,7 +8,6 @@
 import Component from '@glimmer/component';
 import { cached, tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
-import { service } from '@ember/service';
 import { modifier } from 'ember-modifier';
 import WarningFilled from './icons/warning-filled.ts';
 import WarningAltFilled from './icons/warning-alt-filled.ts';
@@ -35,6 +34,7 @@ import {
 } from './-private/list-box/menu-modifiers.ts';
 import { afterRender } from '../utils/after-render.ts';
 import { appLocale, textDefaults } from '../utils/translator.ts';
+import { ScopedFeatureFlags } from '../utils/feature-flags.ts';
 
 import type Owner from '@ember/owner';
 import type {
@@ -42,7 +42,6 @@ import type {
   ListBoxSize,
   ListBoxType,
 } from './-private/list-box/list-box.gts';
-import type FeatureFlagsService from '../services/feature-flags.ts';
 import type {
   CompareItems,
   SortItemsOptions,
@@ -235,7 +234,7 @@ function defaultFilterItems<T>(
 export default class FilterableMultiSelect<T> extends Component<
   FilterableMultiSelectSignature<T>
 > {
-  @service('carbon.feature-flags') declare featureFlags: FeatureFlagsService;
+  featureFlags = new ScopedFeatureFlags(this);
   #appLocale = appLocale(this);
   defaultText = textDefaults(this, 'filterable-multi-select', {
     'clear-selection-description': 'Total items selected: ',
@@ -883,6 +882,7 @@ export default class FilterableMultiSelect<T> extends Component<
   );
 
   <template>
+    {{~this.featureFlags.marker~}}
     <div
       class="{{this.wrapperClasses}}
         {{if (has-block 'decorator') 'cds--list-box__wrapper--decorator'}}"

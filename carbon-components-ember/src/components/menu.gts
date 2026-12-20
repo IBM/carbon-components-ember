@@ -13,9 +13,10 @@ import { RovingFocus } from '../utils/roving-focus.ts';
 import MenuItem from './menu/menu-item.gts';
 import MenuItemRadioGroup from './menu/menu-item-radio-group.gts';
 import MenuItemSelectable from './menu/menu-item-selectable.gts';
+import { ContextBridge } from '../utils/context.ts';
+import { ScopedFeatureFlags } from '../utils/feature-flags.ts';
 
 import type LayersService from '../services/layers.ts';
-import type FeatureFlagsService from '../services/feature-flags.ts';
 import type { TOC } from '@ember/component/template-only';
 import type { WithBoundArgs } from '@glint/template';
 
@@ -155,7 +156,8 @@ const MenuList: TOC<MenuListSignature> = <template>
 
 export default class Menu extends Component<MenuSignature> {
   @service('carbon.layers') declare layers: LayersService;
-  @service('carbon.feature-flags') declare featureFlags: FeatureFlagsService;
+  featureFlags = new ScopedFeatureFlags(this);
+  bridge = new ContextBridge();
 
   @tracked items: readonly MenuItemFeatures[] = [];
   @tracked shown = false;
@@ -436,9 +438,12 @@ export default class Menu extends Component<MenuSignature> {
   };
 
   <template>
+    {{~this.featureFlags.marker~}}
     {{#if this.isRoot}}
       {{#if @open}}
+        {{~this.bridge.outer~}}
         {{#in-element this.target insertBefore=null~}}
+          {{~(this.bridge.start)~}}
           <MenuList @menu={{this}} ...attributes>
             {{~yield
               (component MenuItem menu=this)
@@ -446,6 +451,7 @@ export default class Menu extends Component<MenuSignature> {
               (component MenuItemRadioGroup menu=this)
             ~}}
           </MenuList>
+          {{~(this.bridge.end)~}}
         {{~/in-element}}
       {{/if}}
     {{else~}}

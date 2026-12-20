@@ -6,15 +6,14 @@
  */
 
 import Component from '@glimmer/component';
-import { service } from '@ember/service';
 import Column from './grid/column.gts';
 import ColumnHang from './grid/column-hang.gts';
 import Row from './grid/row.gts';
 import { flexGridClasses } from './grid/-classes.ts';
+import { ScopedFeatureFlags } from '../utils/feature-flags.ts';
 import './grid/flex-grid.scss';
 
 import type { GridAlign, GridMode, SubgridMode } from './grid/-types.ts';
-import type FeatureFlagsService from '../services/feature-flags.ts';
 import type { WithBoundArgs } from '@glint/template';
 
 export type { GridAlign, GridMode, SubgridMode };
@@ -94,7 +93,7 @@ export interface GridSignature {
  * ```
  */
 export default class Grid extends Component<GridSignature> {
-  @service('carbon.feature-flags') declare featureFlags: FeatureFlagsService;
+  featureFlags = new ScopedFeatureFlags(this);
 
   get tag(): keyof HTMLElementTagNameMap {
     return this.args.as ?? 'div';
@@ -179,6 +178,7 @@ export default class Grid extends Component<GridSignature> {
   }
 
   <template>
+    {{~this.featureFlags.marker~}}
     {{#let (element this.tag) as |Tag|~}}
       <Tag class={{this.classes}} ...attributes>
         {{~yield

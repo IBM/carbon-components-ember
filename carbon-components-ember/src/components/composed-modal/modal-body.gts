@@ -7,8 +7,11 @@
 
 import Component from '@glimmer/component';
 import ModalContentSize from '../-private/modal-content-size.ts';
+import { LayerContext } from '../-private/layer-context.ts';
+import { ContextProvider } from '../../utils/context.ts';
 
 import type ComposedModal from '../composed-modal.gts';
+import type { LayerLevel } from '../layer.gts';
 
 export interface ModalBodySignature {
   Element: HTMLDivElement;
@@ -36,6 +39,8 @@ export interface ModalBodySignature {
  */
 export default class ModalBody extends Component<ModalBodySignature> {
   content = new ModalContentSize();
+  // Like Carbon React's, it's a Layer: one inside is the third.
+  bodyLayer = new ContextProvider(LayerContext, (): LayerLevel => 2);
 
   get scrolls() {
     return !!this.args.hasScrollingContent || this.content.scrollable;
@@ -62,6 +67,7 @@ export default class ModalBody extends Component<ModalBodySignature> {
       ...attributes
       {{this.content.measure}}
     >
+      {{~this.bodyLayer.start~}}
       {{~yield~}}
     </div>
   </template>

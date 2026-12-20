@@ -6,11 +6,9 @@
  */
 
 import Component from '@glimmer/component';
-import { service } from '@ember/service';
 import IconButton from '../icon-button.gts';
 import Close from '../icons/close.ts';
-
-import type FeatureFlagsService from '../../services/feature-flags.ts';
+import { ScopedFeatureFlags } from '../../utils/feature-flags.ts';
 
 export interface ModalCloseButtonSignature {
   Element: HTMLDivElement;
@@ -27,13 +25,14 @@ export interface ModalCloseButtonSignature {
 // A modal header's close button, as Carbon React's Modal and ModalHeader
 // render it.
 export default class ModalCloseButton extends Component<ModalCloseButtonSignature> {
-  @service('carbon.feature-flags') declare featureFlags: FeatureFlagsService;
+  featureFlags = new ScopedFeatureFlags(this);
 
   get size() {
     return this.featureFlags.enabled('enable-v12-release') ? 'md' : undefined;
   }
 
   <template>
+    {{~this.featureFlags.marker~}}
     <div class="cds--modal-close-button" ...attributes>
       <IconButton
         class="cds--modal-close {{@className}}"

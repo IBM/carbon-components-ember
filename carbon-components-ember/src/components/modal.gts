@@ -13,9 +13,12 @@ import InlineLoading from './inline-loading.gts';
 import ModalCloseButton from './-private/modal-close-button.gts';
 import ModalContentSize from './-private/modal-content-size.ts';
 import ModalDialog from './-private/modal-dialog.gts';
+import { LayerContext } from './-private/layer-context.ts';
+import { ContextProvider } from '../utils/context.ts';
 import { textDefaults } from '../utils/translator.ts';
 
 import type { InlineLoadingSignature } from './inline-loading.gts';
+import type { LayerLevel } from './layer.gts';
 import type { WithBoundArgs } from '@glint/template';
 
 export interface ModalSecondaryButton {
@@ -155,6 +158,8 @@ export interface ModalSignature {
 
 export default class Modal extends Component<ModalSignature> {
   content = new ModalContentSize();
+  // Like Carbon React's, the body is a Layer: one inside is the third.
+  bodyLayer = new ContextProvider(LayerContext, (): LayerLevel => 2);
 
   guid = guidFor(this);
 
@@ -367,6 +372,7 @@ export default class Modal extends Component<ModalSignature> {
           }}
           {{this.content.measure}}
         >
+          {{~this.bodyLayer.start~}}
           {{~yield~}}
         </div>
         {{#unless @passiveModal}}

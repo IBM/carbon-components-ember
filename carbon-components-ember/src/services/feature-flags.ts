@@ -34,6 +34,9 @@ export const FEATURE_FLAGS = [
 
 export type FeatureFlagName = (typeof FEATURE_FLAGS)[number];
 
+/** A set of flags, as `@carbon/feature-flags` keeps them. */
+export type FeatureFlagScope = ReturnType<typeof createScope>;
+
 // The flags Carbon React turns on when it's imported (its feature-flags.js).
 const CARBON_REACT_FLAGS: Partial<Record<FeatureFlagName, boolean>> = {
   'enable-css-custom-properties': true,
@@ -51,12 +54,12 @@ function initialScope() {
 }
 
 /**
- * Carbon's feature flags, which Carbon React sets with `<FeatureFlags>` and
- * reads with `useFeatureFlag()`. They apply to the whole app. They start as
- * in Carbon React, with `enable-css-grid` and `enable-css-custom-properties`
- * on, which only the service turns off, and take the rest from
- * `@carbon/feature-flags`' global scope as it is when the service is first
- * used. `enable-v12-release` turns on every v12 flag, as in Carbon React.
+ * Carbon's feature flags for the whole app, which `<FeatureFlags>` changes for
+ * part of the page, as in Carbon React. They start as in Carbon React, with
+ * `enable-css-grid` and `enable-css-custom-properties` on, which only the
+ * service turns off, and take the rest from `@carbon/feature-flags`' global
+ * scope as it is when the service is first used. `enable-v12-release` turns on
+ * every v12 flag, as in Carbon React.
  */
 export default class FeatureFlagsService extends Service {
   #scope = initialScope();
@@ -65,11 +68,19 @@ export default class FeatureFlagsService extends Service {
   #version = 0;
   #changes = tracked(0);
 
-  /** Whether a flag is on, as Carbon React's `useFeatureFlag()` says. */
-  enabled(name: FeatureFlagName): boolean {
+  /** The app's flags, which a `FeatureFlags` merges its own with. */
+  get scope(): FeatureFlagScope {
     void this.#changes.value;
 
-    return this.#scope.enabled(name);
+    return this.#scope;
+  }
+
+  /**
+   * Whether a flag is on for the app, outside every `FeatureFlags`, as Carbon
+   * React's `useFeatureFlag()` says.
+   */
+  enabled(name: FeatureFlagName): boolean {
+    return this.scope.enabled(name);
   }
 
   enable(name: FeatureFlagName): void {

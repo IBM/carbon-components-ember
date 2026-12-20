@@ -7,17 +7,16 @@
 
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import { service } from '@ember/service';
 import { modifier } from 'ember-modifier';
 import { arrow, flip, hide, offset } from '@floating-ui/dom';
 import closeOnOutsideClick from '../modifiers/close-on-outside-click.ts';
 import { floats, resolveAutoAlign } from '../utils/auto-align.ts';
 import { clippingBoundary, float } from '../utils/floating.ts';
+import { ScopedFeatureFlags } from '../utils/feature-flags.ts';
 import './popover.scss';
 
 import type { Boundary, Placement } from '@floating-ui/dom';
 import type { ModifierLike, WithBoundArgs } from '@glint/template';
-import type FeatureFlagsService from '../services/feature-flags.ts';
 
 /** Carbon React's `NewPopoverAlignment` values. */
 export const NewPopoverAlignments = [
@@ -231,7 +230,7 @@ export interface PopoverSignature {
  * ```
  */
 export default class Popover extends Component<PopoverSignature> {
-  @service('carbon.feature-flags') declare featureFlags: FeatureFlagsService;
+  featureFlags = new ScopedFeatureFlags(this);
   @tracked placement?: Placement;
   // Registered by PopoverContent; content rendered by hand is looked up.
   // tracked() skips equal writes, so re-registering doesn't re-position.
@@ -501,6 +500,7 @@ export default class Popover extends Component<PopoverSignature> {
   };
 
   <template>
+    {{~this.featureFlags.marker~}}
     {{#let (element this.tag) as |Tag|~}}
       <Tag
         class={{this.classes}}

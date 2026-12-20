@@ -1600,11 +1600,15 @@ const stack = (name, props) => ({
     React.createElement(Carbon.Stack, props, 'Stack content'),
 });
 
-const layer = (name, props) => ({
+const layer = (name, props, children = 'Layer content') => ({
   name,
   props,
   createElement: (React, Carbon) =>
-    React.createElement(Carbon.Layer, props, 'Layer content'),
+    React.createElement(
+      Carbon.Layer,
+      props,
+      typeof children === 'function' ? children(React, Carbon) : children,
+    ),
 });
 
 const theme = (name, props) => ({
@@ -3917,6 +3921,14 @@ export const COMPONENTS = [
       layer('level-0', { level: 0 }),
       layer('level-2', { level: 2 }),
       layer('with-background', { withBackground: true }),
+      // Each Layer inside another is one level up, to the third.
+      layer('nested', {}, (React, Carbon) =>
+        React.createElement(
+          Carbon.Layer,
+          null,
+          React.createElement(Carbon.Layer, null, 'Layer content'),
+        ),
+      ),
     ],
   },
   {
