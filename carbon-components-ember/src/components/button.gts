@@ -140,7 +140,7 @@ export default class Button extends Component<ButtonSignature> {
         ...attributes
       >
         {{~#if @renderIcon~}}
-          <@renderIcon @size={{16}} />
+          <@renderIcon />
         {{~else~}}
           {{~yield~}}
         {{~/if~}}

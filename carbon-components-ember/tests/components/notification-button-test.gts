@@ -3,6 +3,7 @@ import { setupRenderingTest } from 'ember-qunit';
 import { find, render } from '@ember/test-helpers';
 import NotificationButton from '#src/components/notification/notification-button.gts';
 import Add from '#src/components/icons/add.ts';
+import { SizeProbe } from '../helpers';
 
 module('Integration | Component | NotificationButton', (hooks) => {
   setupRenderingTest(hooks);
@@ -43,5 +44,16 @@ module('Integration | Component | NotificationButton', (hooks) => {
       find('svg path')!.getAttribute('d')!.startsWith('M17.4141 16 24'),
       'not the close icon',
     );
+  });
+
+  test('@renderIcon is given no @size, as in Carbon React', async function (assert) {
+    await render(
+      <template><NotificationButton @renderIcon={{SizeProbe}} /></template>,
+    );
+
+    assert
+      .dom('svg')
+      .hasClass('cds--toast-notification__close-icon')
+      .hasAttribute('data-size', 'none');
   });
 });

@@ -14,7 +14,7 @@ import { tracked } from '@glimmer/tracking';
 import Modal from '#src/components/modal.gts';
 import OverflowMenu from '#src/components/overflow-menu.gts';
 import Filter from '#src/components/icons/filter.ts';
-import { nonce } from '../helpers';
+import { nonce, SizeProbe } from '../helpers';
 
 const TRIGGER = 'button.cds--overflow-menu';
 const MENU = 'ul.cds--overflow-menu-options';
@@ -60,6 +60,21 @@ module('Integration | Component | OverflowMenu', (hooks) => {
       .hasClass('cds--overflow-menu__icon')
       .hasAttribute('aria-label', 'Options');
     assert.dom(MENU).doesNotExist();
+  });
+
+  test('@renderIcon is given no @size, as in Carbon React', async function (assert) {
+    await render(
+      <template>
+        <OverflowMenu @renderIcon={{SizeProbe}} as |Item|>
+          <Item @itemText="Filter A" />
+        </OverflowMenu>
+      </template>,
+    );
+
+    assert
+      .dom(`${TRIGGER} svg`)
+      .hasClass('cds--overflow-menu__icon')
+      .hasAttribute('data-size', 'none');
   });
 
   test('takes the trigger name, icon, its class and size', async function (assert) {

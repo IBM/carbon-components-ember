@@ -175,7 +175,7 @@ export default class Tag extends Component<TagSignature> {
         >
           {{#if this.showIcon}}
             <div class="cds--tag__custom-icon">
-              <@renderIcon @size="16" />
+              <@renderIcon />
             </div>
           {{/if}}
           <span
@@ -189,7 +189,7 @@ export default class Tag extends Component<TagSignature> {
       {{else}}
         {{#if this.showIcon}}
           <div class="cds--tag__custom-icon">
-            <@renderIcon @size="16" />
+            <@renderIcon />
           </div>
         {{/if}}
         {{! A linked tag's label gets no tooltip: its trigger, a button, can't sit inside the link. }}

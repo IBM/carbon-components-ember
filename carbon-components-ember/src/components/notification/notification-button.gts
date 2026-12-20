@@ -56,10 +56,7 @@ export default class NotificationButton extends Component<NotificationButtonSign
         ...attributes
       >
         {{#if @renderIcon}}
-          <@renderIcon
-            @size={{16}}
-            @svgClass="cds--{{type}}-notification__close-icon"
-          />
+          <@renderIcon @svgClass="cds--{{type}}-notification__close-icon" />
         {{else}}
           <Close
             @size={{16}}

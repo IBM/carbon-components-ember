@@ -133,7 +133,7 @@ export default class Link extends Component<LinkSignature> {
         {{~yield~}}
         {{~#if this.showIcon~}}
           <span class="cds--link__icon">
-            <@renderIcon @size="16" />
+            <@renderIcon />
           </span>
         {{~/if~}}
       </RouterLink>
@@ -152,7 +152,7 @@ export default class Link extends Component<LinkSignature> {
           {{~yield~}}
           {{~#if this.showIcon~}}
             <span class="cds--link__icon">
-              <@renderIcon @size="16" />
+              <@renderIcon />
             </span>
           {{~/if~}}
         </Tag>

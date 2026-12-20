@@ -3,7 +3,7 @@ import { setupApplicationTest, setupRenderingTest } from 'ember-qunit';
 import { render, click } from '@ember/test-helpers';
 import Link from '#src/components/link.gts';
 import { Add } from '#src/icons.ts';
-import { setupRoutes, visitWith } from '../helpers';
+import { setupRoutes, SizeProbe, visitWith } from '../helpers';
 
 module('Integration | Component | Link', (hooks) => {
   setupRenderingTest(hooks);
@@ -149,6 +149,16 @@ module('Integration | Component | Link', (hooks) => {
     assert.dom('.cds--link__icon').doesNotExist();
   });
 
+  test('@renderIcon is given no @size, as in Carbon React', async function (assert) {
+    await render(
+      <template>
+        <Link @href="/foo" @renderIcon={{SizeProbe}} id="probe">Docs</Link>
+      </template>,
+    );
+
+    assert.dom('#probe .cds--link__icon svg').hasAttribute('data-size', 'none');
+  });
+
   test('puts no whitespace around its text and icon, as Carbon React', async function (assert) {
     await render(
       <template>
@@ -217,6 +227,17 @@ module('Integration | Component | Link > with @route', function (hooks) {
 
     assert.strictEqual(router.currentURL, '/settings');
     assert.dom('#settings').hasClass('active');
+  });
+
+  test('a route link gives @renderIcon no @size either', async function (assert) {
+    await visitWith(
+      this,
+      <template>
+        <Link @route="settings" @renderIcon={{SizeProbe}}>Settings</Link>
+      </template>,
+    );
+
+    assert.dom('.cds--link__icon svg').hasAttribute('data-size', 'none');
   });
 
   test('puts no whitespace around its text', async function (assert) {

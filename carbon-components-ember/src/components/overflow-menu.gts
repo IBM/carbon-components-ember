@@ -393,7 +393,6 @@ export default class OverflowMenu extends Component<OverflowMenuSignature> {
         ...attributes
       >
         <this.renderIcon
-          @size={{16}}
           @svgClass="cds--overflow-menu__icon cds--btn__icon {{@iconClass}}"
           @ariaLabel={{this.iconDescription}}
         />

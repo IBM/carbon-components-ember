@@ -128,7 +128,7 @@ const NodeLabel: TOC<{
     {{/if}}
     <span class="cds--tree-node__label__details">
       {{#if @node.args.icon}}
-        <@node.args.icon @size="16" @svgClass="cds--tree-node__icon" />
+        <@node.args.icon @svgClass="cds--tree-node__icon" />
       {{/if}}
       <span id="{{@node.nodeId}}__label" class="cds--tree-node__label__text">
         {{~@node.args.label~}}
