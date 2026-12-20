@@ -43,8 +43,6 @@ export interface FileUploaderButtonSignature {
     name?: string;
     /** Called each time the `<input>` value changes */
     onChange?: (event: Event) => void;
-    /** Called with the underlying `<button>` element once it's inserted, so a caller can drive it imperatively (e.g. restoring focus) */
-    onButtonInsert?: (element: HTMLButtonElement) => void;
     /** Specify the size of the FileUploaderButton, from a list of available sizes */
     size?: 'xs' | 'sm' | 'small' | 'md' | 'field' | 'lg';
   };
@@ -153,10 +151,6 @@ export default class FileUploaderButton extends Component<FileUploaderButtonSign
     this.inputElement = element as HTMLInputElement;
   };
 
-  setButtonElement = (element: HTMLElement) => {
-    this.args.onButtonInsert?.(element as HTMLButtonElement);
-  };
-
   handleButtonClick = () => {
     if (this.inputElement) {
       this.inputElement.value = '';
@@ -184,7 +178,6 @@ export default class FileUploaderButton extends Component<FileUploaderButtonSign
       disabled={{@disabled}}
       class={{this.classes}}
       {{on "click" this.handleButtonClick}}
-      {{captureElement this.setButtonElement}}
       {{this.forgetChosen @labelText}}
       ...attributes
     >{{this.label}}</button><label

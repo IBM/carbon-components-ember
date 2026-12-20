@@ -44,7 +44,6 @@ const meta = preview.meta({
     disabled: false,
     disableLabelChanges: false,
     onChange: fn(),
-    onButtonInsert: fn(),
   },
 });
 
@@ -58,10 +57,6 @@ export const Default = meta.story({
 Default.test(
   'shows the picked file name',
   async ({ canvas, userEvent, args }) => {
-    await expect(args.onButtonInsert).toHaveBeenCalledWith(
-      canvas.getByRole('button', { name: 'Add file' }),
-    );
-
     await userEvent.upload(
       canvas.getByLabelText('Add file'),
       new File(['a'], 'photo.png', { type: 'image/png' }),

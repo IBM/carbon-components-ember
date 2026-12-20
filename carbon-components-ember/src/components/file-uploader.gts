@@ -8,6 +8,7 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
+import captureElement from '../modifiers/capture-element.ts';
 import FileUploaderButton from './file-uploader/file-uploader-button.gts';
 import { layoutSize } from './file-uploader/-layout-size.ts';
 import FileUploaderStatusIcon from './file-uploader/-status-icon.gts';
@@ -167,8 +168,8 @@ export default class FileUploader extends Component<FileUploaderSignature> {
     return classes.join(' ');
   };
 
-  setButtonElement = (element: HTMLButtonElement) => {
-    this.buttonElement = element;
+  setButtonElement = (element: HTMLElement) => {
+    this.buttonElement = element as HTMLButtonElement;
   };
 
   /** Resets the selected-file list, e.g. after a successful upload. Yielded to callers as `clearFiles`. */
@@ -282,11 +283,13 @@ export default class FileUploader extends Component<FileUploaderSignature> {
     <div class="cds--form-item" ...attributes>
       {{#if @labelTitle}}
         <h3
+          dir="auto"
           class="cds--file--label
             {{if @disabled 'cds--label-description--disabled'}}"
         >{{@labelTitle}}</h3>
       {{/if}}
       <p
+        dir="auto"
         class="cds--label-description
           {{if @disabled 'cds--label-description--disabled'}}"
         id={{this.helperTextId}}
@@ -301,13 +304,14 @@ export default class FileUploader extends Component<FileUploaderSignature> {
         @name={{@name}}
         @size={{@size}}
         @onChange={{this.handleFilesAdded}}
-        @onButtonInsert={{this.setButtonElement}}
+        {{captureElement this.setButtonElement}}
         aria-describedby={{this.helperTextId}}
       />
       <div class="cds--file-container">
         {{~#each this.fileItems key="uuid" as |item index|}}
           <span class={{this.selectedFileClasses item}}>
             <p
+              dir="auto"
               class="cds--file-filename"
               id="{{this.guid}}-file-{{item.uuid}}"
             >{{item.name}}</p>

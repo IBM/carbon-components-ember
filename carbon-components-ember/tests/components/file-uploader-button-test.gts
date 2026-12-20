@@ -10,6 +10,7 @@ import {
 } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
 import FileUploaderButton from '#src/components/file-uploader/file-uploader-button.gts';
+import captureElement from '#src/modifiers/capture-element.ts';
 import { setInputFiles } from '../helpers';
 
 import type { FileUploaderButtonSignature } from '#src/components/file-uploader/file-uploader-button.gts';
@@ -172,14 +173,12 @@ module('Integration | Component | FileUploaderButton', (hooks) => {
       .hasClass('cds--layout--size-sm');
   });
 
-  test('@onButtonInsert is called with the underlying button element', async function (assert) {
-    let inserted: HTMLButtonElement | undefined;
-    const onButtonInsert = (element: HTMLButtonElement) => (inserted = element);
+  test("a modifier on it reaches its button, as React's ref props would", async function (assert) {
+    let inserted: HTMLElement | undefined;
+    const onInsert = (element: HTMLElement) => (inserted = element);
 
     await render(
-      <template>
-        <FileUploaderButton @onButtonInsert={{onButtonInsert}} />
-      </template>,
+      <template><FileUploaderButton {{captureElement onInsert}} /></template>,
     );
 
     assert.strictEqual(inserted, find('button'));

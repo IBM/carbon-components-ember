@@ -607,5 +607,10 @@
     "extra": {
       "label": "Carbon React's DialogCloseButton sets `label` to \"Close\" before spreading its rest props, so a label overrides it at runtime, though its types leave it out."
     }
+  },
+  "FileUploaderItem": {
+    "missing": {
+      "onAddFiles": "React types it but never reads it: it falls into `...other` and lands on the item's `<span>`."
+    }
   }
 }

@@ -63,16 +63,6 @@
       "renderSelectedItem"
     ]
   },
-  "FileUploaderButton": {
-    "extra": [
-      "onButtonInsert"
-    ]
-  },
-  "FileUploaderItem": {
-    "missing": [
-      "onAddFiles"
-    ]
-  },
   "FilterableMultiSelect": {
     "missing": [
       "inputProps"
