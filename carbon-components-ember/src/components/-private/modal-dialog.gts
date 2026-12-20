@@ -67,6 +67,9 @@ export default class ModalDialog extends Component<ModalDialogSignature> {
   // Where focus was when the browser closed it, for when it opens again.
   refocus?: HTMLElement;
 
+  // Takes it out of the open modals, while it's in them.
+  #removeLayer?: () => void;
+
   // Opens and closes the <dialog> with `@open`. Closing it returns focus to
   // where it was. While it's open, menus, portals and toasts render into it.
   syncOpen = modifier(
@@ -84,13 +87,22 @@ export default class ModalDialog extends Component<ModalDialogSignature> {
         this.close(dialog);
       }
 
-      return open ? this.layers.addModal(dialog) : undefined;
+      // Added once, so a modal opened after it stays on top.
+      if (open) {
+        this.#removeLayer ??= this.layers.addModal(dialog);
+      } else {
+        this.#removeLayer?.();
+        this.#removeLayer = undefined;
+      }
     },
   );
 
-  // Closes it as it goes. With no arguments, this one never runs again, so
-  // `@open` running `syncOpen` again while it's open leaves it open.
+  // Closes it, and takes it out of the open modals, as it goes. With no
+  // arguments, this one never runs again, so `@open` running `syncOpen` again
+  // while it's open leaves it open.
   closeOnRemove = modifier((dialog: HTMLDialogElement) => () => {
+    this.#removeLayer?.();
+
     if (dialog.open) {
       this.close(dialog);
     }

@@ -395,6 +395,30 @@ module('Integration | Component | Modal', function (hooks) {
       assert.strictEqual(document.activeElement, focused);
     });
 
+    test('@open staying true leaves a modal opened after it on top', async function (assert) {
+      const editing = tracked(false);
+      const creating = tracked(true);
+
+      await render(
+        <template>
+          <Modal
+            id="lower"
+            @open={{or editing.value creating.value}}
+            @passiveModal={{true}}
+          />
+          <Modal id="upper" @open={{true}} @passiveModal={{true}} />
+          <Portal><button type="button" id="layer">Layer</button></Portal>
+        </template>,
+      );
+
+      assert.dom('#upper #layer').exists('it renders into the top one');
+
+      editing.value = true;
+      await settled();
+
+      assert.dom('#upper #layer').exists('it still renders into the top one');
+    });
+
     test('the page does not scroll while it is open', async function (assert) {
       const open = tracked(true);
 
