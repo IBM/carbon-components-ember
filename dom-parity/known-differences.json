@@ -554,37 +554,15 @@
   "Modal": [
     {
       "path": "div.attributes.role",
-      "reason": "Deliberate: this addon's overlay is the native <dialog> itself (opened with showModal()), so the dialog role, its label and modality are the <dialog>'s, not the container's. Carbon React's default Modal puts role=\"dialog\", aria-label, aria-modal and tabindex=-1 on this container <div>."
+      "reason": "Deliberate: this addon's overlay is the native <dialog> itself (opened with showModal()), so the dialog role, its label and modality are the <dialog>'s, not the container's. Carbon React's default Modal puts role=\"dialog\", aria-label and aria-modal on this container <div>."
     },
     {
       "path": "div.attributes.aria-label",
-      "reason": "Deliberate: this addon's overlay is the native <dialog> itself (opened with showModal()), so the dialog role, its label and modality are the <dialog>'s, not the container's. Carbon React's default Modal puts role=\"dialog\", aria-label, aria-modal and tabindex=-1 on this container <div>."
+      "reason": "Deliberate: this addon's overlay is the native <dialog> itself (opened with showModal()), so the dialog role, its label and modality are the <dialog>'s, not the container's. Carbon React's default Modal puts role=\"dialog\", aria-label and aria-modal on this container <div>."
     },
     {
       "path": "div.attributes.aria-modal",
-      "reason": "Deliberate: this addon's overlay is the native <dialog> itself (opened with showModal()), so the dialog role, its label and modality are the <dialog>'s, not the container's. Carbon React's default Modal puts role=\"dialog\", aria-label, aria-modal and tabindex=-1 on this container <div>."
-    },
-    {
-      "path": "div.attributes.tabindex",
-      "reason": "Deliberate: this addon's overlay is the native <dialog> itself (opened with showModal()), so the dialog role, its label and modality are the <dialog>'s, not the container's. Carbon React's default Modal puts role=\"dialog\", aria-label, aria-modal and tabindex=-1 on this container <div>."
-    },
-    {
-      "path": "div > div[0] > div[1] > span[0].classes[cds--popover--open]",
-      "reason": "In a browser an open modal focuses its close button, which opens its tooltip. jsdom, where the fixture is rendered, focuses nothing."
-    },
-    {
-      "path": "div > div[0] > div[1] > span[0] > span[1].attributes.aria-hidden",
-      "reason": "In a browser an open modal focuses its close button, which opens its tooltip. jsdom, where the fixture is rendered, focuses nothing."
-    },
-    {
-      "path": "div > div[0] > div[2] > span[0].classes[cds--popover--open]",
-      "reason": "In a browser an open modal focuses its close button, which opens its tooltip. jsdom, where the fixture is rendered, focuses nothing.",
-      "variant": "label"
-    },
-    {
-      "path": "div > div[0] > div[2] > span[0] > span[1].attributes.aria-hidden",
-      "reason": "In a browser an open modal focuses its close button, which opens its tooltip. jsdom, where the fixture is rendered, focuses nothing.",
-      "variant": "label"
+      "reason": "Deliberate: this addon's overlay is the native <dialog> itself (opened with showModal()), so the dialog role, its label and modality are the <dialog>'s, not the container's. Carbon React's default Modal puts role=\"dialog\", aria-label and aria-modal on this container <div>."
     }
   ],
   "ComposedModal": [
