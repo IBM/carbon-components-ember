@@ -2,8 +2,11 @@ import { concat } from '@ember/helper';
 import { trackedObject } from '@ember/reactive/collections';
 import { expect } from 'storybook/test';
 
+import {
+  SelectionList,
+  WithLayer,
+} from '#storybook/fixtures/structured-list.gts';
 import preview from '#storybook/preview.ts';
-import Layer from './layer.gts';
 import Pagination from './pagination.gts';
 import Search from './search.gts';
 import StructuredListBody from './structured-list/structured-list-body.gts';
@@ -11,113 +14,12 @@ import StructuredListCell from './structured-list/structured-list-cell.gts';
 import StructuredListHead from './structured-list/structured-list-head.gts';
 import StructuredListWrapper from './structured-list/structured-list-wrapper.gts';
 import StructuredListSkeleton from './structured-list-skeleton.gts';
-import CheckmarkFilled from './icons/checkmark-filled.ts';
 
 import '#storybook/styles/structured-list.css';
 
-import type { TOC } from '@ember/component/template-only';
 import type { PaginationChange } from './pagination.gts';
 
 // Ember-only stories: `Condensed`, `Flush` and `WithSearchAndPagination`.
-// Parity gap: no "Feature Flag" page. Its flag,
-// `enable-v12-structured-list-visible-icons`, is a Sass one, and Storybook
-// loads Carbon's styles compiled without it.
-
-const SELECTION_ROWS = [
-  {
-    environment: 'Production',
-    region: 'Frankfurt',
-    purpose: 'Runs customer-facing services',
-  },
-  {
-    environment: 'Staging',
-    region: 'Dallas',
-    purpose: 'Validates releases before deployment',
-  },
-  {
-    environment: 'Development',
-    region: 'London',
-    purpose: 'Supports feature development and integration',
-  },
-  {
-    environment: 'Disaster recovery',
-    region: 'Sydney',
-    purpose: 'Provides a standby recovery environment',
-  },
-];
-
-// Carbon React's `WithLayer` storybook template: the content on the
-// background, then on two nested layers. Yields the layer index so each copy
-// can use its own row ids and input names.
-const WithLayer: TOC<{ Blocks: { default: [number] } }> = <template>
-  <div class="structured-list-story__annotation">
-    {{yield 0}}
-  </div>
-  <Layer @withBackground={{true}}>
-    <div class="structured-list-story__annotation">
-      {{yield 1}}
-    </div>
-    <Layer @withBackground={{true}}>
-      <div class="structured-list-story__annotation">
-        {{yield 2}}
-      </div>
-    </Layer>
-  </Layer>
-</template>;
-
-interface SelectionListSignature {
-  Args: {
-    ariaLabel: string;
-    isCondensed?: boolean;
-    selectedInitialRow?: string;
-    /** Prefix for row ids and the input group name. */
-    prefix: string;
-  };
-}
-
-// Carbon React's `structuredListBodyRowGenerator(4)` under a header row: each
-// row has an input and a checkmark cell, which Carbon shows while it's
-// selected.
-const SelectionList: TOC<SelectionListSignature> = <template>
-  <StructuredListWrapper
-    @selection={{true}}
-    @isCondensed={{@isCondensed}}
-    @selectedInitialRow={{@selectedInitialRow}}
-    aria-label={{@ariaLabel}}
-    as |StructuredListRow|
-  >
-    <StructuredListHead>
-      <StructuredListRow @head={{true}}>
-        <StructuredListCell @head={{true}}>Environment</StructuredListCell>
-        <StructuredListCell @head={{true}}>Region</StructuredListCell>
-        <StructuredListCell @head={{true}}>Purpose</StructuredListCell>
-      </StructuredListRow>
-    </StructuredListHead>
-    <StructuredListBody>
-      {{#each SELECTION_ROWS as |row index|}}
-        <StructuredListRow
-          @id={{concat @prefix "row-" index}}
-          as |StructuredListInput|
-        >
-          <StructuredListCell>{{row.environment}}</StructuredListCell>
-          <StructuredListCell>{{row.region}}</StructuredListCell>
-          <StructuredListCell>{{row.purpose}}</StructuredListCell>
-          <StructuredListInput
-            title={{row.environment}}
-            name={{concat @prefix "row-0"}}
-            aria-label={{row.environment}}
-          />
-          <StructuredListCell>
-            <CheckmarkFilled
-              @svgClass="cds--structured-list-svg"
-              @ariaLabel="select an option"
-            />
-          </StructuredListCell>
-        </StructuredListRow>
-      {{/each}}
-    </StructuredListBody>
-  </StructuredListWrapper>
-</template>;
 
 type StoryArgs = {
   'aria-label': string;
