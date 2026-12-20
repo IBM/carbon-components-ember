@@ -30,6 +30,9 @@
     "missing": {
       "inputMode": "An attribute: it reaches the <input> through ...attributes, after the component's default, so a caller's wins.",
       "pattern": "An attribute: it reaches the <input> through ...attributes, after the component's default, so a caller's wins."
+    },
+    "extra": {
+      "validate": "Carbon React's FluidNumberInput passes every prop on to its NumberInput, so it takes `validate` at runtime, though its types leave it out."
     }
   },
   "IconButton": {

@@ -88,13 +88,6 @@
       "renderSelectedItem"
     ]
   },
-  "FluidNumberInput": {
-    "missing": [
-      "formatOptions",
-      "locale",
-      "type"
-    ]
-  },
   "FluidTextInput": {
     "extra": [
       "hidePasswordLabel",
@@ -117,14 +110,6 @@
     "missing": [
       "dangerDescription",
       "kind"
-    ]
-  },
-  "NumberInput": {
-    "missing": [
-      "formatOptions",
-      "locale",
-      "type",
-      "validate"
     ]
   },
   "OverflowMenu": {

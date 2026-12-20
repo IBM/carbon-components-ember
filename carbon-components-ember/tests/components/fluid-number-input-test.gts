@@ -1,6 +1,6 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { blur, click, find, focus, render } from '@ember/test-helpers';
+import { blur, click, fillIn, find, focus, render } from '@ember/test-helpers';
 import FluidNumberInput from '#src/components/fluid-number-input.gts';
 import FluidNumberInputSkeleton from '#src/components/fluid-number-input-skeleton.gts';
 
@@ -113,5 +113,39 @@ module('Integration | Component | FluidNumberInput', (hooks) => {
     find('input')!.dispatchEvent(event);
 
     assert.true(event.defaultPrevented);
+  });
+
+  test('passes @type="text", @locale, @formatOptions and @validate on', async function (assert) {
+    const formatOptions = { style: 'percent' } as const;
+    const validate = (value: string) => value !== '13%' && undefined;
+    const changes: NumberInputChange[] = [];
+    const onChange = (_event: Event, state: NumberInputChange) =>
+      changes.push(state);
+
+    await render(
+      <template>
+        <FluidNumberInput
+          @label="Share"
+          @type="text"
+          @locale="de-DE"
+          @defaultValue={{0.15}}
+          @step={{0.05}}
+          @formatOptions={{formatOptions}}
+          @validate={{validate}}
+          @invalidText="Not valid"
+          @onChange={{onChange}}
+        />
+      </template>,
+    );
+
+    assert.dom('input').hasAttribute('type', 'text').hasValue('15\u00a0%');
+
+    await click('.up-icon');
+    assert.dom('input').hasValue('20\u00a0%');
+    assert.deepEqual(changes, [{ value: 0.2, direction: 'up' }]);
+
+    await fillIn('input', '13%');
+    assert.dom('input').hasAttribute('data-invalid', 'true');
+    assert.dom('.cds--form-item').hasClass('cds--number-input--fluid--invalid');
   });
 });

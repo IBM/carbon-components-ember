@@ -18,11 +18,13 @@ export interface FluidNumberInputSignature {
     | 'defaultValue'
     | 'disableWheel'
     | 'disabled'
+    | 'formatOptions'
     | 'iconDescription'
     | 'id'
     | 'invalid'
     | 'invalidText'
     | 'label'
+    | 'locale'
     | 'max'
     | 'min'
     | 'onChange'
@@ -30,6 +32,8 @@ export interface FluidNumberInputSignature {
     | 'readOnly'
     | 'step'
     | 'translateWithId'
+    | 'type'
+    | 'validate'
     | 'value'
     | 'warn'
     | 'warnText'
@@ -52,11 +56,13 @@ const FluidNumberInput: TOC<FluidNumberInputSignature> = <template>
     @defaultValue={{@defaultValue}}
     @disableWheel={{@disableWheel}}
     @disabled={{@disabled}}
+    @formatOptions={{@formatOptions}}
     @iconDescription={{@iconDescription}}
     @id={{@id}}
     @invalid={{@invalid}}
     @invalidText={{@invalidText}}
     @label={{@label}}
+    @locale={{@locale}}
     @max={{@max}}
     @min={{@min}}
     @onChange={{@onChange}}
@@ -64,6 +70,8 @@ const FluidNumberInput: TOC<FluidNumberInputSignature> = <template>
     @readOnly={{@readOnly}}
     @step={{@step}}
     @translateWithId={{@translateWithId}}
+    @type={{@type}}
+    @validate={{@validate}}
     @value={{@value}}
     @warn={{@warn}}
     @warnText={{@warnText}}
