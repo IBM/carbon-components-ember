@@ -9,10 +9,16 @@ import {
   waitUntil,
 } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
+import FeatureFlags from '#src/components/feature-flags.gts';
 import FileUploader from '#src/components/file-uploader.gts';
 import { setInputFiles } from '../helpers';
 
-import type { FileUploaderSignature } from '#src/components/file-uploader.gts';
+import type {
+  FileUploaderChange,
+  FileUploaderDeletion,
+  FileUploaderFileItem,
+  FileUploaderSignature,
+} from '#src/components/file-uploader.gts';
 
 async function selectFiles(files: File[]) {
   const input = find('input[type="file"]') as HTMLInputElement;
@@ -20,6 +26,8 @@ async function selectFiles(files: File[]) {
   setInputFiles(input, files);
   await triggerEvent(input, 'change');
 }
+
+const names = (items: FileUploaderFileItem[]) => items.map((item) => item.name);
 
 module('Integration | Component | FileUploader', (hooks) => {
   setupRenderingTest(hooks);
@@ -117,52 +125,84 @@ module('Integration | Component | FileUploader', (hooks) => {
 
   test('@onAddFiles and @onChange fire when files are added', async function (assert) {
     let addFilesCount = 0;
-    let changeAction: string | undefined;
+    const changes: FileUploaderChange[] = [];
     const onAddFiles = () => addFilesCount++;
 
-    const onChange = (_event: Event, data: { action: string }) => {
-      changeAction = data.action;
+    const onChange = (_event: Event, data: FileUploaderChange) => {
+      changes.push(data);
     };
 
     await render(
       <template>
         <FileUploader
           @filenameStatus="complete"
+          @multiple={{true}}
           @onAddFiles={{onAddFiles}}
           @onChange={{onChange}}
         />
       </template>,
     );
 
-    await selectFiles([new File(['x'], 'a.txt')]);
+    const report = new File(['x'], 'report.pdf');
 
-    assert.strictEqual(addFilesCount, 1);
-    assert.strictEqual(changeAction, 'add');
+    await selectFiles([new File(['x'], 'a.txt')]);
+    await selectFiles([report]);
+
+    assert.strictEqual(addFilesCount, 2);
+
+    const [, change] = changes;
+
+    assert.strictEqual(change?.action, 'add');
+
+    if (change?.action === 'add') {
+      assert.deepEqual(names(change.addedFiles), ['report.pdf']);
+      assert.deepEqual(names(change.currentFiles), ['a.txt', 'report.pdf']);
+      assert.strictEqual(change.files[1], report);
+    }
   });
 
-  test('with @filenameStatus="edit", activating a file removes it and calls @onDelete', async function (assert) {
-    let deletedName: string | undefined;
+  test('with @filenameStatus="edit", activating a file removes it and calls @onDelete, not @onChange', async function (assert) {
+    let deletion: FileUploaderDeletion | undefined;
+    const actions: string[] = [];
 
-    const onDelete = (
-      _event: Event,
-      data: { deletedFile: { name: string } },
-    ) => {
-      deletedName = data.deletedFile.name;
+    const onDelete = (_event: Event, data: FileUploaderDeletion) => {
+      deletion = data;
+    };
+
+    const onChange = (_event: Event, data: FileUploaderChange) => {
+      actions.push(data.action);
     };
 
     await render(
       <template>
-        <FileUploader @filenameStatus="edit" @onDelete={{onDelete}} />
+        <FileUploader
+          @filenameStatus="edit"
+          @multiple={{true}}
+          @onChange={{onChange}}
+          @onDelete={{onDelete}}
+        />
       </template>,
     );
 
-    await selectFiles([new File(['x'], 'report.pdf')]);
-    assert.dom('.cds--file__selected-file').exists({ count: 1 });
+    await selectFiles([
+      new File(['x'], 'report.pdf'),
+      new File(['x'], 'a.txt'),
+    ]);
+    assert.dom('.cds--file__selected-file').exists({ count: 2 });
 
     await click('.cds--file-close');
 
-    assert.dom('.cds--file__selected-file').doesNotExist();
-    assert.strictEqual(deletedName, 'report.pdf');
+    assert.dom('.cds--file__selected-file').exists({ count: 1 });
+    assert.strictEqual(deletion?.deletedFile.name, 'report.pdf');
+    assert.strictEqual(deletion?.deletedFileName, 'report.pdf');
+    assert.deepEqual(names(deletion?.remainingFiles ?? []), ['a.txt']);
+    assert.deepEqual(names(deletion?.currentFiles ?? []), ['a.txt']);
+    assert.strictEqual(deletion?.files[0]?.name, 'a.txt');
+    assert.deepEqual(
+      actions,
+      ['add'],
+      "without Carbon's enable-enhanced-file-uploader flag, as in Carbon React",
+    );
   });
 
   test('with @filenameStatus="edit", removing a file returns focus to the upload button', async function (assert) {
@@ -174,11 +214,11 @@ module('Integration | Component | FileUploader', (hooks) => {
     assert.dom('button').isFocused();
   });
 
-  test('the yielded clearFiles action resets the selected-file list and fires @onChange with a "clear" action', async function (assert) {
-    let changeAction: string | undefined;
+  test('the yielded clearFiles action resets the selected-file list, without calling @onChange', async function (assert) {
+    const actions: string[] = [];
 
-    const onChange = (_event: Event, data: { action: string }) => {
-      changeAction = data.action;
+    const onChange = (_event: Event, data: FileUploaderChange) => {
+      actions.push(data.action);
     };
 
     await render(
@@ -203,7 +243,119 @@ module('Integration | Component | FileUploader', (hooks) => {
     await click('.clear-files');
 
     assert.dom('.cds--file__selected-file').doesNotExist();
-    assert.strictEqual(changeAction, 'clear');
+    assert.deepEqual(actions, ['add']);
+  });
+
+  test("with Carbon's enable-enhanced-file-uploader flag, @onChange also reports removed and cleared files", async function (assert) {
+    const calls: string[] = [];
+    const changes: FileUploaderChange[] = [];
+    const onDelete = () => calls.push('delete');
+
+    const onChange = (_event: Event, data: FileUploaderChange) => {
+      calls.push(`change:${data.action}`);
+      changes.push(data);
+    };
+
+    await render(
+      <template>
+        <FeatureFlags @enableEnhancedFileUploader={{true}}>
+          <FileUploader
+            @filenameStatus="edit"
+            @multiple={{true}}
+            @onChange={{onChange}}
+            @onDelete={{onDelete}}
+            as |clearFiles|
+          >
+            <button
+              type="button"
+              class="clear-files"
+              {{on "click" clearFiles}}
+            >Clear</button>
+          </FileUploader>
+        </FeatureFlags>
+      </template>,
+    );
+
+    await selectFiles([
+      new File(['x'], 'one.txt'),
+      new File(['x'], 'two.txt'),
+      new File(['x'], 'three.txt'),
+    ]);
+    await click('.cds--file-close');
+    await click('.clear-files');
+    await click('.clear-files');
+
+    assert.deepEqual(
+      calls,
+      ['change:add', 'delete', 'change:remove', 'change:clear'],
+      'it reports the removal after @onDelete, and nothing for an empty list',
+    );
+
+    const [, removal, clear] = changes;
+
+    assert.strictEqual(
+      removal?.action === 'remove' && removal.deletedFileName,
+      'one.txt',
+    );
+    assert.deepEqual(clear?.action === 'clear' && names(clear.clearedFiles), [
+      'two.txt',
+      'three.txt',
+    ]);
+    assert.deepEqual(clear?.currentFiles, []);
+    assert.deepEqual(clear?.files, []);
+  });
+
+  test('the yielded getCurrentFiles and setCurrentFiles read and replace the files, which can be disabled', async function (assert) {
+    const actions: string[] = [];
+
+    const onChange = (_event: Event, data: FileUploaderChange) => {
+      actions.push(data.action);
+    };
+
+    const disableFirst = (
+      getCurrentFiles: () => FileUploaderFileItem[],
+      setCurrentFiles: (files: FileUploaderFileItem[]) => void,
+    ) => {
+      setCurrentFiles(
+        getCurrentFiles().map((item, index) =>
+          index === 0 ? { ...item, disabled: true } : item,
+        ),
+      );
+    };
+
+    await render(
+      <template>
+        <FileUploader
+          @filenameStatus="edit"
+          @multiple={{true}}
+          @onChange={{onChange}}
+          as |clearFiles getCurrentFiles setCurrentFiles|
+        >
+          <button
+            type="button"
+            class="disable-first"
+            {{on "click" (fn disableFirst getCurrentFiles setCurrentFiles)}}
+          >Disable</button>
+        </FileUploader>
+      </template>,
+    );
+
+    await selectFiles([new File(['x'], 'one.txt'), new File(['x'], 'two.txt')]);
+    await click('.disable-first');
+
+    assert
+      .dom('.cds--file__selected-file:first-child')
+      .hasClass('cds--file__selected-file--disabled');
+    assert
+      .dom('.cds--file__selected-file:first-child .cds--file-close')
+      .isDisabled();
+    assert
+      .dom('.cds--file__selected-file:last-child')
+      .doesNotHaveClass('cds--file__selected-file--disabled');
+    assert
+      .dom('.cds--file__selected-file:last-child .cds--file-close')
+      .isEnabled();
+    assert.deepEqual(actions, ['add'], 'setCurrentFiles calls no callback');
   });
 
   test('with @filenameStatus="uploading" or "complete", the status icon is not interactive', async function (assert) {
@@ -224,5 +376,25 @@ module('Integration | Component | FileUploader', (hooks) => {
     );
 
     assert.dom('button').isDisabled();
+  });
+
+  test("@disabled leaves the files' remove buttons enabled, as in Carbon React", async function (assert) {
+    const disabled = tracked(false);
+
+    await render(
+      <template>
+        <FileUploader @filenameStatus="edit" @disabled={{disabled.value}} />
+      </template>,
+    );
+    await selectFiles([new File(['x'], 'report.pdf')]);
+
+    disabled.value = true;
+    await rerender();
+
+    assert.dom('.cds--form-item > button').isDisabled();
+    assert.dom('.cds--file-close').isEnabled();
+    assert
+      .dom('.cds--file__selected-file')
+      .doesNotHaveClass('cds--file__selected-file--disabled');
   });
 });

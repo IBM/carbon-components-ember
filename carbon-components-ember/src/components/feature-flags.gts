@@ -83,9 +83,8 @@ export interface FeatureFlagsSignature {
      */
     enableV12Autoalign?: boolean;
     /**
-     * Enable enhanced functionality for the `FileUploader` component, including
-     * richer callback data and expanded trigger events for `onChange` and
-     * `onDelete`.
+     * Enable enhanced functionality for the `FileUploader` component: its
+     * `@onChange` also reports removed and cleared files.
      */
     enableEnhancedFileUploader?: boolean;
     /**

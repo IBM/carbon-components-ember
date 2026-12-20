@@ -24,7 +24,7 @@ import type { TOC } from '@ember/component/template-only';
 //   only seeds the node unless `@onToggle` is passed too (see
 //   `WithControlledExpansion`).
 // - No "Feature Flag" page: TreeView doesn't read
-//   `enable-treeview-controllable` yet (#1541).
+//   `enable-treeview-controllable` yet (#1545).
 
 type TreeNodeComponent = TreeViewSignature['Blocks']['default'][0];
 
