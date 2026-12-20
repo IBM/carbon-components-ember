@@ -262,4 +262,21 @@ module('Integration | Component | Layer', (hooks) => {
     assert.dom('[data-test-composed]').hasClass('cds--layer-two');
     assert.dom('[data-test-composed-body]').hasClass('cds--layer-three');
   });
+
+  test("ModalBody's @level sets its level and the level of the Layers inside", async function (assert) {
+    await render(
+      <template>
+        <ComposedModal @open={{true}} as |ModalHeader ModalBody|>
+          <ModalHeader @title="Edit" />
+          <ModalBody @level={{0}} data-test-body>
+            <Layer data-test-inside />
+          </ModalBody>
+        </ComposedModal>
+      </template>,
+    );
+
+    assert.dom('[data-test-body]').hasClass('cds--layer-one');
+    assert.dom('[data-test-body]').doesNotHaveClass('cds--layer-two');
+    assert.dom('[data-test-inside]').hasClass('cds--layer-two');
+  });
 });
