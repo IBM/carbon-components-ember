@@ -602,6 +602,50 @@ module('Integration | Component | Tearsheet', function (hooks) {
       assert.dom(MENU_BUTTON).hasClass(HIDDEN_MENU_BUTTON);
       assert.strictEqual(gridWidth(), '', 'and gives it back');
     });
+
+    test('the menu lists the hidden actions in the order they are in', async function (assert) {
+      const state = trackedObject({ actions: ACTIONS });
+
+      await render(
+        <template>
+          <Tearsheet @open={{true}} @variant="narrow">
+            <:header as |Header|>
+              <Header as |HeaderContent|>
+                <HeaderContent @title="Title">
+                  <:headerActions as |HeaderActions|>
+                    <HeaderActions as |HeaderActionItem|>
+                      {{#each state.actions as |number|}}
+                        <HeaderActionItem
+                          @overflowItemLabel="Action {{number}}"
+                        >
+                          <Button @kind="tertiary" @size="sm">Action
+                            {{number}}</Button>
+                        </HeaderActionItem>
+                      {{/each}}
+                    </HeaderActions>
+                  </:headerActions>
+                </HeaderContent>
+              </Header>
+            </:header>
+          </Tearsheet>
+        </template>,
+      );
+
+      await waitUntil(menuButtonShown);
+
+      // Added before the last action, it registers after it.
+      state.actions = [...ACTIONS.slice(0, -1), 9, 8];
+      await settled();
+      await waitForAnimationFrame();
+      await settled();
+      await click(`${MENU_BUTTON} button`);
+
+      const labels = findAll('.cds--menu-item').map((item) =>
+        item.textContent.trim(),
+      );
+
+      assert.deepEqual(labels.slice(-2), ['Action 9', 'Action 8']);
+    });
   });
 
   module('collapsing the header', function () {

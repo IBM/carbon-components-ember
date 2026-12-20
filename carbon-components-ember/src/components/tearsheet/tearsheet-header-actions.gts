@@ -57,10 +57,11 @@ export default class TearsheetHeaderActions extends Component<TearsheetHeaderAct
   @tracked items: TearsheetHeaderActionItem[] = [];
   @tracked hidden: HTMLElement[] = [];
 
+  // In the order the handler hides them, which is the order they're in.
   get hiddenItems() {
-    return this.items.filter(
-      (item) => item.element && this.hidden.includes(item.element),
-    );
+    return this.hidden
+      .map((element) => this.items.find((item) => item.element === element))
+      .filter((item) => item !== undefined);
   }
 
   get menuButtonVisible() {
