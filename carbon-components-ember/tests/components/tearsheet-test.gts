@@ -8,12 +8,14 @@ import {
   rerender,
   settled,
   triggerEvent,
+  triggerKeyEvent,
   waitUntil,
 } from '@ember/test-helpers';
 import { trackedObject } from '@ember/reactive/collections';
 import Button from '#src/components/button.gts';
 import StackProvider from '#src/components/tearsheet/stack-provider.gts';
 import Tearsheet from '#src/components/tearsheet.gts';
+import Launch from '#src/components/icons/launch.ts';
 import { waitForAnimationFrame } from '../helpers';
 
 import type { RenderingTestContext } from '@ember/test-helpers';
@@ -476,6 +478,37 @@ module('Integration | Component | Tearsheet', function (hooks) {
       assert.dom('.cds--tearsheet__footer [data-test-custom]').exists();
     });
 
+    test("an action takes Button's @href and @renderIcon, and its attributes' class, as Carbon React's do", async function (assert) {
+      const actions = [
+        {
+          kind: 'ghost' as const,
+          label: 'Docs',
+          href: '#docs',
+          renderIcon: Launch,
+        },
+        {
+          label: 'Save',
+          className: 'own',
+          attributes: { class: 'extra', 'data-test-save': '' },
+        },
+      ];
+
+      await render(
+        <template>
+          <Tearsheet @open={{true}}>
+            <:footer as |Footer|><Footer @actions={{actions}} /></:footer>
+          </Tearsheet>
+        </template>,
+      );
+
+      assert
+        .dom('.cds--tearsheet__footer a.cds--btn')
+        .hasAttribute('href', '#docs')
+        .hasText('Docs');
+      assert.dom('.cds--tearsheet__footer a.cds--btn svg').exists();
+      assert.dom('[data-test-save]').hasClass('own').hasClass('extra');
+    });
+
     test('the header actions that do not fit move into a menu', async function (assert) {
       const clicks: number[] = [];
       const record = (number: number) => clicks.push(number);
@@ -556,12 +589,18 @@ module('Integration | Component | Tearsheet', function (hooks) {
 
       await waitUntil(menuButtonShown);
 
+      const gridWidth = () =>
+        root().style.getPropertyValue('--tearsheet-header-title-grid-width');
+
+      assert.notStrictEqual(gridWidth(), '', "the title's grid makes room");
+
       // The last action, which was in the menu, fits on its own.
       state.actions = [8];
       await settled();
       await waitForAnimationFrame();
 
       assert.dom(MENU_BUTTON).hasClass(HIDDEN_MENU_BUTTON);
+      assert.strictEqual(gridWidth(), '', 'and gives it back');
     });
   });
 
@@ -628,6 +667,19 @@ module('Integration | Component | Tearsheet', function (hooks) {
       assert
         .dom('.cds--tearsheet__header')
         .doesNotHaveClass('cds--tearsheet__header-collapsed');
+    });
+
+    test('a press that ends outside it, or is cancelled, stops the drag', async function (assert) {
+      await renderTall([]);
+
+      for (const end of ['pointerup', 'pointercancel']) {
+        await triggerEvent('[data-test-main]', 'pointerdown', { clientY: 300 });
+        await triggerEvent(document.body, end);
+        await triggerEvent('[data-test-main]', 'pointermove', { clientY: 200 });
+        assert
+          .dom('.cds--tearsheet__header')
+          .doesNotHaveClass('cds--tearsheet__header-collapsed', end);
+      }
     });
 
     test('it opens again expanded', async function (assert) {
@@ -885,6 +937,55 @@ module('Integration | Component | Tearsheet', function (hooks) {
       await click(
         '[aria-label="Summary panel"] .cds--side-panel__close-button',
       );
+      assert.deepEqual(closes, ['influencer', 'summary']);
+    });
+
+    test("Escape in the influencer's or the summary's panel closes only that panel", async function (assert) {
+      const closes: string[] = [];
+      const closeInfluencer = () => closes.push('influencer');
+      const closeSummary = () => closes.push('summary');
+      const closeTearsheet = () => closes.push('tearsheet');
+
+      await render(
+        <template>
+          <Tearsheet
+            @open={{true}}
+            @variant="narrow"
+            @onClose={{closeTearsheet}}
+          >
+            <:influencer as |Influencer|>
+              <Influencer
+                @influencerPanelOpen={{true}}
+                @onInfluencerPanelClose={{closeInfluencer}}
+              ><button
+                  type="button"
+                  data-test-influencer
+                >Influencer</button></Influencer>
+            </:influencer>
+            <:body as |Body|>
+              <Body as |MainContent SummaryContent|>
+                <MainContent>Main</MainContent>
+                <SummaryContent
+                  @summaryPanelOpen={{true}}
+                  @onSummaryPanelClose={{closeSummary}}
+                ><button
+                    type="button"
+                    data-test-summary
+                  >Summary</button></SummaryContent>
+              </Body>
+            </:body>
+          </Tearsheet>
+        </template>,
+      );
+
+      await waitUntil(
+        () => findAll('.cds--tearsheet__side-panel').length === 2,
+      );
+      await triggerKeyEvent('[data-test-influencer]', 'keydown', 'Escape');
+      await cancel();
+      await triggerKeyEvent('[data-test-summary]', 'keydown', 'Escape');
+      await cancel();
+
       assert.deepEqual(closes, ['influencer', 'summary']);
     });
   });

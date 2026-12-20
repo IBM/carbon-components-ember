@@ -15,15 +15,26 @@ import type Tearsheet from '../tearsheet.gts';
 
 /**
  * One of a Tearsheet footer's actions: a button, the size the footer's
- * `@buttonSize` gives them all.
+ * `@buttonSize` gives them all, with the Button arguments a footer's button
+ * takes.
  */
 export type TearsheetFooterAction = Omit<
   ActionSetAction,
   'loading' | 'size' | 'isExpressive'
-> & {
-  /** Uses Carbon's expressive button style. */
-  isExpressive?: boolean;
-};
+> &
+  Pick<
+    ButtonSignature['Args'],
+    | 'dangerDescription'
+    | 'href'
+    | 'iconDescription'
+    | 'isExpressive'
+    | 'renderIcon'
+  >;
+
+// With the `class` in its attributes, which `setAttributes` leaves to us.
+const classes = (action: TearsheetFooterAction) =>
+  [action.className, action.attributes?.['class']].filter(Boolean).join(' ') ||
+  undefined;
 
 export interface TearsheetFooterSignature {
   Element: HTMLDivElement;
@@ -80,7 +91,11 @@ export default class TearsheetFooter extends Component<TearsheetFooterSignature>
               @size={{this.size}}
               @disabled={{action.disabled}}
               @isExpressive={{action.isExpressive}}
-              class={{action.className}}
+              @href={{action.href}}
+              @renderIcon={{action.renderIcon}}
+              @iconDescription={{action.iconDescription}}
+              @dangerDescription={{action.dangerDescription}}
+              class={{classes action}}
               {{on "click" (fn this.click action)}}
               {{setAttributes action.attributes}}
             >{{action.label}}</Button>

@@ -60,13 +60,16 @@ export default modifier(
 
     container.addEventListener('pointerdown', onPointerDown);
     container.addEventListener('pointermove', onPointerMove);
-    container.addEventListener('pointerup', onPointerUp);
+    // A press can end outside it, or the browser can take it over.
+    window.addEventListener('pointerup', onPointerUp, true);
+    window.addEventListener('pointercancel', onPointerUp, true);
     container.addEventListener('wheel', onWheel, { passive: true });
 
     return () => {
       container.removeEventListener('pointerdown', onPointerDown);
       container.removeEventListener('pointermove', onPointerMove);
-      container.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointerup', onPointerUp, true);
+      window.removeEventListener('pointercancel', onPointerUp, true);
       container.removeEventListener('wheel', onWheel);
     };
   },

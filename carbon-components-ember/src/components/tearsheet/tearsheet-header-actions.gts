@@ -117,14 +117,21 @@ export default class TearsheetHeaderActions extends Component<TearsheetHeaderAct
     },
   );
 
-  // The title's grid column makes room for the menu button.
+  // The title's grid column makes room for the menu button while it shows.
   sizeTitleGrid = modifier((element: HTMLElement, [visible]: [boolean]) => {
-    if (visible) {
-      this.args.tearsheet.rootElement?.style.setProperty(
-        '--tearsheet-header-title-grid-width',
-        `${element.offsetWidth}px`,
-      );
+    const root = this.args.tearsheet.rootElement;
+
+    if (!visible || !root) {
+      return;
     }
+
+    root.style.setProperty(
+      '--tearsheet-header-title-grid-width',
+      `${element.offsetWidth}px`,
+    );
+
+    return () =>
+      root.style.removeProperty('--tearsheet-header-title-grid-width');
   });
 
   <template>

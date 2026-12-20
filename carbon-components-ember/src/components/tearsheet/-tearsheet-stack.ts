@@ -30,7 +30,9 @@ export class TearsheetStack {
   @tracked width = 0;
 
   readonly #stepSize: () => StackStepSize;
-  #container: HTMLElement | null = null;
+  // The open tearsheets' elements, by id
+  readonly #containers = new Map<string, HTMLElement>();
+  #measured?: HTMLElement;
   #stop?: () => void;
 
   constructor(destroyable: object, stepSize: () => StackStepSize) {
@@ -40,21 +42,36 @@ export class TearsheetStack {
 
   /** A tearsheet opening or closing; `container` is its element. */
   notify(id: string, open: boolean, container: HTMLElement | null) {
-    if (container !== this.#container) {
-      this.#stop?.();
-      this.#stop = undefined;
-      this.#container = container;
-
-      if (container) {
-        this.#stop = observeResize(container, () => {
-          this.width = container.offsetWidth;
-        });
-      }
+    if (open && container) {
+      this.#containers.set(id, container);
+    } else {
+      this.#containers.delete(id);
     }
 
     this.stack = open
       ? [...this.stack.filter((other) => other !== id), id]
       : this.stack.filter((other) => other !== id);
+
+    const top = this.stack.at(-1);
+
+    this.#measure(top === undefined ? undefined : this.#containers.get(top));
+  }
+
+  // Follows the width of the tearsheet on top.
+  #measure(container: HTMLElement | undefined) {
+    if (container === this.#measured) {
+      return;
+    }
+
+    this.#stop?.();
+    this.#stop = undefined;
+    this.#measured = container;
+
+    if (container) {
+      this.#stop = observeResize(container, () => {
+        this.width = container.offsetWidth;
+      });
+    }
   }
 
   /** How many tearsheets are in front of it, or -1 when it isn't open. */
