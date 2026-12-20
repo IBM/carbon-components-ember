@@ -78,7 +78,7 @@ export const ReactingToViewChanges = meta.story({
     docs: {
       description: {
         story:
-          "`@onChange` is called with `initCarousel`'s response object whenever the active view finishes transitioning, including once on initial mount.",
+          "`@onChange` is called with `initCarousel`'s response object whenever the active view finishes transitioning, and once for the first view when the carousel starts (when it shows, if it mounts hidden).",
       },
     },
   },

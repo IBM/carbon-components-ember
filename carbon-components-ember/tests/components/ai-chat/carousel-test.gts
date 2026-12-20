@@ -195,4 +195,53 @@ module('Integration | Component | ai-chat/Carousel', (hooks) => {
     await click('.cds-aichat-carousel__next-btn');
     assert.deepEqual(changes, [1], 'a move by the user is reported');
   });
+
+  test('a carousel mounted hidden measures its views once it shows', async function (assert) {
+    const changes: number[] = [];
+
+    class Host extends Component {
+      @tracked hidden = true;
+      show = () => (this.hidden = false);
+      onChange = (data: CarouselResponse) => changes.push(data.currentIndex);
+      <template>
+        <div class="shown">
+          <Carousel>
+            <div><p>One</p><p>Two</p><p>Three</p><p>Four</p></div>
+            <div>View 2</div>
+          </Carousel>
+        </div>
+        <div class="hidden" hidden={{if this.hidden true}}>
+          <Carousel @onChange={{this.onChange}}>
+            <div><p>One</p><p>Two</p><p>Three</p><p>Four</p></div>
+            <div>View 2</div>
+          </Carousel>
+        </div>
+        <button
+          type="button"
+          class="show"
+          {{on "click" this.show}}
+        >show</button>
+      </template>
+    }
+
+    const height = (selector: string) => {
+      const wrapper = find(`${selector} .carousel__itemsWrapper`);
+
+      return wrapper instanceof HTMLElement ? wrapper.style.blockSize : '';
+    };
+
+    await render(<template><Host /></template>);
+    await waitUntil(() => height('.shown'));
+    assert.dom('.hidden .carousel__view').doesNotExist('it waits while hidden');
+    assert.deepEqual(changes, [], 'and reports nothing');
+
+    await click('.show');
+    await waitUntil(() => height('.hidden'));
+    assert.strictEqual(
+      height('.hidden'),
+      height('.shown'),
+      'it measures its views as one shown from the start does',
+    );
+    assert.deepEqual(changes, [0], 'it reports its first view once it shows');
+  });
 });
