@@ -12,9 +12,6 @@
     "missing": [
       "AILabelContent",
       "aiTextLabel",
-      "alignmentAxisOffset",
-      "autoAlign",
-      "autoAlignBoundary",
       "backgroundToken",
       "border",
       "dropShadow",
@@ -250,9 +247,7 @@
   },
   "Toggletip": {
     "missing": [
-      "alignmentAxisOffset",
       "as",
-      "autoAlignBoundary",
       "backgroundToken",
       "border",
       "dropShadow",

@@ -8,8 +8,6 @@ import { NewPopoverAlignments } from './popover.gts';
 import type { AILabelSignature } from './ai-label.gts';
 
 // Parity gaps with Carbon React's AILabel stories:
-// - No `autoAlign`: AILabel doesn't pass it to its Toggletip yet, so `@align`
-//   picks a static position.
 // - The revert button has no tooltip (React's IconButton shows its label);
 //   `@revertLabel` names it for assistive technology.
 
@@ -29,6 +27,7 @@ const meta = preview.type<{ args: AILabelSignature['Args'] }>().meta({
     size: 'xs',
     kind: 'default',
     align: 'bottom',
+    autoAlign: true,
     revertActive: false,
     onRevertClick: fn(),
   },
@@ -50,6 +49,7 @@ const meta = preview.type<{ args: AILabelSignature['Args'] }>().meta({
       @kind={{args.kind}}
       @size={{args.size}}
       @align={{args.align}}
+      @autoAlign={{args.autoAlign}}
       @revertActive={{args.revertActive}}
       @revertLabel={{args.revertLabel}}
       @onRevertClick={{args.onRevertClick}}

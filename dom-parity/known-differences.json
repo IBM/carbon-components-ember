@@ -82,11 +82,6 @@
   ],
   "TableDecoratorRow": [
     {
-      "path": "td > div[0] > span[0].classes",
-      "variant": "ai-label",
-      "reason": "The AI label's popover classes: Carbon React's AILabel opens to the bottom and auto-aligns by default, the addon's to the top (#1538). The label is AILabel's to align, not the row's."
-    },
-    {
       "path": "td > div[0] > span[0] > button[0].attributes.aria-controls",
       "variant": "ai-label",
       "reason": "The AI label's own toggletip id, which differs per render."
@@ -129,11 +124,6 @@
     }
   ],
   "CheckboxGroup": [
-    {
-      "path": "fieldset > div[1] > div[0] > span[0].classes",
-      "variant": "decorator",
-      "reason": "The AI label's popover classes: Carbon React's AILabel opens to the bottom and auto-aligns by default, the addon's to the top (#1538). The label is AILabel's to align, not the group's."
-    },
     {
       "path": "fieldset > div[1] > div[0] > span[0] > button[0].attributes.aria-controls",
       "variant": "decorator",
@@ -1025,19 +1015,9 @@
   ],
   "TableHeader": [
     {
-      "path": "th > div[0] > div[1] > div[0] > span[0].classes",
-      "variant": "decorator",
-      "reason": "The AI label's popover classes: Carbon React's AILabel opens to the bottom and auto-aligns by default, the addon's to the top (#1538). The label is AILabel's to align, not the header's."
-    },
-    {
       "path": "th > div[0] > div[1] > div[0] > span[0] > button[0].attributes.aria-controls",
       "variant": "decorator",
       "reason": "The AI label's own toggletip id, which differs per render."
-    },
-    {
-      "path": "th > div[2] > div[0] > span[0].classes",
-      "variant": "sortable-decorator",
-      "reason": "The AI label's popover classes: Carbon React's AILabel opens to the bottom and auto-aligns by default, the addon's to the top (#1538). The label is AILabel's to align, not the header's."
     },
     {
       "path": "th > div[2] > div[0] > span[0] > button[0].attributes.aria-controls",

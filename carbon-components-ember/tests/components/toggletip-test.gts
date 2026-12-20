@@ -7,8 +7,11 @@ import {
   triggerEvent,
   triggerKeyEvent,
 } from '@ember/test-helpers';
+import { tracked } from '@glimmer/tracking';
+import { modifier } from 'ember-modifier';
 import Toggletip from '#src/components/toggletip.gts';
 import ToggletipLabel from '#src/components/toggletip/toggletip-label.gts';
+import { nonce } from '../helpers';
 
 module('Integration | Component | Toggletip', (hooks) => {
   setupRenderingTest(hooks);
@@ -92,6 +95,92 @@ module('Integration | Component | Toggletip', (hooks) => {
     );
 
     assert.dom('.cds--popover-container').hasClass('cds--popover--bottom-end');
+  });
+
+  test('opens to the bottom by default, as Carbon React does', async function (assert) {
+    await render(
+      <template>
+        <Toggletip as |t|>
+          <t.Button>i</t.Button>
+          <t.Content>Some more information</t.Content>
+        </Toggletip>
+      </template>,
+    );
+
+    assert.dom('.cds--popover-container').hasClass('cds--popover--bottom');
+  });
+
+  test('passes @alignmentAxisOffset on to its Popover', async function (assert) {
+    await render(
+      <template>
+        {{! Wide enough that the caret fits without shifting the content }}
+        <style nonce={{nonce}}>
+          .offset-test__trigger {
+            width: 12rem;
+          }
+        </style>
+        <Toggletip
+          @align="bottom-start"
+          @autoAlign={{true}}
+          @alignmentAxisOffset={{20}}
+          @defaultOpen={{true}}
+          as |t|
+        >
+          <t.Button class="offset-test__trigger">i</t.Button>
+          <t.Content>Some more information</t.Content>
+        </Toggletip>
+      </template>,
+    );
+
+    const content = find('.cds--popover-content')!.getBoundingClientRect();
+    const trigger = find('.cds--toggletip-button')!.getBoundingClientRect();
+
+    assert.strictEqual(Math.round(content.left - trigger.left), 20);
+  });
+
+  test('passes @autoAlignBoundary on to its Popover', async function (assert) {
+    const boundary = tracked<HTMLElement | undefined>(undefined);
+    const setBoundary = modifier((element: HTMLElement) => {
+      boundary.value = element;
+    });
+
+    await render(
+      <template>
+        {{! Room above the boundary, so only the boundary makes it flip }}
+        <style nonce={{nonce}}>
+          .flip-test__space {
+            padding-block-start: 12rem;
+          }
+          .flip-test__boundary {
+            width: 16rem;
+            height: 20rem;
+          }
+        </style>
+        <div class="flip-test__space">
+          <div class="flip-test__boundary" {{setBoundary}}>
+            {{#if boundary.value}}
+              <Toggletip
+                @align="top"
+                @autoAlign={{true}}
+                @autoAlignBoundary={{boundary.value}}
+                @defaultOpen={{true}}
+                as |t|
+              >
+                <t.Button>i</t.Button>
+                <t.Content>Some more information</t.Content>
+              </Toggletip>
+            {{/if}}
+          </div>
+        </div>
+      </template>,
+    );
+
+    const { classList } = find('.cds--popover-container')!;
+
+    assert.true(
+      [...classList].some((name) => name.startsWith('cds--popover--bottom')),
+      classList.value,
+    );
   });
 
   test('takes the deprecated alignments, as Carbon React does', async function (assert) {
