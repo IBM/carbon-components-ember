@@ -1,9 +1,11 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { render, click } from '@ember/test-helpers';
+import { render, click, settled } from '@ember/test-helpers';
 import RadioButton from '#src/components/radio-button.gts';
 import RadioButtonGroup from '#src/components/radio-button/radio-button-group.gts';
 import { tracked } from '@glimmer/tracking';
+
+import type { Value } from '#src/components/radio-button.gts';
 
 function setValue(target: { value: unknown }, value: unknown) {
   target.value = value;
@@ -167,6 +169,26 @@ module('Integration | Component | RadioButton', (hooks) => {
     assert.strictEqual(selected.value, 'b');
   });
 
+  test("a radio button's own @onChange runs as well as the group's, once each", async function (assert) {
+    const calls: string[] = [];
+    const onGroupChange = (value: Value) => calls.push(`group ${value}`);
+    const onRadioChange = (value: Value) => calls.push(`radio ${value}`);
+
+    await render(
+      <template>
+        <RadioButtonGroup @onChange={{onGroupChange}} as |Radio|>
+          <Radio @value="a" @labelText="A" />
+          <Radio @value="b" @labelText="B" @onChange={{onRadioChange}} />
+        </RadioButtonGroup>
+      </template>,
+    );
+
+    await click('input[value="b"]');
+
+    assert.deepEqual(calls, ['group b', 'radio b']);
+    assert.dom('input[value="b"]').isChecked();
+  });
+
   test('RadioButtonGroup should apply the vertical orientation class', async function (assert) {
     await render(
       <template>
@@ -179,7 +201,7 @@ module('Integration | Component | RadioButton', (hooks) => {
     assert.dom('.cds--radio-button-group--vertical').exists();
   });
 
-  test('RadioButtonGroup should disable all radio buttons when disabled', async function (assert) {
+  test('RadioButtonGroup disables its radio buttons through the fieldset', async function (assert) {
     await render(
       <template>
         <RadioButtonGroup @disabled={{true}} as |Radio|>
@@ -189,10 +211,334 @@ module('Integration | Component | RadioButton', (hooks) => {
       </template>,
     );
 
+    assert.dom('fieldset').isDisabled();
+
     const inputs = document.querySelectorAll('.cds--radio-button-group input');
 
-    assert.dom(inputs[0]).isDisabled();
-    assert.dom(inputs[1]).isDisabled();
+    assert.dom(inputs[0]).doesNotHaveAttribute('disabled');
+    assert.dom(inputs[1]).doesNotHaveAttribute('disabled');
+    assert.true(inputs[0]?.matches(':disabled'), 'the fieldset disables it');
+  });
+
+  test('a radio button defaults its value to an empty string', async function (assert) {
+    let received: unknown;
+    const onChange = (value: unknown) => (received = value);
+
+    await render(<template><RadioButton @onChange={{onChange}} /></template>);
+
+    assert.dom('input').hasAttribute('value', '');
+
+    await click('input');
+
+    assert.strictEqual(received, '');
+  });
+
+  test('a radio button without a value is the group selection when that is empty', async function (assert) {
+    await render(
+      <template>
+        <RadioButtonGroup @valueSelected="" as |Radio|>
+          <Radio @labelText="None" />
+          <Radio @value="a" @labelText="A" />
+        </RadioButtonGroup>
+      </template>,
+    );
+
+    assert.dom('input[value=""]').isChecked();
+    assert.dom('input[value="a"]').isNotChecked();
+  });
+
+  test('a radio button shows its invalid and warning texts', async function (assert) {
+    await render(
+      <template>
+        <RadioButton
+          @id="r1"
+          @labelText="A"
+          @invalid={{true}}
+          @invalidText="Invalid"
+          @warn={{true}}
+          @warnText="Warn"
+        />
+      </template>,
+    );
+
+    assert
+      .dom('.cds--radio-button-wrapper')
+      .hasClass('cds--radio-button-wrapper--invalid')
+      .doesNotHaveClass('cds--radio-button-wrapper--warning');
+    assert
+      .dom('.cds--radio-button-wrapper > .cds--form-requirement')
+      .hasAttribute('id', 'r1-error-msg')
+      .hasText('Invalid');
+
+    await render(
+      <template>
+        <RadioButton @id="r1" @labelText="A" @warn={{true}} @warnText="Warn" />
+      </template>,
+    );
+
+    assert
+      .dom('.cds--radio-button-wrapper')
+      .hasClass('cds--radio-button-wrapper--warning');
+    assert
+      .dom('.cds--form-requirement')
+      .hasAttribute('id', 'r1-warn-msg')
+      .hasText('Warn');
+  });
+
+  test('a read-only or disabled radio button shows no invalid text', async function (assert) {
+    await render(
+      <template>
+        <RadioButton
+          @labelText="A"
+          @invalid={{true}}
+          @invalidText="Invalid"
+          @readOnly={{true}}
+        />
+      </template>,
+    );
+
+    assert.dom('.cds--form-requirement').doesNotExist();
+    assert
+      .dom('.cds--radio-button-wrapper')
+      .doesNotHaveClass('cds--radio-button-wrapper--invalid');
+
+    await render(
+      <template>
+        <RadioButton
+          @labelText="A"
+          @warn={{true}}
+          @warnText="Warn"
+          @disabled={{true}}
+        />
+      </template>,
+    );
+
+    assert.dom('.cds--form-requirement').doesNotExist();
+  });
+
+  test('a radio button does not take its label position from the group', async function (assert) {
+    await render(
+      <template>
+        <RadioButtonGroup @labelPosition="left" as |Radio|>
+          <Radio @value="a" @labelText="A" />
+        </RadioButtonGroup>
+      </template>,
+    );
+
+    assert.dom('.cds--radio-button-group--label-left').exists();
+    assert.dom('.cds--radio-button-wrapper--label-left').doesNotExist();
+  });
+
+  test('RadioButtonGroup adds the orientation class only when vertical', async function (assert) {
+    await render(
+      <template>
+        <RadioButtonGroup as |Radio|><Radio @value="a" /></RadioButtonGroup>
+      </template>,
+    );
+
+    assert
+      .dom('fieldset')
+      .doesNotHaveClass('cds--radio-button-group--horizontal');
+    assert
+      .dom('fieldset')
+      .doesNotHaveClass('cds--radio-button-group--vertical');
+  });
+
+  test('RadioButtonGroup renders its legend only with legend text', async function (assert) {
+    await render(
+      <template>
+        <RadioButtonGroup as |Radio|><Radio @value="a" /></RadioButtonGroup>
+      </template>,
+    );
+
+    assert.dom('legend').doesNotExist();
+  });
+
+  test('RadioButtonGroup wraps its fieldset in a form item with its className', async function (assert) {
+    await render(
+      <template>
+        <RadioButtonGroup
+          @className="mine"
+          class="inner"
+          data-test-group
+          as |Radio|
+        >
+          <Radio @value="a" />
+        </RadioButtonGroup>
+      </template>,
+    );
+
+    assert.dom('.cds--form-item.mine > fieldset').hasClass('inner');
+    assert.dom('fieldset').hasAttribute('data-test-group');
+    assert.dom('.cds--form-item').doesNotHaveAttribute('data-test-group');
+  });
+
+  test('RadioButtonGroup shows helper text until it is invalid or warning', async function (assert) {
+    await render(
+      <template>
+        <RadioButtonGroup @helperText="Help" as |Radio|>
+          <Radio @value="a" />
+        </RadioButtonGroup>
+      </template>,
+    );
+
+    assert.dom('.cds--form__helper-text').hasText('Help');
+
+    const id = document.querySelector('.cds--form__helper-text')?.id;
+
+    assert.dom('fieldset').hasAttribute('aria-describedby', id as string);
+
+    await render(
+      <template>
+        <RadioButtonGroup @helperText="Help" @warn={{true}} as |Radio|>
+          <Radio @value="a" />
+        </RadioButtonGroup>
+      </template>,
+    );
+
+    assert.dom('.cds--form__helper-text').doesNotExist();
+    assert.dom('fieldset').doesNotHaveAttribute('aria-describedby');
+  });
+
+  test('RadioButtonGroup shows its invalid and warning texts with an icon', async function (assert) {
+    await render(
+      <template>
+        <RadioButtonGroup
+          @invalid={{true}}
+          @invalidText="Invalid"
+          @warn={{true}}
+          @warnText="Warn"
+          as |Radio|
+        >
+          <Radio @value="a" />
+        </RadioButtonGroup>
+      </template>,
+    );
+
+    assert
+      .dom('fieldset')
+      .hasClass('cds--radio-button-group--invalid')
+      .doesNotHaveClass('cds--radio-button-group--warning')
+      .hasAttribute('data-invalid', 'true');
+    assert
+      .dom(
+        '.cds--radio-button__validation-msg .cds--radio-button__invalid-icon',
+      )
+      .exists();
+    assert
+      .dom('.cds--radio-button__validation-msg .cds--form-requirement')
+      .hasText('Invalid');
+
+    await render(
+      <template>
+        <RadioButtonGroup @warn={{true}} @warnText="Warn" as |Radio|>
+          <Radio @value="a" />
+        </RadioButtonGroup>
+      </template>,
+    );
+
+    assert.dom('fieldset').hasClass('cds--radio-button-group--warning');
+    assert.dom('.cds--radio-button__invalid-icon--warning').exists();
+    assert.dom('.cds--form-requirement').hasText('Warn');
+  });
+
+  test('a read-only group keeps its selection', async function (assert) {
+    const calls: unknown[] = [];
+    const onChange = (value: unknown) => calls.push(value);
+
+    await render(
+      <template>
+        <RadioButtonGroup
+          @readOnly={{true}}
+          @defaultSelected="a"
+          @onChange={{onChange}}
+          as |Radio|
+        >
+          <Radio @value="a" @labelText="A" />
+          <Radio @value="b" @labelText="B" />
+        </RadioButtonGroup>
+      </template>,
+    );
+
+    assert.dom('fieldset').hasClass('cds--radio-button-group--readonly');
+
+    await click('input[value="b"]');
+
+    assert.dom('input[value="a"]').isChecked();
+    assert.dom('input[value="b"]').isNotChecked();
+    assert.deepEqual(calls, []);
+  });
+
+  test("a read-only group keeps a radio button's own selection, and calls no @onChange", async function (assert) {
+    const calls: string[] = [];
+    const onGroupChange = (value: Value) => calls.push(`group ${value}`);
+    const onRadioChange = (value: Value) => calls.push(`radio ${value}`);
+
+    await render(
+      <template>
+        <RadioButtonGroup
+          @readOnly={{true}}
+          @onChange={{onGroupChange}}
+          as |Radio|
+        >
+          <Radio @value="a" @labelText="A" @defaultChecked={{true}} />
+          <Radio @value="b" @labelText="B" @onChange={{onRadioChange}} />
+        </RadioButtonGroup>
+      </template>,
+    );
+
+    await click('input[value="b"]');
+    await click('input[value="b"] + label');
+
+    assert.dom('input[value="a"]').isChecked();
+    assert.dom('input[value="b"]').isNotChecked();
+    assert.deepEqual(calls, []);
+  });
+
+  test('a group whose @valueSelected stays put still reports each change', async function (assert) {
+    const calls: Value[] = [];
+    const onChange = (value: Value) => calls.push(value);
+
+    await render(
+      <template>
+        <RadioButtonGroup @valueSelected="a" @onChange={{onChange}} as |Radio|>
+          <Radio @value="a" @labelText="A" />
+          <Radio @value="b" @labelText="B" />
+        </RadioButtonGroup>
+      </template>,
+    );
+
+    await click('input[value="b"]');
+    assert.dom('input[value="b"]').isChecked();
+
+    await click('input[value="a"]');
+    assert.dom('input[value="a"]').isChecked();
+    assert.deepEqual(calls, ['b', 'a']);
+  });
+
+  test("a group's selection wins over a radio button's own @checked, as in Carbon React", async function (assert) {
+    const selected = tracked<string | undefined>(undefined);
+
+    await render(
+      <template>
+        <RadioButtonGroup @valueSelected={{selected.value}} as |Radio|>
+          <Radio @value="a" @labelText="A" @checked={{true}} />
+          <Radio @value="b" @labelText="B" />
+        </RadioButtonGroup>
+      </template>,
+    );
+
+    assert
+      .dom('input[value="a"]')
+      .isChecked('it counts while the group has no selection');
+
+    await click('input[value="b"]');
+    assert.dom('input[value="b"]').isChecked();
+
+    selected.value = 'a';
+    await settled();
+    assert.dom('input[value="a"]').isChecked();
+    assert.dom('input[value="b"]').isNotChecked();
   });
 
   test('renders an AI label after a radio button label and after the group legend', async function (assert) {

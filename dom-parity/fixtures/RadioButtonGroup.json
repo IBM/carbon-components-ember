@@ -1,6 +1,6 @@
 {
   "component": "RadioButtonGroup",
-  "generatedAt": "2026-12-17T17:07:21.625Z",
+  "generatedAt": "2026-12-20T10:08:42.898Z",
   "carbonReactVersion": "1.123.0",
   "reactVersion": "19.3.1",
   "variants": {
@@ -8,90 +8,167 @@
       "props": {},
       "dom": {
         "type": "element",
-        "tag": "fieldset",
+        "tag": "div",
         "classes": [
-          "cds--radio-button-group",
-          "cds--radio-button-group--label-right"
+          "cds--form-item"
         ],
         "attributes": {},
         "style": {},
         "children": [
           {
             "type": "element",
-            "tag": "legend",
+            "tag": "fieldset",
             "classes": [
-              "cds--label"
-            ],
-            "attributes": {
-              "dir": "auto"
-            },
-            "style": {},
-            "children": [
-              {
-                "type": "text",
-                "text": "Choose one"
-              }
-            ]
-          },
-          {
-            "type": "element",
-            "tag": "div",
-            "classes": [
-              "cds--radio-button-wrapper"
+              "cds--radio-button-group",
+              "cds--radio-button-group--label-right"
             ],
             "attributes": {},
             "style": {},
             "children": [
               {
                 "type": "element",
-                "tag": "input",
+                "tag": "legend",
                 "classes": [
-                  "cds--radio-button"
+                  "cds--label"
                 ],
                 "attributes": {
-                  "id": "#1",
-                  "type": "radio",
-                  "value": "a",
-                  "name": "radio-group"
-                },
-                "style": {},
-                "children": []
-              },
-              {
-                "type": "element",
-                "tag": "label",
-                "classes": [
-                  "cds--radio-button__label"
-                ],
-                "attributes": {
-                  "for": "#1"
+                  "dir": "auto"
                 },
                 "style": {},
                 "children": [
                   {
+                    "type": "text",
+                    "text": "Choose one"
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--radio-button-wrapper"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
                     "type": "element",
-                    "tag": "span",
+                    "tag": "input",
                     "classes": [
-                      "cds--radio-button__appearance"
+                      "cds--radio-button"
                     ],
-                    "attributes": {},
+                    "attributes": {
+                      "id": "#1",
+                      "type": "radio",
+                      "value": "a",
+                      "name": "radio-group"
+                    },
                     "style": {},
                     "children": []
                   },
                   {
                     "type": "element",
-                    "tag": "span",
+                    "tag": "label",
                     "classes": [
-                      "cds--radio-button__label-text"
+                      "cds--radio-button__label"
                     ],
                     "attributes": {
-                      "dir": "auto"
+                      "for": "#1"
                     },
                     "style": {},
                     "children": [
                       {
-                        "type": "text",
-                        "text": "Option A"
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--radio-button__appearance"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--radio-button__label-text"
+                        ],
+                        "attributes": {
+                          "dir": "auto"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "Option A"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--radio-button-wrapper"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "input",
+                    "classes": [
+                      "cds--radio-button"
+                    ],
+                    "attributes": {
+                      "id": "#2",
+                      "type": "radio",
+                      "value": "b",
+                      "name": "radio-group"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "type": "element",
+                    "tag": "label",
+                    "classes": [
+                      "cds--radio-button__label"
+                    ],
+                    "attributes": {
+                      "for": "#2"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--radio-button__appearance"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--radio-button__label-text"
+                        ],
+                        "attributes": {
+                          "dir": "auto"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "Option B"
+                          }
+                        ]
                       }
                     ]
                   }
@@ -103,67 +180,11 @@
             "type": "element",
             "tag": "div",
             "classes": [
-              "cds--radio-button-wrapper"
+              "cds--radio-button__validation-msg"
             ],
             "attributes": {},
             "style": {},
-            "children": [
-              {
-                "type": "element",
-                "tag": "input",
-                "classes": [
-                  "cds--radio-button"
-                ],
-                "attributes": {
-                  "id": "#2",
-                  "type": "radio",
-                  "value": "b",
-                  "name": "radio-group"
-                },
-                "style": {},
-                "children": []
-              },
-              {
-                "type": "element",
-                "tag": "label",
-                "classes": [
-                  "cds--radio-button__label"
-                ],
-                "attributes": {
-                  "for": "#2"
-                },
-                "style": {},
-                "children": [
-                  {
-                    "type": "element",
-                    "tag": "span",
-                    "classes": [
-                      "cds--radio-button__appearance"
-                    ],
-                    "attributes": {},
-                    "style": {},
-                    "children": []
-                  },
-                  {
-                    "type": "element",
-                    "tag": "span",
-                    "classes": [
-                      "cds--radio-button__label-text"
-                    ],
-                    "attributes": {
-                      "dir": "auto"
-                    },
-                    "style": {},
-                    "children": [
-                      {
-                        "type": "text",
-                        "text": "Option B"
-                      }
-                    ]
-                  }
-                ]
-              }
-            ]
+            "children": []
           }
         ]
       }
@@ -174,91 +195,168 @@
       },
       "dom": {
         "type": "element",
-        "tag": "fieldset",
+        "tag": "div",
         "classes": [
-          "cds--radio-button-group",
-          "cds--radio-button-group--label-right",
-          "cds--radio-button-group--vertical"
+          "cds--form-item"
         ],
         "attributes": {},
         "style": {},
         "children": [
           {
             "type": "element",
-            "tag": "legend",
+            "tag": "fieldset",
             "classes": [
-              "cds--label"
-            ],
-            "attributes": {
-              "dir": "auto"
-            },
-            "style": {},
-            "children": [
-              {
-                "type": "text",
-                "text": "Choose one"
-              }
-            ]
-          },
-          {
-            "type": "element",
-            "tag": "div",
-            "classes": [
-              "cds--radio-button-wrapper"
+              "cds--radio-button-group",
+              "cds--radio-button-group--label-right",
+              "cds--radio-button-group--vertical"
             ],
             "attributes": {},
             "style": {},
             "children": [
               {
                 "type": "element",
-                "tag": "input",
+                "tag": "legend",
                 "classes": [
-                  "cds--radio-button"
+                  "cds--label"
                 ],
                 "attributes": {
-                  "id": "#1",
-                  "type": "radio",
-                  "value": "a",
-                  "name": "radio-group"
-                },
-                "style": {},
-                "children": []
-              },
-              {
-                "type": "element",
-                "tag": "label",
-                "classes": [
-                  "cds--radio-button__label"
-                ],
-                "attributes": {
-                  "for": "#1"
+                  "dir": "auto"
                 },
                 "style": {},
                 "children": [
                   {
+                    "type": "text",
+                    "text": "Choose one"
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--radio-button-wrapper"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
                     "type": "element",
-                    "tag": "span",
+                    "tag": "input",
                     "classes": [
-                      "cds--radio-button__appearance"
+                      "cds--radio-button"
                     ],
-                    "attributes": {},
+                    "attributes": {
+                      "id": "#1",
+                      "type": "radio",
+                      "value": "a",
+                      "name": "radio-group"
+                    },
                     "style": {},
                     "children": []
                   },
                   {
                     "type": "element",
-                    "tag": "span",
+                    "tag": "label",
                     "classes": [
-                      "cds--radio-button__label-text"
+                      "cds--radio-button__label"
                     ],
                     "attributes": {
-                      "dir": "auto"
+                      "for": "#1"
                     },
                     "style": {},
                     "children": [
                       {
-                        "type": "text",
-                        "text": "Option A"
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--radio-button__appearance"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--radio-button__label-text"
+                        ],
+                        "attributes": {
+                          "dir": "auto"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "Option A"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--radio-button-wrapper"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "input",
+                    "classes": [
+                      "cds--radio-button"
+                    ],
+                    "attributes": {
+                      "id": "#2",
+                      "type": "radio",
+                      "value": "b",
+                      "name": "radio-group"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "type": "element",
+                    "tag": "label",
+                    "classes": [
+                      "cds--radio-button__label"
+                    ],
+                    "attributes": {
+                      "for": "#2"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--radio-button__appearance"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--radio-button__label-text"
+                        ],
+                        "attributes": {
+                          "dir": "auto"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "Option B"
+                          }
+                        ]
                       }
                     ]
                   }
@@ -270,67 +368,11 @@
             "type": "element",
             "tag": "div",
             "classes": [
-              "cds--radio-button-wrapper"
+              "cds--radio-button__validation-msg"
             ],
             "attributes": {},
             "style": {},
-            "children": [
-              {
-                "type": "element",
-                "tag": "input",
-                "classes": [
-                  "cds--radio-button"
-                ],
-                "attributes": {
-                  "id": "#2",
-                  "type": "radio",
-                  "value": "b",
-                  "name": "radio-group"
-                },
-                "style": {},
-                "children": []
-              },
-              {
-                "type": "element",
-                "tag": "label",
-                "classes": [
-                  "cds--radio-button__label"
-                ],
-                "attributes": {
-                  "for": "#2"
-                },
-                "style": {},
-                "children": [
-                  {
-                    "type": "element",
-                    "tag": "span",
-                    "classes": [
-                      "cds--radio-button__appearance"
-                    ],
-                    "attributes": {},
-                    "style": {},
-                    "children": []
-                  },
-                  {
-                    "type": "element",
-                    "tag": "span",
-                    "classes": [
-                      "cds--radio-button__label-text"
-                    ],
-                    "attributes": {
-                      "dir": "auto"
-                    },
-                    "style": {},
-                    "children": [
-                      {
-                        "type": "text",
-                        "text": "Option B"
-                      }
-                    ]
-                  }
-                ]
-              }
-            ]
+            "children": []
           }
         ]
       }
@@ -341,90 +383,167 @@
       },
       "dom": {
         "type": "element",
-        "tag": "fieldset",
+        "tag": "div",
         "classes": [
-          "cds--radio-button-group",
-          "cds--radio-button-group--label-left"
+          "cds--form-item"
         ],
         "attributes": {},
         "style": {},
         "children": [
           {
             "type": "element",
-            "tag": "legend",
+            "tag": "fieldset",
             "classes": [
-              "cds--label"
-            ],
-            "attributes": {
-              "dir": "auto"
-            },
-            "style": {},
-            "children": [
-              {
-                "type": "text",
-                "text": "Choose one"
-              }
-            ]
-          },
-          {
-            "type": "element",
-            "tag": "div",
-            "classes": [
-              "cds--radio-button-wrapper"
+              "cds--radio-button-group",
+              "cds--radio-button-group--label-left"
             ],
             "attributes": {},
             "style": {},
             "children": [
               {
                 "type": "element",
-                "tag": "input",
+                "tag": "legend",
                 "classes": [
-                  "cds--radio-button"
+                  "cds--label"
                 ],
                 "attributes": {
-                  "id": "#1",
-                  "type": "radio",
-                  "value": "a",
-                  "name": "radio-group"
-                },
-                "style": {},
-                "children": []
-              },
-              {
-                "type": "element",
-                "tag": "label",
-                "classes": [
-                  "cds--radio-button__label"
-                ],
-                "attributes": {
-                  "for": "#1"
+                  "dir": "auto"
                 },
                 "style": {},
                 "children": [
                   {
+                    "type": "text",
+                    "text": "Choose one"
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--radio-button-wrapper"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
                     "type": "element",
-                    "tag": "span",
+                    "tag": "input",
                     "classes": [
-                      "cds--radio-button__appearance"
+                      "cds--radio-button"
                     ],
-                    "attributes": {},
+                    "attributes": {
+                      "id": "#1",
+                      "type": "radio",
+                      "value": "a",
+                      "name": "radio-group"
+                    },
                     "style": {},
                     "children": []
                   },
                   {
                     "type": "element",
-                    "tag": "span",
+                    "tag": "label",
                     "classes": [
-                      "cds--radio-button__label-text"
+                      "cds--radio-button__label"
                     ],
                     "attributes": {
-                      "dir": "auto"
+                      "for": "#1"
                     },
                     "style": {},
                     "children": [
                       {
-                        "type": "text",
-                        "text": "Option A"
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--radio-button__appearance"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--radio-button__label-text"
+                        ],
+                        "attributes": {
+                          "dir": "auto"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "Option A"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--radio-button-wrapper"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "input",
+                    "classes": [
+                      "cds--radio-button"
+                    ],
+                    "attributes": {
+                      "id": "#2",
+                      "type": "radio",
+                      "value": "b",
+                      "name": "radio-group"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "type": "element",
+                    "tag": "label",
+                    "classes": [
+                      "cds--radio-button__label"
+                    ],
+                    "attributes": {
+                      "for": "#2"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--radio-button__appearance"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--radio-button__label-text"
+                        ],
+                        "attributes": {
+                          "dir": "auto"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "Option B"
+                          }
+                        ]
                       }
                     ]
                   }
@@ -436,67 +555,11 @@
             "type": "element",
             "tag": "div",
             "classes": [
-              "cds--radio-button-wrapper"
+              "cds--radio-button__validation-msg"
             ],
             "attributes": {},
             "style": {},
-            "children": [
-              {
-                "type": "element",
-                "tag": "input",
-                "classes": [
-                  "cds--radio-button"
-                ],
-                "attributes": {
-                  "id": "#2",
-                  "type": "radio",
-                  "value": "b",
-                  "name": "radio-group"
-                },
-                "style": {},
-                "children": []
-              },
-              {
-                "type": "element",
-                "tag": "label",
-                "classes": [
-                  "cds--radio-button__label"
-                ],
-                "attributes": {
-                  "for": "#2"
-                },
-                "style": {},
-                "children": [
-                  {
-                    "type": "element",
-                    "tag": "span",
-                    "classes": [
-                      "cds--radio-button__appearance"
-                    ],
-                    "attributes": {},
-                    "style": {},
-                    "children": []
-                  },
-                  {
-                    "type": "element",
-                    "tag": "span",
-                    "classes": [
-                      "cds--radio-button__label-text"
-                    ],
-                    "attributes": {
-                      "dir": "auto"
-                    },
-                    "style": {},
-                    "children": [
-                      {
-                        "type": "text",
-                        "text": "Option B"
-                      }
-                    ]
-                  }
-                ]
-              }
-            ]
+            "children": []
           }
         ]
       }
@@ -507,92 +570,169 @@
       },
       "dom": {
         "type": "element",
-        "tag": "fieldset",
+        "tag": "div",
         "classes": [
-          "cds--radio-button-group",
-          "cds--radio-button-group--label-right"
+          "cds--form-item"
         ],
-        "attributes": {
-          "disabled": true
-        },
+        "attributes": {},
         "style": {},
         "children": [
           {
             "type": "element",
-            "tag": "legend",
+            "tag": "fieldset",
             "classes": [
-              "cds--label"
+              "cds--radio-button-group",
+              "cds--radio-button-group--label-right"
             ],
             "attributes": {
-              "dir": "auto"
+              "disabled": true
             },
             "style": {},
             "children": [
               {
-                "type": "text",
-                "text": "Choose one"
-              }
-            ]
-          },
-          {
-            "type": "element",
-            "tag": "div",
-            "classes": [
-              "cds--radio-button-wrapper"
-            ],
-            "attributes": {},
-            "style": {},
-            "children": [
-              {
                 "type": "element",
-                "tag": "input",
+                "tag": "legend",
                 "classes": [
-                  "cds--radio-button"
+                  "cds--label"
                 ],
                 "attributes": {
-                  "id": "#1",
-                  "type": "radio",
-                  "value": "a",
-                  "name": "radio-group"
-                },
-                "style": {},
-                "children": []
-              },
-              {
-                "type": "element",
-                "tag": "label",
-                "classes": [
-                  "cds--radio-button__label"
-                ],
-                "attributes": {
-                  "for": "#1"
+                  "dir": "auto"
                 },
                 "style": {},
                 "children": [
                   {
+                    "type": "text",
+                    "text": "Choose one"
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--radio-button-wrapper"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
                     "type": "element",
-                    "tag": "span",
+                    "tag": "input",
                     "classes": [
-                      "cds--radio-button__appearance"
+                      "cds--radio-button"
                     ],
-                    "attributes": {},
+                    "attributes": {
+                      "id": "#1",
+                      "type": "radio",
+                      "value": "a",
+                      "name": "radio-group"
+                    },
                     "style": {},
                     "children": []
                   },
                   {
                     "type": "element",
-                    "tag": "span",
+                    "tag": "label",
                     "classes": [
-                      "cds--radio-button__label-text"
+                      "cds--radio-button__label"
                     ],
                     "attributes": {
-                      "dir": "auto"
+                      "for": "#1"
                     },
                     "style": {},
                     "children": [
                       {
-                        "type": "text",
-                        "text": "Option A"
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--radio-button__appearance"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--radio-button__label-text"
+                        ],
+                        "attributes": {
+                          "dir": "auto"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "Option A"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--radio-button-wrapper"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "input",
+                    "classes": [
+                      "cds--radio-button"
+                    ],
+                    "attributes": {
+                      "id": "#2",
+                      "type": "radio",
+                      "value": "b",
+                      "name": "radio-group"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "type": "element",
+                    "tag": "label",
+                    "classes": [
+                      "cds--radio-button__label"
+                    ],
+                    "attributes": {
+                      "for": "#2"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--radio-button__appearance"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--radio-button__label-text"
+                        ],
+                        "attributes": {
+                          "dir": "auto"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "Option B"
+                          }
+                        ]
                       }
                     ]
                   }
@@ -604,67 +744,11 @@
             "type": "element",
             "tag": "div",
             "classes": [
-              "cds--radio-button-wrapper"
+              "cds--radio-button__validation-msg"
             ],
             "attributes": {},
             "style": {},
-            "children": [
-              {
-                "type": "element",
-                "tag": "input",
-                "classes": [
-                  "cds--radio-button"
-                ],
-                "attributes": {
-                  "id": "#2",
-                  "type": "radio",
-                  "value": "b",
-                  "name": "radio-group"
-                },
-                "style": {},
-                "children": []
-              },
-              {
-                "type": "element",
-                "tag": "label",
-                "classes": [
-                  "cds--radio-button__label"
-                ],
-                "attributes": {
-                  "for": "#2"
-                },
-                "style": {},
-                "children": [
-                  {
-                    "type": "element",
-                    "tag": "span",
-                    "classes": [
-                      "cds--radio-button__appearance"
-                    ],
-                    "attributes": {},
-                    "style": {},
-                    "children": []
-                  },
-                  {
-                    "type": "element",
-                    "tag": "span",
-                    "classes": [
-                      "cds--radio-button__label-text"
-                    ],
-                    "attributes": {
-                      "dir": "auto"
-                    },
-                    "style": {},
-                    "children": [
-                      {
-                        "type": "text",
-                        "text": "Option B"
-                      }
-                    ]
-                  }
-                ]
-              }
-            ]
+            "children": []
           }
         ]
       }
@@ -675,161 +759,1083 @@
       },
       "dom": {
         "type": "element",
-        "tag": "fieldset",
+        "tag": "div",
         "classes": [
-          "cds--radio-button-group",
-          "cds--radio-button-group--label-right"
+          "cds--form-item"
         ],
         "attributes": {},
         "style": {},
         "children": [
           {
             "type": "element",
-            "tag": "legend",
+            "tag": "fieldset",
             "classes": [
-              "cds--label"
+              "cds--radio-button-group",
+              "cds--radio-button-group--label-right"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "legend",
+                "classes": [
+                  "cds--label"
+                ],
+                "attributes": {
+                  "dir": "auto"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Choose one"
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--radio-button-wrapper"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "input",
+                    "classes": [
+                      "cds--radio-button"
+                    ],
+                    "attributes": {
+                      "id": "#1",
+                      "type": "radio",
+                      "value": "a",
+                      "checked": true,
+                      "name": "radio-group"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "type": "element",
+                    "tag": "label",
+                    "classes": [
+                      "cds--radio-button__label"
+                    ],
+                    "attributes": {
+                      "for": "#1"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--radio-button__appearance"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--radio-button__label-text"
+                        ],
+                        "attributes": {
+                          "dir": "auto"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "Option A"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--radio-button-wrapper"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "input",
+                    "classes": [
+                      "cds--radio-button"
+                    ],
+                    "attributes": {
+                      "id": "#2",
+                      "type": "radio",
+                      "value": "b",
+                      "name": "radio-group"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "type": "element",
+                    "tag": "label",
+                    "classes": [
+                      "cds--radio-button__label"
+                    ],
+                    "attributes": {
+                      "for": "#2"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--radio-button__appearance"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--radio-button__label-text"
+                        ],
+                        "attributes": {
+                          "dir": "auto"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "Option B"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--radio-button__validation-msg"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    "read-only": {
+      "props": {
+        "readOnly": true
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--form-item"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "fieldset",
+            "classes": [
+              "cds--radio-button-group",
+              "cds--radio-button-group--label-right",
+              "cds--radio-button-group--readonly"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "legend",
+                "classes": [
+                  "cds--label"
+                ],
+                "attributes": {
+                  "dir": "auto"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Choose one"
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--radio-button-wrapper"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "input",
+                    "classes": [
+                      "cds--radio-button"
+                    ],
+                    "attributes": {
+                      "id": "#1",
+                      "type": "radio",
+                      "value": "a",
+                      "name": "radio-group"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "type": "element",
+                    "tag": "label",
+                    "classes": [
+                      "cds--radio-button__label"
+                    ],
+                    "attributes": {
+                      "for": "#1"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--radio-button__appearance"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--radio-button__label-text"
+                        ],
+                        "attributes": {
+                          "dir": "auto"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "Option A"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--radio-button-wrapper"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "input",
+                    "classes": [
+                      "cds--radio-button"
+                    ],
+                    "attributes": {
+                      "id": "#2",
+                      "type": "radio",
+                      "value": "b",
+                      "name": "radio-group"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "type": "element",
+                    "tag": "label",
+                    "classes": [
+                      "cds--radio-button__label"
+                    ],
+                    "attributes": {
+                      "for": "#2"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--radio-button__appearance"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--radio-button__label-text"
+                        ],
+                        "attributes": {
+                          "dir": "auto"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "Option B"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--radio-button__validation-msg"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    "invalid": {
+      "props": {
+        "invalid": true,
+        "invalidText": "Invalid selection"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--form-item"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "fieldset",
+            "classes": [
+              "cds--radio-button-group",
+              "cds--radio-button-group--invalid",
+              "cds--radio-button-group--label-right"
             ],
             "attributes": {
-              "dir": "auto"
+              "data-invalid": "true"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "legend",
+                "classes": [
+                  "cds--label"
+                ],
+                "attributes": {
+                  "dir": "auto"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Choose one"
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--radio-button-wrapper"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "input",
+                    "classes": [
+                      "cds--radio-button"
+                    ],
+                    "attributes": {
+                      "id": "#1",
+                      "type": "radio",
+                      "value": "a",
+                      "name": "radio-group"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "type": "element",
+                    "tag": "label",
+                    "classes": [
+                      "cds--radio-button__label"
+                    ],
+                    "attributes": {
+                      "for": "#1"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--radio-button__appearance"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--radio-button__label-text"
+                        ],
+                        "attributes": {
+                          "dir": "auto"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "Option A"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--radio-button-wrapper"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "input",
+                    "classes": [
+                      "cds--radio-button"
+                    ],
+                    "attributes": {
+                      "id": "#2",
+                      "type": "radio",
+                      "value": "b",
+                      "name": "radio-group"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "type": "element",
+                    "tag": "label",
+                    "classes": [
+                      "cds--radio-button__label"
+                    ],
+                    "attributes": {
+                      "for": "#2"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--radio-button__appearance"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--radio-button__label-text"
+                        ],
+                        "attributes": {
+                          "dir": "auto"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "Option B"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--radio-button__validation-msg"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "svg",
+                "classes": [
+                  "cds--radio-button__invalid-icon"
+                ],
+                "attributes": {
+                  "focusable": "false",
+                  "preserveAspectRatio": "xMidYMid meet",
+                  "fill": "currentColor",
+                  "width": "16",
+                  "height": "16",
+                  "viewBox": "0 0 16 16",
+                  "aria-hidden": "true",
+                  "xmlns": "http://www.w3.org/2000/svg"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "path",
+                    "classes": [],
+                    "attributes": {
+                      "d": "M8,1C4.2,1,1,4.2,1,8s3.2,7,7,7s7-3.1,7-7S11.9,1,8,1z M7.5,4h1v5h-1C7.5,9,7.5,4,7.5,4z M8,12.2 c-0.4,0-0.8-0.4-0.8-0.8s0.3-0.8,0.8-0.8c0.4,0,0.8,0.4,0.8,0.8S8.4,12.2,8,12.2z"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "type": "element",
+                    "tag": "path",
+                    "classes": [],
+                    "attributes": {
+                      "d": "M7.5,4h1v5h-1C7.5,9,7.5,4,7.5,4z M8,12.2c-0.4,0-0.8-0.4-0.8-0.8s0.3-0.8,0.8-0.8 c0.4,0,0.8,0.4,0.8,0.8S8.4,12.2,8,12.2z",
+                      "data-icon-path": "inner-path",
+                      "opacity": "0"
+                    },
+                    "style": {},
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--form-requirement"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Invalid selection"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "warn": {
+      "props": {
+        "warn": true,
+        "warnText": "Warning message"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--form-item"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "fieldset",
+            "classes": [
+              "cds--radio-button-group",
+              "cds--radio-button-group--label-right",
+              "cds--radio-button-group--warning"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "legend",
+                "classes": [
+                  "cds--label"
+                ],
+                "attributes": {
+                  "dir": "auto"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Choose one"
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--radio-button-wrapper"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "input",
+                    "classes": [
+                      "cds--radio-button"
+                    ],
+                    "attributes": {
+                      "id": "#1",
+                      "type": "radio",
+                      "value": "a",
+                      "name": "radio-group"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "type": "element",
+                    "tag": "label",
+                    "classes": [
+                      "cds--radio-button__label"
+                    ],
+                    "attributes": {
+                      "for": "#1"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--radio-button__appearance"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--radio-button__label-text"
+                        ],
+                        "attributes": {
+                          "dir": "auto"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "Option A"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--radio-button-wrapper"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "input",
+                    "classes": [
+                      "cds--radio-button"
+                    ],
+                    "attributes": {
+                      "id": "#2",
+                      "type": "radio",
+                      "value": "b",
+                      "name": "radio-group"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "type": "element",
+                    "tag": "label",
+                    "classes": [
+                      "cds--radio-button__label"
+                    ],
+                    "attributes": {
+                      "for": "#2"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--radio-button__appearance"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--radio-button__label-text"
+                        ],
+                        "attributes": {
+                          "dir": "auto"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "Option B"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--radio-button__validation-msg"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "svg",
+                "classes": [
+                  "cds--radio-button__invalid-icon",
+                  "cds--radio-button__invalid-icon--warning"
+                ],
+                "attributes": {
+                  "focusable": "false",
+                  "preserveAspectRatio": "xMidYMid meet",
+                  "fill": "currentColor",
+                  "width": "16",
+                  "height": "16",
+                  "viewBox": "0 0 32 32",
+                  "aria-hidden": "true",
+                  "xmlns": "http://www.w3.org/2000/svg"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "path",
+                    "classes": [],
+                    "attributes": {
+                      "fill": "none",
+                      "d": "M16,26a1.5,1.5,0,1,1,1.5-1.5A1.5,1.5,0,0,1,16,26Zm-1.125-5h2.25V12h-2.25Z",
+                      "data-icon-path": "inner-path"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "type": "element",
+                    "tag": "path",
+                    "classes": [],
+                    "attributes": {
+                      "d": "M16.002,6.1714h-.004L4.6487,27.9966,4.6506,28H27.3494l.0019-.0034ZM14.875,12h2.25v9h-2.25ZM16,26a1.5,1.5,0,1,1,1.5-1.5A1.5,1.5,0,0,1,16,26Z"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "type": "element",
+                    "tag": "path",
+                    "classes": [],
+                    "attributes": {
+                      "d": "M29,30H3a1,1,0,0,1-.8872-1.4614l13-25a1,1,0,0,1,1.7744,0l13,25A1,1,0,0,1,29,30ZM4.6507,28H27.3493l.002-.0033L16.002,6.1714h-.004L4.6487,27.9967Z"
+                    },
+                    "style": {},
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--form-requirement"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Warning message"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "helper-text": {
+      "props": {
+        "helperText": "Helper text"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--form-item"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "fieldset",
+            "classes": [
+              "cds--radio-button-group",
+              "cds--radio-button-group--label-right"
+            ],
+            "attributes": {
+              "aria-describedby": "#3"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "legend",
+                "classes": [
+                  "cds--label"
+                ],
+                "attributes": {
+                  "dir": "auto"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Choose one"
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--radio-button-wrapper"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "input",
+                    "classes": [
+                      "cds--radio-button"
+                    ],
+                    "attributes": {
+                      "id": "#1",
+                      "type": "radio",
+                      "value": "a",
+                      "name": "radio-group"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "type": "element",
+                    "tag": "label",
+                    "classes": [
+                      "cds--radio-button__label"
+                    ],
+                    "attributes": {
+                      "for": "#1"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--radio-button__appearance"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--radio-button__label-text"
+                        ],
+                        "attributes": {
+                          "dir": "auto"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "Option A"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--radio-button-wrapper"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "input",
+                    "classes": [
+                      "cds--radio-button"
+                    ],
+                    "attributes": {
+                      "id": "#2",
+                      "type": "radio",
+                      "value": "b",
+                      "name": "radio-group"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "type": "element",
+                    "tag": "label",
+                    "classes": [
+                      "cds--radio-button__label"
+                    ],
+                    "attributes": {
+                      "for": "#2"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--radio-button__appearance"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--radio-button__label-text"
+                        ],
+                        "attributes": {
+                          "dir": "auto"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "Option B"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--radio-button__validation-msg"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": []
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--form__helper-text"
+            ],
+            "attributes": {
+              "id": "#3"
             },
             "style": {},
             "children": [
               {
                 "type": "text",
-                "text": "Choose one"
-              }
-            ]
-          },
-          {
-            "type": "element",
-            "tag": "div",
-            "classes": [
-              "cds--radio-button-wrapper"
-            ],
-            "attributes": {},
-            "style": {},
-            "children": [
-              {
-                "type": "element",
-                "tag": "input",
-                "classes": [
-                  "cds--radio-button"
-                ],
-                "attributes": {
-                  "id": "#1",
-                  "type": "radio",
-                  "value": "a",
-                  "checked": true,
-                  "name": "radio-group"
-                },
-                "style": {},
-                "children": []
-              },
-              {
-                "type": "element",
-                "tag": "label",
-                "classes": [
-                  "cds--radio-button__label"
-                ],
-                "attributes": {
-                  "for": "#1"
-                },
-                "style": {},
-                "children": [
-                  {
-                    "type": "element",
-                    "tag": "span",
-                    "classes": [
-                      "cds--radio-button__appearance"
-                    ],
-                    "attributes": {},
-                    "style": {},
-                    "children": []
-                  },
-                  {
-                    "type": "element",
-                    "tag": "span",
-                    "classes": [
-                      "cds--radio-button__label-text"
-                    ],
-                    "attributes": {
-                      "dir": "auto"
-                    },
-                    "style": {},
-                    "children": [
-                      {
-                        "type": "text",
-                        "text": "Option A"
-                      }
-                    ]
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "type": "element",
-            "tag": "div",
-            "classes": [
-              "cds--radio-button-wrapper"
-            ],
-            "attributes": {},
-            "style": {},
-            "children": [
-              {
-                "type": "element",
-                "tag": "input",
-                "classes": [
-                  "cds--radio-button"
-                ],
-                "attributes": {
-                  "id": "#2",
-                  "type": "radio",
-                  "value": "b",
-                  "name": "radio-group"
-                },
-                "style": {},
-                "children": []
-              },
-              {
-                "type": "element",
-                "tag": "label",
-                "classes": [
-                  "cds--radio-button__label"
-                ],
-                "attributes": {
-                  "for": "#2"
-                },
-                "style": {},
-                "children": [
-                  {
-                    "type": "element",
-                    "tag": "span",
-                    "classes": [
-                      "cds--radio-button__appearance"
-                    ],
-                    "attributes": {},
-                    "style": {},
-                    "children": []
-                  },
-                  {
-                    "type": "element",
-                    "tag": "span",
-                    "classes": [
-                      "cds--radio-button__label-text"
-                    ],
-                    "attributes": {
-                      "dir": "auto"
-                    },
-                    "style": {},
-                    "children": [
-                      {
-                        "type": "text",
-                        "text": "Option B"
-                      }
-                    ]
-                  }
-                ]
+                "text": "Helper text"
               }
             ]
           }

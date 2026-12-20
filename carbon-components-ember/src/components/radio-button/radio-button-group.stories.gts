@@ -4,8 +4,7 @@ import preview from '#storybook/preview.ts';
 import RadioButtonGroup from './radio-button-group.gts';
 
 // Carbon React has no stories of its own for RadioButtonGroup: it's a
-// subcomponent of Components/RadioButton. See that page for the parity gaps
-// (no `helperText`, `invalid` or `warn` on the group).
+// subcomponent of Components/RadioButton.
 
 const meta = preview.meta({
   title: 'Components/RadioButton/RadioButtonGroup',
@@ -14,7 +13,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          'A `<fieldset>` that groups mutually exclusive `RadioButton`s. It yields a `RadioButton` already wired to the group: the group owns the shared `name`, the selection (`@defaultSelected`, or `@valueSelected` to control it) and reports changes through `@onChange`. The legend is `@legendText`, or the `heading` block for richer content. See `RadioButton` for the buttons themselves.',
+          'A `<fieldset>` that groups mutually exclusive `RadioButton`s, with `@helperText`, `@invalidText` or `@warnText` below it. It yields a `RadioButton` already wired to the group: the group owns the shared `name`, the selection (`@defaultSelected`, or `@valueSelected` to control it) and reports changes through `@onChange`; a `@readOnly` group keeps its selection. The legend is `@legendText`, or the `heading` block for richer content. `@className` goes on the form item around the fieldset, and `class` and other attributes on the fieldset. See `RadioButton` for the buttons themselves.',
       },
     },
   },
@@ -34,6 +33,11 @@ const meta = preview.meta({
     disabled: false,
     readOnly: false,
     required: false,
+    helperText: 'Helper text',
+    invalid: false,
+    invalidText: 'Invalid selection',
+    warn: false,
+    warnText: 'Please notice the warning',
     onChange: fn(),
   },
   render: (args) => <template>
@@ -47,6 +51,11 @@ const meta = preview.meta({
       @disabled={{args.disabled}}
       @readOnly={{args.readOnly}}
       @required={{args.required}}
+      @helperText={{args.helperText}}
+      @invalid={{args.invalid}}
+      @invalidText={{args.invalidText}}
+      @warn={{args.warn}}
+      @warnText={{args.warnText}}
       @onChange={{args.onChange}}
       as |Radio|
     >
@@ -79,3 +88,23 @@ Default.test(
     );
   },
 );
+
+export const Invalid = meta.story({
+  args: { invalid: true },
+});
+
+Invalid.test(
+  'shows the invalid text, not the helper text',
+  async ({ canvas }) => {
+    await expect(canvas.getByText('Invalid selection')).toBeVisible();
+    await expect(canvas.queryByText('Helper text')).toBeNull();
+  },
+);
+
+export const Warning = meta.story({
+  args: { warn: true },
+});
+
+Warning.test('shows the warning text', async ({ canvas }) => {
+  await expect(canvas.getByText('Please notice the warning')).toBeVisible();
+});

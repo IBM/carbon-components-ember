@@ -756,6 +756,7 @@ module('Integration | Component | Table', (hooks) => {
         .hasClass('cds--table-column-radio');
       assert.dom('input[type="radio"]').hasAttribute('name', 'rows');
       assert.dom('td label').hasText('Select Ada');
+      assert.dom('input[type="radio"]').hasAttribute('value', '');
 
       await click('#r1');
 

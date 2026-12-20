@@ -139,31 +139,7 @@
   ],
   "RadioButtonGroup": [
     {
-      "path": "fieldset.classes[cds--radio-button-group--horizontal]",
-      "reason": "Ember's radio-button/radio-button-group.gts always renders `cds--radio-button-group--{{this.args.orientation}}` (defaulting to 'horizontal'), while @carbon/react's `RadioButtonGroup.js` only conditionally adds this class for the vertical case (`[`${prefix}--radio-button-group--${orientation}`]: orientation === 'vertical'` - it never emits a `--horizontal` variant at all, even though `orientation` defaults to 'horizontal'). Harmless either way (horizontal is the group's default flex layout regardless of this modifier class), but a real, disclosed divergence - fixing it would mean Ember's class list stops being unconditional, out of scope for a one-line fix. Applies to every variant that isn't 'vertical'."
-    },
-    {
-      "path": "fieldset > div[1].classes[cds--radio-button-wrapper--label-left]",
-      "variant": "label-position-left",
-      "reason": "A real, disclosed behavioral divergence: Ember's `RadioButton#labelPosition` getter falls back to `this.args.group?.args.labelPosition`, so every grouped radio button visually inherits the group's `@labelPosition`. Upstream's `RadioButtonGroup.js`'s `getRadioButtons()` never passes `labelPosition` down when cloning children (only `name`/`value`/`onChange`/`checked`/`required`) - each `RadioButton`'s own label position stays at its individual default ('right') regardless of the group's `labelPosition`, which only affects the group's own fieldset-level modifier class. This is the first (name='a') grouped RadioButton."
-    },
-    {
-      "path": "fieldset > div[2].classes[cds--radio-button-wrapper--label-left]",
-      "variant": "label-position-left",
-      "reason": "Same disclosed divergence as the `fieldset > div[1].classes[cds--radio-button-wrapper--label-left]` entry above, for the second (name='b') grouped RadioButton."
-    },
-    {
-      "path": "fieldset > div[1] > input[0].attributes.disabled",
-      "variant": "disabled",
-      "reason": "A real, disclosed divergence, not a markup bug: upstream's `getRadioButtonsWithWrappers`-style cloning (`RadioButtonGroup.js`) only ever passes `name`/`value`/`onChange`/`checked`/`required` down to each child `RadioButton` - never `disabled` - relying entirely on the surrounding `<fieldset disabled>` to actually disable the inputs. Ember's `RadioButton#disabled` getter falls back to `this.args.group?.args.disabled`, so a grouped input gets an explicit `disabled` attribute in addition to inheriting it from the fieldset. Functionally identical either way (`fieldset[disabled]` already makes every descendant control unfocusable regardless of its own `disabled`/`tabindex`), matching the same call already made for RadioTile/TileGroup - see AGENTS.md's own note on this. This is the first (name='a') grouped RadioButton."
-    },
-    {
-      "path": "fieldset > div[2] > input[0].attributes.disabled",
-      "variant": "disabled",
-      "reason": "Same disclosed divergence as the `fieldset > div[1] > input[0].attributes.disabled` entry above, for the second (name='b') grouped RadioButton."
-    },
-    {
-      "path": "fieldset > div[1] > input[0].attributes.checked",
+      "path": "div > fieldset[0] > div[1] > input[0].attributes.checked",
       "variant": "default-selected",
       "reason": "Same harness limitation as RadioButton's own `div > input[0].attributes.checked` entry above (checked is a DOM property, not a reflected attribute) - for the first RadioButton, selected here via `@defaultSelected='a'`."
     }
@@ -912,21 +888,6 @@
       "path": "td > div[0] > input[0].attributes.checked",
       "variant": "radio-checked",
       "reason": "Glimmer's bound `checked={{this.checked}}` sets the DOM `checked` IDL property, not a reflected HTML attribute, so `normalizeElement` (which only reads real attribute nodes) sees it as absent on the Ember side even though the control is genuinely checked. Same harness limitation as RadioButton's entry of the same name."
-    },
-    {
-      "path": "td > div[0] > input[0].attributes.value",
-      "variant": "radio",
-      "reason": "Carbon React's RadioButton defaults `value` to an empty string and so renders `value=\"\"`; the selection cell passes no value, so this addon's RadioButton renders no `value` attribute. Nothing reads it."
-    },
-    {
-      "path": "td > div[0] > input[0].attributes.value",
-      "variant": "radio-checked",
-      "reason": "Carbon React's RadioButton defaults `value` to an empty string and so renders `value=\"\"`; the selection cell passes no value, so this addon's RadioButton renders no `value` attribute. Nothing reads it."
-    },
-    {
-      "path": "td > div[0] > input[0].attributes.value",
-      "variant": "radio-aria-label",
-      "reason": "Carbon React's RadioButton defaults `value` to an empty string and so renders `value=\"\"`; the selection cell passes no value, so this addon's RadioButton renders no `value` attribute. Nothing reads it."
     }
   ],
   "TableBatchActions": [
@@ -1014,19 +975,9 @@
       "reason": "Carbon React names a table's controls after its own counter (`select-row-4`), Ember after the table's id (`select-row-ember148`). The names differ in that suffix only; every control of a table shares one, as in React (tested in data-table-test.gts)."
     },
     {
-      "path": "section > div[1] > table[0] > tbody[1] > tr[0] > td[0] > div[0] > input[0].attributes.value",
-      "variant": "radio",
-      "reason": "Carbon React's RadioButton defaults `value` to an empty string and so renders `value=\"\"`; the select-row radio is Ember's own markup, which leaves the attribute out. Same as TableSelectRow's entries of the same name."
-    },
-    {
       "path": "section > div[1] > table[0] > tbody[1] > tr[0] > td[0] > div[0] > input[0].attributes.name",
       "variant": "radio",
       "reason": "Carbon React names a table's controls after its own counter (`select-row-4`), Ember after the table's id (`select-row-ember148`). The names differ in that suffix only; every control of a table shares one, as in React (tested in data-table-test.gts)."
-    },
-    {
-      "path": "section > div[1] > table[0] > tbody[1] > tr[1] > td[0] > div[0] > input[0].attributes.value",
-      "variant": "radio",
-      "reason": "Carbon React's RadioButton defaults `value` to an empty string and so renders `value=\"\"`; the select-row radio is Ember's own markup, which leaves the attribute out. Same as TableSelectRow's entries of the same name."
     },
     {
       "path": "section > div[1] > table[0] > tbody[1] > tr[1] > td[0] > div[0] > input[0].attributes.name",

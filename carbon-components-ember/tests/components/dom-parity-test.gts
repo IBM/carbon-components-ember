@@ -4097,6 +4097,60 @@ module('DOM parity | Carbon React', function (hooks) {
       );
     });
 
+    test('no-value', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <RadioButton @name="radio-group" @labelText="Radio label" />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        radioButtonFixture,
+        'no-value',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('invalid', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <RadioButton
+            @name="radio-group"
+            @value="a"
+            @labelText="Radio label"
+            @invalid={{true}}
+            @invalidText="Invalid value"
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        radioButtonFixture,
+        'invalid',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('warn', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <RadioButton
+            @name="radio-group"
+            @value="a"
+            @labelText="Radio label"
+            @warn={{true}}
+            @warnText="Warning message"
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        radioButtonFixture,
+        'warn',
+        this.element.firstElementChild,
+      );
+    });
+
     test('every fixture variant is covered', function (assert) {
       assertFullCoverage(assert, radioButtonFixture, [
         'default',
@@ -4104,6 +4158,9 @@ module('DOM parity | Carbon React', function (hooks) {
         'disabled',
         'label-position-left',
         'hide-label',
+        'no-value',
+        'invalid',
+        'warn',
       ]);
     });
   });
@@ -4218,6 +4275,96 @@ module('DOM parity | Carbon React', function (hooks) {
       );
     });
 
+    test('read-only', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <RadioButtonGroup
+            @name="radio-group"
+            @legendText="Choose one"
+            @readOnly={{true}}
+            as |Radio|
+          >
+            <Radio @value="a" @labelText="Option A" />
+            <Radio @value="b" @labelText="Option B" />
+          </RadioButtonGroup>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        radioButtonGroupFixture,
+        'read-only',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('invalid', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <RadioButtonGroup
+            @name="radio-group"
+            @legendText="Choose one"
+            @invalid={{true}}
+            @invalidText="Invalid selection"
+            as |Radio|
+          >
+            <Radio @value="a" @labelText="Option A" />
+            <Radio @value="b" @labelText="Option B" />
+          </RadioButtonGroup>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        radioButtonGroupFixture,
+        'invalid',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('warn', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <RadioButtonGroup
+            @name="radio-group"
+            @legendText="Choose one"
+            @warn={{true}}
+            @warnText="Warning message"
+            as |Radio|
+          >
+            <Radio @value="a" @labelText="Option A" />
+            <Radio @value="b" @labelText="Option B" />
+          </RadioButtonGroup>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        radioButtonGroupFixture,
+        'warn',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('helper-text', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <RadioButtonGroup
+            @name="radio-group"
+            @legendText="Choose one"
+            @helperText="Helper text"
+            as |Radio|
+          >
+            <Radio @value="a" @labelText="Option A" />
+            <Radio @value="b" @labelText="Option B" />
+          </RadioButtonGroup>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        radioButtonGroupFixture,
+        'helper-text',
+        this.element.firstElementChild,
+      );
+    });
+
     test('every fixture variant is covered', function (assert) {
       assertFullCoverage(assert, radioButtonGroupFixture, [
         'default',
@@ -4225,6 +4372,10 @@ module('DOM parity | Carbon React', function (hooks) {
         'label-position-left',
         'disabled',
         'default-selected',
+        'read-only',
+        'invalid',
+        'warn',
+        'helper-text',
       ]);
     });
   });

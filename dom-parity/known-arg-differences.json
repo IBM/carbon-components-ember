@@ -110,23 +110,6 @@
       "maxCount"
     ]
   },
-  "RadioButton": {
-    "missing": [
-      "invalid",
-      "invalidText",
-      "warn",
-      "warnText"
-    ]
-  },
-  "RadioButtonGroup": {
-    "missing": [
-      "helperText",
-      "invalid",
-      "invalidText",
-      "warn",
-      "warnText"
-    ]
-  },
   "RadioTile": {
     "missing": [
       "decorator",
