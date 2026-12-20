@@ -20,6 +20,8 @@ import type { ComboBoxChange, ComboBoxSignature } from './combo-box.gts';
 //   instead of `inputProps`.
 // - Escape on a closed field clears it, as in React, but here it also
 //   calls `@onChange`.
+// - No "Feature Flag" page: ComboBox doesn't read
+//   `enable-v12-dynamic-floating-styles` yet (#1363).
 
 interface Item {
   id: string;

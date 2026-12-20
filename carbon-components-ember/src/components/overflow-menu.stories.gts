@@ -10,6 +10,9 @@ import type { OverflowMenuSignature } from './overflow-menu.gts';
 // Parity gaps with Carbon React's OverflowMenu stories:
 // - No `focusTrap` control: Tab closes the menu, so there's no focus to
 //   trap.
+// - No "Feature Flag" page: this is v11's OverflowMenu, which doesn't read
+//   `enable-v12-overflowmenu` or `enable-v12-dynamic-floating-styles` yet
+//   (#1363).
 
 type StoryArgs = OverflowMenuSignature['Args'] & {
   onItemClick: () => void;

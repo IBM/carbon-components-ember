@@ -19,6 +19,9 @@ import type { TOC } from '@ember/component/template-only';
 import type { PaginationChange } from './pagination.gts';
 
 // Ember-only stories: `Condensed`, `Flush` and `WithSearchAndPagination`.
+// Parity gap: no "Feature Flag" page. Its flag,
+// `enable-v12-structured-list-visible-icons`, is a Sass one, and Storybook
+// loads Carbon's styles compiled without it.
 
 const SELECTION_ROWS = [
   {

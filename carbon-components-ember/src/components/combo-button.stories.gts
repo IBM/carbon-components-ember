@@ -11,10 +11,7 @@ import '#storybook/styles/combo-button.css';
 import type { ComboButtonSignature } from './combo-button.gts';
 import type { MenuItemSignature } from './menu/menu-item.gts';
 
-// Mirrors Carbon React's ComboButton stories.
-//
-// Parity gaps:
-// - No "Feature Flag" page yet (#1535).
+// Mirrors Carbon React's ComboButton stories. Parity gaps: none.
 
 type StoryArgs = ComboButtonSignature['Args'] & {
   onItemClick: NonNullable<MenuItemSignature['Args']['onClick']>;
