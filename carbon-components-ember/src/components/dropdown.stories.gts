@@ -19,6 +19,8 @@ import type { DropdownSignature } from './dropdown.gts';
 //   as it isn't built on downshift; a block renders each item instead of
 //   `itemToElement`.
 // - Hovering an item moves the highlight; in React hover is only styled.
+// - No "Feature Flag" page: Dropdown doesn't read
+//   `enable-v12-dynamic-floating-styles` yet (#1363).
 
 interface Item {
   text: string;

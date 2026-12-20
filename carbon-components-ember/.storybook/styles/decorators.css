@@ -6,3 +6,28 @@
   padding: 1rem;
   margin-top: 1rem;
 }
+
+.decorators-story__annotation {
+  border: 1px dashed #009d9a;
+}
+
+.decorators-story__annotation-label {
+  display: inline-flex;
+  column-gap: 0.25rem;
+  padding: 0.25rem;
+  background-color: var(--cds-tag-background-teal);
+  color: var(--cds-tag-color-teal);
+}
+
+.decorators-story__annotation-label > svg {
+  flex-shrink: 0;
+}
+
+.decorators-story__annotation-label a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.decorators-story__annotation-content {
+  padding: 1rem;
+}

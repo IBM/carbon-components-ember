@@ -32,6 +32,8 @@ import type { FileUploaderItemSignature } from './file-uploader/file-uploader-it
 // - `FileUploader`'s `onDelete` isn't reachable from React-style
 //   `iconDescription`-only usage: files are only removable when
 //   `@filenameStatus` is `edit` (same as React).
+// - No "Feature Flag" page: FileUploader doesn't read
+//   `enable-enhanced-file-uploader` yet (#1541).
 
 type Size = FileUploaderItemSignature['Args']['size'];
 type Status = 'uploading' | 'edit' | 'complete';

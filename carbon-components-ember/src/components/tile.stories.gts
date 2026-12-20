@@ -21,6 +21,10 @@ import type { TileSignature } from './tile.gts';
 //   `tileCollapsedIconText`/`tileExpandedIconText`/labels, `tileMaxHeight`,
 //   `tilePadding` or `light`.
 // - `withAILabel`: no AILabel / `decorator` support.
+// - No "Feature Flag" page: the tiles don't read
+//   `enable-v12-tile-default-icons` or `enable-v12-tile-radio-icons` yet
+//   (#1363), and the contrast flags are Sass ones, which Storybook's
+//   compiled Carbon styles leave off.
 
 type Value = string | number;
 type StoryArgs = TileSignature['Args'] & {

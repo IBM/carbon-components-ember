@@ -23,6 +23,8 @@ import type { TOC } from '@ember/component/template-only';
 // - React's `isExpanded` re-syncs whenever the prop changes; in Ember it
 //   only seeds the node unless `@onToggle` is passed too (see
 //   `WithControlledExpansion`).
+// - No "Feature Flag" page: TreeView doesn't read
+//   `enable-treeview-controllable` yet (#1541).
 
 type TreeNodeComponent = TreeViewSignature['Blocks']['default'][0];
 

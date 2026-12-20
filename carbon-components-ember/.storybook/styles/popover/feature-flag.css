@@ -1,0 +1,27 @@
+.popover-feature-flag-story__centered {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.popover-feature-flag-story__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--cds-border-subtle);
+  background: var(--cds-background);
+}
+
+.popover-feature-flag-story__trigger svg {
+  fill: var(--cds-background-inverse);
+}
+
+.popover-feature-flag-story__content {
+  padding: 1rem;
+}
+
+.popover-feature-flag-story__title {
+  margin-bottom: 0.125rem;
+}
