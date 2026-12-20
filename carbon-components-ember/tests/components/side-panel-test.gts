@@ -12,6 +12,7 @@ import {
 } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
 import { modifier } from 'ember-modifier';
+import Modal from '#src/components/modal.gts';
 import SidePanel from '#src/components/side-panel.gts';
 import Close from '#src/components/icons/close.ts';
 import Tooltip from '#src/components/tooltip.gts';
@@ -231,6 +232,37 @@ module('Integration | Component | SidePanel', function (hooks) {
 
       await triggerKeyEvent(document.body, 'keydown', 'Escape');
       assert.strictEqual(close.calls.length, 2);
+    });
+
+    test('an Escape in it leaves a modal it is in open', async function (assert) {
+      const close = spy();
+      const closeModal = spy();
+
+      await render(
+        <template>
+          <Modal
+            @open={{true}}
+            @passiveModal={{true}}
+            @onRequestClose={{closeModal.call}}
+          >
+            <SidePanel
+              @open={{true}}
+              @title="Title"
+              @onRequestClose={{close.call}}
+            >
+              <button type="button" class="inside">Inside</button>
+            </SidePanel>
+          </Modal>
+        </template>,
+      );
+
+      await triggerKeyEvent('.inside', 'keydown', 'Escape');
+      // What the browser fires on Escape: no synthetic keydown triggers it.
+      find('dialog')!.dispatchEvent(new Event('cancel', { cancelable: true }));
+      await settled();
+
+      assert.strictEqual(close.calls.length, 1);
+      assert.strictEqual(closeModal.calls.length, 0);
     });
 
     test('an Escape a tooltip in it closed on does not ask to close', async function (assert) {

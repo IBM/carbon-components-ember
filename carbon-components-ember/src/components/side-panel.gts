@@ -486,21 +486,31 @@ export default class SidePanel extends Component<SidePanelSignature> {
     }
   };
 
+  // An Escape in the panel stops there, so a modal it's in stays open; the
+  // window hears one from anywhere else.
   closeOnEscape = modifier(
-    (_panel: HTMLElement, [open, slideIn]: [boolean, boolean | undefined]) => {
+    (panel: HTMLElement, [open, slideIn]: [boolean, boolean | undefined]) => {
       if (!open || slideIn) {
         return;
       }
 
       const handle = (event: KeyboardEvent) => {
         if (event.key === 'Escape') {
+          if (event.currentTarget === panel) {
+            event.stopPropagation();
+          }
+
           this.args.onRequestClose?.(event);
         }
       };
 
+      panel.addEventListener('keydown', handle);
       window.addEventListener('keydown', handle);
 
-      return () => window.removeEventListener('keydown', handle);
+      return () => {
+        panel.removeEventListener('keydown', handle);
+        window.removeEventListener('keydown', handle);
+      };
     },
   );
 
