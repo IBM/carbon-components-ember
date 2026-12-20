@@ -614,7 +614,7 @@ function stackedStory(variants: Variants) {
           <:body as |Body|>
             <Body as |MainContent SummaryContent|>
               <MainContent @isFlush={{args.isFlush}}>
-                <MainForm @groups={{1}} />
+                <MainForm @groups={{1}} @idPrefix="tearsheet-2-" />
               </MainContent>
               <SummaryContent><SummaryDetails
                   @heading="Summary Details"
@@ -651,7 +651,7 @@ function stackedStory(variants: Variants) {
           <:body as |Body|>
             <Body as |MainContent SummaryContent|>
               <MainContent @isFlush={{args.isFlush}}>
-                <MainForm @groups={{1}} />
+                <MainForm @groups={{1}} @idPrefix="tearsheet-3-" />
               </MainContent>
               <SummaryContent><SummaryDetails
                   @heading="Summary Details"

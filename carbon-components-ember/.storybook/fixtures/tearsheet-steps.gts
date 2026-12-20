@@ -143,7 +143,7 @@ export class StepsTearsheet extends Component<{
   submit = task({ restartable: true }, async (event: Event) => {
     this.submitted = true;
     await timeout(1000);
-    this.close(event);
+    this.finish(event);
   });
 
   next = (event: MouseEvent) => {
@@ -154,11 +154,18 @@ export class StepsTearsheet extends Component<{
     }
   };
 
+  // A submission still under way stops, so it can't close the tearsheet
+  // once it's opened again.
   close = (event: Event) => {
+    void this.submit.cancelAll();
+    this.finish(event);
+  };
+
+  finish(event: Event) {
     this.step = 1;
     this.submitted = false;
     this.args.onClose(event);
-  };
+  }
 
   cancel = (event: MouseEvent) => {
     this.close(event);

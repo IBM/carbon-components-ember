@@ -541,28 +541,32 @@ function secondLabel(group: number, detailed?: boolean) {
 
 /**
  * The form most of the stories put in the main content. `@detailed` has the
- * first story's legends and labels.
+ * first story's legends and labels; `@idPrefix` keeps the ids of a form in a
+ * stacked tearsheet apart from the others'.
  */
 export const MainForm: TOC<{
-  Args: { groups?: number; detailed?: boolean };
+  Args: { groups?: number; detailed?: boolean; idPrefix?: string };
 }> = <template>
   <h3>Main content heading</h3>
   <Form>
     {{#each (groupList @groups) as |group|}}
       <FormGroup
-        @legendId="tearsheet-form-group-{{group}}"
+        @legendId="{{@idPrefix}}tearsheet-form-group-{{group}}"
         @legendText={{legend group @detailed}}
       >
         <TextInput
-          @id={{if (eq group 1) "input1" (concat "tss-ft1-" group)}}
+          @id={{concat
+            @idPrefix
+            (if (eq group 1) "input1" (concat "tss-ft1-" group))
+          }}
           @labelText="Enter an important value here"
         />
         <TextInput
-          @id={{concat "tss-ft2-" group}}
+          @id={{concat @idPrefix "tss-ft2-" group}}
           @labelText={{secondLabel group @detailed}}
         />
         <NumberInput
-          @id={{concat "number-input-" group}}
+          @id={{concat @idPrefix "number-input-" group}}
           @label="Number Input"
           @min={{0}}
           @max={{100}}

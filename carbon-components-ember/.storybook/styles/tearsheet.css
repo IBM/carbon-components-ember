@@ -9,8 +9,9 @@
   margin-inline-start: auto;
 }
 
-/* The panels show inline from the medium breakpoint, so their triggers go. */
-@media (width >= 42rem) {
+/* The panels show inline above the medium breakpoint, where Tearsheet's
+   `(max-width: 42rem)` stops matching, so their triggers go. */
+@media (width > 42rem) {
   .cds--tearsheet:not(.cds--tearsheet--narrow)
     .tearsheet-story__panel-triggers {
     display: none;
