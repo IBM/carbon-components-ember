@@ -1,0 +1,179 @@
+import { module, test } from 'qunit';
+import { setupRenderingTest } from 'ember-qunit';
+import { find, render, triggerEvent, waitUntil } from '@ember/test-helpers';
+import CitationCard from '#src/components/ai-chat/citation-card.gts';
+import { waitForAnimationFrame } from '../../helpers';
+
+const LONG = Array.from({ length: 600 }, (_, i) => `word${i}`).join(' ');
+// Stops the browser following a link a test clicks.
+const stop = (event: Event) => event.preventDefault();
+
+module('Integration | Component | ai-chat/CitationCard', (hooks) => {
+  setupRenderingTest(hooks);
+
+  hooks.beforeEach(() => document.addEventListener('click', stop));
+  hooks.afterEach(() => document.removeEventListener('click', stop));
+
+  test('with a url it is a link to a new tab, labelled with the hostname', async function (assert) {
+    await render(
+      <template>
+        <CitationCard @url="https://example.com/docs/page">
+          <:title>Docs</:title>
+          <:body><div>Text</div></:body>
+        </CitationCard>
+      </template>,
+    );
+
+    assert
+      .dom('a.cds-aichat-citation-card__action')
+      .hasAttribute('href', 'https://example.com/docs/page')
+      .hasAttribute('target', '_blank')
+      .hasAttribute('rel', 'noopener noreferrer')
+      .hasText('Docs');
+    assert.dom('button').doesNotExist();
+    assert.dom('.cds-aichat-citation-card__label').hasText('example.com');
+    assert.dom('.cds-aichat-citation-card__icon svg').exists();
+    assert
+      .dom('.cds-aichat-citation-card__frame')
+      .hasClass('cds-aichat-citation-card__frame--interactive');
+  });
+
+  test('a source label replaces the hostname', async function (assert) {
+    await render(
+      <template>
+        <CitationCard @url="https://example.com" @sourceLabel="Example docs">
+          <:title>Docs</:title>
+        </CitationCard>
+      </template>,
+    );
+
+    assert.dom('.cds-aichat-citation-card__label').hasText('Example docs');
+  });
+
+  test('a url that does not parse leaves the label empty', async function (assert) {
+    await render(
+      <template>
+        <CitationCard @url="not a url"><:title>Docs</:title></CitationCard>
+      </template>,
+    );
+
+    assert.dom('.cds-aichat-citation-card__label').hasText('');
+  });
+
+  test('a link reports its index when focused and when clicked', async function (assert) {
+    const selected: number[] = [];
+    const onSelect = ({ index }: { index: number }) => selected.push(index);
+
+    await render(
+      <template>
+        <CitationCard
+          @index={{3}}
+          @url="https://example.com"
+          @onSelect={{onSelect}}
+        >
+          <:title>Docs</:title>
+        </CitationCard>
+      </template>,
+    );
+
+    await triggerEvent('a', 'focus');
+    assert.deepEqual(selected, [3], 'focus');
+
+    await triggerEvent('a', 'click');
+    assert.deepEqual(selected, [3, 3], 'click');
+  });
+
+  test('expandable is a button: a click expands, then selects', async function (assert) {
+    const calls: string[] = [];
+    const onSelect = ({ index }: { index: number }) =>
+      calls.push(`select ${index}`);
+    const onExpand = ({ index }: { index: number }) =>
+      calls.push(`expand ${index}`);
+
+    await render(
+      <template>
+        <CitationCard
+          @index={{2}}
+          @expandable={{true}}
+          @sourceLabel="View source"
+          @onSelect={{onSelect}}
+          @onExpand={{onExpand}}
+        >
+          <:title>Source</:title>
+          <:body><div>Short</div></:body>
+        </CitationCard>
+      </template>,
+    );
+
+    assert.dom('button.cds-aichat-citation-card__action').hasText('Source');
+    assert.dom('a').doesNotExist();
+    assert.dom('.cds-aichat-citation-card__label').hasText('View source');
+
+    await triggerEvent('button', 'focus');
+    assert.deepEqual(calls, ['select 2'], 'focus selects');
+
+    calls.length = 0;
+    await triggerEvent('button', 'click');
+    assert.deepEqual(calls, ['expand 2', 'select 2'], 'click');
+  });
+
+  test('a url wins over expandable', async function (assert) {
+    await render(
+      <template>
+        <CitationCard @url="https://example.com" @expandable={{true}}>
+          <:title>Docs</:title>
+        </CitationCard>
+      </template>,
+    );
+
+    assert.dom('a').exists();
+    assert.dom('button').doesNotExist();
+  });
+
+  test('a card that fits and has no url is static', async function (assert) {
+    await render(
+      <template>
+        <CitationCard @sourceLabel="View source">
+          <:title><div>Title</div></:title>
+          <:body><div>Short</div></:body>
+        </CitationCard>
+      </template>,
+    );
+    // It measures its text in the frame after it renders.
+    await waitForAnimationFrame();
+
+    assert.dom('a, button').doesNotExist();
+    assert.dom('.cds-aichat-citation-card__label').doesNotExist();
+    assert
+      .dom('.cds-aichat-citation-card__frame')
+      .doesNotHaveClass('cds-aichat-citation-card__frame--interactive');
+  });
+
+  test('text that does not fit makes the card expandable', async function (assert) {
+    await render(
+      <template>
+        <CitationCard @sourceLabel="View source">
+          <:title><div>Title</div></:title>
+          <:body><div>{{LONG}}</div></:body>
+        </CitationCard>
+      </template>,
+    );
+
+    await waitUntil(() => find('button.cds-aichat-citation-card__action'));
+
+    assert.dom('.cds-aichat-citation-card__label').hasText('View source');
+    assert.dom('.cds-aichat-citation-card__icon svg').exists();
+  });
+
+  test('@selected marks the card', async function (assert) {
+    await render(
+      <template>
+        <CitationCard @selected={{true}}><:title>A</:title></CitationCard>
+      </template>,
+    );
+
+    assert
+      .dom('.cds-aichat-citation-card__frame')
+      .hasClass('cds-aichat-citation-card--selected');
+  });
+});

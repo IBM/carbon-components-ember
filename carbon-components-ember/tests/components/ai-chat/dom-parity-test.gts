@@ -4,6 +4,8 @@ import { render, waitUntil } from '@ember/test-helpers';
 import Processing from '#src/components/ai-chat/processing.gts';
 import ReasoningSteps from '#src/components/ai-chat/reasoning-steps.gts';
 import Markdown from '#src/components/ai-chat/markdown.gts';
+import CitationCard from '#src/components/ai-chat/citation-card.gts';
+import ConversationalSearchShell from '#src/components/ai-chat/conversational-search-shell.gts';
 import FileUploads from '#src/components/ai-chat/file-uploads.gts';
 import WorkspaceShellHeader from '#src/components/ai-chat/workspace-shell-header.gts';
 
@@ -11,6 +13,7 @@ import WorkspaceShellHeader from '#src/components/ai-chat/workspace-shell-header
 import '@carbon/ai-chat-components/es/components/processing/index.js';
 import '@carbon/ai-chat-components/es/components/reasoning-steps/index.js';
 import '@carbon/ai-chat-components/es/components/markdown/index.js';
+import '@carbon/ai-chat-components/es/components/conversational-search/index.js';
 import '@carbon/ai-chat-components/es/components/file-uploads/index.js';
 import '@carbon/ai-chat-components/es/components/workspace-shell/index.js';
 
@@ -427,5 +430,168 @@ module('DOM parity | Carbon AI Chat', function (hooks) {
       );
       cleanup();
     });
+  });
+  module('ConversationalSearchShell', function () {
+    // Upstream's `title`/`body` slots take elements; so do the port's blocks.
+    const element = (tag: string, text: string, slot?: string) => {
+      const node = document.createElement(tag);
+
+      node.textContent = text;
+
+      if (slot) {
+        node.slot = slot;
+      }
+
+      return node;
+    };
+
+    test('closed, with the toggle', async function (this: RenderingTestContext, assert) {
+      const { root, cleanup } = await mountUpstream(
+        'cds-aichat-conversational-search-shell',
+        (host) => {
+          host.toggleAttribute('show-citations-toggle', true);
+          host.appendChild(element('p', 'Answer'));
+          host.appendChild(element('div', 'Source', 'citations'));
+        },
+      );
+
+      await render(
+        <template>
+          <ConversationalSearchShell @showCitationsToggle={{true}}>
+            <:default><p>Answer</p></:default>
+            <:citations><div>Source</div></:citations>
+          </ConversationalSearchShell>
+        </template>,
+      );
+      assertAiChatDomParity(
+        assert,
+        'AiChatConversationalSearchShell',
+        'closed-with-toggle',
+        root,
+        this.element.firstElementChild,
+      );
+      cleanup();
+    });
+
+    test('open, with the toggle and an answer error', async function (this: RenderingTestContext, assert) {
+      const { root, cleanup } = await mountUpstream(
+        'cds-aichat-conversational-search-shell',
+        (host) => {
+          host.toggleAttribute('show-citations-toggle', true);
+          host.toggleAttribute('citations-open', true);
+          host.setAttribute('citations-label', 'Sources');
+          host.setAttribute('toggle-label', 'Show sources');
+          host.appendChild(element('p', 'Answer'));
+          host.appendChild(element('p', 'Failed', 'answer-error'));
+          host.appendChild(element('div', 'Source', 'citations'));
+        },
+      );
+
+      await render(
+        <template>
+          <ConversationalSearchShell
+            @showCitationsToggle={{true}}
+            @citationsOpen={{true}}
+            @citationsLabel="Sources"
+            @toggleLabel="Show sources"
+          >
+            <:default><p>Answer</p></:default>
+            <:answerError><p>Failed</p></:answerError>
+            <:citations><div>Source</div></:citations>
+          </ConversationalSearchShell>
+        </template>,
+      );
+      assertAiChatDomParity(
+        assert,
+        'AiChatConversationalSearchShell',
+        'open-with-toggle',
+        root,
+        this.element.firstElementChild,
+      );
+      cleanup();
+    });
+
+    test('without the toggle', async function (this: RenderingTestContext, assert) {
+      const { root, cleanup } = await mountUpstream(
+        'cds-aichat-conversational-search-shell',
+        (host) => {
+          host.appendChild(element('p', 'Answer'));
+        },
+      );
+
+      await render(
+        <template>
+          <ConversationalSearchShell><p>Answer</p></ConversationalSearchShell>
+        </template>,
+      );
+      assertAiChatDomParity(
+        assert,
+        'AiChatConversationalSearchShell',
+        'without-toggle',
+        root,
+        this.element.firstElementChild,
+      );
+      cleanup();
+    });
+
+    // Selection, `@selected`'s or the shell's, only adds a class, which this
+    // comparison leaves out, so the cards are compared without it.
+    const cardVariants: Array<{
+      variant: string;
+      attributes: Record<string, string>;
+    }> = [
+      { variant: 'link', attributes: { url: 'https://example.com/docs' } },
+      {
+        variant: 'link-with-label',
+        attributes: { url: 'https://example.com/docs', 'source-label': 'Docs' },
+      },
+      { variant: 'static', attributes: {} },
+      {
+        variant: 'expandable',
+        attributes: { expandable: '', 'source-label': 'View source' },
+      },
+    ];
+
+    for (const { variant, attributes } of cardVariants) {
+      test(`citation card, ${variant}`, async function (this: RenderingTestContext, assert) {
+        const { root, cleanup } = await mountUpstream(
+          'cds-aichat-citation-card',
+          (host) => {
+            for (const [name, value] of Object.entries(attributes)) {
+              host.setAttribute(name, value);
+            }
+
+            host.appendChild(element('div', 'Title', 'title'));
+            host.appendChild(element('div', 'Body', 'body'));
+          },
+        );
+        const { url, expandable } = {
+          url: attributes['url'],
+          expandable: 'expandable' in attributes,
+        };
+        const sourceLabel = attributes['source-label'];
+
+        await render(
+          <template>
+            <CitationCard
+              @url={{url}}
+              @expandable={{expandable}}
+              @sourceLabel={{sourceLabel}}
+            >
+              <:title><div>Title</div></:title>
+              <:body><div>Body</div></:body>
+            </CitationCard>
+          </template>,
+        );
+        assertAiChatDomParity(
+          assert,
+          'AiChatCitationCard',
+          variant,
+          root,
+          this.element.firstElementChild,
+        );
+        cleanup();
+      });
+    }
   });
 });

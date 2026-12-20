@@ -23,6 +23,7 @@ import ComboBox from '#src/components/combo-box.gts';
 import Button from '#src/components/button.gts';
 import ComboButton from '#src/components/combo-button.gts';
 import ComposedModal from '#src/components/composed-modal.gts';
+import ConversationalSearchShell from '#src/components/ai-chat/conversational-search-shell.gts';
 import Copy from '#src/components/copy.gts';
 import CopyButton from '#src/components/copy-button.gts';
 import DataTable from '#src/components/data-table.gts';
@@ -368,6 +369,7 @@ module('Integration | i18n', function (hooks) {
         <TimePicker @labelText="Time" as |TimePickerSelect|>
           <TimePickerSelect><option value="AM">AM</option></TimePickerSelect>
         </TimePicker>
+        <ConversationalSearchShell @showCitationsToggle={{true}} />
         <ExpandableTile>
           <:above>Above</:above>
           <:below>Below</:below>

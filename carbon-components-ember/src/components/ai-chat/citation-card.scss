@@ -1,0 +1,127 @@
+// Ember port of @carbon/ai-chat-components' citation card SCSS
+// (packages/ai-chat-components/src/components/conversational-search/src/citation-card.scss).
+// `:host` and `::slotted` become the card's own classes.
+
+@use "@carbon/layout";
+@use "@carbon/styles/scss/motion";
+@use "@carbon/styles/scss/theme";
+@use "@carbon/styles/scss/type";
+
+.cds-aichat-citation-card__frame {
+  position: relative;
+  border-radius: layout.$spacing-03;
+  background: theme.$chat-shell-background;
+  box-shadow: 0 0 0 1px inset theme.$chat-bubble-border;
+  inline-size: 100%;
+}
+
+.cds-aichat-citation-card__frame--interactive {
+  // Not on a carousel slide: upstream's slide is the card's host, but here the
+  // frame is the slide, and a `transition` here would replace the one that
+  // moves it, so the slide change would never end.
+  &:not(.carousel__view) {
+    transition: background-color motion.$duration-fast-02
+      motion.motion(standard, productive);
+  }
+
+  &:hover {
+    background: theme.$layer-hover-01;
+  }
+
+  &:focus-within {
+    outline: 2px solid theme.$focus;
+    outline-offset: -2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cds-aichat-citation-card__frame--interactive:not(.carousel__view) {
+    transition: none;
+  }
+}
+
+.cds-aichat-citation-card__action {
+  display: block;
+  padding: 0;
+  border: none;
+  margin: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  inline-size: 100%;
+  outline: none;
+  text-align: start;
+  text-decoration: none;
+
+  // Stretches the click target over the whole card.
+  &::after {
+    position: absolute;
+    content: "";
+    inset: 0;
+  }
+}
+
+.cds-aichat-citation-card__card {
+  border: none;
+  background: transparent;
+}
+
+.cds-aichat-citation-card__header {
+  block-size: 128px;
+}
+
+.cds-aichat-citation-card__title {
+  @include type.type-style("body-02");
+
+  overflow: hidden;
+  color: theme.$text-secondary;
+  padding-block-end: layout.$spacing-03;
+
+  // Upstream's `::slotted([slot="title"])`.
+  > *,
+  .cds-aichat-citation-card__action > * {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.cds-aichat-citation-card__text {
+  @include type.type-style("body-01");
+
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  color: theme.$text-secondary;
+  -webkit-line-clamp: 5;
+  line-clamp: 5;
+  white-space: normal;
+}
+
+.cds-aichat-citation-card__footer {
+  display: flex;
+  justify-content: space-between;
+  color: theme.$link-primary;
+  gap: layout.$spacing-03;
+
+  // Holds the label row's height even when the card shows no label, or before
+  // the overflow check adds one: the carousel sizes every slide to the
+  // shortest card it measures, so a card that grows after that gets cut off.
+  min-block-size: layout.$spacing-05;
+  padding-block-start: layout.$spacing-05;
+}
+
+.cds-aichat-citation-card__label {
+  @include type.type-style("caption-01");
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cds-aichat-citation-card__icon {
+  display: flex;
+  align-items: center;
+  fill: currentcolor;
+}

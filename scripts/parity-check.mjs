@@ -127,8 +127,11 @@ const SOURCES = [
     // all show up as extra.
     trackExtra: false,
     // Upstream directory names are kebab-case (e.g. "chat-shell"); the
-    // ai-chat barrel exports them in PascalCase (e.g. "ChatShell").
-    nameToEmberExport: kebabToPascalCase,
+    // ai-chat barrel exports them in PascalCase (e.g. "ChatShell"), except
+    // a directory of several components, tracked through one of them.
+    nameToEmberExport: (name) =>
+      ({ 'conversational-search': 'ConversationalSearchShell' })[name] ??
+      kebabToPascalCase(name),
   },
 ];
 
