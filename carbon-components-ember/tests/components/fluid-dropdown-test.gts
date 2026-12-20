@@ -241,6 +241,72 @@ module('Integration | Component | FluidDropdown', (hooks) => {
     assert.dom('[role="option"]:nth-child(1)').hasText('Option 1');
   });
 
+  test('passes the selectedItem block on alone', async function (assert) {
+    await render(
+      <template>
+        <FluidDropdown
+          @titleText="Label"
+          @label="Choose an option"
+          @items={{items}}
+          @initialSelectedItem="Option 2"
+        >
+          <:selectedItem as |item|><em>Picked {{item}}</em></:selectedItem>
+        </FluidDropdown>
+      </template>,
+    );
+
+    assert.dom('.cds--list-box__label em').hasText('Picked Option 2');
+    await click('.cds--list-box__field');
+    assert.dom('[role="option"] em').doesNotExist();
+    assert.dom('[role="option"]:nth-child(1)').hasText('Option 1');
+  });
+
+  test('passes the default block on alone', async function (assert) {
+    await render(
+      <template>
+        <FluidDropdown
+          @titleText="Label"
+          @label="Choose an option"
+          @items={{items}}
+          @initialSelectedItem="Option 2"
+        >
+          <:default as |item|><b>{{item}}</b></:default>
+        </FluidDropdown>
+      </template>,
+    );
+
+    assert.dom('.cds--list-box__label').hasText('Option 2');
+    assert.dom('.cds--list-box__label b').doesNotExist();
+    await click('.cds--list-box__field');
+    assert.dom('[role="option"] b').exists({ count: 3 });
+  });
+
+  test('passes all three blocks on together', async function (assert) {
+    await render(
+      <template>
+        <FluidDropdown
+          @titleText="Label"
+          @label="Choose an option"
+          @items={{items}}
+          @initialSelectedItem="Option 2"
+        >
+          <:selectedItem as |item|><em>Picked {{item}}</em></:selectedItem>
+          <:default as |item|><b>{{item}}</b></:default>
+          <:decorator as |AILabel|><AILabel /></:decorator>
+        </FluidDropdown>
+      </template>,
+    );
+
+    assert.dom('.cds--list-box__label em').hasText('Picked Option 2');
+    assert
+      .dom(
+        '.cds--list-box__inner-wrapper--decorator .cds--ai-label__button--mini',
+      )
+      .exists();
+    await click('.cds--list-box__field');
+    assert.dom('[role="option"] b').exists({ count: 3 });
+  });
+
   module('FluidDropdownSkeleton', function () {
     test('renders a skeleton in a fluid wrapper', async function (assert) {
       await render(

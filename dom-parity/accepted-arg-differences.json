@@ -95,9 +95,11 @@
   "Dropdown": {
     "missing": {
       "downshiftProps": "It isn't built on downshift, so there's nothing to pass them to.",
-      "itemToElement": "The default block renders each item."
+      "itemToElement": "The default block renders each item.",
+      "renderSelectedItem": "The `selectedItem` block renders it."
     },
     "extra": {
+      "hasBlocks": "Set by FluidDropdown, which always passes every block on, to tell Dropdown which it was given itself. Marked @internal.",
       "isFluid": "Stands in for Carbon React's FormContext, through which its Fluid components turn on the fluid style. Marked @internal."
     }
   },
@@ -127,7 +129,8 @@
   "FluidDropdown": {
     "missing": {
       "downshiftProps": "It isn't built on downshift, so there's nothing to pass them to.",
-      "itemToElement": "The default block renders each item."
+      "itemToElement": "The default block renders each item.",
+      "renderSelectedItem": "The `selectedItem` block renders it."
     }
   },
   "FluidMultiSelect": {
@@ -137,6 +140,7 @@
     },
     "extra": {
       "filterItems": "Carbon React's FluidMultiSelect passes the rest of its props to FilterableMultiSelect with isFilterable, without typing them.",
+      "inputProps": "Carbon React's FluidMultiSelect passes the rest of its props to FilterableMultiSelect with isFilterable, without typing them.",
       "placeholder": "Carbon React's FluidMultiSelect passes the rest of its props to FilterableMultiSelect with isFilterable, without typing them."
     }
   },

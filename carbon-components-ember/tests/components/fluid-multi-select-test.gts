@@ -166,6 +166,24 @@ module('Integration | Component | FluidMultiSelect', (hooks) => {
     assert.dom('input[role="combobox"]').exists();
   });
 
+  test('@isFilterable passes @inputProps on to the input', async function (assert) {
+    const inputProps = { maxlength: '10' };
+
+    await render(
+      <template>
+        <FluidMultiSelect
+          @titleText="Label"
+          @label="Choose an option"
+          @items={{items}}
+          @isFilterable={{true}}
+          @inputProps={{inputProps}}
+        />
+      </template>,
+    );
+
+    assert.dom('input[role="combobox"]').hasAttribute('maxlength', '10');
+  });
+
   test('yields the AI label to :decorator, and each item to the block', async function (assert) {
     await render(
       <template>

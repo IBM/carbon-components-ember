@@ -95,6 +95,165 @@ module('Integration | Component | FilterableMultiSelect', function (hooks) {
     assert.deepEqual(onMenuChange.calls, [true]);
   });
 
+  test("@inputProps puts attributes on the input, and its aria-controls replaces the menu's", async function (assert) {
+    const inputProps = {
+      maxlength: '5',
+      'aria-label': 'Filter',
+      class: 'my-input',
+      'aria-controls': 'elsewhere',
+    };
+
+    await render(
+      <template>
+        <FilterableMultiSelect
+          @id="fruit"
+          @titleText="Fruit"
+          @items={{items}}
+          @itemToString={{itemToString}}
+          @inputProps={{inputProps}}
+        />
+      </template>,
+    );
+
+    assert
+      .dom(INPUT)
+      .hasAttribute('maxlength', '5')
+      .hasAttribute('aria-label', 'Filter')
+      .hasClass('my-input')
+      .hasClass('cds--text-input')
+      .hasAttribute('aria-controls', 'elsewhere');
+
+    await click(INPUT);
+
+    assert.dom(INPUT).hasAttribute('aria-controls', 'elsewhere');
+  });
+
+  test("@inputProps' aria-controls of the menu's own id stays while the menu is closed, as in Carbon React", async function (assert) {
+    const inputProps = { 'aria-controls': 'fruit__menu', maxlength: '5' };
+
+    await render(
+      <template>
+        <FilterableMultiSelect
+          @id="fruit"
+          @titleText="Fruit"
+          @items={{items}}
+          @itemToString={{itemToString}}
+          @inputProps={{inputProps}}
+        />
+      </template>,
+    );
+
+    assert.dom(INPUT).hasAttribute('maxlength', '5');
+    assert.dom(INPUT).hasAttribute('aria-controls', 'fruit__menu');
+
+    await click(INPUT);
+
+    assert.dom(INPUT).hasAttribute('aria-controls', 'fruit__menu');
+  });
+
+  test("@inputProps keep winning as the input's own attributes change, as in Carbon React", async function (assert) {
+    const invalid = tracked(false);
+    const placeholder = tracked('Pick');
+    const inputProps = { 'aria-describedby': 'hint', placeholder: 'Type' };
+
+    await render(
+      <template>
+        <FilterableMultiSelect
+          @id="fruit"
+          @titleText="Fruit"
+          @items={{items}}
+          @itemToString={{itemToString}}
+          @invalid={{invalid.value}}
+          @invalidText="Required"
+          @placeholder={{placeholder.value}}
+          @inputProps={{inputProps}}
+        />
+      </template>,
+    );
+
+    assert
+      .dom(INPUT)
+      .hasAttribute('aria-describedby', 'hint')
+      .hasAttribute('placeholder', 'Type');
+
+    invalid.value = true;
+    placeholder.value = 'Choose';
+    await settled();
+
+    assert
+      .dom(INPUT)
+      .hasAttribute('aria-describedby', 'hint')
+      .hasAttribute('placeholder', 'Type');
+
+    await click(INPUT);
+
+    assert.dom(INPUT).hasAttribute('aria-expanded', 'true');
+  });
+
+  test("@inputProps' disabled and readonly count whatever their value, as in HTML", async function (assert) {
+    const readOnly = tracked(true);
+    const inputProps = { disabled: '', readonly: '' };
+
+    await render(
+      <template>
+        <FilterableMultiSelect
+          @id="fruit"
+          @titleText="Fruit"
+          @items={{items}}
+          @itemToString={{itemToString}}
+          @readOnly={{readOnly.value}}
+          @inputProps={{inputProps}}
+        />
+      </template>,
+    );
+
+    assert.dom(INPUT).isDisabled().hasAttribute('readonly');
+
+    readOnly.value = false;
+    await settled();
+
+    assert.dom(INPUT).isDisabled().hasAttribute('readonly');
+  });
+
+  test("changing @inputProps takes the old ones off and puts the input's own back", async function (assert) {
+    const inputProps = tracked<Record<string, string>>({
+      maxlength: '5',
+      'aria-describedby': 'hint',
+    });
+
+    await render(
+      <template>
+        <FilterableMultiSelect
+          @id="fruit"
+          @titleText="Fruit"
+          @items={{items}}
+          @itemToString={{itemToString}}
+          @invalid={{true}}
+          @invalidText="Required"
+          @inputProps={{inputProps.value}}
+        />
+      </template>,
+    );
+
+    assert
+      .dom(INPUT)
+      .hasAttribute('maxlength', '5')
+      .hasAttribute('aria-describedby', 'hint');
+
+    inputProps.value = { maxlength: '8' };
+    await settled();
+
+    assert
+      .dom(INPUT)
+      .hasAttribute('maxlength', '8')
+      .hasAttribute('aria-describedby', 'fruit-error-msg');
+
+    inputProps.value = {};
+    await settled();
+
+    assert.dom(INPUT).doesNotHaveAttribute('maxlength');
+  });
+
   test('typing lists the matching items, and checking one keeps the text and the menu', async function (assert) {
     const onChange = spy<FilterableMultiSelectChange<Item>>();
     const onInputValueChange = spy<{ inputValue: string }>();

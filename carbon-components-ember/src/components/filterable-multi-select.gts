@@ -32,6 +32,7 @@ import {
   positionMenu,
   scrollToHighlighted,
 } from './-private/list-box/menu-modifiers.ts';
+import setAttributes from '../modifiers/set-attributes.ts';
 import { afterRender } from '../utils/after-render.ts';
 import { appLocale, textDefaults } from '../utils/translator.ts';
 import { resolveAutoAlign } from '../utils/auto-align.ts';
@@ -48,6 +49,7 @@ import type {
   SortItemsOptions,
 } from './-private/list-box/items.ts';
 import type { WithBoundArgs } from '@glint/template';
+import type { ElementAttributes } from '../modifiers/set-attributes.ts';
 import type {
   FieldValidationArgs,
   FieldHelperArgs,
@@ -102,6 +104,12 @@ export interface FilterableMultiSelectSignature<T> {
       onInputValueChange?: (changes: { inputValue: string }) => void;
       /** Text shown in the input while it's empty. */
       placeholder?: string;
+      /**
+       * Attributes for the filter `<input>`, such as `maxlength`. They win
+       * over the input's own, `aria-controls` and `aria-describedby`
+       * included, and a `class` is added to the input's.
+       */
+      inputProps?: ElementAttributes;
       /** The field's label, above it. */
       titleText?: string;
       /**
@@ -287,6 +295,34 @@ export default class FilterableMultiSelect<T> extends Component<
   get menuId() {
     return `${this.id}__menu`;
   }
+
+  // As in Carbon React, `@inputProps` win over the attributes the template binds
+  // on the input, on every render.
+  inputAttribute = <V,>(name: string, own: V): string | V =>
+    this.args.inputProps?.[name] ?? own;
+
+  // Boolean attributes, which Glimmer sets as properties: one in `@inputProps`
+  // is on whatever its value, as in HTML.
+  get inputDisabled() {
+    return (
+      this.args.inputProps?.['disabled'] !== undefined || this.args.disabled
+    );
+  }
+
+  get inputReadOnly() {
+    return this.args.inputProps?.['readonly'] !== undefined || this.isReadOnly;
+  }
+
+  // The attributes settled above, which `setAttributes` leaves alone.
+  ownedAttributes = [
+    'aria-activedescendant',
+    'aria-controls',
+    'aria-describedby',
+    'aria-expanded',
+    'disabled',
+    'placeholder',
+    'readonly',
+  ] as const;
 
   get helperId() {
     return `filterablemultiselect-helper-text-${this.guid}`;
@@ -934,19 +970,33 @@ export default class FilterableMultiSelect<T> extends Component<
           <input
             id={{this.inputId}}
             class="cds--text-input
-              {{unless this.inputValue 'cds--text-input--empty'}}"
+              {{unless this.inputValue 'cds--text-input--empty'}}
+              {{@inputProps.class}}"
             role="combobox"
             aria-haspopup="listbox"
             aria-autocomplete="list"
-            aria-expanded={{if this.isOpen "true" "false"}}
-            aria-controls={{if this.isOpen this.menuId}}
-            aria-activedescendant={{this.activeDescendant}}
-            aria-describedby={{this.describedBy}}
+            aria-expanded={{this.inputAttribute
+              "aria-expanded"
+              (if this.isOpen "true" "false")
+            }}
+            aria-controls={{this.inputAttribute
+              "aria-controls"
+              (if this.isOpen this.menuId)
+            }}
+            aria-activedescendant={{this.inputAttribute
+              "aria-activedescendant"
+              this.activeDescendant
+            }}
+            aria-describedby={{this.inputAttribute
+              "aria-describedby"
+              this.describedBy
+            }}
             autocomplete="off"
-            placeholder={{@placeholder}}
+            placeholder={{this.inputAttribute "placeholder" @placeholder}}
             value={{this.inputValue}}
-            disabled={{@disabled}}
-            readonly={{this.isReadOnly}}
+            disabled={{this.inputDisabled}}
+            readonly={{this.inputReadOnly}}
+            {{setAttributes @inputProps this.ownedAttributes}}
             {{on "input" this.handleInput}}
             {{on "click" this.handleInputClick}}
             {{on "keydown" this.handleKeydown}}

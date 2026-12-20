@@ -13,8 +13,9 @@ import type { FluidDropdownSignature } from './fluid-dropdown.gts';
 import type { FluidListBoxItem } from '#storybook/fixtures/fluid-list-box.ts';
 
 // Carbon React parity gaps (Components/Fluid Components/FluidDropdown):
-// - No `renderSelectedItem` or `downshiftProps`, as Dropdown isn't built on
-//   downshift; a block renders each item instead of `itemToElement`.
+// - No `downshiftProps`, as Dropdown isn't built on downshift; a block renders
+//   each item instead of `itemToElement`, and the `selectedItem` block renders
+//   the selection instead of `renderSelectedItem`.
 // - No `className` control: it's the `class` attribute here.
 
 // FluidDropdown is generic over its item type, which signature inference

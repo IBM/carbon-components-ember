@@ -1674,4 +1674,94 @@ module('Integration | Component | Dropdown', (hooks) => {
       .dom('.cds--list-box__menu-icon svg')
       .hasAttribute('aria-label', 't:close.menu');
   });
+
+  test('a selectedItem block renders the selection in the closed field', async function (assert) {
+    await render(
+      <template>
+        <Dropdown
+          @titleText="Choose an option"
+          @label="Select an option"
+          @items={{items}}
+          @initialSelectedItem="Option 2"
+        >
+          <:selectedItem as |item|><em>Picked {{item}}</em></:selectedItem>
+        </Dropdown>
+      </template>,
+    );
+
+    assert.dom('.cds--list-box__label em').hasText('Picked Option 2');
+    assert
+      .dom('.cds--list-box__field')
+      .hasAttribute('title', 'Option 2', 'the title still uses itemToString');
+
+    await click('.cds--list-box__field');
+    assert
+      .dom('[role="option"]:nth-child(1)')
+      .hasText('Option 1', 'the menu items are untouched');
+  });
+
+  test('the label shows without a selection, and the block follows a selection', async function (assert) {
+    await render(
+      <template>
+        <Dropdown
+          @titleText="Choose an option"
+          @label="Select an option"
+          @items={{items}}
+        >
+          <:selectedItem as |item|><em>Picked {{item}}</em></:selectedItem>
+        </Dropdown>
+      </template>,
+    );
+
+    assert.dom('.cds--list-box__label').hasText('Select an option');
+    assert.dom('.cds--list-box__label em').doesNotExist();
+
+    await click('.cds--list-box__field');
+    await click('[role="option"]:nth-child(3)');
+    assert.dom('.cds--list-box__label em').hasText('Picked Option 3');
+  });
+
+  test('a selectedItem block renders beside a decorator', async function (assert) {
+    await render(
+      <template>
+        <Dropdown
+          @titleText="Choose an option"
+          @label="Select an option"
+          @items={{items}}
+          @initialSelectedItem="Option 2"
+        >
+          <:selectedItem as |item|><em>Picked {{item}}</em></:selectedItem>
+          <:decorator as |AILabel|><AILabel /></:decorator>
+        </Dropdown>
+      </template>,
+    );
+
+    assert.dom('.cds--list-box__label em').hasText('Picked Option 2');
+    assert
+      .dom(
+        '.cds--list-box__inner-wrapper--decorator .cds--ai-label__button--mini',
+      )
+      .exists();
+  });
+
+  test('a selectedItem block and a default block are independent', async function (assert) {
+    await render(
+      <template>
+        <Dropdown
+          @titleText="Choose an option"
+          @label="Select an option"
+          @items={{items}}
+          @initialSelectedItem="Option 1"
+        >
+          <:default as |item|><b>{{item}}</b></:default>
+        </Dropdown>
+      </template>,
+    );
+
+    assert.dom('.cds--list-box__label').hasText('Option 1');
+    assert.dom('.cds--list-box__label b').doesNotExist();
+
+    await click('.cds--list-box__field');
+    assert.dom('[role="option"] b').exists({ count: 3 });
+  });
 });

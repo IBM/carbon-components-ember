@@ -928,6 +928,91 @@ module('Integration | Component | DatePicker', (hooks) => {
     assert.dom('.cds--form-requirement').hasText('Double check this date');
   });
 
+  test("@invalid reaches both range inputs and wins over the input's own", async function (assert) {
+    await render(
+      <template>
+        <DatePicker @datePickerType="range" @invalid={{true}} as |Input|>
+          <Input @labelText="Start" @invalidText="Bad start" />
+          <Input @labelText="End" @invalid={{false}} @invalidText="Bad end" />
+        </DatePicker>
+      </template>,
+    );
+
+    assert
+      .dom('input.cds--date-picker__input.cds--date-picker__input--invalid')
+      .exists({ count: 2 });
+    assert.dom('.cds--form-requirement').exists({ count: 2 });
+  });
+
+  test('@warn reaches both range inputs, and @invalid cancels it', async function (assert) {
+    const invalid = tracked(false);
+
+    await render(
+      <template>
+        <DatePicker
+          @datePickerType="range"
+          @warn={{true}}
+          @invalid={{invalid.value}}
+          as |Input|
+        >
+          <Input @labelText="Start" @warnText="Check start" />
+          <Input @labelText="End" @warnText="Check end" />
+        </DatePicker>
+      </template>,
+    );
+
+    assert
+      .dom('input.cds--date-picker__input--warn')
+      .exists({ count: 2 }, 'warn reaches both inputs');
+
+    invalid.value = true;
+    await settled();
+
+    assert
+      .dom('input.cds--date-picker__input--invalid')
+      .exists({ count: 2 }, 'invalid reaches both inputs');
+    assert
+      .dom('input.cds--date-picker__input--warn')
+      .doesNotExist('invalid cancels warn');
+  });
+
+  test("a picker's @invalid={{false}} wins over an input's own, as in Carbon React", async function (assert) {
+    await render(
+      <template>
+        <DatePicker @datePickerType="single" @invalid={{false}} as |Input|>
+          <Input @labelText="Date" @invalid={{true}} @invalidText="Bad date" />
+        </DatePicker>
+      </template>,
+    );
+
+    assert
+      .dom('input.cds--date-picker__input')
+      .doesNotHaveClass('cds--date-picker__input--invalid');
+    assert.dom('.cds--form-requirement').doesNotExist();
+  });
+
+  test("a picker's @invalid and @warn skip a read-only picker and a disabled input", async function (assert) {
+    await render(
+      <template>
+        <DatePicker
+          @datePickerType="single"
+          @readOnly={{true}}
+          @invalid={{true}}
+          as |Input|
+        >
+          <Input @labelText="Read-only" @invalidText="Bad date" />
+        </DatePicker>
+        <DatePicker @datePickerType="single" @warn={{true}} as |Input|>
+          <Input @labelText="Disabled" @disabled={{true}} @warnText="Check" />
+        </DatePicker>
+      </template>,
+    );
+
+    assert.dom('.cds--date-picker__input--invalid').doesNotExist();
+    assert.dom('.cds--date-picker__input--warn').doesNotExist();
+    assert.dom('.cds--form-requirement').doesNotExist();
+  });
+
   test('DatePickerInput: shows the plain calendar icon instead of invalid/warn when disabled', async function (assert) {
     await render(
       <template>

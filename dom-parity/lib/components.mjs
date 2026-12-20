@@ -3910,7 +3910,22 @@ export const COMPONENTS = [
   },
   {
     name: 'FluidDropdown',
-    variants: fluidListBoxVariants(fluidDropdown, 'initialSelectedItem'),
+    variants: [
+      ...fluidListBoxVariants(fluidDropdown, 'initialSelectedItem'),
+      {
+        name: 'selected-item',
+        props: { initialSelectedItem: 'Option 2' },
+        createElement: (React, Carbon) =>
+          React.createElement(Carbon.FluidDropdown, {
+            id: 'fluid-dropdown-1',
+            titleText: 'Label',
+            label: 'Choose an option',
+            items: fluidItems,
+            initialSelectedItem: 'Option 2',
+            renderSelectedItem: (item) => React.createElement('em', null, item),
+          }),
+      },
+    ],
   },
   {
     name: 'FluidDropdownSkeleton',
@@ -3947,6 +3962,10 @@ export const COMPONENTS = [
         isFilterable: true,
         invalid: true,
         invalidText: 'Invalid value',
+      }),
+      fluidMultiSelect('filterable-input-props', {
+        isFilterable: true,
+        inputProps: { maxLength: 10, 'data-test': 'filter' },
       }),
       fluidMultiSelect('filterable-selected', {
         isFilterable: true,

@@ -253,7 +253,8 @@
         "read-only",
         "selected",
         "floating-styles",
-        "v12-autoalign"
+        "v12-autoalign",
+        "selected-item"
       ],
       "reason": "React renders an empty `aria-activedescendant` while nothing is highlighted; here it's left out, which is the same to assistive technology."
     },
@@ -266,7 +267,8 @@
         "read-only",
         "selected",
         "floating-styles",
-        "v12-autoalign"
+        "v12-autoalign",
+        "selected-item"
       ],
       "reason": "Carbon React's ListBoxMenuIcon passes `name` to the chevron, which its icon renders as an attribute; this one is only decorative."
     },
@@ -391,6 +393,7 @@
       "variant": [
         "filterable",
         "filterable-invalid",
+        "filterable-input-props",
         "filterable-floating-styles",
         "filterable-v12-autoalign"
       ],
