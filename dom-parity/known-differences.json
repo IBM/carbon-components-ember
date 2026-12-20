@@ -152,7 +152,7 @@
     },
     {
       "path": "div > div[1] > div[0] > input[0].attributes.aria-describedby",
-      "variant": "invalid",
+      "variant": ["invalid", "inline-invalid"],
       "reason": "Deliberate a11y divergence: @carbon/react's TextInput points `aria-errormessage` at the invalid text but nothing announces it (axe `aria-valid-attr-value`: no `aria-describedby`, live region or `role=\"alert\"`). The Ember port also describes the input with the invalid text, as Carbon React's NumberInput does."
     }
   ],
@@ -165,30 +165,12 @@
   ],
   "TextArea": [
     {
-      "path": "div > div[1] > textarea[0].attributes.placeholder",
-      "reason": "@carbon/react's TextArea defaults `placeholder = \"\"`, so it's always a real (if empty) rendered attribute; Ember's `placeholder={{@placeholder}}` in text-area.gts omits the attribute entirely when `@placeholder` is absent. No visible difference (an empty placeholder renders no text either way). Applies to every variant that doesn't pass `@placeholder`, at whichever index the `<textarea>` occupies (index 0 when no icon renders before it)."
-    },
-    {
-      "path": "div > div[1] > textarea[1].attributes.placeholder",
-      "reason": "Same default-`placeholder=\"\"` gap as the `textarea[0]` entry above, at the index the `<textarea>` occupies once an invalid/warn icon renders before it."
-    },
-    {
       "path": "div > div[1] > textarea[0].style.width",
       "reason": "@carbon/react's TextArea imperatively sets `style.width = '100%'` on the `<textarea>` ref inside a `useIsomorphicEffect` (skipped only when `cols` is set). Ember's text-area.gts has no equivalent effect/modifier - width is left to CSS defaults, which resolve to the same rendered width in practice (a real Carbon stylesheet rule already applies `width: 100%` to `.cds--text-area`), so this is a harness-visible, not a visual, gap. Applies to every variant that doesn't pass `@cols`, at whichever index the `<textarea>` occupies."
     },
     {
       "path": "div > div[1] > textarea[1].style.width",
       "reason": "Same imperative-effect-set `width: 100%` gap as the `textarea[0]` entry above, at the index the `<textarea>` occupies once an invalid/warn icon renders before it."
-    },
-    {
-      "path": "div > div[1] > textarea[1].attributes.data-invalid",
-      "variant": "invalid",
-      "reason": "Ember-only marker attribute (`data-invalid={{if this.isInvalid 'true'}}` on the `<textarea>` itself, in addition to the wrapper div's own `data-invalid`) with no React counterpart - used internally, not part of the rendered-markup contract this harness checks."
-    },
-    {
-      "path": "div > div[2] > textarea[0].attributes.placeholder",
-      "variant": ["counter", "counter-words"],
-      "reason": "Same default-`placeholder=\"\"` gap as the `div > div[1] > textarea[0]` entry above, at the index the wrapper takes once the counter's visually hidden description renders before it."
     },
     {
       "path": "div > div[2] > textarea[0].style.width",
@@ -198,18 +180,8 @@
   ],
   "PasswordInput": [
     {
-      "path": "div.classes[cds--layout--size-sm]",
-      "variant": "size-sm",
-      "reason": "@carbon/react's PasswordInput puts `cds--layout--size-{size}` on the inner field-wrapper div (via `fieldWrapperClasses`), while Ember's password-input.gts puts it on the outer form-item wrapper div instead (see the matching `div > div[1] > div[0].classes[cds--layout--size-sm]` entry below) - a real placement divergence, not a missing class. Reworking which element carries this class is a structural template change (affects the CSS custom-property scoping documented in AGENTS.md's PR #838 list-box-padding write-up), out of scope for a DOM-parity-only pass; left as a known difference rather than moved."
-    },
-    {
-      "path": "div > div[1] > div[0].classes[cds--layout--size-sm]",
-      "variant": "size-sm",
-      "reason": "The other half of the `cds--layout--size-sm` placement divergence described in the `div.classes[cds--layout--size-sm]` entry above."
-    },
-    {
       "path": "div > div[1] > div[0] > input[1].attributes.aria-describedby",
-      "variant": "invalid",
+      "variant": ["invalid", "inline-invalid"],
       "reason": "Deliberate a11y divergence: @carbon/react's PasswordInput points `aria-errormessage` at the invalid text but nothing announces it (axe `aria-valid-attr-value`: no `aria-describedby`, live region or `role=\"alert\"`). The Ember port also describes the input with the invalid text, as Carbon React's NumberInput does."
     }
   ],
@@ -254,17 +226,8 @@
   ],
   "FluidTextArea": [
     {
-      "path": "div > div[1] > textarea[0].attributes.placeholder",
-      "reason": "As TextArea's entry for this path: FluidTextArea renders TextArea."
-    },
-    {
       "path": "div > div[1] > textarea[0].style.width",
       "reason": "As TextArea's entry for this path: FluidTextArea renders TextArea."
-    },
-    {
-      "path": "div > div[1] > textarea[0].attributes.data-invalid",
-      "variant": "invalid",
-      "reason": "As TextArea's entry for `textarea[1]`: FluidTextArea renders TextArea, with no icon before the `<textarea>` while fluid."
     }
   ],
   "FluidNumberInput": [

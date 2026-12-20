@@ -278,6 +278,7 @@ export default class TextArea extends Component<TextAreaSignature> {
           disabled={{@disabled}}
           cols={{@cols}}
           readonly={{this.isReadOnly}}
+          placeholder=""
           ...attributes
           id={{this.id}}
           class="cds--text-area
@@ -286,7 +287,6 @@ export default class TextArea extends Component<TextAreaSignature> {
             {{if this.isWarn 'cds--text-area--warn'}}"
           aria-invalid={{if this.isInvalid "true" "false"}}
           aria-readonly={{if this.isReadOnly "true"}}
-          data-invalid={{if this.isInvalid "true"}}
           {{on "input" this.updateValue}}
         >{{this.value}}</textarea>
         {{#if (has-block "decorator")}}

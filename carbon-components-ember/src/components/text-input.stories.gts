@@ -17,8 +17,7 @@ type Args = TextInputSignature['Args'] & {
 };
 
 // Carbon React parity gaps (Components/TextInput):
-// - `Inline`: no `inline` arg.
-// - No `xs` size or `TestInvalidTextNoOverlap` visual-regression story.
+// - No `TestInvalidTextNoOverlap` visual-regression story.
 //   PasswordInput and FluidTextInput are their own components with their
 //   own stories.
 
@@ -34,7 +33,7 @@ const meta = preview.type<{ args: Args }>().meta({
     },
   },
   argTypes: {
-    size: { control: 'inline-radio', options: ['sm', 'md', 'lg'] },
+    size: { control: 'inline-radio', options: ['xs', 'sm', 'md', 'lg'] },
   },
   args: {
     labelText: 'Label',
@@ -51,6 +50,7 @@ const meta = preview.type<{ args: Args }>().meta({
       @value={{args.value}}
       @defaultValue={{args.defaultValue}}
       @size={{args.size}}
+      @inline={{args.inline}}
       @disabled={{args.disabled}}
       @readOnly={{args.readOnly}}
       @invalid={{args.invalid}}
@@ -81,6 +81,13 @@ Default.test(
     );
   },
 );
+
+export const Inline = meta.story({
+  args: {
+    inline: true,
+    helperText: 'Helper text',
+  },
+});
 
 export const ReadOnly = meta.story({
   args: {

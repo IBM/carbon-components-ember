@@ -379,4 +379,92 @@ module('Integration | Component | TextInput', (hooks) => {
     );
     assert.dom('input').doesNotHaveAttribute('maxlength');
   });
+
+  test('@inline puts the label and the helper text in wrappers, as Carbon React', async function (assert) {
+    await render(
+      <template>
+        <TextInput
+          @labelText="Name"
+          @helperText="Helper"
+          @inline={{true}}
+          @size="sm"
+        />
+      </template>,
+    );
+
+    assert
+      .dom('.cds--text-input-wrapper')
+      .hasClass('cds--text-input-wrapper--inline');
+    assert
+      .dom('label')
+      .hasClass('cds--label--inline')
+      .hasClass('cds--label--inline--sm');
+    assert
+      .dom('.cds--text-input__field-outer-wrapper')
+      .hasClass('cds--text-input__field-outer-wrapper--inline');
+    assert
+      .dom('.cds--text-input-wrapper > .cds--text-input__label-helper-wrapper')
+      .exists({ count: 2 });
+    assert
+      .dom(
+        '.cds--text-input-wrapper > .cds--text-input__label-helper-wrapper:first-child > .cds--text-input__label-wrapper',
+      )
+      .exists();
+    assert
+      .dom(
+        '.cds--text-input__label-helper-wrapper:last-child > .cds--form__helper-text',
+      )
+      .hasClass('cds--form__helper-text--inline')
+      .hasText('Helper');
+    assert
+      .dom('.cds--text-input__field-outer-wrapper .cds--form__helper-text')
+      .doesNotExist();
+  });
+
+  test('an invalid @inline field has the invalid text after the field, in the wrapper', async function (assert) {
+    await render(
+      <template>
+        <TextInput
+          @labelText="Name"
+          @inline={{true}}
+          @invalid={{true}}
+          @invalidText="Too short"
+        />
+      </template>,
+    );
+
+    assert
+      .dom('.cds--text-input-wrapper')
+      .hasClass('cds--text-input-wrapper--inline--invalid');
+    assert
+      .dom(
+        '.cds--text-input__label-helper-wrapper:last-child > .cds--form-requirement',
+      )
+      .hasText('Too short');
+    assert
+      .dom('.cds--text-input__field-outer-wrapper .cds--form-requirement')
+      .doesNotExist();
+  });
+
+  test('a field that is not inline has no label-helper wrapper', async function (assert) {
+    await render(
+      <template><TextInput @labelText="Name" @helperText="Helper" /></template>,
+    );
+
+    assert.dom('.cds--text-input__label-helper-wrapper').doesNotExist();
+    assert
+      .dom('.cds--form__helper-text')
+      .doesNotHaveClass('cds--form__helper-text--inline');
+  });
+
+  test('@size="xs" sets the size classes', async function (assert) {
+    await render(
+      <template><TextInput @labelText="Name" @size="xs" /></template>,
+    );
+
+    assert
+      .dom('input')
+      .hasClass('cds--text-input--xs')
+      .hasClass('cds--layout--size-xs');
+  });
 });

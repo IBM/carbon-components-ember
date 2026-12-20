@@ -31,16 +31,23 @@ module('Integration | Component | PasswordInput', (hooks) => {
     assert.dom('input.cds--text-input').hasValue('secret');
   });
 
-  test('should apply the layout size class', async function (assert) {
+  test('should apply the layout size class to the field wrapper', async function (assert) {
     await render(<template><PasswordInput @size="sm" /></template>);
 
-    assert.dom('.cds--text-input-wrapper').hasClass('cds--layout--size-sm');
+    assert
+      .dom('.cds--text-input__field-wrapper')
+      .hasClass('cds--layout--size-sm');
+    assert
+      .dom('.cds--password-input-wrapper')
+      .doesNotHaveClass('cds--layout--size-sm');
   });
 
   test('should support the xs layout size', async function (assert) {
     await render(<template><PasswordInput @size="xs" /></template>);
 
-    assert.dom('.cds--text-input-wrapper').hasClass('cds--layout--size-xs');
+    assert
+      .dom('.cds--text-input__field-wrapper')
+      .hasClass('cds--layout--size-xs');
   });
 
   test('should respect the disabled and readOnly arguments', async function (assert) {
@@ -226,5 +233,46 @@ module('Integration | Component | PasswordInput', (hooks) => {
       .hasAttribute('placeholder', 'Your password')
       .hasAttribute('readonly')
       .isDisabled();
+  });
+
+  test('an inline PasswordInput without a label leaves its label wrapper empty, as Carbon React', async function (assert) {
+    await render(<template><PasswordInput @inline={{true}} /></template>);
+
+    assert.true(
+      find('.cds--text-input__label-helper-wrapper')?.matches(':empty'),
+    );
+  });
+
+  test('@inline wraps the label and the helper text, as Carbon React', async function (assert) {
+    await render(
+      <template>
+        <PasswordInput
+          @labelText="Password"
+          @helperText="Helper"
+          @inline={{true}}
+          @size="sm"
+        />
+      </template>,
+    );
+
+    assert
+      .dom(
+        '.cds--password-input-wrapper > .cds--text-input__label-helper-wrapper',
+      )
+      .exists({ count: 2 });
+    assert
+      .dom(
+        '.cds--text-input__label-helper-wrapper:first-child > label.cds--label--inline.cds--label--inline--sm',
+      )
+      .exists();
+    assert
+      .dom(
+        '.cds--text-input__label-helper-wrapper:last-child > .cds--form__helper-text',
+      )
+      .hasClass('cds--form__helper-text--inline')
+      .hasText('Helper');
+    assert
+      .dom('.cds--text-input__field-outer-wrapper .cds--form__helper-text')
+      .doesNotExist();
   });
 });

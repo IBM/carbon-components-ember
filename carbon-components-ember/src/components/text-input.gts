@@ -5,7 +5,11 @@ import { concat } from '@ember/helper';
 import WarningFilled from './icons/warning-filled.ts';
 import WarningAltFilled from './icons/warning-alt-filled.ts';
 import AILabel from './ai-label.gts';
-import { FieldMessage, fieldState } from './-private/field.gts';
+import {
+  FieldMessage,
+  LabelHelperWrapper,
+  fieldState,
+} from './-private/field.gts';
 import CounterAlert, {
   counterAnnouncement,
 } from './-private/counter-alert.gts';
@@ -45,7 +49,9 @@ export interface TextInputSignature {
       id?: string;
       value?: string;
       defaultValue?: string;
-      size?: 'sm' | 'md' | 'lg';
+      size?: 'xs' | 'sm' | 'md' | 'lg';
+      /** `true` to use the inline version. */
+      inline?: boolean;
       disabled?: boolean;
       /** Shows the count against `@maxCount`, and stops typing at it. */
       enableCounter?: boolean;
@@ -172,35 +178,50 @@ export default class TextInput extends Component<TextInputSignature> {
       class="cds--form-item cds--text-input-wrapper
         {{if this.field.readOnly 'cds--text-input-wrapper--readonly'}}
         {{if @light 'cds--text-input-wrapper--light'}}
+        {{if @inline 'cds--text-input-wrapper--inline'}}
+        {{if
+          (and @inline this.isInvalid)
+          'cds--text-input-wrapper--inline--invalid'
+        }}
         {{@className}}"
     >
-      <div class="cds--text-input__label-wrapper">
-        {{#if (or (has-block "labelText") @labelText)}}
-          <label
-            for={{this.id}}
-            class="cds--label
-              {{if @hideLabel 'cds--visually-hidden'}}
-              {{if this.field.disabled 'cds--label--disabled'}}
-              {{if this.field.readOnly 'cds--label--readonly'}}"
-            dir="auto"
-          >
-            {{~#if (has-block "labelText")~}}
-              {{yield to="labelText"}}
-            {{~else~}}
-              {{@labelText}}
-            {{~/if~}}
-          </label>
-        {{/if}}
-        {{#if this.showCounter}}
-          <div
-            class="cds--label
-              {{if this.field.disabled 'cds--label--disabled'}}
-              cds--text-input__label-counter"
-            dir="auto"
-          >{{this.count}}/{{@maxCount}}</div>
-        {{/if}}
-      </div>
-      <div class="cds--text-input__field-outer-wrapper">
+      <LabelHelperWrapper @inline={{@inline}}>
+        <div class="cds--text-input__label-wrapper">
+          {{#if (or (has-block "labelText") @labelText)}}
+            <label
+              for={{this.id}}
+              class="cds--label
+                {{if @hideLabel 'cds--visually-hidden'}}
+                {{if this.field.disabled 'cds--label--disabled'}}
+                {{if this.field.readOnly 'cds--label--readonly'}}
+                {{if @inline 'cds--label--inline'}}
+                {{if
+                  (and @inline @size)
+                  (concat 'cds--label--inline--' @size)
+                }}"
+              dir="auto"
+            >
+              {{~#if (has-block "labelText")~}}
+                {{yield to="labelText"}}
+              {{~else~}}
+                {{@labelText}}
+              {{~/if~}}
+            </label>
+          {{/if}}
+          {{#if this.showCounter}}
+            <div
+              class="cds--label
+                {{if this.field.disabled 'cds--label--disabled'}}
+                cds--text-input__label-counter"
+              dir="auto"
+            >{{this.count}}/{{@maxCount}}</div>
+          {{/if}}
+        </div>
+      </LabelHelperWrapper>
+      <div
+        class="cds--text-input__field-outer-wrapper
+          {{if @inline 'cds--text-input__field-outer-wrapper--inline'}}"
+      >
         <div
           class="cds--text-input__field-wrapper
             {{if this.isWarn 'cds--text-input__field-wrapper--warning'}}
@@ -253,14 +274,16 @@ export default class TextInput extends Component<TextInputSignature> {
           />
           {{#if @isFluid}}
             <hr class="cds--text-input__divider" />
-            <FieldMessage
-              @field={{this.field}}
-              @invalidText={{@invalidText}}
-              @warnText={{@warnText}}
-            />
+            {{#unless @inline}}
+              <FieldMessage
+                @field={{this.field}}
+                @invalidText={{@invalidText}}
+                @warnText={{@warnText}}
+              />
+            {{/unless}}
           {{/if}}
         </div>
-        {{#unless @isFluid}}
+        {{#unless (or @isFluid @inline)}}
           <FieldMessage
             @field={{this.field}}
             @invalidText={{@invalidText}}
@@ -270,6 +293,16 @@ export default class TextInput extends Component<TextInputSignature> {
           />
         {{/unless}}
       </div>
+      {{#if (and @inline (not @isFluid))}}
+        <FieldMessage
+          @field={{this.field}}
+          @invalidText={{@invalidText}}
+          @warnText={{@warnText}}
+          @helperText={{@helperText}}
+          @disabled={{this.field.disabled}}
+          @inline={{true}}
+        />
+      {{/if}}
     </div>
   </template>
 }
