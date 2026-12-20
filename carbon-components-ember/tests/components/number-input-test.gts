@@ -1,8 +1,29 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { click, fillIn, find, render, typeIn } from '@ember/test-helpers';
+import {
+  blur,
+  click,
+  fillIn,
+  find,
+  focus,
+  render,
+  settled,
+  triggerEvent,
+  typeIn,
+} from '@ember/test-helpers';
 import { trackedObject } from '@ember/reactive/collections';
 import NumberInput from '#src/components/number-input.gts';
+
+import type { NumberInputChange } from '#src/components/number-input.gts';
+
+/** Sends the input a wheel event, and says whether it was prevented. */
+function wheelPrevented() {
+  const event = new WheelEvent('wheel', { cancelable: true, bubbles: true });
+
+  find('input')!.dispatchEvent(event);
+
+  return event.defaultPrevented;
+}
 
 module('Integration | Component | NumberInput', (hooks) => {
   setupRenderingTest(hooks);
@@ -75,10 +96,8 @@ module('Integration | Component | NumberInput', (hooks) => {
 
   test('should increment the value when the up stepper is clicked', async function (assert) {
     let received;
-    const handleChange = (
-      _event: Event,
-      change: { value: number | ''; direction: 'up' | 'down' },
-    ) => (received = change);
+    const handleChange = (_event: Event, change: NumberInputChange) =>
+      (received = change);
 
     await render(
       <template>
@@ -345,5 +364,143 @@ module('Integration | Component | NumberInput', (hooks) => {
     assert
       .dom('.cds--number__control-btn.down-icon')
       .hasAttribute('aria-label', 'Decrement number');
+  });
+
+  test("renders pattern and inputmode as Carbon React does, and a caller's win", async function (assert) {
+    await render(
+      <template>
+        <NumberInput @label="A" @id="a" />
+        <NumberInput @label="B" @id="b" pattern="[0-9.]*" inputmode="numeric" />
+      </template>,
+    );
+
+    assert
+      .dom('#a')
+      .hasAttribute('pattern', '[0-9]*')
+      .hasAttribute('inputmode', 'decimal');
+    assert
+      .dom('#b')
+      .hasAttribute('pattern', '[0-9.]*')
+      .hasAttribute('inputmode', 'numeric');
+  });
+
+  test('@disableWheel stops the wheel while the input has focus', async function (assert) {
+    await render(
+      <template><NumberInput @label="A" @disableWheel={{true}} /></template>,
+    );
+
+    assert.false(wheelPrevented(), 'not before focus');
+
+    await focus('input');
+
+    assert.true(wheelPrevented(), 'prevented while focused');
+    assert.dom('input').hasValue('0');
+
+    await blur('input');
+
+    assert.false(wheelPrevented(), 'not after blur');
+  });
+
+  test('@disableWheel takes effect at once when it changes during focus', async function (assert) {
+    const state = trackedObject({ disableWheel: false });
+
+    await render(
+      <template>
+        <NumberInput @label="A" @disableWheel={{state.disableWheel}} />
+      </template>,
+    );
+    await focus('input');
+
+    assert.false(wheelPrevented(), 'not before it is set');
+
+    state.disableWheel = true;
+    await settled();
+
+    assert.true(wheelPrevented(), 'prevented once set, without refocusing');
+
+    state.disableWheel = false;
+    await settled();
+
+    assert.false(wheelPrevented(), 'not once unset, still focused');
+  });
+
+  test('without @disableWheel the wheel is left alone', async function (assert) {
+    await render(<template><NumberInput @label="A" /></template>);
+    await focus('input');
+
+    assert.false(wheelPrevented());
+  });
+
+  test('@onStepperBlur is called when either stepper loses focus', async function (assert) {
+    const blurred: string[] = [];
+    const onStepperBlur = (event: FocusEvent) =>
+      blurred.push(
+        (event.target as HTMLElement).classList.contains('up-icon')
+          ? 'up'
+          : 'down',
+      );
+
+    await render(
+      <template>
+        <NumberInput @label="A" @onStepperBlur={{onStepperBlur}} />
+      </template>,
+    );
+
+    await focus('.up-icon');
+    await blur('.up-icon');
+    await focus('.down-icon');
+    await blur('.down-icon');
+    await triggerEvent('input', 'blur');
+
+    assert.deepEqual(blurred, ['up', 'down']);
+  });
+
+  test("a stepper's @onClick gets the event, then the new value and direction", async function (assert) {
+    const calls: unknown[][] = [];
+    const onClick = (...args: unknown[]) => calls.push(args);
+
+    await render(
+      <template>
+        <NumberInput @label="A" @defaultValue={{1}} @onClick={{onClick}} />
+      </template>,
+    );
+
+    await click('.up-icon');
+    await click('.down-icon');
+
+    assert.deepEqual(
+      calls.map(([event, state]) => [(event as Event).type, state]),
+      [
+        ['click', { value: 2, direction: 'up' }],
+        ['click', { value: 1, direction: 'down' }],
+      ],
+    );
+  });
+
+  test("a stepper's @onClick gets the value clamped to @max, and the input's gets none", async function (assert) {
+    const calls: unknown[][] = [];
+    const onClick = (...args: unknown[]) => calls.push(args);
+
+    await render(
+      <template>
+        <NumberInput
+          @label="A"
+          @defaultValue={{10}}
+          @max={{10}}
+          @onClick={{onClick}}
+        />
+      </template>,
+    );
+
+    await click('input');
+    await click('.up-icon');
+
+    assert.deepEqual(
+      calls.map(([event, state]) => [(event as Event).type, state]),
+      [
+        ['click', undefined],
+        ['click', { value: 10, direction: 'up' }],
+      ],
+    );
   });
 });

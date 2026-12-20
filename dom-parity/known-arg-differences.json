@@ -90,11 +90,8 @@
   },
   "FluidNumberInput": {
     "missing": [
-      "disableWheel",
       "formatOptions",
-      "inputMode",
       "locale",
-      "pattern",
       "type"
     ]
   },
@@ -124,12 +121,8 @@
   },
   "NumberInput": {
     "missing": [
-      "disableWheel",
       "formatOptions",
-      "inputMode",
       "locale",
-      "onStepperBlur",
-      "pattern",
       "type",
       "validate"
     ]

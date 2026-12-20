@@ -16,6 +16,7 @@ export interface FluidNumberInputSignature {
     NumberInputSignature['Args'],
     | 'allowEmpty'
     | 'defaultValue'
+    | 'disableWheel'
     | 'disabled'
     | 'iconDescription'
     | 'id'
@@ -49,6 +50,7 @@ const FluidNumberInput: TOC<FluidNumberInputSignature> = <template>
     @className={{concat "cds--number-input--fluid " @className}}
     @allowEmpty={{@allowEmpty}}
     @defaultValue={{@defaultValue}}
+    @disableWheel={{@disableWheel}}
     @disabled={{@disabled}}
     @iconDescription={{@iconDescription}}
     @id={{@id}}

@@ -8,13 +8,16 @@ import NumberInputSkeleton from './number-input-skeleton.gts';
 
 import '#storybook/styles/number-input.css';
 
-import type { NumberInputSignature } from './number-input.gts';
+import type {
+  NumberInputChange,
+  NumberInputSignature,
+} from './number-input.gts';
 
 // Carbon React parity gaps (Components/NumberInput):
 // - `WithTypeOfText` / `WithTypeOfTextControlled` /
 //   `WithTypeOfCustomValidation`: no `type="text"` mode, so no `locale`,
-//   `formatOptions`, `inputMode` or custom `validate`.
-// - No `disableWheel` or `translateWithId`.
+//   `formatOptions` or custom `validate`.
+// - No `inputMode` control: it's an attribute here.
 
 type Args = NumberInputSignature['Args'];
 
@@ -38,6 +41,7 @@ const meta = preview.meta({
     min: -100000000,
     max: 100000000,
     step: 1,
+    disableWheel: false,
     onChange: fn(),
   },
 });
@@ -59,10 +63,7 @@ export const Default = meta.story({
       value: args.value,
     });
 
-    const onChange = (
-      event: Event,
-      change: { value: number | ''; direction: 'up' | 'down' },
-    ) => {
+    const onChange = (event: Event, change: NumberInputChange) => {
       state.value = change.value;
       args.onChange?.(event, change);
     };
@@ -77,6 +78,7 @@ export const Default = meta.story({
         @size={{args.size}}
         @hideLabel={{args.hideLabel}}
         @hideSteppers={{args.hideSteppers}}
+        @disableWheel={{args.disableWheel}}
         @allowEmpty={{args.allowEmpty}}
         @disabled={{args.disabled}}
         @readOnly={{args.readOnly}}
@@ -258,6 +260,7 @@ export const WithAILabel = meta.story({
       @step={{args.step}}
       @size={{args.size}}
       @hideSteppers={{args.hideSteppers}}
+      @disableWheel={{args.disableWheel}}
       @disabled={{args.disabled}}
       @readOnly={{args.readOnly}}
       @invalid={{args.invalid}}

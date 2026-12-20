@@ -1,8 +1,10 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { blur, click, focus, render } from '@ember/test-helpers';
+import { blur, click, find, focus, render } from '@ember/test-helpers';
 import FluidNumberInput from '#src/components/fluid-number-input.gts';
 import FluidNumberInputSkeleton from '#src/components/fluid-number-input-skeleton.gts';
+
+import type { NumberInputChange } from '#src/components/number-input.gts';
 
 module('Integration | Component | FluidNumberInput', (hooks) => {
   setupRenderingTest(hooks);
@@ -62,11 +64,9 @@ module('Integration | Component | FluidNumberInput', (hooks) => {
   });
 
   test('reports a stepper change with its value', async function (assert) {
-    const changes: { value: number | ''; direction: string }[] = [];
-    const onChange = (
-      _event: Event,
-      state: { value: number | ''; direction: 'up' | 'down' },
-    ) => void changes.push(state);
+    const changes: NumberInputChange[] = [];
+    const onChange = (_event: Event, state: NumberInputChange) =>
+      void changes.push(state);
 
     await render(
       <template>
@@ -92,5 +92,26 @@ module('Integration | Component | FluidNumberInput', (hooks) => {
       .hasClass('cds--text-input--fluid__skeleton')
       .hasClass('extra');
     assert.dom('.cds--skeleton.cds--text-input').exists();
+  });
+
+  test('passes @disableWheel on, and renders pattern and inputmode', async function (assert) {
+    await render(
+      <template>
+        <FluidNumberInput @label="Count" @disableWheel={{true}} />
+      </template>,
+    );
+
+    assert
+      .dom('input')
+      .hasAttribute('pattern', '[0-9]*')
+      .hasAttribute('inputmode', 'decimal');
+
+    await focus('input');
+
+    const event = new WheelEvent('wheel', { cancelable: true, bubbles: true });
+
+    find('input')!.dispatchEvent(event);
+
+    assert.true(event.defaultPrevented);
   });
 });

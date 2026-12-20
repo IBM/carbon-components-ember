@@ -16,6 +16,7 @@ import WarningAltFilled from './icons/warning-alt-filled.ts';
 import AILabel from './ai-label.gts';
 import { FieldMessage, fieldState } from './-private/field.gts';
 import { translator } from '../utils/translator.ts';
+import disableWheel from '../modifiers/disable-wheel.ts';
 
 import type Owner from '@ember/owner';
 import type { WithBoundArgs } from '@glint/template';
@@ -32,6 +33,12 @@ const defaultTranslations: Record<NumberInputTranslationId, string> = {
   'increment.number': 'Increment number',
   'decrement.number': 'Decrement number',
 };
+
+/** What `@onChange`, and a stepper's `@onClick`, get after the event. */
+export interface NumberInputChange {
+  value: number | '';
+  direction: 'up' | 'down';
+}
 
 export interface NumberInputSignature {
   Args: FieldValidationArgs &
@@ -70,12 +77,17 @@ export interface NumberInputSignature {
        * event when typing, or the stepper's `click` event, and the new value
        * and the direction it moved in.
        */
-      onChange?: (
-        event: Event,
-        state: { value: number | ''; direction: 'up' | 'down' },
-      ) => void;
-      onClick?: (event: MouseEvent) => void;
+      onChange?: (event: Event, state: NumberInputChange) => void;
+      /**
+       * Called when the input or a stepper is clicked. A stepper's click also
+       * passes the new value and the direction it moved in, as in Carbon React.
+       */
+      onClick?: (event: MouseEvent, state?: NumberInputChange) => void;
       onBlur?: (event: FocusEvent) => void;
+      /** Called when a stepper button loses focus. */
+      onStepperBlur?: (event: FocusEvent) => void;
+      /** Stops the mouse wheel changing the value while the input has focus. */
+      disableWheel?: boolean;
       /**
        * @internal Set by FluidNumberInput, as Carbon React's `FormContext`:
        * the fluid style, with a divider above the invalid or warning text.
@@ -188,7 +200,11 @@ export default class NumberInput extends Component<NumberInputSignature> {
     return this.t('decrement.number') || this.args.iconDescription;
   }
 
-  setValue(newValue: number | '', event: Event, direction: 'up' | 'down') {
+  setValue(
+    newValue: number | '',
+    event: Event,
+    direction: NumberInputChange['direction'],
+  ) {
     if (this.args.value === undefined) {
       this.internalValue = newValue;
     }
@@ -210,9 +226,12 @@ export default class NumberInput extends Component<NumberInputSignature> {
     this.setValue(newValue, event, direction);
   };
 
-  handleStep = (direction: 'up' | 'down', event: Event) => {
+  handleStep = (
+    direction: NumberInputChange['direction'],
+    event: Event,
+  ): NumberInputChange | undefined => {
     if (this.args.disabled || this.args.readOnly) {
-      return;
+      return undefined;
     }
 
     const { min, max } = this.args;
@@ -252,11 +271,21 @@ export default class NumberInput extends Component<NumberInputSignature> {
     const newValue = clamp(floatValue, min ?? -Infinity, max ?? Infinity);
 
     this.setValue(newValue, event, direction);
+
+    return { value: newValue, direction };
   };
 
-  handleStepperClick = (direction: 'up' | 'down', event: MouseEvent) => {
-    this.handleStep(direction, event);
-    this.args.onClick?.(event);
+  handleStepperClick = (
+    direction: NumberInputChange['direction'],
+    event: MouseEvent,
+  ) => {
+    const state = this.handleStep(direction, event);
+
+    this.args.onClick?.(event, state);
+  };
+
+  handleStepperBlur = (event: FocusEvent) => {
+    this.args.onStepperBlur?.(event);
   };
 
   handleClick = (event: MouseEvent) => {
@@ -327,6 +356,8 @@ export default class NumberInput extends Component<NumberInputSignature> {
             }}"
         >
           <input
+            pattern="[0-9]*"
+            inputmode="decimal"
             aria-describedby={{this.describedBy}}
             disabled={{this.field.disabled}}
             readonly={{this.field.readOnly}}
@@ -343,6 +374,7 @@ export default class NumberInput extends Component<NumberInputSignature> {
             {{on "input" this.updateValue}}
             {{on "click" this.handleClick}}
             {{on "blur" this.handleBlur}}
+            {{disableWheel @disableWheel}}
           />
           {{#if (has-block "decorator")}}
             <div class="cds--number__input-inner-wrapper--decorator">
@@ -367,6 +399,7 @@ export default class NumberInput extends Component<NumberInputSignature> {
                 disabled={{this.steppersDisabled}}
                 tabindex="-1"
                 {{on "click" (fn this.handleStepperClick "down")}}
+                {{on "blur" this.handleStepperBlur}}
               >
                 <Subtract @size="16" @svgClass="down-icon" />
               </button>
@@ -379,6 +412,7 @@ export default class NumberInput extends Component<NumberInputSignature> {
                 disabled={{this.steppersDisabled}}
                 tabindex="-1"
                 {{on "click" (fn this.handleStepperClick "up")}}
+                {{on "blur" this.handleStepperBlur}}
               >
                 <Add @size="16" @svgClass="up-icon" />
               </button>

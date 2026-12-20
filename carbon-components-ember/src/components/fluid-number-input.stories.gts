@@ -14,8 +14,8 @@ import type { FluidNumberInputSignature } from './fluid-number-input.gts';
 type Args = FluidNumberInputSignature['Args'];
 
 // Carbon React parity gaps (Components/Fluid Components/FluidNumberInput):
-// - No `disableWheel`, `inputMode`, `locale`, `placeholder` or `type`
-//   controls: NumberInput doesn't take them yet.
+// - No `locale` or `type` controls: NumberInput has no `type="text"` mode.
+// - No `inputMode` or `placeholder` controls: they're attributes here.
 // Its `defaultWidth` control is the container's width here, fixed at 400px.
 
 const meta = preview.meta({
@@ -35,6 +35,7 @@ const meta = preview.meta({
     className: '',
     defaultValue: 50,
     disabled: false,
+    disableWheel: false,
     iconDescription: 'Adjust number',
     id: 'input-default',
     invalid: false,
@@ -77,6 +78,7 @@ export const Default = meta.story({
       @className={{args.className}}
       @defaultValue={{args.defaultValue}}
       @disabled={{args.disabled}}
+      @disableWheel={{args.disableWheel}}
       @iconDescription={{args.iconDescription}}
       @id={{args.id}}
       @invalid={{args.invalid}}

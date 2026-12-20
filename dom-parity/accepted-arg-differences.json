@@ -26,6 +26,12 @@
       "query": "Query params for @route, as LinkTo's @query (#1040)."
     }
   },
+  "FluidNumberInput": {
+    "missing": {
+      "inputMode": "An attribute: it reaches the <input> through ...attributes, after the component's default, so a caller's wins.",
+      "pattern": "An attribute: it reaches the <input> through ...attributes, after the component's default, so a caller's wins."
+    }
+  },
   "IconButton": {
     "missing": {
       "rel": "A plain attribute, through `...attributes`, as on a native `<a>`.",
@@ -244,6 +250,10 @@
   "NumberInput": {
     "extra": {
       "isFluid": "Stands in for Carbon React's FormContext, through which its FluidNumberInput turns on the fluid style. Marked @internal."
+    },
+    "missing": {
+      "inputMode": "An attribute: it reaches the <input> through ...attributes, after the component's default, so a caller's wins.",
+      "pattern": "An attribute: it reaches the <input> through ...attributes, after the component's default, so a caller's wins."
     }
   },
   "OverflowMenu": {
