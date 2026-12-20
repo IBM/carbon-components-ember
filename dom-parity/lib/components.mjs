@@ -297,9 +297,7 @@
  *    `cds--layout--size-lg` class upstream's own `Button.Skeleton` always
  *    adds (`[cds--layout--size-${size}]: size` is truthy for any size
  *    string, including the default `'lg'`) - a one-line addition, not a
- *    documented gap. The one gap that *is* documented rather than fixed:
- *    see the `SliderSkeleton` entry's own inline comment above for the
- *    `twoHandles` thumb-icon gap.
+ *    documented gap.
  * 3. DONE in part - Checkbox, RadioButton(+Group), Toggle, TextInput,
  *    TextArea, PasswordInput, NumberInput, FluidTextInput, Search, and
  *    FileUploader(+FileUploaderButton+FileUploaderDropContainer - the
@@ -3273,23 +3271,16 @@ export const COMPONENTS = [
     ],
   },
   {
-    // `twoHandles` is a real, documented gap, not just fixtured as-is: see
-    // known-differences.json's `thumb-icon`/`svg` entries for the
-    // `two-handles` variant - upstream renders a real `LowerHandle`/
-    // `UpperHandle` svg icon inside each thumb once `twoHandles` is true
-    // (`SliderHandles.tsx`), driven by an `ariaLabel`/
-    // `unstable_ariaLabelHandleUpper` pair and an RTL-detecting layout
-    // effect that Ember's `slider-skeleton.gts` has no equivalent for at
-    // all (it renders the same two empty thumb `<div>`s regardless of
-    // `@twoHandles`). Out of scope for a DOM-parity-only pass - fixturing
-    // it anyway still exercises every other twoHandles-driven class
-    // (`cds--slider-container--two-handles`, the lower/upper
-    // wrapper/thumb modifier classes), which is real, un-gapped coverage.
     name: 'SliderSkeleton',
     variants: [
       sliderSkeleton('default', {}),
       sliderSkeleton('hide-label', { hideLabel: true }),
       sliderSkeleton('two-handles', { twoHandles: true }),
+      sliderSkeleton('two-handles-labelled', {
+        twoHandles: true,
+        ariaLabel: 'Lower bound',
+        unstable_ariaLabelHandleUpper: 'Upper bound',
+      }),
     ],
   },
   {
@@ -4387,6 +4378,12 @@ export const COMPONENTS = [
       // enable two-handle mode on the React side (see this file's top
       // comment, item 5, for the full explanation).
       slider('two-handles', { unstable_valueUpper: 75 }),
+      slider('two-handles-labelled', {
+        unstable_valueUpper: 75,
+        ariaLabelInput: 'Lower bound',
+        unstable_ariaLabelInputUpper: 'Upper bound',
+      }),
+      slider('input-type-text', { inputType: 'text' }),
     ],
   },
   {

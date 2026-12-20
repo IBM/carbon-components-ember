@@ -6,6 +6,7 @@ import {
   fillIn,
   blur,
   triggerKeyEvent,
+  findAll,
 } from '@ember/test-helpers';
 import Slider from '#src/components/slider.gts';
 import SliderSkeleton from '#src/components/slider-skeleton.gts';
@@ -162,7 +163,7 @@ module('Integration | Component | Slider', (hooks) => {
     assert.dom('input.cds--slider-text-input').doesNotHaveAttribute('readonly');
   });
 
-  test('renders a second thumb when @valueUpper is provided', async function (assert) {
+  test('renders a second thumb when @unstable_valueUpper is provided', async function (assert) {
     await render(
       <template>
         <Slider
@@ -170,7 +171,7 @@ module('Integration | Component | Slider', (hooks) => {
           @min={{0}}
           @max={{100}}
           @value={{10}}
-          @valueUpper={{90}}
+          @unstable_valueUpper={{90}}
         />
       </template>,
     );
@@ -179,6 +180,77 @@ module('Integration | Component | Slider', (hooks) => {
       .dom('.cds--slider-container')
       .hasClass('cds--slider-container--two-handles');
     assert.dom('[role="slider"]').exists({ count: 2 });
+  });
+
+  test('@inputType sets the inputs type, and @hideTextInput still hides them', async function (assert) {
+    const hide = tracked(false);
+
+    await render(
+      <template>
+        <Slider
+          @labelText="Slider label"
+          @min={{0}}
+          @max={{100}}
+          @value={{10}}
+          @unstable_valueUpper={{90}}
+          @inputType="text"
+          @hideTextInput={{hide.value}}
+        />
+      </template>,
+    );
+
+    assert
+      .dom('input.cds--slider-text-input')
+      .hasAttribute('type', 'text')
+      .exists({ count: 2 });
+
+    hide.value = true;
+    await rerender();
+
+    assert.dom('input.cds--slider-text-input').hasAttribute('type', 'hidden');
+  });
+
+  test('the inputs are numbers unless @inputType says otherwise', async function (assert) {
+    await render(
+      <template>
+        <Slider
+          @labelText="Slider label"
+          @min={{0}}
+          @max={{100}}
+          @value={{10}}
+        />
+      </template>,
+    );
+
+    assert.dom('input.cds--slider-text-input').hasAttribute('type', 'number');
+  });
+
+  test('@onInputKeyUp is called with the keyup of either input', async function (assert) {
+    const targets: Array<string | undefined> = [];
+
+    const onInputKeyUp = (event: KeyboardEvent) => {
+      targets.push((event.target as HTMLElement).dataset['handlePosition']);
+    };
+
+    await render(
+      <template>
+        <Slider
+          @labelText="Slider label"
+          @min={{0}}
+          @max={{100}}
+          @value={{10}}
+          @unstable_valueUpper={{90}}
+          @onInputKeyUp={{onInputKeyUp}}
+        />
+      </template>,
+    );
+    const [lower, upper] = findAll('input.cds--slider-text-input');
+
+    await triggerKeyEvent(lower!, 'keyup', 'A');
+    await triggerKeyEvent(upper!, 'keyup', 'B');
+    await triggerKeyEvent('.cds--slider__thumb--lower', 'keyup', 'C');
+
+    assert.deepEqual(targets, ['lower', 'upper']);
   });
 
   test('typing a valid value in the input calls @onChange with the parsed value', async function (assert) {
@@ -296,7 +368,7 @@ module('Integration | Component | Slider', (hooks) => {
           @min={{0}}
           @max={{100}}
           @value={{values.value.value}}
-          @valueUpper={{values.valueUpper.value}}
+          @unstable_valueUpper={{values.valueUpper.value}}
           @onChange={{onChange}}
           @translateWithId={{translate}}
         />
@@ -489,6 +561,42 @@ module('Integration | Component | SliderSkeleton', (hooks) => {
     await render(<template><SliderSkeleton @twoHandles={{true}} /></template>);
 
     assert.dom('.cds--slider__thumb').exists({ count: 2 });
+  });
+
+  test('@twoHandles renders the handle icons, labelled', async function (assert) {
+    await render(<template><SliderSkeleton @twoHandles={{true}} /></template>);
+
+    assert
+      .dom('.cds--slider__thumb--lower svg.cds--slider__thumb-icon--lower')
+      .hasAttribute('aria-label', 'slider handle');
+    assert
+      .dom('.cds--slider__thumb--upper svg.cds--slider__thumb-icon--upper')
+      .hasAttribute('aria-label', 'upper slider handle');
+  });
+
+  test('@ariaLabel and @unstable_ariaLabelHandleUpper label the icons', async function (assert) {
+    await render(
+      <template>
+        <SliderSkeleton
+          @twoHandles={{true}}
+          @ariaLabel="Min"
+          @unstable_ariaLabelHandleUpper="Max"
+        />
+      </template>,
+    );
+
+    assert
+      .dom('.cds--slider__thumb-icon--lower')
+      .hasAttribute('aria-label', 'Min');
+    assert
+      .dom('.cds--slider__thumb-icon--upper')
+      .hasAttribute('aria-label', 'Max');
+  });
+
+  test('a single handle has no icon', async function (assert) {
+    await render(<template><SliderSkeleton /></template>);
+
+    assert.dom('.cds--slider__thumb svg').doesNotExist();
   });
 
   test('@hideLabel hides the label', async function (assert) {

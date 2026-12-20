@@ -339,6 +339,14 @@
     "defaultMessage": "Skip to main content",
     "description": "SkipToContent's link."
   },
+  "carbon.slider-skeleton.aria-label": {
+    "defaultMessage": "slider handle",
+    "description": "Labels the lower handle's icon in a SliderSkeleton with two handles."
+  },
+  "carbon.slider-skeleton.unstable-aria-label-handle-upper": {
+    "defaultMessage": "upper slider handle",
+    "description": "Labels the upper handle's icon in a SliderSkeleton with two handles."
+  },
   "carbon.slider.auto-correct-announcement": {
     "defaultMessage": "The inputted value \"{correctedValue}\" was corrected to the nearest allowed digit.",
     "description": "Announced when a Slider corrects a typed value. correctedValue: the value it set."

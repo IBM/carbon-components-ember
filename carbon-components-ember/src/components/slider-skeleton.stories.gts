@@ -11,7 +11,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          'A loading placeholder for a `Slider`. Use `@twoHandles` for the placeholder of a two-handle (range) slider, and `@hideLabel` to leave out the label placeholder.',
+          'A loading placeholder for a `Slider`. Use `@twoHandles` for the placeholder of a two-handle (range) slider, whose handle icons `@ariaLabel` and `@unstable_ariaLabelHandleUpper` label, and `@hideLabel` to leave out the label placeholder.',
       },
     },
   },
