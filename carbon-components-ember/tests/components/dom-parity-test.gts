@@ -36,6 +36,8 @@ import Tile from '#src/components/tile.gts';
 import ClickableTile from '#src/components/tile/clickable-tile.gts';
 import ExpandableTile from '#src/components/tile/expandable-tile.gts';
 import SelectableTile from '#src/components/tile/selectable-tile.gts';
+import TileAboveTheFoldContent from '#src/components/tile/tile-above-the-fold-content.gts';
+import TileBelowTheFoldContent from '#src/components/tile/tile-below-the-fold-content.gts';
 import RadioTile from '#src/components/radio-tile.gts';
 import TileGroup from '#src/components/tile/tile-group.gts';
 import SkeletonIcon from '#src/components/skeleton-icon.gts';
@@ -173,6 +175,8 @@ import calloutFixture from '../../../dom-parity/fixtures/Callout.json';
 import notificationButtonFixture from '../../../dom-parity/fixtures/NotificationButton.json';
 import notificationActionButtonFixture from '../../../dom-parity/fixtures/NotificationActionButton.json';
 import tileFixture from '../../../dom-parity/fixtures/Tile.json';
+import tileAboveTheFoldContentFixture from '../../../dom-parity/fixtures/TileAboveTheFoldContent.json';
+import tileBelowTheFoldContentFixture from '../../../dom-parity/fixtures/TileBelowTheFoldContent.json';
 import clickableTileFixture from '../../../dom-parity/fixtures/ClickableTile.json';
 import radioTileFixture from '../../../dom-parity/fixtures/RadioTile.json';
 import tileGroupFixture from '../../../dom-parity/fixtures/TileGroup.json';
@@ -3528,8 +3532,46 @@ module('DOM parity | Carbon React', function (hooks) {
       );
     });
 
+    test('decorator', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <Tile>
+            <:default>Tile content</:default>
+            <:decorator as |AILabel|><AILabel /></:decorator>
+          </Tile>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        tileFixture,
+        'decorator',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('decorator-rounded', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <Tile @hasRoundedCorners={{true}}>
+            <:default>Tile content</:default>
+            <:decorator as |AILabel|><AILabel /></:decorator>
+          </Tile>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        tileFixture,
+        'decorator-rounded',
+        this.element.firstElementChild,
+      );
+    });
+
     test('every fixture variant is covered', function (assert) {
-      assertFullCoverage(assert, tileFixture, ['default']);
+      assertFullCoverage(assert, tileFixture, [
+        'default',
+        'decorator',
+        'decorator-rounded',
+      ]);
     });
   });
 
@@ -3548,8 +3590,110 @@ module('DOM parity | Carbon React', function (hooks) {
       );
     });
 
+    test('clicked', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <ClickableTile @href="#" @clicked={{true}}>Clickable tile content</ClickableTile>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        clickableTileFixture,
+        'clicked',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('disabled', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <ClickableTile @href="#" @disabled={{true}}>Clickable tile content</ClickableTile>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        clickableTileFixture,
+        'disabled',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('decorator', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <ClickableTile @href="#">
+            <:default>Clickable tile content</:default>
+            <:decorator as |AILabel|><AILabel /></:decorator>
+          </ClickableTile>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        clickableTileFixture,
+        'decorator',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('decorator-rounded', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <ClickableTile @href="#" @hasRoundedCorners={{true}}>
+            <:default>Clickable tile content</:default>
+            <:decorator as |AILabel|><AILabel /></:decorator>
+          </ClickableTile>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        clickableTileFixture,
+        'decorator-rounded',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('ai-icon', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <ClickableTile @href="#" @decorator={{true}}>Clickable tile content</ClickableTile>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        clickableTileFixture,
+        'ai-icon',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('ai-icon-rounded', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <ClickableTile
+            @href="#"
+            @decorator={{true}}
+            @hasRoundedCorners={{true}}
+          >Clickable tile content</ClickableTile>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        clickableTileFixture,
+        'ai-icon-rounded',
+        this.element.firstElementChild,
+      );
+    });
+
     test('every fixture variant is covered', function (assert) {
-      assertFullCoverage(assert, clickableTileFixture, ['default']);
+      assertFullCoverage(assert, clickableTileFixture, [
+        'default',
+        'clicked',
+        'disabled',
+        'ai-icon',
+        'ai-icon-rounded',
+        'decorator',
+        'decorator-rounded',
+      ]);
     });
   });
 
@@ -3596,11 +3740,47 @@ module('DOM parity | Carbon React', function (hooks) {
       );
     });
 
+    test('decorator', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <RadioTile @value="a">
+            <:default>Radio tile content</:default>
+            <:decorator as |AILabel|><AILabel /></:decorator>
+          </RadioTile>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        radioTileFixture,
+        'decorator',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('decorator-rounded', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <RadioTile @value="a" @hasRoundedCorners={{true}}>
+            <:default>Radio tile content</:default>
+            <:decorator as |AILabel|><AILabel /></:decorator>
+          </RadioTile>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        radioTileFixture,
+        'decorator-rounded',
+        this.element.firstElementChild,
+      );
+    });
+
     test('every fixture variant is covered', function (assert) {
       assertFullCoverage(assert, radioTileFixture, [
         'default',
         'checked',
         'disabled',
+        'decorator',
+        'decorator-rounded',
       ]);
     });
   });
@@ -3648,8 +3828,76 @@ module('DOM parity | Carbon React', function (hooks) {
       );
     });
 
+    test('selected', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <SelectableTile @selected={{true}}>Selectable tile content</SelectableTile>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        selectableTileFixture,
+        'selected',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('disabled', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <SelectableTile @disabled={{true}}>Selectable tile content</SelectableTile>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        selectableTileFixture,
+        'disabled',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('decorator', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <SelectableTile>
+            <:default>Selectable tile content</:default>
+            <:decorator as |AILabel|><AILabel /></:decorator>
+          </SelectableTile>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        selectableTileFixture,
+        'decorator',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('decorator-rounded', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <SelectableTile @hasRoundedCorners={{true}}>
+            <:default>Selectable tile content</:default>
+            <:decorator as |AILabel|><AILabel /></:decorator>
+          </SelectableTile>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        selectableTileFixture,
+        'decorator-rounded',
+        this.element.firstElementChild,
+      );
+    });
+
     test('every fixture variant is covered', function (assert) {
-      assertFullCoverage(assert, selectableTileFixture, ['default']);
+      assertFullCoverage(assert, selectableTileFixture, [
+        'default',
+        'selected',
+        'disabled',
+        'decorator',
+        'decorator-rounded',
+      ]);
     });
   });
 
@@ -3689,11 +3937,70 @@ module('DOM parity | Carbon React', function (hooks) {
       );
     });
 
+    test('decorator', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <ExpandableTile>
+            <:above><button type="button">Above content</button></:above>
+            <:below>Below content</:below>
+            <:decorator as |AILabel|><AILabel /></:decorator>
+          </ExpandableTile>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        expandableTileFixture,
+        'decorator',
+        this.element.firstElementChild,
+      );
+    });
+
     test('every fixture variant is covered', function (assert) {
       assertFullCoverage(assert, expandableTileFixture, [
         'default',
         'expanded',
+        'decorator',
       ]);
+    });
+  });
+
+  module('TileAboveTheFoldContent', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <TileAboveTheFoldContent>Above content</TileAboveTheFoldContent>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        tileAboveTheFoldContentFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, tileAboveTheFoldContentFixture, ['default']);
+    });
+  });
+
+  module('TileBelowTheFoldContent', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <TileBelowTheFoldContent>Below content</TileBelowTheFoldContent>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        tileBelowTheFoldContentFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, tileBelowTheFoldContentFixture, ['default']);
     });
   });
 

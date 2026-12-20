@@ -7,11 +7,14 @@
 
 import Component from '@glimmer/component';
 import Link from '../link.gts';
+import AILabel from '../ai-label.gts';
+import AILabelIcon from '../icons/ai-label.ts';
 import { isActivationKey } from '../../utils/keyboard.ts';
 
 import type { IconComponent } from '../icon.gts';
 import type { LinkSignature } from '../link.gts';
 import type { RouteArgs } from '../-private/router-link.gts';
+import type { WithBoundArgs } from '@glint/template';
 
 export interface ClickableTileSignature {
   Element: LinkSignature['Element'];
@@ -29,12 +32,27 @@ export interface ClickableTileSignature {
      * click it.
      */
     href?: string;
+    /**
+     * **Experimental:** `true` marks the tile as AI-generated with an AI
+     * icon after its content. For an AI label, use the `decorator` block.
+     */
+    decorator?: boolean;
+    /**
+     * **Experimental:** rounds the tile's corners. Only applies with a
+     * `decorator`.
+     */
+    hasRoundedCorners?: boolean;
     /** A component used to render an icon. */
     renderIcon?: IconComponent;
   };
   Blocks: {
     /** The tile's content. */
     default: [];
+    /**
+     * **Experimental:** an AI label, or any other decorator, shown beside the
+     * tile, outside its link. Yields an `AILabel` already set up for it.
+     */
+    decorator: [AILabel: WithBoundArgs<typeof AILabel, 'size'>];
   };
 }
 
@@ -69,24 +87,51 @@ export default class ClickableTile extends Component<ClickableTileSignature> {
   };
 
   <template>
-    <Link
-      @href={{@href}}
-      @route={{@route}}
-      @externalRoute={{@externalRoute}}
-      @models={{@models}}
-      @query={{@query}}
-      @disabled={{@disabled}}
-      class="cds--tile cds--tile--clickable
-        {{if @clicked 'cds--tile--is-clicked'}}"
-      tabindex={{unless (or this.isLink @disabled) "0"}}
-      {{on "click" this.stopDisabledClick capture=true}}
-      {{on "keydown" this.clickOnKey}}
-      ...attributes
-    >
-      {{~yield~}}
-      {{~#if @renderIcon~}}
-        <@renderIcon @svgClass="cds--tile--icon" />
-      {{~/if~}}
-    </Link>
+    {{#let (element (if (has-block "decorator") "div" "")) as |Wrapper|~}}
+      <Wrapper class="cds--clickable-tile__wrapper">
+        {{~! The link, then its decorator, as Carbon React's. ~}}
+        <Link
+          @href={{@href}}
+          @route={{@route}}
+          @externalRoute={{@externalRoute}}
+          @models={{@models}}
+          @query={{@query}}
+          @disabled={{@disabled}}
+          class="cds--tile cds--tile--clickable
+            {{if @clicked 'cds--tile--is-clicked'}}
+            {{if
+              (or @decorator (has-block 'decorator'))
+              'cds--tile--decorator'
+            }}
+            {{if
+              (and (or @decorator (has-block 'decorator')) @hasRoundedCorners)
+              'cds--tile--decorator-rounded'
+            }}"
+          tabindex={{unless (or this.isLink @disabled) "0"}}
+          {{on "click" this.stopDisabledClick capture=true}}
+          {{on "keydown" this.clickOnKey}}
+          ...attributes
+        >
+          {{~#if (or @decorator (has-block "decorator"))~}}
+            <div class="cds--tile-content">
+              {{~yield~}}
+            </div>
+          {{~else~}}
+            {{~yield~}}
+          {{~/if~}}
+          {{~#if @decorator~}}
+            <AILabelIcon @size="24" @svgClass="cds--tile--ai-label-icon" />
+          {{~/if~}}
+          {{~#if @renderIcon~}}
+            <@renderIcon @svgClass="cds--tile--icon" />
+          {{~/if~}}
+        </Link>
+        {{~#if (has-block "decorator")~}}
+          <div class="cds--tile--inner-decorator">
+            {{~yield (component AILabel size="xs") to="decorator"~}}
+          </div>
+        {{~/if~}}
+      </Wrapper>
+    {{~/let}}
   </template>
 }

@@ -2,8 +2,10 @@ import { trackedObject } from '@ember/reactive/collections';
 import { expect, fn } from 'storybook/test';
 
 import { WithLayers } from '#storybook/decorators.gts';
+import { ExplainedLabel } from '#storybook/fixtures/ai-label.gts';
 import preview from '#storybook/preview.ts';
 import Button from './button.gts';
+import ArrowRight from './icons/arrow-right.ts';
 import Launch from './icons/launch.ts';
 import Link from './link.gts';
 import TextInput from './text-input.gts';
@@ -19,7 +21,6 @@ import RadioTile from './radio-tile.gts';
 import '#storybook/styles/tile.css';
 
 // Parity gaps with Carbon React's Tile stories:
-// - `withAILabel`: no AILabel / `decorator` support.
 // - No `light` arg on any tile: it is deprecated in React.
 // - No "Feature Flag" page: the tiles don't read
 //   `enable-v12-tile-default-icons` or `enable-v12-tile-radio-icons` yet
@@ -38,6 +39,7 @@ interface StoryArgs {
   selected?: boolean;
   tabIndex?: number;
   title?: string;
+  hasRoundedCorners?: boolean;
   legend?: string;
   name?: string;
   required?: boolean;
@@ -71,7 +73,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
     docs: {
       description: {
         component:
-          "A tile is a highly flexible component for displaying a wide variety of content. `Tile` is a plain container. `ClickableTile` is a link to its `@href`, or with `@route` to one of the app's routes, and without either Enter and Space click it. `SelectableTile` is a tile that can be selected, as a checkbox, and `ExpandableTile` has its always-visible content in the `above` named block and the expandable part in `below`. Use `TileGroup` together with its yielded `RadioTile` to build a group of tiles where only one tile can be selected at a time.",
+          "A tile is a highly flexible component for displaying a wide variety of content. `Tile` is a plain container. `ClickableTile` is a link to its `@href`, or with `@route` to one of the app's routes, and without either Enter and Space click it. `SelectableTile` is a tile that can be selected, as a checkbox, and `ExpandableTile` has its always-visible content in the `above` named block and the expandable part in `below`. Each takes a `decorator` named block, which yields an `AILabel` already set up for it, and `ClickableTile`'s `@decorator={{true}}` shows an AI label icon instead. Use `TileGroup` together with its yielded `RadioTile` to build a group of tiles where only one tile can be selected at a time.",
       },
     },
   },
@@ -554,4 +556,159 @@ export const RadioWithLayer = Radio.extend({
       </TileGroup>
     </WithLayers>
   </template>,
+});
+
+const AIData = <template>
+  <div class="tile-story__ai-data">
+    <div class="tile-story__ai-data-container">
+      <p>Data Quality</p>
+      <h3>85%</h3>
+    </div>
+    <div class="tile-story__ai-data-container">
+      <p>Label text</p>
+      <h3>16%</h3>
+    </div>
+  </div>
+</template>;
+
+const AIText = <template>
+  <h4>Title</h4>
+  <p>
+    Lorem ipsum dolor sit amet consectetur. Posuere duis fermentum sit at
+    consectetur turpis mauris gravida penatibus.
+  </p>
+</template>;
+
+export const WithAILabel = meta.story({
+  args: {
+    hasRoundedCorners: false,
+  },
+  render: (args: StoryArgs) => <template>
+    <div class="tile-story__ai-tiles">
+      <Tile @hasRoundedCorners={{args.hasRoundedCorners}} id="tile-1">
+        <:default>
+          <AIText />
+          <AIData />
+        </:default>
+        <:decorator as |AILabel|>
+          <AILabel @aiText="AI" as |label|>
+            <ExplainedLabel @label={{label}} />
+          </AILabel>
+        </:decorator>
+      </Tile>
+      <ClickableTile
+        @decorator={{true}}
+        @hasRoundedCorners={{args.hasRoundedCorners}}
+        @href="https://www.carbondesignsystem.com/"
+        @renderIcon={{ArrowRight}}
+        id="tile-click"
+      >
+        <AIText />
+        <AIData />
+      </ClickableTile>
+      <ExpandableTile
+        @hasRoundedCorners={{args.hasRoundedCorners}}
+        @tileCollapsedIconText="Interact to Expand tile"
+        @tileExpandedIconText="Interact to Collapse tile"
+        id="expandable-tile-1"
+      >
+        <:above>
+          <TileAboveTheFoldContent>
+            <AIText />
+            <AIData />
+          </TileAboveTheFoldContent>
+        </:above>
+        <:below>
+          <TileBelowTheFoldContent>
+            <h6>Expanded Section</h6>
+            <p>
+              Lorem ipsum dolor sit amet consectetur. Posuere duis fermentum sit
+              at consectetur turpis mauris.
+            </p>
+          </TileBelowTheFoldContent>
+        </:below>
+        <:decorator as |AILabel|>
+          <AILabel @aiText="AI" as |label|>
+            <ExplainedLabel @label={{label}} />
+          </AILabel>
+        </:decorator>
+      </ExpandableTile>
+    </div>
+
+    <div
+      class="tile-story__ai-selectable"
+      role="group"
+      aria-label="Selectable tile group"
+    >
+      {{#each (array 1 2 3) as |n|}}
+        <div>
+          <SelectableTile
+            @hasRoundedCorners={{args.hasRoundedCorners}}
+            @id="selectable-tile-{{n}}"
+            class="tile-story__ai-selectable-tile"
+          >
+            <:default>Option {{n}}</:default>
+            <:decorator as |AILabel|>
+              <AILabel @aiText="AI" as |label|>
+                <ExplainedLabel @label={{label}} />
+              </AILabel>
+            </:decorator>
+          </SelectableTile>
+        </div>
+      {{/each}}
+    </div>
+
+    <div class="tile-story__ai-selectable">
+      <TileGroup
+        @name="radio tile group"
+        @legend="Radio Tile Group"
+        @defaultSelected="default-selected"
+        as |RadioTile|
+      >
+        <RadioTile
+          @hasRoundedCorners={{args.hasRoundedCorners}}
+          @id="radio-tile-1"
+          @value="standard"
+          class="tile-story__ai-radio-tile"
+        >
+          <:default>Option 1</:default>
+          <:decorator as |AILabel|>
+            <AILabel @aiText="AI" as |label|>
+              <ExplainedLabel @label={{label}} />
+            </AILabel>
+          </:decorator>
+        </RadioTile>
+        <RadioTile
+          @hasRoundedCorners={{args.hasRoundedCorners}}
+          @id="radio-tile-2"
+          @value="default-selected"
+          class="tile-story__ai-radio-tile"
+        >
+          <:default>Option 2</:default>
+          <:decorator as |AILabel|>
+            <AILabel @aiText="AI" as |label|>
+              <ExplainedLabel @label={{label}} />
+            </AILabel>
+          </:decorator>
+        </RadioTile>
+        <RadioTile
+          @hasRoundedCorners={{args.hasRoundedCorners}}
+          @id="radio-tile-3"
+          @value="selected"
+          class="tile-story__ai-radio-tile"
+        >
+          <:default>Option 3</:default>
+          <:decorator as |AILabel|>
+            <AILabel @aiText="AI" as |label|>
+              <ExplainedLabel @label={{label}} />
+            </AILabel>
+          </:decorator>
+        </RadioTile>
+      </TileGroup>
+    </div>
+  </template>,
+});
+
+export const WithAILabelRounded = WithAILabel.extend({
+  args: { hasRoundedCorners: true },
 });

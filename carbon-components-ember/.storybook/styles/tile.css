@@ -34,3 +34,53 @@
 .tile-story__below-short {
   height: 200px;
 }
+
+.tile-story__ai-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.tile-story__ai-tiles .cds--tile {
+  max-width: 320px;
+  margin-right: 3rem;
+  margin-bottom: 3rem;
+  padding-bottom: 90px;
+}
+
+.tile-story__ai-tiles h4 {
+  margin-bottom: 1rem;
+}
+
+.tile-story__ai-data {
+  margin-top: 16px;
+  padding: 16px 0;
+  display: flex;
+}
+
+.tile-story__ai-data-container {
+  width: 126px;
+}
+
+.tile-story__ai-data-container:first-of-type {
+  margin-right: 16px;
+}
+
+.tile-story__ai-selectable {
+  margin-bottom: 2rem;
+}
+
+.tile-story__ai-selectable > div,
+.tile-story__ai-selectable .cds--tile-group {
+  display: flex;
+  gap: 1rem;
+}
+
+.tile-story__ai-selectable > div > div {
+  flex: 1 1 0;
+}
+
+.tile-story__ai-selectable-tile,
+.tile-story__ai-radio-tile {
+  height: 200px;
+}

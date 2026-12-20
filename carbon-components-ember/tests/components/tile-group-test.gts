@@ -24,6 +24,47 @@ module('Integration | Component | TileGroup', (hooks) => {
     assert.dom('.cds--tile-content').hasText('Option');
   });
 
+  test('a RadioTile takes a decorator, wrapped as in Carbon React', async function (assert) {
+    await render(
+      <template>
+        <RadioTile @value="a" @hasRoundedCorners={{true}} @id="deco">
+          <:default>Option</:default>
+          <:decorator as |AILabel|><AILabel /></:decorator>
+        </RadioTile>
+      </template>,
+    );
+
+    assert
+      .dom('.cds--radio-tile__wrapper.cds--radio-tile__wrapper--decorator')
+      .exists();
+    assert
+      .dom('label.cds--tile--radio')
+      .hasClass('cds--tile--decorator')
+      .hasClass('cds--tile--decorator-rounded');
+    assert
+      .dom(
+        '.cds--radio-tile__wrapper > .cds--tile--inner-decorator .cds--ai-label__button--xs',
+      )
+      .exists();
+  });
+
+  test('a RadioTile takes @tabIndex as a number, and none while disabled', async function (assert) {
+    await render(
+      <template>
+        <RadioTile @value="a" @tabIndex={{-1}}>One</RadioTile>
+        <RadioTile @value="b" @tabIndex={{2}} @disabled={{true}}>Two</RadioTile>
+        <RadioTile @value="c">Three</RadioTile>
+      </template>,
+    );
+
+    const inputs = [...document.querySelectorAll('input.cds--tile-input')];
+
+    assert.deepEqual(
+      inputs.map((input) => input.getAttribute('tabindex')),
+      ['-1', null, '0'],
+    );
+  });
+
   test('should respect the checked argument', async function (assert) {
     await render(
       <template>

@@ -611,6 +611,193 @@ module('Integration | Component | Tile', (hooks) => {
   });
 });
 
+module('Integration | Component | Tile > decorator', (hooks) => {
+  setupRenderingTest(hooks);
+
+  const AI = '.cds--tile--inner-decorator .cds--ai-label__button--xs';
+
+  test('a Tile renders its decorator as an xs AI label after its content', async function (assert) {
+    await render(
+      <template>
+        <Tile @hasRoundedCorners={{true}} data-test-tile>
+          <:default>Content</:default>
+          <:decorator as |AILabel|><AILabel /></:decorator>
+        </Tile>
+        <Tile data-test-plain>
+          <:default>Content</:default>
+          <:decorator as |AILabel|><AILabel /></:decorator>
+        </Tile>
+        <Tile data-test-none @hasRoundedCorners={{true}}>Content</Tile>
+      </template>,
+    );
+
+    assert
+      .dom('[data-test-tile]')
+      .hasClass('cds--tile--decorator')
+      .hasClass('cds--tile--decorator-rounded');
+    assert.dom(`[data-test-tile] ${AI}`).exists();
+    assert
+      .dom('[data-test-tile] > :last-child')
+      .hasClass('cds--tile--inner-decorator');
+    assert
+      .dom('[data-test-plain]')
+      .hasClass('cds--tile--decorator')
+      .doesNotHaveClass('cds--tile--decorator-rounded');
+    assert
+      .dom('[data-test-none]')
+      .doesNotHaveClass('cds--tile--decorator')
+      .doesNotHaveClass('cds--tile--decorator-rounded');
+  });
+
+  test('a clickable tile keeps its decorator outside its link, in a wrapper', async function (this: RenderingTestContext, assert) {
+    await render(
+      <template>
+        <ClickableTile @href="/docs" @hasRoundedCorners={{true}}>
+          <:default>Docs</:default>
+          <:decorator as |AILabel|><AILabel /></:decorator>
+        </ClickableTile>
+        <ClickableTile @href="/plain" data-test-plain>Plain</ClickableTile>
+      </template>,
+    );
+
+    assert
+      .dom('.cds--clickable-tile__wrapper > a.cds--tile--clickable')
+      .hasClass('cds--tile--decorator')
+      .hasClass('cds--tile--decorator-rounded');
+    assert.dom('a.cds--tile--clickable > .cds--tile-content').hasText('Docs');
+    assert
+      .dom(
+        '.cds--clickable-tile__wrapper > .cds--tile--inner-decorator .cds--ai-label__button--xs',
+      )
+      .exists();
+    assert.dom('[data-test-plain]').doesNotHaveClass('cds--tile--decorator');
+    assert.dom('[data-test-plain] > .cds--tile-content').doesNotExist();
+    assert
+      .dom('.cds--clickable-tile__wrapper', this.element)
+      .exists({ count: 1 }, 'a tile without a decorator has no wrapper');
+  });
+
+  test('a selectable tile with a decorator is wrapped, and the decorator is not part of the checkbox', async function (assert) {
+    await render(
+      <template>
+        <SelectableTile @hasRoundedCorners={{true}}>
+          <:default>Option</:default>
+          <:decorator as |AILabel|><AILabel /></:decorator>
+        </SelectableTile>
+      </template>,
+    );
+
+    assert
+      .dom(
+        '.cds--selectable-tile__wrapper.cds--selectable-tile__wrapper--decorator',
+      )
+      .exists();
+    assert
+      .dom('[role="checkbox"]')
+      .hasClass('cds--tile--decorator')
+      .hasClass('cds--tile--decorator-rounded');
+    assert.dom('[role="checkbox"] .cds--tile--inner-decorator').doesNotExist();
+    assert.dom(`.cds--selectable-tile__wrapper > ${AI}`).exists();
+    assert
+      .dom('.cds--selectable-tile__wrapper > .cds--tile--inner-decorator')
+      .exists();
+    await click('[role="checkbox"]');
+    assert.dom('[role="checkbox"]').hasAria('checked', 'true');
+  });
+
+  test('a clickable tile with @decorator draws the AI icon after its content and before @renderIcon', async function (assert) {
+    await render(
+      <template>
+        <ClickableTile
+          @decorator={{true}}
+          @hasRoundedCorners={{true}}
+          @href="/docs"
+          @renderIcon={{ArrowRight}}
+        >
+          Docs
+        </ClickableTile>
+        <ClickableTile @decorator={{true}} @href="/plain" data-test-plain>
+          Plain
+        </ClickableTile>
+      </template>,
+    );
+
+    assert
+      .dom('a.cds--tile--clickable')
+      .hasClass('cds--tile--decorator')
+      .hasClass('cds--tile--decorator-rounded');
+    assert.dom('a.cds--tile--clickable > .cds--tile-content').hasText('Docs');
+    assert
+      .dom('[data-test-plain]')
+      .doesNotHaveClass('cds--tile--decorator-rounded');
+    assert.dom('.cds--clickable-tile__wrapper').doesNotExist();
+
+    const children = [
+      ...(document.querySelector('a.cds--tile--clickable')?.children ?? []),
+    ].map((child) => child.getAttribute('class'));
+
+    assert.deepEqual(children, [
+      'cds--tile-content',
+      'cds--tile--ai-label-icon',
+      'cds--tile--icon',
+    ]);
+  });
+
+  test('a clickable tile with a decorator block keeps @renderIcon inside its link, and a disabled one stays disabled', async function (assert) {
+    const onClick = () => assert.step('click');
+
+    await render(
+      <template>
+        <ClickableTile
+          @href="/docs"
+          @disabled={{true}}
+          @renderIcon={{ArrowRight}}
+          {{on "click" onClick}}
+        >
+          <:default>Docs</:default>
+          <:decorator as |AILabel|><AILabel /></:decorator>
+        </ClickableTile>
+      </template>,
+    );
+
+    assert
+      .dom('.cds--clickable-tile__wrapper > a.cds--tile--clickable')
+      .doesNotHaveAttribute('href')
+      .hasClass('cds--link--disabled')
+      .hasClass('cds--tile--decorator');
+    assert
+      .dom('a.cds--tile--clickable > .cds--tile-content + svg.cds--tile--icon')
+      .exists();
+    assert
+      .dom('.cds--clickable-tile__wrapper > .cds--tile--inner-decorator')
+      .exists();
+    await click('a.cds--tile--clickable');
+    assert.verifySteps([]);
+  });
+
+  test('an expandable tile renders its decorator first, as an xs AI label', async function (assert) {
+    await render(
+      <template>
+        <ExpandableTile @hasRoundedCorners={{true}}>
+          <:above>Above</:above>
+          <:below>Below</:below>
+          <:decorator as |AILabel|><AILabel /></:decorator>
+        </ExpandableTile>
+      </template>,
+    );
+
+    assert
+      .dom('.cds--tile--expandable')
+      .hasClass('cds--tile--expandable--interactive')
+      .hasClass('cds--tile--decorator')
+      .hasClass('cds--tile--decorator-rounded');
+    assert
+      .dom('.cds--tile--expandable > div > :first-child')
+      .hasClass('cds--tile--inner-decorator');
+    assert.dom(`.cds--tile--expandable ${AI}`).exists();
+  });
+});
+
 module('Integration | Component | Tile > with @route', function (hooks) {
   setupApplicationTest(hooks);
   setupRoutes(hooks);

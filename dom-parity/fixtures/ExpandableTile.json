@@ -1,6 +1,6 @@
 {
   "component": "ExpandableTile",
-  "generatedAt": "2026-12-17T17:07:21.592Z",
+  "generatedAt": "2026-12-20T13:25:17.127Z",
   "carbonReactVersion": "1.123.0",
   "reactVersion": "19.3.1",
   "variants": {
@@ -221,6 +221,197 @@
                 ],
                 "attributes": {
                   "id": "#1"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Below content"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "decorator": {
+      "props": {},
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--tile",
+          "cds--tile--decorator",
+          "cds--tile--expandable",
+          "cds--tile--expandable--interactive"
+        ],
+        "attributes": {},
+        "style": {
+          "max-height": "0px"
+        },
+        "children": [
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--tile--inner-decorator"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "div",
+                    "classes": [
+                      "cds--ai-label"
+                    ],
+                    "attributes": {
+                      "id": "#1"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--autoalign",
+                          "cds--popover--auto-align",
+                          "cds--popover--bottom",
+                          "cds--popover--caret",
+                          "cds--popover--high-contrast",
+                          "cds--popover-container",
+                          "cds--toggletip"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "button",
+                            "classes": [
+                              "cds--ai-label__button",
+                              "cds--ai-label__button--default",
+                              "cds--ai-label__button--xs",
+                              "cds--toggletip-button"
+                            ],
+                            "attributes": {
+                              "aria-expanded": "false",
+                              "aria-controls": "id-_r_bd_",
+                              "aria-label": "AI Show information",
+                              "type": "button"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "span",
+                                "classes": [
+                                  "cds--ai-label__text"
+                                ],
+                                "attributes": {},
+                                "style": {},
+                                "children": [
+                                  {
+                                    "type": "text",
+                                    "text": "AI"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--tile-content"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "button",
+                    "classes": [],
+                    "attributes": {
+                      "type": "button"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "text",
+                        "text": "Above content"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "button",
+                "classes": [
+                  "cds--tile__chevron",
+                  "cds--tile__chevron--interactive"
+                ],
+                "attributes": {
+                  "type": "button",
+                  "aria-expanded": "false",
+                  "aria-controls": "#2",
+                  "aria-label": "Interact to expand Tile"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "svg",
+                    "classes": [],
+                    "attributes": {
+                      "focusable": "false",
+                      "preserveAspectRatio": "xMidYMid meet",
+                      "fill": "currentColor",
+                      "width": "16",
+                      "height": "16",
+                      "viewBox": "0 0 16 16",
+                      "aria-hidden": "true",
+                      "xmlns": "http://www.w3.org/2000/svg"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "path",
+                        "classes": [],
+                        "attributes": {
+                          "d": "M8 11 3 6 3.7 5.3 8 9.6 12.3 5.3 13 6z"
+                        },
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--tile-content"
+                ],
+                "attributes": {
+                  "id": "#2"
                 },
                 "style": {},
                 "children": [

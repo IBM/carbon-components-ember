@@ -1,6 +1,6 @@
 {
   "component": "ClickableTile",
-  "generatedAt": "2026-12-17T17:07:21.583Z",
+  "generatedAt": "2026-12-20T13:25:17.110Z",
   "carbonReactVersion": "1.123.0",
   "reactVersion": "19.3.1",
   "variants": {
@@ -24,6 +24,481 @@
           {
             "type": "text",
             "text": "Clickable tile content"
+          }
+        ]
+      }
+    },
+    "clicked": {
+      "props": {
+        "href": "#",
+        "clicked": true
+      },
+      "dom": {
+        "type": "element",
+        "tag": "a",
+        "classes": [
+          "cds--link",
+          "cds--tile",
+          "cds--tile--clickable",
+          "cds--tile--is-clicked"
+        ],
+        "attributes": {
+          "href": "#"
+        },
+        "style": {},
+        "children": [
+          {
+            "type": "text",
+            "text": "Clickable tile content"
+          }
+        ]
+      }
+    },
+    "disabled": {
+      "props": {
+        "href": "#",
+        "disabled": true
+      },
+      "dom": {
+        "type": "element",
+        "tag": "a",
+        "classes": [
+          "cds--link",
+          "cds--link--disabled",
+          "cds--tile",
+          "cds--tile--clickable"
+        ],
+        "attributes": {
+          "role": "link",
+          "aria-disabled": "true"
+        },
+        "style": {},
+        "children": [
+          {
+            "type": "text",
+            "text": "Clickable tile content"
+          }
+        ]
+      }
+    },
+    "ai-icon": {
+      "props": {
+        "href": "#",
+        "decorator": true
+      },
+      "dom": {
+        "type": "element",
+        "tag": "a",
+        "classes": [
+          "cds--link",
+          "cds--tile",
+          "cds--tile--clickable",
+          "cds--tile--decorator"
+        ],
+        "attributes": {
+          "href": "#"
+        },
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--tile-content"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "Clickable tile content"
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "svg",
+            "classes": [
+              "cds--tile--ai-label-icon"
+            ],
+            "attributes": {
+              "focusable": "false",
+              "preserveAspectRatio": "xMidYMid meet",
+              "fill": "currentColor",
+              "width": "24",
+              "height": "24",
+              "viewBox": "0 0 32 32",
+              "aria-hidden": "true",
+              "xmlns": "http://www.w3.org/2000/svg"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "path",
+                "classes": [],
+                "attributes": {
+                  "d": "M19,21v-2h1v-7h-1v-2h4v2h-1v7h1v2h-4Z"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "type": "element",
+                "tag": "path",
+                "classes": [],
+                "attributes": {
+                  "d": "M15.5005,21h2l-3.5005-11h-3l-3.4966,11h1.9988l.6018-2h4.7781l.6184,2ZM10.7058,17l1.6284-5.4111.2559-.0024,1.6736,5.4136h-3.5579Z"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "type": "element",
+                "tag": "path",
+                "classes": [],
+                "attributes": {
+                  "d": "M32,32H0V0h32v32ZM2,30h28V2H2v28Z"
+                },
+                "style": {},
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "ai-icon-rounded": {
+      "props": {
+        "href": "#",
+        "decorator": true,
+        "hasRoundedCorners": true
+      },
+      "dom": {
+        "type": "element",
+        "tag": "a",
+        "classes": [
+          "cds--link",
+          "cds--tile",
+          "cds--tile--clickable",
+          "cds--tile--decorator",
+          "cds--tile--decorator-rounded"
+        ],
+        "attributes": {
+          "href": "#"
+        },
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--tile-content"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "Clickable tile content"
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "svg",
+            "classes": [
+              "cds--tile--ai-label-icon"
+            ],
+            "attributes": {
+              "focusable": "false",
+              "preserveAspectRatio": "xMidYMid meet",
+              "fill": "currentColor",
+              "width": "24",
+              "height": "24",
+              "viewBox": "0 0 32 32",
+              "aria-hidden": "true",
+              "xmlns": "http://www.w3.org/2000/svg"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "path",
+                "classes": [],
+                "attributes": {
+                  "d": "M19,21v-2h1v-7h-1v-2h4v2h-1v7h1v2h-4Z"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "type": "element",
+                "tag": "path",
+                "classes": [],
+                "attributes": {
+                  "d": "M15.5005,21h2l-3.5005-11h-3l-3.4966,11h1.9988l.6018-2h4.7781l.6184,2ZM10.7058,17l1.6284-5.4111.2559-.0024,1.6736,5.4136h-3.5579Z"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "type": "element",
+                "tag": "path",
+                "classes": [],
+                "attributes": {
+                  "d": "M32,32H0V0h32v32ZM2,30h28V2H2v28Z"
+                },
+                "style": {},
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "decorator": {
+      "props": {
+        "href": "#"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--clickable-tile__wrapper"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "a",
+            "classes": [
+              "cds--link",
+              "cds--tile",
+              "cds--tile--clickable",
+              "cds--tile--decorator"
+            ],
+            "attributes": {
+              "href": "#"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--tile-content"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Clickable tile content"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--tile--inner-decorator"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--ai-label"
+                ],
+                "attributes": {
+                  "id": "#1"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [
+                      "cds--autoalign",
+                      "cds--popover--auto-align",
+                      "cds--popover--bottom",
+                      "cds--popover--caret",
+                      "cds--popover--high-contrast",
+                      "cds--popover-container",
+                      "cds--toggletip"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "button",
+                        "classes": [
+                          "cds--ai-label__button",
+                          "cds--ai-label__button--default",
+                          "cds--ai-label__button--xs",
+                          "cds--toggletip-button"
+                        ],
+                        "attributes": {
+                          "aria-expanded": "false",
+                          "aria-controls": "id-_r_ah_",
+                          "aria-label": "AI Show information",
+                          "type": "button"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "span",
+                            "classes": [
+                              "cds--ai-label__text"
+                            ],
+                            "attributes": {},
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "text",
+                                "text": "AI"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "decorator-rounded": {
+      "props": {
+        "href": "#",
+        "hasRoundedCorners": true
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--clickable-tile__wrapper"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "a",
+            "classes": [
+              "cds--link",
+              "cds--tile",
+              "cds--tile--clickable",
+              "cds--tile--decorator",
+              "cds--tile--decorator-rounded"
+            ],
+            "attributes": {
+              "href": "#"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--tile-content"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Clickable tile content"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--tile--inner-decorator"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--ai-label"
+                ],
+                "attributes": {
+                  "id": "#1"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [
+                      "cds--autoalign",
+                      "cds--popover--auto-align",
+                      "cds--popover--bottom",
+                      "cds--popover--caret",
+                      "cds--popover--high-contrast",
+                      "cds--popover-container",
+                      "cds--toggletip"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "button",
+                        "classes": [
+                          "cds--ai-label__button",
+                          "cds--ai-label__button--default",
+                          "cds--ai-label__button--xs",
+                          "cds--toggletip-button"
+                        ],
+                        "attributes": {
+                          "aria-expanded": "false",
+                          "aria-controls": "id-_r_ak_",
+                          "aria-label": "AI Show information",
+                          "type": "button"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "span",
+                            "classes": [
+                              "cds--ai-label__text"
+                            ],
+                            "attributes": {},
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "text",
+                                "text": "AI"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
           }
         ]
       }

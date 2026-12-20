@@ -9,10 +9,13 @@ import Component from '@glimmer/component';
 import { cached, tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
 import { modifier } from 'ember-modifier';
+import AILabel from '../ai-label.gts';
 import ChevronDown from '../icons/chevron-down.ts';
 import { observeResize } from '../../utils/resize-observer.ts';
 import { afterRender } from '../../utils/after-render.ts';
 import { textDefaults } from '../../utils/translator.ts';
+
+import type { WithBoundArgs } from '@glint/template';
 
 // While collapsed, clamps the tile's max-height to the above-the-fold
 // content (or @tileMaxHeight) plus the tile's padding (or @tilePadding), as
@@ -73,6 +76,11 @@ export interface ExpandableTileSignature {
      * change to the argument sets it again.
      */
     expanded?: boolean;
+    /**
+     * **Experimental:** rounds the tile's corners. Only applies with a
+     * `decorator`.
+     */
+    hasRoundedCorners?: boolean;
     /** The id of the tile. */
     id?: string;
     /**
@@ -122,6 +130,11 @@ export interface ExpandableTileSignature {
      * a `TileBelowTheFoldContent`.
      */
     below: [];
+    /**
+     * **Experimental:** an AI label, or any other decorator, shown in the
+     * tile's corner. Yields an `AILabel` already set up for it.
+     */
+    decorator: [AILabel: WithBoundArgs<typeof AILabel, 'size'>];
   };
 }
 
@@ -208,11 +221,21 @@ export default class ExpandableTile extends Component<ExpandableTileSignature> {
     <div
       id={{@id}}
       class="cds--tile cds--tile--expandable cds--tile--expandable--interactive
-        {{if this.expanded 'cds--tile--is-expanded'}}"
+        {{if this.expanded 'cds--tile--is-expanded'}}
+        {{if (has-block 'decorator') 'cds--tile--decorator'}}
+        {{if
+          (and (has-block 'decorator') @hasRoundedCorners)
+          'cds--tile--decorator-rounded'
+        }}"
       ...attributes
       {{this.syncExpanded this.expandedArg}}
     >
       <div>
+        {{~#if (has-block "decorator")~}}
+          <div class="cds--tile--inner-decorator">
+            {{~yield (component AILabel size="xs") to="decorator"~}}
+          </div>
+        {{~/if~}}
         <div
           class="cds--tile-content"
           {{clipExpandableTile this.expanded @tileMaxHeight @tilePadding}}

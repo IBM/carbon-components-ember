@@ -9,21 +9,9 @@
       "ariaLabel"
     ]
   },
-  "ClickableTile": {
-    "missing": [
-      "decorator",
-      "hasRoundedCorners"
-    ]
-  },
   "ComboBox": {
     "missing": [
       "downshiftActions"
-    ]
-  },
-  "ExpandableTile": {
-    "missing": [
-      "decorator",
-      "hasRoundedCorners"
     ]
   },
   "FluidComboBox": {
@@ -72,15 +60,6 @@
       "maxCount"
     ]
   },
-  "RadioTile": {
-    "missing": [
-      "decorator",
-      "hasRoundedCorners"
-    ],
-    "extra": [
-      "tabindex"
-    ]
-  },
   "Search": {
     "missing": [
       "onExpand",
@@ -88,12 +67,6 @@
     ],
     "extra": [
       "expandable"
-    ]
-  },
-  "SelectableTile": {
-    "missing": [
-      "decorator",
-      "hasRoundedCorners"
     ]
   },
   "Slider": {
@@ -119,12 +92,6 @@
   "TableToolbarSearch": {
     "missing": [
       "tooltipAlignment"
-    ]
-  },
-  "Tile": {
-    "missing": [
-      "decorator",
-      "hasRoundedCorners"
     ]
   }
 }
