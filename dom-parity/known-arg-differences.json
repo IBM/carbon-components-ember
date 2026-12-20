@@ -23,11 +23,7 @@
   "ExpandableTile": {
     "missing": [
       "decorator",
-      "expanded",
-      "hasRoundedCorners",
-      "id",
-      "tileMaxHeight",
-      "tilePadding"
+      "hasRoundedCorners"
     ]
   },
   "FluidComboBox": {

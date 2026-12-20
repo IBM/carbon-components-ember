@@ -5,6 +5,8 @@ import { trackedObject } from '@ember/reactive/collections';
 import Tile from '#src/components/tile.gts';
 import ClickableTile from '#src/components/tile/clickable-tile.gts';
 import ExpandableTile from '#src/components/tile/expandable-tile.gts';
+import TileAboveTheFoldContent from '#src/components/tile/tile-above-the-fold-content.gts';
+import TileBelowTheFoldContent from '#src/components/tile/tile-below-the-fold-content.gts';
 import SelectableTile from '#src/components/tile/selectable-tile.gts';
 import style from 'ember-style-modifier';
 import ArrowRight from '#src/components/icons/arrow-right.ts';
@@ -299,12 +301,14 @@ module('Integration | Component | Tile', (hooks) => {
     assert.dom('label.cds--tile-content').doesNotHaveAttribute('for');
   });
 
-  test('@expandable renders its chevron icon', async function (assert) {
+  test('an expandable tile renders its chevron icon', async function (assert) {
     await render(
       <template>
         <ExpandableTile>
           <:above>Above the fold</:above>
-          <:below>Below the fold</:below>
+          <:below>
+            <TileBelowTheFoldContent>Below the fold</TileBelowTheFoldContent>
+          </:below>
         </ExpandableTile>
       </template>,
     );
@@ -313,12 +317,14 @@ module('Integration | Component | Tile', (hooks) => {
     assert.dom('.cds--tile__chevron svg').exists();
   });
 
-  test('@expandable always renders the below-the-fold content, toggling visibility and aria-expanded on click', async function (assert) {
+  test('an expandable tile always renders the below-the-fold content, toggling visibility and aria-expanded on click', async function (assert) {
     await render(
       <template>
         <ExpandableTile>
           <:above>Above the fold</:above>
-          <:below>Below the fold</:below>
+          <:below>
+            <TileBelowTheFoldContent>Below the fold</TileBelowTheFoldContent>
+          </:below>
         </ExpandableTile>
       </template>,
     );
@@ -337,12 +343,14 @@ module('Integration | Component | Tile', (hooks) => {
       .hasAttribute('aria-expanded', 'true');
   });
 
-  test('@expandable puts aria-expanded/aria-controls on the chevron button, not the root', async function (assert) {
+  test('an expandable tile puts aria-expanded/aria-controls on the chevron button, not the root', async function (assert) {
     await render(
       <template>
         <ExpandableTile>
           <:above>Above the fold</:above>
-          <:below>Below the fold</:below>
+          <:below>
+            <TileBelowTheFoldContent>Below the fold</TileBelowTheFoldContent>
+          </:below>
         </ExpandableTile>
       </template>,
     );
@@ -350,14 +358,12 @@ module('Integration | Component | Tile', (hooks) => {
     assert.dom('.cds--tile--expandable').doesNotHaveAttribute('aria-expanded');
     assert.dom('.cds--tile--expandable').doesNotHaveAttribute('aria-controls');
     const chevron = document.querySelector('.cds--tile__chevron--interactive');
-    const belowFold = document.querySelector(
-      '.cds--tile-content__below-the-fold',
-    )?.parentElement;
+    const belowFold = document.querySelector('.cds--tile-content[id]');
 
     assert.dom(chevron).hasAttribute('aria-controls', belowFold?.id ?? '');
   });
 
-  test("@expandable takes ExpandableTile's text arguments", async function (assert) {
+  test("an expandable tile takes ExpandableTile's text arguments", async function (assert) {
     await render(
       <template>
         <ExpandableTile
@@ -403,13 +409,168 @@ module('Integration | Component | Tile', (hooks) => {
       .hasAttribute('title', 'Show less');
   });
 
-  test('@expandable actually clips the collapsed tile to the above-the-fold content height, not just visually', async function (this: RenderingTestContext, assert) {
+  test('the above and below the fold components render their classes', async function (assert) {
+    await render(
+      <template>
+        <TileAboveTheFoldContent>Above</TileAboveTheFoldContent>
+        <TileBelowTheFoldContent>Below</TileBelowTheFoldContent>
+      </template>,
+    );
+
+    assert.dom('div.cds--tile-content__above-the-fold').hasText('Above');
+    assert.dom('div.cds--tile-content__below-the-fold').hasText('Below');
+  });
+
+  test('an expandable tile wraps nothing around what its blocks yield', async function (assert) {
+    await render(
+      <template>
+        <ExpandableTile>
+          <:above>Above</:above>
+          <:below>Below</:below>
+        </ExpandableTile>
+      </template>,
+    );
+
+    assert.dom('.cds--tile-content__below-the-fold').doesNotExist();
+    assert.dom('.cds--tile-content[id]').hasText('Below');
+  });
+
+  test('an expandable tile takes @id, @expanded and @tabIndex', async function (assert) {
+    const state = trackedObject({ expanded: true, tabIndex: -1 });
+
+    await render(
+      <template>
+        <ExpandableTile
+          @id="mine"
+          @expanded={{state.expanded}}
+          @tabIndex={{state.tabIndex}}
+        >
+          <:above>Above</:above>
+          <:below>Below</:below>
+        </ExpandableTile>
+      </template>,
+    );
+
+    assert.dom('.cds--tile--expandable').hasAttribute('id', 'mine');
+    assert.dom('.cds--tile--expandable').hasClass('cds--tile--is-expanded');
+    assert.dom('.cds--tile__chevron').hasAttribute('tabindex', '-1');
+    await click('.cds--tile__chevron');
+    assert
+      .dom('.cds--tile--expandable')
+      .doesNotHaveClass('cds--tile--is-expanded');
+    state.tabIndex = 0;
+    await settled();
+    assert
+      .dom('.cds--tile--expandable')
+      .doesNotHaveClass(
+        'cds--tile--is-expanded',
+        'a toggle holds while @expanded stays',
+      );
+    state.expanded = false;
+    await settled();
+    state.expanded = true;
+    await settled();
+    assert
+      .dom('.cds--tile--expandable')
+      .hasClass(
+        'cds--tile--is-expanded',
+        'a change to @expanded wins, and the toggle stays forgotten',
+      );
+  });
+
+  test('an expandable tile starts collapsed when @expanded is unset or false, and follows it once true', async function (assert) {
+    const state = trackedObject<{ expanded?: boolean }>({});
+
+    await render(
+      <template>
+        <ExpandableTile @expanded={{state.expanded}}>
+          <:above>Above</:above>
+          <:below>Below</:below>
+        </ExpandableTile>
+      </template>,
+    );
+
+    assert
+      .dom('.cds--tile--expandable')
+      .doesNotHaveClass('cds--tile--is-expanded');
+    state.expanded = false;
+    await settled();
+    assert
+      .dom('.cds--tile--expandable')
+      .doesNotHaveClass('cds--tile--is-expanded');
+    state.expanded = true;
+    await settled();
+    assert.dom('.cds--tile--expandable').hasClass('cds--tile--is-expanded');
+    assert.dom('.cds--tile__chevron').hasAria('expanded', 'true');
+  });
+
+  test('@onClick and @onKeyUp come from the chevron button, not the content', async function (assert) {
+    const onClick = (event: MouseEvent) =>
+      assert.step(`click ${(event.target as Element).tagName}`);
+    const onKeyUp = (event: KeyboardEvent) => assert.step(`keyup ${event.key}`);
+
+    await render(
+      <template>
+        <ExpandableTile @onClick={{onClick}} @onKeyUp={{onKeyUp}}>
+          <:above><span data-test-content>Above</span></:above>
+          <:below>Below</:below>
+        </ExpandableTile>
+      </template>,
+    );
+
+    await click('[data-test-content]');
+    await triggerKeyEvent('[data-test-content]', 'keyup', 'A');
+    assert.verifySteps([], 'the content calls neither');
+    await click('.cds--tile__chevron');
+    await triggerKeyEvent('.cds--tile__chevron', 'keyup', 'Enter');
+    assert.verifySteps(['click BUTTON', 'keyup Enter']);
+    assert.dom('.cds--tile__chevron').hasAria('expanded', 'true');
+  });
+
+  test('preventDefault in @onClick keeps the tile from toggling', async function (assert) {
+    const onClick = (event: MouseEvent) => event.preventDefault();
+
+    await render(
+      <template>
+        <ExpandableTile @onClick={{onClick}}>
+          <:above>Above</:above>
+          <:below>Below</:below>
+        </ExpandableTile>
+      </template>,
+    );
+
+    await click('.cds--tile__chevron');
+    assert.dom('.cds--tile__chevron').hasAria('expanded', 'false');
+  });
+
+  test('@tileMaxHeight and @tilePadding set the collapsed tile height', async function (this: RenderingTestContext, assert) {
+    await render(
+      <template>
+        <ExpandableTile @tileMaxHeight={{120}} @tilePadding={{30}}>
+          <:above>Above</:above>
+          <:below>Below</:below>
+        </ExpandableTile>
+      </template>,
+    );
+
+    const tile = this.element.querySelector(
+      '.cds--tile--expandable',
+    ) as HTMLElement;
+
+    assert.strictEqual(tile.style.maxHeight, '150px');
+    await click('.cds--tile__chevron');
+    assert.strictEqual(tile.style.maxHeight, '');
+  });
+
+  test('an expandable tile actually clips the collapsed tile to the above-the-fold content height, not just visually', async function (this: RenderingTestContext, assert) {
     await render(
       <template>
         <ExpandableTile>
           <:above>Above the fold</:above>
           <:below>
-            <div {{style height="400px"}}>tall below content</div>
+            <TileBelowTheFoldContent>
+              <div {{style height="400px"}}>tall below content</div>
+            </TileBelowTheFoldContent>
           </:below>
         </ExpandableTile>
       </template>,

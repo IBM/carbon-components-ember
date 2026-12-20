@@ -11,22 +11,22 @@ import { guidFor } from '@ember/object/internals';
 import { modifier } from 'ember-modifier';
 import ChevronDown from '../icons/chevron-down.ts';
 import { observeResize } from '../../utils/resize-observer.ts';
+import { afterRender } from '../../utils/after-render.ts';
 import { textDefaults } from '../../utils/translator.ts';
 
-// Matches @carbon/react's ExpandableTile: while collapsed, the tile's own
-// max-height is clamped to the above-the-fold content's real height (plus
-// the tile's own vertical padding) so the always-rendered below-the-fold
-// content is actually clipped, not just visually hidden - `overflow:
-// hidden`/opacity CSS alone (@carbon/styles' own _tile.scss) has nothing to
-// clip against, since the below-the-fold block is still in normal flow and
-// contributes to the tile's content-derived height. `expanded` is a
-// declared positional arg (not read off `this` inside the body) so this
-// re-measures synchronously - no flash of unclipped content - on every
-// @expanded toggle, matching upstream's own layout-effect timing.
+// While collapsed, clamps the tile's max-height to the above-the-fold
+// content (or @tileMaxHeight) plus the tile's padding (or @tilePadding), as
+// Carbon React does, so the below-the-fold content is clipped, not only hidden.
 const clipExpandableTile = modifier<{
   Element: HTMLElement;
-  Args: { Positional: [expanded: boolean] };
-}>((aboveFoldElement, [expanded]) => {
+  Args: {
+    Positional: [
+      expanded: boolean,
+      tileMaxHeight: number | undefined,
+      tilePadding: number | undefined,
+    ];
+  };
+}>((aboveFoldElement, [expanded, tileMaxHeight, tilePadding]) => {
   const tile = aboveFoldElement.closest<HTMLElement>('.cds--tile--expandable');
 
   if (!tile) {
@@ -41,22 +41,63 @@ const clipExpandableTile = modifier<{
     }
 
     const computed = window.getComputedStyle(tile);
-    const paddingTop = parseInt(computed.paddingTop, 10) || 0;
-    const paddingBottom = parseInt(computed.paddingBottom, 10) || 0;
+    const measuredPadding =
+      (parseInt(computed.paddingTop, 10) || 0) +
+      (parseInt(computed.paddingBottom, 10) || 0);
+    const height =
+      tileMaxHeight && tileMaxHeight > 0
+        ? tileMaxHeight
+        : aboveFoldElement.scrollHeight;
+    const padding =
+      tilePadding && tilePadding > 0 ? tilePadding : measuredPadding;
 
-    tile.style.maxHeight = `${aboveFoldElement.scrollHeight + paddingTop + paddingBottom}px`;
+    tile.style.maxHeight = `${height + padding}px`;
   };
 
   applyHeight();
 
-  // Re-measure if the above-the-fold content's own size changes later (e.g.
-  // async content, a window resize reflowing text).
+  // Measure again when the above-the-fold content's size changes.
   return observeResize(aboveFoldElement, applyHeight);
 });
 
 export interface ExpandableTileSignature {
+  /**
+   * `...attributes`, and a caller's `{{on}}`, go on the tile's root `<div>`,
+   * where Carbon React spreads its rest props. `@onClick` and `@onKeyUp`
+   * are the chevron button's.
+   */
   Element: HTMLDivElement;
   Args: {
+    /**
+     * Whether the tile is expanded. The chevron button toggles it, and a
+     * change to the argument sets it again.
+     */
+    expanded?: boolean;
+    /** The id of the tile. */
+    id?: string;
+    /**
+     * Called with the event when the chevron button is clicked, before the
+     * tile toggles. `event.preventDefault()` keeps it from toggling.
+     */
+    onClick?: (event: MouseEvent) => void;
+    /** Called with the event when a key is released on the chevron button. */
+    onKeyUp?: (event: KeyboardEvent) => void;
+    /**
+     * The tab index of the chevron button, the control that expands the tile.
+     * Carbon React applies it to the tile's root button, which this tile
+     * never renders: its content can hold interactive elements.
+     */
+    tabIndex?: number;
+    /**
+     * The height in pixels the collapsed tile shows, in place of its
+     * above-the-fold content's height.
+     */
+    tileMaxHeight?: number;
+    /**
+     * The vertical padding in pixels added to the collapsed tile's height,
+     * in place of its measured padding.
+     */
+    tilePadding?: number;
     /** Names the chevron button while the tile is collapsed. */
     tileCollapsedIconText?: string;
     /** Names the chevron button while the tile is expanded. */
@@ -71,20 +112,43 @@ export interface ExpandableTileSignature {
     tileExpandedLabel?: string;
   };
   Blocks: {
-    /** The content above the fold. */
+    /**
+     * The content above the fold, as Carbon React's first child, usually in
+     * a `TileAboveTheFoldContent`.
+     */
     above: [];
-    /** The content below the fold. */
+    /**
+     * The content below the fold, as Carbon React's second child, usually in
+     * a `TileBelowTheFoldContent`.
+     */
     below: [];
   };
 }
 
 export default class ExpandableTile extends Component<ExpandableTileSignature> {
-  @tracked expanded: boolean = false;
-
   defaultText = textDefaults(this, 'expandable-tile', {
     'tile-collapsed-icon-text': 'Interact to expand Tile',
     'tile-expanded-icon-text': 'Interact to collapse Tile',
   });
+
+  // What the chevron made it, and the `@expanded` it had then.
+  @tracked toggled?: { expanded: boolean; against: boolean };
+  #lastExpanded = this.expandedArg;
+
+  // Unset is collapsed, as React's default `expanded = false`.
+  get expandedArg() {
+    return Boolean(this.args.expanded);
+  }
+
+  // As Carbon React's state: `@expanded`, or what the chevron made it since
+  // `@expanded` last changed.
+  get expanded() {
+    const { expandedArg, toggled } = this;
+
+    return toggled && toggled.against === expandedArg
+      ? toggled.expanded
+      : expandedArg;
+  }
 
   get chevronText() {
     return this.expanded
@@ -105,18 +169,54 @@ export default class ExpandableTile extends Component<ExpandableTileSignature> {
     return guidFor(this);
   }
 
-  toggleExpanded = () => {
-    this.expanded = !this.expanded;
+  // As Carbon React's `composeEventHandlers`: the caller's handler first,
+  // and the toggle is skipped if it prevented the default.
+  handleClick = (event: MouseEvent) => {
+    this.args.onClick?.(event);
+
+    if (!event.defaultPrevented) {
+      this.toggleExpanded();
+    }
   };
+
+  handleKeyUp = (event: KeyboardEvent) => {
+    this.args.onKeyUp?.(event);
+  };
+
+  toggleExpanded = () => {
+    this.toggled = { expanded: !this.expanded, against: this.expandedArg };
+  };
+
+  // Forgets the chevron's state once `@expanded` changes, as React does, so
+  // it can't come back when `@expanded` changes back.
+  syncExpanded = modifier(
+    (_tile: HTMLDivElement, [expanded]: [expanded: boolean]) => {
+      if (expanded === this.#lastExpanded) {
+        return;
+      }
+
+      this.#lastExpanded = expanded;
+      afterRender(this, () => {
+        if (this.toggled && this.toggled.against !== expanded) {
+          this.toggled = undefined;
+        }
+      });
+    },
+  );
 
   <template>
     <div
+      id={{@id}}
       class="cds--tile cds--tile--expandable cds--tile--expandable--interactive
         {{if this.expanded 'cds--tile--is-expanded'}}"
       ...attributes
+      {{this.syncExpanded this.expandedArg}}
     >
       <div>
-        <div class="cds--tile-content" {{clipExpandableTile this.expanded}}>
+        <div
+          class="cds--tile-content"
+          {{clipExpandableTile this.expanded @tileMaxHeight @tilePadding}}
+        >
           {{~yield to="above"~}}
         </div>
         <button
@@ -126,17 +226,18 @@ export default class ExpandableTile extends Component<ExpandableTileSignature> {
           aria-label={{unless this.chevronLabel this.chevronText}}
           title={{if this.chevronLabel this.chevronText}}
           class="cds--tile__chevron cds--tile__chevron--interactive"
-          {{on "click" this.toggleExpanded}}
+          {{! eslint-disable-next-line ember/template-no-positive-tabindex }}
+          tabindex={{@tabIndex}}
+          {{on "click" this.handleClick}}
+          {{on "keyup" this.handleKeyUp}}
         >
           {{~#if this.chevronLabel~}}
             <span>{{this.chevronLabel}}</span>
           {{~/if~}}
-          <ChevronDown @size="16" />
+          <ChevronDown />
         </button>
         <div class="cds--tile-content" id="tile-below-{{this.guid}}">
-          <span class="cds--tile-content__below-the-fold">
-            {{~yield to="below"~}}
-          </span>
+          {{~yield to="below"~}}
         </div>
       </div>
     </div>

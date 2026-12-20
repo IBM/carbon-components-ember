@@ -11,14 +11,14 @@ import Tile from './tile.gts';
 import ClickableTile from './tile/clickable-tile.gts';
 import ExpandableTile from './tile/expandable-tile.gts';
 import SelectableTile from './tile/selectable-tile.gts';
+import TileAboveTheFoldContent from './tile/tile-above-the-fold-content.gts';
+import TileBelowTheFoldContent from './tile/tile-below-the-fold-content.gts';
 import TileGroup from './tile/tile-group.gts';
 import RadioTile from './radio-tile.gts';
 
 import '#storybook/styles/tile.css';
 
 // Parity gaps with Carbon React's Tile stories:
-// - Expandable tiles have no `expanded` arg (the state is internal), and no
-//   `tileMaxHeight`, `tilePadding` or `light`.
 // - `withAILabel`: no AILabel / `decorator` support.
 // - No `light` arg on any tile: it is deprecated in React.
 // - No "Feature Flag" page: the tiles don't read
@@ -45,6 +45,14 @@ interface StoryArgs {
   onChange?: Spy;
   onClick: Spy;
   onKeyDown: Spy;
+  onKeyUp: Spy;
+  expanded?: boolean;
+  tileCollapsedIconText?: string;
+  tileCollapsedLabel?: string;
+  tileExpandedIconText?: string;
+  tileExpandedLabel?: string;
+  tileMaxHeight?: number;
+  tilePadding?: number;
 }
 
 const meta = preview.type<{ args: StoryArgs }>().meta({
@@ -54,6 +62,8 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
     ClickableTile,
     SelectableTile,
     ExpandableTile,
+    TileAboveTheFoldContent,
+    TileBelowTheFoldContent,
     RadioTile,
     TileGroup,
   },
@@ -68,6 +78,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   args: {
     onClick: fn(),
     onKeyDown: fn(),
+    onKeyUp: fn(),
   },
 });
 
@@ -352,15 +363,41 @@ Radio.test(
   },
 );
 
+const expandableArgs = {
+  expanded: false,
+  tileCollapsedIconText: 'Interact to expand tile',
+  tileCollapsedLabel: '',
+  tileExpandedIconText: 'Interact to collapse tile',
+  tileExpandedLabel: '',
+  tileMaxHeight: 0,
+  tilePadding: 0,
+};
+
 export const Expandable = meta.story({
-  render: () => <template>
+  args: expandableArgs,
+  render: (args: StoryArgs) => <template>
     <div class="tile-story__container">
-      <ExpandableTile>
+      <ExpandableTile
+        @expanded={{args.expanded}}
+        @onClick={{args.onClick}}
+        @onKeyUp={{args.onKeyUp}}
+        @tileCollapsedIconText={{args.tileCollapsedIconText}}
+        @tileCollapsedLabel={{args.tileCollapsedLabel}}
+        @tileExpandedIconText={{args.tileExpandedIconText}}
+        @tileExpandedLabel={{args.tileExpandedLabel}}
+        @tileMaxHeight={{args.tileMaxHeight}}
+        @tilePadding={{args.tilePadding}}
+        id="expandable-tile-1"
+      >
         <:above>
-          <div class="tile-story__above">Above the fold content here</div>
+          <TileAboveTheFoldContent>
+            <div class="tile-story__above">Above the fold content here</div>
+          </TileAboveTheFoldContent>
         </:above>
         <:below>
-          <div class="tile-story__below">Below the fold content here</div>
+          <TileBelowTheFoldContent>
+            <div class="tile-story__below">Below the fold content here</div>
+          </TileBelowTheFoldContent>
         </:below>
       </ExpandableTile>
     </div>
@@ -371,38 +408,92 @@ Expandable.test(
   'expands and collapses from the chevron',
   async ({ canvas, userEvent }) => {
     const toggle = canvas.getByRole('button', {
-      name: 'Interact to expand Tile',
+      name: 'Interact to expand tile',
     });
 
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
     await userEvent.click(toggle);
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    await expect(toggle).toHaveAccessibleName('Interact to collapse Tile');
+    await expect(toggle).toHaveAccessibleName('Interact to collapse tile');
     await userEvent.click(toggle);
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   },
 );
 
-export const ExpandableWithInteractive = meta.story({
-  render: () => <template>
+export const ExpandableWithInteractive = Expandable.extend({
+  render: (args: StoryArgs) => <template>
     <div class="tile-story__container">
-      <ExpandableTile>
+      <ExpandableTile
+        @expanded={{args.expanded}}
+        @onClick={{args.onClick}}
+        @onKeyUp={{args.onKeyUp}}
+        @tileCollapsedIconText={{args.tileCollapsedIconText}}
+        @tileCollapsedLabel={{args.tileCollapsedLabel}}
+        @tileExpandedIconText={{args.tileExpandedIconText}}
+        @tileExpandedLabel={{args.tileExpandedLabel}}
+        @tileMaxHeight={{args.tileMaxHeight}}
+        @tilePadding={{args.tilePadding}}
+        id="expandable-tile-1"
+      >
         <:above>
-          <div class="tile-story__box">
-            Above the fold content here
-            <div class="tile-story__action">
-              <Button>Example</Button>
+          <TileAboveTheFoldContent>
+            <div class="tile-story__box">
+              Above the fold content here
+              <div class="tile-story__action">
+                <Button>Example</Button>
+              </div>
             </div>
-          </div>
+          </TileAboveTheFoldContent>
         </:above>
         <:below>
-          <div class="tile-story__box">
-            Below the fold content here
-            <TextInput @labelText="Text input label" />
-          </div>
+          <TileBelowTheFoldContent>
+            <div class="tile-story__box">
+              Below the fold content here
+              <TextInput
+                @labelText="Text input label"
+                @invalidText="A valid value is required"
+              />
+            </div>
+          </TileBelowTheFoldContent>
         </:below>
       </ExpandableTile>
     </div>
+  </template>,
+});
+
+export const ExpandableWithLayer = Expandable.extend({
+  render: (args: StoryArgs) => <template>
+    <WithLayers as |layer|>
+      <div class="tile-story__container">
+        <ExpandableTile
+          @expanded={{args.expanded}}
+          @onClick={{args.onClick}}
+          @onKeyUp={{args.onKeyUp}}
+          @tileCollapsedIconText={{args.tileCollapsedIconText}}
+          @tileCollapsedLabel={{args.tileCollapsedLabel}}
+          @tileExpandedIconText={{args.tileExpandedIconText}}
+          @tileExpandedLabel={{args.tileExpandedLabel}}
+          @tileMaxHeight={{args.tileMaxHeight}}
+          @tilePadding={{args.tilePadding}}
+          id="expandable-tile-{{layer}}"
+        >
+          <:above>
+            <TileAboveTheFoldContent>
+              <div class="tile-story__above-short">
+                Above the fold content here
+              </div>
+            </TileAboveTheFoldContent>
+          </:above>
+          <:below>
+            <TileBelowTheFoldContent>
+              <div class="tile-story__below-short">
+                Below the fold content here
+              </div>
+            </TileBelowTheFoldContent>
+          </:below>
+        </ExpandableTile>
+      </div>
+    </WithLayers>
   </template>,
 });
 
@@ -416,13 +507,17 @@ export const AllKinds = meta.story({
     <br />
     <ExpandableTile>
       <:above>
-        Title
-        <p>Some Content</p>
+        <TileAboveTheFoldContent>
+          Title
+          <p>Some Content</p>
+        </TileAboveTheFoldContent>
       </:above>
       <:below>
-        test
-        <div class="tile-story__footer">test height</div>
-        footer
+        <TileBelowTheFoldContent>
+          test
+          <div class="tile-story__footer">test height</div>
+          footer
+        </TileBelowTheFoldContent>
       </:below>
     </ExpandableTile>
     <br />
@@ -457,23 +552,6 @@ export const RadioWithLayer = Radio.extend({
           Option 2
         </RadioTile>
       </TileGroup>
-    </WithLayers>
-  </template>,
-});
-
-export const ExpandableWithLayer = Expandable.extend({
-  render: () => <template>
-    <WithLayers as |layer|>
-      <div class="tile-story__container">
-        <ExpandableTile id="expandable-tile-{{layer}}">
-          <:above>
-            <div class="tile-story__above">Above the fold content here</div>
-          </:above>
-          <:below>
-            <div class="tile-story__below">Below the fold content here</div>
-          </:below>
-        </ExpandableTile>
-      </div>
     </WithLayers>
   </template>,
 });

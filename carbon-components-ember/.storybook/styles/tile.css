@@ -26,3 +26,11 @@
 .tile-story__footer {
   height: 150px;
 }
+
+.tile-story__above-short {
+  height: 100px;
+}
+
+.tile-story__below-short {
+  height: 200px;
+}
