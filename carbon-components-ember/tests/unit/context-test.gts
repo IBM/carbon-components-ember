@@ -158,6 +158,26 @@ module('Unit | Utility | context', function (hooks) {
     assert.dom('[data-test-b]').hasText('b');
   });
 
+  test('a lookup after its subtree moved under another provider finds that one', async function (assert) {
+    const shown = tracked(false);
+
+    await render(
+      <template>
+        <Provide @value="a"><div id="subtree"><Read data-test-first />{{#if
+              shown.value
+            }}<Read data-test-later />{{/if}}</div></Provide>
+        <Provide @value="b"><div id="b"></div></Provide>
+      </template>,
+    );
+    assert.dom('[data-test-first]').hasText('a');
+
+    find('#b')!.append(find('#subtree')!);
+    shown.value = true;
+    await settled();
+
+    assert.dom('[data-test-later]').hasText('b');
+  });
+
   test('follows the provided value', async function (assert) {
     const value = tracked('one');
 

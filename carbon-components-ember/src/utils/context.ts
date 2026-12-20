@@ -35,31 +35,39 @@ const ends = new WeakMap<Node, Node>();
 // Where each block rendered elsewhere was invoked.
 const bridges = new WeakMap<Node, Node>();
 
-interface Resolved {
-  parent: Node | null;
-  scope: Scope | undefined;
-}
+// What a lookup from each node it walked found, so the lookup of the next
+// sibling, or of what renders in it, stops there instead of walking every
+// sibling again. It's dropped once the code running now finishes, as nodes
+// can move after that.
+let resolved:
+  WeakMap<Node, Map<Context<unknown>, Scope | undefined>> | undefined;
 
-// What a lookup from each node it walked found, and the node's parent then,
-// so the lookup of the next sibling, or of what renders in it, stops there
-// instead of walking every sibling again.
-const resolved = new WeakMap<Node, Map<Context<unknown>, Resolved>>();
+function resolvedNow() {
+  if (!resolved) {
+    resolved = new WeakMap();
+    queueMicrotask(() => {
+      resolved = undefined;
+    });
+  }
+
+  return resolved;
+}
 
 function createMarker(): Text | undefined {
   return globalThis.document?.createTextNode('');
 }
 
 function lookup(context: Context<unknown>, from: Node): Scope | undefined {
+  const cache = resolvedNow();
   const walked: Node[] = [];
   let node: Node | null = from;
   let scope: Scope | undefined;
 
   while (node) {
-    const known = resolved.get(node)?.get(context);
+    const known = cache.get(node);
 
-    // One moved to another parent since may have other providers.
-    if (known && known.parent === node.parentNode) {
-      scope = known.scope;
+    if (known?.has(context)) {
+      scope = known.get(context);
       break;
     }
 
@@ -76,14 +84,14 @@ function lookup(context: Context<unknown>, from: Node): Scope | undefined {
   }
 
   for (const node of walked) {
-    let known = resolved.get(node);
+    let known = cache.get(node);
 
     if (!known) {
       known = new Map();
-      resolved.set(node, known);
+      cache.set(node, known);
     }
 
-    known.set(context, { parent: node.parentNode, scope });
+    known.set(context, scope);
   }
 
   return scope;
