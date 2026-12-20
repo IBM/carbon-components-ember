@@ -127,72 +127,18 @@
  * `@expandable`, so each branch needed its own comparison against the
  * matching upstream component rather than one shared fixture:
  *
- * - `Tile` (no args) and `ClickableTile` (`@clickable`) are covered.
- *   `ClickableTile`'s only variant passes `href: '#'`, as Ember's test passes
- *   `@href="#"`; with `href` set, `tabIndex = !href && !disabled ? 0 :
- *   undefined` resolves to absent on both sides. `light`/`slug`/`decorator` are
- *   experimental/deprecated upstream props Ember never ported - out of
- *   scope per this file's own "args both sides implement" rule.
- * - `RadioTile` and `TileGroup` are covered. `RadioTile` is exercised both
- *   standalone (matching `tile-group-test.gts`'s own standalone usage) and
- *   nested inside a `TileGroup`.
- * - `SelectableTile` (`@selectable`) is now covered (see the `selectableTile`
- *   variant below) - todo #845 reworked Ember's `@selectable` branch to drop
- *   its native `<label>`/`<input type="checkbox">` in favor of upstream's
- *   own DOM shape: a `<div role="checkbox" aria-checked ...>` with keyboard
- *   handling (Enter/Space toggle, matching upstream's `handleKeyDown`) and a
- *   persistent `Checkbox`/`CheckboxCheckedFilled` icon pair swapped by
- *   selection state, wrapping a `<label>` (only rendered with a real
- *   `for`/`id` pair when a new `@id` arg is passed, matching upstream's own
- *   `id` prop defaulting to unset). `@tabindex` now defaults to `'0'`
- *   (matching upstream's `tabIndex = 0` default) since the root is now the
- *   only focusable element - previously the native `<input>` was
- *   independently tabbable regardless of any `@tabindex` value. See
- *   tile.gts's own inline comment for the two a11y lint rules
- *   (`no-nested-interactive`/`require-presentational-children`) suppressed
- *   on this branch - the nested icon/label are upstream's own real ARIA
- *   pattern for a custom checkbox widget, not a regression.
- * - `ExpandableTile` (`@expandable`) is now covered too (see the
- *   `expandableTile` variant below) - reworked to match upstream's
- *   *interactive* branch specifically, not its non-interactive one. Verified
- *   directly with a throwaway jsdom + `act()` script (a 3-line
- *   `ResizeObserver` stub, same shape as `generate.mjs`'s existing
- *   `globalThis.HTMLElement` shim, was all that was needed) that upstream
- *   picks its branch via `getInteractiveContent`/`getRoleContent` scanning
- *   the actual above/below-the-fold DOM: plain-text/div children get the
- *   non-interactive branch (a root `<button>` wrapping arbitrary children),
- *   while real interactive content (e.g. a `<button>`) gets the interactive
- *   branch (a root `<div>` with a separate, always-present chevron
- *   `<button>` carrying `aria-expanded`/`aria-controls` on itself). The
- *   non-interactive branch's root-button shape is unsafe to port as-is:
- *   Ember has no way to inspect yielded block content ahead of render the
- *   way upstream's effect-based DOM scan does, so a caller putting a real
- *   button/link in `<:above>`/`<:below>` would produce invalid nested
- *   interactive markup (button-in-button) if Ember always rendered a root
- *   `<button>`. Ember's expandable branch already resembled upstream's
- *   *interactive* branch structurally (a root wrapping an inner chevron
- *   `<button>`, safe for any content), so the rework targets that branch
- *   and the `expandableTile` fixture forces it by rendering a real
- *   `<button>` as the "above" content - the same case that matters for
- *   safety. Two real structural gaps this closes: (1) the below-the-fold
- *   `<div>` is now always rendered (clipped via CSS classes, matching
- *   upstream) rather than only once `@expanded` is true; (2) the outer
- *   `<div style="height: fit-content">` wrapper is gone - the tile div
- *   itself is now the root, matching upstream's interactive-branch root.
- *   One disclosed gap remains, `known-differences.json`-listed under the
- *   `default` (collapsed) variant only, and it's a harness artifact, not a
- *   missing-behavior gap: both sides now clip the collapsed tile via a
- *   real, measured inline `max-height` style - upstream measures
- *   `aboveTheFold.current.scrollHeight` in an effect, and Ember's own
- *   `clipExpandableTile` modifier (in `tile.gts`) does the equivalent,
- *   mirroring that same mechanism. But this fixture is generated in
- *   jsdom, where `scrollHeight` is always `0`, so upstream's captured
- *   `max-height` here is a deterministic jsdom artifact (`"0px"`), not a
- *   real measurement - Ember's own real-Chromium test (`tile-test.gts`)
- *   asserts the real, non-zero clipping behavior directly instead. The
- *   `expanded` variant has no such gap: upstream clears its inline
- *   `max-height` entirely once expanded, so both sides render no `style`
- *   attribute there.
+ * - `ClickableTile`'s variants pass `href: '#'`, as Ember's test passes
+ *   `@href="#"`, so `tabIndex` resolves to absent on both sides.
+ * - `ExpandableTile` renders React's *interactive* branch, a root `<div>`
+ *   with a separate chevron `<button>`, which is safe around any content. React
+ *   picks that branch by scanning the DOM for interactive content, so the
+ *   fixture's above-the-fold content is a real `<button>` to force it. The
+ *   collapsed variant's inline `max-height` is
+ *   a jsdom artifact: `scrollHeight` is always 0 there (see
+ *   known-differences.json); Ember's tests measure the real clipping.
+ * - `light` and `slug` are deprecated in React and not ported; the arg check
+ *   doesn't count deprecated props, so accepted-arg-differences.json has no
+ *   entry for them.
  *
  * Both covered branches are feature-flag dependent - at this pinned
  * `@carbon/react` version (`generate`
@@ -829,7 +775,7 @@ const selectableTile = (name, props) => ({
 // Renders a real `<button>` as the "above" content so upstream's own
 // interactive-content scan (`getInteractiveContent`/`getRoleContent`, see
 // this file's top comment) deterministically picks its *interactive*
-// branch - the branch Ember's `@expandable` is reworked to match. A plain
+// branch - the branch Ember's ExpandableTile renders. A plain
 // string/div child would instead exercise upstream's non-interactive
 // (root `<button>`) branch, which isn't the one being ported.
 const expandableTile = (name, props) => ({

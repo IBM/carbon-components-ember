@@ -7,7 +7,7 @@ import Breadcrumb from '#src/components/breadcrumb.gts';
 import Button from '#src/components/button.gts';
 import Link from '#src/components/link.gts';
 import Tag from '#src/components/tag.gts';
-import Tile from '#src/components/tile.gts';
+import ClickableTile from '#src/components/tile/clickable-tile.gts';
 import RouterLink from '#src/components/-private/router-link.gts';
 import { setupRoutes } from '../helpers';
 
@@ -260,9 +260,9 @@ module(
               Settings
             </BreadcrumbItem>
           </Breadcrumb>
-          <Tile @clickable={{true}} @externalRoute="settings" id="tile">
+          <ClickableTile @externalRoute="settings" id="tile">
             Settings
-          </Tile>
+          </ClickableTile>
           <Tag @type="gray" @externalRoute="settings" id="tag">Settings</Tag>
           {{outlet}}
         </template>,

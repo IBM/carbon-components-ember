@@ -6,6 +6,7 @@ import Layer from '../src/components/layer.gts';
 
 import '#storybook/styles/decorators.css';
 
+import type { TOC } from '@ember/component/template-only';
 import type { Decorator } from 'ember-storybook';
 
 // Renders the story on the background and on two nested layers, like
@@ -21,6 +22,19 @@ export const withLayer: Decorator = (Story, context) => <template>
     </Layer>
   </Layer>
 </template>;
+
+// The same three layers, yielding each one's number, for a story whose ids
+// and names must differ per layer, like React's `WithLayer` render prop.
+export const WithLayers: TOC<{ Blocks: { default: [layer: number] } }> =
+  <template>
+    <div class="decorators-story__padded">{{yield 1}}</div>
+    <Layer @withBackground={{true}} class="decorators-story__padded">
+      {{yield 2}}
+      <Layer @withBackground={{true}} class="decorators-story__next-layer">
+        {{yield 3}}
+      </Layer>
+    </Layer>
+  </template>;
 
 // Renders the story with every flag `FeatureFlags` takes turned on, under a
 // note that says so, like Carbon React's `WithFeatureFlags` story template.

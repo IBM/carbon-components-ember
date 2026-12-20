@@ -9,9 +9,25 @@
       "ariaLabel"
     ]
   },
+  "ClickableTile": {
+    "missing": [
+      "decorator",
+      "hasRoundedCorners"
+    ]
+  },
   "ComboBox": {
     "missing": [
       "downshiftActions"
+    ]
+  },
+  "ExpandableTile": {
+    "missing": [
+      "decorator",
+      "expanded",
+      "hasRoundedCorners",
+      "id",
+      "tileMaxHeight",
+      "tilePadding"
     ]
   },
   "FluidComboBox": {
@@ -78,6 +94,12 @@
       "expandable"
     ]
   },
+  "SelectableTile": {
+    "missing": [
+      "decorator",
+      "hasRoundedCorners"
+    ]
+  },
   "Slider": {
     "missing": [
       "inputType",
@@ -107,12 +129,6 @@
     "missing": [
       "decorator",
       "hasRoundedCorners"
-    ],
-    "extra": [
-      "clickable",
-      "expandable",
-      "selectable",
-      "tabindex"
     ]
   }
 }

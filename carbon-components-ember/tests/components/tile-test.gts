@@ -1,8 +1,13 @@
 import { module, test } from 'qunit';
 import { setupApplicationTest, setupRenderingTest } from 'ember-qunit';
-import { click, render, triggerKeyEvent } from '@ember/test-helpers';
+import { click, render, settled, triggerKeyEvent } from '@ember/test-helpers';
+import { trackedObject } from '@ember/reactive/collections';
 import Tile from '#src/components/tile.gts';
+import ClickableTile from '#src/components/tile/clickable-tile.gts';
+import ExpandableTile from '#src/components/tile/expandable-tile.gts';
+import SelectableTile from '#src/components/tile/selectable-tile.gts';
 import style from 'ember-style-modifier';
+import ArrowRight from '#src/components/icons/arrow-right.ts';
 import { setupRoutes, visitWith } from '../helpers';
 
 import type { RenderingTestContext } from '@ember/test-helpers/setup-rendering-context';
@@ -21,15 +26,158 @@ module('Integration | Component | Tile', (hooks) => {
     assert.dom('.cds--tile').hasText('Plain content');
   });
 
+  test('a plain Tile takes attributes on its div', async function (assert) {
+    await render(
+      <template>
+        <Tile id="plain" class="mine" data-test-tile>Plain</Tile>
+      </template>,
+    );
+
+    assert
+      .dom('div.cds--tile[data-test-tile]')
+      .hasAttribute('id', 'plain')
+      .hasClass('mine');
+  });
+
+  test('a clicked clickable tile has the clicked class', async function (assert) {
+    await render(
+      <template>
+        <ClickableTile @clicked={{true}}>Clicked</ClickableTile>
+        <ClickableTile data-test-other>Other</ClickableTile>
+      </template>,
+    );
+
+    assert.dom('a.cds--tile--clickable').hasClass('cds--tile--is-clicked');
+    assert.dom('[data-test-other]').doesNotHaveClass('cds--tile--is-clicked');
+  });
+
+  test('a clickable tile draws @renderIcon with the tile icon class', async function (assert) {
+    await render(
+      <template>
+        <ClickableTile @renderIcon={{ArrowRight}}>Go</ClickableTile>
+      </template>,
+    );
+
+    assert.dom('a.cds--tile--clickable svg.cds--tile--icon').exists();
+    assert.dom('a.cds--tile--clickable').hasText('Go');
+  });
+
+  test('a selectable tile calls @onChange with the event, selected and id', async function (assert) {
+    const calls: unknown[][] = [];
+    const onChange = (event: Event, selected?: boolean, id?: string) =>
+      calls.push([event.type, selected, id]);
+
+    await render(
+      <template>
+        <SelectableTile @id="pick" @onChange={{onChange}}>Pick</SelectableTile>
+      </template>,
+    );
+
+    await click('#pick');
+    await triggerKeyEvent('#pick', 'keydown', 'Enter');
+    await triggerKeyEvent('#pick', 'keydown', ' ');
+    assert.deepEqual(calls, [
+      ['click', true, 'pick'],
+      ['keydown', false, 'pick'],
+      ['keydown', true, 'pick'],
+    ]);
+    assert.dom('#pick').hasAria('checked', 'true');
+  });
+
+  test('a selectable tile seeds its state from @selected, and keeps toggling without @onChange', async function (assert) {
+    await render(
+      <template>
+        <SelectableTile @selected={{true}}>Seeded</SelectableTile>
+      </template>,
+    );
+
+    assert.dom('.cds--tile--selectable').hasAria('checked', 'true');
+    await click('.cds--tile--selectable');
+    assert.dom('.cds--tile--selectable').hasAria('checked', 'false');
+  });
+
+  test('a selectable tile with @selected and @onChange follows @selected', async function (assert) {
+    const state = trackedObject({ selected: false });
+
+    const onChange = (_event: Event, selected?: boolean) => {
+      assert.step(`change ${selected}`);
+    };
+
+    await render(
+      <template>
+        <SelectableTile @selected={{state.selected}} @onChange={{onChange}}>
+          Controlled
+        </SelectableTile>
+      </template>,
+    );
+
+    await click('.cds--tile--selectable');
+    assert.verifySteps(['change true']);
+    assert
+      .dom('.cds--tile--selectable')
+      .hasAria(
+        'checked',
+        'false',
+        'it waits for the caller to update @selected',
+      );
+    state.selected = true;
+    await settled();
+    assert.dom('.cds--tile--selectable').hasAria('checked', 'true');
+    assert.dom('.cds--tile--selectable').hasClass('cds--tile--is-selected');
+  });
+
+  test('a disabled selectable tile cannot be focused or selected, and calls no handler', async function (assert) {
+    const onChange = () => assert.step('change');
+    const onClick = () => assert.step('click');
+    const onKeyDown = () => assert.step('keydown');
+
+    await render(
+      <template>
+        <SelectableTile
+          @disabled={{true}}
+          @onChange={{onChange}}
+          {{on "click" onClick}}
+          {{on "keydown" onKeyDown}}
+        >
+          Disabled
+        </SelectableTile>
+      </template>,
+    );
+
+    assert
+      .dom('.cds--tile--selectable')
+      .hasClass('cds--tile--disabled')
+      .doesNotHaveAttribute('tabindex');
+    await click('.cds--tile--selectable');
+    await triggerKeyEvent('.cds--tile--selectable', 'keydown', 'Enter');
+    assert.verifySteps([]);
+    assert.dom('.cds--tile--selectable').hasAria('checked', 'false');
+  });
+
+  test('a selectable tile takes @tabIndex and @title', async function (assert) {
+    await render(
+      <template>
+        <SelectableTile @tabIndex={{-1}} @title="Selectable tile">
+          Tab
+        </SelectableTile>
+      </template>,
+    );
+
+    assert
+      .dom('.cds--tile--selectable')
+      .hasAttribute('tabindex', '-1')
+      .hasAttribute('title', 'Selectable tile');
+  });
+
   test('a clickable tile takes attributes and {{on "click"}} on its link', async function (assert) {
     let clicks = 0;
     const onClick = () => clicks++;
 
     await render(
       <template>
-        <Tile @clickable={{true}} class="my-tile" {{on "click" onClick}}>
+        <ClickableTile class="my-tile" {{on "click" onClick}}>
           Go
-        </Tile>
+        </ClickableTile>
       </template>,
     );
 
@@ -41,7 +189,7 @@ module('Integration | Component | Tile', (hooks) => {
   test('a clickable tile links to @href, as Carbon React', async function (assert) {
     await render(
       <template>
-        <Tile @clickable={{true}} @href="/docs">Docs</Tile>
+        <ClickableTile @href="/docs">Docs</ClickableTile>
       </template>,
     );
     assert
@@ -56,9 +204,9 @@ module('Integration | Component | Tile', (hooks) => {
 
     await render(
       <template>
-        <Tile @clickable={{true}} {{on "click" onClick}}>
+        <ClickableTile {{on "click" onClick}}>
           Open
-        </Tile>
+        </ClickableTile>
       </template>,
     );
     assert
@@ -75,14 +223,9 @@ module('Integration | Component | Tile', (hooks) => {
 
     await render(
       <template>
-        <Tile
-          @clickable={{true}}
-          @href="/docs"
-          @disabled={{true}}
-          {{on "click" onClick}}
-        >
+        <ClickableTile @href="/docs" @disabled={{true}} {{on "click" onClick}}>
           Docs
-        </Tile>
+        </ClickableTile>
       </template>,
     );
     assert
@@ -95,10 +238,10 @@ module('Integration | Component | Tile', (hooks) => {
     assert.verifySteps([]);
   });
 
-  test('@clickable renders an anchor tile', async function (assert) {
+  test('a clickable tile renders an anchor', async function (assert) {
     await render(
       <template>
-        <Tile @clickable={{true}}>Click me</Tile>
+        <ClickableTile>Click me</ClickableTile>
       </template>,
     );
 
@@ -106,10 +249,10 @@ module('Integration | Component | Tile', (hooks) => {
     assert.dom('a.cds--tile--clickable').hasText('Click me');
   });
 
-  test('@selectable renders a role=checkbox div with its checkmark icon carrying the tile-specific class, not the default icon margin class', async function (assert) {
+  test('a selectable tile renders a role=checkbox div with its checkmark icon carrying the tile-specific class, not the default icon margin class', async function (assert) {
     await render(
       <template>
-        <Tile @selectable={{true}}>Selectable</Tile>
+        <SelectableTile>Selectable</SelectableTile>
       </template>,
     );
 
@@ -121,10 +264,10 @@ module('Integration | Component | Tile', (hooks) => {
     assert.dom('.cds--tile__checkmark svg').exists();
   });
 
-  test('@selectable toggles selection on click, without a native checkbox input', async function (assert) {
+  test('a selectable tile toggles selection on click, without a native checkbox input', async function (assert) {
     await render(
       <template>
-        <Tile @selectable={{true}}>Selectable</Tile>
+        <SelectableTile>Selectable</SelectableTile>
       </template>,
     );
 
@@ -136,10 +279,10 @@ module('Integration | Component | Tile', (hooks) => {
     assert.dom('.cds--tile--selectable').hasAttribute('aria-checked', 'true');
   });
 
-  test("@selectable renders @id on its root and matches the content label's `for`, and renders neither when omitted", async function (assert) {
+  test("a selectable tile renders @id on its root and matches the content label's `for`, and renders neither when omitted", async function (assert) {
     await render(
       <template>
-        <Tile @selectable={{true}} @id="my-tile">Selectable</Tile>
+        <SelectableTile @id="my-tile">Selectable</SelectableTile>
       </template>,
     );
 
@@ -148,7 +291,7 @@ module('Integration | Component | Tile', (hooks) => {
 
     await render(
       <template>
-        <Tile @selectable={{true}}>Selectable</Tile>
+        <SelectableTile>Selectable</SelectableTile>
       </template>,
     );
 
@@ -159,10 +302,10 @@ module('Integration | Component | Tile', (hooks) => {
   test('@expandable renders its chevron icon', async function (assert) {
     await render(
       <template>
-        <Tile @expandable={{true}}>
+        <ExpandableTile>
           <:above>Above the fold</:above>
           <:below>Below the fold</:below>
-        </Tile>
+        </ExpandableTile>
       </template>,
     );
 
@@ -173,10 +316,10 @@ module('Integration | Component | Tile', (hooks) => {
   test('@expandable always renders the below-the-fold content, toggling visibility and aria-expanded on click', async function (assert) {
     await render(
       <template>
-        <Tile @expandable={{true}}>
+        <ExpandableTile>
           <:above>Above the fold</:above>
           <:below>Below the fold</:below>
-        </Tile>
+        </ExpandableTile>
       </template>,
     );
 
@@ -197,10 +340,10 @@ module('Integration | Component | Tile', (hooks) => {
   test('@expandable puts aria-expanded/aria-controls on the chevron button, not the root', async function (assert) {
     await render(
       <template>
-        <Tile @expandable={{true}}>
+        <ExpandableTile>
           <:above>Above the fold</:above>
           <:below>Below the fold</:below>
-        </Tile>
+        </ExpandableTile>
       </template>,
     );
 
@@ -217,17 +360,15 @@ module('Integration | Component | Tile', (hooks) => {
   test("@expandable takes ExpandableTile's text arguments", async function (assert) {
     await render(
       <template>
-        <Tile
-          @expandable={{true}}
+        <ExpandableTile
           @tileCollapsedIconText="Show more"
           @tileExpandedIconText="Show less"
           data-test-icon-text
         >
           <:above>Above</:above>
           <:below>Below</:below>
-        </Tile>
-        <Tile
-          @expandable={{true}}
+        </ExpandableTile>
+        <ExpandableTile
           @tileCollapsedIconText="Show more"
           @tileExpandedIconText="Show less"
           @tileCollapsedLabel="More"
@@ -236,7 +377,7 @@ module('Integration | Component | Tile', (hooks) => {
         >
           <:above>Above</:above>
           <:below>Below</:below>
-        </Tile>
+        </ExpandableTile>
       </template>,
     );
 
@@ -265,12 +406,12 @@ module('Integration | Component | Tile', (hooks) => {
   test('@expandable actually clips the collapsed tile to the above-the-fold content height, not just visually', async function (this: RenderingTestContext, assert) {
     await render(
       <template>
-        <Tile @expandable={{true}}>
+        <ExpandableTile>
           <:above>Above the fold</:above>
           <:below>
             <div {{style height="400px"}}>tall below content</div>
           </:below>
-        </Tile>
+        </ExpandableTile>
       </template>,
     );
 
@@ -317,9 +458,9 @@ module('Integration | Component | Tile > with @route', function (hooks) {
     await visitWith(
       this,
       <template>
-        <Tile @clickable={{true}} @route="settings">
+        <ClickableTile @route="settings">
           Settings
-        </Tile>
+        </ClickableTile>
       </template>,
     );
     assert.dom('a.cds--tile--clickable').hasAttribute('href', '/settings');
@@ -333,9 +474,9 @@ module('Integration | Component | Tile > with @route', function (hooks) {
     await visitWith(
       this,
       <template>
-        <Tile @clickable={{true}} @route="settings" @disabled={{true}}>
+        <ClickableTile @route="settings" @disabled={{true}}>
           Settings
-        </Tile>
+        </ClickableTile>
       </template>,
     );
     assert

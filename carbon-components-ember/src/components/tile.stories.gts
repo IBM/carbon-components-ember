@@ -1,58 +1,79 @@
 import { trackedObject } from '@ember/reactive/collections';
 import { expect, fn } from 'storybook/test';
 
-import { withLayer } from '#storybook/decorators.gts';
+import { WithLayers } from '#storybook/decorators.gts';
 import preview from '#storybook/preview.ts';
 import Button from './button.gts';
+import Launch from './icons/launch.ts';
 import Link from './link.gts';
 import TextInput from './text-input.gts';
 import Tile from './tile.gts';
+import ClickableTile from './tile/clickable-tile.gts';
+import ExpandableTile from './tile/expandable-tile.gts';
+import SelectableTile from './tile/selectable-tile.gts';
 import TileGroup from './tile/tile-group.gts';
+import RadioTile from './radio-tile.gts';
 
 import '#storybook/styles/tile.css';
 
-import type { TileSignature } from './tile.gts';
-
 // Parity gaps with Carbon React's Tile stories:
-// - `ClickableWithCustomIcon`: clickable tiles have no `renderIcon`.
-// - Selectable tiles have no `selected`/`disabled`/`name`/`value` args; the
-//   selection is internal state, reported through `@onSelect`.
 // - Expandable tiles have no `expanded` arg (the state is internal), and no
-//   `tileCollapsedIconText`/`tileExpandedIconText`/labels, `tileMaxHeight`,
-//   `tilePadding` or `light`.
+//   `tileMaxHeight`, `tilePadding` or `light`.
 // - `withAILabel`: no AILabel / `decorator` support.
+// - No `light` arg on any tile: it is deprecated in React.
 // - No "Feature Flag" page: the tiles don't read
 //   `enable-v12-tile-default-icons` or `enable-v12-tile-radio-icons` yet
 //   (#1363), and the contrast flags are Sass ones, which Storybook's
 //   compiled Carbon styles leave off.
 
 type Value = string | number;
-type StoryArgs = TileSignature['Args'] & {
-  onChange?: (value: Value | undefined) => void;
-  /** Story-only: called on click, through `{{on "click"}}`. */
-  onClick: () => void;
-};
+type TileEvent = MouseEvent | KeyboardEvent;
+type Spy = ReturnType<typeof fn>;
+
+interface StoryArgs {
+  clicked?: boolean;
+  disabled?: boolean;
+  href?: string;
+  rel?: string;
+  selected?: boolean;
+  tabIndex?: number;
+  title?: string;
+  legend?: string;
+  name?: string;
+  required?: boolean;
+  defaultSelected?: Value;
+  onChange?: Spy;
+  onClick: Spy;
+  onKeyDown: Spy;
+}
 
 const meta = preview.type<{ args: StoryArgs }>().meta({
   title: 'Components/Tile',
   component: Tile,
+  subcomponents: {
+    ClickableTile,
+    SelectableTile,
+    ExpandableTile,
+    RadioTile,
+    TileGroup,
+  },
   parameters: {
     docs: {
       description: {
         component:
-          "A tile is a highly flexible component for displaying a wide variety of content. `Tile` renders a default, `@clickable`, `@selectable` or `@expandable` tile; a clickable tile is a link to its `@href`, or with `@route` to one of the app's routes, and without either Enter and Space click it; its content goes in its block, as Carbon React's children, except for an expandable tile's, which goes in its `above` and `below` named blocks (the always-visible and the expandable parts). Use `TileGroup` together with its yielded `RadioTile` to build a group of tiles where only one tile can be selected at a time.",
+          "A tile is a highly flexible component for displaying a wide variety of content. `Tile` is a plain container. `ClickableTile` is a link to its `@href`, or with `@route` to one of the app's routes, and without either Enter and Space click it. `SelectableTile` is a tile that can be selected, as a checkbox, and `ExpandableTile` has its always-visible content in the `above` named block and the expandable part in `below`. Use `TileGroup` together with its yielded `RadioTile` to build a group of tiles where only one tile can be selected at a time.",
       },
     },
   },
   args: {
-    id: 'tile-1',
     onClick: fn(),
+    onKeyDown: fn(),
   },
 });
 
 export const Default = meta.story({
-  render: (args: StoryArgs) => <template>
-    <Tile @id={{args.id}}>
+  render: () => <template>
+    <Tile id="tile-1">
       Default tile
       <br />
       <br />
@@ -61,34 +82,132 @@ export const Default = meta.story({
   </template>,
 });
 
+export const DefaultWithLayer = Default.extend({
+  render: () => <template>
+    <WithLayers as |layer|>
+      <Tile id="tile-{{layer}}">
+        Default tile
+        <br />
+        <br />
+        <Link @href="https://www.carbondesignsystem.com">Link</Link>
+      </Tile>
+    </WithLayers>
+  </template>,
+});
+
 export const Clickable = meta.story({
+  args: {
+    clicked: false,
+    disabled: false,
+    href: 'https://www.carbondesignsystem.com/',
+    rel: '',
+    title: '',
+  },
   render: (args: StoryArgs) => <template>
-    <Tile @clickable={{true}} {{on "click" args.onClick}}>
+    <ClickableTile
+      @clicked={{args.clicked}}
+      @disabled={{args.disabled}}
+      @href={{args.href}}
+      id="clickable-tile-1"
+      rel={{args.rel}}
+      title={{args.title}}
+      {{on "click" args.onClick}}
+      {{on "keydown" args.onKeyDown}}
+    >
       Clickable Tile
-    </Tile>
+    </ClickableTile>
+  </template>,
+});
+
+export const ClickableWithCustomIcon = Clickable.extend({
+  render: (args: StoryArgs) => <template>
+    <ClickableTile
+      @clicked={{args.clicked}}
+      @disabled={{args.disabled}}
+      @href={{args.href}}
+      @renderIcon={{Launch}}
+      id="clickable-tile-1"
+      rel={{args.rel}}
+      title={{args.title}}
+      {{on "click" args.onClick}}
+      {{on "keydown" args.onKeyDown}}
+    >
+      Clickable Tile
+    </ClickableTile>
+  </template>,
+});
+
+export const ClickableWithLayer = Clickable.extend({
+  render: (args: StoryArgs) => <template>
+    <WithLayers as |layer|>
+      <ClickableTile
+        @clicked={{args.clicked}}
+        @disabled={{args.disabled}}
+        @href={{args.href}}
+        id="clickable-tile-{{layer}}"
+        rel={{args.rel}}
+        title={{args.title}}
+        {{on "click" args.onClick}}
+        {{on "keydown" args.onKeyDown}}
+      >
+        Clickable tile
+      </ClickableTile>
+    </WithLayers>
   </template>,
 });
 
 // Without @href or @route it's an <a> without the link role, as in Carbon
 // React, which Enter and Space click.
-Clickable.test('calls onClick', async ({ canvas, userEvent, args }) => {
-  await userEvent.click(canvas.getByText('Clickable Tile'));
-  await expect(args.onClick).toHaveBeenCalledOnce();
-  canvas.getByText('Clickable Tile').focus();
-  await userEvent.keyboard('{Enter}');
-  await expect(args.onClick).toHaveBeenCalledTimes(2);
+export const ClickableWithoutLink = meta.story({
+  render: (args: StoryArgs) => <template>
+    <ClickableTile {{on "click" args.onClick}}>
+      Clickable Tile
+    </ClickableTile>
+  </template>,
 });
+
+ClickableWithoutLink.test(
+  'calls onClick',
+  async ({ canvas, userEvent, args }) => {
+    await userEvent.click(canvas.getByText('Clickable Tile'));
+    await expect(args.onClick).toHaveBeenCalledOnce();
+    canvas.getByText('Clickable Tile').focus();
+    await userEvent.keyboard('{Enter}');
+    await expect(args.onClick).toHaveBeenCalledTimes(2);
+  },
+);
 
 export const Selectable = meta.story({
   args: {
-    id: 'selectable-tile-1',
-    onSelect: fn(),
+    disabled: false,
+    selected: false,
+    tabIndex: 0,
+    title: 'Selectable tile',
+    onChange: fn(),
   },
-  render: (args: StoryArgs) => <template>
-    <Tile @selectable={{true}} @id={{args.id}} @onSelect={{args.onSelect}}>
-      Selectable
-    </Tile>
-  </template>,
+  render: (args: StoryArgs) => {
+    const state = trackedObject({ selected: args.selected });
+
+    const onChange = (event: TileEvent, selected?: boolean, id?: string) => {
+      state.selected = selected;
+      args.onChange?.(event, selected, id);
+    };
+
+    return <template>
+      <SelectableTile
+        @disabled={{args.disabled}}
+        @id="selectable-tile-1"
+        @onChange={{onChange}}
+        @selected={{state.selected}}
+        @tabIndex={{args.tabIndex}}
+        @title={{args.title}}
+        {{on "click" args.onClick}}
+        {{on "keydown" args.onKeyDown}}
+      >
+        Selectable
+      </SelectableTile>
+    </template>;
+  },
 });
 
 Selectable.test(
@@ -99,53 +218,90 @@ Selectable.test(
     await expect(tile).toHaveAttribute('aria-checked', 'false');
     await userEvent.click(tile);
     await expect(tile).toHaveAttribute('aria-checked', 'true');
-    await expect(args.onSelect).toHaveBeenCalledOnce();
+    await expect(args.onChange).toHaveBeenCalledOnce();
+    await expect(args.onChange).toHaveBeenLastCalledWith(
+      expect.anything(),
+      true,
+      'selectable-tile-1',
+    );
     tile.focus();
     await userEvent.keyboard(' ');
     await expect(tile).toHaveAttribute('aria-checked', 'false');
-    await expect(args.onSelect).toHaveBeenCalledTimes(2);
+    await expect(args.onChange).toHaveBeenCalledTimes(2);
   },
 );
 
-export const MultiSelect = meta.story({
-  args: {
-    onSelect: fn(),
+const MULTI_SELECT = [
+  { id: 'selectable-tile-1', label: 'Option 1' },
+  { id: 'selectable-tile-2', label: 'Option 2' },
+  { id: 'selectable-tile-3', label: 'Option 3' },
+];
+
+export const MultiSelect = Selectable.extend({
+  render: (args: StoryArgs) => {
+    const tiles = MULTI_SELECT.map((tile) =>
+      trackedObject({ ...tile, selected: args.selected }),
+    );
+
+    const onChange = (event: TileEvent, selected?: boolean, id?: string) => {
+      const tile = tiles.find((candidate) => candidate.id === id);
+
+      if (tile) {
+        tile.selected = selected;
+      }
+
+      args.onChange?.(event, selected, id);
+    };
+
+    return <template>
+      <div role="group" aria-label="selectable tiles">
+        {{#each tiles as |tile|}}
+          <SelectableTile
+            @disabled={{args.disabled}}
+            @id={{tile.id}}
+            @onChange={{onChange}}
+            @selected={{tile.selected}}
+            @tabIndex={{args.tabIndex}}
+            @title={{args.title}}
+            {{on "click" args.onClick}}
+            {{on "keydown" args.onKeyDown}}
+          >
+            {{tile.label}}
+          </SelectableTile>
+        {{/each}}
+      </div>
+    </template>;
   },
-  render: (args: StoryArgs) => <template>
-    <div role="group" aria-label="selectable tiles">
-      <Tile
-        @selectable={{true}}
-        @id="selectable-tile-1"
-        @onSelect={{args.onSelect}}
-      >
-        Option 1
-      </Tile>
-      <Tile
-        @selectable={{true}}
-        @id="selectable-tile-2"
-        @onSelect={{args.onSelect}}
-      >
-        Option 2
-      </Tile>
-      <Tile
-        @selectable={{true}}
-        @id="selectable-tile-3"
-        @onSelect={{args.onSelect}}
-      >
-        Option 3
-      </Tile>
-    </div>
-  </template>,
+});
+
+MultiSelect.test('selects a tile', async ({ canvas, userEvent, args }) => {
+  const first = canvas.getByRole('checkbox', { name: 'Option 1' });
+  const second = canvas.getByRole('checkbox', { name: 'Option 2' });
+
+  await userEvent.click(second);
+  await expect(second).toHaveAttribute('aria-checked', 'true');
+  await expect(first).toHaveAttribute('aria-checked', 'false');
+  await expect(args.onChange).toHaveBeenLastCalledWith(
+    expect.anything(),
+    true,
+    'selectable-tile-2',
+  );
 });
 
 // Built with `TileGroup` and the `RadioTile` it yields: only one tile can be
 // selected at a time, and `@onChange` reports the selected value.
 export const Radio = meta.story({
   args: {
+    disabled: false,
+    legend: 'Radio Tile Group',
+    name: 'radio tile group',
+    required: false,
+    defaultSelected: 'default-selected',
     onChange: fn(),
   },
   render: (args: StoryArgs) => {
     const state = trackedObject<{ selected?: Value }>({});
+    const name = args.name ?? 'radio tile group';
 
     const onChange = (value: Value | undefined) => {
       state.selected = value;
@@ -154,19 +310,29 @@ export const Radio = meta.story({
 
     return <template>
       <TileGroup
-        @name="radio tile group"
-        @legend="Radio Tile Group"
-        @defaultSelected="default-selected"
+        @name={{name}}
+        @legend={{args.legend}}
+        @disabled={{args.disabled}}
+        @required={{args.required}}
+        @defaultSelected={{args.defaultSelected}}
         @onChange={{onChange}}
         as |RadioTile|
       >
-        <RadioTile @value="standard" class="tile-story__radio-tile">
+        <RadioTile
+          @id="radio-tile-1"
+          @value="standard"
+          class="tile-story__radio-tile"
+        >
           Option 1
         </RadioTile>
-        <RadioTile @value="default-selected" class="tile-story__radio-tile">
+        <RadioTile
+          @id="radio-tile-2"
+          @value="default-selected"
+          class="tile-story__radio-tile"
+        >
           Option 2
         </RadioTile>
-        <RadioTile @value="selected">Option 3</RadioTile>
+        <RadioTile @id="radio-tile-3" @value="selected">Option 3</RadioTile>
       </TileGroup>
       <p>selected: {{state.selected}}</p>
     </template>;
@@ -189,14 +355,14 @@ Radio.test(
 export const Expandable = meta.story({
   render: () => <template>
     <div class="tile-story__container">
-      <Tile @expandable={{true}}>
+      <ExpandableTile>
         <:above>
           <div class="tile-story__above">Above the fold content here</div>
         </:above>
         <:below>
           <div class="tile-story__below">Below the fold content here</div>
         </:below>
-      </Tile>
+      </ExpandableTile>
     </div>
   </template>,
 });
@@ -220,7 +386,7 @@ Expandable.test(
 export const ExpandableWithInteractive = meta.story({
   render: () => <template>
     <div class="tile-story__container">
-      <Tile @expandable={{true}}>
+      <ExpandableTile>
         <:above>
           <div class="tile-story__box">
             Above the fold content here
@@ -235,7 +401,7 @@ export const ExpandableWithInteractive = meta.story({
             <TextInput @labelText="Text input label" />
           </div>
         </:below>
-      </Tile>
+      </ExpandableTile>
     </div>
   </template>,
 });
@@ -248,7 +414,7 @@ export const AllKinds = meta.story({
       Some Content
     </Tile>
     <br />
-    <Tile @expandable={{true}}>
+    <ExpandableTile>
       <:above>
         Title
         <p>Some Content</p>
@@ -258,22 +424,56 @@ export const AllKinds = meta.story({
         <div class="tile-story__footer">test height</div>
         footer
       </:below>
-    </Tile>
+    </ExpandableTile>
     <br />
-    <Tile @selectable={{true}}>
+    <SelectableTile>
       Selectable content
-    </Tile>
+    </SelectableTile>
     <br />
-    <Tile @clickable={{true}}>Some clickable Content</Tile>
+    <ClickableTile>Some clickable Content</ClickableTile>
   </template>,
 });
 
-export const DefaultWithLayer = Default.extend({ decorators: [withLayer] });
-
-export const ClickableWithLayer = Clickable.extend({ decorators: [withLayer] });
-
-export const ExpandableWithLayer = Expandable.extend({
-  decorators: [withLayer],
+export const RadioWithLayer = Radio.extend({
+  render: (args: StoryArgs) => <template>
+    <WithLayers as |layer|>
+      <TileGroup
+        @name="{{args.name}} {{layer}}"
+        @legend={{args.legend}}
+        @disabled={{args.disabled}}
+        @required={{args.required}}
+        @defaultSelected={{args.defaultSelected}}
+        @onChange={{args.onChange}}
+        as |RadioTile|
+      >
+        <RadioTile
+          @id="radio-tile-{{layer}}-1"
+          @value="standard"
+          class="tile-story__radio-tile"
+        >
+          Option 1
+        </RadioTile>
+        <RadioTile @id="radio-tile-{{layer}}-2" @value="default-selected">
+          Option 2
+        </RadioTile>
+      </TileGroup>
+    </WithLayers>
+  </template>,
 });
 
-export const RadioWithLayer = Radio.extend({ decorators: [withLayer] });
+export const ExpandableWithLayer = Expandable.extend({
+  render: () => <template>
+    <WithLayers as |layer|>
+      <div class="tile-story__container">
+        <ExpandableTile id="expandable-tile-{{layer}}">
+          <:above>
+            <div class="tile-story__above">Above the fold content here</div>
+          </:above>
+          <:below>
+            <div class="tile-story__below">Below the fold content here</div>
+          </:below>
+        </ExpandableTile>
+      </div>
+    </WithLayers>
+  </template>,
+});

@@ -72,7 +72,7 @@ import TextArea from '#src/components/text-area.gts';
 import TextInput from '#src/components/text-input.gts';
 import Tabs from '#src/components/tabs.gts';
 import Tearsheet from '#src/components/tearsheet.gts';
-import Tile from '#src/components/tile.gts';
+import ExpandableTile from '#src/components/tile/expandable-tile.gts';
 import TimePicker from '#src/components/time-picker.gts';
 import Toggle from '#src/components/toggle.gts';
 import Toggletip from '#src/components/toggletip.gts';
@@ -367,10 +367,10 @@ module('Integration | i18n', function (hooks) {
         <TimePicker @labelText="Time" as |TimePickerSelect|>
           <TimePickerSelect><option value="AM">AM</option></TimePickerSelect>
         </TimePicker>
-        <Tile @expandable={{true}}>
+        <ExpandableTile>
           <:above>Above</:above>
           <:below>Below</:below>
-        </Tile>
+        </ExpandableTile>
         <Toggle @labelText="Wi-Fi" />
         <Toggle @labelText="Bluetooth" @defaultToggled={{true}} />
         <Toggletip as |t|>

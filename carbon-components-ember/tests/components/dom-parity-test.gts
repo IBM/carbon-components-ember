@@ -33,6 +33,9 @@ import Callout from '#src/components/notification/callout.gts';
 import NotificationButton from '#src/components/notification/notification-button.gts';
 import NotificationActionButton from '#src/components/notification/notification-action-button.gts';
 import Tile from '#src/components/tile.gts';
+import ClickableTile from '#src/components/tile/clickable-tile.gts';
+import ExpandableTile from '#src/components/tile/expandable-tile.gts';
+import SelectableTile from '#src/components/tile/selectable-tile.gts';
 import RadioTile from '#src/components/radio-tile.gts';
 import TileGroup from '#src/components/tile/tile-group.gts';
 import SkeletonIcon from '#src/components/skeleton-icon.gts';
@@ -3510,9 +3513,6 @@ module('DOM parity | Carbon React', function (hooks) {
     });
   });
 
-  // See dom-parity/lib/components.mjs's top-of-file comment for how
-  // `@selectable`/`@expandable` (covered further below, as `SelectableTile`/
-  // `ExpandableTile`) map to their own separate upstream components.
   module('Tile', function () {
     test('default', async function (this: RenderingTestContext, assert) {
       await render(
@@ -3537,7 +3537,7 @@ module('DOM parity | Carbon React', function (hooks) {
     test('default', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
-          <Tile @clickable={{true}} @href="#">Clickable tile content</Tile>
+          <ClickableTile @href="#">Clickable tile content</ClickableTile>
         </template>,
       );
       assertDomParity(
@@ -3637,7 +3637,7 @@ module('DOM parity | Carbon React', function (hooks) {
     test('default', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
-          <Tile @selectable={{true}}>Selectable tile content</Tile>
+          <SelectableTile>Selectable tile content</SelectableTile>
         </template>,
       );
       assertDomParity(
@@ -3657,10 +3657,10 @@ module('DOM parity | Carbon React', function (hooks) {
     test('default', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
-          <Tile @expandable={{true}}>
+          <ExpandableTile>
             <:above><button type="button">Above content</button></:above>
             <:below>Below content</:below>
-          </Tile>
+          </ExpandableTile>
         </template>,
       );
       assertDomParity(
@@ -3674,10 +3674,10 @@ module('DOM parity | Carbon React', function (hooks) {
     test('expanded', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
-          <Tile @expandable={{true}}>
+          <ExpandableTile>
             <:above><button type="button">Above content</button></:above>
             <:below>Below content</:below>
-          </Tile>
+          </ExpandableTile>
         </template>,
       );
       await click('.cds--tile__chevron');
