@@ -682,6 +682,33 @@ module('Integration | Component | ComposedModal', function (hooks) {
       assert.true(dialog().open, 'it opened again');
     });
 
+    test('opening it leaves its dialog open, and focus where it went', async function (assert) {
+      const open = tracked(false);
+      const closes: Event[] = [];
+      const recordClose = (event: Event) => void closes.push(event);
+
+      await render(
+        <template>
+          <ComposedModal @open={{open.value}} as |ModalHeader ModalBody|>
+            <ModalHeader />
+            <ModalBody><input
+                aria-label="Name"
+                data-modal-primary-focus
+              /></ModalBody>
+          </ComposedModal>
+        </template>,
+      );
+
+      dialog().addEventListener('close', recordClose);
+      open.value = true;
+      await settled();
+      dialog().removeEventListener('close', recordClose);
+
+      assert.strictEqual(closes.length, 0, 'it never closed');
+      assert.true(dialog().open);
+      assert.dom('input').isFocused();
+    });
+
     test('the secondary button calls @onRequestClose and closes it; the primary one submits', async function (assert) {
       const onClose = spy();
       const onRequestClose = spy<MouseEvent>();

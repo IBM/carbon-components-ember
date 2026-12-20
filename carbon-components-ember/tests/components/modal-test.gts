@@ -368,6 +368,57 @@ module('Integration | Component | Modal', function (hooks) {
       assert.dom(DIALOG).doesNotHaveClass('is-visible');
     });
 
+    test('@open staying true as what it comes from changes leaves it open', async function (assert) {
+      const editing = tracked(false);
+      const creating = tracked(true);
+      const closes: Event[] = [];
+      const recordClose = (event: Event) => void closes.push(event);
+
+      await render(
+        <template>
+          <Modal
+            @open={{or editing.value creating.value}}
+            @primaryButtonText="Add"
+          />
+        </template>,
+      );
+
+      const focused = document.activeElement;
+
+      dialog().addEventListener('close', recordClose);
+      editing.value = true;
+      await settled();
+      dialog().removeEventListener('close', recordClose);
+
+      assert.strictEqual(closes.length, 0, 'it never closed');
+      assert.true(dialog().open);
+      assert.strictEqual(document.activeElement, focused);
+    });
+
+    test('@open staying true leaves a modal opened after it on top', async function (assert) {
+      const editing = tracked(false);
+      const creating = tracked(true);
+
+      await render(
+        <template>
+          <Modal
+            id="lower"
+            @open={{or editing.value creating.value}}
+            @passiveModal={{true}}
+          />
+          <Modal id="upper" @open={{true}} @passiveModal={{true}} />
+          <Portal><button type="button" id="layer">Layer</button></Portal>
+        </template>,
+      );
+
+      assert.dom('#upper #layer').exists('it renders into the top one');
+
+      editing.value = true;
+      await settled();
+
+      assert.dom('#upper #layer').exists('it still renders into the top one');
+    });
+
     test('the page does not scroll while it is open', async function (assert) {
       const open = tracked(true);
 

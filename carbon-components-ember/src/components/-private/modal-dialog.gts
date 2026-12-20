@@ -67,9 +67,11 @@ export default class ModalDialog extends Component<ModalDialogSignature> {
   // Where focus was when the browser closed it, for when it opens again.
   refocus?: HTMLElement;
 
-  // Opens and closes the <dialog> with `@open`. Closing it, also when it
-  // goes away, returns focus to where it was. While it's open, menus,
-  // portals and toasts render into it.
+  // Takes it out of the open modals, while it's in them.
+  #removeLayer?: () => void;
+
+  // Opens and closes the <dialog> with `@open`. Closing it returns focus to
+  // where it was. While it's open, menus, portals and toasts render into it.
   syncOpen = modifier(
     (dialog: HTMLDialogElement, [open]: [open: boolean | undefined]) => {
       this.dialog = dialog;
@@ -85,17 +87,26 @@ export default class ModalDialog extends Component<ModalDialogSignature> {
         this.close(dialog);
       }
 
-      const removeLayer = open ? this.layers.addModal(dialog) : undefined;
-
-      return () => {
-        removeLayer?.();
-
-        if (dialog.open) {
-          this.close(dialog);
-        }
-      };
+      // Added once, so a modal opened after it stays on top.
+      if (open) {
+        this.#removeLayer ??= this.layers.addModal(dialog);
+      } else {
+        this.#removeLayer?.();
+        this.#removeLayer = undefined;
+      }
     },
   );
+
+  // Closes it, and takes it out of the open modals, as it goes. With no
+  // arguments, this one never runs again, so `@open` running `syncOpen` again
+  // while it's open leaves it open.
+  closeOnRemove = modifier((dialog: HTMLDialogElement) => () => {
+    this.#removeLayer?.();
+
+    if (dialog.open) {
+      this.close(dialog);
+    }
+  });
 
   close(dialog: HTMLDialogElement) {
     const token = waiter.beginAsync();
@@ -220,6 +231,7 @@ export default class ModalDialog extends Component<ModalDialogSignature> {
         {{if @open 'is-visible'}}"
       ...attributes
       {{this.syncOpen @open}}
+      {{this.closeOnRemove}}
       {{on "cancel" this.handleCancel}}
       {{on "close" this.handleClose}}
       {{! eslint-disable-next-line ember/template-no-pointer-down-event-binding -- only the press shows a drag out of the modal, which isn't a click outside }}
