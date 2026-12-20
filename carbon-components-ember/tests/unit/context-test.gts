@@ -1,6 +1,6 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { render, settled } from '@ember/test-helpers';
+import { find, render, settled } from '@ember/test-helpers';
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { modifier } from 'ember-modifier';
@@ -94,6 +94,68 @@ module('Unit | Utility | context', function (hooks) {
     assert.dom('[data-test-closed]').hasText('closed');
     assert.dom('[data-test-after]').hasText('outer');
     assert.dom('[data-test-outside]').hasText('none');
+  });
+
+  test("a lookup stops where an earlier one walked, so siblings don't walk each other", async function (assert) {
+    const rows = Array.from({ length: 100 }, (_, i) => i);
+    const descriptor = Object.getOwnPropertyDescriptor(
+      Node.prototype,
+      'previousSibling',
+    )!;
+    let reads = 0;
+
+    Object.defineProperty(Node.prototype, 'previousSibling', {
+      configurable: true,
+      get(this: Node): Node | null {
+        reads++;
+
+        return descriptor.get!.call(this) as Node | null;
+      },
+    });
+
+    try {
+      await render(
+        <template>
+          <Provide @value="outer">
+            {{#each rows}}<div><Read /></div>{{/each}}
+          </Provide>
+        </template>,
+      );
+    } finally {
+      Object.defineProperty(Node.prototype, 'previousSibling', descriptor);
+    }
+
+    assert.dom('span').exists({ count: 100 });
+    assert.dom('span:last-of-type').hasText('outer');
+    // Walking every earlier row would be about 5,000.
+    assert.true(reads < 500, `${reads} sibling reads`);
+  });
+
+  test('a lookup that reaches an element moved to another parent walks on from there', async function (assert) {
+    const target = tracked<HTMLElement | undefined>(undefined);
+
+    await render(
+      <template>
+        <Provide @value="a"><div><span id="moved"></span><Read
+              data-test-a
+            /></div></Provide>
+        <Provide @value="b"><div id="b"></div></Provide>
+        {{#if target.value}}
+          {{#in-element target.value insertBefore=null}}<Read
+              data-test-b
+            />{{/in-element}}
+        {{/if}}
+      </template>,
+    );
+    assert.dom('[data-test-a]').hasText('a');
+
+    const b = find('#b') as HTMLElement;
+
+    b.append(find('#moved')!);
+    target.value = b;
+    await settled();
+
+    assert.dom('[data-test-b]').hasText('b');
   });
 
   test('follows the provided value', async function (assert) {

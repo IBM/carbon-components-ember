@@ -35,25 +35,58 @@ const ends = new WeakMap<Node, Node>();
 // Where each block rendered elsewhere was invoked.
 const bridges = new WeakMap<Node, Node>();
 
+interface Resolved {
+  parent: Node | null;
+  scope: Scope | undefined;
+}
+
+// What a lookup from each node it walked found, and the node's parent then,
+// so the lookup of the next sibling, or of what renders in it, stops there
+// instead of walking every sibling again.
+const resolved = new WeakMap<Node, Map<Context<unknown>, Resolved>>();
+
 function createMarker(): Text | undefined {
   return globalThis.document?.createTextNode('');
 }
 
 function lookup(context: Context<unknown>, from: Node): Scope | undefined {
+  const walked: Node[] = [];
   let node: Node | null = from;
+  let scope: Scope | undefined;
 
   while (node) {
-    const scope = starts.get(node);
+    const known = resolved.get(node)?.get(context);
 
-    if (scope?.context === context) {
-      return scope;
+    // One moved to another parent since may have other providers.
+    if (known && known.parent === node.parentNode) {
+      scope = known.scope;
+      break;
     }
 
+    const start = starts.get(node);
+
+    if (start?.context === context) {
+      scope = start;
+      break;
+    }
+
+    walked.push(node);
     node = ends.get(node) ?? bridges.get(node) ?? node;
     node = node.previousSibling ?? node.parentNode;
   }
 
-  return undefined;
+  for (const node of walked) {
+    let known = resolved.get(node);
+
+    if (!known) {
+      known = new Map();
+      resolved.set(node, known);
+    }
+
+    known.set(context, { parent: node.parentNode, scope });
+  }
+
+  return scope;
 }
 
 /**
