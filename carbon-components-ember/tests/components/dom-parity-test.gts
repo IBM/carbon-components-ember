@@ -11408,6 +11408,7 @@ module('DOM parity | Carbon React', function (hooks) {
         'default-expanded': { defaultExpanded: true },
         disabled: { disabled: true },
         'default-value': { defaultValue: 'Load' },
+        'collapsed-value': { expanded: false, defaultValue: 'Load' },
         'size-sm': { size: 'sm' },
         'label-text': { labelText: 'Filter balancers' },
         placeholder: { placeholder: 'Find a balancer' },

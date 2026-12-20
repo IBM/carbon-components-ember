@@ -11,8 +11,7 @@ const meta = preview.meta({
   parameters: {
     docs: {
       description: {
-        component:
-          'A loading placeholder for a `Search` field. A `Search` that is already rendered can show `@isLoading` instead.',
+        component: 'A loading placeholder for a `Search` field.',
       },
     },
   },

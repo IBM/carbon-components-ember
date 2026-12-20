@@ -42,6 +42,8 @@ export interface TableToolbarSearchSignature {
     expanded?: boolean;
     /** The input's id. Defaults to a generated one. */
     id?: string;
+    /** Whether the search's clear button shows, as `@isExpanded` of `Search`. */
+    isExpanded?: SearchSignature['Args']['isExpanded'];
     /** The input's label. Defaults to "Filter table". */
     labelText?: string;
     /** Replaces collapsing the search when it loses focus without a value. */
@@ -68,6 +70,8 @@ export interface TableToolbarSearchSignature {
     ) => void;
     /** Keeps the search open, rather than expanding on focus. */
     persistent?: boolean;
+    /** The magnifier's icon. Defaults to the search icon. */
+    renderIcon?: SearchSignature['Args']['renderIcon'];
     /** More classes for the search's wrapper. */
     searchContainerClass?: string;
     /** The search's size. Defaults to the toolbar's. */
@@ -131,7 +135,10 @@ export default class TableToolbarSearch extends Component<TableToolbarSearchSign
     return [
       args.className,
       args.searchContainerClass,
+      this.expanded && 'cds--toolbar-search-container-active',
       args.disabled && 'cds--toolbar-search-container-disabled',
+      !args.persistent && 'cds--toolbar-search-container-expandable',
+      args.persistent && 'cds--toolbar-search-container-persistent',
     ]
       .filter(Boolean)
       .join(' ');
@@ -196,11 +203,11 @@ export default class TableToolbarSearch extends Component<TableToolbarSearchSign
       @closeButtonLabelText={{@closeButtonLabelText}}
       @defaultValue={{@defaultValue}}
       @disabled={{@disabled}}
-      @expandable={{if @persistent false true}}
       @id={{if @id @id this.uniqueId}}
-      @isExpanded={{this.expanded}}
+      @isExpanded={{@isExpanded}}
       @labelText={{this.labelText}}
       @onClear={{@onClear}}
+      @renderIcon={{@renderIcon}}
       @size={{this.size}}
       @value={{@value}}
       placeholder={{this.placeholder}}

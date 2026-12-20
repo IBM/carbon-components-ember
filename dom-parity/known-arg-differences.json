@@ -185,12 +185,10 @@
   "Search": {
     "missing": [
       "onExpand",
-      "renderIcon",
       "tooltipAlignment"
     ],
     "extra": [
-      "expandable",
-      "isLoading"
+      "expandable"
     ]
   },
   "Slider": {
@@ -215,8 +213,6 @@
   },
   "TableToolbarSearch": {
     "missing": [
-      "isExpanded",
-      "renderIcon",
       "tooltipAlignment"
     ]
   },

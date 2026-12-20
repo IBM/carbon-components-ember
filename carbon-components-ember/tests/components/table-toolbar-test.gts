@@ -98,6 +98,84 @@ module('Integration | Component | TableToolbar', (hooks) => {
     assert.deepEqual(events, [[true], [false]]);
   });
 
+  test('the search sets its own container classes', async function (assert) {
+    await render(
+      <template>
+        <TableToolbarSearch @disabled={{true}} @defaultExpanded={{true}} />
+      </template>,
+    );
+
+    assert
+      .dom('.cds--search')
+      .hasClass('cds--toolbar-search-container-active')
+      .hasClass('cds--toolbar-search-container-disabled')
+      .hasClass('cds--toolbar-search-container-expandable')
+      .doesNotHaveClass('cds--toolbar-search-container-persistent');
+  });
+
+  test('@isExpanded goes to the search, not the toolbar expansion', async function (assert) {
+    await render(
+      <template>
+        <TableToolbarSearch @defaultValue="a" />
+        <TableToolbarSearch @defaultValue="a" @isExpanded={{false}} />
+      </template>,
+    );
+
+    assert
+      .dom('.cds--search-close')
+      .doesNotHaveClass('cds--search-close--hidden');
+    assert
+      .dom('.cds--search:nth-of-type(2) .cds--search-close')
+      .hasClass('cds--search-close--hidden');
+  });
+
+  test('a collapsed search with a value keeps its clear button, as in Carbon React', async function (assert) {
+    await render(
+      <template>
+        <TableToolbarSearch @expanded={{false}} @defaultValue="a" />
+      </template>,
+    );
+
+    assert
+      .dom('.cds--search')
+      .doesNotHaveClass('cds--toolbar-search-container-active');
+    assert
+      .dom('.cds--search-close')
+      .doesNotHaveClass('cds--search-close--hidden');
+  });
+
+  test('a persistent search shows its clear button once it has text, as in Carbon React', async function (assert) {
+    let cleared = 0;
+    const onClear = () => cleared++;
+
+    await render(
+      <template>
+        <TableToolbarSearch @persistent={{true}} @onClear={{onClear}} />
+      </template>,
+    );
+
+    await fillIn('input', 'Load');
+    assert
+      .dom('.cds--search-close')
+      .doesNotHaveClass('cds--search-close--hidden');
+
+    await click('.cds--search-close');
+    assert.strictEqual(cleared, 1);
+    assert.dom('input').hasValue('');
+  });
+
+  test('@renderIcon goes to the search', async function (assert) {
+    const Custom = <template>
+      <svg data-test-custom></svg>
+    </template>;
+
+    await render(
+      <template><TableToolbarSearch @renderIcon={{Custom}} /></template>,
+    );
+
+    assert.dom('.cds--search-magnifier [data-test-custom]').exists();
+  });
+
   test('the search stays expanded on blur with a value', async function (assert) {
     await render(<template><TableToolbarSearch /></template>);
 

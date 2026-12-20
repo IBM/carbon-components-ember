@@ -4288,6 +4288,7 @@ export const COMPONENTS = [
         ['default-expanded', { defaultExpanded: true }],
         ['disabled', { disabled: true }],
         ['default-value', { defaultValue: 'Load' }],
+        ['collapsed-value', { expanded: false, defaultValue: 'Load' }],
         ['size-sm', { size: 'sm' }],
         ['label-text', { labelText: 'Filter balancers' }],
         ['placeholder', { placeholder: 'Find a balancer' }],
