@@ -819,6 +819,7 @@ module('Integration | Component | Tooltip', (hooks) => {
       .hasClass('cds--popover--border')
       .hasClass('cds--popover--background-token__background')
       .hasClass('cds--popover--tab-tip')
+      .hasClass('cds--popover--bottom-start')
       .doesNotHaveClass('cds--popover--caret');
   });
 

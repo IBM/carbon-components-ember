@@ -20,6 +20,8 @@ import { tracked } from '@glimmer/tracking';
 import { modifier } from 'ember-modifier';
 import { nonce } from '../helpers';
 
+import type { PopoverSignature } from '#src/components/popover.gts';
+
 module('Integration | Component | Popover', (hooks) => {
   setupRenderingTest(hooks);
 
@@ -183,6 +185,34 @@ module('Integration | Component | Popover', (hooks) => {
       .dom('.cds--popover-container')
       .hasClass('cds--popover--bottom-start');
     assert.dom('button').hasClass('cds--popover--tab-tip__button');
+  });
+
+  test('@isTabTip opens below, at its end only when @align asks for it, as in Carbon React', async function (assert) {
+    const align = tracked<PopoverSignature['Args']['align']>('top');
+
+    await render(
+      <template>
+        <Popover
+          @open={{true}}
+          @isTabTip={{true}}
+          @align={{align.value}}
+          as |PopoverContent trigger|
+        >
+          <button type="button" {{trigger}}>Trigger</button>
+          <PopoverContent>Content</PopoverContent>
+        </Popover>
+      </template>,
+    );
+
+    assert
+      .dom('.cds--popover-container')
+      .hasClass('cds--popover--bottom-start')
+      .doesNotHaveClass('cds--popover--top');
+
+    align.value = 'bottom-right';
+    await settled();
+
+    assert.dom('.cds--popover-container').hasClass('cds--popover--bottom-end');
   });
 
   test('@isTabTip styles the element the yielded trigger marks, and follows @isTabTip', async function (assert) {
@@ -645,6 +675,15 @@ module('Integration | Component | Popover', (hooks) => {
 
       await click(elsewhere.querySelector('.flatpickr-weekdays')!);
       assert.true(open.value, 'a click in the calendar keeps it open');
+
+      // flatpickr makes the calendar focusable, so a press on its header
+      // moves focus from the field to the calendar, not to nowhere.
+      await focus('input.cds--date-picker__input');
+      await click(elsewhere.querySelector('.flatpickr-month')!);
+      assert.true(
+        open.value,
+        "a click on the calendar's header from the field keeps it open",
+      );
     } finally {
       elsewhere.remove();
     }

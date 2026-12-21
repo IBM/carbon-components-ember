@@ -302,10 +302,21 @@ export default class Popover extends Component<PopoverSignature> {
   }
 
   get baseAlign(): NewPopoverAlignment {
-    const align =
-      this.args.align ?? (this.args.isTabTip ? 'bottom-start' : 'bottom');
+    const align = mapPopoverAlign(
+      this.args.align ?? (this.args.isTabTip ? 'bottom-start' : 'bottom'),
+    );
 
-    return mapPopoverAlign(align);
+    // As in Carbon React, a tab tip opens below, at its start unless asked for
+    // its end.
+    if (
+      this.args.isTabTip &&
+      align !== 'bottom-start' &&
+      align !== 'bottom-end'
+    ) {
+      return 'bottom-start';
+    }
+
+    return align;
   }
 
   get align(): NewPopoverAlignment {
