@@ -92,6 +92,11 @@ export interface FieldMessageSignature {
       role?: string;
       /** A plain helper text, without `dir`, as PasswordInput's in React. */
       plainHelper?: boolean;
+      /**
+       * Wraps the text in Carbon React's inline `label-helper-wrapper` div,
+       * which is there even when empty, and classes the helper text.
+       */
+      inline?: boolean;
     };
 }
 
@@ -101,26 +106,48 @@ export interface FieldMessageSignature {
  */
 // eslint-disable-next-line ember/template-require-splattributes -- one of three texts; the control takes the attributes
 export const FieldMessage: TOC<FieldMessageSignature> = <template>
-  {{#if @field.invalid~}}
-    <div
-      class="cds--form-requirement"
-      id={{@field.invalidId}}
-      role={{@role}}
-      dir="auto"
-    >{{@invalidText}}</div>
-  {{~else if @field.warn~}}
-    <div
-      class="cds--form-requirement"
-      id={{@field.warnId}}
-      role={{@role}}
-      dir="auto"
-    >{{@warnText}}</div>
-  {{else if @helperText~}}
-    <div
-      id={{@field.helperId}}
-      class="cds--form__helper-text
-        {{if @disabled 'cds--form__helper-text--disabled'}}"
-      dir={{unless @plainHelper "auto"}}
-    >{{@helperText}}</div>
-  {{~/if}}
+  {{~#let (element (if @inline "div" "")) as |Wrapper|~}}
+    <Wrapper class="cds--text-input__label-helper-wrapper">
+      {{~#if @field.invalid~}}
+        <div
+          class="cds--form-requirement"
+          id={{@field.invalidId}}
+          role={{@role}}
+          dir="auto"
+        >{{@invalidText}}</div>
+      {{~else if @field.warn~}}
+        <div
+          class="cds--form-requirement"
+          id={{@field.warnId}}
+          role={{@role}}
+          dir="auto"
+        >{{@warnText}}</div>
+      {{~else if @helperText~}}
+        <div
+          id={{@field.helperId}}
+          class="cds--form__helper-text
+            {{if @disabled 'cds--form__helper-text--disabled'}}
+            {{if @inline 'cds--form__helper-text--inline'}}"
+          dir={{unless @plainHelper "auto"}}
+        >{{@helperText}}</div>
+      {{~/if~}}
+    </Wrapper>
+  {{~/let~}}
+</template>;
+
+export interface LabelHelperWrapperSignature {
+  Args: {
+    /** Wraps the content in Carbon React's inline `label-helper-wrapper` div. */
+    inline?: boolean;
+  };
+  Blocks: { default: [] };
+}
+
+// eslint-disable-next-line ember/template-require-splattributes -- Carbon React's wrapper takes no props
+export const LabelHelperWrapper: TOC<LabelHelperWrapperSignature> = <template>
+  {{~#if @inline~}}
+    <div class="cds--text-input__label-helper-wrapper">{{yield}}</div>
+  {{~else~}}
+    {{yield}}
+  {{~/if~}}
 </template>;

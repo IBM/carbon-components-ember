@@ -14,7 +14,11 @@ import ViewOff from './icons/view-off.ts';
 import WarningFilled from './icons/warning-filled.ts';
 import WarningAltFilled from './icons/warning-alt-filled.ts';
 import Tooltip from './tooltip.gts';
-import { FieldMessage, fieldState } from './-private/field.gts';
+import {
+  FieldMessage,
+  LabelHelperWrapper,
+  fieldState,
+} from './-private/field.gts';
 import { textDefaults } from '../utils/translator.ts';
 
 import type Owner from '@ember/owner';
@@ -180,31 +184,35 @@ export default class PasswordInput extends Component<PasswordInputSignature> {
           (and @inline this.isInvalid)
           'cds--text-input-wrapper--inline--invalid'
         }}
-        {{if @size (concat 'cds--layout--size-' @size)}}
         {{if @isFluid 'cds--text-input--fluid'}}"
     >
-      {{#if (or (has-block "labelText") @labelText)}}
-        <label
-          for={{this.id}}
-          class="cds--label
-            {{if @hideLabel 'cds--visually-hidden'}}
-            {{if @disabled 'cds--label--disabled'}}
-            {{if this.field.readOnly 'cds--label--readonly'}}"
-        >
-          {{~#if (has-block "labelText")~}}
-            {{yield to="labelText"}}
-          {{~else~}}
-            {{@labelText}}
-          {{~/if~}}
-        </label>
-      {{/if}}
+      <LabelHelperWrapper @inline={{@inline}}>
+        {{~#if (or (has-block "labelText") @labelText)~}}
+          <label
+            for={{this.id}}
+            class="cds--label
+              {{if @hideLabel 'cds--visually-hidden'}}
+              {{if @disabled 'cds--label--disabled'}}
+              {{if this.field.readOnly 'cds--label--readonly'}}
+              {{if @inline 'cds--label--inline'}}
+              {{if (and @inline @size) (concat 'cds--label--inline--' @size)}}"
+          >
+            {{~#if (has-block "labelText")~}}
+              {{yield to="labelText"}}
+            {{~else~}}
+              {{@labelText}}
+            {{~/if~}}
+          </label>
+        {{~/if~}}
+      </LabelHelperWrapper>
       <div
         class="cds--text-input__field-outer-wrapper
           {{if @inline 'cds--text-input__field-outer-wrapper--inline'}}"
       >
         <div
           class="cds--text-input__field-wrapper
-            {{if this.isWarn 'cds--text-input__field-wrapper--warning'}}"
+            {{if this.isWarn 'cds--text-input__field-wrapper--warning'}}
+            {{if @size (concat 'cds--layout--size-' @size)}}"
           data-invalid={{if this.isInvalid "true"}}
         >
           {{#if this.isInvalid}}
@@ -265,7 +273,7 @@ export default class PasswordInput extends Component<PasswordInputSignature> {
               {{/if}}
             </button>
           </Tooltip>
-          {{#if @isFluid}}
+          {{#if (and @isFluid (not @inline))}}
             <FieldMessage
               @field={{this.field}}
               @invalidText={{@invalidText}}
@@ -273,7 +281,7 @@ export default class PasswordInput extends Component<PasswordInputSignature> {
             />
           {{/if}}
         </div>
-        {{#unless @isFluid}}
+        {{#unless (or @isFluid @inline)}}
           <FieldMessage
             @field={{this.field}}
             @invalidText={{@invalidText}}
@@ -284,6 +292,17 @@ export default class PasswordInput extends Component<PasswordInputSignature> {
           />
         {{/unless}}
       </div>
+      {{#if (and @inline (not @isFluid))}}
+        <FieldMessage
+          @field={{this.field}}
+          @invalidText={{@invalidText}}
+          @warnText={{@warnText}}
+          @helperText={{@helperText}}
+          @disabled={{@disabled}}
+          @plainHelper={{true}}
+          @inline={{true}}
+        />
+      {{/if}}
     </div>
   </template>
 }

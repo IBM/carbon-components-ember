@@ -3386,6 +3386,18 @@ export const COMPONENTS = [
       textInput('light', { light: true }),
       textInput('size-sm', { size: 'sm' }),
       textInput('size-lg', { size: 'lg' }),
+      textInput('size-xs', { size: 'xs' }),
+      textInput('inline', { inline: true }),
+      textInput('inline-size-sm', { inline: true, size: 'sm' }),
+      textInput('inline-helper-text', {
+        inline: true,
+        helperText: 'Helper text',
+      }),
+      textInput('inline-invalid', {
+        inline: true,
+        invalid: true,
+        invalidText: 'Invalid value',
+      }),
       textInput('helper-text', { helperText: 'Helper text' }),
       // Far enough from the limit that nothing is announced.
       textInput('counter', { enableCounter: true, maxCount: 100 }),
@@ -3701,6 +3713,16 @@ export const COMPONENTS = [
       passwordInput('warn', { warn: true, warnText: 'Warning message' }),
       passwordInput('read-only', { readOnly: true }),
       passwordInput('size-sm', { size: 'sm' }),
+      passwordInput('inline', { inline: true }),
+      passwordInput('inline-helper-text', {
+        inline: true,
+        helperText: 'Helper text',
+      }),
+      passwordInput('inline-invalid', {
+        inline: true,
+        invalid: true,
+        invalidText: 'Invalid value',
+      }),
     ],
   },
   {

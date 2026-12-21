@@ -4615,6 +4615,89 @@ module('DOM parity | Carbon React', function (hooks) {
       );
     });
 
+    test('size-xs', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <TextInput @labelText="Text input label" @size="xs" />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        textInputFixture,
+        'size-xs',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('inline', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <TextInput @labelText="Text input label" @inline={{true}} />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        textInputFixture,
+        'inline',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('inline-size-sm', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <TextInput
+            @labelText="Text input label"
+            @inline={{true}}
+            @size="sm"
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        textInputFixture,
+        'inline-size-sm',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('inline-helper-text', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <TextInput
+            @labelText="Text input label"
+            @inline={{true}}
+            @helperText="Helper text"
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        textInputFixture,
+        'inline-helper-text',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('inline-invalid', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <TextInput
+            @labelText="Text input label"
+            @inline={{true}}
+            @invalid={{true}}
+            @invalidText="Invalid value"
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        textInputFixture,
+        'inline-invalid',
+        this.element.firstElementChild,
+      );
+    });
+
     test('every fixture variant is covered', function (assert) {
       assertFullCoverage(assert, textInputFixture, [
         'default',
@@ -4628,6 +4711,11 @@ module('DOM parity | Carbon React', function (hooks) {
         'size-lg',
         'helper-text',
         'counter',
+        'size-xs',
+        'inline',
+        'inline-size-sm',
+        'inline-helper-text',
+        'inline-invalid',
       ]);
     });
   });
@@ -5760,6 +5848,57 @@ module('DOM parity | Carbon React', function (hooks) {
       );
     });
 
+    test('inline', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PasswordInput @labelText="Password label" @inline={{true}} />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        passwordInputFixture,
+        'inline',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('inline-helper-text', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PasswordInput
+            @labelText="Password label"
+            @inline={{true}}
+            @helperText="Helper text"
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        passwordInputFixture,
+        'inline-helper-text',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('inline-invalid', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PasswordInput
+            @labelText="Password label"
+            @inline={{true}}
+            @invalid={{true}}
+            @invalidText="Invalid value"
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        passwordInputFixture,
+        'inline-invalid',
+        this.element.firstElementChild,
+      );
+    });
+
     test('every fixture variant is covered', function (assert) {
       assertFullCoverage(assert, passwordInputFixture, [
         'default',
@@ -5768,6 +5907,9 @@ module('DOM parity | Carbon React', function (hooks) {
         'warn',
         'read-only',
         'size-sm',
+        'inline',
+        'inline-helper-text',
+        'inline-invalid',
       ]);
     });
   });

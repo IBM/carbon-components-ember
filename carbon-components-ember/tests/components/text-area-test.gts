@@ -418,6 +418,31 @@ module('Integration | Component | TextArea', (hooks) => {
       'carbon.text-area.counter.characters.remaining 2/5',
     );
   });
+
+  test('renders an empty placeholder, which a placeholder attribute overrides', async function (assert) {
+    await render(<template><TextArea @labelText="Notes" /></template>);
+
+    assert.dom('textarea').hasAttribute('placeholder', '');
+
+    await render(
+      <template>
+        <TextArea @labelText="Notes" placeholder="Type here" />
+      </template>,
+    );
+
+    assert.dom('textarea').hasAttribute('placeholder', 'Type here');
+  });
+
+  test('puts data-invalid on the wrapper only', async function (assert) {
+    await render(
+      <template>
+        <TextArea @labelText="Notes" @invalid={{true}} @invalidText="Bad" />
+      </template>,
+    );
+
+    assert.dom('.cds--text-area__wrapper').hasAttribute('data-invalid', 'true');
+    assert.dom('textarea').doesNotHaveAttribute('data-invalid');
+  });
 });
 
 module('Integration | Component | TextAreaSkeleton', (hooks) => {

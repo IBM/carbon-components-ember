@@ -153,14 +153,6 @@
       "tooltipAlignment"
     ]
   },
-  "TextInput": {
-    "missing": [
-      "inline"
-    ],
-    "values": [
-      "size"
-    ]
-  },
   "Tile": {
     "missing": [
       "decorator",
