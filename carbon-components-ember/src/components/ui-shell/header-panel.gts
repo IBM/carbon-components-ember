@@ -22,7 +22,10 @@ export interface HeaderPanelSignature {
     addFocusListeners?: boolean;
     /** Whether it's open. Without it, it closes itself. */
     expanded?: boolean;
-    /** Where Escape sends the page, such as the `#id` of its button. */
+    /**
+     * The `#id` of the button that toggles it. Escape sends the page there,
+     * and it stays open when focus leaves it for that button.
+     */
     href?: string;
     /**
      * Called when it closes itself: on Escape, when focus leaves it, or, for
@@ -45,6 +48,9 @@ export default class HeaderPanel extends Component<HeaderPanelSignature> {
   @tracked expandedState = false;
   hasSwitcher = false;
   #lastClicked: Element | null = null;
+  // Safari doesn't focus a button on a click, so focus leaving the panel
+  // doesn't say what took it; the last mousedown does.
+  #mouseDownTarget: Element | null = null;
 
   get isExpanded() {
     return this.#controlled ? this.args.expanded : this.expandedState;
@@ -55,15 +61,31 @@ export default class HeaderPanel extends Component<HeaderPanelSignature> {
     this.args.onHeaderPanelFocus?.();
   };
 
+  // Whether `element` is in the header action `@href` points at, which
+  // toggles the panel itself: closing it here too would open it again.
+  #isPanelToggle(element: Element | null) {
+    const { href } = this.args;
+
+    if (!element || !href?.startsWith('#') || href.length === 1) {
+      return false;
+    }
+
+    return !!element.ownerDocument
+      .getElementById(href.slice(1))
+      ?.contains(element);
+  }
+
   closeOnBlur = (event: FocusEvent) => {
     if (this.args.addFocusListeners === false) {
       return;
     }
 
     const panel = event.currentTarget as HTMLElement;
+    const related = event.relatedTarget as Element | null;
 
     if (
-      panel.contains(event.relatedTarget as Node | null) ||
+      panel.contains(related) ||
+      this.#isPanelToggle(related ?? this.#mouseDownTarget) ||
       this.#lastClicked?.classList.contains('cds--switcher__item-link')
     ) {
       return;
@@ -92,8 +114,14 @@ export default class HeaderPanel extends Component<HeaderPanelSignature> {
   // A panel holding a Switcher closes on a click outside it and the header's
   // actions.
   closeOnOutsideClick = modifier((panel: HTMLElement) => {
+    const onMouseDown = ({ target }: MouseEvent) => {
+      this.#mouseDownTarget = target instanceof Element ? target : null;
+    };
+
     const listener = (event: MouseEvent) => {
       const { target } = event;
+
+      this.#mouseDownTarget = null;
 
       if (!(target instanceof Element)) {
         return;
@@ -112,9 +140,13 @@ export default class HeaderPanel extends Component<HeaderPanelSignature> {
       }
     };
 
+    window.addEventListener('mousedown', onMouseDown);
     window.addEventListener('click', listener);
 
-    return () => window.removeEventListener('click', listener);
+    return () => {
+      window.removeEventListener('mousedown', onMouseDown);
+      window.removeEventListener('click', listener);
+    };
   });
 
   <template>

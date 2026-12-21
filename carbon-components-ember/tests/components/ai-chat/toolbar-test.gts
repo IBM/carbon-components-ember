@@ -3,6 +3,7 @@ import { setupApplicationTest, setupRenderingTest } from 'ember-qunit';
 import {
   render,
   click,
+  focus,
   triggerEvent,
   waitUntil,
   find,
@@ -124,6 +125,143 @@ module('Integration | Component | ai-chat/Toolbar', (hooks) => {
     assert.dom(items[1]).hasAttribute('aria-checked', 'false');
     assert.dom(items[2]).hasAttribute('role', 'menuitem');
     assert.dom(items[2]).doesNotHaveAttribute('aria-checked');
+  });
+
+  test('its tooltips and overflow menu open toward its middle, right to left too', async function (assert) {
+    const actions: ToolbarAction[] = [
+      { text: 'Settings', icon: Settings, onClick: () => {} },
+      { text: 'Copy', feedback: 'Copied', onClick: () => {} },
+      { text: 'Docs', icon: Add, href: '#docs' },
+    ];
+
+    try {
+      for (const dir of ['ltr', 'rtl']) {
+        document.documentElement.dir = dir;
+
+        const [align, other] =
+          dir === 'rtl'
+            ? ['bottom-start', 'bottom-end']
+            : ['bottom-end', 'bottom-start'];
+
+        await render(<template><Toolbar @actions={{actions}} /></template>);
+        assert
+          .dom(`.cds-aichat-toolbar .cds--popover--${align}`)
+          .exists({ count: 3 }, `${dir}: every action's tooltip`);
+        assert
+          .dom(`.cds-aichat-toolbar .cds--popover--${other}`)
+          .doesNotExist();
+
+        await render(
+          <template>
+            <div {{style maxInlineSize="40px"}}>
+              <Toolbar
+                @overflow={{true}}
+                @titleText="A title too long to fit"
+                @actions={{actions}}
+              />
+            </div>
+          </template>,
+        );
+        await waitUntil(() => find('.cds-aichat-toolbar .cds--overflow-menu'));
+        await waitUntil(() =>
+          find('.cds-aichat-toolbar__title .cds--popover-container'),
+        );
+        assert
+          .dom('.cds-aichat-toolbar__title .cds--popover-container')
+          .hasClass(`cds--popover--${other}`, `${dir}: the title's tooltip`);
+        assert
+          .dom(find('.cds--overflow-menu')!.closest('.cds--popover-container'))
+          .hasClass(`cds--popover--${align}`, `${dir}: the menu's tooltip`);
+
+        await click('.cds-aichat-toolbar .cds--overflow-menu');
+
+        const trigger = find('.cds--overflow-menu')!.getBoundingClientRect();
+        const menu = find(
+          '.cds--overflow-menu-options',
+        )!.getBoundingClientRect();
+        const [edge, menuEdge] =
+          dir === 'rtl'
+            ? [trigger.left, menu.left]
+            : [trigger.right, menu.right];
+
+        assert.true(
+          Math.abs(edge - menuEdge) < 1,
+          `${dir}: the menu lines up with the trigger's outer edge`,
+        );
+      }
+    } finally {
+      document.documentElement.removeAttribute('dir');
+    }
+  });
+
+  test('its tooltips follow the page as its direction changes', async function (assert) {
+    const actions: ToolbarAction[] = [
+      { text: 'Settings', icon: Settings, onClick: () => {} },
+      { text: 'Copy', feedback: 'Copied', onClick: () => {} },
+      { text: 'Docs', icon: Add, href: '#docs' },
+    ];
+
+    await render(<template><Toolbar @actions={{actions}} /></template>);
+    assert.dom('.cds-aichat-toolbar .cds--popover--bottom-end').exists({
+      count: 3,
+    });
+
+    try {
+      document.documentElement.dir = 'rtl';
+      await settled();
+      assert
+        .dom('.cds-aichat-toolbar .cds--popover--bottom-start')
+        .exists({ count: 3 }, 'right to left');
+      assert
+        .dom('.cds-aichat-toolbar .cds--popover--bottom-end')
+        .doesNotExist();
+    } finally {
+      document.documentElement.removeAttribute('dir');
+    }
+
+    await settled();
+    assert
+      .dom('.cds-aichat-toolbar .cds--popover--bottom-end')
+      .exists({ count: 3 }, 'left to right again');
+  });
+
+  test('floating, its tooltips are left to Floating UI, which follows the direction', async function (assert) {
+    this.owner
+      .lookup('service:carbon.feature-flags')
+      .enable('enable-v12-dynamic-floating-styles');
+
+    const actions: ToolbarAction[] = [
+      { text: 'Settings', icon: Settings, onClick: () => {} },
+      { text: 'Copy', feedback: 'Copied', onClick: () => {} },
+      { text: 'Open the documentation', icon: Add, href: '#docs' },
+    ];
+    const center = (rect: DOMRect) => rect.left + rect.width / 2;
+
+    try {
+      for (const dir of ['ltr', 'rtl']) {
+        document.documentElement.dir = dir;
+
+        await render(<template><Toolbar @actions={{actions}} /></template>);
+        assert
+          .dom('.cds-aichat-toolbar .cds--popover--bottom-end')
+          .exists({ count: 3 }, `${dir}: every action's tooltip`);
+
+        await focus('.cds-aichat-toolbar a');
+
+        const trigger = find('.cds-aichat-toolbar a')!.getBoundingClientRect();
+        const tooltip = find(
+          '.cds--popover--open .cds--popover-content',
+        )!.getBoundingClientRect();
+        const offCenter = center(tooltip) - center(trigger);
+
+        assert.true(
+          dir === 'rtl' ? offCenter > 10 : offCenter < -10,
+          `${dir}: the outermost action's tooltip opens toward the middle`,
+        );
+      }
+    } finally {
+      document.documentElement.removeAttribute('dir');
+    }
   });
 
   test('an action with feedback ignores href, as upstream', async function (assert) {

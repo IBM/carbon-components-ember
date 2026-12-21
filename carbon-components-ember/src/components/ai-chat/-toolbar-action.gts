@@ -22,6 +22,8 @@ export interface ToolbarActionButtonSignature {
   Element: TooltipSignature['Element'] | ButtonSignature['Element'];
   Args: {
     action: ToolbarAction;
+    /** Right to left, Toolbar mirrors Carbon's static tooltips. */
+    mirrorTooltip: boolean;
   };
 }
 
@@ -90,7 +92,7 @@ export default class ToolbarActionButton extends Component<ToolbarActionButtonSi
     {{#if this.isLink~}}
       <Tooltip
         @label={{@action.text}}
-        @align="bottom"
+        @align={{if @mirrorTooltip "bottom-start" "bottom-end"}}
         ...attributes
         as |trigger|
       >
@@ -119,7 +121,7 @@ export default class ToolbarActionButton extends Component<ToolbarActionButtonSi
     {{~else if this.hasFeedback~}}
       {{! As upstream's cds-copy-button: the tooltip stays open to show the feedback. }}
       <CopyTrigger
-        @align="bottom"
+        @align={{if @mirrorTooltip "bottom-start" "bottom-end"}}
         @kind="ghost"
         @size={{or @action.size "md"}}
         @disabled={{@action.disabled}}
@@ -142,6 +144,7 @@ export default class ToolbarActionButton extends Component<ToolbarActionButtonSi
         @hasIconOnly={{true}}
         @iconDescription={{this.label}}
         @tooltipPosition="bottom"
+        @tooltipAlignment={{if @mirrorTooltip "start" "end"}}
         @size={{or @action.size "md"}}
         @isSelected={{@action.isSelected}}
         @disabled={{@action.disabled}}

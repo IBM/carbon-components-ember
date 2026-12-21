@@ -494,9 +494,7 @@
       "UnorderedList"
     ],
     "outdated": [
-      "DataTable",
-      "Search",
-      "UIShell"
+      "Search"
     ]
   },
   "componentMetadata": {
@@ -582,14 +580,8 @@
     },
     "DataTable": {
       "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
-      "lastSyncedCommit": "571cd549545dd156e11f06fd046eb14efa6a61c3",
-      "changedFiles": [
-        "DataTable/DataTable.tsx",
-        "DataTable/TableToolbar.tsx",
-        "DataTable/TableToolbarAction.tsx",
-        "DataTable/state/getDerivedStateFromProps.js",
-        "DataTable/tools/sorting.ts"
-      ]
+      "lastSyncedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
+      "changedFiles": []
     },
     "DataTableSkeleton": {
       "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
@@ -1025,16 +1017,8 @@
     },
     "UIShell": {
       "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
-      "lastSyncedCommit": "d9c9a18b8ffcc3c03881c88999a3675e4e1b6b1a",
-      "changedFiles": [
-        "UIShell/HeaderGlobalAction.tsx",
-        "UIShell/HeaderMenu.tsx",
-        "UIShell/HeaderPanel.tsx",
-        "UIShell/SideNav.tsx",
-        "UIShell/SideNavLink.tsx",
-        "UIShell/SideNavMenuItem.tsx",
-        "UIShell/Switcher.tsx"
-      ]
+      "lastSyncedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
+      "changedFiles": []
     },
     "UnorderedList": {
       "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
@@ -1543,9 +1527,7 @@
           "UnorderedList"
         ],
         "outdated": [
-          "DataTable",
-          "Search",
-          "UIShell"
+          "Search"
         ]
       },
       "componentMetadata": {
@@ -1631,14 +1613,8 @@
         },
         "DataTable": {
           "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
-          "lastSyncedCommit": "571cd549545dd156e11f06fd046eb14efa6a61c3",
-          "changedFiles": [
-            "DataTable/DataTable.tsx",
-            "DataTable/TableToolbar.tsx",
-            "DataTable/TableToolbarAction.tsx",
-            "DataTable/state/getDerivedStateFromProps.js",
-            "DataTable/tools/sorting.ts"
-          ]
+          "lastSyncedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
+          "changedFiles": []
         },
         "DataTableSkeleton": {
           "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
@@ -2074,16 +2050,8 @@
         },
         "UIShell": {
           "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
-          "lastSyncedCommit": "d9c9a18b8ffcc3c03881c88999a3675e4e1b6b1a",
-          "changedFiles": [
-            "UIShell/HeaderGlobalAction.tsx",
-            "UIShell/HeaderMenu.tsx",
-            "UIShell/HeaderPanel.tsx",
-            "UIShell/SideNav.tsx",
-            "UIShell/SideNavLink.tsx",
-            "UIShell/SideNavMenuItem.tsx",
-            "UIShell/Switcher.tsx"
-          ]
+          "lastSyncedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
+          "changedFiles": []
         },
         "UnorderedList": {
           "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
@@ -2374,11 +2342,9 @@
           "workspace-shell"
         ],
         "outdated": [
-          "chat-button",
           "chat-shell",
           "markdown",
-          "prompt-line",
-          "toolbar"
+          "prompt-line"
         ]
       },
       "componentMetadata": {
@@ -2404,10 +2370,8 @@
         },
         "chat-button": {
           "lastCheckedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
-          "lastSyncedCommit": "27001f31bd5bc3d286e672818c4214156366f603",
-          "changedFiles": [
-            "chat-button/src/chat-button.scss"
-          ]
+          "lastSyncedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
+          "changedFiles": []
         },
         "chat-history": {
           "lastCheckedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
@@ -2514,10 +2478,8 @@
         },
         "toolbar": {
           "lastCheckedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
-          "lastSyncedCommit": "27001f31bd5bc3d286e672818c4214156366f603",
-          "changedFiles": [
-            "toolbar/src/toolbar.ts"
-          ]
+          "lastSyncedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
+          "changedFiles": []
         },
         "truncated-text": {
           "lastCheckedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",

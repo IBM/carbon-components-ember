@@ -82,7 +82,49 @@ export const isSelectedRow = (row: {
   disabled?: boolean;
 }) => row.isSelected === true && !row.disabled;
 
+// The whole string is a finite number (`-5`, `3.25`), not just its start (`10 MB`).
+const isNumericString = (value: string) =>
+  value.trim() !== '' && Number.isFinite(Number(value));
+
+const INTEGER = /^[+-]?\d+$/;
+
+// Integers compare as BigInts, so ones past Number.MAX_SAFE_INTEGER stay apart.
+const compareNumericStrings = (a: string, b: string) => {
+  const [trimmedA, trimmedB] = [a.trim(), b.trim()];
+
+  if (INTEGER.test(trimmedA) && INTEGER.test(trimmedB)) {
+    const [bigA, bigB] = [BigInt(trimmedA), BigInt(trimmedB)];
+
+    if (bigA === bigB) {
+      return 0;
+    }
+
+    return bigA < bigB ? -1 : 1;
+  }
+
+  return Math.sign(Number(a) - Number(b));
+};
+
+// Blank first, then numbers, then the rest, so a mixed column sorts consistently.
+const stringRank = (value: string) => {
+  if (value.trim() === '') {
+    return 0;
+  }
+
+  return isNumericString(value) ? 1 : 2;
+};
+
 const compareStrings = (a: string, b: string, locale = 'en') => {
+  const [rankA, rankB] = [stringRank(a), stringRank(b)];
+
+  if (rankA !== rankB) {
+    return rankA < rankB ? -1 : 1;
+  }
+
+  if (rankA === 1) {
+    return compareNumericStrings(a, b);
+  }
+
   const isNumeric = !isNaN(parseFloat(a)) && !isNaN(parseFloat(b));
 
   return a.localeCompare(b, locale, { numeric: isNumeric });

@@ -11,7 +11,7 @@
 
 .cds-aichat-button.cds--btn {
   border-radius: convert.to-rem(24px);
-  max-inline-size: 19rem;
+  max-inline-size: min(19rem, 100%);
 
   &.cds--layout--size-md {
     border-radius: convert.to-rem(20px);
@@ -68,7 +68,7 @@
   overflow: hidden;
   border-radius: convert.to-rem(24px);
   inline-size: convert.to-rem(100px);
-  max-inline-size: 19rem;
+  max-inline-size: min(19rem, 100%);
   block-size: convert.to-rem(48px);
 
   &.cds-aichat-button-skeleton--md {

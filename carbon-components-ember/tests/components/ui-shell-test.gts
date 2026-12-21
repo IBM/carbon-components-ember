@@ -342,6 +342,53 @@ module(
         .doesNotHaveClass('cds--header-panel--expanded');
     });
 
+    test('its toggle closes it from inside it, though focus leaves it for the toggle', async function (assert) {
+      const expanded = tracked(false);
+      const toggle = () => (expanded.value = !expanded.value);
+
+      await render(
+        <template>
+          <HeaderGlobalAction
+            id="switcher-button"
+            @ariaLabel="Switcher"
+            @isActive={{expanded.value}}
+            {{on "click" toggle}}
+          >
+            <Fade @size={{20}} />
+          </HeaderGlobalAction>
+          <HeaderPanel
+            @expanded={{expanded.value}}
+            @onHeaderPanelFocus={{toggle}}
+            @href="#switcher-button"
+            as |Switcher|
+          >
+            <Switcher
+              aria-label="Apps"
+              @expanded={{expanded.value}}
+              as |SwitcherItem|
+            >
+              <SwitcherItem @href="#">App</SwitcherItem>
+            </Switcher>
+          </HeaderPanel>
+        </template>,
+      );
+
+      await click('#switcher-button');
+      assert.dom('.cds--header-panel').hasClass('cds--header-panel--expanded');
+
+      // Safari focuses nothing on a click, so only the mousedown says where it went.
+      await focus('.cds--switcher__item-link');
+      await triggerEvent('#switcher-button', 'mousedown');
+      await blur('.cds--switcher__item-link');
+      assert.true(expanded.value, 'a mousedown on the toggle keeps it open');
+
+      await focus('.cds--switcher__item-link');
+      await click('#switcher-button');
+      assert
+        .dom('.cds--header-panel')
+        .doesNotHaveClass('cds--header-panel--expanded');
+    });
+
     test("a switcher's items are focusable only while it's expanded, and the arrows move between them", async function (assert) {
       const expanded = tracked(false);
 

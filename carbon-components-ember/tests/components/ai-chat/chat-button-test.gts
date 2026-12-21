@@ -2,6 +2,8 @@ import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
 import { render, click } from '@ember/test-helpers';
 import ChatButton from '#src/components/ai-chat/chat-button.gts';
+import ChatButtonSkeleton from '#src/components/ai-chat/chat-button-skeleton.gts';
+import style from 'ember-style-modifier';
 
 module('Integration | Component | ai-chat/ChatButton', (hooks) => {
   setupRenderingTest(hooks);
@@ -15,6 +17,30 @@ module('Integration | Component | ai-chat/ChatButton', (hooks) => {
 
     assert.dom('.cds-aichat-button').hasClass('cds--btn--primary');
     assert.dom('.cds-aichat-button').hasText('Click me');
+  });
+
+  test('it and its skeleton fit a container narrower than their 19rem', async function (assert) {
+    await render(
+      <template>
+        <div class="box" {{style inlineSize="80px"}}>
+          <ChatButton>A response option longer than its container</ChatButton>
+          <ChatButtonSkeleton />
+        </div>
+      </template>,
+    );
+
+    const box = document.querySelector('.box')!.getBoundingClientRect().width;
+
+    for (const selector of [
+      '.cds-aichat-button',
+      '.cds-aichat-button-skeleton',
+    ]) {
+      const { width } = document
+        .querySelector(selector)!
+        .getBoundingClientRect();
+
+      assert.true(width <= box, `${selector}: ${width}px of ${box}px`);
+    }
   });
 
   test('@isQuickAction forces sm size and ghost kind by default', async function (assert) {
