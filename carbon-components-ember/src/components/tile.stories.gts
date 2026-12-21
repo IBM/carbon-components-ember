@@ -3,6 +3,12 @@ import { expect, fn } from 'storybook/test';
 
 import { WithLayers } from '#storybook/decorators.gts';
 import { ExplainedLabel } from '#storybook/fixtures/ai-label.gts';
+import {
+  CLICKABLE_ARGS,
+  EXPANDABLE_ARGS,
+  MULTI_SELECT_TILES,
+  SELECTABLE_ARGS,
+} from '#storybook/fixtures/tile.ts';
 import preview from '#storybook/preview.ts';
 import Button from './button.gts';
 import ArrowRight from './icons/arrow-right.ts';
@@ -20,6 +26,8 @@ import RadioTile from './radio-tile.gts';
 
 import '#storybook/styles/tile.css';
 
+import type { TileStoryArgs } from '#storybook/fixtures/tile.ts';
+
 // Parity gaps with Carbon React's Tile stories:
 // - No `light` arg on any tile: it is deprecated in React.
 // - No "Feature Flag" page: the tiles don't read
@@ -27,37 +35,9 @@ import '#storybook/styles/tile.css';
 //   (#1363), and the contrast flags are Sass ones, which Storybook's
 //   compiled Carbon styles leave off.
 
-type Value = string | number;
 type TileEvent = MouseEvent | KeyboardEvent;
-type Spy = ReturnType<typeof fn>;
 
-interface StoryArgs {
-  clicked?: boolean;
-  disabled?: boolean;
-  href?: string;
-  rel?: string;
-  selected?: boolean;
-  tabIndex?: number;
-  title?: string;
-  hasRoundedCorners?: boolean;
-  legend?: string;
-  name?: string;
-  required?: boolean;
-  defaultSelected?: Value;
-  onChange?: Spy;
-  onClick: Spy;
-  onKeyDown: Spy;
-  onKeyUp: Spy;
-  expanded?: boolean;
-  tileCollapsedIconText?: string;
-  tileCollapsedLabel?: string;
-  tileExpandedIconText?: string;
-  tileExpandedLabel?: string;
-  tileMaxHeight?: number;
-  tilePadding?: number;
-}
-
-const meta = preview.type<{ args: StoryArgs }>().meta({
+const meta = preview.type<{ args: TileStoryArgs }>().meta({
   title: 'Components/Tile',
   component: Tile,
   subcomponents: {
@@ -109,14 +89,8 @@ export const DefaultWithLayer = Default.extend({
 });
 
 export const Clickable = meta.story({
-  args: {
-    clicked: false,
-    disabled: false,
-    href: 'https://www.carbondesignsystem.com/',
-    rel: '',
-    title: '',
-  },
-  render: (args: StoryArgs) => <template>
+  args: CLICKABLE_ARGS,
+  render: (args: TileStoryArgs) => <template>
     <ClickableTile
       @clicked={{args.clicked}}
       @disabled={{args.disabled}}
@@ -133,7 +107,7 @@ export const Clickable = meta.story({
 });
 
 export const ClickableWithCustomIcon = Clickable.extend({
-  render: (args: StoryArgs) => <template>
+  render: (args: TileStoryArgs) => <template>
     <ClickableTile
       @clicked={{args.clicked}}
       @disabled={{args.disabled}}
@@ -151,7 +125,7 @@ export const ClickableWithCustomIcon = Clickable.extend({
 });
 
 export const ClickableWithLayer = Clickable.extend({
-  render: (args: StoryArgs) => <template>
+  render: (args: TileStoryArgs) => <template>
     <WithLayers as |layer|>
       <ClickableTile
         @clicked={{args.clicked}}
@@ -172,7 +146,7 @@ export const ClickableWithLayer = Clickable.extend({
 // Without @href or @route it's an <a> without the link role, as in Carbon
 // React, which Enter and Space click.
 export const ClickableWithoutLink = meta.story({
-  render: (args: StoryArgs) => <template>
+  render: (args: TileStoryArgs) => <template>
     <ClickableTile {{on "click" args.onClick}}>
       Clickable Tile
     </ClickableTile>
@@ -191,14 +165,8 @@ ClickableWithoutLink.test(
 );
 
 export const Selectable = meta.story({
-  args: {
-    disabled: false,
-    selected: false,
-    tabIndex: 0,
-    title: 'Selectable tile',
-    onChange: fn(),
-  },
-  render: (args: StoryArgs) => {
+  args: { ...SELECTABLE_ARGS, onChange: fn() },
+  render: (args: TileStoryArgs) => {
     const state = trackedObject({ selected: args.selected });
 
     const onChange = (event: TileEvent, selected?: boolean, id?: string) => {
@@ -244,15 +212,9 @@ Selectable.test(
   },
 );
 
-const MULTI_SELECT = [
-  { id: 'selectable-tile-1', label: 'Option 1' },
-  { id: 'selectable-tile-2', label: 'Option 2' },
-  { id: 'selectable-tile-3', label: 'Option 3' },
-];
-
 export const MultiSelect = Selectable.extend({
-  render: (args: StoryArgs) => {
-    const tiles = MULTI_SELECT.map((tile) =>
+  render: (args: TileStoryArgs) => {
+    const tiles = MULTI_SELECT_TILES.map((tile) =>
       trackedObject({ ...tile, selected: args.selected }),
     );
 
@@ -267,7 +229,11 @@ export const MultiSelect = Selectable.extend({
     };
 
     return <template>
-      <div role="group" aria-label="selectable tiles">
+      <div
+        class="tile-story__multi-select"
+        role="group"
+        aria-label="selectable tiles"
+      >
         {{#each tiles as |tile|}}
           <SelectableTile
             @disabled={{args.disabled}}
@@ -312,14 +278,8 @@ export const Radio = meta.story({
     defaultSelected: 'default-selected',
     onChange: fn(),
   },
-  render: (args: StoryArgs) => {
-    const state = trackedObject<{ selected?: Value }>({});
+  render: (args: TileStoryArgs) => {
     const name = args.name ?? 'radio tile group';
-
-    const onChange = (value: Value | undefined) => {
-      state.selected = value;
-      args.onChange?.(value);
-    };
 
     return <template>
       <TileGroup
@@ -328,7 +288,7 @@ export const Radio = meta.story({
         @disabled={{args.disabled}}
         @required={{args.required}}
         @defaultSelected={{args.defaultSelected}}
-        @onChange={{onChange}}
+        @onChange={{args.onChange}}
         as |RadioTile|
       >
         <RadioTile
@@ -347,7 +307,6 @@ export const Radio = meta.story({
         </RadioTile>
         <RadioTile @id="radio-tile-3" @value="selected">Option 3</RadioTile>
       </TileGroup>
-      <p>selected: {{state.selected}}</p>
     </template>;
   },
 });
@@ -357,7 +316,11 @@ Radio.test(
   async ({ canvas, userEvent, args }) => {
     await expect(canvas.getByRole('radio', { name: 'Option 2' })).toBeChecked();
     await userEvent.click(canvas.getByText('Option 3'));
-    await expect(args.onChange).toHaveBeenCalledWith('selected');
+    await expect(args.onChange).toHaveBeenCalledWith(
+      'selected',
+      'radio tile group',
+      expect.anything(),
+    );
     await expect(canvas.getByRole('radio', { name: 'Option 3' })).toBeChecked();
     await expect(
       canvas.getByRole('radio', { name: 'Option 2' }),
@@ -365,19 +328,9 @@ Radio.test(
   },
 );
 
-const expandableArgs = {
-  expanded: false,
-  tileCollapsedIconText: 'Interact to expand tile',
-  tileCollapsedLabel: '',
-  tileExpandedIconText: 'Interact to collapse tile',
-  tileExpandedLabel: '',
-  tileMaxHeight: 0,
-  tilePadding: 0,
-};
-
 export const Expandable = meta.story({
-  args: expandableArgs,
-  render: (args: StoryArgs) => <template>
+  args: EXPANDABLE_ARGS,
+  render: (args: TileStoryArgs) => <template>
     <div class="tile-story__container">
       <ExpandableTile
         @expanded={{args.expanded}}
@@ -423,7 +376,7 @@ Expandable.test(
 );
 
 export const ExpandableWithInteractive = Expandable.extend({
-  render: (args: StoryArgs) => <template>
+  render: (args: TileStoryArgs) => <template>
     <div class="tile-story__container">
       <ExpandableTile
         @expanded={{args.expanded}}
@@ -464,7 +417,7 @@ export const ExpandableWithInteractive = Expandable.extend({
 });
 
 export const ExpandableWithLayer = Expandable.extend({
-  render: (args: StoryArgs) => <template>
+  render: (args: TileStoryArgs) => <template>
     <WithLayers as |layer|>
       <div class="tile-story__container">
         <ExpandableTile
@@ -532,7 +485,7 @@ export const AllKinds = meta.story({
 });
 
 export const RadioWithLayer = Radio.extend({
-  render: (args: StoryArgs) => <template>
+  render: (args: TileStoryArgs) => <template>
     <WithLayers as |layer|>
       <TileGroup
         @name="{{args.name}} {{layer}}"
@@ -573,7 +526,7 @@ const AIData = <template>
 
 const AIText = <template>
   <h4>Title</h4>
-  <p>
+  <p class="tile-story__ai-text">
     Lorem ipsum dolor sit amet consectetur. Posuere duis fermentum sit at
     consectetur turpis mauris gravida penatibus.
   </p>
@@ -583,7 +536,7 @@ export const WithAILabel = meta.story({
   args: {
     hasRoundedCorners: false,
   },
-  render: (args: StoryArgs) => <template>
+  render: (args: TileStoryArgs) => <template>
     <div class="tile-story__ai-tiles">
       <Tile @hasRoundedCorners={{args.hasRoundedCorners}} id="tile-1">
         <:default>
@@ -635,29 +588,29 @@ export const WithAILabel = meta.story({
       </ExpandableTile>
     </div>
 
-    <div
-      class="tile-story__ai-selectable"
-      role="group"
-      aria-label="Selectable tile group"
-    >
-      {{#each (array 1 2 3) as |n|}}
-        <div>
-          <SelectableTile
-            @hasRoundedCorners={{args.hasRoundedCorners}}
-            @id="selectable-tile-{{n}}"
-            class="tile-story__ai-selectable-tile"
-          >
-            <:default>Option {{n}}</:default>
-            <:decorator as |AILabel|>
-              <AILabel @aiText="AI" as |label|>
-                <ExplainedLabel @label={{label}} />
-              </AILabel>
-            </:decorator>
-          </SelectableTile>
-        </div>
-      {{/each}}
+    {{! A TileGroup only for its legend and layout, as in Carbon React. }}
+    <div class="tile-story__ai-selectable">
+      <TileGroup @name="selectable tile group" @legend="Selectable Tile Group">
+        {{#each (array 1 2 3) as |n|}}
+          <div>
+            <SelectableTile
+              @hasRoundedCorners={{args.hasRoundedCorners}}
+              @id="selectable-tile-{{n}}"
+              class="tile-story__ai-selectable-tile"
+            >
+              <:default>Option {{n}}</:default>
+              <:decorator as |AILabel|>
+                <AILabel @aiText="AI" as |label|>
+                  <ExplainedLabel @label={{label}} />
+                </AILabel>
+              </:decorator>
+            </SelectableTile>
+          </div>
+        {{/each}}
+      </TileGroup>
     </div>
-
+    <br />
+    <br />
     <div class="tile-story__ai-selectable">
       <TileGroup
         @name="radio tile group"
