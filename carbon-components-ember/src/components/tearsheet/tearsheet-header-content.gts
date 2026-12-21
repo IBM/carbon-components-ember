@@ -118,6 +118,7 @@ export default class TearsheetHeaderContent extends Component<TearsheetHeaderCon
   registerDecorator = modifier((element: HTMLElement) => {
     const tearsheet = this.args.tearsheet;
     const cancel = afterRender(this, () => {
+      tearsheet.decoratorElement = element;
       tearsheet.decorator = element.querySelector('.cds--ai-label')
         ? 'ai-label'
         : 'other';
@@ -125,8 +126,14 @@ export default class TearsheetHeaderContent extends Component<TearsheetHeaderCon
 
     return () => {
       cancel();
-      // The header content is going, so this waits on the tearsheet instead.
-      afterRender(tearsheet, () => (tearsheet.decorator = undefined));
+      // The header content is going, so this waits on the tearsheet instead,
+      // and leaves a decorator that took its place alone.
+      afterRender(tearsheet, () => {
+        if (tearsheet.decoratorElement === element) {
+          tearsheet.decoratorElement = undefined;
+          tearsheet.decorator = undefined;
+        }
+      });
     };
   });
 
@@ -199,7 +206,7 @@ export default class TearsheetHeaderContent extends Component<TearsheetHeaderCon
             {{~else~}}
               <TruncatedText
                 class="cds--tearsheet__content__title"
-                @id="cds--tearsheet__header-title__truncatedText"
+                @id="cds--tearsheet__header-title__truncatedText-{{@tearsheet.id}}"
                 @align="bottom"
                 @autoAlign={{true}}
                 @value={{@title}}

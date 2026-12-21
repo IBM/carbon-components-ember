@@ -23,6 +23,7 @@ import { observeResize } from '../utils/resize-observer.ts';
 
 import type { WithBoundArgs } from '@glint/template';
 import type { ComposedModalSignature } from './composed-modal.gts';
+import type { TearsheetStack } from './tearsheet/-tearsheet-stack.ts';
 
 export interface TearsheetSignature {
   Element: ComposedModalSignature['Element'];
@@ -104,6 +105,8 @@ export default class Tearsheet extends Component<TearsheetSignature> {
   @tracked header?: TearsheetHeader;
   @tracked influencer?: TearsheetInfluencer;
   @tracked decorator?: 'ai-label' | 'other';
+  /** The element `decorator` describes. */
+  decoratorElement?: HTMLElement;
   /** The tearsheet's own element, for its custom properties. */
   @tracked rootElement?: HTMLElement;
 
@@ -154,21 +157,42 @@ export default class Tearsheet extends Component<TearsheetSignature> {
     return false;
   };
 
+  // The stack it's about to leave, which a rerun that finds it still open
+  // there calls off: it keeps its place, as Carbon React's joins again only
+  // when `open` changes.
+  #leaving?: { stack: TearsheetStack; root: HTMLElement; cancel: () => void };
+
   // Tells a surrounding `StackProvider` about the tearsheet while it's open.
   joinStack = modifier((root: HTMLElement, [open]: [boolean | undefined]) => {
     const stack = this.stack;
+    const leaving = this.#leaving;
+
+    this.#leaving = undefined;
 
     if (!open || !stack) {
       return;
     }
 
     const id = this.id;
-    const cancel = afterRender(this, () => stack.notify(id, true, root));
+    let cancel: (() => void) | undefined;
+
+    if (leaving?.stack === stack && leaving.root === root) {
+      leaving.cancel();
+    } else {
+      cancel = afterRender(this, () => stack.notify(id, true, root));
+    }
 
     return () => {
-      cancel();
-      // The tearsheet is going, so this waits on the stack instead.
-      afterRender(stack, () => stack.notify(id, false, null));
+      cancel?.();
+      // The tearsheet may be going, so this waits on the stack instead.
+      this.#leaving = {
+        stack,
+        root,
+        cancel: afterRender(stack, () => {
+          this.#leaving = undefined;
+          stack.notify(id, false, null);
+        }),
+      };
     };
   });
 
@@ -220,25 +244,36 @@ export default class Tearsheet extends Component<TearsheetSignature> {
       void decorator;
       void fullyCollapsed;
 
+      // `initial` gives Carbon's default, where a tearsheet inside another
+      // would take the outer one's value.
       const set = (name: string, value: string | undefined) => {
-        if (value) {
-          root.style.setProperty(name, value);
-        } else {
-          root.style.removeProperty(name);
-        }
+        root.style.setProperty(name, value || 'initial');
       };
 
       set('--tearsheet-influencer-width', influencerWidth);
       set('--tearsheet-summary-content-width', summaryContentWidth);
       set('--tearsheet-vertical-gap', verticalGap);
 
+      // The header's actions set it while their menu shows.
+      if (!root.style.getPropertyValue('--tearsheet-header-title-grid-width')) {
+        set('--tearsheet-header-title-grid-width', undefined);
+      }
+
+      // This tearsheet's header, not one of a tearsheet inside it.
+      const header = () =>
+        [...root.querySelectorAll<HTMLElement>('.cds--tearsheet__header')].find(
+          (element) => element.closest('.cds--tearsheet') === root,
+        );
+
       const measure = () => {
-        const aiLabel = root.querySelector<HTMLElement>('.cds--ai-label');
+        const aiLabel = header()?.querySelector<HTMLElement>(
+          '.cds--tearsheet__decorator .cds--ai-label',
+        );
         let offset: number;
 
         if (v12) {
           // Each element there is takes its width and an 8px gap.
-          const closeButton = root.querySelector<HTMLElement>(
+          const closeButton = header()?.querySelector<HTMLElement>(
             '.cds--tearsheet__close-button',
           );
           const aiLabelWidth = aiLabel?.offsetWidth ?? 0;
@@ -258,13 +293,21 @@ export default class Tearsheet extends Component<TearsheetSignature> {
         );
       };
 
-      // Once the dialog is shown, before its first frame, then as it resizes.
-      const cancel = afterRender(this, measure);
-      const stopObserving = observeResize(root, measure);
+      // Once the dialog is shown, before its first frame, then as it, the
+      // header's decorator or its close button resizes.
+      const stops = [observeResize(root, measure)];
+      const cancel = afterRender(this, () => {
+        measure();
+        header()
+          ?.querySelectorAll<HTMLElement>(
+            '.cds--tearsheet__decorator, .cds--tearsheet__close-button',
+          )
+          .forEach((element) => stops.push(observeResize(element, measure)));
+      });
 
       return () => {
         cancel();
-        stopObserving();
+        stops.forEach((stop) => stop());
       };
     },
   );

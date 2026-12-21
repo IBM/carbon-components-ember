@@ -12,6 +12,7 @@ import {
   waitUntil,
 } from '@ember/test-helpers';
 import { trackedObject } from '@ember/reactive/collections';
+import AILabel from '#src/components/ai-label.gts';
 import Button from '#src/components/button.gts';
 import StackProvider from '#src/components/tearsheet/stack-provider.gts';
 import Tearsheet from '#src/components/tearsheet.gts';
@@ -23,6 +24,7 @@ import type { RenderingTestContext } from '@ember/test-helpers';
 const ROOT = 'dialog.cds--tearsheet';
 const LINES = Array.from({ length: 120 }, (_, i) => i);
 const ACTIONS = [1, 2, 3, 4, 5, 6, 7, 8];
+const TITLES = ['First', 'Second'];
 const FOOTER = [
   { kind: 'ghost' as const, label: 'Cancel' },
   { kind: 'primary' as const, label: 'Submit' },
@@ -419,6 +421,41 @@ module('Integration | Component | Tearsheet', function (hooks) {
       assert.dom(root()).doesNotHaveClass('cds--tearsheet--has-ai-label');
     });
 
+    test('a header content that replaces another in one render keeps its decorator', async function (assert) {
+      const state = trackedObject({ second: false });
+
+      await render(
+        <template>
+          <Tearsheet @open={{true}}>
+            <:header as |Header|>
+              <Header as |HeaderContent|>
+                {{#if state.second}}
+                  <HeaderContent @title="Second">
+                    <:decorator as |AILabel|>
+                      <AILabel as |AI|><AI.Content>B</AI.Content></AILabel>
+                    </:decorator>
+                  </HeaderContent>
+                {{else}}
+                  <HeaderContent @title="First">
+                    <:decorator as |AILabel|>
+                      <AILabel as |AI|><AI.Content>A</AI.Content></AILabel>
+                    </:decorator>
+                  </HeaderContent>
+                {{/if}}
+              </Header>
+            </:header>
+          </Tearsheet>
+        </template>,
+      );
+
+      assert.dom(ROOT).hasClass('cds--tearsheet--has-ai-label');
+
+      state.second = true;
+      await settled();
+
+      assert.dom(ROOT).hasClass('cds--tearsheet--has-ai-label');
+    });
+
     test('the navigation bar yields its content and a scroller', async function (assert) {
       await render(
         <template>
@@ -600,7 +637,8 @@ module('Integration | Component | Tearsheet', function (hooks) {
       await waitForAnimationFrame();
 
       assert.dom(MENU_BUTTON).hasClass(HIDDEN_MENU_BUTTON);
-      assert.strictEqual(gridWidth(), '', 'and gives it back');
+      // Which gives Carbon's default.
+      assert.strictEqual(gridWidth(), 'initial', 'and gives it back');
     });
 
     test('the menu lists the hidden actions in the order they are in', async function (assert) {
@@ -897,6 +935,67 @@ module('Integration | Component | Tearsheet', function (hooks) {
         .doesNotHaveClass('cds--tearsheet--stack-activated');
     });
 
+    test('one keeps its place while what its @open reads changes', async function (assert) {
+      const state = trackedObject({ flip: false, second: false });
+
+      await render(
+        <template>
+          <StackProvider>
+            {{! @open reads state.flip, but stays true }}
+            <Tearsheet
+              @open={{if state.flip true true}}
+              @keepMounted={{true}}
+              data-test-first
+            />
+            <Tearsheet
+              @open={{state.second}}
+              @keepMounted={{true}}
+              data-test-second
+            />
+          </StackProvider>
+        </template>,
+      );
+
+      state.second = true;
+      await settled();
+      assert.dom('[data-test-first]').hasClass('cds--tearsheet--stacked');
+
+      state.flip = true;
+      await settled();
+
+      assert
+        .dom('[data-test-first]')
+        .hasClass('cds--tearsheet--stacked', 'the first stays behind');
+      assert
+        .dom('[data-test-second]')
+        .doesNotHaveClass('cds--tearsheet--stacked', 'the second on top');
+    });
+
+    test("each one's title has an id of its own", async function (assert) {
+      await render(
+        <template>
+          <StackProvider>
+            {{#each TITLES as |title|}}
+              <Tearsheet @open={{true}}>
+                <:header as |Header|>
+                  <Header as |HeaderContent|>
+                    <HeaderContent @title={{title}} />
+                  </Header>
+                </:header>
+              </Tearsheet>
+            {{/each}}
+          </StackProvider>
+        </template>,
+      );
+
+      const ids = findAll(
+        '[id^="cds--tearsheet__header-title__truncatedText"]',
+      ).map((element) => element.id);
+
+      assert.strictEqual(ids.length, 2);
+      assert.notStrictEqual(ids[0], ids[1]);
+    });
+
     test('one behind shrinks and moves up by the step size', async function (assert) {
       const state = trackedObject<{ stepSize?: 'sm' | 'md' | 'lg' }>({});
 
@@ -1035,7 +1134,7 @@ module('Integration | Component | Tearsheet', function (hooks) {
   });
 
   module('custom properties', function () {
-    test("sets the widths and the gap that Carbon's styles read, and removes them", async function (assert) {
+    test("sets the widths and the gap that Carbon's styles read, and resets them", async function (assert) {
       const state = trackedObject<{ size?: string }>({ size: '20rem' });
 
       await render(
@@ -1061,7 +1160,108 @@ module('Integration | Component | Tearsheet', function (hooks) {
 
       state.size = undefined;
       await settled();
-      assert.deepEqual(values(), ['', '', '']);
+      // Which gives Carbon's defaults.
+      assert.deepEqual(values(), ['initial', 'initial', 'initial']);
+    });
+
+    test("one inside another takes Carbon's defaults, not the outer one's values", async function (assert) {
+      await render(
+        <template>
+          <Tearsheet
+            @open={{true}}
+            @influencerWidth="20rem"
+            @verticalGap="5rem"
+          >
+            <:body as |Body|>
+              <Body as |MainContent|>
+                <MainContent>
+                  <Tearsheet @open={{true}} data-test-inner />
+                </MainContent>
+              </Body>
+            </:body>
+          </Tearsheet>
+        </template>,
+      );
+
+      const inner = getComputedStyle(find('[data-test-inner]')!);
+
+      assert.strictEqual(
+        inner.getPropertyValue('--tearsheet-influencer-width'),
+        '',
+      );
+      assert.strictEqual(
+        inner.getPropertyValue('--tearsheet-vertical-gap'),
+        '',
+      );
+      assert.strictEqual(
+        inner.getPropertyValue('--tearsheet-header-title-grid-width'),
+        '',
+      );
+    });
+
+    test("an AI label in the body doesn't count as the header's", async function (assert) {
+      await render(
+        <template>
+          <Tearsheet @open={{true}} @variant="narrow">
+            <:body as |Body|>
+              <Body as |MainContent|>
+                <MainContent>
+                  <AILabel as |AI|><AI.Content>Explained</AI.Content></AILabel>
+                </MainContent>
+              </Body>
+            </:body>
+          </Tearsheet>
+        </template>,
+      );
+
+      assert.strictEqual(
+        root().style.getPropertyValue('--tearsheet-header-action-offset'),
+        '32px',
+      );
+    });
+
+    test("follows the size of the header's AI label", async function (assert) {
+      const state = trackedObject({ text: 'Text' });
+
+      await render(
+        <template>
+          <Tearsheet @open={{true}}>
+            <:header as |Header|>
+              <Header as |HeaderContent|>
+                <HeaderContent @title="Title">
+                  <:decorator as |AILabel|>
+                    <AILabel
+                      @kind="inline"
+                      @textLabel={{state.text}}
+                      as |AI|
+                    ><AI.Content>Explained</AI.Content></AILabel>
+                  </:decorator>
+                </HeaderContent>
+              </Header>
+            </:header>
+          </Tearsheet>
+        </template>,
+      );
+
+      const width = () =>
+        find('.cds--tearsheet__decorator .cds--ai-label')?.clientWidth ?? 0;
+      // The offset past the label: the close button's, whatever the width.
+      const rest = () =>
+        parseFloat(
+          root().style.getPropertyValue('--tearsheet-header-action-offset'),
+        ) - width();
+
+      // After the observers' first callbacks, which measure anyway.
+      await waitForAnimationFrame();
+      await waitForAnimationFrame();
+      const before = { width: width(), rest: rest() };
+
+      state.text = 'A much longer text';
+      await settled();
+      await waitUntil(() => rest() === before.rest, { timeout: 1000 });
+
+      assert.notStrictEqual(width(), before.width, 'the label changed size');
+      assert.strictEqual(rest(), before.rest);
     });
 
     test('leaves room for the close button as it renders', async function (assert) {

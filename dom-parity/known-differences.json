@@ -1429,8 +1429,19 @@
     },
     {
       "path": "div.style.--tearsheet-header-title-grid-width",
-      "variant": "header-actions",
-      "reason": "Carbon React writes it on the document's root element, and only once the actions overflow, which they never do in jsdom. This addon writes it on the tearsheet's own element, once they overflow in the browser."
+      "reason": "Carbon React writes it on the document's root element, and only once the actions overflow, which they never do in jsdom. This addon writes it on the tearsheet's own element once they overflow in the browser, and `initial` otherwise, so a tearsheet inside another takes Carbon's default rather than the outer one's width."
+    },
+    {
+      "path": "div.style.--tearsheet-influencer-width",
+      "reason": "Carbon React writes it on the document's root element when `influencerWidth` is set, so every tearsheet shares it and keeps it after it closes. This addon writes it on the tearsheet's own element, and `initial` without it, so a tearsheet inside another takes Carbon's default rather than the outer one's."
+    },
+    {
+      "path": "div.style.--tearsheet-summary-content-width",
+      "reason": "Carbon React writes it on the document's root element when `summaryContentWidth` is set, so every tearsheet shares it and keeps it after it closes. This addon writes it on the tearsheet's own element, and `initial` without it, so a tearsheet inside another takes Carbon's default rather than the outer one's."
+    },
+    {
+      "path": "div.style.--tearsheet-vertical-gap",
+      "reason": "Carbon React writes it on the document's root element when `verticalGap` is set, so every tearsheet shares it and keeps it after it closes. This addon writes it on the tearsheet's own element, and `initial` without it, so a tearsheet inside another takes Carbon's default rather than the outer one's."
     },
     {
       "path": "div.style.--tearsheet-header-action-offset",

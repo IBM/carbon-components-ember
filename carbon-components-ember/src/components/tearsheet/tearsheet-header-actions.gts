@@ -131,8 +131,9 @@ export default class TearsheetHeaderActions extends Component<TearsheetHeaderAct
       `${element.offsetWidth}px`,
     );
 
+    // `initial` gives Carbon's default, not an outer tearsheet's width.
     return () =>
-      root.style.removeProperty('--tearsheet-header-title-grid-width');
+      root.style.setProperty('--tearsheet-header-title-grid-width', 'initial');
   });
 
   <template>
