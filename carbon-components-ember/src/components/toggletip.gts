@@ -102,6 +102,7 @@ export default class Toggletip extends Component<ToggletipSignature> {
 
   onKeyDown = (event: KeyboardEvent) => {
     if (this.open && event.key === 'Escape') {
+      event.preventDefault();
       event.stopPropagation();
       this.close(true);
     }

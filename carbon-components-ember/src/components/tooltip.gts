@@ -297,6 +297,7 @@ export default class Tooltip extends Component<TooltipSignature> {
   // menu around it stays open until the next one.
   onKeyDown = (event: KeyboardEvent) => {
     if (this.open && event.key === 'Escape') {
+      event.preventDefault();
       event.stopPropagation();
       this.close();
     }

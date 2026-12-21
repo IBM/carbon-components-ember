@@ -169,6 +169,7 @@ export default class Search extends Component<SearchSignature> {
     }
 
     // Clearing the field is all Escape does, so a Modal around it stays open.
+    event.preventDefault();
     event.stopPropagation();
     this.clear();
   };

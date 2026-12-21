@@ -116,6 +116,7 @@ export default class DefinitionTooltip extends Component<DefinitionTooltipSignat
       event.preventDefault();
       this.isOpen = !this.isOpen;
     } else if (this.isOpen && event.key === 'Escape') {
+      event.preventDefault();
       event.stopPropagation();
       this.isOpen = false;
     }

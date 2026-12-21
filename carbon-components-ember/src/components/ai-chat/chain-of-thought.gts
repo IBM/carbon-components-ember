@@ -106,6 +106,7 @@ class ChainOfThoughtStep extends Component<ChainOfThoughtStepSignature> {
 
   handleKeydown = (event: KeyboardEvent) => {
     if (this.isOpen && (event.key === 'Escape' || event.key === 'Esc')) {
+      event.preventDefault();
       event.stopPropagation();
 
       if (!this.args.controlled) {

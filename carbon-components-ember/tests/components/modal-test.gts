@@ -45,6 +45,21 @@ function clickOverlay({ pressInside = false } = {}) {
   return settled();
 }
 
+// A used Escape must prevent the keydown itself. After one cancelled
+// close request the browser can send a cancel that isn't cancelable.
+async function escapePrevented(selector: string) {
+  const event = new KeyboardEvent('keydown', {
+    key: 'Escape',
+    bubbles: true,
+    cancelable: true,
+  });
+
+  find(selector)!.dispatchEvent(event);
+  await settled();
+
+  return event.defaultPrevented;
+}
+
 // What the browser fires on Escape: no synthetic keydown triggers it.
 function cancel({ cancelable = true } = {}) {
   const event = new Event('cancel', { cancelable });
@@ -734,12 +749,11 @@ module('Integration | Component | Modal', function (hooks) {
       );
 
       // The toggletip closes on Escape and stops it there.
-      await triggerKeyEvent('.cds--toggletip-button', 'keydown', 'Escape');
-      cancel();
+      assert.true(await escapePrevented('.cds--toggletip-button'));
       assert.strictEqual(onRequestClose.calls.length, 0);
 
       // The next Escape, with nothing to close, reaches the modal.
-      await triggerKeyEvent('.cds--toggletip-button', 'keydown', 'Escape');
+      assert.false(await escapePrevented('.cds--toggletip-button'));
       cancel();
       assert.strictEqual(onRequestClose.calls.length, 1);
     });
@@ -791,12 +805,11 @@ module('Integration | Component | Modal', function (hooks) {
       assert.dom('.info').hasClass('cds--popover--open');
 
       // As in Carbon React, the first Escape closes only the tooltip.
-      await triggerKeyEvent('#trigger', 'keydown', 'Escape');
-      cancel();
+      assert.true(await escapePrevented('#trigger'));
       assert.dom('.info').doesNotHaveClass('cds--popover--open');
       assert.strictEqual(onRequestClose.calls.length, 0);
 
-      await triggerKeyEvent('#trigger', 'keydown', 'Escape');
+      assert.false(await escapePrevented('#trigger'));
       cancel();
       assert.strictEqual(onRequestClose.calls.length, 1);
     });
@@ -840,12 +853,7 @@ module('Integration | Component | Modal', function (hooks) {
         </template>,
       );
 
-      await triggerKeyEvent(
-        '.cds--actionable-notification',
-        'keydown',
-        'Escape',
-      );
-      cancel();
+      assert.true(await escapePrevented('.cds--actionable-notification'));
       assert.dom('.cds--actionable-notification').doesNotExist();
       assert.strictEqual(onRequestClose.calls.length, 0);
     });

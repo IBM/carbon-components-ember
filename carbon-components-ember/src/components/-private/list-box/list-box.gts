@@ -58,6 +58,7 @@ export interface ListBoxSignature {
 // would keep an open Popover elsewhere from closing on them, so it doesn't.
 const stopEscape = (event: KeyboardEvent) => {
   if (event.key === 'Escape') {
+    event.preventDefault();
     event.stopPropagation();
   }
 };

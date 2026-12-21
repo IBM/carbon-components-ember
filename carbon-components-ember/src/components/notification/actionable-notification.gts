@@ -110,6 +110,7 @@ export default class ActionableNotification extends Component<ActionableNotifica
 
       // Once it closes, stopped, so a Modal the toast is in stays open.
       if (!this.isOpen) {
+        event.preventDefault();
         event.stopPropagation();
       }
     } else if (event.key === 'Tab' && this.isAlertDialog) {

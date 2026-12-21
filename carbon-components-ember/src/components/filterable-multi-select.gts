@@ -817,6 +817,10 @@ export default class FilterableMultiSelect<T> extends Component<
   // closes the menu, and Delete edits the text; on the closed field, both
   // clear the text and the selection.
   #clearKey(event: KeyboardEvent) {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+    }
+
     event.stopPropagation();
 
     if (this.isOpen) {

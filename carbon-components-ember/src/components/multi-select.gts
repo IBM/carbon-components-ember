@@ -650,6 +650,10 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
       case 'Delete':
       case 'Escape':
         // As in Carbon React, both clear the closed field.
+        if (event.key === 'Escape') {
+          event.preventDefault();
+        }
+
         event.stopPropagation();
 
         if (key === 'Delete' && this.selectedItems.length > 0) {

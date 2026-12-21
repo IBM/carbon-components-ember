@@ -233,6 +233,7 @@ export function bindEvents(
   const handleCalendarKeydown = (event: KeyboardEvent) => {
     // flatpickr has closed the calendar; a Modal it's in stays open.
     if (event.key === 'Escape') {
+      event.preventDefault();
       event.stopPropagation();
     }
 
