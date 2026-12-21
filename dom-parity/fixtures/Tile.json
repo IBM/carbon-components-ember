@@ -1,6 +1,6 @@
 {
   "component": "Tile",
-  "generatedAt": "2026-12-17T17:07:21.583Z",
+  "generatedAt": "2026-12-20T13:25:17.106Z",
   "carbonReactVersion": "1.123.0",
   "reactVersion": "19.3.1",
   "variants": {
@@ -18,6 +18,197 @@
           {
             "type": "text",
             "text": "Tile content"
+          }
+        ]
+      }
+    },
+    "decorator": {
+      "props": {},
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--tile",
+          "cds--tile--decorator"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "text",
+            "text": "Tile content"
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--tile--inner-decorator"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--ai-label"
+                ],
+                "attributes": {
+                  "id": "#1"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [
+                      "cds--autoalign",
+                      "cds--popover--auto-align",
+                      "cds--popover--bottom",
+                      "cds--popover--caret",
+                      "cds--popover--high-contrast",
+                      "cds--popover-container",
+                      "cds--toggletip"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "button",
+                        "classes": [
+                          "cds--ai-label__button",
+                          "cds--ai-label__button--default",
+                          "cds--ai-label__button--xs",
+                          "cds--toggletip-button"
+                        ],
+                        "attributes": {
+                          "aria-expanded": "false",
+                          "aria-controls": "id-_r_ab_",
+                          "aria-label": "AI Show information",
+                          "type": "button"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "span",
+                            "classes": [
+                              "cds--ai-label__text"
+                            ],
+                            "attributes": {},
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "text",
+                                "text": "AI"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "decorator-rounded": {
+      "props": {
+        "hasRoundedCorners": true
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--tile",
+          "cds--tile--decorator",
+          "cds--tile--decorator-rounded"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "text",
+            "text": "Tile content"
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--tile--inner-decorator"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--ai-label"
+                ],
+                "attributes": {
+                  "id": "#1"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [
+                      "cds--autoalign",
+                      "cds--popover--auto-align",
+                      "cds--popover--bottom",
+                      "cds--popover--caret",
+                      "cds--popover--high-contrast",
+                      "cds--popover-container",
+                      "cds--toggletip"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "button",
+                        "classes": [
+                          "cds--ai-label__button",
+                          "cds--ai-label__button--default",
+                          "cds--ai-label__button--xs",
+                          "cds--toggletip-button"
+                        ],
+                        "attributes": {
+                          "aria-expanded": "false",
+                          "aria-controls": "id-_r_ae_",
+                          "aria-label": "AI Show information",
+                          "type": "button"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "span",
+                            "classes": [
+                              "cds--ai-label__text"
+                            ],
+                            "attributes": {},
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "text",
+                                "text": "AI"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
           }
         ]
       }

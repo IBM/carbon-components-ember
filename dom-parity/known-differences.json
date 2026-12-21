@@ -78,6 +78,16 @@
       "path": "div > input[0].attributes.checked",
       "variant": "checked",
       "reason": "Harness limitation, not a functional gap: Glimmer sets a bound `checked={{...}}` on an `<input>` as the DOM `checked` IDL property, not a reflected HTML attribute - confirmed by this addon's own `tile-group-test.gts`, which already asserts `assert.dom('input.cds--tile-input').isChecked()` (a property-based check) and passes. `normalizeElement` only inspects `el.attributes` (real attribute nodes), which can't see property-only state, so React's copy (which jsdom does reflect onto the attribute) shows as present and Ember's as absent even though both render a genuinely checked radio button."
+    },
+    {
+      "path": "div > div[2] > div[0] > span[0] > button[0].attributes.aria-controls",
+      "variant": "decorator",
+      "reason": "The AI label's own toggletip id, which differs per render."
+    },
+    {
+      "path": "div > div[2] > div[0] > span[0] > button[0].attributes.aria-controls",
+      "variant": "decorator-rounded",
+      "reason": "The AI label's own toggletip id, which differs per render."
     }
   ],
   "TableDecoratorRow": [
@@ -97,11 +107,17 @@
     {
       "path": "div.style.max-height",
       "variant": "default",
-      "reason": "Both sides clip the collapsed tile via a real, measured inline `max-height` style (Ember's own `clipExpandableTile` modifier in tile.gts, mirroring upstream's `useIsomorphicEffect` scrollHeight measurement) - this is a harness artifact, not a missing-behavior gap. This fixture was generated in jsdom, where `scrollHeight` is always 0, so upstream's captured value here (`\"0px\"`) is a deterministic jsdom artifact, not a real browser measurement (see dom-parity/lib/components.mjs's top comment) - Ember's own real-Chromium test asserts the collapsed tile actually clips (a non-zero max-height, and a real height delta vs. expanded), see tile-test.gts. The `expanded` variant has no such gap - both sides clear the inline `max-height` entirely once expanded, so neither renders a style there."
+      "reason": "Both sides clip the collapsed tile via a real, measured inline `max-height` style (Ember's own `clipExpandableTile` modifier in tile/expandable-tile.gts, mirroring upstream's `useIsomorphicEffect` scrollHeight measurement) - this is a harness artifact, not a missing-behavior gap. This fixture was generated in jsdom, where `scrollHeight` is always 0, so upstream's captured value here (`\"0px\"`) is a deterministic jsdom artifact, not a real browser measurement (see dom-parity/lib/components.mjs's top comment) - Ember's own real-Chromium test asserts the collapsed tile actually clips (a non-zero max-height, and a real height delta vs. expanded), see tile-test.gts. The `expanded` variant has no such gap - both sides clear the inline `max-height` entirely once expanded, so neither renders a style there."
     },
     {
-      "path": "div > div[0] > div[2] > text(\"Below content\")[0]",
-      "reason": "Ember always wraps the below-the-fold block's yielded content in its own `<span class=\"cds--tile-content__below-the-fold\">` (the real, styled target of @carbon/styles' opacity/visibility fade-in transition - see _tile.scss), so a caller's plain content gets the collapse fade animation for free. Upstream's ExpandableTile itself renders whatever children are passed with no such wrapper - only its own, separately-exported (and not ported here) `TileBelowTheFoldContent` sub-component adds that class, opt-in per caller. A deliberate, functional divergence (keeping the fade animation working without requiring a second sub-component this addon doesn't port), not an accidental structural gap. Applies to every variant."
+      "path": "div > div[0] > div[0] > div[0] > span[0] > button[0].attributes.aria-controls",
+      "variant": "decorator",
+      "reason": "The AI label's own toggletip id, which differs per render."
+    },
+    {
+      "path": "div.style.max-height",
+      "variant": "decorator",
+      "reason": "Same jsdom artifact as the default variant's entry above: React measures `scrollHeight` as 0 there, where Ember measures the real height."
     }
   ],
   "Checkbox": [
@@ -1068,6 +1084,47 @@
     {
       "path": "div > div[0] > div[0].attributes.aria-orientation",
       "reason": "An accessibility fix Carbon React doesn't have: a tablist is horizontal unless it says otherwise, and this one moves with the up and down arrows. Below the md breakpoint the list is horizontal and has none, as in React."
+    }
+  ],
+  "Tile": [
+    {
+      "path": "div > div[1] > div[0] > span[0] > button[0].attributes.aria-controls",
+      "variant": "decorator",
+      "reason": "The AI label's own toggletip id, which differs per render."
+    },
+    {
+      "path": "div > div[1] > div[0] > span[0] > button[0].attributes.aria-controls",
+      "variant": "decorator-rounded",
+      "reason": "The AI label's own toggletip id, which differs per render."
+    }
+  ],
+  "ClickableTile": [
+    {
+      "path": "div > div[1] > div[0] > span[0] > button[0].attributes.aria-controls",
+      "variant": "decorator",
+      "reason": "The AI label's own toggletip id, which differs per render."
+    },
+    {
+      "path": "div > div[1] > div[0] > span[0] > button[0].attributes.aria-controls",
+      "variant": "decorator-rounded",
+      "reason": "The AI label's own toggletip id, which differs per render."
+    }
+  ],
+  "SelectableTile": [
+    {
+      "path": "div > div[1] > div[0] > span[0] > button[0].attributes.aria-controls",
+      "variant": "decorator",
+      "reason": "The AI label's own toggletip id, which differs per render."
+    },
+    {
+      "path": "div > div[1] > div[0] > span[0] > button[0].attributes.aria-controls",
+      "variant": "decorator-rounded",
+      "reason": "The AI label's own toggletip id, which differs per render."
+    },
+    {
+      "path": "div.attributes.aria-disabled",
+      "variant": "disabled",
+      "reason": "Carbon React's disabled SelectableTile, a `role=\"checkbox\"` div, has no `aria-disabled`, so screen readers announce it as enabled. Ours marks it disabled."
     }
   ],
   "Tearsheet": [

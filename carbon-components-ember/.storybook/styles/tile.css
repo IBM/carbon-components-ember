@@ -26,3 +26,88 @@
 .tile-story__footer {
   height: 150px;
 }
+
+.tile-story__above-short {
+  height: 100px;
+}
+
+.tile-story__below-short {
+  height: 200px;
+}
+
+.tile-story__ai-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.tile-story__ai-tiles .cds--tile {
+  max-width: 320px;
+  margin-right: 3rem;
+  margin-bottom: 3rem;
+  padding-bottom: 90px;
+}
+
+.tile-story__ai-tiles h4 {
+  margin-bottom: 1rem;
+}
+
+.tile-story__ai-text {
+  font-size: var(--cds-body-01-font-size);
+  font-weight: var(--cds-body-01-font-weight);
+  letter-spacing: var(--cds-body-01-letter-spacing);
+  line-height: var(--cds-body-01-line-height);
+}
+
+.tile-story__ai-data-container p {
+  font-size: var(--cds-label-02-font-size);
+  font-weight: var(--cds-label-02-font-weight);
+  letter-spacing: var(--cds-label-02-letter-spacing);
+  line-height: var(--cds-label-02-line-height);
+}
+
+.tile-story__ai-tiles .cds--tile-content__below-the-fold {
+  padding-top: 16px;
+}
+
+.tile-story__ai-tiles .cds--tile-content__below-the-fold p {
+  margin: 8px 0 50px;
+  font-size: var(--cds-label-01-font-size);
+  font-weight: var(--cds-label-01-font-weight);
+  letter-spacing: var(--cds-label-01-letter-spacing);
+  line-height: var(--cds-label-01-line-height);
+}
+
+.tile-story__ai-data {
+  margin-top: 16px;
+  padding: 16px 0;
+  display: flex;
+}
+
+.tile-story__ai-data-container {
+  width: 126px;
+}
+
+.tile-story__ai-data-container:first-of-type {
+  margin-right: 16px;
+}
+
+.tile-story__ai-selectable .cds--tile-group > div {
+  display: flex;
+  gap: 1rem;
+}
+
+.tile-story__ai-selectable .cds--tile-group > div > div {
+  flex: 1 1 0;
+}
+
+/* Carbon React's tile-story.scss spaces selectable tiles out. */
+.tile-story__multi-select .cds--tile--selectable:not(:last-child),
+.tile-story__ai-selectable .cds--tile--selectable:not(:last-child) {
+  margin-block-end: 1rem;
+}
+
+.tile-story__ai-selectable-tile,
+.tile-story__ai-radio-tile {
+  height: 200px;
+}

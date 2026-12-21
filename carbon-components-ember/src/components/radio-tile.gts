@@ -1,8 +1,10 @@
 import Component from '@glimmer/component';
 import { guidFor } from '@ember/object/internals';
+import AILabel from './ai-label.gts';
 import CheckmarkFilled from './icons/checkmark-filled.ts';
 
 import type RadioTileGroup from './tile/tile-group.gts';
+import type { WithBoundArgs } from '@glint/template';
 
 export type Value = string | number;
 
@@ -17,7 +19,13 @@ export interface RadioTileSignature {
     name?: string;
     checked?: boolean;
     disabled?: boolean;
-    tabindex?: string;
+    /** The tab index of the radio `<input>`. */
+    tabIndex?: number;
+    /**
+     * **Experimental:** rounds the tile's corners. Only applies with a
+     * `decorator`.
+     */
+    hasRoundedCorners?: boolean;
     required?: boolean;
     group?: RadioTileGroup;
     onChange?: (
@@ -29,6 +37,11 @@ export interface RadioTileSignature {
   Element: HTMLLabelElement;
   Blocks: {
     default: [];
+    /**
+     * **Experimental:** an AI label, or any other decorator, shown in the
+     * tile's corner. Yields an `AILabel` already set up for it.
+     */
+    decorator: [AILabel: WithBoundArgs<typeof AILabel, 'size'>];
   };
 }
 
@@ -54,8 +67,8 @@ export default class RadioTile extends Component<RadioTileSignature> {
   // Matches @carbon/react's RadioTile: the underlying <input> is tabbable
   // (tabIndex defaults to 0) unless disabled, in which case it's removed
   // from the tab order entirely rather than left at its native default.
-  get tabindex() {
-    return this.disabled ? undefined : (this.args.tabindex ?? '0');
+  get tabIndex() {
+    return this.disabled ? undefined : (this.args.tabIndex ?? 0);
   }
 
   get checked() {
@@ -80,7 +93,10 @@ export default class RadioTile extends Component<RadioTileSignature> {
   };
 
   <template>
-    <div class="cds--radio-tile__wrapper">
+    <div
+      class="cds--radio-tile__wrapper
+        {{if (has-block 'decorator') 'cds--radio-tile__wrapper--decorator'}}"
+    >
       <input
         type="radio"
         class="cds--tile-input"
@@ -90,9 +106,8 @@ export default class RadioTile extends Component<RadioTileSignature> {
         required={{this.required}}
         name={{this.name}}
         checked={{this.checked}}
-        {{! Forwards @tabindex, as Carbon React's tabIndex prop does. }}
         {{! eslint-disable-next-line ember/template-no-positive-tabindex }}
-        tabindex={{this.tabindex}}
+        tabindex={{this.tabIndex}}
         aria-describedby={{@aria-describedby}}
         aria-labelledby={{@aria-labelledby}}
         {{on "change" this.handleChange}}
@@ -103,7 +118,12 @@ export default class RadioTile extends Component<RadioTileSignature> {
         for={{this.id}}
         class="cds--tile cds--tile--selectable cds--tile--radio
           {{if this.checked 'cds--tile--is-selected'}}
-          {{if this.disabled 'cds--tile--disabled'}}"
+          {{if this.disabled 'cds--tile--disabled'}}
+          {{if (has-block 'decorator') 'cds--tile--decorator'}}
+          {{if
+            (and (has-block 'decorator') @hasRoundedCorners)
+            'cds--tile--decorator-rounded'
+          }}"
       >
         <span class="cds--tile__checkmark">
           <CheckmarkFilled @size="16" />
@@ -113,6 +133,11 @@ export default class RadioTile extends Component<RadioTileSignature> {
           {{~yield~}}
         </span>
       </label>
+      {{~#if (has-block "decorator")~}}
+        <div class="cds--tile--inner-decorator">
+          {{~yield (component AILabel size="xs") to="decorator"~}}
+        </div>
+      {{~/if~}}
     </div>
   </template>
 }

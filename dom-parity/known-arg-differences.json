@@ -60,15 +60,6 @@
       "maxCount"
     ]
   },
-  "RadioTile": {
-    "missing": [
-      "decorator",
-      "hasRoundedCorners"
-    ],
-    "extra": [
-      "tabindex"
-    ]
-  },
   "Search": {
     "missing": [
       "onExpand",
@@ -81,18 +72,6 @@
   "TableToolbarSearch": {
     "missing": [
       "tooltipAlignment"
-    ]
-  },
-  "Tile": {
-    "missing": [
-      "decorator",
-      "hasRoundedCorners"
-    ],
-    "extra": [
-      "clickable",
-      "expandable",
-      "selectable",
-      "tabindex"
     ]
   }
 }

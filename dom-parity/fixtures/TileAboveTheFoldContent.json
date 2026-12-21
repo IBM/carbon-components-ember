@@ -1,0 +1,26 @@
+{
+  "component": "TileAboveTheFoldContent",
+  "generatedAt": "2026-12-20T13:25:17.118Z",
+  "carbonReactVersion": "1.123.0",
+  "reactVersion": "19.3.1",
+  "variants": {
+    "default": {
+      "props": {},
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--tile-content__above-the-fold"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "text",
+            "text": "Above content"
+          }
+        ]
+      }
+    }
+  }
+}

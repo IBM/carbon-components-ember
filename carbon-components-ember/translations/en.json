@@ -91,6 +91,14 @@
     "defaultMessage": "Dismiss",
     "description": "DismissibleTag's dismiss button."
   },
+  "carbon.expandable-tile.tile-collapsed-icon-text": {
+    "defaultMessage": "Interact to expand Tile",
+    "description": "An expandable Tile's button while collapsed."
+  },
+  "carbon.expandable-tile.tile-expanded-icon-text": {
+    "defaultMessage": "Interact to collapse Tile",
+    "description": "An expandable Tile's button while expanded."
+  },
   "carbon.file-uploader-button.files": {
     "defaultMessage": "{count} files",
     "description": "FileUploaderButton's label once more than one file is chosen."
@@ -510,14 +518,6 @@
   "carbon.text-input.counter.characters.remaining": {
     "defaultMessage": "{count, plural, one {# character} other {# characters}} left.",
     "description": "Announced as a TextInput nears its character limit. count: characters left (1 to 10); maxCount: the limit."
-  },
-  "carbon.tile.tile-collapsed-icon-text": {
-    "defaultMessage": "Interact to expand Tile",
-    "description": "An expandable Tile's button while collapsed."
-  },
-  "carbon.tile.tile-expanded-icon-text": {
-    "defaultMessage": "Interact to collapse Tile",
-    "description": "An expandable Tile's button while expanded."
   },
   "carbon.time-picker-select.aria-label": {
     "defaultMessage": "open list of options",

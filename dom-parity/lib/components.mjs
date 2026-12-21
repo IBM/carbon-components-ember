@@ -121,106 +121,36 @@
  * mounts fine without them - confirmed directly for CopyButton - so add
  * the shims alongside the first component that actually opens, not here.
  *
- * Tile family (`Tile`/`RadioTile`/`TileGroup`/`ClickableTile` below): a
- * single Ember `tile.gts` conflates React's separate `Tile`/`ClickableTile`/
- * `ExpandableTile`/`SelectableTile` behind `@selectable`/`@clickable`/
- * `@expandable`, so each branch needed its own comparison against the
- * matching upstream component rather than one shared fixture:
+ * Tile family (`Tile`, `ClickableTile`, `SelectableTile`, `ExpandableTile`,
+ * `TileAboveTheFoldContent`, `TileBelowTheFoldContent`, `RadioTile` and
+ * `TileGroup`): each maps to its own React export, with decorator variants
+ * where React renders one (an `AILabel`, as for the other components).
  *
- * - `Tile` (no args) and `ClickableTile` (`@clickable`) are covered.
- *   `ClickableTile`'s only variant passes `href: '#'`, as Ember's test passes
- *   `@href="#"`; with `href` set, `tabIndex = !href && !disabled ? 0 :
- *   undefined` resolves to absent on both sides. `light`/`slug`/`decorator` are
- *   experimental/deprecated upstream props Ember never ported - out of
- *   scope per this file's own "args both sides implement" rule.
- * - `RadioTile` and `TileGroup` are covered. `RadioTile` is exercised both
- *   standalone (matching `tile-group-test.gts`'s own standalone usage) and
- *   nested inside a `TileGroup`.
- * - `SelectableTile` (`@selectable`) is now covered (see the `selectableTile`
- *   variant below) - todo #845 reworked Ember's `@selectable` branch to drop
- *   its native `<label>`/`<input type="checkbox">` in favor of upstream's
- *   own DOM shape: a `<div role="checkbox" aria-checked ...>` with keyboard
- *   handling (Enter/Space toggle, matching upstream's `handleKeyDown`) and a
- *   persistent `Checkbox`/`CheckboxCheckedFilled` icon pair swapped by
- *   selection state, wrapping a `<label>` (only rendered with a real
- *   `for`/`id` pair when a new `@id` arg is passed, matching upstream's own
- *   `id` prop defaulting to unset). `@tabindex` now defaults to `'0'`
- *   (matching upstream's `tabIndex = 0` default) since the root is now the
- *   only focusable element - previously the native `<input>` was
- *   independently tabbable regardless of any `@tabindex` value. See
- *   tile.gts's own inline comment for the two a11y lint rules
- *   (`no-nested-interactive`/`require-presentational-children`) suppressed
- *   on this branch - the nested icon/label are upstream's own real ARIA
- *   pattern for a custom checkbox widget, not a regression.
- * - `ExpandableTile` (`@expandable`) is now covered too (see the
- *   `expandableTile` variant below) - reworked to match upstream's
- *   *interactive* branch specifically, not its non-interactive one. Verified
- *   directly with a throwaway jsdom + `act()` script (a 3-line
- *   `ResizeObserver` stub, same shape as `generate.mjs`'s existing
- *   `globalThis.HTMLElement` shim, was all that was needed) that upstream
- *   picks its branch via `getInteractiveContent`/`getRoleContent` scanning
- *   the actual above/below-the-fold DOM: plain-text/div children get the
- *   non-interactive branch (a root `<button>` wrapping arbitrary children),
- *   while real interactive content (e.g. a `<button>`) gets the interactive
- *   branch (a root `<div>` with a separate, always-present chevron
- *   `<button>` carrying `aria-expanded`/`aria-controls` on itself). The
- *   non-interactive branch's root-button shape is unsafe to port as-is:
- *   Ember has no way to inspect yielded block content ahead of render the
- *   way upstream's effect-based DOM scan does, so a caller putting a real
- *   button/link in `<:above>`/`<:below>` would produce invalid nested
- *   interactive markup (button-in-button) if Ember always rendered a root
- *   `<button>`. Ember's expandable branch already resembled upstream's
- *   *interactive* branch structurally (a root wrapping an inner chevron
- *   `<button>`, safe for any content), so the rework targets that branch
- *   and the `expandableTile` fixture forces it by rendering a real
- *   `<button>` as the "above" content - the same case that matters for
- *   safety. Two real structural gaps this closes: (1) the below-the-fold
- *   `<div>` is now always rendered (clipped via CSS classes, matching
- *   upstream) rather than only once `@expanded` is true; (2) the outer
- *   `<div style="height: fit-content">` wrapper is gone - the tile div
- *   itself is now the root, matching upstream's interactive-branch root.
- *   One disclosed gap remains, `known-differences.json`-listed under the
- *   `default` (collapsed) variant only, and it's a harness artifact, not a
- *   missing-behavior gap: both sides now clip the collapsed tile via a
- *   real, measured inline `max-height` style - upstream measures
- *   `aboveTheFold.current.scrollHeight` in an effect, and Ember's own
- *   `clipExpandableTile` modifier (in `tile.gts`) does the equivalent,
- *   mirroring that same mechanism. But this fixture is generated in
- *   jsdom, where `scrollHeight` is always `0`, so upstream's captured
- *   `max-height` here is a deterministic jsdom artifact (`"0px"`), not a
- *   real measurement - Ember's own real-Chromium test (`tile-test.gts`)
- *   asserts the real, non-zero clipping behavior directly instead. The
- *   `expanded` variant has no such gap: upstream clears its inline
- *   `max-height` entirely once expanded, so both sides render no `style`
- *   attribute there.
+ * - `ClickableTile`'s variants pass `href: '#'`, as Ember's test passes
+ *   `@href="#"`, so `tabIndex` resolves to absent on both sides.
+ * - `ExpandableTile` renders React's *interactive* branch, a root `<div>`
+ *   with a separate chevron `<button>`, which is safe around any content. React
+ *   picks that branch by scanning the DOM for interactive content, so the
+ *   fixture's above-the-fold content is a real `<button>` to force it. A
+ *   decorator forces it too. The collapsed variant's inline `max-height` is
+ *   a jsdom artifact: `scrollHeight` is always 0 there (see
+ *   known-differences.json); Ember's tests measure the real clipping.
+ * - `light` and `slug` are deprecated in React and not ported; the arg check
+ *   doesn't count deprecated props, so accepted-arg-differences.json has no
+ *   entry for them.
  *
- * Both covered branches are feature-flag dependent - at this pinned
- * `@carbon/react` version (`generate`
- * prints "... is available but not enabled" for both), `ClickableTile`
- * renders with `enable-v12-tile-default-icons` off (no default
- * `ArrowRight`/`Error` icon Ember's `ClickableTile` has no counterpart
- * for) and `RadioTile` renders with `enable-v12-tile-radio-icons` off
- * (`CheckmarkFilled`, matching Ember's hardcoded icon, rather than the
- * flagged `RadioButton`/`RadioButtonChecked` pair). Nothing needs to
- * change in either fixture today - but a future `@carbon/react` bump that
- * flips either v12 default will silently change what these fixtures
+ * `ClickableTile` renders with `enable-v12-tile-default-icons` off (no
+ * default `ArrowRight`/`Error` icon) and `RadioTile` with
+ * `enable-v12-tile-radio-icons` off (`CheckmarkFilled`), as Ember's do. A
+ * `@carbon/react` bump that flips either default changes what these fixtures
  * assert.
  *
- * One more RadioTile/TileGroup interaction worth flagging rather than
- * silently leaving unexercised: a `RadioTile` inside a `@disabled` `TileGroup`
- * (no variant added for it here). Upstream's own `getRadioTilesWithWrappers`
- * only ever passes `required`/`name`/`key`/`value`/`onChange`/`checked` to
- * each child - never `disabled` - so upstream's `<input>` keeps
- * `tabIndex="0"` there and relies entirely on the surrounding
- * `<fieldset disabled>` to actually disable it. Ember's `RadioTile#disabled`
- * getter falls back to `this.args.group?.args.disabled`, so a grouped input
- * gets both a `disabled` attribute *and* (per the `tabindex` fix above) no
- * `tabindex` - a real, pre-existing divergence (`tile-group-test.gts`
- * already asserts `isDisabled()` on grouped inputs), just one this fix
- * extends from the `disabled` attribute to `tabindex` too. Functionally
- * identical either way, since `fieldset[disabled]` already makes every
- * descendant control unfocusable regardless of its own `tabindex` - not
- * worth its own variant.
+ * A `RadioTile` inside a `@disabled` `TileGroup` has no variant. React's
+ * `getRadioTilesWithWrappers` never passes `disabled` to its children, so
+ * its `<input>` keeps `tabIndex="0"` and relies on the surrounding
+ * `<fieldset disabled>`. Ember's `RadioTile#disabled` falls back to the
+ * group's, so a grouped input gets a `disabled` attribute and no `tabindex`.
+ * Functionally identical, since the fieldset disables every descendant.
  *
  * Grid renders `Carbon.Grid`, which is the CSS Grid with `enable-css-grid`
  * on, as Carbon React and Ember's feature-flags service default it, and
@@ -769,25 +699,58 @@ const actionableNotification = (name, props) =>
     notification('ActionableNotification')(name, props),
   );
 
-const tile = (name, props) => ({
+const withDecorator = (React, Carbon, props, decorator) =>
+  decorator
+    ? { ...props, decorator: React.createElement(Carbon.AILabel) }
+    : props;
+
+const tile = (name, props, { decorator = false } = {}) => ({
   name,
   props,
   createElement: (React, Carbon) =>
-    React.createElement(Carbon.Tile, props, 'Tile content'),
+    React.createElement(
+      Carbon.Tile,
+      withDecorator(React, Carbon, props, decorator),
+      'Tile content',
+    ),
 });
 
-const clickableTile = (name, props) => ({
+const clickableTile = (name, props, { decorator = false } = {}) => ({
   name,
   props,
   createElement: (React, Carbon) =>
-    React.createElement(Carbon.ClickableTile, props, 'Clickable tile content'),
+    React.createElement(
+      Carbon.ClickableTile,
+      withDecorator(React, Carbon, props, decorator),
+      'Clickable tile content',
+    ),
 });
 
-const radioTile = (name, props) => ({
+const tileContent = (component, text) => (name, props) => ({
   name,
   props,
   createElement: (React, Carbon) =>
-    React.createElement(Carbon.RadioTile, props, 'Radio tile content'),
+    React.createElement(Carbon[component], props, text),
+});
+
+const tileAboveTheFoldContent = tileContent(
+  'TileAboveTheFoldContent',
+  'Above content',
+);
+const tileBelowTheFoldContent = tileContent(
+  'TileBelowTheFoldContent',
+  'Below content',
+);
+
+const radioTile = (name, props, { decorator = false } = {}) => ({
+  name,
+  props,
+  createElement: (React, Carbon) =>
+    React.createElement(
+      Carbon.RadioTile,
+      withDecorator(React, Carbon, props, decorator),
+      'Radio tile content',
+    ),
 });
 
 // Renders two real `RadioTile` children, matching upstream's own
@@ -813,13 +776,13 @@ const tileGroup = (name, props) => ({
     ),
 });
 
-const selectableTile = (name, props) => ({
+const selectableTile = (name, props, { decorator = false } = {}) => ({
   name,
   props,
   createElement: (React, Carbon) =>
     React.createElement(
       Carbon.SelectableTile,
-      props,
+      withDecorator(React, Carbon, props, decorator),
       'Selectable tile content',
     ),
 });
@@ -827,16 +790,16 @@ const selectableTile = (name, props) => ({
 // Renders a real `<button>` as the "above" content so upstream's own
 // interactive-content scan (`getInteractiveContent`/`getRoleContent`, see
 // this file's top comment) deterministically picks its *interactive*
-// branch - the branch Ember's `@expandable` is reworked to match. A plain
+// branch - the branch Ember's ExpandableTile renders. A plain
 // string/div child would instead exercise upstream's non-interactive
 // (root `<button>`) branch, which isn't the one being ported.
-const expandableTile = (name, props) => ({
+const expandableTile = (name, props, { decorator = false } = {}) => ({
   name,
   props,
   createElement: (React, Carbon) =>
     React.createElement(
       Carbon.ExpandableTile,
-      props,
+      withDecorator(React, Carbon, props, decorator),
       React.createElement(
         'button',
         { key: 'above', type: 'button' },
@@ -3186,11 +3149,35 @@ export const COMPONENTS = [
   },
   {
     name: 'Tile',
-    variants: [tile('default', {})],
+    variants: [
+      tile('default', {}),
+      tile('decorator', {}, { decorator: true }),
+      tile(
+        'decorator-rounded',
+        { hasRoundedCorners: true },
+        { decorator: true },
+      ),
+    ],
   },
   {
     name: 'ClickableTile',
-    variants: [clickableTile('default', { href: '#' })],
+    variants: [
+      clickableTile('default', { href: '#' }),
+      clickableTile('clicked', { href: '#', clicked: true }),
+      clickableTile('disabled', { href: '#', disabled: true }),
+      clickableTile('ai-icon', { href: '#', decorator: true }),
+      clickableTile('ai-icon-rounded', {
+        href: '#',
+        decorator: true,
+        hasRoundedCorners: true,
+      }),
+      clickableTile('decorator', { href: '#' }, { decorator: true }),
+      clickableTile(
+        'decorator-rounded',
+        { href: '#', hasRoundedCorners: true },
+        { decorator: true },
+      ),
+    ],
   },
   {
     name: 'RadioTile',
@@ -3198,6 +3185,12 @@ export const COMPONENTS = [
       radioTile('default', { value: 'a' }),
       radioTile('checked', { value: 'a', checked: true }),
       radioTile('disabled', { value: 'a', disabled: true }),
+      radioTile('decorator', { value: 'a' }, { decorator: true }),
+      radioTile(
+        'decorator-rounded',
+        { value: 'a', hasRoundedCorners: true },
+        { decorator: true },
+      ),
     ],
   },
   {
@@ -3211,14 +3204,33 @@ export const COMPONENTS = [
     ],
   },
   {
+    name: 'TileAboveTheFoldContent',
+    variants: [tileAboveTheFoldContent('default', {})],
+  },
+  {
+    name: 'TileBelowTheFoldContent',
+    variants: [tileBelowTheFoldContent('default', {})],
+  },
+  {
     name: 'SelectableTile',
-    variants: [selectableTile('default', {})],
+    variants: [
+      selectableTile('default', {}),
+      selectableTile('selected', { selected: true }),
+      selectableTile('disabled', { disabled: true }),
+      selectableTile('decorator', {}, { decorator: true }),
+      selectableTile(
+        'decorator-rounded',
+        { hasRoundedCorners: true },
+        { decorator: true },
+      ),
+    ],
   },
   {
     name: 'ExpandableTile',
     variants: [
       expandableTile('default', {}),
       expandableTile('expanded', { expanded: true }),
+      expandableTile('decorator', {}, { decorator: true }),
     ],
   },
   {
