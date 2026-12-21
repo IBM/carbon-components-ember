@@ -494,13 +494,7 @@
       "UnorderedList"
     ],
     "outdated": [
-      "Button",
-      "ComposedModal",
-      "CopyButton",
       "DataTable",
-      "Modal",
-      "MultiSelect",
-      "OverflowMenu",
       "Search",
       "Slider",
       "UIShell"
@@ -534,11 +528,8 @@
     },
     "Button": {
       "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
-      "lastSyncedCommit": "571cd549545dd156e11f06fd046eb14efa6a61c3",
-      "changedFiles": [
-        "Button/Button.tsx",
-        "Button/ButtonBase.tsx"
-      ]
+      "lastSyncedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
+      "changedFiles": []
     },
     "ButtonSet": {
       "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
@@ -577,10 +568,8 @@
     },
     "ComposedModal": {
       "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
-      "lastSyncedCommit": "571cd549545dd156e11f06fd046eb14efa6a61c3",
-      "changedFiles": [
-        "ComposedModal/ModalHeader.tsx"
-      ]
+      "lastSyncedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
+      "changedFiles": []
     },
     "Copy": {
       "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
@@ -589,10 +578,8 @@
     },
     "CopyButton": {
       "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
-      "lastSyncedCommit": "571cd549545dd156e11f06fd046eb14efa6a61c3",
-      "changedFiles": [
-        "CopyButton/CopyButton.tsx"
-      ]
+      "lastSyncedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
+      "changedFiles": []
     },
     "DataTable": {
       "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
@@ -802,18 +789,13 @@
     },
     "Modal": {
       "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
-      "lastSyncedCommit": "44f90d8d6b24889af06cee1422ceb37f58e40bed",
-      "changedFiles": [
-        "Modal/Modal.tsx"
-      ]
+      "lastSyncedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
+      "changedFiles": []
     },
     "MultiSelect": {
       "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
-      "lastSyncedCommit": "571cd549545dd156e11f06fd046eb14efa6a61c3",
-      "changedFiles": [
-        "MultiSelect/FilterableMultiSelect.tsx",
-        "MultiSelect/MultiSelect.tsx"
-      ]
+      "lastSyncedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
+      "changedFiles": []
     },
     "Notification": {
       "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
@@ -832,10 +814,8 @@
     },
     "OverflowMenu": {
       "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
-      "lastSyncedCommit": "571cd549545dd156e11f06fd046eb14efa6a61c3",
-      "changedFiles": [
-        "OverflowMenu/index.tsx"
-      ]
+      "lastSyncedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
+      "changedFiles": []
     },
     "OverflowMenuItem": {
       "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
@@ -1566,13 +1546,7 @@
           "UnorderedList"
         ],
         "outdated": [
-          "Button",
-          "ComposedModal",
-          "CopyButton",
           "DataTable",
-          "Modal",
-          "MultiSelect",
-          "OverflowMenu",
           "Search",
           "Slider",
           "UIShell"
@@ -1606,11 +1580,8 @@
         },
         "Button": {
           "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
-          "lastSyncedCommit": "571cd549545dd156e11f06fd046eb14efa6a61c3",
-          "changedFiles": [
-            "Button/Button.tsx",
-            "Button/ButtonBase.tsx"
-          ]
+          "lastSyncedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
+          "changedFiles": []
         },
         "ButtonSet": {
           "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
@@ -1649,10 +1620,8 @@
         },
         "ComposedModal": {
           "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
-          "lastSyncedCommit": "571cd549545dd156e11f06fd046eb14efa6a61c3",
-          "changedFiles": [
-            "ComposedModal/ModalHeader.tsx"
-          ]
+          "lastSyncedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
+          "changedFiles": []
         },
         "Copy": {
           "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
@@ -1661,10 +1630,8 @@
         },
         "CopyButton": {
           "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
-          "lastSyncedCommit": "571cd549545dd156e11f06fd046eb14efa6a61c3",
-          "changedFiles": [
-            "CopyButton/CopyButton.tsx"
-          ]
+          "lastSyncedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
+          "changedFiles": []
         },
         "DataTable": {
           "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
@@ -1874,18 +1841,13 @@
         },
         "Modal": {
           "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
-          "lastSyncedCommit": "44f90d8d6b24889af06cee1422ceb37f58e40bed",
-          "changedFiles": [
-            "Modal/Modal.tsx"
-          ]
+          "lastSyncedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
+          "changedFiles": []
         },
         "MultiSelect": {
           "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
-          "lastSyncedCommit": "571cd549545dd156e11f06fd046eb14efa6a61c3",
-          "changedFiles": [
-            "MultiSelect/FilterableMultiSelect.tsx",
-            "MultiSelect/MultiSelect.tsx"
-          ]
+          "lastSyncedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
+          "changedFiles": []
         },
         "Notification": {
           "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
@@ -1904,10 +1866,8 @@
         },
         "OverflowMenu": {
           "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
-          "lastSyncedCommit": "571cd549545dd156e11f06fd046eb14efa6a61c3",
-          "changedFiles": [
-            "OverflowMenu/index.tsx"
-          ]
+          "lastSyncedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
+          "changedFiles": []
         },
         "OverflowMenuItem": {
           "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
@@ -2420,19 +2380,11 @@
           "workspace-shell"
         ],
         "outdated": [
-          "carousel",
           "chat-button",
-          "chat-history",
           "chat-shell",
-          "code-snippet",
-          "file-uploads",
           "markdown",
           "prompt-line",
-          "reasoning-steps",
-          "table",
-          "toolbar",
-          "video-player",
-          "workspace-shell"
+          "toolbar"
         ]
       },
       "componentMetadata": {
@@ -2448,10 +2400,8 @@
         },
         "carousel": {
           "lastCheckedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
-          "lastSyncedCommit": "27001f31bd5bc3d286e672818c4214156366f603",
-          "changedFiles": [
-            "carousel/src/carousel.ts"
-          ]
+          "lastSyncedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
+          "changedFiles": []
         },
         "chain-of-thought": {
           "lastCheckedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
@@ -2467,13 +2417,8 @@
         },
         "chat-history": {
           "lastCheckedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
-          "lastSyncedCommit": "27001f31bd5bc3d286e672818c4214156366f603",
-          "changedFiles": [
-            "chat-history/src/history-header.ts",
-            "chat-history/src/history-panel-item-input.ts",
-            "chat-history/src/history-panel-item.ts",
-            "chat-history/src/history-toolbar.ts"
-          ]
+          "lastSyncedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
+          "changedFiles": []
         },
         "chat-shell": {
           "lastCheckedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
@@ -2487,13 +2432,8 @@
         },
         "code-snippet": {
           "lastCheckedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
-          "lastSyncedCommit": "27001f31bd5bc3d286e672818c4214156366f603",
-          "changedFiles": [
-            "code-snippet/src/code-snippet.ts",
-            "code-snippet/src/codemirror/language-controller.ts",
-            "code-snippet/src/codemirror/theme.ts",
-            "code-snippet/src/layout-utils.ts"
-          ]
+          "lastSyncedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
+          "changedFiles": []
         },
         "feedback": {
           "lastCheckedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
@@ -2502,13 +2442,8 @@
         },
         "file-uploads": {
           "lastCheckedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
-          "lastSyncedCommit": "27001f31bd5bc3d286e672818c4214156366f603",
-          "changedFiles": [
-            "file-uploads/src/file-upload-item.scss",
-            "file-uploads/src/file-upload-item.ts",
-            "file-uploads/src/file-uploads.scss",
-            "file-uploads/src/file-uploads.ts"
-          ]
+          "lastSyncedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
+          "changedFiles": []
         },
         "launcher": {
           "lastCheckedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
@@ -2575,20 +2510,13 @@
         },
         "reasoning-steps": {
           "lastCheckedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
-          "lastSyncedCommit": "27001f31bd5bc3d286e672818c4214156366f603",
-          "changedFiles": [
-            "reasoning-steps/src/reasoning-step.scss",
-            "reasoning-steps/src/reasoning-step.ts",
-            "reasoning-steps/src/reasoning-steps.ts"
-          ]
+          "lastSyncedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
+          "changedFiles": []
         },
         "table": {
           "lastCheckedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
-          "lastSyncedCommit": "27001f31bd5bc3d286e672818c4214156366f603",
-          "changedFiles": [
-            "table/src/table.scss",
-            "table/src/table.ts"
-          ]
+          "lastSyncedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
+          "changedFiles": []
         },
         "toolbar": {
           "lastCheckedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
@@ -2604,18 +2532,13 @@
         },
         "video-player": {
           "lastCheckedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
-          "lastSyncedCommit": "27001f31bd5bc3d286e672818c4214156366f603",
-          "changedFiles": [
-            "video-player/src/providers/vimeo-provider.ts"
-          ]
+          "lastSyncedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
+          "changedFiles": []
         },
         "workspace-shell": {
           "lastCheckedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
-          "lastSyncedCommit": "27001f31bd5bc3d286e672818c4214156366f603",
-          "changedFiles": [
-            "workspace-shell/src/workspace-shell.scss",
-            "workspace-shell/src/workspace-shell.ts"
-          ]
+          "lastSyncedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
+          "changedFiles": []
         }
       }
     }
