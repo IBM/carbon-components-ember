@@ -141,6 +141,7 @@ export { setInputFiles } from './files.ts';
 export { findButton } from './find-button.ts';
 export { setupMatchMedia } from './match-media.ts';
 export { setupRoutes, visitWith } from './router.ts';
+export { SizeProbe } from './size-probe.gts';
 
 export {
   disableCarbonStyles,

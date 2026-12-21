@@ -11,10 +11,14 @@ import {
 import { tracked } from '@glimmer/tracking';
 import Tag from '#src/components/tag.gts';
 import { Add } from '#src/icons.ts';
-import { setupRoutes, visitWith, waitForAnimationFrame } from '../helpers';
+import {
+  setupRoutes,
+  SizeProbe,
+  visitWith,
+  waitForAnimationFrame,
+} from '../helpers';
 
 import type { RenderingTestContext } from '@ember/test-helpers/setup-rendering-context';
-import type { TOC } from '@ember/component/template-only';
 
 module('Integration | Component | Tag', (hooks) => {
   setupRenderingTest(hooks);
@@ -100,20 +104,22 @@ module('Integration | Component | Tag', (hooks) => {
     assert.dom('.cds--tag__custom-icon svg').hasAttribute('height', '16');
   });
 
-  test('@renderIcon takes any icon component, not only an Icon subclass', async function (assert) {
-    const CustomIcon: TOC<{ Args: { size?: number | string } }> = <template>
-      <svg data-test-custom-icon width={{@size}} height={{@size}}></svg>
-    </template>;
-
+  test('@renderIcon takes any icon component, and gives it no @size, as in Carbon React', async function (assert) {
     await render(
       <template>
-        <Tag @type="red" @renderIcon={{CustomIcon}}>Tag content</Tag>
+        <Tag id="plain" @type="red" @renderIcon={{SizeProbe}}>Tag content</Tag>
+        <Tag id="link" @type="red" @href="#docs" @renderIcon={{SizeProbe}}>
+          Tag content
+        </Tag>
       </template>,
     );
 
     assert
-      .dom('.cds--tag__custom-icon [data-test-custom-icon]')
-      .hasAttribute('width', '16');
+      .dom('#plain .cds--tag__custom-icon svg')
+      .hasAttribute('data-size', 'none');
+    assert
+      .dom('#link a.cds--ember-tag__link .cds--tag__custom-icon svg')
+      .hasAttribute('data-size', 'none');
   });
 
   test('positions the custom icon inside its wrapper under real Carbon styles', async function (this: RenderingTestContext, assert) {

@@ -22,6 +22,7 @@ import {
   enableCarbonStyles,
   nonce,
   setupRoutes,
+  SizeProbe,
   visitWith,
 } from '../helpers';
 
@@ -402,6 +403,20 @@ module('Integration | Component | TreeView', (hooks) => {
     assert
       .dom('#node-1 .cds--tree-node__icon')
       .hasAttribute('width', '16', 'drawn at 16px, as Carbon React');
+  });
+
+  test('@icon is given no @size, as in Carbon React', async function (assert) {
+    await render(
+      <template>
+        <TreeView @label="Tree View" as |Node|>
+          <Node @id="node-1" @label="Node 1" @icon={{SizeProbe}} />
+        </TreeView>
+      </template>,
+    );
+
+    assert
+      .dom('#node-1 .cds--tree-node__icon')
+      .hasAttribute('data-size', 'none');
   });
 
   test('every icon in a tree with multiple mixed parent/leaf icons at different depths becomes visible', async function (assert) {

@@ -13,6 +13,7 @@ import {
   enableCarbonStyles,
   nonce,
   setupRoutes,
+  SizeProbe,
   visitWith,
 } from '../helpers';
 
@@ -297,6 +298,27 @@ module('Integration | Component | Button', (hooks) => {
       find('button svg'),
       'the icon comes last',
     );
+  });
+
+  test('@renderIcon is given no @size, as in Carbon React, in a button, a link or an icon-only button', async function (assert) {
+    await render(
+      <template>
+        <Button id="button" @renderIcon={{SizeProbe}}>Add</Button>
+        <Button id="link" @href="#docs" @renderIcon={{SizeProbe}}>Docs</Button>
+        <Button
+          id="icon-only"
+          @hasIconOnly={{true}}
+          @iconDescription="Add"
+          @renderIcon={{SizeProbe}}
+        />
+      </template>,
+    );
+
+    assert.dom('#button svg').hasAttribute('data-size', 'none');
+    assert.dom('#button svg').hasClass('cds--btn__icon');
+    assert.dom('#link svg').hasAttribute('data-size', 'none');
+    assert.dom('#link svg').hasClass('cds--btn__icon');
+    assert.dom('#icon-only svg').hasAttribute('data-size', 'none');
   });
 
   test('cannot click disabled and has correct styles', async function (this: RenderingTestContext, assert) {

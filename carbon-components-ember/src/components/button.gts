@@ -60,8 +60,9 @@ export interface ButtonSignature {
       | 'danger--tertiary'
       | 'danger--ghost';
     /**
-     * An icon component, shown at 16px after the label, or alone with
-     * `@hasIconOnly`.
+     * An icon component, shown after the label, or alone with
+     * `@hasIconOnly`. It gets no `@size`, as in Carbon React, so Carbon's
+     * icons draw at their default 16px.
      */
     renderIcon?: IconComponent;
     /** The button's size. Without one, Carbon's default, `lg`, applies. */
@@ -140,7 +141,7 @@ export default class Button extends Component<ButtonSignature> {
         ...attributes
       >
         {{~#if @renderIcon~}}
-          <@renderIcon @size={{16}} />
+          <@renderIcon />
         {{~else~}}
           {{~yield~}}
         {{~/if~}}

@@ -112,7 +112,7 @@ export default class ButtonBase extends Component<ButtonBaseSignature> {
         {{~/if~}}
         {{~yield~}}
         {{~#if @renderIcon~}}
-          <@renderIcon @size={{16}} @svgClass="cds--btn__icon" />
+          <@renderIcon @svgClass="cds--btn__icon" />
         {{~/if~}}
       </RouterLink>
     {{~else~}}
@@ -133,7 +133,7 @@ export default class ButtonBase extends Component<ButtonBaseSignature> {
           {{~/if~}}
           {{~yield~}}
           {{~#if @renderIcon~}}
-            <@renderIcon @size={{16}} @svgClass="cds--btn__icon" />
+            <@renderIcon @svgClass="cds--btn__icon" />
           {{~/if~}}
         </Tag>
       {{~/let}}
