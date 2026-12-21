@@ -3,8 +3,10 @@ import { test } from 'node:test';
 
 import {
   changedSourceFiles,
+  componentsToInvestigate,
   exportedFolders,
   isSourceFile,
+  markSynced,
   pinnedVersion,
   syncBaseline,
 } from './parity-check.mjs';
@@ -86,6 +88,47 @@ test('starts a component with no sync record from the last checked release', () 
   assert.equal(syncBaseline(undefined, 'checked', 'pinned'), 'checked');
   assert.equal(syncBaseline('N/A', 'checked', 'pinned'), 'checked');
   assert.equal(syncBaseline(undefined, undefined, 'pinned'), 'pinned');
+});
+
+test('investigates a new component only while it is missing', () => {
+  // FeatureFlags is new because its exclusion was dropped when we built it.
+  const comparison = {
+    missing: ['Coachmark', 'Tearsheet'],
+    newComponents: ['Coachmark', 'FeatureFlags'],
+  };
+
+  assert.deepEqual(componentsToInvestigate(comparison, false), ['Coachmark']);
+  assert.deepEqual(componentsToInvestigate(comparison, true), [
+    'Coachmark',
+    'Tearsheet',
+  ]);
+});
+
+test('marks components synced and takes them off the outdated list', () => {
+  const sourceData = {
+    lastCheckedVersion: '1.123.0',
+    components: {
+      upstream: ['Button', 'Modal'],
+      outdated: ['Button', 'Modal'],
+    },
+    componentMetadata: {
+      Button: { lastSyncedCommit: 'old', changedFiles: ['Button/Button.tsx'] },
+    },
+  };
+
+  assert.deepEqual(markSynced(sourceData, ['Button', 'Tag'], 'new'), {
+    lastCheckedVersion: '1.123.0',
+    components: { upstream: ['Button', 'Modal'], outdated: ['Modal'] },
+    componentMetadata: {
+      Button: { lastSyncedCommit: 'new', changedFiles: [] },
+      Tag: { lastSyncedCommit: 'new', changedFiles: [] },
+    },
+  });
+  assert.deepEqual(markSynced({}, ['Button'], 'new'), {
+    componentMetadata: {
+      Button: { lastSyncedCommit: 'new', changedFiles: [] },
+    },
+  });
 });
 
 test('lists changed source files by component', () => {
