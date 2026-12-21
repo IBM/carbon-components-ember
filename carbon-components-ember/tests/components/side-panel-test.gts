@@ -265,6 +265,61 @@ module('Integration | Component | SidePanel', function (hooks) {
       assert.strictEqual(closeModal.calls.length, 0);
     });
 
+    test('an Escape from elsewhere in a modal it is in asks it to close, and is prevented', async function (assert) {
+      const close = spy();
+
+      await render(
+        <template>
+          <Modal @open={{true}} @passiveModal={{true}}>
+            <button type="button" class="outside">Outside</button>
+            <SidePanel
+              @open={{true}}
+              @title="Title"
+              @onRequestClose={{close.call}}
+            >
+              Content
+            </SidePanel>
+          </Modal>
+        </template>,
+      );
+
+      const escape = new KeyboardEvent('keydown', {
+        key: 'Escape',
+        bubbles: true,
+        cancelable: true,
+      });
+
+      find('.outside')!.dispatchEvent(escape);
+      await settled();
+
+      assert.strictEqual(close.calls.length, 1);
+      // So the browser doesn't ask the modal to close as well.
+      assert.true(escape.defaultPrevented);
+    });
+
+    test('an Escape from a dialog it is not in leaves it open', async function (assert) {
+      const close = spy();
+
+      await render(
+        <template>
+          <SidePanel
+            @open={{true}}
+            @title="Title"
+            @onRequestClose={{close.call}}
+          >
+            Content
+          </SidePanel>
+          <Modal @open={{true}} @passiveModal={{true}}>
+            <button type="button" class="above">Above</button>
+          </Modal>
+        </template>,
+      );
+
+      await triggerKeyEvent('.above', 'keydown', 'Escape');
+
+      assert.strictEqual(close.calls.length, 0);
+    });
+
     test('an Escape a tooltip in it closed on does not ask to close', async function (assert) {
       const close = spy();
 
