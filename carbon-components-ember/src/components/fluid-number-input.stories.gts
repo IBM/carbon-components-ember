@@ -14,19 +14,22 @@ import type { FluidNumberInputSignature } from './fluid-number-input.gts';
 type Args = FluidNumberInputSignature['Args'];
 
 // Carbon React parity gaps (Components/Fluid Components/FluidNumberInput):
-// - No `disableWheel`, `inputMode`, `locale`, `placeholder` or `type`
-//   controls: NumberInput doesn't take them yet.
+// - No `inputMode` or `placeholder` controls: they're attributes here.
 // Its `defaultWidth` control is the container's width here, fixed at 400px.
 
 const meta = preview.meta({
   title: 'Components/Fluid Components/FluidNumberInput',
   component: FluidNumberInput,
   subcomponents: { FluidNumberInputSkeleton },
+  argTypes: {
+    type: { control: 'select', options: ['number', 'text'] },
+    locale: { control: 'text' },
+  },
   parameters: {
     docs: {
       description: {
         component:
-          'FluidNumberInput is a NumberInput in the fluid style, for fluid forms: it fills its container and puts its label inside the field.\n\n`@onChange` is called with the event and `{ value, direction }`, whether typing or stepping. Pass `@defaultValue` for an uncontrolled field, or `@value` to set it.',
+          'FluidNumberInput is a NumberInput in the fluid style, for fluid forms: it fills its container and puts its label inside the field.\n\n`@onChange` is called with the event and `{ value, direction }`, whether typing or stepping. Pass `@defaultValue` for an uncontrolled field, or `@value` to set it. `@type="text"` formats and parses the value with `@locale`, as NumberInput does.',
       },
     },
   },
@@ -35,16 +38,19 @@ const meta = preview.meta({
     className: '',
     defaultValue: 50,
     disabled: false,
+    disableWheel: false,
     iconDescription: 'Adjust number',
     id: 'input-default',
     invalid: false,
     invalidText:
       'Error message that is really long can wrap to more lines but should not be excessively long.',
     label: 'Label',
+    locale: 'en-US',
     max: 100,
     min: 0,
     readOnly: false,
     step: 10,
+    type: 'number',
     warn: false,
     warnText:
       'Warning message that is really long can wrap to more lines but should not be excessively long.',
@@ -77,15 +83,18 @@ export const Default = meta.story({
       @className={{args.className}}
       @defaultValue={{args.defaultValue}}
       @disabled={{args.disabled}}
+      @disableWheel={{args.disableWheel}}
       @iconDescription={{args.iconDescription}}
       @id={{args.id}}
       @invalid={{args.invalid}}
       @invalidText={{args.invalidText}}
       @label={{args.label}}
+      @locale={{args.locale}}
       @max={{args.max}}
       @min={{args.min}}
       @readOnly={{args.readOnly}}
       @step={{args.step}}
+      @type={{args.type}}
       @warn={{args.warn}}
       @warnText={{args.warnText}}
       @onChange={{args.onChange}}

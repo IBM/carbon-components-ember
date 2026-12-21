@@ -3715,6 +3715,18 @@ export const COMPONENTS = [
       numberInput('light', { light: true }),
       numberInput('hide-steppers', { hideSteppers: true }),
       numberInput('size-sm', { size: 'sm' }),
+      numberInput('text', {
+        type: 'text',
+        locale: 'de-DE',
+        defaultValue: 1234.5,
+      }),
+      numberInput('text-empty', { type: 'text' }),
+      numberInput('text-invalid', {
+        type: 'text',
+        defaultValue: 5,
+        min: 10,
+        invalidText: 'Number is not valid',
+      }),
     ],
   },
   {
@@ -3814,6 +3826,11 @@ export const COMPONENTS = [
       }),
       fluidNumberInput('warn', { warn: true, warnText: 'Warning message' }),
       fluidNumberInput('read-only', { readOnly: true }),
+      fluidNumberInput('text', {
+        type: 'text',
+        locale: 'de-DE',
+        defaultValue: 1234.5,
+      }),
     ],
   },
   {

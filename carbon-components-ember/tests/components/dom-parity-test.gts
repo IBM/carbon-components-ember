@@ -5736,6 +5736,57 @@ module('DOM parity | Carbon React', function (hooks) {
       );
     });
 
+    test('text', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <NumberInput
+            @label="Number label"
+            @type="text"
+            @locale="de-DE"
+            @defaultValue={{1234.5}}
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        numberInputFixture,
+        'text',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('text-empty', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template><NumberInput @label="Number label" @type="text" /></template>,
+      );
+      assertDomParity(
+        assert,
+        numberInputFixture,
+        'text-empty',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('text-invalid', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <NumberInput
+            @label="Number label"
+            @type="text"
+            @defaultValue={{5}}
+            @min={{10}}
+            @invalidText="Number is not valid"
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        numberInputFixture,
+        'text-invalid',
+        this.element.firstElementChild,
+      );
+    });
+
     test('every fixture variant is covered', function (assert) {
       assertFullCoverage(assert, numberInputFixture, [
         'default',
@@ -5746,6 +5797,9 @@ module('DOM parity | Carbon React', function (hooks) {
         'light',
         'hide-steppers',
         'size-sm',
+        'text',
+        'text-empty',
+        'text-invalid',
       ]);
     });
   });
@@ -6142,6 +6196,7 @@ module('DOM parity | Carbon React', function (hooks) {
       invalid: { invalid: true, invalidText: 'Invalid value' },
       warn: { warn: true, warnText: 'Warning message' },
       'read-only': { readOnly: true },
+      text: { type: 'text', locale: 'de-DE', defaultValue: 1234.5 },
     };
 
     for (const [variant, props] of Object.entries(variants)) {
@@ -6157,6 +6212,9 @@ module('DOM parity | Carbon React', function (hooks) {
               @warn={{props.warn}}
               @warnText={{props.warnText}}
               @readOnly={{props.readOnly}}
+              @type={{props.type}}
+              @locale={{props.locale}}
+              @defaultValue={{props.defaultValue}}
             />
           </template>,
         );

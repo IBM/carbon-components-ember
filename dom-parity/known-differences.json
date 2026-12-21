@@ -239,14 +239,6 @@
   ],
   "NumberInput": [
     {
-      "path": "div > div[0] > div[1] > input[0].attributes.pattern",
-      "reason": "@carbon/react's NumberInput always sets a default `pattern=\"[0-9]*\"` on the `<input>` (used for its own text-mode input validation); Ember's number-input.gts never sets `pattern` at all - both render a native `type=\"number\"` input either way, so this has no visible effect. Applies to every variant."
-    },
-    {
-      "path": "div > div[0] > div[1] > input[0].attributes.inputmode",
-      "reason": "@carbon/react's NumberInput always sets a default `inputMode=\"decimal\"`; Ember's number-input.gts doesn't support an `inputmode` arg at all. A real, minor mobile-keyboard gap, out of scope for a DOM-parity-only pass. Applies to every variant."
-    },
-    {
       "path": "div > div[0] > div[1] > input[0].attributes.value",
       "reason": "Harness limitation, not a functional gap - same property-vs-attribute gap already documented for TextInput's `input[0].attributes.value` entry (Glimmer's bound `value={{this.value}}` sets the DOM property, not a reflected attribute). Applies to every variant (NumberInput's own internal default value is `0`, always present)."
     }
@@ -300,14 +292,6 @@
     }
   ],
   "FluidNumberInput": [
-    {
-      "path": "div > div[0] > div[1] > input[0].attributes.pattern",
-      "reason": "As NumberInput's entry for this path: FluidNumberInput renders NumberInput."
-    },
-    {
-      "path": "div > div[0] > div[1] > input[0].attributes.inputmode",
-      "reason": "As NumberInput's entry for this path: FluidNumberInput renders NumberInput."
-    },
     {
       "path": "div > div[0] > div[1] > input[0].attributes.value",
       "reason": "As NumberInput's entry for this path: FluidNumberInput renders NumberInput."

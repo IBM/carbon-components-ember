@@ -3,18 +3,18 @@ import { expect, fn } from 'storybook/test';
 
 import { AIExplanation } from '#storybook/fixtures/ai-label.gts';
 import preview from '#storybook/preview.ts';
-import NumberInput from './number-input.gts';
+import NumberInput, { validateNumberSeparators } from './number-input.gts';
 import NumberInputSkeleton from './number-input-skeleton.gts';
 
 import '#storybook/styles/number-input.css';
 
-import type { NumberInputSignature } from './number-input.gts';
+import type {
+  NumberInputChange,
+  NumberInputSignature,
+} from './number-input.gts';
 
 // Carbon React parity gaps (Components/NumberInput):
-// - `WithTypeOfText` / `WithTypeOfTextControlled` /
-//   `WithTypeOfCustomValidation`: no `type="text"` mode, so no `locale`,
-//   `formatOptions`, `inputMode` or custom `validate`.
-// - No `disableWheel` or `translateWithId`.
+// - No `inputMode` control: it's an attribute here.
 
 type Args = NumberInputSignature['Args'];
 
@@ -31,6 +31,7 @@ const meta = preview.meta({
   },
   argTypes: {
     size: { control: 'inline-radio', options: ['xs', 'sm', 'md', 'lg'] },
+    type: { control: 'inline-radio', options: ['number', 'text'] },
   },
   args: {
     label: 'NumberInput label',
@@ -38,6 +39,7 @@ const meta = preview.meta({
     min: -100000000,
     max: 100000000,
     step: 1,
+    disableWheel: false,
     onChange: fn(),
   },
 });
@@ -55,14 +57,11 @@ export const Default = meta.story({
     },
   },
   render: (args: Args) => {
-    const state = trackedObject<{ value?: number | '' }>({
+    const state = trackedObject<{ value?: number | string }>({
       value: args.value,
     });
 
-    const onChange = (
-      event: Event,
-      change: { value: number | ''; direction: 'up' | 'down' },
-    ) => {
+    const onChange = (event: Event, change: NumberInputChange) => {
       state.value = change.value;
       args.onChange?.(event, change);
     };
@@ -77,6 +76,7 @@ export const Default = meta.story({
         @size={{args.size}}
         @hideLabel={{args.hideLabel}}
         @hideSteppers={{args.hideSteppers}}
+        @disableWheel={{args.disableWheel}}
         @allowEmpty={{args.allowEmpty}}
         @disabled={{args.disabled}}
         @readOnly={{args.readOnly}}
@@ -84,6 +84,7 @@ export const Default = meta.story({
         @invalidText={{args.invalidText}}
         @warn={{args.warn}}
         @warnText={{args.warnText}}
+        @type={{args.type}}
         @value={{state.value}}
         @onChange={{onChange}}
       />
@@ -258,6 +259,7 @@ export const WithAILabel = meta.story({
       @step={{args.step}}
       @size={{args.size}}
       @hideSteppers={{args.hideSteppers}}
+      @disableWheel={{args.disableWheel}}
       @disabled={{args.disabled}}
       @readOnly={{args.readOnly}}
       @invalid={{args.invalid}}
@@ -275,6 +277,202 @@ export const WithAILabel = meta.story({
     </NumberInput>
   </template>,
 });
+
+const textArgs = {
+  formatOptions: {},
+  locale: 'en-US',
+  max: 100000000,
+  min: -100000000,
+  stepStartValue: 0,
+  type: 'text' as const,
+  invalidText: 'Number is not valid. Must be between -100000000 and 100000000',
+};
+
+export const WithTypeOfText = meta.story({
+  args: { ...textArgs, defaultValue: 50 },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`@type="text"` parses what is typed and formats it with `@locale` and `@formatOptions` on blur, and when stepping with the arrow keys or the steppers. `@onChange` is called then, not on each keystroke.',
+      },
+    },
+  },
+  render: (args: Args) => <template>
+    <NumberInput
+      @label={{args.label}}
+      @helperText={{args.helperText}}
+      @defaultValue={{args.defaultValue}}
+      @type={{args.type}}
+      @locale={{args.locale}}
+      @formatOptions={{args.formatOptions}}
+      @min={{args.min}}
+      @max={{args.max}}
+      @step={{args.step}}
+      @stepStartValue={{args.stepStartValue}}
+      @size={{args.size}}
+      @hideLabel={{args.hideLabel}}
+      @hideSteppers={{args.hideSteppers}}
+      @disableWheel={{args.disableWheel}}
+      @allowEmpty={{args.allowEmpty}}
+      @disabled={{args.disabled}}
+      @readOnly={{args.readOnly}}
+      @invalid={{args.invalid}}
+      @invalidText={{args.invalidText}}
+      @warn={{args.warn}}
+      @warnText={{args.warnText}}
+      @onChange={{args.onChange}}
+      @onBlur={{args.onBlur}}
+    />
+  </template>,
+});
+
+WithTypeOfText.test(
+  'formats on blur and steps',
+  async ({ canvas, userEvent, args }) => {
+    const input = canvas.getByRole('textbox', { name: 'NumberInput label' });
+
+    await userEvent.clear(input);
+    await userEvent.type(input, '1234.5');
+    await expect(args.onChange).not.toHaveBeenCalled();
+    await userEvent.tab();
+    await expect(input).toHaveValue('1,234.5');
+    await expect(args.onChange).toHaveBeenCalledOnce();
+
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Increment number' }),
+    );
+    await expect(input).toHaveValue('1,235.5');
+  },
+);
+
+export const WithTypeOfTextControlled = meta.story({
+  args: { ...textArgs, onBlur: fn() },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A controlled `@type="text"` input: the story keeps `@value` as `NaN` to start, updates it from `@onChange`, and a button sets it to 50.',
+      },
+    },
+  },
+  render: (args: Args) => {
+    const state = trackedObject<{ value: number | string }>({ value: NaN });
+
+    const onChange = (event: Event, change: NumberInputChange) => {
+      state.value = change.value;
+      args.onChange?.(event, change);
+    };
+
+    const setTo50 = () => {
+      state.value = 50;
+    };
+
+    return <template>
+      <NumberInput
+        @label={{args.label}}
+        @helperText={{args.helperText}}
+        @type={{args.type}}
+        @locale={{args.locale}}
+        @formatOptions={{args.formatOptions}}
+        @min={{args.min}}
+        @max={{args.max}}
+        @step={{args.step}}
+        @stepStartValue={{args.stepStartValue}}
+        @size={{args.size}}
+        @hideLabel={{args.hideLabel}}
+        @hideSteppers={{args.hideSteppers}}
+        @disableWheel={{args.disableWheel}}
+        @allowEmpty={{args.allowEmpty}}
+        @disabled={{args.disabled}}
+        @readOnly={{args.readOnly}}
+        @invalid={{args.invalid}}
+        @invalidText={{args.invalidText}}
+        @warn={{args.warn}}
+        @warnText={{args.warnText}}
+        @value={{state.value}}
+        @onChange={{onChange}}
+        @onBlur={{args.onBlur}}
+      />
+      <button type="button" {{on "click" setTo50}}>set to 50</button>
+    </template>;
+  },
+});
+
+WithTypeOfTextControlled.test(
+  'sets the value from outside',
+  async ({ canvas, userEvent }) => {
+    const input = canvas.getByRole('textbox', { name: 'NumberInput label' });
+
+    await userEvent.click(canvas.getByRole('button', { name: 'set to 50' }));
+    await expect(input).toHaveValue('50');
+  },
+);
+
+export const WithTypeOfCustomValidation = meta.story({
+  args: { ...textArgs, allowEmpty: true },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`@validate` checks the text before `@min` and `@max`. `validateNumberSeparators`, from `carbon-components-ember/components/number-input`, rejects separators the `@locale` doesn't use.",
+      },
+    },
+  },
+  render: (args: Args) => {
+    const state = trackedObject<{ value: number | string }>({ value: NaN });
+
+    const onChange = (event: Event, change: NumberInputChange) => {
+      state.value = change.value;
+      args.onChange?.(event, change);
+    };
+
+    const setTo1000 = () => {
+      state.value = 1000;
+    };
+
+    return <template>
+      <NumberInput
+        @label={{args.label}}
+        @helperText={{args.helperText}}
+        @type={{args.type}}
+        @locale={{args.locale}}
+        @formatOptions={{args.formatOptions}}
+        @validate={{validateNumberSeparators}}
+        @min={{args.min}}
+        @max={{args.max}}
+        @step={{args.step}}
+        @stepStartValue={{args.stepStartValue}}
+        @size={{args.size}}
+        @hideLabel={{args.hideLabel}}
+        @hideSteppers={{args.hideSteppers}}
+        @disableWheel={{args.disableWheel}}
+        @allowEmpty={{args.allowEmpty}}
+        @disabled={{args.disabled}}
+        @readOnly={{args.readOnly}}
+        @invalid={{args.invalid}}
+        @invalidText={{args.invalidText}}
+        @warn={{args.warn}}
+        @warnText={{args.warnText}}
+        @value={{state.value}}
+        @onChange={{onChange}}
+      />
+      <button type="button" {{on "click" setTo1000}}>set to 1000</button>
+    </template>;
+  },
+});
+
+WithTypeOfCustomValidation.test(
+  'flags text the locale does not use',
+  async ({ canvas, userEvent }) => {
+    const input = canvas.getByRole('textbox', { name: 'NumberInput label' });
+
+    await userEvent.type(input, '1.2.3');
+    await userEvent.tab();
+    await expect(input).toBeInvalid();
+    await expect(canvas.getByText(/Number is not valid/)).toBeVisible();
+  },
+);
 
 export const Skeleton = meta.story({
   parameters: {
