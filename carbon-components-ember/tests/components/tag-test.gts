@@ -227,6 +227,29 @@ module('Integration | Component | Tag', (hooks) => {
       );
   });
 
+  test("an <a> or <button> shows no decorator, so its AI label's button is not inside it", async function (assert) {
+    const as = tracked<'a' | 'button' | undefined>(undefined);
+
+    await render(
+      <template>
+        <Tag @type="red" @as={{as.value}}>
+          <:default>Tag content</:default>
+          <:decorator as |AILabel|><AILabel /></:decorator>
+        </Tag>
+      </template>,
+    );
+    assert.dom('div.cds--tag .cds--tag__decorator').exists();
+
+    for (const tag of ['a', 'button'] as const) {
+      as.value = tag;
+      await settled();
+      assert.dom(`${tag}.cds--tag`).exists();
+      assert
+        .dom('.cds--tag .cds--tag__decorator')
+        .doesNotExist(`no decorator in the ${tag}`);
+    }
+  });
+
   test('should set title on label from text content', async function (assert) {
     await render(
       <template>

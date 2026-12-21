@@ -19,8 +19,8 @@ export interface TagSignature {
      * The element to render, as Carbon React's `as`: a `<div>` by default. A
      * `<button>` gets `type="button"`. `@href` goes on the element itself, so
      * `@as="a"` with `@href` is a link, as in Carbon React; `@route` doesn't apply.
-     * An `<a>` or `<button>` shows no tooltip for a cut-off label: its trigger
-     * would be a button inside it.
+     * An `<a>` or `<button>` can't hold another control, so it shows no tooltip
+     * for a cut-off label and no decorator.
      */
     as?: keyof HTMLElementTagNameMap;
     /**
@@ -75,7 +75,8 @@ export interface TagSignature {
     default: [];
     /**
      * **Experimental:** an AI label, or any other decorator, shown after the tag's text.
-     * Yields an `AILabel` already set up for it.
+     * Yields an `AILabel` already set up for it. Not shown in an `<a>` or
+     * `<button>`, which can't hold its button.
      */
     decorator: [AILabel: WithBoundArgs<typeof AILabel, 'size' | 'kind'>];
   };
@@ -128,12 +129,17 @@ export default class Tag extends Component<TagSignature> {
     return !as && Boolean(href || route || externalRoute) && !disabled;
   }
 
-  // A link's or button's label gets no tooltip, unlike in Carbon React: its
-  // trigger, a button, can't sit inside one.
-  get hasDefinitionTooltip() {
+  // An `<a>` or `<button>` can't hold the tooltip's trigger or the decorator's
+  // button, though Carbon React nests them there.
+  get isControl() {
     const { as } = this.args;
 
-    return this.truncated && !this.isLink && as !== 'a' && as !== 'button';
+    return as === 'a' || as === 'button';
+  }
+
+  // A link's label gets no tooltip either.
+  get hasDefinitionTooltip() {
+    return this.truncated && !this.isLink && !this.isControl;
   }
 
   get showIcon() {
@@ -241,7 +247,7 @@ export default class Tag extends Component<TagSignature> {
             </span>
           {{/if}}
         {{/if}}
-        {{#if (has-block "decorator")}}
+        {{#if (and (has-block "decorator") (not this.isControl))}}
           <div class="cds--tag__decorator">
             {{~yield
               (component AILabel size="sm" kind="inline")
