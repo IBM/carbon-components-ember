@@ -1102,6 +1102,15 @@ module('Integration | Component | NumberInput', (hooks) => {
       assert.false(validateNumberSeparators('١٢٬٣٤٫٥', 'ar-EG-u-nu-arab'));
     });
 
+    test("validateNumberSeparators and parseNumberWithLocale take Persian digits, which Carbon React's reject", function (assert) {
+      const text = new Intl.NumberFormat('fa-IR').format(1234.5);
+
+      assert.true(validateNumberSeparators(text, 'fa-IR'));
+      assert.strictEqual(parseNumberWithLocale(text, 'fa-IR'), 1234.5);
+      assert.strictEqual(parseNumberWithLocale('۱٬۲۳۴٫۵', 'fa-IR'), 1234.5);
+      assert.false(validateNumberSeparators('۱۲٬۳۴٫۵', 'fa-IR'));
+    });
+
     test('validateNumberSeparators and parseNumberWithLocale, as Carbon React', function (assert) {
       assert.true(validateNumberSeparators('', 'en-US'));
       assert.true(validateNumberSeparators('1,234.56', 'en-US'));

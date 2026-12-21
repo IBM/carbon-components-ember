@@ -6,7 +6,8 @@
  */
 
 // Carbon React's NumberInput helpers for `type="text"`, as they are in its
-// NumberInput module.
+// NumberInput module, except that they take Persian digits and the Arabic
+// decimal separator, which React's reject.
 
 export const getSeparators = (locale: string) => {
   const numberWithGroupAndDecimal = 1234567.89;
@@ -21,6 +22,7 @@ export const getSeparators = (locale: string) => {
     '[' +
     '\\u0030-\\u0039' + // Western
     '\\u0660-\\u0669' + // Eastern Arabic
+    '\\u06F0-\\u06F9' + // Persian
     '\\u0966-\\u096F' + // Devanagari
     '\\u09E6-\\u09EF' + // Bengali
     '\\uFF10-\\uFF19' + // Fullwidth Japanese ０-９
@@ -32,6 +34,7 @@ export const getSeparators = (locale: string) => {
     '[^' +
     '\\u0030-\\u0039' + // Western
     '\\u0660-\\u0669' + // Eastern Arabic
+    '\\u06F0-\\u06F9' + // Persian
     '\\u0966-\\u096F' + // Devanagari
     '\\u09E6-\\u09EF' + // Bengali
     '\\uFF10-\\uFF19' + // Fullwidth Japanese ０-９
@@ -105,6 +108,7 @@ export const parseNumberWithLocale = (
   const digitRanges = [
     { start: 0x0030, end: 0x0039, base: 0x0030 },
     { start: 0x0660, end: 0x0669, base: 0x0660 },
+    { start: 0x06f0, end: 0x06f9, base: 0x06f0 },
     { start: 0x0966, end: 0x096f, base: 0x0966 },
     { start: 0x09e6, end: 0x09ef, base: 0x09e6 },
     { start: 0xff10, end: 0xff19, base: 0xff10 },
@@ -191,6 +195,7 @@ export const validateNumberSeparators = (
     '[' +
     '\\u0030-\\u0039' +
     '\\u0660-\\u0669' +
+    '\\u06F0-\\u06F9' +
     '\\u0966-\\u096F' +
     '\\u09E6-\\u09EF' +
     '\\uFF10-\\uFF19' +
