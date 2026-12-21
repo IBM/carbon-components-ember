@@ -9,9 +9,6 @@ import SliderSkeleton from './slider-skeleton.gts';
 import type { SliderSignature } from './slider.gts';
 
 // Carbon React parity gaps (Components/Slider):
-// - Slider is always controlled (`@value`/`@unstable_valueUpper` + `@onChange`);
-//   there's no uncontrolled mode, so every story keeps the values in
-//   story-local tracked state.
 // - No `light` or `noValidate`.
 
 const meta = preview.meta({
@@ -22,7 +19,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          'Sliders provide a visual indication of adjustable content, where the user can increase or decrease the value by moving the handle along a horizontal track.\n\nSlider is controlled: pass `@value` (and `@unstable_valueUpper` for a second handle) and update them from `@onChange`, which receives `{ value, valueUpper }`. The handles move with the pointer or the arrow keys (Shift multiplies the step by `@stepMultiplier`), and the text input(s) next to the track accept typed values.',
+          'Sliders provide a visual indication of adjustable content, where the user can increase or decrease the value by moving the handle along a horizontal track.\n\nPass `@value` (and `@unstable_valueUpper` for a second handle). With `@onChange`, which receives `{ value, valueUpper }`, they stay in charge, so update them from it; without it, they only set where the handles start, until they change. The handles move with the pointer or the arrow keys (Shift multiplies the step by `@stepMultiplier`), and the text input(s) next to the track accept typed values.',
       },
     },
   },

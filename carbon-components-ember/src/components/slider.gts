@@ -21,11 +21,13 @@ export type HandlePosition = 'lower' | 'upper';
 
 type Typed = { text: string; invalid?: boolean };
 
-// Text typed in each input that isn't its handle's value yet, as Carbon
-// React's inputValue and inputValueUpper, and whether it was left invalid.
-class TypedText {
+// Since the values or the range last changed: the text typed in each input
+// (Carbon React's inputValue), and without @onChange, the values it moved to.
+class Edits {
   @tracked lower?: Typed;
   @tracked upper?: Typed;
+  @tracked value?: number;
+  @tracked valueUpper?: number;
 }
 
 /** The messages of a Slider, as Carbon React's. */
@@ -172,11 +174,11 @@ export default class Slider extends Component<SliderSignature> {
   }
 
   get lowerPercent() {
-    return this.percentFor(this.args.value);
+    return this.percentFor(this.value);
   }
 
   get upperPercent() {
-    return this.twoHandles ? this.percentFor(this.args.unstable_valueUpper) : 0;
+    return this.twoHandles ? this.percentFor(this.valueUpper) : 0;
   }
 
   get filledTrackTransform() {
@@ -189,29 +191,43 @@ export default class Slider extends Component<SliderSignature> {
     return `translate(0%, -50%) scaleX(${this.lowerPercent / 100})`;
   }
 
-  #typed?: { key: string; text: TypedText };
+  #edits?: { key: string; edits: Edits };
 
-  // As Carbon React, each change of the values or the range drops what was
-  // typed, even one back to earlier values.
-  get typed() {
-    const { value, unstable_valueUpper, min, max } = this.args;
-    const key = `${value} ${unstable_valueUpper} ${min} ${max}`;
+  // As Carbon React, each change of @value, @unstable_valueUpper or the range
+  // drops the edits, even back to earlier ones; @onChange coming or going too.
+  get edits() {
+    const { value, unstable_valueUpper, min, max, onChange } = this.args;
+    const key = `${value} ${unstable_valueUpper} ${min} ${max} ${!onChange}`;
 
-    if (this.#typed?.key !== key) {
+    if (this.#edits?.key !== key) {
       // A plain field no template reads, so a render may set it.
       // eslint-disable-next-line ember/no-side-effects
-      this.#typed = { key, text: new TypedText() };
+      this.#edits = { key, edits: new Edits() };
     }
 
-    return this.#typed.text;
+    return this.#edits.edits;
+  }
+
+  // Without @onChange, @value and @unstable_valueUpper only seed the values
+  // (AGENTS.md's Case B), so it still moves, as Carbon React's does.
+  get value() {
+    return this.args.onChange
+      ? this.args.value
+      : (this.edits.value ?? this.args.value);
+  }
+
+  get valueUpper() {
+    return this.args.onChange
+      ? this.args.unstable_valueUpper
+      : (this.edits.valueUpper ?? this.args.unstable_valueUpper);
   }
 
   setTyped(handle: HandlePosition, typed?: Typed) {
-    if (!typed && !this.typed[handle]) {
+    if (!typed && !this.edits[handle]) {
       return;
     }
 
-    this.typed[handle] = typed;
+    this.edits[handle] = typed;
   }
 
   // Disabled or read-only, it's neither invalid nor warning, as in Carbon
@@ -220,7 +236,7 @@ export default class Slider extends Component<SliderSignature> {
     return fieldState(this.id, {
       disabled: this.args.disabled,
       readOnly: this.args.readOnly,
-      invalid: this.args.invalid ?? Boolean(this.typed[handle]?.invalid),
+      invalid: this.args.invalid ?? Boolean(this.edits[handle]?.invalid),
       warn: this.args.warn,
     });
   }
@@ -248,7 +264,7 @@ export default class Slider extends Component<SliderSignature> {
     return (
       field.warn ||
       (this.correctedPosition === handle &&
-        !(this.args.invalid ?? this.typed[handle]?.invalid))
+        !(this.args.invalid ?? this.edits[handle]?.invalid))
     );
   }
 
@@ -261,14 +277,12 @@ export default class Slider extends Component<SliderSignature> {
   }
 
   get lowerDisplayValue() {
-    return this.typed.lower?.text ?? String(this.args.value ?? '');
+    return this.edits.lower?.text ?? String(this.value ?? '');
   }
 
   get upperDisplayValue() {
     if (this.twoHandles) {
-      return (
-        this.typed.upper?.text ?? String(this.args.unstable_valueUpper ?? '')
-      );
+      return this.edits.upper?.text ?? String(this.valueUpper ?? '');
     }
 
     return this.lowerDisplayValue;
@@ -335,28 +349,30 @@ export default class Slider extends Component<SliderSignature> {
   }
 
   emitChange(value: number, valueUpper?: number) {
-    if (
-      value === this.args.value &&
-      valueUpper === this.args.unstable_valueUpper
-    ) {
+    if (value === this.value && valueUpper === this.valueUpper) {
       return;
     }
 
-    this.args.onChange?.({ value, valueUpper });
+    if (this.args.onChange) {
+      this.args.onChange({ value, valueUpper });
+    } else {
+      this.edits.value = value;
+      this.edits.valueUpper = valueUpper;
+    }
   }
 
   updateValueForHandle(handle: HandlePosition, value: number) {
     if (this.twoHandles) {
       if (handle === 'lower') {
-        const upper = this.args.unstable_valueUpper;
+        const upper = this.valueUpper;
         const next = typeof upper === 'number' && value > upper ? upper : value;
 
-        this.emitChange(next, this.args.unstable_valueUpper);
+        this.emitChange(next, upper);
       } else {
-        const lower = this.args.value;
+        const lower = this.value;
         const next = typeof lower === 'number' && value < lower ? lower : value;
 
-        this.emitChange(this.args.value, next);
+        this.emitChange(lower, next);
       }
     } else {
       this.emitChange(value, undefined);
@@ -372,13 +388,10 @@ export default class Slider extends Component<SliderSignature> {
 
     if (this.twoHandles) {
       if (handle === 'lower') {
-        return (
-          typeof this.args.unstable_valueUpper !== 'number' ||
-          value <= this.args.unstable_valueUpper
-        );
+        return typeof this.valueUpper !== 'number' || value <= this.valueUpper;
       }
 
-      return value >= this.args.value;
+      return value >= this.value;
     }
 
     return true;
@@ -473,10 +486,7 @@ export default class Slider extends Component<SliderSignature> {
       return;
     }
 
-    this.args.onRelease?.({
-      value: this.args.value,
-      valueUpper: this.args.unstable_valueUpper,
-    });
+    this.args.onRelease?.({ value: this.value, valueUpper: this.valueUpper });
   };
 
   t = translator<SliderTranslationId, { correctedValue?: string }>(
@@ -522,9 +532,7 @@ export default class Slider extends Component<SliderSignature> {
       ? this.activeHandle
       : 'lower';
     const current =
-      handle === 'upper'
-        ? (this.args.unstable_valueUpper ?? this.args.min)
-        : this.args.value;
+      handle === 'upper' ? (this.valueUpper ?? this.args.min) : this.value;
     const newValue = this.clampValue(this.roundToStep(current + delta));
 
     this.setTyped(handle);
@@ -582,15 +590,12 @@ export default class Slider extends Component<SliderSignature> {
     let adjusted = this.clampValue(num);
 
     if (this.twoHandles) {
-      if (
-        handle === 'lower' &&
-        typeof this.args.unstable_valueUpper === 'number'
-      ) {
-        adjusted = Math.min(adjusted, this.args.unstable_valueUpper);
+      if (handle === 'lower' && typeof this.valueUpper === 'number') {
+        adjusted = Math.min(adjusted, this.valueUpper);
       }
 
       if (handle === 'upper') {
-        adjusted = Math.max(adjusted, this.args.value);
+        adjusted = Math.max(adjusted, this.value);
       }
     }
 
@@ -696,10 +701,10 @@ export default class Slider extends Component<SliderSignature> {
             @id={{unless this.twoHandles this.id}}
             @disabled={{@disabled}}
             @readOnly={{this.isReadOnly}}
-            @ariaValueText={{this.formatLabel @value}}
-            @ariaValueMax={{if this.twoHandles @unstable_valueUpper @max}}
+            @ariaValueText={{this.formatLabel this.value}}
+            @ariaValueMax={{if this.twoHandles this.valueUpper @max}}
             @ariaValueMin={{@min}}
-            @ariaValueNow={{@value}}
+            @ariaValueNow={{this.value}}
             @ariaLabelledby={{unless this.twoHandles (concat this.id "-label")}}
             @ariaLabel={{if this.twoHandles @ariaLabelInput}}
             @onFocus={{this.onLowerFocus}}
@@ -714,8 +719,8 @@ export default class Slider extends Component<SliderSignature> {
               @disabled={{@disabled}}
               @readOnly={{this.isReadOnly}}
               @ariaValueMax={{@max}}
-              @ariaValueMin={{@value}}
-              @ariaValueNow={{@unstable_valueUpper}}
+              @ariaValueMin={{this.value}}
+              @ariaValueNow={{this.valueUpper}}
               @ariaLabel={{@unstable_ariaLabelInputUpper}}
               @onFocus={{this.onUpperFocus}}
               @registerElement={{this.registerUpperThumb}}

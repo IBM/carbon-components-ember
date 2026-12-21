@@ -880,6 +880,142 @@ module('Integration | Component | Slider', (hooks) => {
     assert.strictEqual(value.value, 45);
   });
 
+  test('without @onChange, @value only seeds it, so it still moves, as Carbon React does', async function (assert) {
+    const value = tracked(50);
+    const released: unknown[] = [];
+    const onRelease = (data: unknown) => released.push(data);
+
+    await render(
+      <template>
+        <Slider
+          @labelText="Slider label"
+          @min={{0}}
+          @max={{100}}
+          @value={{value.value}}
+          @onRelease={{onRelease}}
+        />
+      </template>,
+    );
+    const thumb = '[role="slider"]';
+    const input = 'input.cds--slider-text-input';
+
+    await triggerKeyEvent(thumb, 'keydown', 'ArrowUp');
+    assert.dom(thumb).hasAttribute('aria-valuenow', '51');
+    assert.dom(input).hasValue('51');
+
+    await fillIn(input, '70');
+    assert.dom(thumb).hasAttribute('aria-valuenow', '70');
+
+    const track = find('.cds--slider')!.getBoundingClientRect();
+
+    await triggerEvent('.cds--slider', 'mousedown', { clientX: track.left });
+    await triggerEvent(document, 'mouseup');
+    assert.dom(thumb).hasAttribute('aria-valuenow', '0');
+    assert.deepEqual(released, [{ value: 0, valueUpper: undefined }]);
+
+    value.value = 30;
+    await rerender();
+    assert.dom(thumb).hasAttribute('aria-valuenow', '30', 'a new @value wins');
+
+    await triggerKeyEvent(thumb, 'keydown', 'ArrowUp');
+    assert.dom(thumb).hasAttribute('aria-valuenow', '31');
+  });
+
+  test('without @onChange, each handle of two still moves, up to the other', async function (assert) {
+    const released: unknown[] = [];
+    const onRelease = (data: unknown) => released.push(data);
+
+    await render(
+      <template>
+        <Slider
+          @labelText="Slider label"
+          @min={{0}}
+          @max={{100}}
+          @value={{20}}
+          @unstable_valueUpper={{80}}
+          @onRelease={{onRelease}}
+        />
+      </template>,
+    );
+    const lower = 'input.cds--slider-text-input--lower';
+    const upper = 'input.cds--slider-text-input--upper';
+    const upperThumb = '.cds--slider__thumb--upper';
+
+    await fillIn(upper, '60');
+    assert.dom(upperThumb).hasAttribute('aria-valuenow', '60');
+
+    await fillIn(lower, '70');
+    await blur(lower);
+    assert.dom(lower).hasValue('60');
+    assert
+      .dom('.cds--slider__thumb--lower')
+      .hasAttribute('aria-valuenow', '60')
+      .hasAttribute('aria-valuemax', '60');
+
+    await focus(upperThumb);
+    await triggerKeyEvent(upperThumb, 'keydown', 'ArrowUp');
+    assert.dom(upperThumb).hasAttribute('aria-valuenow', '61');
+
+    const track = find('.cds--slider')!.getBoundingClientRect();
+
+    await triggerEvent(upperThumb, 'mousedown', { clientX: track.right });
+    await triggerEvent(document, 'mouseup');
+    assert.dom(upper).hasValue('100');
+    assert.deepEqual(released, [{ value: 60, valueUpper: 100 }]);
+  });
+
+  test('@onChange coming or going starts over from @value', async function (assert) {
+    const onChange = tracked<((data: { value: number }) => void) | undefined>(
+      undefined,
+    );
+
+    await render(
+      <template>
+        <Slider
+          @labelText="Slider label"
+          @min={{0}}
+          @max={{100}}
+          @value={{50}}
+          @onChange={{onChange.value}}
+        />
+      </template>,
+    );
+    const thumb = '[role="slider"]';
+
+    await triggerKeyEvent(thumb, 'keydown', 'ArrowUp');
+    assert.dom(thumb).hasAttribute('aria-valuenow', '51');
+
+    onChange.value = () => {};
+
+    await rerender();
+    assert.dom(thumb).hasAttribute('aria-valuenow', '50');
+
+    onChange.value = undefined;
+    await rerender();
+    assert.dom(thumb).hasAttribute('aria-valuenow', '50');
+  });
+
+  test('with @onChange, @value stays in charge', async function (assert) {
+    const changes: number[] = [];
+    const onChange = ({ value }: { value: number }) => changes.push(value);
+
+    await render(
+      <template>
+        <Slider
+          @labelText="Slider label"
+          @min={{0}}
+          @max={{100}}
+          @value={{50}}
+          @onChange={{onChange}}
+        />
+      </template>,
+    );
+
+    await triggerKeyEvent('[role="slider"]', 'keydown', 'ArrowUp');
+    assert.deepEqual(changes, [51]);
+    assert.dom('[role="slider"]').hasAttribute('aria-valuenow', '50');
+  });
+
   test('class and attributes go on the .cds--slider track, @className on the wrapper', async function (assert) {
     await render(
       <template>
