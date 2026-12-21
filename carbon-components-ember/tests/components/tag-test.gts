@@ -328,6 +328,33 @@ module('Integration | Component | Tag', (hooks) => {
     assert.dom('.cds--tag').hasAttribute('tabindex', '0');
   });
 
+  test('a cut-off label in an <a> or <button> gets no tooltip, so no button sits inside it, and @tabIndex stays on the tag', async function (assert) {
+    const as = tracked<'a' | 'button' | undefined>(undefined);
+
+    await render(
+      <template>
+        <Tag
+          @type="red"
+          @tabIndex={{0}}
+          @as={{as.value}}
+          @href={{if (eq as.value "a") "#tags"}}
+        >
+          Tag content with a long text description that goes on
+        </Tag>
+      </template>,
+    );
+    await waitUntil(() => find('.cds--definition--tooltip--tag'));
+
+    for (const tag of ['a', 'button'] as const) {
+      as.value = tag;
+      await settled();
+      assert.dom(`${tag}.cds--tag`).hasAttribute('tabindex', '0');
+      assert
+        .dom('.cds--tag button')
+        .doesNotExist(`no button inside the ${tag}`);
+    }
+  });
+
   test('the tooltip shows the block, and follows it while it stays cut off', async function (assert) {
     const label = tracked(
       'Tag content with a long text description that goes on',

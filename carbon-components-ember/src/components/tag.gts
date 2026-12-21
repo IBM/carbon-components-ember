@@ -19,6 +19,8 @@ export interface TagSignature {
      * The element to render, as Carbon React's `as`: a `<div>` by default. A
      * `<button>` gets `type="button"`. `@href` goes on the element itself, so
      * `@as="a"` with `@href` is a link, as in Carbon React; `@route` doesn't apply.
+     * An `<a>` or `<button>` shows no tooltip for a cut-off label: its trigger
+     * would be a button inside it.
      */
     as?: keyof HTMLElementTagNameMap;
     /**
@@ -126,9 +128,12 @@ export default class Tag extends Component<TagSignature> {
     return !as && Boolean(href || route || externalRoute) && !disabled;
   }
 
-  // The label of a linked tag gets no tooltip.
+  // A link's or button's label gets no tooltip, unlike in Carbon React: its
+  // trigger, a button, can't sit inside one.
   get hasDefinitionTooltip() {
-    return this.truncated && !this.isLink;
+    const { as } = this.args;
+
+    return this.truncated && !this.isLink && as !== 'a' && as !== 'button';
   }
 
   get showIcon() {
@@ -205,8 +210,7 @@ export default class Tag extends Component<TagSignature> {
               <@renderIcon />
             </div>
           {{/if}}
-          {{! A linked tag's label gets no tooltip: its trigger, a button, can't sit inside the link. }}
-          {{#if this.truncated}}
+          {{#if this.hasDefinitionTooltip}}
             {{! As in Carbon React, the tooltip shows the block again. }}
             <DefinitionTooltip
               @openOnHover={{false}}
