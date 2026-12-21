@@ -494,7 +494,6 @@
       "UnorderedList"
     ],
     "outdated": [
-      "DataTable",
       "Search",
       "UIShell"
     ]
@@ -582,14 +581,8 @@
     },
     "DataTable": {
       "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
-      "lastSyncedCommit": "571cd549545dd156e11f06fd046eb14efa6a61c3",
-      "changedFiles": [
-        "DataTable/DataTable.tsx",
-        "DataTable/TableToolbar.tsx",
-        "DataTable/TableToolbarAction.tsx",
-        "DataTable/state/getDerivedStateFromProps.js",
-        "DataTable/tools/sorting.ts"
-      ]
+      "lastSyncedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
+      "changedFiles": []
     },
     "DataTableSkeleton": {
       "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
@@ -1543,7 +1536,6 @@
           "UnorderedList"
         ],
         "outdated": [
-          "DataTable",
           "Search",
           "UIShell"
         ]
@@ -1631,14 +1623,8 @@
         },
         "DataTable": {
           "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
-          "lastSyncedCommit": "571cd549545dd156e11f06fd046eb14efa6a61c3",
-          "changedFiles": [
-            "DataTable/DataTable.tsx",
-            "DataTable/TableToolbar.tsx",
-            "DataTable/TableToolbarAction.tsx",
-            "DataTable/state/getDerivedStateFromProps.js",
-            "DataTable/tools/sorting.ts"
-          ]
+          "lastSyncedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
+          "changedFiles": []
         },
         "DataTableSkeleton": {
           "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",

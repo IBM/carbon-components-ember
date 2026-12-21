@@ -129,6 +129,37 @@ module('Unit | data-table state', function () {
     assert.true(compare('b', 'a') > 0);
   });
 
+  test('compare orders numeric text by value, as Carbon React does', function (assert) {
+    const order = (a: unknown, b: unknown) => Math.sign(compare(a, b));
+
+    assert.strictEqual(order('10', '9'), 1);
+    assert.strictEqual(order('-5', '-10'), 1);
+    assert.strictEqual(order('-10', '3'), -1);
+    assert.strictEqual(order('3.9', '3.10'), 1);
+    assert.strictEqual(order('0.5', '.25'), 1);
+    assert.strictEqual(order('1.0', '1'), 0);
+    assert.strictEqual(order(-5, '-10'), 1);
+    assert.strictEqual(order('1e3', '999'), 1);
+    assert.strictEqual(order('0x10', '9'), 1);
+    assert.strictEqual(order('9007199254740993', '9007199254740992'), 1);
+    assert.strictEqual(order('10 MB', '9 MB'), 1);
+    assert.deepEqual(
+      ['3', '-10', '3.25', '-1', '10', '-5', '3.10'].sort(compare),
+      ['-10', '-5', '-1', '3', '3.10', '3.25', '10'],
+    );
+  });
+
+  test('compare puts blank text first, then numbers, then the rest', function (assert) {
+    const order = (a: unknown, b: unknown) => Math.sign(compare(a, b));
+
+    assert.strictEqual(order('', '5'), -1);
+    assert.strictEqual(order('   ', '5'), -1);
+    assert.strictEqual(order('Infinity', '5'), 1);
+    assert.strictEqual(order('abc', '5'), 1);
+    assert.strictEqual(order('16', '10z'), -1);
+    assert.strictEqual(order({}, 1), 1);
+  });
+
   test("the filter matches any cell's text, but not booleans", function (assert) {
     const { args, state } = setup();
 
