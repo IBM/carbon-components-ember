@@ -923,17 +923,7 @@ const radioButton = (name, props) => ({
     }),
 });
 
-// Renders two real `RadioButton` children, matching this addon's own
-// `RadioButtonGroup` block-param usage. Scoped to the `<fieldset>` upstream
-// renders (see `pickRoot` below) rather than upstream's own root, since
-// Ember's `RadioButtonGroup` root *is* the fieldset (its `Element` signature
-// is `HTMLFieldSetElement`) - upstream instead wraps that same fieldset in
-// an extra `cds--form-item` <div>, plus a sibling
-// `cds--radio-button__validation-msg` div Ember has no counterpart for at
-// all (Ember has no `invalid`/`warn` args on `RadioButtonGroup`). Comparing
-// the outer wrapper would only ever produce a single root-tag mismatch and
-// throw away every deeper comparison - scoping to the fieldset instead
-// compares the parts both sides actually share.
+// Renders two real `RadioButton` children, as this addon's block-param usage.
 const radioButtonGroup = (name, props) => ({
   name,
   props,
@@ -952,7 +942,6 @@ const radioButtonGroup = (name, props) => ({
         labelText: 'Option B',
       }),
     ),
-  pickRoot: (container) => container.querySelector('fieldset'),
 });
 
 const toggle = (name, props) => ({
@@ -3344,6 +3333,9 @@ export const COMPONENTS = [
       radioButton('disabled', { disabled: true }),
       radioButton('label-position-left', { labelPosition: 'left' }),
       radioButton('hide-label', { hideLabel: true }),
+      radioButton('no-value', { value: undefined }),
+      radioButton('invalid', { invalid: true, invalidText: 'Invalid value' }),
+      radioButton('warn', { warn: true, warnText: 'Warning message' }),
     ],
   },
   {
@@ -3354,6 +3346,13 @@ export const COMPONENTS = [
       radioButtonGroup('label-position-left', { labelPosition: 'left' }),
       radioButtonGroup('disabled', { disabled: true }),
       radioButtonGroup('default-selected', { defaultSelected: 'a' }),
+      radioButtonGroup('read-only', { readOnly: true }),
+      radioButtonGroup('invalid', {
+        invalid: true,
+        invalidText: 'Invalid selection',
+      }),
+      radioButtonGroup('warn', { warn: true, warnText: 'Warning message' }),
+      radioButtonGroup('helper-text', { helperText: 'Helper text' }),
     ],
   },
   {

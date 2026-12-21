@@ -3,36 +3,40 @@ import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
 import AILabel from '../ai-label.gts';
 import RadioButton from '../radio-button.gts';
+import WarningAltFilled from '../icons/warning-alt-filled.ts';
+import WarningFilled from '../icons/warning-filled.ts';
+import { fieldState } from '../-private/field.gts';
+import readOnlyRadios from '../../modifiers/read-only-radios.ts';
 
 import type { WithBoundArgs } from '@glint/template';
 import type { Value } from '../radio-button.gts';
-import type { FieldHelperArgs } from '../-private/field.gts';
+import type {
+  FieldHelperArgs,
+  FieldValidationArgs,
+} from '../-private/field.gts';
 
 export interface RadioButtonGroupSignature {
-  Args: Pick<FieldHelperArgs, 'readOnly'> & {
-    /** Defaults to `'horizontal'`. */
-    orientation?: 'horizontal' | 'vertical';
-    /** Defaults to `'right'`. */
-    labelPosition?: 'left' | 'right';
-    legendText?: string;
-    name?: string;
-    disabled?: boolean;
-    required?: boolean;
-    valueSelected?: Value;
-    defaultSelected?: Value;
-    onChange?: (
-      value: Value | undefined,
-      name: string | undefined,
-      event: Event,
-    ) => void;
-  };
+  Args: FieldHelperArgs &
+    FieldValidationArgs & {
+      /** Classes for the outer `<div>`, as Carbon React's `className`. `class` and the other attributes go on the `<fieldset>`. */
+      className?: string;
+      /** Defaults to `'horizontal'`. */
+      orientation?: 'horizontal' | 'vertical';
+      /** Defaults to `'right'`. */
+      labelPosition?: 'left' | 'right';
+      legendText?: string;
+      name?: string;
+      disabled?: boolean;
+      required?: boolean;
+      valueSelected?: Value;
+      defaultSelected?: Value;
+      onChange?: (value: Value, name: string | undefined, event: Event) => void;
+    };
   Element: HTMLFieldSetElement;
   Blocks: {
     /** The legend's content. Keep it text: put an AI label in `<:decorator>`. */
     heading: [];
-    default: [
-      RadioButton: WithBoundArgs<typeof RadioButton, 'group' | 'onChange'>,
-    ];
+    default: [RadioButton: WithBoundArgs<typeof RadioButton, 'group'>];
     /**
      * **Experimental:** an AI label, or any other decorator, shown after the
      * legend. Yields an `AILabel` already set up for it; keep its default
@@ -46,6 +50,10 @@ export default class RadioButtonGroup extends Component<RadioButtonGroupSignatur
   guid = guidFor(this);
 
   @tracked _selectedValue?: Value;
+
+  get field() {
+    return fieldState(`radio-button-group-${this.guid}`, this.args);
+  }
 
   get orientation() {
     return this.args.orientation ?? 'horizontal';
@@ -63,39 +71,83 @@ export default class RadioButtonGroup extends Component<RadioButtonGroupSignatur
     );
   }
 
-  setCurrent = (
-    value: Value | undefined,
-    name: string | undefined,
-    event: Event,
-  ) => {
+  get helperId() {
+    return this.args.helperText
+      ? `radio-button-group-helper-text-${this.guid}`
+      : undefined;
+  }
+
+  // As in Carbon React, the raw `invalid` and `warn` hide the helper text.
+  get showHelper() {
+    return (
+      !this.args.invalid &&
+      !this.args.warn &&
+      !this.args.disabled &&
+      !!this.args.helperText
+    );
+  }
+
+  setCurrent = (value: Value, name: string | undefined, event: Event) => {
     this._selectedValue = value;
     this.args.onChange?.(value, name, event);
   };
 
   <template>
-    <fieldset
-      class="cds--radio-button-group cds--radio-button-group--{{this.orientation}}
-        cds--radio-button-group--label-{{this.labelPosition}}
-        {{if (has-block 'decorator') 'cds--radio-button-group--decorator'}}"
-      disabled={{@disabled}}
-      ...attributes
-    >
-      <legend class="cds--label" dir="auto">
-        {{~#if (has-block "heading")~}}
-          {{yield to="heading"}}
-        {{~else~}}
-          {{@legendText}}
+    <div class="cds--form-item {{@className}}">
+      <fieldset
+        class="cds--radio-button-group
+          {{if
+            (eq this.orientation 'vertical')
+            'cds--radio-button-group--vertical'
+          }}
+          cds--radio-button-group--label-{{this.labelPosition}}
+          {{if @readOnly 'cds--radio-button-group--readonly'}}
+          {{if this.field.invalid 'cds--radio-button-group--invalid'}}
+          {{if this.field.warn 'cds--radio-button-group--warning'}}
+          {{if (has-block 'decorator') 'cds--radio-button-group--decorator'}}"
+        disabled={{@disabled}}
+        data-invalid={{if @invalid "true"}}
+        aria-describedby={{if this.showHelper this.helperId}}
+        ...attributes
+        {{readOnlyRadios @readOnly}}
+      >
+        {{#if (or (has-block "heading") @legendText)}}
+          <legend class="cds--label" dir="auto">
+            {{~#if (has-block "heading")~}}
+              {{yield to="heading"}}
+            {{~else~}}
+              {{@legendText}}
+            {{~/if~}}
+          </legend>
+          {{#if (has-block "decorator")}}
+            <div class="cds--radio-button-group-inner--decorator">
+              {{~yield
+                (component AILabel size="mini" kind="default")
+                to="decorator"
+              ~}}
+            </div>
+          {{/if}}
+        {{/if}}
+        {{yield (component RadioButton group=this)}}
+      </fieldset>
+      <div class="cds--radio-button__validation-msg">
+        {{~#if this.field.invalid~}}
+          <WarningFilled @svgClass="cds--radio-button__invalid-icon" />
+          <div class="cds--form-requirement">{{@invalidText}}</div>
+        {{~else if this.field.warn~}}
+          <WarningAltFilled
+            @svgClass="cds--radio-button__invalid-icon cds--radio-button__invalid-icon--warning"
+          />
+          <div class="cds--form-requirement">{{@warnText}}</div>
         {{~/if~}}
-      </legend>
-      {{#if (has-block "decorator")}}
-        <div class="cds--radio-button-group-inner--decorator">
-          {{~yield
-            (component AILabel size="mini" kind="default")
-            to="decorator"
-          ~}}
-        </div>
+      </div>
+      {{#if this.showHelper}}
+        <div
+          id={{this.helperId}}
+          class="cds--form__helper-text
+            {{if @disabled 'cds--form__helper-text--disabled'}}"
+        >{{@helperText}}</div>
       {{/if}}
-      {{yield (component RadioButton group=this onChange=this.setCurrent)}}
-    </fieldset>
+    </div>
   </template>
 }

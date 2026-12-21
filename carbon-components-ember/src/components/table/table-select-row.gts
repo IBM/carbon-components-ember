@@ -10,6 +10,8 @@ import { guidFor } from '@ember/object/internals';
 import InlineCheckbox from '../inline-checkbox.gts';
 import RadioButton from '../radio-button.gts';
 
+import type { Value } from '../radio-button.gts';
+
 export interface TableSelectRowSignature {
   Element: HTMLTableCellElement;
   Args: {
@@ -47,7 +49,7 @@ export default class TableSelectRow extends Component<TableSelectRowSignature> {
   }
 
   handleRadioChange = (
-    _value: string | number | undefined,
+    _value: Value,
     name: string | undefined,
     event: Event,
   ) => {

@@ -12,10 +12,6 @@ import '#storybook/styles/radio-button.css';
 import type { RadioButtonGroupSignature as GroupSignature } from './radio-button/radio-button-group.gts';
 import type { Value } from './radio-button.gts';
 
-// Carbon React parity gaps (Components/RadioButton):
-// - RadioButtonGroup has no `helperText`, `invalid`/`invalidText` or
-//   `warn`/`warnText` (React's `Default` story exposes all of them).
-
 // The stories render a RadioButtonGroup; `hideLabel` is passed on to each
 // RadioButton.
 type StoryArgs = GroupSignature['Args'] & { hideLabel?: boolean };
@@ -43,6 +39,11 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
     legendText: 'Radio Button group',
     name: 'radio-button-default-group',
     defaultSelected: 'radio-2',
+    helperText: 'Helper text',
+    invalid: false,
+    invalidText: 'Invalid selection',
+    warn: false,
+    warnText: 'Please notice the warning',
     hideLabel: false,
     onChange: fn(),
   },
@@ -57,6 +58,11 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
       @disabled={{args.disabled}}
       @readOnly={{args.readOnly}}
       @required={{args.required}}
+      @helperText={{args.helperText}}
+      @invalid={{args.invalid}}
+      @invalidText={{args.invalidText}}
+      @warn={{args.warn}}
+      @warnText={{args.warnText}}
       @onChange={{args.onChange}}
       as |Radio|
     >
@@ -182,11 +188,7 @@ export const CustomHeading = meta.story({
   render: (args: StoryArgs) => {
     const state = trackedObject<{ selected?: Value }>({});
 
-    const onChange = (
-      value: Value | undefined,
-      name: string | undefined,
-      event: Event,
-    ) => {
+    const onChange = (value: Value, name: string | undefined, event: Event) => {
       state.selected = value;
       args.onChange?.(value, name, event);
     };

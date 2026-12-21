@@ -1,6 +1,6 @@
 {
   "component": "RadioButton",
-  "generatedAt": "2026-12-17T17:07:21.621Z",
+  "generatedAt": "2026-12-20T10:08:42.888Z",
   "carbonReactVersion": "1.123.0",
   "reactVersion": "19.3.1",
   "variants": {
@@ -355,6 +355,257 @@
                     "text": "Radio label"
                   }
                 ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "no-value": {
+      "props": {},
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--radio-button-wrapper"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "input",
+            "classes": [
+              "cds--radio-button"
+            ],
+            "attributes": {
+              "id": "#1",
+              "type": "radio",
+              "value": "",
+              "name": "radio-group"
+            },
+            "style": {},
+            "children": []
+          },
+          {
+            "type": "element",
+            "tag": "label",
+            "classes": [
+              "cds--radio-button__label"
+            ],
+            "attributes": {
+              "for": "#1"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--radio-button__appearance"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": []
+              },
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--radio-button__label-text"
+                ],
+                "attributes": {
+                  "dir": "auto"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Radio label"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "invalid": {
+      "props": {
+        "invalid": true,
+        "invalidText": "Invalid value"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--radio-button-wrapper",
+          "cds--radio-button-wrapper--invalid"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "input",
+            "classes": [
+              "cds--radio-button"
+            ],
+            "attributes": {
+              "id": "#1",
+              "type": "radio",
+              "value": "a",
+              "name": "radio-group"
+            },
+            "style": {},
+            "children": []
+          },
+          {
+            "type": "element",
+            "tag": "label",
+            "classes": [
+              "cds--radio-button__label"
+            ],
+            "attributes": {
+              "for": "#1"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--radio-button__appearance"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": []
+              },
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--radio-button__label-text"
+                ],
+                "attributes": {
+                  "dir": "auto"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Radio label"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--form-requirement"
+            ],
+            "attributes": {
+              "id": "#2",
+              "dir": "auto"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "Invalid value"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "warn": {
+      "props": {
+        "warn": true,
+        "warnText": "Warning message"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--radio-button-wrapper",
+          "cds--radio-button-wrapper--warning"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "input",
+            "classes": [
+              "cds--radio-button"
+            ],
+            "attributes": {
+              "id": "#1",
+              "type": "radio",
+              "value": "a",
+              "name": "radio-group"
+            },
+            "style": {},
+            "children": []
+          },
+          {
+            "type": "element",
+            "tag": "label",
+            "classes": [
+              "cds--radio-button__label"
+            ],
+            "attributes": {
+              "for": "#1"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--radio-button__appearance"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": []
+              },
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--radio-button__label-text"
+                ],
+                "attributes": {
+                  "dir": "auto"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Radio label"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--form-requirement"
+            ],
+            "attributes": {
+              "id": "#2",
+              "dir": "auto"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "Warning message"
               }
             ]
           }
