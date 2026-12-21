@@ -1135,6 +1135,11 @@ module('Integration | Component | Slider', (hooks) => {
         .dom('.cds--slider-container')
         .hasClass('cds--slider-container--rtl');
       assert.strictEqual(Math.round(filled.right), Math.round(track.right));
+      assert.true(
+        findAll('.cds--slider__range-label')[0]!.getBoundingClientRect().left >=
+          track.right,
+        'its minimum label is beside its right end',
+      );
 
       await triggerEvent('.cds--slider', 'mousedown', { clientX: track.left });
       await triggerEvent(document, 'mouseup');
@@ -1162,6 +1167,11 @@ module('Integration | Component | Slider', (hooks) => {
           'cds--slider-container--rtl',
           'left to right inside a right-to-left element',
         );
+      assert.true(
+        findAll('.cds--slider__range-label')[0]!.getBoundingClientRect()
+          .right <= find('.cds--slider')!.getBoundingClientRect().left,
+        'its minimum label is beside its left end',
+      );
     });
 
     test('two handles fill between them and swap their icons, as Carbon React does', async function (assert) {

@@ -3,12 +3,14 @@ import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
 import { registerDestructor } from '@ember/destroyable';
 import { concat } from '@ember/helper';
+import { modifier } from 'ember-modifier';
 import style from 'ember-style-modifier';
 import captureElement from '../modifiers/capture-element.ts';
 import rightToLeft from '../modifiers/right-to-left.ts';
 import SliderThumb from './slider/-thumb.gts';
 import SliderTextInput from './slider/-text-input.gts';
 import { fieldState } from './-private/field.gts';
+import { afterRender } from '../utils/after-render.ts';
 import { translator } from '../utils/translator.ts';
 
 import type Owner from '@ember/owner';
@@ -46,7 +48,8 @@ export interface SliderSignature {
     FieldLabelArgs & {
       /**
        * Classes for the wrapper, as Carbon React's `className`. `class` and the
-       * other attributes go on the `.cds--slider` track.
+       * other attributes go on the `.cds--slider` track, and the labels and
+       * inputs beside it follow a `dir` there.
        */
       className?: string;
       ariaLabelInput?: string;
@@ -94,6 +97,7 @@ export default class Slider extends Component<SliderSignature> {
   @tracked correctedValue: string | null = null;
   @tracked correctedPosition: HandlePosition | null = null;
   @tracked isRtl = false;
+  @tracked containerDirection?: string;
 
   trackElement?: HTMLElement;
   lowerThumbElement?: HTMLElement;
@@ -413,6 +417,19 @@ export default class Slider extends Component<SliderSignature> {
     this.isRtl = true;
   };
 
+  // A `dir` on the Slider goes on its track; the labels and inputs beside it
+  // follow it.
+  followTrack = modifier((track: HTMLElement) =>
+    afterRender(this, () => {
+      const { direction } = getComputedStyle(track);
+      const container = track.parentElement;
+
+      if (container && getComputedStyle(container).direction !== direction) {
+        this.containerDirection = direction;
+      }
+    }),
+  );
+
   registerLowerThumb = (element: HTMLElement) => {
     this.lowerThumbElement = element;
   };
@@ -661,6 +678,7 @@ export default class Slider extends Component<SliderSignature> {
           {{if @disabled 'cds--slider-container--disabled'}}
           {{if this.isReadOnly 'cds--slider-container--readonly'}}
           {{if this.isRtl 'cds--slider-container--rtl'}}"
+        dir={{this.containerDirection}}
       >
         {{#if this.twoHandles}}
           <SliderTextInput
@@ -703,6 +721,7 @@ export default class Slider extends Component<SliderSignature> {
           ...attributes
           {{captureElement this.registerTrack}}
           {{rightToLeft this.setRtl}}
+          {{this.followTrack}}
           {{! eslint-disable-next-line ember/template-no-pointer-down-event-binding }}
           {{on "mousedown" this.onDragStart}}
           {{on "touchstart" this.onDragStart}}
