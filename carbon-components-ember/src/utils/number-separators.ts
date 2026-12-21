@@ -6,8 +6,37 @@
  */
 
 // Carbon React's NumberInput helpers for `type="text"`, as they are in its
-// NumberInput module, except that they take Persian digits and the Arabic
-// decimal separator, which React's reject.
+// NumberInput module, except where React's reject what Intl formats: digits of
+// numbering systems they don't list (Persian, Myanmar...), the Arabic decimal
+// separator, and Indian grouping in a locale without an IN region (hi, bn...).
+
+// Any decimal digit, and the Kanji ones.
+const DIGIT = '[\\p{Nd}一二三四五六七八九〇零]';
+const NON_DIGITS = '[^\\p{Nd}一二三四五六七八九〇零]+';
+
+const isDecimalDigit = (char: string) => /\p{Nd}/u.test(char);
+
+// Unicode encodes each numbering system's digits together, 0 to 9, so a
+// digit's value is its distance from the start of its run, modulo 10.
+const decimalDigitValue = (char: string) => {
+  const code = char.codePointAt(0) ?? 0;
+  let start = code;
+
+  while (isDecimalDigit(String.fromCodePoint(start - 1))) {
+    start--;
+  }
+
+  return (code - start) % 10;
+};
+
+// Whether the locale groups 1234567 as 12,34,567, as Intl formats it.
+const usesIndianGrouping = (locale: string) => {
+  const groups = new Intl.NumberFormat(locale)
+    .formatToParts(1234567)
+    .filter(({ type }) => type === 'integer');
+
+  return groups.length > 2 && Array.from(groups[1]?.value ?? '').length === 2;
+};
 
 export const getSeparators = (locale: string) => {
   const numberWithGroupAndDecimal = 1234567.89;
@@ -16,35 +45,11 @@ export const getSeparators = (locale: string) => {
     numberWithGroupAndDecimal,
   );
 
-  // Comprehensive Unicode digit pattern that includes all common numeral systems
-  // supported by Intl.NumberFormat across different locales
-  const digitPattern =
-    '[' +
-    '\\u0030-\\u0039' + // Western
-    '\\u0660-\\u0669' + // Eastern Arabic
-    '\\u06F0-\\u06F9' + // Persian
-    '\\u0966-\\u096F' + // Devanagari
-    '\\u09E6-\\u09EF' + // Bengali
-    '\\uFF10-\\uFF19' + // Fullwidth Japanese ０-９
-    '一二三四五六七八九〇零' + // Kanji digits
-    ']';
-
-  // Non-digit pattern that excludes ALL digit types (not just ASCII 0-9)
-  const nonDigitPattern =
-    '[^' +
-    '\\u0030-\\u0039' + // Western
-    '\\u0660-\\u0669' + // Eastern Arabic
-    '\\u06F0-\\u06F9' + // Persian
-    '\\u0966-\\u096F' + // Devanagari
-    '\\u09E6-\\u09EF' + // Bengali
-    '\\uFF10-\\uFF19' + // Fullwidth Japanese ０-９
-    '一二三四五六七八九〇零' + // Kanji digits
-    ']+';
-
   // Extract separators using regex that handles all numeral systems
-  // Use nonDigitPattern instead of \D+ to correctly identify separators
+  // Use NON_DIGITS instead of \D+ to correctly identify separators
   const regex = new RegExp(
-    `(${nonDigitPattern})${digitPattern}{3}(${nonDigitPattern})${digitPattern}{2}$`,
+    `(${NON_DIGITS})${DIGIT}{3}(${NON_DIGITS})${DIGIT}{2}$`,
+    'u',
   );
   const match = formatted.match(regex);
 
@@ -105,15 +110,6 @@ export const parseNumberWithLocale = (
     九: '9',
   };
 
-  const digitRanges = [
-    { start: 0x0030, end: 0x0039, base: 0x0030 },
-    { start: 0x0660, end: 0x0669, base: 0x0660 },
-    { start: 0x06f0, end: 0x06f9, base: 0x06f0 },
-    { start: 0x0966, end: 0x096f, base: 0x0966 },
-    { start: 0x09e6, end: 0x09ef, base: 0x09e6 },
-    { start: 0xff10, end: 0xff19, base: 0xff10 },
-  ];
-
   let normalized = Array.from(input)
     .map((char) => {
       // Preserve scientific notation characters
@@ -126,15 +122,7 @@ export const parseNumberWithLocale = (
         return kanjiMap[char];
       }
 
-      const code = char.charCodeAt(0);
-
-      for (const range of digitRanges) {
-        if (code >= range.start && code <= range.end) {
-          return String(code - range.start);
-        }
-      }
-
-      return char;
+      return isDecimalDigit(char) ? String(decimalDigitValue(char)) : char;
     })
     .join('');
 
@@ -191,16 +179,7 @@ export const validateNumberSeparators = (
 
   const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-  const digit =
-    '[' +
-    '\\u0030-\\u0039' +
-    '\\u0660-\\u0669' +
-    '\\u06F0-\\u06F9' +
-    '\\u0966-\\u096F' +
-    '\\u09E6-\\u09EF' +
-    '\\uFF10-\\uFF19' +
-    '一二三四五六七八九〇零' +
-    ']';
+  const digit = DIGIT;
 
   // Group separator regex
   let group = '';
@@ -236,8 +215,7 @@ export const validateNumberSeparators = (
           ? input.includes(groupSeparator)
           : false);
 
-  const isIndianLocale =
-    locale === 'en-IN' || locale.toLowerCase().endsWith('-in');
+  const isIndianLocale = usesIndianGrouping(locale);
   const scientificMatch = input?.match(/^([^eE]+)([eE][+-]?.*)?$/);
   const baseNumber = scientificMatch ? scientificMatch[1] : input;
 
@@ -258,7 +236,7 @@ export const validateNumberSeparators = (
   let integerRegex: RegExp;
 
   if (!usesGrouping) {
-    integerRegex = new RegExp(`^${sign}${digit}+$`);
+    integerRegex = new RegExp(`^${sign}${digit}+$`, 'u');
   } else if (isIndianLocale) {
     // Indian grouping:
     // 1-3 digits
@@ -273,10 +251,12 @@ export const validateNumberSeparators = (
         `|${digit}{1,3}${group}${digit}{3}` +
         `|${digit}{1,2}(${group}${digit}{2})+${group}${digit}{3}` +
         `)$`,
+      'u',
     );
   } else {
     integerRegex = new RegExp(
       `^${sign}(${digit}{1,3}|${digit}{1,3}(${group}${digit}{3})+)$`,
+      'u',
     );
   }
 
@@ -290,6 +270,7 @@ export const validateNumberSeparators = (
   if (!usesGrouping) {
     fullRegex = new RegExp(
       `^${sign}${digit}+(${decimal}${digit}+)?${scientific}$`,
+      'u',
     );
   } else if (isIndianLocale) {
     fullRegex = new RegExp(
@@ -299,11 +280,13 @@ export const validateNumberSeparators = (
         `|${digit}{1,2}(${group}${digit}{2})+${group}${digit}{3}` +
         `)` +
         `(${decimal}${digit}+)?${scientific}$`,
+      'u',
     );
   } else {
     fullRegex = new RegExp(
       `^${sign}${digit}{1,3}(${group}${digit}{3})*` +
         `(${decimal}${digit}+)?${scientific}$`,
+      'u',
     );
   }
 
