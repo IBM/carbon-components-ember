@@ -144,7 +144,7 @@ export default class EmptyStateInUI extends Component<EmptyStateInUISignature> {
           </SideNavItems>
         </SideNav>
       </Header>
-      <Content>
+      <Content id="main-content">
         <Grid @withRowGap={{true}} as |g|>
           <g.Column @sm={{4}} @md={{6}} @lg={{12}}>
             <DataTable @rows={{ROWS}} @headers={{HEADERS}} as |table|>

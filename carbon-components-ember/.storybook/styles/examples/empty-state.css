@@ -68,3 +68,23 @@
 .examples-empty-state-story__tile-empty--horizontal--centre {
   justify-content: center;
 }
+
+/* The subtitle tooltip's trigger: a button, so a keyboard reaches it, styled
+   as Carbon React's Tooltip stories style theirs, but inline in the text. */
+.examples-empty-state-story__tooltip-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  block-size: 1rem;
+  color: inherit;
+  cursor: pointer;
+  inline-size: 1rem;
+}
+
+.examples-empty-state-story__tooltip-trigger:focus {
+  outline: 2px solid var(--cds-focus);
+  outline-offset: -2px;
+}

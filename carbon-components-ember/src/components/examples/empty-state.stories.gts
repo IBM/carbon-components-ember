@@ -436,6 +436,20 @@ export const emptyStateInUI = meta.story({
 });
 
 emptyStateInUI.test(
+  'the skip link goes to the page content',
+  async ({ canvas, canvasElement }) => {
+    const href = canvas
+      .getByRole('link', { name: 'Skip to main content' })
+      .getAttribute('href');
+
+    await expect(href).toBe('#main-content');
+    await expect(canvasElement.querySelector(href!)).toHaveClass(
+      'cds--content',
+    );
+  },
+);
+
+emptyStateInUI.test(
   'a search with no match shows the not found empty state, which clears it',
   async ({ canvas, userEvent }) => {
     const search = canvas.getByRole('searchbox');
@@ -580,6 +594,19 @@ Default.test(
     await userEvent.hover(
       canvasElement.querySelector('.cds--tooltip-trigger__wrapper')!,
     );
+    await expect(await canvas.findByRole('tooltip')).toHaveTextContent(tooltip);
+  },
+);
+
+Default.test(
+  'the subtitle tooltip opens when a keyboard focuses its trigger',
+  { args: { WithTooltipInSubtitle: true } },
+  async ({ canvas, userEvent }) => {
+    const tooltip =
+      'Facts and statistics collected together for reference or analysis';
+
+    await userEvent.tab();
+    await expect(canvas.getByRole('button', { name: tooltip })).toHaveFocus();
     await expect(await canvas.findByRole('tooltip')).toHaveTextContent(tooltip);
   },
 );

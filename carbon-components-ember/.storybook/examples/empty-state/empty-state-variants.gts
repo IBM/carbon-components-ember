@@ -2,6 +2,7 @@ import Component from '@glimmer/component';
 
 import Information from '../../../src/components/icons/information.ts';
 import Tooltip from '../../../src/components/tooltip.gts';
+import '#storybook/styles/examples/empty-state.css';
 import {
   actionFor,
   actionType,
@@ -89,7 +90,7 @@ export default class EmptyStateVariants extends Component<EmptyStateVariantsSign
           <:subtitle>
             {{~! prettier-ignore ~}}
             {{~#if (eq this.subtitle "withTooltip")~}}
-              Click <span>here</span> to upload your data<Tooltip @label="Facts and statistics collected together for reference or analysis"><Information /></Tooltip>
+              Click <span>here</span> to upload your data<Tooltip @label="Facts and statistics collected together for reference or analysis" as |trigger|><button class="examples-empty-state-story__tooltip-trigger" type="button" {{trigger}}><Information /></button></Tooltip>
             {{~else~}}
               Click <span>Upload assets</span> to upload your data
             {{~/if~}}
