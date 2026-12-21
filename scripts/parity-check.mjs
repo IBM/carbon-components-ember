@@ -119,16 +119,8 @@ const SOURCES = [
     storybookIndexUrl: null,
     storybookBaseUrl: null,
     issueTitlePrefix: '[Parity Check][AI Chat]',
-    // `Launcher` and `ChatShell` landed (see AGENTS.md's "Porting Carbon AI
-    // Chat" section), so a normal missing/implemented split now makes
-    // sense - flipped on. `.parity-check-data.json` has never had a
-    // `sources['carbon-ai-chat']` entry (this source only ever ran in
-    // report-only mode before now), so `runSource()`'s
-    // `versionChanged ? comparison.missing : comparison.newComponents`
-    // branch will take the `missing` path on the very next run (no stored
-    // `lastCheckedVersion` to compare against) and file issues for every
-    // still-unported component, not just ones that appeared since a
-    // previous check - no separate remediation step needed here.
+    // On since `Launcher` and `ChatShell` landed (AGENTS.md's "Porting
+    // Carbon AI Chat"), so the missing components are worth issues.
     createIssues: true,
     // Off: the ai-chat barrel also exports the parts upstream keeps inside
     // its components' folders (e.g. `ChatHistoryPanelItem`), which would
@@ -224,6 +216,44 @@ export function isSourceFile(file, { styles = false } = {}) {
  */
 export function syncBaseline(stored, lastCheckedSHA, releaseSHA) {
   return stored && stored !== 'N/A' ? stored : (lastCheckedSHA ?? releaseSHA);
+}
+
+/**
+ * The components to file an "Investigate" issue for: the missing ones when
+ * the release changed, otherwise the missing ones new since the last check.
+ * One whose exclusion we drop on building it is new too, but not missing.
+ */
+export function componentsToInvestigate(comparison, versionChanged) {
+  return versionChanged
+    ? comparison.missing
+    : comparison.newComponents.filter((c) => comparison.missing.includes(c));
+}
+
+/**
+ * A source's data with `names` synced with the release at `sha`: their
+ * upstream changes are recorded as ported, and they're off the last check's
+ * outdated list.
+ */
+export function markSynced(sourceData, names, sha) {
+  const componentMetadata = { ...sourceData.componentMetadata };
+
+  for (const name of names) {
+    componentMetadata[name] = {
+      ...componentMetadata[name],
+      lastSyncedCommit: sha,
+      changedFiles: [],
+    };
+  }
+
+  const outdated = sourceData.components?.outdated?.filter(
+    (name) => !names.includes(name),
+  );
+
+  return {
+    ...sourceData,
+    componentMetadata,
+    ...(outdated && { components: { ...sourceData.components, outdated } }),
+  };
 }
 
 /**
@@ -889,28 +919,29 @@ async function generateReport(sections) {
 async function markComponentsSynced(componentNames, sourceId) {
   const source = getSource(sourceId);
   const previousData = await loadParityData();
-  const sourceData = previousData.sources?.[source.id] || {};
   const release = await fetchPinnedRelease(source);
+  const sourceData = markSynced(
+    previousData.sources?.[source.id] || {},
+    componentNames,
+    release.sha,
+  );
   const upstream = sourceData.components?.upstream;
 
-  sourceData.componentMetadata ??= {};
   for (const componentName of componentNames) {
     if (upstream && !upstream.includes(componentName)) {
       console.log(
         `⚠️  ${componentName} isn't in the last check's ${source.label} components`,
       );
     }
-    sourceData.componentMetadata[componentName] = {
-      ...sourceData.componentMetadata[componentName],
-      lastSyncedCommit: release.sha,
-      changedFiles: [],
-    };
   }
 
   previousData.sources[source.id] = sourceData;
   if (source.id === 'react') {
     // Legacy top-level mirror, see loadParityData()
     previousData.componentMetadata = sourceData.componentMetadata;
+    if (sourceData.components?.outdated && previousData.components) {
+      previousData.components.outdated = sourceData.components.outdated;
+    }
   }
   await saveParityData(previousData);
   console.log(`✅ Marked as synced with ${release.tag}:`);
@@ -1025,15 +1056,13 @@ async function runSource(source, exclusions) {
     const existingTitles =
       owner && repo ? await fetchOpenParityIssueTitles(owner, repo) : new Set();
 
-    const componentsToInvestigate = versionChanged
-      ? comparison.missing
-      : comparison.newComponents;
+    const investigate = componentsToInvestigate(comparison, versionChanged);
 
-    if (componentsToInvestigate.length > 0) {
+    if (investigate.length > 0) {
       console.log(
-        `Creating issues for ${componentsToInvestigate.length} missing components...`,
+        `Creating issues for ${investigate.length} missing components...`,
       );
-      for (const component of componentsToInvestigate) {
+      for (const component of investigate) {
         await createGitHubIssue(source, component, release, existingTitles);
         await new Promise((resolve) => setTimeout(resolve, 1000));
       }
