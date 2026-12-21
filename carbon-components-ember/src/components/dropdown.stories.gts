@@ -14,9 +14,9 @@ import { listBoxSizes } from './-private/list-box/list-box.gts';
 import type { DropdownSignature } from './dropdown.gts';
 
 // Carbon React parity gaps (Components/Dropdown):
-// - No `renderSelectedItem` or `translateWithId`, and no `downshiftProps`,
-//   as it isn't built on downshift; a block renders each item instead of
-//   `itemToElement`.
+// - No `downshiftProps`, as it isn't built on downshift; a block renders each
+//   item instead of `itemToElement`, and the `selectedItem` block renders the
+//   selection instead of `renderSelectedItem`.
 // - Hovering an item moves the highlight; in React hover is only styled.
 // - Typing on the closed field selects the next match, and typing the same
 //   character again cycles through the matches, as a native `<select>` does.
@@ -60,7 +60,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
     docs: {
       description: {
         component:
-          "`Dropdown` is a single-select field that opens a listbox of items on click. Like Carbon React's, it's built on the ListBox parts: the menu is a plain descendant of the field, positioned with Carbon's own CSS or, with `@autoAlign` or the `enable-v12-dynamic-floating-styles` flag, with Floating UI, and focus stays on the field while the arrow keys move the highlight.\n\nItems can be any value: `@itemToString` turns one into its label (by default, a string or number item itself, or an object's string `label`), or a block can render each item. An item with `disabled: true` can't be chosen.",
+          "`Dropdown` is a single-select field that opens a listbox of items on click. Like Carbon React's, it's built on the ListBox parts: the menu is a plain descendant of the field, positioned with Carbon's own CSS or, with `@autoAlign` or the `enable-v12-dynamic-floating-styles` flag, with Floating UI, and focus stays on the field while the arrow keys move the highlight.\n\nItems can be any value: `@itemToString` turns one into its label (by default, a string or number item itself, or an object's string `label`), or a block can render each item, and a `<:selectedItem>` block the selection in the closed field. An item with `disabled: true` can't be chosen.",
       },
     },
   },

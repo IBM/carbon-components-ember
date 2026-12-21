@@ -402,6 +402,7 @@ const noop = () => {};
 
 const fluidItems = ['Option 1', 'Option 2', 'Option 3'];
 const fluidSelection = ['Option 2'];
+const fluidInputProps = { maxlength: '10', 'data-test': 'filter' };
 
 module('DOM parity | Carbon React', function (hooks) {
   setupRenderingTest(hooks);
@@ -6898,6 +6899,28 @@ module('DOM parity | Carbon React', function (hooks) {
       );
     });
 
+    test('selected-item', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidDropdown
+            @id="fluid-dropdown-1"
+            @titleText="Label"
+            @label="Choose an option"
+            @items={{fluidItems}}
+            @initialSelectedItem="Option 2"
+          >
+            <:selectedItem as |item|><em>{{item}}</em></:selectedItem>
+          </FluidDropdown>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidDropdownFixture,
+        'selected-item',
+        this.element.firstElementChild,
+      );
+    });
+
     test('every fixture variant is covered', function (assert) {
       assertFullCoverage(assert, fluidDropdownFixture, [
         'default',
@@ -6909,6 +6932,7 @@ module('DOM parity | Carbon React', function (hooks) {
         'selected',
         'floating-styles',
         'v12-autoalign',
+        'selected-item',
       ]);
     });
   });
@@ -7321,6 +7345,27 @@ module('DOM parity | Carbon React', function (hooks) {
       );
     });
 
+    test('filterable-input-props', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FluidMultiSelect
+            @id="fluid-multi-select-1"
+            @titleText="Label"
+            @label="Choose an option"
+            @items={{fluidItems}}
+            @isFilterable={{true}}
+            @inputProps={{fluidInputProps}}
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        fluidMultiSelectFixture,
+        'filterable-input-props',
+        this.element.firstElementChild,
+      );
+    });
+
     test('filterable-selected', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
@@ -7445,6 +7490,7 @@ module('DOM parity | Carbon React', function (hooks) {
         'v12-autoalign',
         'filterable',
         'filterable-invalid',
+        'filterable-input-props',
         'filterable-selected',
         'filterable-floating-styles',
         'filterable-v12-autoalign',

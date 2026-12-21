@@ -16,7 +16,7 @@ export interface FluidMultiSelectSignature<T> {
   Args: Omit<MultiSelectSignature<T>['Args'], 'isFluid'> &
     Pick<
       FilterableMultiSelectSignature<T>['Args'],
-      'filterItems' | 'onInputValueChange' | 'placeholder'
+      'filterItems' | 'inputProps' | 'onInputValueChange' | 'placeholder'
     > & {
       /** Renders the menu's items in the condensed height. */
       isCondensed?: boolean;
@@ -55,6 +55,7 @@ export default class FluidMultiSelect<T> extends Component<
           hideLabel=@hideLabel
           id=@id
           initialSelectedItems=@initialSelectedItems
+          inputProps=@inputProps
           invalid=@invalid
           invalidText=@invalidText
           itemToString=@itemToString

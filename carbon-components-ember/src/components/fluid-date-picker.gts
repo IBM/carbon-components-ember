@@ -21,6 +21,7 @@ export interface FluidDatePickerSignature {
     | 'closeOnSelect'
     | 'dateFormat'
     | 'datePickerType'
+    | 'invalid'
     | 'locale'
     | 'maxDate'
     | 'minDate'
@@ -32,13 +33,10 @@ export interface FluidDatePickerSignature {
     | 'readOnly'
     | 'short'
     | 'value'
+    | 'warn'
   > & {
-    /** Specify whether or not the control is invalid. */
-    invalid?: boolean;
     /** The text shown when the control is invalid, on the fields it yields. */
     invalidText?: string;
-    /** Specify whether the control is currently in warning state. */
-    warn?: boolean;
     /** The text shown when the control is in warning state, on the fields it yields. */
     warnText?: string;
   };

@@ -117,15 +117,29 @@ export interface DropdownSignature<T> {
        * the fluid style, with a divider under the field.
        */
       isFluid?: boolean;
+      /**
+       * @internal Set by FluidDropdown, which always passes every block on:
+       * the blocks it was given itself. They replace what `has-block` finds.
+       */
+      hasBlocks?: {
+        default?: boolean;
+        selectedItem?: boolean;
+        decorator?: boolean;
+      };
     };
   Blocks: {
     /**
      * Customize how each item renders in the menu. Falls back to
-     * `itemToString(item)` when no block is supplied. The field button's own
-     * text always uses `itemToString`, matching React's default behaviour
-     * when `renderSelectedItem` is not passed.
+     * `itemToString(item)` when no block is supplied. The field's own text
+     * uses `itemToString` unless a `selectedItem` block renders it.
      */
     default: [item: T];
+    /**
+     * Customize how the selected item renders in the closed field, as Carbon
+     * React's `renderSelectedItem`. Falls back to `itemToString(item)`; the
+     * field button's `title` always uses it.
+     */
+    selectedItem: [item: T];
     /**
      * **Experimental:** an AI label, or any other decorator, shown in the field.
      * Yields an `AILabel` already set up for it.
@@ -282,6 +296,11 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
 
   get floatsMenu() {
     return floats(this.featureFlags, this.args.autoAlign) && this.isOpen;
+  }
+
+  // For the `selectedItem` block, which only renders with a selection.
+  get selection() {
+    return this.selectedItem as T;
   }
 
   get triggerText() {
@@ -589,7 +608,10 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
     {{~this.featureFlags.marker~}}
     <div
       class="{{this.wrapperClasses}}
-        {{if (has-block 'decorator') 'cds--list-box__wrapper--decorator'}}"
+        {{if
+          (if @hasBlocks @hasBlocks.decorator (has-block 'decorator'))
+          'cds--list-box__wrapper--decorator'
+        }}"
       ...attributes
     >
       <label
@@ -643,13 +665,25 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
           {{on "focus" this.handleFocus}}
           {{on "blur" this.handleBlur}}
         >
-          <span class="cds--list-box__label">{{this.triggerText}}</span>
+          <span class="cds--list-box__label">
+            {{~#if
+              (if @hasBlocks @hasBlocks.selectedItem (has-block "selectedItem"))
+            ~}}
+              {{~#if (eq this.selectedItem null)~}}
+                {{@label}}
+              {{~else~}}
+                {{yield this.selection to="selectedItem"}}
+              {{~/if~}}
+            {{~else~}}
+              {{this.triggerText}}
+            {{~/if~}}
+          </span>
           <ListBoxMenuIcon
             @isOpen={{this.isOpen}}
             @translateWithId={{@translateWithId}}
           />
         </button>
-        {{#if (has-block "decorator")}}
+        {{#if (if @hasBlocks @hasBlocks.decorator (has-block "decorator"))}}
           <div class="cds--list-box__inner-wrapper--decorator">
             {{~yield (component AILabel size="mini") to="decorator"~}}
           </div>
@@ -681,7 +715,7 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
                 {{on "click" (fn this.handleItemClick item)}}
                 {{on "mouseenter" (fn this.setHighlighted index)}}
               >
-                {{~#if (has-block)~}}
+                {{~#if (if @hasBlocks @hasBlocks.default (has-block))~}}
                   {{yield item}}
                 {{~else~}}
                   {{this.itemToString item}}

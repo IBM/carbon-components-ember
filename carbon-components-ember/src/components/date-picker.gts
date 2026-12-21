@@ -117,6 +117,15 @@ export interface DatePickerSignature {
      */
     readOnly?: boolean;
     /**
+     * Whether the inputs are invalid. It wins over an input's own `@invalid`.
+     */
+    invalid?: boolean;
+    /**
+     * Whether the inputs show a warning. It wins over an input's own
+     * `@warn`, and an invalid input doesn't show it.
+     */
+    warn?: boolean;
+    /**
      * Renders the compact/short variant.
      */
     short?: boolean;
@@ -149,14 +158,14 @@ export interface DatePickerSignature {
   };
   Blocks: {
     /**
-     * Yields `DatePickerInput`, pre-bound to this picker's `@datePickerType`
-     * and `@readOnly`. Render one for `simple`/`single`, two (start, then
-     * end) for `range`.
+     * Yields `DatePickerInput`, pre-bound to this picker's `@datePickerType`,
+     * `@readOnly`, `@invalid` and `@warn`. Render one for `simple`/`single`,
+     * two (start, then end) for `range`.
      */
     default: [
       DatePickerInput: WithBoundArgs<
         typeof DatePickerInput,
-        'datePickerType' | 'readOnly'
+        'datePickerType' | 'readOnly' | 'picker'
       >,
     ];
   };
@@ -837,6 +846,7 @@ export default class DatePicker extends Component<DatePickerSignature> {
             DatePickerInput
             datePickerType=this.datePickerType
             readOnly=this.readOnly
+            picker=(hash invalid=@invalid warn=@warn)
           )
         ~}}
       </div>

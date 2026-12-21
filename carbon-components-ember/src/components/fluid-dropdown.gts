@@ -11,7 +11,7 @@ import Dropdown from './dropdown.gts';
 import type { DropdownSignature } from './dropdown.gts';
 
 export interface FluidDropdownSignature<T> {
-  Args: Omit<DropdownSignature<T>['Args'], 'isFluid'> & {
+  Args: Omit<DropdownSignature<T>['Args'], 'isFluid' | 'hasBlocks'> & {
     /** Renders the menu's items in the condensed height. */
     isCondensed?: boolean;
   };
@@ -59,45 +59,23 @@ export default class FluidDropdown<T> extends Component<
       )
       as |Base|
     ~}}
-      {{#if (has-block "decorator")~}}
-        {{#if (has-block)~}}
-          <Base
-            class="cds--list-box__wrapper--fluid
-              {{if @isCondensed 'cds--list-box__wrapper--fluid--condensed'}}"
-            ...attributes
-          >
-            <:default as |item|>{{yield (this.typed item)}}</:default>
-            <:decorator as |AILabel|>{{yield
-                AILabel
-                to="decorator"
-              }}</:decorator>
-          </Base>
-        {{~else~}}
-          <Base
-            class="cds--list-box__wrapper--fluid
-              {{if @isCondensed 'cds--list-box__wrapper--fluid--condensed'}}"
-            ...attributes
-          >
-            <:decorator as |AILabel|>{{yield
-                AILabel
-                to="decorator"
-              }}</:decorator>
-          </Base>
-        {{~/if~}}
-      {{~else if (has-block)~}}
-        <Base
-          class="cds--list-box__wrapper--fluid
-            {{if @isCondensed 'cds--list-box__wrapper--fluid--condensed'}}"
-          ...attributes
-          as |item|
-        >{{yield (this.typed item)}}</Base>
-      {{~else~}}
-        <Base
-          class="cds--list-box__wrapper--fluid
-            {{if @isCondensed 'cds--list-box__wrapper--fluid--condensed'}}"
-          ...attributes
-        />
-      {{~/if~}}
+      <Base
+        class="cds--list-box__wrapper--fluid
+          {{if @isCondensed 'cds--list-box__wrapper--fluid--condensed'}}"
+        @hasBlocks={{hash
+          default=(has-block)
+          selectedItem=(has-block "selectedItem")
+          decorator=(has-block "decorator")
+        }}
+        ...attributes
+      >
+        <:default as |item|>{{yield (this.typed item)}}</:default>
+        <:selectedItem as |item|>{{yield
+            (this.typed item)
+            to="selectedItem"
+          }}</:selectedItem>
+        <:decorator as |AILabel|>{{yield AILabel to="decorator"}}</:decorator>
+      </Base>
     {{~/let~}}
   </template>
 }

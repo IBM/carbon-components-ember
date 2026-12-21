@@ -22,6 +22,25 @@ import type {
   FieldLabelArgs,
 } from './-private/field.gts';
 
+/** What a `DatePicker` binds to its inputs: its `@invalid` and `@warn`. */
+export interface DatePickerState {
+  invalid?: boolean;
+  warn?: boolean;
+}
+
+/** As Carbon React's DatePicker merges it: the picker's `invalid` wins. */
+export const mergedInvalid = (
+  picker: DatePickerState | undefined,
+  own: boolean | undefined,
+) => picker?.invalid ?? own;
+
+/** The picker's `warn` wins too, and an invalid field isn't also a warning. */
+export const mergedWarn = (
+  picker: DatePickerState | undefined,
+  invalid: boolean | undefined,
+  own: boolean | undefined,
+) => (invalid ? false : (picker?.warn ?? own));
+
 export interface DatePickerInputSignature {
   Element: HTMLInputElement;
   Blocks: {
@@ -58,6 +77,8 @@ export interface DatePickerInputSignature {
        * warning text when the `enable-v12-release` flag is on.
        */
       isFluid?: boolean;
+      /** Bound by the `DatePicker` that yields this input. */
+      picker?: DatePickerState;
       // Carbon React requires it, unlike the other fields' label.
       labelText: string;
     };
@@ -86,11 +107,13 @@ export default class DatePickerInput extends Component<DatePickerInputSignature>
   // As Carbon React normalizes them: disabled or read-only clears invalid
   // and warn.
   get field() {
+    const invalid = mergedInvalid(this.args.picker, this.args.invalid);
+
     return fieldState(this.id, {
       disabled: this.args.disabled,
       readOnly: this.args.readOnly,
-      invalid: this.args.invalid,
-      warn: this.args.warn,
+      invalid,
+      warn: mergedWarn(this.args.picker, invalid, this.args.warn),
     });
   }
 

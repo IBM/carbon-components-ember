@@ -43,30 +43,9 @@
       "targetElementId"
     ]
   },
-  "DatePicker": {
-    "missing": [
-      "invalid",
-      "warn"
-    ]
-  },
-  "Dropdown": {
-    "missing": [
-      "renderSelectedItem"
-    ]
-  },
-  "FilterableMultiSelect": {
-    "missing": [
-      "inputProps"
-    ]
-  },
   "FluidComboBox": {
     "missing": [
       "downshiftActions"
-    ]
-  },
-  "FluidDropdown": {
-    "missing": [
-      "renderSelectedItem"
     ]
   },
   "FluidTextInput": {

@@ -6,9 +6,15 @@
  */
 
 import Component from '@glimmer/component';
-import DatePickerInput from './date-picker-input.gts';
+import DatePickerInput, {
+  mergedInvalid,
+  mergedWarn,
+} from './date-picker-input.gts';
 
-import type { DatePickerInputSignature } from './date-picker-input.gts';
+import type {
+  DatePickerInputSignature,
+  DatePickerState,
+} from './date-picker-input.gts';
 
 export interface FluidDatePickerInputSignature {
   Element: DatePickerInputSignature['Element'];
@@ -35,10 +41,8 @@ export interface FluidDatePickerInputSignature {
 }
 
 /** What a `FluidDatePicker` passes to the inputs it yields. */
-export interface FluidDatePickerState {
-  invalid?: boolean;
+export interface FluidDatePickerState extends DatePickerState {
   invalidText?: string;
-  warn?: boolean;
   warnText?: string;
   readOnly?: boolean;
 }
@@ -51,11 +55,11 @@ export default class FluidDatePickerInput extends Component<FluidDatePickerInput
   // As Carbon React's DatePicker merges them into its inputs: the picker's
   // invalid, warn and read-only win. Its texts fill in for the input's.
   get invalid() {
-    return this.args.picker?.invalid ?? this.args.invalid;
+    return mergedInvalid(this.args.picker, this.args.invalid);
   }
 
   get warn() {
-    return this.invalid ? false : (this.args.picker?.warn ?? this.args.warn);
+    return mergedWarn(this.args.picker, this.invalid, this.args.warn);
   }
 
   get readOnly() {
