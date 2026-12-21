@@ -21,6 +21,7 @@ import Tooltip from '#src/components/tooltip.gts';
 import type { RenderingTestContext } from '@ember/test-helpers';
 
 const DIALOG = 'dialog.cds--modal';
+const PRIMARY = '.cds--modal-footer .cds--btn--primary';
 
 function spy<T = Event>() {
   const calls: T[] = [];
@@ -436,7 +437,7 @@ module('Integration | Component | Modal', function (hooks) {
       );
     });
 
-    test('focuses its close button when it opens, as Carbon React', async function (assert) {
+    test('focuses its primary button when it opens, as in Carbon React', async function (assert) {
       await render(
         <template>
           <Modal
@@ -447,7 +448,7 @@ module('Integration | Component | Modal', function (hooks) {
         </template>,
       );
 
-      assert.dom('.cds--modal-close').isFocused();
+      assert.dom(PRIMARY).isFocused();
     });
 
     test('focuses [data-modal-primary-focus] when there is one', async function (assert) {
@@ -485,6 +486,120 @@ module('Integration | Component | Modal', function (hooks) {
       assert.dom('.cds--modal-close').isFocused();
     });
 
+    test('a danger modal without a secondary button focuses its danger button', async function (assert) {
+      await render(
+        <template>
+          <Modal @open={{true}} @danger={{true}} @primaryButtonText="Delete" />
+        </template>,
+      );
+
+      assert.dom('.cds--modal-footer .cds--btn--danger').isFocused();
+    });
+
+    test('a lone primary button, or one after two @secondaryButtons, gets focus', async function (assert) {
+      const secondaryButtons = [
+        { buttonText: 'Keep both', onClick: () => {} },
+        { buttonText: 'Rename', onClick: () => {} },
+      ];
+
+      await render(
+        <template><Modal @open={{true}} @primaryButtonText="OK" /></template>,
+      );
+
+      assert.dom(PRIMARY).isFocused('lone');
+
+      await render(
+        <template>
+          <Modal
+            @open={{true}}
+            @primaryButtonText="Replace"
+            @secondaryButtons={{secondaryButtons}}
+          />
+        </template>,
+      );
+
+      assert.dom(PRIMARY).isFocused('after two secondary buttons');
+    });
+
+    test('a closed modal in its body does not take its primary button', async function (assert) {
+      await render(
+        <template>
+          <Modal @open={{true}} @primaryButtonText="Add">
+            <Modal @open={{false}} @primaryButtonText="Inner" />
+          </Modal>
+        </template>,
+      );
+
+      assert.dom(document.activeElement).hasText('Add');
+    });
+
+    test('with its primary button disabled, it focuses its container, not the close button', async function (assert) {
+      await render(
+        <template>
+          <Modal
+            @open={{true}}
+            @primaryButtonText="Add"
+            @secondaryButtonText="Cancel"
+            @primaryButtonDisabled={{true}}
+          />
+        </template>,
+      );
+
+      assert.dom('.cds--modal-container').isFocused();
+      assert.dom('.cds--modal-header .cds--popover--open').doesNotExist();
+    });
+
+    test('a disabled @selectorPrimaryFocus match, or secondary button, leaves focus on the container', async function (assert) {
+      await render(
+        <template>
+          <Modal
+            @open={{true}}
+            @primaryButtonText="Add"
+            @selectorPrimaryFocus="#name"
+          >
+            <input id="name" aria-label="Name" disabled />
+          </Modal>
+        </template>,
+      );
+
+      assert.dom('.cds--modal-container').isFocused('the selector');
+
+      await render(
+        <template>
+          <Modal
+            @open={{true}}
+            @danger={{true}}
+            @primaryButtonText="Delete"
+            @secondaryButtonText="Cancel"
+            @loadingStatus="active"
+          />
+        </template>,
+      );
+
+      assert.dom('.cds--modal-container').isFocused('a danger modal loading');
+    });
+
+    test('a danger modal focuses its own secondary button, not one in its body', async function (assert) {
+      await render(
+        <template>
+          <Modal
+            @open={{true}}
+            @danger={{true}}
+            @primaryButtonText="Delete"
+            @secondaryButtonText="Cancel"
+          >
+            <Modal
+              @open={{false}}
+              @primaryButtonText="Inner"
+              @secondaryButtonText="Inner cancel"
+            />
+          </Modal>
+        </template>,
+      );
+
+      assert.dom(document.activeElement).hasText('Cancel');
+    });
+
     test('focus goes back to the launcher when it closes', async function (assert) {
       const open = tracked(false);
       const launch = () => (open.value = true);
@@ -499,7 +614,7 @@ module('Integration | Component | Modal', function (hooks) {
       );
 
       await click('[data-test-launch]');
-      assert.dom('.cds--modal-close').isFocused();
+      assert.dom(PRIMARY).isFocused();
       open.value = false;
       await settled();
       assert.dom('[data-test-launch]').isFocused();
@@ -521,7 +636,7 @@ module('Integration | Component | Modal', function (hooks) {
       );
 
       await click('[data-test-launch]');
-      assert.dom('.cds--modal-close').isFocused();
+      assert.dom(PRIMARY).isFocused();
       shown.value = false;
       await settled();
       assert.dom(DIALOG).doesNotExist();

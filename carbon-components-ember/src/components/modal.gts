@@ -231,10 +231,15 @@ export default class Modal extends Component<ModalSignature> {
       : preventCloseOnClickOutside === false;
   }
 
-  // As in Carbon React: the `@selectorPrimaryFocus` match, a danger modal's
-  // secondary button, or else the close button.
+  // As in Carbon React: the `@selectorPrimaryFocus` match, else a danger
+  // modal's secondary button, else its primary button, or a passive modal's
+  // close button (React's ref, on both: the footer's wins). Only this modal's
+  // own buttons count, not those of a modal in its body. If the target is
+  // disabled, the container: React leaves focus outside, inert here.
   focusTarget = (dialog: HTMLDialogElement) => {
-    const container = dialog.querySelector('.cds--modal-container');
+    const container = dialog.querySelector<HTMLElement>(
+      '.cds--modal-container',
+    );
 
     if (!container) {
       return;
@@ -245,11 +250,17 @@ export default class Modal extends Component<ModalSignature> {
     const target =
       container.querySelector<HTMLElement>(selector) ??
       (this.args.danger
-        ? container.querySelector<HTMLElement>('.cds--btn--secondary')
+        ? container.querySelector<HTMLElement>(
+            ':scope > .cds--modal-footer > .cds--btn--secondary',
+          )
         : null) ??
-      container.querySelector<HTMLElement>('.cds--modal-close');
+      container.querySelector<HTMLElement>(
+        this.args.passiveModal
+          ? ':scope > .cds--modal-header .cds--modal-close'
+          : ':scope > .cds--modal-footer > .cds--btn:last-child',
+      );
 
-    return target;
+    return target?.matches(':disabled') ? container : target;
   };
 
   handleKeyDown = (event: KeyboardEvent) => {
@@ -322,6 +333,7 @@ export default class Modal extends Component<ModalSignature> {
           {{if @size (concat 'cds--modal-container--' @size)}}
           {{if @isFullWidth 'cds--modal-container--full-width'}}"
         role={{this.containerRole}}
+        tabindex="-1"
       >
         <div class="cds--modal-header">
           {{! A passive modal has its close button first, as in Carbon React. }}
