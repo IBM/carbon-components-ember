@@ -1,10 +1,15 @@
 import { expect, fn as spy, waitFor } from 'storybook/test';
 
+import {
+  ACTIONABLE_NOTIFICATION_ARG_TYPES,
+  renderActionableNotification,
+} from '#storybook/fixtures/actionable-notification.gts';
 import preview from '#storybook/preview.ts';
 import ActionableNotification from './actionable-notification.gts';
 
 // Carbon React parity: mirrors Components/Notifications/Actionable's
-// `Default` and `Inline` stories.
+// `Default` and `Inline` stories, and its Feature Flag page in
+// `actionable/feature-flag.stories.gts`.
 
 const meta = preview.meta({
   title: 'Components/Notifications/Actionable',
@@ -32,38 +37,8 @@ const meta = preview.meta({
     onCloseButtonClick: spy(),
     onActionButtonClick: spy(),
   },
-  argTypes: {
-    kind: {
-      control: 'select',
-      options: [
-        'error',
-        'info',
-        'info-square',
-        'success',
-        'warning',
-        'warning-alt',
-      ],
-    },
-  },
-  render: (args) => <template>
-    <ActionableNotification
-      @actionButtonLabel={{args.actionButtonLabel}}
-      @ariaLabel={{args.ariaLabel}}
-      @caption={{args.caption}}
-      @closeOnEscape={{args.closeOnEscape}}
-      @hideCloseButton={{args.hideCloseButton}}
-      @inline={{args.inline}}
-      @kind={{args.kind}}
-      @lowContrast={{args.lowContrast}}
-      @onActionButtonClick={{args.onActionButtonClick}}
-      @onClose={{args.onClose}}
-      @onCloseButtonClick={{args.onCloseButtonClick}}
-      @role={{args.role}}
-      @statusIconDescription={{args.statusIconDescription}}
-      @subtitle={{args.subtitle}}
-      @title={{args.title}}
-    />
-  </template>,
+  argTypes: ACTIONABLE_NOTIFICATION_ARG_TYPES,
+  render: renderActionableNotification,
 });
 
 export const Default = meta.story();

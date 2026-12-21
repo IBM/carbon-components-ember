@@ -18,3 +18,15 @@
   font-size: 0.75rem;
   word-break: break-all;
 }
+
+/* Carbon React's `.demo-icon-example`: the size, then the icon. */
+.icon-story__example {
+  display: flex;
+  justify-content: space-between;
+  margin: 2rem;
+  inline-size: 15rem;
+}
+
+.icon-story__example svg {
+  min-inline-size: 1rem;
+}
