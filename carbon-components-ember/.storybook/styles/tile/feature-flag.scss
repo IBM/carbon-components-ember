@@ -1,0 +1,63 @@
+// Carbon's tile styles with tile contrast, as Carbon React's page compiles
+// them (tile-story.scss). The `tile` module alone, as its index also
+// includes the styles without it.
+@use "@carbon/styles/scss/components/tile/tile";
+
+.tile-feature-flag-story__preview {
+  @include tile.tile(
+    $enable-tile-contrast: true,
+    $enable-v12-tile-radio-icons: true
+  );
+
+  .cds--tile--selectable:not(:last-child) {
+    margin-block-end: 1rem;
+  }
+}
+
+.tile-feature-flag-story__radio-tile {
+  margin-bottom: 0.5rem;
+}
+
+.tile-feature-flag-story__container {
+  width: 400px;
+}
+
+.tile-feature-flag-story__above {
+  height: 200px;
+}
+
+.tile-feature-flag-story__below {
+  height: 400px;
+}
+
+.tile-feature-flag-story__box {
+  height: 200px;
+  width: 200px;
+}
+
+.tile-feature-flag-story__action {
+  padding-top: 1rem;
+}
+
+.tile-feature-flag-story__above-short {
+  height: 100px;
+  width: 200px;
+}
+
+.tile-feature-flag-story__below-short {
+  height: 200px;
+  width: 200px;
+}
+
+.tile-feature-flag-story__ai-radio-tiles .cds--tile-group > div {
+  display: flex;
+  gap: 1rem;
+}
+
+.tile-feature-flag-story__ai-radio-tiles .cds--tile-group > div > div {
+  flex: 1 1 0;
+}
+
+.tile-feature-flag-story__ai-radio-tile {
+  height: 200px;
+}

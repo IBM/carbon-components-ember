@@ -2,6 +2,9 @@ import Component from '@glimmer/component';
 import { guidFor } from '@ember/object/internals';
 import AILabel from './ai-label.gts';
 import CheckmarkFilled from './icons/checkmark-filled.ts';
+import RadioButton from './icons/radio-button.ts';
+import RadioButtonChecked from './icons/radio-button-checked.ts';
+import { ScopedFeatureFlags } from '../utils/feature-flags.ts';
 
 import type RadioTileGroup from './tile/tile-group.gts';
 import type { WithBoundArgs } from '@glint/template';
@@ -47,6 +50,7 @@ export interface RadioTileSignature {
 
 export default class RadioTile extends Component<RadioTileSignature> {
   guid = guidFor(this);
+  featureFlags = new ScopedFeatureFlags(this);
 
   get id() {
     return this.args.id ?? `radio-tile-${this.guid}`;
@@ -79,6 +83,15 @@ export default class RadioTile extends Component<RadioTileSignature> {
     return !!this.args.checked;
   }
 
+  // With `enable-v12-tile-radio-icons`, a radio button, as Carbon React's.
+  get checkmark() {
+    if (!this.featureFlags.enabled('enable-v12-tile-radio-icons')) {
+      return CheckmarkFilled;
+    }
+
+    return this.checked ? RadioButtonChecked : RadioButton;
+  }
+
   handleChange = (event: Event) => {
     this.args.group?.setCurrent(this.args.value, this.name, event);
     this.args.onChange?.(this.args.value, this.name, event);
@@ -93,6 +106,7 @@ export default class RadioTile extends Component<RadioTileSignature> {
   };
 
   <template>
+    {{~this.featureFlags.marker~}}
     <div
       class="cds--radio-tile__wrapper
         {{if (has-block 'decorator') 'cds--radio-tile__wrapper--decorator'}}"
@@ -126,7 +140,7 @@ export default class RadioTile extends Component<RadioTileSignature> {
           }}"
       >
         <span class="cds--tile__checkmark">
-          <CheckmarkFilled @size="16" />
+          <this.checkmark />
         </span>
         {{! @carbon/react wraps this in Text, which defaults to a span with dir='auto' - same Text/dir='auto' pattern as Tag/ListItem }}
         <span class="cds--tile-content" dir="auto">

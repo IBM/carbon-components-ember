@@ -3,6 +3,10 @@ import { setupRenderingTest } from 'ember-qunit';
 import { render, click, find, focus } from '@ember/test-helpers';
 import RadioTile from '#src/components/radio-tile.gts';
 import TileGroup from '#src/components/tile/tile-group.gts';
+import FeatureFlags from '#src/components/feature-flags.gts';
+import CheckmarkFilled from '#src/components/icons/checkmark-filled.ts';
+import RadioButton from '#src/components/icons/radio-button.ts';
+import RadioButtonChecked from '#src/components/icons/radio-button-checked.ts';
 import { tracked } from '@glimmer/tracking';
 
 function setValue(target: { value: unknown }, value: unknown) {
@@ -109,6 +113,46 @@ module('Integration | Component | TileGroup', (hooks) => {
     await click(inputs[1] as Element);
     assert.dom(inputs[0]).isNotChecked();
     assert.dom(inputs[1]).isChecked();
+  });
+
+  test('with enable-v12-tile-radio-icons, a RadioTile shows a radio button that follows its selection, as Carbon React', async function (assert) {
+    await render(
+      <template>
+        <FeatureFlags @enableV12TileRadioIcons={{true}}>
+          <TileGroup
+            @name="tiles"
+            @legend="Choose one"
+            @defaultSelected="a"
+            as |Tile|
+          >
+            <Tile @value="a" data-test-a>A</Tile>
+            <Tile @value="b" data-test-b>B</Tile>
+          </TileGroup>
+        </FeatureFlags>
+        <RadioTile
+          @value="c"
+          @checked={{true}}
+          data-test-unflagged
+        >C</RadioTile>
+        <div hidden>
+          <span data-test-radio><RadioButton /></span>
+          <span data-test-radio-checked><RadioButtonChecked /></span>
+          <span data-test-checkmark><CheckmarkFilled /></span>
+        </div>
+      </template>,
+    );
+
+    const icon = (name: string) =>
+      document.querySelector(`[data-test-${name}] svg`)?.innerHTML;
+
+    assert.strictEqual(icon('a'), icon('radio-checked'));
+    assert.strictEqual(icon('b'), icon('radio'));
+    assert.strictEqual(icon('unflagged'), icon('checkmark'));
+
+    await click('[data-test-b]');
+
+    assert.strictEqual(icon('a'), icon('radio'));
+    assert.strictEqual(icon('b'), icon('radio-checked'));
   });
 
   test('TileGroup should respect defaultSelected on the group', async function (assert) {
