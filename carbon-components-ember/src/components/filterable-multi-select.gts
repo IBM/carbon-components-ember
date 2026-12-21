@@ -284,8 +284,10 @@ export default class FilterableMultiSelect<T> extends Component<
     return `${this.id}-label`;
   }
 
+  // An `id` in `@inputProps` replaces the input's own, as in Carbon React, and
+  // the label follows it.
   get inputId() {
-    return `${this.id}-input`;
+    return this.inputAttribute('id', `${this.id}-input`);
   }
 
   get toggleId() {
@@ -320,8 +322,10 @@ export default class FilterableMultiSelect<T> extends Component<
     'aria-describedby',
     'aria-expanded',
     'disabled',
+    'id',
     'placeholder',
     'readonly',
+    'value',
   ] as const;
 
   get helperId() {
@@ -993,7 +997,7 @@ export default class FilterableMultiSelect<T> extends Component<
             }}
             autocomplete="off"
             placeholder={{this.inputAttribute "placeholder" @placeholder}}
-            value={{this.inputValue}}
+            value={{this.inputAttribute "value" this.inputValue}}
             disabled={{this.inputDisabled}}
             readonly={{this.inputReadOnly}}
             {{setAttributes @inputProps this.ownedAttributes}}

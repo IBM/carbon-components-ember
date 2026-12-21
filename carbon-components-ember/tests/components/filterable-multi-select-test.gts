@@ -254,6 +254,58 @@ module('Integration | Component | FilterableMultiSelect', function (hooks) {
     assert.dom(INPUT).doesNotHaveAttribute('maxlength');
   });
 
+  test("@inputProps' id replaces the input's, and the label follows it as @id changes", async function (assert) {
+    const id = tracked('fruit');
+    const inputProps = { id: 'custom-input' };
+
+    await render(
+      <template>
+        <FilterableMultiSelect
+          @id={{id.value}}
+          @titleText="Fruit"
+          @items={{items}}
+          @itemToString={{itemToString}}
+          @inputProps={{inputProps}}
+        />
+      </template>,
+    );
+
+    assert.dom(INPUT).hasAttribute('id', 'custom-input');
+    assert.dom('label.cds--label').hasAttribute('for', 'custom-input');
+
+    id.value = 'veg';
+    await settled();
+
+    assert.dom(INPUT).hasAttribute('id', 'custom-input');
+    assert.dom('label.cds--label').hasAttribute('for', 'custom-input');
+  });
+
+  test("@inputProps' value replaces what was typed, as in Carbon React", async function (assert) {
+    // Not `tracked({})`: an empty object is read as the decorator's options.
+    const inputProps = tracked<Record<string, string> | undefined>(undefined);
+
+    await render(
+      <template>
+        <FilterableMultiSelect
+          @id="fruit"
+          @titleText="Fruit"
+          @items={{items}}
+          @itemToString={{itemToString}}
+          @inputProps={{inputProps.value}}
+        />
+      </template>,
+    );
+
+    await fillIn(INPUT, 'ap');
+
+    assert.dom(INPUT).hasValue('ap');
+
+    inputProps.value = { value: 'replacement' };
+    await settled();
+
+    assert.dom(INPUT).hasValue('replacement');
+  });
+
   test('typing lists the matching items, and checking one keeps the text and the menu', async function (assert) {
     const onChange = spy<FilterableMultiSelectChange<Item>>();
     const onInputValueChange = spy<{ inputValue: string }>();
