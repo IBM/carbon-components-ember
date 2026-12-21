@@ -9,12 +9,7 @@ import SliderSkeleton from './slider-skeleton.gts';
 import type { SliderSignature } from './slider.gts';
 
 // Carbon React parity gaps (Components/Slider):
-// - Slider is always controlled (`@value`/`@valueUpper` + `@onChange`);
-//   there's no uncontrolled mode, so every story keeps the values in
-//   story-local tracked state.
-// - No `light` or `noValidate`. React's `unstable_valueUpper` and
-//   `unstable_ariaLabelInputUpper` are the stable `@valueUpper` and
-//   `@ariaLabelInputUpper` here.
+// - No `light` or `noValidate`.
 
 const meta = preview.meta({
   title: 'Components/Slider',
@@ -24,7 +19,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          'Sliders provide a visual indication of adjustable content, where the user can increase or decrease the value by moving the handle along a horizontal track.\n\nSlider is controlled: pass `@value` (and `@valueUpper` for a second handle) and update them from `@onChange`, which receives `{ value, valueUpper }`. The handles move with the pointer or the arrow keys (Shift multiplies the step by `@stepMultiplier`), and the text input(s) next to the track accept typed values.',
+          'Sliders provide a visual indication of adjustable content, where the user can increase or decrease the value by moving the handle along a horizontal track.\n\nPass `@value` (and `@unstable_valueUpper` for a second handle). With `@onChange`, which receives `{ value, valueUpper }`, they stay in charge, so update them from it; without it, they only set where the handles start, until they change. The handles move with the pointer or the arrow keys (Shift multiplies the step by `@stepMultiplier`), and the text input(s) next to the track accept typed values.',
       },
     },
   },
@@ -40,7 +35,7 @@ const meta = preview.meta({
   render: (args: SliderSignature['Args']) => {
     const state = trackedObject({
       value: args.value,
-      valueUpper: args.valueUpper,
+      valueUpper: args.unstable_valueUpper,
     });
 
     const onChange = (data: { value: number; valueUpper?: number }) => {
@@ -53,7 +48,7 @@ const meta = preview.meta({
       <Slider
         @labelText={{args.labelText}}
         @ariaLabelInput={{args.ariaLabelInput}}
-        @ariaLabelInputUpper={{args.ariaLabelInputUpper}}
+        @unstable_ariaLabelInputUpper={{args.unstable_ariaLabelInputUpper}}
         @min={{args.min}}
         @max={{args.max}}
         @minLabel={{args.minLabel}}
@@ -62,6 +57,8 @@ const meta = preview.meta({
         @stepMultiplier={{args.stepMultiplier}}
         @hideLabel={{args.hideLabel}}
         @hideTextInput={{args.hideTextInput}}
+        @inputType={{args.inputType}}
+        @onInputKeyUp={{args.onInputKeyUp}}
         @formatLabel={{args.formatLabel}}
         @disabled={{args.disabled}}
         @readOnly={{args.readOnly}}
@@ -71,7 +68,7 @@ const meta = preview.meta({
         @warn={{args.warn}}
         @warnText={{args.warnText}}
         @value={{state.value}}
-        @valueUpper={{state.valueUpper}}
+        @unstable_valueUpper={{state.valueUpper}}
         @onChange={{onChange}}
         @onRelease={{args.onRelease}}
         @onBlur={{args.onBlur}}
@@ -234,9 +231,9 @@ export const ControlledSliderWithLayer = ControlledSlider.extend({
 export const TwoHandleSlider = meta.story({
   args: {
     ariaLabelInput: 'Lower bound',
-    ariaLabelInputUpper: 'Upper bound',
+    unstable_ariaLabelInputUpper: 'Upper bound',
     value: 10,
-    valueUpper: 90,
+    unstable_valueUpper: 90,
     invalidText: 'Invalid message goes here',
   },
 });

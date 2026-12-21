@@ -55,6 +55,7 @@ import SidePanel from '#src/components/side-panel.gts';
 import SideNavFooter from '#src/components/ui-shell/side-nav-footer.gts';
 import SkipToContent from '#src/components/ui-shell/skip-to-content.gts';
 import Slider from '#src/components/slider.gts';
+import SliderSkeleton from '#src/components/slider-skeleton.gts';
 import StructuredListCell from '#src/components/structured-list/structured-list-cell.gts';
 import StructuredListHead from '#src/components/structured-list/structured-list-head.gts';
 import StructuredListWrapper from '#src/components/structured-list/structured-list-wrapper.gts';
@@ -465,6 +466,7 @@ module('Integration | i18n', function (hooks) {
         <ProgressBar @label="Upload" @helperText="Done" @status="finished" />
         <ProgressBar @label="Upload" @helperText="Failed" @status="error" />
         <Resizer @orientation="horizontal" />
+        <SliderSkeleton @twoHandles={{true}} />
         <Tabs @dismissable={{true}} as |TabList TabPanels|>
           <TabList aria-label="Tabs" as |Tab|>
             <Tab>One</Tab>
@@ -576,6 +578,9 @@ module('Integration | i18n', function (hooks) {
       'carbon.file-uploader-button.files': (values) =>
         `${values?.count} Dateien`,
       'carbon.progress-step.current': () => 'Aktuell',
+      'carbon.slider-skeleton.aria-label': () => 'Schieberegler-Griff',
+      'carbon.slider-skeleton.unstable-aria-label-handle-upper': () =>
+        'Oberer Schieberegler-Griff',
     };
     const ownRange = (min: number, max: number, total: number) =>
       `${min} to ${max} of ${total}`;
@@ -610,6 +615,13 @@ module('Integration | i18n', function (hooks) {
           <TabPanels as |TabPanel|><TabPanel>Inhalt</TabPanel></TabPanels>
         </Tabs>
         <FileUploaderButton data-test-files />
+        <SliderSkeleton @twoHandles={{true}} data-test-app-slider />
+        <SliderSkeleton
+          @twoHandles={{true}}
+          @ariaLabel="Own lower"
+          @unstable_ariaLabelHandleUpper="Own upper"
+          data-test-own-slider
+        />
         <ProgressIndicator as |ProgressStep|>
           <ProgressStep @label="App" />
         </ProgressIndicator>
@@ -657,6 +669,16 @@ module('Integration | i18n', function (hooks) {
       .hasAria('label', 'Back a page');
     assert.dom(CLOSE).hasAttribute('title', 'Eins entfernen', 'with its label');
     assert.dom('[data-test-files]').hasText('2 Dateien');
+    const handles = (which: string) =>
+      findAll(`[data-test-${which}-slider] svg`).map((svg) =>
+        svg.getAttribute('aria-label'),
+      );
+
+    assert.deepEqual(handles('app'), [
+      'Schieberegler-Griff',
+      'Oberer Schieberegler-Griff',
+    ]);
+    assert.deepEqual(handles('own'), ['Own lower', 'Own upper']);
     assert.deepEqual(
       stepText(),
       ['Aktuell', 'Now', 'Incomplete'],
@@ -674,6 +696,7 @@ module('Integration | i18n', function (hooks) {
       .dom(`${APP} .cds--pagination__button--backward`)
       .hasAria('label', 'Previous page');
     assert.dom(CLOSE).hasAttribute('title', 'Remove Eins tab');
+    assert.deepEqual(handles('app'), ['slider handle', 'upper slider handle']);
     assert
       .dom('[data-test-files]')
       .hasText('2 files', 'the chosen files follow the language');

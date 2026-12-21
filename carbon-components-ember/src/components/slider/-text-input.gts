@@ -35,9 +35,12 @@ export interface SliderTextInputSignature {
     invalid?: boolean;
     warn?: boolean;
     hideTextInput?: boolean;
+    /** The input's `type` unless `@hideTextInput`. */
+    inputType: string;
     onChange: (handle: HandlePosition, event: Event) => void;
     onBlur: (handle: HandlePosition, event: FocusEvent) => void;
     onKeyDown: (handle: HandlePosition, event: KeyboardEvent) => void;
+    onKeyUp: (event: KeyboardEvent) => void;
   };
 }
 
@@ -56,7 +59,7 @@ const SliderTextInput: TOC<SliderTextInputSignature> = <template>
   >
     {{! eslint-disable-next-line ember/template-require-input-label }}
     <input
-      type={{if @hideTextInput "hidden" "number"}}
+      type={{if @hideTextInput "hidden" @inputType}}
       id={{@id}}
       name={{@name}}
       class="cds--text-input cds--slider-text-input cds--slider-text-input--{{@suffix}}
@@ -78,6 +81,7 @@ const SliderTextInput: TOC<SliderTextInputSignature> = <template>
       {{on "input" (fn @onChange @handle)}}
       {{on "blur" (fn @onBlur @handle)}}
       {{on "keydown" (fn @onKeyDown @handle)}}
+      {{on "keyup" @onKeyUp}}
     />
     {{#if @invalid}}
       <WarningFilled @size="16" @svgClass="cds--slider__invalid-icon" />

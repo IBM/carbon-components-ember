@@ -104,18 +104,6 @@
       "reason": "Ember always wraps the below-the-fold block's yielded content in its own `<span class=\"cds--tile-content__below-the-fold\">` (the real, styled target of @carbon/styles' opacity/visibility fade-in transition - see _tile.scss), so a caller's plain content gets the collapse fade animation for free. Upstream's ExpandableTile itself renders whatever children are passed with no such wrapper - only its own, separately-exported (and not ported here) `TileBelowTheFoldContent` sub-component adds that class, opt-in per caller. A deliberate, functional divergence (keeping the fade animation working without requiring a second sub-component this addon doesn't port), not an accidental structural gap. Applies to every variant."
     }
   ],
-  "SliderSkeleton": [
-    {
-      "path": "div > div[1] > div[1] > div[2] > div[0] > svg[0]",
-      "variant": "two-handles",
-      "reason": "Upstream's `SliderSkeleton` renders a real `LowerHandle`/`UpperHandle` svg icon (`SliderHandles.tsx`) inside each thumb once `twoHandles` is true, driven by an `ariaLabel`/`unstable_ariaLabelHandleUpper` pair and an RTL-detecting layout effect. Ember's `slider-skeleton.gts` has no equivalent at all - it renders the same two empty thumb `<div>`s regardless of `@twoHandles`, with no args to opt into the icon, aria-label, or RTL detection. A real, undocumented-until-now gap, but out of scope for a DOM-parity-only pass (see lib/components.mjs's `SliderSkeleton` entry) - left as a known difference rather than fixed here. This is the lower thumb's missing icon."
-    },
-    {
-      "path": "div > div[1] > div[1] > div[3] > div[0] > svg[0]",
-      "variant": "two-handles",
-      "reason": "Same missing-icon gap as the lower thumb's entry above, for the upper thumb."
-    }
-  ],
   "Checkbox": [
     {
       "path": "div > input[0].attributes.checked",
@@ -447,7 +435,7 @@
     },
     {
       "path": "div > div[1] > div[2].attributes.value",
-      "variant": "two-handles",
+      "variant": ["two-handles", "two-handles-labelled"],
       "reason": "Same stray-`value`-via-`passthroughProps`-spread quirk as the single-handle `div[1].attributes.value` entry above, on the `.cds--slider` track div - shifted to index 2 once the two-handle variant's lower text-input wrapper and min-label span occupy indices 0-1."
     },
     {
@@ -456,12 +444,12 @@
     },
     {
       "path": "div > div[1] > div[0] > input[0].attributes.value",
-      "variant": "two-handles",
+      "variant": ["two-handles", "two-handles-labelled"],
       "reason": "Same property-vs-attribute harness limitation as the single-handle `div[3] > input[0].attributes.value` entry above, for the lower-handle input."
     },
     {
       "path": "div > div[1] > div[4] > input[0].attributes.value",
-      "variant": "two-handles",
+      "variant": ["two-handles", "two-handles-labelled"],
       "reason": "Same property-vs-attribute harness limitation as the single-handle `div[3] > input[0].attributes.value` entry above, for the upper-handle input."
     }
   ],

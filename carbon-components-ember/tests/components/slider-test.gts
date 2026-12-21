@@ -5,7 +5,11 @@ import {
   rerender,
   fillIn,
   blur,
+  focus,
+  triggerEvent,
   triggerKeyEvent,
+  find,
+  findAll,
 } from '@ember/test-helpers';
 import Slider from '#src/components/slider.gts';
 import SliderSkeleton from '#src/components/slider-skeleton.gts';
@@ -162,7 +166,7 @@ module('Integration | Component | Slider', (hooks) => {
     assert.dom('input.cds--slider-text-input').doesNotHaveAttribute('readonly');
   });
 
-  test('renders a second thumb when @valueUpper is provided', async function (assert) {
+  test('renders a second thumb when @unstable_valueUpper is provided', async function (assert) {
     await render(
       <template>
         <Slider
@@ -170,7 +174,7 @@ module('Integration | Component | Slider', (hooks) => {
           @min={{0}}
           @max={{100}}
           @value={{10}}
-          @valueUpper={{90}}
+          @unstable_valueUpper={{90}}
         />
       </template>,
     );
@@ -179,6 +183,77 @@ module('Integration | Component | Slider', (hooks) => {
       .dom('.cds--slider-container')
       .hasClass('cds--slider-container--two-handles');
     assert.dom('[role="slider"]').exists({ count: 2 });
+  });
+
+  test('@inputType sets the inputs type, and @hideTextInput still hides them', async function (assert) {
+    const hide = tracked(false);
+
+    await render(
+      <template>
+        <Slider
+          @labelText="Slider label"
+          @min={{0}}
+          @max={{100}}
+          @value={{10}}
+          @unstable_valueUpper={{90}}
+          @inputType="text"
+          @hideTextInput={{hide.value}}
+        />
+      </template>,
+    );
+
+    assert
+      .dom('input.cds--slider-text-input')
+      .hasAttribute('type', 'text')
+      .exists({ count: 2 });
+
+    hide.value = true;
+    await rerender();
+
+    assert.dom('input.cds--slider-text-input').hasAttribute('type', 'hidden');
+  });
+
+  test('the inputs are numbers unless @inputType says otherwise', async function (assert) {
+    await render(
+      <template>
+        <Slider
+          @labelText="Slider label"
+          @min={{0}}
+          @max={{100}}
+          @value={{10}}
+        />
+      </template>,
+    );
+
+    assert.dom('input.cds--slider-text-input').hasAttribute('type', 'number');
+  });
+
+  test('@onInputKeyUp is called with the keyup of either input', async function (assert) {
+    const targets: Array<string | undefined> = [];
+
+    const onInputKeyUp = (event: KeyboardEvent) => {
+      targets.push((event.target as HTMLElement).dataset['handlePosition']);
+    };
+
+    await render(
+      <template>
+        <Slider
+          @labelText="Slider label"
+          @min={{0}}
+          @max={{100}}
+          @value={{10}}
+          @unstable_valueUpper={{90}}
+          @onInputKeyUp={{onInputKeyUp}}
+        />
+      </template>,
+    );
+    const [lower, upper] = findAll('input.cds--slider-text-input');
+
+    await triggerKeyEvent(lower!, 'keyup', 'A');
+    await triggerKeyEvent(upper!, 'keyup', 'B');
+    await triggerKeyEvent('.cds--slider__thumb--lower', 'keyup', 'C');
+
+    assert.deepEqual(targets, ['lower', 'upper']);
   });
 
   test('typing a valid value in the input calls @onChange with the parsed value', async function (assert) {
@@ -296,7 +371,7 @@ module('Integration | Component | Slider', (hooks) => {
           @min={{0}}
           @max={{100}}
           @value={{values.value.value}}
-          @valueUpper={{values.valueUpper.value}}
+          @unstable_valueUpper={{values.valueUpper.value}}
           @onChange={{onChange}}
           @translateWithId={{translate}}
         />
@@ -365,6 +440,359 @@ module('Integration | Component | Slider', (hooks) => {
     assert
       .dom('.cds--slider__validation-msg')
       .hasText('Warning message goes here');
+  });
+
+  test('text that is not a number stays, and is invalid once it leaves the input', async function (assert) {
+    const value = tracked(50);
+    const changes: number[] = [];
+
+    const onChange = (data: { value: number }) => {
+      changes.push(data.value);
+      value.value = data.value;
+    };
+
+    await render(
+      <template>
+        <Slider
+          @labelText="Slider label"
+          @min={{0}}
+          @max={{100}}
+          @value={{value.value}}
+          @invalidText="Not a number"
+          @inputType="text"
+          @onChange={{onChange}}
+        />
+      </template>,
+    );
+    const input = 'input.cds--slider-text-input';
+
+    await fillIn(input, '');
+    assert.dom(input).hasValue('');
+    assert.dom('[role="slider"]').hasAttribute('aria-valuenow', '50');
+    assert
+      .dom('.cds--slider__validation-msg--invalid')
+      .doesNotExist('not while typing');
+
+    await fillIn(input, 'abc');
+    await blur(input);
+    assert.dom(input).hasValue('abc');
+    assert.dom(input).hasClass('cds--text-input--invalid');
+    assert.dom('.cds--slider').hasAttribute('data-invalid', 'true');
+    assert.dom('.cds--slider__validation-msg--invalid').hasText('Not a number');
+    assert.deepEqual(changes, []);
+
+    await fillIn(input, '60');
+    assert.deepEqual(changes, [60]);
+    assert.dom(input).doesNotHaveClass('cds--text-input--invalid');
+    assert.dom('.cds--slider__validation-msg--invalid').doesNotExist();
+  });
+
+  test('a change of its value or range drops what was typed', async function (assert) {
+    const value = tracked(50);
+    const max = tracked(100);
+
+    await render(
+      <template>
+        <Slider
+          @labelText="Slider label"
+          @min={{0}}
+          @max={{max.value}}
+          @value={{value.value}}
+          @invalidText="Not a number"
+        />
+      </template>,
+    );
+    const input = 'input.cds--slider-text-input';
+
+    await fillIn(input, '');
+    await blur(input);
+    assert.dom('.cds--slider__validation-msg--invalid').exists();
+
+    value.value = 30;
+    await rerender();
+    assert.dom(input).hasValue('30');
+    assert.dom('.cds--slider__validation-msg--invalid').doesNotExist();
+
+    value.value = 50;
+    await rerender();
+    assert.dom(input).hasValue('50', 'nor does it come back with the value');
+    assert.dom('.cds--slider__validation-msg--invalid').doesNotExist();
+
+    await fillIn(input, '500');
+    max.value = 200;
+    await rerender();
+    assert.dom(input).hasValue('50');
+
+    max.value = 100;
+    await rerender();
+    assert.dom(input).hasValue('50', 'nor with the range');
+  });
+
+  test('the arrow keys drop what was typed, though the value stays', async function (assert) {
+    await render(
+      <template>
+        <Slider
+          @labelText="Slider label"
+          @min={{0}}
+          @max={{100}}
+          @value={{100}}
+        />
+      </template>,
+    );
+    const input = 'input.cds--slider-text-input';
+
+    await fillIn(input, '');
+    await blur(input);
+    await triggerKeyEvent('[role="slider"]', 'keydown', 'ArrowUp');
+
+    assert.dom(input).hasValue('100');
+    assert.dom(input).doesNotHaveClass('cds--text-input--invalid');
+  });
+
+  test('a drag drops what was typed', async function (assert) {
+    await render(
+      <template>
+        <Slider
+          @labelText="Slider label"
+          @min={{0}}
+          @max={{100}}
+          @value={{50}}
+        />
+      </template>,
+    );
+    const input = 'input.cds--slider-text-input';
+
+    await fillIn(input, '');
+    await blur(input);
+
+    const track = find('.cds--slider')!.getBoundingClientRect();
+
+    await triggerEvent('.cds--slider', 'mousedown', {
+      clientX: track.left + track.width / 2,
+    });
+    await triggerEvent(document, 'mouseup');
+
+    assert.dom(input).hasValue('50');
+    assert.dom(input).doesNotHaveClass('cds--text-input--invalid');
+  });
+
+  test("with two handles, the keys and a drag drop only the moving handle's text", async function (assert) {
+    await render(
+      <template>
+        <Slider
+          @labelText="Slider label"
+          @min={{0}}
+          @max={{100}}
+          @value={{20}}
+          @unstable_valueUpper={{100}}
+        />
+      </template>,
+    );
+    const lower = 'input.cds--slider-text-input--lower';
+    const upper = 'input.cds--slider-text-input--upper';
+    const thumb = '.cds--slider__thumb--upper';
+
+    await fillIn(lower, '');
+    await fillIn(upper, '');
+    await focus(thumb);
+    await triggerKeyEvent(thumb, 'keydown', 'ArrowUp');
+    assert.dom(upper).hasValue('100');
+    assert.dom(lower).hasValue('');
+
+    await fillIn(upper, '');
+
+    const rect = find(thumb)!.getBoundingClientRect();
+
+    await triggerEvent(thumb, 'mousedown', {
+      clientX: rect.left + rect.width / 2,
+    });
+    await triggerEvent(document, 'mouseup');
+    assert.dom(upper).hasValue('100');
+    assert.dom(lower).hasValue('');
+  });
+
+  test('Enter leaves text that is not a number invalid, unless read-only', async function (assert) {
+    const readOnly = tracked(false);
+
+    await render(
+      <template>
+        <Slider
+          @labelText="Slider label"
+          @min={{0}}
+          @max={{100}}
+          @value={{50}}
+          @readOnly={{readOnly.value}}
+          @invalidText="Not a number"
+        />
+      </template>,
+    );
+    const input = 'input.cds--slider-text-input';
+
+    await fillIn(input, '');
+    readOnly.value = true;
+    await rerender();
+    await triggerKeyEvent(input, 'keydown', 'Enter');
+    readOnly.value = false;
+    await rerender();
+    assert
+      .dom('.cds--slider__validation-msg--invalid')
+      .doesNotExist('not while read-only');
+
+    await triggerKeyEvent(input, 'keydown', 'Enter');
+    assert.dom(input).hasValue('');
+    assert.dom('.cds--slider__validation-msg--invalid').hasText('Not a number');
+  });
+
+  test('with two handles, text that is not a number makes only its own invalid', async function (assert) {
+    await render(
+      <template>
+        <Slider
+          @labelText="Slider label"
+          @min={{0}}
+          @max={{100}}
+          @value={{20}}
+          @unstable_valueUpper={{80}}
+          @warn={{true}}
+          @invalidText="Not a number"
+          @warnText="Careful"
+        />
+      </template>,
+    );
+    const lower = 'input.cds--slider-text-input--lower';
+    const upper = 'input.cds--slider-text-input--upper';
+
+    await fillIn(upper, '');
+    await blur(upper);
+
+    assert.dom(upper).hasClass('cds--text-input--invalid');
+    assert.dom(upper).doesNotHaveClass('cds--slider-text-input--warn');
+    assert.dom(lower).doesNotHaveClass('cds--text-input--invalid');
+    assert.dom(lower).hasClass('cds--slider-text-input--warn');
+    assert.dom('.cds--slider').hasAttribute('data-invalid', 'true');
+    assert.dom('.cds--slider__validation-msg--invalid').hasText('Not a number');
+    assert
+      .dom(
+        '.cds--slider__validation-msg:not(.cds--slider__validation-msg--invalid)',
+      )
+      .hasText('Careful', 'the other handle still warns, as in Carbon React');
+  });
+
+  test('@invalid wins over text left in the input, and while set, nothing else counts', async function (assert) {
+    const invalid = tracked<boolean | undefined>(false);
+
+    await render(
+      <template>
+        <Slider
+          @labelText="Slider label"
+          @min={{0}}
+          @max={{100}}
+          @value={{50}}
+          @invalid={{invalid.value}}
+          @invalidText="Not a number"
+        />
+      </template>,
+    );
+    const input = 'input.cds--slider-text-input';
+    const message = '.cds--slider__validation-msg--invalid';
+
+    await fillIn(input, '');
+    await blur(input);
+    assert.dom(message).doesNotExist();
+
+    invalid.value = undefined;
+    await rerender();
+    assert
+      .dom(message)
+      .doesNotExist('as Carbon React, which records nothing while it is set');
+
+    await fillIn(input, '');
+    await blur(input);
+    assert.dom(message).exists();
+
+    invalid.value = false;
+    await rerender();
+    assert.dom(message).doesNotExist();
+  });
+
+  test('a lower value past an upper value of zero waits as text', async function (assert) {
+    const changes: unknown[] = [];
+    const onChange = (data: unknown) => changes.push(data);
+
+    await render(
+      <template>
+        <Slider
+          @labelText="Slider label"
+          @min={{0}}
+          @max={{100}}
+          @value={{0}}
+          @unstable_valueUpper={{0}}
+          @onChange={{onChange}}
+        />
+      </template>,
+    );
+    const lower = 'input.cds--slider-text-input--lower';
+
+    await fillIn(lower, '1');
+
+    assert.dom(lower).hasValue('1');
+    assert.dom('.cds--slider__thumb--lower').hasAttribute('aria-valuenow', '0');
+    assert.deepEqual(changes, []);
+  });
+
+  test('disabled or read-only, it is neither invalid nor warning, as in Carbon React', async function (assert) {
+    const state = {
+      disabled: tracked(true),
+      readOnly: tracked(false),
+      invalid: tracked(true),
+    };
+
+    await render(
+      <template>
+        <Slider
+          @labelText="Slider label"
+          @min={{0}}
+          @max={{100}}
+          @value={{50}}
+          @disabled={{state.disabled.value}}
+          @readOnly={{state.readOnly.value}}
+          @invalid={{state.invalid.value}}
+          @invalidText="Invalid"
+          @warn={{true}}
+          @warnText="Warning"
+        />
+      </template>,
+    );
+    const messages = '.cds--slider__validation-msg';
+
+    assert.dom(messages).doesNotExist();
+    assert.dom('.cds--slider').doesNotHaveAttribute('data-invalid');
+    assert
+      .dom('input.cds--slider-text-input')
+      .doesNotHaveClass('cds--text-input--invalid');
+
+    state.invalid.value = false;
+    await rerender();
+    assert.dom(messages).doesNotExist('no warning while disabled');
+    assert
+      .dom('input.cds--slider-text-input')
+      .doesNotHaveClass('cds--slider-text-input--warn');
+
+    state.disabled.value = false;
+    state.readOnly.value = true;
+    await rerender();
+    assert.dom(messages).doesNotExist('no warning while read-only');
+
+    state.invalid.value = true;
+    await rerender();
+    assert.dom(messages).doesNotExist('nor invalid');
+
+    state.readOnly.value = false;
+    await rerender();
+    assert.dom(messages).hasText('Invalid');
+
+    state.invalid.value = false;
+    await rerender();
+    assert.dom(messages).hasText('Warning');
   });
 
   test('@hideTextInput hides the number input', async function (assert) {
@@ -452,6 +880,142 @@ module('Integration | Component | Slider', (hooks) => {
     assert.strictEqual(value.value, 45);
   });
 
+  test('without @onChange, @value only seeds it, so it still moves, as Carbon React does', async function (assert) {
+    const value = tracked(50);
+    const released: unknown[] = [];
+    const onRelease = (data: unknown) => released.push(data);
+
+    await render(
+      <template>
+        <Slider
+          @labelText="Slider label"
+          @min={{0}}
+          @max={{100}}
+          @value={{value.value}}
+          @onRelease={{onRelease}}
+        />
+      </template>,
+    );
+    const thumb = '[role="slider"]';
+    const input = 'input.cds--slider-text-input';
+
+    await triggerKeyEvent(thumb, 'keydown', 'ArrowUp');
+    assert.dom(thumb).hasAttribute('aria-valuenow', '51');
+    assert.dom(input).hasValue('51');
+
+    await fillIn(input, '70');
+    assert.dom(thumb).hasAttribute('aria-valuenow', '70');
+
+    const track = find('.cds--slider')!.getBoundingClientRect();
+
+    await triggerEvent('.cds--slider', 'mousedown', { clientX: track.left });
+    await triggerEvent(document, 'mouseup');
+    assert.dom(thumb).hasAttribute('aria-valuenow', '0');
+    assert.deepEqual(released, [{ value: 0, valueUpper: undefined }]);
+
+    value.value = 30;
+    await rerender();
+    assert.dom(thumb).hasAttribute('aria-valuenow', '30', 'a new @value wins');
+
+    await triggerKeyEvent(thumb, 'keydown', 'ArrowUp');
+    assert.dom(thumb).hasAttribute('aria-valuenow', '31');
+  });
+
+  test('without @onChange, each handle of two still moves, up to the other', async function (assert) {
+    const released: unknown[] = [];
+    const onRelease = (data: unknown) => released.push(data);
+
+    await render(
+      <template>
+        <Slider
+          @labelText="Slider label"
+          @min={{0}}
+          @max={{100}}
+          @value={{20}}
+          @unstable_valueUpper={{80}}
+          @onRelease={{onRelease}}
+        />
+      </template>,
+    );
+    const lower = 'input.cds--slider-text-input--lower';
+    const upper = 'input.cds--slider-text-input--upper';
+    const upperThumb = '.cds--slider__thumb--upper';
+
+    await fillIn(upper, '60');
+    assert.dom(upperThumb).hasAttribute('aria-valuenow', '60');
+
+    await fillIn(lower, '70');
+    await blur(lower);
+    assert.dom(lower).hasValue('60');
+    assert
+      .dom('.cds--slider__thumb--lower')
+      .hasAttribute('aria-valuenow', '60')
+      .hasAttribute('aria-valuemax', '60');
+
+    await focus(upperThumb);
+    await triggerKeyEvent(upperThumb, 'keydown', 'ArrowUp');
+    assert.dom(upperThumb).hasAttribute('aria-valuenow', '61');
+
+    const track = find('.cds--slider')!.getBoundingClientRect();
+
+    await triggerEvent(upperThumb, 'mousedown', { clientX: track.right });
+    await triggerEvent(document, 'mouseup');
+    assert.dom(upper).hasValue('100');
+    assert.deepEqual(released, [{ value: 60, valueUpper: 100 }]);
+  });
+
+  test('@onChange coming or going starts over from @value', async function (assert) {
+    const onChange = tracked<((data: { value: number }) => void) | undefined>(
+      undefined,
+    );
+
+    await render(
+      <template>
+        <Slider
+          @labelText="Slider label"
+          @min={{0}}
+          @max={{100}}
+          @value={{50}}
+          @onChange={{onChange.value}}
+        />
+      </template>,
+    );
+    const thumb = '[role="slider"]';
+
+    await triggerKeyEvent(thumb, 'keydown', 'ArrowUp');
+    assert.dom(thumb).hasAttribute('aria-valuenow', '51');
+
+    onChange.value = () => {};
+
+    await rerender();
+    assert.dom(thumb).hasAttribute('aria-valuenow', '50');
+
+    onChange.value = undefined;
+    await rerender();
+    assert.dom(thumb).hasAttribute('aria-valuenow', '50');
+  });
+
+  test('with @onChange, @value stays in charge', async function (assert) {
+    const changes: number[] = [];
+    const onChange = ({ value }: { value: number }) => changes.push(value);
+
+    await render(
+      <template>
+        <Slider
+          @labelText="Slider label"
+          @min={{0}}
+          @max={{100}}
+          @value={{50}}
+          @onChange={{onChange}}
+        />
+      </template>,
+    );
+
+    await triggerKeyEvent('[role="slider"]', 'keydown', 'ArrowUp');
+    assert.deepEqual(changes, [51]);
+    assert.dom('[role="slider"]').hasAttribute('aria-valuenow', '50');
+  });
+
   test('class and attributes go on the .cds--slider track, @className on the wrapper', async function (assert) {
     await render(
       <template>
@@ -473,6 +1037,187 @@ module('Integration | Component | Slider', (hooks) => {
       .hasClass('my-track')
       .hasAttribute('data-test-slider');
   });
+
+  module('right to left', () => {
+    test('it fills the track from its right end, as Carbon React does', async function (assert) {
+      await render(
+        <template>
+          <div dir="rtl">
+            <Slider
+              @labelText="Slider label"
+              @min={{0}}
+              @max={{100}}
+              @value={{25}}
+            />
+          </div>
+        </template>,
+      );
+
+      const track = find('.cds--slider')!.getBoundingClientRect();
+      const filled = find(
+        '.cds--slider__filled-track',
+      )!.getBoundingClientRect();
+
+      assert
+        .dom('.cds--slider-container')
+        .hasClass('cds--slider-container--rtl');
+      assert.strictEqual(Math.round(filled.right), Math.round(track.right));
+      assert.strictEqual(Math.round(filled.width), Math.round(track.width / 4));
+    });
+
+    test('a press or a drag on the track counts from its right end', async function (assert) {
+      await render(
+        <template>
+          <div dir="rtl">
+            <Slider
+              @labelText="Slider label"
+              @min={{0}}
+              @max={{100}}
+              @value={{50}}
+            />
+          </div>
+        </template>,
+      );
+
+      const input = 'input.cds--slider-text-input';
+      const track = find('.cds--slider')!.getBoundingClientRect();
+
+      await triggerEvent('.cds--slider', 'mousedown', { clientX: track.left });
+      assert.dom(input).hasValue('100', 'its left end is the maximum');
+
+      await triggerEvent(document, 'mousemove', { clientX: track.right + 10 });
+      await triggerEvent(document, 'mouseup');
+      assert.dom(input).hasValue('0', 'past its right end is the minimum');
+    });
+
+    test("the page's direction counts, as in Carbon React", async function (assert) {
+      document.documentElement.dir = 'rtl';
+
+      try {
+        await render(
+          <template>
+            <Slider
+              @labelText="Slider label"
+              @min={{0}}
+              @max={{100}}
+              @value={{50}}
+            />
+          </template>,
+        );
+
+        assert
+          .dom('.cds--slider-container')
+          .hasClass('cds--slider-container--rtl');
+      } finally {
+        document.documentElement.removeAttribute('dir');
+      }
+    });
+
+    test('a dir on the Slider counts, as it goes on the track', async function (assert) {
+      await render(
+        <template>
+          <Slider
+            @labelText="Slider label"
+            @min={{0}}
+            @max={{100}}
+            @value={{25}}
+            dir="rtl"
+          />
+        </template>,
+      );
+
+      const track = find('.cds--slider')!.getBoundingClientRect();
+      const filled = find(
+        '.cds--slider__filled-track',
+      )!.getBoundingClientRect();
+
+      assert
+        .dom('.cds--slider-container')
+        .hasClass('cds--slider-container--rtl');
+      assert.strictEqual(Math.round(filled.right), Math.round(track.right));
+      assert.true(
+        findAll('.cds--slider__range-label')[0]!.getBoundingClientRect().left >=
+          track.right,
+        'its minimum label is beside its right end',
+      );
+
+      await triggerEvent('.cds--slider', 'mousedown', { clientX: track.left });
+      await triggerEvent(document, 'mouseup');
+      assert
+        .dom('input.cds--slider-text-input')
+        .hasValue('100', 'its left end is the maximum');
+
+      await render(
+        <template>
+          <div dir="rtl">
+            <Slider
+              @labelText="Slider label"
+              @min={{0}}
+              @max={{100}}
+              @value={{25}}
+              dir="ltr"
+            />
+          </div>
+        </template>,
+      );
+
+      assert
+        .dom('.cds--slider-container')
+        .doesNotHaveClass(
+          'cds--slider-container--rtl',
+          'left to right inside a right-to-left element',
+        );
+      assert.true(
+        findAll('.cds--slider__range-label')[0]!.getBoundingClientRect()
+          .right <= find('.cds--slider')!.getBoundingClientRect().left,
+        'its minimum label is beside its left end',
+      );
+    });
+
+    test('two handles fill between them and swap their icons, as Carbon React does', async function (assert) {
+      await render(
+        <template>
+          <div dir="rtl">
+            <Slider
+              @labelText="Slider label"
+              @min={{0}}
+              @max={{100}}
+              @value={{20}}
+              @unstable_valueUpper={{60}}
+              @ariaLabelInput="Lower bound"
+              @unstable_ariaLabelInputUpper="Upper bound"
+            />
+          </div>
+        </template>,
+      );
+
+      const track = find('.cds--slider')!.getBoundingClientRect();
+      const filled = find(
+        '.cds--slider__filled-track',
+      )!.getBoundingClientRect();
+
+      assert.strictEqual(
+        Math.round(filled.left - track.left),
+        Math.round(track.width * 0.4),
+      );
+      assert.strictEqual(
+        Math.round(filled.right - track.left),
+        Math.round(track.width * 0.8),
+      );
+      assert
+        .dom('.cds--slider__thumb--lower .cds--slider__thumb-icon--lower')
+        .doesNotExist();
+      assert
+        .dom('.cds--slider__thumb--lower .cds--slider__thumb-icon--upper')
+        .hasAttribute('aria-label', 'Upper bound');
+      assert
+        .dom('.cds--slider__thumb--upper .cds--slider__thumb-icon--upper')
+        .doesNotExist();
+      assert
+        .dom('.cds--slider__thumb--upper .cds--slider__thumb-icon--lower')
+        .hasAttribute('aria-label', 'Lower bound');
+    });
+  });
 });
 
 module('Integration | Component | SliderSkeleton', (hooks) => {
@@ -489,6 +1234,58 @@ module('Integration | Component | SliderSkeleton', (hooks) => {
     await render(<template><SliderSkeleton @twoHandles={{true}} /></template>);
 
     assert.dom('.cds--slider__thumb').exists({ count: 2 });
+  });
+
+  test('@twoHandles renders the handle icons, labelled', async function (assert) {
+    await render(<template><SliderSkeleton @twoHandles={{true}} /></template>);
+
+    assert
+      .dom('.cds--slider__thumb--lower svg.cds--slider__thumb-icon--lower')
+      .hasAttribute('aria-label', 'slider handle');
+    assert
+      .dom('.cds--slider__thumb--upper svg.cds--slider__thumb-icon--upper')
+      .hasAttribute('aria-label', 'upper slider handle');
+  });
+
+  test('@ariaLabel and @unstable_ariaLabelHandleUpper label the icons', async function (assert) {
+    await render(
+      <template>
+        <SliderSkeleton
+          @twoHandles={{true}}
+          @ariaLabel="Min"
+          @unstable_ariaLabelHandleUpper="Max"
+        />
+      </template>,
+    );
+
+    assert
+      .dom('.cds--slider__thumb-icon--lower')
+      .hasAttribute('aria-label', 'Min');
+    assert
+      .dom('.cds--slider__thumb-icon--upper')
+      .hasAttribute('aria-label', 'Max');
+  });
+
+  test('right to left, two handles swap their icons, as Carbon React does', async function (assert) {
+    await render(
+      <template>
+        <div dir="rtl"><SliderSkeleton @twoHandles={{true}} /></div>
+      </template>,
+    );
+
+    assert.dom('.cds--slider-container').hasClass('cds--slider-container--rtl');
+    assert
+      .dom('.cds--slider__thumb--lower .cds--slider__thumb-icon--upper')
+      .hasAttribute('aria-label', 'upper slider handle');
+    assert
+      .dom('.cds--slider__thumb--upper .cds--slider__thumb-icon--lower')
+      .hasAttribute('aria-label', 'slider handle');
+  });
+
+  test('a single handle has no icon', async function (assert) {
+    await render(<template><SliderSkeleton /></template>);
+
+    assert.dom('.cds--slider__thumb svg').doesNotExist();
   });
 
   test('@hideLabel hides the label', async function (assert) {

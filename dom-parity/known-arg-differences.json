@@ -78,26 +78,6 @@
       "expandable"
     ]
   },
-  "Slider": {
-    "missing": [
-      "inputType",
-      "onInputKeyUp",
-      "unstable_ariaLabelInputUpper",
-      "unstable_nameUpper",
-      "unstable_valueUpper"
-    ],
-    "extra": [
-      "ariaLabelInputUpper",
-      "nameUpper",
-      "valueUpper"
-    ]
-  },
-  "SliderSkeleton": {
-    "missing": [
-      "ariaLabel",
-      "unstable_ariaLabelHandleUpper"
-    ]
-  },
   "TableToolbarSearch": {
     "missing": [
       "tooltipAlignment"

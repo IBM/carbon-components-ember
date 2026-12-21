@@ -3863,11 +3863,30 @@ module('DOM parity | Carbon React', function (hooks) {
       );
     });
 
+    test('two-handles-labelled', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <SliderSkeleton
+            @twoHandles={{true}}
+            @ariaLabel="Lower bound"
+            @unstable_ariaLabelHandleUpper="Upper bound"
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        sliderSkeletonFixture,
+        'two-handles-labelled',
+        this.element.firstElementChild,
+      );
+    });
+
     test('every fixture variant is covered', function (assert) {
       assertFullCoverage(assert, sliderSkeletonFixture, [
         'default',
         'hide-label',
         'two-handles',
+        'two-handles-labelled',
       ]);
     });
   });
@@ -9985,7 +10004,7 @@ module('DOM parity | Carbon React', function (hooks) {
             @min={{0}}
             @max={{100}}
             @value={{50}}
-            @valueUpper={{75}}
+            @unstable_valueUpper={{75}}
           />
         </template>,
       );
@@ -9993,6 +10012,50 @@ module('DOM parity | Carbon React', function (hooks) {
         assert,
         sliderFixture,
         'two-handles',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('two-handles-labelled', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <Slider
+            @id="slider-1"
+            @labelText="Slider label"
+            @min={{0}}
+            @max={{100}}
+            @value={{50}}
+            @unstable_valueUpper={{75}}
+            @ariaLabelInput="Lower bound"
+            @unstable_ariaLabelInputUpper="Upper bound"
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        sliderFixture,
+        'two-handles-labelled',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('input-type-text', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <Slider
+            @id="slider-1"
+            @labelText="Slider label"
+            @min={{0}}
+            @max={{100}}
+            @value={{50}}
+            @inputType="text"
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        sliderFixture,
+        'input-type-text',
         this.element.firstElementChild,
       );
     });
@@ -10006,6 +10069,8 @@ module('DOM parity | Carbon React', function (hooks) {
         'warn',
         'hide-label',
         'two-handles',
+        'two-handles-labelled',
+        'input-type-text',
       ]);
     });
   });

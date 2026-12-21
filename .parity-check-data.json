@@ -496,7 +496,6 @@
     "outdated": [
       "DataTable",
       "Search",
-      "Slider",
       "UIShell"
     ]
   },
@@ -931,10 +930,8 @@
     },
     "Slider": {
       "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
-      "lastSyncedCommit": "571cd549545dd156e11f06fd046eb14efa6a61c3",
-      "changedFiles": [
-        "Slider/Slider.tsx"
-      ]
+      "lastSyncedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
+      "changedFiles": []
     },
     "Stack": {
       "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
@@ -1548,7 +1545,6 @@
         "outdated": [
           "DataTable",
           "Search",
-          "Slider",
           "UIShell"
         ]
       },
@@ -1983,10 +1979,8 @@
         },
         "Slider": {
           "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
-          "lastSyncedCommit": "571cd549545dd156e11f06fd046eb14efa6a61c3",
-          "changedFiles": [
-            "Slider/Slider.tsx"
-          ]
+          "lastSyncedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
+          "changedFiles": []
         },
         "Stack": {
           "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
