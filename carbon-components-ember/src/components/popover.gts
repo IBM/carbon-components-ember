@@ -8,8 +8,10 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { modifier } from 'ember-modifier';
+import { rawTimeout, task } from 'ember-concurrency';
 import { arrow, flip, hide, offset } from '@floating-ui/dom';
 import closeOnOutsideClick from '../modifiers/close-on-outside-click.ts';
+import { afterRender } from '../utils/after-render.ts';
 import { floats, resolveAutoAlign } from '../utils/auto-align.ts';
 import { clippingBoundary, float } from '../utils/floating.ts';
 import { ScopedFeatureFlags } from '../utils/feature-flags.ts';
@@ -191,8 +193,9 @@ export interface PopoverSignature {
     /**
      * Specify a handler for closing the popover. The handler should take care
      * of closing the popover, e.g. changing the `open` argument. Called when
-     * the user clicks outside of the popover or presses Escape while focus is
-     * inside the popover content.
+     * the user clicks outside of the popover, presses Escape while focus is
+     * inside the popover content, or moves focus out of the popover (and its
+     * content), as Carbon React's does.
      */
     onRequestClose?: () => void;
     /**
@@ -299,10 +302,21 @@ export default class Popover extends Component<PopoverSignature> {
   }
 
   get baseAlign(): NewPopoverAlignment {
-    const align =
-      this.args.align ?? (this.args.isTabTip ? 'bottom-start' : 'bottom');
+    const align = mapPopoverAlign(
+      this.args.align ?? (this.args.isTabTip ? 'bottom-start' : 'bottom'),
+    );
 
-    return mapPopoverAlign(align);
+    // As in Carbon React, a tab tip opens below, at its start unless asked for
+    // its end.
+    if (
+      this.args.isTabTip &&
+      align !== 'bottom-start' &&
+      align !== 'bottom-end'
+    ) {
+      return 'bottom-start';
+    }
+
+    return align;
   }
 
   get align(): NewPopoverAlignment {
@@ -351,9 +365,15 @@ export default class Popover extends Component<PopoverSignature> {
 
   manage = modifier((element: HTMLElement) => {
     this.containerElement = element;
-    this.#triggerElement.value?.classList.toggle(
+    const trigger = this.#triggerElement.value;
+
+    // As in Carbon React, only the caller's own `<button>`: not a Button or
+    // ToggletipButton.
+    trigger?.classList.toggle(
       'cds--popover--tab-tip__button',
-      !!this.args.isTabTip,
+      Boolean(this.args.isTabTip) &&
+        trigger.tagName === 'BUTTON' &&
+        !trigger.matches('.cds--btn, .cds--toggletip-button'),
     );
   });
 
@@ -375,11 +395,7 @@ export default class Popover extends Component<PopoverSignature> {
     const reference =
       this.#triggerElement.value ??
       container.querySelector<HTMLElement>(':scope > :not(.cds--popover)');
-    const content =
-      this.contentElement ??
-      container.querySelector<HTMLElement>(
-        ':scope > .cds--popover > .cds--popover-content',
-      );
+    const content = this.#content(container);
 
     if (!reference || !content) {
       return;
@@ -464,6 +480,83 @@ export default class Popover extends Component<PopoverSignature> {
     });
   });
 
+  // A press on non-focusable content blurs the popover with no focus target.
+  #pressedContent = false;
+
+  clearPressedContent = task(async () => {
+    await rawTimeout(0);
+    this.#pressedContent = false;
+  });
+
+  // What `PopoverContent` registered, else content written out by hand, as
+  // DefinitionTooltip's is.
+  #content(container: HTMLElement) {
+    return (
+      this.contentElement ??
+      container.querySelector<HTMLElement>(
+        ':scope > .cds--popover > .cds--popover-content',
+      )
+    );
+  }
+
+  handleMouseDown = (event: MouseEvent) => {
+    const target = event.target;
+    const content = this.containerElement
+      ? this.#content(this.containerElement)
+      : undefined;
+
+    this.#pressedContent =
+      target instanceof Node && Boolean(content?.contains(target));
+
+    if (this.#pressedContent) {
+      void this.clearPressedContent.perform();
+    }
+  };
+
+  // As in Carbon React: a DatePicker's calendar `@appendTo` put elsewhere
+  // counts as inside.
+  isInDatePicker = (node: Node) => {
+    const calendar =
+      node instanceof Element ? node.closest('.flatpickr-calendar') : null;
+    const inputs = this.containerElement?.querySelectorAll('input') ?? [];
+
+    return Boolean(
+      calendar &&
+      [...inputs].some(
+        (input) =>
+          (input as { _flatpickr?: { calendarContainer?: Element } })._flatpickr
+            ?.calendarContainer === calendar,
+      ),
+    );
+  };
+
+  // Focus leaving the popover asks it to close, as in Carbon React, unless it
+  // moves to a focusable ancestor, such as a wrapping card. The request waits
+  // for the render: Chrome moves focus out of an element a render removes.
+  handleFocusOut = (event: FocusEvent) => {
+    const next = event.relatedTarget;
+
+    if (!this.args.onRequestClose || !this.containerElement) {
+      return;
+    }
+
+    if (next instanceof Node) {
+      if (
+        this.containerElement.contains(next) ||
+        next.contains(this.containerElement) ||
+        this.isInDatePicker(next)
+      ) {
+        return;
+      }
+    } else if (this.#pressedContent) {
+      this.#pressedContent = false;
+
+      return;
+    }
+
+    afterRender(this, () => this.args.onRequestClose?.());
+  };
+
   handleOutsideClick = () => {
     if (this.args.open) {
       this.args.onRequestClose?.();
@@ -507,8 +600,12 @@ export default class Popover extends Component<PopoverSignature> {
         {{this.manage}}
         {{this.positionContent}}
         {{on "keydown" this.handleKeydown}}
+        {{! eslint-disable-next-line ember/template-no-pointer-down-event-binding -- it only notes the press, which blurs the popover before mouseup }}
+        {{on "mousedown" this.handleMouseDown}}
+        {{on "focusout" this.handleFocusOut}}
         {{(if this.listensForClose closeOnOutsideClick)
           this.handleOutsideClick
+          inside=this.isInDatePicker
         }}
         ...attributes
       >

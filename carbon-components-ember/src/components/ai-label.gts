@@ -10,12 +10,12 @@ import { guidFor } from '@ember/object/internals';
 
 import AILabelActions from './ai-label/-actions.gts';
 import AILabelContent from './ai-label/-content.gts';
-import Button from './button.gts';
+import IconButton from './icon-button.gts';
 import Undo from './icons/undo.ts';
 import Toggletip from './toggletip.gts';
 import { textDefaults } from '../utils/translator.ts';
 
-import type { ButtonSignature } from './button.gts';
+import type { IconButtonSignature } from './icon-button.gts';
 import type { ToggletipSignature } from './toggletip.gts';
 import type { PopoverAlignment } from './popover.gts';
 import type { WithBoundArgs } from '@glint/template';
@@ -23,7 +23,7 @@ import type { WithBoundArgs } from '@glint/template';
 export type AILabelSize = 'mini' | '2xs' | 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
 export interface AILabelSignature {
-  Element: ToggletipSignature['Element'] | ButtonSignature['Element'];
+  Element: ToggletipSignature['Element'] | IconButtonSignature['Element'];
   Args: {
     /**
      * Classes for the wrapper, as Carbon React's `className`. `class` and the
@@ -59,8 +59,26 @@ export interface AILabelSignature {
     autoAlign?: boolean;
     /** The element `@autoAlign` keeps the content within. */
     autoAlignBoundary?: ToggletipSignature['Args']['autoAlignBoundary'];
-    /** Opens the content on first render. */
+    /** Opens the content, or the revert button's tooltip, on first render. */
     defaultOpen?: boolean;
+    /** Specify the background token to use. Defaults to `layer`. */
+    backgroundToken?: ToggletipSignature['Args']['backgroundToken'];
+    /** Specify whether a border should be rendered on the content. */
+    border?: ToggletipSignature['Args']['border'];
+    /**
+     * Specify whether a drop shadow should be rendered, on the content or on
+     * the revert button's tooltip. Defaults to `false`.
+     */
+    dropShadow?: ToggletipSignature['Args']['dropShadow'];
+    /**
+     * Render the content, or the revert button's tooltip, using the
+     * high-contrast variant. Defaults to `true`.
+     */
+    highContrast?: ToggletipSignature['Args']['highContrast'];
+    /** Render the content using the tab tip variant. */
+    isTabTip?: ToggletipSignature['Args']['isTabTip'];
+    /** Called when focus leaves the content, as `Toggletip`'s is. */
+    onRequestClose?: ToggletipSignature['Args']['onRequestClose'];
     /**
      * Read after `@aiText` to name the button. Defaults to
      * `Show information`.
@@ -73,7 +91,8 @@ export interface AILabelSignature {
     revertActive?: boolean;
     /** Names the revert button. Defaults to `Revert to AI input`. */
     revertLabel?: string;
-    onRevertClick?: () => void;
+    /** Called with the click when the revert button is clicked. */
+    onRevertClick?: (event: MouseEvent) => void;
   };
   Blocks: {
     default: [
@@ -99,8 +118,8 @@ export default class AILabel extends Component<AILabelSignature> {
     'revert-label': 'Revert to AI input',
   });
 
-  revert = () => {
-    this.args.onRevertClick?.();
+  revert = (event: MouseEvent) => {
+    this.args.onRevertClick?.(event);
   };
 
   get aiText() {
@@ -137,7 +156,10 @@ export default class AILabel extends Component<AILabelSignature> {
       return '';
     }
 
-    return `${this.aiText} ${this.args.textLabel ?? this.args.ariaLabel ?? this.defaultText('aria-label')}`;
+    return `${this.aiText} ${
+      this.args.textLabel ||
+      (this.args.ariaLabel ?? this.defaultText('aria-label'))
+    }`;
   }
 
   get revertLabel() {
@@ -166,23 +188,31 @@ export default class AILabel extends Component<AILabelSignature> {
         {{@className}}"
     >
       {{#if @revertActive}}
-        <Button
+        <IconButton
           @kind="ghost"
-          @hasIconOnly={{true}}
           @size="sm"
-          @iconDescription={{this.revertLabel}}
+          @label={{this.revertLabel}}
+          @defaultOpen={{@defaultOpen}}
+          @dropShadow={{@dropShadow}}
+          @highContrast={{@highContrast}}
           {{on "click" this.revert}}
           ...attributes
         >
-          <Undo @size="16" />
-        </Button>
+          <Undo />
+        </IconButton>
       {{else}}
         <Toggletip
           @align={{@align}}
           @alignmentAxisOffset={{this.alignmentAxisOffset}}
           @autoAlign={{this.autoAlign}}
           @autoAlignBoundary={{@autoAlignBoundary}}
+          @backgroundToken={{@backgroundToken}}
+          @border={{@border}}
           @defaultOpen={{@defaultOpen}}
+          @dropShadow={{@dropShadow}}
+          @highContrast={{@highContrast}}
+          @isTabTip={{@isTabTip}}
+          @onRequestClose={{@onRequestClose}}
           ...attributes
           as |toggletip|
         >

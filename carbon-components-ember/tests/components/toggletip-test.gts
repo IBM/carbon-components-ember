@@ -4,6 +4,7 @@ import {
   render,
   click,
   find,
+  focus,
   triggerEvent,
   triggerKeyEvent,
 } from '@ember/test-helpers';
@@ -327,5 +328,108 @@ module('Integration | Component | Toggletip', (hooks) => {
     );
 
     assert.dom('.cds--toggletip-label').hasText('Toggletip label');
+  });
+
+  test('ToggletipLabel renders as @as, a span by default', async function (assert) {
+    await render(
+      <template>
+        <ToggletipLabel>Span</ToggletipLabel>
+        <ToggletipLabel @as="label" data-x="x">Label</ToggletipLabel>
+      </template>,
+    );
+
+    assert.dom('span.cds--toggletip-label').hasText('Span');
+    assert
+      .dom('label.cds--toggletip-label')
+      .hasText('Label')
+      .hasAttribute('data-x', 'x');
+  });
+
+  test('@as renders the toggletip as another element', async function (assert) {
+    await render(
+      <template>
+        <Toggletip @as="div" as |t|>
+          <t.Button @label="Info">i</t.Button>
+          <t.Content>Content</t.Content>
+        </Toggletip>
+      </template>,
+    );
+
+    assert.dom('div.cds--toggletip').exists();
+  });
+
+  test('drops the shadow and is high contrast, unless told otherwise', async function (assert) {
+    await render(
+      <template>
+        <Toggletip data-test="default" as |t|>
+          <t.Button @label="Info">i</t.Button>
+          <t.Content>Content</t.Content>
+        </Toggletip>
+        <Toggletip
+          data-test="custom"
+          @dropShadow={{true}}
+          @highContrast={{false}}
+          as |t|
+        >
+          <t.Button @label="Info">i</t.Button>
+          <t.Content>Content</t.Content>
+        </Toggletip>
+      </template>,
+    );
+
+    assert
+      .dom('[data-test="default"]')
+      .hasClass('cds--popover--high-contrast')
+      .doesNotHaveClass('cds--popover--drop-shadow');
+    assert
+      .dom('[data-test="custom"]')
+      .hasClass('cds--popover--drop-shadow')
+      .doesNotHaveClass('cds--popover--high-contrast');
+  });
+
+  test('@border, @backgroundToken and @isTabTip go to its Popover', async function (assert) {
+    await render(
+      <template>
+        <Toggletip
+          @border={{true}}
+          @backgroundToken="background"
+          @highContrast={{false}}
+          @isTabTip={{true}}
+          as |t|
+        >
+          <t.Button @label="Info">i</t.Button>
+          <t.Content>Content</t.Content>
+        </Toggletip>
+      </template>,
+    );
+
+    assert
+      .dom('.cds--toggletip')
+      .hasClass('cds--popover--border')
+      .hasClass('cds--popover--background-token__background')
+      .hasClass('cds--popover--tab-tip')
+      .hasClass('cds--popover--bottom-start');
+  });
+
+  test('@onRequestClose is called when focus leaves it', async function (assert) {
+    const onRequestClose = () => assert.step('close');
+
+    await render(
+      <template>
+        <button type="button" id="outside">outside</button>
+        <Toggletip
+          @defaultOpen={{true}}
+          @onRequestClose={{onRequestClose}}
+          as |t|
+        >
+          <t.Button @label="Info">i</t.Button>
+          <t.Content>Content</t.Content>
+        </Toggletip>
+      </template>,
+    );
+
+    await focus('.cds--toggletip-button');
+    await focus('#outside');
+    assert.verifySteps(['close']);
   });
 });

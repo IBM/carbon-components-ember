@@ -3,12 +3,6 @@
     "missing": [
       "AILabelContent",
       "aiTextLabel",
-      "backgroundToken",
-      "border",
-      "dropShadow",
-      "highContrast",
-      "isTabTip",
-      "onRequestClose",
       "slugLabel"
     ],
     "extra": [
@@ -142,27 +136,6 @@
       "expandable",
       "selectable",
       "tabindex"
-    ]
-  },
-  "Toggletip": {
-    "missing": [
-      "as",
-      "backgroundToken",
-      "border",
-      "dropShadow",
-      "highContrast",
-      "isTabTip",
-      "onRequestClose"
-    ]
-  },
-  "ToggletipLabel": {
-    "missing": [
-      "as"
-    ]
-  },
-  "Tooltip": {
-    "missing": [
-      "as"
     ]
   }
 }

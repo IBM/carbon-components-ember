@@ -30,6 +30,10 @@ export interface ToggletipSignature {
      */
     autoAlign?: boolean;
     /**
+     * The element type to render the outermost node as. Defaults to `span`.
+     */
+    as?: PopoverSignature['Args']['as'];
+    /**
      * **Experimental:** The element `autoAlign` keeps the toggletip within.
      * Defaults to the viewport.
      */
@@ -38,6 +42,25 @@ export interface ToggletipSignature {
      * Specify if the toggletip should be open by default.
      */
     defaultOpen?: boolean;
+    /** Specify the background token to use. Defaults to `layer`. */
+    backgroundToken?: PopoverSignature['Args']['backgroundToken'];
+    /** Specify whether a border should be rendered on the toggletip. */
+    border?: PopoverSignature['Args']['border'];
+    /**
+     * Specify whether a drop shadow should be rendered on the toggletip.
+     * Defaults to `false`.
+     */
+    dropShadow?: PopoverSignature['Args']['dropShadow'];
+    /** Render the toggletip using the high-contrast variant. Defaults to `true`. */
+    highContrast?: PopoverSignature['Args']['highContrast'];
+    /** Render the toggletip using the tab tip variant. */
+    isTabTip?: PopoverSignature['Args']['isTabTip'];
+    /**
+     * Called when focus leaves the toggletip, as `Popover`'s
+     * `onRequestClose` is. The toggletip closes itself when focus moves to an
+     * element outside it.
+     */
+    onRequestClose?: PopoverSignature['Args']['onRequestClose'];
   };
   Element: PopoverSignature['Element'];
   Blocks: {
@@ -69,6 +92,14 @@ export default class Toggletip extends Component<ToggletipSignature> {
     this.open = args.defaultOpen ?? false;
   }
   element?: HTMLElement;
+
+  get dropShadow() {
+    return this.args.dropShadow ?? false;
+  }
+
+  get highContrast() {
+    return this.args.highContrast ?? true;
+  }
 
   get id() {
     return `toggletip-${this.guid}`;
@@ -122,11 +153,16 @@ export default class Toggletip extends Component<ToggletipSignature> {
       class="cds--toggletip {{if this.open 'cds--toggletip--open'}}"
       @align={{@align}}
       @alignmentAxisOffset={{@alignmentAxisOffset}}
+      @as={{@as}}
       @autoAlign={{@autoAlign}}
       @autoAlignBoundary={{@autoAlignBoundary}}
+      @backgroundToken={{@backgroundToken}}
+      @border={{@border}}
       @caret={{true}}
-      @dropShadow={{false}}
-      @highContrast={{true}}
+      @dropShadow={{this.dropShadow}}
+      @highContrast={{this.highContrast}}
+      @isTabTip={{@isTabTip}}
+      @onRequestClose={{@onRequestClose}}
       @open={{this.open}}
       {{captureElement this.setElement}}
       {{closeOnOutsideClick this.onOutsideClick capture=true onWindowBlur=true}}
