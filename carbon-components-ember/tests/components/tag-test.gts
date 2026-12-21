@@ -4,6 +4,7 @@ import {
   click,
   find,
   render,
+  rerender,
   settled,
   triggerEvent,
   waitUntil,
@@ -33,6 +34,56 @@ module('Integration | Component | Tag', (hooks) => {
     assert.dom('.cds--tag').exists();
     assert.dom('.cds--tag').hasClass('cds--tag--red');
     assert.dom('.cds--tag__label').hasText('Tag content');
+  });
+
+  test('@as renders another element, a button with type="button"', async function (assert) {
+    const as = tracked<'button' | 'section'>('button');
+
+    await render(
+      <template>
+        <Tag @type="red" @as={{as.value}}>Tag content</Tag>
+      </template>,
+    );
+
+    assert.dom('button.cds--tag').hasAttribute('type', 'button');
+
+    as.value = 'section';
+    await rerender();
+    assert.dom('section.cds--tag').doesNotHaveAttribute('type');
+  });
+
+  test('without @as it is a div', async function (assert) {
+    await render(
+      <template>
+        <Tag @type="red">Tag content</Tag>
+      </template>,
+    );
+
+    assert.dom('div.cds--tag').doesNotHaveAttribute('type');
+  });
+
+  test('with @as, @href goes on the element itself, as in Carbon React', async function (assert) {
+    await render(
+      <template>
+        <Tag @type="red" @as="button" @href="/x">Tag content</Tag>
+      </template>,
+    );
+
+    assert.dom('button.cds--tag').hasText('Tag content');
+    assert.dom('.cds--tag a').doesNotExist();
+
+    await render(
+      <template>
+        <Tag @type="red" @as="a" @href="/x" target="_blank">Tag content</Tag>
+      </template>,
+    );
+
+    assert
+      .dom('a.cds--tag')
+      .hasAttribute('href', '/x')
+      .hasAttribute('target', '_blank')
+      .hasText('Tag content');
+    assert.dom('.cds--tag a').doesNotExist();
   });
 
   test('should render the high-contrast and outline types', async function (assert) {
@@ -176,6 +227,29 @@ module('Integration | Component | Tag', (hooks) => {
       );
   });
 
+  test("an <a> or <button> shows no decorator, so its AI label's button is not inside it", async function (assert) {
+    const as = tracked<'a' | 'button' | undefined>(undefined);
+
+    await render(
+      <template>
+        <Tag @type="red" @as={{as.value}}>
+          <:default>Tag content</:default>
+          <:decorator as |AILabel|><AILabel /></:decorator>
+        </Tag>
+      </template>,
+    );
+    assert.dom('div.cds--tag .cds--tag__decorator').exists();
+
+    for (const tag of ['a', 'button'] as const) {
+      as.value = tag;
+      await settled();
+      assert.dom(`${tag}.cds--tag`).exists();
+      assert
+        .dom('.cds--tag .cds--tag__decorator')
+        .doesNotExist(`no decorator in the ${tag}`);
+    }
+  });
+
   test('should set title on label from text content', async function (assert) {
     await render(
       <template>
@@ -275,6 +349,33 @@ module('Integration | Component | Tag', (hooks) => {
     await settled();
     assert.dom('.cds--definition--tooltip--tag').doesNotExist();
     assert.dom('.cds--tag').hasAttribute('tabindex', '0');
+  });
+
+  test('a cut-off label in an <a> or <button> gets no tooltip, so no button sits inside it, and @tabIndex stays on the tag', async function (assert) {
+    const as = tracked<'a' | 'button' | undefined>(undefined);
+
+    await render(
+      <template>
+        <Tag
+          @type="red"
+          @tabIndex={{0}}
+          @as={{as.value}}
+          @href={{if (eq as.value "a") "#tags"}}
+        >
+          Tag content with a long text description that goes on
+        </Tag>
+      </template>,
+    );
+    await waitUntil(() => find('.cds--definition--tooltip--tag'));
+
+    for (const tag of ['a', 'button'] as const) {
+      as.value = tag;
+      await settled();
+      assert.dom(`${tag}.cds--tag`).hasAttribute('tabindex', '0');
+      assert
+        .dom('.cds--tag button')
+        .doesNotExist(`no button inside the ${tag}`);
+    }
   });
 
   test('the tooltip shows the block, and follows it while it stays cut off', async function (assert) {

@@ -1,6 +1,6 @@
 {
   "component": "ProgressBar",
-  "generatedAt": "2026-12-17T17:07:22.082Z",
+  "generatedAt": "2026-12-20T08:51:09.245Z",
   "carbonReactVersion": "1.123.0",
   "reactVersion": "19.3.1",
   "variants": {
@@ -633,9 +633,7 @@
       }
     },
     "indeterminate": {
-      "props": {
-        "status": "indeterminate"
-      },
+      "props": {},
       "dom": {
         "type": "element",
         "tag": "div",

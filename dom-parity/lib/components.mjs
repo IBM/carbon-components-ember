@@ -423,7 +423,7 @@
  *    and StructuredList - none gated by item 1, as expected (Tabs' tablist
  *    is always-visible inline markup). Per-component notes, each verified
  *    against real `@carbon/react` source: Accordion's yielded `Item` now
- *    honours its own `@isDisabled` (declared, but previously never read -
+ *    honours its own `@disabled` (declared, but previously never read -
  *    upstream's per-item `disabled` wins over the Accordion-level one
  *    whenever it's a boolean). StructuredList's cells now render through
  *    upstream's `Text` shape (`dir="auto"`, and a `<span>` - `Text`'s
@@ -2703,6 +2703,7 @@ export const COMPONENTS = [
       tag('disabled', { type: 'gray', disabled: true }),
       tag('size-sm', { type: 'gray', size: 'sm' }),
       tag('size-lg', { type: 'gray', size: 'lg' }),
+      tag('as-button', { type: 'gray', as: 'button' }),
     ],
   },
   {
@@ -4181,7 +4182,7 @@ export const COMPONENTS = [
       progressBar('type-indented', { type: 'indented', value: 30 }),
       progressBar('finished', { status: 'finished' }),
       progressBar('error', { status: 'error' }),
-      progressBar('indeterminate', { status: 'indeterminate' }),
+      progressBar('indeterminate', {}),
       progressBar('helper-text', {
         value: 40,
         helperText: 'Estimated time left: 2 minutes',
@@ -4315,6 +4316,16 @@ export const COMPONENTS = [
       accordion('disabled', { disabled: true }),
       accordion('open-item', {}, { 0: { open: true } }),
       accordion('disabled-item', {}, { 1: { disabled: true } }),
+      accordion('is-flush', { isFlush: true }),
+      accordion('is-flush-align-start', { isFlush: true, align: 'start' }),
+      accordion('ordered', { ordered: true }),
+      accordion('size-sm', { size: 'sm' }),
+      accordion(
+        'open-disabled-item',
+        {},
+        { 0: { open: true, disabled: true } },
+      ),
+      accordion('item-aria-label', {}, { 0: { 'aria-label': 'First' } }),
     ],
   },
   {

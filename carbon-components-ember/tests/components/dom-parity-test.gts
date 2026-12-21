@@ -1316,12 +1316,27 @@ module('DOM parity | Carbon React', function (hooks) {
       );
     });
 
+    test('as-button', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <Tag @type="gray" @as="button">Tag content</Tag>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        tagFixture,
+        'as-button',
+        this.element.firstElementChild,
+      );
+    });
+
     test('every fixture variant is covered', function (assert) {
       assertFullCoverage(assert, tagFixture, [
         ...types,
         'disabled',
         'size-sm',
         'size-lg',
+        'as-button',
       ]);
     });
   });
@@ -4264,7 +4279,7 @@ module('DOM parity | Carbon React', function (hooks) {
           <Toggle
             @id="toggle-1"
             @hideLabel={{true}}
-            aria-labelledby="external-label"
+            @aria-labelledby="external-label"
           />
         </template>,
       );
@@ -8730,9 +8745,7 @@ module('DOM parity | Carbon React', function (hooks) {
 
     test('indeterminate', async function (this: RenderingTestContext, assert) {
       await render(
-        <template>
-          <ProgressBar @label="Uploading file" @status="indeterminate" />
-        </template>,
+        <template><ProgressBar @label="Uploading file" /></template>,
       );
       assertDomParity(
         assert,
@@ -9543,7 +9556,7 @@ module('DOM parity | Carbon React', function (hooks) {
       await render(
         <template>
           <Accordion as |Item|>
-            <Item @title="First section" @isOpen={{true}}>First section content</Item>
+            <Item @title="First section" @open={{true}}>First section content</Item>
             <Item @title="Second section">Second section content</Item>
             <Item @title="Third section">Third section content</Item>
           </Accordion>
@@ -9562,7 +9575,7 @@ module('DOM parity | Carbon React', function (hooks) {
         <template>
           <Accordion as |Item|>
             <Item @title="First section">First section content</Item>
-            <Item @title="Second section" @isDisabled={{true}}>Second section
+            <Item @title="Second section" @disabled={{true}}>Second section
               content</Item>
             <Item @title="Third section">Third section content</Item>
           </Accordion>
@@ -9576,6 +9589,116 @@ module('DOM parity | Carbon React', function (hooks) {
       );
     });
 
+    test('is-flush', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <Accordion @isFlush={{true}} as |Item|>
+            <Item @title="First section">First section content</Item>
+            <Item @title="Second section">Second section content</Item>
+            <Item @title="Third section">Third section content</Item>
+          </Accordion>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        accordionFixture,
+        'is-flush',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('is-flush-align-start', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <Accordion @isFlush={{true}} @align="start" as |Item|>
+            <Item @title="First section">First section content</Item>
+            <Item @title="Second section">Second section content</Item>
+            <Item @title="Third section">Third section content</Item>
+          </Accordion>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        accordionFixture,
+        'is-flush-align-start',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('ordered', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <Accordion @ordered={{true}} as |Item|>
+            <Item @title="First section">First section content</Item>
+            <Item @title="Second section">Second section content</Item>
+            <Item @title="Third section">Third section content</Item>
+          </Accordion>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        accordionFixture,
+        'ordered',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('size-sm', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <Accordion @size="sm" as |Item|>
+            <Item @title="First section">First section content</Item>
+            <Item @title="Second section">Second section content</Item>
+            <Item @title="Third section">Third section content</Item>
+          </Accordion>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        accordionFixture,
+        'size-sm',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('open-disabled-item', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <Accordion as |Item|>
+            <Item @title="First section" @open={{true}} @disabled={{true}}>First
+              section content</Item>
+            <Item @title="Second section">Second section content</Item>
+            <Item @title="Third section">Third section content</Item>
+          </Accordion>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        accordionFixture,
+        'open-disabled-item',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('item-aria-label', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <Accordion as |Item|>
+            <Item @title="First section" @aria-label="First">First section
+              content</Item>
+            <Item @title="Second section">Second section content</Item>
+            <Item @title="Third section">Third section content</Item>
+          </Accordion>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        accordionFixture,
+        'item-aria-label',
+        this.element.firstElementChild,
+      );
+    });
+
     test('every fixture variant is covered', function (assert) {
       assertFullCoverage(assert, accordionFixture, [
         'default',
@@ -9583,6 +9706,12 @@ module('DOM parity | Carbon React', function (hooks) {
         'disabled',
         'open-item',
         'disabled-item',
+        'is-flush',
+        'is-flush-align-start',
+        'ordered',
+        'size-sm',
+        'open-disabled-item',
+        'item-aria-label',
       ]);
     });
   });

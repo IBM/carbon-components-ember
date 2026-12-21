@@ -168,13 +168,6 @@
       "reason": "Same harness limitation as RadioButton's own `div > input[0].attributes.checked` entry above (checked is a DOM property, not a reflected attribute) - for the first RadioButton, selected here via `@defaultSelected='a'`."
     }
   ],
-  "Toggle": [
-    {
-      "path": "div > div[1].attributes.for",
-      "variant": "aria-labelledby",
-      "reason": "Carbon React leaves out the label's `for` when given `aria-labelledby`. Here that's an attribute, which the component can't read, so the label keeps it; on the `<div>` it renders without `@labelText` it does nothing."
-    }
-  ],
   "TextInput": [
     {
       "path": "div > div[1] > div[0] > input[0].attributes.value",

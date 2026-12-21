@@ -11,11 +11,12 @@ export interface ProgressBarSignature {
   Element: HTMLDivElement;
   Args: {
     /** Defaults to `'active'`. */
-    status?: 'active' | 'finished' | 'error' | 'indeterminate';
+    status?: 'active' | 'finished' | 'error';
     /** Defaults to `'big'`. */
     size?: 'small' | 'big';
     /** Defaults to `'default'`. */
     type?: 'default' | 'inline' | 'indented';
+    /** Leave it out for an indeterminate bar. */
     value?: number;
     /** Defaults to `100`. */
     max?: number;
@@ -61,21 +62,13 @@ export default class ProgressBar extends Component<ProgressBarSignature> {
     return this.args.status === 'error';
   }
 
-  /**
-   * Matches `@carbon/react`: a bar is indeterminate whenever it has no value
-   * and isn't finished/errored. The explicit `'indeterminate'` status is
-   * this addon's own way of asking for the same thing.
-   */
+  // As in Carbon React: no value, and not finished or errored.
   get indeterminate() {
     if (this.isFinished || this.isError) {
       return false;
     }
 
-    return (
-      this.args.status === 'indeterminate' ||
-      this.args.value === undefined ||
-      this.args.value === null
-    );
+    return this.args.value === undefined || this.args.value === null;
   }
 
   /**
@@ -125,9 +118,7 @@ export default class ProgressBar extends Component<ProgressBarSignature> {
   }
 
   get barStyle() {
-    // An indeterminate bar is driven purely by its CSS animation - an
-    // explicit @status='indeterminate' alongside a @value must not also
-    // paint a partial fill underneath it.
+    // An indeterminate bar is driven by its CSS animation alone.
     if (
       this.isFinished ||
       this.isError ||

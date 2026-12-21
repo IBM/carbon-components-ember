@@ -15,6 +15,11 @@ export interface ToggleSignature {
   Element: HTMLButtonElement;
   Args: {
     /**
+     * The id of the element that labels the toggle, in place of its own label
+     * (`@labelText`), which then leaves out its `for`.
+     */
+    'aria-labelledby'?: string;
+    /**
      * Classes for the wrapper, as Carbon React's `className`. `class` and the
      * other attributes go on the `<button>`.
      */
@@ -83,6 +88,14 @@ export default class Toggle extends Component<ToggleSignature> {
     return `${this.id}_label`;
   }
 
+  // `??`, as in Carbon React: an empty `@aria-labelledby` stays as it is.
+  get labelledBy() {
+    return (
+      this.args['aria-labelledby'] ??
+      (this.args.labelText ? this.labelId : undefined)
+    );
+  }
+
   get checked() {
     return this.args.toggled ?? this.uncontrolled;
   }
@@ -123,14 +136,16 @@ export default class Toggle extends Component<ToggleSignature> {
     this.args.onToggle?.(checked);
   };
 
-  // Without a label to forward clicks to the button, a click anywhere on the
-  // toggle clicks it, as in Carbon React, unless it's disabled. The button's
-  // own clicks, which only the keyboard makes on the hidden button, need
-  // nothing more.
+  // Unless its label forwards clicks to the button, a click anywhere on the
+  // toggle clicks it, unless it's disabled. Carbon React does this only
+  // without a label, so its toggle with a label and `aria-labelledby`, whose
+  // label has no `for`, ignores the mouse. The button's own clicks, which only
+  // the keyboard makes on the hidden button, need nothing more.
   handleWrapperClick = (event: MouseEvent) => {
     const button = this.button;
+    const labelForwards = this.args.labelText && !this.args['aria-labelledby'];
 
-    if (this.args.labelText || !button || event.target === button) {
+    if (labelForwards || !button || event.target === button) {
       return;
     }
 
@@ -148,7 +163,7 @@ export default class Toggle extends Component<ToggleSignature> {
       {{on "click" this.handleWrapperClick}}
     >
       <button
-        aria-labelledby={{if @labelText this.labelId}}
+        aria-labelledby={{this.labelledBy}}
         disabled={{@disabled}}
         ...attributes
         id={{this.id}}
@@ -160,7 +175,11 @@ export default class Toggle extends Component<ToggleSignature> {
         {{captureElement this.captureButton}}
       ></button>
       {{#let (element (if @labelText "label" "div")) as |Label|}}
-        <Label id={{this.labelId}} for={{this.id}} class="cds--toggle__label">
+        <Label
+          id={{this.labelId}}
+          for={{unless @aria-labelledby this.id}}
+          class="cds--toggle__label"
+        >
           {{~#if @labelText~}}
             <span
               class="cds--toggle__label-text

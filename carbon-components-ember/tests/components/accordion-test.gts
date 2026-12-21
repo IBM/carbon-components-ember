@@ -1,6 +1,6 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { render, click, find, rerender } from '@ember/test-helpers';
+import { render, click, find, findAll, rerender } from '@ember/test-helpers';
 import Accordion from '#src/components/accordion.gts';
 import * as carbonDarkStyle from '../styles/carbon-gray-90.scss?inline';
 import { tracked } from '@glimmer/tracking';
@@ -159,11 +159,11 @@ module('Integration | Component | Accordion', (hooks) => {
     assert.deepEqual(stylesDiff, [], 'styles should not change after click');
   });
 
-  test('a per-item @isDisabled disables only that item and cannot be opened', async function (assert) {
+  test('a per-item @disabled disables only that item and cannot be opened', async function (assert) {
     await render(
       <template>
         <Accordion as |Item|>
-          <Item @title="Section 1" @isDisabled={{true}}>
+          <Item @title="Section 1" @disabled={{true}}>
             <p>Disabled body</p>
           </Item>
           <Item @title="Section 2">
@@ -178,7 +178,7 @@ module('Integration | Component | Accordion', (hooks) => {
 
     assert
       .dom(headings[0])
-      .isDisabled('the @isDisabled item heading is disabled');
+      .isDisabled('the @disabled item heading is disabled');
     assert.dom(items[0]).hasClass('cds--accordion__item--disabled');
     assert.dom(headings[1]).isNotDisabled('sibling heading stays enabled');
     assert.dom(items[1]).doesNotHaveClass('cds--accordion__item--disabled');
@@ -195,11 +195,11 @@ module('Integration | Component | Accordion', (hooks) => {
       );
   });
 
-  test('a per-item @isDisabled={{false}} overrides Accordion @disabled', async function (assert) {
+  test('a per-item @disabled={{false}} overrides Accordion @disabled', async function (assert) {
     await render(
       <template>
         <Accordion @disabled={{true}} as |Item|>
-          <Item @title="Section 1" @isDisabled={{false}}>
+          <Item @title="Section 1" @disabled={{false}}>
             <p>Body 1</p>
           </Item>
           <Item @title="Section 2">
@@ -243,6 +243,33 @@ module('Integration | Component | Accordion', (hooks) => {
     );
 
     assert.strictEqual(find('.cds--accordion__title')?.textContent, 'title');
+
+    await render(
+      <template>
+        <Accordion as |Item|><Item @title="">Content</Item></Accordion>
+      </template>,
+    );
+
+    assert.strictEqual(
+      find('.cds--accordion__title')?.textContent,
+      '',
+      'an empty @title stays empty',
+    );
+  });
+
+  test('@aria-label names the heading, not the item', async function (assert) {
+    await render(
+      <template>
+        <Accordion as |Item|>
+          <Item @title="Section 1" @aria-label="First section">Content</Item>
+        </Accordion>
+      </template>,
+    );
+
+    assert
+      .dom('.cds--accordion__heading')
+      .hasAttribute('aria-label', 'First section');
+    assert.dom('.cds--accordion__item').doesNotHaveAttribute('aria-label');
   });
 
   test('the title block takes markup, with the content in the default block', async function (assert) {
@@ -271,5 +298,204 @@ module('Integration | Component | Accordion', (hooks) => {
     assert
       .dom('.cds--accordion__item')
       .hasClass('cds--accordion__item--active');
+  });
+
+  test('@isFlush adds the flush class, except with @align="start"', async function (assert) {
+    const align = tracked<'start' | 'end'>('end');
+
+    await render(
+      <template>
+        <Accordion @isFlush={{true}} @align={{align.value}} as |Item|>
+          <Item @title="Section 1">Content</Item>
+        </Accordion>
+      </template>,
+    );
+
+    assert.dom('.cds--accordion').hasClass('cds--accordion--flush');
+
+    align.value = 'start';
+    await rerender();
+    assert.dom('.cds--accordion').doesNotHaveClass('cds--accordion--flush');
+  });
+
+  test('it is a ul, and an ol with @ordered', async function (assert) {
+    const ordered = tracked(false);
+
+    await render(
+      <template>
+        <Accordion @ordered={{ordered.value}} as |Item|>
+          <Item @title="Section 1">Content</Item>
+        </Accordion>
+      </template>,
+    );
+
+    assert.dom('ul.cds--accordion').exists();
+
+    ordered.value = true;
+    await rerender();
+    assert.dom('ol.cds--accordion').exists();
+    assert.dom('ul.cds--accordion').doesNotExist();
+  });
+
+  test('an item opens and closes with its @open', async function (assert) {
+    const open = tracked(false);
+
+    await render(
+      <template>
+        <Accordion as |Item|>
+          <Item @title="Section 1" @open={{open.value}}>Content</Item>
+          <Item @title="Section 2">Content</Item>
+        </Accordion>
+      </template>,
+    );
+
+    const items = document.querySelectorAll('.cds--accordion__item');
+
+    assert.dom(items[0]).doesNotHaveClass('cds--accordion__item--active');
+
+    open.value = true;
+    await rerender();
+    assert.dom(items[0]).hasClass('cds--accordion__item--active');
+
+    open.value = false;
+    await rerender();
+    assert.dom(items[0]).doesNotHaveClass('cds--accordion__item--active');
+  });
+
+  test('each item opens and closes on its own, as in Carbon React', async function (assert) {
+    await render(
+      <template>
+        <Accordion as |Item|>
+          <Item @title="Section 1">Content</Item>
+          <Item @title="Section 2">Content</Item>
+        </Accordion>
+      </template>,
+    );
+
+    const [first, second] = findAll('.cds--accordion__heading');
+
+    await click(first!);
+    await click(second!);
+    assert.dom('.cds--accordion__item--active').exists({ count: 2 });
+
+    await click(first!);
+    assert.dom(first).hasAttribute('aria-expanded', 'false');
+    assert.dom(second).hasAttribute('aria-expanded', 'true');
+  });
+
+  test('the heading toggles an item given @open, until @open changes', async function (assert) {
+    const open = tracked(true);
+    const clicks: boolean[] = [];
+    const onHeadingClick = ({ isOpen }: { isOpen: boolean }) =>
+      clicks.push(isOpen);
+
+    await render(
+      <template>
+        <Accordion as |Item|>
+          <Item
+            @title="Section 1"
+            @open={{open.value}}
+            @onHeadingClick={{onHeadingClick}}
+          >Content</Item>
+        </Accordion>
+      </template>,
+    );
+
+    await click('.cds--accordion__heading');
+    assert
+      .dom('.cds--accordion__heading')
+      .hasAttribute('aria-expanded', 'false', 'the heading closes it');
+    assert.deepEqual(clicks, [false]);
+
+    open.value = false;
+    await rerender();
+    open.value = true;
+    await rerender();
+    assert
+      .dom('.cds--accordion__heading')
+      .hasAttribute('aria-expanded', 'true', 'a change to @open opens it');
+  });
+
+  test('@open going from unset to false keeps what the heading did', async function (assert) {
+    const open = tracked<boolean | undefined>(undefined);
+
+    await render(
+      <template>
+        <Accordion as |Item|>
+          <Item @title="Section 1" @open={{open.value}}>Content</Item>
+        </Accordion>
+      </template>,
+    );
+
+    await click('.cds--accordion__heading');
+    open.value = false;
+    await rerender();
+    assert
+      .dom('.cds--accordion__heading')
+      .hasAttribute('aria-expanded', 'true', 'unset is false, as in React');
+  });
+
+  test('@onHeadingClick gets whether the item is now open and the click', async function (assert) {
+    const calls: { isOpen: boolean; event: MouseEvent }[] = [];
+    const onHeadingClick = (state: { isOpen: boolean; event: MouseEvent }) =>
+      calls.push(state);
+
+    await render(
+      <template>
+        <Accordion as |Item|>
+          <Item @title="Section 1" @onHeadingClick={{onHeadingClick}}>
+            Content
+          </Item>
+        </Accordion>
+      </template>,
+    );
+
+    await click('.cds--accordion__heading');
+    await click('.cds--accordion__heading');
+
+    assert.deepEqual(
+      calls.map(({ isOpen }) => isOpen),
+      [true, false],
+    );
+    assert.true(calls[0]?.event instanceof MouseEvent);
+    assert.strictEqual(
+      calls[0]?.event.target,
+      find('.cds--accordion__heading'),
+    );
+  });
+
+  test('a disabled item can be open, but not active', async function (assert) {
+    await render(
+      <template>
+        <Accordion as |Item|>
+          <Item @title="Section 1" @open={{true}} @disabled={{true}}>
+            Content
+          </Item>
+        </Accordion>
+      </template>,
+    );
+
+    assert
+      .dom('.cds--accordion__heading')
+      .hasAttribute('aria-expanded', 'true');
+    assert
+      .dom('.cds--accordion__item')
+      .hasClass('cds--accordion__item--disabled')
+      .doesNotHaveClass('cds--accordion__item--active');
+  });
+
+  test("@size adds both of Carbon React's size classes", async function (assert) {
+    await render(
+      <template>
+        <Accordion @size="sm" as |Item|>
+          <Item @title="Section 1">Content</Item>
+        </Accordion>
+      </template>,
+    );
+
+    assert
+      .dom('.cds--accordion')
+      .hasClass('cds--accordion--sm')
+      .hasClass('cds--layout--size-sm');
   });
 });

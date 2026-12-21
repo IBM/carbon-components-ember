@@ -1,13 +1,4 @@
 {
-  "Accordion": {
-    "missing": [
-      "isFlush",
-      "ordered"
-    ],
-    "extra": [
-      "open"
-    ]
-  },
   "AILabel": {
     "missing": [
       "AILabelContent",
@@ -141,11 +132,6 @@
       "maxCount"
     ]
   },
-  "ProgressBar": {
-    "values": [
-      "status"
-    ]
-  },
   "RadioButton": {
     "missing": [
       "invalid",
@@ -204,11 +190,6 @@
   "TableToolbarSearch": {
     "missing": [
       "tooltipAlignment"
-    ]
-  },
-  "Tag": {
-    "missing": [
-      "as"
     ]
   },
   "TextInput": {

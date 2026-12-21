@@ -25,7 +25,7 @@ const meta = preview.meta({
     size: { control: 'select', options: ['small', 'big'] },
     status: {
       control: 'select',
-      options: ['active', 'finished', 'error', 'indeterminate'],
+      options: ['active', 'finished', 'error'],
     },
     type: { control: 'select', options: ['default', 'inline', 'indented'] },
   },
@@ -44,7 +44,6 @@ export const Indeterminate = meta.story({
   args: {
     helperText: 'Preparing files...',
     label: 'Preparing upload',
-    status: 'indeterminate',
     value: undefined,
   },
 });

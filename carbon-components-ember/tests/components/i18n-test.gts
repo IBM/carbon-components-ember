@@ -14,6 +14,7 @@ import {
 } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
 import { IntlMessageFormat } from 'intl-messageformat';
+import Accordion from '#src/components/accordion.gts';
 import AILabel from '#src/components/ai-label.gts';
 import Breadcrumb from '#src/components/breadcrumb.gts';
 import CardActions from '#src/components/card/card-actions.gts';
@@ -268,6 +269,9 @@ module('Integration | i18n', function (hooks) {
             inline-size: 40px;
           }
         </style>
+        <Accordion as |AccordionItem|>
+          <AccordionItem />
+        </Accordion>
         <AILabel />
         <AILabel @revertActive={{true}} />
         <Breadcrumb as |BreadcrumbItem|>
