@@ -2342,7 +2342,6 @@
           "workspace-shell"
         ],
         "outdated": [
-          "chat-button",
           "chat-shell",
           "markdown",
           "prompt-line",
@@ -2372,10 +2371,8 @@
         },
         "chat-button": {
           "lastCheckedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
-          "lastSyncedCommit": "27001f31bd5bc3d286e672818c4214156366f603",
-          "changedFiles": [
-            "chat-button/src/chat-button.scss"
-          ]
+          "lastSyncedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
+          "changedFiles": []
         },
         "chat-history": {
           "lastCheckedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
