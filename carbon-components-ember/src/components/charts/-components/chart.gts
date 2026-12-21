@@ -22,20 +22,29 @@ export type ChartData = {
   value: number;
 };
 
+/** The chart options each chart takes. */
+export interface ChartArgs {
+  /**
+   * The chart's title, rendered by @carbon/charts as the chart's heading
+   * (its `title` option).
+   */
+  title?: string;
+  /** Whether the chart resizes with its container. Defaults to `true`. */
+  resizable?: boolean;
+  /**
+   * Whether clicking a legend item shows or hides its data. Defaults to
+   * `true`.
+   */
+  legendClickable?: boolean;
+  /**
+   * Whether @carbon/charts animates the chart as its data and options
+   * change. Defaults to `true`.
+   */
+  animations?: boolean;
+}
+
 export interface ChartSignature {
-  Args: {
-    /**
-     * The chart's title, rendered by @carbon/charts as the chart's heading
-     * (its `title` option).
-     */
-    title?: string;
-    /** Whether the chart resizes with its container. Defaults to `true`. */
-    resizable?: boolean;
-    /**
-     * Whether clicking a legend item shows or hides its data. Defaults to
-     * `true`.
-     */
-    legendClickable?: boolean;
+  Args: ChartArgs & {
     ChartClass?: typeof CarbonChartsChart;
   };
   Element: HTMLDivElement;
@@ -89,6 +98,7 @@ export default class Chart extends Component<ChartSignature> {
     const hasScale = this.parts.some((part) => part instanceof ColorScale);
 
     return {
+      animations: this.args.animations ?? true,
       axes,
       color: {
         ...(hasScale ? { scale } : {}),
@@ -120,9 +130,9 @@ export default class Chart extends Component<ChartSignature> {
     this.chartContainer = undefined;
   });
 
-  // Applies the derived options and data. It's only re-invoked when they
-  // change, but compares them anyway, since a modifier can re-run on an
-  // unrelated re-render (see AGENTS.md's AudioPlayer notes).
+  // Applies the derived options and data. Each argument keeps its value
+  // until something it read changes, so comparing them with the ones
+  // applied last sets only what changed: setting either redraws the chart.
   syncChart = modifier(
     (
       element: HTMLDivElement,

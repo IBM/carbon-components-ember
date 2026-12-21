@@ -2,10 +2,17 @@ import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
 import { findAll, render, settled, waitUntil } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
-import { LineChart as CarbonLineChart } from '@carbon/charts';
+import {
+  LineChart as CarbonLineChart,
+  PieChart as CarbonPieChart,
+  SimpleBarChart as CarbonSimpleBarChart,
+} from '@carbon/charts';
 import LineChart from '#src/components/charts/line-chart.gts';
+import PieChart from '#src/components/charts/pie-chart.gts';
+import SimpleBarChart from '#src/components/charts/simple-bar-chart.gts';
 import style from 'ember-style-modifier';
 
+import type { Chart as CarbonChart } from '@carbon/charts';
 import type { ChartData } from '#src/components/charts/-components/chart.gts';
 
 const KEYS = ['Qty', 'More', 'Sold'];
@@ -185,6 +192,87 @@ module('Integration | Component | Charts', function (hooks) {
       ['setOptions'],
       'a new title sets only the options',
     );
+  });
+
+  test('@animations reaches each chart, and is on by default', async function (assert) {
+    const animations = tracked<boolean | undefined>(undefined);
+    const charts: CarbonChart[] = [];
+
+    class Line extends LineChart {
+      ChartClass = class extends CarbonLineChart {
+        constructor(...args: ConstructorParameters<typeof CarbonLineChart>) {
+          super(...args);
+          charts.push(this);
+        }
+      };
+    }
+
+    class Pie extends PieChart {
+      ChartClass = class extends CarbonPieChart {
+        constructor(...args: ConstructorParameters<typeof CarbonPieChart>) {
+          super(...args);
+          charts.push(this);
+        }
+      };
+    }
+
+    class Bar extends SimpleBarChart {
+      ChartClass = class extends CarbonSimpleBarChart {
+        constructor(
+          ...args: ConstructorParameters<typeof CarbonSimpleBarChart>
+        ) {
+          super(...args);
+          charts.push(this);
+        }
+      };
+    }
+
+    const animated = () =>
+      charts.map(
+        (chart) =>
+          (chart.model.getOptions() as { animations?: boolean }).animations,
+      );
+
+    await render(
+      <template>
+        <Line
+          @animations={{animations.value}}
+          {{style height="300px" width="500px"}}
+          as |chart|
+        >
+          <chart.Axis @axis="left" @title="y" />
+          <chart.Axis @axis="bottom" @title="x" @scaleType="labels" />
+          <chart.TabularData @group="First" @keys={{KEYS}} @values={{FIRST}} />
+        </Line>
+        <Pie
+          @animations={{animations.value}}
+          {{style height="300px" width="500px"}}
+          as |chart|
+        >
+          <chart.Axis @axis="left" @title="y" />
+          <chart.Axis @axis="bottom" @title="x" @scaleType="labels" />
+          <chart.TabularData @group="First" @keys={{KEYS}} @values={{FIRST}} />
+        </Pie>
+        <Bar
+          @animations={{animations.value}}
+          {{style height="300px" width="500px"}}
+          as |chart|
+        >
+          <chart.Axis @axis="left" @title="y" />
+          <chart.Axis @axis="bottom" @title="x" @scaleType="labels" />
+          <chart.TabularData @group="First" @keys={{KEYS}} @values={{FIRST}} />
+        </Bar>
+      </template>,
+    );
+
+    await waitUntil(() => charts.length === 3, { timeout: 5000 });
+
+    assert.deepEqual(animated(), [true, true, true], 'on by default');
+
+    animations.value = false;
+    await settled();
+
+    assert.deepEqual(animated(), [false, false, false]);
   });
 
   test('@data points are copied, not tagged in place', async function (assert) {
