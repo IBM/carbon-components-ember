@@ -22,10 +22,7 @@ import type { ModalFooterSignature } from './composed-modal/modal-footer.gts';
 import type { ModalHeaderSignature } from './composed-modal/modal-header.gts';
 import type { TOC } from '@ember/component/template-only';
 
-// Carbon React parity gaps (Components/ComposedModal):
-// - The Feature Flags pages aren't ported: the native <dialog> is always on,
-//   and focus stays in it without sentinels. ComposedModalPresence, which
-//   keeps a closing modal rendered for its exit animation, isn't here yet.
+// Carbon React parity gaps (Components/ComposedModal): none.
 
 type StoryArgs = ComposedModalSignature['Args'] &
   Pick<ModalHeaderSignature['Args'], 'label' | 'title' | 'iconDescription'> &

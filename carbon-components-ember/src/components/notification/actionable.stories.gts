@@ -5,11 +5,6 @@ import ActionableNotification from './actionable-notification.gts';
 
 // Carbon React parity: mirrors Components/Notifications/Actionable's
 // `Default` and `Inline` stories.
-//
-// Parity gaps:
-// - No "Feature Flag" page: focus always wraps the way React's
-//   `enable-focus-wrap-without-sentinels` flag makes it, without the hidden
-//   sentinel elements.
 
 const meta = preview.meta({
   title: 'Components/Notifications/Actionable',
