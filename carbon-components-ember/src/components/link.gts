@@ -32,7 +32,8 @@ export interface LinkSignature {
      */
     inline?: boolean;
     /**
-     * A component used to render an icon, drawn at 16px (as Carbon React).
+     * A component used to render an icon. It gets no `@size`, as in Carbon
+     * React, so Carbon's icons draw at their default 16px.
      */
     renderIcon?: IconComponent;
     /**

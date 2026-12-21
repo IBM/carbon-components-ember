@@ -27,7 +27,8 @@ export interface NotificationButtonSignature {
     notificationType?: 'toast' | 'inline' | 'actionable';
     /**
      * A component used to render an icon, if something other than the
-     * regular "close" icon is desirable. Drawn at 16px.
+     * regular "close" icon is desirable. It gets no `@size`, as in Carbon
+     * React, so Carbon's icons draw at their default 16px.
      */
     renderIcon?: IconComponent;
   };

@@ -101,7 +101,11 @@ export interface OverflowMenuSignature {
     onOpen?: () => void;
     /** Opens or closes the menu when it changes. */
     open?: boolean;
-    /** The trigger's icon, drawn at 16px. Defaults to OverflowMenuVertical. */
+    /**
+     * The trigger's icon. Defaults to OverflowMenuVertical. It gets no
+     * `@size`, as in Carbon React, so Carbon's icons draw at their default
+     * 16px.
+     */
     renderIcon?: IconComponent;
     /**
      * The element to focus when the menu opens, in it. Defaults to
