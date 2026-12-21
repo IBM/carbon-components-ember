@@ -240,8 +240,8 @@ export const validateNumberSeparators = (
   let integerPart: string;
 
   if (decimalSeparator === '.' || decimalSeparator === '٫') {
-    // Split by either . or ٫
-    integerPart = baseNumber?.split(/[.,]/)[0] ?? '';
+    // Split by either . or ٫ (Carbon React splits by . or , and so rejects ٫).
+    integerPart = baseNumber?.split(/[.٫]/)[0] ?? '';
   } else {
     integerPart = baseNumber?.split(decimalSeparator)[0] ?? '';
   }

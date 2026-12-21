@@ -1096,6 +1096,12 @@ module('Integration | Component | NumberInput', (hooks) => {
       assert.deepEqual(changes, [{ value: 1234.5, direction: 'up' }]);
     });
 
+    test("validateNumberSeparators takes the Arabic decimal separator, which Carbon React's rejects", function (assert) {
+      assert.true(validateNumberSeparators('١٢٣٫٤', 'ar-EG-u-nu-arab'));
+      assert.true(validateNumberSeparators('١٬٢٣٤٫٥', 'ar-EG-u-nu-arab'));
+      assert.false(validateNumberSeparators('١٢٬٣٤٫٥', 'ar-EG-u-nu-arab'));
+    });
+
     test('validateNumberSeparators and parseNumberWithLocale, as Carbon React', function (assert) {
       assert.true(validateNumberSeparators('', 'en-US'));
       assert.true(validateNumberSeparators('1,234.56', 'en-US'));
