@@ -12,6 +12,7 @@ import {
   triggerKeyEvent,
 } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
+import FeatureFlags from '#src/components/feature-flags.gts';
 import FilterableMultiSelect from '#src/components/filterable-multi-select.gts';
 
 import type { FilterableMultiSelectChange } from '#src/components/filterable-multi-select.gts';
@@ -701,6 +702,40 @@ module('Integration | Component | FilterableMultiSelect', function (hooks) {
       `${find('.cds--multi-select')!.clientWidth}px`,
     );
     assert.ok(parseFloat(menu.style.maxHeight) > 0, 'caps its height');
+  });
+
+  test('the enable-v12-autoalign flag auto-aligns it, and enable-v12-dynamic-floating-styles alone does not float it', async function (assert) {
+    const autoAlignFlag = tracked(true);
+
+    await render(
+      <template>
+        <FeatureFlags
+          @enableV12Autoalign={{autoAlignFlag.value}}
+          @enableV12DynamicFloatingStyles={{true}}
+        >
+          <FilterableMultiSelect
+            @titleText="Fruit"
+            @items={{items}}
+            @itemToString={{itemToString}}
+          />
+        </FeatureFlags>
+      </template>,
+    );
+    assert.dom('.cds--multi-select__wrapper').hasClass('cds--autoalign');
+
+    await click(INPUT);
+    const menu = find('.cds--list-box__menu') as HTMLElement;
+
+    assert.strictEqual(menu.style.position, 'fixed');
+
+    // As in Carbon React, which floats it only when it auto-aligns.
+    autoAlignFlag.value = false;
+    await settled();
+
+    assert
+      .dom('.cds--multi-select__wrapper')
+      .doesNotHaveClass('cds--autoalign');
+    assert.strictEqual(menu.style.position, '');
   });
 
   test('Enter confirming an IME composition checks nothing', async function (assert) {

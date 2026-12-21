@@ -17,10 +17,17 @@ import ListBox from './-private/list-box/list-box.gts';
 import ListBoxMenu from './-private/list-box/list-box-menu.gts';
 import ListBoxMenuIcon from './-private/list-box/list-box-menu-icon.gts';
 import ListBoxMenuItem from './-private/list-box/list-box-menu-item.gts';
-import { defaultItemToString } from './-private/list-box/items.ts';
+import {
+  defaultItemToString,
+  enabledIndex,
+  isItemDisabled,
+  nextEnabledIndex,
+} from './-private/list-box/items.ts';
 import { positionMenu } from './-private/list-box/menu-modifiers.ts';
 import { fieldState } from './-private/field.gts';
-import { nextIndex, typeaheadIndex } from '../utils/roving-focus.ts';
+import { floats, resolveAutoAlign } from '../utils/auto-align.ts';
+import { ScopedFeatureFlags } from '../utils/feature-flags.ts';
+import { typeaheadIndex } from '../utils/roving-focus.ts';
 
 import type Owner from '@ember/owner';
 import type {
@@ -51,7 +58,8 @@ export interface DropdownSignature<T> {
        */
       id?: string;
       /**
-       * The list of items to choose from.
+       * The list of items to choose from. An item with `disabled: true` can't
+       * be chosen.
        */
       items: T[];
       /**
@@ -130,7 +138,8 @@ export interface DropdownSignature<T> {
  * `Dropdown` is a single-select field that opens a listbox of items on
  * click. Like Carbon React's, it's built on the internal ListBox parts;
  * Carbon's CSS positions the menu below (or, with `@direction="top"`, above)
- * the field, or Floating UI does with `@autoAlign`, and focus stays on the
+ * the field, or Floating UI does with `@autoAlign` or the
+ * `enable-v12-dynamic-floating-styles` flag, and focus stays on the
  * field while the arrow keys move the highlight (`aria-activedescendant`).
  *
  * ```gjs
@@ -152,6 +161,7 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
   @tracked isFocused = false;
   @tracked internalSelectedItem: T | null;
 
+  featureFlags = new ScopedFeatureFlags(this);
   guid = guidFor(this);
 
   // Character-key typeahead: characters typed within `resetSearchBuffer`'s
@@ -266,8 +276,12 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
     return this.args.direction ?? 'bottom';
   }
 
+  get autoAlign() {
+    return resolveAutoAlign(this.featureFlags, this.args.autoAlign);
+  }
+
   get floatsMenu() {
-    return Boolean(this.args.autoAlign && this.isOpen);
+    return floats(this.featureFlags, this.args.autoAlign) && this.isOpen;
   }
 
   get triggerText() {
@@ -343,7 +357,7 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
       classes.push('cds--list-box--up');
     }
 
-    if (this.args.autoAlign) {
+    if (this.autoAlign) {
       classes.push('cds--autoalign');
     }
 
@@ -353,14 +367,22 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
   itemToString = (item: T): string =>
     (this.args.itemToString ?? defaultItemToString)(item);
 
-  openMenu() {
+  // As in Carbon React (downshift's `useSelect`), the menu opens on the
+  // selected item, else on nothing; ArrowDown opens it on the first item
+  // unless that's disabled.
+  openMenu({ highlightFirst = false } = {}) {
     this.isOpen = true;
     const items = this.args.items;
     const selectedIndex =
       this.selectedItem !== null ? items.indexOf(this.selectedItem) : -1;
 
     this.highlightedIndex =
-      selectedIndex >= 0 ? selectedIndex : items.length ? 0 : -1;
+      selectedIndex >= 0 ||
+      !highlightFirst ||
+      items.length === 0 ||
+      isItemDisabled(items[0])
+        ? selectedIndex
+        : 0;
   }
 
   close() {
@@ -368,12 +390,16 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
     this.highlightedIndex = -1;
   }
 
+  // As in Carbon React, choosing the selected item again only closes the menu.
   selectItem = (item: T) => {
-    if (this.args.selectedItem === undefined) {
-      this.internalSelectedItem = item;
+    if (item !== this.selectedItem) {
+      if (this.args.selectedItem === undefined) {
+        this.internalSelectedItem = item;
+      }
+
+      this.args.onChange?.({ selectedItem: item });
     }
 
-    this.args.onChange?.({ selectedItem: item });
     this.close();
   };
 
@@ -408,10 +434,15 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
         event.preventDefault();
 
         if (!this.isOpen) {
-          this.openMenu();
+          // Alt+ArrowDown only opens it.
+          this.openMenu({ highlightFirst: !event.altKey });
         } else {
-          this.highlightedIndex =
-            nextIndex(event.key, this.highlightedIndex, items.length) ?? -1;
+          this.highlightedIndex = nextEnabledIndex(
+            items,
+            this.highlightedIndex,
+            event.key === 'ArrowDown' ? 1 : -1,
+            { loop: false },
+          );
         }
 
         break;
@@ -431,9 +462,12 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
           this.openMenu();
         } else if (
           this.highlightedIndex >= 0 &&
-          items[this.highlightedIndex] !== undefined
+          items[this.highlightedIndex] !== undefined &&
+          !isItemDisabled(items[this.highlightedIndex])
         ) {
           this.selectItem(items[this.highlightedIndex] as T);
+        } else {
+          this.close();
         }
 
         break;
@@ -449,7 +483,9 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
         if (this.isOpen && items.length) {
           event.preventDefault();
           this.highlightedIndex =
-            nextIndex(event.key, this.highlightedIndex, items.length) ?? -1;
+            event.key === 'Home'
+              ? enabledIndex(items, 0)
+              : enabledIndex(items, items.length - 1, true);
         }
 
         break;
@@ -474,8 +510,8 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
   };
 
   // Jumps the highlight (or, when closed, the selection) to the next item
-  // whose text starts with the characters typed so far, as a native
-  // `<select>` (and downshift's `useSelect`) does.
+  // whose text starts with the characters typed so far, skipping disabled
+  // items, as a native `<select>` does.
   handleCharacterKey(key: string) {
     const items = this.args.items;
 
@@ -497,7 +533,9 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
     void this.resetSearchBuffer.perform();
 
     const index = typeaheadIndex(
-      items.map((item) => this.itemToString(item)),
+      items.map((item) =>
+        isItemDisabled(item) ? '' : this.itemToString(item),
+      ),
       this.searchBuffer,
       { current, anchor: this.searchAnchorIndex },
     );
@@ -514,7 +552,7 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
   }
 
   handleItemClick = (item: T) => {
-    if (this.args.disabled || this.args.readOnly) {
+    if (this.args.disabled || this.args.readOnly || isItemDisabled(item)) {
       return;
     }
 
@@ -522,7 +560,9 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
   };
 
   setHighlighted = (index: number) => {
-    this.highlightedIndex = index;
+    if (!isItemDisabled(this.args.items[index])) {
+      this.highlightedIndex = index;
+    }
   };
 
   handleFocus = () => {
@@ -546,6 +586,7 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
   };
 
   <template>
+    {{~this.featureFlags.marker~}}
     <div
       class="{{this.wrapperClasses}}
         {{if (has-block 'decorator') 'cds--list-box__wrapper--decorator'}}"
@@ -618,8 +659,10 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
           aria-labelledby={{this.labelId}}
           {{! eslint-disable-next-line ember/template-no-pointer-down-event-binding -- keeps focus on the field, see preventMenuMouseDown }}
           {{on "mousedown" this.preventMenuMouseDown}}
-          {{(if this.floatsMenu positionMenu)
+          {{positionMenu
+            enabled=this.floatsMenu
             placement=this.direction
+            autoAlign=this.autoAlign
             fitHeight=true
           }}
         >
@@ -630,6 +673,8 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
                 {{! eslint-disable-next-line ember/template-require-context-role -- ListBoxMenu is the role="listbox" }}
                 role="option"
                 aria-selected={{if (eq item this.selectedItem) "true" "false"}}
+                aria-disabled={{if (isItemDisabled item) "true"}}
+                @disabled={{isItemDisabled item}}
                 @isActive={{eq item this.selectedItem}}
                 @isHighlighted={{eq index this.highlightedIndex}}
                 @title={{this.itemToString item}}

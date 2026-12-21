@@ -12,7 +12,9 @@ import {
   triggerKeyEvent,
 } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
+import FeatureFlags from '#src/components/feature-flags.gts';
 import MultiSelect from '#src/components/multi-select.gts';
+import { FloatingLayout, waitForAnimationFrame } from '../helpers';
 
 import type { MultiSelectChange } from '#src/components/multi-select.gts';
 
@@ -900,6 +902,134 @@ module('Integration | Component | MultiSelect', function (hooks) {
       `${find('.cds--multi-select')!.clientWidth}px`,
     );
     assert.ok(parseFloat(menu.style.maxHeight) > 0, 'caps its height');
+  });
+
+  module('the floating flags', () => {
+    test('enable-v12-dynamic-floating-styles floats the menu without auto-aligning it', async function (assert) {
+      await render(
+        <template>
+          <FeatureFlags @enableV12DynamicFloatingStyles={{true}}>
+            <FloatingLayout @layout="clipped">
+              <MultiSelect
+                @label="Choose fruit"
+                @items={{items}}
+                @itemToString={{itemToString}}
+              />
+            </FloatingLayout>
+          </FeatureFlags>
+        </template>,
+      );
+      assert.dom('.cds--multi-select').hasClass('cds--autoalign');
+
+      await click(FIELD);
+
+      const menu = find('.cds--list-box__menu') as HTMLElement;
+
+      assert.strictEqual(menu.style.position, 'fixed');
+      assert.strictEqual(
+        menu.style.width,
+        `${find('.cds--multi-select')!.clientWidth}px`,
+      );
+      assert.notStrictEqual(menu.style.visibility, 'hidden', 'never hides');
+    });
+
+    test('enable-v12-autoalign auto-aligns it unless @autoAlign is false', async function (assert) {
+      const autoAlign = tracked<boolean | undefined>(undefined);
+
+      await render(
+        <template>
+          <FeatureFlags @enableV12Autoalign={{true}}>
+            <FloatingLayout @layout="clipped">
+              <MultiSelect
+                @label="Choose fruit"
+                @items={{items}}
+                @itemToString={{itemToString}}
+                @autoAlign={{autoAlign.value}}
+              />
+            </FloatingLayout>
+          </FeatureFlags>
+        </template>,
+      );
+      assert.dom('.cds--multi-select').hasClass('cds--autoalign');
+
+      await click(FIELD);
+
+      const menu = find('.cds--list-box__menu') as HTMLElement;
+
+      assert.strictEqual(menu.style.position, 'fixed');
+      assert.strictEqual(
+        menu.style.visibility,
+        'hidden',
+        'hides with its field',
+      );
+
+      autoAlign.value = false;
+      await settled();
+
+      assert.dom('.cds--multi-select').doesNotHaveClass('cds--autoalign');
+      assert.strictEqual(
+        menu.style.cssText,
+        '',
+        'takes off every style it set',
+      );
+    });
+
+    test('with both flags, it flips the menu to the side with room unless @autoAlign is false', async function (assert) {
+      const autoAlign = tracked<boolean | undefined>(undefined);
+
+      await render(
+        <template>
+          <FeatureFlags
+            @enableV12DynamicFloatingStyles={{true}}
+            @enableV12Autoalign={{true}}
+          >
+            <FloatingLayout @layout="bottom">
+              <MultiSelect
+                @label="Choose fruit"
+                @items={{items}}
+                @itemToString={{itemToString}}
+                @autoAlign={{autoAlign.value}}
+              />
+            </FloatingLayout>
+          </FeatureFlags>
+        </template>,
+      );
+      await click(FIELD);
+
+      const menu = find('.cds--list-box__menu') as HTMLElement;
+      const listBox = menu.parentElement!;
+
+      assert.ok(
+        menu.getBoundingClientRect().bottom <=
+          listBox.getBoundingClientRect().top + 1,
+        'flips above',
+      );
+
+      autoAlign.value = false;
+      await settled();
+
+      assert
+        .dom('.cds--multi-select')
+        .hasClass('cds--autoalign', 'still floats');
+      // A teardown that ran after this run would have taken it off.
+      assert.strictEqual(menu.style.insetBlockEnd, 'auto');
+      assert.strictEqual(menu.style.position, 'fixed');
+      assert.ok(
+        menu.getBoundingClientRect().top >=
+          listBox.getBoundingClientRect().bottom - 1,
+        'stays below',
+      );
+      // Carbon's styles transition the menu's max-height.
+      await waitForAnimationFrame();
+      assert.ok(
+        menu.getBoundingClientRect().bottom <=
+          document
+            .querySelector('#ember-testing-container')!
+            .getBoundingClientRect().bottom +
+            1,
+        'no taller than the room below',
+      );
+    });
   });
 
   test('the decorator block shows an AI label in the field', async function (assert) {

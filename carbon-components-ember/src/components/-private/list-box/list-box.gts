@@ -23,7 +23,8 @@ export interface ListBoxMenuArgs {
   /**
    * **Experimental:** position the menu with Floating UI, so it opens
    * above the field when there's no room below, and hides when the field
-   * scrolls out of view.
+   * scrolls out of view. Without it, the `enable-v12-autoalign` flag
+   * decides.
    */
   autoAlign?: boolean;
   /** The side of the field the menu opens on. Defaults to `bottom`. */

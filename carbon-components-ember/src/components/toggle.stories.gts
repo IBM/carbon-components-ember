@@ -6,10 +6,6 @@ import Toggle from './toggle.gts';
 import ToggleSkeleton from './toggle-skeleton.gts';
 import '#storybook/styles/toggle.css';
 
-// Parity gap: no "Feature Flag" page. Its flag,
-// `enable-v12-toggle-reduced-label-spacing`, is a Sass one, and Storybook
-// loads Carbon's styles compiled without it.
-
 const meta = preview.meta({
   title: 'Components/Toggle',
   component: Toggle,

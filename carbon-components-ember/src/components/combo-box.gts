@@ -29,6 +29,8 @@ import {
   nextEnabledIndex,
 } from './-private/list-box/items.ts';
 import { afterRender } from '../utils/after-render.ts';
+import { floats, resolveAutoAlign } from '../utils/auto-align.ts';
+import { ScopedFeatureFlags } from '../utils/feature-flags.ts';
 import { textDefaults } from '../utils/translator.ts';
 
 import type Owner from '@ember/owner';
@@ -198,6 +200,7 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
   // typed, shown selected after it.
   @tracked suggestion = '';
 
+  featureFlags = new ScopedFeatureFlags(this);
   guid = guidFor(this);
 
   defaultText = textDefaults(this, 'combo-box', {
@@ -296,8 +299,18 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
     return this.args.direction ?? 'bottom';
   }
 
+  get autoAlign() {
+    return resolveAutoAlign(this.featureFlags, this.args.autoAlign);
+  }
+
+  // As in Carbon React, the menu floats, and gets `cds--autoalign`, with the
+  // `enable-v12-dynamic-floating-styles` flag too.
+  get floats() {
+    return floats(this.featureFlags, this.args.autoAlign);
+  }
+
   get floatsMenu() {
-    return Boolean(this.args.autoAlign && this.isOpen);
+    return this.floats && this.isOpen;
   }
 
   // As in Carbon React, a disabled or read-only field shows neither state.
@@ -372,7 +385,7 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
       classes.push('cds--combo-box--readonly');
     }
 
-    if (this.args.autoAlign) {
+    if (this.floats) {
       classes.push('cds--autoalign');
     }
 
@@ -917,6 +930,7 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
   });
 
   <template>
+    {{~this.featureFlags.marker~}}
     <div
       class="cds--list-box__wrapper
         {{if (has-block 'decorator') 'cds--list-box__wrapper--decorator'}}
@@ -1022,7 +1036,11 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
           {{! eslint-disable-next-line ember/template-no-pointer-down-event-binding -- keeps focus in the input, see keepFocus }}
           {{on "mousedown" this.keepFocus}}
           {{scrollToHighlighted this.highlightedIndex}}
-          {{(if this.floatsMenu positionMenu) placement=this.direction}}
+          {{positionMenu
+            enabled=this.floatsMenu
+            placement=this.direction
+            autoAlign=this.autoAlign
+          }}
         >
           {{~#if this.isOpen~}}
             {{#each this.filteredItems as |item index|}}

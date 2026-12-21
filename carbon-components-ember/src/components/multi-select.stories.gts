@@ -23,8 +23,6 @@ import type {
 //   item instead of `itemToElement`.
 // - Each item's checkbox is drawn rather than a real input, since an
 //   option's children can't be interactive.
-// - No "Feature Flag" page: MultiSelect doesn't read
-//   `enable-v12-dynamic-floating-styles` yet (#1363).
 
 interface Item {
   id: string;

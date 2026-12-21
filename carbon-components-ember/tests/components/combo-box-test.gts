@@ -13,6 +13,8 @@ import {
 } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
 import ComboBox from '#src/components/combo-box.gts';
+import FeatureFlags from '#src/components/feature-flags.gts';
+import { FloatingLayout } from '../helpers';
 
 import type { ComboBoxChange } from '#src/components/combo-box.gts';
 
@@ -1062,6 +1064,114 @@ module('Integration | Component | ComboBox', function (hooks) {
     await triggerKeyEvent(INPUT, 'keydown', 'Escape');
     assert.strictEqual(menu.style.position, '');
     assert.strictEqual(menu.style.width, '');
+  });
+
+  module('the floating flags', () => {
+    test('enable-v12-dynamic-floating-styles floats the menu without auto-aligning it', async function (assert) {
+      await render(
+        <template>
+          <FeatureFlags @enableV12DynamicFloatingStyles={{true}}>
+            <FloatingLayout @layout="clipped">
+              <ComboBox @items={{items}} @itemToString={{itemToString}} />
+            </FloatingLayout>
+          </FeatureFlags>
+        </template>,
+      );
+      assert.dom('.cds--combo-box').hasClass('cds--autoalign');
+
+      await click(INPUT);
+
+      const menu = find('.cds--list-box__menu') as HTMLElement;
+      const field = find('.cds--combo-box') as HTMLElement;
+
+      assert.strictEqual(menu.style.position, 'fixed');
+      assert.strictEqual(menu.style.width, `${field.clientWidth}px`);
+      assert.notStrictEqual(menu.style.visibility, 'hidden', 'never hides');
+    });
+
+    test('enable-v12-autoalign auto-aligns it unless @autoAlign is false', async function (assert) {
+      const autoAlign = tracked<boolean | undefined>(undefined);
+
+      await render(
+        <template>
+          <FeatureFlags @enableV12Autoalign={{true}}>
+            <FloatingLayout @layout="clipped">
+              <ComboBox
+                @items={{items}}
+                @itemToString={{itemToString}}
+                @autoAlign={{autoAlign.value}}
+              />
+            </FloatingLayout>
+          </FeatureFlags>
+        </template>,
+      );
+      assert.dom('.cds--combo-box').hasClass('cds--autoalign');
+
+      await click(INPUT);
+
+      const menu = find('.cds--list-box__menu') as HTMLElement;
+
+      assert.strictEqual(menu.style.position, 'fixed');
+      assert.strictEqual(
+        menu.style.visibility,
+        'hidden',
+        'hides with its field',
+      );
+
+      autoAlign.value = false;
+      await settled();
+
+      assert.dom('.cds--combo-box').doesNotHaveClass('cds--autoalign');
+      assert.strictEqual(
+        menu.style.cssText,
+        '',
+        'takes off every style it set',
+      );
+    });
+
+    test('with both flags, it flips the menu to the side with room unless @autoAlign is false', async function (assert) {
+      const autoAlign = tracked<boolean | undefined>(undefined);
+
+      await render(
+        <template>
+          <FeatureFlags
+            @enableV12DynamicFloatingStyles={{true}}
+            @enableV12Autoalign={{true}}
+          >
+            <FloatingLayout @layout="bottom">
+              <ComboBox
+                @items={{items}}
+                @itemToString={{itemToString}}
+                @autoAlign={{autoAlign.value}}
+              />
+            </FloatingLayout>
+          </FeatureFlags>
+        </template>,
+      );
+      await click(INPUT);
+
+      const menu = find('.cds--list-box__menu') as HTMLElement;
+      const listBox = menu.parentElement!;
+
+      assert.ok(
+        menu.getBoundingClientRect().bottom <=
+          listBox.getBoundingClientRect().top + 1,
+        'flips above',
+      );
+
+      autoAlign.value = false;
+      await settled();
+
+      assert.dom('.cds--combo-box').hasClass('cds--autoalign', 'still floats');
+      // A teardown that ran after this run would have taken it off.
+      assert.strictEqual(menu.style.insetBlockEnd, 'auto');
+      assert.strictEqual(menu.style.position, 'fixed');
+      assert.ok(
+        menu.getBoundingClientRect().top >=
+          listBox.getBoundingClientRect().bottom - 1,
+        'stays below',
+      );
+    });
   });
 
   test('the decorator block shows an AI label in the field', async function (assert) {

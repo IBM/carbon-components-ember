@@ -280,6 +280,10 @@ Glimmer keeps the newlines and indentation JSX trims. A `{{yield}}` or `{{@label
 
 A caller's `{{on}}` runs before the component's own listeners on the same element, wherever `...attributes` sits. To act first, such as undoing a change a read-only control mustn't make, listen in the capture phase on its parent, as `modifiers/read-only-select.ts` does.
 
+### ❌ Pitfall 13: Switching a Modifier On and Off with `(if)`
+
+`{{(if cond myModifier)}}` makes a new modifier whenever anything `cond` reads changes, even while it stays true, and Glimmer runs the old one's teardown after the new one has run, so the teardown undoes the new run's work. Pass the condition as an argument and return early when it's off, as `positionMenu` in `-private/list-box/menu-modifiers.ts` does.
+
 ---
 
 ## Tests

@@ -66,6 +66,10 @@ export function float(
     floating.showPopover();
   }
 
+  // Floating UI measures from the element's own position, so it must be
+  // the strategy's before the first one, as `useFloating`'s styles are.
+  floating.style.position = strategy;
+
   let active = true;
 
   const update = () => {

@@ -1,0 +1,7 @@
+@use "@carbon/styles/scss/components/toggle";
+
+// Carbon React's `v12-toggle`: Carbon's toggle styles compiled with the
+// flag on, as Storybook's own Carbon styles are compiled without it.
+.toggle-feature-flag-story__v12 {
+  @include toggle.toggle($enable-v12-toggle-reduced-label-spacing: true);
+}

@@ -1567,6 +1567,11 @@ const fluidListBoxVariants = (factory, selection) => [
     [selection]:
       selection === 'initialSelectedItem' ? 'Option 2' : ['Option 2'],
   }),
+  withFlags(
+    { enableV12DynamicFloatingStyles: true },
+    factory('floating-styles', {}),
+  ),
+  withFlags({ enableV12Autoalign: true }, factory('v12-autoalign', {})),
 ];
 
 // Carbon React's FluidDatePicker story spreads the same props onto the picker
@@ -3908,6 +3913,14 @@ export const COMPONENTS = [
         isFilterable: true,
         initialSelectedItems: ['Option 2'],
       }),
+      withFlags(
+        { enableV12DynamicFloatingStyles: true },
+        fluidMultiSelect('filterable-floating-styles', { isFilterable: true }),
+      ),
+      withFlags(
+        { enableV12Autoalign: true },
+        fluidMultiSelect('filterable-v12-autoalign', { isFilterable: true }),
+      ),
     ],
   },
   {

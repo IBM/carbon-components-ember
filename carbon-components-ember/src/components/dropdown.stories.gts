@@ -14,23 +14,27 @@ import { listBoxSizes } from './-private/list-box/list-box.gts';
 import type { DropdownSignature } from './dropdown.gts';
 
 // Carbon React parity gaps (Components/Dropdown):
-// - Items can't be disabled (React's `Option 3` is `disabled: true`).
 // - No `renderSelectedItem` or `translateWithId`, and no `downshiftProps`,
 //   as it isn't built on downshift; a block renders each item instead of
 //   `itemToElement`.
 // - Hovering an item moves the highlight; in React hover is only styled.
-// - No "Feature Flag" page: Dropdown doesn't read
-//   `enable-v12-dynamic-floating-styles` yet (#1363).
+// - Typing on the closed field selects the next match, and typing the same
+//   character again cycles through the matches, as a native `<select>` does.
+//   React's opens the menu on the match, and looks for items starting with
+//   both characters.
+// - Home and End don't open the closed menu, and PageUp and PageDown don't
+//   move the highlight 10 items, as React's do.
 
 interface Item {
   text: string;
+  disabled?: boolean;
 }
 
 const items: Item[] = [
   { text: 'Lorem, ipsum dolor sit amet consectetur adipisicing elit.' },
   { text: 'Option 1' },
   { text: 'Option 2' },
-  { text: 'Option 3' },
+  { text: 'Option 3', disabled: true },
   { text: 'Option 4' },
   { text: 'Option 5' },
   { text: 'Option 6' },
@@ -48,10 +52,15 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   title: 'Components/Dropdown',
   component: Dropdown,
   parameters: {
+    a11y: {
+      // WCAG 1.4.3 exempts inactive components from contrast minimums; axe
+      // can't tell a disabled item is inactive.
+      context: { exclude: ['.cds--list-box__menu-item[disabled]'] },
+    },
     docs: {
       description: {
         component:
-          "`Dropdown` is a single-select field that opens a listbox of items on click. Like Carbon React's, it's built on the ListBox parts: the menu is a plain descendant of the field, positioned with Carbon's own CSS or, with `@autoAlign`, with Floating UI, and focus stays on the field while the arrow keys move the highlight.\n\nItems can be any value: `@itemToString` turns one into its label (by default, a string or number item itself, or an object's string `label`), or a block can render each item.",
+          "`Dropdown` is a single-select field that opens a listbox of items on click. Like Carbon React's, it's built on the ListBox parts: the menu is a plain descendant of the field, positioned with Carbon's own CSS or, with `@autoAlign` or the `enable-v12-dynamic-floating-styles` flag, with Floating UI, and focus stays on the field while the arrow keys move the highlight.\n\nItems can be any value: `@itemToString` turns one into its label (by default, a string or number item itself, or an object's string `label`), or a block can render each item. An item with `disabled: true` can't be chosen.",
       },
     },
   },
