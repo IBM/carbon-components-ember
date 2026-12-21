@@ -489,7 +489,8 @@ export default class SidePanel extends Component<SidePanelSignature> {
   // An Escape in the panel stops there, and the window hears one from
   // anywhere else but a dialog the panel isn't in, such as a tearsheet
   // stacked above it. Either way a modal the panel is in stays open: the
-  // Escape is prevented, so the browser doesn't ask it to close.
+  // Escape is prevented, so the browser doesn't ask it to close. A panel in a
+  // closed dialog, as a kept-mounted tearsheet leaves it, hears none.
   closeOnEscape = modifier(
     (panel: HTMLElement, [open, slideIn]: [boolean, boolean | undefined]) => {
       if (!open || slideIn) {
@@ -506,7 +507,10 @@ export default class SidePanel extends Component<SidePanelSignature> {
             ? event.target.closest('dialog')
             : null;
 
-        if (dialog && !dialog.contains(panel)) {
+        if (
+          (dialog && !dialog.contains(panel)) ||
+          panel.closest('dialog')?.open === false
+        ) {
           return;
         }
 

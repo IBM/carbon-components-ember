@@ -320,6 +320,37 @@ module('Integration | Component | SidePanel', function (hooks) {
       assert.strictEqual(close.calls.length, 0);
     });
 
+    test('in a closed modal, as a kept-mounted tearsheet leaves it, it ignores Escape', async function (assert) {
+      const close = spy();
+
+      await render(
+        <template>
+          <button type="button" class="page">Page</button>
+          <Modal @open={{false}} @passiveModal={{true}}>
+            <SidePanel
+              @open={{true}}
+              @title="Title"
+              @onRequestClose={{close.call}}
+            >
+              Content
+            </SidePanel>
+          </Modal>
+        </template>,
+      );
+
+      const escape = new KeyboardEvent('keydown', {
+        key: 'Escape',
+        bubbles: true,
+        cancelable: true,
+      });
+
+      find('.page')!.dispatchEvent(escape);
+      await settled();
+
+      assert.strictEqual(close.calls.length, 0);
+      assert.false(escape.defaultPrevented);
+    });
+
     test('an Escape a tooltip in it closed on does not ask to close', async function (assert) {
       const close = spy();
 
