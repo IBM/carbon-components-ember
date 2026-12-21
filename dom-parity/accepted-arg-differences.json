@@ -201,6 +201,11 @@
       "query": "Query params for @route, as LinkTo's @query (#1040)."
     }
   },
+  "Menu": {
+    "extra": {
+      "closeRoot": "Stands in for Carbon React's Menu context, through which a submenu's items close the root menu (`requestCloseRoot`). Marked @internal."
+    }
+  },
   "Modal": {
     "missing": {
       "selectorsFloatingMenus": "A click in a menu rendered outside the modal can't reach it: the page outside a native dialog is inert, and DOM events don't bubble through a portal as React's do."
