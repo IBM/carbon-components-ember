@@ -6,20 +6,16 @@
  */
 
 import Component from '@glimmer/component';
-import { LayerContext } from './-private/layer-context.ts';
+import {
+  LayerContext,
+  layerClass,
+  nextLayerLevel,
+} from './-private/layer-context.ts';
 import { ContextConsumer, ContextProvider } from '../utils/context.ts';
 
 import type { WithBoundArgs } from '@glint/template';
 
 export type LayerLevel = 0 | 1 | 2;
-
-const LEVEL_CLASSES = ['one', 'two', 'three'] as const;
-const MIN_LEVEL = 0;
-const MAX_LEVEL = 2;
-
-function clampLevel(level: number): LayerLevel {
-  return Math.min(Math.max(level, MIN_LEVEL), MAX_LEVEL) as LayerLevel;
-}
 
 export interface LayerSignature {
   Element: HTMLElement;
@@ -80,11 +76,11 @@ export default class Layer extends Component<LayerSignature> {
   }
 
   get nextLevel(): LayerLevel {
-    return clampLevel(this.level + 1);
+    return nextLayerLevel(this.level);
   }
 
   get classes() {
-    const classes = [`cds--layer-${LEVEL_CLASSES[this.level]}`];
+    const classes = [layerClass(this.level)];
 
     if (this.args.withBackground) {
       classes.push('cds--layer__with-background');

@@ -1111,6 +1111,142 @@ const composedModal = (name, { header, body, footer, ...props } = {}) => ({
   },
 });
 
+// Tearsheet from its parts, rendered in place (`disablePortal`) and compared
+// from its root in. `header`, `influencer`, `body`, `summary` and `footer` hold
+// its parts' props; an `influencer` of `undefined` leaves it out, and a
+// `footer` of `null`. `headerActions` is the number of header actions,
+// `navigationBar` adds a navigation bar with a scroll button, `decorator` an AI
+// label, and `customFooter` puts a button of its own in the footer.
+const tearsheet = (
+  name,
+  {
+    header,
+    headerContent,
+    influencer,
+    body,
+    summary,
+    footer,
+    headerActions = 0,
+    navigationBar,
+    decorator,
+    customFooter,
+    ...props
+  } = {},
+) => ({
+  name,
+  props: {
+    ...props,
+    header,
+    headerContent,
+    influencer,
+    body,
+    summary,
+    footer,
+    headerActions,
+    navigationBar,
+    decorator,
+    customFooter,
+  },
+  createElement: (React, Carbon) => {
+    const { Tearsheet } = Carbon;
+    const actions = Array.from({ length: headerActions }, (_, index) =>
+      React.createElement(
+        Tearsheet.HeaderActionItem,
+        { key: index, overflowItemLabel: `Action ${index + 1}` },
+        React.createElement(
+          Carbon.Button,
+          { kind: 'tertiary', size: 'sm' },
+          `Action ${index + 1}`,
+        ),
+      ),
+    );
+
+    return React.createElement(
+      Tearsheet,
+      {
+        open: true,
+        disablePortal: true,
+        decorator: decorator
+          ? React.createElement(
+              Carbon.AILabel,
+              { size: 'xs' },
+              React.createElement(Carbon.AILabelContent, null, 'AI explained'),
+            )
+          : undefined,
+        ...props,
+      },
+      React.createElement(
+        Tearsheet.Header,
+        header,
+        React.createElement(Tearsheet.HeaderContent, {
+          label: 'Customer data',
+          title: 'Title of the tearsheet',
+          description: 'A description of the flow.',
+          headerActions:
+            headerActions > 0
+              ? React.createElement(Tearsheet.HeaderActions, null, ...actions)
+              : undefined,
+          ...headerContent,
+        }),
+        navigationBar
+          ? React.createElement(
+              Tearsheet.NavigationBar,
+              { scroller: React.createElement(Tearsheet.ScrollButton) },
+              React.createElement('p', null, 'Navigation'),
+            )
+          : null,
+      ),
+      influencer
+        ? React.createElement(
+            Tearsheet.Influencer,
+            influencer,
+            React.createElement('p', null, 'Influencer'),
+          )
+        : null,
+      React.createElement(
+        Tearsheet.Body,
+        body,
+        React.createElement(
+          Tearsheet.MainContent,
+          { isFlush: summary?.main?.isFlush },
+          React.createElement('p', null, 'Main content'),
+        ),
+        React.createElement(
+          Tearsheet.SummaryContent,
+          { isFlush: summary?.isFlush },
+          React.createElement('p', null, 'Summary'),
+        ),
+      ),
+      footer === null
+        ? null
+        : customFooter
+          ? React.createElement(
+              Tearsheet.Footer,
+              null,
+              React.createElement(Carbon.Button, { size: '2xl' }, 'Save'),
+            )
+          : React.createElement(Tearsheet.Footer, {
+              actions: [
+                { kind: 'ghost', label: 'Cancel' },
+                { kind: 'secondary', label: 'Back' },
+                { kind: 'primary', label: 'Submit' },
+              ],
+              ...footer,
+            }),
+    );
+  },
+  // Without the focus sentinels either side of its body, as ComposedModal's.
+  pickRoot: (container) => {
+    const root = container.querySelector('.cds--tearsheet').cloneNode(true);
+    for (const sentinel of root.querySelectorAll(
+      '.cds--modal-container > button.cds--visually-hidden',
+    )) {
+      sentinel.remove();
+    }
+    return root;
+  },
+});
+
 // Carbon React exports Dialog only as `preview__Dialog`, a namespace of it and
 // its parts. `header`, `body` and `footer` hold its parts' props, and a
 // `header` or `footer` of `null` leaves it out; `header.subtitle` of `null`
@@ -3423,6 +3559,45 @@ export const COMPONENTS = [
       composedModal('full-width', { isFullWidth: true }),
       composedModal('form', { body: { hasForm: true } }),
       composedModal('scrolling', { body: { hasScrollingContent: true } }),
+    ],
+  },
+  {
+    name: 'Tearsheet',
+    variants: [
+      tearsheet('default'),
+      tearsheet('narrow', { variant: 'narrow' }),
+      tearsheet('class-name', {
+        className: 'custom-class',
+        containerClassName: 'custom-container',
+      }),
+      tearsheet('aria-label', { ariaLabel: 'Customer data' }),
+      tearsheet('hide-close-button', { header: { hideCloseButton: true } }),
+      tearsheet('close-icon-description', {
+        header: { closeIconDescription: 'Dismiss' },
+      }),
+      tearsheet('no-description', {
+        headerContent: { description: undefined },
+      }),
+      tearsheet('no-label', { headerContent: { label: undefined } }),
+      tearsheet('title-end', {
+        headerContent: { titleEnd: 'End', titleStart: 'Start' },
+      }),
+      tearsheet('header-actions', { headerActions: 2 }),
+      tearsheet('navigation-bar', { navigationBar: true }),
+      tearsheet('ai-label', { decorator: true }),
+      tearsheet('influencer', { influencer: {} }),
+      tearsheet('flush', {
+        influencer: { isFlush: true },
+        summary: { isFlush: true, main: { isFlush: true } },
+      }),
+      tearsheet('custom-footer', { customFooter: true }),
+      tearsheet('footer-button-size', { footer: { buttonSize: 'lg' } }),
+      tearsheet('passive', { footer: null }),
+      tearsheet('keep-mounted', { keepMounted: true }),
+      withFlags(
+        { enableV12Release: true },
+        tearsheet('v12-release', { decorator: true }),
+      ),
     ],
   },
   {

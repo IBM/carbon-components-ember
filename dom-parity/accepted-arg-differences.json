@@ -201,9 +201,19 @@
       "query": "Query params for @route, as LinkTo's @query (#1040)."
     }
   },
+  "Menu": {
+    "extra": {
+      "closeRoot": "Stands in for Carbon React's Menu context, through which a submenu's items close the root menu (`requestCloseRoot`). Marked @internal."
+    }
+  },
   "Modal": {
     "missing": {
       "selectorsFloatingMenus": "A click in a menu rendered outside the modal can't reach it: the page outside a native dialog is inert, and DOM events don't bubble through a portal as React's do."
+    }
+  },
+  "ModalBody": {
+    "extra": {
+      "level": "Carbon React's ModalBody passes its rest props to the Layer it renders, and its Tearsheet passes `level={0}` that way; ModalBodyProps doesn't declare it."
     }
   },
   "MultiSelect": {
@@ -611,6 +621,31 @@
   "FileUploaderItem": {
     "missing": {
       "onAddFiles": "React types it but never reads it: it falls into `...other` and lands on the item's `<span>`."
+    }
+  },
+  "Tearsheet": {
+    "missing": {
+      "danger": "A tearsheet has no danger style; Carbon React's Tearsheet inherits the prop from ComposedModal and hides it in its Storybook.",
+      "decorator": "A named block of TearsheetHeaderContent, which renders the decorator in the header, and tells the tearsheet whether it's an AI label.",
+      "disablePortal": "A tearsheet is a native <dialog> in the top layer, rendered where it's written: no portal.",
+      "isFullWidth": "A tearsheet always sets it; Carbon React hides the prop in its Storybook.",
+      "portalTarget": "A tearsheet is a native <dialog> in the top layer, rendered where it's written: no portal.",
+      "selectorsFloatingMenus": "Menus, tooltips and the date picker's calendar render inside the <dialog>, so a click in them is never a click outside.",
+      "size": "A tearsheet sets it from `variant`; Carbon React hides the prop in its Storybook."
+    }
+  },
+  "TearsheetHeaderActionItem": {
+    "missing": {
+      "id": "Carbon React reads it only as a key for the item's menu entry, which an `{{#each}}` keys by the item itself."
+    },
+    "extra": {
+      "renderIcon": "The icon of the item's menu entry once it doesn't fit, which Carbon React takes from the `renderIcon` prop of the button it's given; Ember can't read a block's arguments."
+    }
+  },
+  "TearsheetScrollButton": {
+    "missing": {
+      "rel": "A plain attribute, through `...attributes`, as on a native `<a>`.",
+      "target": "A plain attribute, through `...attributes`, as on a native `<a>`."
     }
   }
 }

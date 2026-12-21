@@ -112,6 +112,35 @@ module('Integration | Component | MenuButton', (hooks) => {
     assert.dom('[role="menu"]', target).doesNotExist();
   });
 
+  test('Enter on an item chooses it, closes the menu and focuses the button', async function (this: {
+    container: HTMLElement;
+  }, assert) {
+    let chosen = 0;
+    const choose = () => chosen++;
+    const target = this.container;
+
+    await render(
+      <template>
+        <MenuButton @label="Actions" @menuTarget={{target}} as |MenuItem|>
+          <MenuItem @label="First action" @onClick={{choose}} />
+        </MenuButton>
+      </template>,
+    );
+
+    await focus('.cds--menu-button__trigger');
+    await click('.cds--menu-button__trigger');
+    await waitForAnimationFrame();
+
+    const item = target.querySelector('.cds--menu-item')!;
+
+    await triggerKeyEvent(item, 'keydown', 'Enter');
+    await triggerKeyEvent(item, 'keyup', 'Enter');
+
+    assert.strictEqual(chosen, 1);
+    assert.dom('[role="menu"]', target).doesNotExist();
+    assert.dom('.cds--menu-button__trigger').isFocused();
+  });
+
   test('opened from the keyboard, Escape closes it and focuses the button', async function (this: {
     container: HTMLElement;
   }, assert) {

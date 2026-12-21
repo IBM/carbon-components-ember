@@ -3,6 +3,7 @@ import { setupRenderingTest } from 'ember-qunit';
 import {
   click,
   find,
+  focus,
   render,
   settled,
   triggerEvent,
@@ -366,5 +367,28 @@ module('Integration | Component | ComboButton', function (hooks) {
 
     assert.strictEqual(chosen, 1);
     assert.dom('[role="menu"]').doesNotExist();
+  });
+
+  test('Space on an item chooses it, closes the menu and focuses the trigger', async function (assert) {
+    let chosen = 0;
+    const choose = () => chosen++;
+
+    await render(
+      <template>
+        <ComboButton @label="Save" as |MenuItem|>
+          <MenuItem @label="Save as" @onClick={{choose}} />
+        </ComboButton>
+      </template>,
+    );
+
+    await focus('.cds--combo-button__trigger');
+    await click('.cds--combo-button__trigger');
+    await waitForAnimationFrame();
+    await triggerKeyEvent('.cds--menu-item', 'keydown', ' ');
+    await triggerKeyEvent('.cds--menu-item', 'keyup', ' ');
+
+    assert.strictEqual(chosen, 1);
+    assert.dom('[role="menu"]').doesNotExist();
+    assert.dom('.cds--combo-button__trigger').isFocused();
   });
 });

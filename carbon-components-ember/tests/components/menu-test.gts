@@ -648,6 +648,159 @@ module('Integration | Component | Menu', (hooks) => {
     assert.dom('#other').isFocused('and focus stays where it went');
   });
 
+  test('Enter and Space choose an item on keyup, closing the menu first, as in Carbon React', async function (this: {
+    container: HTMLElement;
+  }, assert) {
+    const open = tracked(false);
+    const calls: string[] = [];
+
+    const onClose = () => {
+      calls.push('close');
+      open.value = false;
+    };
+
+    const onClick = (event: MouseEvent | KeyboardEvent) => {
+      calls.push(`click on ${event.type}`);
+    };
+
+    const target = this.container;
+
+    await render(
+      <template>
+        <button type="button" id="trigger">Open</button>
+        <Menu
+          @label="Test menu"
+          @open={{open.value}}
+          @target={{target}}
+          @onClose={{onClose}}
+          as |MenuItem|
+        >
+          <MenuItem @label="Cut" @onClick={{onClick}} />
+        </Menu>
+      </template>,
+    );
+
+    for (const key of ['Enter', ' ']) {
+      calls.length = 0;
+      await focus('#trigger');
+      open.value = true;
+      await settled();
+      await waitForAnimationFrame();
+
+      const item = this.container.querySelector('[role="menuitem"]')!;
+
+      await triggerKeyEvent(item, 'keydown', key);
+      assert.deepEqual(calls, [], `"${key}" does nothing on keydown`);
+
+      await triggerKeyEvent(item, 'keyup', key);
+      assert.deepEqual(
+        calls,
+        ['close', 'click on keyup'],
+        `"${key}" closes the menu on keyup, then calls @onClick`,
+      );
+      assert.dom('#trigger').isFocused('and focus goes back to the trigger');
+    }
+  });
+
+  test("an item's keyup chooses it only after a keydown on it", async function (this: {
+    container: HTMLElement;
+  }, assert) {
+    let chosen = 0;
+
+    const onClick = () => {
+      chosen++;
+    };
+
+    const target = this.container;
+
+    await render(
+      <template>
+        <Menu
+          @label="Test menu"
+          @open={{true}}
+          @target={{target}}
+          as |MenuItem|
+        >
+          <MenuItem @label="Cut" @onClick={{onClick}} />
+        </Menu>
+      </template>,
+    );
+
+    await waitForAnimationFrame();
+    const item = this.container.querySelector('[role="menuitem"]')!;
+
+    // As when Enter on the trigger opens the menu and its keyup lands here.
+    await triggerKeyEvent(item, 'keyup', 'Enter');
+    assert.strictEqual(chosen, 0, 'not without a keydown');
+
+    await triggerKeyEvent(item, 'keydown', 'Enter');
+    await triggerKeyEvent(item, 'keydown', 'ArrowDown');
+    await triggerKeyEvent(item, 'keyup', 'Enter');
+    assert.strictEqual(chosen, 0, 'not when another key went down since');
+
+    await triggerKeyEvent(item, 'keydown', 'Enter');
+    await triggerKeyEvent(item, 'keyup', 'Enter');
+    await triggerKeyEvent(item, 'keyup', 'Enter');
+    assert.strictEqual(chosen, 1, 'once for each keydown');
+  });
+
+  test('choosing an item in a submenu closes the root menu', async function (this: {
+    container: HTMLElement;
+  }, assert) {
+    const open = tracked(true);
+    let chosen = 0;
+    let closes = 0;
+
+    const onClose = () => {
+      closes++;
+      open.value = false;
+    };
+
+    const onClick = () => {
+      chosen++;
+    };
+
+    const target = this.container;
+
+    await render(
+      <template>
+        <Menu
+          @label="Test menu"
+          @open={{open.value}}
+          @target={{target}}
+          @onClose={{onClose}}
+          as |MenuItem|
+        >
+          <MenuItem @label="Share with" as |MenuItem|>
+            <MenuItem @label="Product team" @onClick={{onClick}} />
+          </MenuItem>
+        </Menu>
+      </template>,
+    );
+
+    const openSubmenu = async () => {
+      await waitForAnimationFrame();
+      await click(this.container.querySelector('[aria-haspopup="true"]')!);
+      await waitForAnimationFrame();
+
+      return this.container.querySelector('[title="Product team"]')!;
+    };
+
+    const item = await openSubmenu();
+
+    await triggerKeyEvent(item, 'keydown', 'Enter');
+    await triggerKeyEvent(item, 'keyup', 'Enter');
+    assert.strictEqual(chosen, 1, 'Enter chooses it');
+    assert.strictEqual(closes, 1, 'and closes the root menu');
+    assert.dom('[role="menu"]', this.container).doesNotExist();
+
+    open.value = true;
+    await settled();
+    await click(await openSubmenu());
+    assert.strictEqual(chosen, 2, 'a click chooses it');
+    assert.strictEqual(closes, 2, 'and closes the root menu');
+  });
+
   test('@size sets the size modifier class, defaulting to sm', async function (this: {
     container: HTMLElement;
   }, assert) {
