@@ -1,0 +1,46 @@
+// Carbon React's HideAtBreakpoint-story.scss, with text that reads on each
+// colour in every theme.
+@use "@carbon/styles/scss/utilities/hide-at-breakpoint" as *;
+
+.hide-at-breakpoint-story__sm,
+.hide-at-breakpoint-story__md,
+.hide-at-breakpoint-story__lg,
+.hide-at-breakpoint-story__xlg,
+.hide-at-breakpoint-story__max {
+  padding: 2rem 1rem;
+}
+
+.hide-at-breakpoint-story__sm {
+  background: #8a3ffc;
+  color: #fff;
+
+  @include hide-at-sm;
+}
+
+.hide-at-breakpoint-story__md {
+  background: #4589ff;
+  color: #161616;
+
+  @include hide-at-md;
+}
+
+.hide-at-breakpoint-story__lg {
+  background: #42be65;
+  color: #161616;
+
+  @include hide-at-lg;
+}
+
+.hide-at-breakpoint-story__xlg {
+  background: #f1c21b;
+  color: #161616;
+
+  @include hide-at-xlg;
+}
+
+.hide-at-breakpoint-story__max {
+  background: #da1e28;
+  color: #fff;
+
+  @include hide-at-max;
+}
