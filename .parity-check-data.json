@@ -494,8 +494,7 @@
       "UnorderedList"
     ],
     "outdated": [
-      "Search",
-      "UIShell"
+      "Search"
     ]
   },
   "componentMetadata": {
@@ -1018,16 +1017,8 @@
     },
     "UIShell": {
       "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
-      "lastSyncedCommit": "d9c9a18b8ffcc3c03881c88999a3675e4e1b6b1a",
-      "changedFiles": [
-        "UIShell/HeaderGlobalAction.tsx",
-        "UIShell/HeaderMenu.tsx",
-        "UIShell/HeaderPanel.tsx",
-        "UIShell/SideNav.tsx",
-        "UIShell/SideNavLink.tsx",
-        "UIShell/SideNavMenuItem.tsx",
-        "UIShell/Switcher.tsx"
-      ]
+      "lastSyncedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
+      "changedFiles": []
     },
     "UnorderedList": {
       "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
@@ -1536,8 +1527,7 @@
           "UnorderedList"
         ],
         "outdated": [
-          "Search",
-          "UIShell"
+          "Search"
         ]
       },
       "componentMetadata": {
@@ -2060,16 +2050,8 @@
         },
         "UIShell": {
           "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
-          "lastSyncedCommit": "d9c9a18b8ffcc3c03881c88999a3675e4e1b6b1a",
-          "changedFiles": [
-            "UIShell/HeaderGlobalAction.tsx",
-            "UIShell/HeaderMenu.tsx",
-            "UIShell/HeaderPanel.tsx",
-            "UIShell/SideNav.tsx",
-            "UIShell/SideNavLink.tsx",
-            "UIShell/SideNavMenuItem.tsx",
-            "UIShell/Switcher.tsx"
-          ]
+          "lastSyncedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
+          "changedFiles": []
         },
         "UnorderedList": {
           "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
