@@ -183,21 +183,21 @@ export default class ExpandableTile extends Component<ExpandableTileSignature> {
   }
 
   // As Carbon React's `composeEventHandlers`: the caller's handler first,
-  // and the toggle is skipped if it prevented the default.
+  // and the toggle is skipped if it prevented the default. As React's state
+  // updater, the toggle starts from before the handler, so a handler that
+  // sets `@expanded` isn't undone.
   handleClick = (event: MouseEvent) => {
+    const toggled = { expanded: !this.expanded, against: this.expandedArg };
+
     this.args.onClick?.(event);
 
     if (!event.defaultPrevented) {
-      this.toggleExpanded();
+      this.toggled = toggled;
     }
   };
 
   handleKeyUp = (event: KeyboardEvent) => {
     this.args.onKeyUp?.(event);
-  };
-
-  toggleExpanded = () => {
-    this.toggled = { expanded: !this.expanded, against: this.expandedArg };
   };
 
   // Forgets the chevron's state once `@expanded` changes, as React does, so

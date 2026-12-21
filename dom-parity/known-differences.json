@@ -1132,6 +1132,11 @@
       "path": "div > div[1] > div[0] > span[0] > button[0].attributes.aria-controls",
       "variant": "decorator-rounded",
       "reason": "The AI label's own toggletip id, which differs per render."
+    },
+    {
+      "path": "div.attributes.aria-disabled",
+      "variant": "disabled",
+      "reason": "Carbon React's disabled SelectableTile, a `role=\"checkbox\"` div, has no `aria-disabled`, so screen readers announce it as enabled. Ours marks it disabled."
     }
   ],
   "Tearsheet": [

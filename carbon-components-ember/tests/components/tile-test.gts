@@ -149,6 +149,7 @@ module('Integration | Component | Tile', (hooks) => {
     assert
       .dom('.cds--tile--selectable')
       .hasClass('cds--tile--disabled')
+      .hasAria('disabled', 'true')
       .doesNotHaveAttribute('tabindex');
     await click('.cds--tile--selectable');
     await triggerKeyEvent('.cds--tile--selectable', 'keydown', 'Enter');
@@ -539,6 +540,28 @@ module('Integration | Component | Tile', (hooks) => {
       </template>,
     );
 
+    await click('.cds--tile__chevron');
+    assert.dom('.cds--tile__chevron').hasAria('expanded', 'false');
+  });
+
+  test('an @onClick that sets @expanded is not undone, as in Carbon React', async function (assert) {
+    const state = trackedObject({ expanded: false });
+
+    const onClick = () => {
+      state.expanded = !state.expanded;
+    };
+
+    await render(
+      <template>
+        <ExpandableTile @expanded={{state.expanded}} @onClick={{onClick}}>
+          <:above>Above</:above>
+          <:below>Below</:below>
+        </ExpandableTile>
+      </template>,
+    );
+
+    await click('.cds--tile__chevron');
+    assert.dom('.cds--tile__chevron').hasAria('expanded', 'true');
     await click('.cds--tile__chevron');
     assert.dom('.cds--tile__chevron').hasAria('expanded', 'false');
   });

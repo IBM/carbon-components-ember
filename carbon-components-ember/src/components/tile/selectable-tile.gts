@@ -127,6 +127,7 @@ export default class SelectableTile extends Component<SelectableTileSignature> {
             }}"
           role="checkbox"
           aria-checked={{if this.isSelected "true" "false"}}
+          aria-disabled={{if @disabled "true"}}
           title={{@title}}
           {{! eslint-disable-next-line ember/template-no-positive-tabindex }}
           tabindex={{this.tabIndex}}
