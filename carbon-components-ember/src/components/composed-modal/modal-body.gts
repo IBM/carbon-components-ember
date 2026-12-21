@@ -7,7 +7,11 @@
 
 import Component from '@glimmer/component';
 import ModalContentSize from '../-private/modal-content-size.ts';
-import { LayerContext } from '../-private/layer-context.ts';
+import {
+  LayerContext,
+  layerClass,
+  nextLayerLevel,
+} from '../-private/layer-context.ts';
 import { ContextProvider } from '../../utils/context.ts';
 
 import type ComposedModal from '../composed-modal.gts';
@@ -26,6 +30,11 @@ export interface ModalBodySignature {
     hasForm?: boolean;
     /** Specify whether the modal contains scrolling content */
     hasScrollingContent?: boolean;
+    /**
+     * Its layer level, `1` by default. Carbon React's Tearsheet passes `0`
+     * through to the `Layer` its ModalBody renders.
+     */
+    level?: LayerLevel;
   };
   Blocks: {
     /** The modal's content. */
@@ -39,8 +48,14 @@ export interface ModalBodySignature {
  */
 export default class ModalBody extends Component<ModalBodySignature> {
   content = new ModalContentSize();
-  // Like Carbon React's, it's a Layer: one inside is the third.
-  bodyLayer = new ContextProvider(LayerContext, (): LayerLevel => 2);
+  // Like Carbon React's, it's a Layer: by default, one inside is the third.
+  bodyLayer = new ContextProvider(LayerContext, () =>
+    nextLayerLevel(this.level),
+  );
+
+  get level(): LayerLevel {
+    return this.args.level ?? 1;
+  }
 
   get scrolls() {
     return !!this.args.hasScrollingContent || this.content.scrollable;
@@ -54,7 +69,8 @@ export default class ModalBody extends Component<ModalBodySignature> {
 
   <template>
     <div
-      class="cds--modal-content cds--layer-two
+      class="cds--modal-content
+        {{layerClass this.level}}
         {{if @hasForm 'cds--modal-content--with-form'}}
         {{if this.scrolls 'cds--modal-scroll-content'}}
         {{if

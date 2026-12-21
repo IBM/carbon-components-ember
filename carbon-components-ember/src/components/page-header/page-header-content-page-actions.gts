@@ -93,18 +93,19 @@ export default class PageHeaderContentPageActions extends Component<PageHeaderCo
     return [...this.hiddenItems].reverse();
   }
 
-  // The title's grid column makes room for the menu button.
+  // The title's grid column makes room for the menu button while it's there.
   sizeTitleGrid = modifier((element: HTMLElement, [visible]: [boolean]) => {
     if (!visible) {
       return;
     }
 
     const width = element.offsetWidth;
+    const root = this.args.pageHeader.rootElement ?? element;
 
-    (this.args.pageHeader.rootElement ?? element).style.setProperty(
-      '--cds-page-header-title-grid-width',
-      `${width}px`,
-    );
+    root.style.setProperty('--cds-page-header-title-grid-width', `${width}px`);
+
+    return () =>
+      root.style.removeProperty('--cds-page-header-title-grid-width');
   });
 
   manageOverflow = modifier((container: HTMLElement, [actions]: [unknown]) => {

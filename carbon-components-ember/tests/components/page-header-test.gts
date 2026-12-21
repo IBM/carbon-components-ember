@@ -1117,6 +1117,51 @@ module('Integration | Component | PageHeader', function (hooks) {
       .doesNotExist();
   });
 
+  test("ContentPageActions gives back the title's grid width when its actions go", async function (assert) {
+    const make = (ids: string[]) =>
+      ids.map((id) => ({
+        id,
+        body: <template>
+          <button type="button" class="act" ...attributes>{{id}}</button>
+        </template> as TOC<{ Element: HTMLButtonElement }>,
+        menuItem: { label: `Menu ${id}` },
+      }));
+    const state = trackedObject({ actions: make(['a', 'b', 'c', 'd']) });
+
+    await render(
+      <template>
+        <style nonce={{nonce}}>
+          .narrow {
+            width: 300px;
+          }
+          .narrow .act {
+            inline-size: 100px;
+          }
+        </style>
+        <div class="narrow">
+          <PageHeader as |PageHeader|>
+            <PageHeader.Content @title="Title">
+              <:pageActions>
+                <PageHeader.ContentPageActions @actions={{state.actions}} />
+              </:pageActions>
+            </PageHeader.Content>
+          </PageHeader>
+        </div>
+      </template>,
+    );
+
+    const gridWidth = () =>
+      (
+        document.querySelector('.cds--page-header') as HTMLElement
+      ).style.getPropertyValue('--cds-page-header-title-grid-width');
+
+    await waitUntil(() => gridWidth() !== '');
+
+    state.actions = [];
+    await settled();
+    assert.strictEqual(gridWidth(), '');
+  });
+
   test('BreadcrumbPageActions follows a change of its actions', async function (assert) {
     const make = (ids: string[]) =>
       ids.map((id) => ({ id, label: `Action ${id}`, renderIcon: Add }));
