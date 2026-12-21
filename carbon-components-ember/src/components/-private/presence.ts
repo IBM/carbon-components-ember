@@ -21,17 +21,16 @@ import type { ComposedModalState } from './composed-modal-state.ts';
 export class Presence {
   readonly #open: () => boolean;
 
-  // The last exit is over, or it rendered closed.
-  @tracked exited: boolean;
+  // The last exit is over, or no modal renders with it.
+  @tracked exited = true;
 
   #owner?: object;
 
-  // The element it last watched.
-  #element?: HTMLElement;
+  // The last `watch`, while a modal renders with it.
+  #watcher?: object;
 
   constructor(open: () => boolean) {
     this.#open = open;
-    this.exited = !open();
   }
 
   get isPresent(): boolean {
@@ -64,22 +63,25 @@ export class Presence {
   }
 
   /**
-   * Ends the exit once the element's animations do, or once it's removed.
-   * Call it from a modifier, which it returns the teardown for.
+   * Ends the exit once the element's animations do, or once nothing watches
+   * it. Call it from a modifier, which it returns the teardown for.
    */
   watch(element: HTMLElement): () => void {
-    this.#element = element;
+    const watcher = {};
+
+    this.#watcher = watcher;
     const stop = this.#watch(element);
 
     return () => {
       stop?.();
 
-      // Removed, rather than watched again: nothing is left to animate.
+      // Not watched again, as its modal was removed or renders without it:
+      // nothing is left to animate, also while it's open.
       afterRender(this, () => {
-        if (this.#element === element && !element.isConnected) {
-          this.#element = undefined;
+        if (this.#watcher === watcher) {
+          this.#watcher = undefined;
 
-          if (this.isExiting) {
+          if (!this.exited) {
             this.exited = true;
           }
         }
@@ -88,7 +90,7 @@ export class Presence {
   }
 
   #watch(element: HTMLElement): (() => void) | undefined {
-    // Open again after an exit: the next close plays its own.
+    // Open, and not watched until now: the next close plays its exit.
     if (this.exited) {
       return afterRender(this, () => {
         this.exited = false;

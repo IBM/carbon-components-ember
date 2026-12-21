@@ -33,6 +33,17 @@ const closeFromBrowser = () => {
   return closed;
 };
 
+// Steps "open" each time the modal is opened.
+const stepOnOpen = (assert: Assert) => {
+  const element = dialog();
+  const showModal = element.showModal.bind(element);
+
+  element.showModal = () => {
+    assert.step('open');
+    showModal();
+  };
+};
+
 module('Integration | Component | ModalPresence', function (hooks) {
   setupRenderingTest(hooks);
 
@@ -254,6 +265,55 @@ module('Integration | Component | ModalPresence', function (hooks) {
     assert.dom('.present').doesNotExist('also as it closes');
   });
 
+  test('closing it once its modal is gone ends it', async function (assert) {
+    const open = tracked(true);
+    const shown = tracked(false);
+
+    await render(
+      <template>
+        <ModalPresence @open={{open.value}}>
+          <p class="present">Present</p>
+          {{#if shown.value}}
+            <Modal @modalHeading="Add a custom domain" @passiveModal={{true}} />
+          {{/if}}
+        </ModalPresence>
+      </template>,
+    );
+
+    open.value = false;
+    await settled();
+
+    assert.dom('.present').doesNotExist('with none rendered yet');
+
+    open.value = true;
+    shown.value = true;
+    await settled();
+    shown.value = false;
+    await settled();
+
+    assert.dom('.present').exists('it stays while open');
+
+    open.value = false;
+    await settled();
+
+    assert.dom('.present').doesNotExist('with its modal removed while open');
+
+    open.value = true;
+    await settled();
+    shown.value = true;
+    await settled();
+    open.value = false;
+    await rerender();
+
+    assert
+      .dom(DIALOG)
+      .hasAttribute(
+        'data-exiting',
+        'true',
+        'one rendered again plays its exit',
+      );
+  });
+
   test('a second modal in it has a presence of its own', async function (assert) {
     const open = tracked(true);
     const second = tracked(false);
@@ -357,6 +417,45 @@ module('Integration | Component | ModalPresence', function (hooks) {
 
     assert.verifySteps(['close']);
     assert.dom(DIALOG).doesNotExist();
+  });
+
+  test('turning the enable-presence flag on once a Modal closed without it leaves it closed', async function (assert) {
+    const open = tracked(true);
+    const flag = tracked(false);
+
+    await render(
+      <template>
+        <FeatureFlags @enablePresence={{flag.value}}>
+          <Modal
+            @open={{open.value}}
+            @modalHeading="Add a custom domain"
+            @passiveModal={{true}}
+          />
+        </FeatureFlags>
+      </template>,
+    );
+
+    open.value = false;
+    await settled();
+    stepOnOpen(assert);
+    flag.value = true;
+    await settled();
+
+    assert.dom(DIALOG).doesNotExist();
+    assert.verifySteps([], 'it never opened');
+
+    open.value = true;
+    await settled();
+    flag.value = false;
+    await settled();
+    open.value = false;
+    await settled();
+    stepOnOpen(assert);
+    flag.value = true;
+    await settled();
+
+    assert.dom(DIALOG).doesNotExist();
+    assert.verifySteps([], 'also once it was open with the flag');
   });
 });
 
@@ -522,5 +621,27 @@ module('Integration | Component | ComposedModalPresence', function (hooks) {
     await settled();
 
     assert.dom(DIALOG).doesNotExist('it closed itself and left');
+  });
+
+  test('turning the enable-presence flag on once a ComposedModal closed itself without it leaves it closed', async function (assert) {
+    const flag = tracked(false);
+
+    await render(
+      <template>
+        <FeatureFlags @enablePresence={{flag.value}}>
+          <ComposedModal @open={{true}} as |ModalHeader|>
+            <ModalHeader @title="Add a custom domain" />
+          </ComposedModal>
+        </FeatureFlags>
+      </template>,
+    );
+
+    await click('.cds--modal-close');
+    stepOnOpen(assert);
+    flag.value = true;
+    await settled();
+
+    assert.dom(DIALOG).doesNotExist();
+    assert.verifySteps([], 'it never opened');
   });
 });
