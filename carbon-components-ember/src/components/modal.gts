@@ -6,6 +6,7 @@
  */
 
 import Component from '@glimmer/component';
+import { cached } from '@glimmer/tracking';
 import { concat } from '@ember/helper';
 import { guidFor } from '@ember/object/internals';
 import AILabel from './ai-label.gts';
@@ -14,11 +15,14 @@ import ModalCloseButton from './-private/modal-close-button.gts';
 import ModalContentSize from './-private/modal-content-size.ts';
 import ModalDialog from './-private/modal-dialog.gts';
 import { LayerContext } from './-private/layer-context.ts';
-import { ContextProvider } from '../utils/context.ts';
+import { ModalPresenceContext, Presence } from './-private/presence.ts';
+import { ContextConsumer, ContextProvider } from '../utils/context.ts';
+import { ScopedFeatureFlags } from '../utils/feature-flags.ts';
 import { textDefaults } from '../utils/translator.ts';
 
 import type { InlineLoadingSignature } from './inline-loading.gts';
 import type { LayerLevel } from './layer.gts';
+import type { PresenceScope } from './-private/presence.ts';
 import type { WithBoundArgs } from '@glint/template';
 
 export interface ModalSecondaryButton {
@@ -157,6 +161,10 @@ export interface ModalSignature {
 }
 
 export default class Modal extends Component<ModalSignature> {
+  flags = new ScopedFeatureFlags(this);
+  presenceContext = new ContextConsumer(ModalPresenceContext);
+  ownPresence = new Presence(() => !!this.args.open);
+
   content = new ModalContentSize();
   // Like Carbon React's, the body is a Layer: one inside is the third.
   bodyLayer = new ContextProvider(LayerContext, (): LayerLevel => 2);
@@ -167,6 +175,24 @@ export default class Modal extends Component<ModalSignature> {
 
   get closeButtonLabel() {
     return this.args.closeButtonLabel ?? this.defaultText('close-button-label');
+  }
+
+  // As in Carbon React: the ModalPresence it's in, if no other modal took
+  // it first, else its own, with the `enable-presence` flag on or in one.
+  // Which modal took it isn't tracked, so this keeps the one it rendered with.
+  @cached
+  get presence(): PresenceScope | undefined {
+    const outer = this.presenceContext.value;
+
+    if (outer?.presence.claim(this)) {
+      return outer;
+    }
+
+    if (outer || this.flags.enabled('enable-presence')) {
+      return { presence: this.ownPresence, autoEnable: !!outer };
+    }
+
+    return undefined;
   }
 
   get labelId() {
@@ -314,8 +340,11 @@ export default class Modal extends Component<ModalSignature> {
   };
 
   <template>
+    {{~this.flags.marker~}}
+    {{~this.presenceContext.marker~}}
     <ModalDialog
       @open={{@open}}
+      @presence={{this.presence}}
       @onRequestClose={{@onRequestClose}}
       @closesOnOutsideClick={{this.closesOnOutsideClick}}
       @focusTarget={{this.focusTarget}}

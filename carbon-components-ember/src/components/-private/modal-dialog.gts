@@ -17,6 +17,7 @@ import '../modal.scss';
 
 import type LayersService from '../../services/layers.ts';
 import type { LayerLevel } from '../layer.gts';
+import type { Presence, PresenceScope } from './presence.ts';
 
 const waiter = buildWaiter('carbon-components-ember:modal');
 
@@ -31,6 +32,11 @@ export interface ModalDialogSignature {
     closesOnOutsideClick?: boolean;
     /** The element to focus once it opens. */
     focusTarget: (dialog: HTMLDialogElement) => HTMLElement | null | undefined;
+    /**
+     * Renders it only while it's present, open while it is, as Carbon React's
+     * presence does. `@open` is ignored.
+     */
+    presence?: PresenceScope;
   };
   Blocks: {
     default: [];
@@ -70,11 +76,35 @@ export default class ModalDialog extends Component<ModalDialogSignature> {
   // Takes it out of the open modals, while it's in them.
   #removeLayer?: () => void;
 
-  // Opens and closes the <dialog> with `@open`. Closing it returns focus to
-  // where it was. While it's open, menus, portals and toasts render into it.
+  get open() {
+    return this.args.presence ? true : this.args.open;
+  }
+
+  get present() {
+    return this.args.presence?.presence.isPresent ?? true;
+  }
+
+  // Whether to open it again when the browser closes it: with a presence,
+  // until its exit starts.
+  get stayOpen() {
+    const presence = this.args.presence?.presence;
+
+    return presence ? !presence.isExiting : this.args.open;
+  }
+
+  // Opens and closes the <dialog> with `this.open`: `@open`, or open while
+  // it's present. Closing it returns focus to where it was. While it's open,
+  // menus, portals and toasts render into it.
   syncOpen = modifier(
     (dialog: HTMLDialogElement, [open]: [open: boolean | undefined]) => {
-      this.dialog = dialog;
+      // Rendered again after its exit: the `close` events of the one before
+      // never reached `handleClose`.
+      if (dialog !== this.dialog) {
+        this.dialog = dialog;
+        this.closing = 0;
+        this.keepOpen = false;
+        this.refocus = undefined;
+      }
 
       if (open && !dialog.open) {
         this.opener =
@@ -102,11 +132,17 @@ export default class ModalDialog extends Component<ModalDialogSignature> {
   // while it's open leaves it open.
   closeOnRemove = modifier((dialog: HTMLDialogElement) => () => {
     this.#removeLayer?.();
+    this.#removeLayer = undefined;
 
     if (dialog.open) {
       this.close(dialog);
     }
   });
+
+  watchPresence = modifier(
+    (dialog: HTMLDialogElement, [presence]: [presence: Presence | undefined]) =>
+      presence?.watch(dialog),
+  );
 
   close(dialog: HTMLDialogElement) {
     const token = waiter.beginAsync();
@@ -150,7 +186,7 @@ export default class ModalDialog extends Component<ModalDialogSignature> {
 
   // The browser can still close it: a second Escape skips a cancelled
   // `cancel`, and so does a form with `method="dialog"`. Ask to close, and
-  // open it again if `@open` stays true.
+  // open it again if it should stay open.
   handleClose = (event: Event) => {
     if (this.closing > 0) {
       this.closing -= 1;
@@ -169,7 +205,7 @@ export default class ModalDialog extends Component<ModalDialogSignature> {
 
     this.refocus = undefined;
 
-    if (this.args.open && dialog.isConnected && !dialog.open) {
+    if (this.stayOpen && dialog.isConnected && !dialog.open) {
       dialog.showModal();
 
       if (refocus && dialog.contains(refocus)) {
@@ -225,22 +261,27 @@ export default class ModalDialog extends Component<ModalDialogSignature> {
   }
 
   <template>
-    {{! eslint-disable-next-line ember/template-no-invalid-interactive -- a modal dialog's cancel, close and backdrop clicks are its own ~}}
-    <dialog
-      class="cds--modal cds--ember-modal cds--layer-one
-        {{if @open 'is-visible'}}"
-      ...attributes
-      {{this.syncOpen @open}}
-      {{this.closeOnRemove}}
-      {{on "cancel" this.handleCancel}}
-      {{on "close" this.handleClose}}
-      {{! eslint-disable-next-line ember/template-no-pointer-down-event-binding -- only the press shows a drag out of the modal, which isn't a click outside }}
-      {{on "pointerdown" this.handlePointerDown}}
-      {{on "click" this.handleClick}}
-      {{on "keydown" this.escapes.note capture=true}}
-      {{on "keydown" this.escapes.reach}}
-      {{on "keyup" this.escapes.forget capture=true}}
-      {{on "focusout" this.handleFocusOut}}
-    >{{this.layerProvider.start}}{{yield}}</dialog>
+    {{#if this.present~}}
+      {{! eslint-disable-next-line ember/template-no-invalid-interactive -- a modal dialog's cancel, close and backdrop clicks are its own ~}}
+      <dialog
+        class="cds--modal cds--ember-modal cds--layer-one
+          {{if this.open 'is-visible'}}
+          {{if @presence.autoEnable 'cds--modal--enable-presence'}}"
+        data-exiting={{if @presence.presence.isExiting "true"}}
+        ...attributes
+        {{this.syncOpen this.open}}
+        {{this.closeOnRemove}}
+        {{this.watchPresence @presence.presence}}
+        {{on "cancel" this.handleCancel}}
+        {{on "close" this.handleClose}}
+        {{! eslint-disable-next-line ember/template-no-pointer-down-event-binding -- only the press shows a drag out of the modal, which isn't a click outside }}
+        {{on "pointerdown" this.handlePointerDown}}
+        {{on "click" this.handleClick}}
+        {{on "keydown" this.escapes.note capture=true}}
+        {{on "keydown" this.escapes.reach}}
+        {{on "keyup" this.escapes.forget capture=true}}
+        {{on "focusout" this.handleFocusOut}}
+      >{{this.layerProvider.start}}{{yield}}</dialog>
+    {{~/if}}
   </template>
 }

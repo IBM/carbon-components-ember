@@ -6,17 +6,20 @@
  */
 
 import Component from '@glimmer/component';
-import { tracked } from '@glimmer/tracking';
+import { cached, tracked } from '@glimmer/tracking';
 import { concat } from '@ember/helper';
-import { modifier } from 'ember-modifier';
 import AILabel from './ai-label.gts';
 import ModalBody from './composed-modal/modal-body.gts';
 import ModalFooter from './composed-modal/modal-footer.gts';
 import ModalHeader from './composed-modal/modal-header.gts';
+import { ComposedModalState } from './-private/composed-modal-state.ts';
 import ModalDialog from './-private/modal-dialog.gts';
-import { afterRender } from '../utils/after-render.ts';
+import { ComposedModalPresenceContext, Presence } from './-private/presence.ts';
+import { ContextConsumer } from '../utils/context.ts';
+import { ScopedFeatureFlags } from '../utils/feature-flags.ts';
 
 import type { ModalDialogSignature } from './-private/modal-dialog.gts';
+import type { ComposedModalPresenceScope } from './-private/presence.ts';
 import type { ModalSignature } from './modal.gts';
 import type { WithBoundArgs } from '@glint/template';
 
@@ -82,13 +85,39 @@ export default class ComposedModal extends Component<ComposedModalSignature> {
 
   @tracked footer?: ModalFooter;
 
-  // Closed from inside since `@open` last changed.
-  @tracked dismissed = false;
+  flags = new ScopedFeatureFlags(this);
+  presenceContext = new ContextConsumer(ComposedModalPresenceContext);
+  ownState = new ComposedModalState(() => this.args.open);
+  ownPresence = new Presence(() => this.ownState.isOpen);
 
-  #lastOpen = this.args.open;
+  // As in Carbon React: the ComposedModalPresence it's in, if no other modal
+  // took it first, else its own, with the `enable-presence` flag on or in one.
+  // Which modal took it isn't tracked, so this keeps the one it rendered with.
+  @cached
+  get presence(): ComposedModalPresenceScope | undefined {
+    const outer = this.presenceContext.value;
+
+    if (outer?.presence.claim(this)) {
+      return outer;
+    }
+
+    if (outer || this.flags.enabled('enable-presence')) {
+      return {
+        presence: this.ownPresence,
+        state: this.ownState,
+        autoEnable: !!outer,
+      };
+    }
+
+    return undefined;
+  }
+
+  get state() {
+    return this.presence?.state ?? this.ownState;
+  }
 
   get isOpen() {
-    return !!this.args.open && !this.dismissed;
+    return this.state.isOpen;
   }
 
   // A modal with no footer is passive, as in Carbon React.
@@ -106,23 +135,9 @@ export default class ComposedModal extends Component<ComposedModalSignature> {
     return this.header?.args.label ?? this.header?.args.title;
   }
 
-  // Opening it again after it closed itself, as `@open` changes.
-  watchOpen = modifier(
-    (_dialog: HTMLDialogElement, [open]: [open: boolean | undefined]) => {
-      if (open === this.#lastOpen) {
-        return;
-      }
-
-      this.#lastOpen = open;
-      afterRender(this, () => {
-        this.dismissed = false;
-      });
-    },
-  );
-
   closeModal = (event: Event) => {
     if (this.args.onClose?.(event) !== false) {
-      this.dismissed = true;
+      this.state.dismiss();
     }
   };
 
@@ -161,8 +176,11 @@ export default class ComposedModal extends Component<ComposedModalSignature> {
   }
 
   <template>
+    {{~this.flags.marker~}}
+    {{~this.presenceContext.marker~}}
     <ModalDialog
       @open={{this.isOpen}}
+      @presence={{this.presence}}
       @onRequestClose={{this.closeModal}}
       @closesOnOutsideClick={{this.closesOnOutsideClick}}
       @focusTarget={{this.focusTarget}}
@@ -170,7 +188,6 @@ export default class ComposedModal extends Component<ComposedModalSignature> {
         {{if (has-block 'decorator') 'cds--modal--decorator'}}"
       aria-label={{this.ariaLabel}}
       ...attributes
-      {{this.watchOpen @open}}
     ><div
         class="cds--modal-container
           {{if @size (concat 'cds--modal-container--' @size)}}

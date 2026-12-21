@@ -23,8 +23,6 @@ import type { ModalSignature } from './modal.gts';
 // - The forms leave out Select, ComboBox and MultiSelect, still to add,
 //   and CheckboxGroup, which isn't here yet.
 // - No `numberOfButtons` control: set `secondaryButtons` instead.
-// - The Feature Flag pages aren't ported: the native <dialog> is always on,
-//   and focus stays in it without sentinels.
 
 type StoryArgs = ModalSignature['Args'];
 

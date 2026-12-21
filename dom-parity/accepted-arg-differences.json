@@ -631,6 +631,18 @@
       "label": "Carbon React's DialogCloseButton sets `label` to \"Close\" before spreading its rest props, so a label overrides it at runtime, though its types leave it out."
     }
   },
+  "ComposedModalPresence": {
+    "missing": {
+      "_autoEnablePresence": "Internal in Carbon React: a ComposedModal passes it to the ComposedModalPresence it wraps itself in, so the flag alone doesn't turn on Carbon's presence styles. This addon's modals keep that presence themselves.",
+      "_presenceId": "Internal in Carbon React: a ComposedModal passes it to the ComposedModalPresence it wraps itself in, to claim that one. This addon's modals keep that presence themselves."
+    }
+  },
+  "ModalPresence": {
+    "missing": {
+      "_autoEnablePresence": "Internal in Carbon React: a Modal passes it to the ModalPresence it wraps itself in, so the flag alone doesn't turn on Carbon's presence styles. This addon's modals keep that presence themselves.",
+      "_presenceId": "Internal in Carbon React: a Modal passes it to the ModalPresence it wraps itself in, to claim that one. This addon's modals keep that presence themselves."
+    }
+  },
   "FileUploaderItem": {
     "missing": {
       "onAddFiles": "React types it but never reads it: it falls into `...other` and lands on the item's `<span>`."

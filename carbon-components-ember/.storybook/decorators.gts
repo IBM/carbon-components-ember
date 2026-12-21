@@ -50,3 +50,42 @@ export const withFeatureFlags: Decorator = (Story, context) => <template>
     </div>
   </div>
 </template>;
+
+// Renders the story with the one flag its `featureFlag` parameter names
+// turned on, under a note that says so, like Carbon React's Modal and
+// ComposedModal Feature Flags stories.
+export const withFeatureFlag: Decorator = (Story, context) => <template>
+  <div class="decorators-story__annotation">
+    <div class="decorators-story__annotation-label cds--type-code-01">
+      <Chemistry />
+      <span>
+        This story is rendered with
+        <a
+          href="./?path=/docs/getting-started-feature-flags--docs"
+          target="_top"
+        >{{context.parameters.featureFlag}}</a>
+        enabled
+      </span>
+    </div>
+    <div class="decorators-story__annotation-content">
+      <FeatureFlags
+        @enableDialogElement={{if
+          (eq context.parameters.featureFlag "enable-dialog-element")
+          true
+        }}
+        @enableFocusWrapWithoutSentinels={{if
+          (eq
+            context.parameters.featureFlag "enable-focus-wrap-without-sentinels"
+          )
+          true
+        }}
+        @enablePresence={{if
+          (eq context.parameters.featureFlag "enable-presence")
+          true
+        }}
+      >
+        <RenderStory @story={{Story}} @args={{context.args}} />
+      </FeatureFlags>
+    </div>
+  </div>
+</template>;
