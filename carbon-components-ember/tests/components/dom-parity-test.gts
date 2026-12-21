@@ -15,6 +15,7 @@ import DefinitionTooltip from '#src/components/definition-tooltip.gts';
 import InlineLoading from '#src/components/inline-loading.gts';
 import CodeSnippet from '#src/components/code-snippet.gts';
 import Copy from '#src/components/copy.gts';
+import CopyButton from '#src/components/copy-button.gts';
 import Loading from '#src/components/loading.gts';
 import Link from '#src/components/link.gts';
 import UnorderedList from '#src/components/unordered-list.gts';
@@ -152,6 +153,7 @@ import loadingFixture from '../../../dom-parity/fixtures/Loading.json';
 import inlineLoadingFixture from '../../../dom-parity/fixtures/InlineLoading.json';
 import codeSnippetFixture from '../../../dom-parity/fixtures/CodeSnippet.json';
 import copyFixture from '../../../dom-parity/fixtures/Copy.json';
+import copyButtonFixture from '../../../dom-parity/fixtures/CopyButton.json';
 import linkFixture from '../../../dom-parity/fixtures/Link.json';
 import unorderedListFixture from '../../../dom-parity/fixtures/UnorderedList.json';
 import orderedListFixture from '../../../dom-parity/fixtures/OrderedList.json';
@@ -2056,6 +2058,120 @@ module('DOM parity | Carbon React', function (hooks) {
         'default',
         'align-top',
         'disabled',
+      ]);
+    });
+  });
+
+  module('CopyButton', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(<template><CopyButton /></template>);
+      assertDomParity(
+        assert,
+        copyButtonFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('icon-description', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template><CopyButton @iconDescription="Duplicate" /></template>,
+      );
+      assertDomParity(
+        assert,
+        copyButtonFixture,
+        'icon-description',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('align-top', async function (this: RenderingTestContext, assert) {
+      await render(<template><CopyButton @align="top" /></template>);
+      assertDomParity(
+        assert,
+        copyButtonFixture,
+        'align-top',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('disabled', async function (this: RenderingTestContext, assert) {
+      await render(<template><CopyButton @disabled={{true}} /></template>);
+      assertDomParity(
+        assert,
+        copyButtonFixture,
+        'disabled',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('kind-ghost', async function (this: RenderingTestContext, assert) {
+      await render(<template><CopyButton @kind="ghost" /></template>);
+      assertDomParity(
+        assert,
+        copyButtonFixture,
+        'kind-ghost',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('size-sm', async function (this: RenderingTestContext, assert) {
+      await render(<template><CopyButton @size="sm" /></template>);
+      assertDomParity(
+        assert,
+        copyButtonFixture,
+        'size-sm',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('href', async function (this: RenderingTestContext, assert) {
+      await render(<template><CopyButton @href="#" @kind="ghost" /></template>);
+      assertDomParity(
+        assert,
+        copyButtonFixture,
+        'href',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('is-selected', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template><CopyButton @kind="ghost" @isSelected={{true}} /></template>,
+      );
+      assertDomParity(
+        assert,
+        copyButtonFixture,
+        'is-selected',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('danger', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <CopyButton @kind="danger" @dangerDescription="Deletes the copy" />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        copyButtonFixture,
+        'danger',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, copyButtonFixture, [
+        'default',
+        'icon-description',
+        'align-top',
+        'disabled',
+        'kind-ghost',
+        'size-sm',
+        'href',
+        'is-selected',
+        'danger',
       ]);
     });
   });

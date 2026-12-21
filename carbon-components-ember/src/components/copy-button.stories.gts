@@ -2,6 +2,7 @@ import { RenderStory } from 'ember-storybook';
 import { expect, fn, spyOn, waitFor } from 'storybook/test';
 
 import preview from '#storybook/preview.ts';
+import copyToClipboard from '../modifiers/copy-to-clipboard.ts';
 import CopyButton from './copy-button.gts';
 import { NewPopoverAlignments } from './popover.gts';
 
@@ -10,13 +11,11 @@ import '#storybook/styles/copy-button.css';
 import type { CopyButtonSignature } from './copy-button.gts';
 
 // Carbon React parity: Components/CopyButton only has a `Default` story,
-// which this file mirrors. React's CopyButton has no text to copy of its
-// own (it only fires `onClick`); this one copies its block (or
-// `@targetElement`/`@targetElementId`) to the clipboard itself.
+// which this file mirrors. Like React's, this CopyButton copies nothing: the
+// story copies with the `{{copyToClipboard}}` modifier.
 
-// `code` isn't one of CopyButton's args: it's the text yielded into the
-// button's block, which is what gets copied. `render` is annotated so the
-// story-only arg is part of the inferred args.
+// `code` isn't one of CopyButton's args: it's the text the story copies.
+// `render` is annotated so the story-only arg is part of the inferred args.
 type StoryArgs = CopyButtonSignature['Args'] & {
   code: string;
   /** Story-only: called on click, through `{{on "click"}}`. */
@@ -30,7 +29,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
     docs: {
       description: {
         component:
-          '`CopyButton` is an icon-only button that copies text to the clipboard and shows a "Copied!" tooltip once the copy worked; if the browser refuses it, nothing changes. It is used internally by `CodeSnippet`, but can also be used on its own: pass the text to copy as `@copyText` or the block content, or point it at another element via `@targetElement`/`@targetElementId`. `@size` sizes the button (`md` by default), and `@inline` renders the button of an inline `CodeSnippet`, with the block as its visible content.',
+          '`CopyButton` is an icon-only button that shows a "Copied!" tooltip when it\'s clicked. It copies nothing itself, as in Carbon React: copy with the `copyToClipboard` modifier (`text` or `target`), imported from `carbon-components-ember/modifiers/copy-to-clipboard`, or in an `{{on "click"}}` handler. A click handler that prevents the default skips the feedback, and the copy too when it comes before the modifier. `@size` sizes the button. `CodeSnippet` uses it for its copy button.',
       },
     },
   },
@@ -78,7 +77,8 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
       @kind={{args.kind}}
       @size={{args.size}}
       {{on "click" args.onClick}}
-    >{{args.code}}</CopyButton>
+      {{copyToClipboard text=args.code}}
+    />
   </template>,
 });
 

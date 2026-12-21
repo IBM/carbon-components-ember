@@ -18,7 +18,13 @@ export interface TearsheetScrollButtonSignature {
   Element: IconButtonSignature['Element'];
   Args: Omit<
     IconButtonSignature['Args'],
-    'as' | 'isExpressive' | 'kind' | 'label' | 'size' | keyof RouteArgs
+    | 'as'
+    | 'isExpressive'
+    | 'kind'
+    | 'label'
+    | 'renderIcon'
+    | 'size'
+    | keyof RouteArgs
   > & {
     /** The Tearsheet it's in: `Tearsheet` yields this part bound to itself. */
     tearsheet: Tearsheet;

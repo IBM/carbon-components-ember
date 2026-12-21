@@ -23,7 +23,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
     docs: {
       description: {
         component:
-          '`Copy` is Carbon React\'s Copy: a button whose tooltip shows `@feedback` for `@feedbackTimeout` when it\'s clicked. `@ariaLabel` names it and is its tooltip until then. It copies nothing itself: copy in a click handler (`{{on "click"}}`), or use `CopyButton`, which copies. A click handler that prevents the default skips the feedback.',
+          '`Copy` is Carbon React\'s Copy: a button whose tooltip shows `@feedback` for `@feedbackTimeout` when it\'s clicked. `@ariaLabel` names it and is its tooltip until then. It copies nothing itself: copy with the `{{copyToClipboard}}` modifier or a click handler (`{{on "click"}}`). A click handler that prevents the default skips the feedback.',
       },
     },
   },

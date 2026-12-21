@@ -78,6 +78,11 @@ export interface IconButtonSignature {
     label: string;
     /** How long to wait, in milliseconds, before hiding the tooltip. Defaults to 100. */
     leaveDelayMs?: number;
+    /**
+     * An icon to render in the button, as Button's `@renderIcon`. Carbon
+     * React's IconButton passes it to ButtonBase.
+     */
+    renderIcon?: ButtonSignature['Args']['renderIcon'];
     /** The button's size. */
     size?: 'xs' | 'sm' | 'md' | 'lg';
     /** Classes for the tooltip that wraps the button. */
@@ -160,6 +165,7 @@ export default class IconButton extends Component<IconButtonSignature> {
         @isExpressive={{@isExpressive}}
         @isSelected={{@isSelected}}
         @kind={{@kind}}
+        @renderIcon={{@renderIcon}}
         @size={{@size}}
         ...attributes
         {{trigger}}

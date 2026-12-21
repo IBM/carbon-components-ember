@@ -647,6 +647,13 @@ const copy = (name, props) => ({
     React.createElement(Carbon.Copy, props, 'npm install'),
 });
 
+const copyButton = (name, props) => ({
+  name,
+  props,
+  createElement: (React, Carbon) =>
+    React.createElement(Carbon.CopyButton, props),
+});
+
 const codeSnippet = (name, props, code = 'npm install') => ({
   name,
   props,
@@ -2886,6 +2893,23 @@ export const COMPONENTS = [
       copy('default', { 'aria-label': 'Copy' }),
       copy('align-top', { 'aria-label': 'Copy', align: 'top' }),
       copy('disabled', { 'aria-label': 'Copy', disabled: true }),
+    ],
+  },
+  {
+    name: 'CopyButton',
+    variants: [
+      copyButton('default', {}),
+      copyButton('icon-description', { iconDescription: 'Duplicate' }),
+      copyButton('align-top', { align: 'top' }),
+      copyButton('disabled', { disabled: true }),
+      copyButton('kind-ghost', { kind: 'ghost' }),
+      copyButton('size-sm', { size: 'sm' }),
+      copyButton('href', { href: '#', kind: 'ghost' }),
+      copyButton('is-selected', { kind: 'ghost', isSelected: true }),
+      copyButton('danger', {
+        kind: 'danger',
+        dangerDescription: 'Deletes the copy',
+      }),
     ],
   },
   {

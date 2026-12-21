@@ -1,6 +1,6 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { click, find, render, rerender } from '@ember/test-helpers';
+import { click, find, findAll, render, rerender } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
 import IconButton from '#src/components/icon-button.gts';
 import Edit from '#src/components/icons/edit.ts';
@@ -242,5 +242,22 @@ module('Integration | Component | IconButton', function (hooks) {
 
     assert.dom(badge).hasText('4');
     assert.dom('a').hasAttribute('aria-describedby', badge?.id ?? '');
+  });
+
+  test('@renderIcon renders an icon after the content, as Button does', async function (assert) {
+    await render(
+      <template>
+        <IconButton @label="Notify" @renderIcon={{Notification}}>
+          <Edit />
+        </IconButton>
+      </template>,
+    );
+
+    const icons = findAll('button svg');
+
+    assert.strictEqual(icons.length, 2);
+    assert
+      .dom(icons[1] ?? null)
+      .hasClass('cds--btn__icon', 'after the content');
   });
 });

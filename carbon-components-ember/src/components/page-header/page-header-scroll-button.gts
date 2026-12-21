@@ -19,7 +19,13 @@ export interface PageHeaderScrollButtonSignature {
   Element: IconButtonSignature['Element'];
   Args: Omit<
     IconButtonSignature['Args'],
-    'as' | 'isExpressive' | 'kind' | 'label' | 'size' | keyof RouteArgs
+    | 'as'
+    | 'isExpressive'
+    | 'kind'
+    | 'label'
+    | 'renderIcon'
+    | 'size'
+    | keyof RouteArgs
   > & {
     /** The page header it's in: `PageHeader` yields this part bound to itself. */
     pageHeader: PageHeader;

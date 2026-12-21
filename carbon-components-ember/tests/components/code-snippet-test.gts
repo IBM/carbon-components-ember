@@ -17,6 +17,13 @@ const labelOf = (selector: string) =>
     `#${find(selector)?.getAttribute('aria-labelledby')}`,
   )?.textContent?.trim();
 
+// Dispatched rather than click()ed, whose settled() would also wait out the
+// feedback; cancelable, so a handler can prevent it.
+const press = (selector: string) =>
+  find(selector)!.dispatchEvent(
+    new MouseEvent('click', { bubbles: true, cancelable: true }),
+  );
+
 const heightsOf = (selector: string) => {
   const { maxHeight, minHeight } = (find(selector) as HTMLElement).style;
 
@@ -187,7 +194,7 @@ module('Integration | Component | CodeSnippet', (hooks) => {
     assert.dom('.cds--snippet-btn--text').hasText('More');
   });
 
-  test('@type="inline" renders an inline CopyButton', async function (assert) {
+  test('@type="inline" renders an inline Copy', async function (assert) {
     await render(
       <template>
         <CodeSnippet @type="inline">const x = 1;</CodeSnippet>
@@ -195,6 +202,37 @@ module('Integration | Component | CodeSnippet', (hooks) => {
     );
 
     assert.dom('.cds--snippet--inline').exists();
+  });
+
+  test("an inline snippet's button is described by its code, over a caller's aria-describedby, as in Carbon React", async function (assert) {
+    await render(
+      <template>
+        <CodeSnippet @type="inline" aria-describedby="elsewhere">
+          node -v
+        </CodeSnippet>
+      </template>,
+    );
+
+    const id = find('.cds--snippet--inline code')?.id;
+
+    assert.ok(id, 'the code has an id');
+    assert
+      .dom('button.cds--snippet--inline')
+      .hasAttribute('aria-describedby', id ?? '');
+  });
+
+  test('an inline snippet shows the feedback when clicked', async function (assert) {
+    await render(
+      <template>
+        <CodeSnippet @type="inline">node -v</CodeSnippet>
+      </template>,
+    );
+
+    press('.cds--snippet--inline');
+    await waitUntil(() => labelOf('.cds--snippet--inline') === 'Copied!');
+    await waitUntil(() => clipboard.copied.length > 0);
+
+    assert.deepEqual(clipboard.copied, ['node -v']);
   });
 
   test("attributes go on the snippet, or an inline one's button, as Carbon React does", async function (assert) {
@@ -226,6 +264,27 @@ module('Integration | Component | CodeSnippet', (hooks) => {
     assert.deepEqual(clipboard.copied, ['npm i carbon', 'node -v']);
   });
 
+  test('copies the code without the template indentation, keeping its own', async function (assert) {
+    const code = '\n      function f() {\n        return 1;\n      }\n    ';
+    const deeper = '    deeper\n  shallower';
+
+    await render(
+      <template>
+        <CodeSnippet @type="multi">{{code}}</CodeSnippet>
+        <CodeSnippet @type="inline">{{deeper}}</CodeSnippet>
+      </template>,
+    );
+
+    await click('.cds--snippet--multi .cds--copy');
+    await click('.cds--snippet--inline');
+    await waitUntil(() => clipboard.copied.length === 2);
+
+    assert.deepEqual(clipboard.copied, [
+      'function f() {\n  return 1;\n}',
+      '  deeper\nshallower',
+    ]);
+  });
+
   test('@onClick is called when the copy button is clicked', async function (assert) {
     const clicks: MouseEvent[] = [];
     const onClick = (event: MouseEvent) => clicks.push(event);
@@ -241,6 +300,31 @@ module('Integration | Component | CodeSnippet', (hooks) => {
     await click('.cds--copy');
     assert.strictEqual(clicks.length, 1);
     assert.true(clicks[0] instanceof MouseEvent);
+  });
+
+  test('an @onClick that prevents the default still copies, but skips the feedback, as in Carbon React', async function (assert) {
+    const preventDefault = (event: MouseEvent) => event.preventDefault();
+
+    await render(
+      <template>
+        <CodeSnippet @onClick={{preventDefault}}>npm install</CodeSnippet>
+        <CodeSnippet @type="inline" @onClick={{preventDefault}}>
+          node -v
+        </CodeSnippet>
+      </template>,
+    );
+
+    press('.cds--snippet--single .cds--copy');
+    press('.cds--snippet--inline');
+    await waitUntil(() => clipboard.copied.length === 2);
+    await rerender();
+
+    assert.deepEqual(clipboard.copied, ['npm install', 'node -v']);
+    assert.notStrictEqual(
+      labelOf('.cds--snippet--single .cds--copy'),
+      'Copied!',
+    );
+    assert.notStrictEqual(labelOf('.cds--snippet--inline'), 'Copied!');
   });
 
   test('@ariaLabel labels the code, and @copyButtonDescription the copy button', async function (assert) {

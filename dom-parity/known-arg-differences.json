@@ -14,29 +14,6 @@
       "downshiftActions"
     ]
   },
-  "CopyButton": {
-    "missing": [
-      "as",
-      "dangerDescription",
-      "hasIconOnly",
-      "href",
-      "isExpressive",
-      "isSelected",
-      "rel",
-      "renderIcon",
-      "target",
-      "tooltipAlignment",
-      "tooltipDropShadow",
-      "tooltipHighContrast",
-      "tooltipPosition"
-    ],
-    "extra": [
-      "copyText",
-      "inline",
-      "targetElement",
-      "targetElementId"
-    ]
-  },
   "FluidComboBox": {
     "missing": [
       "downshiftActions"
