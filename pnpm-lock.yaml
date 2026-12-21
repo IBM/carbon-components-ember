@@ -207,6 +207,9 @@ catalogs:
     '@carbon/layout':
       specifier: ^11.65.0
       version: 11.65.0
+    '@carbon/pictograms':
+      specifier: ^12.90.0
+      version: 12.90.0
     '@carbon/react':
       specifier: 1.123.0
       version: 1.123.0
@@ -377,6 +380,9 @@ importers:
       '@carbon/ibm-products-styles':
         specifier: catalog:carbon
         version: 2.101.0(@carbon/grid@11.68.0)(@carbon/layout@11.65.0)(@carbon/motion@11.59.0)(@carbon/themes@11.88.0)(@carbon/type@11.73.0)
+      '@carbon/pictograms':
+        specifier: catalog:carbon
+        version: 12.90.0
       '@carbon/themes':
         specifier: catalog:carbon
         version: 11.88.0
@@ -1397,6 +1403,9 @@ packages:
 
   '@carbon/motion@11.59.0':
     resolution: {integrity: sha512-oQsv2tkCl3IRjSfHcWx3aBVlOjxFqxfw4/c+lU91JPoDvJXdnOt3kMtIUFp2LmVSm2P6QFFmX6K6IPg9w6qO0g==}
+
+  '@carbon/pictograms@12.90.0':
+    resolution: {integrity: sha512-Pmlpfta3lhEWbbKtpC4OZ5Jnt3ex44crK+Xt3oEjTG10DbUxiukDkI+nYXaFoOvemQoM3KDb/5Pzx2Vfq+PruQ==}
 
   '@carbon/react@1.123.0':
     resolution: {integrity: sha512-jnySIxSfpLv41oXKw1DqNBgKPUrCs45pjZixToYKv93Bvw2lQleMObkrF0k/BHM6+FRD+mcJeYGhUO4Qcdaalw==}
@@ -10211,6 +10220,10 @@ snapshots:
       '@ibm/telemetry-js': 1.12.0
 
   '@carbon/motion@11.59.0':
+    dependencies:
+      '@ibm/telemetry-js': 1.12.0
+
+  '@carbon/pictograms@12.90.0':
     dependencies:
       '@ibm/telemetry-js': 1.12.0
 

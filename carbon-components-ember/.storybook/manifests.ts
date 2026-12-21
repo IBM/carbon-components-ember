@@ -45,9 +45,17 @@ function barrelExports() {
 export const experimental_manifests = (manifests: Manifests | undefined) => {
   const byFile = barrelExports();
 
-  for (const component of Object.values(
-    manifests?.components?.components ?? {},
-  )) {
+  const components = manifests?.components?.components ?? {};
+
+  for (const [id, component] of Object.entries(components)) {
+    // An `Examples/` page is a recipe to copy, built from code that isn't in
+    // the package, so agents get no component page for it.
+    if (id.startsWith('examples-')) {
+      delete components[id];
+
+      continue;
+    }
+
     // The framework imports each component from its file:
     // `import Name from 'carbon-components-ember/components/<file>';`.
     const file = component.import?.match(

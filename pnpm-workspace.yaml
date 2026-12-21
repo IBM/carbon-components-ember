@@ -17,6 +17,7 @@ catalogs:
     '@carbon/ibm-products-styles': 2.101.0
     '@carbon/icons': ^11.94.0
     '@carbon/layout': ^11.65.0
+    '@carbon/pictograms': ^12.90.0
     '@carbon/react': 1.123.0
     '@carbon/styles': ^1.122.0
     '@carbon/themes': 11.88.0
@@ -40,6 +41,7 @@ allowBuilds:
   '@carbon/react': false
   '@carbon/layout': false
   '@carbon/motion': false
+  '@carbon/pictograms': false
   '@carbon/styles': false
   '@carbon/themes': false
   '@carbon/type': false
