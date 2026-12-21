@@ -1113,6 +1113,57 @@ module('Integration | Component | Slider', (hooks) => {
       }
     });
 
+    test('a dir on the Slider counts, as it goes on the track', async function (assert) {
+      await render(
+        <template>
+          <Slider
+            @labelText="Slider label"
+            @min={{0}}
+            @max={{100}}
+            @value={{25}}
+            dir="rtl"
+          />
+        </template>,
+      );
+
+      const track = find('.cds--slider')!.getBoundingClientRect();
+      const filled = find(
+        '.cds--slider__filled-track',
+      )!.getBoundingClientRect();
+
+      assert
+        .dom('.cds--slider-container')
+        .hasClass('cds--slider-container--rtl');
+      assert.strictEqual(Math.round(filled.right), Math.round(track.right));
+
+      await triggerEvent('.cds--slider', 'mousedown', { clientX: track.left });
+      await triggerEvent(document, 'mouseup');
+      assert
+        .dom('input.cds--slider-text-input')
+        .hasValue('100', 'its left end is the maximum');
+
+      await render(
+        <template>
+          <div dir="rtl">
+            <Slider
+              @labelText="Slider label"
+              @min={{0}}
+              @max={{100}}
+              @value={{25}}
+              dir="ltr"
+            />
+          </div>
+        </template>,
+      );
+
+      assert
+        .dom('.cds--slider-container')
+        .doesNotHaveClass(
+          'cds--slider-container--rtl',
+          'left to right inside a right-to-left element',
+        );
+    });
+
     test('two handles fill between them and swap their icons, as Carbon React does', async function (assert) {
       await render(
         <template>

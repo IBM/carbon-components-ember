@@ -40,7 +40,7 @@ export default class SliderSkeleton extends Component<SliderSkeletonSignature> {
   };
 
   <template>
-    <div class="cds--form-item" ...attributes>
+    <div class="cds--form-item" ...attributes {{rightToLeft this.setRtl}}>
       {{#unless @hideLabel}}
         <span class="cds--label cds--skeleton"></span>
       {{/unless}}
@@ -48,7 +48,6 @@ export default class SliderSkeleton extends Component<SliderSkeletonSignature> {
         class="cds--slider-container cds--skeleton
           {{if @twoHandles 'cds--slider-container--two-handles'}}
           {{if this.isRtl 'cds--slider-container--rtl'}}"
-        {{rightToLeft this.setRtl}}
       >
         <span class="cds--slider__range-label"></span>
         <div class="cds--slider">

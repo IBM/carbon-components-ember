@@ -11,7 +11,7 @@ import { afterRender } from '../utils/after-render.ts';
 /**
  * Calls `onRightToLeft` once the element renders, if it's laid out right to
  * left: by a `dir` on the page, as Carbon React reads `document.dir` when a
- * component mounts, or on any element around it.
+ * component mounts, on any element around it, or on the element itself.
  */
 export default modifier((element: HTMLElement, [onRightToLeft]: [() => void]) =>
   afterRender(element, () => {

@@ -661,7 +661,6 @@ export default class Slider extends Component<SliderSignature> {
           {{if @disabled 'cds--slider-container--disabled'}}
           {{if this.isReadOnly 'cds--slider-container--readonly'}}
           {{if this.isRtl 'cds--slider-container--rtl'}}"
-        {{rightToLeft this.setRtl}}
       >
         {{#if this.twoHandles}}
           <SliderTextInput
@@ -703,6 +702,7 @@ export default class Slider extends Component<SliderSignature> {
           data-invalid={{if this.invalid "true"}}
           ...attributes
           {{captureElement this.registerTrack}}
+          {{rightToLeft this.setRtl}}
           {{! eslint-disable-next-line ember/template-no-pointer-down-event-binding }}
           {{on "mousedown" this.onDragStart}}
           {{on "touchstart" this.onDragStart}}
