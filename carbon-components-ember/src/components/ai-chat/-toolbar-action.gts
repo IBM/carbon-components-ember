@@ -13,6 +13,7 @@ import Button from '../button.gts';
 import CopyTrigger from '../-private/copy-trigger.gts';
 import Tooltip from '../tooltip.gts';
 import RouterLink from '../-private/router-link.gts';
+import { isDirectionRTL } from '../../utils/direction.ts';
 
 import type { ButtonSignature } from '../button.gts';
 import type { TooltipSignature } from '../tooltip.gts';
@@ -48,6 +49,12 @@ export default class ToolbarActionButton extends Component<ToolbarActionButtonSi
     const { href, route, externalRoute, feedback } = this.args.action;
 
     return feedback === undefined && Boolean(href || route || externalRoute);
+  }
+
+  // Tooltips open toward the toolbar's middle, as upstream's. Carbon's -start
+  // and -end are left and right in either direction.
+  get isRTL() {
+    return isDirectionRTL();
   }
 
   get hasFeedback() {
@@ -90,7 +97,7 @@ export default class ToolbarActionButton extends Component<ToolbarActionButtonSi
     {{#if this.isLink~}}
       <Tooltip
         @label={{@action.text}}
-        @align="bottom"
+        @align={{if this.isRTL "bottom-start" "bottom-end"}}
         ...attributes
         as |trigger|
       >
@@ -119,7 +126,7 @@ export default class ToolbarActionButton extends Component<ToolbarActionButtonSi
     {{~else if this.hasFeedback~}}
       {{! As upstream's cds-copy-button: the tooltip stays open to show the feedback. }}
       <CopyTrigger
-        @align="bottom"
+        @align={{if this.isRTL "bottom-start" "bottom-end"}}
         @kind="ghost"
         @size={{or @action.size "md"}}
         @disabled={{@action.disabled}}
@@ -142,6 +149,7 @@ export default class ToolbarActionButton extends Component<ToolbarActionButtonSi
         @hasIconOnly={{true}}
         @iconDescription={{this.label}}
         @tooltipPosition="bottom"
+        @tooltipAlignment={{if this.isRTL "start" "end"}}
         @size={{or @action.size "md"}}
         @isSelected={{@action.isSelected}}
         @disabled={{@action.disabled}}

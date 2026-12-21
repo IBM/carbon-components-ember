@@ -14,6 +14,7 @@ import ToolbarActionButton from './-toolbar-action.gts';
 import './toolbar.scss';
 import './workspace-shell.scss';
 import { observeResize } from '../../utils/resize-observer.ts';
+import { isDirectionRTL } from '../../utils/direction.ts';
 
 import type { IconComponent } from '../icon.gts';
 import type { RouteArgs } from '../-private/router-link.gts';
@@ -146,6 +147,13 @@ export default class Toolbar extends Component<ToolbarSignature> {
 
   get hiddenActions() {
     return this.sortedActions.slice(this.splitIndex);
+  }
+
+  // The title's tooltip and the overflow menu open toward the middle, as
+  // upstream's. Carbon's -start and -end tooltips are left and right in
+  // either direction; a flipped menu opens toward its trigger's start in both.
+  get isRTL() {
+    return isDirectionRTL();
   }
 
   get showOverflowMenu() {
@@ -284,7 +292,7 @@ export default class Toolbar extends Component<ToolbarSignature> {
             <TruncatedText
               @lines={{1}}
               @type="tooltip"
-              @align="bottom-start"
+              @align={{if this.isRTL "bottom-end" "bottom-start"}}
               @value="{{@titleText}} {{@nameText}}"
             >
               {{#if @titleText}}<span>{{@titleText}}</span>{{/if}}
@@ -311,7 +319,11 @@ export default class Toolbar extends Component<ToolbarSignature> {
           {{/each}}
 
           {{#if this.showOverflowMenu}}
-            <OverflowMenu as |Item|>
+            <OverflowMenu
+              @align={{if this.isRTL "bottom-start" "bottom-end"}}
+              @flipped={{true}}
+              as |Item|
+            >
               {{#each this.displayedHiddenActions as |toolbarAction|}}
                 <Item
                   @itemText={{toolbarAction.text}}
