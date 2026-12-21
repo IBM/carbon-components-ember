@@ -32,8 +32,6 @@ import type { FileUploaderItemSignature } from './file-uploader/file-uploader-it
 // - `FileUploader`'s `onDelete` isn't reachable from React-style
 //   `iconDescription`-only usage: files are only removable when
 //   `@filenameStatus` is `edit` (same as React).
-// - No "Feature Flag" page: FileUploader doesn't read
-//   `enable-enhanced-file-uploader` yet (#1541).
 
 type Size = FileUploaderItemSignature['Args']['size'];
 type Status = 'uploading' | 'edit' | 'complete';
@@ -275,7 +273,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
       description: {
         component: `\`FileUploader\` lets a user upload one or more files via a button that opens the native file picker, showing every selected file with the same \`@filenameStatus\`. It's the simple case; for a real upload flow — where files progress through their own \`uploading\` → \`complete\`/\`edit\` states independently, and users can drag and drop files onto the page — compose \`FileUploaderDropContainer\` and \`FileUploaderItem\` directly (see the drag-and-drop example applications).
 
-\`FileUploader\` yields a \`clearFiles\` action that resets the selected-file list, e.g. once a caller has finished uploading every file — it's the only supported way to reset the picker without destroying/recreating the component.`,
+\`FileUploader\` yields what Carbon React's ref offers: a \`clearFiles\` action that resets the selected-file list, e.g. once a caller has finished uploading every file, and \`getCurrentFiles\` and \`setCurrentFiles\`, which read and replace the files (see the Feature Flag page). React's ref has those two only with the \`enable-enhanced-file-uploader\` flag; \`FileUploader\` yields them whatever the flag.`,
       },
     },
   },
@@ -354,11 +352,12 @@ Default.test(
       canvas.getByRole('button', { name: 'Delete file - photo.png' }),
     );
     await expect(canvas.queryByText('photo.png')).toBeNull();
-    await expect(args.onDelete).toHaveBeenCalledOnce();
-    await expect(args.onChange).toHaveBeenLastCalledWith(
+    await expect(args.onDelete).toHaveBeenCalledWith(
       expect.anything(),
       expect.objectContaining({ action: 'remove', currentFiles: [] }),
     );
+    // Only with enable-enhanced-file-uploader, as in Carbon React.
+    await expect(args.onChange).toHaveBeenCalledOnce();
   },
 );
 
@@ -416,10 +415,8 @@ WithClearFiles.test(
     await userEvent.click(canvas.getByRole('button', { name: 'Clear files' }));
     await expect(canvas.queryByText('one.png')).toBeNull();
     await expect(canvas.queryByText('two.jpg')).toBeNull();
-    await expect(args.onChange).toHaveBeenLastCalledWith(
-      expect.anything(),
-      expect.objectContaining({ action: 'clear' }),
-    );
+    // Only with enable-enhanced-file-uploader, as in Carbon React.
+    await expect(args.onChange).toHaveBeenCalledOnce();
   },
 );
 

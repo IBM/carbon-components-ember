@@ -138,6 +138,7 @@ export default class FileUploaderItem extends Component<FileUploaderItemSignatur
           >
             <button type="button" class="cds--file-filename-button" {{trigger}}>
               <p
+                dir="auto"
                 title={{@name}}
                 class="cds--file-filename-button"
                 id={{this.filteredName}}
@@ -148,6 +149,7 @@ export default class FileUploaderItem extends Component<FileUploaderItemSignatur
         </div>
       {{else}}
         <p
+          dir="auto"
           title={{@name}}
           class="cds--file-filename"
           id={{this.filteredName}}
@@ -171,9 +173,15 @@ export default class FileUploaderItem extends Component<FileUploaderItemSignatur
 
       {{#if (and @invalid @errorSubject)}}
         <div class="cds--form-requirement" role="alert" id={{this.errorId}}>
-          <div class="cds--form-requirement__title">{{@errorSubject}}</div>
+          <div
+            dir="auto"
+            class="cds--form-requirement__title"
+          >{{@errorSubject}}</div>
           {{#if @errorBody}}
-            <p class="cds--form-requirement__supplement">{{@errorBody}}</p>
+            <p
+              dir="auto"
+              class="cds--form-requirement__supplement"
+            >{{@errorBody}}</p>
           {{/if}}
         </div>
       {{/if}}

@@ -70,7 +70,7 @@ export default class FileUploaderDropContainer extends Component<FileUploaderDro
   }
 
   get acceptAttr() {
-    return this.args.accept?.join(',');
+    return (this.args.accept ?? []).join(',');
   }
 
   get dropareaClasses() {

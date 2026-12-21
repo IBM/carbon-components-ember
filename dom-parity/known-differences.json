@@ -445,28 +445,6 @@
       "reason": "React renders an empty `aria-activedescendant` while nothing is highlighted; here it's left out, which is the same to assistive technology."
     }
   ],
-  "FileUploaderDropContainer": [
-    {
-      "path": "div > input[2].attributes.accept",
-      "reason": "@carbon/react's FileUploaderDropContainer always sets `accept={accept.join(',')}` (an empty string when `@accept` is unset); Ember's `accept={{this.acceptAttr}}` in file-uploader-drop-container.gts omits the attribute entirely when `@accept` is absent (`this.args.accept?.join(',')` returns `undefined`). Both render no real file-type restriction either way. Applies to every variant that doesn't pass `@accept`."
-    }
-  ],
-  "FileUploader": [
-    {
-      "path": "div > p[0].attributes.dir",
-      "reason": "@carbon/react wraps `labelDescription` in its own `Text` component (`as='p'`), which sets `dir='auto'` on itself. Ember's `<p class='cds--label-description'>` in file-uploader.gts is a plain element with no `dir` attribute. Applies to every variant."
-    },
-    {
-      "path": "div > h3[0].attributes.dir",
-      "variant": "with-labels",
-      "reason": "Same `Text`-wrapper `dir='auto'` gap as the `p[0]` entry above, on the `labelTitle` heading instead - only reachable when `@labelTitle` is passed."
-    },
-    {
-      "path": "div > p[1].attributes.dir",
-      "variant": "with-labels",
-      "reason": "Same `Text`-wrapper `dir='auto'` gap as the `p[0]` entry above, at the index `labelDescription`'s `<p>` occupies once the `labelTitle` heading precedes it."
-    }
-  ],
   "ProgressIndicator": [
     {
       "path": "ul > li[0] > button[0].attributes.index",
