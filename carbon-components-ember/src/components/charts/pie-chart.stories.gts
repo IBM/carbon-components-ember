@@ -8,8 +8,8 @@ import '#storybook/styles/charts/pie-chart.css';
 
 // Mirrors the pie story of `@carbon/charts`' own storybook, as far as the
 // Ember wrapper supports it. Parity gaps: no donut chart, no pie `labels`/
-// `alignment`/`sortFunction` options (only `resizable` and
-// `legendClickable`), and the wrapper only draws once both a `left` and a
+// `alignment`/`sortFunction` options (only `resizable`, `legendClickable`
+// and `animations`), and the wrapper only draws once both a `left` and a
 // `bottom` `Axis` are declared, even though a pie chart has no axes.
 
 const meta = preview.meta({
@@ -35,6 +35,7 @@ const meta = preview.meta({
     title: 'Share by category',
     resizable: true,
     legendClickable: true,
+    animations: true,
   },
   render: (args) => {
     const quantity = [65000];
@@ -48,6 +49,7 @@ const meta = preview.meta({
         @title={{args.title}}
         @resizable={{args.resizable}}
         @legendClickable={{args.legendClickable}}
+        @animations={{args.animations}}
         class="charts-pie-chart-story__chart"
         as |chart|
       >

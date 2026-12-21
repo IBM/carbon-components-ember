@@ -12,6 +12,7 @@ import '#storybook/styles/charts/line-chart.css';
 
 import type { ChartData } from './-components/chart.gts';
 import type Owner from '@ember/owner';
+import type { LineChartSignature } from './line-chart.gts';
 
 // Mirrors the line stories of `@carbon/charts`' own storybook ("Line
 // (discrete)", "Line (time series)") with comparable demo data, plus the
@@ -19,7 +20,7 @@ import type Owner from '@ember/owner';
 //
 // Parity gaps: the wrapper only exposes the axis `title`, `scaleType` and
 // `stacked` options (no `mapsTo`, `domain`, ticks, curve, points, ...), and
-// only `resizable` and `legendClickable` of the chart options.
+// only `resizable`, `legendClickable` and `animations` of the chart options.
 
 const KEYS = ['Qty', 'More', 'Sold', 'Restocking', 'Misc'];
 const DATASETS = [
@@ -41,7 +42,7 @@ const DATES = [
  * chart follows changes to its `TabularData`.
  */
 interface SinusSignature {
-  Args: { title?: string; resizable?: boolean; legendClickable?: boolean };
+  Args: LineChartSignature['Args'];
 }
 
 class Sinus extends Component<SinusSignature> {
@@ -78,6 +79,7 @@ class Sinus extends Component<SinusSignature> {
       @title={{@title}}
       @resizable={{@resizable}}
       @legendClickable={{@legendClickable}}
+      @animations={{@animations}}
       class="charts-line-chart-story__chart"
       as |chart|
     >
@@ -111,6 +113,7 @@ const meta = preview.meta({
     title: 'Sales over time',
     resizable: true,
     legendClickable: true,
+    animations: true,
   },
   render: (args) => {
     const values = [65000, 29123, 35213, 51213, 16932];
@@ -121,6 +124,7 @@ const meta = preview.meta({
         @title={{args.title}}
         @resizable={{args.resizable}}
         @legendClickable={{args.legendClickable}}
+        @animations={{args.animations}}
         class="charts-line-chart-story__chart"
         as |chart|
       >
@@ -145,6 +149,7 @@ export const Discrete = meta.story({
       @title={{args.title}}
       @resizable={{args.resizable}}
       @legendClickable={{args.legendClickable}}
+      @animations={{args.animations}}
       class="charts-line-chart-story__chart"
       as |chart|
     >
@@ -183,6 +188,7 @@ export const TimeSeries = meta.story({
       @title={{args.title}}
       @resizable={{args.resizable}}
       @legendClickable={{args.legendClickable}}
+      @animations={{args.animations}}
       class="charts-line-chart-story__chart"
       as |chart|
     >
@@ -213,6 +219,7 @@ export const ColorPairing = meta.story({
       @title={{args.title}}
       @resizable={{args.resizable}}
       @legendClickable={{args.legendClickable}}
+      @animations={{args.animations}}
       class="charts-line-chart-story__chart"
       as |chart|
     >
@@ -247,6 +254,7 @@ export const CustomColors = meta.story({
       @title={{args.title}}
       @resizable={{args.resizable}}
       @legendClickable={{args.legendClickable}}
+      @animations={{args.animations}}
       class="charts-line-chart-story__chart"
       as |chart|
     >
@@ -288,6 +296,7 @@ export const SineWave = meta.story({
       @title={{args.title}}
       @resizable={{args.resizable}}
       @legendClickable={{args.legendClickable}}
+      @animations={{args.animations}}
     />
   </template>,
 });

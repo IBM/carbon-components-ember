@@ -11,9 +11,9 @@ import '#storybook/styles/charts/simple-bar-chart.css';
 // demo data, as far as the Ember wrapper supports them.
 //
 // Parity gaps: the wrapper only exposes the axis `title`, `scaleType` and
-// `stacked` options (no `mapsTo`, `domain`, ticks, ...), only `resizable` and
-// `legendClickable` of the chart options, and only `SimpleBarChart` (no
-// grouped/stacked/floating/horizontal bar charts).
+// `stacked` options (no `mapsTo`, `domain`, ticks, ...), only `resizable`,
+// `legendClickable` and `animations` of the chart options, and only
+// `SimpleBarChart` (no grouped/stacked/floating/horizontal bar charts).
 
 const KEYS = ['Qty', 'More', 'Sold', 'Restocking', 'Misc'];
 const VALUES = [65000, 29123, 35213, 51213, 16932];
@@ -48,12 +48,14 @@ const meta = preview.meta({
     title: 'Inventory by category',
     resizable: true,
     legendClickable: true,
+    animations: true,
   },
   render: (args) => <template>
     <SimpleBarChart
       @title={{args.title}}
       @resizable={{args.resizable}}
       @legendClickable={{args.legendClickable}}
+      @animations={{args.animations}}
       class="charts-simple-bar-chart-story__chart"
       as |chart|
     >
@@ -91,6 +93,7 @@ export const TimeSeries = meta.story({
       @title={{args.title}}
       @resizable={{args.resizable}}
       @legendClickable={{args.legendClickable}}
+      @animations={{args.animations}}
       class="charts-simple-bar-chart-story__chart"
       as |chart|
     >
@@ -115,6 +118,7 @@ export const CustomColors = meta.story({
       @title={{args.title}}
       @resizable={{args.resizable}}
       @legendClickable={{args.legendClickable}}
+      @animations={{args.animations}}
       class="charts-simple-bar-chart-story__chart"
       as |chart|
     >
