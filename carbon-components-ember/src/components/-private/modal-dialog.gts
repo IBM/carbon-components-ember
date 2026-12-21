@@ -97,7 +97,14 @@ export default class ModalDialog extends Component<ModalDialogSignature> {
   // menus, portals and toasts render into it.
   syncOpen = modifier(
     (dialog: HTMLDialogElement, [open]: [open: boolean | undefined]) => {
-      this.dialog = dialog;
+      // Rendered again after its exit: the `close` events of the one before
+      // never reached `handleClose`.
+      if (dialog !== this.dialog) {
+        this.dialog = dialog;
+        this.closing = 0;
+        this.keepOpen = false;
+        this.refocus = undefined;
+      }
 
       if (open && !dialog.open) {
         this.opener =
@@ -125,6 +132,7 @@ export default class ModalDialog extends Component<ModalDialogSignature> {
   // while it's open leaves it open.
   closeOnRemove = modifier((dialog: HTMLDialogElement) => () => {
     this.#removeLayer?.();
+    this.#removeLayer = undefined;
 
     if (dialog.open) {
       this.close(dialog);

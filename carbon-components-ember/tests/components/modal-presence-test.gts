@@ -15,10 +15,23 @@ import ComposedModalPresence from '#src/components/composed-modal-presence.gts';
 import FeatureFlags from '#src/components/feature-flags.gts';
 import Modal from '#src/components/modal.gts';
 import ModalPresence from '#src/components/modal-presence.gts';
+import Portal from '#src/components/portal.gts';
 
 const DIALOG = 'dialog.cds--modal';
 
 const dialog = () => find(DIALOG) as HTMLDialogElement;
+
+// As a second Escape or a form with `method="dialog"` does. Its `close` event
+// comes in a task of its own, which `settled()` doesn't wait for.
+const closeFromBrowser = () => {
+  const closed = new Promise((resolve) =>
+    dialog().addEventListener('close', resolve, { once: true }),
+  );
+
+  dialog().close();
+
+  return closed;
+};
 
 module('Integration | Component | ModalPresence', function (hooks) {
   setupRenderingTest(hooks);
@@ -168,13 +181,7 @@ module('Integration | Component | ModalPresence', function (hooks) {
 
     assert.dom(DIALOG).hasAttribute('data-exiting');
 
-    // As a second Escape or a form with `method="dialog"` does.
-    const closed = new Promise((resolve) =>
-      dialog().addEventListener('close', resolve, { once: true }),
-    );
-
-    dialog().close();
-    await closed;
+    await closeFromBrowser();
 
     assert.false(dialog().open, 'it stays closed');
 
@@ -206,6 +213,45 @@ module('Integration | Component | ModalPresence', function (hooks) {
     await settled();
 
     assert.dom(DIALOG).doesNotExist('nothing waits on the exit');
+  });
+
+  test('removing its modal as it leaves ends the exit', async function (assert) {
+    const open = tracked(true);
+    const shown = tracked(true);
+
+    await render(
+      <template>
+        <ModalPresence @open={{open.value}}>
+          <p class="present">Present</p>
+          {{#if shown.value}}
+            <Modal @modalHeading="Add a custom domain" @passiveModal={{true}} />
+          {{/if}}
+        </ModalPresence>
+      </template>,
+    );
+
+    open.value = false;
+    await rerender();
+
+    assert.dom(DIALOG).hasAttribute('data-exiting');
+
+    shown.value = false;
+    await settled();
+
+    assert.dom('.present').doesNotExist();
+
+    open.value = true;
+    shown.value = true;
+    await settled();
+
+    assert.true(dialog().open);
+
+    // Removed in the render that closes it, before any exit starts.
+    open.value = false;
+    shown.value = false;
+    await settled();
+
+    assert.dom('.present').doesNotExist('also as it closes');
   });
 
   test('a second modal in it has a presence of its own', async function (assert) {
@@ -274,6 +320,43 @@ module('Integration | Component | ModalPresence', function (hooks) {
     await settled();
 
     assert.true(dialog().open, 'it opens again');
+  });
+
+  test('with the enable-presence flag, a Modal opened again holds portals and asks to close', async function (assert) {
+    const open = tracked(true);
+
+    const close = () => {
+      assert.step('close');
+      open.value = false;
+    };
+
+    await render(
+      <template>
+        <FeatureFlags @enablePresence={{true}}>
+          <Modal
+            @open={{open.value}}
+            @modalHeading="Add a custom domain"
+            @passiveModal={{true}}
+            @onRequestClose={{close}}
+          >
+            <Portal><p class="portaled">Portaled</p></Portal>
+          </Modal>
+        </FeatureFlags>
+      </template>,
+    );
+
+    open.value = false;
+    await settled();
+    open.value = true;
+    await settled();
+
+    assert.dom(`${DIALOG} .portaled`).exists('a portal renders in it');
+
+    await closeFromBrowser();
+    await settled();
+
+    assert.verifySteps(['close']);
+    assert.dom(DIALOG).doesNotExist();
   });
 });
 
@@ -408,6 +491,35 @@ module('Integration | Component | ComposedModalPresence', function (hooks) {
     assert.dom(DIALOG).doesNotHaveClass('cds--modal--enable-presence');
 
     await click('.cds--modal-close');
+
+    assert.dom(DIALOG).doesNotExist('it closed itself and left');
+  });
+
+  test('with the enable-presence flag, a ComposedModal opened again holds portals and closes', async function (assert) {
+    const open = tracked(true);
+
+    await render(
+      <template>
+        <FeatureFlags @enablePresence={{true}}>
+          <ComposedModal @open={{open.value}} as |ModalHeader ModalBody|>
+            <ModalHeader @title="Add a custom domain" />
+            <ModalBody>
+              <Portal><p class="portaled">Portaled</p></Portal>
+            </ModalBody>
+          </ComposedModal>
+        </FeatureFlags>
+      </template>,
+    );
+
+    open.value = false;
+    await settled();
+    open.value = true;
+    await settled();
+
+    assert.dom(`${DIALOG} .portaled`).exists('a portal renders in it');
+
+    await closeFromBrowser();
+    await settled();
 
     assert.dom(DIALOG).doesNotExist('it closed itself and left');
   });

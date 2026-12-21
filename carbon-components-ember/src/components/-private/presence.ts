@@ -26,6 +26,9 @@ export class Presence {
 
   #owner?: object;
 
+  // The element it last watched.
+  #element?: HTMLElement;
+
   constructor(open: () => boolean) {
     this.#open = open;
     this.exited = !open();
@@ -61,10 +64,30 @@ export class Presence {
   }
 
   /**
-   * Ends the exit once the element's animations do. Call it from a modifier,
-   * which it returns the teardown for.
+   * Ends the exit once the element's animations do, or once it's removed.
+   * Call it from a modifier, which it returns the teardown for.
    */
-  watch(element: HTMLElement): (() => void) | undefined {
+  watch(element: HTMLElement): () => void {
+    this.#element = element;
+    const stop = this.#watch(element);
+
+    return () => {
+      stop?.();
+
+      // Removed, rather than watched again: nothing is left to animate.
+      afterRender(this, () => {
+        if (this.#element === element && !element.isConnected) {
+          this.#element = undefined;
+
+          if (this.isExiting) {
+            this.exited = true;
+          }
+        }
+      });
+    };
+  }
+
+  #watch(element: HTMLElement): (() => void) | undefined {
     // Open again after an exit: the next close plays its own.
     if (this.exited) {
       return afterRender(this, () => {
