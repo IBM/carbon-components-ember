@@ -15,6 +15,8 @@ import './toolbar.scss';
 import './workspace-shell.scss';
 import { observeResize } from '../../utils/resize-observer.ts';
 import { isDirectionRTL } from '../../utils/direction.ts';
+import { ScopedFeatureFlags } from '../../utils/feature-flags.ts';
+import { floats } from '../../utils/auto-align.ts';
 
 import type { IconComponent } from '../icon.gts';
 import type { RouteArgs } from '../-private/router-link.gts';
@@ -137,6 +139,8 @@ export default class Toolbar extends Component<ToolbarSignature> {
   @tracked splitIndex = 0;
   @tracked measured = false;
 
+  featureFlags = new ScopedFeatureFlags(this);
+
   get sortedActions() {
     return sortByFixed(this.args.actions ?? []);
   }
@@ -149,11 +153,12 @@ export default class Toolbar extends Component<ToolbarSignature> {
     return this.sortedActions.slice(this.splitIndex);
   }
 
-  // The title's tooltip and the overflow menu open toward the middle, as
-  // upstream's. Carbon's -start and -end tooltips are left and right in
-  // either direction; a flipped menu opens toward its trigger's start in both.
-  get isRTL() {
-    return isDirectionRTL();
+  // Tooltips open toward the middle, as upstream's. Carbon's -start and -end
+  // are left and right in either direction, so they're mirrored right to
+  // left, unless Floating UI places them: it follows the direction. A flipped
+  // menu opens toward its trigger's start in both.
+  get mirrorTooltips() {
+    return isDirectionRTL() && !floats(this.featureFlags, undefined);
   }
 
   get showOverflowMenu() {
@@ -279,6 +284,7 @@ export default class Toolbar extends Component<ToolbarSignature> {
   });
 
   <template>
+    {{~this.featureFlags.marker~}}
     <div data-rounded="top" class="cds-aichat-toolbar" ...attributes>
       <div data-fixed class="cds-aichat-toolbar__start">
         <div data-fixed class="cds-aichat-toolbar__navigation">
@@ -292,7 +298,7 @@ export default class Toolbar extends Component<ToolbarSignature> {
             <TruncatedText
               @lines={{1}}
               @type="tooltip"
-              @align={{if this.isRTL "bottom-end" "bottom-start"}}
+              @align={{if this.mirrorTooltips "bottom-end" "bottom-start"}}
               @value="{{@titleText}} {{@nameText}}"
             >
               {{#if @titleText}}<span>{{@titleText}}</span>{{/if}}
@@ -315,12 +321,15 @@ export default class Toolbar extends Component<ToolbarSignature> {
           </div>
 
           {{#each this.displayedVisibleActions as |toolbarAction|}}
-            <ToolbarActionButton @action={{toolbarAction}} />
+            <ToolbarActionButton
+              @action={{toolbarAction}}
+              @mirrorTooltip={{this.mirrorTooltips}}
+            />
           {{/each}}
 
           {{#if this.showOverflowMenu}}
             <OverflowMenu
-              @align={{if this.isRTL "bottom-start" "bottom-end"}}
+              @align={{if this.mirrorTooltips "bottom-start" "bottom-end"}}
               @flipped={{true}}
               as |Item|
             >
@@ -360,7 +369,10 @@ export default class Toolbar extends Component<ToolbarSignature> {
         {{#if @overflow}}
           <div class="cds-aichat-toolbar__measure" aria-hidden="true">
             {{#each this.sortedActions as |toolbarAction|}}
-              <ToolbarActionButton @action={{toolbarAction}} />
+              <ToolbarActionButton
+                @action={{toolbarAction}}
+                @mirrorTooltip={{this.mirrorTooltips}}
+              />
             {{/each}}
           </div>
         {{/if}}

@@ -3,6 +3,7 @@ import { setupApplicationTest, setupRenderingTest } from 'ember-qunit';
 import {
   render,
   click,
+  focus,
   triggerEvent,
   waitUntil,
   find,
@@ -222,6 +223,45 @@ module('Integration | Component | ai-chat/Toolbar', (hooks) => {
     assert
       .dom('.cds-aichat-toolbar .cds--popover--bottom-end')
       .exists({ count: 3 }, 'left to right again');
+  });
+
+  test('floating, its tooltips are left to Floating UI, which follows the direction', async function (assert) {
+    this.owner
+      .lookup('service:carbon.feature-flags')
+      .enable('enable-v12-dynamic-floating-styles');
+
+    const actions: ToolbarAction[] = [
+      { text: 'Settings', icon: Settings, onClick: () => {} },
+      { text: 'Copy', feedback: 'Copied', onClick: () => {} },
+      { text: 'Open the documentation', icon: Add, href: '#docs' },
+    ];
+    const center = (rect: DOMRect) => rect.left + rect.width / 2;
+
+    try {
+      for (const dir of ['ltr', 'rtl']) {
+        document.documentElement.dir = dir;
+
+        await render(<template><Toolbar @actions={{actions}} /></template>);
+        assert
+          .dom('.cds-aichat-toolbar .cds--popover--bottom-end')
+          .exists({ count: 3 }, `${dir}: every action's tooltip`);
+
+        await focus('.cds-aichat-toolbar a');
+
+        const trigger = find('.cds-aichat-toolbar a')!.getBoundingClientRect();
+        const tooltip = find(
+          '.cds--popover--open .cds--popover-content',
+        )!.getBoundingClientRect();
+        const offCenter = center(tooltip) - center(trigger);
+
+        assert.true(
+          dir === 'rtl' ? offCenter > 10 : offCenter < -10,
+          `${dir}: the outermost action's tooltip opens toward the middle`,
+        );
+      }
+    } finally {
+      document.documentElement.removeAttribute('dir');
+    }
   });
 
   test('an action with feedback ignores href, as upstream', async function (assert) {
