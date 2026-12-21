@@ -5,6 +5,7 @@ import { registerDestructor } from '@ember/destroyable';
 import { concat } from '@ember/helper';
 import style from 'ember-style-modifier';
 import captureElement from '../modifiers/capture-element.ts';
+import rightToLeft from '../modifiers/right-to-left.ts';
 import SliderThumb from './slider/-thumb.gts';
 import SliderTextInput from './slider/-text-input.gts';
 import { fieldState } from './-private/field.gts';
@@ -92,6 +93,7 @@ export default class Slider extends Component<SliderSignature> {
   // A value typed in an input that it corrected, and with two handles, which.
   @tracked correctedValue: string | null = null;
   @tracked correctedPosition: HandlePosition | null = null;
+  @tracked isRtl = false;
 
   trackElement?: HTMLElement;
   lowerThumbElement?: HTMLElement;
@@ -182,13 +184,18 @@ export default class Slider extends Component<SliderSignature> {
   }
 
   get filledTrackTransform() {
-    if (this.twoHandles) {
-      const scale = (this.upperPercent - this.lowerPercent) / 100;
+    const { isRtl, lowerPercent, upperPercent } = this;
 
-      return `translate(${this.lowerPercent}%, -50%) scaleX(${scale})`;
+    if (this.twoHandles) {
+      const start = isRtl ? 100 - upperPercent : lowerPercent;
+      const scale = (upperPercent - lowerPercent) / 100;
+
+      return `translate(${start}%, -50%) scaleX(${scale})`;
     }
 
-    return `translate(0%, -50%) scaleX(${this.lowerPercent / 100})`;
+    return isRtl
+      ? `translate(100%, -50%) scaleX(-${lowerPercent / 100})`
+      : `translate(0%, -50%) scaleX(${lowerPercent / 100})`;
   }
 
   #edits?: { key: string; edits: Edits };
@@ -317,7 +324,8 @@ export default class Slider extends Component<SliderSignature> {
       width = 1;
     }
 
-    const percent = this.clamp01((clientX - rect.left) / width);
+    const offset = this.isRtl ? rect.right - clientX : clientX - rect.left;
+    const percent = this.clamp01(offset / width);
 
     return this.discreteValueForPercent(percent);
   }
@@ -399,6 +407,10 @@ export default class Slider extends Component<SliderSignature> {
 
   registerTrack = (element: HTMLElement) => {
     this.trackElement = element;
+  };
+
+  setRtl = () => {
+    this.isRtl = true;
   };
 
   registerLowerThumb = (element: HTMLElement) => {
@@ -647,7 +659,9 @@ export default class Slider extends Component<SliderSignature> {
         class="cds--slider-container
           {{if this.twoHandles 'cds--slider-container--two-handles'}}
           {{if @disabled 'cds--slider-container--disabled'}}
-          {{if this.isReadOnly 'cds--slider-container--readonly'}}"
+          {{if this.isReadOnly 'cds--slider-container--readonly'}}
+          {{if this.isRtl 'cds--slider-container--rtl'}}"
+        {{rightToLeft this.setRtl}}
       >
         {{#if this.twoHandles}}
           <SliderTextInput
@@ -707,6 +721,12 @@ export default class Slider extends Component<SliderSignature> {
             @ariaValueNow={{this.value}}
             @ariaLabelledby={{unless this.twoHandles (concat this.id "-label")}}
             @ariaLabel={{if this.twoHandles @ariaLabelInput}}
+            @icon={{if this.isRtl "upper" "lower"}}
+            @iconLabel={{if
+              this.isRtl
+              @unstable_ariaLabelInputUpper
+              @ariaLabelInput
+            }}
             @onFocus={{this.onLowerFocus}}
             @registerElement={{this.registerLowerThumb}}
           />
@@ -722,6 +742,12 @@ export default class Slider extends Component<SliderSignature> {
               @ariaValueMin={{this.value}}
               @ariaValueNow={{this.valueUpper}}
               @ariaLabel={{@unstable_ariaLabelInputUpper}}
+              @icon={{if this.isRtl "lower" "upper"}}
+              @iconLabel={{if
+                this.isRtl
+                @ariaLabelInput
+                @unstable_ariaLabelInputUpper
+              }}
               @onFocus={{this.onUpperFocus}}
               @registerElement={{this.registerUpperThumb}}
             />

@@ -1037,6 +1037,126 @@ module('Integration | Component | Slider', (hooks) => {
       .hasClass('my-track')
       .hasAttribute('data-test-slider');
   });
+
+  module('right to left', () => {
+    test('it fills the track from its right end, as Carbon React does', async function (assert) {
+      await render(
+        <template>
+          <div dir="rtl">
+            <Slider
+              @labelText="Slider label"
+              @min={{0}}
+              @max={{100}}
+              @value={{25}}
+            />
+          </div>
+        </template>,
+      );
+
+      const track = find('.cds--slider')!.getBoundingClientRect();
+      const filled = find(
+        '.cds--slider__filled-track',
+      )!.getBoundingClientRect();
+
+      assert
+        .dom('.cds--slider-container')
+        .hasClass('cds--slider-container--rtl');
+      assert.strictEqual(Math.round(filled.right), Math.round(track.right));
+      assert.strictEqual(Math.round(filled.width), Math.round(track.width / 4));
+    });
+
+    test('a press or a drag on the track counts from its right end', async function (assert) {
+      await render(
+        <template>
+          <div dir="rtl">
+            <Slider
+              @labelText="Slider label"
+              @min={{0}}
+              @max={{100}}
+              @value={{50}}
+            />
+          </div>
+        </template>,
+      );
+
+      const input = 'input.cds--slider-text-input';
+      const track = find('.cds--slider')!.getBoundingClientRect();
+
+      await triggerEvent('.cds--slider', 'mousedown', { clientX: track.left });
+      assert.dom(input).hasValue('100', 'its left end is the maximum');
+
+      await triggerEvent(document, 'mousemove', { clientX: track.right + 10 });
+      await triggerEvent(document, 'mouseup');
+      assert.dom(input).hasValue('0', 'past its right end is the minimum');
+    });
+
+    test("the page's direction counts, as in Carbon React", async function (assert) {
+      document.documentElement.dir = 'rtl';
+
+      try {
+        await render(
+          <template>
+            <Slider
+              @labelText="Slider label"
+              @min={{0}}
+              @max={{100}}
+              @value={{50}}
+            />
+          </template>,
+        );
+
+        assert
+          .dom('.cds--slider-container')
+          .hasClass('cds--slider-container--rtl');
+      } finally {
+        document.documentElement.removeAttribute('dir');
+      }
+    });
+
+    test('two handles fill between them and swap their icons, as Carbon React does', async function (assert) {
+      await render(
+        <template>
+          <div dir="rtl">
+            <Slider
+              @labelText="Slider label"
+              @min={{0}}
+              @max={{100}}
+              @value={{20}}
+              @unstable_valueUpper={{60}}
+              @ariaLabelInput="Lower bound"
+              @unstable_ariaLabelInputUpper="Upper bound"
+            />
+          </div>
+        </template>,
+      );
+
+      const track = find('.cds--slider')!.getBoundingClientRect();
+      const filled = find(
+        '.cds--slider__filled-track',
+      )!.getBoundingClientRect();
+
+      assert.strictEqual(
+        Math.round(filled.left - track.left),
+        Math.round(track.width * 0.4),
+      );
+      assert.strictEqual(
+        Math.round(filled.right - track.left),
+        Math.round(track.width * 0.8),
+      );
+      assert
+        .dom('.cds--slider__thumb--lower .cds--slider__thumb-icon--lower')
+        .doesNotExist();
+      assert
+        .dom('.cds--slider__thumb--lower .cds--slider__thumb-icon--upper')
+        .hasAttribute('aria-label', 'Upper bound');
+      assert
+        .dom('.cds--slider__thumb--upper .cds--slider__thumb-icon--upper')
+        .doesNotExist();
+      assert
+        .dom('.cds--slider__thumb--upper .cds--slider__thumb-icon--lower')
+        .hasAttribute('aria-label', 'Lower bound');
+    });
+  });
 });
 
 module('Integration | Component | SliderSkeleton', (hooks) => {
@@ -1083,6 +1203,22 @@ module('Integration | Component | SliderSkeleton', (hooks) => {
     assert
       .dom('.cds--slider__thumb-icon--upper')
       .hasAttribute('aria-label', 'Max');
+  });
+
+  test('right to left, two handles swap their icons, as Carbon React does', async function (assert) {
+    await render(
+      <template>
+        <div dir="rtl"><SliderSkeleton @twoHandles={{true}} /></div>
+      </template>,
+    );
+
+    assert.dom('.cds--slider-container').hasClass('cds--slider-container--rtl');
+    assert
+      .dom('.cds--slider__thumb--lower .cds--slider__thumb-icon--upper')
+      .hasAttribute('aria-label', 'upper slider handle');
+    assert
+      .dom('.cds--slider__thumb--upper .cds--slider__thumb-icon--lower')
+      .hasAttribute('aria-label', 'slider handle');
   });
 
   test('a single handle has no icon', async function (assert) {

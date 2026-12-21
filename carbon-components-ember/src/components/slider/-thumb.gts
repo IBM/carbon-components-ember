@@ -33,6 +33,9 @@ export interface SliderThumbSignature {
     ariaValueNow?: number;
     ariaLabel?: string;
     ariaLabelledby?: string;
+    /** The handle whose icon it shows: right to left, the other one's, as in Carbon React. */
+    icon: HandlePosition;
+    iconLabel?: string;
     onFocus: () => void;
     registerElement: (element: HTMLElement) => void;
   };
@@ -82,12 +85,12 @@ export default class SliderThumb extends Component<SliderThumbSignature> {
         {{on "focus" @onFocus}}
       >
         {{~#if @twoHandles}}
-          {{#if (eq @position "lower")}}
-            <LowerHandle aria-label={{@ariaLabel}} />
-            <LowerHandleFocus aria-label={{@ariaLabel}} />
+          {{#if (eq @icon "lower")}}
+            <LowerHandle aria-label={{@iconLabel}} />
+            <LowerHandleFocus aria-label={{@iconLabel}} />
           {{else}}
-            <UpperHandle aria-label={{@ariaLabel}} />
-            <UpperHandleFocus aria-label={{@ariaLabel}} />
+            <UpperHandle aria-label={{@iconLabel}} />
+            <UpperHandleFocus aria-label={{@iconLabel}} />
           {{/if}}
         {{/if~}}
       </div>

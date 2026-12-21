@@ -1,4 +1,6 @@
 import Component from '@glimmer/component';
+import { tracked } from '@glimmer/tracking';
+import rightToLeft from '../modifiers/right-to-left.ts';
 import { LowerHandle, UpperHandle } from './slider/-handles.gts';
 import { textDefaults } from '../utils/translator.ts';
 
@@ -15,6 +17,8 @@ export interface SliderSkeletonSignature {
 }
 
 export default class SliderSkeleton extends Component<SliderSkeletonSignature> {
+  @tracked isRtl = false;
+
   defaultText = textDefaults(this, 'slider-skeleton', {
     'aria-label': 'slider handle',
     'unstable-aria-label-handle-upper': 'upper slider handle',
@@ -31,6 +35,10 @@ export default class SliderSkeleton extends Component<SliderSkeletonSignature> {
     );
   }
 
+  setRtl = () => {
+    this.isRtl = true;
+  };
+
   <template>
     <div class="cds--form-item" ...attributes>
       {{#unless @hideLabel}}
@@ -38,7 +46,9 @@ export default class SliderSkeleton extends Component<SliderSkeletonSignature> {
       {{/unless}}
       <div
         class="cds--slider-container cds--skeleton
-          {{if @twoHandles 'cds--slider-container--two-handles'}}"
+          {{if @twoHandles 'cds--slider-container--two-handles'}}
+          {{if this.isRtl 'cds--slider-container--rtl'}}"
+        {{rightToLeft this.setRtl}}
       >
         <span class="cds--slider__range-label"></span>
         <div class="cds--slider">
@@ -53,7 +63,11 @@ export default class SliderSkeleton extends Component<SliderSkeletonSignature> {
                 {{if @twoHandles 'cds--slider__thumb--lower'}}"
             >
               {{~#if @twoHandles~}}
-                <LowerHandle aria-label={{this.ariaLabel}} />
+                {{~#if this.isRtl~}}
+                  <UpperHandle aria-label={{this.ariaLabelHandleUpper}} />
+                {{~else~}}
+                  <LowerHandle aria-label={{this.ariaLabel}} />
+                {{~/if~}}
               {{~/if~}}
             </div>
           </div>
@@ -61,9 +75,13 @@ export default class SliderSkeleton extends Component<SliderSkeletonSignature> {
             <div
               class="cds--slider__thumb-wrapper cds--slider__thumb-wrapper--upper"
             >
-              <div
-                class="cds--slider__thumb cds--slider__thumb--upper"
-              ><UpperHandle aria-label={{this.ariaLabelHandleUpper}} /></div>
+              <div class="cds--slider__thumb cds--slider__thumb--upper">
+                {{~#if this.isRtl~}}
+                  <LowerHandle aria-label={{this.ariaLabel}} />
+                {{~else~}}
+                  <UpperHandle aria-label={{this.ariaLabelHandleUpper}} />
+                {{~/if~}}
+              </div>
             </div>
           {{/if}}
         </div>
