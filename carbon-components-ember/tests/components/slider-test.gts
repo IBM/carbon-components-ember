@@ -5,7 +5,10 @@ import {
   rerender,
   fillIn,
   blur,
+  focus,
+  triggerEvent,
   triggerKeyEvent,
+  find,
   findAll,
 } from '@ember/test-helpers';
 import Slider from '#src/components/slider.gts';
@@ -437,6 +440,359 @@ module('Integration | Component | Slider', (hooks) => {
     assert
       .dom('.cds--slider__validation-msg')
       .hasText('Warning message goes here');
+  });
+
+  test('text that is not a number stays, and is invalid once it leaves the input', async function (assert) {
+    const value = tracked(50);
+    const changes: number[] = [];
+
+    const onChange = (data: { value: number }) => {
+      changes.push(data.value);
+      value.value = data.value;
+    };
+
+    await render(
+      <template>
+        <Slider
+          @labelText="Slider label"
+          @min={{0}}
+          @max={{100}}
+          @value={{value.value}}
+          @invalidText="Not a number"
+          @inputType="text"
+          @onChange={{onChange}}
+        />
+      </template>,
+    );
+    const input = 'input.cds--slider-text-input';
+
+    await fillIn(input, '');
+    assert.dom(input).hasValue('');
+    assert.dom('[role="slider"]').hasAttribute('aria-valuenow', '50');
+    assert
+      .dom('.cds--slider__validation-msg--invalid')
+      .doesNotExist('not while typing');
+
+    await fillIn(input, 'abc');
+    await blur(input);
+    assert.dom(input).hasValue('abc');
+    assert.dom(input).hasClass('cds--text-input--invalid');
+    assert.dom('.cds--slider').hasAttribute('data-invalid', 'true');
+    assert.dom('.cds--slider__validation-msg--invalid').hasText('Not a number');
+    assert.deepEqual(changes, []);
+
+    await fillIn(input, '60');
+    assert.deepEqual(changes, [60]);
+    assert.dom(input).doesNotHaveClass('cds--text-input--invalid');
+    assert.dom('.cds--slider__validation-msg--invalid').doesNotExist();
+  });
+
+  test('a change of its value or range drops what was typed', async function (assert) {
+    const value = tracked(50);
+    const max = tracked(100);
+
+    await render(
+      <template>
+        <Slider
+          @labelText="Slider label"
+          @min={{0}}
+          @max={{max.value}}
+          @value={{value.value}}
+          @invalidText="Not a number"
+        />
+      </template>,
+    );
+    const input = 'input.cds--slider-text-input';
+
+    await fillIn(input, '');
+    await blur(input);
+    assert.dom('.cds--slider__validation-msg--invalid').exists();
+
+    value.value = 30;
+    await rerender();
+    assert.dom(input).hasValue('30');
+    assert.dom('.cds--slider__validation-msg--invalid').doesNotExist();
+
+    value.value = 50;
+    await rerender();
+    assert.dom(input).hasValue('50', 'nor does it come back with the value');
+    assert.dom('.cds--slider__validation-msg--invalid').doesNotExist();
+
+    await fillIn(input, '500');
+    max.value = 200;
+    await rerender();
+    assert.dom(input).hasValue('50');
+
+    max.value = 100;
+    await rerender();
+    assert.dom(input).hasValue('50', 'nor with the range');
+  });
+
+  test('the arrow keys drop what was typed, though the value stays', async function (assert) {
+    await render(
+      <template>
+        <Slider
+          @labelText="Slider label"
+          @min={{0}}
+          @max={{100}}
+          @value={{100}}
+        />
+      </template>,
+    );
+    const input = 'input.cds--slider-text-input';
+
+    await fillIn(input, '');
+    await blur(input);
+    await triggerKeyEvent('[role="slider"]', 'keydown', 'ArrowUp');
+
+    assert.dom(input).hasValue('100');
+    assert.dom(input).doesNotHaveClass('cds--text-input--invalid');
+  });
+
+  test('a drag drops what was typed', async function (assert) {
+    await render(
+      <template>
+        <Slider
+          @labelText="Slider label"
+          @min={{0}}
+          @max={{100}}
+          @value={{50}}
+        />
+      </template>,
+    );
+    const input = 'input.cds--slider-text-input';
+
+    await fillIn(input, '');
+    await blur(input);
+
+    const track = find('.cds--slider')!.getBoundingClientRect();
+
+    await triggerEvent('.cds--slider', 'mousedown', {
+      clientX: track.left + track.width / 2,
+    });
+    await triggerEvent(document, 'mouseup');
+
+    assert.dom(input).hasValue('50');
+    assert.dom(input).doesNotHaveClass('cds--text-input--invalid');
+  });
+
+  test("with two handles, the keys and a drag drop only the moving handle's text", async function (assert) {
+    await render(
+      <template>
+        <Slider
+          @labelText="Slider label"
+          @min={{0}}
+          @max={{100}}
+          @value={{20}}
+          @unstable_valueUpper={{100}}
+        />
+      </template>,
+    );
+    const lower = 'input.cds--slider-text-input--lower';
+    const upper = 'input.cds--slider-text-input--upper';
+    const thumb = '.cds--slider__thumb--upper';
+
+    await fillIn(lower, '');
+    await fillIn(upper, '');
+    await focus(thumb);
+    await triggerKeyEvent(thumb, 'keydown', 'ArrowUp');
+    assert.dom(upper).hasValue('100');
+    assert.dom(lower).hasValue('');
+
+    await fillIn(upper, '');
+
+    const rect = find(thumb)!.getBoundingClientRect();
+
+    await triggerEvent(thumb, 'mousedown', {
+      clientX: rect.left + rect.width / 2,
+    });
+    await triggerEvent(document, 'mouseup');
+    assert.dom(upper).hasValue('100');
+    assert.dom(lower).hasValue('');
+  });
+
+  test('Enter leaves text that is not a number invalid, unless read-only', async function (assert) {
+    const readOnly = tracked(false);
+
+    await render(
+      <template>
+        <Slider
+          @labelText="Slider label"
+          @min={{0}}
+          @max={{100}}
+          @value={{50}}
+          @readOnly={{readOnly.value}}
+          @invalidText="Not a number"
+        />
+      </template>,
+    );
+    const input = 'input.cds--slider-text-input';
+
+    await fillIn(input, '');
+    readOnly.value = true;
+    await rerender();
+    await triggerKeyEvent(input, 'keydown', 'Enter');
+    readOnly.value = false;
+    await rerender();
+    assert
+      .dom('.cds--slider__validation-msg--invalid')
+      .doesNotExist('not while read-only');
+
+    await triggerKeyEvent(input, 'keydown', 'Enter');
+    assert.dom(input).hasValue('');
+    assert.dom('.cds--slider__validation-msg--invalid').hasText('Not a number');
+  });
+
+  test('with two handles, text that is not a number makes only its own invalid', async function (assert) {
+    await render(
+      <template>
+        <Slider
+          @labelText="Slider label"
+          @min={{0}}
+          @max={{100}}
+          @value={{20}}
+          @unstable_valueUpper={{80}}
+          @warn={{true}}
+          @invalidText="Not a number"
+          @warnText="Careful"
+        />
+      </template>,
+    );
+    const lower = 'input.cds--slider-text-input--lower';
+    const upper = 'input.cds--slider-text-input--upper';
+
+    await fillIn(upper, '');
+    await blur(upper);
+
+    assert.dom(upper).hasClass('cds--text-input--invalid');
+    assert.dom(upper).doesNotHaveClass('cds--slider-text-input--warn');
+    assert.dom(lower).doesNotHaveClass('cds--text-input--invalid');
+    assert.dom(lower).hasClass('cds--slider-text-input--warn');
+    assert.dom('.cds--slider').hasAttribute('data-invalid', 'true');
+    assert.dom('.cds--slider__validation-msg--invalid').hasText('Not a number');
+    assert
+      .dom(
+        '.cds--slider__validation-msg:not(.cds--slider__validation-msg--invalid)',
+      )
+      .hasText('Careful', 'the other handle still warns, as in Carbon React');
+  });
+
+  test('@invalid wins over text left in the input, and while set, nothing else counts', async function (assert) {
+    const invalid = tracked<boolean | undefined>(false);
+
+    await render(
+      <template>
+        <Slider
+          @labelText="Slider label"
+          @min={{0}}
+          @max={{100}}
+          @value={{50}}
+          @invalid={{invalid.value}}
+          @invalidText="Not a number"
+        />
+      </template>,
+    );
+    const input = 'input.cds--slider-text-input';
+    const message = '.cds--slider__validation-msg--invalid';
+
+    await fillIn(input, '');
+    await blur(input);
+    assert.dom(message).doesNotExist();
+
+    invalid.value = undefined;
+    await rerender();
+    assert
+      .dom(message)
+      .doesNotExist('as Carbon React, which records nothing while it is set');
+
+    await fillIn(input, '');
+    await blur(input);
+    assert.dom(message).exists();
+
+    invalid.value = false;
+    await rerender();
+    assert.dom(message).doesNotExist();
+  });
+
+  test('a lower value past an upper value of zero waits as text', async function (assert) {
+    const changes: unknown[] = [];
+    const onChange = (data: unknown) => changes.push(data);
+
+    await render(
+      <template>
+        <Slider
+          @labelText="Slider label"
+          @min={{0}}
+          @max={{100}}
+          @value={{0}}
+          @unstable_valueUpper={{0}}
+          @onChange={{onChange}}
+        />
+      </template>,
+    );
+    const lower = 'input.cds--slider-text-input--lower';
+
+    await fillIn(lower, '1');
+
+    assert.dom(lower).hasValue('1');
+    assert.dom('.cds--slider__thumb--lower').hasAttribute('aria-valuenow', '0');
+    assert.deepEqual(changes, []);
+  });
+
+  test('disabled or read-only, it is neither invalid nor warning, as in Carbon React', async function (assert) {
+    const state = {
+      disabled: tracked(true),
+      readOnly: tracked(false),
+      invalid: tracked(true),
+    };
+
+    await render(
+      <template>
+        <Slider
+          @labelText="Slider label"
+          @min={{0}}
+          @max={{100}}
+          @value={{50}}
+          @disabled={{state.disabled.value}}
+          @readOnly={{state.readOnly.value}}
+          @invalid={{state.invalid.value}}
+          @invalidText="Invalid"
+          @warn={{true}}
+          @warnText="Warning"
+        />
+      </template>,
+    );
+    const messages = '.cds--slider__validation-msg';
+
+    assert.dom(messages).doesNotExist();
+    assert.dom('.cds--slider').doesNotHaveAttribute('data-invalid');
+    assert
+      .dom('input.cds--slider-text-input')
+      .doesNotHaveClass('cds--text-input--invalid');
+
+    state.invalid.value = false;
+    await rerender();
+    assert.dom(messages).doesNotExist('no warning while disabled');
+    assert
+      .dom('input.cds--slider-text-input')
+      .doesNotHaveClass('cds--slider-text-input--warn');
+
+    state.disabled.value = false;
+    state.readOnly.value = true;
+    await rerender();
+    assert.dom(messages).doesNotExist('no warning while read-only');
+
+    state.invalid.value = true;
+    await rerender();
+    assert.dom(messages).doesNotExist('nor invalid');
+
+    state.readOnly.value = false;
+    await rerender();
+    assert.dom(messages).hasText('Invalid');
+
+    state.invalid.value = false;
+    await rerender();
+    assert.dom(messages).hasText('Warning');
   });
 
   test('@hideTextInput hides the number input', async function (assert) {

@@ -7,6 +7,7 @@ import style from 'ember-style-modifier';
 import captureElement from '../modifiers/capture-element.ts';
 import SliderThumb from './slider/-thumb.gts';
 import SliderTextInput from './slider/-text-input.gts';
+import { fieldState } from './-private/field.gts';
 import { translator } from '../utils/translator.ts';
 
 import type Owner from '@ember/owner';
@@ -17,6 +18,15 @@ import type {
 } from './-private/field.gts';
 
 export type HandlePosition = 'lower' | 'upper';
+
+type Typed = { text: string; invalid?: boolean };
+
+// Text typed in each input that isn't its handle's value yet, as Carbon
+// React's inputValue and inputValueUpper, and whether it was left invalid.
+class TypedText {
+  @tracked lower?: Typed;
+  @tracked upper?: Typed;
+}
 
 /** The messages of a Slider, as Carbon React's. */
 export type SliderTranslationId = 'carbon.slider.auto-correct-announcement';
@@ -77,8 +87,6 @@ export interface SliderSignature {
 
 export default class Slider extends Component<SliderSignature> {
   @tracked activeHandle: HandlePosition = 'lower';
-  @tracked editingLower: string | null = null;
-  @tracked editingUpper: string | null = null;
   // A value typed in an input that it corrected, and with two handles, which.
   @tracked correctedValue: string | null = null;
   @tracked correctedPosition: HandlePosition | null = null;
@@ -181,16 +189,89 @@ export default class Slider extends Component<SliderSignature> {
     return `translate(0%, -50%) scaleX(${this.lowerPercent / 100})`;
   }
 
+  #typed?: { key: string; text: TypedText };
+
+  // As Carbon React, each change of the values or the range drops what was
+  // typed, even one back to earlier values.
+  get typed() {
+    const { value, unstable_valueUpper, min, max } = this.args;
+    const key = `${value} ${unstable_valueUpper} ${min} ${max}`;
+
+    if (this.#typed?.key !== key) {
+      // A plain field no template reads, so a render may set it.
+      // eslint-disable-next-line ember/no-side-effects
+      this.#typed = { key, text: new TypedText() };
+    }
+
+    return this.#typed.text;
+  }
+
+  setTyped(handle: HandlePosition, typed?: Typed) {
+    if (!typed && !this.typed[handle]) {
+      return;
+    }
+
+    this.typed[handle] = typed;
+  }
+
+  // Disabled or read-only, it's neither invalid nor warning, as in Carbon
+  // React. @invalid wins over text left in an input that isn't a number.
+  fieldFor(handle: HandlePosition) {
+    return fieldState(this.id, {
+      disabled: this.args.disabled,
+      readOnly: this.args.readOnly,
+      invalid: this.args.invalid ?? Boolean(this.typed[handle]?.invalid),
+      warn: this.args.warn,
+    });
+  }
+
+  get lowerField() {
+    return this.fieldFor('lower');
+  }
+
+  get upperField() {
+    return this.fieldFor(this.twoHandles ? 'upper' : 'lower');
+  }
+
+  get invalid() {
+    return this.lowerField.invalid || this.upperField.invalid;
+  }
+
+  get warn() {
+    return this.lowerField.warn || this.upperField.warn;
+  }
+
+  // An input whose value it corrected warns too, unless it's invalid.
+  warnFor(handle: HandlePosition) {
+    const field = handle === 'lower' ? this.lowerField : this.upperField;
+
+    return (
+      field.warn ||
+      (this.correctedPosition === handle &&
+        !(this.args.invalid ?? this.typed[handle]?.invalid))
+    );
+  }
+
+  get lowerWarn() {
+    return this.warnFor('lower');
+  }
+
+  get upperWarn() {
+    return this.warnFor(this.twoHandles ? 'upper' : 'lower');
+  }
+
   get lowerDisplayValue() {
-    return this.editingLower ?? String(this.args.value ?? '');
+    return this.typed.lower?.text ?? String(this.args.value ?? '');
   }
 
   get upperDisplayValue() {
     if (this.twoHandles) {
-      return this.editingUpper ?? String(this.args.unstable_valueUpper ?? '');
+      return (
+        this.typed.upper?.text ?? String(this.args.unstable_valueUpper ?? '')
+      );
     }
 
-    return this.editingUpper ?? String(this.args.value ?? '');
+    return this.lowerDisplayValue;
   }
 
   get upperInputAriaLabelledby() {
@@ -380,6 +461,7 @@ export default class Slider extends Component<SliderSignature> {
 
     const value = this.roundToStep(this.calcValueFromClientX(clientX));
 
+    this.setTyped(this.activeHandle);
     this.updateValueForHandle(this.activeHandle, value);
     this.clearCorrection();
   };
@@ -445,6 +527,7 @@ export default class Slider extends Component<SliderSignature> {
         : this.args.value;
     const newValue = this.clampValue(this.roundToStep(current + delta));
 
+    this.setTyped(handle);
     this.updateValueForHandle(handle, newValue);
     this.clearCorrection();
   };
@@ -465,48 +548,36 @@ export default class Slider extends Component<SliderSignature> {
     const raw = (event.target as HTMLInputElement).value;
     const num = Number.parseFloat(raw);
 
-    if (Number.isNaN(num)) {
-      if (handle === 'lower') {
-        this.editingLower = raw;
-      } else {
-        this.editingUpper = raw;
-      }
+    // Text that isn't a value for this handle waits as typed until it leaves
+    // the input.
+    if (Number.isNaN(num) || !this.isValidForHandle(handle, num)) {
+      this.setTyped(handle, { text: raw });
 
       return;
     }
 
-    if (this.isValidForHandle(handle, num)) {
-      if (handle === 'lower') {
-        this.editingLower = null;
-      } else {
-        this.editingUpper = null;
-      }
-
-      this.clearCorrection();
-      this.updateValueForHandle(handle, this.roundToStep(num));
-    } else {
-      if (handle === 'lower') {
-        this.editingLower = raw;
-      } else {
-        this.editingUpper = raw;
-      }
-    }
+    this.setTyped(handle);
+    this.clearCorrection();
+    this.updateValueForHandle(handle, this.roundToStep(num));
   };
 
   commitInputValue(handle: HandlePosition, raw: string) {
     const num = Number.parseFloat(raw);
 
-    if (handle === 'lower') {
-      this.editingLower = null;
-    } else {
-      this.editingUpper = null;
-    }
-
     this.clearCorrection();
 
+    // As Carbon React, text that isn't a number stays, and is invalid. While
+    // @invalid is set, React records no validity.
     if (Number.isNaN(num)) {
+      this.setTyped(handle, {
+        text: raw,
+        invalid: this.args.invalid === undefined,
+      });
+
       return;
     }
+
+    this.setTyped(handle);
 
     let adjusted = this.clampValue(num);
 
@@ -546,6 +617,10 @@ export default class Slider extends Component<SliderSignature> {
   onInputKeyUp = (event: KeyboardEvent) => this.args.onInputKeyUp?.(event);
 
   onInputKeyDown = (handle: HandlePosition, event: KeyboardEvent) => {
+    if (this.args.disabled || this.args.readOnly) {
+      return;
+    }
+
     if (event.key === 'Enter') {
       this.commitInputValue(handle, (event.target as HTMLInputElement).value);
     }
@@ -584,8 +659,8 @@ export default class Slider extends Component<SliderSignature> {
             @max={{@max}}
             @step={{this.step}}
             @readOnly={{this.isReadOnly}}
-            @invalid={{@invalid}}
-            @warn={{or @warn (eq this.correctedPosition "lower")}}
+            @invalid={{this.lowerField.invalid}}
+            @warn={{this.lowerWarn}}
             @hideTextInput={{@hideTextInput}}
             @inputType={{this.inputType}}
             @onChange={{this.onInputChange}}
@@ -606,7 +681,7 @@ export default class Slider extends Component<SliderSignature> {
             {{if this.isReadOnly 'cds--slider--readonly'}}"
           role="presentation"
           tabindex="-1"
-          data-invalid={{if @invalid "true"}}
+          data-invalid={{if this.invalid "true"}}
           ...attributes
           {{captureElement this.registerTrack}}
           {{! eslint-disable-next-line ember/template-no-pointer-down-event-binding }}
@@ -678,8 +753,8 @@ export default class Slider extends Component<SliderSignature> {
           @max={{@max}}
           @step={{this.step}}
           @readOnly={{this.isReadOnly}}
-          @invalid={{@invalid}}
-          @warn={{or @warn (eq this.correctedPosition "upper")}}
+          @invalid={{this.upperField.invalid}}
+          @warn={{this.upperWarn}}
           @hideTextInput={{@hideTextInput}}
           @inputType={{this.inputType}}
           @onChange={{this.onInputChange}}
@@ -688,14 +763,15 @@ export default class Slider extends Component<SliderSignature> {
           @onKeyUp={{this.onInputKeyUp}}
         />
       </div>
-      {{#if @invalid}}
+      {{#if this.invalid}}
         <div
           class="cds--slider__validation-msg cds--slider__validation-msg--invalid cds--form-requirement"
           dir="auto"
         >
           {{~@invalidText~}}
         </div>
-      {{else if @warn}}
+      {{/if}}
+      {{#if this.warn}}
         <div
           class="cds--slider__validation-msg cds--form-requirement"
           dir="auto"
