@@ -8,6 +8,7 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
+import { modifier } from 'ember-modifier';
 import captureElement from '../modifiers/capture-element.ts';
 import FileUploaderButton from './file-uploader/file-uploader-button.gts';
 import { layoutSize } from './file-uploader/-layout-size.ts';
@@ -172,6 +173,35 @@ export default class FileUploader extends Component<FileUploaderSignature> {
     this.buttonElement = element as HTMLButtonElement;
   };
 
+  // Where a removal left focus with nowhere to go, for `focusAfterRemoval`.
+  #removedIndex?: number;
+
+  // Once the list has re-rendered: the remove button now in the removed
+  // file's place, else the nearest one before it.
+  focusAfterRemoval = modifier(
+    (container: HTMLElement, [items]: [FileUploaderFileItem[]]) => {
+      void items;
+      const index = this.#removedIndex;
+
+      if (index === undefined) {
+        return;
+      }
+
+      this.#removedIndex = undefined;
+
+      const buttons = [
+        ...container.querySelectorAll('.cds--file__selected-file'),
+      ].map((item) =>
+        item.querySelector<HTMLButtonElement>('.cds--file-close:enabled'),
+      );
+
+      (
+        buttons.slice(index).find(Boolean) ??
+        buttons.slice(0, index).reverse().find(Boolean)
+      )?.focus();
+    },
+  );
+
   /** Resets the selected-file list, e.g. after a successful upload. Yielded to callers as `clearFiles`. */
   clear = () => {
     const clearedFiles = this.fileItems;
@@ -275,7 +305,14 @@ export default class FileUploader extends Component<FileUploaderSignature> {
     }
 
     this.args.onClick?.(event);
-    this.buttonElement?.focus();
+
+    // Focus goes back to the upload button. A disabled one can't take it, so
+    // a remove button does, as they work while the uploader is disabled.
+    if (this.buttonElement && !this.buttonElement.disabled) {
+      this.buttonElement.focus();
+    } else {
+      this.#removedIndex = index;
+    }
   };
 
   <template>
@@ -307,7 +344,10 @@ export default class FileUploader extends Component<FileUploaderSignature> {
         {{captureElement this.setButtonElement}}
         aria-describedby={{this.helperTextId}}
       />
-      <div class="cds--file-container">
+      <div
+        class="cds--file-container"
+        {{this.focusAfterRemoval this.fileItems}}
+      >
         {{~#each this.fileItems key="uuid" as |item index|}}
           <span class={{this.selectedFileClasses item}}>
             <p

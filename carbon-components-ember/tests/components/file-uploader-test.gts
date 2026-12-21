@@ -4,6 +4,7 @@ import {
   render,
   click,
   find,
+  findAll,
   rerender,
   triggerEvent,
   waitUntil,
@@ -214,6 +215,41 @@ module('Integration | Component | FileUploader', (hooks) => {
     assert.dom('button').isFocused();
   });
 
+  test('with @disabled, removing a file focuses the remove button in its place, or the one before it', async function (assert) {
+    const disabled = tracked(false);
+
+    await render(
+      <template>
+        <FileUploader
+          @filenameStatus="edit"
+          @multiple={{true}}
+          @disabled={{disabled.value}}
+        />
+      </template>,
+    );
+
+    await selectFiles([
+      new File(['a'], 'a.txt'),
+      new File(['b'], 'b.txt'),
+      new File(['c'], 'c.txt'),
+    ]);
+    disabled.value = true;
+    await rerender();
+
+    await click(findAll('.cds--file-close')[1]!);
+    assert
+      .dom('.cds--file__selected-file:nth-child(2) .cds--file-close')
+      .isFocused("the next file's");
+    assert
+      .dom('.cds--file__selected-file:nth-child(2) .cds--file-filename')
+      .hasText('c.txt');
+
+    await click(findAll('.cds--file-close')[1]!);
+    assert
+      .dom('.cds--file__selected-file:nth-child(1) .cds--file-close')
+      .isFocused('the one before it, with none after it');
+  });
+
   test('the yielded clearFiles action resets the selected-file list, without calling @onChange', async function (assert) {
     const actions: string[] = [];
 
@@ -383,7 +419,11 @@ module('Integration | Component | FileUploader', (hooks) => {
 
     await render(
       <template>
-        <FileUploader @filenameStatus="edit" @disabled={{disabled.value}} />
+        <FileUploader
+          @filenameStatus="edit"
+          @multiple={{true}}
+          @disabled={{disabled.value}}
+        />
       </template>,
     );
     await selectFiles([new File(['x'], 'report.pdf')]);
