@@ -231,7 +231,7 @@ overrides:
   katex@<0.18.2: ^0.18.2
 
 patchedDependencies:
-  ember-storybook@0.5.1: 5f6e3c300cf6dbdbc9e810dabee8f73e5916aabaed6d9895c7ad537434f7f5ad
+  ember-storybook@0.7.0: e8f26d17bd962d5230f2c1c7cf3809da0fa77d0531f96b39520acafa63b944ea
   vite@8.3.7: 3a1e5f3b0b80e8d8683595b2d70fa6d59c9c7e2dfc3507ed0b8ed0f73d09967a
 
 importers:
@@ -474,8 +474,8 @@ importers:
         specifier: ^7.5.0
         version: 7.5.0(@glimmer/component@2.2.1)(supports-color@8.1.1)
       ember-storybook:
-        specifier: ^0.5.1
-        version: 0.5.1(patch_hash=5f6e3c300cf6dbdbc9e810dabee8f73e5916aabaed6d9895c7ad537434f7f5ad)(@babel/core@8.1.9)(@types/react@19.3.4)(react@19.3.1)(storybook@10.6.11(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))(typescript@6.0.3)(vite@8.3.7(patch_hash=3a1e5f3b0b80e8d8683595b2d70fa6d59c9c7e2dfc3507ed0b8ed0f73d09967a)(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@2.2.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))
+        specifier: ^0.7.0
+        version: 0.7.0(patch_hash=e8f26d17bd962d5230f2c1c7cf3809da0fa77d0531f96b39520acafa63b944ea)(@babel/core@8.1.9)(@types/react@19.3.4)(react@19.3.1)(storybook@10.6.11(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))(typescript@6.0.3)(vite@8.3.7(patch_hash=3a1e5f3b0b80e8d8683595b2d70fa6d59c9c7e2dfc3507ed0b8ed0f73d09967a)(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@2.2.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))
       eslint:
         specifier: ^10.17.0
         version: 10.17.0(jiti@2.7.0)(supports-color@8.1.1)
@@ -5231,11 +5231,11 @@ packages:
     peerDependencies:
       '@glimmer/component': '>= 1.1.2'
 
-  ember-storybook@0.5.1:
-    resolution: {integrity: sha512-fNaz9Q/Zh9QXcWAaxUq8RgT9g/Z1SfOa+tIV6H8o8Q8U5QE2SRsBVkhHyRdE1wBamFkD9UHL9u5xloR6hHUr9A==}
+  ember-storybook@0.7.0:
+    resolution: {integrity: sha512-D8Qnk4LOQkk38XZ3oTTr3GwiSQKY+YFOk2gqxxegx2wQWCE3mqJN3LTH2QP9HSrQeneg4Dc+SP3I7bvWwXfG1g==}
     engines: {node: '>=24.0.0'}
     peerDependencies:
-      storybook: ^10.0.0
+      storybook: ^10.5.0
       vite: ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0
 
   ember-style-modifier@4.7.0:
@@ -14372,7 +14372,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  ember-storybook@0.5.1(patch_hash=5f6e3c300cf6dbdbc9e810dabee8f73e5916aabaed6d9895c7ad537434f7f5ad)(@babel/core@8.1.9)(@types/react@19.3.4)(react@19.3.1)(storybook@10.6.11(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))(typescript@6.0.3)(vite@8.3.7(patch_hash=3a1e5f3b0b80e8d8683595b2d70fa6d59c9c7e2dfc3507ed0b8ed0f73d09967a)(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@2.2.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1)):
+  ember-storybook@0.7.0(patch_hash=e8f26d17bd962d5230f2c1c7cf3809da0fa77d0531f96b39520acafa63b944ea)(@babel/core@8.1.9)(@types/react@19.3.4)(react@19.3.1)(storybook@10.6.11(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))(typescript@6.0.3)(vite@8.3.7(patch_hash=3a1e5f3b0b80e8d8683595b2d70fa6d59c9c7e2dfc3507ed0b8ed0f73d09967a)(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@2.2.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1)):
     dependencies:
       '@mdx-js/react': 3.1.1(@types/react@19.3.4)(react@19.3.1)
       '@storybook/builder-vite': 10.6.10(storybook@10.6.11(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))(vite@8.3.7(patch_hash=3a1e5f3b0b80e8d8683595b2d70fa6d59c9c7e2dfc3507ed0b8ed0f73d09967a)(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@2.2.0)(sass@1.109.0)(terser@5.51.4)(yaml@2.9.1))

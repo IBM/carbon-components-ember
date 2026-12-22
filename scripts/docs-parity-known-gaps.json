@@ -1,6 +1,5 @@
 {
   "Components/Section/Overview": { "page": true },
-  "Components/Tabs": { "noArguments": true },
   "Elements/IBM Plex": { "noArguments": true },
   "Examples/Add and select/Overview": { "page": true },
   "Examples/EmptyState": { "notInManifest": true },
