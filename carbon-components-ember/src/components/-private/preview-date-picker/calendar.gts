@@ -222,7 +222,7 @@ export default class Calendar extends Component<CalendarSignature> {
             class="cds--date-picker__month-nav"
             aria-label={{this.defaultText "previous-month"}}
             {{on "click" this.previous}}
-          ><ChevronLeft @size="16" /></button>
+          ><ChevronLeft /></button>
           <div class="cds--date-picker__current-month">{{this.monthYear}}</div>
           {{! eslint-disable-next-line ember/template-no-nested-interactive -- the grid is Carbon React's markup }}
           <button
@@ -230,7 +230,7 @@ export default class Calendar extends Component<CalendarSignature> {
             class="cds--date-picker__month-nav"
             aria-label={{this.defaultText "next-month"}}
             {{on "click" this.next}}
-          ><ChevronRight @size="16" /></button>
+          ><ChevronRight /></button>
         </div>
         <div class="cds--date-picker__weekdays">
           {{#each this.weekdays as |weekday|}}

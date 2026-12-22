@@ -694,6 +694,13 @@ module('Integration | Component | PreviewDatePicker', (hooks) => {
       assert.dom(input()).hasValue('12/31/2025').isFocused();
       assert.dom('.cds--date-picker__calendar').doesNotExist();
       assert.deepEqual(changes, [['2025-12-31']]);
+
+      await focusGrid();
+      await press(grid()!, 'Escape');
+
+      assert.dom('.cds--date-picker__calendar').doesNotExist();
+      assert.dom(input()).isFocused();
+      assert.deepEqual(changes, [['2025-12-31']], 'Escape picks nothing');
     });
 
     test('Escape closes the calendar, and only it', async function (assert) {
@@ -901,6 +908,7 @@ module('Integration | Component | PreviewDatePicker', (hooks) => {
         '01/09/2026',
         '01/21/2026',
         '1/1',
+        '1/5/26',
       ]) {
         await fillIn(input(), text);
 
@@ -953,6 +961,242 @@ module('Integration | Component | PreviewDatePicker', (hooks) => {
       await click(day('January 15, 2026'));
 
       assert.dom(input()).hasValue('01/15/2026');
+    });
+
+    test('a year of two digits is no date', async function (assert) {
+      const changes: string[][] = [];
+      const change = (dates: Date[]) => changes.push(iso(dates));
+
+      await render(
+        <template>
+          <PreviewDatePicker
+            @value="2026-01-15"
+            @onChange={{change}}
+            as |Input|
+          >
+            <Input @labelText="Date" />
+          </PreviewDatePicker>
+        </template>,
+      );
+
+      for (const text of ['1/5/26', '01/05/26', '01/05/226', '1/5/20266']) {
+        await fillIn(input(), text);
+
+        assert.dom(input()).hasValue('01/15/2026', text);
+      }
+
+      assert.deepEqual(changes, []);
+
+      await fillIn(input(), '1/5/2026');
+
+      assert.dom(input()).hasValue('01/05/2026', 'a month of one digit is one');
+      assert.deepEqual(changes, [['2026-01-05']]);
+    });
+
+    test('a typed date moves the calendar, and its focus, to it', async function (assert) {
+      await render(
+        <template>
+          <PreviewDatePicker @value="2026-01-05" as |Input|>
+            <Input @labelText="Date" />
+          </PreviewDatePicker>
+        </template>,
+      );
+      await click(input());
+      assert.dom(day('January 5, 2026')).hasClass('focused');
+
+      await fillIn(input(), '02/03/2026');
+
+      assert.dom('.cds--date-picker__current-month').hasText('February 2026');
+      assert
+        .dom(day('February 3, 2026'))
+        .hasClass('selected')
+        .hasClass('focused')
+        .hasAttribute('tabindex', '0');
+
+      await press(input(), 'Tab');
+      await press(grid()!, 'ArrowRight');
+
+      assert.dom(day('February 4, 2026')).hasClass('focused');
+      assert.dom(day('February 3, 2026')).doesNotHaveClass('focused');
+    });
+
+    test('@value is an ISO date, or mm/dd/yyyy whatever the format', async function (assert) {
+      await render(
+        <template>
+          <PreviewDatePicker @value="04/17/2025" @dateFormat="Y-m-d" as |Input|>
+            <Input @labelText="Date" />
+          </PreviewDatePicker>
+          <PreviewDatePicker @value="2025-04-18" @dateFormat="d.m.Y" as |Input|>
+            <Input @labelText="Date" />
+          </PreviewDatePicker>
+        </template>,
+      );
+
+      assert.dom(inputs()[0]).hasValue('2025-04-17');
+      assert.dom(inputs()[1]).hasValue('18.04.2025');
+    });
+
+    test('an input that is neither the start nor the end takes no typed date', async function (assert) {
+      const changes: string[][] = [];
+      const change = (dates: Date[]) => changes.push(iso(dates));
+
+      await render(
+        <template>
+          <PreviewDatePicker
+            @value="2026-01-05"
+            @onChange={{change}}
+            as |Input|
+          >
+            <Input @labelText="Date" />
+            <Input @labelText="Another" />
+          </PreviewDatePicker>
+        </template>,
+      );
+
+      const [first, second] = inputs();
+
+      await fillIn(second!, '01/20/2026');
+
+      assert.dom(first).hasValue('01/05/2026');
+      assert.dom(second).hasValue('');
+      assert.deepEqual(changes, []);
+    });
+
+    test('Escape in the calendar closes it and keeps focus in the input', async function (assert) {
+      let opened = 0;
+      const open = () => opened++;
+
+      await render(
+        <template>
+          <PreviewDatePicker @onOpen={{open}} as |Input|>
+            <Input @labelText="Date" />
+          </PreviewDatePicker>
+        </template>,
+      );
+      await focusGrid();
+      assert.strictEqual(document.activeElement, grid());
+
+      await press(grid()!, 'Escape');
+
+      assert.dom('.cds--date-picker__calendar').doesNotExist();
+      assert.dom(input()).isFocused();
+      assert.strictEqual(opened, 1, 'focus going back does not open it again');
+    });
+
+    test('Escape in the calendar of a Modal keeps focus in the input, and the Modal stays', async function (assert) {
+      let requests = 0;
+      const request = () => requests++;
+
+      await render(
+        <template>
+          <Modal
+            @open={{true}}
+            @modalHeading="Add"
+            @passiveModal={{true}}
+            @onRequestClose={{request}}
+          >
+            <PreviewDatePicker as |Input|>
+              <Input @labelText="Date" />
+            </PreviewDatePicker>
+          </Modal>
+        </template>,
+      );
+      await focusGrid();
+
+      assert.strictEqual(await pressEscape(grid()!), 0, 'no cancel');
+      assert.dom('.cds--date-picker__calendar').doesNotExist();
+      assert.dom(input()).isFocused();
+      assert.strictEqual(requests, 0);
+    });
+
+    test('@closeOnSelect={{false}} keeps the calendar open, and working, after a pick', async function (assert) {
+      const changes: string[][] = [];
+      let opened = 0;
+      let closed = 0;
+      const change = (dates: Date[]) => changes.push(iso(dates));
+      const open = () => opened++;
+      const close = () => closed++;
+
+      await render(
+        <template>
+          <PreviewDatePicker
+            @value="2026-01-05"
+            @closeOnSelect={{false}}
+            @onChange={{change}}
+            @onOpen={{open}}
+            @onClose={{close}}
+            as |Input|
+          >
+            <Input @labelText="Date" />
+          </PreviewDatePicker>
+        </template>,
+      );
+      await click(input());
+      await click(day('January 15, 2026'));
+
+      assert.dom(input()).hasValue('01/15/2026').isFocused();
+      assert.dom('.cds--date-picker__calendar').exists();
+      assert.dom('.cds--date-picker').hasClass('cds--date-picker--open');
+      assert.dom(day('January 15, 2026')).hasClass('selected');
+      assert.deepEqual(changes, [['2026-01-15']]);
+      assert.deepEqual([opened, closed], [1, 0]);
+
+      await click('button[aria-label="Next month"]');
+      await click(day('February 3, 2026'));
+
+      assert.dom(input()).hasValue('02/03/2026');
+      assert.dom('.cds--date-picker__calendar').exists();
+
+      // The focus came along with the month, from the 5th to the 5th.
+      await press(input(), 'Tab');
+      await press(grid()!, 'ArrowRight');
+      assert.dom(day('February 6, 2026')).hasClass('focused');
+
+      await press(grid()!, 'Enter');
+
+      assert.dom(input()).hasValue('02/06/2026');
+      assert.dom('.cds--date-picker__calendar').exists();
+      assert.strictEqual(document.activeElement, grid());
+      assert.deepEqual(changes, [
+        ['2026-01-15'],
+        ['2026-02-03'],
+        ['2026-02-06'],
+      ]);
+      assert.deepEqual([opened, closed], [1, 0]);
+
+      await press(grid()!, 'Escape');
+
+      assert.dom('.cds--date-picker__calendar').doesNotExist();
+      assert.dom(input()).isFocused();
+      assert.deepEqual([opened, closed], [1, 1]);
+    });
+
+    test('@closeOnSelect={{true}} closes it, and a change of it applies after render', async function (assert) {
+      const closeOnSelect = tracked(true);
+
+      await render(
+        <template>
+          <PreviewDatePicker
+            @value="2026-01-05"
+            @closeOnSelect={{closeOnSelect.value}}
+            as |Input|
+          >
+            <Input @labelText="Date" />
+          </PreviewDatePicker>
+        </template>,
+      );
+      await click(input());
+      await click(day('January 15, 2026'));
+
+      assert.dom('.cds--date-picker__calendar').doesNotExist();
+
+      closeOnSelect.value = false;
+      await settled();
+      await click(input());
+      await click(day('January 20, 2026'));
+
+      assert.dom(input()).hasValue('01/20/2026');
+      assert.dom('.cds--date-picker__calendar').exists();
     });
   });
 
@@ -1177,6 +1421,154 @@ module('Integration | Component | PreviewDatePicker', (hooks) => {
       assert.dom(end).hasValue('01/13/2026').isFocused();
       assert.dom('.cds--date-picker__calendar').doesNotExist();
     });
+
+    test('@value can be a start alone, in any format', async function (assert) {
+      await render(
+        <template>
+          <PreviewDatePicker
+            @datePickerType="range"
+            @value="04/17/2025"
+            as |Input|
+          >
+            <Input @labelText="Start date" />
+            <Input @labelText="End date" />
+          </PreviewDatePicker>
+        </template>,
+      );
+
+      const [start, end] = inputs();
+
+      assert.dom(start).hasValue('04/17/2025');
+      assert.dom(end).hasValue('');
+    });
+
+    test('an input that is neither the start nor the end takes no typed date', async function (assert) {
+      await render(
+        <template>
+          <PreviewDatePicker
+            @datePickerType="range"
+            @value="2026-01-05/2026-01-10"
+            as |Input|
+          >
+            <Input @labelText="Start date" />
+            <Input @labelText="End date" />
+            <Input @labelText="Another" />
+          </PreviewDatePicker>
+        </template>,
+      );
+
+      const [start, end, third] = inputs();
+
+      await fillIn(third!, '01/20/2026');
+
+      assert.dom(start).hasValue('01/05/2026');
+      assert.dom(end).hasValue('01/10/2026');
+      assert.dom(third).hasValue('');
+    });
+
+    test('Escape in the calendar goes back to the input the user came from', async function (assert) {
+      await render(
+        <template>
+          <PreviewDatePicker @datePickerType="range" as |Input|>
+            <Input @labelText="Start date" />
+            <Input @labelText="End date" />
+          </PreviewDatePicker>
+        </template>,
+      );
+
+      const [, end] = inputs();
+
+      await click(end!);
+      await press(end!, 'Tab');
+      await press(grid()!, 'Escape');
+
+      assert.dom('.cds--date-picker__calendar').doesNotExist();
+      assert.dom(end).isFocused();
+    });
+
+    test('@closeOnSelect={{false}} keeps the calendar open after the end of a range', async function (assert) {
+      const changes: string[][] = [];
+      let closed = 0;
+      const change = (dates: Date[]) => changes.push(iso(dates));
+      const close = () => closed++;
+
+      await render(
+        <template>
+          <PreviewDatePicker
+            @datePickerType="range"
+            @value="2026-01-05/2026-01-12"
+            @closeOnSelect={{false}}
+            @onChange={{change}}
+            @onClose={{close}}
+            as |Input|
+          >
+            <Input @labelText="Start date" />
+            <Input @labelText="End date" />
+          </PreviewDatePicker>
+        </template>,
+      );
+
+      const [start, end] = inputs();
+
+      await click(start!);
+      await click(day('January 20, 2026'));
+      await click(day('January 25, 2026'));
+
+      assert.dom(start).hasValue('01/20/2026').isFocused();
+      assert.dom(end).hasValue('01/25/2026');
+      assert.dom('.cds--date-picker__calendar').exists();
+      assert.dom(day('January 25, 2026')).hasClass('selected');
+      assert.deepEqual(changes, [['2026-01-20'], ['2026-01-20', '2026-01-25']]);
+      assert.strictEqual(closed, 0);
+
+      await click('button[aria-label="Next month"]');
+      assert.dom('.cds--date-picker__current-month').hasText('February 2026');
+
+      await click(day('February 3, 2026'));
+
+      assert.dom(start).hasValue('02/03/2026');
+      assert.dom(end).hasValue('', 'a pick after a range starts another');
+
+      await click(day('February 6, 2026'));
+
+      assert.dom(end).hasValue('02/06/2026');
+      assert.dom('.cds--date-picker__calendar').exists();
+      assert.strictEqual(closed, 0);
+    });
+
+    test('@closeOnSelect={{false}} keeps it open for the keyboard too', async function (assert) {
+      await render(
+        <template>
+          <PreviewDatePicker
+            @datePickerType="range"
+            @value="2026-01-05"
+            @closeOnSelect={{false}}
+            as |Input|
+          >
+            <Input @labelText="Start date" />
+            <Input @labelText="End date" />
+          </PreviewDatePicker>
+        </template>,
+      );
+
+      const [start, end] = inputs();
+
+      await click(start!);
+      await press(start!, 'Tab');
+      await press(grid()!, 'ArrowRight');
+      await press(grid()!, 'Enter');
+      await press(grid()!, 'ArrowDown');
+      await press(grid()!, 'Enter');
+
+      assert.dom(start).hasValue('01/06/2026');
+      assert.dom(end).hasValue('01/13/2026');
+      assert.dom('.cds--date-picker__calendar').exists();
+      assert.strictEqual(document.activeElement, grid());
+
+      await press(grid()!, 'ArrowRight');
+
+      assert.dom(day('January 14, 2026')).hasClass('focused');
+    });
   });
 
   module('simple', function () {
@@ -1258,6 +1650,102 @@ module('Integration | Component | PreviewDatePicker', (hooks) => {
     await settled();
 
     assert.dom('.cds--date-picker-container--to').doesNotExist();
+  });
+
+  test('a type changed after render closes the calendar of a range being picked', async function (assert) {
+    const type = tracked<'range' | 'single'>('range');
+    const changes: string[][] = [];
+    const change = (dates: Date[]) => changes.push(iso(dates));
+
+    await render(
+      <template>
+        <PreviewDatePicker
+          @datePickerType={{type.value}}
+          @value="2026-01-05/2026-01-10"
+          @onChange={{change}}
+          as |Input|
+        >
+          <Input @labelText="Date" />
+          {{#if (eq type.value "range")}}<Input @labelText="End date" />{{/if}}
+        </PreviewDatePicker>
+      </template>,
+    );
+    await click(input());
+    await click(day('January 15, 2026'));
+    assert.dom('.cds--date-picker__calendar').exists('it waits for the end');
+
+    type.value = 'single';
+    await settled();
+
+    assert.dom('.cds--date-picker__calendar').doesNotExist();
+    assert.dom('.cds--date-picker').hasClass('cds--date-picker--single');
+    assert.dom(input()).hasValue('01/15/2026');
+
+    await click(input());
+    await click(day('January 20, 2026'));
+
+    assert.dom(input()).hasValue('01/20/2026');
+    assert.deepEqual(changes.at(-1), ['2026-01-20']);
+  });
+
+  test('a range changed to a single date picker keeps no end', async function (assert) {
+    const type = tracked<'range' | 'single'>('range');
+    const changes: string[][] = [];
+    const change = (dates: Date[]) => changes.push(iso(dates));
+
+    await render(
+      <template>
+        <PreviewDatePicker
+          @datePickerType={{type.value}}
+          @value="2026-01-05/2026-01-10"
+          @onChange={{change}}
+          as |Input|
+        >
+          <Input @labelText="Date" />
+          {{#if (eq type.value "range")}}<Input @labelText="End date" />{{/if}}
+        </PreviewDatePicker>
+      </template>,
+    );
+
+    type.value = 'single';
+    await settled();
+
+    assert.deepEqual(changes, [['2026-01-05']], 'onChange gets what is left');
+
+    await click(input());
+    await click(day('January 20, 2026'));
+
+    assert.deepEqual(changes, [['2026-01-05'], ['2026-01-20']]);
+  });
+
+  test('a format changed after render shows the date, and takes a typed one, in it', async function (assert) {
+    const format = tracked('m/d/Y');
+    const changes: string[][] = [];
+    const change = (dates: Date[]) => changes.push(iso(dates));
+
+    await render(
+      <template>
+        <PreviewDatePicker
+          @value="2026-01-05"
+          @dateFormat={{format.value}}
+          @onChange={{change}}
+          as |Input|
+        >
+          <Input @labelText="Date" />
+        </PreviewDatePicker>
+      </template>,
+    );
+    assert.dom(input()).hasValue('01/05/2026');
+
+    format.value = 'Y-m-d';
+    await settled();
+
+    assert.dom(input()).hasValue('2026-01-05');
+
+    await fillIn(input(), '2026-02-03');
+
+    assert.dom(input()).hasValue('2026-02-03');
+    assert.deepEqual(changes, [['2026-02-03']]);
   });
 
   test('light and short', async function (assert) {

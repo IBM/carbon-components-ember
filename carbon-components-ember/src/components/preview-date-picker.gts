@@ -88,13 +88,15 @@ export interface PreviewDatePickerSignature {
      */
     allowInput?: boolean;
     /**
-     * Whether the calendar closes once a date is picked. Defaults to `true`.
+     * Whether the calendar closes once a date is picked, or for a `range` its
+     * end. Defaults to `true`.
      */
     closeOnSelect?: boolean;
     /**
-     * The date to start with: an ISO date such as `2026-01-05`, or for a
-     * `range` two joined by `/`. It's read once, and a `value` on an input
-     * shows over it.
+     * The date to start with: an ISO date such as `2026-01-05`, or
+     * `mm/dd/yyyy` as in `04/17/2025`, whatever the `@dateFormat`. A `range`
+     * takes two ISO dates joined by `/`, or one for its start. It's read
+     * once, and a `value` on an input shows over it.
      */
     value?: string;
     /**
@@ -121,6 +123,16 @@ export interface PreviewDatePickerSignature {
   };
 }
 
+// The events that pick a date, and those of them that close the calendar.
+const CLOSING_SELECTIONS = new Set<string>([
+  DatePickerEvent.DATE_SELECT,
+  DatePickerEvent.RANGE_END_SELECT,
+]);
+const SELECTIONS = new Set<string>([
+  ...CLOSING_SELECTIONS,
+  DatePickerEvent.RANGE_START_SELECT,
+]);
+
 const CALENDAR_CONTAINER = '.cds--date-picker__calendar-container';
 const CALENDAR = '.cds--date-picker__calendar';
 
@@ -137,6 +149,26 @@ function initialDates(value: string | undefined) {
 // The digits of a typed date without their leading zeros, so `1/5/2026`
 // reads the same as `01/05/2026`.
 const bareNumbers = (text: string) => text.replace(/\b0+(?=\d)/g, '');
+
+const TOKEN_SHAPES: Record<string, string> = {
+  Y: '\\d{4}',
+  m: '\\d{1,2}',
+  d: '\\d{1,2}',
+};
+
+// Whether typed text has the shape of the format: a year of four digits, as
+// `1/5/26` would be the year 26, and a month and a day of one or two.
+function hasShapeOf(text: string, format: string) {
+  const shape = [...format]
+    .map(
+      (character) =>
+        TOKEN_SHAPES[character] ??
+        character.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
+    )
+    .join('');
+
+  return new RegExp(`^${shape}$`).test(text);
+}
 
 /**
  * Carbon React's preview `DatePicker` (`preview__DatePicker`): a date, or a
@@ -168,6 +200,8 @@ export default class PreviewDatePicker extends Component<PreviewDatePickerSignat
   #selected = '';
   // Set while focus goes back to an input, which mustn't open the calendar.
   #restoringFocus = false;
+  // Set while a selection that mustn't close the calendar is made.
+  #keepingOpen = false;
 
   constructor(owner: Owner, args: PreviewDatePickerSignature['Args']) {
     super(owner, args);
@@ -182,6 +216,7 @@ export default class PreviewDatePicker extends Component<PreviewDatePickerSignat
       maxDate: parseDateToPlainDate(args.maxDate),
       dateFormat: this.dateFormat,
       isReadonly: !!args.readOnly,
+      closeOnSelect: this.closeOnSelect,
     });
     this.context = this.#machine.getContext();
     this.state = this.#machine.getState();
@@ -207,6 +242,10 @@ export default class PreviewDatePicker extends Component<PreviewDatePickerSignat
 
   get allowInput() {
     return this.args.allowInput ?? true;
+  }
+
+  get closeOnSelect() {
+    return this.args.closeOnSelect ?? true;
   }
 
   // A `simple` picker has no calendar, and never opens one.
@@ -242,24 +281,65 @@ export default class PreviewDatePicker extends Component<PreviewDatePickerSignat
     this.#machine.send(eventType, payload);
   }
 
+  // Focus goes to an input without opening the calendar, as focusing one does.
+  #focusInput(type: InputType | null) {
+    this.#restoringFocus = true;
+
+    try {
+      this.#input(type)?.focus();
+    } finally {
+      this.#restoringFocus = false;
+    }
+  }
+
+  // The machine takes `closeOnSelect` into the date it commits, but leaves an
+  // open calendar in `date_selected`, which has no navigation, and a range's
+  // end closes it anyway. Without `@closeOnSelect` the calendar is kept open,
+  // and moved back to `calendar_open`.
+  #select(eventType: string, payload: unknown) {
+    const keepOpen = !this.closeOnSelect && CLOSING_SELECTIONS.has(eventType);
+
+    this.#keepingOpen = keepOpen;
+
+    try {
+      this.#send(eventType, payload);
+    } finally {
+      this.#keepingOpen = false;
+    }
+
+    if (keepOpen && this.state === DatePickerState.DATE_SELECTED) {
+      this.#send(DatePickerEvent.CALENDAR_ICON_CLICK);
+    }
+  }
+
   // As Carbon React's `useDatePicker` does from the machine's transitions:
   // the context and state follow, `@onOpen`, `@onClose` and `@onChange` are
   // called, and focus goes back to the input after a selection closes it.
   #transitioned = (transition: StateTransition) => {
+    // The end of a range closes the calendar whatever `@closeOnSelect` says.
+    if (this.#keepingOpen && !transition.context.isOpen) {
+      this.#machine.updateContext({
+        isOpen: true,
+        shouldRestoreFocus: false,
+        restoreFocusTo: null,
+      });
+    }
+
+    const context = this.#machine.getContext();
     const wasOpen = this.context.isOpen;
 
-    this.context = transition.context;
+    this.context = context;
     this.state = transition.to as DatePickerState;
 
-    if (!wasOpen && transition.context.isOpen) {
+    if (!wasOpen && context.isOpen) {
       this.args.onOpen?.();
-    } else if (wasOpen && !transition.context.isOpen) {
+    } else if (wasOpen && !context.isOpen) {
       this.args.onClose?.();
     }
 
     this.#notifyChange();
 
-    if (transition.context.shouldRestoreFocus && !this.#restoringFocus) {
+    if (context.shouldRestoreFocus && !this.#restoringFocus) {
       void this.restoreFocus.perform();
     }
   };
@@ -299,14 +379,7 @@ export default class PreviewDatePicker extends Component<PreviewDatePickerSignat
       return;
     }
 
-    this.#restoringFocus = true;
-
-    try {
-      this.#input(restoreFocusTo)?.focus();
-    } finally {
-      this.#restoringFocus = false;
-    }
-
+    this.#focusInput(restoreFocusTo);
     this.#machine.updateContext({
       shouldRestoreFocus: false,
       restoreFocusTo: null,
@@ -357,17 +430,17 @@ export default class PreviewDatePicker extends Component<PreviewDatePickerSignat
     if (this.datePickerType === 'range') {
       // The machine takes an end only after a start it picked itself.
       if (this.state !== DatePickerState.SELECTING_END) {
-        this.#send(DatePickerEvent.RANGE_START_SELECT, { date });
+        this.#select(DatePickerEvent.RANGE_START_SELECT, { date });
 
         return;
       }
 
-      this.#send(DatePickerEvent.RANGE_END_SELECT, { date });
+      this.#select(DatePickerEvent.RANGE_END_SELECT, { date });
     } else {
-      this.#send(DatePickerEvent.DATE_SELECT, { date });
+      this.#select(DatePickerEvent.DATE_SELECT, { date });
     }
 
-    if (this.args.closeOnSelect ?? true) {
+    if (this.closeOnSelect) {
       this.#send(DatePickerEvent.CALENDAR_CLOSE);
     }
   };
@@ -393,6 +466,7 @@ export default class PreviewDatePicker extends Component<PreviewDatePickerSignat
 
       // A month or day out of range is moved into it, not refused.
       if (
+        !hasShapeOf(typed, dateFormat) ||
         !date ||
         bareNumbers(formatPlainDate(date, dateFormat)) !== bareNumbers(typed) ||
         !isDateInRange(date, minDate, maxDate)
@@ -416,6 +490,7 @@ export default class PreviewDatePicker extends Component<PreviewDatePickerSignat
         .map((part) => part.toString())
         .join('/'),
       viewDate: date ?? this.context.viewDate,
+      focusedDate: date,
     });
     this.context = this.#machine.getContext();
     this.#notifyChange();
@@ -437,6 +512,11 @@ export default class PreviewDatePicker extends Component<PreviewDatePickerSignat
         // The calendar uses it, so a Modal around it stays open.
         stopKey(event);
         this.#send(DatePickerEvent.ESCAPE_KEY);
+
+        // The focus in the calendar goes with it, so it goes to the input.
+        if (inCalendar && !this.context.isOpen) {
+          this.#focusInput(lastFocusedInput === 'to' ? 'to' : 'from');
+        }
       }
 
       return;
@@ -466,7 +546,9 @@ export default class PreviewDatePicker extends Component<PreviewDatePickerSignat
         event.preventDefault();
       }
 
-      if (mapped.eventType) {
+      if (mapped.eventType && SELECTIONS.has(mapped.eventType)) {
+        this.#select(mapped.eventType, mapped.payload);
+      } else if (mapped.eventType) {
         this.#send(mapped.eventType, mapped.payload);
       }
     }
@@ -517,8 +599,9 @@ export default class PreviewDatePicker extends Component<PreviewDatePickerSignat
       return;
     }
 
-    // Out of the calendar: the machine closes it, and the exit stop after it
-    // takes the Tab, so focus goes on to what follows the picker.
+    // Out of the calendar: the machine closes it, and the exit stop, made
+    // tabbable, takes this Tab. As upstream's, it needs another to go on to
+    // what follows the picker.
     this.#send(DatePickerEvent.TAB_KEY);
 
     if (this.#exit) {
@@ -574,13 +657,14 @@ export default class PreviewDatePicker extends Component<PreviewDatePickerSignat
         minDate?: string;
         maxDate?: string;
         readOnly: boolean;
+        closeOnSelect: boolean;
       };
     };
   }>(
     (
       _element,
       _positional,
-      { datePickerType, dateFormat, minDate, maxDate, readOnly },
+      { datePickerType, dateFormat, minDate, maxDate, readOnly, closeOnSelect },
     ) =>
       afterRender(this, () => {
         const current = this.#machine.getContext();
@@ -591,14 +675,16 @@ export default class PreviewDatePicker extends Component<PreviewDatePickerSignat
           current.mode === datePickerType &&
           current.dateFormat === dateFormat &&
           current.isReadonly === readOnly &&
+          current.closeOnSelect === closeOnSelect &&
           areDatesEqual(current.minDate, min) &&
           areDatesEqual(current.maxDate, max)
         ) {
           return;
         }
 
-        // A calendar that open can't be read-only.
-        if (readOnly && current.isOpen) {
+        // A calendar that open can't be read-only, and one picking a range's
+        // end can't go on once there is no range.
+        if (current.isOpen && (readOnly || current.mode !== datePickerType)) {
           this.#send(DatePickerEvent.ESCAPE_KEY);
         }
 
@@ -608,8 +694,11 @@ export default class PreviewDatePicker extends Component<PreviewDatePickerSignat
           isReadonly: readOnly,
           minDate: min,
           maxDate: max,
+          closeOnSelect,
+          ...(datePickerType === 'range' ? {} : { endDate: null }),
         });
         this.context = this.#machine.getContext();
+        this.#notifyChange();
       }),
   );
 
@@ -632,6 +721,7 @@ export default class PreviewDatePicker extends Component<PreviewDatePickerSignat
         minDate=@minDate
         maxDate=@maxDate
         readOnly=this.readOnly
+        closeOnSelect=this.closeOnSelect
       }}
     >
       {{~yield (component PreviewDatePickerInput picker=this)~}}

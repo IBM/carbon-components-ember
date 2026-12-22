@@ -18,61 +18,53 @@ import { textDefaults } from '../utils/translator.ts';
 import type Owner from '@ember/owner';
 import type { WithBoundArgs } from '@glint/template';
 import type { InputType } from '@carbon/utilities/date-picker';
+import type {
+  FieldValidationArgs,
+  FieldHelperArgs,
+  FieldLabelArgs,
+} from './-private/field.gts';
+import type { DatePickerInputSignature } from './date-picker-input.gts';
 import type PreviewDatePicker from './preview-date-picker.gts';
 
 export interface PreviewDatePickerInputSignature {
   Element: HTMLInputElement;
-  Args: {
-    /**
-     * Bound by the `PreviewDatePicker` that yields this input, which reads
-     * the dates from it and tells it what the user did. The first input of a
-     * picker is the start, and the second one, in a `range` picker, the end.
-     */
-    picker: PreviewDatePicker;
-    /**
-     * The id of the `<input>`, which its label points at. Auto-generated when
-     * omitted.
-     */
-    id?: string;
-    /** The label's text. */
-    labelText?: string;
-    /** The size of the field. Defaults to `md`. */
-    size?: 'sm' | 'md' | 'lg';
-    /** Whether the input is disabled. */
-    disabled?: boolean;
-    /** Whether the input is invalid. */
-    invalid?: boolean;
-    /** The text shown when the input is invalid. */
-    invalidText?: string;
-    /** Whether the input shows a warning. An invalid input doesn't. */
-    warn?: boolean;
-    /** The text shown when the input shows a warning. */
-    warnText?: string;
-    /** The text under the input, unless it's invalid or shows a warning. */
-    helperText?: string;
-    /** Hides the label visually, leaving it for assistive technology. */
-    hideLabel?: boolean;
-    /** Classes for the wrapper around the input and its icon. */
-    className?: string;
-    /**
-     * Text to show in the input instead of the date. It's shown even once
-     * the user picks another date.
-     */
-    value?: string;
-    /** Names the calendar button. Defaults to "Open calendar". */
-    iconDescription?: string;
-    /**
-     * Called when the calendar button is clicked, before the calendar opens
-     * or closes.
-     */
-    onIconClick?: () => void;
-    /** Leaves out the calendar button. A `simple` picker has none. */
-    hideIcon?: boolean;
-    /** Whether the input is read-only. The picker's `@readOnly` wins. */
-    readOnly?: boolean;
-    /** Marks the field as required, and its label with an asterisk. */
-    required?: boolean;
-  };
+  Args: FieldValidationArgs &
+    FieldHelperArgs &
+    FieldLabelArgs & {
+      /**
+       * Bound by the `PreviewDatePicker` that yields this input, which reads
+       * the dates from it and tells it what the user did. The first input of a
+       * picker is the start, and the second one, in a `range` picker, the end.
+       */
+      picker: PreviewDatePicker;
+      /**
+       * The id of the `<input>`, which its label points at. Auto-generated when
+       * omitted.
+       */
+      id?: string;
+      /** The size of the field. Defaults to `md`. */
+      size?: DatePickerInputSignature['Args']['size'];
+      /** Whether the input is disabled. */
+      disabled?: boolean;
+      /** Classes for the wrapper around the input and its icon. */
+      className?: string;
+      /**
+       * Text to show in the input instead of the date. It's shown even once
+       * the user picks another date.
+       */
+      value?: string;
+      /** Names the calendar button. Defaults to "Open calendar". */
+      iconDescription?: string;
+      /**
+       * Called when the calendar button is clicked, before the calendar opens
+       * or closes.
+       */
+      onIconClick?: () => void;
+      /** Leaves out the calendar button. A `simple` picker has none. */
+      hideIcon?: boolean;
+      /** Marks the field as required, and its label with an asterisk. */
+      required?: boolean;
+    };
   Blocks: {
     /**
      * **Experimental:** an AI label, or any other decorator, shown in the
@@ -209,12 +201,14 @@ export default class PreviewDatePickerInput extends Component<PreviewDatePickerI
   };
 
   // Typing a date, on blur or Enter. What isn't a date, or is one the picker
-  // can't have, gives way to the date again.
+  // can't have, gives way to the date again, as does what's typed into an
+  // input that is neither the start nor the end.
   handleChange = (event: Event) => {
     const input = event.target as HTMLInputElement;
+    const { role } = this;
 
-    if (!this.isReadonlyAttribute && !this.args.value) {
-      this.args.picker.commitText(this.role ?? 'from', input.value);
+    if (role && !this.isReadonlyAttribute && !this.args.value) {
+      this.args.picker.commitText(role, input.value);
     }
 
     input.value = this.value;
@@ -289,7 +283,7 @@ export default class PreviewDatePickerInput extends Component<PreviewDatePickerI
               aria-label={{this.iconDescription}}
               tabindex="-1"
               {{on "click" this.handleIconClick}}
-            ><Calendar @size="16" /></button>
+            ><Calendar /></button>
           {{/unless}}
         </span>
       </div>
