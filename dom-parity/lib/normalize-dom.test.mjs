@@ -124,3 +124,60 @@ test('leaves a tooltip attribute its popover has too on both', () => {
   assert.deepEqual(popover.attributes, { role: 'dialog', id: '#1' });
   assert.deepEqual(popover.children[0].attributes, { role: 'tooltip' });
 });
+
+test("reads an input's value and checked state from its properties", () => {
+  const { document } = new JSDOM('<!doctype html><body></body>').window;
+  document.body.innerHTML =
+    '<div><input type="text" value="default"><input type="checkbox" checked>' +
+    '<input type="radio"><input type="number" value="3"><input type="hidden" value="h"></div>';
+  const [text, checkbox, radio, number] = document.querySelectorAll('input');
+  // As Glimmer sets them: the properties, not the attributes.
+  text.value = 'typed';
+  checkbox.checked = false;
+  radio.checked = true;
+  number.value = '';
+
+  assert.deepEqual(
+    normalizeElement(document.body.firstElementChild).children.map(
+      (input) => input.attributes,
+    ),
+    [
+      { type: 'text', value: 'typed' },
+      { type: 'checkbox' },
+      { type: 'radio', checked: true },
+      { type: 'number' },
+      { type: 'hidden', value: 'h' },
+    ],
+  );
+});
+
+test('maps a reference to a generated id outside the subtree to one placeholder', () => {
+  const { document } = new JSDOM('<!doctype html><body></body>').window;
+  document.body.innerHTML =
+    '<div><button aria-controls="id-_r_1_ tip-ember12 :r2: «r3» missing member1"' +
+    ' aria-describedby="hint"></button><p id="hint"></p></div>';
+  const [button] = normalizeElement(document.body.firstElementChild).children;
+
+  assert.deepEqual(button.attributes, {
+    'aria-controls':
+      '#unresolved #unresolved #unresolved #unresolved missing member1',
+    'aria-describedby': '#1',
+  });
+});
+
+test('maps an SVG reference to a generated id outside the subtree to the placeholder', () => {
+  const { document } = new JSDOM('<!doctype html><body></body>').window;
+  document.body.innerHTML =
+    '<svg><linearGradient id="g"><stop stop-color="#161616"></stop></linearGradient>' +
+    '<path fill="url(#g)"></path><path fill="url(#_r_2_)"></path>' +
+    '<use href="#icon-ember3"></use><use href="#icon"></use></svg>';
+  const [gradient, found, dangling, use, linked] = normalizeElement(
+    document.body.firstElementChild,
+  ).children;
+
+  assert.equal(gradient.children[0].attributes['stop-color'], '#161616');
+  assert.equal(found.attributes.fill, 'url(#1)');
+  assert.equal(dangling.attributes.fill, 'url(#unresolved)');
+  assert.equal(use.attributes.href, '#unresolved');
+  assert.equal(linked.attributes.href, '#icon');
+});

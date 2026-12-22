@@ -1,6 +1,6 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { render, waitUntil, click } from '@ember/test-helpers';
+import { render, waitUntil, click, blur } from '@ember/test-helpers';
 import { concat } from '@ember/helper';
 import { waitForAnimationFrame } from '../helpers';
 import Button from '#src/components/button.gts';
@@ -146,8 +146,11 @@ import {
 import {
   diffNormalized,
   applyKnownDifferences,
+  differencesFor,
 } from '../../../dom-parity/lib/diff-normalized.mjs';
+import { failOnStaleDifferences } from '../helpers';
 import knownDifferences from '../../../dom-parity/known-differences.json';
+import acceptedDifferences from '../../../dom-parity/accepted-differences.json';
 import buttonFixture from '../../../dom-parity/fixtures/Button.json';
 import iconButtonFixture from '../../../dom-parity/fixtures/IconButton.json';
 import chatButtonFixture from '../../../dom-parity/fixtures/ChatButton.json';
@@ -336,10 +339,11 @@ type ComponentFixture = {
 /**
  * Compares an Ember-rendered root element against one variant's fixture,
  * captured from a pinned @carbon/react release (see dom-parity/generate.mjs).
- * Differences pre-approved in dom-parity/known-differences.json (real,
- * tracked gaps, optionally scoped to this exact `variant`) are filtered out
- * before asserting - a change here should either fix the component or add a
- * new, reasoned entry to that file, not both.
+ * Differences documented in dom-parity/known-differences.json (gaps still to
+ * close) and accepted-differences.json (deliberate ones), optionally scoped
+ * to this exact `variant`, are filtered out before asserting - a change here
+ * should either fix the component or add a new, reasoned entry to one of
+ * those files, not both.
  */
 function assertDomParity(
   assert: Assert,
@@ -372,22 +376,20 @@ function assertDomParity(
     variantFixture.dom as NormalizedNode | null,
     emberTree,
   );
-  const known =
-    (
-      knownDifferences as Record<
-        string,
-        Array<{ path: string; reason: string; variant?: string | string[] }>
-      >
-    )[fixture.component] ?? [];
-  const unexpected = applyKnownDifferences(differences, known, variant);
+  const documented = differencesFor(
+    fixture.component,
+    knownDifferences,
+    acceptedDifferences,
+  );
+  const unexpected = applyKnownDifferences(differences, documented, variant);
 
   // As JSON: CI's TAP output prints objects as [object Object].
   assert.strictEqual(
     JSON.stringify(unexpected, null, 2),
     '[]',
     `${fixture.component}/${variant} should render the same tag/classes/attributes/style as ` +
-      `@carbon/react@${fixture.carbonReactVersion}, modulo the documented gaps in ` +
-      `dom-parity/known-differences.json`,
+      `@carbon/react@${fixture.carbonReactVersion}, modulo the differences documented in ` +
+      `dom-parity/known-differences.json and accepted-differences.json`,
   );
 }
 
@@ -409,6 +411,24 @@ function assertFullCoverage(
   );
 }
 
+/**
+ * A browser focuses an open Dialog's close button, which opens its tooltip,
+ * where jsdom's `show()` and `showModal()`, stubbed in dom-parity/generate.mjs,
+ * focus nothing. Not for Modal: React's focuses its target itself, in jsdom too.
+ */
+async function blurFocusedElement() {
+  const focused = document.activeElement;
+
+  // A dialog with nothing focusable has focus itself, which `blur()` rejects.
+  if (
+    focused instanceof HTMLElement &&
+    focused !== document.body &&
+    focused.localName !== 'dialog'
+  ) {
+    await blur(focused);
+  }
+}
+
 // Bound once and passed by identifier - an inline arrow function isn't valid
 // inside a `{{ }}` mustache in a real .gts template (see AGENTS.md).
 const noop = () => {};
@@ -419,6 +439,7 @@ const fluidInputProps = { maxlength: '10', 'data-test': 'filter' };
 
 module('DOM parity | Carbon React', function (hooks) {
   setupRenderingTest(hooks);
+  failOnStaleDifferences(hooks);
 
   module('Button', function () {
     test('primary-lg', async function (this: RenderingTestContext, assert) {
@@ -6162,6 +6183,7 @@ module('DOM parity | Carbon React', function (hooks) {
             </Dialog>
           </template>,
         );
+        await blurFocusedElement();
         assertDomParity(
           assert,
           dialogFixture,
@@ -13667,6 +13689,7 @@ module('DOM parity | Carbon React', function (hooks) {
 
 module('DOM parity | Carbon for IBM Products', function (hooks) {
   setupRenderingTest(hooks);
+  failOnStaleDifferences(hooks);
 
   const emptyStateAction = {
     text: 'Create new',

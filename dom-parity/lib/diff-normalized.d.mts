@@ -6,7 +6,7 @@ export interface Difference {
   detail: unknown;
 }
 
-/** An entry in known-differences.json. */
+/** An entry in known-differences.json or accepted-differences.json. */
 export interface KnownDifference {
   path: string;
   reason: string;
@@ -19,9 +19,33 @@ export function diffNormalized(
   emberTree: NormalizedNode | null,
 ): Difference[];
 
-/** Drops the differences the allowlist documents for this variant. */
+/** Records the comparisons from now on as `scope`'s. */
+export function compareIn(scope: unknown): void;
+
+/** A component's entries in the given differences files. */
+export function differencesFor(
+  component: string,
+  ...files: Record<string, KnownDifference[]>[]
+): KnownDifference[];
+
+/** Drops the differences the given entries document for this variant. */
 export function applyKnownDifferences(
   differences: Difference[],
   knownDifferences: KnownDifference[],
   variant: string,
 ): Difference[];
+
+/**
+ * The entries that document nothing, of the components `scope` compared and
+ * of those `owns` says it compares. Forgets what `scope` compared.
+ */
+export function takeStaleDifferences(
+  scope: unknown,
+  files: Record<string, KnownDifference[]>[],
+  owns?: (component: string) => boolean,
+): {
+  component: string;
+  path: string;
+  variant?: string | string[];
+  matches: 'nothing' | 'only what another entry matches';
+}[];

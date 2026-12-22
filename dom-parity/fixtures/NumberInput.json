@@ -1,6 +1,6 @@
 {
   "component": "NumberInput",
-  "generatedAt": "2026-12-20T13:38:00.930Z",
+  "generatedAt": "2026-12-22T05:28:22.603Z",
   "carbonReactVersion": "1.123.0",
   "reactVersion": "19.3.1",
   "variants": {
@@ -1874,8 +1874,7 @@
                       "pattern": "[0-9]*",
                       "inputmode": "decimal",
                       "step": "1",
-                      "type": "text",
-                      "value": ""
+                      "type": "text"
                     },
                     "style": {},
                     "children": []

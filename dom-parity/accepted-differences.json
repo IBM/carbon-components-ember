@@ -1,0 +1,1009 @@
+{
+  "Button": [
+    {
+      "path": "button > svg[1].attributes.aria-label",
+      "variant": "with-icon",
+      "reason": "React's own quirk: ButtonBase renders the icon with both `aria-label` and `aria-hidden=\"true\"`, which @carbon/icons-react turns into `role=\"img\"` plus a label on an element hidden from assistive technology; the label is never exposed, and ours has the same `aria-hidden`."
+    },
+    {
+      "path": "button > svg[1].attributes.role",
+      "variant": "with-icon",
+      "reason": "React's own quirk: ButtonBase renders the icon with both `aria-label` and `aria-hidden=\"true\"`, which @carbon/icons-react turns into `role=\"img\"` plus a label on an element hidden from assistive technology; the label is never exposed, and ours has the same `aria-hidden`."
+    },
+    {
+      "path": "span > span[1] > span[0].style",
+      "variant": ["icon-only-v12-release", "icon-only-floating-styles"],
+      "reason": "React's `useFloating` writes position styles onto a closed tooltip's content, which Carbon's CSS hides; ours puts floating content in the top layer (popover=\"manual\") and positions it only while it is open, so a closed one has no inline style."
+    }
+  ],
+  "AiChatFileUploads": [
+    {
+      "path": "div > div[4] > div[0] > div[0] > span[1] > svg[0].attributes.data-error-icon",
+      "variant": "one-upload-error",
+      "reason": "Upstream's own bookkeeping: it swaps Carbon's warning icon for ErrorFilled after the fact and stamps the new one so repeat syncs skip it; the port renders ErrorFilled directly, so it needs no marker."
+    }
+  ],
+  "AiChatSystemMessage": [
+    {
+      "path": "div > span[0].attributes.aria-hidden",
+      "variant": "with-icon",
+      "reason": "Upstream's `icon` is a `@carbon/icons` descriptor, which its icon loader always renders hidden. Ours takes any icon component, which could name itself, so the wrapper hides it."
+    }
+  ],
+  "AiChatMessagesShell": [
+    {
+      "path": "div > div[1].attributes.data-cds-aichat-messages-shell-id",
+      "variant": ["handles-button-rows", "top-handle-only"],
+      "reason": "Upstream marks the scroller with a per-instance id, to scope the CSS rules it writes for the spacer's height into its shadow root. The port sets the height through CSSOM on the element itself."
+    }
+  ],
+  "AiChatReasoningSteps": [
+    {
+      "path": "div > div[0].attributes.inert",
+      "variant": "closed-with-steps",
+      "reason": "Deliberate, for accessibility: upstream sets `inert` on each step's host while closed (`propagateOpen()`), which the harness can't see; the port sets it on the closed wrapper, covering every step at once, so the aria-hidden content has nothing focusable (axe's aria-hidden-focus)."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[1].attributes.inert",
+      "reason": "Upstream toggles `inert` on the elements slotted into a step's body; here the body is a block, and Glimmer cannot put an attribute on a caller's block content, so inert on the panel that wraps it does the same."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[1] > div[1].attributes.inert",
+      "variant": "open-with-steps",
+      "reason": "Upstream toggles `inert` on the elements slotted into a step's body; here the body is a block, and Glimmer cannot put an attribute on a caller's block content, so inert on the panel that wraps it does the same."
+    }
+  ],
+  "ExpandableTile": [
+    {
+      "path": "div.style.max-height",
+      "variant": "default",
+      "reason": "React sets max-height from scrollHeight, which jsdom (where the fixture is generated) always reports as 0, so its 0px is not a real measurement; ours clips in a real browser and tile-test.gts asserts that."
+    },
+    {
+      "path": "div.style.max-height",
+      "variant": "decorator",
+      "reason": "Same jsdom artifact as the default variant's entry above: React measures `scrollHeight` as 0 there, where Ember measures the real height."
+    }
+  ],
+  "TextInput": [
+    {
+      "path": "div > div[1] > div[0] > input[0].attributes.aria-describedby",
+      "variant": ["invalid", "inline-invalid"],
+      "reason": "Deliberate a11y divergence: @carbon/react's TextInput points `aria-errormessage` at the invalid text but nothing announces it (axe `aria-valid-attr-value`: no `aria-describedby`, live region or `role=\"alert\"`). The Ember port also describes the input with the invalid text, as Carbon React's NumberInput does."
+    }
+  ],
+  "Select": [
+    {
+      "path": "div > div[0] > div[1] > select[0].attributes.aria-describedby",
+      "variant": "warn",
+      "reason": "React's own accessibility bug: TextInput and PasswordInput set only `aria-errormessage` on invalid (nothing announces it, axe aria-valid-attr-value) and Select renders the warning text with an id but never points `aria-describedby` at it, so ours describes the field with that text."
+    }
+  ],
+  "TextArea": [
+    {
+      "path": "div > div[1] > textarea[0].style.width",
+      "reason": "React sets `style.width = '100%'` from an effect; text-area.scss gives the `<textarea>` its full width here, since AGENTS.md rules out style attributes (strict CSPs block them)."
+    },
+    {
+      "path": "div > div[1] > textarea[1].style.width",
+      "reason": "React sets `style.width = '100%'` from an effect; text-area.scss gives the `<textarea>` its full width here, since AGENTS.md rules out style attributes (strict CSPs block them)."
+    },
+    {
+      "path": "div > div[2] > textarea[0].style.width",
+      "variant": ["counter", "counter-words"],
+      "reason": "React sets `style.width = '100%'` from an effect; text-area.scss gives the `<textarea>` its full width here, since AGENTS.md rules out style attributes (strict CSPs block them)."
+    }
+  ],
+  "PasswordInput": [
+    {
+      "path": "div > div[1] > div[0] > input[1].attributes.aria-describedby",
+      "variant": ["invalid", "inline-invalid"],
+      "reason": "Deliberate a11y divergence: @carbon/react's PasswordInput points `aria-errormessage` at the invalid text but nothing announces it (axe `aria-valid-attr-value`: no `aria-describedby`, live region or `role=\"alert\"`). The Ember port also describes the input with the invalid text, as Carbon React's NumberInput does."
+    }
+  ],
+  "FluidTextInput": [
+    {
+      "path": "div > div[1] > div[0] > input[0].attributes.aria-describedby",
+      "variant": "invalid",
+      "reason": "React renders the invalid or warning text with an id and never points aria-describedby at it (TextInput and PasswordInput use only aria-errormessage, which nothing announces; Select leaves the warning unreferenced), an accessibility bug in React we deliberately don't copy."
+    },
+    {
+      "path": "div > div[1] > div[0] > input[1].attributes.aria-describedby",
+      "variant": "password-invalid",
+      "reason": "React renders the invalid or warning text with an id and never points aria-describedby at it (TextInput and PasswordInput use only aria-errormessage, which nothing announces; Select leaves the warning unreferenced), an accessibility bug in React we deliberately don't copy."
+    }
+  ],
+  "FluidSelect": [
+    {
+      "path": "div > div[0] > div[1] > select[0].attributes.aria-describedby",
+      "variant": "warn",
+      "reason": "React renders the invalid or warning text with an id and never points aria-describedby at it (TextInput and PasswordInput use only aria-errormessage, which nothing announces; Select leaves the warning unreferenced), an accessibility bug in React we deliberately don't copy."
+    }
+  ],
+  "FluidTextArea": [
+    {
+      "path": "div > div[1] > textarea[0].style.width",
+      "reason": "React sets width 100% through an imperative style write; AGENTS.md says a fixed value is a class, and text-area.scss already gives the <textarea> inline-size 100% unless cols is set."
+    }
+  ],
+  "FluidPasswordInput": [
+    {
+      "path": "div > div[1] > div[0] > input[1].attributes.aria-describedby",
+      "variant": "invalid",
+      "reason": "React renders the invalid or warning text with an id and never points aria-describedby at it (TextInput and PasswordInput use only aria-errormessage, which nothing announces; Select leaves the warning unreferenced), an accessibility bug in React we deliberately don't copy."
+    }
+  ],
+  "FluidDropdown": [
+    {
+      "path": "div > div[1] > button[0].attributes.aria-activedescendant",
+      "variant": [
+        "default",
+        "condensed",
+        "disabled",
+        "read-only",
+        "selected",
+        "floating-styles",
+        "v12-autoalign",
+        "selected-item"
+      ],
+      "reason": "React renders an empty `aria-activedescendant` while nothing is highlighted; here it's left out, which is the same to assistive technology."
+    },
+    {
+      "path": "div > div[1] > button[0] > div[1] > svg[0].attributes.name",
+      "variant": [
+        "default",
+        "condensed",
+        "disabled",
+        "read-only",
+        "selected",
+        "floating-styles",
+        "v12-autoalign",
+        "selected-item"
+      ],
+      "reason": "Carbon React's ListBoxMenuIcon passes `name` to the chevron, which its icon renders as an attribute; this one is only decorative."
+    },
+    {
+      "path": "div > div[1] > button[1].attributes.aria-activedescendant",
+      "variant": ["invalid", "warn"],
+      "reason": "downshift spreads an empty aria-activedescendant while nothing is highlighted, which is the same to assistive technology as no attribute (React's own MultiSelect already drops it with `|| undefined`), so it is React's quirk."
+    },
+    {
+      "path": "div > div[1] > button[1] > div[1] > svg[0].attributes.name",
+      "variant": ["invalid", "warn"],
+      "reason": "ListBoxMenuIcon passes `name=\"chevron--down\"` to the icon, which React renders as a meaningless name attribute on the <svg> (React's quirk); the chevron is decorative here."
+    },
+    {
+      "path": "div > div[1] > ul[1].style",
+      "variant": ["floating-styles", "v12-autoalign"],
+      "reason": "The menu floats (with the floating flags) only while it's open. Carbon React's `useFloating` also writes its initial styles on the closed, empty one."
+    }
+  ],
+  "FluidComboBox": [
+    {
+      "path": "div > div[1] > div[0] > input[0].attributes.aria-activedescendant",
+      "reason": "downshift spreads an empty aria-activedescendant while nothing is highlighted, which is the same to assistive technology as no attribute (React's own MultiSelect already drops it with `|| undefined`), so it is React's quirk."
+    },
+    {
+      "path": "div > div[1] > div[0] > input[0].attributes.label",
+      "reason": "Both are React quirks: its ComboBox never reads the `label` FluidComboBox declares, so it falls onto the input as an attribute, and it sets `title` from the input's text read during render, so the first render has none and later ones are one render stale."
+    },
+    {
+      "path": "div > div[1] > div[0] > input[0].attributes.title",
+      "reason": "Both are React quirks: its ComboBox never reads the `label` FluidComboBox declares, so it falls onto the input as an attribute, and it sets `title` from the input's text read during render, so the first render has none and later ones are one render stale."
+    },
+    {
+      "path": "div > div[1] > ul[1].style",
+      "variant": ["floating-styles", "v12-autoalign"],
+      "reason": "The menu floats (with the floating flags) only while it's open. Carbon React's `useFloating` also writes its initial styles on the closed, empty one."
+    }
+  ],
+  "FluidMultiSelect": [
+    {
+      "path": "div > div[1] > div[0] > button[0] > div[1] > svg[0].attributes.name",
+      "variant": [
+        "default",
+        "condensed",
+        "disabled",
+        "read-only",
+        "floating-styles",
+        "v12-autoalign"
+      ],
+      "reason": "Carbon React's ListBoxMenuIcon passes `name` to the chevron, which its icon renders as an attribute; this one is only decorative."
+    },
+    {
+      "path": "div > div[1] > span[2]",
+      "variant": [
+        "default",
+        "condensed",
+        "disabled",
+        "read-only",
+        "selected",
+        "floating-styles",
+        "v12-autoalign"
+      ],
+      "reason": "MultiSelect's live region, there from the start so a screen reader reads \"all items have been cleared\" when it fills in. Carbon React adds its own only once the items are cleared, with the message as an `aria-label`, which isn't announced."
+    },
+    {
+      "path": "div > div[1] > div[1] > button[0].attributes.aria-describedby",
+      "variant": ["invalid", "warn"],
+      "reason": "React's Dropdown and ComboBox point aria-describedby at the invalid or warning text but its MultiSelect only at the helper, so an error isn't read with the field: a React inconsistency and accessibility bug we correct, which needs the text to carry an id."
+    },
+    {
+      "path": "div > div[1] > div[1] > button[0] > div[1] > svg[0].attributes.name",
+      "variant": ["invalid", "warn"],
+      "reason": "ListBoxMenuIcon passes `name=\"chevron--down\"` to the icon, which React renders as a meaningless name attribute on the <svg> (React's quirk); the chevron is decorative here."
+    },
+    {
+      "path": "div > div[1] > span[3]",
+      "variant": ["invalid", "warn"],
+      "reason": "React adds its live region only once the items are cleared and puts the message in an aria-label, which a live region doesn't announce; ours is there from the start with the message as its text so it is read."
+    },
+    {
+      "path": "div > div[3].attributes.id",
+      "variant": ["invalid", "warn", "filterable-invalid"],
+      "reason": "React's Dropdown and ComboBox point aria-describedby at the invalid or warning text but its MultiSelect only at the helper, so an error isn't read with the field: a React inconsistency and accessibility bug we correct, which needs the text to carry an id."
+    },
+    {
+      "path": "div > label[0] > span[1] > text(\"Total items selected: 1 ,To clear selection, press Delete or Backspace\")[0]",
+      "variant": "selected",
+      "reason": "React builds the hidden summary from each item's `text` property only, assuming that field exists, so items without one add nothing and the rest run together; ours uses itemToString with commas."
+    },
+    {
+      "path": "div > div[1] > div[0] > div[0] > div[1]",
+      "variant": "selected",
+      "reason": "React rebuilds a button as a <div role=\"button\"> with its own key handling; a native <button> is what the platform provides, handles Enter, Space and disabled itself, and Carbon's CSS styles it."
+    },
+    {
+      "path": "div > div[1] > div[0] > div[0] > div[1].attributes.role",
+      "variant": "selected",
+      "reason": "React rebuilds a button as a <div role=\"button\"> with its own key handling; a native <button> is what the platform provides, handles Enter, Space and disabled itself, and Carbon's CSS styles it."
+    },
+    {
+      "path": "div > div[1] > div[0] > div[0] > div[1].attributes.type",
+      "variant": "selected",
+      "reason": "React rebuilds a button as a <div role=\"button\"> with its own key handling; a native <button> is what the platform provides, handles Enter, Space and disabled itself, and Carbon's CSS styles it."
+    },
+    {
+      "path": "div > div[1] > div[0] > button[1] > div[1] > svg[0].attributes.name",
+      "variant": "selected",
+      "reason": "ListBoxMenuIcon passes `name=\"chevron--down\"` to the icon, which React renders as a meaningless name attribute on the <svg> (React's quirk); the chevron is decorative here."
+    },
+    {
+      "path": "div > div[1] > div[0] > input[0].attributes.aria-activedescendant",
+      "variant": [
+        "filterable",
+        "filterable-invalid",
+        "filterable-input-props",
+        "filterable-floating-styles",
+        "filterable-v12-autoalign"
+      ],
+      "reason": "React renders an empty `aria-activedescendant` while nothing is highlighted; here it's left out, which is the same to assistive technology."
+    },
+    {
+      "path": "div > div[1] > div[0] > input[0].attributes.aria-describedby",
+      "variant": "filterable-invalid",
+      "reason": "React's Dropdown and ComboBox point aria-describedby at the invalid or warning text but its MultiSelect only at the helper, so an error isn't read with the field: a React inconsistency and accessibility bug we correct, which needs the text to carry an id."
+    },
+    {
+      "path": "div > div[1] > div[0] > input[1].attributes.aria-activedescendant",
+      "variant": "filterable-selected",
+      "reason": "downshift spreads an empty aria-activedescendant while nothing is highlighted, which is the same to assistive technology as no attribute (React's own MultiSelect already drops it with `|| undefined`), so it is React's quirk."
+    },
+    {
+      "path": "div > div[1] > ul[1].style",
+      "variant": [
+        "floating-styles",
+        "v12-autoalign",
+        "filterable-v12-autoalign"
+      ],
+      "reason": "The menu floats (with the floating flags) only while it's open. Carbon React's `useFloating` also writes its initial styles on the closed, empty one."
+    }
+  ],
+  "ProgressIndicator": [
+    {
+      "path": "ul > li[0] > button[0].attributes.index",
+      "reason": "React's cloneElement passes index to ProgressStep, which never destructures it, so it leaks onto the button as a non-standard attribute."
+    },
+    {
+      "path": "ul > li[1] > button[0].attributes.index",
+      "reason": "React's cloneElement passes index to ProgressStep, which never destructures it, so it leaks onto the button as a non-standard attribute."
+    },
+    {
+      "path": "ul > li[2] > button[0].attributes.index",
+      "reason": "React's cloneElement passes index to ProgressStep, which never destructures it, so it leaks onto the button as a non-standard attribute."
+    }
+  ],
+  "ShapeIndicator": [
+    {
+      "path": "div > svg[0].attributes.size",
+      "variant": "incomplete",
+      "reason": "React's hand-written incompleteIcon spreads its size prop onto the svg, leaving a meaningless size=\"16\" attribute (SVG has no size attribute)."
+    }
+  ],
+  "Slider": [
+    {
+      "path": "div > div[1] > div[1].attributes.value",
+      "reason": "React's own quirk: it spreads the controlled `value` into `passthroughProps`, so a literal `value` attribute lands on the track `<div>`; a div has no value attribute, so we don't copy it."
+    },
+    {
+      "path": "div > div[1] > div[2].attributes.value",
+      "variant": ["two-handles", "two-handles-labelled"],
+      "reason": "Same stray-`value`-via-`passthroughProps`-spread quirk as the single-handle `div[1].attributes.value` entry above, on the `.cds--slider` track div - shifted to index 2 once the two-handle variant's lower text-input wrapper and min-label span occupy indices 0-1."
+    }
+  ],
+  "StructuredList": [
+    {
+      "path": "div > div[0] > div[0] > span[0] > span[0]",
+      "reason": "React's selection column has an empty column header and puts each hidden <input> directly in role=row, both axe violations (empty-table-header, aria-required-children/parent); ours fixes both and structured-list-test.gts checks the input."
+    },
+    {
+      "path": "div > div[1] > div[0] > input[1]",
+      "reason": "React's selection column has an empty column header and puts each hidden <input> directly in role=row, both axe violations (empty-table-header, aria-required-children/parent); ours fixes both and structured-list-test.gts checks the input."
+    },
+    {
+      "path": "div > div[1] > div[0] > input[1].classes",
+      "reason": "React's selection column has an empty column header and puts each hidden <input> directly in role=row, both axe violations (empty-table-header, aria-required-children/parent); ours fixes both and structured-list-test.gts checks the input."
+    },
+    {
+      "path": "div > div[1] > div[0] > input[1].attributes",
+      "reason": "React's selection column has an empty column header and puts each hidden <input> directly in role=row, both axe violations (empty-table-header, aria-required-children/parent); ours fixes both and structured-list-test.gts checks the input."
+    },
+    {
+      "path": "div > div[1] > div[0] > input[1] > input[0]",
+      "reason": "React's selection column has an empty column header and puts each hidden <input> directly in role=row, both axe violations (empty-table-header, aria-required-children/parent); ours fixes both and structured-list-test.gts checks the input."
+    },
+    {
+      "path": "div > div[1] > div[1] > input[1]",
+      "reason": "React's selection column has an empty column header and puts each hidden <input> directly in role=row, both axe violations (empty-table-header, aria-required-children/parent); ours fixes both and structured-list-test.gts checks the input."
+    },
+    {
+      "path": "div > div[1] > div[1] > input[1].classes",
+      "reason": "React's selection column has an empty column header and puts each hidden <input> directly in role=row, both axe violations (empty-table-header, aria-required-children/parent); ours fixes both and structured-list-test.gts checks the input."
+    },
+    {
+      "path": "div > div[1] > div[1] > input[1].attributes",
+      "reason": "React's selection column has an empty column header and puts each hidden <input> directly in role=row, both axe violations (empty-table-header, aria-required-children/parent); ours fixes both and structured-list-test.gts checks the input."
+    },
+    {
+      "path": "div > div[1] > div[1] > input[1] > input[0]",
+      "reason": "React's selection column has an empty column header and puts each hidden <input> directly in role=row, both axe violations (empty-table-header, aria-required-children/parent); ours fixes both and structured-list-test.gts checks the input."
+    }
+  ],
+  "Modal": [
+    {
+      "path": "div.attributes.role",
+      "reason": "Deliberate: AGENTS.md prescribes a native `<dialog>` opened with `showModal()`, so the dialog role, its name and modality are the `<dialog>`'s, not the container's. Carbon React's own `enable-dialog-element` path also moves them onto a native dialog."
+    },
+    {
+      "path": "div.attributes.aria-label",
+      "reason": "Deliberate: AGENTS.md prescribes a native `<dialog>` opened with `showModal()`, so the dialog role, its name and modality are the `<dialog>`'s, not the container's. Carbon React's own `enable-dialog-element` path also moves them onto a native dialog."
+    },
+    {
+      "path": "div.attributes.aria-modal",
+      "reason": "Deliberate: AGENTS.md prescribes a native `<dialog>` opened with `showModal()`, so the dialog role, its name and modality are the `<dialog>`'s, not the container's. Carbon React's own `enable-dialog-element` path also moves them onto a native dialog."
+    }
+  ],
+  "ComposedModal": [
+    {
+      "path": "div.attributes.role",
+      "reason": "Same as Modal's: the native <dialog> AGENTS.md prescribes carries the dialog role, label and modality that React's container div has; React's own `enable-dialog-element` path does the same."
+    },
+    {
+      "path": "div.attributes.aria-modal",
+      "reason": "Same as Modal's: the native <dialog> AGENTS.md prescribes carries the dialog role, label and modality that React's container div has; React's own `enable-dialog-element` path does the same."
+    },
+    {
+      "path": "div.attributes.aria-label",
+      "reason": "Same as Modal's: the native <dialog> AGENTS.md prescribes carries the dialog role, label and modality that React's container div has; React's own `enable-dialog-element` path does the same."
+    }
+  ],
+  "EmptyState": [
+    {
+      "path": "div.attributes.data-carbon-devtools-id",
+      "reason": "Carbon for IBM Products stamps every component's root with a React-devtools marker that nothing but its own devtools reads; copying it would add a meaningless attribute to apps."
+    },
+    {
+      "path": "div > section[0] > button[2].attributes.text",
+      "variant": "small-with-action-and-link",
+      "reason": "React's own quirk: EmptyStateContent spreads the whole action/link object onto Button and Link, so its `text` leaks into the DOM as a stray attribute."
+    },
+    {
+      "path": "div > section[0] > a[3].attributes.text",
+      "variant": "small-with-action-and-link",
+      "reason": "React's own quirk: EmptyStateContent spreads the whole action/link object onto Button and Link, so its `text` leaks into the DOM as a stray attribute."
+    }
+  ],
+  "ErrorEmptyState": [
+    {
+      "path": "div.attributes.data-carbon-devtools-id",
+      "reason": "Carbon for IBM Products stamps every component's root with a React-devtools marker that nothing but its own devtools reads; copying it would add a meaningless attribute to apps."
+    }
+  ],
+  "NoDataEmptyState": [
+    {
+      "path": "div.attributes.data-carbon-devtools-id",
+      "reason": "Carbon for IBM Products stamps every component's root with a React-devtools marker that nothing but its own devtools reads; copying it would add a meaningless attribute to apps."
+    }
+  ],
+  "NoTagsEmptyState": [
+    {
+      "path": "div.attributes.data-carbon-devtools-id",
+      "reason": "Carbon for IBM Products stamps every component's root with a React-devtools marker that nothing but its own devtools reads; copying it would add a meaningless attribute to apps."
+    },
+    {
+      "path": "div > svg[0].attributes.xmlns:xlink",
+      "variant": "light",
+      "reason": "Deliberate: SVG 2's `href`, which browsers support and Glint types, in place of the deprecated `xlink:href` (and its `xmlns:xlink`) that Carbon for IBM Products uses."
+    },
+    {
+      "path": "div > svg[0] > defs[1] > lineargradient[6].attributes.xlink:href",
+      "variant": "light",
+      "reason": "Deliberate: SVG 2's `href`, which browsers support and Glint types, in place of the deprecated `xlink:href` (and its `xmlns:xlink`) that Carbon for IBM Products uses."
+    },
+    {
+      "path": "div > svg[0] > defs[1] > lineargradient[6].attributes.href",
+      "variant": "light",
+      "reason": "Deliberate: SVG 2's `href`, which browsers support and Glint types, in place of the deprecated `xlink:href` (and its `xmlns:xlink`) that Carbon for IBM Products uses."
+    },
+    {
+      "path": "div > svg[0] > defs[1] > lineargradient[7].attributes.xlink:href",
+      "variant": "light",
+      "reason": "Deliberate: SVG 2's `href`, which browsers support and Glint types, in place of the deprecated `xlink:href` (and its `xmlns:xlink`) that Carbon for IBM Products uses."
+    },
+    {
+      "path": "div > svg[0] > defs[1] > lineargradient[7].attributes.href",
+      "variant": "light",
+      "reason": "Deliberate: SVG 2's `href`, which browsers support and Glint types, in place of the deprecated `xlink:href` (and its `xmlns:xlink`) that Carbon for IBM Products uses."
+    },
+    {
+      "path": "div > section[1] > h2[0] > text(\"Start by adding data assets\")[0]",
+      "variant": "light",
+      "reason": "React's own bug: it passes `title={(title = '')}`, an assignment that blanks the heading, so upstream renders an empty <h2> whatever the title; ours shows it, as the prop's docs promise."
+    },
+    {
+      "path": "div > svg[0].attributes.xmlns:xlink",
+      "variant": "dark-small",
+      "reason": "Deliberate: SVG 2's `href`, which browsers support and Glint types, in place of the deprecated `xlink:href` (and its `xmlns:xlink`) that Carbon for IBM Products uses."
+    },
+    {
+      "path": "div > svg[0] > defs[1] > lineargradient[2].attributes.xlink:href",
+      "variant": "dark-small",
+      "reason": "Deliberate: SVG 2's `href`, which browsers support and Glint types, in place of the deprecated `xlink:href` (and its `xmlns:xlink`) that Carbon for IBM Products uses."
+    },
+    {
+      "path": "div > svg[0] > defs[1] > lineargradient[2].attributes.href",
+      "variant": "dark-small",
+      "reason": "Deliberate: SVG 2's `href`, which browsers support and Glint types, in place of the deprecated `xlink:href` (and its `xmlns:xlink`) that Carbon for IBM Products uses."
+    },
+    {
+      "path": "div > svg[0] > defs[1] > lineargradient[5].attributes.xlink:href",
+      "variant": "dark-small",
+      "reason": "Deliberate: SVG 2's `href`, which browsers support and Glint types, in place of the deprecated `xlink:href` (and its `xmlns:xlink`) that Carbon for IBM Products uses."
+    },
+    {
+      "path": "div > svg[0] > defs[1] > lineargradient[5].attributes.href",
+      "variant": "dark-small",
+      "reason": "Deliberate: SVG 2's `href`, which browsers support and Glint types, in place of the deprecated `xlink:href` (and its `xmlns:xlink`) that Carbon for IBM Products uses."
+    },
+    {
+      "path": "div > svg[0] > defs[1] > lineargradient[6].attributes.xlink:href",
+      "variant": "dark-small",
+      "reason": "Deliberate: SVG 2's `href`, which browsers support and Glint types, in place of the deprecated `xlink:href` (and its `xmlns:xlink`) that Carbon for IBM Products uses."
+    },
+    {
+      "path": "div > svg[0] > defs[1] > lineargradient[6].attributes.href",
+      "variant": "dark-small",
+      "reason": "Deliberate: SVG 2's `href`, which browsers support and Glint types, in place of the deprecated `xlink:href` (and its `xmlns:xlink`) that Carbon for IBM Products uses."
+    },
+    {
+      "path": "div > section[1] > h2[0] > text(\"Start by adding data assets\")[0]",
+      "variant": "dark-small",
+      "reason": "React's own bug: it passes `title={(title = '')}`, an assignment that blanks the heading, so upstream renders an empty <h2> whatever the title; ours shows it, as the prop's docs promise."
+    }
+  ],
+  "NotFoundEmptyState": [
+    {
+      "path": "div.attributes.data-carbon-devtools-id",
+      "reason": "Carbon for IBM Products stamps every component's root with a React-devtools marker that nothing but its own devtools reads; copying it would add a meaningless attribute to apps."
+    },
+    {
+      "path": "div > svg[0] > defs[1] > lineargradient[6].attributes.xlink:href",
+      "variant": "light",
+      "reason": "Deliberate: SVG 2's `href`, which browsers support and Glint types, in place of the deprecated `xlink:href` (and its `xmlns:xlink`) that Carbon for IBM Products uses."
+    },
+    {
+      "path": "div > svg[0] > defs[1] > lineargradient[6].attributes.href",
+      "variant": "light",
+      "reason": "Deliberate: SVG 2's `href`, which browsers support and Glint types, in place of the deprecated `xlink:href` (and its `xmlns:xlink`) that Carbon for IBM Products uses."
+    }
+  ],
+  "NotificationsEmptyState": [
+    {
+      "path": "div.attributes.data-carbon-devtools-id",
+      "reason": "Carbon for IBM Products stamps every component's root with a React-devtools marker that nothing but its own devtools reads; copying it would add a meaningless attribute to apps."
+    },
+    {
+      "path": "div > svg[0] > defs[1] > lineargradient[4].attributes.xlink:href",
+      "variant": "light",
+      "reason": "Deliberate: SVG 2's `href`, which browsers support and Glint types, in place of the deprecated `xlink:href` (and its `xmlns:xlink`) that Carbon for IBM Products uses."
+    },
+    {
+      "path": "div > svg[0] > defs[1] > lineargradient[4].attributes.href",
+      "variant": "light",
+      "reason": "Deliberate: SVG 2's `href`, which browsers support and Glint types, in place of the deprecated `xlink:href` (and its `xmlns:xlink`) that Carbon for IBM Products uses."
+    },
+    {
+      "path": "div > svg[0] > defs[1] > lineargradient[7].attributes.xlink:href",
+      "variant": "light",
+      "reason": "Deliberate: SVG 2's `href`, which browsers support and Glint types, in place of the deprecated `xlink:href` (and its `xmlns:xlink`) that Carbon for IBM Products uses."
+    },
+    {
+      "path": "div > svg[0] > defs[1] > lineargradient[7].attributes.href",
+      "variant": "light",
+      "reason": "Deliberate: SVG 2's `href`, which browsers support and Glint types, in place of the deprecated `xlink:href` (and its `xmlns:xlink`) that Carbon for IBM Products uses."
+    },
+    {
+      "path": "div > svg[0] > defs[1] > lineargradient[8].attributes.xlink:href",
+      "variant": "light",
+      "reason": "Deliberate: SVG 2's `href`, which browsers support and Glint types, in place of the deprecated `xlink:href` (and its `xmlns:xlink`) that Carbon for IBM Products uses."
+    },
+    {
+      "path": "div > svg[0] > defs[1] > lineargradient[8].attributes.href",
+      "variant": "light",
+      "reason": "Deliberate: SVG 2's `href`, which browsers support and Glint types, in place of the deprecated `xlink:href` (and its `xmlns:xlink`) that Carbon for IBM Products uses."
+    }
+  ],
+  "UnauthorizedEmptyState": [
+    {
+      "path": "div.attributes.data-carbon-devtools-id",
+      "reason": "Carbon for IBM Products stamps every component's root with a React-devtools marker that nothing but its own devtools reads; copying it would add a meaningless attribute to apps."
+    },
+    {
+      "path": "div > svg[0].attributes.xmlns:xlink",
+      "variant": "light",
+      "reason": "Deliberate: SVG 2's `href`, which browsers support and Glint types, in place of the deprecated `xlink:href` (and its `xmlns:xlink`) that Carbon for IBM Products uses."
+    },
+    {
+      "path": "div > svg[0] > defs[1] > lineargradient[4].attributes.xlink:href",
+      "variant": "light",
+      "reason": "Deliberate: SVG 2's `href`, which browsers support and Glint types, in place of the deprecated `xlink:href` (and its `xmlns:xlink`) that Carbon for IBM Products uses."
+    },
+    {
+      "path": "div > svg[0] > defs[1] > lineargradient[4].attributes.href",
+      "variant": "light",
+      "reason": "Deliberate: SVG 2's `href`, which browsers support and Glint types, in place of the deprecated `xlink:href` (and its `xmlns:xlink`) that Carbon for IBM Products uses."
+    },
+    {
+      "path": "div > svg[0].attributes.xmlns:xlink",
+      "variant": "dark-small",
+      "reason": "Deliberate: SVG 2's `href`, which browsers support and Glint types, in place of the deprecated `xlink:href` (and its `xmlns:xlink`) that Carbon for IBM Products uses."
+    },
+    {
+      "path": "div > svg[0] > defs[1] > lineargradient[2].attributes.xlink:href",
+      "variant": "dark-small",
+      "reason": "Deliberate: SVG 2's `href`, which browsers support and Glint types, in place of the deprecated `xlink:href` (and its `xmlns:xlink`) that Carbon for IBM Products uses."
+    },
+    {
+      "path": "div > svg[0] > defs[1] > lineargradient[2].attributes.href",
+      "variant": "dark-small",
+      "reason": "Deliberate: SVG 2's `href`, which browsers support and Glint types, in place of the deprecated `xlink:href` (and its `xmlns:xlink`) that Carbon for IBM Products uses."
+    }
+  ],
+  "PageHeader": [
+    {
+      "path": "div.style.--cds-page-header-header-top",
+      "reason": "Both sides set the same two custom properties from layout measurements (header offset and content height); the React fixture is rendered in jsdom, which has no layout and records 0px, while our test measures in real Chromium."
+    },
+    {
+      "path": "div.style.--cds-page-header-breadcrumb-top",
+      "reason": "Both sides set the same two custom properties from layout measurements (header offset and content height); the React fixture is rendered in jsdom, which has no layout and records 0px, while our test measures in real Chromium."
+    }
+  ],
+  "DefinitionTooltip": [
+    {
+      "path": "span > span[1] > span[0].style.position",
+      "variant": [
+        "auto-align",
+        "v12-autoalign",
+        "v12-release",
+        "floating-styles"
+      ],
+      "reason": "Same cause as Button's: React writes `useFloating` styles to closed content that Carbon's CSS hides; ours enters the top layer and positions it only while open."
+    },
+    {
+      "path": "span > span[1] > span[0].style.left",
+      "variant": [
+        "auto-align",
+        "v12-autoalign",
+        "v12-release",
+        "floating-styles"
+      ],
+      "reason": "Same cause as Button's: React writes `useFloating` styles to closed content that Carbon's CSS hides; ours enters the top layer and positions it only while open."
+    },
+    {
+      "path": "span > span[1] > span[0].style.top",
+      "variant": [
+        "auto-align",
+        "v12-autoalign",
+        "v12-release",
+        "floating-styles"
+      ],
+      "reason": "Same cause as Button's: React writes `useFloating` styles to closed content that Carbon's CSS hides; ours enters the top layer and positions it only while open."
+    },
+    {
+      "path": "span > span[1] > span[0].style.visibility",
+      "variant": [
+        "auto-align",
+        "v12-autoalign",
+        "v12-release",
+        "floating-styles"
+      ],
+      "reason": "Same cause as Button's: React writes `useFloating` styles to closed content that Carbon's CSS hides; ours enters the top layer and positions it only while open."
+    },
+    {
+      "path": "span > span[1] > span[0].style.transform",
+      "variant": [
+        "auto-align",
+        "v12-autoalign",
+        "v12-release",
+        "floating-styles"
+      ],
+      "reason": "Same cause as Button's: React writes `useFloating` styles to closed content that Carbon's CSS hides; ours enters the top layer and positions it only while open."
+    }
+  ],
+  "TableBatchActions": [
+    {
+      "path": "div > div[1] > button[0] > svg[1].attributes.aria-label",
+      "reason": "React's ButtonBase gives the icon `aria-label` and `aria-hidden=\"true\"` at once (a labelled `role=img` that is hidden anyway); ours is hidden only, which is what assistive technology sees in both. Same as Button's `with-icon` entry."
+    },
+    {
+      "path": "div > div[1] > button[0] > svg[1].attributes.role",
+      "reason": "React's ButtonBase gives the icon `aria-label` and `aria-hidden=\"true\"` at once (a labelled `role=img` that is hidden anyway); ours is hidden only, which is what assistive technology sees in both. Same as Button's `with-icon` entry."
+    }
+  ],
+  "TableBatchAction": [
+    {
+      "path": "button > svg[1].attributes.aria-label",
+      "reason": "React's ButtonBase gives the icon `aria-label` and `aria-hidden=\"true\"` at once (a labelled `role=img` that is hidden anyway); ours is hidden only, which is what assistive technology sees in both. Same as Button's `with-icon` entry."
+    },
+    {
+      "path": "button > svg[1].attributes.role",
+      "reason": "React's ButtonBase gives the icon `aria-label` and `aria-hidden=\"true\"` at once (a labelled `role=img` that is hidden anyway); ours is hidden only, which is what assistive technology sees in both. Same as Button's `with-icon` entry."
+    }
+  ],
+  "DataTable": [
+    {
+      "path": "section > div[1] > table[0] > thead[0] > tr[0] > th[0] > div[0] > input[0].attributes.name",
+      "variant": "selection",
+      "reason": "React names a table's controls from its `useId` counter (`select-row-4`); AGENTS.md maps `useId` to `guidFor(this)`, so the generated suffix can't match (every control of a table still shares one)."
+    },
+    {
+      "path": "section > div[1] > table[0] > tbody[1] > tr[0] > td[0] > div[0] > input[0].attributes.name",
+      "variant": "selection",
+      "reason": "React names a table's controls from its `useId` counter (`select-row-4`); AGENTS.md maps `useId` to `guidFor(this)`, so the generated suffix can't match (every control of a table still shares one)."
+    },
+    {
+      "path": "section > div[1] > table[0] > tbody[1] > tr[1] > td[0] > div[0] > input[0].attributes.name",
+      "variant": "selection",
+      "reason": "React names a table's controls from its `useId` counter (`select-row-4`); AGENTS.md maps `useId` to `guidFor(this)`, so the generated suffix can't match (every control of a table still shares one)."
+    },
+    {
+      "path": "section > div[1] > table[0] > thead[0] > tr[0] > th[0] > div[0] > input[0].attributes.name",
+      "variant": "selection-preselected",
+      "reason": "React names a table's controls from its `useId` counter (`select-row-4`); AGENTS.md maps `useId` to `guidFor(this)`, so the generated suffix can't match (every control of a table still shares one)."
+    },
+    {
+      "path": "section > div[1] > table[0] > tbody[1] > tr[0] > td[0] > div[0] > input[0].attributes.name",
+      "variant": "selection-preselected",
+      "reason": "React names a table's controls from its `useId` counter (`select-row-4`); AGENTS.md maps `useId` to `guidFor(this)`, so the generated suffix can't match (every control of a table still shares one)."
+    },
+    {
+      "path": "section > div[1] > table[0] > tbody[1] > tr[1] > td[0] > div[0] > input[0].attributes.name",
+      "variant": "selection-preselected",
+      "reason": "React names a table's controls from its `useId` counter (`select-row-4`); AGENTS.md maps `useId` to `guidFor(this)`, so the generated suffix can't match (every control of a table still shares one)."
+    },
+    {
+      "path": "section > div[1] > table[0] > tbody[1] > tr[0] > td[0] > div[0] > input[0].attributes.name",
+      "variant": "radio",
+      "reason": "React names a table's controls from its `useId` counter (`select-row-4`); AGENTS.md maps `useId` to `guidFor(this)`, so the generated suffix can't match (every control of a table still shares one)."
+    },
+    {
+      "path": "section > div[1] > table[0] > tbody[1] > tr[1] > td[0] > div[0] > input[0].attributes.name",
+      "variant": "radio",
+      "reason": "React names a table's controls from its `useId` counter (`select-row-4`); AGENTS.md maps `useId` to `guidFor(this)`, so the generated suffix can't match (every control of a table still shares one)."
+    },
+    {
+      "path": "section > div[1] > table[0] > thead[0] > tr[0] > th[1] > div[0] > input[0].attributes.name",
+      "variant": "selection-and-expansion",
+      "reason": "React names a table's controls from its `useId` counter (`select-row-4`); AGENTS.md maps `useId` to `guidFor(this)`, so the generated suffix can't match (every control of a table still shares one)."
+    },
+    {
+      "path": "section > div[1] > table[0] > tbody[1] > tr[0] > td[1] > div[0] > input[0].attributes.name",
+      "variant": "selection-and-expansion",
+      "reason": "React names a table's controls from its `useId` counter (`select-row-4`); AGENTS.md maps `useId` to `guidFor(this)`, so the generated suffix can't match (every control of a table still shares one)."
+    },
+    {
+      "path": "section > div[1] > table[0] > tbody[1] > tr[2] > td[1] > div[0] > input[0].attributes.name",
+      "variant": "selection-and-expansion",
+      "reason": "React names a table's controls from its `useId` counter (`select-row-4`); AGENTS.md maps `useId` to `guidFor(this)`, so the generated suffix can't match (every control of a table still shares one)."
+    },
+    {
+      "path": "section > section[1] > div[0] > div[1] > button[0] > svg[1].attributes.aria-label",
+      "variant": "batch-actions",
+      "reason": "React's ButtonBase gives the icon `aria-label` and `aria-hidden=\"true\"` at once (a labelled `role=img` that is hidden anyway); ours is hidden only, which is what assistive technology sees in both. Same as Button's `with-icon` entry."
+    },
+    {
+      "path": "section > section[1] > div[0] > div[1] > button[0] > svg[1].attributes.role",
+      "variant": "batch-actions",
+      "reason": "React's ButtonBase gives the icon `aria-label` and `aria-hidden=\"true\"` at once (a labelled `role=img` that is hidden anyway); ours is hidden only, which is what assistive technology sees in both. Same as Button's `with-icon` entry."
+    },
+    {
+      "path": "section > div[2] > table[0] > thead[0] > tr[0] > th[0] > div[0] > input[0].attributes.name",
+      "variant": "batch-actions",
+      "reason": "React names a table's controls from its `useId` counter (`select-row-4`); AGENTS.md maps `useId` to `guidFor(this)`, so the generated suffix can't match (every control of a table still shares one)."
+    },
+    {
+      "path": "section > div[2] > table[0] > tbody[1] > tr[0] > td[0] > div[0] > input[0].attributes.name",
+      "variant": "batch-actions",
+      "reason": "React names a table's controls from its `useId` counter (`select-row-4`); AGENTS.md maps `useId` to `guidFor(this)`, so the generated suffix can't match (every control of a table still shares one)."
+    },
+    {
+      "path": "section > div[2] > table[0] > tbody[1] > tr[1] > td[0] > div[0] > input[0].attributes.name",
+      "variant": "batch-actions",
+      "reason": "React names a table's controls from its `useId` counter (`select-row-4`); AGENTS.md maps `useId` to `guidFor(this)`, so the generated suffix can't match (every control of a table still shares one)."
+    }
+  ],
+  "FluidDatePicker": [
+    {
+      "path": "div > div[0] > div[0] > div[1] > span[0] > svg[1].attributes.role",
+      "variant": [
+        "simple",
+        "single",
+        "range",
+        "single-disabled",
+        "single-read-only",
+        "single-read-only-invalid",
+        "single-disabled-invalid"
+      ],
+      "reason": "React gives the decorative calendar icon role=\"img\" together with aria-hidden=\"true\", a pointless pair since a hidden element has no role to expose; ours is hidden from assistive technology the same way."
+    },
+    {
+      "path": "div > div[0] > div[1] > div[1] > span[0] > svg[1].attributes.role",
+      "variant": "range",
+      "reason": "React gives the decorative calendar icon role=\"img\" together with aria-hidden=\"true\", a pointless pair since a hidden element has no role to expose; ours is hidden from assistive technology the same way."
+    }
+  ],
+  "FluidDatePickerInput": [
+    {
+      "path": "div > div[1] > span[0] > svg[1].attributes.role",
+      "variant": ["default", "disabled"],
+      "reason": "React gives the decorative calendar icon role=\"img\" together with aria-hidden=\"true\", a pointless pair since a hidden element has no role to expose; ours is hidden from assistive technology the same way."
+    }
+  ],
+  "FluidDatePickerSkeleton": [
+    {
+      "path": "div > div[0] > svg[2].attributes.role",
+      "variant": ["default", "range"],
+      "reason": "React gives the decorative calendar icon role=\"img\" together with aria-hidden=\"true\", a pointless pair since a hidden element has no role to expose; ours is hidden from assistive technology the same way."
+    },
+    {
+      "path": "div > div[1] > svg[2].attributes.role",
+      "variant": "range",
+      "reason": "React gives the decorative calendar icon role=\"img\" together with aria-hidden=\"true\", a pointless pair since a hidden element has no role to expose; ours is hidden from assistive technology the same way."
+    }
+  ],
+  "TabsVertical": [
+    {
+      "path": "div > div[0].style.height",
+      "variant": ["default", "size-sm", "selected-index", "disabled-tab"],
+      "reason": "jsdom has no layout, so the fixture's measured panel height is always `0px` while ours measures real panels in Chromium; there's nothing to compare, and tabs-vertical-test.gts checks the real height."
+    },
+    {
+      "path": "div > div[0] > div[0].attributes.aria-orientation",
+      "reason": "React's own bug: a vertical tablist that moves with the up and down arrows must say `aria-orientation=\"vertical\"`, which React's TabListVertical leaves out (filed upstream as carbon#24535, with PR carbon#24540)."
+    }
+  ],
+  "SelectableTile": [
+    {
+      "path": "div.attributes.aria-disabled",
+      "variant": "disabled",
+      "reason": "Carbon React's disabled SelectableTile, a `role=\"checkbox\"` div, has no `aria-disabled`, so screen readers announce it as enabled. Ours marks it disabled."
+    }
+  ],
+  "Tearsheet": [
+    {
+      "path": "div",
+      "reason": "Deliberate: this addon's overlay is the native <dialog> itself (opened with showModal()), so the dialog's role, label and modality are the <dialog>'s, not the container's, and it's open by being shown, not by `aria-hidden`. Carbon React's Tearsheet is a ComposedModal rendered as `<div role=\"presentation\">` with `role=\"dialog\"`, `aria-modal` and the label on the container."
+    },
+    {
+      "path": "div.classes[cds--ember-modal]",
+      "reason": "This addon's ComposedModal marks its native <dialog> with `cds--ember-modal`, which Carbon's styles don't use."
+    },
+    {
+      "path": "div.attributes.role",
+      "reason": "Deliberate: this addon's overlay is the native <dialog> itself (opened with showModal()), so the dialog's role, label and modality are the <dialog>'s, not the container's, and it's open by being shown, not by `aria-hidden`. Carbon React's Tearsheet is a ComposedModal rendered as `<div role=\"presentation\">` with `role=\"dialog\"`, `aria-modal` and the label on the container."
+    },
+    {
+      "path": "div.attributes.aria-hidden",
+      "reason": "Deliberate: this addon's overlay is the native <dialog> itself (opened with showModal()), so the dialog's role, label and modality are the <dialog>'s, not the container's, and it's open by being shown, not by `aria-hidden`. Carbon React's Tearsheet is a ComposedModal rendered as `<div role=\"presentation\">` with `role=\"dialog\"`, `aria-modal` and the label on the container."
+    },
+    {
+      "path": "div.attributes.aria-labelledby",
+      "reason": "Deliberate: this addon's overlay is the native <dialog> itself (opened with showModal()), so the dialog's role, label and modality are the <dialog>'s, not the container's, and it's open by being shown, not by `aria-hidden`. Carbon React's Tearsheet is a ComposedModal rendered as `<div role=\"presentation\">` with `role=\"dialog\"`, `aria-modal` and the label on the container."
+    },
+    {
+      "path": "div.attributes.open",
+      "reason": "Deliberate: this addon's overlay is the native <dialog> itself (opened with showModal()), so the dialog's role, label and modality are the <dialog>'s, not the container's, and it's open by being shown, not by `aria-hidden`. Carbon React's Tearsheet is a ComposedModal rendered as `<div role=\"presentation\">` with `role=\"dialog\"`, `aria-modal` and the label on the container."
+    },
+    {
+      "path": "div > div[0].attributes.role",
+      "reason": "Deliberate: this addon's overlay is the native <dialog> itself (opened with showModal()), so the dialog's role, label and modality are the <dialog>'s, not the container's, and it's open by being shown, not by `aria-hidden`. Carbon React's Tearsheet is a ComposedModal rendered as `<div role=\"presentation\">` with `role=\"dialog\"`, `aria-modal` and the label on the container."
+    },
+    {
+      "path": "div > div[0].attributes.aria-modal",
+      "reason": "Deliberate: this addon's overlay is the native <dialog> itself (opened with showModal()), so the dialog's role, label and modality are the <dialog>'s, not the container's, and it's open by being shown, not by `aria-hidden`. Carbon React's Tearsheet is a ComposedModal rendered as `<div role=\"presentation\">` with `role=\"dialog\"`, `aria-modal` and the label on the container."
+    },
+    {
+      "path": "div > div[0].attributes.aria-labelledby",
+      "reason": "Deliberate: this addon's overlay is the native <dialog> itself (opened with showModal()), so the dialog's role, label and modality are the <dialog>'s, not the container's, and it's open by being shown, not by `aria-hidden`. Carbon React's Tearsheet is a ComposedModal rendered as `<div role=\"presentation\">` with `role=\"dialog\"`, `aria-modal` and the label on the container."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[1].classes[cds--modal-scroll-content--no-fade]",
+      "reason": "Carbon React's ModalBody adds it when its content is 300px tall or less, which jsdom (height 0) always is. The Tearsheet's body is a flex layout in a taller container, where React doesn't add it in a browser either."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[1] > div[0].classes[undefined]",
+      "variant": [
+        "default",
+        "narrow",
+        "class-name",
+        "aria-label",
+        "hide-close-button",
+        "close-icon-description",
+        "no-description",
+        "no-label",
+        "title-end",
+        "header-actions",
+        "navigation-bar",
+        "ai-label",
+        "custom-footer",
+        "footer-button-size",
+        "passive",
+        "keep-mounted",
+        "v12-release"
+      ],
+      "reason": "Carbon React's Tearsheet interpolates a missing class name into `className`, so it renders the class `undefined`. A bug upstream that no style selects."
+    },
+    {
+      "path": "div.attributes.aria-label",
+      "variant": "aria-label",
+      "reason": "Deliberate: this addon's overlay is the native <dialog> itself (opened with showModal()), so the dialog's role, label and modality are the <dialog>'s, not the container's, and it's open by being shown, not by `aria-hidden`. Carbon React's Tearsheet is a ComposedModal rendered as `<div role=\"presentation\">` with `role=\"dialog\"`, `aria-modal` and the label on the container."
+    },
+    {
+      "path": "div > div[0].attributes.aria-label",
+      "variant": "aria-label",
+      "reason": "Deliberate: this addon's overlay is the native <dialog> itself (opened with showModal()), so the dialog's role, label and modality are the <dialog>'s, not the container's, and it's open by being shown, not by `aria-hidden`. Carbon React's Tearsheet is a ComposedModal rendered as `<div role=\"presentation\">` with `role=\"dialog\"`, `aria-modal` and the label on the container."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[0] > div[0] > div[0].classes[undefined]",
+      "variant": "header-actions",
+      "reason": "Carbon React's Tearsheet interpolates a missing class name into `className`, so it renders the class `undefined`. A bug upstream that no style selects."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[0] > div[0] > div[0] > div[0].classes[undefined]",
+      "variant": "header-actions",
+      "reason": "Carbon React's Tearsheet interpolates a missing class name into `className`, so it renders the class `undefined`. A bug upstream that no style selects."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[0] > div[0] > div[0] > div[1].classes[undefined]",
+      "variant": "header-actions",
+      "reason": "Carbon React's Tearsheet interpolates a missing class name into `className`, so it renders the class `undefined`. A bug upstream that no style selects."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[1] > span[1] > span[0] > span[1] > span[0].style.position",
+      "variant": "navigation-bar",
+      "reason": "Popover positions floating content (`@autoAlign`, or the v12 flags) only while it is open. Carbon React's `useFloating` also writes its initial styles on a closed one, which Carbon's CSS hides either way."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[1] > span[1] > span[0] > span[1] > span[0].style.left",
+      "variant": "navigation-bar",
+      "reason": "Popover positions floating content (`@autoAlign`, or the v12 flags) only while it is open. Carbon React's `useFloating` also writes its initial styles on a closed one, which Carbon's CSS hides either way."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[1] > span[1] > span[0] > span[1] > span[0].style.top",
+      "variant": "navigation-bar",
+      "reason": "Popover positions floating content (`@autoAlign`, or the v12 flags) only while it is open. Carbon React's `useFloating` also writes its initial styles on a closed one, which Carbon's CSS hides either way."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[1] > span[1] > span[0] > span[1] > span[0].style.visibility",
+      "variant": "navigation-bar",
+      "reason": "Popover positions floating content (`@autoAlign`, or the v12 flags) only while it is open. Carbon React's `useFloating` also writes its initial styles on a closed one, which Carbon's CSS hides either way."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[1] > span[1] > span[0] > span[1] > span[0].style.transform",
+      "variant": "navigation-bar",
+      "reason": "Popover positions floating content (`@autoAlign`, or the v12 flags) only while it is open. Carbon React's `useFloating` also writes its initial styles on a closed one, which Carbon's CSS hides either way."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[0] > div[0] > div[0] > span[0] > span[1] > span[0].style.position",
+      "variant": ["ai-label", "v12-release"],
+      "reason": "Popover positions floating content (`@autoAlign`, or the v12 flags) only while it is open. Carbon React's `useFloating` also writes its initial styles on a closed one, which Carbon's CSS hides either way."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[0] > div[0] > div[0] > span[0] > span[1] > span[0].style.left",
+      "variant": ["ai-label", "v12-release"],
+      "reason": "Popover positions floating content (`@autoAlign`, or the v12 flags) only while it is open. Carbon React's `useFloating` also writes its initial styles on a closed one, which Carbon's CSS hides either way."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[0] > div[0] > div[0] > span[0] > span[1] > span[0].style.top",
+      "variant": ["ai-label", "v12-release"],
+      "reason": "Popover positions floating content (`@autoAlign`, or the v12 flags) only while it is open. Carbon React's `useFloating` also writes its initial styles on a closed one, which Carbon's CSS hides either way."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[0] > div[0] > div[0] > span[0] > span[1] > span[0].style.visibility",
+      "variant": ["ai-label", "v12-release"],
+      "reason": "Popover positions floating content (`@autoAlign`, or the v12 flags) only while it is open. Carbon React's `useFloating` also writes its initial styles on a closed one, which Carbon's CSS hides either way."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[0] > div[0] > div[0] > span[0] > span[1] > span[0].style.transform",
+      "variant": ["ai-label", "v12-release"],
+      "reason": "Popover positions floating content (`@autoAlign`, or the v12 flags) only while it is open. Carbon React's `useFloating` also writes its initial styles on a closed one, which Carbon's CSS hides either way."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[1] > div[1].classes[undefined]",
+      "variant": ["influencer", "flush"],
+      "reason": "Carbon React's Tearsheet interpolates a missing class name into `className`, so it renders the class `undefined`. A bug upstream that no style selects."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[1] > span[0] > span[1] > span[0].style.position",
+      "variant": "v12-release",
+      "reason": "Popover positions floating content (`@autoAlign`, or the v12 flags) only while it is open. Carbon React's `useFloating` also writes its initial styles on a closed one, which Carbon's CSS hides either way."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[1] > span[0] > span[1] > span[0].style.left",
+      "variant": "v12-release",
+      "reason": "Popover positions floating content (`@autoAlign`, or the v12 flags) only while it is open. Carbon React's `useFloating` also writes its initial styles on a closed one, which Carbon's CSS hides either way."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[1] > span[0] > span[1] > span[0].style.top",
+      "variant": "v12-release",
+      "reason": "Popover positions floating content (`@autoAlign`, or the v12 flags) only while it is open. Carbon React's `useFloating` also writes its initial styles on a closed one, which Carbon's CSS hides either way."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[1] > span[0] > span[1] > span[0].style.visibility",
+      "variant": "v12-release",
+      "reason": "Popover positions floating content (`@autoAlign`, or the v12 flags) only while it is open. Carbon React's `useFloating` also writes its initial styles on a closed one, which Carbon's CSS hides either way."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[1] > span[0] > span[1] > span[0].style.transform",
+      "variant": "v12-release",
+      "reason": "Popover positions floating content (`@autoAlign`, or the v12 flags) only while it is open. Carbon React's `useFloating` also writes its initial styles on a closed one, which Carbon's CSS hides either way."
+    },
+    {
+      "path": "div.style.--tearsheet-header-title-grid-width",
+      "reason": "Carbon React writes it on the document's root element, and only once the actions overflow, which they never do in jsdom. This addon writes it on the tearsheet's own element once they overflow in the browser, and `initial` otherwise, so a tearsheet inside another takes Carbon's default rather than the outer one's width."
+    },
+    {
+      "path": "div.style.--tearsheet-influencer-width",
+      "reason": "Carbon React writes it on the document's root element when `influencerWidth` is set, so every tearsheet shares it and keeps it after it closes. This addon writes it on the tearsheet's own element, and `initial` without it, so a tearsheet inside another takes Carbon's default rather than the outer one's."
+    },
+    {
+      "path": "div.style.--tearsheet-summary-content-width",
+      "reason": "Carbon React writes it on the document's root element when `summaryContentWidth` is set, so every tearsheet shares it and keeps it after it closes. This addon writes it on the tearsheet's own element, and `initial` without it, so a tearsheet inside another takes Carbon's default rather than the outer one's."
+    },
+    {
+      "path": "div.style.--tearsheet-vertical-gap",
+      "reason": "Carbon React writes it on the document's root element when `verticalGap` is set, so every tearsheet shares it and keeps it after it closes. This addon writes it on the tearsheet's own element, and `initial` without it, so a tearsheet inside another takes Carbon's default rather than the outer one's."
+    },
+    {
+      "path": "div.style.--tearsheet-header-action-offset",
+      "reason": "Carbon React writes it on the document's root element, which every tearsheet shares and which keeps it after they close. This addon writes it on the tearsheet's own element, where Carbon's styles read it all the same."
+    }
+  ],
+  "AiChatConversationalSearchShell": [
+    {
+      "path": "div > div[0] > div[1] > button[0] > div[0]",
+      "reason": "The toggle renders Tag's markup in a `span`, as a button takes only phrasing content. Upstream's is a `cds-tag` element, which the comparison turns into a `div`."
+    }
+  ]
+}

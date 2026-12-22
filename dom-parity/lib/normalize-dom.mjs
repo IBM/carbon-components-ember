@@ -44,6 +44,38 @@ const ID_REF_ATTRIBUTES = new Set([
   'list',
 ]);
 
+// Inputs whose `value` property is what they show, and the attribute only its
+// default. React writes both; Glimmer sets only the property.
+const LIVE_VALUE_TYPES = new Set([
+  'text',
+  'search',
+  'url',
+  'tel',
+  'email',
+  'password',
+  'number',
+  'range',
+  'date',
+  'month',
+  'week',
+  'time',
+  'datetime-local',
+  'color',
+]);
+
+// A generated id referred to from outside the subtree, such as a closed
+// toggletip's content's: React's `useId` (`_r_1_`, or `:r1:` and `«r1»`
+// before React 19.1) and Ember's `guidFor` (`ember12`, not `member1`) can't
+// match, so only the fact that it's dangling is compared. Any other id keeps
+// its value.
+const GENERATED_ID =
+  /_r_[\da-z]+_|:r[\da-z]+:|«r[\da-z]+»|(?<![\da-z])ember\d+(?![\da-z])/i;
+const UNRESOLVED_ID = '#unresolved';
+
+const unresolved = (id, ref) => (GENERATED_ID.test(id) ? UNRESOLVED_ID : ref);
+
+const SVG_LINK_ATTRIBUTES = new Set(['href', 'xlink:href']);
+
 function isElement(node) {
   return node && node.nodeType === 1;
 }
@@ -117,7 +149,7 @@ function canonicalizeIdRefs(value, idMap) {
   return value
     .split(/\s+/)
     .filter(Boolean)
-    .map((token) => idMap.get(token) ?? token)
+    .map((token) => idMap.get(token) ?? unresolved(token, token))
     .join(' ');
 }
 
@@ -163,18 +195,46 @@ function normalizeAttributes(el, idMap) {
     }
 
     if (!isHtml) {
-      // SVG paints and gradients refer to ids as `url(#id)` and `#id`.
-      attributes[name] = attr.value
-        .replace(/url\(#([^)]+)\)/g, (ref, id) =>
-          idMap.has(id) ? `url(${idMap.get(id)})` : ref,
-        )
-        .replace(/^#(.+)$/, (ref, id) => idMap.get(id) ?? ref);
+      // SVG paints and gradients refer to ids as `url(#id)`, and links as
+      // `#id`; other values starting with `#` are colors.
+      const value = attr.value.replace(
+        /url\(#([^)]+)\)/g,
+        (ref, id) => `url(${idMap.get(id) ?? unresolved(id, `#${id}`)})`,
+      );
+      attributes[name] = SVG_LINK_ATTRIBUTES.has(name)
+        ? value.replace(
+            /^#(.+)$/,
+            (ref, id) => idMap.get(id) ?? unresolved(id, ref),
+          )
+        : value;
       continue;
     }
 
     attributes[name] = attr.value;
   }
+  if (el.localName === 'input') readLiveState(el, attributes);
   return attributes;
+}
+
+/**
+ * Records what an input shows, from its properties: React mirrors `checked`
+ * and `value` into the attributes, while Glimmer sets only the properties.
+ * An empty value counts as none.
+ */
+function readLiveState(input, attributes) {
+  if (input.type === 'checkbox' || input.type === 'radio') {
+    if (input.checked) {
+      attributes.checked = true;
+    } else {
+      delete attributes.checked;
+    }
+  } else if (LIVE_VALUE_TYPES.has(input.type)) {
+    if (input.value) {
+      attributes.value = input.value;
+    } else {
+      delete attributes.value;
+    }
+  }
 }
 
 // HTML's whitespace, which CSS collapses; not a no-break space.

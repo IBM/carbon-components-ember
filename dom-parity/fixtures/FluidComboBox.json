@@ -1,6 +1,6 @@
 {
   "component": "FluidComboBox",
-  "generatedAt": "2026-12-20T19:23:34.016Z",
+  "generatedAt": "2026-12-22T05:28:22.664Z",
   "carbonReactVersion": "1.123.0",
   "reactVersion": "19.3.1",
   "variants": {
@@ -73,8 +73,7 @@
                       "id": "#2",
                       "role": "combobox",
                       "label": "Choose an option",
-                      "type": "text",
-                      "value": ""
+                      "type": "text"
                     },
                     "style": {},
                     "children": []
@@ -229,8 +228,7 @@
                       "id": "#2",
                       "role": "combobox",
                       "label": "Choose an option",
-                      "type": "text",
-                      "value": ""
+                      "type": "text"
                     },
                     "style": {},
                     "children": []
@@ -390,8 +388,7 @@
                       "role": "combobox",
                       "label": "Choose an option",
                       "aria-describedby": "#5",
-                      "type": "text",
-                      "value": ""
+                      "type": "text"
                     },
                     "style": {},
                     "children": []
@@ -608,8 +605,7 @@
                       "role": "combobox",
                       "label": "Choose an option",
                       "aria-describedby": "#5",
-                      "type": "text",
-                      "value": ""
+                      "type": "text"
                     },
                     "style": {},
                     "children": []
@@ -836,8 +832,7 @@
                       "id": "#2",
                       "role": "combobox",
                       "label": "Choose an option",
-                      "type": "text",
-                      "value": ""
+                      "type": "text"
                     },
                     "style": {},
                     "children": []
@@ -995,8 +990,7 @@
                       "role": "combobox",
                       "label": "Choose an option",
                       "readonly": true,
-                      "type": "text",
-                      "value": ""
+                      "type": "text"
                     },
                     "style": {},
                     "children": []
@@ -1352,7 +1346,6 @@
                       "role": "combobox",
                       "label": "Choose an option",
                       "type": "text",
-                      "value": "",
                       "title": ""
                     },
                     "style": {},
@@ -1516,7 +1509,6 @@
                       "role": "combobox",
                       "label": "Choose an option",
                       "type": "text",
-                      "value": "",
                       "title": ""
                     },
                     "style": {},

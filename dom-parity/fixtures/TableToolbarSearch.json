@@ -1,6 +1,6 @@
 {
   "component": "TableToolbarSearch",
-  "generatedAt": "2026-12-20T19:59:55.400Z",
+  "generatedAt": "2026-12-22T05:28:22.939Z",
   "carbonReactVersion": "1.123.0",
   "reactVersion": "19.3.1",
   "variants": {
@@ -91,8 +91,7 @@
               "id": "#2",
               "placeholder": "Filter table",
               "tabindex": "0",
-              "type": "search",
-              "value": ""
+              "type": "search"
             },
             "style": {},
             "children": []
@@ -233,8 +232,7 @@
               "id": "#2",
               "placeholder": "Filter table",
               "tabindex": "0",
-              "type": "search",
-              "value": ""
+              "type": "search"
             },
             "style": {},
             "children": []
@@ -376,8 +374,7 @@
               "id": "#2",
               "placeholder": "Filter table",
               "tabindex": "0",
-              "type": "search",
-              "value": ""
+              "type": "search"
             },
             "style": {},
             "children": []
@@ -519,8 +516,7 @@
               "id": "#2",
               "placeholder": "Filter table",
               "tabindex": "0",
-              "type": "search",
-              "value": ""
+              "type": "search"
             },
             "style": {},
             "children": []
@@ -664,8 +660,7 @@
               "id": "#2",
               "placeholder": "Filter table",
               "tabindex": "0",
-              "type": "search",
-              "value": ""
+              "type": "search"
             },
             "style": {},
             "children": []
@@ -1093,8 +1088,7 @@
               "id": "#2",
               "placeholder": "Filter table",
               "tabindex": "0",
-              "type": "search",
-              "value": ""
+              "type": "search"
             },
             "style": {},
             "children": []
@@ -1235,8 +1229,7 @@
               "id": "#2",
               "placeholder": "Filter table",
               "tabindex": "0",
-              "type": "search",
-              "value": ""
+              "type": "search"
             },
             "style": {},
             "children": []
@@ -1377,8 +1370,7 @@
               "id": "#2",
               "placeholder": "Find a balancer",
               "tabindex": "0",
-              "type": "search",
-              "value": ""
+              "type": "search"
             },
             "style": {},
             "children": []
@@ -1519,8 +1511,7 @@
               "id": "#2",
               "placeholder": "Filter table",
               "tabindex": "0",
-              "type": "search",
-              "value": ""
+              "type": "search"
             },
             "style": {},
             "children": []
@@ -1662,8 +1653,7 @@
               "id": "#2",
               "placeholder": "Filter table",
               "tabindex": "0",
-              "type": "search",
-              "value": ""
+              "type": "search"
             },
             "style": {},
             "children": []
@@ -1805,8 +1795,7 @@
               "id": "#2",
               "placeholder": "Filter table",
               "tabindex": "0",
-              "type": "search",
-              "value": ""
+              "type": "search"
             },
             "style": {},
             "children": []
@@ -1951,8 +1940,7 @@
               "id": "#2",
               "placeholder": "Filter table",
               "tabindex": "0",
-              "type": "search",
-              "value": ""
+              "type": "search"
             },
             "style": {},
             "children": []

@@ -134,7 +134,7 @@
  *   fixture's above-the-fold content is a real `<button>` to force it. A
  *   decorator forces it too. The collapsed variant's inline `max-height` is
  *   a jsdom artifact: `scrollHeight` is always 0 there (see
- *   known-differences.json); Ember's tests measure the real clipping.
+ *   accepted-differences.json); Ember's tests measure the real clipping.
  * - `light` and `slug` are deprecated in React and not ported; the arg check
  *   doesn't count deprecated props, so accepted-arg-differences.json has no
  *   entry for them.
@@ -339,12 +339,12 @@
  *    `<button class="cds--definition-term">` trigger and panel markup.
  *    The svg root `preserveAspectRatio`/`xmlns`/`aria-hidden`/
  *    `will-change` gap was fixed addon-wide in `render-svg-part.ts` (#911),
- *    so none of these five allowlist it any more. What's left in
- *    `known-differences.json` for them is upstream quirks not worth
+ *    so none of these five allowlist it any more. What's left for them,
+ *    in `accepted-differences.json`, is upstream quirks not worth
  *    copying (ProgressStep's stray `index` attribute, Slider's stray
  *    `value` on its track div, ShapeIndicator's `size="16"` on its
- *    incomplete icon), and harness limitations (input `value` property
- *    vs. attribute, path whitespace). The `ember-element-helper`
+ *    incomplete icon); the normalizer reads an input's live `value` and
+ *    treats path whitespace alike. The `ember-element-helper`
  *    `ember-view`/id entries are gone: `element` is now Ember's built-in
  *    keyword, which renders no classic-component wrapper attributes.
  * 6. Structural content, split into four (each large/distinct enough to
@@ -383,7 +383,8 @@
  *    and unselected `TabPane` instances are now always rendered with
  *    `hidden` (matching upstream's `TabPanel` behaviour) so `aria-controls`
  *    always resolves to an existing DOM id. All remaining parity items
- *    found are recorded in `known-differences.json`. Still open under this item:
+ *    found are recorded in `known-differences.json` or
+ *    `accepted-differences.json`. Still open under this item:
  *    TreeView+Pagination+List (Pagination's item-per-page control isn't
  *    gated by the interaction/floating-ui decision above - React's own
  *    `Pagination` renders it with React's native `Select`/`SelectItem`, no
@@ -4245,13 +4246,8 @@ export const COMPONENTS = [
     ],
   },
   {
-    // No `as` variant here (or on Theme/Stack/Text/Layout/LayoutConstraint/
-    // LayoutDirection below) - each one's root tag also drives which
-    // tag-specific `known-differences.json` entry applies (see the
-    // ember-view/auto-id entries added for the default `div`/`span` root
-    // below); a per-component `as` variant would need its own
-    // variant-scoped pair on top of that rather than reusing it, for
-    // coverage this batch doesn't attempt.
+    // No `as` variant here, or on Theme, Stack, Text, Layout,
+    // LayoutConstraint or LayoutDirection below, yet.
     name: 'Layer',
     variants: [
       layer('default', {}),

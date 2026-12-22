@@ -1,6 +1,6 @@
 {
   "component": "CheckboxGroup",
-  "generatedAt": "2026-12-17T17:07:21.616Z",
+  "generatedAt": "2026-12-20T09:30:27.562Z",
   "carbonReactVersion": "1.123.0",
   "reactVersion": "19.3.1",
   "variants": {
@@ -1868,7 +1868,7 @@
                         ],
                         "attributes": {
                           "aria-expanded": "false",
-                          "aria-controls": "id-_r_bk_",
+                          "aria-controls": "#unresolved",
                           "aria-label": "AI Show information",
                           "type": "button"
                         },
