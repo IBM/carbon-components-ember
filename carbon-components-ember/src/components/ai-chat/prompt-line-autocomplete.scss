@@ -15,16 +15,26 @@
 }
 
 .cds-aichat-autocomplete {
+  --cds-aichat-border-radius-start-start: 0.5rem;
+  --cds-aichat-border-radius-start-end: 0.5rem;
+  --cds-aichat-border-radius-end-start: 0.5rem;
+  --cds-aichat-border-radius-end-end: 0.5rem;
+
   display: flex;
   flex-direction: column;
   overflow: hidden;
   border: 1px solid var(--cds-chat-prompt-border-start, #e0e0e0);
-  border-end-end-radius: 0;
-  border-end-start-radius: 0;
-  border-start-end-radius: 0.5rem;
-  border-start-start-radius: 0.5rem;
+  border-end-end-radius: var(--cds-aichat-border-radius-end-end);
+  border-end-start-radius: var(--cds-aichat-border-radius-end-start);
+  border-start-end-radius: var(--cds-aichat-border-radius-start-end);
+  border-start-start-radius: var(--cds-aichat-border-radius-start-start);
   background: var(--cds-chat-prompt-background, #fff);
   max-block-size: 20rem;
+}
+
+.cds-aichat-autocomplete--attached {
+  --cds-aichat-border-radius-end-start: 0;
+  --cds-aichat-border-radius-end-end: 0;
 }
 
 .cds-aichat-autocomplete__header {
@@ -139,13 +149,13 @@
   }
 
   &--first {
-    border-start-end-radius: 0.5rem;
-    border-start-start-radius: 0.5rem;
+    border-start-end-radius: var(--cds-aichat-border-radius-start-end);
+    border-start-start-radius: var(--cds-aichat-border-radius-start-start);
   }
 
   &--last {
-    border-end-end-radius: 0.5rem;
-    border-end-start-radius: 0.5rem;
+    border-end-end-radius: var(--cds-aichat-border-radius-end-end);
+    border-end-start-radius: var(--cds-aichat-border-radius-end-start);
 
     &::after {
       display: none;
