@@ -23,7 +23,9 @@ const meta = preview.type<{ args: FeatureFlagsSignature['Args'] }>().meta({
 <FeatureFlags @enableV12Autoalign={{true}}>
   <Tooltip @label="Copied">...</Tooltip>
 </FeatureFlags>
-\`\`\``,
+\`\`\`
+
+[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/feature-flags.gts)`,
       },
     },
   },

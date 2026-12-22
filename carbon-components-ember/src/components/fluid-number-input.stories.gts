@@ -29,7 +29,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          'FluidNumberInput is a NumberInput in the fluid style, for fluid forms: it fills its container and puts its label inside the field.\n\n`@onChange` is called with the event and `{ value, direction }`, whether typing or stepping. Pass `@defaultValue` for an uncontrolled field, or `@value` to set it. `@type="text"` formats and parses the value with `@locale`, as NumberInput does.',
+          'FluidNumberInput is a NumberInput in the fluid style, for fluid forms: it fills its container and puts its label inside the field.\n\n`@onChange` is called with the event and `{ value, direction }`, whether typing or stepping. Pass `@defaultValue` for an uncontrolled field, or `@value` to set it. `@type="text"` formats and parses the value with `@locale`, as NumberInput does.\n\n[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/fluid-number-input.gts) | [Usage guidelines](https://www.carbondesignsystem.com/components/NumberInput/usage) | [Accessibility](https://www.carbondesignsystem.com/components/NumberInput/accessibility)',
       },
     },
   },

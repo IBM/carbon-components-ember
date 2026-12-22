@@ -56,7 +56,9 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
     </TableBody>
   </table.Table>
 </DataTable>
-\`\`\``,
+\`\`\`
+
+[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/data-table.gts) | [Usage guidelines](https://www.carbondesignsystem.com/components/data-table/usage) | [Accessibility](https://www.carbondesignsystem.com/components/data-table/accessibility)`,
       },
     },
   },

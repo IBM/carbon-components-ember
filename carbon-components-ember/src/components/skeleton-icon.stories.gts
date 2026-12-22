@@ -20,7 +20,7 @@ const meta = preview.type<{ args: { size: number } }>().meta({
     docs: {
       description: {
         component:
-          'A placeholder for an icon while content is loading. It renders a 16px square by default; size it with a `class`, or with the `{{style}}` modifier for a computed size.',
+          'A placeholder for an icon while content is loading. It renders a 16px square by default; size it with a `class`, or with the `{{style}}` modifier for a computed size.\n\n[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/skeleton-icon.gts) | [Usage guidelines](https://www.carbondesignsystem.com/patterns/loading-pattern/#skeleton-states)',
       },
     },
   },

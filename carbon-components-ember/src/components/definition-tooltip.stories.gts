@@ -20,7 +20,7 @@ const meta = preview.type<{ args: DefinitionTooltipSignature['Args'] }>().meta({
     docs: {
       description: {
         component:
-          'A `DefinitionTooltip` explains a term in running text, such as an abbreviation or a date with its full timestamp. The term, the block, is underlined with dots and shows `@definition` in a tooltip on a click, on focus or, with `@openOnHover`, on hover; the `<:definition>` block takes markup instead. Attributes go on the term’s button, as in Carbon React; `@className` styles the popover around it.',
+          'A `DefinitionTooltip` explains a term in running text, such as an abbreviation or a date with its full timestamp. The term, the block, is underlined with dots and shows `@definition` in a tooltip on a click, on focus or, with `@openOnHover`, on hover; the `<:definition>` block takes markup instead. Attributes go on the term’s button, as in Carbon React; `@className` styles the popover around it.\n\n[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/definition-tooltip.gts) | [Usage guidelines](https://www.carbondesignsystem.com/components/tooltip/usage) | [Accessibility](https://www.carbondesignsystem.com/components/tooltip/accessibility)',
       },
     },
   },

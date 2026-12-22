@@ -19,7 +19,7 @@ const meta = preview.type<{ args: { width: number; height: number } }>().meta({
     docs: {
       description: {
         component:
-          'A generic placeholder block shown while content is loading. Size it with a `class`, or with the `{{style}}` modifier for a computed size.',
+          'A generic placeholder block shown while content is loading. Size it with a `class`, or with the `{{style}}` modifier for a computed size.\n\n[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/skeleton-placeholder.gts) | [Usage guidelines](https://www.carbondesignsystem.com/patterns/loading-pattern/#skeleton-states)',
       },
     },
   },

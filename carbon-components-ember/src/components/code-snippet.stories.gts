@@ -60,7 +60,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
     docs: {
       description: {
         component:
-          'Code snippets are strings or small blocks of reusable code that can be copied and inserted in a code file.\n\nPass the code as the block. `@type` picks the variant: `single` (one line, the default), `multi` (collapsed to 15 rows, with a "Show more" button when the code is longer; the `@…NumberOfRows` arguments change the limits) or `inline` (a copy button that shows the code inline in running text). The copy button copies the code, or `@copyText`, and calls `@onClick`.',
+          'Code snippets are strings or small blocks of reusable code that can be copied and inserted in a code file.\n\nPass the code as the block. `@type` picks the variant: `single` (one line, the default), `multi` (collapsed to 15 rows, with a "Show more" button when the code is longer; the `@…NumberOfRows` arguments change the limits) or `inline` (a copy button that shows the code inline in running text). The copy button copies the code, or `@copyText`, and calls `@onClick`.\n\n[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/code-snippet.gts) | [Usage guidelines](https://www.carbondesignsystem.com/components/code-snippet/usage) | [Accessibility](https://www.carbondesignsystem.com/components/code-snippet/accessibility)',
       },
     },
   },

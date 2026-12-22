@@ -273,7 +273,9 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
       description: {
         component: `\`FileUploader\` lets a user upload one or more files via a button that opens the native file picker, showing every selected file with the same \`@filenameStatus\`. It's the simple case; for a real upload flow — where files progress through their own \`uploading\` → \`complete\`/\`edit\` states independently, and users can drag and drop files onto the page — compose \`FileUploaderDropContainer\` and \`FileUploaderItem\` directly (see the drag-and-drop example applications).
 
-\`FileUploader\` yields what Carbon React's ref offers: a \`clearFiles\` action that resets the selected-file list, e.g. once a caller has finished uploading every file, and \`getCurrentFiles\` and \`setCurrentFiles\`, which read and replace the files (see the Feature Flag page). React's ref has those two only with the \`enable-enhanced-file-uploader\` flag; \`FileUploader\` yields them whatever the flag.`,
+\`FileUploader\` yields what Carbon React's ref offers: a \`clearFiles\` action that resets the selected-file list, e.g. once a caller has finished uploading every file, and \`getCurrentFiles\` and \`setCurrentFiles\`, which read and replace the files (see the Feature Flag page). React's ref has those two only with the \`enable-enhanced-file-uploader\` flag; \`FileUploader\` yields them whatever the flag.
+
+[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/file-uploader.gts) | [Usage guidelines](https://www.carbondesignsystem.com/components/file-uploader/usage) | [Accessibility](https://www.carbondesignsystem.com/components/file-uploader/accessibility)`,
       },
     },
   },

@@ -24,7 +24,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
     docs: {
       description: {
         component:
-          'Radio buttons are used when there is a list of two or more options that are mutually exclusive and the user must select exactly one choice.\n\nRender them through a `RadioButtonGroup`, which yields a `RadioButton` already wired to the group: the group owns the shared `name`, the selection (`@defaultSelected`, or `@valueSelected` to control it) and reports changes through `@onChange`. A RadioButton can also be used on its own with `@checked`/`@defaultChecked`.',
+          'Radio buttons are used when there is a list of two or more options that are mutually exclusive and the user must select exactly one choice.\n\nRender them through a `RadioButtonGroup`, which yields a `RadioButton` already wired to the group: the group owns the shared `name`, the selection (`@defaultSelected`, or `@valueSelected` to control it) and reports changes through `@onChange`. A RadioButton can also be used on its own with `@checked`/`@defaultChecked`.\n\n[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/radio-button.gts) | [Usage guidelines](https://www.carbondesignsystem.com/components/radio-button/usage) | [Accessibility](https://www.carbondesignsystem.com/components/radio-button/accessibility)',
       },
     },
   },

@@ -53,7 +53,9 @@ const meta = preview.meta({
       description: {
         component: `The \`Layout\` component provides a way to set layout contexts for specific parts of an application. It uses Carbon's experimental \`layout\` Sass module to control layout-related settings like size and density for all components rendered within it that support these options.
 
-All children components that support it will react to the \`@size\` and \`@density\` you pass to \`Layout\`. Note that not all components support the entire spectrum of options available; in these cases a component will typically cap out at the maximum or minimum size it supports. If a component is outside of a layout context, or \`@size\` / \`@density\` isn't set, it falls back to its default rendering.`,
+All children components that support it will react to the \`@size\` and \`@density\` you pass to \`Layout\`. Note that not all components support the entire spectrum of options available; in these cases a component will typically cap out at the maximum or minimum size it supports. If a component is outside of a layout context, or \`@size\` / \`@density\` isn't set, it falls back to its default rendering.
+
+[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/layout.gts)`,
       },
     },
   },

@@ -22,7 +22,7 @@ const meta = preview.type<{ args: Args }>().meta({
     docs: {
       description: {
         component:
-          'FluidPasswordInput is a PasswordInput in the fluid style, for fluid forms: it fills its container, puts its label inside the field, and masks the value behind a show/hide toggle. `FluidTextInput` renders it with `@isPassword`.\n\nPass `@defaultValue` for an uncontrolled field, or `@value` to set it. `{{on "input"}}` hears each change with the `input` event.',
+          'FluidPasswordInput is a PasswordInput in the fluid style, for fluid forms: it fills its container, puts its label inside the field, and masks the value behind a show/hide toggle. `FluidTextInput` renders it with `@isPassword`.\n\nPass `@defaultValue` for an uncontrolled field, or `@value` to set it. `{{on "input"}}` hears each change with the `input` event.\n\n[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/fluid-password-input.gts)',
       },
     },
   },

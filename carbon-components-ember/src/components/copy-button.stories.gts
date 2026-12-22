@@ -29,7 +29,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
     docs: {
       description: {
         component:
-          '`CopyButton` is an icon-only button that shows a "Copied!" tooltip when it\'s clicked. It copies nothing itself, as in Carbon React: copy with the `copyToClipboard` modifier (`text` or `target`), imported from `carbon-components-ember/modifiers/copy-to-clipboard`, or in an `{{on "click"}}` handler. A click handler that prevents the default skips the feedback, and the copy too when it comes before the modifier. `@size` sizes the button. `CodeSnippet` uses it for its copy button.',
+          '`CopyButton` is an icon-only button that shows a "Copied!" tooltip when it\'s clicked. It copies nothing itself, as in Carbon React: copy with the `copyToClipboard` modifier (`text` or `target`), imported from `carbon-components-ember/modifiers/copy-to-clipboard`, or in an `{{on "click"}}` handler. A click handler that prevents the default skips the feedback, and the copy too when it comes before the modifier. `@size` sizes the button. `CodeSnippet` uses it for its copy button.\n\n[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/copy-button.gts) | [Usage guidelines](https://www.carbondesignsystem.com/patterns/common-actions/#copy)',
       },
     },
   },

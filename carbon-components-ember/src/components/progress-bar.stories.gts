@@ -12,6 +12,14 @@ import ProgressBar from './progress-bar.gts';
 const meta = preview.meta({
   title: 'Components/ProgressBar',
   component: ProgressBar,
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'A progress bar shows how far a process, such as an upload, has got. Leave `@value` out for an indeterminate bar, when how long it takes is unknown.\n\n[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/progress-bar.gts) | [Usage guidelines](https://www.carbondesignsystem.com/components/progress-bar/usage) | [Accessibility](https://www.carbondesignsystem.com/components/progress-bar/accessibility)',
+      },
+    },
+  },
   args: {
     helperText: '75 MB of 100 MB',
     label: 'Uploading files',

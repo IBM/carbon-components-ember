@@ -907,7 +907,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
       story: { inline: false, iframeHeight: '640px' },
       description: {
         component:
-          '`Form` renders a `<form class="cds--form">` around its contents. Any attributes go to the `<form>`, so handle submission with `{{on "submit"}}` and name it with `aria-label`. Build the form from the field components, such as `TextInput` and `Select`, and group related ones in a `FormGroup`.',
+          '`Form` renders a `<form class="cds--form">` around its contents. Any attributes go to the `<form>`, so handle submission with `{{on "submit"}}` and name it with `aria-label`. Build the form from the field components, such as `TextInput` and `Select`, and group related ones in a `FormGroup`.\n\n[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/form.gts) | [Usage guidelines](https://www.carbondesignsystem.com/components/form/usage) | [Accessibility](https://www.carbondesignsystem.com/components/form/accessibility)',
       },
     },
   },

@@ -44,7 +44,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
     docs: {
       description: {
         component:
-          "`ContextMenu` opens a `Menu` where the user right-clicks, instead of the browser's, as Carbon React's `useContextMenu` hook does. It yields the `Menu` and a `trigger` modifier for the elements that open it: `<ContextMenu as |Menu trigger|>`. It sets the Menu's `@open`, `@x`, `@y` and `@onClose`, and calls its own `@onClose` when the menu closes. The Menu's `@label`, `@size`, `@target` and `class` are yours to set.\n\nReact's hook listens on the whole document unless it's given an element. Pass `@page={{true}}` for that.",
+          "`ContextMenu` opens a `Menu` where the user right-clicks, instead of the browser's, as Carbon React's `useContextMenu` hook does. It yields the `Menu` and a `trigger` modifier for the elements that open it: `<ContextMenu as |Menu trigger|>`. It sets the Menu's `@open`, `@x`, `@y` and `@onClose`, and calls its own `@onClose` when the menu closes. The Menu's `@label`, `@size`, `@target` and `class` are yours to set.\n\nReact's hook listens on the whole document unless it's given an element. Pass `@page={{true}}` for that.\n\n[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/context-menu.gts)",
       },
     },
   },

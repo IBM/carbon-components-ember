@@ -16,7 +16,7 @@ const meta = preview.type<{ args: PaginationNavSignature['Args'] }>().meta({
     docs: {
       description: {
         component:
-          "Page links with previous and next buttons, and a select for the pages between them. `@page` is the index of the current page, starting at 0, and `@onChange` gets the index of the page the user goes to. `@itemsShown` is how many links show (at least 4), and `@disableOverflow` leaves the hidden pages out of the select, for a large `@totalItems`. `@translateWithId` translates the strings, with Carbon React's message ids.",
+          "Page links with previous and next buttons, and a select for the pages between them. `@page` is the index of the current page, starting at 0, and `@onChange` gets the index of the page the user goes to. `@itemsShown` is how many links show (at least 4), and `@disableOverflow` leaves the hidden pages out of the select, for a large `@totalItems`. `@translateWithId` translates the strings, with Carbon React's message ids.\n\n[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/pagination-nav.gts)",
       },
     },
   },

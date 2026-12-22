@@ -114,7 +114,9 @@ const meta = preview.meta({
 
 The app's own theme, Carbon React's \`GlobalTheme\`, is the \`carbon.theme\` service. Carbon defines its tokens only under a theme's class, which the service puts on \`<html>\`. Call its \`configure({ light: 'white', dark: 'g100', preference: 'system' })\` when the app starts, in the application route: it follows the system's colour scheme, or \`light\` or \`dark\`, until the user picks one, which a theme switcher sets as \`preference\` and the service saves. An app with one theme sets \`theme\` instead. \`prefersDarkScheme\` is React's \`usePrefersDarkScheme\`. The README shows the head script that applies a saved theme before the page first paints.
 
-The block receives \`theme\` and \`isDark\`, like React's \`useTheme\` hook; outside a \`Theme\`, the service has them. (These stories' app theme is the toolbar's.)`,
+The block receives \`theme\` and \`isDark\`, like React's \`useTheme\` hook; outside a \`Theme\`, the service has them. (These stories' app theme is the toolbar's.)
+
+[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/theme.gts)`,
       },
     },
   },

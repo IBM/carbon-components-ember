@@ -23,7 +23,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
     docs: {
       description: {
         component:
-          'An icon button shows only its icon, in a tooltip that names it with `@label`. Put the icon in its block, and handle clicks with `{{on "click"}}`. `@align` places the tooltip. Button renders one with `@hasIconOnly`.',
+          'An icon button shows only its icon, in a tooltip that names it with `@label`. Put the icon in its block, and handle clicks with `{{on "click"}}`. `@align` places the tooltip. Button renders one with `@hasIconOnly`.\n\n[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/icon-button.gts) | [Usage guidelines](https://www.carbondesignsystem.com/components/button/usage)',
       },
     },
   },

@@ -19,7 +19,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          'Sliders provide a visual indication of adjustable content, where the user can increase or decrease the value by moving the handle along a horizontal track.\n\nPass `@value` (and `@unstable_valueUpper` for a second handle). With `@onChange`, which receives `{ value, valueUpper }`, they stay in charge, so update them from it; without it, they only set where the handles start, until they change. The handles move with the pointer or the arrow keys (Shift multiplies the step by `@stepMultiplier`), and the text input(s) next to the track accept typed values.',
+          'Sliders provide a visual indication of adjustable content, where the user can increase or decrease the value by moving the handle along a horizontal track.\n\nPass `@value` (and `@unstable_valueUpper` for a second handle). With `@onChange`, which receives `{ value, valueUpper }`, they stay in charge, so update them from it; without it, they only set where the handles start, until they change. The handles move with the pointer or the arrow keys (Shift multiplies the step by `@stepMultiplier`), and the text input(s) next to the track accept typed values.\n\n[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/slider.gts) | [Usage guidelines](https://www.carbondesignsystem.com/components/slider/usage) | [Accessibility](https://www.carbondesignsystem.com/components/slider/accessibility)',
       },
     },
   },

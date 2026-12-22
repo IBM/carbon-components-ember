@@ -36,7 +36,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
     docs: {
       description: {
         component:
-          'A `Toggletip` is used to provide extra information about an element on the page. It renders a button that, when clicked, shows a popover with additional content. Unlike a `Tooltip`, its content can contain interactive elements like links and buttons, since it stays open until the user dismisses it (by clicking the button again, clicking outside, or pressing <kbd>Escape</kbd>).\n\n`Toggletip` yields a `Button` and `Content` component that coordinate the open/closed state and accessibility attributes between them. `ToggletipLabel` and `ToggletipActions` are standalone helpers for the label next to it and the actions row inside the content.',
+          'A `Toggletip` is used to provide extra information about an element on the page. It renders a button that, when clicked, shows a popover with additional content. Unlike a `Tooltip`, its content can contain interactive elements like links and buttons, since it stays open until the user dismisses it (by clicking the button again, clicking outside, or pressing <kbd>Escape</kbd>).\n\n`Toggletip` yields a `Button` and `Content` component that coordinate the open/closed state and accessibility attributes between them. `ToggletipLabel` and `ToggletipActions` are standalone helpers for the label next to it and the actions row inside the content.\n\n[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/toggletip.gts) | [Usage guidelines](https://www.carbondesignsystem.com/components/toggletip/usage)',
       },
     },
   },

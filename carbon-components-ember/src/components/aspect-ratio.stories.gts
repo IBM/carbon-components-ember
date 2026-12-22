@@ -16,7 +16,7 @@ const meta = preview.type<{ args: AspectRatioSignature['Args'] }>().meta({
     docs: {
       description: {
         component:
-          "Keeps its content at a fixed width to height ratio, whatever its width. Set the ratio with `@ratio` (`1x1` by default) and the element with `@as`. In a `Grid` column, the ratio follows the column's width.",
+          "Keeps its content at a fixed width to height ratio, whatever its width. Set the ratio with `@ratio` (`1x1` by default) and the element with `@as`. In a `Grid` column, the ratio follows the column's width.\n\n[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/aspect-ratio.gts) | [Usage guidelines](https://carbondesignsystem.com/elements/2x-grid/overview/#aspect-ratio)",
       },
     },
   },
