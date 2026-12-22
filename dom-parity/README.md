@@ -105,8 +105,9 @@ recorded per component.
    difference, or only differences other entries match too, since it
    documents nothing: delete it. Of entries that match the same differences,
    it lists all but the first. `pnpm --filter dom-parity test` checks that
-   each entry names a component and variants with fixtures, and sits in one
-   file once, with a reason.
+   each entry names a component and variants with fixtures (except AI Chat's,
+   which have no fixtures: its suite compares live), and sits in one file
+   once, with a reason.
 
 One deliberate difference is handled in the test instead, as it's in every
 component with a tooltip: `liftTooltipAttributes` (`lib/normalize-dom.mjs`)

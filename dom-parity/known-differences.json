@@ -108,52 +108,5 @@
       "path": "ul.style",
       "reason": "Same as the `ul.attributes.popover` entry: Floating UI writes a fixed position with left and top, where FloatingMenu writes absolute offsets (hidden in jsdom, which it can't measure)."
     }
-  ],
-  "Tearsheet": [
-    {
-      "path": "div > div[0] > div[0] > div[0] > div[1] > span[0].classes[cds--popover--open]",
-      "variant": "hide-close-button",
-      "reason": "Carbon React's close button is focused when the tearsheet opens, which opens its tooltip. This addon's tooltip opens on keyboard focus only, and `showModal()` doesn't focus it that way."
-    },
-    {
-      "path": "div > div[0] > div[0] > div[0] > div[1] > span[0] > span[1].attributes.aria-hidden",
-      "variant": "hide-close-button",
-      "reason": "Carbon React's close button is focused when the tearsheet opens, which opens its tooltip. This addon's tooltip opens on keyboard focus only, and `showModal()` doesn't focus it that way."
-    },
-    {
-      "path": "div > div[0] > div[0] > div[0] > div[0] > div[0] > div[0] > span[0] > span[1].attributes.id",
-      "variant": ["ai-label", "v12-release"],
-      "reason": "The AI label's toggletip id: Carbon React's PopoverContent puts its props, the id among them, on its `cds--popover` wrapper, and this addon's on the `cds--popover-content` inside it."
-    },
-    {
-      "path": "div > div[0] > div[0] > div[0] > div[0] > div[0] > div[0] > span[0] > span[1] > span[0].attributes.id",
-      "variant": ["ai-label", "v12-release"],
-      "reason": "The AI label's toggletip id: Carbon React's PopoverContent puts its props, the id among them, on its `cds--popover` wrapper, and this addon's on the `cds--popover-content` inside it."
-    },
-    {
-      "path": "div > div[0] > div[0] > div[0] > div[0] > div[1] > span[0] > span[1] > span[0].attributes.popover",
-      "variant": "v12-release",
-      "reason": "Focus decides it: Ember's close button is focused when the tearsheet opens and its v12 floating tooltip opens with it (positioned, with the `popover` attribute), while Carbon React's tooltip stays closed in jsdom. Carbon's CSS hides a closed one and shows an open one, so it isn't visible."
-    },
-    {
-      "path": "div > div[0] > div[0] > div[0] > div[0] > div[1] > span[0] > span[1] > span[0].style.left",
-      "variant": "v12-release",
-      "reason": "Focus decides it: Ember's close button is focused when the tearsheet opens and its v12 floating tooltip opens with it (positioned, with the `popover` attribute), while Carbon React's tooltip stays closed in jsdom. Carbon's CSS hides a closed one and shows an open one, so it isn't visible."
-    },
-    {
-      "path": "div > div[0] > div[0] > div[0] > div[0] > div[1] > span[0] > span[1] > span[0].style.top",
-      "variant": "v12-release",
-      "reason": "Focus decides it: Ember's close button is focused when the tearsheet opens and its v12 floating tooltip opens with it (positioned, with the `popover` attribute), while Carbon React's tooltip stays closed in jsdom. Carbon's CSS hides a closed one and shows an open one, so it isn't visible."
-    },
-    {
-      "path": "div > div[0] > div[0] > div[0] > div[0] > div[1] > span[0] > span[1] > span[0].style.visibility",
-      "variant": "v12-release",
-      "reason": "Focus decides it: Ember's close button is focused when the tearsheet opens and its v12 floating tooltip opens with it (positioned, with the `popover` attribute), while Carbon React's tooltip stays closed in jsdom. Carbon's CSS hides a closed one and shows an open one, so it isn't visible."
-    },
-    {
-      "path": "div > div[0] > div[0] > div[0] > div[0] > div[1] > span[0] > span[1] > span[0].style.transform",
-      "variant": "v12-release",
-      "reason": "Focus decides it: Ember's close button is focused when the tearsheet opens and its v12 floating tooltip opens with it (positioned, with the `popover` attribute), while Carbon React's tooltip stays closed in jsdom. Carbon's CSS hides a closed one and shows an open one, so it isn't visible."
-    }
   ]
 }
