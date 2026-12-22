@@ -11,53 +11,13 @@
  * content application (append-only and prefix-shrink fast paths, full
  * replace otherwise) so streaming a growing/shrinking string into the
  * editor doesn't reset the whole doc (and scroll position/selection) on
- * every token. The only real change from upstream: a small local
- * leading+trailing throttle instead of `lodash-es/throttle`, since this
- * addon has no existing `lodash-es` dependency. It waits with an
- * ember-concurrency task, so tests wait for it too.
+ * every token. The only real change from upstream: the addon's `Throttle`
+ * instead of `lodash-es/throttle`, since this addon has no `lodash-es`
+ * dependency.
  */
-import { task, timeout } from 'ember-concurrency';
+import { Throttle } from '../../../utils/throttle.ts';
 
 import type { EditorView } from '@codemirror/view';
-
-// Calls `fn` at once, then at most once more per `ms` with the latest value.
-class Throttle {
-  #lastRun = 0;
-  #pending: string | null = null;
-  private readonly fn: (value: string) => void;
-  private readonly ms: number;
-
-  constructor(fn: (value: string) => void, ms: number) {
-    this.fn = fn;
-    this.ms = ms;
-  }
-
-  run(value: string) {
-    this.#pending = value;
-    void this.flush.perform();
-  }
-
-  cancel() {
-    this.#pending = null;
-    void this.flush.cancelAll();
-  }
-
-  private flush = task({ drop: true }, async () => {
-    const remaining = this.ms - (Date.now() - this.#lastRun);
-
-    if (remaining > 0) {
-      await timeout(remaining);
-    }
-
-    const value = this.#pending;
-
-    if (value !== null) {
-      this.#lastRun = Date.now();
-      this.#pending = null;
-      this.fn(value);
-    }
-  });
-}
 
 interface ContentSyncHooks {
   getEditorView: () => EditorView | undefined;
