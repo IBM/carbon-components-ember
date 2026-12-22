@@ -42,7 +42,16 @@ const meta = preview
     </template>,
   });
 
-export const Default = meta.story();
+export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`FormLabel` renders a standalone `<label>` with the form controls' label styles. `@id` is the `id` of the control it labels, its `for`.",
+      },
+    },
+  },
+});
 
 export const WithToggletip = meta.story({
   args: {

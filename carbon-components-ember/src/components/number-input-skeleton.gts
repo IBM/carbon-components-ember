@@ -15,6 +15,7 @@ export interface NumberInputSkeletonSignature {
   Args: {
     /** Leaves out the label placeholder. */
     hideLabel?: boolean;
+    /** The height of the `NumberInput` it stands in for. */
     size?: NumberInputSignature['Args']['size'];
   };
 }

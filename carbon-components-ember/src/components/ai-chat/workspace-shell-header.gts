@@ -14,7 +14,9 @@ import './workspace-shell.scss';
 export interface WorkspaceShellHeaderSignature {
   Element: HTMLDivElement | HTMLDetailsElement;
   Args: {
+    /** The header's title. */
     titleText?: string;
+    /** Text shown under the title. */
     subTitleText?: string;
     /**
      * When `true`, the header renders as a `<details>`/`<summary>` that

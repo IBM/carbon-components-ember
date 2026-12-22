@@ -56,6 +56,12 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
 
 export const _useContextMenu = meta.story({
   parameters: {
+    docs: {
+      description: {
+        story:
+          '`ContextMenu` opens the `Menu` it yields at the pointer when the page is right-clicked, and an item closes it.',
+      },
+    },
     // As Carbon React's inline CodeSnippets: the code is the button's text,
     // and its label names it.
     a11y: skipLabelInName,
@@ -160,6 +166,14 @@ _useContextMenu.test(
 );
 
 export const SpecificElement = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "The yielded `trigger` modifier limits the menu to the element it goes on. A right click elsewhere gets the browser's own menu.",
+      },
+    },
+  },
   render: () => <template>
     <ContextMenu as |Menu trigger|>
       <div class="context-menu-story__element" {{trigger}}>

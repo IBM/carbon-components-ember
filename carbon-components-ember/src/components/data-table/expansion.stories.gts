@@ -103,7 +103,16 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   </template>,
 });
 
-export const Default = meta.story();
+export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`table.TableExpandHeader`, `table.TableExpandRow` and `table.TableExpandedRow` add row-level expansion: a row's chevron shows its expanded row and calls `@onExpand`.",
+      },
+    },
+  },
+});
 
 Default.test(
   'expands and collapses a row',

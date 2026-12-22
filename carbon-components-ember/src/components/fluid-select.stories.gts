@@ -55,6 +55,14 @@ const meta = preview.type<{ args: Args }>().meta({
 });
 
 export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A select that fills its container, with its label inside the field. `@labelText` labels it and the `SelectItem`s it yields are its options.',
+      },
+    },
+  },
   render: (args: Args) => <template>
     {{! Outside the label: interactive content is invalid in labels. }}
     <span class="fluid-select-story__toggletip">
@@ -101,6 +109,14 @@ Default.test(
 );
 
 export const withAILabel = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The `decorator` block yields an `AILabel` already set up for the field, which gets the AI styling.',
+      },
+    },
+  },
   render: (args: Args) => <template>
     <FluidSelect
       @id="select-1"

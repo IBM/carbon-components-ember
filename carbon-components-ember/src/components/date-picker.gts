@@ -128,6 +128,8 @@ export interface DatePickerSignature {
      */
     short?: boolean;
     /**
+     * `true` to use the light version.
+     *
      * @deprecated Use `Layer` to place the picker on a different background
      * instead.
      */
@@ -149,8 +151,9 @@ export interface DatePickerSignature {
      */
     onClose?: DatePickerChangeHandler;
     /**
-     * @internal Set by FluidDatePicker, as Carbon React's `FormContext`: the
-     * calendar gets the fluid style.
+     * Set by FluidDatePicker, as Carbon React's `FormContext`: the calendar
+     * gets the fluid style.
+     * @internal
      */
     isFluid?: boolean;
   };

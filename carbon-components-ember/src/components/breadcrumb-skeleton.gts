@@ -14,6 +14,7 @@ export interface BreadcrumbSkeletonSignature {
     items?: number;
     /** Leaves out the slash after the last item. */
     noTrailingSlash?: boolean;
+    /** The size, `'sm'` or `'md'`. Defaults to `'md'`. */
     size?: 'sm' | 'md';
   };
 }

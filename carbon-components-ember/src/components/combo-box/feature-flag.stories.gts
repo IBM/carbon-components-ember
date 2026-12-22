@@ -59,6 +59,14 @@ const meta = preview.type<{ args: ComboBoxSignature<Item>['Args'] }>().meta({
 });
 
 export const FloatingStyles = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "With `enable-v12-dynamic-floating-styles` on, Floating UI positions the menu on the `@direction` side, as wide as the field, so an ancestor doesn't clip it. This page turns every flag on, so `@autoAlign` is on too: set it to false to see the floating flag alone.",
+      },
+    },
+  },
   render: (args) => <template>
     <div class="combo-box-feature-flag-story__container">
       <ComboBox

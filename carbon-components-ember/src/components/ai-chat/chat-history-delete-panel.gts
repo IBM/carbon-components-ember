@@ -20,7 +20,9 @@ export interface ChatHistoryDeletePanelSignature {
     deleteText?: string;
     /** Id of the chat item being deleted, threaded through to `@onConfirm`. */
     itemId?: string;
+    /** Called when the cancel button is clicked. */
     onCancel?: () => void;
+    /** Called with `{ itemId }`, from `@itemId`, when the delete button is clicked. */
     onConfirm?: (detail: { itemId?: string }) => void;
   };
   Blocks: {

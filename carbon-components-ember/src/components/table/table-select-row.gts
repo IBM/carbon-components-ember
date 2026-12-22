@@ -19,6 +19,7 @@ export interface TableSelectRowSignature {
     ariaLabel?: string;
     /** Whether the row is selected. */
     checked?: boolean;
+    /** Disables the control. */
     disabled?: boolean;
     /** The `id` of the control. */
     id: string;

@@ -88,7 +88,9 @@ export interface PromptLineAutocompleteSignature {
     starters?: StartersConfig;
     /** When `true`, the "send directly" click path (see `BaseSuggestionConfig.disableDirectSend`) becomes a no-op instead of firing `@onItemSend`. */
     isSendDisabled?: boolean;
+    /** Overrides the suggestions' announcements and labels. Each entry left out keeps its English default. */
     i18n?: Partial<AutocompleteI18n>;
+    /** Shows a header above the suggestions: `showHeader` turns it on and `title` is its text. */
     headerConfig?: HeaderConfig;
     /**
      * Whether the list is attached to another element, such as the editor

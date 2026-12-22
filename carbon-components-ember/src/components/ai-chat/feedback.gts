@@ -30,6 +30,7 @@ export interface FeedbackSignature {
     isReadonly?: boolean;
     /** Seeds (and, on identity change, resets) the text area and selected categories. */
     initialValues?: FeedbackDetails | null;
+    /** The most characters the text area takes. */
     maxLength?: number;
     /** Defaults to `'Provide additional feedback'`. */
     title?: string;
@@ -51,10 +52,15 @@ export interface FeedbackSignature {
     primaryLabel?: string;
     /** Defaults to `'Feedback categories'`. */
     categoriesLabel?: string;
+    /** `true` to show the text area for written feedback. */
     showTextArea?: boolean;
+    /** `true` to show `@body` under the title. */
     showBody?: boolean;
+    /** The id of the panel. Defaults to a generated one. */
     id?: string;
+    /** Called with the feedback details, the selected categories and the text, when the submit button is clicked. */
     onSubmit?: (details: FeedbackDetails) => void;
+    /** Called when the panel's close button is clicked. */
     onClose?: () => void;
   };
 }

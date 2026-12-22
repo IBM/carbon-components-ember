@@ -35,6 +35,7 @@ export interface ComboButtonSignature {
   Args: {
     /** The primary action's text. */
     label: string;
+    /** Disables the primary action and the menu trigger. */
     disabled?: boolean;
     /** Called when the primary action is clicked. */
     onClick?: (event: MouseEvent) => void;

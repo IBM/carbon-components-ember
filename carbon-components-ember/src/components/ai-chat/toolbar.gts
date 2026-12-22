@@ -58,6 +58,7 @@ export type ToolbarAction = RouteArgs & {
 export interface ToolbarSignature {
   Element: HTMLDivElement;
   Args: {
+    /** The toolbar's actions. An action marked fixed stays visible when `@overflow` collapses the others. */
     actions?: ToolbarAction[];
     /**
      * Enables responsive overflow: actions that don't fit the available
@@ -66,7 +67,9 @@ export interface ToolbarSignature {
      * overflow menu.
      */
     overflow?: boolean;
+    /** The title's text, shown before `@nameText`. */
     titleText?: string;
+    /** The name shown after `@titleText`. */
     nameText?: string;
   };
   Blocks: {

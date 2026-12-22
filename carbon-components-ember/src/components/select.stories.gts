@@ -97,7 +97,16 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   </template>,
 });
 
-export const Default = meta.story();
+export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A `Select` renders a native select. Its `SelectItem`s are the options, and an empty first one leaves nothing chosen. `@defaultValue` picks another.',
+      },
+    },
+  },
+});
 
 Default.test(
   'selects an option, and titles the select with it',
@@ -118,6 +127,11 @@ Default.test(
 );
 
 export const Inline = meta.story({
+  parameters: {
+    docs: {
+      description: { story: '`@inline` places the label beside the field.' },
+    },
+  },
   args: {
     inline: true,
   },
@@ -155,9 +169,27 @@ export const Skeleton = meta.story({
   </template>,
 });
 
-export const WithLayer = Default.extend({ decorators: [withLayer] });
+export const WithLayer = Default.extend({
+  decorators: [withLayer],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The field takes its background from the layer it is on, so it stays visible inside nested layers.',
+      },
+    },
+  },
+});
 
 export const WithAILabel = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'An `AILabel` in the `<:decorator>` block marks the field as AI generated.',
+      },
+    },
+  },
   render: (args: StoryArgs) => <template>
     <Select
       @labelText={{args.labelText}}

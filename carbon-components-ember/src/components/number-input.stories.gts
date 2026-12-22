@@ -30,6 +30,8 @@ const meta = preview.meta({
     },
   },
   argTypes: {
+    // Deprecated, so hidden, as in Carbon React's stories.
+    light: { table: { disable: true } },
     size: { control: 'inline-radio', options: ['xs', 'sm', 'md', 'lg'] },
     type: { control: 'inline-radio', options: ['number', 'text'] },
   },
@@ -244,6 +246,14 @@ export const ReadOnly = meta.story({
 });
 
 export const WithAILabel = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The `decorator` block yields an `AILabel` already set up for the field, which gets the AI styling.',
+      },
+    },
+  },
   args: {
     defaultValue: 50,
     invalidText: 'Number is not valid',
@@ -266,7 +276,6 @@ export const WithAILabel = meta.story({
       @invalidText={{args.invalidText}}
       @warn={{args.warn}}
       @warnText={{args.warnText}}
-      @light={{args.light}}
       @onChange={{args.onChange}}
     >
       <:decorator as |AILabel|>

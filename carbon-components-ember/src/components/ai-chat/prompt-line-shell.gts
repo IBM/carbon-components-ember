@@ -20,7 +20,9 @@ export interface PromptLineShellSignature {
      * identical in both modes.
      */
     expanded?: boolean;
+    /** `true` to style the shell as having an error. */
     hasError?: boolean;
+    /** `true` to style the shell as disabled. It doesn't disable what's inside it. */
     disabled?: boolean;
     /**
      * Whether the `<:fileUploads>` block currently has real uploads to show.

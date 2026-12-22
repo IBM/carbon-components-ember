@@ -19,6 +19,7 @@ export interface TableSelectAllSignature {
     ariaLabel?: string;
     /** Whether every row is selected. */
     checked?: boolean;
+    /** Disables the checkbox. */
     disabled?: boolean;
     /** The `id` of the checkbox. */
     id: string;

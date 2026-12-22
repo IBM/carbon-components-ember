@@ -13,6 +13,10 @@ export interface AccordionSignature {
   Args: {
     /** Disables every item, unless its own `@disabled` says otherwise. */
     disabled?: boolean;
+    /**
+     * Which side the heading's chevron is on, `'start'` or `'end'`. Defaults to
+     * `'end'`.
+     */
     align?: 'start' | 'end';
     /**
      * Whether the accordion's text is flush. It does nothing with

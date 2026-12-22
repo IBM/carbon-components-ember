@@ -52,29 +52,69 @@ export interface SliderSignature {
        * inputs beside it follow a `dir` there.
        */
       className?: string;
+      /** Names the text input and, with two handles, the lower handle. */
       ariaLabelInput?: string;
+      /** Names the upper text input and handle, with two handles. */
       unstable_ariaLabelInputUpper?: string;
+      /** Disables the slider. */
       disabled?: boolean;
+      /**
+       * Formats the minimum and maximum labels, given the value and the label
+       * text, and the handle's `aria-valuetext`, given the value alone.
+       */
       formatLabel?: (value: number, label?: string) => string;
+      /** `true` to hide the text inputs. */
       hideTextInput?: boolean;
+      /**
+       * The `id` that the slider's label and parts derive from. Auto-generated
+       * when omitted.
+       */
       id?: string;
       /** The text inputs' `type`, `number` by default. `@hideTextInput` hides them whatever it is. */
       inputType?: string;
       max: number;
+      /** The label beside the maximum value. */
       maxLabel?: string;
       min: number;
+      /** The label beside the minimum value. */
       minLabel?: string;
+      /** The `name` of the text input; with two handles, of the lower one. */
       name?: string;
+      /** The `name` of the upper text input, with two handles. */
       unstable_nameUpper?: string;
+      /**
+       * Called when a text input loses focus, with its text and, with two
+       * handles, which handle it is for.
+       */
       onBlur?: (data: {
         value: string;
         handlePosition?: HandlePosition;
       }) => void;
+      /**
+       * Called when the value changes, with `value` and, with two handles,
+       * `valueUpper`.
+       */
       onChange?: (data: { value: number; valueUpper?: number }) => void;
+      /**
+       * Called with the `keyup` event when a key is released in a text input.
+       */
       onInputKeyUp?: (event: KeyboardEvent) => void;
+      /**
+       * Called when a handle is released, with `value` and, with two handles,
+       * `valueUpper`.
+       */
       onRelease?: (data: { value: number; valueUpper?: number }) => void;
+      /** Whether the text input is required. */
       required?: boolean;
+      /**
+       * How much the value moves by a step, by dragging or the arrow keys.
+       * Defaults to `1`.
+       */
       step?: number;
+      /**
+       * How many steps Shift plus an arrow key moves the value. Defaults to
+       * `4`.
+       */
       stepMultiplier?: number;
       /**
        * Returns the text for each message, what it says when it corrects a
@@ -86,6 +126,10 @@ export interface SliderSignature {
         args?: { correctedValue?: string },
       ) => string | undefined;
       value: number;
+      /**
+       * The upper value. Setting it gives the slider two handles, with `@value`
+       * as the lower.
+       */
       unstable_valueUpper?: number;
     };
   Element: HTMLDivElement;

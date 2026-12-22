@@ -36,6 +36,10 @@ const meta = preview.type<{ args: Args }>().meta({
       },
     },
   },
+  argTypes: {
+    // Deprecated, so hidden, as in Carbon React's stories.
+    light: { table: { disable: true } },
+  },
   args: {
     className: 'test-class',
     cols: 40,
@@ -78,7 +82,6 @@ const meta = preview.type<{ args: Args }>().meta({
       @warnText={{args.warnText}}
       @enableCounter={{args.enableCounter}}
       @maxCount={{args.maxCount}}
-      @light={{args.light}}
       @translateWithId={{args.translateWithId}}
       placeholder={{args.placeholder}}
       rows={{args.rows}}
@@ -87,7 +90,16 @@ const meta = preview.type<{ args: Args }>().meta({
   </template>,
 });
 
-export const Default = meta.story();
+export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A `FluidTextArea` takes the arguments of `TextArea`. Its label, and any invalid or warning text, sit inside the field.',
+      },
+    },
+  },
+});
 
 Default.test('reports typed text', async ({ canvas, userEvent, args }) => {
   const textarea = canvas.getByRole('textbox', { name: 'Text Area label' });
@@ -97,9 +109,27 @@ Default.test('reports typed text', async ({ canvas, userEvent, args }) => {
   await expect(args.onInput).toHaveBeenCalledTimes(5);
 });
 
-export const DefaultWithLayers = meta.story({ decorators: [withLayer] });
+export const DefaultWithLayers = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`FluidTextArea` inside a `Layer`, which takes the next layer's background.",
+      },
+    },
+  },
+  decorators: [withLayer],
+});
 
 export const DefaultWithToggletip = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A `Toggletip` placed beside the label. It sits outside the `<label>`, since interactive content is invalid in one.',
+      },
+    },
+  },
   render: (args: Args) => <template>
     {{! Outside the label: interactive content is invalid in labels. }}
     <span class="fluid-text-area-story__toggletip">

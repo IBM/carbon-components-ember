@@ -139,6 +139,14 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
 });
 
 export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`Button` triggers an action. `@kind` sets its emphasis, `primary` here, and `@size` its size. Handle the click with `{{on "click"}}`.',
+      },
+    },
+  },
   args: {
     kind: 'primary',
   },
@@ -335,6 +343,14 @@ export const Sizes = meta.story({
 export const Disabled = Default.extend({
   args: {
     disabled: true,
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`@disabled` turns the button off, so it can't be focused or pressed.",
+      },
+    },
   },
 });
 

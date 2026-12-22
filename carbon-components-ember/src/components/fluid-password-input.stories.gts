@@ -74,7 +74,16 @@ const meta = preview.type<{ args: Args }>().meta({
   </template>,
 });
 
-export const Default = meta.story();
+export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A `FluidPasswordInput` fills its container, with its label inside the field and a button that shows or hides the password.',
+      },
+    },
+  },
+});
 
 Default.test(
   'shows and hides the password',

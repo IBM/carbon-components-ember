@@ -26,15 +26,40 @@ export interface FluidTextInputSignature {
        * Carbon React's `className`.
        */
       className?: string;
+      /** The `id` of the `<input>`. Defaults to a generated one. */
       id?: string;
+      /** The value. A new one replaces what was typed. */
       value?: string;
+      /** The initial value, when it isn't controlled by `@value`. */
       defaultValue?: string;
+      /** `true` to disable the input. */
       disabled?: boolean;
+      /**
+       * Shows the count against `@maxCount`, and stops typing at it. Not with
+       * `@isPassword`.
+       */
       enableCounter?: boolean;
+      /**
+       * The most characters, announced as the value nears it. Not with
+       * `@isPassword`.
+       */
       maxCount?: number;
+      /** `true` to render a password input, with its show and hide toggle. */
       isPassword?: boolean;
+      /**
+       * With `@isPassword`, the toggle button's tooltip while the password is
+       * hidden. Defaults to "Show password".
+       */
       showPasswordLabel?: string;
+      /**
+       * With `@isPassword`, the toggle button's tooltip while the password
+       * shows. Defaults to "Hide password".
+       */
       hidePasswordLabel?: string;
+      /**
+       * With `@isPassword`, called with the click event when the toggle button
+       * shows or hides the password.
+       */
       onTogglePasswordVisibility?: (event: MouseEvent) => void;
       /**
        * Returns the text for each message: what the counter announces, or

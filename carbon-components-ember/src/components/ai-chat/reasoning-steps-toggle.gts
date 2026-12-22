@@ -23,6 +23,7 @@ export interface ReasoningStepsToggleSignature {
     closedLabelText?: string;
     /** `aria-controls` target — typically a `ReasoningSteps`' own id. */
     panelId?: string;
+    /** `true` to disable the toggle: clicking it does nothing. */
     disabled?: boolean;
     /** Called with the new open state whenever the button is clicked. */
     onToggle?: (open: boolean) => void;

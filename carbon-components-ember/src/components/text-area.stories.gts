@@ -41,6 +41,8 @@ const meta = preview.type<{ args: Args }>().meta({
     },
   },
   argTypes: {
+    // Deprecated, so hidden, as in Carbon React's stories.
+    light: { table: { disable: true } },
     counterMode: { control: 'inline-radio', options: ['character', 'word'] },
   },
   args: {
@@ -70,7 +72,6 @@ const meta = preview.type<{ args: Args }>().meta({
       @enableCounter={{args.enableCounter}}
       @maxCount={{args.maxCount}}
       @counterMode={{args.counterMode}}
-      @light={{args.light}}
       @translateWithId={{args.translateWithId}}
       placeholder={{args.placeholder}}
       rows={{args.rows}}
@@ -80,6 +81,14 @@ const meta = preview.type<{ args: Args }>().meta({
 });
 
 export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A multi-line field for free-form text. `@labelText` labels it, `{{on "input"}}` hears what is typed, and `@enableCounter` shows how many characters of `@maxCount` are used.',
+      },
+    },
+  },
   args: {
     enableCounter: true,
   },
@@ -131,6 +140,14 @@ export const WithAILabel = meta.story({
 });
 
 export const Skeleton = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`TextAreaSkeleton` stands in for the field while its content loads.',
+      },
+    },
+  },
   render: () => <template><TextAreaSkeleton /></template>,
 });
 

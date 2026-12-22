@@ -64,6 +64,14 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
 });
 
 export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "A `MenuButton` groups related actions. `@label` is the trigger's text, and the block yields the `MenuItem` to render each action with.",
+      },
+    },
+  },
   render: (args: StoryArgs) => <template>
     <MenuButton
       @label={{args.label}}
@@ -91,6 +99,14 @@ export const Default = meta.story({
 });
 
 export const ExperimentalAutoAlign = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The button sits near the bottom edge of a large scrolling page. The menu opens on the side with room, so it flips above the button when there is none below, and follows as the page scrolls.',
+      },
+    },
+  },
   render: (args: StoryArgs) => <template>
     <div class="menu-button-story__auto-align">
       <div class="menu-button-story__auto-align-anchor">
@@ -117,6 +133,14 @@ export const ExperimentalAutoAlign = meta.story({
 });
 
 export const WithDanger = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`@kind="danger"` on a `MenuItem` marks a destructive action. Put a `MenuItemDivider` before it to set it apart.',
+      },
+    },
+  },
   render: (args: StoryArgs) => <template>
     <MenuButton
       @label={{args.label}}
@@ -139,6 +163,13 @@ export const WithDanger = meta.story({
 });
 
 export const WithDividers = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story: '`MenuItemDivider` separates groups of related items.',
+      },
+    },
+  },
   render: (args: StoryArgs) => <template>
     <MenuButton
       @label={{args.label}}
@@ -164,6 +195,13 @@ export const WithDividers = meta.story({
 });
 
 export const WithIcons = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story: '`@renderIcon` on a `MenuItem` shows an icon before its label.',
+      },
+    },
+  },
   args: { label: 'Add' },
   render: (args: StoryArgs) => <template>
     <MenuButton
@@ -212,6 +250,12 @@ export const WithNestedMenu = meta.story({
 
 export const WithMenuAlignment = meta.story({
   parameters: {
+    docs: {
+      description: {
+        story:
+          '`@menuAlignment` places the menu relative to the button: `bottom`, `bottom-start`, `bottom-end`, `top`, `top-start` or `top-end`. The menu moves to the side with room when the requested one would hide it.',
+      },
+    },
     controls: {
       include: [
         'disabled',

@@ -74,6 +74,14 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
 });
 
 export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`ComboButton` pairs a primary action with a menu of secondary ones. `@label` and `@onClick` are the primary action, and the `MenuItem`s it yields are the others.',
+      },
+    },
+  },
   render: (args: StoryArgs) => <template>
     <ComboButton
       @label={{args.label}}
@@ -128,6 +136,14 @@ Default.test(
 );
 
 export const ExperimentalAutoAlign = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The menu is positioned with Floating UI and flips above the button when there is no room below. The button sits near the bottom of a large scrolling area, so open it to see the flip.',
+      },
+    },
+  },
   render: (args: StoryArgs) => <template>
     <div class="combo-button-story__auto-align">
       <div class="combo-button-story__auto-align-anchor">
@@ -150,6 +166,14 @@ export const ExperimentalAutoAlign = meta.story({
 });
 
 export const WithDanger = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A `MenuItem` with `@kind="danger"` marks a destructive action, set apart by a `MenuItemDivider`.',
+      },
+    },
+  },
   render: (args: StoryArgs) => <template>
     <ComboButton
       @label={{args.label}}
@@ -170,6 +194,13 @@ export const WithDanger = meta.story({
 });
 
 export const WithIcons = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story: '`@renderIcon` on a `MenuItem` shows an icon beside its label.',
+      },
+    },
+  },
   args: { label: 'Save record' },
   render: (args: StoryArgs) => <template>
     <ComboButton

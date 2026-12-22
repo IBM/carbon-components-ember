@@ -192,6 +192,14 @@ export const WithIcon = meta.story({
 // `AILabel` already sized for the tag (small and inline); a Tag's text then
 // goes in `<:default>`.
 export const WithAILabel = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Experimental: the `<:decorator>` block yields an `AILabel` sized for the tag. `Tag`'s text goes in `<:default>`, and `DismissibleTag` takes it as `@text`.",
+      },
+    },
+  },
   args: {
     label: 'Tag content',
   },

@@ -55,6 +55,14 @@ const meta = preview.type<{ args: TableArgs }>().meta({
 });
 
 export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`@isSortable` sorts the rows when a `table.TableHeader` is clicked: ascending, then descending, then back to their order.',
+      },
+    },
+  },
   render: (args: TableArgs) => <template>
     <DataTable
       @rows={{args.rows}}

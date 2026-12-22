@@ -127,7 +127,16 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   </template>,
 });
 
-export const Default = meta.story();
+export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Rows are selected with `table.TableSelectAll` in the header and `table.TableSelectRow` on each row.',
+      },
+    },
+  },
+});
 
 Default.test(
   'selects single rows and all rows',

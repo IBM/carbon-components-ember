@@ -94,7 +94,16 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   </template>,
 });
 
-export const Default = meta.story();
+export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A `FluidComboBox` with the arguments of `ComboBox`, without its helper text. `@onChange` receives the `selectedItem`.',
+      },
+    },
+  },
+});
 
 Default.test(
   'selects an item from the menu',
@@ -111,10 +120,25 @@ Default.test(
 );
 
 export const Condensed = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story: '`@isCondensed` gives the menu its condensed height.',
+      },
+    },
+  },
   args: { isCondensed: true },
 });
 
 export const WithAILabel = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The `decorator` named block yields `AILabel`, which marks the field as AI-generated and opens its explanation.',
+      },
+    },
+  },
   args: { initialSelectedItem: items[2] },
   render: (args: StoryArgs) => <template>
     <FluidComboBox

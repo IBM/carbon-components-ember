@@ -33,11 +33,13 @@ export interface FileUploadItemSignature {
     removeFileLabel?: string;
     /** The remove button's exact accessible name, which states the file's name. */
     removeFileNamedLabel?: string;
+    /** Names the progress while the file uploads. Defaults to `'Uploading file'`. */
     uploadingFileLabel?: string;
     /** States the failure in the chip's accessible name, ahead of the upload's own error message. */
     errorDescription?: string;
     /** Text shown when the file's name is not known. */
     fallbackLabel?: string;
+    /** Called with `{ fileId }` when the remove button is clicked. */
     onRemove?: (detail: FileRemoveEventDetail) => void;
   };
 }

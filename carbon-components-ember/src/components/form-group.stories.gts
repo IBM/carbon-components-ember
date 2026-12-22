@@ -60,7 +60,16 @@ const meta = preview.meta({
   </template>,
 });
 
-export const Default = meta.story();
+export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`FormGroup` renders a `<fieldset>` with a `<legend>` from `@legendText`, to group related controls under one heading.',
+      },
+    },
+  },
+});
 
 Default.test('labels the group with its legend', async ({ canvas }) => {
   const group = canvas.getByRole('group', { name: 'FormGroup Legend' });

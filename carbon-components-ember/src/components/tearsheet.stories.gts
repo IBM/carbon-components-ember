@@ -140,6 +140,14 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
 });
 
 export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A `Tearsheet` with a header, a body and a footer, opened by `@open` and closed through `@onClose`.',
+      },
+    },
+  },
   render: (args: StoryArgs) => {
     const sheet = sheetState(args);
     const { state } = sheet;
@@ -222,6 +230,14 @@ Default.test(
 );
 
 export const WithInfluencer = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "The `influencer` block adds a side panel beside the main content. On a small screen it becomes a panel that `@influencerPanelOpen` opens. The story's `hasAILabel` control puts an `AILabel` in `HeaderContent`'s `decorator` block.",
+      },
+    },
+  },
   args: { hasAILabel: true },
   render: (args: StoryArgs) => {
     const sheet = sheetState(args);
@@ -295,6 +311,14 @@ export const WithInfluencer = meta.story({
 });
 
 export const WithTabs = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "The header's `NavigationBar` holds a `TabList` and, in its `scroller` block, a `ScrollButton`. The body holds the matching `TabPanels`.",
+      },
+    },
+  },
   render: (args: StoryArgs) => {
     const sheet = sheetState(args);
     const { state } = sheet;
@@ -382,6 +406,14 @@ export const WithTabs = meta.story({
 });
 
 export const narrowTearsheet = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`@variant="narrow"` makes a narrower tearsheet. Its influencer and summary are always side panels.',
+      },
+    },
+  },
   args: { variant: 'narrow' },
   render: (args: StoryArgs) => {
     const sheet = sheetState(args);
@@ -669,6 +701,14 @@ function stackedStory(variants: Variants) {
 }
 
 export const StackingTearsheet = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Tearsheets inside a `StackProvider` stack as each opens another: the ones behind step back, sized by `@stackStepSize`.',
+      },
+    },
+  },
   render: stackedStory(['wide', 'wide', 'wide']),
 });
 

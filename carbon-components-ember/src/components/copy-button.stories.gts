@@ -82,7 +82,16 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   </template>,
 });
 
-export const Default = meta.story();
+export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The `copyToClipboard` modifier on it copies the text, and the button then shows `@feedback`, "Copied!" by default, in its tooltip.',
+      },
+    },
+  },
+});
 
 Default.test(
   'copies and shows the feedback label',

@@ -58,16 +58,31 @@ export interface TextAreaSignature {
        * other attributes go on the `<textarea>`.
        */
       className?: string;
+      /** The `id` of the `<textarea>`. Defaults to a generated one. */
       id?: string;
+      /** The value. A new one replaces what was typed. */
       value?: string;
+      /** The initial value, when it isn't controlled by `@value`. */
       defaultValue?: string;
+      /**
+       * The number of visible columns, as the `<textarea>`'s `cols` attribute.
+       */
       cols?: number;
+      /** `true` to disable the `<textarea>`. */
       disabled?: boolean;
       /** Shows the count against `@maxCount`. */
       enableCounter?: boolean;
       /** The most characters or words, announced as the value nears it. */
       maxCount?: number;
+      /**
+       * What the counter counts against `@maxCount`: `'character'` or
+       * `'word'`. Defaults to `'character'`.
+       */
       counterMode?: 'character' | 'word';
+      /**
+       * `true` to use the light version.
+       * @deprecated Use `Layer` to place it on a different background.
+       */
       light?: boolean;
       /**
        * Returns the text for each message: what the counter says and announces,
@@ -79,8 +94,9 @@ export interface TextAreaSignature {
         args?: CounterTranslationArgs,
       ) => string | undefined;
       /**
-       * @internal Set by FluidTextArea, as Carbon React's `FormContext`: the
-       * fluid style, with the invalid or warning text inside the field.
+       * Set by FluidTextArea, as Carbon React's `FormContext`: the fluid style,
+       * with the invalid or warning text inside the field.
+       * @internal
        */
       isFluid?: boolean;
     };

@@ -60,6 +60,14 @@ const meta = preview.meta({
 });
 
 export const AutoColumns = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A `Column` with no span arguments is an auto column: the columns of a `Row` share its width equally, so four of them take 25% each.',
+      },
+    },
+  },
   render: (args) => <template>
     <FlexGrid
       @condensed={{args.condensed}}
@@ -89,6 +97,14 @@ AutoColumns.test(
 );
 
 export const ResponsiveGrid = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`@sm`, `@md` and `@lg` set how many columns a `Column` spans at each breakpoint. A span of `0` hides the column at that breakpoint.',
+      },
+    },
+  },
   render: (args) => <template>
     <FlexGrid
       @condensed={{args.condensed}}
@@ -125,6 +141,14 @@ export const ResponsiveGrid = meta.story({
 });
 
 export const Offset = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A breakpoint argument also takes `(hash span=… offset=…)` to offset a `Column` by some columns, here at `@sm`.',
+      },
+    },
+  },
   render: (args) => <template>
     <FlexGrid
       @condensed={{args.condensed}}
@@ -152,6 +176,14 @@ export const Offset = meta.story({
 });
 
 export const Condensed = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`@condensed` turns the gutter into 1px. A `Row` takes `@condensed` too, to condense only that row.',
+      },
+    },
+  },
   args: { condensed: true },
 });
 
@@ -185,6 +217,14 @@ export const CondensedColumns = meta.story({
 });
 
 export const Narrow = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`@narrow` hangs the grid 16px into the gutter. A `Row` takes `@narrow` too, to narrow only that row.',
+      },
+    },
+  },
   args: { narrow: true },
 });
 
@@ -218,10 +258,26 @@ export const NarrowColumns = meta.story({
 });
 
 export const FullWidth = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`@fullWidth` removes the grid's maximum width, so it spans its container.",
+      },
+    },
+  },
   args: { fullWidth: true },
 });
 
 export const MixedGutterModes = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`@narrow` and `@condensed` on a `Row` set the gutter mode of that row alone: a wide, a narrow and a condensed row in one `FlexGrid`.',
+      },
+    },
+  },
   render: (args) => <template>
     <FlexGrid
       @fullWidth={{args.fullWidth}}
@@ -295,6 +351,14 @@ export const Default = meta.story({
 });
 
 export const WithRowGap = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`@withRowGap` adds vertical space between the `Row`s that matches the gutter: 32px wide, 16px narrow, 1px condensed.',
+      },
+    },
+  },
   args: { withRowGap: true },
   render: (args) => <template>
     <FlexGrid

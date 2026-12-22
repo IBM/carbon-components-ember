@@ -52,6 +52,14 @@ class Submission {
 }
 
 export const UxExample = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`InlineLoading` next to a Cancel and a Submit button, as it would show while a form submits. `@status` is `active` while submitting and `finished` after, and `@onSuccess` is called once the finished state has been shown.',
+      },
+    },
+  },
   render: () => {
     const submission = new Submission();
 
@@ -104,6 +112,12 @@ export const Default = meta.story({
     onSuccess: spy(),
   },
   parameters: {
+    docs: {
+      description: {
+        story:
+          '`@status` sets the state (`active`, `inactive`, `finished` or `error`), and `@description` the text beside the icon.',
+      },
+    },
     controls: { exclude: ['successDelay'] },
   },
 });

@@ -11,6 +11,7 @@ import './flex-grid.scss';
 export interface ColumnHangSignature {
   Element: HTMLElement;
   Args: {
+    /** The element to render. Defaults to `'div'`. */
     as?: keyof HTMLElementTagNameMap;
   };
   Blocks: {

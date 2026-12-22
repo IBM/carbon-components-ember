@@ -6,6 +6,7 @@ export interface LoadingSignature {
   Args: {
     /** Whether the spinner spins. Defaults to `true`. */
     active?: boolean;
+    /** `true` to use the small spinner. */
     small?: boolean;
     /** Whether it covers the page with an overlay. Defaults to `true`. */
     withOverlay?: boolean;

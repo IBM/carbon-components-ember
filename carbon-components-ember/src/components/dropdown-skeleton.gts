@@ -15,6 +15,7 @@ export interface DropdownSkeletonSignature {
   Args: {
     /** Leaves out the label placeholder. */
     hideLabel?: boolean;
+    /** The field's height. Without it, no size class is applied. */
     size?: ListBoxSize;
   };
 }

@@ -75,7 +75,16 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   </template>,
 });
 
-export const Default = meta.story();
+export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`Toggletip` yields a `Button` that opens its `Content` on a click. The content can hold interactive elements such as a link and a button; Escape or a click outside closes it.',
+      },
+    },
+  },
+});
 
 Default.test(
   'opens on click and closes on Escape or an outside click',

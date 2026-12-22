@@ -41,7 +41,16 @@ const meta = preview.meta({
   render: renderActionableNotification,
 });
 
-export const Default = meta.story();
+export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`ActionableNotification` with an action button (`@actionButtonLabel`, `@onActionButtonClick`). It takes focus, keeps it inside until the user acts on it or closes it, and Escape closes it.',
+      },
+    },
+  },
+});
 
 Default.test(
   'takes focus, keeps it inside and closes on Escape',

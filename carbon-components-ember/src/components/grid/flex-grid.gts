@@ -18,6 +18,7 @@ import type { GridAlign, GridSignature } from '../grid.gts';
 export interface FlexGridSignature {
   Element: GridSignature['Element'];
   Args: {
+    /** The element to render. Defaults to `'div'`. */
     as?: keyof HTMLElementTagNameMap;
     /**
      * Taken for parity with Carbon React; alignment only applies to the CSS

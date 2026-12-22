@@ -152,7 +152,16 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   </template>,
 });
 
-export const Default = meta.story();
+export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`MultiSelect` is a `Dropdown` that allows several items to be selected, and it stays open while they are. `@onChange` receives the `selectedItems`.',
+      },
+    },
+  },
+});
 
 Default.test(
   'checks items, and keeps the menu open',
@@ -192,12 +201,27 @@ Default.test(
 );
 
 export const WithInitialSelectedItems = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story: '`@initialSelectedItems` selects items from the start.',
+      },
+    },
+  },
   args: {
     initialSelectedItems: [items[0]!, items[1]!],
   },
 });
 
 export const WithLayerMultiSelect = Default.extend({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`MultiSelect` inside a `Layer`, which takes the next layer's background.",
+      },
+    },
+  },
   decorators: [withLayer],
 });
 
@@ -568,6 +592,14 @@ FilterableWithCustomSearch.test(
 
 export const FilterableWithLayer = Filterable.extend({
   decorators: [withLayer],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The field takes its background from the layer it is on, so it stays visible inside nested layers.',
+      },
+    },
+  },
 });
 
 export const FilterableWithAILabel = meta.story({

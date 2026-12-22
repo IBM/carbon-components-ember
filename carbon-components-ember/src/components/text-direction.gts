@@ -5,7 +5,12 @@ import type { TextDir } from './text.gts';
 export interface TextDirectionSignature {
   Element: HTMLElement;
   Args: {
+    /** The element to render. Defaults to `'div'`. */
     as?: keyof HTMLElementTagNameMap;
+    /**
+     * The text direction: `'ltr'`, `'rtl'` or `'auto'`, which follows the text.
+     * Defaults to `'auto'`.
+     */
     dir?: TextDir;
   };
   Blocks: {

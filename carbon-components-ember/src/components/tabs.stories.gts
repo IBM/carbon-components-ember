@@ -151,7 +151,16 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   </template>,
 });
 
-export const Default = meta.story();
+export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`Tabs` yields `TabList` and `TabPanels`. Each `Tab` in the list controls the panel at the same position, and the arrow keys move between tabs and select them.',
+      },
+    },
+  },
+});
 
 Default.test(
   'selects a tab on click and shows its panel',
@@ -289,7 +298,15 @@ const DISMISSABLE_TABS = withPanels([
 ]);
 
 export const Dismissable = meta.story({
-  parameters: TABLIST_A11Y,
+  parameters: {
+    ...TABLIST_A11Y,
+    docs: {
+      description: {
+        story:
+          "`@dismissable` adds a close button to each tab. `@onTabCloseRequest` receives the closed tab's index, and the story removes it from its list and keeps the selection on the same tab. A disabled tab can't be closed.",
+      },
+    },
+  },
   args: {
     onTabCloseRequest: fn(),
   },
@@ -333,7 +350,14 @@ export const DismissableContained = meta.story({
 });
 
 export const DismissableWithIcons = meta.story({
-  parameters: TABLIST_A11Y,
+  parameters: {
+    ...TABLIST_A11Y,
+    docs: {
+      description: {
+        story: 'Dismissable tabs with `@renderIcon` on each `Tab`.',
+      },
+    },
+  },
   args: {
     onTabCloseRequest: fn(),
   },
@@ -348,6 +372,14 @@ export const DismissableWithIcons = meta.story({
 });
 
 export const WithIcons = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`@renderIcon` on a `Tab` shows an icon beside its label. This story uses `@activation="manual"`.',
+      },
+    },
+  },
   args: {
     tabs: ICON_TABS,
     activation: 'manual',
@@ -357,6 +389,14 @@ export const WithIcons = meta.story({
 // With manual activation the arrow keys only move focus; Enter or Space
 // selects the focused tab.
 export const Manual = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`@activation="manual"` on `TabList`: the arrow keys only move focus, and Enter or Space selects the focused tab.',
+      },
+    },
+  },
   args: {
     tabs: ALL_TABS,
     activation: 'manual',
@@ -528,6 +568,13 @@ IconOnly.test(
 );
 
 export const Contained = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story: '`@contained` on `TabList` renders contained tabs.',
+      },
+    },
+  },
   args: {
     tabs: ALL_TABS,
     contained: true,
@@ -535,6 +582,13 @@ export const Contained = meta.story({
 });
 
 export const ContainedWithIcons = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story: 'Contained tabs with `@renderIcon` on each `Tab`.',
+      },
+    },
+  },
   args: {
     tabs: ICON_TABS,
     contained: true,
@@ -543,6 +597,14 @@ export const ContainedWithIcons = meta.story({
 
 // `@secondaryLabel` (contained only) adds a subtitle to the tab.
 export const ContainedWithSecondaryLabels = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`@secondaryLabel` on a `Tab` adds a subtitle below its label. Contained tabs only.',
+      },
+    },
+  },
   args: {
     tabs: SECONDARY_LABEL_TABS,
     contained: true,
@@ -550,6 +612,14 @@ export const ContainedWithSecondaryLabels = meta.story({
 });
 
 export const ContainedWithSecondaryLabelsAndIcons = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Contained tabs that combine `@secondaryLabel` and `@renderIcon`.',
+      },
+    },
+  },
   args: {
     contained: true,
     tabs: withPanels([
@@ -570,6 +640,14 @@ export const ContainedWithSecondaryLabelsAndIcons = meta.story({
 // `@fullWidth` (contained only) stretches the tabs to fill the available
 // width in equal shares.
 export const ContainedFullWidth = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`@fullWidth` on a contained `TabList` stretches the tabs to fill the available width in equal shares.',
+      },
+    },
+  },
   args: {
     contained: true,
     fullWidth: true,

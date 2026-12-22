@@ -86,6 +86,14 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
 });
 
 export const SlideOver = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The default panel slides over the page content from the right, or from the left with `@placement="left"`. `@includeOverlay` adds a backdrop.',
+      },
+    },
+  },
   name: 'Slide over',
   args: { includeOverlay: true },
   render: (args: StoryArgs) => {
@@ -141,6 +149,14 @@ SlideOver.test(
 );
 
 export const SlideIn = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`@slideIn` with `@selectorPageContent`, a CSS selector for the page content, pushes that content aside instead of covering it.',
+      },
+    },
+  },
   name: 'Slide in',
   args: {
     slideIn: true,
@@ -185,6 +201,14 @@ SlideIn.test('pushes the page content aside', async ({ canvasElement }) => {
 });
 
 export const WithActionToolbar = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`@actionToolbarButtons` renders a row of icon buttons in the header, below the title. Each is an object with its `label`, `icon` and `onClick`.',
+      },
+    },
+  },
   name: 'With action toolbar',
   render: (args: StoryArgs) => {
     const demo = panelState(args.onRequestClose);
@@ -219,6 +243,14 @@ WithActionToolbar.test(
 );
 
 export const PanelWithSecondStep = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`@currentStep` makes a multi-step panel. Past the first step the header shows a back button, which calls `@onNavigationBack`.',
+      },
+    },
+  },
   name: 'Multi-step panel',
   args: { includeOverlay: true },
   render: (args: StoryArgs) => {
@@ -261,6 +293,14 @@ PanelWithSecondStep.test(
 );
 
 export const WithAILabel = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "The `decorator` block yields `AILabel`, which marks the panel's content as AI-generated.",
+      },
+    },
+  },
   name: 'With AI Label',
   args: { includeOverlay: true },
   render: (args: StoryArgs) => {

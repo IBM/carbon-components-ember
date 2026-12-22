@@ -5234,6 +5234,7 @@ module('DOM parity | Carbon React', function (hooks) {
     test('light', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
+          {{! eslint-disable-next-line ember/template-no-deprecated -- as Carbon React's light variant }}
           <TextInput @labelText="Text input label" @light={{true}} />
         </template>,
       );
@@ -6369,6 +6370,7 @@ module('DOM parity | Carbon React', function (hooks) {
     test('light', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
+          {{! eslint-disable-next-line ember/template-no-deprecated -- as Carbon React's light variant }}
           <TextArea @labelText="Text area label" @light={{true}} />
         </template>,
       );
@@ -6683,6 +6685,7 @@ module('DOM parity | Carbon React', function (hooks) {
     test('light', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
+          {{! eslint-disable-next-line ember/template-no-deprecated -- as Carbon React's light variant }}
           <NumberInput @label="Number label" @light={{true}} />
         </template>,
       );
@@ -6964,6 +6967,7 @@ module('DOM parity | Carbon React', function (hooks) {
     test('light', async function (this: RenderingTestContext, assert) {
       await render(
         <template>
+          {{! eslint-disable-next-line ember/template-no-deprecated -- as Carbon React's light variant }}
           <Search @labelText="Search label" @light={{true}} />
         </template>,
       );

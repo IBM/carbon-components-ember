@@ -39,7 +39,16 @@ const meta = preview.meta({
   },
 });
 
-export const Default = meta.story();
+export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`ProgressBar` shows how far a task has come: `@value` out of `@max`, with a `@label` and `@helperText`.',
+      },
+    },
+  },
+});
 
 Default.test('exposes its value as a progressbar', async ({ canvas }) => {
   const bar = canvas.getByRole('progressbar', { name: 'Uploading files' });
@@ -150,4 +159,14 @@ export const Indented = meta.story({
   },
 });
 
-export const WithLayer = Default.extend({ decorators: [withLayer] });
+export const WithLayer = Default.extend({
+  decorators: [withLayer],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`ProgressBar` on the background and inside two nested `Layer`s.',
+      },
+    },
+  },
+});

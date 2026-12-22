@@ -33,6 +33,8 @@ const meta = preview.type<{ args: Args }>().meta({
     },
   },
   argTypes: {
+    // Deprecated, so hidden, as in Carbon React's stories.
+    light: { table: { disable: true } },
     size: { control: 'inline-radio', options: ['xs', 'sm', 'md', 'lg'] },
   },
   args: {
@@ -59,7 +61,6 @@ const meta = preview.type<{ args: Args }>().meta({
       @warnText={{args.warnText}}
       @enableCounter={{args.enableCounter}}
       @maxCount={{args.maxCount}}
-      @light={{args.light}}
       @translateWithId={{args.translateWithId}}
       placeholder={{args.placeholder}}
       {{on "input" args.onInput}}
@@ -67,7 +68,16 @@ const meta = preview.type<{ args: Args }>().meta({
   </template>,
 });
 
-export const Default = meta.story();
+export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A single-line field for free-form text. `@labelText` labels it, and `{{on "input"}}` hears what is typed.',
+      },
+    },
+  },
+});
 
 Default.test(
   'reports typed text through the input event',
@@ -90,6 +100,14 @@ export const Inline = meta.story({
 });
 
 export const ReadOnly = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`@readOnly` shows the value, which can be focused and selected but not changed.',
+      },
+    },
+  },
   args: {
     defaultValue: "This is read only, you can't type more.",
     readOnly: true,
@@ -104,6 +122,14 @@ ReadOnly.test('cannot be typed into', async ({ canvas, userEvent }) => {
 });
 
 export const WithLayer = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The field takes its background from the layer it is on, so it stays visible inside nested layers.',
+      },
+    },
+  },
   args: {
     helperText: 'Optional helper text',
   },
@@ -200,6 +226,14 @@ export const Disabled = meta.story({
 });
 
 export const WithAILabel = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The `decorator` block yields an `AILabel` already set up for the field, which gets the AI styling.',
+      },
+    },
+  },
   render: (args: Args) => <template>
     <TextInput
       @labelText={{args.labelText}}
@@ -214,7 +248,6 @@ export const WithAILabel = meta.story({
       @invalidText={{args.invalidText}}
       @warn={{args.warn}}
       @warnText={{args.warnText}}
-      @light={{args.light}}
       {{on "input" args.onInput}}
     >
       <:decorator as |AILabel|>

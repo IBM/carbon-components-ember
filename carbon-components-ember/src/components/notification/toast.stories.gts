@@ -58,6 +58,14 @@ const meta = preview.meta({
 });
 
 export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`ToastNotification` with a `@title`, `@subtitle` and `@caption`. `@timeout={{0}}` keeps it open until the user closes it.',
+      },
+    },
+  },
   args: {
     caption: '00:00:00 AM',
     timeout: 0,

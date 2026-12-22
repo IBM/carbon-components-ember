@@ -11,12 +11,15 @@ import './chat-history.scss';
 export interface ChatHistorySearchItemSignature {
   Element: HTMLLIElement;
   Args: {
+    /** The result's name, shown as its label. */
     name?: string;
     /** Displayed as a subtitle below `@name`. */
     date?: string;
     /** Id of this search result, threaded through to `@onSelect`. */
     id?: string;
+    /** `true` to disable the item: clicking it does nothing. */
     disabled?: boolean;
+    /** Called with `{ itemId, itemName }` when the item is clicked. */
     onSelect?: (detail: { itemId?: string; itemName?: string }) => void;
   };
   Blocks: {

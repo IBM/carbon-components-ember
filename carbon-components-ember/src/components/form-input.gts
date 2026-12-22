@@ -5,11 +5,17 @@ import WarningFilled from './icons/warning-filled.ts';
 export interface FormInputSignature {
   Element: HTMLDivElement;
   Args: {
+    /** The label above the field. */
     label?: string;
+    /** Help text below the field. */
     help?: string;
+    /** The error text below the field. It marks the field invalid. */
     errors?: string;
+    /** The `type` of the `<input>`. */
     type?: string;
+    /** The text in the `<input>`. */
     value?: string;
+    /** The `<input>`'s placeholder. */
     placeholder?: string;
     onChange: (value: string) => void;
   };

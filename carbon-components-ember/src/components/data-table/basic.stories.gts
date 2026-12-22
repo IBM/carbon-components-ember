@@ -98,7 +98,16 @@ Without a block, \`<DataTable @rows={{this.rows}} @headers={{this.headers}} />\`
   </template>,
 });
 
-export const Default = meta.story();
+export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A basic `DataTable`: `@rows` and `@headers` give the data, and the yielded `table.Table`, `table.TableHeader`, `table.TableRow` and `table.TableCell` are bound to its state. `@isSortable` makes the headers sort the rows.',
+      },
+    },
+  },
+});
 
 Default.test('links each cell to its column header', async ({ canvas }) => {
   const cell = canvas.getByRole('cell', { name: 'Load Balancer 3' });

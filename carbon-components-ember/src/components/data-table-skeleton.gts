@@ -30,6 +30,7 @@ export interface DataTableSkeletonSignature {
     toolbarLabel?: string;
     /** Row height. Defaults to `lg`. */
     size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+    /** `true` to stripe the rows. */
     zebra?: boolean;
   };
 }

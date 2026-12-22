@@ -68,6 +68,14 @@ const meta = preview.type<{ args: TileStoryArgs }>().meta({
 });
 
 export const Clickable = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'With `enable-v12-tile-default-icons`, a `ClickableTile` without `@renderIcon` shows an arrow, and an error icon while `@disabled`.',
+      },
+    },
+  },
   args: CLICKABLE_ARGS,
   render: (args: TileStoryArgs) => <template>
     <ClickableTile
@@ -118,9 +126,25 @@ export const ClickableWithLayer = Clickable.extend({
       </ClickableTile>
     </WithLayers>
   </template>,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The tile takes its background from the layer it is on, so it stays visible inside nested layers.',
+      },
+    },
+  },
 });
 
 export const Selectable = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A `SelectableTile` toggles `@selected` on a click, Enter or Space, and calls `@onChange`.',
+      },
+    },
+  },
   args: { ...SELECTABLE_ARGS, onChange: fn() },
   render: (args: TileStoryArgs) => {
     const state = trackedObject({ selected: args.selected });
@@ -148,6 +172,14 @@ export const Selectable = meta.story({
 });
 
 export const MultiSelect = Selectable.extend({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Several `SelectableTile`s in a group, each with its own `@selected`.',
+      },
+    },
+  },
   render: (args: TileStoryArgs) => {
     const tiles = MULTI_SELECT_TILES.map((tile) =>
       trackedObject({ ...tile, selected: args.selected }),
@@ -187,6 +219,14 @@ export const MultiSelect = Selectable.extend({
 // `@valueSelected` is the selected tile's value, so the story keeps it and
 // changes it on `@onChange`.
 export const Radio = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'With `enable-v12-tile-radio-icons`, a `RadioTile` shows a radio button in place of its checkmark, filled on the tile that `@valueSelected` names.',
+      },
+    },
+  },
   args: {
     disabled: false,
     legend: 'Radio Tile Group',
@@ -325,9 +365,25 @@ export const RadioWithLayer = Radio.extend({
       </WithLayers>
     </template>;
   },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The tile takes its background from the layer it is on, so it stays visible inside nested layers.',
+      },
+    },
+  },
 });
 
 export const Expandable = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'An `ExpandableTile` shows its `:above` block, and its `:below` block once expanded. `@expanded` sets whether it starts open.',
+      },
+    },
+  },
   args: EXPANDABLE_ARGS,
   render: (args: TileStoryArgs) => <template>
     <div class="tile-feature-flag-story__container">
@@ -401,6 +457,14 @@ export const ExpandableWithInteractive = Expandable.extend({
       </ExpandableTile>
     </div>
   </template>,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Its content can hold buttons and fields: only the chevron button expands and collapses the tile.',
+      },
+    },
+  },
 });
 
 export const ExpandableWithLayer = Expandable.extend({
@@ -444,6 +508,14 @@ export const ExpandableWithLayer = Expandable.extend({
       </div>
     </WithLayers>
   </template>,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The tile takes its background from the layer it is on, so it stays visible inside nested layers.',
+      },
+    },
+  },
 });
 
 export const WithAILabel = meta.story({

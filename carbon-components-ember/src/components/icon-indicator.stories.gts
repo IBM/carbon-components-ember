@@ -65,6 +65,14 @@ const meta = preview.meta({
 });
 
 export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'One `IconIndicator` for each `@kind`, with its `@label` beside the icon. `@size` is `16` or `20`, and `@compact` shows only the icon, with the label in a tooltip.',
+      },
+    },
+  },
   args: {
     align: 'right',
     autoAlign: false,

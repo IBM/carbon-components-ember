@@ -102,7 +102,15 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
 
 export const Default = meta.story({
   args: groupArgs,
-  parameters: groupControls,
+  parameters: {
+    ...groupControls,
+    docs: {
+      description: {
+        story:
+          '`CheckboxGroup` groups checkboxes in a `<fieldset>`, with `@legendText` as its `<legend>`. It yields `Checkbox` for each control.',
+      },
+    },
+  },
   argTypes: {
     orientation: { control: 'select', options: ['horizontal', 'vertical'] },
   },
@@ -135,7 +143,15 @@ Default.test('groups the checkboxes under the legend', async ({ canvas }) => {
 
 export const Horizontal = meta.story({
   args: { ...groupArgs, orientation: 'horizontal' },
-  parameters: groupControls,
+  parameters: {
+    ...groupControls,
+    docs: {
+      description: {
+        story:
+          '`@orientation="horizontal"` on `CheckboxGroup` lays the checkboxes out in a row.',
+      },
+    },
+  },
   argTypes: { orientation: { table: { readonly: true } } },
   render: (args) => <template>
     <CheckboxGroup
@@ -163,7 +179,16 @@ Horizontal.test('lays the checkboxes out in a row', async ({ canvas }) => {
   );
 });
 
-export const Single = meta.story();
+export const Single = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A single `Checkbox`, with `@id` and `@labelText`. `@onChange` receives the event and the new `checked` state.',
+      },
+    },
+  },
+});
 
 Single.test(
   'toggles and reports the checked state',
@@ -258,7 +283,15 @@ LabelInBlock.test(
 // Carbon React's story, with the AI label on the group, then on checkboxes.
 export const WithAILabel = meta.story({
   args: { ...groupArgs, helperText: '', legendText: 'Group Label' },
-  parameters: groupControls,
+  parameters: {
+    ...groupControls,
+    docs: {
+      description: {
+        story:
+          'The `decorator` block of `CheckboxGroup` yields `AILabel`, which marks the group as AI-generated.',
+      },
+    },
+  },
   argTypes: {
     orientation: { control: 'select', options: ['horizontal', 'vertical'] },
   },

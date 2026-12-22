@@ -32,9 +32,13 @@ export interface ChatHistoryToolbarSignature {
     newChatLabel?: string;
     /** `true` to remove the search field from the toolbar. */
     searchOff?: boolean;
+    /** Sets the search field's `labelText`, `placeholder`, `value`, `disabled` and `closeButtonLabelText`. */
     searchAttributes?: SearchAttributes;
+    /** Called when the new chat button is clicked. */
     onNewChat?: () => void;
+    /** Called with the field's value on every input. */
     onSearch?: (value: string) => void;
+    /** Called once the search field is cleared, with its clear button or Escape. */
     onSearchClear?: () => void;
   };
   Blocks: {

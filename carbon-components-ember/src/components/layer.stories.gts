@@ -44,7 +44,16 @@ A \`Layer\` inside another is one level up, to three levels deep; past that, the
     </template>,
   });
 
-export const Default = meta.story();
+export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Each `Layer` renders what it holds on the next layer, so nested `Layer`s step through the layer tokens. The first box is outside any `Layer`.',
+      },
+    },
+  },
+});
 
 export const WithBackground = meta.story({
   parameters: {

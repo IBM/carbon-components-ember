@@ -29,6 +29,14 @@ const meta = preview.meta({
 });
 
 export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`Text` sets the `dir` attribute on its content, `auto` unless `@dir` says otherwise, so right-to-left text lines up on its own.',
+      },
+    },
+  },
   render: () => <template>
     <p>
       <Text>Hello world</Text>
@@ -40,6 +48,14 @@ export const Default = meta.story({
 });
 
 export const LayoutAndText = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`LayoutDirection` sets the layout direction of what it wraps, independently of the text direction: a right-to-left `LayoutDirection` inside a left-to-right one.',
+      },
+    },
+  },
   render: () => <template>
     <LayoutDirection @dir="ltr">
       <p>

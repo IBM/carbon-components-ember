@@ -22,11 +22,13 @@ export interface SearchSignature {
     className?: string;
     /** Called once the field is cleared, with its close button or Escape. */
     onClear?: () => void;
+    /** The field's label, which is visually hidden and names the input. */
     labelText?: string;
     /** The field's value. A new one replaces what was typed. */
     value?: string;
     /** The field's initial value, when it isn't controlled by `@value`. */
     defaultValue?: string;
+    /** The field's height. Defaults to `'md'`. */
     size?: 'xs' | 'sm' | 'md' | 'lg';
     /**
      * Gives the search a table toolbar search's styles: expandable when true,
@@ -43,8 +45,14 @@ export interface SearchSignature {
     isExpanded?: boolean;
     /** The magnifier's icon. Defaults to the search icon. */
     renderIcon?: IconComponent;
+    /**
+     * `true` to use the light version.
+     * @deprecated Use `Layer` to place it on a different background.
+     */
     light?: boolean;
+    /** `true` to disable the field. */
     disabled?: boolean;
+    /** The `id` of the `<input>`. Defaults to a generated one. */
     id?: string;
     /** The clear button's label. Defaults to "Clear search input". */
     closeButtonLabelText?: string;

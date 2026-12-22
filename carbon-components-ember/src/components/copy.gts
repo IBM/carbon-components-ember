@@ -19,6 +19,7 @@ export interface CopySignature {
      * React's `aria-label`. Without it, the button has no accessible name.
      */
     ariaLabel?: string;
+    /** Disables the button. */
     disabled?: boolean;
     /** Shown in the tooltip once the button is clicked. Defaults to `'Copied!'`. */
     feedback?: string;

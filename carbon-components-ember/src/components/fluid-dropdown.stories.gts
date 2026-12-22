@@ -87,7 +87,16 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   </template>,
 });
 
-export const Default = meta.story();
+export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A `FluidDropdown` fills its container, with its label inside the field.',
+      },
+    },
+  },
+});
 
 Default.test(
   'selects an item from the menu',
@@ -104,10 +113,25 @@ Default.test(
 );
 
 export const Condensed = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story: '`@isCondensed` gives the menu its condensed height.',
+      },
+    },
+  },
   args: { isCondensed: true },
 });
 
 export const WithAILabel = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'An `AILabel` in the `<:decorator>` block marks the field as AI generated.',
+      },
+    },
+  },
   args: { initialSelectedItem: items[2] },
   render: (args: StoryArgs) => <template>
     <FluidDropdown

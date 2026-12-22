@@ -69,6 +69,8 @@ const meta = preview.type<{ args: Args }>().meta({
     },
   },
   argTypes: {
+    // Deprecated, so hidden, as in Carbon React's stories.
+    light: { table: { disable: true } },
     size: { control: 'inline-radio', options: ['xs', 'sm', 'md', 'lg'] },
   },
   args: {
@@ -91,7 +93,6 @@ const meta = preview.type<{ args: Args }>().meta({
       @expandable={{args.expandable}}
       @isExpanded={{args.isExpanded}}
       @renderIcon={{args.renderIcon}}
-      @light={{args.light}}
       @disabled={{args.disabled}}
       @closeButtonLabelText={{args.closeButtonLabelText}}
       @onClear={{args.onClear}}
@@ -109,7 +110,16 @@ const meta = preview.type<{ args: Args }>().meta({
   ],
 });
 
-export const Default = meta.story();
+export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`Search` is a text field with a magnifier and a button that clears it. `@labelText` names the field and `@size` sets its height.',
+      },
+    },
+  },
+});
 
 Default.test(
   'reports the term and clears it',
@@ -134,6 +144,14 @@ Default.test(
 );
 
 export const Expandable = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`@expandable` shows only the magnifier until it is pressed, then expands the field. Pressing outside it collapses it again while it is empty.',
+      },
+    },
+  },
   args: {
     expandable: true,
   },
@@ -145,6 +163,14 @@ export const WithLayer = meta.story({
 
 export const ExpandableWithLayer = Expandable.extend({
   render: renderOnLayers,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The field takes its background from the layer it is on, so it stays visible inside nested layers.',
+      },
+    },
+  },
 });
 
 export const WithValue = meta.story({

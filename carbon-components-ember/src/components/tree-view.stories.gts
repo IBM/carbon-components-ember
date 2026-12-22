@@ -293,7 +293,16 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   </template>,
 });
 
-export const Default = meta.story();
+export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`TreeView` yields `TreeNode` for each item. A node with children expands and collapses, and the arrow keys move between nodes.',
+      },
+    },
+  },
+});
 
 Default.test(
   'selects a node and toggles a parent',
@@ -351,6 +360,13 @@ Default.test(
 );
 
 export const WithIcons = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story: '`@icon` on a `TreeNode` shows an icon before its label.',
+      },
+    },
+  },
   args: {
     withIcons: true,
   },
@@ -390,6 +406,14 @@ export const ExtraSmall = meta.story({
 // expansion of every parent lives in a map, updated from `@onToggle` and
 // from the buttons.
 export const WithControlledExpansion = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`@isExpanded` with `@onToggle` on each `TreeNode` keeps the expansion in your state. The Expand all and Collapse all buttons change it from outside the tree.',
+      },
+    },
+  },
   args: {
     withIcons: true,
   },

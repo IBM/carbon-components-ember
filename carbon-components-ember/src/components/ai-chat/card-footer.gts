@@ -38,7 +38,9 @@ export type CardFooterAction = {
 export interface CardFooterSignature {
   Element: HTMLDivElement;
   Args: {
+    /** The footer's buttons. Icon-only when none has a `label`; more than two stack vertically. */
     actions?: CardFooterAction[];
+    /** Called with the action when its button is clicked, after the action's own `onClick`. */
     onAction?: (action: CardFooterAction) => void;
   };
 }

@@ -334,7 +334,15 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
 });
 
 export const Default = meta.story({
-  parameters: { controls: { include: fileUploaderControls } },
+  parameters: {
+    controls: { include: fileUploaderControls },
+    docs: {
+      description: {
+        story:
+          'A button opens the file picker, and each file picked is listed with the `@filenameStatus` icon, here `edit`, whose button removes the file. Unless `@size` is set, the button and items take the size of the surrounding layout.',
+      },
+    },
+  },
 });
 
 Default.test(
@@ -425,7 +433,15 @@ WithClearFiles.test(
 export const FileUploaderItemStory = meta.story({
   name: 'File Uploader Item',
   args: { ...fileUploaderItemArgs },
-  parameters: { controls: { include: fileUploaderItemControls } },
+  parameters: {
+    controls: { include: fileUploaderItemControls },
+    docs: {
+      description: {
+        story:
+          '`FileUploaderItem` is one file in the list: its `@name`, `@status` (`uploading`, `complete` or `edit`) and, with `@invalid`, `@errorSubject` and `@errorBody`. `@onDelete` is called when it is removed.',
+      },
+    },
+  },
   render: (args) => <template>
     <FileUploaderItem
       @align={{args.align}}
@@ -461,6 +477,14 @@ FileUploaderItemStory.test(
 export const FileUploaderItemInvalid = FileUploaderItemStory.extend({
   name: 'File Uploader Item (invalid)',
   args: { invalid: true },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'With `@invalid`, the item shows `@errorSubject` and `@errorBody`.',
+      },
+    },
+  },
 });
 
 FileUploaderItemInvalid.test('shows the error', async ({ canvas }) => {
@@ -473,7 +497,15 @@ FileUploaderItemInvalid.test('shows the error', async ({ canvas }) => {
 export const FileUploaderDropContainerStory = meta.story({
   name: 'File Uploader Drop Container',
   args: { ...dropContainerArgs },
-  parameters: { controls: { include: dropContainerControls } },
+  parameters: {
+    controls: { include: dropContainerControls },
+    docs: {
+      description: {
+        story:
+          '`FileUploaderDropContainer` is a drop target with a hidden file picker. It calls `@onAddFiles` with the files added, and `@multiple` lets it take more than one. Files that fail `@accept` or `@maxFileSize` still arrive, marked `invalidFileType`.',
+      },
+    },
+  },
   render: (args) => <template>
     <FileUploaderDropContainer
       @accept={{args.accept}}
@@ -561,6 +593,14 @@ DragAndDropUploadContainerExampleApplication.test(
 
 export const DragAndDropUploadSingleContainerExampleApplication =
   DragAndDropUploadContainerExampleApplication.extend({
+    parameters: {
+      docs: {
+        description: {
+          story:
+            'The same example with `@multiple` off: a file added replaces the one before.',
+        },
+      },
+    },
     args: {
       labelText: 'Drag and drop a file here or click to upload',
       multiple: false,
@@ -589,7 +629,15 @@ DragAndDropUploadSingleContainerExampleApplication.test(
 );
 
 export const Skeleton = meta.story({
-  parameters: { controls: { disable: true } },
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          '`FileUploaderSkeleton` stands in for the component while its content loads.',
+      },
+    },
+  },
   render: () => <template>
     <div class="file-uploader-story__skeleton">
       <FileUploaderSkeleton />

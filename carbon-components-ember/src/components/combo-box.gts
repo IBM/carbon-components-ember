@@ -149,8 +149,9 @@ export interface ComboBoxSignature<T> {
        */
       translateWithId?: (id: ComboBoxTranslationId) => string | undefined;
       /**
-       * @internal Set by the Fluid wrappers, as Carbon React's `FormContext`:
-       * the fluid style, with a divider under the field.
+       * Set by FluidComboBox, as Carbon React's `FormContext`: the fluid style,
+       * with a divider under the field.
+       * @internal
        */
       isFluid?: boolean;
     };

@@ -112,7 +112,15 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
 
 export const Inline = meta.story({
   // As Carbon React's: the code is the button's text, and its label names it.
-  parameters: { a11y: skipLabelInName },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`@type="inline"` marks a symbol, variable or command within running text. Clicking it copies the code.',
+      },
+    },
+    a11y: skipLabelInName,
+  },
   args: {
     type: 'inline',
     code: 'node -v',
@@ -138,6 +146,14 @@ Inline.test(
 );
 
 export const Multiline = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`@type="multi"` shows code that spans more than one line in a block. Long code collapses behind a Show more button, and `@wrapText` wraps lines that are longer than the container.',
+      },
+    },
+  },
   args: {
     type: 'multi',
     code: multilineCode,
@@ -155,6 +171,14 @@ Multiline.test('expands with Show more', async ({ canvas, userEvent }) => {
 });
 
 export const Singleline = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`@type="single"` shows code that fits on one line, such as a terminal command. Longer code scrolls.',
+      },
+    },
+  },
   args: {
     type: 'single',
     code: singlelineCode,
@@ -184,14 +208,38 @@ Singleline.test('copies the snippet', async ({ canvas, userEvent, args }) => {
 
 export const InlineWithLayer = Inline.extend({
   decorators: [withLayer],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The snippet takes its background from the layer it is on, so it stays visible inside nested layers.',
+      },
+    },
+  },
 });
 
 export const MultilineWithLayer = Multiline.extend({
   decorators: [withLayer],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The snippet takes its background from the layer it is on, so it stays visible inside nested layers.',
+      },
+    },
+  },
 });
 
 export const SinglelineWithLayer = Singleline.extend({
   decorators: [withLayer],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The snippet takes its background from the layer it is on, so it stays visible inside nested layers.',
+      },
+    },
+  },
 });
 
 export const InlineInText = meta.story({

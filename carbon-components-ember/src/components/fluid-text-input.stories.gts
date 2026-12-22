@@ -79,7 +79,16 @@ const meta = preview.type<{ args: Args }>().meta({
   </template>,
 });
 
-export const Default = meta.story();
+export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A `FluidTextInput` fills its container, with its label inside the field.',
+      },
+    },
+  },
+});
 
 Default.test(
   'reports typed text through the input event',
@@ -95,6 +104,14 @@ Default.test(
 );
 
 export const DefaultWithToggletip = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The `<:labelText>` block takes a `ToggletipLabel` and a `Toggletip` to put interactive information next to the label.',
+      },
+    },
+  },
   render: (args: Args) => <template>
     <FluidTextInput
       placeholder={{args.placeholder}}

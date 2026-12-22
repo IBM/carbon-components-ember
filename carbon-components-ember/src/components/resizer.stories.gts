@@ -170,6 +170,14 @@ export const TwoPanelsHorizontal = meta.story({
 // A vertical Resizer resizes side-by-side panels horizontally, a common
 // shape for navigation-plus-content or editor-plus-preview layouts.
 export const TwoPanelsVertical = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`@orientation="vertical"` makes a vertical divider, which resizes the panels on its left and right. Arrow keys move it, and Home collapses the first panel.',
+      },
+    },
+  },
   name: 'Two panels (vertical)',
   render: () => <template>
     <div class="resizer-story__horizontal">

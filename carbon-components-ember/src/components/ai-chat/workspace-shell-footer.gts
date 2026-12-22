@@ -27,7 +27,9 @@ export type WorkspaceShellFooterAction = {
 export interface WorkspaceShellFooterSignature {
   Element: HTMLDivElement;
   Args: {
+    /** The footer's buttons, ordered by `kind`. Each has a `label` and optionally an `id`, `kind`, `icon`, `disabled` and `payload`. */
     actions?: WorkspaceShellFooterAction[];
+    /** Called with the action when its button is clicked. */
     onClick?: (action: WorkspaceShellFooterAction) => void;
   };
 }

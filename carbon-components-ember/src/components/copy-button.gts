@@ -12,19 +12,30 @@ import type { PopoverAlignment } from './popover.gts';
 
 export interface CopyButtonSignature {
   Args: {
+    /** How the tooltip aligns with the button. Defaults to `'bottom'`. */
     align?: PopoverAlignment;
     /** Button's `@as`, which Carbon React's CopyButton passes on. */
     as?: IconButtonSignature['Args']['as'];
+    /** **Experimental**: keeps the tooltip in view. */
     autoAlign?: boolean;
     /** IconButton's `@badgeCount`. */
     badgeCount?: IconButtonSignature['Args']['badgeCount'];
     /** Describes what a danger button does, for assistive technology. */
     dangerDescription?: IconButtonSignature['Args']['dangerDescription'];
+    /** Disables the button. */
     disabled?: boolean;
+    /**
+     * Shown in the tooltip once the button is clicked. Defaults to `'Copied!'`.
+     */
     feedback?: string;
+    /** How long the feedback shows, in milliseconds. Defaults to `2000`. */
     feedbackTimeout?: number;
     /** Renders a link to this URL, styled as the button. */
     href?: string;
+    /**
+     * Names the button, and is its tooltip until the feedback shows. Defaults
+     * to `'Copy to clipboard'`.
+     */
     iconDescription?: string;
     /** Button's `@isExpressive`, which Carbon React's CopyButton passes on. */
     isExpressive?: boolean;

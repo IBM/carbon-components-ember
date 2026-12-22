@@ -66,6 +66,14 @@ const meta = preview.meta({
 });
 
 export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "A number field that fills its container, with its label inside the field. `@min`, `@max` and `@step` set the range and the steppers' increment.",
+      },
+    },
+  },
   render: (args: Args) => <template>
     {{! Outside the label: interactive content is invalid in labels. }}
     <span class="fluid-number-input-story__toggletip">

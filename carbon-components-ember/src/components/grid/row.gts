@@ -11,6 +11,7 @@ import './flex-grid.scss';
 export interface RowSignature {
   Element: HTMLElement;
   Args: {
+    /** The element to render. Defaults to `'div'`. */
     as?: keyof HTMLElementTagNameMap;
     /**
      * Specify a single row as condensed. Rows that are adjacent

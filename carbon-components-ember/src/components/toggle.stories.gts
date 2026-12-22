@@ -42,7 +42,16 @@ const meta = preview.meta({
   </template>,
 });
 
-export const Default = meta.story();
+export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`Toggle` is a switch between two states. `@labelA` and `@labelB` name its off and on states, `@defaultToggled` sets where it starts and `@onToggle` reports each change.',
+      },
+    },
+  },
+});
 
 Default.test(
   'switches state and reports it through onToggle',
@@ -63,6 +72,14 @@ Default.test(
 );
 
 export const SmallToggle = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`@size="sm"` makes a smaller toggle, which shows a check mark while on.',
+      },
+    },
+  },
   args: {
     size: 'sm',
   },
@@ -70,6 +87,12 @@ export const SmallToggle = meta.story({
 
 export const WithAccessibleLabels = meta.story({
   parameters: {
+    docs: {
+      description: {
+        story:
+          'A toggle is named by `@labelText` (hidden with `@hideLabel`), or by an element elsewhere through `@aria-labelledby`.',
+      },
+    },
     controls: { disable: true },
   },
   render: () => <template>

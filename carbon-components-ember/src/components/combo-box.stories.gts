@@ -114,7 +114,16 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   </template>,
 });
 
-export const Default = meta.story();
+export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "A text field with a menu of options below it. `@items` are the options and `@itemToString` gives their text. `@onChange` reports the selected item. The menu doesn't filter by what is typed unless `@shouldFilterItem` is given.",
+      },
+    },
+  },
+});
 
 Default.test(
   'filters nothing, and chooses the item clicked',
@@ -278,9 +287,27 @@ ExperimentalAutoAlign.test(
   },
 );
 
-export const WithLayer = Default.extend({ decorators: [withLayer] });
+export const WithLayer = Default.extend({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The field takes its background from the layer it is on, so it stays visible inside nested layers.',
+      },
+    },
+  },
+  decorators: [withLayer],
+});
 
 export const WithAILabel = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The `decorator` block yields an `AILabel` already set up for the field, which gets the AI styling.',
+      },
+    },
+  },
   render: (args: StoryArgs) => <template>
     <ComboBox
       @titleText={{args.titleText}}

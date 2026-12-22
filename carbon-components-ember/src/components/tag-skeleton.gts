@@ -13,6 +13,7 @@ import type { TagSignature } from './tag.gts';
 export interface TagSkeletonSignature {
   Element: HTMLSpanElement;
   Args: {
+    /** The tag's size. Without it, no size class is applied. */
     size?: TagSignature['Args']['size'];
   };
 }

@@ -27,6 +27,14 @@ const meta = preview.type<{ args: ComboButtonSignature['Args'] }>().meta({
 });
 
 export const FloatingStyles = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'With the `enable-v12-dynamic-floating-styles` flag, `@menuAlignment` (`top` or `bottom`) sets the side the menu opens on, and it stays there when there is no room.',
+      },
+    },
+  },
   render: (args) => <template>
     <ComboButton
       @label={{args.label}}

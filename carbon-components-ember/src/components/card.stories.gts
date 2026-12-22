@@ -214,7 +214,16 @@ Default.test('renders the title, body and media', async ({ canvas }) => {
 
 export const Clickable = meta.story({
   // As Carbon React's: the title names each card, whose body text shows too.
-  parameters: { ...noControls, a11y: skipLabelInName },
+  parameters: {
+    ...noControls,
+    a11y: skipLabelInName,
+    docs: {
+      description: {
+        story:
+          '`@clickable` turns the whole card into one action: a click on it fires its `{{on}}` handler. With `@href` it renders an `<a>` instead, for a link to another page. A clickable card needs an accessible name, from `aria-label` or `aria-labelledby`.',
+      },
+    },
+  },
   render: (args: StoryArgs) => <template>
     <Grid @withRowGap={{true}} as |g|>
       <g.Column @sm={{4}} @md={{4}} @lg={{4}}>
@@ -362,7 +371,15 @@ Clickable.test(
 );
 
 export const Disabled = meta.story({
-  parameters: noControls,
+  parameters: {
+    ...noControls,
+    docs: {
+      description: {
+        story:
+          "`@disabled` mutes the card and exposes the state to assistive technology. It doesn't disable what's inside, so pass `@disabled` to the card's buttons and inputs yourself.",
+      },
+    },
+  },
   render: () => {
     const state = trackedObject({ disabled: true });
 
@@ -422,7 +439,15 @@ export const Disabled = meta.story({
 });
 
 export const Minimal = meta.story({
-  parameters: noControls,
+  parameters: {
+    ...noControls,
+    docs: {
+      description: {
+        story:
+          'A card needs only the parts it uses: a lone `card.Body`, or a `card.Header`, `card.Body` and `card.Footer`.',
+      },
+    },
+  },
   render: () => <template>
     <Grid @withRowGap={{true}} as |g|>
       <g.Column @sm={{4}} @md={{4}} @lg={{4}}>
@@ -449,7 +474,15 @@ export const Minimal = meta.story({
 });
 
 export const WithDensities = meta.story({
-  parameters: noControls,
+  parameters: {
+    ...noControls,
+    docs: {
+      description: {
+        story:
+          "`@density` sets the title's type style: `productive` (the default) or the larger `expressive`.",
+      },
+    },
+  },
   render: () => <template>
     <Grid @withRowGap={{true}} as |g|>
       <g.Column @sm={{4}} @md={{4}} @lg={{4}}>
@@ -495,7 +528,15 @@ export const WithDensities = meta.story({
 // **Experimental:** `card.Header`'s `<:decorator>` block yields an `AILabel`;
 // the header's own content then goes in `<:default>`.
 export const WithAILabel = meta.story({
-  parameters: noControls,
+  parameters: {
+    ...noControls,
+    docs: {
+      description: {
+        story:
+          "The header's `decorator` block yields an `AILabel` already set up for the card, which gets the AI gradient border.",
+      },
+    },
+  },
   render: (args: StoryArgs) => <template>
     <Grid @withRowGap={{true}} as |g|>
       <g.Column @sm={{4}} @md={{4}} @lg={{4}}>
@@ -650,7 +691,15 @@ export const WithFlushBody = meta.story({
 });
 
 export const WithHeaderActions = meta.story({
-  parameters: noControls,
+  parameters: {
+    ...noControls,
+    docs: {
+      description: {
+        story:
+          "The header's `actions` block holds `card.Actions`, icon or text buttons aligned to the right of the title, with the rest in an overflow menu.",
+      },
+    },
+  },
   render: (args: StoryArgs) => <template>
     <Grid @withRowGap={{true}} as |g|>
       <g.Column @sm={{4}} @md={{4}} @lg={{4}}>
@@ -994,7 +1043,15 @@ export const WithHeaderMedia = meta.story({
 });
 
 export const WithHorizontalMedia = meta.story({
-  parameters: noControls,
+  parameters: {
+    ...noControls,
+    docs: {
+      description: {
+        story:
+          '`@horizontal` lays out `card.Media` and `card.Content` side by side. `card.Media` must be a direct child of the card.',
+      },
+    },
+  },
   render: () => <template>
     <Grid @withRowGap={{true}} as |g|>
       <g.Column @sm={{4}} @md={{4}} @lg={{8}}>
@@ -1267,7 +1324,15 @@ export const WithIcon = meta.story({
 });
 
 export const WithMedia = meta.story({
-  parameters: noControls,
+  parameters: {
+    ...noControls,
+    docs: {
+      description: {
+        story:
+          '`card.Media` holds an image or video in a box with a fixed aspect ratio, set with `@ratio` (`16x9`, `1x1` and so on), at the top of the card.',
+      },
+    },
+  },
   render: () => <template>
     <Grid @withRowGap={{true}} as |g|>
       <g.Column @sm={{4}} @md={{4}} @lg={{4}}>

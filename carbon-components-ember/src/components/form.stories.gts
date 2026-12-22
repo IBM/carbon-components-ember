@@ -981,7 +981,16 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   render: renderForm,
 });
 
-export const Default = meta.story();
+export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`Form` renders a `<form>` and the controls in it: a search, text inputs, selects, checkboxes, radio buttons and more, some grouped in `FormGroup`s.',
+      },
+    },
+  },
+});
 
 Default.test('renders a labelled form', async ({ canvas }) => {
   const form = canvas.getByRole('form', { name: 'new project setup' });
@@ -1020,6 +1029,14 @@ Default.test(
 );
 
 export const WithAILabel = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The same form with an AI label on 14 of its controls, each in its `decorator` block.',
+      },
+    },
+  },
   name: 'With AI Label',
   args: { aiLabel: true },
   argTypes: { size: { table: { disable: true } } },

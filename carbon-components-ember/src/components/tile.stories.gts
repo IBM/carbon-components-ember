@@ -63,6 +63,14 @@ const meta = preview.type<{ args: TileStoryArgs }>().meta({
 });
 
 export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`Tile` is a plain container for any content. It has no behaviour of its own.',
+      },
+    },
+  },
   render: () => <template>
     <Tile id="tile-1">
       Default tile
@@ -84,9 +92,25 @@ export const DefaultWithLayer = Default.extend({
       </Tile>
     </WithLayers>
   </template>,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The tile takes its background from the layer it is on, so it stays visible inside nested layers.',
+      },
+    },
+  },
 });
 
 export const Clickable = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`ClickableTile` links to its `@href`, and `@disabled` turns it off.',
+      },
+    },
+  },
   args: CLICKABLE_ARGS,
   render: (args: TileStoryArgs) => <template>
     <ClickableTile
@@ -105,6 +129,14 @@ export const Clickable = meta.story({
 });
 
 export const ClickableWithCustomIcon = Clickable.extend({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`@renderIcon` shows an icon at the tile's corner, here `Launch`.",
+      },
+    },
+  },
   render: (args: TileStoryArgs) => <template>
     <ClickableTile
       @clicked={{args.clicked}}
@@ -139,6 +171,14 @@ export const ClickableWithLayer = Clickable.extend({
       </ClickableTile>
     </WithLayers>
   </template>,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The tile takes its background from the layer it is on, so it stays visible inside nested layers.',
+      },
+    },
+  },
 });
 
 // Without @href or @route it's an <a> without the link role, as in Carbon
@@ -163,6 +203,14 @@ ClickableWithoutLink.test(
 );
 
 export const Selectable = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`SelectableTile` is a tile that can be selected, as a checkbox. `@selected` sets its state and `@onChange` hears each change.',
+      },
+    },
+  },
   args: { ...SELECTABLE_ARGS, onChange: fn() },
   render: (args: TileStoryArgs) => {
     const state = trackedObject({ selected: args.selected });
@@ -211,6 +259,14 @@ Selectable.test(
 );
 
 export const MultiSelect = Selectable.extend({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Several `SelectableTile`s side by side, each selected on its own.',
+      },
+    },
+  },
   render: (args: TileStoryArgs) => {
     const tiles = MULTI_SELECT_TILES.map((tile) =>
       trackedObject({ ...tile, selected: args.selected }),
@@ -268,6 +324,14 @@ MultiSelect.test('selects a tile', async ({ canvas, userEvent, args }) => {
 // Built with `TileGroup` and the `RadioTile` it yields: only one tile can be
 // selected at a time, and `@onChange` reports the selected value.
 export const Radio = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`TileGroup` yields `RadioTile`s, of which one can be selected at a time. `@defaultSelected` is the value selected at first, and `@onChange` reports the selected value.',
+      },
+    },
+  },
   args: {
     disabled: false,
     legend: 'Radio Tile Group',
@@ -327,6 +391,14 @@ Radio.test(
 );
 
 export const Expandable = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`ExpandableTile` shows what is in its `above` block and reveals its `below` block when expanded. `@expanded` sets its state and `@tileMaxHeight` and `@tilePadding` size the collapsed tile.',
+      },
+    },
+  },
   args: EXPANDABLE_ARGS,
   render: (args: TileStoryArgs) => <template>
     <div class="tile-story__container">
@@ -374,6 +446,14 @@ Expandable.test(
 );
 
 export const ExpandableWithInteractive = Expandable.extend({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'An `ExpandableTile` whose blocks hold interactive content, a button above and a text input below. Only the chevron expands the tile.',
+      },
+    },
+  },
   render: (args: TileStoryArgs) => <template>
     <div class="tile-story__container">
       <ExpandableTile
@@ -448,6 +528,14 @@ export const ExpandableWithLayer = Expandable.extend({
       </div>
     </WithLayers>
   </template>,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The tile takes its background from the layer it is on, so it stays visible inside nested layers.',
+      },
+    },
+  },
 });
 
 // The docs-app demo: one tile of each kind.
@@ -507,6 +595,14 @@ export const RadioWithLayer = Radio.extend({
       </TileGroup>
     </WithLayers>
   </template>,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The tile takes its background from the layer it is on, so it stays visible inside nested layers.',
+      },
+    },
+  },
 });
 
 const AIData = <template>

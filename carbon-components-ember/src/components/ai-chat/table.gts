@@ -37,18 +37,27 @@ type Slice = {
 export interface TableSignature {
   Element: HTMLDivElement;
   Args: {
+    /** The table's title, shown above it. */
     tableTitle?: string;
+    /** Text under the title. Shown only with `@tableTitle`. */
     tableDescription?: string;
+    /** The column headers. */
     headers?: AiChatTableCell[];
+    /** The table's rows, each with its cells. */
     rows?: AiChatTableRow[];
+    /** `true` to show a loading skeleton instead of the table. */
     loading?: boolean;
+    /** The filter field's label and placeholder. Only the placeholder has a default, `'Search'`. */
     filterPlaceholderText?: string;
+    /** Names the pagination's previous page button. */
     previousPageText?: string;
+    /** Names the pagination's next page button. */
     nextPageText?: string;
     /**
      * Text for the pagination's "items per page" label.
      */
     itemsPerPageText?: string;
+    /** Names the download button. */
     downloadLabelText?: string;
     /** BCP 47 locale used for sorting column values via `Intl.Collator`. */
     locale?: string;

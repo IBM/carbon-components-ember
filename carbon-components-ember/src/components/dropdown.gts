@@ -113,13 +113,15 @@ export interface DropdownSignature<T> {
        */
       translateWithId?: (id: DropdownTranslationId) => string | undefined;
       /**
-       * @internal Set by the Fluid wrappers, as Carbon React's `FormContext`:
-       * the fluid style, with a divider under the field.
+       * Set by FluidDropdown, as Carbon React's `FormContext`: the fluid style,
+       * with a divider under the field.
+       * @internal
        */
       isFluid?: boolean;
       /**
-       * @internal Set by FluidDropdown, which always passes every block on:
-       * the blocks it was given itself. They replace what `has-block` finds.
+       * Which blocks `FluidDropdown` was given, which it passes on in full.
+       * They replace what `has-block` finds.
+       * @internal
        */
       hasBlocks?: {
         default?: boolean;

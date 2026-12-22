@@ -106,7 +106,16 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   render,
 });
 
-export const Default = meta.story();
+export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A `FluidMultiSelect` with the arguments of `MultiSelect`. It stays open while items are selected, and `@onChange` receives the `selectedItems`.',
+      },
+    },
+  },
+});
 
 Default.test(
   'checks the items clicked',
@@ -122,19 +131,50 @@ Default.test(
 );
 
 export const Filterable = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`@isFilterable` renders a `FilterableMultiSelect`, with a field to type into and filter the items. `@initialSelectedItems` selects items from the start.',
+      },
+    },
+  },
   args: { initialSelectedItems: [items[2]!], isFilterable: true },
 });
 
 export const FilterableWithLayer = Filterable.extend({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "The filterable variant inside a `Layer`, which takes the next layer's background.",
+      },
+    },
+  },
   args: { label: '', titleText: 'Multiselect title' },
   decorators: [withLayer],
 });
 
 export const Condensed = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story: '`@isCondensed` gives the menu its condensed height.',
+      },
+    },
+  },
   args: { isCondensed: true },
 });
 
 export const WithAILabel = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The `decorator` named block yields `AILabel`, which marks the field as AI-generated and opens its explanation.',
+      },
+    },
+  },
   args: { initialSelectedItems: [items[2]!] },
   render: (args: StoryArgs) => <template>
     <FluidMultiSelect

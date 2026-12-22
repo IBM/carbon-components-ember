@@ -72,8 +72,11 @@ export interface SessionShellSignature {
     historyItems?: SessionShellHistoryItem[];
     /** Id of the currently-selected history item. */
     selectedHistoryItemId?: string;
+    /** Called with the item's id when a chat in the history is selected. */
     onHistoryItemSelect?: (id: string) => void;
+    /** Called with the item's id and the new name when a chat in the history is renamed. */
     onHistoryItemRename?: (id: string, name: string) => void;
+    /** Called with the item's id when deleting a chat in the history is confirmed. */
     onHistoryItemDelete?: (id: string) => void;
   };
   Blocks: {

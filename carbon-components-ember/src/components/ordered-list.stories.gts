@@ -41,7 +41,13 @@ Each item is a \`ListItem\`: a single \`<li>\` with the styles it needs to work 
   </template>,
 });
 
-export const Default = meta.story();
+export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: { story: '`OrderedList` renders an `<ol>` of `ListItem`s.' },
+    },
+  },
+});
 
 export const Nested = meta.story({
   args: {

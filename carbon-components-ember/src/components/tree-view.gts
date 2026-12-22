@@ -398,12 +398,28 @@ export interface TreeViewSignature {
   Element: HTMLUListElement;
   Args: {
     label: string;
+    /** Hides the label, which then names the tree with `aria-label`. */
     hideLabel?: boolean;
+    /**
+     * **Experimental:** lets Ctrl or Cmd plus a click select more than one
+     * node.
+     */
     multiselect?: boolean;
+    /**
+     * The ids of the nodes to mark as selected. Selecting a node selects it
+     * too.
+     */
     selected?: Array<string>;
+    /** The id of the node to mark as active. Selecting a node marks it too. */
     active?: string;
+    /** The nodes' size, `'xs'` or `'sm'`. Defaults to `'sm'`. */
     size?: 'xs' | 'sm';
+    /**
+     * Called when a node is selected, with the ids of all the selected nodes
+     * and the node.
+     */
     onSelect?: (selected: Array<string>, node: TreeNode) => void;
+    /** Called with a node's id when the node is selected. */
     onActivate?: (active: string) => void;
   };
   Blocks: {

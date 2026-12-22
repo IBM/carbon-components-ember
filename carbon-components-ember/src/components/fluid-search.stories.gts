@@ -85,7 +85,16 @@ export const Skeleton = meta.story({
   render: () => <template><FluidSearchSkeleton /></template>,
 });
 
-export const Default = meta.story();
+export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`FluidSearch` puts its label inside the field. `{{on "input"}}` hears every change, and `@onClear` runs when the field is cleared with its close button or Escape.',
+      },
+    },
+  },
+});
 
 Default.test(
   'reports the term and clears it',

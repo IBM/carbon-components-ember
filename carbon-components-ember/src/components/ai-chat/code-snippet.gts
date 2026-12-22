@@ -52,9 +52,13 @@ export interface CodeSnippetSignature {
     defaultLanguage?: string;
     /** Show the detected language label in the header. When `false` (the default), only an explicit `@language` renders a label. */
     detectLanguage?: boolean;
+    /** `true` to disable the editor, so its content can't be edited, and its show more button. */
     disabled?: boolean;
+    /** `true` to hide the copy button. */
     hideCopyButton?: boolean;
+    /** `true` to hide the header with the language label and toolbar. */
     hideHeader?: boolean;
+    /** `true` to hide the line numbers. */
     hideLineNumbers?: boolean;
     /** Hides the fold gutter, removing the ability to collapse/expand code blocks (drops the fold keymap too). */
     hideFold?: boolean;
@@ -66,14 +70,19 @@ export interface CodeSnippetSignature {
     minCollapsedNumberOfRows?: number;
     /** Min rows shown when expanded. Defaults to `16`. */
     minExpandedNumberOfRows?: number;
+    /** Text of the button that collapses the snippet. Defaults to `'Show less'`. */
     showLessText?: string;
+    /** Text of the button that expands the snippet. Defaults to `'Show more'`. */
     showMoreText?: string;
+    /** The copy button's tooltip. Defaults to `'Copy to clipboard'`. */
     copyButtonTooltipContent?: string;
     /** Feedback text shown after copying. Defaults to `'Copied!'`. */
     feedback?: string;
     /** How long the feedback stays, in milliseconds. Defaults to `2000`. */
     feedbackTimeout?: number;
+    /** Label of a fold gutter marker that collapses a block. Defaults to `'Collapse code block'`. */
     foldCollapseLabel?: string;
+    /** Label of a fold gutter marker that expands a block. Defaults to `'Expand code block'`. */
     foldExpandLabel?: string;
     /** Aria-label for the editable surface. `{language}` is replaced with the detected/declared language once locked in. Defaults to `'Code editor'`. */
     ariaLabelEditable?: string;

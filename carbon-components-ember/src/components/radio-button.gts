@@ -22,17 +22,45 @@ export interface RadioButtonSignature {
        * other attributes go on the `<input>`.
        */
       className?: string;
+      /**
+       * The `id` of the `<input>`, which its label points at. Auto-generated
+       * when omitted.
+       */
       id?: string;
       /** Defaults to an empty string, as in Carbon React. */
       value?: Value;
+      /**
+       * The `name` of the `<input>`. Defaults to the group's, else one shared
+       * by radio buttons of the same group.
+       */
       name?: string;
       /** In a group, it counts only while the group has no selection. */
       checked?: boolean;
+      /**
+       * Whether it is checked at first, for the uncontrolled case, when
+       * `@checked` isn't set.
+       */
       defaultChecked?: boolean;
+      /**
+       * Disables the radio button. A disabled group's fieldset disables it too.
+       */
       disabled?: boolean;
+      /**
+       * Which side of the control the label goes on, `'left'` or `'right'`.
+       * Defaults to `'right'`.
+       */
       labelPosition?: 'left' | 'right';
+      /** Whether a choice is required. Defaults to the group's `@required`. */
       required?: boolean;
+      /**
+       * The `RadioButtonGroup` it belongs to. The group's yielded `RadioButton`
+       * has it set.
+       */
       group?: RadioButtonGroup;
+      /**
+       * Called when it is chosen, with its value, its name and the `change`
+       * event. In a group, the group's `@onChange` is called too.
+       */
       onChange?: (value: Value, name: string | undefined, event: Event) => void;
     };
   Element: HTMLInputElement;

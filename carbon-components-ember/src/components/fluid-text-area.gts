@@ -56,6 +56,7 @@ const FluidTextArea: TOC<FluidTextAreaSignature> = <template>
     @invalid={{@invalid}}
     @invalidText={{@invalidText}}
     @labelText={{@labelText}}
+    {{! eslint-disable-next-line ember/template-no-deprecated -- passed on, as Carbon React's FluidTextArea does }}
     @light={{@light}}
     @maxCount={{@maxCount}}
     @readOnly={{@readOnly}}
