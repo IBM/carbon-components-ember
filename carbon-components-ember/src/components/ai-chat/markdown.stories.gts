@@ -2,21 +2,38 @@ import { trackedObject } from '@ember/reactive/collections';
 import { modifier } from 'ember-modifier';
 import { expect } from 'storybook/test';
 
+import markdownItKatexModule from '@vscode/markdown-it-katex';
+
 import preview from '#storybook/preview.ts';
 import Button from '../button.gts';
+import Table from '../table/table.gts';
+import TableBody from '../table/table-body.gts';
+import TableCell from '../table/table-cell.gts';
+import TableHead from '../table/table-head.gts';
+import TableHeader from '../table/table-header.gts';
+import TableRow from '../table/table-row.gts';
 import Markdown from './markdown.gts';
 import '#storybook/styles/ai-chat/markdown.css';
 
+import type {
+  MarkdownCustomRenderers,
+  MarkdownItPlugin,
+  MarkdownRendererLinkResult,
+  MarkdownSignature,
+} from './markdown.gts';
+
 // Mirrors `@carbon/ai-chat-components`' `markdown.stories.js`
 // (`Components/Markdown`): Default, Streaming, WithHTMLSanitization,
-// WithHTMLRemoval.
+// WithHTMLRemoval, WithMarkdownItPlugin, WithTableOverride and
+// WithLinkOverride.
 //
 // docs-app's demo (CommonMark + highlight, task list, table, fenced code and
 // sanitized raw HTML) is the `Overview` story.
 //
 // Parity gaps (not faked):
-// - `WithMarkdownItPlugin`, `WithTableOverride`, `WithLinkOverride`: the
-//   Ember port has no `markdownItPlugins`/`customRenderers` extension points.
+// - `WithMarkdownItPlugin` has KaTeX render MathML alone, which browsers lay
+//   out without KaTeX's stylesheet: its HTML output's style attributes break
+//   the stories' CSP.
 // - Fenced code and tables render as plain `<pre><code>`/`<table>`, not
 //   upstream's `cds-aichat-code-snippet`/`cds-aichat-table` widgets, so the
 //   `codeSnippet*`/`table*` label args (and `codeSnippetHighlight`) don't
@@ -174,7 +191,17 @@ Raw HTML in the source (e.g. \`<script>alert(1)</script>\`) is always
 sanitized before rendering, even without \`@sanitizeHTML\`.
 `;
 
-const meta = preview.meta({
+// `WithLinkOverride`'s controls, which its `link` renderer reads.
+type StoryArgs = MarkdownSignature['Args'] & {
+  rewriteHref?: boolean;
+  linkTarget?: string;
+  linkRel?: string;
+  addDataAttribute?: boolean;
+  showConfirmDialog?: boolean;
+  confirmUrlFilter?: string;
+};
+
+const meta = preview.type<{ args: StoryArgs }>().meta({
   title: 'AI Chat/Markdown',
   component: Markdown,
   parameters: {
@@ -225,6 +252,40 @@ Default.test('renders extended markdown syntax', async ({ canvas }) => {
 
 // Upstream's `StreamingDemo`: appends the source three words at a time every
 // 50ms, with a restart button, while `@streaming` throttles re-renders.
+function streamingDemo(source: string) {
+  const chunks = source.match(/(?:\S*\s+){1,3}|\S+$/g) ?? [];
+  const state = trackedObject({ content: '', restarts: 0 });
+
+  const restart = () => {
+    state.content = '';
+    state.restarts++;
+  };
+
+  const stream = modifier<{
+    Element: HTMLElement;
+    Args: { Positional: [number] };
+  }>((_element, [restarts]) => {
+    // Destructuring it is what restarts the stream on a restart.
+    void restarts;
+    let index = 0;
+    const interval = setInterval(() => {
+      const chunk = chunks[index++];
+
+      if (chunk === undefined) {
+        clearInterval(interval);
+
+        return;
+      }
+
+      state.content += chunk;
+    }, 50);
+
+    return () => clearInterval(interval);
+  });
+
+  return { state, restart, stream };
+}
+
 export const Streaming = meta.story({
   args: {
     markdown: '',
@@ -233,35 +294,7 @@ export const Streaming = meta.story({
   // Streams on a timer, so a screenshot catches it at any point.
   parameters: { screenshot: { disable: true } },
   render: (args) => {
-    const chunks = comprehensiveMarkdown.match(/(?:\S*\s+){1,3}|\S+$/g) ?? [];
-    const state = trackedObject({ content: '', restarts: 0 });
-
-    const restart = () => {
-      state.content = '';
-      state.restarts++;
-    };
-
-    const stream = modifier<{
-      Element: HTMLElement;
-      Args: { Positional: [number] };
-    }>((_element, [restarts]) => {
-      // Destructuring it is what restarts the stream on a restart.
-      void restarts;
-      let index = 0;
-      const interval = setInterval(() => {
-        const chunk = chunks[index++];
-
-        if (chunk === undefined) {
-          clearInterval(interval);
-
-          return;
-        }
-
-        state.content += chunk;
-      }, 50);
-
-      return () => clearInterval(interval);
-    });
+    const { state, restart, stream } = streamingDemo(comprehensiveMarkdown);
 
     return <template>
       <div {{stream state.restarts}}>
@@ -398,5 +431,248 @@ Overview.test(
       'const greet',
     );
     await expect(canvasElement.querySelector('script')).toBeNull();
+  },
+);
+
+// `@vscode/markdown-it-katex` is CommonJS without `__esModule`, so Vite's
+// interop hands over its exports object rather than the plugin.
+const markdownItKatex =
+  (markdownItKatexModule as { default?: typeof markdownItKatexModule })
+    .default ?? markdownItKatexModule;
+
+const katexMarkdown = `Plugins can introduce new token types. This story uses [\`@vscode/markdown-it-katex\`](https://www.npmjs.com/package/@vscode/markdown-it-katex) to render LaTeX math.
+
+Inline math like $E = mc^2$ appears inside a paragraph. Block math gets its own line:
+
+$$\\int_0^\\infty e^{-x^2}\\,dx = \\frac{\\sqrt{\\pi}}{2}$$
+
+Plugin output is sanitized like the rest of the markdown, and the page's CSS reaches it.`;
+
+// MathML alone: KaTeX's HTML output styles itself with style attributes.
+const KATEX_PLUGINS: MarkdownItPlugin[] = [
+  [markdownItKatex, { output: 'mathml' }],
+];
+
+export const WithMarkdownItPlugin = meta.story({
+  args: {
+    markdown: katexMarkdown,
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Pass `@markdownItPlugins` to add markdown-it rules, here KaTeX for math. Their output is sanitized like the rest, and the page's CSS reaches it.",
+      },
+    },
+  },
+  render: (args) => <template>
+    <Markdown
+      @markdown={{args.markdown}}
+      @markdownItPlugins={{KATEX_PLUGINS}}
+    />
+  </template>,
+});
+
+WithMarkdownItPlugin.test(
+  'renders math with the plugin',
+  async ({ canvasElement }) => {
+    const root = canvasElement.querySelector('.cds-aichat-markdown');
+
+    await expect(root?.querySelectorAll('math')).toHaveLength(2);
+    await expect(root?.querySelector('math[display="block"]')).not.toBeNull();
+    // The formulas' TeX source isn't shown beside them.
+    await expect(root).not.toHaveTextContent('\\int');
+  },
+);
+
+const tableOverrideMarkdown = `Below is a markdown table. The story renders it in the \`table\` block, with Carbon's table parts in place of the default rendering.
+
+| Service | Status | Region |
+| --- | --- | --- |
+| API | Healthy | us-east-1 |
+| Worker | Degraded | us-east-1 |
+| Database | Healthy | us-west-2 |
+
+A paragraph after the table demonstrates the override staying mounted while normal content streams in.`;
+
+export const WithTableOverride = meta.story({
+  args: {
+    markdown: tableOverrideMarkdown,
+    streaming: true,
+  },
+  parameters: {
+    // Streams on a timer, so a screenshot catches it at any point.
+    screenshot: { disable: true },
+    docs: {
+      description: {
+        story:
+          'The `table` block renders each table in place of the default one. It yields the header and body cells, and stays rendered while the rest of the content streams in.',
+      },
+    },
+  },
+  render: (args) => {
+    const { state, restart, stream } = streamingDemo(args.markdown ?? '');
+
+    return <template>
+      <div {{stream state.restarts}}>
+        <div class="ai-chat-markdown-story__controls">
+          <Button @kind="tertiary" @size="sm" {{on "click" restart}}>
+            Restart Streaming
+          </Button>
+        </div>
+        <Markdown @streaming={{args.streaming}} @markdown={{state.content}}>
+          <:table as |table|>
+            <Table>
+              <TableHead>
+                <TableRow>
+                  {{#each table.headers as |cell|}}
+                    <TableHeader>{{cell.text}}</TableHeader>
+                  {{/each}}
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {{#each table.rows as |row|}}
+                  <TableRow>
+                    {{#each row as |cell|}}
+                      <TableCell>{{cell.text}}</TableCell>
+                    {{/each}}
+                  </TableRow>
+                {{/each}}
+              </TableBody>
+            </Table>
+          </:table>
+        </Markdown>
+      </div>
+    </template>;
+  },
+});
+
+WithTableOverride.test(
+  'renders the table in the block',
+  async ({ canvas, canvasElement }) => {
+    await expect(
+      await canvas.findByRole('cell', { name: 'us-west-2' }),
+    ).toBeVisible();
+    await expect(
+      canvasElement.querySelector('.cds--data-table'),
+    ).not.toBeNull();
+    await expect(
+      await canvas.findByText(/demonstrates the override staying mounted/),
+    ).toBeVisible();
+  },
+);
+
+const linkOverrideMarkdown = `Explore the [Carbon Design System](https://carbondesignsystem.com) for design guidance, reusable components, and accessibility best practices, or visit the [Carbon AI Chat documentation](https://chat.carbondesignsystem.com/tag/latest/docs/documents/Overview.html) for APIs, examples, and customization guides.`;
+
+export const WithLinkOverride = meta.story({
+  args: {
+    markdown: linkOverrideMarkdown,
+    rewriteHref: false,
+    linkTarget: '_blank',
+    linkRel: '',
+    addDataAttribute: false,
+    showConfirmDialog: false,
+    confirmUrlFilter: '',
+  },
+  argTypes: {
+    markdown: { table: { disable: true } },
+    streaming: { table: { disable: true } },
+    sanitizeHTML: { table: { disable: true } },
+    removeHTML: { table: { disable: true } },
+    rewriteHref: {
+      control: 'boolean',
+      description:
+        'Uses the `href` override: rewrites every link destination to `/redirect?url=…`',
+    },
+    linkTarget: {
+      control: 'select',
+      options: ['_blank', '_self', '_parent', '_top'],
+      description: 'Uses the `target` override: controls how the link opens',
+    },
+    linkRel: {
+      control: 'text',
+      description: 'Uses the `rel` override: leave blank to keep the default',
+    },
+    addDataAttribute: {
+      control: 'boolean',
+      description:
+        'Uses the `attributes` override: merges `data-tracked="true"` onto every rendered `<a>`',
+    },
+    showConfirmDialog: {
+      control: 'boolean',
+      description:
+        'Uses the `onClick` override: opens a native confirm dialog before navigation',
+    },
+    confirmUrlFilter: {
+      control: 'text',
+      description:
+        'Filters which links trigger the confirmation dialog by matching their `href` (for example, `carbondesignsystem.com`). Leave blank to apply to all links.',
+      if: { arg: 'showConfirmDialog', truthy: true },
+    },
+  },
+  parameters: {
+    controls: { sort: 'none' },
+    docs: {
+      description: {
+        story:
+          "A `link` renderer in `@customRenderers` changes each link's `href`, `target`, `rel` and attributes, and can listen for its clicks. The link and its content still render, and links still open in a new tab unless it says otherwise.",
+      },
+    },
+  },
+  render: (args) => {
+    // Reads the args as it renders, so the links follow the controls.
+    const customRenderers: MarkdownCustomRenderers = {
+      link: ({ href }) => {
+        const result: MarkdownRendererLinkResult = { target: args.linkTarget };
+
+        if (args.rewriteHref) {
+          result.href = `/redirect?url=${encodeURIComponent(href)}`;
+        }
+
+        if (args.linkRel) {
+          result.rel = args.linkRel;
+        }
+
+        if (args.addDataAttribute) {
+          result.attributes = { 'data-tracked': 'true' };
+        }
+
+        if (
+          args.showConfirmDialog &&
+          (!args.confirmUrlFilter || href.includes(args.confirmUrlFilter))
+        ) {
+          result.onClick = (event) => {
+            event.preventDefault();
+
+            if (window.confirm(`You're about to navigate to\n\n${href}`)) {
+              window.open(href, args.linkTarget || '_blank');
+            }
+          };
+        }
+
+        return result;
+      },
+    };
+
+    return <template>
+      <Markdown
+        @markdown={{args.markdown}}
+        @customRenderers={{customRenderers}}
+      />
+    </template>;
+  },
+});
+
+WithLinkOverride.test(
+  'gives links what the link renderer returns',
+  async ({ canvas }) => {
+    const link = canvas.getByRole('link', { name: 'Carbon Design System' });
+
+    await expect(link).toHaveAttribute(
+      'href',
+      'https://carbondesignsystem.com',
+    );
+    await expect(link).toHaveAttribute('target', '_blank');
+    await expect(link).not.toHaveAttribute('data-tracked');
   },
 );
