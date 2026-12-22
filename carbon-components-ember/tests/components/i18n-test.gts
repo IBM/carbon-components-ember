@@ -50,6 +50,7 @@ import PageHeader from '#src/components/page-header.gts';
 import Pagination from '#src/components/pagination.gts';
 import PaginationNav from '#src/components/pagination-nav.gts';
 import PasswordInput from '#src/components/password-input.gts';
+import PreviewDatePicker from '#src/components/preview-date-picker.gts';
 import ProgressIndicator from '#src/components/progress-indicator.gts';
 import ProgressBar from '#src/components/progress-bar.gts';
 import Resizer from '#src/components/resizer.gts';
@@ -353,6 +354,9 @@ module('Integration | i18n', function (hooks) {
         <Pagination @totalItems={{25}} @renderPageSelect={{NO_PAGE_SELECT}} />
         <Pagination @pagesUnknown={{true}} />
         <PasswordInput @labelText="Password" />
+        <PreviewDatePicker @datePickerType="single" as |Input|>
+          <Input @labelText="Date" data-test-preview-date-picker />
+        </PreviewDatePicker>
         <Search @labelText="Search" data-test-search />
         <Select as |SelectItem|>
           <SelectItem @value="a" @text="A" />
@@ -411,6 +415,7 @@ module('Integration | i18n', function (hooks) {
       'Delete',
     );
     await click('.cds--text-input--password__visibility__toggle');
+    await click('[data-test-preview-date-picker]');
     await fillIn('[data-test-search]', 'abc');
     await click('.cds--tile__chevron');
 

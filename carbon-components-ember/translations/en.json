@@ -323,6 +323,26 @@
     "defaultMessage": "Show password",
     "description": "PasswordInput's button while the password is hidden."
   },
+  "carbon.preview-date-picker-input.icon-description": {
+    "defaultMessage": "Open calendar",
+    "description": "Names PreviewDatePickerInput's calendar button."
+  },
+  "carbon.preview-date-picker-input.placeholder": {
+    "defaultMessage": "mm/dd/yyyy",
+    "description": "PreviewDatePickerInput's placeholder."
+  },
+  "carbon.preview-date-picker.calendar": {
+    "defaultMessage": "Calendar",
+    "description": "Names PreviewDatePicker's calendar."
+  },
+  "carbon.preview-date-picker.next-month": {
+    "defaultMessage": "Next month",
+    "description": "PreviewDatePicker's next-month button."
+  },
+  "carbon.preview-date-picker.previous-month": {
+    "defaultMessage": "Previous month",
+    "description": "PreviewDatePicker's previous-month button."
+  },
   "carbon.progress-bar.done": {
     "defaultMessage": "Done",
     "description": "ProgressBar's status for screen readers once it's finished."
