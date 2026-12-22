@@ -54,12 +54,6 @@
       "tooltipLeaveDelayMs"
     ]
   },
-  "PasswordInput": {
-    "missing": [
-      "enableCounter",
-      "maxCount"
-    ]
-  },
   "Search": {
     "missing": [
       "onExpand",

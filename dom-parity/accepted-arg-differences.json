@@ -313,6 +313,8 @@
   },
   "PasswordInput": {
     "missing": {
+      "enableCounter": "Has no effect on Carbon React's PasswordInput, which declares it but renders no counter, and passes it on to the `<input>` with the rest of its props.",
+      "maxCount": "Has no effect on Carbon React's PasswordInput, which declares it but renders no counter, and passes it on to the `<input>` with the rest of its props.",
       "placeholder": "An attribute: it reaches the <input> through ...attributes."
     },
     "extra": {
