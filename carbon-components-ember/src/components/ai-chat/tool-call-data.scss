@@ -1,0 +1,24 @@
+// Ember port of @carbon/ai-chat-components' tool-call-data.scss
+// (packages/ai-chat-components/src/components/chain-of-thought/src/), with
+// its `:host` rules on the root class.
+
+@use "@carbon/layout";
+@use "@carbon/styles/scss/type";
+
+.cds-aichat-tool-call-data {
+  @include type.type-style("body-01");
+
+  display: block;
+}
+
+.cds-aichat-tool-call-data__section {
+  padding-block-end: layout.$spacing-05;
+
+  &:last-child {
+    padding-block-end: 0;
+  }
+}
+
+.cds-aichat-tool-call-data__label {
+  @include type.type-style("heading-01");
+}

@@ -5,6 +5,7 @@ import preview from '#storybook/preview.ts';
 import Button from '../button.gts';
 import AudioPlayer from './audio-player.gts';
 import Card from './card.gts';
+import Transcript from './transcript.gts';
 
 import '#storybook/styles/ai-chat/audio-player.css';
 
@@ -16,9 +17,6 @@ import type { AudioPlayerSignature } from './audio-player.gts';
 // Parity gaps:
 // - Upstream's `aspectRatioPercentage` arg has no Ember equivalent
 //   (AudioPlayer has no dynamic aspect ratio to set).
-// - Upstream's `WithTranscript` story renders a sibling
-//   `cds-aichat-transcript` element, which isn't ported. The story below
-//   shows the same card without the transcript.
 // - Upstream sets `data-rounded="top"` on the player inside a card; the
 //   rounded-modifiers mixins aren't ported (see AudioPlayer's class doc).
 //
@@ -43,6 +41,12 @@ type StoryArgs = AudioPlayerSignature['Args'] & {
   title?: string;
   /** Story-only: card description. */
   description?: string;
+  /** Story-only: a transcript to show below the description. */
+  transcriptText?: string;
+  /** Story-only: the transcript's label. */
+  transcriptLabel?: string;
+  /** Story-only: the transcript's language code. */
+  transcriptLanguage?: string;
 };
 
 const meta = preview.type<{ args: StoryArgs }>().meta({
@@ -94,6 +98,14 @@ failing silently.`,
             <p class="ai-chat-audio-player-story__text">
               {{args.description}}
             </p>
+            {{#if args.transcriptText}}
+              <Transcript
+                class="ai-chat-audio-player-story__transcript"
+                @text={{args.transcriptText}}
+                @label={{args.transcriptLabel}}
+                @language={{args.transcriptLanguage}}
+              />
+            {{/if}}
           </div>
         </:body>
       </Card>
@@ -135,8 +147,11 @@ export const WithTranscript = meta.story({
   args: {
     source: NATIVE_AUDIO_SOURCE,
     title: 'Your own mp3 file with transcript',
-    description:
-      'This example includes a transcript for accessibility. (The transcript element itself is not ported yet.)',
+    description: 'This example includes a transcript for accessibility.',
+    transcriptText:
+      'My text input is, you know, I am a teapot and then my image input is a picture of David Hasselhoff.',
+    transcriptLabel: 'English Transcript',
+    transcriptLanguage: 'en',
   },
   parameters: { screenshot: { disable: true } },
 });

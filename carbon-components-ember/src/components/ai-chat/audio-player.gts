@@ -76,11 +76,8 @@ export interface AudioPlayerSignature {
  * here (`AudioPlayer` has no dynamic CSS custom property to write) - see
  * `VideoPlayer`'s class doc for why it's skipped there too.
  *
- * Upstream's sibling `cds-aichat-transcript` element (a separate,
- * independently-invoked widget rendering markdown text in a disclosure)
- * is out of scope: `audio-player.ts` itself never imports or renders it,
- * so porting it isn't required to port `AudioPlayer` faithfully. Left for
- * a follow-up.
+ * Upstream's sibling `cds-aichat-transcript` element is the separate
+ * `Transcript` component here.
  *
  * Upstream's `rounded-modifiers` SCSS mixins (`data-rounded`/`data-stacked`
  * host attributes) are also skipped - they're driven by a message-list

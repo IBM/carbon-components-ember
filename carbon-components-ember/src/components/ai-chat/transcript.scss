@@ -1,0 +1,52 @@
+// Ember port of @carbon/ai-chat-components' transcript.scss
+// (packages/ai-chat-components/src/components/audio-player/src/), with its
+// `:host` rule on the root class, which also takes the padding upstream
+// gives the element inside its host.
+
+@use "@carbon/styles/scss/type";
+
+.cds-aichat-transcript {
+  display: block;
+  padding: 0 1rem 1rem;
+}
+
+.cds-aichat-transcript__toggle {
+  @include type.type-style("label-01");
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0;
+  border: 0;
+  margin: 0;
+  background-color: transparent;
+  color: var(--cds-text-secondary, #525252);
+  cursor: pointer;
+  inline-size: 100%;
+  text-align: start;
+
+  &:hover {
+    background-color: var(--cds-layer-hover-01, #e8e8e8);
+  }
+
+  &:focus {
+    outline: 2px solid var(--cds-focus, #0f62fe);
+    outline-offset: -2px;
+  }
+}
+
+.cds-aichat-transcript__toggle-label {
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+}
+
+.cds-aichat-transcript__language {
+  color: var(--cds-text-secondary, #525252);
+  font-weight: 400;
+  margin-inline-start: 0.25rem;
+}
+
+.cds-aichat-transcript__content {
+  padding-block-start: 0.5rem;
+}

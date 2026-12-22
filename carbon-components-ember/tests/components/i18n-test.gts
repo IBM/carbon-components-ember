@@ -15,6 +15,8 @@ import {
 import { tracked } from '@glimmer/tracking';
 import { IntlMessageFormat } from 'intl-messageformat';
 import Accordion from '#src/components/accordion.gts';
+import ToolCallData from '#src/components/ai-chat/tool-call-data.gts';
+import Transcript from '#src/components/ai-chat/transcript.gts';
 import AILabel from '#src/components/ai-label.gts';
 import Breadcrumb from '#src/components/breadcrumb.gts';
 import CardActions from '#src/components/card/card-actions.gts';
@@ -380,6 +382,12 @@ module('Integration | i18n', function (hooks) {
           <t.Button>i</t.Button>
           <t.Content>More</t.Content>
         </Toggletip>
+        <ToolCallData @toolName="search">
+          <:input>query</:input>
+          <:output>result</:output>
+        </ToolCallData>
+        <Transcript @text="Hello" />
+        <Transcript @text="Hello" @expanded={{true}} />
       </template>,
     );
 
