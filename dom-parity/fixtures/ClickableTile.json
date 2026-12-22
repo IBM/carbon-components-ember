@@ -1,6 +1,6 @@
 {
   "component": "ClickableTile",
-  "generatedAt": "2026-12-21T13:20:24.627Z",
+  "generatedAt": "2026-12-22T05:28:22.262Z",
   "carbonReactVersion": "1.123.0",
   "reactVersion": "19.3.1",
   "variants": {
@@ -347,7 +347,7 @@
                         ],
                         "attributes": {
                           "aria-expanded": "false",
-                          "aria-controls": "id-_r_ah_",
+                          "aria-controls": "#unresolved",
                           "aria-label": "AI Show information",
                           "type": "button"
                         },
@@ -471,7 +471,7 @@
                         ],
                         "attributes": {
                           "aria-expanded": "false",
-                          "aria-controls": "id-_r_ak_",
+                          "aria-controls": "#unresolved",
                           "aria-label": "AI Show information",
                           "type": "button"
                         },

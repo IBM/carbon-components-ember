@@ -41,6 +41,7 @@ import { normalizeElement } from '../../../../dom-parity/lib/normalize-dom.mjs';
 import {
   diffNormalized,
   applyKnownDifferences,
+  differencesFor,
 } from '../../../../dom-parity/lib/diff-normalized.mjs';
 import { stripClasses } from '../../../../dom-parity/lib/strip-classes.mjs';
 import {
@@ -48,7 +49,8 @@ import {
   waitForCustomElementsReady,
 } from '../../../../dom-parity/lib/flatten-composed-tree.mjs';
 import knownDifferences from '../../../../dom-parity/known-differences.json';
-import { takeCspViolations } from '../../helpers';
+import acceptedDifferences from '../../../../dom-parity/accepted-differences.json';
+import { failOnStaleDifferences, takeCspViolations } from '../../helpers';
 
 import type { RenderingTestContext } from '@ember/test-helpers/setup-rendering-context';
 import type { FileUpload } from '#src/components/ai-chat/-file-uploads/types.ts';
@@ -124,14 +126,12 @@ function assertAiChatDomParity(
   const differences = diffNormalized(upstreamTree, emberTree).filter(
     addedWhitespaceOnly,
   );
-  const known =
-    (
-      knownDifferences as Record<
-        string,
-        Array<{ path: string; reason: string; variant?: string | string[] }>
-      >
-    )[component] ?? [];
-  const unexpected = applyKnownDifferences(differences, known, variant);
+  const documented = differencesFor(
+    component,
+    knownDifferences,
+    acceptedDifferences,
+  );
+  const unexpected = applyKnownDifferences(differences, documented, variant);
 
   // As JSON: CI's TAP output prints objects as [object Object].
   assert.strictEqual(
@@ -139,7 +139,7 @@ function assertAiChatDomParity(
     '[]',
     `${component}/${variant} should render the same structure/semantic-attributes/text as ` +
       `@carbon/ai-chat-components, modulo classes (see this file's module doc) and the ` +
-      `documented gaps in dom-parity/known-differences.json`,
+      `differences documented in dom-parity/known-differences.json and accepted-differences.json`,
   );
 }
 
@@ -226,6 +226,8 @@ async function mountUpstream(
 
 module('DOM parity | Carbon AI Chat', function (hooks) {
   setupRenderingTest(hooks);
+  // With no fixtures to check its entries against, flag those it never compares.
+  failOnStaleDifferences(hooks, (component) => component.startsWith('AiChat'));
 
   module('Processing', function () {
     test('default', async function (this: RenderingTestContext, assert) {

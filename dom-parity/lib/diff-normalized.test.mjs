@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { applyKnownDifferences, diffNormalized } from './diff-normalized.mjs';
+import {
+  applyKnownDifferences,
+  compareIn,
+  differencesFor,
+  diffNormalized,
+  takeStaleDifferences,
+} from './diff-normalized.mjs';
 
 const element = (
   tag,
@@ -168,4 +174,155 @@ test('an entry with a variant applies to that variant, or each in its list', () 
   assert.deepEqual(unexpected('small', ['open', 'closed']), [
     'ul.attributes.role',
   ]);
+});
+
+test('lists the entries, of the components a scope compared, that document nothing', () => {
+  const differences = diffNormalized(
+    element('ul', {
+      classes: ['a'],
+      attributes: { role: 'menu', 'aria-label': 'Menu' },
+    }),
+    element('ul'),
+  );
+  const file = {
+    Menu: [
+      { path: 'ul.attributes', reason: '' },
+      { path: 'ul.attributes.role', reason: '' },
+      { path: 'ul.classes[a]', reason: '' },
+      { path: 'ul.attributes.id', reason: '' },
+      { path: 'ul.classes[a]', variant: 'closed', reason: '' },
+    ],
+    Tabs: [{ path: 'ul.attributes.role', reason: '' }],
+  };
+  const scope = Symbol('menu');
+
+  compareIn(scope);
+  applyKnownDifferences(differences, differencesFor('Menu', file), 'open');
+
+  assert.deepEqual(takeStaleDifferences(scope, [file]), [
+    {
+      component: 'Menu',
+      path: 'ul.attributes.role',
+      variant: undefined,
+      matches: 'only what another entry matches',
+    },
+    {
+      component: 'Menu',
+      path: 'ul.attributes.id',
+      variant: undefined,
+      matches: 'nothing',
+    },
+    {
+      component: 'Menu',
+      path: 'ul.classes[a]',
+      variant: 'closed',
+      matches: 'nothing',
+    },
+  ]);
+  assert.deepEqual(takeStaleDifferences(scope, [file]), [], 'it takes them');
+});
+
+test('of entries that match the same differences, lists all but the first', () => {
+  const differences = diffNormalized(
+    element('ul', { attributes: { role: 'menu' } }),
+    element('ul'),
+  );
+  const known = { Menu: [{ path: 'ul.attributes', reason: '' }] };
+  const accepted = {
+    Menu: [
+      { path: 'ul.attributes.role', reason: '' },
+      { path: 'ul.attributes.role', variant: 'open', reason: '' },
+    ],
+  };
+  const scope = Symbol('menu');
+
+  compareIn(scope);
+  applyKnownDifferences(
+    differences,
+    differencesFor('Menu', known, accepted),
+    'open',
+  );
+
+  assert.deepEqual(
+    takeStaleDifferences(scope, [known, accepted]).map(({ path, variant }) => [
+      path,
+      variant,
+    ]),
+    [
+      ['ul.attributes.role', undefined],
+      ['ul.attributes.role', 'open'],
+    ],
+  );
+});
+
+test('keeps the first of entries matching the same differences, wherever the broader one is', () => {
+  const differences = diffNormalized(
+    element('ul', { attributes: { role: 'menu', 'aria-label': 'Menu' } }),
+    element('ul'),
+  );
+  const file = {
+    Menu: [
+      { path: 'ul.attributes.role', reason: '' },
+      { path: 'ul.attributes.aria-label', reason: '' },
+      { path: 'ul.attributes', reason: '' },
+    ],
+  };
+  const scope = Symbol('menu');
+
+  compareIn(scope);
+  applyKnownDifferences(differences, differencesFor('Menu', file), 'open');
+
+  assert.deepEqual(
+    takeStaleDifferences(scope, [file]).map(({ path }) => path),
+    ['ul.attributes'],
+  );
+});
+
+test("leaves another scope's comparisons to it", () => {
+  const differences = diffNormalized(
+    element('ul', { attributes: { role: 'menu' } }),
+    element('ul'),
+  );
+  const file = {
+    Menu: [
+      { path: 'ul.attributes.role', variant: 'open', reason: '' },
+      { path: 'ul.attributes.role', variant: 'closed', reason: '' },
+    ],
+    Tabs: [{ path: 'ul.attributes.role', reason: '' }],
+  };
+  const menu = Symbol('menu');
+  const tabs = Symbol('tabs');
+
+  compareIn(menu);
+  applyKnownDifferences(differences, differencesFor('Menu', file), 'open');
+  compareIn(tabs);
+  applyKnownDifferences(differences, differencesFor('Tabs', file), 'default');
+
+  assert.deepEqual(takeStaleDifferences(tabs, [file]), []);
+
+  compareIn(menu);
+  applyKnownDifferences(differences, differencesFor('Menu', file), 'closed');
+
+  assert.deepEqual(takeStaleDifferences(menu, [file]), []);
+});
+
+test('lists the entries of the components a scope owns but never compared', () => {
+  const file = {
+    AiChatMarkdown: [{ path: 'div.attributes.role', reason: '' }],
+    Menu: [{ path: 'ul.attributes.role', reason: '' }],
+  };
+
+  assert.deepEqual(
+    takeStaleDifferences(Symbol('ai chat'), [file], (component) =>
+      component.startsWith('AiChat'),
+    ),
+    [
+      {
+        component: 'AiChatMarkdown',
+        path: 'div.attributes.role',
+        variant: undefined,
+        matches: 'nothing',
+      },
+    ],
+  );
 });

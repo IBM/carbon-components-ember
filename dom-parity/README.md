@@ -19,6 +19,13 @@ root are differences: JSX trims them, and templates keep them unless they use
 `~` (see AGENTS.md). Whitespace between two elements isn't compared. A
 no-break space is text, not whitespace.
 
+An input's `checked` and `value` are read from its properties, which is what
+it shows: React writes them to the attributes too, Glimmer only to the
+properties. An empty value counts as none. A reference to a generated id
+outside the subtree, such as a closed toggletip's content's, reads
+`#unresolved` on both sides, since React's `useId` and Ember's `guidFor`
+can't match; any other id keeps its value.
+
 Each component is covered by multiple **variants** - one per distinct value
 of each arg it takes (and a handful of realistic combinations), not just a
 single default render - so a regression in a specific `size`/`kind`/`type`
@@ -78,10 +85,15 @@ recorded per component.
    on the Ember side, and add the variant's name to that component's
    "every fixture variant is covered" list. For a variant with flags, turn
    them on first through the `carbon.feature-flags` service.
-4. Run the addon's test suite (`pnpm test`). Genuine, intentional gaps (not test bugs) go in
-   `known-differences.json` with a `path` (matching the diff output's
-   `path`) and a `reason` - don't silently drop a real difference just to
-   get a green suite. An entry matches only the difference at its `path`,
+4. Run the addon's test suite (`pnpm test`). A gap still to close goes in
+   `known-differences.json`, with a `reason` that says what closes it where
+   that's known. A deliberate difference goes in `accepted-differences.json`:
+   a Carbon React bug we don't copy, a choice made on purpose (AGENTS.md's
+   native `<dialog>`, SVG 2's `href`), or what jsdom can't measure, such as
+   layout.
+   Each entry has a `path` (matching the diff output's `path`) and a
+   `reason`; don't silently drop a real difference just to get a green
+   suite. An entry matches only the difference at its `path`,
    not the elements inside, which are compared even when the tags differ;
    one for an element's `classes`, `attributes` or `style` (`ul.style`)
    matches each of them. An entry applies to every variant of the component by
@@ -89,6 +101,13 @@ recorded per component.
    reproduces there (e.g. a class name that embeds the variant's own arg
    value, like `cds--btn--lg`, only needs one entry per distinct value, not
    one per variant that happens to use that value).
+5. A full run of the suite, as in CI, fails on an entry that matches no
+   difference, or only differences other entries match too, since it
+   documents nothing: delete it. Of entries that match the same differences,
+   it lists all but the first. `pnpm --filter dom-parity test` checks that
+   each entry names a component and variants with fixtures (except AI Chat's,
+   which have no fixtures: its suite compares live), and sits in one file
+   once, with a reason.
 
 One deliberate difference is handled in the test instead, as it's in every
 component with a tooltip: `liftTooltipAttributes` (`lib/normalize-dom.mjs`)
@@ -208,10 +227,11 @@ chat-components` renders into shadow DOM and styles itself with plain,
    whitespace the Ember port adds is a difference.
 
 This path still reuses `normalize-dom.mjs` and `diff-normalized.mjs`
-completely unmodified, and the same `dom-parity/known-differences.json`
-allowlist (component names are namespaced with an `AiChat` prefix there,
-e.g. `AiChatProcessing`, to keep them visually distinct from `react`-source
-entries even though nothing stops the two namespaces from colliding).
+completely unmodified, and the same `known-differences.json` and
+`accepted-differences.json` allowlists (component names are namespaced
+with an `AiChat` prefix there, e.g. `AiChatProcessing`, to keep them
+visually distinct from `react`-source entries even though nothing stops
+the two namespaces from colliding).
 What's new is `dom-parity/lib/flatten-composed-tree.mjs`, which resolves a
 real custom element's shadow DOM/`<slot>` content into a plain, detached
 DOM subtree first, since `normalizeElement` only ever walks
@@ -236,7 +256,7 @@ and `flattenComposedTree` handles them structurally, but the Ember port
 frequently reuses this addon's _own_ components instead of a 1:1 port of
 the nested web-component (e.g. `Toolbar` reuses `Tooltip`/`OverflowMenu`),
 so expect real, legitimate structural differences there that need their
-own `known-differences.json` reasoning per component - it isn't only a
+own entries and reasons per component - it isn't only a
 copy-paste of the `Processing`/`ReasoningSteps` pattern already in the
 suite. Also check whether the shadow template is mostly `<slot>`s: if so,
 the flattened tree is dominated by caller-supplied content and the

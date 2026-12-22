@@ -1,6 +1,6 @@
 {
   "component": "FluidMultiSelect",
-  "generatedAt": "2026-12-20T20:05:14.838Z",
+  "generatedAt": "2026-12-22T05:28:22.683Z",
   "carbonReactVersion": "1.123.0",
   "reactVersion": "19.3.1",
   "variants": {
@@ -1929,8 +1929,7 @@
                       "autocomplete": "off",
                       "id": "#3",
                       "role": "combobox",
-                      "aria-haspopup": "listbox",
-                      "value": ""
+                      "aria-haspopup": "listbox"
                     },
                     "style": {},
                     "children": []
@@ -2106,8 +2105,7 @@
                       "autocomplete": "off",
                       "id": "#3",
                       "role": "combobox",
-                      "aria-haspopup": "listbox",
-                      "value": ""
+                      "aria-haspopup": "listbox"
                     },
                     "style": {},
                     "children": []
@@ -2340,8 +2338,7 @@
                       "role": "combobox",
                       "aria-haspopup": "listbox",
                       "maxlength": "10",
-                      "data-test": "filter",
-                      "value": ""
+                      "data-test": "filter"
                     },
                     "style": {},
                     "children": []
@@ -2589,8 +2586,7 @@
                       "autocomplete": "off",
                       "id": "#3",
                       "role": "combobox",
-                      "aria-haspopup": "listbox",
-                      "value": ""
+                      "aria-haspopup": "listbox"
                     },
                     "style": {},
                     "children": []
@@ -2763,8 +2759,7 @@
                       "autocomplete": "off",
                       "id": "#3",
                       "role": "combobox",
-                      "aria-haspopup": "listbox",
-                      "value": ""
+                      "aria-haspopup": "listbox"
                     },
                     "style": {},
                     "children": []
@@ -2938,8 +2933,7 @@
                       "autocomplete": "off",
                       "id": "#3",
                       "role": "combobox",
-                      "aria-haspopup": "listbox",
-                      "value": ""
+                      "aria-haspopup": "listbox"
                     },
                     "style": {},
                     "children": []

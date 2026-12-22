@@ -1,6 +1,6 @@
 {
   "component": "Tile",
-  "generatedAt": "2026-12-20T13:25:17.106Z",
+  "generatedAt": "2026-12-22T05:28:22.258Z",
   "carbonReactVersion": "1.123.0",
   "reactVersion": "19.3.1",
   "variants": {
@@ -84,7 +84,7 @@
                         ],
                         "attributes": {
                           "aria-expanded": "false",
-                          "aria-controls": "id-_r_ab_",
+                          "aria-controls": "#unresolved",
                           "aria-label": "AI Show information",
                           "type": "button"
                         },
@@ -181,7 +181,7 @@
                         ],
                         "attributes": {
                           "aria-expanded": "false",
-                          "aria-controls": "id-_r_ae_",
+                          "aria-controls": "#unresolved",
                           "aria-label": "AI Show information",
                           "type": "button"
                         },

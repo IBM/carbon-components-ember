@@ -1,8 +1,8 @@
 /**
  * Diffs two trees produced by `normalizeElement` (see normalize-dom.mjs)
  * and returns a flat list of differences. Each difference carries a `path`
- * (e.g. `div > svg[1].classes[cds--icon]`) so a known, accepted gap can be
- * silenced by an entry in the known-differences allowlist rather than by
+ * (e.g. `div > svg[1].classes[cds--icon]`) so a gap can be documented by an
+ * entry in known-differences.json or accepted-differences.json rather than by
  * skipping the whole component. Elements whose tags differ are still
  * compared, so an entry for the tag doesn't hide what's inside.
  */
@@ -154,20 +154,107 @@ export function diffNormalized(reactTree, emberTree) {
   return out;
 }
 
+// What `takeStaleDifferences` checks, per scope: the components compared, and
+// the entries that matched each difference.
+const scopes = new Map();
+let currentScope;
+
+/** Records the comparisons from now on as `scope`'s. */
+export function compareIn(scope) {
+  currentScope = scope;
+}
+
+function comparisonsIn(scope) {
+  if (!scopes.has(scope)) {
+    scopes.set(scope, { components: new Set(), hits: [] });
+  }
+
+  return scopes.get(scope);
+}
+
 /**
- * Filters out differences matched by the known-differences allowlist for a
- * given component/variant. An entry matches the difference at its `path`,
- * and an entry for an element's `classes`, `attributes` or `style` matches
- * each of them. It either carries no `variant` (applies to every variant of
- * the component) or names this `variant`, alone or in a list.
+ * A component's entries in the given differences files: known-differences.json
+ * holds the gaps still to close, accepted-differences.json the deliberate ones.
+ */
+export function differencesFor(component, ...files) {
+  comparisonsIn(currentScope).components.add(component);
+
+  return files.flatMap((file) => file[component] ?? []);
+}
+
+/**
+ * Filters out the differences the given entries document for a variant. An
+ * entry matches the difference at its `path`, and an entry for an element's
+ * `classes`, `attributes` or `style` matches each of them. It either carries
+ * no `variant` (applies to every variant of the component) or names this
+ * `variant`, alone or in a list.
  */
 export function applyKnownDifferences(differences, knownDifferences, variant) {
   const applicable = knownDifferences.filter(
     (known) => !known.variant || [known.variant].flat().includes(variant),
   );
-  return differences.filter(
-    (diff) => !applicable.some((known) => matches(known.path, diff.path)),
+  const { hits } = comparisonsIn(currentScope);
+
+  return differences.filter((diff) => {
+    const matching = applicable.filter((known) =>
+      matches(known.path, diff.path),
+    );
+
+    if (matching.length > 0) {
+      hits.push(matching);
+    }
+
+    return matching.length === 0;
+  });
+}
+
+/**
+ * The entries that document nothing, of the components `scope` compared and
+ * of those `owns` says it compares: they match no difference, or only
+ * differences other entries match too. Of entries matching the same
+ * differences, all but the first are listed, so deleting every one listed
+ * leaves each difference documented. Forgets what `scope` compared.
+ */
+export function takeStaleDifferences(scope, files, owns = () => false) {
+  const { components, hits } = comparisonsIn(scope);
+
+  scopes.delete(scope);
+  files
+    .flatMap((file) => Object.keys(file))
+    .filter(owns)
+    .forEach((component) => components.add(component));
+
+  const entries = [...components].flatMap((component) =>
+    files.flatMap((file) =>
+      (file[component] ?? []).map((entry) => ({ component, entry })),
+    ),
   );
+  const stale = new Set();
+
+  // Last to first: an entry goes when another left matches each of its
+  // differences, so the first of those matching the same ones stays.
+  for (const { entry } of [...entries].reverse()) {
+    const documentedElsewhere = hits
+      .filter((hit) => hit.includes(entry))
+      .every((hit) =>
+        hit.some((other) => other !== entry && !stale.has(other)),
+      );
+
+    if (documentedElsewhere) {
+      stale.add(entry);
+    }
+  }
+
+  return entries
+    .filter(({ entry }) => stale.has(entry))
+    .map(({ component, entry }) => ({
+      component,
+      path: entry.path,
+      variant: entry.variant,
+      matches: hits.some((hit) => hit.includes(entry))
+        ? 'only what another entry matches'
+        : 'nothing',
+    }));
 }
 
 function matches(knownPath, path) {
