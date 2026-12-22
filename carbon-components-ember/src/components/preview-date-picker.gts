@@ -623,9 +623,20 @@ export default class PreviewDatePicker extends Component<PreviewDatePickerSignat
   // A click outside the picker closes the calendar. The picker's own parts
   // (its inputs, labels, icons and calendar) are inside.
   dismiss = () => {
-    if (this.context.isOpen) {
-      this.#send(DatePickerEvent.OUTSIDE_CLICK);
+    if (!this.context.isOpen) {
+      return;
     }
+
+    // The machine leaves the calendar open on a click outside while a range's
+    // end is still to pick: Escape closes it, and the input has lost focus.
+    if (this.state === DatePickerState.SELECTING_END) {
+      this.#send(DatePickerEvent.ESCAPE_KEY);
+      this.#send(DatePickerEvent.INPUT_BLUR);
+
+      return;
+    }
+
+    this.#send(DatePickerEvent.OUTSIDE_CLICK);
   };
 
   // Escape closes the calendar from anywhere, as in React. Inside the picker
