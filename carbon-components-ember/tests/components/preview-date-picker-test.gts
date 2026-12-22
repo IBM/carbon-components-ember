@@ -1277,6 +1277,36 @@ module('Integration | Component | PreviewDatePicker', (hooks) => {
       assert.strictEqual(closed, 1);
     });
 
+    test('a click outside while the end is still to pick closes the calendar', async function (assert) {
+      let closed = 0;
+      const close = () => closed++;
+
+      await render(
+        <template>
+          <PreviewDatePicker
+            @datePickerType="range"
+            @value="2026-01-05"
+            @onClose={{close}}
+            as |Input|
+          >
+            <Input @labelText="Start date" />
+            <Input @labelText="End date" />
+          </PreviewDatePicker>
+          <button type="button" id="outside">Outside</button>
+        </template>,
+      );
+
+      const [start] = inputs();
+
+      await click(start!);
+      await click(day('January 20, 2026'));
+      await click('#outside');
+
+      assert.dom('.cds--date-picker__calendar').doesNotExist();
+      assert.strictEqual(closed, 1);
+      assert.dom(start).hasValue('01/20/2026');
+    });
+
     test('an end before the start swaps them', async function (assert) {
       await render(
         <template>
