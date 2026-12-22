@@ -28,6 +28,7 @@ import {
   isItemDisabled,
   isSelectAllItem,
   nextEnabledIndex,
+  typeaheadIndex,
   withoutUndefinedValues,
 } from './-private/list-box/items.ts';
 import {
@@ -36,7 +37,6 @@ import {
 } from './-private/list-box/menu-modifiers.ts';
 import { afterRender } from '../utils/after-render.ts';
 import { appLocale, textDefaults } from '../utils/translator.ts';
-import { typeaheadIndex } from '../utils/roving-focus.ts';
 import { stopKey } from '../utils/keyboard.ts';
 import { floats, resolveAutoAlign } from '../utils/auto-align.ts';
 import { ScopedFeatureFlags } from '../utils/feature-flags.ts';
@@ -232,14 +232,12 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
 
   #lastOpenArg: boolean;
   searchBuffer = '';
-  searchAnchorIndex = -1;
 
   // Characters typed within this window of each other search together, as
   // in downshift.
   resetSearchBuffer = task({ restartable: true }, async () => {
     await rawTimeout(500);
     this.searchBuffer = '';
-    this.searchAnchorIndex = -1;
   });
 
   constructor(owner: Owner, args: MultiSelectSignature<T>['Args']) {
@@ -772,28 +770,19 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
     this.#toggleAndFollow(item);
   }
 
-  // Highlights the next item whose text starts with the characters typed so
-  // far, skipping disabled items, as downshift does.
+  // Highlights the next enabled item that starts with what's been typed, as
+  // downshift does (see the stories' parity gaps).
   #typeahead(key: string) {
     const items = this.sortedItems;
 
-    if (!this.searchBuffer) {
-      this.searchAnchorIndex = this.highlightedIndex;
-    }
-
     this.searchBuffer += key;
     void this.resetSearchBuffer.perform();
-    const index = typeaheadIndex(
-      items.map((item) =>
-        isItemDisabled(item) ? '' : this.itemToString(item),
-      ),
+    this.highlightedIndex = typeaheadIndex(
+      items,
+      items.map((item) => this.itemToString(item)),
       this.searchBuffer,
-      { current: this.highlightedIndex, anchor: this.searchAnchorIndex },
+      this.highlightedIndex,
     );
-
-    if (index >= 0) {
-      this.highlightedIndex = index;
-    }
   }
 
   handleItemClick = (item: T) => {

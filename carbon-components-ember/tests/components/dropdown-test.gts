@@ -10,6 +10,7 @@ import {
   settled,
 } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
+import { rawTimeout } from 'ember-concurrency';
 import Dropdown from '#src/components/dropdown.gts';
 import FeatureFlags from '#src/components/feature-flags.gts';
 import { FloatingLayout, nonce, waitForAnimationFrame } from '../helpers';
@@ -251,7 +252,7 @@ module('Integration | Component | Dropdown', (hooks) => {
       );
   });
 
-  test('typing a character jumps the highlight to the next matching item while open', async function (assert) {
+  test('typing in the open menu highlights the next match, and the same character again looks for both, as in Carbon React', async function (assert) {
     await render(
       <template>
         <Dropdown
@@ -284,18 +285,28 @@ module('Integration | Component | Dropdown', (hooks) => {
     await triggerKeyEvent(button, 'keydown', 'O');
 
     assert
+      .dom('[role="option"]:nth-child(1)')
+      .hasClass(
+        'cds--list-box__menu-item--highlighted',
+        'nothing starts with "oo"',
+      );
+
+    await rawTimeout(600);
+    await triggerKeyEvent(button, 'keydown', 'O');
+
+    assert
       .dom('[role="option"]:nth-child(2)')
       .hasClass(
         'cds--list-box__menu-item--highlighted',
-        'repeating the same character cycles to the next match',
+        'after a pause, "o" again finds the next match',
       );
   });
 
-  test('typing a character while closed selects the next matching item', async function (assert) {
-    let received: { selectedItem: string | null } | undefined;
+  test('typing on the closed field opens the menu on the match without choosing it, as in Carbon React', async function (assert) {
+    const changes: unknown[] = [];
 
     const onChange = (data: { selectedItem: string | null }) => {
-      received = data;
+      changes.push(data);
     };
 
     await render(
@@ -313,14 +324,70 @@ module('Integration | Component | Dropdown', (hooks) => {
 
     await triggerKeyEvent(button, 'keydown', 'O');
 
-    assert.dom('.cds--list-box__label').hasText('Option 1');
-    assert.strictEqual(received?.selectedItem, 'Option 1');
+    assert.dom('.cds--dropdown').hasClass('cds--dropdown--open');
     assert
-      .dom('.cds--dropdown')
-      .doesNotHaveClass(
-        'cds--dropdown--open',
-        'typeahead while closed selects without opening the menu',
+      .dom('[role="option"]:nth-child(1)')
+      .hasClass('cds--list-box__menu-item--highlighted');
+    assert.dom('.cds--list-box__label').hasText('Select an option');
+    assert.deepEqual(changes, []);
+  });
+
+  test('typing on the closed field searches from the selected item', async function (assert) {
+    await render(
+      <template>
+        <Dropdown
+          @titleText="Choose an option"
+          @label="Select an option"
+          @items={{items}}
+          @initialSelectedItem="Option 2"
+        />
+      </template>,
+    );
+
+    const button = find('.cds--list-box__field')!;
+
+    await triggerKeyEvent(button, 'keydown', 'O');
+
+    assert
+      .dom('[role="option"]:nth-child(3)')
+      .hasClass('cds--list-box__menu-item--highlighted');
+
+    await triggerKeyEvent(button, 'keydown', 'Escape');
+    await rawTimeout(600);
+    await triggerKeyEvent(button, 'keydown', 'X');
+
+    assert.dom('.cds--dropdown').hasClass('cds--dropdown--open');
+    assert
+      .dom('[role="option"]:nth-child(2)')
+      .hasClass(
+        'cds--list-box__menu-item--highlighted',
+        'without a match, it opens on the selected item',
       );
+  });
+
+  test('typing just after closing the menu goes on with the same search, as in Carbon React', async function (assert) {
+    const furniture = ['Chair', 'Dog', 'Cherry'];
+
+    await render(
+      <template>
+        <Dropdown
+          @titleText="Choose an option"
+          @label="Select an option"
+          @items={{furniture}}
+        />
+      </template>,
+    );
+
+    const button = find('.cds--list-box__field')!;
+
+    await triggerKeyEvent(button, 'keydown', 'C');
+    await triggerKeyEvent(button, 'keydown', 'Escape');
+    await triggerKeyEvent(button, 'keydown', 'H');
+
+    assert.dom('.cds--dropdown').hasClass('cds--dropdown--open');
+    assert
+      .dom('.cds--list-box__menu-item--highlighted')
+      .hasText('Chair', '"ch" is searched from the first item');
   });
 
   test('@disabled prevents opening', async function (assert) {
@@ -854,10 +921,6 @@ module('Integration | Component | Dropdown', (hooks) => {
     const button = find('.cds--list-box__field')!;
 
     await click(button);
-
-    // Each `triggerKeyEvent` awaits `settled()`, which itself waits for the
-    // restartable reset task's 500ms `timeout()` to complete - so by the
-    // time this resolves, the search buffer has already been cleared.
     await triggerKeyEvent(button, 'keydown', 'O');
 
     assert
@@ -867,6 +930,7 @@ module('Integration | Component | Dropdown', (hooks) => {
         '"o" alone matches "Orange"',
       );
 
+    await rawTimeout(600);
     await triggerKeyEvent(button, 'keydown', 'P');
 
     assert
@@ -1017,6 +1081,142 @@ module('Integration | Component | Dropdown', (hooks) => {
       );
   });
 
+  test('Home and End open an empty menu on nothing, as in Carbon React', async function (assert) {
+    const none: string[] = [];
+
+    await render(
+      <template>
+        <Dropdown
+          @titleText="Choose an option"
+          @label="Select an option"
+          @items={{none}}
+        />
+      </template>,
+    );
+
+    const button = find('.cds--list-box__field')!;
+
+    await triggerKeyEvent(button, 'keydown', 'Home');
+
+    assert.dom('.cds--dropdown').hasClass('cds--dropdown--open');
+    assert.dom(button).doesNotHaveAttribute('aria-activedescendant');
+
+    await triggerKeyEvent(button, 'keydown', 'Escape');
+    await triggerKeyEvent(button, 'keydown', 'End');
+
+    assert.dom('.cds--dropdown').hasClass('cds--dropdown--open');
+    assert.dom(button).doesNotHaveAttribute('aria-activedescendant');
+  });
+
+  test('PageDown and PageUp move the highlight 10 items in the open menu, as in Carbon React', async function (assert) {
+    const many = Array.from({ length: 15 }, (_, index) => `Item ${index + 1}`);
+
+    await render(
+      <template>
+        <Dropdown
+          @titleText="Choose an option"
+          @label="Select an option"
+          @items={{many}}
+        />
+      </template>,
+    );
+
+    const button = find('.cds--list-box__field')!;
+    const pageDown = new KeyboardEvent('keydown', {
+      key: 'PageDown',
+      bubbles: true,
+      cancelable: true,
+    });
+
+    button.dispatchEvent(pageDown);
+    await settled();
+
+    assert.false(
+      pageDown.defaultPrevented,
+      'the closed field lets the page scroll',
+    );
+    assert.dom('.cds--dropdown').doesNotHaveClass('cds--dropdown--open');
+
+    await triggerKeyEvent(button, 'keydown', 'ArrowDown');
+    await triggerKeyEvent(button, 'keydown', 'PageDown');
+    assert.dom('.cds--list-box__menu-item--highlighted').hasText('Item 11');
+
+    await triggerKeyEvent(button, 'keydown', 'PageDown');
+    assert
+      .dom('.cds--list-box__menu-item--highlighted')
+      .hasText('Item 15', 'stops at the last item');
+
+    await triggerKeyEvent(button, 'keydown', 'PageUp');
+    assert.dom('.cds--list-box__menu-item--highlighted').hasText('Item 5');
+
+    await triggerKeyEvent(button, 'keydown', 'PageUp');
+    assert
+      .dom('.cds--list-box__menu-item--highlighted')
+      .hasText('Item 1', 'stops at the first item');
+  });
+
+  test('Alt+ArrowUp in the open menu chooses the highlighted item, or only closes it, as in Carbon React', async function (assert) {
+    const changes: unknown[] = [];
+
+    const onChange = (data: { selectedItem: string | null }) => {
+      changes.push(data);
+    };
+
+    await render(
+      <template>
+        <Dropdown
+          @titleText="Choose an option"
+          @label="Select an option"
+          @items={{items}}
+          @onChange={{onChange}}
+        />
+      </template>,
+    );
+
+    const button = find('.cds--list-box__field')!;
+
+    await triggerKeyEvent(button, 'keydown', 'ArrowDown', { altKey: true });
+    await triggerKeyEvent(button, 'keydown', 'ArrowUp', { altKey: true });
+
+    assert.dom('.cds--dropdown').doesNotHaveClass('cds--dropdown--open');
+    assert.deepEqual(changes, [], 'with nothing highlighted, it only closes');
+
+    await triggerKeyEvent(button, 'keydown', 'ArrowDown');
+    await triggerKeyEvent(button, 'keydown', 'ArrowDown');
+    await triggerKeyEvent(button, 'keydown', 'ArrowUp', { altKey: true });
+
+    assert.dom('.cds--dropdown').doesNotHaveClass('cds--dropdown--open');
+    assert.dom('.cds--list-box__label').hasText('Option 2');
+    assert.deepEqual(changes, [{ selectedItem: 'Option 2' }]);
+  });
+
+  test("hovering an item doesn't move the highlight, and leaving the menu takes it away, as in Carbon React", async function (assert) {
+    await render(
+      <template>
+        <Dropdown
+          @titleText="Choose an option"
+          @label="Select an option"
+          @items={{items}}
+        />
+      </template>,
+    );
+
+    await triggerKeyEvent('.cds--list-box__field', 'keydown', 'ArrowDown');
+    await triggerEvent('[role="option"]:nth-child(3)', 'mouseenter');
+    await triggerEvent('[role="option"]:nth-child(3)', 'mousemove');
+
+    assert
+      .dom('[role="option"]:nth-child(1)')
+      .hasClass('cds--list-box__menu-item--highlighted');
+
+    await triggerEvent('.cds--list-box__menu', 'mouseleave');
+
+    assert.dom('.cds--list-box__menu-item--highlighted').doesNotExist();
+    assert
+      .dom('.cds--list-box__field')
+      .doesNotHaveAttribute('aria-activedescendant');
+  });
+
   module('disabled items', () => {
     interface Fruit {
       text: string;
@@ -1063,7 +1263,7 @@ module('Integration | Component | Dropdown', (hooks) => {
         .doesNotHaveAttribute('aria-disabled')
         .doesNotHaveAttribute('disabled');
 
-      await triggerEvent('[role="option"]:nth-child(3)', 'mouseenter');
+      await triggerEvent('[role="option"]:nth-child(3)', 'mousemove');
 
       assert
         .dom('[role="option"]:nth-child(3)')
@@ -1141,6 +1341,58 @@ module('Integration | Component | Dropdown', (hooks) => {
       assert.dom('.cds--list-box__label').hasText('Cherry');
     });
 
+    test('Home and End open the closed menu on the first or last enabled item, as in Carbon React', async function (assert) {
+      await render(
+        <template>
+          <Dropdown
+            @titleText="Choose a fruit"
+            @label="Select a fruit"
+            @items={{fruits}}
+            @itemToString={{fruitText}}
+          />
+        </template>,
+      );
+
+      const button = find('.cds--list-box__field')!;
+
+      await triggerKeyEvent(button, 'keydown', 'End');
+      assert.dom('.cds--dropdown').hasClass('cds--dropdown--open');
+      assert.dom(highlighted).hasText('Cherry');
+
+      await triggerKeyEvent(button, 'keydown', 'Escape');
+      await triggerKeyEvent(button, 'keydown', 'Home');
+      assert.dom('.cds--dropdown').hasClass('cds--dropdown--open');
+      assert.dom(highlighted).hasText('Banana');
+    });
+
+    test('typing skips them', async function (assert) {
+      await render(
+        <template>
+          <Dropdown
+            @titleText="Choose a fruit"
+            @label="Select a fruit"
+            @items={{fruits}}
+            @itemToString={{fruitText}}
+          />
+        </template>,
+      );
+
+      const button = find('.cds--list-box__field')!;
+
+      await triggerKeyEvent(button, 'keydown', 'B');
+      assert.dom(highlighted).hasText('Banana');
+
+      await rawTimeout(600);
+      await triggerKeyEvent(button, 'keydown', 'B');
+      assert
+        .dom(highlighted)
+        .hasText('Banana', 'Blueberry is disabled, so it stays');
+
+      await rawTimeout(600);
+      await triggerKeyEvent(button, 'keydown', 'D');
+      assert.dom(highlighted).hasText('Banana', 'so is Date');
+    });
+
     test('Enter on a disabled selected item closes the menu without choosing it', async function (assert) {
       const date = fruits[4];
       const changes: unknown[] = [];
@@ -1171,38 +1423,6 @@ module('Integration | Component | Dropdown', (hooks) => {
       assert.dom('.cds--dropdown').doesNotHaveClass('cds--dropdown--open');
       assert.dom('.cds--list-box__label').hasText('Date');
       assert.deepEqual(changes, []);
-    });
-
-    test('typing skips them', async function (assert) {
-      await render(
-        <template>
-          <Dropdown
-            @titleText="Choose a fruit"
-            @label="Select a fruit"
-            @items={{fruits}}
-            @itemToString={{fruitText}}
-          />
-        </template>,
-      );
-
-      const button = find('.cds--list-box__field')!;
-
-      await triggerKeyEvent(button, 'keydown', 'D');
-      assert
-        .dom('.cds--list-box__label')
-        .hasText('Select a fruit', 'the closed field selects nothing');
-
-      await triggerKeyEvent(button, 'keydown', 'C');
-      assert.dom('.cds--list-box__label').hasText('Cherry');
-
-      await click(button);
-      await triggerKeyEvent(button, 'keydown', 'B');
-      assert.dom(`[role="option"]:nth-child(2)${highlighted}`).exists();
-
-      await triggerKeyEvent(button, 'keydown', 'B');
-      assert
-        .dom(`[role="option"]:nth-child(2)${highlighted}`)
-        .exists('passes over Blueberry back to Banana');
     });
   });
 

@@ -23,6 +23,9 @@ import type {
 //   item instead of `itemToElement`.
 // - Each item's checkbox is drawn rather than a real input, since an
 //   option's children can't be interactive.
+// - Typing highlights the next item that starts with what's typed, as
+//   downshift does. React's never finds one: the `itemToString` it gives
+//   downshift only reads arrays of items.
 
 interface Item {
   id: string;

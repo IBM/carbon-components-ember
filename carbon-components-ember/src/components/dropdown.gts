@@ -8,7 +8,7 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
-import { task, timeout } from 'ember-concurrency';
+import { rawTimeout, task } from 'ember-concurrency';
 import Checkmark from './icons/checkmark.ts';
 import WarningFilled from './icons/warning-filled.ts';
 import WarningAltFilled from './icons/warning-alt-filled.ts';
@@ -22,12 +22,12 @@ import {
   enabledIndex,
   isItemDisabled,
   nextEnabledIndex,
+  typeaheadIndex,
 } from './-private/list-box/items.ts';
 import { positionMenu } from './-private/list-box/menu-modifiers.ts';
 import { fieldState } from './-private/field.gts';
 import { floats, resolveAutoAlign } from '../utils/auto-align.ts';
 import { ScopedFeatureFlags } from '../utils/feature-flags.ts';
-import { typeaheadIndex } from '../utils/roving-focus.ts';
 
 import type Owner from '@ember/owner';
 import type {
@@ -178,16 +178,13 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
   featureFlags = new ScopedFeatureFlags(this);
   guid = guidFor(this);
 
-  // Character-key typeahead: characters typed within `resetSearchBuffer`'s
-  // window of each other accumulate into a single search query, mirroring
-  // downshift's `getItemIndexByCharacterKey`.
+  // What's typed within half a second of the last key is one search, as in
+  // downshift. A raw timer, so tests don't wait it out.
   searchBuffer = '';
-  searchAnchorIndex = -1;
 
   resetSearchBuffer = task({ restartable: true }, async () => {
-    await timeout(500);
+    await rawTimeout(500);
     this.searchBuffer = '';
-    this.searchAnchorIndex = -1;
   });
 
   constructor(owner: Owner, args: DropdownSignature<T>['Args']) {
@@ -455,6 +452,8 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
         if (!this.isOpen) {
           // Alt+ArrowDown only opens it.
           this.openMenu({ highlightFirst: !event.altKey });
+        } else if (event.key === 'ArrowUp' && event.altKey) {
+          this.selectHighlighted();
         } else {
           this.highlightedIndex = nextEnabledIndex(
             items,
@@ -477,16 +476,10 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
 
         event.preventDefault();
 
-        if (!this.isOpen) {
-          this.openMenu();
-        } else if (
-          this.highlightedIndex >= 0 &&
-          items[this.highlightedIndex] !== undefined &&
-          !isItemDisabled(items[this.highlightedIndex])
-        ) {
-          this.selectItem(items[this.highlightedIndex] as T);
+        if (this.isOpen) {
+          this.selectHighlighted();
         } else {
-          this.close();
+          this.openMenu();
         }
 
         break;
@@ -499,12 +492,24 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
         break;
       case 'Home':
       case 'End':
-        if (this.isOpen && items.length) {
+        // As in Carbon React, these open the closed menu too.
+        event.preventDefault();
+        this.isOpen = true;
+        this.highlightedIndex =
+          event.key === 'Home'
+            ? enabledIndex(items, 0)
+            : enabledIndex(items, items.length - 1, true);
+        break;
+      case 'PageUp':
+      case 'PageDown':
+        if (this.isOpen) {
           event.preventDefault();
-          this.highlightedIndex =
-            event.key === 'Home'
-              ? enabledIndex(items, 0)
-              : enabledIndex(items, items.length - 1, true);
+          this.highlightedIndex = nextEnabledIndex(
+            items,
+            this.highlightedIndex,
+            event.key === 'PageDown' ? 10 : -10,
+            { loop: false },
+          );
         }
 
         break;
@@ -528,46 +533,41 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
     }
   };
 
-  // Jumps the highlight (or, when closed, the selection) to the next item
-  // whose text starts with the characters typed so far, skipping disabled
-  // items, as a native `<select>` does.
+  // Enter, Space and Alt+ArrowUp in the open menu choose the highlighted
+  // item, or only close the menu without one.
+  selectHighlighted() {
+    const item = this.args.items[this.highlightedIndex];
+
+    if (
+      this.highlightedIndex >= 0 &&
+      item !== undefined &&
+      !isItemDisabled(item)
+    ) {
+      this.selectItem(item);
+    } else {
+      this.close();
+    }
+  }
+
+  // As in Carbon React, typing opens the menu on the next item that starts
+  // with what's been typed, from the selected one while it's closed, without
+  // choosing it.
   handleCharacterKey(key: string) {
     const items = this.args.items;
-
-    if (!items.length) {
-      return;
-    }
-
-    const current = this.isOpen
-      ? this.highlightedIndex
-      : this.selectedItem !== null
+    const current =
+      !this.isOpen && this.selectedItem !== null
         ? items.indexOf(this.selectedItem)
-        : -1;
-
-    if (!this.searchBuffer) {
-      this.searchAnchorIndex = current;
-    }
+        : this.highlightedIndex;
 
     this.searchBuffer += key;
     void this.resetSearchBuffer.perform();
-
-    const index = typeaheadIndex(
-      items.map((item) =>
-        isItemDisabled(item) ? '' : this.itemToString(item),
-      ),
+    this.isOpen = true;
+    this.highlightedIndex = typeaheadIndex(
+      items,
+      items.map((item) => this.itemToString(item)),
       this.searchBuffer,
-      { current, anchor: this.searchAnchorIndex },
+      current,
     );
-
-    if (index < 0) {
-      return;
-    }
-
-    if (this.isOpen) {
-      this.highlightedIndex = index;
-    } else {
-      this.selectItem(items[index] as T);
-    }
   }
 
   handleItemClick = (item: T) => {
@@ -578,10 +578,10 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
     this.selectItem(item);
   };
 
-  setHighlighted = (index: number) => {
-    if (!isItemDisabled(this.args.items[index])) {
-      this.highlightedIndex = index;
-    }
+  // As in Carbon React, hovering an item only styles it, and leaving the
+  // menu takes the highlight away.
+  handleMenuMouseLeave = () => {
+    this.highlightedIndex = -1;
   };
 
   handleFocus = () => {
@@ -693,6 +693,7 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
           aria-labelledby={{this.labelId}}
           {{! eslint-disable-next-line ember/template-no-pointer-down-event-binding -- keeps focus on the field, see preventMenuMouseDown }}
           {{on "mousedown" this.preventMenuMouseDown}}
+          {{on "mouseleave" this.handleMenuMouseLeave}}
           {{positionMenu
             enabled=this.floatsMenu
             placement=this.direction
@@ -713,7 +714,6 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
                 @isHighlighted={{eq index this.highlightedIndex}}
                 @title={{this.itemToString item}}
                 {{on "click" (fn this.handleItemClick item)}}
-                {{on "mouseenter" (fn this.setHighlighted index)}}
               >
                 {{~#if (if @hasBlocks @hasBlocks.default (has-block))~}}
                   {{yield item}}

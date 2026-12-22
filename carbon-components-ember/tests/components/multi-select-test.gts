@@ -12,6 +12,7 @@ import {
   triggerKeyEvent,
 } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
+import { rawTimeout } from 'ember-concurrency';
 import FeatureFlags from '#src/components/feature-flags.gts';
 import MultiSelect from '#src/components/multi-select.gts';
 import { FloatingLayout, waitForAnimationFrame } from '../helpers';
@@ -226,23 +227,46 @@ module('Integration | Component | MultiSelect', function (hooks) {
     assert.strictEqual(highlighted(), 'Date', 'stops at the end');
   });
 
-  test('typing highlights the item starting with what was typed', async function (assert) {
+  test('typing highlights the next enabled item starting with what was typed, as downshift', async function (assert) {
+    const fruits: Item[] = [
+      { id: 'apple', text: 'Apple' },
+      { id: 'avocado', text: 'Avocado' },
+      { id: 'banana', text: 'Banana', disabled: true },
+      { id: 'blueberry', text: 'Blueberry' },
+    ];
+
     await render(
       <template>
         <MultiSelect
           @label="Choose fruit"
-          @items={{items}}
+          @items={{fruits}}
           @itemToString={{itemToString}}
         />
       </template>,
     );
 
     await click(FIELD);
-    await triggerKeyEvent(FIELD, 'keydown', 'D');
-    assert.strictEqual(highlighted(), 'Date');
+    await triggerKeyEvent(FIELD, 'keydown', 'A');
+    assert.strictEqual(highlighted(), 'Apple');
 
+    await triggerKeyEvent(FIELD, 'keydown', 'A');
+    assert.strictEqual(
+      highlighted(),
+      'Apple',
+      'the same character again looks for both',
+    );
+
+    await rawTimeout(600);
+    await triggerKeyEvent(FIELD, 'keydown', 'A');
+    assert.strictEqual(highlighted(), 'Avocado', 'after a pause, the next one');
+
+    await rawTimeout(600);
     await triggerKeyEvent(FIELD, 'keydown', 'B');
-    assert.strictEqual(highlighted(), 'Date', 'the disabled Banana is skipped');
+    assert.strictEqual(
+      highlighted(),
+      'Blueberry',
+      'the disabled Banana is skipped',
+    );
   });
 
   test('Escape closes the menu, and Escape or Delete clears the closed field', async function (assert) {
