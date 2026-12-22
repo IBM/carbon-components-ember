@@ -8,6 +8,7 @@ import {
   isItemDisabled,
   isSelectAllItem,
   nextEnabledIndex,
+  typeaheadIndex,
   withoutUndefinedValues,
 } from '#src/components/-private/list-box/items.ts';
 
@@ -84,6 +85,49 @@ module('Unit | ListBox | items', function () {
       0,
       'past the end is the last item, which is disabled, so it stays put',
     );
+  });
+
+  test('typeaheadIndex finds the next item that starts with what was typed', function (assert) {
+    const items = ['Apple', 'Banana', 'Blueberry', 'Cherry'];
+
+    assert.strictEqual(typeaheadIndex(items, items, 'b', -1), 1);
+    assert.strictEqual(typeaheadIndex(items, items, 'b', 1), 2, 'after it');
+    assert.strictEqual(typeaheadIndex(items, items, 'B', 2), 1, 'wrapping');
+    assert.strictEqual(typeaheadIndex(items, items, 'CH', 0), 3);
+  });
+
+  test('typeaheadIndex counts the current item once more is typed, as downshift', function (assert) {
+    const items = ['Apple', 'Banana', 'Blueberry', 'Cherry'];
+
+    assert.strictEqual(typeaheadIndex(items, items, 'bl', 1), 2);
+    assert.strictEqual(typeaheadIndex(items, items, 'ba', 1), 1);
+    assert.strictEqual(
+      typeaheadIndex(items, items, 'bb', 1),
+      1,
+      'a repeated character looks for both, so it stays put',
+    );
+  });
+
+  test('typeaheadIndex searches from the first item when nothing is highlighted', function (assert) {
+    const items = ['Chair', 'Dog', 'Cherry'];
+
+    assert.strictEqual(typeaheadIndex(items, items, 'ch', -1), 0);
+    assert.strictEqual(typeaheadIndex(items, items, 'che', -1), 2);
+  });
+
+  test('typeaheadIndex skips disabled items and stays put without a match', function (assert) {
+    const items = [
+      { text: 'Banana', disabled: true },
+      { text: 'Blueberry' },
+      { text: 'Cherry' },
+    ];
+    const texts = items.map((item) => item.text);
+
+    assert.strictEqual(typeaheadIndex(items, texts, 'b', -1), 1);
+    assert.strictEqual(typeaheadIndex(items, texts, 'b', 1), 1);
+    assert.strictEqual(typeaheadIndex(items, texts, 'z', 2), 2);
+    assert.strictEqual(typeaheadIndex(items, texts, 'z', -1), -1);
+    assert.strictEqual(typeaheadIndex([], [], 'b', -1), -1);
   });
 
   test('isSelectAllItem is true only for isSelectAll: true', function (assert) {

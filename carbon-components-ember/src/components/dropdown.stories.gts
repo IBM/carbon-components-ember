@@ -17,13 +17,6 @@ import type { DropdownSignature } from './dropdown.gts';
 // - No `downshiftProps`, as it isn't built on downshift; a block renders each
 //   item instead of `itemToElement`, and the `selectedItem` block renders the
 //   selection instead of `renderSelectedItem`.
-// - Hovering an item moves the highlight; in React hover is only styled.
-// - Typing on the closed field selects the next match, and typing the same
-//   character again cycles through the matches, as a native `<select>` does.
-//   React's opens the menu on the match, and looks for items starting with
-//   both characters.
-// - Home and End don't open the closed menu, and PageUp and PageDown don't
-//   move the highlight 10 items, as React's do.
 
 interface Item {
   text: string;

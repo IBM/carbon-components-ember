@@ -101,6 +101,37 @@ export function nextEnabledIndex(
   return next;
 }
 
+/**
+ * The index the highlight moves to for what was typed, as downshift finds
+ * it: the first enabled item, from after `current` (from the first with no
+ * `current`), whose text starts with it. Once more than one character is
+ * typed, `current` itself counts too, so typing the same character again
+ * looks for both. Stays on `current` when nothing matches.
+ */
+export function typeaheadIndex(
+  items: unknown[],
+  texts: string[],
+  typed: string,
+  current: number,
+): number {
+  const query = typed.toLowerCase();
+  const count = items.length;
+  const start = Math.max(current + (query.length < 2 ? 1 : 0), 0);
+
+  for (let offset = 0; offset < count; offset++) {
+    const index = (start + offset) % count;
+
+    if (
+      !isItemDisabled(items[index]) &&
+      texts[index]?.toLowerCase().startsWith(query)
+    ) {
+      return index;
+    }
+  }
+
+  return current;
+}
+
 /** Whether an item is MultiSelect's select-all option (`isSelectAll`). */
 export function isSelectAllItem(item: unknown): boolean {
   return (
