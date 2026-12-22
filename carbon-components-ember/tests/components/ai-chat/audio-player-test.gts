@@ -22,14 +22,10 @@ const NATIVE_AUDIO_SOURCE =
   'data:audio/wav;base64,UklGRjgAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YRQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==';
 
 const SOUNDCLOUD_SOURCE = 'https://soundcloud.com/example/example-track';
-const SOUNDCLOUD_SDK_URL = 'https://w.soundcloud.com/player/api.js';
 
+// Never with SoundCloud's real SDK: it would load from the network, and its
+// global `SC` can't be deleted after a test.
 function stubSoundCloudSDK() {
-  const script = document.createElement('script');
-
-  script.src = SOUNDCLOUD_SDK_URL;
-  document.head.appendChild(script);
-
   type Listener = Parameters<SoundCloudWidget['bind']>[1];
   const listeners = new Map<string, Listener[]>();
   const widget = {
@@ -65,8 +61,6 @@ function stubSoundCloudSDK() {
       },
     }),
   };
-
-  return { script, widget };
 }
 
 async function waitForReady(
@@ -83,9 +77,6 @@ module('Integration | Component | ai-chat/AudioPlayer', (hooks) => {
   hooks.afterEach(function () {
     ScriptLoader.clearCache();
     delete (window as unknown as { SC?: unknown }).SC;
-    document
-      .querySelectorAll(`script[src="${SOUNDCLOUD_SDK_URL}"]`)
-      .forEach((el) => el.remove());
   });
 
   test('an unsupported source surfaces the error state and @onError, not a silent no-op', async function (assert) {
