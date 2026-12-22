@@ -58,7 +58,28 @@ It runs in two places:
 - **Every Storybook build** (`docs.yml`): `--summary` writes how many React stories the build matches, and which it gained or lost against main's, to the job summary, and warns about any it lost.
 - **The weekly parity check**: `parity-check.mjs` adds a "Stories" section to `PARITY_REPORT.md` and records the matched count and the missing stories per page under `sources.react.stories` in `.parity-check-data.json`. Set `EMBER_STORYBOOK_INDEX` to compare a local build instead of main's.
 
-`pnpm --filter scripts test` runs its tests.
+### docs-parity.mjs
+
+Compares each page of our Storybook with Carbon React's docs page of the same title, at the `@carbon/react` version `pnpm-workspace.yaml` pins:
+
+- **Header links**: the links under the title of React's page, in our page's component description: our source on GitHub, and Carbon's usage guidelines and accessibility pages. It finds them by URL, anywhere in the description, and any link to this repository counts as the source.
+- **Stories**: a description for each story React's page shows that we have.
+- **Arguments**: a description for each argument, on every page of ours.
+- **Pages**: React's docs pages with no stories of their own that we have no page for.
+
+It reads our pages from a Storybook build's `index.json` and component manifest, and React's from `docs-parity-react.json`, which `--update-react` writes from Carbon React's stories and MDX at the pinned tag; it stops if that file is another version's. A page of ours with no entry in the manifest, such as an example's, can't be checked, so that's its gap. React's pages with no MDX file have no header links or text around their stories, so they add nothing to check. It includes the IBM Products components and examples Carbon React moves for v12, which its v11 Storybook leaves out, since we build those as v12 has them. Deprecated and hook pages aren't tracked, as in story parity.
+
+```bash
+node scripts/docs-parity.mjs                                  # against main's deployed Storybook
+node scripts/docs-parity.mjs --ember http://localhost:6006    # a running Storybook
+node scripts/docs-parity.mjs --check --ember carbon-components-ember/storybook-static
+node scripts/docs-parity.mjs --update --ember http://localhost:6006   # list the gaps as known
+node scripts/docs-parity.mjs --update-react                   # after upgrading @carbon/react
+```
+
+Every Storybook build (`docs.yml`) runs `--check`, which fails on gaps that `docs-parity-known-gaps.json` doesn't list, and on listed ones that are fixed. On main and tags, a failure doesn't stop the deploy.
+
+`pnpm --filter scripts test` runs the tests of both.
 
 ### fix-parity-issue.sh
 
