@@ -28,13 +28,40 @@ export interface ChatButtonSignature {
     /**
      * Marks a quick-action chip as the currently-selected option. Blocks both
      * user interaction and programmatic clicks (via `inert` plus a capture-
-     * phase click guard), matching upstream's behavior. Only takes effect
-     * when `@isQuickAction` is set - upstream's own normalization only
-     * applies it on that branch.
+     * phase click guard), matching upstream's behavior. Without
+     * `@isQuickAction`, it marks an icon-only ghost button as selected, with
+     * `aria-pressed`, and the button still takes clicks; upstream's swallows
+     * them.
      */
     isSelected?: boolean;
     disabled?: boolean;
     onClick?: () => void;
+    /**
+     * An icon after the text, upstream's `icon` slot. Without a block, the
+     * button shows only the icon, named by `@tooltipText`.
+     */
+    renderIcon?: ButtonSignature['Args']['renderIcon'];
+    /**
+     * Names an icon-only button, in its tooltip. An icon-only button needs
+     * it, or it has no accessible name.
+     */
+    tooltipText?: string;
+    /**
+     * How an icon-only button's tooltip lines up with it, along
+     * `@tooltipPosition`. Defaults to `'center'`.
+     */
+    tooltipAlignment?: ButtonSignature['Args']['tooltipAlignment'];
+    /** Which side of an icon-only button its tooltip is on. Defaults to `'top'`. */
+    tooltipPosition?: ButtonSignature['Args']['tooltipPosition'];
+    /**
+     * Describes what a danger button does, for assistive technology. For the
+     * danger kinds.
+     */
+    dangerDescription?: string;
+    /** Renders a link to this URL, styled as a button. */
+    href?: string;
+    /** Uses Carbon's expressive button style. */
+    isExpressive?: boolean;
   };
   Blocks: {
     default: [];
@@ -68,6 +95,11 @@ const blockProgrammaticClickWhenSelected = modifier(
  * wraps this addon's own `Button` (Carbon React parity) instead, to stay
  * framework-consistent. It's exported from `carbon-components-ember/ai-chat`,
  * so it doesn't collide with Carbon React's own `ChatButton`.
+ *
+ * As upstream's is icon-only when it has an icon and no text, this one is
+ * when it has `@renderIcon` and no block. Upstream also gives a button with
+ * text a tooltip from `tooltipText`, which then names it; Carbon's `Button`
+ * shows one only when it's icon-only, so this port does too.
  */
 export default class ChatButton extends Component<ChatButtonSignature> {
   handleClick = () => {
@@ -99,8 +131,18 @@ export default class ChatButton extends Component<ChatButtonSignature> {
       @kind={{this.effectiveKind}}
       @size={{this.effectiveSize}}
       @disabled={{@disabled}}
+      @renderIcon={{@renderIcon}}
+      @hasIconOnly={{if @renderIcon (not (has-block))}}
+      @iconDescription={{@tooltipText}}
+      @tooltipAlignment={{@tooltipAlignment}}
+      @tooltipPosition={{@tooltipPosition}}
+      @isSelected={{unless @isQuickAction @isSelected}}
+      @dangerDescription={{@dangerDescription}}
+      @href={{@href}}
+      @isExpressive={{@isExpressive}}
       class="cds-aichat-button
-        {{if @isQuickAction 'cds-aichat-button--quick-action'}}"
+        {{if @isQuickAction 'cds-aichat-button--quick-action'}}
+        {{if @renderIcon 'cds-aichat-button--has-icon'}}"
       inert={{if this.isBlocked true}}
       {{! Only ever -1 or 0; the rule can't read the nested if. }}
       {{! eslint-disable-next-line ember/template-no-positive-tabindex }}

@@ -15,21 +15,17 @@ import type { ChatButtonSignature } from './chat-button.gts';
 // (chat-button/__stories__/chat-button.stories.js). `ChatButtonSkeleton` has
 // its own page too, with controls.
 //
-// Parity gaps (ChatButton wraps this addon's `Button`, not
-// `cds-button`):
-// - No `href`/`linkRole`, `isExpressive`, `type`, `dangerDescription`, or
-//   `tooltipText`/`tooltipAlignment`/`tooltipPosition` args, and no
-//   icon-only mode — so upstream's `IconOnly` and `IconOnly (danger)`
-//   stories have no equivalent.
-// - The `icon` slot is the default block here: `iconSlot` renders the icon
-//   after the text inside the block.
+// Parity gaps (ChatButton wraps this addon's `Button`, not `cds-button`):
+// - Upstream's `linkRole`, `type` and `buttonClassName` are the `role`,
+//   `type` and `class` attributes here, so the stories have no controls for
+//   them.
 
 const ICONS = { None: undefined, Add16: Add, Link16: Link } as const;
 
 type StoryArgs = ChatButtonSignature['Args'] & {
   /** Story-only: the button text. */
   buttonText?: string;
-  /** Story-only: icon placed in the button after its text. */
+  /** Story-only: the icon, passed as `@renderIcon`. */
   iconSlot?: keyof typeof ICONS;
 };
 
@@ -69,15 +65,12 @@ with Carbon React's \`ChatButton\`, which is in
       @isQuickAction={{args.isQuickAction}}
       @isSelected={{args.isSelected}}
       @disabled={{args.disabled}}
+      @href={{args.href}}
+      @isExpressive={{args.isExpressive}}
+      @dangerDescription={{args.dangerDescription}}
+      @renderIcon={{iconFor args.iconSlot}}
       @onClick={{args.onClick}}
-    >
-      {{args.buttonText}}
-      {{#let (iconFor args.iconSlot) as |Icon|}}
-        {{#if Icon}}
-          <Icon @size={{16}} @svgClass="cds--btn__icon" />
-        {{/if}}
-      {{/let}}
-    </ChatButton>
+    >{{args.buttonText}}</ChatButton>
   </template>,
 });
 
@@ -100,7 +93,7 @@ export const Tertiary = meta.story({
 });
 
 export const Danger = meta.story({
-  args: { kind: 'danger' },
+  args: { kind: 'danger', dangerDescription: 'danger' },
 });
 
 export const Ghost = meta.story({
@@ -109,6 +102,96 @@ export const Ghost = meta.story({
 
 export const WithIcon = meta.story({
   args: { iconSlot: 'Add16' },
+});
+
+const renderIconOnly = (args: StoryArgs) => <template>
+  <ChatButton
+    @kind={{args.kind}}
+    @size={{args.size}}
+    @disabled={{args.disabled}}
+    @isSelected={{args.isSelected}}
+    @href={{args.href}}
+    @isExpressive={{args.isExpressive}}
+    @dangerDescription={{args.dangerDescription}}
+    @renderIcon={{iconFor args.iconSlot}}
+    @tooltipText={{args.tooltipText}}
+    @tooltipAlignment={{args.tooltipAlignment}}
+    @tooltipPosition={{args.tooltipPosition}}
+    @onClick={{args.onClick}}
+  />
+</template>;
+
+const iconOnlyArgTypes = {
+  buttonText: { table: { disable: true } },
+  iconSlot: { control: 'select', options: ['Add16', 'Link16'] },
+} as const;
+
+export const IconOnly = meta.story({
+  argTypes: {
+    ...iconOnlyArgTypes,
+    kind: {
+      control: 'select',
+      options: ['primary', 'secondary', 'tertiary', 'ghost'],
+    },
+  },
+  args: {
+    kind: 'primary',
+    iconSlot: 'Add16',
+    tooltipText: 'Tooltip text',
+    tooltipAlignment: 'center',
+    tooltipPosition: 'top',
+  },
+  parameters: {
+    // Leaves room for the tooltip on every side.
+    layout: 'centered',
+    docs: {
+      description: {
+        story:
+          'Given `@renderIcon` and no block, `ChatButton` shows only the icon, named by `@tooltipText` in its tooltip.',
+      },
+    },
+  },
+  render: renderIconOnly,
+});
+
+IconOnly.test(
+  'shows only the icon, named by its tooltip',
+  async ({ canvas, userEvent, args }) => {
+    const button = canvas.getByRole('button', { name: 'Tooltip text' });
+
+    await expect(button).toHaveClass('cds--btn--icon-only');
+    await userEvent.click(button);
+    await expect(args.onClick).toHaveBeenCalledTimes(1);
+  },
+);
+
+export const IconOnlyDanger = meta.story({
+  name: 'Icon Only (danger)',
+  argTypes: {
+    ...iconOnlyArgTypes,
+    kind: {
+      control: 'select',
+      options: ['danger', 'danger--tertiary', 'danger--ghost'],
+    },
+  },
+  args: {
+    kind: 'danger',
+    iconSlot: 'Add16',
+    dangerDescription: 'danger',
+    tooltipText: 'Tooltip text',
+    tooltipAlignment: 'center',
+    tooltipPosition: 'top',
+  },
+  parameters: {
+    layout: 'centered',
+    docs: {
+      description: {
+        story:
+          '`@tooltipText` names a danger icon-only button, and `@dangerDescription` tells assistive technology what it does.',
+      },
+    },
+  },
+  render: renderIconOnly,
 });
 
 export const QuickAction = meta.story({

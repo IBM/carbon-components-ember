@@ -20,6 +20,14 @@
   &.cds--layout--size-sm {
     border-radius: convert.to-rem(16px);
   }
+
+  // Without an icon, the padding after the text matches the padding before
+  // it, where Carbon's leaves room for an icon.
+  &:not(.cds-aichat-button--has-icon) {
+    padding-inline-end: calc(
+      var(--cds-layout-density-padding-inline-local) - #{convert.to-rem(1px)}
+    );
+  }
 }
 
 .cds-aichat-button--quick-action.cds--btn {
