@@ -91,6 +91,16 @@ jobs:
           pnpm install --frozen-lockfile
           pnpm --filter carbon-components-ember generate
 
+      # The builds generate the barrels again, so a stale one would ship.
+      - name: Check the generated barrels are committed
+        run: |
+          if [ -n "$(git status --porcelain -- carbon-components-ember/src)" ]; then
+            git status --short -- carbon-components-ember/src
+            git diff -- carbon-components-ember/src
+            echo "::error::Run pnpm --filter carbon-components-ember generate and commit what it changes."
+            exit 1
+          fi
+
       - name: Lint
         env:
           PACKAGES: ${{ needs.changes.outputs.packages }}

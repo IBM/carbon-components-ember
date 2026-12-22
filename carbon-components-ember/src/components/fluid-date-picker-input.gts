@@ -6,10 +6,8 @@
  */
 
 import Component from '@glimmer/component';
-import DatePickerInput, {
-  mergedInvalid,
-  mergedWarn,
-} from './date-picker-input.gts';
+import DatePickerInput from './date-picker-input.gts';
+import { mergedInvalid, mergedWarn } from './-private/date-picker-state.ts';
 
 import type {
   DatePickerInputSignature,
