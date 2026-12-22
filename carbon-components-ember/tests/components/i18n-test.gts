@@ -123,9 +123,6 @@ const BREADCRUMB_ACTIONS = ['one', 'two', 'three'].map((id) => ({
 const PAGE_SIZES = [10, 20];
 const TAGS = ['a', 'b', 'c', 'd', 'e', 'f'];
 const NARROW = { 'inline-size': '40px' };
-const NO_PAGE_SELECT: TOC<{ Args: { currentPage: number } }> = <template>
-
-</template>;
 
 module('Integration | i18n', function (hooks) {
   setupRenderingTest(hooks);
@@ -351,7 +348,9 @@ module('Integration | i18n', function (hooks) {
         </div>
         <Pagination @totalItems={{25}} @pageSizes={{PAGE_SIZES}} />
         <Pagination @totalItems={{5}} />
-        <Pagination @totalItems={{25}} @renderPageSelect={{NO_PAGE_SELECT}} />
+        <Pagination @totalItems={{25}}>
+          <:renderPageSelect></:renderPageSelect>
+        </Pagination>
         <Pagination @pagesUnknown={{true}} />
         <PasswordInput @labelText="Password" />
         <PreviewDatePicker @datePickerType="single" as |Input|>

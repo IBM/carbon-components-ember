@@ -6,8 +6,13 @@ import Pagination from '#src/components/pagination.gts';
 import caretLeft from '@carbon/icons/es/caret--left/32';
 import caretRight from '@carbon/icons/es/caret--right/32';
 
-import type { PaginationChange } from '#src/components/pagination.gts';
+import type {
+  PaginationChange,
+  PaginationSignature,
+} from '#src/components/pagination.gts';
 import type { TOC } from '@ember/component/template-only';
+
+type PageSelect = PaginationSignature['Blocks']['renderPageSelect'][0];
 
 const pathOf = (icon: typeof caretLeft) => String(icon.content[0]?.attrs['d']);
 const back = '.cds--pagination__button--backward';
@@ -409,36 +414,24 @@ module('Integration | Component | Pagination', (hooks) => {
     assert.dom('.cds--pagination').hasClass('cds--layout--size-xs');
   });
 
-  test('@renderPageSelect replaces the page select', async function (assert) {
-    const CustomPageSelect: TOC<{
-      Args: {
-        currentPage: number;
-        totalPages: number;
-        currentPageSize: number;
-        pageSelectLabelText: string;
-        onSetPage: (page: number | string) => void;
-      };
-    }> = <template>
-      <button
-        type="button"
-        data-custom-page-select
-        aria-label={{@pageSelectLabelText}}
-        {{on "click" (fn @onSetPage 3)}}
-      >
-        {{@currentPage}}/{{@totalPages}}
-      </button>
-    </template>;
-
+  test('the renderPageSelect block replaces the page select', async function (assert) {
     const changes: PaginationChange[] = [];
     const onChange = (change: PaginationChange) => changes.push(change);
 
     await render(
       <template>
-        <Pagination
-          @totalItems={{100}}
-          @renderPageSelect={{CustomPageSelect}}
-          @onChange={{onChange}}
-        />
+        <Pagination @totalItems={{100}} @onChange={{onChange}}>
+          <:renderPageSelect as |pageSelect|>
+            <button
+              type="button"
+              data-custom-page-select
+              aria-label={{pageSelect.pageSelectLabelText}}
+              {{on "click" (fn pageSelect.onSetPage 3)}}
+            >
+              {{pageSelect.currentPage}}/{{pageSelect.totalPages}}
+            </button>
+          </:renderPageSelect>
+        </Pagination>
       </template>,
     );
 
@@ -516,47 +509,40 @@ module('Integration | Component | Pagination', (hooks) => {
   });
 
   module('renderPageSelect', function () {
-    const Custom: TOC<{
-      Args: {
-        currentPage: number;
-        totalPages: number;
-        onSetPage: (page: number | string) => void;
-      };
-    }> = <template>
-      <span data-custom>{{@currentPage}}/{{@totalPages}}</span>
+    const Custom: TOC<{ Args: { pageSelect: PageSelect } }> = <template>
+      <span
+        data-custom
+      >{{@pageSelect.currentPage}}/{{@pageSelect.totalPages}}</span>
       <button
         type="button"
         data-set="3"
-        {{on "click" (fn @onSetPage 3)}}
+        {{on "click" (fn @pageSelect.onSetPage 3)}}
       >3</button>
       <button
         type="button"
         data-set="999"
-        {{on "click" (fn @onSetPage 999)}}
+        {{on "click" (fn @pageSelect.onSetPage 999)}}
       >999</button>
       <button
         type="button"
         data-set="-4"
-        {{on "click" (fn @onSetPage -4)}}
+        {{on "click" (fn @pageSelect.onSetPage -4)}}
       >-4</button>
       <button
         type="button"
         data-set="1.5"
-        {{on "click" (fn @onSetPage 1.5)}}
+        {{on "click" (fn @pageSelect.onSetPage 1.5)}}
       >1.5</button>
       <button
         type="button"
         data-set="abc"
-        {{on "click" (fn @onSetPage "abc")}}
+        {{on "click" (fn @pageSelect.onSetPage "abc")}}
       >abc</button>
       <button
         type="button"
         data-set="str"
-        {{on "click" (fn @onSetPage "2")}}
+        {{on "click" (fn @pageSelect.onSetPage "2")}}
       >str</button>
-    </template>;
-    const Nothing: TOC<{ Args: { currentPage: number } }> = <template>
-
     </template>;
 
     test('onSetPage clamps the page into range and ignores non-integers', async function (assert) {
@@ -565,11 +551,11 @@ module('Integration | Component | Pagination', (hooks) => {
 
       await render(
         <template>
-          <Pagination
-            @totalItems={{100}}
-            @renderPageSelect={{Custom}}
-            @onChange={{onChange}}
-          />
+          <Pagination @totalItems={{100}} @onChange={{onChange}}>
+            <:renderPageSelect as |pageSelect|>
+              <Custom @pageSelect={{pageSelect}} />
+            </:renderPageSelect>
+          </Pagination>
         </template>,
       );
 
@@ -598,16 +584,22 @@ module('Integration | Component | Pagination', (hooks) => {
         <template>
           <Pagination
             @totalItems={{100}}
-            @renderPageSelect={{Custom}}
             @disabled={{true}}
             @onChange={{onChange}}
-          />
+          >
+            <:renderPageSelect as |pageSelect|>
+              <Custom @pageSelect={{pageSelect}} />
+            </:renderPageSelect>
+          </Pagination>
           <Pagination
             @totalItems={{100}}
-            @renderPageSelect={{Custom}}
             @pageInputDisabled={{true}}
             @onChange={{onChange}}
-          />
+          >
+            <:renderPageSelect as |pageSelect|>
+              <Custom @pageSelect={{pageSelect}} />
+            </:renderPageSelect>
+          </Pagination>
         </template>,
       );
 
@@ -623,7 +615,11 @@ module('Integration | Component | Pagination', (hooks) => {
     test('pagesUnknown hides it', async function (assert) {
       await render(
         <template>
-          <Pagination @pagesUnknown={{true}} @renderPageSelect={{Custom}} />
+          <Pagination @pagesUnknown={{true}}>
+            <:renderPageSelect as |pageSelect|>
+              <Custom @pageSelect={{pageSelect}} />
+            </:renderPageSelect>
+          </Pagination>
         </template>,
       );
 
@@ -633,19 +629,17 @@ module('Integration | Component | Pagination', (hooks) => {
 
     test('it checks again when what it renders depends on the page size', async function (assert) {
       const big = (size: number) => size > 10;
-      const BySize: TOC<{ Args: { currentPageSize: number } }> = <template>
-        {{#if (big @currentPageSize)}}<span
-            data-by-size
-          >{{@currentPageSize}}</span>{{/if}}
-      </template>;
       const pageSize = tracked(10);
 
       await render(
         <template>
-          <Pagination
-            @pageSize={{pageSize.value}}
-            @renderPageSelect={{BySize}}
-          />
+          <Pagination @pageSize={{pageSize.value}}>
+            <:renderPageSelect as |pageSelect|>
+              {{#if (big pageSelect.currentPageSize)}}<span
+                  data-by-size
+                >{{pageSelect.currentPageSize}}</span>{{/if}}
+            </:renderPageSelect>
+          </Pagination>
         </template>,
       );
 
@@ -662,16 +656,16 @@ module('Integration | Component | Pagination', (hooks) => {
     test('one that renders nothing leaves the range naming the page', async function (assert) {
       await render(
         <template>
-          <Pagination
-            @totalItems={{103}}
-            @page={{2}}
-            @renderPageSelect={{Nothing}}
-          />
-          <Pagination
-            @totalItems={{103}}
-            @page={{2}}
-            @renderPageSelect={{Custom}}
-          />
+          <Pagination @totalItems={{103}} @page={{2}}>
+            <:renderPageSelect>
+
+            </:renderPageSelect>
+          </Pagination>
+          <Pagination @totalItems={{103}} @page={{2}}>
+            <:renderPageSelect as |pageSelect|>
+              <Custom @pageSelect={{pageSelect}} />
+            </:renderPageSelect>
+          </Pagination>
         </template>,
       );
 

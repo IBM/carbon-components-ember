@@ -7,7 +7,6 @@ import Pagination from './pagination.gts';
 import '#storybook/styles/pagination.css';
 
 import type { PaginationSignature } from './pagination.gts';
-import type { TOC } from '@ember/component/template-only';
 
 // Parity gaps with Carbon React's Pagination stories:
 // - `WithRenderPageSelect` is hidden upstream (`!dev`, `!autodocs`) and
@@ -278,10 +277,6 @@ PaginationUnknownPages.test(
   },
 );
 
-const NoPageSelect: TOC<{ Args: { currentPage: number } }> = <template>
-
-</template>;
-
 export const WithoutPageSizes = meta.story({
   name: 'Without page sizes and render page select',
   parameters: {
@@ -308,8 +303,9 @@ export const WithoutPageSizes = meta.story({
       @size={{args.size}}
       @totalItems={{args.totalItems}}
       @onChange={{args.onChange}}
-      @renderPageSelect={{NoPageSelect}}
-    />
+    >
+      <:renderPageSelect></:renderPageSelect>
+    </Pagination>
   </template>,
 });
 
@@ -338,31 +334,13 @@ export const Sizes = meta.story({
   </template>,
 });
 
-const CustomPageSelect: TOC<{
-  Args: {
-    currentPage: number;
-    totalPages: number;
-    currentPageSize: number;
-    pageSelectLabelText: string;
-    onSetPage: (page: number | string) => void;
-  };
-}> = <template>
-  <span aria-label={{@pageSelectLabelText}}>
-    Page
-    <button type="button" {{on "click" (fn @onSetPage 1)}}>1</button>
-    of
-    {{@totalPages}}
-  </span>
-</template>;
-
 export const WithRenderPageSelect = meta.story({
   name: 'With custom page select (renderPageSelect)',
   parameters: {
-    controls: { exclude: ['renderPageSelect'] },
     docs: {
       description: {
         story:
-          'Use `@renderPageSelect` to replace the default page-select control with a custom component. It receives `@currentPage`, `@totalPages`, `@currentPageSize`, `@pageSelectLabelText` and `@onSetPage`.',
+          'Use the `renderPageSelect` block to replace the default page-select control. It yields one hash with `currentPage`, `totalPages`, `currentPageSize`, `pageSelectLabelText` and `onSetPage`.',
       },
     },
   },
@@ -385,7 +363,18 @@ export const WithRenderPageSelect = meta.story({
       @size={{args.size}}
       @totalItems={{args.totalItems}}
       @onChange={{args.onChange}}
-      @renderPageSelect={{CustomPageSelect}}
-    />
+    >
+      <:renderPageSelect as |pageSelect|>
+        <span aria-label={{pageSelect.pageSelectLabelText}}>
+          Page
+          <button
+            type="button"
+            {{on "click" (fn pageSelect.onSetPage 1)}}
+          >1</button>
+          of
+          {{pageSelect.totalPages}}
+        </span>
+      </:renderPageSelect>
+    </Pagination>
   </template>,
 });
