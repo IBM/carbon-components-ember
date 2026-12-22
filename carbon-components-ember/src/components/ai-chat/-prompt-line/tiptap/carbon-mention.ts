@@ -14,9 +14,11 @@ import {
 } from './active-suggestion.ts';
 import { CarbonTokenNodeView } from './token-chip.ts';
 import { dispatchTriggerChange } from './trigger-utils.ts';
+import { isEqual } from '../../../-private/list-box/items.ts';
 
 import type { Editor, Range } from '@tiptap/core';
 import type { Node as PMNode } from '@tiptap/pm/model';
+import type { Transaction } from '@tiptap/pm/state';
 import type { SuggestionItem, TriggerSuggestionConfig } from './types.ts';
 
 /**
@@ -26,8 +28,9 @@ import type { SuggestionItem, TriggerSuggestionConfig } from './types.ts';
  * `CarbonTokenNodeView` (default chip only — see `token-chip.ts`), extra
  * schema attrs (`value`, `data`, `trigger`) layered on `Mention`'s default
  * `id`/`label`, direct `cds-aichat-trigger-change` dispatch from the
- * suggestion-render lifecycle, and an `onRemove` callback fired when a user
- * edit deletes a token node. Cut from upstream: the `renderCustomToken`
+ * suggestion-render lifecycle, and `onSelect`/`onRemove` callbacks fired when
+ * a token node enters or leaves the doc by a user edit (a pick, undo, redo
+ * or delete). Cut from upstream: the `renderCustomToken`
  * option (see `token-chip.ts`'s doc comment) and `mentionSuggestionChar`'s
  * separate schema attr (upstream's own `trigger` attr already carries this,
  * once `showTriggerInChip` resolves it — keeping both was redundant).
@@ -79,25 +82,32 @@ function buildTriggerExtension(
 
     addProseMirrorPlugins() {
       const parentPlugins = this.parent?.() ?? [];
-      const onRemove = config.onRemove;
+      const { onRemove, onSelect } = config;
 
-      if (!onRemove) {
+      if (!onRemove && !onSelect) {
         return parentPlugins;
       }
 
-      // Fire `onRemove` once per token node of this type that leaves the doc
-      // via a USER edit. `appendTransaction` records whether the batch was
-      // host-origin; the view's `update` runs the diff after state is
-      // applied, so host callbacks never re-enter `dispatch`. Host-origin
-      // batches (a controlled `@content` sync, `clearContent()`,
-      // `insertContent()`) are skipped, symmetric with `onSelect` firing
-      // only on user popup selection.
+      // Fire `onRemove` / `onSelect` once per token node of this type that
+      // leaves or enters the doc via a USER edit (a pick, delete, undo or
+      // redo). `appendTransaction` records whether the batch was host-origin;
+      // the view's `update` runs the diff once the state is applied, so the
+      // callbacks never run inside `apply`. Host-origin batches (a
+      // controlled `@content` sync, `clearContent()`, `insertContent()`) are
+      // skipped.
       let lastBatchIsHost = false;
 
-      const removalPlugin = new Plugin({
-        key: new PluginKey(`${name}_removal`),
+      const lifecyclePlugin = new Plugin({
+        key: new PluginKey(`${name}_lifecycle`),
         appendTransaction(transactions) {
-          lastBatchIsHost = transactions.some((tr) => isHostOrigin(tr));
+          // A later call gets only what other plugins appended, which counts
+          // as host-origin when the transaction it was appended to does.
+          lastBatchIsHost = transactions.some((tr) => {
+            const root = tr.getMeta('appendedTransaction') as
+              Transaction | undefined;
+
+            return isHostOrigin(tr) || (!!root && isHostOrigin(root));
+          });
 
           return null;
         },
@@ -107,20 +117,30 @@ function buildTriggerExtension(
               return;
             }
 
-            const removed = diffRemovedTokens(
-              prevState.doc,
-              view.state.doc,
-              name,
-            );
+            if (onRemove) {
+              for (const item of diffRemovedTokens(
+                prevState.doc,
+                view.state.doc,
+                name,
+              )) {
+                onRemove(item);
+              }
+            }
 
-            for (const item of removed) {
-              onRemove(item);
+            if (onSelect) {
+              for (const item of diffAddedTokens(
+                prevState.doc,
+                view.state.doc,
+                name,
+              )) {
+                onSelect(item);
+              }
             }
           },
         }),
       });
 
-      return [...parentPlugins, removalPlugin];
+      return [...parentPlugins, lifecyclePlugin];
     },
   }).configure({
     HTMLAttributes: { 'data-token-type': name },
@@ -155,7 +175,6 @@ function buildTriggerExtension(
             { type: 'text', text: ' ' },
           ])
           .run();
-        config.onSelect?.(item);
       },
       render: () => {
         let lastQuery: string | null = null;
@@ -202,9 +221,7 @@ function emitTrigger(
 
 /**
  * Collect the attrs of every node named `name` in `doc`, grouped by id and
- * kept in document order, so a multiset diff can tell which specific node
- * instances were removed (duplicate chips with the same id are tracked by
- * count, not collapsed).
+ * kept in document order, so chips with the same id stay apart in a diff.
  */
 function collectTokenAttrsById(
   doc: PMNode,
@@ -231,7 +248,7 @@ function collectTokenAttrsById(
   return byId;
 }
 
-/** Reconstruct a {@link SuggestionItem} from a removed token node's attrs. */
+/** Reconstruct a {@link SuggestionItem} from a token node's attrs. */
 function attrsToItem(attrs: Record<string, unknown>): SuggestionItem {
   // `insertContent()` takes a raw node spec, so a host can put a string or an
   // array here; spreading either would yield index keys.
@@ -248,25 +265,46 @@ function attrsToItem(attrs: Record<string, unknown>): SuggestionItem {
   };
 }
 
-/** Diff token nodes named `name` between `before` and `after`, returning reconstructed items for each removed node instance. */
+/** `diffAddedTokens` reversed: the items of the token nodes `after` dropped. */
 function diffRemovedTokens(
+  before: PMNode,
+  after: PMNode,
+  name: string,
+): SuggestionItem[] {
+  return diffAddedTokens(after, before, name);
+}
+
+/**
+ * The items of the token nodes named `name` that `after` has and `before`
+ * doesn't, one per node. A node counts as the same only if all its attrs
+ * are, so a token whose data changed is removed and added.
+ */
+function diffAddedTokens(
   before: PMNode,
   after: PMNode,
   name: string,
 ): SuggestionItem[] {
   const beforeById = collectTokenAttrsById(before, name);
   const afterById = collectTokenAttrsById(after, name);
-  const removed: SuggestionItem[] = [];
+  const added: SuggestionItem[] = [];
 
-  for (const [id, beforeAttrs] of beforeById) {
-    const afterCount = afterById.get(id)?.length ?? 0;
+  for (const [id, afterAttrs] of afterById) {
+    const unmatched = [...(beforeById.get(id) ?? [])];
 
-    for (let i = afterCount; i < beforeAttrs.length; i += 1) {
-      removed.push(attrsToItem(beforeAttrs[i]!));
+    for (const attrs of afterAttrs) {
+      const match = unmatched.findIndex((beforeAttrs) =>
+        isEqual(beforeAttrs, attrs),
+      );
+
+      if (match === -1) {
+        added.push(attrsToItem(attrs));
+      } else {
+        unmatched.splice(match, 1);
+      }
     }
   }
 
-  return removed;
+  return added;
 }
 
 async function resolveItems(

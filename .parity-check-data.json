@@ -2342,8 +2342,7 @@
           "workspace-shell"
         ],
         "outdated": [
-          "chat-shell",
-          "prompt-line"
+          "chat-shell"
         ]
       },
       "componentMetadata": {
@@ -2419,37 +2418,8 @@
         },
         "prompt-line": {
           "lastCheckedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
-          "lastSyncedCommit": "27001f31bd5bc3d286e672818c4214156366f603",
-          "changedFiles": [
-            "prompt-line/autocomplete/index.ts",
-            "prompt-line/autocomplete/src/autocomplete.ts",
-            "prompt-line/index.ts",
-            "prompt-line/src/autocomplete-controller.ts",
-            "prompt-line/src/prompt-line-controller.ts",
-            "prompt-line/src/prompt-line-rich-loader.ts",
-            "prompt-line/src/prompt-line-rich-runtime.ts",
-            "prompt-line/src/prompt-line-shell.scss",
-            "prompt-line/src/prompt-line-shell.ts",
-            "prompt-line/src/prompt-line-textarea-runtime.ts",
-            "prompt-line/src/prompt-line.scss",
-            "prompt-line/src/prompt-line.ts",
-            "prompt-line/src/send-control.ts",
-            "prompt-line/src/tiptap/build-extensions.ts",
-            "prompt-line/src/tiptap/carbon-autocomplete.ts",
-            "prompt-line/src/tiptap/carbon-mention.ts",
-            "prompt-line/src/tiptap/carbon-starter-trigger.ts",
-            "prompt-line/src/tiptap/chat-enter.ts",
-            "prompt-line/src/tiptap/editor-styles.ts",
-            "prompt-line/src/tiptap/index.ts",
-            "prompt-line/src/tiptap/keymap.ts",
-            "prompt-line/src/tiptap/plain-text-paste.ts",
-            "prompt-line/src/tiptap/render-token-chip.ts",
-            "prompt-line/src/tiptap/trigger-utils.ts",
-            "prompt-line/src/tiptap/types.ts",
-            "prompt-line/src/autocomplete-controller-element.ts",
-            "prompt-line/src/tiptap/resolve-config-items.ts",
-            "prompt-line/src/tiptap/strip-presentation-fields.ts"
-          ]
+          "lastSyncedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
+          "changedFiles": []
         },
         "reasoning-steps": {
           "lastCheckedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",

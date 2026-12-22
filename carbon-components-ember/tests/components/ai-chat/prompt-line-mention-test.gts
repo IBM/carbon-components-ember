@@ -10,6 +10,13 @@ import {
 } from '#src/components/ai-chat/-prompt-line/tiptap/carbon-mention.ts';
 import { carbonAutocomplete } from '#src/components/ai-chat/-prompt-line/tiptap/carbon-autocomplete.ts';
 import { carbonStarterTrigger } from '#src/components/ai-chat/-prompt-line/tiptap/carbon-starter-trigger.ts';
+import {
+  isHostOrigin,
+  setHostOriginMeta,
+} from '#src/components/ai-chat/-prompt-line/tiptap/origin-meta.ts';
+import { closeHistory } from '@tiptap/pm/history';
+import { Plugin } from '@tiptap/pm/state';
+import { Extension } from '@tiptap/core';
 import { waitForAnimationFrame } from '../../helpers';
 
 import type { PromptLineApi } from '#src/components/ai-chat/prompt-line.gts';
@@ -366,6 +373,217 @@ module(
         0,
         'a host-driven clearContent() is host-origin, not a user edit',
       );
+    });
+
+    test('undo brings back a deleted chip and fires onSelect with the item rebuilt from it; redo removes it again', async function (assert) {
+      const events: string[] = [];
+      const selected: SuggestionItem[] = [];
+      let api!: PromptLineApi;
+      const onReady = (fn: PromptLineApi) => (api = fn);
+      const alice = {
+        id: '1',
+        label: 'Alice',
+        description: 'Admin',
+        role: 'a',
+      };
+      const extensions = buildCarbonExtensions({
+        mention: {
+          trigger: '@',
+          items: [alice],
+          onSelect: (item) => {
+            events.push(`select ${item.id}`);
+            selected.push(item);
+          },
+          onRemove: (item) => events.push(`remove ${item.id}`),
+        },
+      });
+
+      await render(
+        <template>
+          <PromptLine
+            @rich={{true}}
+            @extensions={{extensions}}
+            @onReady={{onReady}}
+          />
+        </template>,
+      );
+      await api.ensureEditor();
+
+      const editor = api.getEditor()!;
+
+      editor.commands.insertContent('@');
+      await settled();
+      api.selectSuggestion(alice);
+      await settled();
+      // The pick and the delete are separate undo steps, as a user's are.
+      editor.view.dispatch(closeHistory(editor.state.tr));
+      editor.chain().focus().deleteRange({ from: 1, to: 2 }).run();
+      await settled();
+      editor.commands.undo();
+      await settled();
+
+      const rebuilt = { id: '1', label: 'Alice', value: 'Alice', role: 'a' };
+
+      assert.dom('.cds-aichat--token').exists({ count: 1 });
+      assert.deepEqual(events, ['select 1', 'remove 1', 'select 1']);
+      assert.deepEqual(
+        selected[0] as unknown,
+        rebuilt,
+        'a pick gets the item rebuilt from the chip, without the presentation-only fields',
+      );
+      assert.deepEqual(selected[1] as unknown, rebuilt);
+
+      editor.commands.redo();
+      await settled();
+      assert.dom('.cds-aichat--token').doesNotExist();
+      assert.deepEqual(events, [
+        'select 1',
+        'remove 1',
+        'select 1',
+        'remove 1',
+      ]);
+    });
+
+    test('a chip with the id of another is its own, and replacing one with new data fires onRemove, then onSelect', async function (assert) {
+      const events: string[] = [];
+      let api!: PromptLineApi;
+      const onReady = (fn: PromptLineApi) => (api = fn);
+      const version = (item: SuggestionItem) =>
+        String((item as unknown as { version: number }).version);
+      const extensions = buildCarbonExtensions({
+        mention: {
+          trigger: '@',
+          items: PEOPLE,
+          onSelect: (item) => events.push(`select ${version(item)}`),
+          onRemove: (item) => events.push(`remove ${version(item)}`),
+        },
+      });
+      const chip = (n: number) => ({
+        type: 'mention',
+        attrs: {
+          id: '1',
+          label: 'Alice',
+          value: 'Alice',
+          data: { version: n },
+        },
+      });
+
+      await render(
+        <template>
+          <PromptLine
+            @rich={{true}}
+            @extensions={{extensions}}
+            @onReady={{onReady}}
+          />
+        </template>,
+      );
+      await api.ensureEditor();
+
+      const editor = api.getEditor()!;
+
+      editor.commands.insertContent(chip(1));
+      editor.commands.insertContentAt(1, chip(2));
+      await settled();
+      assert.deepEqual(events, ['select 1', 'select 2']);
+
+      editor.commands.insertContentAt({ from: 1, to: 2 }, chip(3));
+      await settled();
+      assert.dom('.cds-aichat--token').exists({ count: 2 });
+      assert.deepEqual(events, [
+        'select 1',
+        'select 2',
+        'remove 2',
+        'select 3',
+      ]);
+    });
+
+    test('a chip a host-origin transaction inserts does not fire onSelect', async function (assert) {
+      const selected: SuggestionItem[] = [];
+      let api!: PromptLineApi;
+      const onReady = (fn: PromptLineApi) => (api = fn);
+      const extensions = buildCarbonExtensions({
+        mention: {
+          trigger: '@',
+          items: PEOPLE,
+          onSelect: (item) => selected.push(item),
+        },
+      });
+
+      await render(
+        <template>
+          <PromptLine
+            @rich={{true}}
+            @extensions={{extensions}}
+            @onReady={{onReady}}
+          />
+        </template>,
+      );
+      await api.ensureEditor();
+
+      const editor = api.getEditor()!;
+      const node = editor.schema.nodes['mention']!.create({
+        id: '1',
+        label: 'Alice',
+        value: 'Alice',
+      });
+
+      editor.view.dispatch(setHostOriginMeta(editor.state.tr.insert(1, node)));
+      await settled();
+
+      assert.dom('.cds-aichat--token').exists({ count: 1 });
+      assert.strictEqual(selected.length, 0);
+    });
+
+    test('what another plugin appends to a host-origin change is host-origin too', async function (assert) {
+      const removed: SuggestionItem[] = [];
+      let api!: PromptLineApi;
+      const onReady = (fn: PromptLineApi) => (api = fn);
+      // Types an "x" after each host-origin change, as an extension that
+      // appends to a change (TrailingNode, a character limit) might.
+      const appender = Extension.create({
+        name: 'appender',
+        addProseMirrorPlugins() {
+          return [
+            new Plugin({
+              appendTransaction: (transactions, _old, state) =>
+                transactions.some(isHostOrigin)
+                  ? state.tr.insertText('x', 1)
+                  : null,
+            }),
+          ];
+        },
+      });
+      const extensions = [
+        ...buildCarbonExtensions({
+          mention: {
+            trigger: '@',
+            items: PEOPLE,
+            onRemove: (item) => removed.push(item),
+          },
+        }),
+        appender,
+      ];
+
+      await render(
+        <template>
+          <PromptLine
+            @rich={{true}}
+            @extensions={{extensions}}
+            @onReady={{onReady}}
+          />
+        </template>,
+      );
+      await api.ensureEditor();
+
+      api.getEditor()!.commands.insertContent('@');
+      await settled();
+      api.selectSuggestion(PEOPLE[0]!);
+      await settled();
+      api.clearContent();
+      await settled();
+
+      assert.strictEqual(api.getEditor()!.getText(), 'x');
+      assert.strictEqual(removed.length, 0);
     });
 
     test('typing plain text opens autocomplete, which stands down while a mention trigger is active', async function (assert) {

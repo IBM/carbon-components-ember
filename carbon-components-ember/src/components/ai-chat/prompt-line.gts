@@ -13,6 +13,7 @@ import {
 } from './-prompt-line/rich-loader.ts';
 import { TextareaController } from './-prompt-line/textarea-controller.ts';
 import { textOffsetToDocPos } from './-prompt-line/text-utils.ts';
+import { afterRender } from '../../utils/after-render.ts';
 import './prompt-line-autocomplete.scss';
 import './prompt-line.scss';
 
@@ -470,15 +471,18 @@ export default class PromptLine extends Component<PromptLineSignature> {
       onSendIntent: this.handleSendIntent,
     });
 
+    // After the render, so this doesn't track what the app's callback reads,
+    // and before the autofocus below, as it ran before.
+    const cancelReady = afterRender(this, () => this.args.onReady?.(this.api));
+
     if (this.initialAutofocus) {
       // Deferred so consumer listeners (and, if `@rich` is also set, the
       // upgrade already in flight) are attached first.
       void Promise.resolve().then(() => this.controller?.focus());
     }
 
-    this.args.onReady?.(this.api);
-
     return () => {
+      cancelReady();
       element.removeEventListener('compositionstart', this.onCompositionStart);
       element.removeEventListener('compositionend', this.onCompositionEnd);
       this.isComposing = false;
