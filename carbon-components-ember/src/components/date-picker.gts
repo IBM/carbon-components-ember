@@ -336,18 +336,29 @@ function positionCalendarWithinAppendTo(
       ? inputBounds.top - calendarHeight - 2
       : inputBounds.bottom + 2) - parentBounds.top;
 
-  const rightMost =
-    inputBounds.left + calendar.offsetWidth >
-    document.documentElement.clientWidth;
+  const viewportWidth = document.documentElement.clientWidth;
+  const calendarWidth = calendar.offsetWidth;
+  const rightMost = inputBounds.left + calendarWidth > viewportWidth;
+  // As flatpickr's, centered when lining up with the input would run past
+  // the left edge too.
+  const centerMost = rightMost && inputBounds.right < calendarWidth;
 
-  calendar.classList.toggle('rightMost', rightMost);
+  calendar.classList.toggle('rightMost', rightMost && !centerMost);
+  calendar.classList.toggle('centerMost', centerMost);
   calendar.style.top = `${top}px`;
-  calendar.style.left = rightMost
-    ? 'auto'
-    : `${inputBounds.left - parentBounds.left}px`;
-  calendar.style.right = rightMost
-    ? `${parentBounds.right - inputBounds.right}px`
-    : 'auto';
+
+  if (centerMost) {
+    const left = Math.max(0, (viewportWidth - calendarWidth) / 2);
+
+    calendar.style.left = `${left - parentBounds.left}px`;
+    calendar.style.right = 'auto';
+  } else if (rightMost) {
+    calendar.style.left = 'auto';
+    calendar.style.right = `${parentBounds.right - inputBounds.right}px`;
+  } else {
+    calendar.style.left = `${inputBounds.left - parentBounds.left}px`;
+    calendar.style.right = 'auto';
+  }
 }
 
 // Mirrors Carbon React's `updateClassNames`: flatpickr's calendar markup

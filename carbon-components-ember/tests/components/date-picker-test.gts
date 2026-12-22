@@ -522,6 +522,52 @@ module('Integration | Component | DatePicker', (hooks) => {
     );
   });
 
+  test('range: a calendar that would run past both edges of a narrow viewport is centered in it, as flatpickr places it', async function (this: RenderingTestContext, assert) {
+    this.owner.lookup('service:carbon.layers').root = null;
+
+    // A phone's width, with the picker 40px in: lined up with the start
+    // input's right edge, the calendar would start left of the viewport.
+    const target = document.createElement('div');
+
+    target.style.position = 'fixed';
+    target.style.insetBlockStart = '40px';
+    target.style.insetInlineStart = '40px';
+    document.body.append(target);
+    Object.defineProperty(document.documentElement, 'clientWidth', {
+      configurable: true,
+      get: () => 320,
+    });
+
+    try {
+      await render(
+        <template>
+          {{#in-element target}}
+            <DatePicker @datePickerType="range" as |Input|>
+              <Input @labelText="Start date" />
+              <Input @labelText="End date" />
+            </DatePicker>
+          {{/in-element}}
+        </template>,
+      );
+      await click(target.querySelector('input.cds--date-picker__input')!);
+      await waitUntil(() => flatpickrCalendar()?.classList.contains('open'));
+      // Its fade-in moves it.
+      await waitForAnimationFrame();
+
+      const calendar = flatpickrCalendar()!;
+      const { left } = calendar.getBoundingClientRect();
+
+      assert.dom(calendar).hasClass('centerMost').doesNotHaveClass('rightMost');
+      assert.true(
+        Math.abs(left - (320 - calendar.offsetWidth) / 2) < 5,
+        `left is ${left}`,
+      );
+    } finally {
+      Reflect.deleteProperty(document.documentElement, 'clientWidth');
+      target.remove();
+    }
+  });
+
   test('single: in a Modal, the calendar opens in its dialog, though the Modal opens in the same render', async function (assert) {
     await render(
       <template>
