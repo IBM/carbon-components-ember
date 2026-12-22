@@ -71,6 +71,8 @@ import Search from '#src/components/search.gts';
 import FluidDatePicker from '#src/components/fluid-date-picker.gts';
 import FluidDatePickerInput from '#src/components/fluid-date-picker-input.gts';
 import FluidDatePickerSkeleton from '#src/components/fluid-date-picker-skeleton.gts';
+import PreviewDatePicker from '#src/components/preview-date-picker.gts';
+import PreviewDatePickerSkeleton from '#src/components/preview-date-picker-skeleton.gts';
 import FluidSearch from '#src/components/fluid-search.gts';
 import FluidSearchSkeleton from '#src/components/fluid-search-skeleton.gts';
 import FluidSelect from '#src/components/fluid-select.gts';
@@ -218,6 +220,8 @@ import searchFixture from '../../../dom-parity/fixtures/Search.json';
 import fluidDatePickerFixture from '../../../dom-parity/fixtures/FluidDatePicker.json';
 import fluidDatePickerInputFixture from '../../../dom-parity/fixtures/FluidDatePickerInput.json';
 import fluidDatePickerSkeletonFixture from '../../../dom-parity/fixtures/FluidDatePickerSkeleton.json';
+import previewDatePickerFixture from '../../../dom-parity/fixtures/PreviewDatePicker.json';
+import previewDatePickerSkeletonFixture from '../../../dom-parity/fixtures/PreviewDatePickerSkeleton.json';
 import fluidSearchFixture from '../../../dom-parity/fixtures/FluidSearch.json';
 import fluidSearchSkeletonFixture from '../../../dom-parity/fixtures/FluidSearchSkeleton.json';
 import fluidSelectFixture from '../../../dom-parity/fixtures/FluidSelect.json';
@@ -8621,6 +8625,478 @@ module('DOM parity | Carbon React', function (hooks) {
         'default',
         'simple',
         'range',
+      ]);
+    });
+  });
+
+  module('PreviewDatePicker', function () {
+    test('simple', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PreviewDatePicker @datePickerType="simple" as |Input|>
+            <Input @labelText="Date Picker label" />
+          </PreviewDatePicker>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        previewDatePickerFixture,
+        'simple',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('single', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PreviewDatePicker @datePickerType="single" as |Input|>
+            <Input @labelText="Date Picker label" />
+          </PreviewDatePicker>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        previewDatePickerFixture,
+        'single',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('range', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PreviewDatePicker @datePickerType="range" as |Input|>
+            <Input @labelText="Start date" />
+            <Input @labelText="End date" />
+          </PreviewDatePicker>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        previewDatePickerFixture,
+        'range',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('single-light', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PreviewDatePicker
+            @datePickerType="single"
+            @light={{true}}
+            as |Input|
+          >
+            <Input @labelText="Date Picker label" />
+          </PreviewDatePicker>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        previewDatePickerFixture,
+        'single-light',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('single-short', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PreviewDatePicker
+            @datePickerType="single"
+            @short={{true}}
+            as |Input|
+          >
+            <Input @labelText="Date Picker label" />
+          </PreviewDatePicker>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        previewDatePickerFixture,
+        'single-short',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('single-class-name', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PreviewDatePicker
+            @datePickerType="single"
+            class="custom-class"
+            as |Input|
+          >
+            <Input @labelText="Date Picker label" />
+          </PreviewDatePicker>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        previewDatePickerFixture,
+        'single-class-name',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('single-input-class-name', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PreviewDatePicker @datePickerType="single" as |Input|>
+            <Input @labelText="Date Picker label" @className="custom-class" />
+          </PreviewDatePicker>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        previewDatePickerFixture,
+        'single-input-class-name',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('single-hide-icon', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PreviewDatePicker @datePickerType="single" as |Input|>
+            <Input @labelText="Date Picker label" @hideIcon={{true}} />
+          </PreviewDatePicker>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        previewDatePickerFixture,
+        'single-hide-icon',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('single-icon-description', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PreviewDatePicker @datePickerType="single" as |Input|>
+            <Input
+              @labelText="Date Picker label"
+              @iconDescription="Pick a date"
+            />
+          </PreviewDatePicker>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        previewDatePickerFixture,
+        'single-icon-description',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('single-size-sm', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PreviewDatePicker @datePickerType="single" as |Input|>
+            <Input @labelText="Date Picker label" @size="sm" />
+          </PreviewDatePicker>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        previewDatePickerFixture,
+        'single-size-sm',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('single-size-lg', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PreviewDatePicker @datePickerType="single" as |Input|>
+            <Input @labelText="Date Picker label" @size="lg" />
+          </PreviewDatePicker>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        previewDatePickerFixture,
+        'single-size-lg',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('single-invalid', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PreviewDatePicker @datePickerType="single" as |Input|>
+            <Input
+              @labelText="Date Picker label"
+              @invalid={{true}}
+              @invalidText="Invalid date"
+            />
+          </PreviewDatePicker>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        previewDatePickerFixture,
+        'single-invalid',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('single-warn', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PreviewDatePicker @datePickerType="single" as |Input|>
+            <Input
+              @labelText="Date Picker label"
+              @warn={{true}}
+              @warnText="Warning message"
+            />
+          </PreviewDatePicker>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        previewDatePickerFixture,
+        'single-warn',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('single-helper-text', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PreviewDatePicker @datePickerType="single" as |Input|>
+            <Input @labelText="Date Picker label" @helperText="Helper text" />
+          </PreviewDatePicker>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        previewDatePickerFixture,
+        'single-helper-text',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('single-hide-label', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PreviewDatePicker @datePickerType="single" as |Input|>
+            <Input @labelText="Date Picker label" @hideLabel={{true}} />
+          </PreviewDatePicker>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        previewDatePickerFixture,
+        'single-hide-label',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('single-required', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PreviewDatePicker @datePickerType="single" as |Input|>
+            <Input @labelText="Date Picker label" @required={{true}} />
+          </PreviewDatePicker>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        previewDatePickerFixture,
+        'single-required',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('single-disabled', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PreviewDatePicker @datePickerType="single" as |Input|>
+            <Input @labelText="Date Picker label" @disabled={{true}} />
+          </PreviewDatePicker>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        previewDatePickerFixture,
+        'single-disabled',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('single-read-only', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PreviewDatePicker
+            @datePickerType="single"
+            @readOnly={{true}}
+            as |Input|
+          >
+            <Input @labelText="Date Picker label" />
+          </PreviewDatePicker>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        previewDatePickerFixture,
+        'single-read-only',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('single-decorator', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PreviewDatePicker @datePickerType="single" as |Input|>
+            <Input @labelText="Date Picker label">
+              <:decorator as |AILabel|><AILabel /></:decorator>
+            </Input>
+          </PreviewDatePicker>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        previewDatePickerFixture,
+        'single-decorator',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('range-invalid', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PreviewDatePicker @datePickerType="range" as |Input|>
+            <Input
+              @labelText="Start date"
+              @invalid={{true}}
+              @invalidText="Invalid date"
+            />
+            <Input
+              @labelText="End date"
+              @invalid={{true}}
+              @invalidText="Invalid date"
+            />
+          </PreviewDatePicker>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        previewDatePickerFixture,
+        'range-invalid',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('range-disabled', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PreviewDatePicker @datePickerType="range" as |Input|>
+            <Input @labelText="Start date" @disabled={{true}} />
+            <Input @labelText="End date" @disabled={{true}} />
+          </PreviewDatePicker>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        previewDatePickerFixture,
+        'range-disabled',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('range-read-only', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PreviewDatePicker
+            @datePickerType="range"
+            @readOnly={{true}}
+            as |Input|
+          >
+            <Input @labelText="Start date" />
+            <Input @labelText="End date" />
+          </PreviewDatePicker>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        previewDatePickerFixture,
+        'range-read-only',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, previewDatePickerFixture, [
+        'simple',
+        'single',
+        'range',
+        'single-light',
+        'single-short',
+        'single-class-name',
+        'single-input-class-name',
+        'single-hide-icon',
+        'single-icon-description',
+        'single-size-sm',
+        'single-size-lg',
+        'single-invalid',
+        'single-warn',
+        'single-helper-text',
+        'single-hide-label',
+        'single-required',
+        'single-disabled',
+        'single-read-only',
+        'single-decorator',
+        'range-invalid',
+        'range-disabled',
+        'range-read-only',
+      ]);
+    });
+  });
+
+  module('PreviewDatePickerSkeleton', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(<template><PreviewDatePickerSkeleton /></template>);
+      assertDomParity(
+        assert,
+        previewDatePickerSkeletonFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('range', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template><PreviewDatePickerSkeleton @range={{true}} /></template>,
+      );
+      assertDomParity(
+        assert,
+        previewDatePickerSkeletonFixture,
+        'range',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('class-name', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <PreviewDatePickerSkeleton @className="custom-class" />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        previewDatePickerSkeletonFixture,
+        'class-name',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, previewDatePickerSkeletonFixture, [
+        'default',
+        'range',
+        'class-name',
       ]);
     });
   });
