@@ -12,6 +12,7 @@ import Button from '../button.gts';
 import Checkmark from '../icons/checkmark.ts';
 import Close from '../icons/close.ts';
 import WarningFilled from '../icons/warning-filled.ts';
+import { stopKey } from '../../utils/keyboard.ts';
 import './chat-history.scss';
 
 import type Owner from '@ember/owner';
@@ -87,6 +88,7 @@ export default class ChatHistoryPanelItemInput extends Component<ChatHistoryPane
 
   handleKeydown = (event: KeyboardEvent) => {
     if (event.key === 'Escape') {
+      stopKey(event);
       this.handleCancel();
     } else if (event.key === 'Enter') {
       if (this.canSave) {

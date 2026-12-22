@@ -99,7 +99,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
       story: { inline: false, iframeHeight: '640px' },
       description: {
         component:
-          "A modal put together from parts: `ComposedModal` yields a `ModalHeader`, a `ModalBody` and a `ModalFooter` (`as |ModalHeader ModalBody ModalFooter|`), each already connected to it. Like `Modal`, it's a native `<dialog>` opened with `showModal()`, so the rest of the page is inert while it's open, and focus goes back to where it was when it closes.\n\n`@open` opens it. Unlike `Modal`, it closes itself: the close button, Escape, the footer's secondary button and, for a passive modal (one with no `ModalFooter`), a click outside call `@onClose` and close it, unless `@onClose` returns `false`. It opens again when `@open` does.",
+          "A modal put together from parts: `ComposedModal` yields a `ModalHeader`, a `ModalBody` and a `ModalFooter` (`as |ModalHeader ModalBody ModalFooter|`), each already connected to it. Like `Modal`, it's a native `<dialog>` opened with `showModal()`, so the rest of the page is inert while it's open, and focus goes back to where it was when it closes.\n\n`@open` opens it. Unlike `Modal`, it closes itself: the close button, Escape, the footer's secondary button and, for a passive modal (one with no `ModalFooter`), a click outside call `@onClose` and close it, unless `@onClose` returns `false`. It opens again when `@open` does. A component of yours in it that uses Escape, as this addon's tooltips and menus do, should prevent the keydown as well as stop it: the browser asks the dialog to close for an Escape nothing prevented.",
       },
     },
     controls: {

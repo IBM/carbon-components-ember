@@ -16,7 +16,7 @@ import Modal from '#src/components/modal.gts';
 import Popover from '#src/components/popover.gts';
 import Toggletip from '#src/components/toggletip.gts';
 import { setupCarbon } from '#src/test-support.ts';
-import { waitForAnimationFrame } from '../helpers';
+import { pressEscape, waitForAnimationFrame } from '../helpers';
 import { tracked } from '@glimmer/tracking';
 import { trackedObject } from '@ember/reactive/collections';
 
@@ -1639,6 +1639,7 @@ module('Integration | Component | DatePicker', (hooks) => {
       );
       const dialog = document.querySelector('dialog.cds--modal')!;
       let reached = 0;
+      let cancels = 0;
 
       dialog.addEventListener('keydown', (event) => {
         if ((event as KeyboardEvent).key === 'Escape') {
@@ -1646,30 +1647,23 @@ module('Integration | Component | DatePicker', (hooks) => {
         }
       });
 
-      // The browser fires `cancel` for an Escape keydown nothing prevented.
-      const escape = async (target: Element) => {
-        if (!(await press(target, 'Escape'))) {
-          dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
-          await settled();
-        }
-      };
-
       const [input] = inputs();
 
       await focusInput(input!);
 
       await press(input!, 'Tab');
-      await escape(document.activeElement!);
+      cancels += await pressEscape(document.activeElement!);
       assert.false(isOpen(), 'from a day');
       assert.strictEqual(requests, 0, 'the Modal stays open');
 
       await press(input!, 'ArrowDown');
-      await escape(input!);
+      cancels += await pressEscape(input!);
       assert.false(isOpen(), 'from the input');
       assert.strictEqual(requests, 0, 'the Modal stays open');
       assert.strictEqual(reached, 0, 'the Modal never sees those');
+      assert.strictEqual(cancels, 0, 'nor gets a cancel for them');
 
-      await escape(input!);
+      await pressEscape(input!);
       assert.strictEqual(requests, 1, 'the Modal closes once the calendar has');
     });
 

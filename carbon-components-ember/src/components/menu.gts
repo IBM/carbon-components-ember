@@ -15,6 +15,7 @@ import MenuItemRadioGroup from './menu/menu-item-radio-group.gts';
 import MenuItemSelectable from './menu/menu-item-selectable.gts';
 import { ContextBridge } from '../utils/context.ts';
 import { ScopedFeatureFlags } from '../utils/feature-flags.ts';
+import { stopKey } from '../utils/keyboard.ts';
 
 import type LayersService from '../services/layers.ts';
 import type { TOC } from '@ember/component/template-only';
@@ -391,7 +392,7 @@ export default class Menu extends Component<MenuSignature> {
   }
 
   handleKeyDown = (event: KeyboardEvent) => {
-    event.stopPropagation();
+    stopKey(event);
     const closesMenu =
       (event.key === 'Escape' ||
         event.key === 'Tab' ||

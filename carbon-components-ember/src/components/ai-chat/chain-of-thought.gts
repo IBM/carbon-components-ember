@@ -13,6 +13,7 @@ import InlineLoading from '../inline-loading.gts';
 import CheckmarkFilled from '../icons/checkmark-filled.ts';
 import ChevronRight from '../icons/chevron-right.ts';
 import ErrorFilled from '../icons/error-filled.ts';
+import { stopKey } from '../../utils/keyboard.ts';
 import './chain-of-thought.scss';
 
 import type { WithBoundArgs } from '@glint/template';
@@ -106,7 +107,7 @@ class ChainOfThoughtStep extends Component<ChainOfThoughtStepSignature> {
 
   handleKeydown = (event: KeyboardEvent) => {
     if (this.isOpen && (event.key === 'Escape' || event.key === 'Esc')) {
-      event.stopPropagation();
+      stopKey(event);
 
       if (!this.args.controlled) {
         this.internalOpen = false;

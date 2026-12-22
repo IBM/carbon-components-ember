@@ -9,6 +9,7 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
 import ChevronDown from '../icons/chevron-down.ts';
+import { stopKey } from '../../utils/keyboard.ts';
 import './reasoning-steps.scss';
 
 import type { WithBoundArgs } from '@glint/template';
@@ -58,7 +59,7 @@ class ReasoningStep extends Component<ReasoningStepSignature> {
 
   handleKeydown = (event: KeyboardEvent) => {
     if (this.isOpen && (event.key === 'Escape' || event.key === 'Esc')) {
-      event.stopPropagation();
+      stopKey(event);
 
       if (!this.args.controlled) {
         this.internalOpen = false;

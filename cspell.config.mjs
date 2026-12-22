@@ -32,6 +32,8 @@ export default {
     'splattributes',
     'subclassing',
     'teardowns',
+    // Carbon's Tearsheet component.
+    'tearsheet',
     'toggletip',
   ],
 };

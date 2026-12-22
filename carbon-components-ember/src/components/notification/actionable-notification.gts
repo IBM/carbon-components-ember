@@ -14,6 +14,7 @@ import NotificationActionButton from './notification-action-button.gts';
 import NotificationButton from './notification-button.gts';
 import NotificationIcon from './-notification-icon.gts';
 import { tabbables } from '../../utils/tabbable.ts';
+import { stopKey } from '../../utils/keyboard.ts';
 
 import type {
   NotificationArgs,
@@ -110,7 +111,7 @@ export default class ActionableNotification extends Component<ActionableNotifica
 
       // Once it closes, stopped, so a Modal the toast is in stays open.
       if (!this.isOpen) {
-        event.stopPropagation();
+        stopKey(event);
       }
     } else if (event.key === 'Tab' && this.isAlertDialog) {
       const container = event.currentTarget as HTMLElement;

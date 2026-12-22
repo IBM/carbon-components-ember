@@ -12,7 +12,7 @@ import { registerDestructor } from '@ember/destroyable';
 import { modifier } from 'ember-modifier';
 import { task, timeout } from 'ember-concurrency';
 import Popover from './popover.gts';
-import { isActivationKey } from '../utils/keyboard.ts';
+import { isActivationKey, stopKey } from '../utils/keyboard.ts';
 import { afterRender } from '../utils/after-render.ts';
 
 import type Owner from '@ember/owner';
@@ -318,7 +318,7 @@ export default class Tooltip extends Component<TooltipSignature> {
   // menu around it stays open until the next one.
   onKeyDown = (event: KeyboardEvent) => {
     if (this.open && event.key === 'Escape') {
-      event.stopPropagation();
+      stopKey(event);
       this.close();
     }
 
