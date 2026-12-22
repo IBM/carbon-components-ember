@@ -2343,7 +2343,6 @@
         ],
         "outdated": [
           "chat-shell",
-          "markdown",
           "prompt-line"
         ]
       },
@@ -2410,22 +2409,8 @@
         },
         "markdown": {
           "lastCheckedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
-          "lastSyncedCommit": "27001f31bd5bc3d286e672818c4214156366f603",
-          "changedFiles": [
-            "markdown/index.ts",
-            "markdown/src/markdown-renderer-types.ts",
-            "markdown/src/markdown-renderer.ts",
-            "markdown/src/markdown-token-tree.ts",
-            "markdown/src/markdown.scss",
-            "markdown/src/markdown.ts",
-            "markdown/src/utils/plugin-fallback.ts",
-            "markdown/src/utils/plugin-host-container.ts",
-            "markdown/src/inline-markdown.scss",
-            "markdown/src/inline-markdown.ts",
-            "markdown/src/inline-run-projection.scss",
-            "markdown/src/utils/inline-run-projection.ts",
-            "markdown/src/utils/inline-validation.ts"
-          ]
+          "lastSyncedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
+          "changedFiles": []
         },
         "processing": {
           "lastCheckedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",

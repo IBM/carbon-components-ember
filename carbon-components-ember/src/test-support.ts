@@ -14,9 +14,10 @@ interface Hooks {
 }
 
 /**
- * Renders menus, portals and toasts in the test root rather than in
- * `document.body`, so `click`, `find` and `assert.dom` find them. Call it
- * after ember-qunit's `setupRenderingTest` or `setupApplicationTest`.
+ * Renders menus, portals, toasts and DatePicker calendars in the test root
+ * rather than in `document.body`, so `click`, `find` and `assert.dom` find
+ * them. Call it after ember-qunit's `setupRenderingTest` or
+ * `setupApplicationTest`.
  */
 export function setupCarbon(hooks: Hooks): void {
   hooks.beforeEach(function () {

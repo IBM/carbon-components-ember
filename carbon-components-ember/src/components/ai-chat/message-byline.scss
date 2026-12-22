@@ -1,0 +1,51 @@
+// Ember port of `@carbon/ai-chat-components`' message-byline.scss.
+@use "@carbon/layout";
+@use "@carbon/styles/scss/theme";
+@use "@carbon/styles/scss/type";
+
+.cds-aichat-message-byline {
+  @include type.type-style("caption-01");
+
+  display: flex;
+  align-items: center;
+  color: theme.$text-secondary;
+}
+
+// The box is always the same size, so labels line up across avatars. The host
+// sizes the avatar itself; the box centers it.
+.cds-aichat-message-byline__avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  block-size: layout.$spacing-07;
+  inline-size: layout.$spacing-07;
+
+  // The byline's secondary text color is for the label. The avatar draws its
+  // initial and border with `currentcolor`.
+  color: theme.$text-primary;
+}
+
+.cds-aichat-message-byline__label {
+  line-height: layout.$spacing-05;
+  padding-inline-start: layout.$spacing-03;
+}
+
+.cds-aichat-message-byline__reasoning {
+  display: flex;
+  align-items: center;
+
+  &[hidden] {
+    display: none;
+  }
+
+  // As upstream hides the group without an element in its slot: the block
+  // rendered nothing but the separator. `:has(> *)` skips the whitespace
+  // text an `{{#if}}` leaves.
+  &:not(:has(> :not(.cds-aichat-message-byline__reasoning-separator))) {
+    display: none;
+  }
+}
+
+.cds-aichat-message-byline__reasoning-separator {
+  margin-inline: layout.$spacing-03;
+}

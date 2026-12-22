@@ -96,6 +96,71 @@ module('Integration | Component | ai-chat/Markdown', (hooks) => {
     assert.dom('.cds-aichat-markdown img').doesNotHaveAttribute('onerror');
   });
 
+  test('a block link and a linkified URL open in a new tab', async function (this: RenderingTestContext, assert) {
+    const source = '[one](https://example.com) and https://example.org';
+
+    await render(<template><Markdown @markdown={{source}} /></template>);
+
+    const links = this.element.querySelectorAll('.cds-aichat-markdown a');
+
+    assert.strictEqual(links.length, 2);
+
+    for (const link of links) {
+      assert.strictEqual(link.getAttribute('target'), '_blank');
+    }
+  });
+
+  test('a link whose attrs set another target still opens in a new tab', async function (this: RenderingTestContext, assert) {
+    const source = '[one](https://example.com){{target=_self}}';
+
+    await render(<template><Markdown @markdown={{source}} /></template>);
+
+    assert.dom('.cds-aichat-markdown a').hasAttribute('target', '_blank');
+  });
+
+  test('a raw <a> loses a target other than _blank', async function (this: RenderingTestContext, assert) {
+    const source = '<a href="https://example.com" target="_top">x</a>';
+
+    await render(
+      <template>
+        <Markdown @markdown={{source}} @removeHTML={{false}} />
+      </template>,
+    );
+
+    assert
+      .dom('.cds-aichat-markdown a')
+      .exists()
+      .doesNotHaveAttribute('target');
+  });
+
+  test('rel="opener" from the attrs syntax loses opener and keeps other keywords', async function (this: RenderingTestContext, assert) {
+    const source =
+      '[one](https://example.com){{rel=opener}} [two](https://example.org){{rel="Opener nofollow"}}';
+
+    await render(<template><Markdown @markdown={{source}} /></template>);
+
+    const [one, two] = this.element.querySelectorAll('.cds-aichat-markdown a');
+
+    assert.false(one?.hasAttribute('rel'));
+    assert.strictEqual(two?.getAttribute('rel'), 'nofollow');
+  });
+
+  test('rel="opener" from raw HTML loses opener and keeps other keywords', async function (this: RenderingTestContext, assert) {
+    const source =
+      '<a href="https://example.com" target="_blank" rel="opener nofollow">x</a>';
+
+    await render(
+      <template>
+        <Markdown @markdown={{source}} @removeHTML={{false}} />
+      </template>,
+    );
+
+    assert
+      .dom('.cds-aichat-markdown a')
+      .hasAttribute('rel', 'nofollow')
+      .hasAttribute('target', '_blank');
+  });
+
   test('it does not link a `javascript:` URL', async function (this: RenderingTestContext, assert) {
     const source = '[click me](javascript:window.xssFired = true)';
 
