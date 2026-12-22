@@ -1,0 +1,35 @@
+.ai-chat-message-item-shell-story__container {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  inline-size: 100%;
+}
+
+.ai-chat-message-item-shell-story__container > * {
+  inline-size: 100%;
+}
+
+.ai-chat-message-item-shell-story__content {
+  font-size: var(--cds-body-01-font-size, 0.875rem);
+}
+
+.ai-chat-message-item-shell-story__request
+  .ai-chat-message-item-shell-story__content {
+  border-radius: 0.5rem 0 0.5rem 0.5rem;
+  background-color: var(--cds-layer-01);
+  padding-block: 0.5rem;
+  padding-inline: 1rem;
+}
+
+.ai-chat-message-item-shell-story__attachment,
+.ai-chat-message-item-shell-story__footer {
+  padding: 1rem;
+}
+
+.ai-chat-message-item-shell-story__attachment {
+  background-color: rgb(255 255 0 / 50%);
+}
+
+.ai-chat-message-item-shell-story__footer {
+  background-color: rgb(0 255 0 / 50%);
+}

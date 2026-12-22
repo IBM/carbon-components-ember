@@ -1,0 +1,95 @@
+// Ember port of `@carbon/ai-chat-components`' message-item-shell.scss.
+@use "@carbon/layout";
+
+$block: ".cds-aichat-message-item-shell";
+
+#{$block} {
+  display: flex;
+  flex-direction: column;
+  margin-inline: auto;
+  max-inline-size: var(--cds-aichat-messages-max-width, 672px);
+}
+
+// Full width breaks the row out of the inset column.
+#{$block}--full-width {
+  max-inline-size: none;
+}
+
+#{$block}__byline {
+  display: flex;
+  align-items: center;
+}
+
+#{$block}__body {
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  padding-inline: layout.$spacing-09 layout.$spacing-05;
+}
+
+#{$block}__content,
+#{$block}__attachment,
+#{$block}__footer {
+  max-inline-size: 100%;
+}
+
+#{$block}__attachment,
+#{$block}__footer {
+  display: flex;
+  inline-size: 100%;
+}
+
+#{$block}__attachment {
+  margin-block-start: layout.$spacing-02;
+}
+
+#{$block}__footer {
+  margin-block-start: layout.$spacing-03;
+}
+
+// A response sits at the start of the column; a request sits at the end.
+#{$block}--response {
+  align-items: flex-start;
+
+  #{$block}__byline {
+    padding-inline-start: layout.$spacing-03;
+  }
+
+  #{$block}__body {
+    align-items: flex-start;
+    padding-block-start: layout.$spacing-02;
+  }
+
+  #{$block}__attachment,
+  #{$block}__footer {
+    justify-content: flex-start;
+  }
+}
+
+#{$block}--request {
+  align-items: flex-end;
+
+  #{$block}__byline {
+    padding-inline-end: layout.$spacing-05;
+  }
+
+  #{$block}__body {
+    align-items: flex-end;
+  }
+
+  #{$block}__attachment,
+  #{$block}__footer {
+    justify-content: flex-end;
+  }
+}
+
+#{$block}--request,
+#{$block}--hide-avatar {
+  #{$block}__byline {
+    padding-block-end: layout.$spacing-03;
+  }
+}
+
+#{$block}--response#{$block}--hide-avatar #{$block}__body {
+  padding-inline-start: layout.$spacing-05;
+}

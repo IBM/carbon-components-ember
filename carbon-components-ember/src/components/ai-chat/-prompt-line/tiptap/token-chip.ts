@@ -34,13 +34,27 @@ export interface TokenChipAttrs {
   trigger?: string | null;
 }
 
-function createDefaultChip(attrs: TokenChipAttrs): HTMLElement {
-  const chip = document.createElement('span');
+/** The text a chip shows: its trigger, then its label or value. */
+export function tokenChipText(attrs: TokenChipAttrs): string {
   const label = typeof attrs.label === 'string' ? attrs.label : null;
   const value = typeof attrs.value === 'string' ? attrs.value : null;
   const trigger = typeof attrs.trigger === 'string' ? attrs.trigger : '';
 
-  chip.textContent = `${trigger}${label || value || ''}`;
+  return `${trigger}${label || value || ''}`;
+}
+
+/** The value a chip carries: its `value`, else its `label`, when they're strings. */
+export function tokenRawValue(attrs: TokenChipAttrs): string {
+  const value = typeof attrs.value === 'string' ? attrs.value : null;
+  const label = typeof attrs.label === 'string' ? attrs.label : null;
+
+  return value ?? label ?? '';
+}
+
+function createDefaultChip(attrs: TokenChipAttrs): HTMLElement {
+  const chip = document.createElement('span');
+
+  chip.textContent = tokenChipText(attrs);
 
   return chip;
 }
@@ -49,13 +63,12 @@ export function renderTokenChip(
   attrs: TokenChipAttrs,
   type: string,
 ): HTMLElement {
-  const value = typeof attrs.value === 'string' ? attrs.value : null;
-  const label = typeof attrs.label === 'string' ? attrs.label : null;
   const dom = document.createElement('span');
 
   dom.setAttribute('contenteditable', 'false');
   dom.setAttribute('data-token-type', type);
-  dom.setAttribute('data-raw-value', value ?? label ?? '');
+  dom.setAttribute('data-token-context', 'composer');
+  dom.setAttribute('data-raw-value', tokenRawValue(attrs));
   dom.className = 'cds-aichat--token';
   dom.appendChild(createDefaultChip(attrs));
 

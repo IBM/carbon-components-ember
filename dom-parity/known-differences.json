@@ -48,6 +48,17 @@
       "variant": "one-upload-error"
     }
   ],
+  "AiChatSystemMessage": [
+    {
+      "path": "div.attributes.role",
+      "reason": "Harness limitation, not a real gap: upstream sets `role=\"status\"` on its own host element, which `flattenComposedTree` does not merge onto its shadow content, so only the port's copy (on the root) shows up as extra."
+    },
+    {
+      "path": "div > span[0].attributes.aria-hidden",
+      "variant": "with-icon",
+      "reason": "Upstream's `icon` is a `@carbon/icons` descriptor, which its icon loader always renders hidden. Ours takes any icon component, which could name itself, so the wrapper hides it."
+    }
+  ],
   "AiChatReasoningSteps": [
     {
       "path": "div > div[0] > div[0] > div[0].attributes.role",

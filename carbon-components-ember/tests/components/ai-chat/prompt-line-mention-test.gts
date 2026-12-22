@@ -113,7 +113,9 @@ module(
 
       assert
         .dom('.cds-aichat--token[data-token-type="mention"]')
-        .hasText('Alice');
+        .hasText('Alice')
+        .hasAttribute('data-token-context', 'composer')
+        .hasAttribute('contenteditable', 'false');
       assert.deepEqual(
         selected.map((item) => item.id),
         ['1'],

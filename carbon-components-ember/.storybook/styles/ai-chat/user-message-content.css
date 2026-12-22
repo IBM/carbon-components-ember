@@ -1,0 +1,13 @@
+.ai-chat-user-message-content-story__frame {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  max-inline-size: 640px;
+}
+
+.ai-chat-user-message-content-story__tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  max-inline-size: 320px;
+}

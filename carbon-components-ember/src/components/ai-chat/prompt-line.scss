@@ -312,15 +312,17 @@
 }
 
 // Default (non-customizable) mention/command chip, ported from
-// `tiptap/render-token-chip.ts`'s `ensureTokenStyleRules` (its composer-
-// context colors only — the "historical" transcript-context variant isn't
-// ported, since no sent-message/transcript component in this addon renders
-// a token yet).
+// `tiptap/render-token-chip.ts`'s `ensureTokenStyleRules`. The composer's
+// chip sets its colors on `data-token-context="composer"`; a sent message's
+// chip (`historical`) is styled in `user-message-content.scss`.
 .cds-aichat--token {
   white-space: normal;
+}
+
+.cds-aichat--token[data-token-context="composer"] {
   color: var(--cds-tag-color-blue, #0043ce);
 }
 
-.cds-aichat--token::selection {
+.cds-aichat--token[data-token-context="composer"]::selection {
   background-color: var(--cds-tag-background-blue, #d0e2ff);
 }
