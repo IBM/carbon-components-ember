@@ -1,19 +1,24 @@
+import { RenderStory } from 'ember-storybook';
 import { expect } from 'storybook/test';
 import BookmarkSvg from '@carbon/icons/es/bookmark/32';
 
 import preview from '#storybook/preview.ts';
 import Icon, { registerIcon } from './icon.gts';
+import Bee from './icons/bee.ts';
+import Edit from './icons/edit.ts';
 // eslint-disable-next-line no-restricted-imports -- the gallery story lists every icon
 import * as Icons from '../icons.ts';
 
 import '#storybook/styles/icon.css';
 
+import type { Decorator } from 'ember-storybook';
 import type { IconSignature } from './icon.gts';
 
-// Carbon React has no `Icon` component story to mirror (React consumes
-// `@carbon/icons-react` components directly). The equivalents here are the
-// generated icon components exported from `carbon-components-ember/icons`,
-// plus the base `Icon` for SVGs registered by name.
+// Carbon React parity: mirrors Elements/Icons' `Default` and
+// `WithRelativeSize` stories, which render `@carbon/icons-react`'s
+// components. The rest show the generated icon components exported from
+// `carbon-components-ember/icons`, and the base `Icon` for SVGs registered
+// by name.
 
 registerIcon('bookmark', BookmarkSvg);
 
@@ -21,24 +26,80 @@ const ICONS = Object.entries(
   Icons as unknown as Record<string, typeof Icon>,
 ).map(([name, component]) => ({ name, component }));
 
+// Like the decorator on Carbon React's page: the size, then the icon.
+const sizeLabel = (size: IconSignature['Args']['size']) => {
+  if (typeof size === 'number') {
+    return size === 16 ? `${size} pixel (default)` : `${size} pixel`;
+  }
+
+  return size?.includes('rem') ? `${size} (responsive)` : size;
+};
+
+const withSizeHeading: Decorator<IconSignature['Args']> = (
+  Story,
+  context,
+) => <template>
+  <section class="icon-story__example">
+    <h2>{{sizeLabel context.args.size}}</h2>
+    <RenderStory @story={{Story}} @args={{context.args}} />
+  </section>
+</template>;
+
 const meta = preview
   .type<{ args: IconSignature['Args'] & { filter?: string; limit?: number } }>()
   .meta({
-    title: 'Components/Icon',
+    title: 'Elements/Icons',
     component: Icon,
     parameters: {
       docs: {
         description: {
-          component: `\`Icon\` renders a Carbon SVG icon. Use the generated icon components from \`carbon-components-ember/icons\` (e.g. \`<Bookmark />\`), which are 16px unless given \`@size\`, as in \`@carbon/icons-react\`, or register an SVG from \`@carbon/icons\` with \`registerIcon(name, svg)\` and render it with \`<Icon @icon="name" />\`.`,
+          component: `Every icon in \`@carbon/icons\` is a component exported from \`carbon-components-ember/icons\` (\`<Bee />\`), as \`@carbon/icons-react\` exports them. \`@size\` takes a number, in pixels, 16 by default, or a string with a unit: \`<Edit @size="1rem" />\` scales with the browser's font size, which helps people who make text bigger. A component that renders an icon you give it as \`@renderIcon\` takes one with its size bound the same way: \`@renderIcon={{component Edit size="1rem"}}\`.\n\nTo render an SVG from \`@carbon/icons\` by name, register it with \`registerIcon(name, svg)\` and render \`<Icon @icon="name" />\`.`,
         },
       },
-    },
-    args: {
-      icon: 'bookmark',
     },
   });
 
 export const Default = meta.story({
+  args: { size: 16 },
+  argTypes: {
+    size: { control: 'select', options: [16, 20, 32] },
+  },
+  decorators: [withSizeHeading],
+  parameters: { controls: { include: ['size'] } },
+  render: (args) => <template><Bee @size={{args.size}} /></template>,
+});
+
+Default.test('renders the icon at its size', async ({ canvasElement }) => {
+  const svg = canvasElement.querySelector('svg');
+
+  await expect(svg).toHaveAttribute('width', '16');
+  await expect(svg).toHaveAttribute('height', '16');
+  await expect(canvasElement.querySelector('h2')).toHaveTextContent(
+    '16 pixel (default)',
+  );
+});
+
+export const WithRelativeSize = meta.story({
+  args: { size: '1rem' },
+  argTypes: { size: { control: 'text' } },
+  decorators: [withSizeHeading],
+  parameters: { controls: { include: ['size'] } },
+  render: (args) => <template><Edit @size={{args.size}} /></template>,
+});
+
+WithRelativeSize.test(
+  'scales with the font size',
+  async ({ canvasElement }) => {
+    const svg = canvasElement.querySelector('svg')!;
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+
+    await expect(svg).toHaveAttribute('width', '1rem');
+    await expect(svg.getBoundingClientRect().width).toBe(rem);
+  },
+);
+
+export const RegisteredByName = meta.story({
+  args: { icon: 'bookmark' },
   parameters: {
     docs: {
       description: {
@@ -49,12 +110,15 @@ export const Default = meta.story({
   },
 });
 
-Default.test('renders the registered SVG', async ({ canvasElement }) => {
-  const svg = canvasElement.querySelector('svg');
+RegisteredByName.test(
+  'renders the registered SVG',
+  async ({ canvasElement }) => {
+    const svg = canvasElement.querySelector('svg');
 
-  await expect(svg).not.toBeNull();
-  await expect(svg).toHaveAttribute('aria-hidden', 'true');
-});
+    await expect(svg).not.toBeNull();
+    await expect(svg).toHaveAttribute('aria-hidden', 'true');
+  },
+);
 
 export const IconComponents = meta.story({
   args: { size: 32 },
@@ -62,7 +126,7 @@ export const IconComponents = meta.story({
     docs: {
       description: {
         story:
-          'Every icon in `@carbon/icons` is also exported as its own component from `carbon-components-ember/icons`. `@size` defaults to 16; a size the icon has no artwork for scales its 32px drawing, as in `@carbon/icons-react`.',
+          'Icons at the size the control sets. A size an icon has no artwork for scales its 32px drawing, as in `@carbon/icons-react`.',
       },
     },
   },

@@ -315,7 +315,7 @@ Stories live as `src/components/**/<name>.stories.gts` next to their components.
   - Keep useful Ember-only stories.
   - List the React stories that can't be ported, and why, in a "parity gaps" comment at the top of the file.
 - **Shared story code** lives in `.storybook/`, imported through `#storybook/*`: fixtures in `.storybook/fixtures/<component>.gts`, decorators such as `withLayer` in `.storybook/decorators.gts`, a recipe built from our components (an `Examples/` page) in `.storybook/examples/<name>/`. Never put it in `src/`, which ships.
-- **Styles**: lay demos out with classes in `.storybook/styles/<path>.css`, mirroring the story's path under `src/components` and imported as `#storybook/styles/<path>.css`. Prefix its classes with that path, `/` as `-`, then `-story__` (`ai-chat-toolbar-story__frame`), so same-named stories in different folders don't collide. Use `{{style}}` only for values computed from args.
+- **Styles**: lay demos out with classes in `.storybook/styles/<path>.css` (`.scss` to include Carbon's Sass mixins), mirroring the story's path under `src/components` and imported as `#storybook/styles/<path>.css`. Prefix its classes with that path, `/` as `-`, then `-story__` (`ai-chat-toolbar-story__frame`), so same-named stories in different folders don't collide. Use `{{style}}` only for values computed from args.
 - **Descriptions and args**:
   - Every story file sets `parameters.docs.description.component`; it introduces the docs page and is what AI agents read about the component.
   - Write story `args` as plain values (strings, numbers, booleans, arrays and objects of those). "Show code" and the agent-facing snippets fill them in; computed values show up as `{{@name}}`.

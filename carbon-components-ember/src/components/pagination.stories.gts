@@ -1,5 +1,5 @@
 import { RenderStory } from 'ember-storybook';
-import { expect, fn as spy, waitFor } from 'storybook/test';
+import { expect, fn as spy, userEvent, waitFor } from 'storybook/test';
 
 import preview from '#storybook/preview.ts';
 import Pagination from './pagination.gts';
@@ -14,8 +14,6 @@ import type { TOC } from '@ember/component/template-only';
 //   renders Carbon's `NumberInput`; the story here uses a plain button.
 // - `onChange`'s `ref` (the other navigation button, to focus) isn't passed:
 //   the component moves focus itself.
-// - `TooltipHover` (a visual-snapshot-only story upstream) is covered by the
-//   Default story's test hovering the forward button.
 
 const meta = preview.type<{ args: PaginationSignature['Args'] }>().meta({
   title: 'Components/Pagination',
@@ -109,6 +107,26 @@ Default.test(
     ).toHaveTextContent('11–20 of 103 items');
   },
 );
+
+// Hidden, for screenshots, as in Carbon React: hovers the forward button, and
+// waits for its tooltip so the screenshot always has it.
+export const TooltipHover = Default.extend({
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const forward = canvasElement.querySelector<HTMLElement>(
+      '.cds--pagination__button--forward',
+    )!;
+
+    await userEvent.hover(forward);
+    await waitFor(() =>
+      expect(
+        forward
+          .closest('.cds--popover-container')
+          ?.querySelector('.cds--popover-content'),
+      ).toBeVisible(),
+    );
+  },
+});
 
 export const MultiplePaginationComponents = meta.story({
   name: 'Multiple Pagination components',
