@@ -15,6 +15,7 @@ import {
 import { tracked } from '@glimmer/tracking';
 import { IntlMessageFormat } from 'intl-messageformat';
 import Accordion from '#src/components/accordion.gts';
+import AiChatTable from '#src/components/ai-chat/table.gts';
 import ToolCallData from '#src/components/ai-chat/tool-call-data.gts';
 import Transcript from '#src/components/ai-chat/transcript.gts';
 import AILabel from '#src/components/ai-label.gts';
@@ -388,6 +389,7 @@ module('Integration | i18n', function (hooks) {
         </ToolCallData>
         <Transcript @text="Hello" />
         <Transcript @text="Hello" @expanded={{true}} />
+        <AiChatTable />
       </template>,
     );
 

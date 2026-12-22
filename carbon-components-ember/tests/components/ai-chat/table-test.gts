@@ -55,7 +55,7 @@ module('Integration | Component | ai-chat/AiChatTable', (hooks) => {
     assert.dom('.cds--search').doesNotExist();
   });
 
-  test("its search field shows @filterPlaceholderText, or Search's own placeholder", async function (assert) {
+  test("its search field's label and placeholder are @filterPlaceholderText, or 'Filter table...'", async function (assert) {
     const rows = rowsOf(1);
 
     await render(
@@ -69,10 +69,55 @@ module('Integration | Component | ai-chat/AiChatTable', (hooks) => {
       </template>,
     );
 
-    const [byDefault, mine] = findAll('input.cds--search-input');
+    const [byDefault, mine] = findAll('.cds--search');
 
-    assert.dom(byDefault).hasAttribute('placeholder', 'Search');
-    assert.dom(mine).hasAttribute('placeholder', 'Filter rows');
+    assert.dom('label', byDefault).hasText('Filter table...');
+    assert
+      .dom('input', byDefault)
+      .hasAttribute('placeholder', 'Filter table...');
+    assert.dom('label', mine).hasText('Filter rows');
+    assert.dom('input', mine).hasAttribute('placeholder', 'Filter rows');
+  });
+
+  test("its download button is named by @downloadLabelText, or 'Download table data'", async function (assert) {
+    const rows = rowsOf(1);
+
+    await render(
+      <template>
+        <AiChatTable @headers={{headers}} @rows={{rows}} />
+        <AiChatTable
+          @headers={{headers}}
+          @rows={{rows}}
+          @downloadLabelText="Download as CSV"
+        />
+      </template>,
+    );
+
+    const names = findAll('.cds--toolbar-content .cds--btn--icon-only').map(
+      (button) =>
+        document.getElementById(button.getAttribute('aria-labelledby') ?? '')
+          ?.textContent,
+    );
+
+    assert.deepEqual(names, ['Download table data', 'Download as CSV']);
+  });
+
+  test('its download tooltip opens toward the start, as upstream aligns it', async function (assert) {
+    const rows = rowsOf(1);
+
+    await render(
+      <template>
+        <AiChatTable @headers={{headers}} @rows={{rows}} />
+        <div dir="rtl">
+          <AiChatTable @headers={{headers}} @rows={{rows}} />
+        </div>
+      </template>,
+    );
+
+    const [ltr, rtl] = findAll('.cds--toolbar-content .cds--icon-tooltip');
+
+    assert.dom(ltr).hasClass('cds--popover--left-start');
+    assert.dom(rtl).hasClass('cds--popover--right-start');
   });
 
   test('it filters rows by any cell text', async function (assert) {
