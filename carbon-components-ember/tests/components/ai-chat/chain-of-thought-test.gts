@@ -30,6 +30,25 @@ module('Integration | Component | ai-chat/ChainOfThought', (hooks) => {
       .exists({ count: 2 }, 'the steps are items of a list');
   });
 
+  test('a static step shows its status, hidden from assistive technology', async function (assert) {
+    await render(
+      <template>
+        <ChainOfThought as |Step|>
+          <Step @title="Lookup" @status="failure" />
+        </ChainOfThought>
+      </template>,
+    );
+
+    assert
+      .dom(
+        '.cds-aichat-chain-of-thought-step__static > .cds-aichat-chain-of-thought-step__header-status',
+      )
+      .hasAttribute('aria-hidden', 'true');
+    assert
+      .dom('.cds-aichat-chain-of-thought-step__header-status--failure')
+      .exists();
+  });
+
   test('numbers the title from @stepNumber, and @labelText overrides it entirely', async function (assert) {
     await render(
       <template>
@@ -85,6 +104,25 @@ module('Integration | Component | ai-chat/ChainOfThought', (hooks) => {
       .dom('.cds-aichat-chain-of-thought-step__header')
       .hasAttribute('aria-expanded', 'false');
     assert.deepEqual(calls, [true, false]);
+  });
+
+  test('an uncontrolled step starts open with @open, then toggles itself', async function (assert) {
+    await render(
+      <template>
+        <ChainOfThought as |Step|>
+          <Step @title="Step" @open={{true}}>Body</Step>
+        </ChainOfThought>
+      </template>,
+    );
+
+    assert
+      .dom('.cds-aichat-chain-of-thought-step__header')
+      .hasAttribute('aria-expanded', 'true');
+
+    await click('.cds-aichat-chain-of-thought-step__header');
+    assert
+      .dom('.cds-aichat-chain-of-thought-step__header')
+      .hasAttribute('aria-expanded', 'false');
   });
 
   test('a step with body content starts collapsed and expands/collapses its content on click', async function (assert) {
@@ -186,6 +224,12 @@ module('Integration | Component | ai-chat/ChainOfThought', (hooks) => {
       )
       .exists();
     assert.dom(steps[2]?.querySelector('.cds--inline-loading')).exists();
+    assert
+      .dom(steps[2]?.querySelector('.cds--loading svg'))
+      .hasAria('label', 'Processing', 'the label names the spinner');
+    assert
+      .dom(steps[2]?.querySelector('.cds--inline-loading__text'))
+      .doesNotExist('as upstream, the spinner shows no text');
   });
 
   test('the container panel visibility is fully controlled by @open', async function (assert) {

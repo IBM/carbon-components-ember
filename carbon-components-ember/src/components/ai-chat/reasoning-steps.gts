@@ -19,11 +19,11 @@ export interface ReasoningStepSignature {
   Args: {
     /** Title shown in the step's own trigger/static header. */
     title?: string;
-    /** Whether the step's body panel is expanded. */
+    /** Whether the step's body panel is expanded. Without `@controlled`, whether it starts expanded. */
     open?: boolean;
     /** When `true`, `@open` is the sole source of truth; a click only calls `@onToggle`. */
     controlled?: boolean;
-    /** Called after the step's open state changes. */
+    /** Called with the step's new open state when a click or Escape toggles it. */
     onToggle?: (open: boolean) => void;
   };
   Blocks: {
@@ -37,7 +37,8 @@ export interface ReasoningStepSignature {
 }
 
 class ReasoningStep extends Component<ReasoningStepSignature> {
-  @tracked internalOpen = false;
+  #initialOpen = this.args.open ?? false;
+  @tracked internalOpen = this.#initialOpen;
 
   guid = guidFor(this);
   contentId = `cds-aichat-reasoning-step-content-${this.guid}`;
@@ -72,7 +73,7 @@ class ReasoningStep extends Component<ReasoningStepSignature> {
   <template>
     <div
       class="cds-aichat-reasoning-step
-        {{if this.isOpen 'cds-aichat-reasoning-step--open'}}"
+        {{if (and this.isOpen (has-block)) 'cds-aichat-reasoning-step--open'}}"
       role="listitem"
       ...attributes
     >
