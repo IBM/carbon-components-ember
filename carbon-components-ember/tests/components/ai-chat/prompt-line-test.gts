@@ -228,6 +228,61 @@ module('Integration | Component | ai-chat/PromptLine', (hooks) => {
     assert.strictEqual(document.activeElement, field);
   });
 
+  test('@onReady runs once, though it reads state that changes', async function (assert) {
+    const apis: PromptLineApi[] = [];
+    const draft = tracked('');
+
+    const onReady = (api: PromptLineApi) => {
+      apis.push(api);
+
+      if (draft.value) {
+        api.focus();
+      }
+    };
+
+    await render(<template><PromptLine @onReady={{onReady}} /></template>);
+    await fillIn('.cds-aichat-prompt-line__field', 'Hello');
+
+    draft.value = 'Hi';
+    await settled();
+
+    assert.strictEqual(apis.length, 1);
+    assert.dom('.cds-aichat-prompt-line__field').hasValue('Hello');
+  });
+
+  test('@onReady runs once, though it is replaced', async function (assert) {
+    const calls: string[] = [];
+    const onReady = tracked(() => calls.push('first'));
+
+    await render(
+      <template><PromptLine @onReady={{onReady.value}} /></template>,
+    );
+    await fillIn('.cds-aichat-prompt-line__field', 'Hello');
+
+    const field = find('.cds-aichat-prompt-line__field');
+
+    onReady.value = () => calls.push('second');
+    await settled();
+
+    assert.deepEqual(calls, ['first']);
+    assert.strictEqual(find('.cds-aichat-prompt-line__field'), field);
+    assert.dom('.cds-aichat-prompt-line__field').hasValue('Hello');
+  });
+
+  test('@onReady runs before @autofocus focuses the field', async function (assert) {
+    let focusedOnReady: boolean | undefined;
+    const onReady = (api: PromptLineApi) => (focusedOnReady = api.hasFocus());
+
+    await render(
+      <template>
+        <PromptLine @autofocus={{true}} @onReady={{onReady}} />
+      </template>,
+    );
+
+    assert.false(focusedOnReady);
+    assert.dom('.cds-aichat-prompt-line__field').isFocused();
+  });
+
   // -------------------------------------------------------------------------
   // Rich (Tiptap) mode
   // -------------------------------------------------------------------------
