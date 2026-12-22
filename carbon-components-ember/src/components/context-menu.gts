@@ -37,7 +37,10 @@ export interface ContextMenuSignature {
     default: [
       Menu: ComponentLike<{
         Element: MenuSignature['Element'];
-        Args: Omit<MenuSignature['Args'], 'open' | 'x' | 'y' | 'onClose'>;
+        Args: Omit<
+          MenuSignature['Args'],
+          'open' | 'x' | 'y' | 'viewportCoordinates' | 'onClose'
+        >;
         Blocks: MenuSignature['Blocks'];
       }>,
       trigger: ModifierLike<{ Element: Element }>,
@@ -111,7 +114,14 @@ export default class ContextMenu extends Component<ContextMenuSignature> {
   // eslint-disable-next-line ember/template-require-splattributes -- like Carbon React's hook, it renders no element
   <template>
     {{~yield
-      (component Menu open=this.open x=this.x y=this.y onClose=this.close)
+      (component
+        Menu
+        open=this.open
+        x=this.x
+        y=this.y
+        viewportCoordinates=true
+        onClose=this.close
+      )
       this.trigger
     ~}}
   </template>

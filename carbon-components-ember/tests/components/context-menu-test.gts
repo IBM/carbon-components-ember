@@ -90,6 +90,36 @@ module('Integration | Component | ContextMenu', (hooks) => {
     assert.dom('.cds--menu-item', target).isFocused();
   });
 
+  test('opens at the pointer in a @target that moves its containing block', async function (this: Context, assert) {
+    const target = this.container;
+
+    // The transform makes the target the menu's containing block.
+    Object.assign(target.style, {
+      position: 'fixed',
+      left: '100px',
+      top: '50px',
+      transform: 'translate(0)',
+    });
+
+    await render(
+      <template>
+        <ContextMenu as |Menu trigger|>
+          <div id="trigger" {{trigger}}>Files</div>
+          <Menu @label="Actions" @target={{target}} as |MenuItem|>
+            <MenuItem @label="Rename" />
+          </Menu>
+        </ContextMenu>
+      </template>,
+    );
+
+    await openAt(find('#trigger')!, 130, 140);
+
+    assert.deepEqual(
+      position(target.querySelector('[role="menu"]')!),
+      [130, 140],
+    );
+  });
+
   test('Escape closes it and gives focus back, as when the menu key opened it', async function (this: Context, assert) {
     const target = this.container;
     let closed = 0;
