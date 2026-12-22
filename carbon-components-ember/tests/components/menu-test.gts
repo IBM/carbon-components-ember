@@ -581,6 +581,82 @@ module('Integration | Component | Menu', (hooks) => {
     assert.deepEqual([left, top], [130, 140]);
   });
 
+  test('in a right-to-left page it opens at @x, as in a left-to-right one', async function (this: {
+    container: HTMLElement;
+  }, assert) {
+    const target = this.container;
+
+    target.dir = 'rtl';
+    target.style.transform = 'translateZ(0)';
+
+    await render(
+      <template>
+        <Menu
+          @label="Test menu"
+          @open={{true}}
+          @target={{target}}
+          @x={{40}}
+          as |MenuItem|
+        >
+          <MenuItem @label="Cut" />
+        </Menu>
+      </template>,
+    );
+    await waitForAnimationFrame();
+
+    const menu = target.querySelector<HTMLElement>('.cds--menu')!;
+    const left = menu.getBoundingClientRect().left;
+
+    assert.strictEqual(getComputedStyle(menu).direction, 'rtl');
+    assert.strictEqual(
+      Math.round(left - target.getBoundingClientRect().left),
+      40,
+    );
+  });
+
+  test('in a right-to-left page a submenu opens beside its item', async function (this: {
+    container: HTMLElement;
+  }, assert) {
+    const target = this.container;
+
+    target.dir = 'rtl';
+    target.style.transform = 'translateZ(0)';
+
+    await render(
+      <template>
+        <Menu
+          @label="Test menu"
+          @open={{true}}
+          @target={{target}}
+          @x={{300}}
+          as |MenuItem|
+        >
+          <MenuItem @label="Share with" as |MenuItem|>
+            <MenuItem @label="Product team" />
+          </MenuItem>
+        </Menu>
+      </template>,
+    );
+    await waitForAnimationFrame();
+    await click(target.querySelector('[aria-haspopup="true"]')!);
+    await waitForAnimationFrame();
+
+    const item = target
+      .querySelector('[aria-haspopup="true"]')!
+      .getBoundingClientRect();
+    const submenu = target
+      .querySelector('.cds--menu-item .cds--menu')!
+      .getBoundingClientRect();
+    // Either side: Carbon React opens it to the left here (#1374).
+    const gap = Math.min(
+      Math.abs(submenu.left - item.right),
+      Math.abs(submenu.right - item.left),
+    );
+
+    assert.true(gap < 10, `${gap}px from its item`);
+    assert.true(submenu.right <= window.innerWidth, 'on the page');
+  });
+
   test('without @target it renders into an open Modal', async function (assert) {
     await render(
       <template>

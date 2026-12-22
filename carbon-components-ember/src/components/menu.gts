@@ -310,6 +310,13 @@ export default class Menu extends Component<MenuSignature> {
   }
 
   applyPosition(element: HTMLUListElement) {
+    // The inline inset that sets the menu's left edge: the end one in a
+    // right-to-left menu, where Carbon React writes it.
+    const [leftInset, rightInset] =
+      getComputedStyle(element).direction === 'rtl'
+        ? (['insetInlineEnd', 'insetInlineStart'] as const)
+        : (['insetInlineStart', 'insetInlineEnd'] as const);
+
     // A `position: fixed` element inset to `0, 0` sits exactly at its true
     // containing block's origin, in viewport coordinates - the viewport
     // itself unless an ancestor (e.g. the root's `@target`) establishes one
@@ -319,8 +326,8 @@ export default class Menu extends Component<MenuSignature> {
     // submenus, which inherit whatever containing block their root's
     // `@target` happens to establish since they render inline rather than
     // being portaled themselves.
-    element.style.insetInlineStart = '0px';
-    element.style.insetInlineEnd = 'initial';
+    element.style[leftInset] = '0px';
+    element.style[rightInset] = 'initial';
     element.style.insetBlockStart = '0px';
     const rect = element.getBoundingClientRect();
     const originLeft = rect.left;
@@ -371,8 +378,8 @@ export default class Menu extends Component<MenuSignature> {
       this.isRoot ? 0 : 4,
     );
 
-    element.style.insetInlineStart = `${left - originLeft}px`;
-    element.style.insetInlineEnd = 'initial';
+    element.style[leftInset] = `${left - originLeft}px`;
+    element.style[rightInset] = 'initial';
     element.style.insetBlockStart = `${top - originTop}px`;
   }
 
