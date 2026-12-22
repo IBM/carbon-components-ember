@@ -94,18 +94,34 @@ export interface BaseSuggestionConfig {
  */
 export interface TriggerSuggestionConfig extends Omit<
   BaseSuggestionConfig,
-  'disableDirectSend'
+  'disableDirectSend' | 'onSelect'
 > {
   /** Character that activates the suggestion (e.g. `"@"`, `"/"`). */
   trigger: string;
   /** Whether the trigger must start the line, or may appear anywhere. Defaults to `'anywhere'`. */
   triggerPosition?: 'start' | 'anywhere';
   /**
-   * Called when a previously-inserted token for this trigger is removed by a
-   * USER edit (backspace, delete, cut, select-all, undo, ...) — not by a
-   * host-driven `@content`/`clearContent()`/`insertContent()` call, which are
-   * tagged host-origin and never fire this. Fires once per removed node
-   * instance, so deleting one of two identical chips fires exactly once.
+   * Called when a token for this trigger enters the editor by a USER edit: a
+   * pick from the suggestions, or an undo or redo that brings one back. Fires
+   * once per node instance, so two chips with the same id fire twice.
+   *
+   * The item is rebuilt from the node's attributes: `id`, `label`, `value`
+   * and the custom fields kept in `data`. The presentation-only fields
+   * (`avatar`, `description`, `disabled`, `showTriggerInChip`) are absent. A
+   * host-driven `@content`/`clearContent()`/`insertContent()` call is tagged
+   * host-origin and never fires this; a command run on `getEditor()` counts
+   * as a user edit, and so does an undo of a host-driven removal.
+   *
+   * It runs while the editor applies the edit, before `@onChange`, so a
+   * callback that changes the editor's content should wait a microtask.
+   */
+  onSelect?: (item: SuggestionItem) => void;
+  /**
+   * Called when a token for this trigger leaves the editor by a USER edit
+   * (backspace, delete, cut, select-all, undo, ...), with the item rebuilt
+   * as for `onSelect`, at the same point, and never for a host-driven call.
+   * Fires once per removed node instance, so deleting one of two identical
+   * chips fires exactly once.
    */
   onRemove?: (item: SuggestionItem) => void;
   /**

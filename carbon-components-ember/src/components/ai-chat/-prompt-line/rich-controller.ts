@@ -51,7 +51,7 @@ import type { EditorState, EditorStateConfig } from '@tiptap/pm/state';
  * controller doesn't know about them specially, except for two integration
  * points: `setContent`/`clearContent`/`insertContent` tag their
  * transactions host-origin (`./tiptap/origin-meta.ts`) so the mention/
- * command removal plugin can tell a host-driven change from a user edit,
+ * command lifecycle plugin can tell a host-driven change from a user edit,
  * and `createChatEnter`/`createChatKeymap` swallow (not just decline)
  * plain/Mod-Enter while a trigger is active
  * (`./tiptap/active-suggestion.ts`'s `hasActiveSuggestion`), so a
@@ -200,8 +200,9 @@ function insertPlainText(
   if (hostOrigin) {
     // `insertContent()` (the imperative API) replacing a selection that
     // happens to contain a mention/command chip is a host action, not a
-    // user delete — tag it the same as `setContent`/`clearContent` so the
-    // removal plugin (`carbon-mention.ts`) doesn't fire `onRemove` for it.
+    // user edit — tag it the same as `setContent`/`clearContent` so the
+    // lifecycle plugin (`carbon-mention.ts`) doesn't fire `onSelect` or
+    // `onRemove` for it.
     // Never set from the paste/drop handler below, which is a real user edit.
     tr = setHostOriginMeta(tr);
   }
@@ -328,7 +329,8 @@ class RichController implements EditingSurfaceController {
     // Chaining a custom `command` before `setContent` tags the *same*
     // transaction both commands share (Tiptap chains apply sequentially
     // against one shared `tr`, dispatched once at the end) as host-origin,
-    // so the mention/command removal plugin skips any chip this drops.
+    // so the mention/command lifecycle plugin skips any chip this adds or
+    // drops.
     editor
       .chain()
       .command(({ tr }) => {

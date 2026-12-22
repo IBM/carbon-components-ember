@@ -10,10 +10,9 @@ import type { Transaction } from '@tiptap/pm/state';
 /**
  * Ported from `@carbon/ai-chat-components`' `tiptap/origin-meta.ts`,
  * unchanged. Tags a transaction as host-originated so a reader (the mention/
- * command removal plugin in `carbon-mention.ts`) can tell a user edit from a
- * host-driven `@content`/`clearContent()`/`insertContent()` call and skip
- * firing `onRemove` for the latter — symmetric with `onSelect` only firing
- * on user popup selection, never a programmatic insert.
+ * command lifecycle plugin in `carbon-mention.ts`) can tell a user edit from
+ * a host-driven `@content`/`clearContent()`/`insertContent()` call and fire
+ * `onSelect` and `onRemove` only for the former.
  */
 const HOST_ORIGIN_META_KEY = 'aichatOrigin';
 const HOST_ORIGIN_VALUE = 'host';
