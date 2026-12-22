@@ -122,6 +122,7 @@ Parity means matching Carbon React's **public API surface and behaviour**, not i
 | `children` inspected/cloned | Yield a contextual component pre-bound (`WithBoundArgs`) or typed subcomponent (`typeof SubComponent`) | `components/data-table.gts`, `components/tree-view.gts` |
 | Component passed as a prop | A `ComponentLike` arg, invoked as `<@renderIcon />` | `components/link.gts` |
 | A router `Link` passed as `as`/`element` | `@route`, `@models` and `@query`, or `@externalRoute` for an ember-engines engine's external routes, rendered through `-private/router-link.gts` (Ember's `LinkTo`, else `<a href>`); it reaches the app's router from inside an engine | `components/link.gts` |
+| A render function (`renderPageSelect`, `renderOverflowTag`) | A named block of the same name, yielding what React passes it: one hash for a props object, positional params for arguments | `components/pagination.gts`, `page-header/page-header-tag-overflow.gts` |
 | Component slot (`decorator`, `slug`) | A named block yielding the component pre-bound for the host: `<:decorator as \|AILabel\|>` | `components/tag.gts` |
 | An object of props spread onto a part (`action: ButtonProps`) | The keys the component uses, plus `attributes` for the rest, which the `setAttributes` modifier puts on the part; the template binds `attributes.class` itself | `components/-private/action-set.gts` |
 | `value` + `defaultValue` + `onChange` | Keep both: `@defaultValue` seeds `@tracked` state, `@value` wins whenever defined | `components/text-input.gts` |

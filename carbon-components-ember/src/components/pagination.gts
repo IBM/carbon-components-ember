@@ -17,8 +17,6 @@ import CaretLeft from './icons/caret-left.ts';
 import CaretRight from './icons/caret-right.ts';
 import { textDefaults } from '../utils/translator.ts';
 
-import type { ComponentLike } from '@glint/template';
-
 type TooltipPosition = 'top' | 'right' | 'bottom' | 'left';
 
 const DEFAULT_PAGE_SIZE = 10;
@@ -132,20 +130,6 @@ export interface PaginationSignature {
      */
     pageSelectLabelText?: (total: number) => string;
     /**
-     * Replaces the page select. A component that renders nothing hides it,
-     * and the range then names the page ("1 of 11 pages"). Receives `@currentPage`, `@totalPages`,
-     * `@currentPageSize`, `@pageSelectLabelText` and `@onSetPage`.
-     */
-    renderPageSelect?: ComponentLike<{
-      Args: {
-        currentPage: number;
-        totalPages: number;
-        currentPageSize: number;
-        pageSelectLabelText: string;
-        onSetPage: (page: number | string) => void;
-      };
-    }>;
-    /**
      * The number of items on a page. Follows this argument whenever it
      * changes, and the user's changes in between. Defaults to the first of
      * `@pageSizes`, or `10`.
@@ -171,6 +155,23 @@ export interface PaginationSignature {
     size?: 'xs' | 'sm' | 'md' | 'lg';
     /** The total number of items. */
     totalItems?: number;
+  };
+  Blocks: {
+    /**
+     * Replaces the page select, as Carbon React's `renderPageSelect`. It
+     * yields one hash, React's props. A block that renders nothing hides the
+     * select, and the range then names the page ("1 of 11 pages"). Its
+     * `onSetPage` takes the page to go to.
+     */
+    renderPageSelect: [
+      {
+        currentPage: number;
+        totalPages: number;
+        currentPageSize: number;
+        pageSelectLabelText: string;
+        onSetPage: (page: number | string) => void;
+      },
+    ];
   };
 }
 
@@ -328,7 +329,7 @@ export default class Pagination extends Component<PaginationSignature> {
     const { page: current, totalPages: total } = this;
     // As in React, a custom page select that renders nothing leaves the
     // range to say which page it is.
-    const withPage = this.args.renderPageSelect && this.customSelectEmpty;
+    const withPage = this.customSelectEmpty;
 
     if (this.args.pageRangeText) {
       const text = this.args.pageRangeText(current, total);
@@ -497,13 +498,13 @@ export default class Pagination extends Component<PaginationSignature> {
     }
   }
 
-  // Whether `@renderPageSelect` rendered nothing, which React knows from its
-  // function returning null.
+  // Whether the `renderPageSelect` block rendered nothing, which React knows
+  // from its function returning null.
   watchCustomSelect = modifier(
     (
       container: HTMLElement,
       [custom, pagesUnknown, page, totalPages, pageSize, labelText]: [
-        unknown,
+        boolean,
         boolean | undefined,
         number,
         number,
@@ -515,7 +516,7 @@ export default class Pagination extends Component<PaginationSignature> {
       void [page, totalPages, pageSize, labelText];
       afterRender(this, () => {
         const range = this.rangeElement;
-        let empty = !!custom && !pagesUnknown && !!range;
+        let empty = custom && !pagesUnknown && !!range;
 
         for (
           let node = container.firstChild;
@@ -592,11 +593,11 @@ export default class Pagination extends Component<PaginationSignature> {
       <div
         class="cds--pagination__right
           {{if
-            (if @pagesUnknown false @renderPageSelect)
+            (if @pagesUnknown false (has-block 'renderPageSelect'))
             'cds--pagination__right--no-content'
           }}"
         {{this.watchCustomSelect
-          @renderPageSelect
+          (has-block "renderPageSelect")
           @pagesUnknown
           this.page
           this.totalPages
@@ -611,14 +612,17 @@ export default class Pagination extends Component<PaginationSignature> {
             {{~this.pageText~}}
           </span>
         {{else}}
-          {{#if @renderPageSelect}}
-            <@renderPageSelect
-              @currentPage={{this.page}}
-              @totalPages={{this.totalPages}}
-              @currentPageSize={{this.pageSize}}
-              @pageSelectLabelText={{this.pageSelectLabelText}}
-              @onSetPage={{this.setPageFromCustomSelect}}
-            />
+          {{#if (has-block "renderPageSelect")}}
+            {{yield
+              (hash
+                currentPage=this.page
+                totalPages=this.totalPages
+                currentPageSize=this.pageSize
+                pageSelectLabelText=this.pageSelectLabelText
+                onSetPage=this.setPageFromCustomSelect
+              )
+              to="renderPageSelect"
+            }}
           {{else}}
             <Select
               @id="cds-pagination-select-{{this.guid}}-right"
