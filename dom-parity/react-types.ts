@@ -1,9 +1,10 @@
 // What arg-parity.mjs compares the components barrel with: everything
-// @carbon/react exports, with the Dialog names from its `preview__Dialog`
-// namespace, which Carbon React exports only under that name, and the
-// TruncatedText and FullPageError it exports from v12: its own TruncatedText,
-// and Carbon for IBM Products' FullPageError, which v12 moves into it, and the
-// Tearsheet parts, which it exports only as `Tearsheet.Header` and the like.
+// @carbon/react exports, with the components it exports only under a
+// `preview__` name (Dialog's, from its `preview__Dialog` namespace, and
+// ChatButton's), the TruncatedText and FullPageError it exports from v12: its
+// own TruncatedText, and Carbon for IBM Products' FullPageError, which v12
+// moves into it, and the Tearsheet parts, which it exports only as
+// `Tearsheet.Header` and the like.
 export * from '@carbon/react';
 export { TruncatedText } from '@carbon/react/lib/components/TruncatedText/TruncatedText';
 export { FullPageError } from '@carbon/ibm-products';
@@ -34,3 +35,7 @@ export {
   TearsheetHeaderActionItem,
   TearsheetHeaderActions,
 } from '@carbon/react/lib/components/Tearsheet/TearsheetHeaderActions';
+export {
+  ChatButton,
+  ChatButtonSkeleton,
+} from '@carbon/react/lib/components/ChatButton';

@@ -49,7 +49,8 @@ small, outlined chip used for quick-reply-style options) that can be marked
 \`@isSelected\` once chosen.
 
 Exported from \`carbon-components-ember/ai-chat\`, so it doesn't collide
-with Carbon React's own (not yet implemented) \`ChatButton\`.`,
+with Carbon React's \`ChatButton\`, which is in
+\`carbon-components-ember/components\`.`,
       },
     },
   },

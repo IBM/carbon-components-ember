@@ -1,0 +1,37 @@
+{
+  "component": "ChatButtonSkeleton",
+  "generatedAt": "2026-12-20T13:43:18.522Z",
+  "carbonReactVersion": "1.123.0",
+  "reactVersion": "19.3.1",
+  "variants": {
+    "default": {
+      "props": {},
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": ["cds--btn", "cds--chat-btn", "cds--skeleton"],
+        "attributes": {},
+        "style": {},
+        "children": []
+      }
+    },
+    "size-sm": {
+      "props": {
+        "size": "sm"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--btn",
+          "cds--chat-btn",
+          "cds--layout--size-sm",
+          "cds--skeleton"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": []
+      }
+    }
+  }
+}
