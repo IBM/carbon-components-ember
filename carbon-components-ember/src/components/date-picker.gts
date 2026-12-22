@@ -7,6 +7,7 @@
 
 import Component from '@glimmer/component';
 import { cached } from '@glimmer/tracking';
+import { service } from '@ember/service';
 import { modifier } from 'ember-modifier';
 import { animationFrame, task } from 'ember-concurrency';
 import flatpickr from 'flatpickr';
@@ -28,6 +29,7 @@ import {
 
 import type Owner from '@ember/owner';
 import type { WithBoundArgs } from '@glint/template';
+import type LayersService from '../services/layers.ts';
 import type {
   DateOption,
   Options as FlatpickrOptions,
@@ -102,13 +104,9 @@ export interface DatePickerSignature {
      */
     closeOnSelect?: boolean;
     /**
-     * The DOM node flatpickr's calendar dropdown is appended into. Defaults
-     * to the picker's own container element, so the calendar always lands
-     * in the same root (shadow or document) the picker itself renders
-     * into - flatpickr's own default of `document.body` would otherwise
-     * make the calendar escape a shadow root, where your styles don't
-     * reach it. Pass an explicit node to redirect it elsewhere instead
-     * (e.g. to escape a `overflow: hidden` ancestor).
+     * The element the calendar is appended to. By default it's
+     * `document.body`, as in Carbon React, so no `overflow: hidden`
+     * ancestor clips it, or the Modal or open popover the picker is in.
      */
     appendTo?: HTMLElement;
     /**
@@ -285,31 +283,30 @@ function chevronArrowSvg(icon: ChevronIcon, label: string): string {
   return `<svg xmlns="${xmlns}" viewBox="${viewBox}" width="${width}" height="${height}" aria-label="${ariaLabel}" role="img"><path d="${path}" /></svg>`;
 }
 
-// flatpickr's own `positionCalendar` computes the calendar's `top`/`left`
-// as absolute **document** coordinates on a `position: absolute`
-// `calendarContainer`, which only lands next to the input when that
-// element's nearest positioned ancestor sits at the document origin -
-// true when appended straight to `document.body` (flatpickr's own
-// default), but not when `@appendTo` points somewhere with a `position:
-// relative`/`fixed`/`transform` ancestor between it and `<body>` (e.g. a
-// real consumer's page layout, or this addon's own docs site's
-// `.page-main`) - the calendar ends up offset by that ancestor's own
-// document position instead of sitting next to the input. Positioning
-// relative to the calendar's actual CSS containing block (`offsetParent`)
-// instead of the document keeps it anchored to the input regardless of
-// what's between the append target and `<body>` - the
-// `getBoundingClientRect()` subtraction below cancels out page scroll the
-// same way document coordinates did. Wired in whenever the calendar is
-// appended anywhere other than flatpickr's own `document.body` default -
-// which, since `attachFlatpickr` now defaults the append target to the
-// picker's own container (see `appendTo`'s doc comment), is effectively
-// always. Deliberately narrower than flatpickr's own "auto" position: it
-// doesn't replicate the `rightMost`/`centerMost` horizontal viewport-edge
-// clamping flatpickr's stock algorithm does, since Carbon React's own
-// DatePicker doesn't need it either (its calendar is always positioned
-// via CSS relative to the input, never appended elsewhere) - a picker
-// placed hard against the right edge of the viewport can render its
-// calendar partially off-screen.
+// The padding box the calendar is placed against: a positioned or
+// transformed ancestor's, or the document's. A probe beside it lands there
+// whatever sets it up, and, unlike the calendar, isn't moved by a fade-in.
+function containingBlockBounds(calendar: HTMLElement): DOMRect {
+  const probe = document.createElement('div');
+
+  probe.style.position = 'absolute';
+  probe.style.inset = '0 0 auto';
+  probe.style.visibility = 'hidden';
+  calendar.after(probe);
+
+  const bounds = probe.getBoundingClientRect();
+
+  probe.remove();
+
+  return bounds;
+}
+
+// flatpickr positions the calendar in document coordinates, which puts it
+// next to the input only when nothing between it and the document sets up
+// its containing block. This positions it within that block instead: a
+// Modal's dialog, a popover, an `@appendTo` under a positioned ancestor, or
+// a transformed `<body>`. As flatpickr's, it lines the calendar up with the
+// input's right edge when it would run past the viewport's.
 function positionCalendarWithinAppendTo(
   instance: FlatpickrInstance,
   customPositionElement?: HTMLElement,
@@ -321,10 +318,8 @@ function positionCalendarWithinAppendTo(
     return;
   }
 
-  const offsetParent =
-    (calendar.offsetParent as HTMLElement | null) ?? document.body;
   const inputBounds = positionElement.getBoundingClientRect();
-  const parentBounds = offsetParent.getBoundingClientRect();
+  const parentBounds = containingBlockBounds(calendar);
   const calendarHeight = Array.from(calendar.children).reduce(
     (acc, child) => acc + (child as HTMLElement).offsetHeight,
     0,
@@ -337,13 +332,33 @@ function positionCalendarWithinAppendTo(
   calendar.classList.toggle('arrowBottom', showOnTop);
 
   const top =
-    inputBounds.top -
-    parentBounds.top +
-    (showOnTop ? -calendarHeight - 2 : positionElement.offsetHeight + 2);
+    (showOnTop
+      ? inputBounds.top - calendarHeight - 2
+      : inputBounds.bottom + 2) - parentBounds.top;
 
+  const viewportWidth = document.documentElement.clientWidth;
+  const calendarWidth = calendar.offsetWidth;
+  const rightMost = inputBounds.left + calendarWidth > viewportWidth;
+  // As flatpickr's, centered when lining up with the input would run past
+  // the left edge too.
+  const centerMost = rightMost && inputBounds.right < calendarWidth;
+
+  calendar.classList.toggle('rightMost', rightMost && !centerMost);
+  calendar.classList.toggle('centerMost', centerMost);
   calendar.style.top = `${top}px`;
-  calendar.style.left = `${inputBounds.left - parentBounds.left}px`;
-  calendar.style.right = 'auto';
+
+  if (centerMost) {
+    const left = Math.max(0, (viewportWidth - calendarWidth) / 2);
+
+    calendar.style.left = `${left - parentBounds.left}px`;
+    calendar.style.right = 'auto';
+  } else if (rightMost) {
+    calendar.style.left = 'auto';
+    calendar.style.right = `${parentBounds.right - inputBounds.right}px`;
+  } else {
+    calendar.style.left = `${inputBounds.left - parentBounds.left}px`;
+    calendar.style.right = 'auto';
+  }
 }
 
 // Mirrors Carbon React's `updateClassNames`: flatpickr's calendar markup
@@ -406,6 +421,8 @@ function addCarbonCalendarClasses(
 const UNSYNCED = Symbol('unsynced');
 
 export default class DatePicker extends Component<DatePickerSignature> {
+  @service('carbon.layers') declare layers: LayersService;
+
   #appLocale = appLocale(this);
   defaultText = textDefaults(this, 'date-picker', {
     'next-month-aria-label': 'Next month',
@@ -529,6 +546,28 @@ export default class DatePicker extends Component<DatePickerSignature> {
   isInCalendar = (node: Node) =>
     Boolean(this.calendar?.calendarContainer.contains(node));
 
+  // `document.body`, or the test root that `setupCarbon` sets.
+  #pageRoot(): HTMLElement {
+    const { root } = this.layers;
+
+    return root instanceof HTMLElement ? root : document.body;
+  }
+
+  // A picker in a Modal or an open popover opens its calendar there: the
+  // rest of the page is under a Modal, and a popover closes on a click
+  // outside it. Looked up on open, as a Modal opening in the same render
+  // isn't open yet when the picker is set up.
+  #openIn(picker: Element, calendar: HTMLElement) {
+    const target =
+      picker.closest(
+        ':modal, :popover-open, .cds--popover--open > .cds--popover > .cds--popover-content',
+      ) ?? this.#pageRoot();
+
+    if (calendar.parentElement !== target) {
+      target.append(calendar);
+    }
+  }
+
   handleChange = (
     selectedDates: Date[],
     dateStr: string,
@@ -615,13 +654,7 @@ export default class DatePicker extends Component<DatePickerSignature> {
         return;
       }
 
-      // Defaults to the picker's own `.cds--form-item` wrapper (this
-      // element's parent) rather than leaving flatpickr to fall back to its
-      // own `document.body` default - that keeps the calendar inside
-      // whatever root (shadow or document) the picker itself renders into,
-      // so it isn't left behind if the whole picker is later re-parented
-      // into a shadow root. An explicit `@appendTo` still overrides this.
-      const effectiveAppendTo = appendTo ?? element.parentElement ?? undefined;
+      const appendTarget = appendTo ?? this.#pageRoot();
       const prevMonthArrow = chevronArrowSvg(
         chevronLeft16 as unknown as ChevronIcon,
         this.#monthLabels.prev,
@@ -656,16 +689,8 @@ export default class DatePicker extends Component<DatePickerSignature> {
         clickOpens: !readOnly,
         noCalendar: readOnly,
         disableMobile: true,
-        appendTo: effectiveAppendTo,
-        // Omitted entirely (not just `undefined`) when there's nowhere to
-        // append to: flatpickr's own config merge is a plain
-        // `Object.assign` over its defaults, so an explicit `undefined`
-        // here would clobber its default `position: "auto"` string with
-        // `undefined` and crash `positionCalendar`'s `self.config.position
-        // .split(" ")`.
-        ...(effectiveAppendTo
-          ? { position: positionCalendarWithinAppendTo }
-          : {}),
+        appendTo: appendTarget,
+        position: positionCalendarWithinAppendTo,
         prevArrow: prevMonthArrow,
         nextArrow: nextMonthArrow,
         plugins: [
@@ -685,6 +710,10 @@ export default class DatePicker extends Component<DatePickerSignature> {
         onChange: (selectedDates, dateStr, instance) =>
           this.handleChange(selectedDates, dateStr, instance),
         onOpen: (selectedDates, dateStr, instance) => {
+          if (!appendTo) {
+            this.#openIn(element, instance.calendarContainer);
+          }
+
           onHook(instance);
           this.args.onOpen?.(selectedDates, dateStr, instance);
         },

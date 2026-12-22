@@ -19,9 +19,10 @@ export default class LayersService extends Service {
   @tracked modals: readonly HTMLDialogElement[] = [];
 
   /**
-   * Where layers render while no modal is open, instead of `document.body`.
-   * `setupCarbon` from `carbon-components-ember/test-support` sets it to the
-   * test root, so `click`, `find` and `assert.dom` find an open menu.
+   * Where layers render while no modal is open, instead of `document.body`,
+   * as do DatePicker calendars. `setupCarbon` from
+   * `carbon-components-ember/test-support` sets it to the test root, so
+   * `click`, `find` and `assert.dom` find an open menu or calendar.
    */
   @tracked root: Element | null = null;
 

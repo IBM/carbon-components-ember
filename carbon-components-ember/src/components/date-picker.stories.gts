@@ -48,7 +48,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
     docs: {
       description: {
         component:
-          "DatePicker lets a user pick a date, or a range of dates, from a calendar dropdown, or type one into a plain field. It wraps [flatpickr](https://flatpickr.js.org/) for the calendar and composes one or two `DatePickerInput` fields, yielded from the block, to render the field(s) themselves.\n\nThe calendar dropdown renders inside `DatePicker`'s own container by default, so it stays inside whatever root - shadow or document - the picker itself renders into. Pass a different element as `@appendTo` to redirect it elsewhere instead, e.g. to escape an `overflow: hidden` ancestor.",
+          'DatePicker lets a user pick a date, or a range of dates, from a calendar dropdown, or type one into a plain field. It wraps [flatpickr](https://flatpickr.js.org/) for the calendar and composes one or two `DatePickerInput` fields, yielded from the block, to render the field(s) themselves.\n\nThe calendar opens in `document.body`, as in Carbon React, so no `overflow: hidden` ancestor clips it, or in the Modal or open popover the picker is in. Pass an element as `@appendTo` to put it somewhere else.',
       },
     },
   },
@@ -158,7 +158,10 @@ SingleWithCalendar.test(
 
     await userEvent.click(input);
 
-    const calendar = canvasElement.querySelector('.flatpickr-calendar')!;
+    // It opens in the document's body, as in Carbon React.
+    const calendar = canvasElement.ownerDocument.querySelector(
+      '.flatpickr-calendar',
+    )!;
 
     await expect(calendar).toHaveClass('open');
 
@@ -192,7 +195,7 @@ RangeWithCalendar.test(
 
     // flatpickr redraws the days after each pick, so query them every time.
     const day = (n: number) =>
-      canvasElement.querySelectorAll<HTMLElement>(
+      canvasElement.ownerDocument.querySelectorAll<HTMLElement>(
         '.flatpickr-day:not(.prevMonthDay):not(.nextMonthDay)',
       )[n - 1]!;
 

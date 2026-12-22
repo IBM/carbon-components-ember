@@ -142,7 +142,7 @@ export default class App extends Application {
 
 ## Test
 
-Menus and portals render into `document.body`, outside your tests' root, so `click`, `find` and `assert.dom` don't find them. Call `setupCarbon` in the `setupRenderingTest` and `setupApplicationTest` of `tests/helpers/index.ts`, after they call ember-qunit's own, and it renders them in the test root:
+Menus, portals and DatePicker calendars render into `document.body`, outside your tests' root, so `click`, `find` and `assert.dom` don't find them. Call `setupCarbon` in the `setupRenderingTest` and `setupApplicationTest` of `tests/helpers/index.ts`, after they call ember-qunit's own, and it renders them in the test root:
 
 ```ts
 import { setupRenderingTest as upstreamSetupRenderingTest } from 'ember-qunit';

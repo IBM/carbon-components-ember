@@ -1034,22 +1034,6 @@
       "path": "div > div[0] > div[1] > div[1] > span[0] > svg[1].attributes.role",
       "variant": "range",
       "reason": "The calendar icon: @carbon/icons-react's Calendar, given `role=\"img\"` with `aria-hidden=\"true\"` by Carbon React's DatePickerIcon. Ember's Icon sets `role=\"img\"` only with an `@ariaLabel`, which would drop `aria-hidden`; the icon is hidden from assistive technology either way."
-    },
-    {
-      "path": "div > div[1]",
-      "variant": [
-        "single",
-        "range",
-        "single-invalid",
-        "single-warn",
-        "single-disabled",
-        "single-read-only",
-        "single-read-only-invalid",
-        "single-disabled-invalid",
-        "range-invalid",
-        "range-warn"
-      ],
-      "reason": "Ember's DatePicker appends flatpickr's calendar to the picker's own container by default (see its `@appendTo`), where Carbon React appends it to `document.body`. Applies to every variant with flatpickr (every `single` and `range`)."
     }
   ],
   "FluidDatePickerInput": [
