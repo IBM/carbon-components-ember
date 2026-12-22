@@ -202,7 +202,7 @@ Signatures follow the [Ember guides](https://guides.emberjs.com/release/typescri
   - A group of args several components take is an exported interface, which each signature intersects: `Args: SharedArgs & { … }`.
   - A part, variant or skeleton takes its component's type: `size?: ButtonSignature['Args']['size']`.
   - A union of values follows Carbon React: one type where React declares one (`ListBoxSize`), separate ones where React's values differ.
-  - A helper two components need goes in `utils/` or `-private/`, and a modifier in `modifiers/`, not in each component.
+  - A helper two components need goes in `utils/` or `-private/`, and a modifier in `modifiers/`, not in each component. The barrels export every value a component's file exports, so one exported from there is public.
 - **`Element`:** the element `...attributes` is spread on.
   - A DOM element gets its own type, a union when branches differ.
   - When spreading onto another component, derive it: `Element: ButtonSignature['Element']`.

@@ -13,6 +13,7 @@ import WarningFilled from './icons/warning-filled.ts';
 import WarningAltFilled from './icons/warning-alt-filled.ts';
 import AILabel from './ai-label.gts';
 import { fieldState } from './-private/field.gts';
+import { mergedInvalid, mergedWarn } from './-private/date-picker-state.ts';
 import { ScopedFeatureFlags } from '../utils/feature-flags.ts';
 
 import type { WithBoundArgs } from '@glint/template';
@@ -27,19 +28,6 @@ export interface DatePickerState {
   invalid?: boolean;
   warn?: boolean;
 }
-
-/** As Carbon React's DatePicker merges it: the picker's `invalid` wins. */
-export const mergedInvalid = (
-  picker: DatePickerState | undefined,
-  own: boolean | undefined,
-) => picker?.invalid ?? own;
-
-/** The picker's `warn` wins too, and an invalid field isn't also a warning. */
-export const mergedWarn = (
-  picker: DatePickerState | undefined,
-  invalid: boolean | undefined,
-  own: boolean | undefined,
-) => (invalid ? false : (picker?.warn ?? own));
 
 export interface DatePickerInputSignature {
   Element: HTMLInputElement;
