@@ -52,6 +52,8 @@ interface RunView {
 }
 
 interface Part {
+  /** The path of its first inline node, which keys it, as upstream's slot names do. */
+  key: string;
   run?: RunView;
   node?: NodeView;
 }
@@ -127,6 +129,8 @@ export default class UserMessageContent extends Component<UserMessageContentSign
     return this.args.content ? flattenTextualDoc(this.args.content) : '';
   }
 
+  // The template keys blocks and parts by their place, so new text keeps a
+  // node's content, as upstream's slots keep theirs.
   @cached
   get blocks(): Block[] {
     return (this.args.content?.content ?? []).map((block, blockIndex) =>
@@ -153,10 +157,10 @@ export default class UserMessageContent extends Component<UserMessageContentSign
               />
             {{~else~}}
               <div class="cds-aichat-user-message-content__content">
-                {{#each this.blocks as |block|}}
+                {{#each this.blocks key="@index" as |block|}}
                   {{#if block.parts}}
                     <p>
-                      {{~#each block.parts as |part|~}}
+                      {{~#each block.parts key="key" as |part|~}}
                         {{~#if part.run~}}
                           {{~#each part.run.leading}}<br />{{/each~}}
                           {{~#if part.run.html~}}
@@ -216,22 +220,30 @@ export default class UserMessageContent extends Component<UserMessageContentSign
 function paragraphParts(paragraph: JSONContent, blockIndex: number): Part[] {
   const parts: Part[] = [];
   let run = '';
+  let runKey = '';
 
   const flush = (isLast: boolean) => {
     if (run) {
-      parts.push({ run: runView(run, parts.length === 0, isLast) });
+      parts.push({
+        key: runKey,
+        run: runView(run, parts.length === 0, isLast),
+      });
       run = '';
     }
   };
 
   (paragraph.content ?? []).forEach((node, inlineIndex) => {
+    const path = `${blockIndex}.${inlineIndex}`;
+
     if (node.type === 'text' && typeof node.text === 'string') {
+      runKey = run ? runKey : path;
       run += node.text;
     } else if (node.type === 'hardBreak') {
+      runKey = run ? runKey : path;
       run += '\n';
     } else {
       flush(false);
-      parts.push({ node: nodeView(node, `${blockIndex}.${inlineIndex}`) });
+      parts.push({ key: path, node: nodeView(node, path) });
     }
   });
   flush(true);

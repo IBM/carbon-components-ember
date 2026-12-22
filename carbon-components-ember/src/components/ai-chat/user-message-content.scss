@@ -24,6 +24,13 @@
   display: flex;
 }
 
+// Upstream's shadow root resets these, so an app's paragraph styles don't
+// reach them.
+.cds-aichat-user-message-content__content > p {
+  margin: 0;
+  padding: 0;
+}
+
 .cds-aichat-user-message-content .cds-aichat--token {
   white-space: normal;
 }

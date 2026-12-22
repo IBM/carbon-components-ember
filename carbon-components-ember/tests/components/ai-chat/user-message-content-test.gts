@@ -1,8 +1,10 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { findAll, render } from '@ember/test-helpers';
+import { find, findAll, render, settled } from '@ember/test-helpers';
+import { tracked } from '@glimmer/tracking';
 import UserMessageContent from '#src/components/ai-chat/user-message-content.gts';
 import { splitRunBreaks } from '#src/components/ai-chat/-split-run-breaks.ts';
+import { nonce } from '../../helpers';
 
 import type { RenderingTestContext } from '@ember/test-helpers';
 import type { JSONContent } from '@tiptap/core';
@@ -370,6 +372,57 @@ module('Integration | Component | ai-chat/UserMessageContent', (hooks) => {
 
     assert.dom('[data-test-host]').exists({ count: 1 });
     assert.dom('.cds-aichat--token').exists({ count: 1 }).hasText('Joe');
+  });
+
+  test("new text keeps the nodes' content beside it, as upstream's slots keep theirs", async function (assert) {
+    const message = (words: string) =>
+      doc(paragraph(text(words), { type: 'tileChip', attrs: { label: 'T' } }), {
+        type: 'tileBlock',
+        attrs: { label: 'Block' },
+      });
+    const content = tracked(message('Run '));
+
+    await render(
+      <template>
+        <UserMessageContent @content={{content.value}}>
+          <:node as |node|><input
+              aria-label="Note"
+              data-test-host={{node.path}}
+            /></:node>
+        </UserMessageContent>
+      </template>,
+    );
+
+    const inline = find('[data-test-host="0.1"]') as HTMLInputElement;
+    const block = find('[data-test-host="1"]');
+
+    inline.focus();
+    content.value = message('Now run ');
+    await settled();
+
+    assert.dom('.cds-aichat-inline-markdown').hasText('Now run');
+    assert.strictEqual(find('[data-test-host="0.1"]'), inline, 'inline node');
+    assert.strictEqual(find('[data-test-host="1"]'), block, 'block node');
+    assert.dom(inline).isFocused();
+  });
+
+  test("an app's paragraph styles don't reach the paragraphs beside a chip, as upstream's shadow root keeps them out", async function (assert) {
+    const content = doc(paragraph(mention('Jane'), text(' says hi')));
+    const appStyles = 'p { margin: 16px; padding: 8px; }';
+
+    await render(
+      <template>
+        <style nonce={{nonce}}>{{appStyles}}</style>
+        <UserMessageContent @content={{content}} />
+      </template>,
+    );
+
+    const paragraphStyle = getComputedStyle(
+      find('.cds-aichat-user-message-content__content > p')!,
+    );
+
+    assert.strictEqual(paragraphStyle.margin, '0px');
+    assert.strictEqual(paragraphStyle.padding, '0px');
   });
 
   test('...attributes land on the root', async function (assert) {
