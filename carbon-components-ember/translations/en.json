@@ -3,6 +3,30 @@
     "defaultMessage": "title",
     "description": "An AccordionItem's heading without a @title or <:title> block, as Carbon React's placeholder."
   },
+  "carbon.ai-chat.tool-call-data.input-label-text": {
+    "defaultMessage": "Input",
+    "description": "AI Chat ToolCallData's label for the tool's input."
+  },
+  "carbon.ai-chat.tool-call-data.output-label-text": {
+    "defaultMessage": "Output",
+    "description": "AI Chat ToolCallData's label for the tool's output."
+  },
+  "carbon.ai-chat.tool-call-data.tool-label-text": {
+    "defaultMessage": "Tool",
+    "description": "AI Chat ToolCallData's label for the tool's name."
+  },
+  "carbon.ai-chat.transcript.hide-label": {
+    "defaultMessage": "Hide",
+    "description": "Starts the name of AI Chat Transcript's toggle while the transcript shows, before its label."
+  },
+  "carbon.ai-chat.transcript.label": {
+    "defaultMessage": "Transcript",
+    "description": "Names an AI Chat Transcript, on its toggle and its region."
+  },
+  "carbon.ai-chat.transcript.show-label": {
+    "defaultMessage": "Show",
+    "description": "Starts the name of AI Chat Transcript's toggle while the transcript is hidden, before its label."
+  },
   "carbon.ai-label.ai-text": {
     "defaultMessage": "AI",
     "description": "AILabel's text, and the start of its button's name."

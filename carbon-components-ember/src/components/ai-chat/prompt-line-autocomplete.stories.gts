@@ -29,8 +29,8 @@ import type {
 
 // Mirrors `@carbon/ai-chat-components`' `autocomplete.stories.js` (upstream
 // title `Preview/Prompt line/Autocomplete`): `Default`, `WithHeader`,
-// `WithCategories` and `WithDisabledItems`. The docs-app demos are kept as
-// `InShell` and `GroupsAndAvatars`.
+// `WithCategories`, `WithDisabledItems` and `Detached`. The docs-app demos
+// are kept as `InShell` and `GroupsAndAvatars`.
 //
 // Parity gaps (not faked here):
 // - Upstream's stories render the bare `<cds-aichat-autocomplete>` list with
@@ -41,8 +41,6 @@ import type {
 //   (`autocomplete`) config, and the text you type replaces `inputText`
 //   (upstream's typed/remainder label highlight is dead code there and is
 //   dropped here). Groups come from each item's `groupId`/`groupTitle`.
-// - No `attached` arg (bottom-corner rounding), so upstream's `Detached`
-//   story has no equivalent.
 // - Upstream's `carbonTheme` arg isn't ported: the Storybook toolbar's theme
 //   switcher applies Carbon's theme classes instead.
 
@@ -216,6 +214,7 @@ function renderTypeahead(args: StoryArgs) {
           <PromptLineAutocomplete
             @promptLine={{host.api}}
             @autocomplete={{autocomplete}}
+            @attached={{args.attached}}
             @headerConfig={{args.headerConfig}}
             @isSendDisabled={{args.isSendDisabled}}
             @onItemSelected={{args.onItemSelected}}
@@ -388,6 +387,78 @@ WithDisabledItems.test(
     await userEvent.keyboard('{ArrowDown}');
     await expect(activeOption(canvasElement)).toHaveTextContent(
       'When is the next full moon?',
+    );
+  },
+);
+
+export const Detached = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'With `@attached={{false}}` the list rounds its bottom corners, for a list that stands apart from the editor. Here it sits above the `PromptLineShell` and pairs with the editor through their shared parent.',
+      },
+    },
+  },
+  args: { attached: false },
+  render: (args: StoryArgs) => {
+    const host = new Host();
+    const autocomplete: AutocompleteConfig = {
+      items: args.suggestions,
+      disableDirectSend: args.disableDirectSend,
+    };
+    const extensions = buildCarbonExtensions({ autocomplete });
+
+    return <template>
+      <p
+        class="ai-chat-prompt-line-autocomplete-story__spaced"
+      >{{args.hint}}</p>
+      <div
+        class="ai-chat-prompt-line-autocomplete-story__shell ai-chat-prompt-line-autocomplete-story__detached"
+      >
+        <PromptLineAutocomplete
+          @promptLine={{host.api}}
+          @autocomplete={{autocomplete}}
+          @attached={{args.attached}}
+          @headerConfig={{args.headerConfig}}
+          @isSendDisabled={{args.isSendDisabled}}
+          @onItemSelected={{args.onItemSelected}}
+          @onItemSend={{args.onItemSend}}
+        />
+        <PromptLineShell @rounded={{true}}>
+          <:editor>
+            <PromptLine
+              @content={{host.content}}
+              @placeholder="Type something..."
+              @rich={{true}}
+              @extensions={{extensions}}
+              @onChange={{host.onChange}}
+              @onReady={{host.onReady}}
+            />
+          </:editor>
+        </PromptLineShell>
+      </div>
+    </template>;
+  },
+});
+
+Detached.test(
+  'pairs with the editor from outside the shell, with every corner rounded',
+  async ({ canvas, canvasElement, userEvent, args }) => {
+    await focusRichEditor(canvasElement, userEvent);
+    await userEvent.keyboard('sun');
+    await waitFor(() => expect(canvas.getAllByRole('option')).toHaveLength(2));
+
+    const list = canvas.getByRole('listbox').parentElement!;
+
+    await expect(getComputedStyle(list).borderEndEndRadius).toBe('8px');
+
+    await clickOption(
+      userEvent,
+      canvas.getByRole('option', { name: /sun setting/ }),
+    );
+    await expect(args.onItemSend).toHaveBeenCalledWith(
+      'When is the sun setting today?',
     );
   },
 );

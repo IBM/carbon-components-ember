@@ -19,8 +19,8 @@ import type { CardFooterSignature, CardFooterAction } from './card-footer.gts';
 
 // Upstream has no stories file of its own for `cds-aichat-card-footer`: it's
 // the `CardFooter` story in `Components/Card` (card/__stories__/
-// card.stories.js). It's mirrored here, next to the component, as
-// `AI Chat/Card/Card Footer`.
+// card.stories.js), which the Card page mirrors. This is the component's own
+// page, with every preset and the states upstream's story doesn't show.
 //
 // Parity gaps:
 // - No `size` arg (upstream's `footerSize` `md`/`lg`) and no per-action

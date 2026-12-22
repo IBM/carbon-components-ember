@@ -8,6 +8,8 @@ import CitationCard from '#src/components/ai-chat/citation-card.gts';
 import ConversationalSearchShell from '#src/components/ai-chat/conversational-search-shell.gts';
 import FileUploads from '#src/components/ai-chat/file-uploads.gts';
 import WorkspaceShellHeader from '#src/components/ai-chat/workspace-shell-header.gts';
+import ToolCallData from '#src/components/ai-chat/tool-call-data.gts';
+import Transcript from '#src/components/ai-chat/transcript.gts';
 import UserAvatar from '#src/components/ai-chat/user-avatar.gts';
 import InlineError from '#src/components/ai-chat/inline-error.gts';
 import MessageByline from '#src/components/ai-chat/message-byline.gts';
@@ -24,6 +26,8 @@ import '@carbon/ai-chat-components/es/components/markdown/index.js';
 import '@carbon/ai-chat-components/es/components/conversational-search/index.js';
 import '@carbon/ai-chat-components/es/components/file-uploads/index.js';
 import '@carbon/ai-chat-components/es/components/workspace-shell/index.js';
+import '@carbon/ai-chat-components/es/components/chain-of-thought/index.js';
+import '@carbon/ai-chat-components/es/components/audio-player/index.js';
 import '@carbon/ai-chat-components/es/components/user-avatar/index.js';
 import '@carbon/ai-chat-components/es/components/inline-error/index.js';
 import '@carbon/ai-chat-components/es/components/message-byline/index.js';
@@ -1101,6 +1105,154 @@ module('DOM parity | Carbon AI Chat', function (hooks) {
         'top-handle-only',
         root,
         unwrapMessagesShellSlots(this.element.firstElementChild),
+      );
+      cleanup();
+    });
+  });
+
+  module('ToolCallData', function () {
+    /** Slots a `<span>` with `text` into `slot`. */
+    const slotted = (host: HTMLElement, slot: string, text: string) => {
+      const span = document.createElement('span');
+
+      span.slot = slot;
+      span.textContent = text;
+      host.appendChild(span);
+    };
+
+    // Upstream un-hides a section once it sees its slot's content.
+    const outputShown = (host: HTMLElement) =>
+      host.shadowRoot?.lastElementChild?.hasAttribute('hidden') === false;
+
+    // No variant without a tool name: upstream then renders nothing, as
+    // its slots only exist once it has content, so it never sees theirs.
+    test('every section', async function (this: RenderingTestContext, assert) {
+      const { root, cleanup } = await mountUpstream(
+        'cds-aichat-tool-call-data',
+        (host) => {
+          host.setAttribute('tool-name', 'kb_search');
+          slotted(host, 'description', 'Searches the knowledge base.');
+          slotted(host, 'input', 'query');
+          slotted(host, 'output', 'result');
+        },
+        outputShown,
+      );
+
+      await render(
+        <template>
+          <ToolCallData @toolName="kb_search">
+            <:description><span>Searches the knowledge base.</span></:description>
+            <:input><span>query</span></:input>
+            <:output><span>result</span></:output>
+          </ToolCallData>
+        </template>,
+      );
+      assertAiChatDomParity(
+        assert,
+        'AiChatToolCallData',
+        'every-section',
+        root,
+        this.element.firstElementChild,
+      );
+      cleanup();
+    });
+
+    test('tool name and input', async function (this: RenderingTestContext, assert) {
+      const { root, cleanup } = await mountUpstream(
+        'cds-aichat-tool-call-data',
+        (host) => {
+          host.setAttribute('tool-name', 'kb_search');
+          slotted(host, 'input', 'query');
+        },
+        // The input section is the last but one.
+        (host) =>
+          host.shadowRoot?.lastElementChild?.previousElementSibling?.hasAttribute(
+            'hidden',
+          ) === false,
+      );
+
+      await render(
+        <template>
+          <ToolCallData @toolName="kb_search">
+            <:input><span>query</span></:input>
+          </ToolCallData>
+        </template>,
+      );
+      assertAiChatDomParity(
+        assert,
+        'AiChatToolCallData',
+        'tool-name-and-input',
+        root,
+        this.element.firstElementChild,
+      );
+      cleanup();
+    });
+  });
+
+  module('Transcript', function () {
+    const configure = (host: HTMLElement) => {
+      host.setAttribute('text', 'I am a teapot.');
+      host.setAttribute('label', 'English Transcript');
+      host.setAttribute('language', 'en');
+    };
+
+    test('collapsed', async function (this: RenderingTestContext, assert) {
+      const { root, cleanup } = await mountUpstream(
+        'cds-aichat-transcript',
+        configure,
+      );
+
+      await render(
+        <template>
+          <Transcript
+            @text="I am a teapot."
+            @label="English Transcript"
+            @language="en"
+          />
+        </template>,
+      );
+      assertAiChatDomParity(
+        assert,
+        'AiChatTranscript',
+        'collapsed',
+        root,
+        this.element.firstElementChild,
+      );
+      cleanup();
+    });
+
+    test('expanded', async function (this: RenderingTestContext, assert) {
+      const { root, cleanup } = await mountUpstream(
+        'cds-aichat-transcript',
+        (host) => {
+          configure(host);
+          host.toggleAttribute('expanded', true);
+        },
+        // Its markdown throttles its first render past `updateComplete`.
+        (host) =>
+          Boolean(
+            host.shadowRoot
+              ?.querySelector('cds-aichat-markdown')
+              ?.shadowRoot?.textContent?.trim(),
+          ),
+      );
+
+      await render(
+        <template>
+          <Transcript
+            @text="I am a teapot."
+            @label="English Transcript"
+            @language="en"
+            @expanded={{true}}
+          />
+        </template>,
+      );
+      assertAiChatDomParity(
+        assert,
+        'AiChatTranscript',
+        'expanded',
+        root,
+        this.element.firstElementChild,
       );
       cleanup();
     });

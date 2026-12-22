@@ -91,6 +91,13 @@
       "reason": "Same as the div[0] > div[1] inert entry above, for the second step."
     }
   ],
+  "AiChatTranscript": [
+    {
+      "path": "div > button[0].attributes.aria-controls",
+      "reason": "Harness limitation, not a gap: collapsed, both point at the region they render only once expanded, so the harness finds no element to map either id to, and upstream's id is random.",
+      "variant": "collapsed"
+    }
+  ],
   "RadioTile": [
     {
       "path": "div > input[0].attributes.checked",

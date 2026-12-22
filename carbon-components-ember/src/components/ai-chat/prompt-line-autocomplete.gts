@@ -91,6 +91,11 @@ export interface PromptLineAutocompleteSignature {
     i18n?: Partial<AutocompleteI18n>;
     headerConfig?: HeaderConfig;
     /**
+     * Whether the list is attached to another element, such as the editor
+     * below it. When `true`, the default, its bottom corners aren't rounded.
+     */
+    attached?: boolean;
+    /**
      * Fires after a starter is inserted into the editor (the
      * `disableDirectSend: true` path only) with the editor's full raw text, so
      * the host can trigger send. Skipped when `@isSendDisabled`.
@@ -431,6 +436,10 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
 
   get hasItems(): boolean {
     return this.totalItemCount > 0;
+  }
+
+  get attached(): boolean {
+    return this.args.attached ?? true;
   }
 
   get activeOptionId(): string | undefined {
@@ -979,7 +988,8 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
       {{#if this.hasItems}}
         {{! eslint-disable-next-line ember/template-no-invalid-interactive }}
         <div
-          class="cds-aichat-autocomplete"
+          class="cds-aichat-autocomplete
+            {{if this.attached 'cds-aichat-autocomplete--attached'}}"
           {{! eslint-disable-next-line ember/template-no-pointer-down-event-binding }}
           {{on "mousedown" this.preventMousedown}}
         >

@@ -83,11 +83,11 @@ export default class ChatHistoryDeletePanel extends Component<ChatHistoryDeleteP
           <ChatButton
             @kind="danger"
             @size="sm"
+            @renderIcon={{TrashCan}}
             @onClick={{this.handleDelete}}
             {{autofocus}}
           >
-            {{or @deleteText "Delete"}}
-            <TrashCan @size="16" />
+            {{~or @deleteText "Delete"~}}
           </ChatButton>
         </div>
       </div>

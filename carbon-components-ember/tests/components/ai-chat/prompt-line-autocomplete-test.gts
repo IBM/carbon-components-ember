@@ -270,6 +270,52 @@ module('Integration | Component | ai-chat/PromptLineAutocomplete', (hooks) => {
     });
   });
 
+  test('the list rounds its bottom corners only when @attached is false', async function (assert) {
+    const attached = tracked<boolean | undefined>(undefined);
+    const mentionConfig = { trigger: '@', items: PEOPLE };
+
+    const bottomCorners = (selector: string) => {
+      const style = getComputedStyle(find(selector)!);
+
+      return [style.borderEndStartRadius, style.borderEndEndRadius];
+    };
+
+    await render(
+      <template>
+        <div class="cds-aichat-prompt-line-shell" data-test-container>
+          <PromptLineAutocomplete
+            @promptLine={{(fakeApi)}}
+            @mention={{mentionConfig}}
+            @attached={{attached.value}}
+          />
+        </div>
+      </template>,
+    );
+    dispatch({ type: 'mention', query: '', triggerOffset: 0 });
+    await settled();
+
+    assert.deepEqual(bottomCorners('.cds-aichat-autocomplete'), ['0px', '0px']);
+    assert.deepEqual(
+      bottomCorners('.cds-aichat-autocomplete-item--last'),
+      ['0px', '0px'],
+      'the last item follows the list',
+    );
+
+    attached.value = false;
+    await settled();
+
+    assert.deepEqual(bottomCorners('.cds-aichat-autocomplete'), ['8px', '8px']);
+    assert.deepEqual(bottomCorners('.cds-aichat-autocomplete-item--last'), [
+      '8px',
+      '8px',
+    ]);
+
+    attached.value = true;
+    await settled();
+
+    assert.deepEqual(bottomCorners('.cds-aichat-autocomplete'), ['0px', '0px']);
+  });
+
   test('live repro: focusing empty (starters) then typing "@" (mention) ends up showing mention, not closed', async function (assert) {
     const { handle: api, onReady } = apiHandle();
     const mentionConfig = { trigger: '@', items: PEOPLE };

@@ -92,6 +92,32 @@ module('Integration | Component | ai-chat/ReasoningSteps', (hooks) => {
     assert.deepEqual(calls, [true]);
   });
 
+  test('an uncontrolled step starts open with @open, then toggles itself', async function (assert) {
+    await render(
+      <template>
+        <ReasoningSteps @open={{true}} as |Step|>
+          <Step @title="Step" @open={{true}}>Body</Step>
+          <Step @title="Static" @open={{true}} />
+        </ReasoningSteps>
+      </template>,
+    );
+
+    assert
+      .dom('.cds-aichat-reasoning-step__trigger')
+      .hasAttribute('aria-expanded', 'true');
+    assert
+      .dom('.cds-aichat-reasoning-step:last-child')
+      .doesNotHaveClass(
+        'cds-aichat-reasoning-step--open',
+        'a step with no body has nothing to open',
+      );
+
+    await click('.cds-aichat-reasoning-step__trigger');
+    assert
+      .dom('.cds-aichat-reasoning-step__trigger')
+      .hasAttribute('aria-expanded', 'false');
+  });
+
   test('a controlled step never toggles itself; @open is the sole source of truth', async function (assert) {
     const calls: boolean[] = [];
     const onToggle = (open: boolean) => calls.push(open);

@@ -1,0 +1,21 @@
+.ai-chat-chat-shell-input-story__shell {
+  display: block;
+  block-size: 512px;
+  inline-size: 100%;
+}
+
+.ai-chat-chat-shell-input-story__sample {
+  padding: 0.5rem;
+  text-align: center;
+  color: #161616;
+}
+
+.ai-chat-chat-shell-input-story__sample--header {
+  background-color: rgb(255 255 0 / 50%);
+}
+
+.ai-chat-chat-shell-input-story__sample--messages {
+  block-size: 100%;
+  inline-size: 100%;
+  background-color: rgb(255 0 0 / 50%);
+}

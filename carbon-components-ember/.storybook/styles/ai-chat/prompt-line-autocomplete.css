@@ -2,6 +2,15 @@
   margin-block-end: 1rem;
 }
 
+/* The list opens upward from the input, so the input sits at the bottom. */
 .ai-chat-prompt-line-autocomplete-story__shell {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
   width: 320px;
+  min-block-size: 22rem;
+}
+
+.ai-chat-prompt-line-autocomplete-story__detached {
+  gap: 0.5rem;
 }

@@ -1,12 +1,8 @@
 import { trackedArray, trackedObject } from '@ember/reactive/collections';
-import { RenderStory } from 'ember-storybook';
 import { expect, fn as spy, within } from 'storybook/test';
 
 import preview from '#storybook/preview.ts';
 import Button from '../button.gts';
-import Document from '../icons/document.ts';
-import Idea from '../icons/idea.ts';
-import Language from '../icons/language.ts';
 import Send from '../icons/send.ts';
 import ChatShell from './chat-shell.gts';
 import PromptLine from './prompt-line.gts';
@@ -18,16 +14,13 @@ import '#storybook/styles/ai-chat/chat-shell.css';
 import type { ChatShellSignature } from './chat-shell.gts';
 
 // Mirrors `@carbon/ai-chat-components`' `Preview/Chat shell` stories
-// (chat-shell/__stories__/shell.stories.js) and, as `Input`/
-// `InputExpanded`, its `Preview/Chat shell/Input` stories (input.stories.js).
+// (chat-shell/__stories__/shell.stories.js). Its `Preview/Chat shell/Input`
+// stories are in chat-shell/input.stories.gts.
 //
 // Parity gaps:
 // - `Preview/Chat shell/Header` (`cds-aichat-chat-header`) and
 //   `Preview/Chat shell/Panels` (`cds-aichat-panel`) document components
 //   that aren't ported; ChatShell's `panels` block takes caller markup.
-// - Upstream's `cds-aichat-input-send-control` isn't ported; the input
-//   stories use a `Button` in PromptLineShell's `sendControl` block, as the
-//   docs-app demo did.
 // - Upstream's `SidebarWorkspace` also animates the shell's width open
 //   through a story stylesheet; here only `@showWorkspace` toggles.
 
@@ -329,133 +322,6 @@ SidebarWorkspace.test(
     ).toBeNull();
   },
 );
-
-const DUMMY_ACTIONS = [
-  { text: 'Summarize conversation', icon: Document },
-  { text: 'Translate last message', icon: Language },
-  { text: 'Brainstorm ideas', icon: Idea },
-];
-
-export const Input = meta.story({
-  parameters: {
-    controls: { disable: true },
-  },
-  args: { onSend: spy() },
-  decorators: [
-    (Story, context) => <template>
-      <ChatShell
-        class="ai-chat-chat-shell-story__shell"
-        @showFrame={{true}}
-        @cornerAll="round"
-        @contentMaxWidth={{true}}
-      >
-        <:header>
-          <div
-            class="ai-chat-chat-shell-story__sample ai-chat-chat-shell-story__sample--yellow"
-          >Header</div>
-        </:header>
-        <:messages>
-          <div
-            class="ai-chat-chat-shell-story__sample ai-chat-chat-shell-story__sample--red ai-chat-chat-shell-story__sample--fill"
-          >Messages</div>
-        </:messages>
-        <:input>
-          <RenderStory @story={{Story}} @args={{context.args}} />
-        </:input>
-      </ChatShell>
-    </template>,
-  ],
-  render: (args: StoryArgs) => {
-    const state = trackedObject({ draft: '' });
-
-    const update = (value: string) => {
-      state.draft = value;
-    };
-
-    const send = () => {
-      args.onSend?.(state.draft);
-      state.draft = '';
-    };
-
-    return <template>
-      <PromptLineShell @rounded={{true}}>
-        <:editor>
-          <PromptLine
-            @content={{state.draft}}
-            @placeholder="Ask a question"
-            @onChange={{update}}
-            @onSendIntent={{send}}
-          />
-        </:editor>
-        <:sendControl>
-          <Button
-            @kind="ghost"
-            @hasIconOnly={{true}}
-            @autoAlign={{true}}
-            @size="sm"
-            @iconDescription="Send"
-            {{on "click" send}}
-          >
-            <Send @size="16" />
-          </Button>
-        </:sendControl>
-      </PromptLineShell>
-    </template>;
-  },
-});
-
-export const InputExpanded = Input.extend({
-  render: (args: StoryArgs) => {
-    const state = trackedObject({ draft: '' });
-
-    const update = (value: string) => {
-      state.draft = value;
-    };
-
-    const send = () => {
-      args.onSend?.(state.draft);
-      state.draft = '';
-    };
-
-    return <template>
-      <PromptLineShell @rounded={{true}} @expanded={{true}}>
-        <:editor>
-          <PromptLine
-            @content={{state.draft}}
-            @placeholder="Ask a question"
-            @onChange={{update}}
-            @onSendIntent={{send}}
-          />
-        </:editor>
-        <:messageActions>
-          {{#each DUMMY_ACTIONS as |action|}}
-            <Button
-              @kind="ghost"
-              @hasIconOnly={{true}}
-              @tooltipAlignment="start"
-              @size="sm"
-              @iconDescription={{action.text}}
-            >
-              <action.icon @size="16" />
-            </Button>
-          {{/each}}
-        </:messageActions>
-        <:sendControl>
-          <Button
-            @kind="ghost"
-            @hasIconOnly={{true}}
-            @autoAlign={{true}}
-            @size="sm"
-            @iconDescription="Send"
-            {{on "click" send}}
-          >
-            <Send @size="16" />
-          </Button>
-        </:sendControl>
-      </PromptLineShell>
-    </template>;
-  },
-});
 
 export const WithPromptLine = meta.story({
   parameters: {
