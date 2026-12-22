@@ -25,7 +25,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          'NumberInput allows the user to enter a number, and to increment/decrement the value using stepper buttons.\n\nPass `@defaultValue` for an uncontrolled input, or `@value` with `@onChange` to control it; `@onChange` receives the event and `{ value, direction }`, as in Carbon React.',
+          'NumberInput allows the user to enter a number, and to increment/decrement the value using stepper buttons.\n\nPass `@defaultValue` for an uncontrolled input, or `@value` with `@onChange` to control it; `@onChange` receives the event and `{ value, direction }`, as in Carbon React.\n\n[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/number-input.gts) | [Usage guidelines](https://www.carbondesignsystem.com/components/number-input/usage) | [Accessibility](https://www.carbondesignsystem.com/components/number-input/accessibility)',
       },
     },
   },

@@ -32,7 +32,7 @@ const meta = preview.type<{ args: Args }>().meta({
     docs: {
       description: {
         component:
-          'FluidTextArea is a TextArea in the fluid style, for fluid forms: it fills its container, and its label and any invalid or warning text sit inside the field. As in Carbon React, it shows no helper text, and `@hideLabel` leaves the label visible.\n\nPass `@defaultValue` for an uncontrolled field, or `@value` to set it. Attributes go to the `<textarea>`, so `{{on "input"}}` hears each change, and the text is `event.target.value`.',
+          'FluidTextArea is a TextArea in the fluid style, for fluid forms: it fills its container, and its label and any invalid or warning text sit inside the field. As in Carbon React, it shows no helper text, and `@hideLabel` leaves the label visible.\n\nPass `@defaultValue` for an uncontrolled field, or `@value` to set it. Attributes go to the `<textarea>`, so `{{on "input"}}` hears each change, and the text is `event.target.value`.\n\n[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/fluid-text-area.gts)',
       },
     },
   },

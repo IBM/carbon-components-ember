@@ -21,7 +21,9 @@ const meta = preview
         description: {
           component: `The \`Layer\` component renders content on a specific Carbon layer. Each layer has a set of token values associated with it, which other components (like \`Tile\`) key off of to determine their own background. You can use these tokens directly, or use contextual tokens from Carbon's styles package like \`$layer\` or \`$field\`.
 
-A \`Layer\` inside another is one level up, to three levels deep; past that, the level stays at the third. A \`Theme\` starts again from the page's level.`,
+A \`Layer\` inside another is one level up, to three levels deep; past that, the level stays at the third. A \`Theme\` starts again from the page's level.
+
+[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/layer.gts)`,
         },
       },
     },

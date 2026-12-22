@@ -56,7 +56,7 @@ const meta = preview.type<{ args: TileStoryArgs }>().meta({
     docs: {
       description: {
         component:
-          "With `enable-v12-tile-default-icons`, a `ClickableTile` without `@renderIcon` shows an arrow, and an error icon while disabled. With `enable-v12-tile-radio-icons`, a `RadioTile` shows a radio button in place of its checkmark. Carbon's stylesheet shows it on tiles that aren't selected only when compiled with that flag, or with tile contrast, in Sass. This page turns every flag on and compiles its tiles' styles with tile contrast, as Carbon React's does.",
+          "With `enable-v12-tile-default-icons`, a `ClickableTile` without `@renderIcon` shows an arrow, and an error icon while disabled. With `enable-v12-tile-radio-icons`, a `RadioTile` shows a radio button in place of its checkmark. Carbon's stylesheet shows it on tiles that aren't selected only when compiled with that flag, or with tile contrast, in Sass. This page turns every flag on and compiles its tiles' styles with tile contrast, as Carbon React's does.\n\n[Usage guidelines](https://carbondesignsystem.com/components/tile/usage/#feature-flags)",
       },
     },
   },

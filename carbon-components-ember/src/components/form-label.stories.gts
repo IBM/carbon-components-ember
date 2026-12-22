@@ -30,7 +30,7 @@ const meta = preview
       docs: {
         description: {
           component:
-            '`FormLabel` renders a standalone `<label>` element styled to match the rest of the Carbon form controls. It is useful when you need a label that is not already built into a form control, such as when labeling a custom or composite widget.',
+            '`FormLabel` renders a standalone `<label>` element styled to match the rest of the Carbon form controls. It is useful when you need a label that is not already built into a form control, such as when labeling a custom or composite widget.\n\n[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/form-label.gts) | [Usage guidelines](https://www.carbondesignsystem.com/components/form/usage) | [Accessibility](https://www.carbondesignsystem.com/components/form/accessibility)',
         },
       },
     },

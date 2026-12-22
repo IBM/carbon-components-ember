@@ -22,7 +22,7 @@ const meta = preview
       docs: {
         description: {
           component:
-            "With the `enable-focus-wrap-without-sentinels` flag, Carbon React's `ActionableNotification` keeps focus inside it without the hidden elements it otherwise puts around its content to catch it: Tab on its last control moves to its first, and Shift+Tab on its first to its last. Ours always works this way, so the flag changes nothing. This page turns every flag on, as Carbon React's does.",
+            "With the `enable-focus-wrap-without-sentinels` flag, Carbon React's `ActionableNotification` keeps focus inside it without the hidden elements it otherwise puts around its content to catch it: Tab on its last control moves to its first, and Shift+Tab on its first to its last. Ours always works this way, so the flag changes nothing. This page turns every flag on, as Carbon React's does.\n\n[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/notification/actionable-notification.gts) | [Usage guidelines](https://www.carbondesignsystem.com/components/notification/usage) | [Accessibility](https://www.carbondesignsystem.com/components/notification/accessibility)",
         },
       },
       controls: { exclude: ['ariaLabel'] },

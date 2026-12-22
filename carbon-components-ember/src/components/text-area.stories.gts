@@ -36,7 +36,7 @@ const meta = preview.type<{ args: Args }>().meta({
     docs: {
       description: {
         component:
-          'TextArea allows the user to enter multiple lines of text.\n\nPass `@defaultValue` for an uncontrolled field, or `@value` and update it from `{{on "input"}}` to control it. Attributes go to the `<textarea>`, so the handler gets the `input` event and the value is `event.target.value`.',
+          'TextArea allows the user to enter multiple lines of text.\n\nPass `@defaultValue` for an uncontrolled field, or `@value` and update it from `{{on "input"}}` to control it. Attributes go to the `<textarea>`, so the handler gets the `input` event and the value is `event.target.value`.\n\n[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/text-area.gts) | [Usage guidelines](https://carbondesignsystem.com/components/text-input/usage/#text-area) | [Accessibility](https://www.carbondesignsystem.com/components/text-input/accessibility)',
       },
     },
   },

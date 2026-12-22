@@ -18,7 +18,7 @@ const meta = preview.type<{ args: AILabelSignature['Args'] }>().meta({
     docs: {
       description: {
         component:
-          'An AI label marks content that AI generated or influenced. Its button opens an explanation of how AI was used: put it in the yielded `Content`, with any buttons in `Actions`. Components such as Tag, TextArea, Dropdown and DatePickerInput take an AI label in their `<:decorator>` block, which yields an `AILabel` already sized for them.',
+          'An AI label marks content that AI generated or influenced. Its button opens an explanation of how AI was used: put it in the yielded `Content`, with any buttons in `Actions`. Components such as Tag, TextArea, Dropdown and DatePickerInput take an AI label in their `<:decorator>` block, which yields an `AILabel` already sized for them.\n\n[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/ai-label.gts)',
       },
     },
   },

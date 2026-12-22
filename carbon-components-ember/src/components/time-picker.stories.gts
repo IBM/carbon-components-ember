@@ -25,7 +25,7 @@ const meta = preview.type<{ args: Args }>().meta({
     docs: {
       description: {
         component:
-          '`TimePicker` renders a text `<input>` for entering a time, optionally paired with one or more `TimePickerSelect` components (e.g. for AM/PM and time zone) rendered next to it: the block yields one that takes `@disabled` and `@readOnly` from the picker.\n\nPass `@defaultValue` for an uncontrolled field, or `@value` and update it from `{{on "input"}}` to make the `<input>` fully controlled.',
+          '`TimePicker` renders a text `<input>` for entering a time, optionally paired with one or more `TimePickerSelect` components (e.g. for AM/PM and time zone) rendered next to it: the block yields one that takes `@disabled` and `@readOnly` from the picker.\n\nPass `@defaultValue` for an uncontrolled field, or `@value` and update it from `{{on "input"}}` to make the `<input>` fully controlled.\n\n[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/time-picker.gts) | [Usage guidelines](https://www.carbondesignsystem.com/components/date-picker/usage#time-picker) | [Accessibility](https://www.carbondesignsystem.com/components/date-picker/accessibility)',
       },
     },
   },

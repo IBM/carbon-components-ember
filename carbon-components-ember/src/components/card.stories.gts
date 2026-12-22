@@ -96,7 +96,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
     docs: {
       description: {
         component:
-          "A card holds content and actions about one subject. `Card` yields its parts: `Header` (with a `Title`, media in its `<:headerMedia>` block, `Actions` in its `<:actions>` block and an AI label in its `<:decorator>` block), `Media`, `Body` and `Footer`. Each action goes in an `Action`: the one `Actions` yields in the header, the card's in the footer. Header actions that don't fit move into an overflow menu. `Title` takes media beside it in its `<:titleMedia>` block. `@density` picks the `productive` or `expressive` title, `@clickable` (or `@href`) makes the whole card clickable, and `@horizontal` puts the media beside a `Content` holding the header, body and footer. Don't put controls in a clickable card.",
+          "A card holds content and actions about one subject. `Card` yields its parts: `Header` (with a `Title`, media in its `<:headerMedia>` block, `Actions` in its `<:actions>` block and an AI label in its `<:decorator>` block), `Media`, `Body` and `Footer`. Each action goes in an `Action`: the one `Actions` yields in the header, the card's in the footer. Header actions that don't fit move into an overflow menu. `Title` takes media beside it in its `<:titleMedia>` block. `@density` picks the `productive` or `expressive` title, `@clickable` (or `@href`) makes the whole card clickable, and `@horizontal` puts the media beside a `Content` holding the header, body and footer. Don't put controls in a clickable card.\n\n[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/card.gts)",
       },
     },
   },

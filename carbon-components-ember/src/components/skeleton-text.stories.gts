@@ -13,7 +13,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          'A placeholder for text while content is loading. Use `@heading` for a larger line, or `@paragraph` with `@lineCount` for several lines of varying width.',
+          'A placeholder for text while content is loading. Use `@heading` for a larger line, or `@paragraph` with `@lineCount` for several lines of varying width.\n\n[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/skeleton-text.gts) | [Usage guidelines](https://www.carbondesignsystem.com/patterns/loading-pattern/#skeleton-states)',
       },
     },
   },

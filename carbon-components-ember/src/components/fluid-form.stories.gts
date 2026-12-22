@@ -45,7 +45,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          "FluidForm is a Form in the fluid style. It yields the inputs Carbon React's FluidForm makes fluid, as their Fluid components: `<FluidForm as |form|>` gives `form.TextInput`, `form.PasswordInput`, `form.TextArea`, `form.NumberInput`, `form.Search`, `form.Select`, `form.Dropdown`, `form.ComboBox`, `form.MultiSelect` (with `@isFilterable` for a FilterableMultiSelect) and `form.DatePicker`. Carbon React makes plain inputs inside it fluid through a context, which Ember has no equivalent of.",
+          "FluidForm is a Form in the fluid style. It yields the inputs Carbon React's FluidForm makes fluid, as their Fluid components: `<FluidForm as |form|>` gives `form.TextInput`, `form.PasswordInput`, `form.TextArea`, `form.NumberInput`, `form.Search`, `form.Select`, `form.Dropdown`, `form.ComboBox`, `form.MultiSelect` (with `@isFilterable` for a FilterableMultiSelect) and `form.DatePicker`. Carbon React makes plain inputs inside it fluid through a context, which Ember has no equivalent of.\n\n[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/fluid-form.gts) | [Usage guidelines](https://www.carbondesignsystem.com/components/form/usage) | [Accessibility](https://www.carbondesignsystem.com/components/form/accessibility)",
       },
     },
   },

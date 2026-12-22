@@ -29,7 +29,7 @@ const meta = preview.type<{ args: PaginationSignature['Args'] }>().meta({
     docs: {
       description: {
         component:
-          'Pages through a list. `@totalItems`, `@page` and `@pageSize` are optional state: the component keeps the user\'s page and page size itself, follows `@page` and `@pageSize` whenever they change, and reports changes to `@onChange({ page, pageSize })`. A page size change goes back to page 1. Without `@pageSizes` there is no page size select. With `@pagesUnknown` the component shows "page N" and no totals; `@isLastPage` disables the forward button.',
+          'Pages through a list. `@totalItems`, `@page` and `@pageSize` are optional state: the component keeps the user\'s page and page size itself, follows `@page` and `@pageSize` whenever they change, and reports changes to `@onChange({ page, pageSize })`. A page size change goes back to page 1. Without `@pageSizes` there is no page size select. With `@pagesUnknown` the component shows "page N" and no totals; `@isLastPage` disables the forward button.\n\n[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/pagination.gts) | [Usage guidelines](https://www.carbondesignsystem.com/components/pagination/usage) | [Accessibility](https://www.carbondesignsystem.com/components/pagination/accessibility)',
       },
     },
   },

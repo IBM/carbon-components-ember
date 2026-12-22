@@ -14,7 +14,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          "Carbon's `hide-at-*` Sass mixins hide an element at one breakpoint: `hide-at-md` hides it from the md breakpoint until lg, and `hide-at-max` from max up. There's no component: `@use '@carbon/styles/scss/utilities/hide-at-breakpoint' as *;` in your app's Sass and include one, as this page's stylesheet does. Resize the preview to see each box hide at its breakpoint.",
+          "Carbon's `hide-at-*` Sass mixins hide an element at one breakpoint: `hide-at-md` hides it from the md breakpoint until lg, and `hide-at-max` from max up. There's no component: `@use '@carbon/styles/scss/utilities/hide-at-breakpoint' as *;` in your app's Sass and include one, as this page's stylesheet does. Resize the preview to see each box hide at its breakpoint.\n\n[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/hide-at-breakpoint.stories.gts)",
       },
     },
   },

@@ -48,7 +48,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
     docs: {
       description: {
         component:
-          'DatePicker lets a user pick a date, or a range of dates, from a calendar dropdown, or type one into a plain field. It wraps [flatpickr](https://flatpickr.js.org/) for the calendar and composes one or two `DatePickerInput` fields, yielded from the block, to render the field(s) themselves.\n\nThe calendar opens in `document.body`, as in Carbon React, so no `overflow: hidden` ancestor clips it, or in the Modal or open popover the picker is in. Pass an element as `@appendTo` to put it somewhere else.',
+          'DatePicker lets a user pick a date, or a range of dates, from a calendar dropdown, or type one into a plain field. It wraps [flatpickr](https://flatpickr.js.org/) for the calendar and composes one or two `DatePickerInput` fields, yielded from the block, to render the field(s) themselves.\n\nThe calendar opens in `document.body`, as in Carbon React, so no `overflow: hidden` ancestor clips it, or in the Modal or open popover the picker is in. Pass an element as `@appendTo` to put it somewhere else.\n\n[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/date-picker.gts) | [Usage guidelines](https://www.carbondesignsystem.com/components/date-picker/usage) | [Accessibility](https://www.carbondesignsystem.com/components/date-picker/accessibility)',
       },
     },
   },

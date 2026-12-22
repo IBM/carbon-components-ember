@@ -25,7 +25,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
     docs: {
       description: {
         component:
-          'A button that opens a menu of actions for the thing it sits next to. It yields `OverflowMenuItem` bound to the menu: an item closes the menu once its `{{on "click"}}` has run, and the arrow keys move between enabled items. The menu renders in place, in the top layer, so containers like DataTable cells don\'t clip it and it stays usable inside a Modal. `@iconDescription` names the trigger and is its tooltip; `@ariaLabel` names the menu.',
+          'A button that opens a menu of actions for the thing it sits next to. It yields `OverflowMenuItem` bound to the menu: an item closes the menu once its `{{on "click"}}` has run, and the arrow keys move between enabled items. The menu renders in place, in the top layer, so containers like DataTable cells don\'t clip it and it stays usable inside a Modal. `@iconDescription` names the trigger and is its tooltip; `@ariaLabel` names the menu.\n\n[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/overflow-menu.gts) | [Usage guidelines](https://www.carbondesignsystem.com/components/overflow-menu/usage) | [Accessibility](https://www.carbondesignsystem.com/components/overflow-menu/accessibility)',
       },
     },
   },

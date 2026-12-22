@@ -59,7 +59,9 @@ const meta = preview.meta({
 - a \`number\` — the column spans that many columns
 - an object like \`{{hash span=4 offset=2}}\` — the column spans \`span\` columns and is offset by \`offset\` columns
 
-In the CSS Grid a column also accepts a percentage (\`'25%'\`, \`'50%'\`, \`'75%'\`, \`'100%'\`) and \`start\`/\`end\` grid lines.`,
+In the CSS Grid a column also accepts a percentage (\`'25%'\`, \`'50%'\`, \`'75%'\`, \`'100%'\`) and \`start\`/\`end\` grid lines.
+
+[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/grid.gts) | [Usage guidelines](https://carbondesignsystem.com/elements/2x-grid/overview/)`,
       },
     },
   },

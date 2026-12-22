@@ -24,7 +24,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          'Shows that something is in progress, finished or failed, in place of the control that started it. `@status` is `inactive`, `active` (the default), `finished` or `error`; `@description` is the text next to the icon, and `@iconDescription` labels the icon. `@onSuccess` runs `@successDelay` milliseconds (1500 by default) after the status becomes `finished`, which is the moment to swap the original control back in.',
+          'Shows that something is in progress, finished or failed, in place of the control that started it. `@status` is `inactive`, `active` (the default), `finished` or `error`; `@description` is the text next to the icon, and `@iconDescription` labels the icon. `@onSuccess` runs `@successDelay` milliseconds (1500 by default) after the status becomes `finished`, which is the moment to swap the original control back in.\n\n[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/inline-loading.gts) | [Usage guidelines](https://www.carbondesignsystem.com/components/inline-loading/usage) | [Accessibility](https://www.carbondesignsystem.com/components/inline-loading/accessibility)',
       },
     },
   },

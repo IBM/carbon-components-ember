@@ -35,7 +35,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
     docs: {
       description: {
         component:
-          "`FluidDropdown` is a `Dropdown` in the fluid style, for fluid forms: it fills its container, puts its label inside the field, and shows the invalid or warning text below it, after a divider. Like Carbon React's, it leaves out the helper text.\n\nIt takes the arguments of `Dropdown`, and `@isCondensed` for the menu's condensed height.",
+          "`FluidDropdown` is a `Dropdown` in the fluid style, for fluid forms: it fills its container, puts its label inside the field, and shows the invalid or warning text below it, after a divider. Like Carbon React's, it leaves out the helper text.\n\nIt takes the arguments of `Dropdown`, and `@isCondensed` for the menu's condensed height.\n\n[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/fluid-dropdown.gts) | [Usage guidelines](https://www.carbondesignsystem.com/components/Dropdown/usage) | [Accessibility](https://www.carbondesignsystem.com/components/Dropdown/accessibility)",
       },
     },
   },

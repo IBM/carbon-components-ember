@@ -26,7 +26,7 @@ const meta = preview.type<{ args: Args }>().meta({
     docs: {
       description: {
         component:
-          'FluidTimePicker is a time field in the fluid style, with the `FluidTimePickerSelect`s it yields beside it, such as for AM and PM or the time zone. Its invalid or warning text shows once, under them all, and its `@disabled` and `@readOnly` reach its selects. With one select, the fields share the width equally.\n\nAttributes go to the `<input>` of the field, so `{{on "input"}}` hears its `input` events; each select takes its own `{{on "change"}}`.',
+          'FluidTimePicker is a time field in the fluid style, with the `FluidTimePickerSelect`s it yields beside it, such as for AM and PM or the time zone. Its invalid or warning text shows once, under them all, and its `@disabled` and `@readOnly` reach its selects. With one select, the fields share the width equally.\n\nAttributes go to the `<input>` of the field, so `{{on "input"}}` hears its `input` events; each select takes its own `{{on "change"}}`.\n\n[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/fluid-time-picker.gts)',
       },
     },
   },

@@ -25,7 +25,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
     docs: {
       description: {
         component:
-          'A primary action with a menu of additional actions. `@label` is the primary action, and `@onClick` gets its clicks. The block lists the other actions with the `MenuItem`, `MenuItemSelectable` and `MenuItemRadioGroup` it yields, as Menu does (`<ComboButton @label="Save" as |MenuItem|>`); separate them with `MenuItemDivider`, which you import. `@menuAlignment` places the menu against the ComboButton (`bottom` by default, as wide as it when it opens straight above or below), and `@tooltipAlignment` places the menu trigger\'s tooltip.',
+          'A primary action with a menu of additional actions. `@label` is the primary action, and `@onClick` gets its clicks. The block lists the other actions with the `MenuItem`, `MenuItemSelectable` and `MenuItemRadioGroup` it yields, as Menu does (`<ComboButton @label="Save" as |MenuItem|>`); separate them with `MenuItemDivider`, which you import. `@menuAlignment` places the menu against the ComboButton (`bottom` by default, as wide as it when it opens straight above or below), and `@tooltipAlignment` places the menu trigger\'s tooltip.\n\n[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/combo-button.gts)',
       },
     },
   },

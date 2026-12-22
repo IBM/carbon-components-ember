@@ -64,7 +64,7 @@ const meta = preview.type<{ args: Args }>().meta({
     docs: {
       description: {
         component:
-          'Search allows users to enter a term to be used to find specific content, filtering out results that don\'t match.\n\nAttributes go to the `<input>`, so `{{on "input"}}` hears every change with the `input` event, and the term is `event.target.value`; debounce it yourself for an expensive search. Clearing the field with its close button or Escape fires one more `input` event with the empty value, then calls `@onClear`. Pass `@defaultValue` for an uncontrolled field, or `@value` to set it.',
+          'Search allows users to enter a term to be used to find specific content, filtering out results that don\'t match.\n\nAttributes go to the `<input>`, so `{{on "input"}}` hears every change with the `input` event, and the term is `event.target.value`; debounce it yourself for an expensive search. Clearing the field with its close button or Escape fires one more `input` event with the empty value, then calls `@onClear`. Pass `@defaultValue` for an uncontrolled field, or `@value` to set it.\n\n[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/search.gts) | [Usage guidelines](https://www.carbondesignsystem.com/components/search/usage) | [Accessibility](https://www.carbondesignsystem.com/components/search/accessibility)',
       },
     },
   },

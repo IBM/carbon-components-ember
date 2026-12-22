@@ -62,7 +62,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
     docs: {
       description: {
         component:
-          "`FluidMultiSelect` is a `MultiSelect` in the fluid style, for fluid forms: it fills its container, puts its label inside the field, and shows the invalid or warning text below it, after a divider. With `@isFilterable` it is a `FilterableMultiSelect` instead, with a field to type into.\n\nIt takes the arguments of `MultiSelect`, and `@isCondensed` for the menu's condensed height.",
+          "`FluidMultiSelect` is a `MultiSelect` in the fluid style, for fluid forms: it fills its container, puts its label inside the field, and shows the invalid or warning text below it, after a divider. With `@isFilterable` it is a `FilterableMultiSelect` instead, with a field to type into.\n\nIt takes the arguments of `MultiSelect`, and `@isCondensed` for the menu's condensed height.\n\n[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/fluid-multi-select.gts) | [Usage guidelines](https://www.carbondesignsystem.com/components/Multiselect/usage) | [Accessibility](https://www.carbondesignsystem.com/components/Multiselect/accessibility)",
       },
     },
   },

@@ -19,7 +19,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          '`FormGroup` renders a `<fieldset>` with a `<legend>`, used to group related form controls together under a shared heading.',
+          '`FormGroup` renders a `<fieldset>` with a `<legend>`, used to group related form controls together under a shared heading.\n\n[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/form-group.gts) | [Usage guidelines](https://www.carbondesignsystem.com/components/form/usage) | [Accessibility](https://www.carbondesignsystem.com/components/form/accessibility)',
       },
     },
   },

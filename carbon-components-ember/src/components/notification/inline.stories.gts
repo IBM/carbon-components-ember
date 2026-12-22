@@ -14,7 +14,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          'Inline notifications show up in task flows, usually at the top of the primary content area or next to the item they relate to, to tell users the status of an action. They can\'t contain interactive elements or rich text, don\'t take focus, and are announced by screen readers when rendered (`role="status"`; set `role="alert"` or `role="log"` for another announcement). They don\'t close on their own: they stay until the user closes them or resolves the issue, and the close button is optional (`@hideCloseButton`). For an action, use an `ActionableNotification` with `@inline`.',
+          'Inline notifications show up in task flows, usually at the top of the primary content area or next to the item they relate to, to tell users the status of an action. They can\'t contain interactive elements or rich text, don\'t take focus, and are announced by screen readers when rendered (`role="status"`; set `role="alert"` or `role="log"` for another announcement). They don\'t close on their own: they stay until the user closes them or resolves the issue, and the close button is optional (`@hideCloseButton`). For an action, use an `ActionableNotification` with `@inline`.\n\n[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/notification/inline-notification.gts) | [Usage guidelines](https://www.carbondesignsystem.com/components/notification/usage) | [Accessibility](https://www.carbondesignsystem.com/components/notification/accessibility)',
       },
     },
   },
