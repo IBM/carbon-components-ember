@@ -1,0 +1,33 @@
+diff --git a/dist/provider-rWa677R9.mjs b/dist/provider-rWa677R9.mjs
+index d6d5abca9a284fc2bab8d0ccb9818b3193a74edf..32e934888446845c7a9505050d3d8143b432c199 100644
+--- a/dist/provider-rWa677R9.mjs
++++ b/dist/provider-rWa677R9.mjs
+@@ -316,9 +316,9 @@ function isStructuralObject(type) {
+ 	return (type.flags & ts.TypeFlags.Object) !== 0 && (type.objectFlags & STRUCTURAL_OBJECT_FLAGS) !== 0;
+ }
+ /** Declared only in TypeScript's own lib files (`Date`, `HTMLElement`, …): not worth unfolding. */
+-function isDefaultLibType(type) {
++function isDefaultLibType(type, ctx) {
+ 	const declarations = (type.aliasSymbol ?? type.getSymbol())?.declarations ?? [];
+-	return declarations.length > 0 && declarations.every((declaration) => declaration.getSourceFile().hasNoDefaultLib);
++	return declarations.some((declaration) => ctx.program.isSourceFileDefaultLibrary(declaration.getSourceFile()));
+ }
+ function buildArgTypeInfo(input, ctx, depth = 0) {
+ 	let type = input;
+@@ -368,7 +368,7 @@ function buildArgTypeInfo(input, ctx, depth = 0) {
+ 			}
+ 		};
+ 	}
+-	if (depth < 3 && isStructuralObject(type) && !isDefaultLibType(type)) {
++	if (depth < 3 && isStructuralObject(type) && !isDefaultLibType(type, ctx)) {
+ 		const properties = {};
+ 		for (const prop of ctx.checker.getPropertiesOfType(type)) {
+ 			if ((prop.flags & ts.SymbolFlags.Method) !== 0) continue;
+@@ -864,6 +864,7 @@ async function parseSignatures(files, opts) {
+ }
+ function extractSignatures(program, files, base) {
+ 	const ctx = {
++		program,
+ 		checker: program.getTypeChecker(),
+ 		base,
+ 		knownModules: resolveKnownModules(program, program.getSourceFile(files[0] && rootName(files[0]))?.fileName ?? path.resolve(base, files[0]))

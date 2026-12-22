@@ -73,25 +73,15 @@ overrides:
   katex@<0.18.2: ^0.18.2
 
 patchedDependencies:
-  # Unreleased ember-storybook fixes: a build of upstream main (0.5.1 and
-  # dependency updates) with these merged, diffed against the published 0.5.1
-  # (dist/**/*.mjs, and package.json's `docgen-worker` export):
-  # - CSF `subcomponents` in the docs Args table
-  #   (ember-integrations/ember-storybook#81, closed; see #121)
-  # - "Show code" for default-exported components uses their own signature
-  #   (ember-integrations/ember-storybook#88)
-  # - a components manifest for Storybook's MCP addon
-  #   (ember-integrations/ember-storybook#89)
-  # - the params of a block typed by reference, as one forwarding another
-  #   component's block is (ember-integrations/ember-storybook#117)
-  # - Storybook's docgen server, off unless its feature flag is set
-  #   (ember-integrations/ember-storybook#122)
-  # - "Show code" and the manifest leave out attributes and arguments bound to
-  #   args a story leaves unset, and the manifest reads the args of stories
-  #   with multi-word names and the ones they inherit through extend()
-  #   (ember-integrations/ember-storybook#122 and #137)
-  # Drop once all are released.
-  ember-storybook@0.5.1: patches/ember-storybook@0.5.1.patch
+  # ember-storybook's docs data unfolds the object types arguments take, but
+  # not TypeScript's own (HTMLElement, Date). It looks for them with a marker
+  # TypeScript 6's lib files dropped, and needs every declaration in one, which
+  # flatpickr's and @types/react's global declarations break. So it unfolded
+  # the DOM: a 131 MB preview chunk, too big for the dev server to serve. This
+  # asks the program which files are lib files, and takes one declaration
+  # there as enough. Drop it once a release has
+  # ember-integrations/ember-storybook#145 (#1060).
+  ember-storybook@0.7.0: patches/ember-storybook@0.7.0.patch
   # Vite's dependency optimizer hashes every discovered dependency again each
   # time its scan finds another one, so the work grows with the square of the
   # count: minutes on CI for the ~11k @carbon/icons modules our stories import,
@@ -99,3 +89,8 @@ patchedDependencies:
   # is being proposed to Vite; drop this patch, and the exact `vite` pin and
   # Dependabot ignore that go with it, once a release has it (#1057).
   vite@8.3.7: patches/vite@8.3.7.patch
+
+# ember-storybook 0.7.0 is under a day old, which pnpm won't install by
+# default; drop this from 2026-12-23.
+minimumReleaseAgeExclude:
+  - ember-storybook@0.7.0
