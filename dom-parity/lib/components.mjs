@@ -1604,6 +1604,59 @@ const fluidDatePickerSkeleton = (name, props) => ({
     React.createElement(Carbon.FluidDatePickerSkeleton, props),
 });
 
+// Carbon React exports the next DatePicker only as `preview__DatePicker`, a
+// namespace of it, its input and its skeleton. As in its stories, the picker
+// takes `datePickerType`, `light`, `short`, `readOnly` (which its inputs
+// inherit) and `className`, and every other prop goes to its inputs (`range`
+// has two). A calendar opens
+// from an interaction and shows today's month, so only closed pickers are
+// compared. `decorator` puts an AILabel in each input and `inputClassName` is
+// each input's `className`. The input renders a Fragment, which Ember's
+// wrapper stands in for, so its variants are the picker's.
+const previewDatePicker = (name, datePickerType, props = {}) => ({
+  name,
+  props: { datePickerType, ...props },
+  createElement: (React, Carbon) => {
+    const { DatePicker, DatePickerInput } = Carbon.preview__DatePicker;
+    const {
+      light,
+      short,
+      readOnly,
+      className,
+      decorator,
+      inputClassName,
+      ...inputProps
+    } = props;
+    const input = (id, labelText) =>
+      React.createElement(DatePickerInput, {
+        id,
+        labelText,
+        placeholder: 'mm/dd/yyyy',
+        className: inputClassName,
+        ...(decorator && { decorator: React.createElement(Carbon.AILabel) }),
+        ...inputProps,
+      });
+
+    return React.createElement(
+      DatePicker,
+      { datePickerType, light, short, readOnly, className },
+      datePickerType === 'range'
+        ? [
+            input('preview-date-picker-start', 'Start date'),
+            input('preview-date-picker-end', 'End date'),
+          ]
+        : input('preview-date-picker-1', 'Date Picker label'),
+    );
+  },
+});
+
+const previewDatePickerSkeleton = (name, props) => ({
+  name,
+  props,
+  createElement: (React, Carbon) =>
+    React.createElement(Carbon.preview__DatePicker.DatePickerSkeleton, props),
+});
+
 // Upstream renders a Fragment of 3 sibling elements (the visible `<button>`,
 // a visually-hidden `<label>`, and a visually-hidden file `<input>`) rather
 // than one wrapping element. Ember's `file-uploader-button.gts` root (per
@@ -4143,6 +4196,58 @@ export const COMPONENTS = [
       fluidDatePickerSkeleton('default', {}),
       fluidDatePickerSkeleton('simple', { datePickerType: 'simple' }),
       fluidDatePickerSkeleton('range', { datePickerType: 'range' }),
+    ],
+  },
+  {
+    name: 'PreviewDatePicker',
+    variants: [
+      previewDatePicker('simple', 'simple'),
+      previewDatePicker('single', 'single'),
+      previewDatePicker('range', 'range'),
+      previewDatePicker('single-light', 'single', { light: true }),
+      previewDatePicker('single-short', 'single', { short: true }),
+      previewDatePicker('single-class-name', 'single', {
+        className: 'custom-class',
+      }),
+      previewDatePicker('single-input-class-name', 'single', {
+        inputClassName: 'custom-class',
+      }),
+      previewDatePicker('single-hide-icon', 'single', { hideIcon: true }),
+      previewDatePicker('single-icon-description', 'single', {
+        iconDescription: 'Pick a date',
+      }),
+      previewDatePicker('single-size-sm', 'single', { size: 'sm' }),
+      previewDatePicker('single-size-lg', 'single', { size: 'lg' }),
+      previewDatePicker('single-invalid', 'single', {
+        invalid: true,
+        invalidText: 'Invalid date',
+      }),
+      previewDatePicker('single-warn', 'single', {
+        warn: true,
+        warnText: 'Warning message',
+      }),
+      previewDatePicker('single-helper-text', 'single', {
+        helperText: 'Helper text',
+      }),
+      previewDatePicker('single-hide-label', 'single', { hideLabel: true }),
+      previewDatePicker('single-required', 'single', { required: true }),
+      previewDatePicker('single-disabled', 'single', { disabled: true }),
+      previewDatePicker('single-read-only', 'single', { readOnly: true }),
+      previewDatePicker('single-decorator', 'single', { decorator: true }),
+      previewDatePicker('range-invalid', 'range', {
+        invalid: true,
+        invalidText: 'Invalid date',
+      }),
+      previewDatePicker('range-disabled', 'range', { disabled: true }),
+      previewDatePicker('range-read-only', 'range', { readOnly: true }),
+    ],
+  },
+  {
+    name: 'PreviewDatePickerSkeleton',
+    variants: [
+      previewDatePickerSkeleton('default', {}),
+      previewDatePickerSkeleton('range', { range: true }),
+      previewDatePickerSkeleton('class-name', { className: 'custom-class' }),
     ],
   },
   {

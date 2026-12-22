@@ -1,0 +1,8 @@
+// A zero-size stop after the calendar. A Tab from the calendar makes it
+// tabbable, so the browser's own Tab lands here, which closes the calendar.
+.cds--ember-preview-date-picker__exit {
+  position: absolute;
+  overflow: hidden;
+  block-size: 0;
+  inline-size: 0;
+}

@@ -1,0 +1,3684 @@
+{
+  "component": "PreviewDatePicker",
+  "generatedAt": "2026-12-22T18:05:57.538Z",
+  "carbonReactVersion": "1.123.0",
+  "reactVersion": "19.3.1",
+  "variants": {
+    "simple": {
+      "props": {
+        "datePickerType": "simple"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--date-picker",
+          "cds--date-picker--next",
+          "cds--date-picker--simple"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--date-picker-container"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "label",
+                "classes": [
+                  "cds--label"
+                ],
+                "attributes": {
+                  "for": "#1"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Date Picker label"
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--date-picker-input__wrapper"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "input",
+                        "classes": [
+                          "cds--date-picker__input"
+                        ],
+                        "attributes": {
+                          "id": "#1",
+                          "placeholder": "mm/dd/yyyy",
+                          "autocomplete": "off",
+                          "type": "text"
+                        },
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [],
+            "attributes": {
+              "tabindex": "-1",
+              "aria-hidden": "true"
+            },
+            "style": {
+              "position": "absolute",
+              "width": "0px",
+              "height": "0px",
+              "overflow": "hidden"
+            },
+            "children": []
+          }
+        ]
+      }
+    },
+    "single": {
+      "props": {
+        "datePickerType": "single"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--date-picker",
+          "cds--date-picker--next",
+          "cds--date-picker--single"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--date-picker-container",
+              "cds--date-picker-container--single"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "label",
+                "classes": [
+                  "cds--label"
+                ],
+                "attributes": {
+                  "for": "#1"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Date Picker label"
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--date-picker-input__wrapper"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "input",
+                        "classes": [
+                          "cds--date-picker__input"
+                        ],
+                        "attributes": {
+                          "id": "#1",
+                          "placeholder": "mm/dd/yyyy",
+                          "autocomplete": "off",
+                          "type": "text"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "type": "element",
+                        "tag": "button",
+                        "classes": [
+                          "cds--date-picker__icon"
+                        ],
+                        "attributes": {
+                          "type": "button",
+                          "aria-label": "Open calendar",
+                          "tabindex": "-1"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "svg",
+                            "classes": [],
+                            "attributes": {
+                              "focusable": "false",
+                              "preserveAspectRatio": "xMidYMid meet",
+                              "xmlns": "http://www.w3.org/2000/svg",
+                              "fill": "currentColor",
+                              "width": "16",
+                              "height": "16",
+                              "viewBox": "0 0 32 32",
+                              "aria-hidden": "true"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "path",
+                                "classes": [],
+                                "attributes": {
+                                  "d": "M26,4h-4V2h-2v2h-8V2h-2v2H6C4.9,4,4,4.9,4,6v20c0,1.1,0.9,2,2,2h20c1.1,0,2-0.9,2-2V6C28,4.9,27.1,4,26,4z M26,26H6V12h20 V26z M26,10H6V6h4v2h2V6h8v2h2V6h4V10z"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [],
+            "attributes": {
+              "tabindex": "-1",
+              "aria-hidden": "true"
+            },
+            "style": {
+              "position": "absolute",
+              "width": "0px",
+              "height": "0px",
+              "overflow": "hidden"
+            },
+            "children": []
+          }
+        ]
+      }
+    },
+    "range": {
+      "props": {
+        "datePickerType": "range"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--date-picker",
+          "cds--date-picker--next",
+          "cds--date-picker--range"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--date-picker-container",
+              "cds--date-picker-container--from"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "label",
+                "classes": [
+                  "cds--label"
+                ],
+                "attributes": {
+                  "for": "#1"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Start date"
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--date-picker-input__wrapper"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "input",
+                        "classes": [
+                          "cds--date-picker__input"
+                        ],
+                        "attributes": {
+                          "id": "#1",
+                          "placeholder": "mm/dd/yyyy",
+                          "autocomplete": "off",
+                          "type": "text"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "type": "element",
+                        "tag": "button",
+                        "classes": [
+                          "cds--date-picker__icon"
+                        ],
+                        "attributes": {
+                          "type": "button",
+                          "aria-label": "Open calendar",
+                          "tabindex": "-1"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "svg",
+                            "classes": [],
+                            "attributes": {
+                              "focusable": "false",
+                              "preserveAspectRatio": "xMidYMid meet",
+                              "xmlns": "http://www.w3.org/2000/svg",
+                              "fill": "currentColor",
+                              "width": "16",
+                              "height": "16",
+                              "viewBox": "0 0 32 32",
+                              "aria-hidden": "true"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "path",
+                                "classes": [],
+                                "attributes": {
+                                  "d": "M26,4h-4V2h-2v2h-8V2h-2v2H6C4.9,4,4,4.9,4,6v20c0,1.1,0.9,2,2,2h20c1.1,0,2-0.9,2-2V6C28,4.9,27.1,4,26,4z M26,26H6V12h20 V26z M26,10H6V6h4v2h2V6h8v2h2V6h4V10z"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--date-picker-container",
+              "cds--date-picker-container--to"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "label",
+                "classes": [
+                  "cds--label"
+                ],
+                "attributes": {
+                  "for": "#2"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "End date"
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--date-picker-input__wrapper"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "input",
+                        "classes": [
+                          "cds--date-picker__input"
+                        ],
+                        "attributes": {
+                          "id": "#2",
+                          "placeholder": "mm/dd/yyyy",
+                          "autocomplete": "off",
+                          "type": "text"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "type": "element",
+                        "tag": "button",
+                        "classes": [
+                          "cds--date-picker__icon"
+                        ],
+                        "attributes": {
+                          "type": "button",
+                          "aria-label": "Open calendar",
+                          "tabindex": "-1"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "svg",
+                            "classes": [],
+                            "attributes": {
+                              "focusable": "false",
+                              "preserveAspectRatio": "xMidYMid meet",
+                              "xmlns": "http://www.w3.org/2000/svg",
+                              "fill": "currentColor",
+                              "width": "16",
+                              "height": "16",
+                              "viewBox": "0 0 32 32",
+                              "aria-hidden": "true"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "path",
+                                "classes": [],
+                                "attributes": {
+                                  "d": "M26,4h-4V2h-2v2h-8V2h-2v2H6C4.9,4,4,4.9,4,6v20c0,1.1,0.9,2,2,2h20c1.1,0,2-0.9,2-2V6C28,4.9,27.1,4,26,4z M26,26H6V12h20 V26z M26,10H6V6h4v2h2V6h8v2h2V6h4V10z"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [],
+            "attributes": {
+              "tabindex": "-1",
+              "aria-hidden": "true"
+            },
+            "style": {
+              "position": "absolute",
+              "width": "0px",
+              "height": "0px",
+              "overflow": "hidden"
+            },
+            "children": []
+          }
+        ]
+      }
+    },
+    "single-light": {
+      "props": {
+        "datePickerType": "single",
+        "light": true
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--date-picker",
+          "cds--date-picker--light",
+          "cds--date-picker--next",
+          "cds--date-picker--single"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--date-picker-container",
+              "cds--date-picker-container--single"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "label",
+                "classes": [
+                  "cds--label"
+                ],
+                "attributes": {
+                  "for": "#1"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Date Picker label"
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--date-picker-input__wrapper"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "input",
+                        "classes": [
+                          "cds--date-picker__input"
+                        ],
+                        "attributes": {
+                          "id": "#1",
+                          "placeholder": "mm/dd/yyyy",
+                          "autocomplete": "off",
+                          "type": "text"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "type": "element",
+                        "tag": "button",
+                        "classes": [
+                          "cds--date-picker__icon"
+                        ],
+                        "attributes": {
+                          "type": "button",
+                          "aria-label": "Open calendar",
+                          "tabindex": "-1"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "svg",
+                            "classes": [],
+                            "attributes": {
+                              "focusable": "false",
+                              "preserveAspectRatio": "xMidYMid meet",
+                              "xmlns": "http://www.w3.org/2000/svg",
+                              "fill": "currentColor",
+                              "width": "16",
+                              "height": "16",
+                              "viewBox": "0 0 32 32",
+                              "aria-hidden": "true"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "path",
+                                "classes": [],
+                                "attributes": {
+                                  "d": "M26,4h-4V2h-2v2h-8V2h-2v2H6C4.9,4,4,4.9,4,6v20c0,1.1,0.9,2,2,2h20c1.1,0,2-0.9,2-2V6C28,4.9,27.1,4,26,4z M26,26H6V12h20 V26z M26,10H6V6h4v2h2V6h8v2h2V6h4V10z"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [],
+            "attributes": {
+              "tabindex": "-1",
+              "aria-hidden": "true"
+            },
+            "style": {
+              "position": "absolute",
+              "width": "0px",
+              "height": "0px",
+              "overflow": "hidden"
+            },
+            "children": []
+          }
+        ]
+      }
+    },
+    "single-short": {
+      "props": {
+        "datePickerType": "single",
+        "short": true
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--date-picker",
+          "cds--date-picker--next",
+          "cds--date-picker--short",
+          "cds--date-picker--single"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--date-picker-container",
+              "cds--date-picker-container--single"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "label",
+                "classes": [
+                  "cds--label"
+                ],
+                "attributes": {
+                  "for": "#1"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Date Picker label"
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--date-picker-input__wrapper"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "input",
+                        "classes": [
+                          "cds--date-picker__input"
+                        ],
+                        "attributes": {
+                          "id": "#1",
+                          "placeholder": "mm/dd/yyyy",
+                          "autocomplete": "off",
+                          "type": "text"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "type": "element",
+                        "tag": "button",
+                        "classes": [
+                          "cds--date-picker__icon"
+                        ],
+                        "attributes": {
+                          "type": "button",
+                          "aria-label": "Open calendar",
+                          "tabindex": "-1"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "svg",
+                            "classes": [],
+                            "attributes": {
+                              "focusable": "false",
+                              "preserveAspectRatio": "xMidYMid meet",
+                              "xmlns": "http://www.w3.org/2000/svg",
+                              "fill": "currentColor",
+                              "width": "16",
+                              "height": "16",
+                              "viewBox": "0 0 32 32",
+                              "aria-hidden": "true"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "path",
+                                "classes": [],
+                                "attributes": {
+                                  "d": "M26,4h-4V2h-2v2h-8V2h-2v2H6C4.9,4,4,4.9,4,6v20c0,1.1,0.9,2,2,2h20c1.1,0,2-0.9,2-2V6C28,4.9,27.1,4,26,4z M26,26H6V12h20 V26z M26,10H6V6h4v2h2V6h8v2h2V6h4V10z"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [],
+            "attributes": {
+              "tabindex": "-1",
+              "aria-hidden": "true"
+            },
+            "style": {
+              "position": "absolute",
+              "width": "0px",
+              "height": "0px",
+              "overflow": "hidden"
+            },
+            "children": []
+          }
+        ]
+      }
+    },
+    "single-class-name": {
+      "props": {
+        "datePickerType": "single",
+        "className": "custom-class"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--date-picker",
+          "cds--date-picker--next",
+          "cds--date-picker--single",
+          "custom-class"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--date-picker-container",
+              "cds--date-picker-container--single"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "label",
+                "classes": [
+                  "cds--label"
+                ],
+                "attributes": {
+                  "for": "#1"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Date Picker label"
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--date-picker-input__wrapper"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "input",
+                        "classes": [
+                          "cds--date-picker__input"
+                        ],
+                        "attributes": {
+                          "id": "#1",
+                          "placeholder": "mm/dd/yyyy",
+                          "autocomplete": "off",
+                          "type": "text"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "type": "element",
+                        "tag": "button",
+                        "classes": [
+                          "cds--date-picker__icon"
+                        ],
+                        "attributes": {
+                          "type": "button",
+                          "aria-label": "Open calendar",
+                          "tabindex": "-1"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "svg",
+                            "classes": [],
+                            "attributes": {
+                              "focusable": "false",
+                              "preserveAspectRatio": "xMidYMid meet",
+                              "xmlns": "http://www.w3.org/2000/svg",
+                              "fill": "currentColor",
+                              "width": "16",
+                              "height": "16",
+                              "viewBox": "0 0 32 32",
+                              "aria-hidden": "true"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "path",
+                                "classes": [],
+                                "attributes": {
+                                  "d": "M26,4h-4V2h-2v2h-8V2h-2v2H6C4.9,4,4,4.9,4,6v20c0,1.1,0.9,2,2,2h20c1.1,0,2-0.9,2-2V6C28,4.9,27.1,4,26,4z M26,26H6V12h20 V26z M26,10H6V6h4v2h2V6h8v2h2V6h4V10z"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [],
+            "attributes": {
+              "tabindex": "-1",
+              "aria-hidden": "true"
+            },
+            "style": {
+              "position": "absolute",
+              "width": "0px",
+              "height": "0px",
+              "overflow": "hidden"
+            },
+            "children": []
+          }
+        ]
+      }
+    },
+    "single-input-class-name": {
+      "props": {
+        "datePickerType": "single",
+        "inputClassName": "custom-class"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--date-picker",
+          "cds--date-picker--next",
+          "cds--date-picker--single"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--date-picker-container",
+              "cds--date-picker-container--single"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "label",
+                "classes": [
+                  "cds--label"
+                ],
+                "attributes": {
+                  "for": "#1"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Date Picker label"
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--date-picker-input__wrapper",
+                  "custom-class"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "input",
+                        "classes": [
+                          "cds--date-picker__input"
+                        ],
+                        "attributes": {
+                          "id": "#1",
+                          "placeholder": "mm/dd/yyyy",
+                          "autocomplete": "off",
+                          "type": "text"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "type": "element",
+                        "tag": "button",
+                        "classes": [
+                          "cds--date-picker__icon"
+                        ],
+                        "attributes": {
+                          "type": "button",
+                          "aria-label": "Open calendar",
+                          "tabindex": "-1"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "svg",
+                            "classes": [],
+                            "attributes": {
+                              "focusable": "false",
+                              "preserveAspectRatio": "xMidYMid meet",
+                              "xmlns": "http://www.w3.org/2000/svg",
+                              "fill": "currentColor",
+                              "width": "16",
+                              "height": "16",
+                              "viewBox": "0 0 32 32",
+                              "aria-hidden": "true"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "path",
+                                "classes": [],
+                                "attributes": {
+                                  "d": "M26,4h-4V2h-2v2h-8V2h-2v2H6C4.9,4,4,4.9,4,6v20c0,1.1,0.9,2,2,2h20c1.1,0,2-0.9,2-2V6C28,4.9,27.1,4,26,4z M26,26H6V12h20 V26z M26,10H6V6h4v2h2V6h8v2h2V6h4V10z"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [],
+            "attributes": {
+              "tabindex": "-1",
+              "aria-hidden": "true"
+            },
+            "style": {
+              "position": "absolute",
+              "width": "0px",
+              "height": "0px",
+              "overflow": "hidden"
+            },
+            "children": []
+          }
+        ]
+      }
+    },
+    "single-hide-icon": {
+      "props": {
+        "datePickerType": "single",
+        "hideIcon": true
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--date-picker",
+          "cds--date-picker--next",
+          "cds--date-picker--single"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--date-picker-container",
+              "cds--date-picker-container--single"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "label",
+                "classes": [
+                  "cds--label"
+                ],
+                "attributes": {
+                  "for": "#1"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Date Picker label"
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--date-picker-input__wrapper"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "input",
+                        "classes": [
+                          "cds--date-picker__input"
+                        ],
+                        "attributes": {
+                          "id": "#1",
+                          "placeholder": "mm/dd/yyyy",
+                          "autocomplete": "off",
+                          "type": "text"
+                        },
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [],
+            "attributes": {
+              "tabindex": "-1",
+              "aria-hidden": "true"
+            },
+            "style": {
+              "position": "absolute",
+              "width": "0px",
+              "height": "0px",
+              "overflow": "hidden"
+            },
+            "children": []
+          }
+        ]
+      }
+    },
+    "single-icon-description": {
+      "props": {
+        "datePickerType": "single",
+        "iconDescription": "Pick a date"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--date-picker",
+          "cds--date-picker--next",
+          "cds--date-picker--single"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--date-picker-container",
+              "cds--date-picker-container--single"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "label",
+                "classes": [
+                  "cds--label"
+                ],
+                "attributes": {
+                  "for": "#1"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Date Picker label"
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--date-picker-input__wrapper"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "input",
+                        "classes": [
+                          "cds--date-picker__input"
+                        ],
+                        "attributes": {
+                          "id": "#1",
+                          "placeholder": "mm/dd/yyyy",
+                          "autocomplete": "off",
+                          "type": "text"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "type": "element",
+                        "tag": "button",
+                        "classes": [
+                          "cds--date-picker__icon"
+                        ],
+                        "attributes": {
+                          "type": "button",
+                          "aria-label": "Pick a date",
+                          "tabindex": "-1"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "svg",
+                            "classes": [],
+                            "attributes": {
+                              "focusable": "false",
+                              "preserveAspectRatio": "xMidYMid meet",
+                              "xmlns": "http://www.w3.org/2000/svg",
+                              "fill": "currentColor",
+                              "width": "16",
+                              "height": "16",
+                              "viewBox": "0 0 32 32",
+                              "aria-hidden": "true"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "path",
+                                "classes": [],
+                                "attributes": {
+                                  "d": "M26,4h-4V2h-2v2h-8V2h-2v2H6C4.9,4,4,4.9,4,6v20c0,1.1,0.9,2,2,2h20c1.1,0,2-0.9,2-2V6C28,4.9,27.1,4,26,4z M26,26H6V12h20 V26z M26,10H6V6h4v2h2V6h8v2h2V6h4V10z"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [],
+            "attributes": {
+              "tabindex": "-1",
+              "aria-hidden": "true"
+            },
+            "style": {
+              "position": "absolute",
+              "width": "0px",
+              "height": "0px",
+              "overflow": "hidden"
+            },
+            "children": []
+          }
+        ]
+      }
+    },
+    "single-size-sm": {
+      "props": {
+        "datePickerType": "single",
+        "size": "sm"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--date-picker",
+          "cds--date-picker--next",
+          "cds--date-picker--single"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--date-picker-container",
+              "cds--date-picker-container--single"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "label",
+                "classes": [
+                  "cds--label"
+                ],
+                "attributes": {
+                  "for": "#1"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Date Picker label"
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--date-picker-input__wrapper"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "input",
+                        "classes": [
+                          "cds--date-picker__input",
+                          "cds--date-picker__input--sm"
+                        ],
+                        "attributes": {
+                          "id": "#1",
+                          "placeholder": "mm/dd/yyyy",
+                          "autocomplete": "off",
+                          "type": "text"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "type": "element",
+                        "tag": "button",
+                        "classes": [
+                          "cds--date-picker__icon"
+                        ],
+                        "attributes": {
+                          "type": "button",
+                          "aria-label": "Open calendar",
+                          "tabindex": "-1"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "svg",
+                            "classes": [],
+                            "attributes": {
+                              "focusable": "false",
+                              "preserveAspectRatio": "xMidYMid meet",
+                              "xmlns": "http://www.w3.org/2000/svg",
+                              "fill": "currentColor",
+                              "width": "16",
+                              "height": "16",
+                              "viewBox": "0 0 32 32",
+                              "aria-hidden": "true"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "path",
+                                "classes": [],
+                                "attributes": {
+                                  "d": "M26,4h-4V2h-2v2h-8V2h-2v2H6C4.9,4,4,4.9,4,6v20c0,1.1,0.9,2,2,2h20c1.1,0,2-0.9,2-2V6C28,4.9,27.1,4,26,4z M26,26H6V12h20 V26z M26,10H6V6h4v2h2V6h8v2h2V6h4V10z"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [],
+            "attributes": {
+              "tabindex": "-1",
+              "aria-hidden": "true"
+            },
+            "style": {
+              "position": "absolute",
+              "width": "0px",
+              "height": "0px",
+              "overflow": "hidden"
+            },
+            "children": []
+          }
+        ]
+      }
+    },
+    "single-size-lg": {
+      "props": {
+        "datePickerType": "single",
+        "size": "lg"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--date-picker",
+          "cds--date-picker--next",
+          "cds--date-picker--single"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--date-picker-container",
+              "cds--date-picker-container--single"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "label",
+                "classes": [
+                  "cds--label"
+                ],
+                "attributes": {
+                  "for": "#1"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Date Picker label"
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--date-picker-input__wrapper"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "input",
+                        "classes": [
+                          "cds--date-picker__input",
+                          "cds--date-picker__input--lg"
+                        ],
+                        "attributes": {
+                          "id": "#1",
+                          "placeholder": "mm/dd/yyyy",
+                          "autocomplete": "off",
+                          "type": "text"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "type": "element",
+                        "tag": "button",
+                        "classes": [
+                          "cds--date-picker__icon"
+                        ],
+                        "attributes": {
+                          "type": "button",
+                          "aria-label": "Open calendar",
+                          "tabindex": "-1"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "svg",
+                            "classes": [],
+                            "attributes": {
+                              "focusable": "false",
+                              "preserveAspectRatio": "xMidYMid meet",
+                              "xmlns": "http://www.w3.org/2000/svg",
+                              "fill": "currentColor",
+                              "width": "16",
+                              "height": "16",
+                              "viewBox": "0 0 32 32",
+                              "aria-hidden": "true"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "path",
+                                "classes": [],
+                                "attributes": {
+                                  "d": "M26,4h-4V2h-2v2h-8V2h-2v2H6C4.9,4,4,4.9,4,6v20c0,1.1,0.9,2,2,2h20c1.1,0,2-0.9,2-2V6C28,4.9,27.1,4,26,4z M26,26H6V12h20 V26z M26,10H6V6h4v2h2V6h8v2h2V6h4V10z"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [],
+            "attributes": {
+              "tabindex": "-1",
+              "aria-hidden": "true"
+            },
+            "style": {
+              "position": "absolute",
+              "width": "0px",
+              "height": "0px",
+              "overflow": "hidden"
+            },
+            "children": []
+          }
+        ]
+      }
+    },
+    "single-invalid": {
+      "props": {
+        "datePickerType": "single",
+        "invalid": true,
+        "invalidText": "Invalid date"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--date-picker",
+          "cds--date-picker--next",
+          "cds--date-picker--single"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--date-picker-container",
+              "cds--date-picker-container--single"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "label",
+                "classes": [
+                  "cds--label"
+                ],
+                "attributes": {
+                  "for": "#1"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Date Picker label"
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--date-picker-input__wrapper"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "input",
+                        "classes": [
+                          "cds--date-picker__input",
+                          "cds--date-picker__input--invalid"
+                        ],
+                        "attributes": {
+                          "id": "#1",
+                          "placeholder": "mm/dd/yyyy",
+                          "autocomplete": "off",
+                          "aria-invalid": "true",
+                          "aria-describedby": "#2",
+                          "type": "text"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "type": "element",
+                        "tag": "button",
+                        "classes": [
+                          "cds--date-picker__icon"
+                        ],
+                        "attributes": {
+                          "type": "button",
+                          "aria-label": "Open calendar",
+                          "tabindex": "-1"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "svg",
+                            "classes": [],
+                            "attributes": {
+                              "focusable": "false",
+                              "preserveAspectRatio": "xMidYMid meet",
+                              "xmlns": "http://www.w3.org/2000/svg",
+                              "fill": "currentColor",
+                              "width": "16",
+                              "height": "16",
+                              "viewBox": "0 0 32 32",
+                              "aria-hidden": "true"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "path",
+                                "classes": [],
+                                "attributes": {
+                                  "d": "M26,4h-4V2h-2v2h-8V2h-2v2H6C4.9,4,4,4.9,4,6v20c0,1.1,0.9,2,2,2h20c1.1,0,2-0.9,2-2V6C28,4.9,27.1,4,26,4z M26,26H6V12h20 V26z M26,10H6V6h4v2h2V6h8v2h2V6h4V10z"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--form-requirement"
+                ],
+                "attributes": {
+                  "id": "#2"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Invalid date"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [],
+            "attributes": {
+              "tabindex": "-1",
+              "aria-hidden": "true"
+            },
+            "style": {
+              "position": "absolute",
+              "width": "0px",
+              "height": "0px",
+              "overflow": "hidden"
+            },
+            "children": []
+          }
+        ]
+      }
+    },
+    "single-warn": {
+      "props": {
+        "datePickerType": "single",
+        "warn": true,
+        "warnText": "Warning message"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--date-picker",
+          "cds--date-picker--next",
+          "cds--date-picker--single"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--date-picker-container",
+              "cds--date-picker-container--single"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "label",
+                "classes": [
+                  "cds--label"
+                ],
+                "attributes": {
+                  "for": "#1"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Date Picker label"
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--date-picker-input__wrapper"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "input",
+                        "classes": [
+                          "cds--date-picker__input",
+                          "cds--date-picker__input--warn"
+                        ],
+                        "attributes": {
+                          "id": "#1",
+                          "placeholder": "mm/dd/yyyy",
+                          "autocomplete": "off",
+                          "aria-describedby": "#2",
+                          "type": "text"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "type": "element",
+                        "tag": "button",
+                        "classes": [
+                          "cds--date-picker__icon"
+                        ],
+                        "attributes": {
+                          "type": "button",
+                          "aria-label": "Open calendar",
+                          "tabindex": "-1"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "svg",
+                            "classes": [],
+                            "attributes": {
+                              "focusable": "false",
+                              "preserveAspectRatio": "xMidYMid meet",
+                              "xmlns": "http://www.w3.org/2000/svg",
+                              "fill": "currentColor",
+                              "width": "16",
+                              "height": "16",
+                              "viewBox": "0 0 32 32",
+                              "aria-hidden": "true"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "path",
+                                "classes": [],
+                                "attributes": {
+                                  "d": "M26,4h-4V2h-2v2h-8V2h-2v2H6C4.9,4,4,4.9,4,6v20c0,1.1,0.9,2,2,2h20c1.1,0,2-0.9,2-2V6C28,4.9,27.1,4,26,4z M26,26H6V12h20 V26z M26,10H6V6h4v2h2V6h8v2h2V6h4V10z"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--form-requirement"
+                ],
+                "attributes": {
+                  "id": "#2"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Warning message"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [],
+            "attributes": {
+              "tabindex": "-1",
+              "aria-hidden": "true"
+            },
+            "style": {
+              "position": "absolute",
+              "width": "0px",
+              "height": "0px",
+              "overflow": "hidden"
+            },
+            "children": []
+          }
+        ]
+      }
+    },
+    "single-helper-text": {
+      "props": {
+        "datePickerType": "single",
+        "helperText": "Helper text"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--date-picker",
+          "cds--date-picker--next",
+          "cds--date-picker--single"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--date-picker-container",
+              "cds--date-picker-container--single"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "label",
+                "classes": [
+                  "cds--label"
+                ],
+                "attributes": {
+                  "for": "#1"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Date Picker label"
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--date-picker-input__wrapper"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "input",
+                        "classes": [
+                          "cds--date-picker__input"
+                        ],
+                        "attributes": {
+                          "id": "#1",
+                          "placeholder": "mm/dd/yyyy",
+                          "autocomplete": "off",
+                          "aria-describedby": "#2",
+                          "type": "text"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "type": "element",
+                        "tag": "button",
+                        "classes": [
+                          "cds--date-picker__icon"
+                        ],
+                        "attributes": {
+                          "type": "button",
+                          "aria-label": "Open calendar",
+                          "tabindex": "-1"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "svg",
+                            "classes": [],
+                            "attributes": {
+                              "focusable": "false",
+                              "preserveAspectRatio": "xMidYMid meet",
+                              "xmlns": "http://www.w3.org/2000/svg",
+                              "fill": "currentColor",
+                              "width": "16",
+                              "height": "16",
+                              "viewBox": "0 0 32 32",
+                              "aria-hidden": "true"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "path",
+                                "classes": [],
+                                "attributes": {
+                                  "d": "M26,4h-4V2h-2v2h-8V2h-2v2H6C4.9,4,4,4.9,4,6v20c0,1.1,0.9,2,2,2h20c1.1,0,2-0.9,2-2V6C28,4.9,27.1,4,26,4z M26,26H6V12h20 V26z M26,10H6V6h4v2h2V6h8v2h2V6h4V10z"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--form__helper-text"
+                ],
+                "attributes": {
+                  "id": "#2"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Helper text"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [],
+            "attributes": {
+              "tabindex": "-1",
+              "aria-hidden": "true"
+            },
+            "style": {
+              "position": "absolute",
+              "width": "0px",
+              "height": "0px",
+              "overflow": "hidden"
+            },
+            "children": []
+          }
+        ]
+      }
+    },
+    "single-hide-label": {
+      "props": {
+        "datePickerType": "single",
+        "hideLabel": true
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--date-picker",
+          "cds--date-picker--next",
+          "cds--date-picker--single"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--date-picker-container",
+              "cds--date-picker-container--single"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "label",
+                "classes": [
+                  "cds--label",
+                  "cds--visually-hidden"
+                ],
+                "attributes": {
+                  "for": "#1"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Date Picker label"
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--date-picker-input__wrapper"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "input",
+                        "classes": [
+                          "cds--date-picker__input"
+                        ],
+                        "attributes": {
+                          "id": "#1",
+                          "placeholder": "mm/dd/yyyy",
+                          "autocomplete": "off",
+                          "type": "text"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "type": "element",
+                        "tag": "button",
+                        "classes": [
+                          "cds--date-picker__icon"
+                        ],
+                        "attributes": {
+                          "type": "button",
+                          "aria-label": "Open calendar",
+                          "tabindex": "-1"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "svg",
+                            "classes": [],
+                            "attributes": {
+                              "focusable": "false",
+                              "preserveAspectRatio": "xMidYMid meet",
+                              "xmlns": "http://www.w3.org/2000/svg",
+                              "fill": "currentColor",
+                              "width": "16",
+                              "height": "16",
+                              "viewBox": "0 0 32 32",
+                              "aria-hidden": "true"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "path",
+                                "classes": [],
+                                "attributes": {
+                                  "d": "M26,4h-4V2h-2v2h-8V2h-2v2H6C4.9,4,4,4.9,4,6v20c0,1.1,0.9,2,2,2h20c1.1,0,2-0.9,2-2V6C28,4.9,27.1,4,26,4z M26,26H6V12h20 V26z M26,10H6V6h4v2h2V6h8v2h2V6h4V10z"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [],
+            "attributes": {
+              "tabindex": "-1",
+              "aria-hidden": "true"
+            },
+            "style": {
+              "position": "absolute",
+              "width": "0px",
+              "height": "0px",
+              "overflow": "hidden"
+            },
+            "children": []
+          }
+        ]
+      }
+    },
+    "single-required": {
+      "props": {
+        "datePickerType": "single",
+        "required": true
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--date-picker",
+          "cds--date-picker--next",
+          "cds--date-picker--single"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--date-picker-container",
+              "cds--date-picker-container--single"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "label",
+                "classes": [
+                  "cds--label"
+                ],
+                "attributes": {
+                  "for": "#1"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Date Picker label"
+                  },
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [
+                      "cds--label__required"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "text",
+                        "text": "*"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--date-picker-input__wrapper"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "input",
+                        "classes": [
+                          "cds--date-picker__input"
+                        ],
+                        "attributes": {
+                          "id": "#1",
+                          "placeholder": "mm/dd/yyyy",
+                          "autocomplete": "off",
+                          "required": true,
+                          "type": "text"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "type": "element",
+                        "tag": "button",
+                        "classes": [
+                          "cds--date-picker__icon"
+                        ],
+                        "attributes": {
+                          "type": "button",
+                          "aria-label": "Open calendar",
+                          "tabindex": "-1"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "svg",
+                            "classes": [],
+                            "attributes": {
+                              "focusable": "false",
+                              "preserveAspectRatio": "xMidYMid meet",
+                              "xmlns": "http://www.w3.org/2000/svg",
+                              "fill": "currentColor",
+                              "width": "16",
+                              "height": "16",
+                              "viewBox": "0 0 32 32",
+                              "aria-hidden": "true"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "path",
+                                "classes": [],
+                                "attributes": {
+                                  "d": "M26,4h-4V2h-2v2h-8V2h-2v2H6C4.9,4,4,4.9,4,6v20c0,1.1,0.9,2,2,2h20c1.1,0,2-0.9,2-2V6C28,4.9,27.1,4,26,4z M26,26H6V12h20 V26z M26,10H6V6h4v2h2V6h8v2h2V6h4V10z"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [],
+            "attributes": {
+              "tabindex": "-1",
+              "aria-hidden": "true"
+            },
+            "style": {
+              "position": "absolute",
+              "width": "0px",
+              "height": "0px",
+              "overflow": "hidden"
+            },
+            "children": []
+          }
+        ]
+      }
+    },
+    "single-disabled": {
+      "props": {
+        "datePickerType": "single",
+        "disabled": true
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--date-picker",
+          "cds--date-picker--next",
+          "cds--date-picker--single"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--date-picker-container",
+              "cds--date-picker-container--single"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "label",
+                "classes": [
+                  "cds--label",
+                  "cds--label--disabled"
+                ],
+                "attributes": {
+                  "for": "#1"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Date Picker label"
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--date-picker-input__wrapper"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "input",
+                        "classes": [
+                          "cds--date-picker__input"
+                        ],
+                        "attributes": {
+                          "id": "#1",
+                          "placeholder": "mm/dd/yyyy",
+                          "disabled": true,
+                          "autocomplete": "off",
+                          "type": "text"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "type": "element",
+                        "tag": "button",
+                        "classes": [
+                          "cds--date-picker__icon"
+                        ],
+                        "attributes": {
+                          "type": "button",
+                          "disabled": true,
+                          "aria-label": "Open calendar",
+                          "tabindex": "-1"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "svg",
+                            "classes": [],
+                            "attributes": {
+                              "focusable": "false",
+                              "preserveAspectRatio": "xMidYMid meet",
+                              "xmlns": "http://www.w3.org/2000/svg",
+                              "fill": "currentColor",
+                              "width": "16",
+                              "height": "16",
+                              "viewBox": "0 0 32 32",
+                              "aria-hidden": "true"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "path",
+                                "classes": [],
+                                "attributes": {
+                                  "d": "M26,4h-4V2h-2v2h-8V2h-2v2H6C4.9,4,4,4.9,4,6v20c0,1.1,0.9,2,2,2h20c1.1,0,2-0.9,2-2V6C28,4.9,27.1,4,26,4z M26,26H6V12h20 V26z M26,10H6V6h4v2h2V6h8v2h2V6h4V10z"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [],
+            "attributes": {
+              "tabindex": "-1",
+              "aria-hidden": "true"
+            },
+            "style": {
+              "position": "absolute",
+              "width": "0px",
+              "height": "0px",
+              "overflow": "hidden"
+            },
+            "children": []
+          }
+        ]
+      }
+    },
+    "single-read-only": {
+      "props": {
+        "datePickerType": "single",
+        "readOnly": true
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--date-picker",
+          "cds--date-picker--next",
+          "cds--date-picker--single"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--date-picker-container",
+              "cds--date-picker-container--single"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "label",
+                "classes": [
+                  "cds--label"
+                ],
+                "attributes": {
+                  "for": "#1"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Date Picker label"
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--date-picker-input__wrapper"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "input",
+                        "classes": [
+                          "cds--date-picker__input"
+                        ],
+                        "attributes": {
+                          "id": "#1",
+                          "placeholder": "mm/dd/yyyy",
+                          "readonly": true,
+                          "autocomplete": "off",
+                          "type": "text"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "type": "element",
+                        "tag": "button",
+                        "classes": [
+                          "cds--date-picker__icon"
+                        ],
+                        "attributes": {
+                          "type": "button",
+                          "disabled": true,
+                          "aria-label": "Open calendar",
+                          "tabindex": "-1"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "svg",
+                            "classes": [],
+                            "attributes": {
+                              "focusable": "false",
+                              "preserveAspectRatio": "xMidYMid meet",
+                              "xmlns": "http://www.w3.org/2000/svg",
+                              "fill": "currentColor",
+                              "width": "16",
+                              "height": "16",
+                              "viewBox": "0 0 32 32",
+                              "aria-hidden": "true"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "path",
+                                "classes": [],
+                                "attributes": {
+                                  "d": "M26,4h-4V2h-2v2h-8V2h-2v2H6C4.9,4,4,4.9,4,6v20c0,1.1,0.9,2,2,2h20c1.1,0,2-0.9,2-2V6C28,4.9,27.1,4,26,4z M26,26H6V12h20 V26z M26,10H6V6h4v2h2V6h8v2h2V6h4V10z"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [],
+            "attributes": {
+              "tabindex": "-1",
+              "aria-hidden": "true"
+            },
+            "style": {
+              "position": "absolute",
+              "width": "0px",
+              "height": "0px",
+              "overflow": "hidden"
+            },
+            "children": []
+          }
+        ]
+      }
+    },
+    "single-decorator": {
+      "props": {
+        "datePickerType": "single",
+        "decorator": true
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--date-picker",
+          "cds--date-picker--next",
+          "cds--date-picker--single"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--date-picker-container",
+              "cds--date-picker-container--single"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "label",
+                "classes": [
+                  "cds--label"
+                ],
+                "attributes": {
+                  "for": "#1"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Date Picker label"
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--date-picker-input__wrapper",
+                  "cds--date-picker-input__wrapper--decorator"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "input",
+                        "classes": [
+                          "cds--date-picker__input"
+                        ],
+                        "attributes": {
+                          "id": "#1",
+                          "placeholder": "mm/dd/yyyy",
+                          "autocomplete": "off",
+                          "type": "text"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "type": "element",
+                        "tag": "div",
+                        "classes": [
+                          "cds--date-picker-input-inner-wrapper--decorator"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "div",
+                            "classes": [
+                              "cds--ai-label"
+                            ],
+                            "attributes": {
+                              "id": "#2"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "span",
+                                "classes": [
+                                  "cds--autoalign",
+                                  "cds--popover--auto-align",
+                                  "cds--popover--bottom",
+                                  "cds--popover--caret",
+                                  "cds--popover--high-contrast",
+                                  "cds--popover-container",
+                                  "cds--toggletip"
+                                ],
+                                "attributes": {},
+                                "style": {},
+                                "children": [
+                                  {
+                                    "type": "element",
+                                    "tag": "button",
+                                    "classes": [
+                                      "cds--ai-label__button",
+                                      "cds--ai-label__button--default",
+                                      "cds--ai-label__button--mini",
+                                      "cds--toggletip-button"
+                                    ],
+                                    "attributes": {
+                                      "aria-expanded": "false",
+                                      "aria-controls": "#unresolved",
+                                      "aria-label": "AI Show information",
+                                      "type": "button"
+                                    },
+                                    "style": {},
+                                    "children": [
+                                      {
+                                        "type": "element",
+                                        "tag": "span",
+                                        "classes": [
+                                          "cds--ai-label__text"
+                                        ],
+                                        "attributes": {},
+                                        "style": {},
+                                        "children": [
+                                          {
+                                            "type": "text",
+                                            "text": "AI"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "element",
+                        "tag": "button",
+                        "classes": [
+                          "cds--date-picker__icon"
+                        ],
+                        "attributes": {
+                          "type": "button",
+                          "aria-label": "Open calendar",
+                          "tabindex": "-1"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "svg",
+                            "classes": [],
+                            "attributes": {
+                              "focusable": "false",
+                              "preserveAspectRatio": "xMidYMid meet",
+                              "xmlns": "http://www.w3.org/2000/svg",
+                              "fill": "currentColor",
+                              "width": "16",
+                              "height": "16",
+                              "viewBox": "0 0 32 32",
+                              "aria-hidden": "true"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "path",
+                                "classes": [],
+                                "attributes": {
+                                  "d": "M26,4h-4V2h-2v2h-8V2h-2v2H6C4.9,4,4,4.9,4,6v20c0,1.1,0.9,2,2,2h20c1.1,0,2-0.9,2-2V6C28,4.9,27.1,4,26,4z M26,26H6V12h20 V26z M26,10H6V6h4v2h2V6h8v2h2V6h4V10z"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [],
+            "attributes": {
+              "tabindex": "-1",
+              "aria-hidden": "true"
+            },
+            "style": {
+              "position": "absolute",
+              "width": "0px",
+              "height": "0px",
+              "overflow": "hidden"
+            },
+            "children": []
+          }
+        ]
+      }
+    },
+    "range-invalid": {
+      "props": {
+        "datePickerType": "range",
+        "invalid": true,
+        "invalidText": "Invalid date"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--date-picker",
+          "cds--date-picker--next",
+          "cds--date-picker--range"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--date-picker-container",
+              "cds--date-picker-container--from"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "label",
+                "classes": [
+                  "cds--label"
+                ],
+                "attributes": {
+                  "for": "#1"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Start date"
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--date-picker-input__wrapper"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "input",
+                        "classes": [
+                          "cds--date-picker__input",
+                          "cds--date-picker__input--invalid"
+                        ],
+                        "attributes": {
+                          "id": "#1",
+                          "placeholder": "mm/dd/yyyy",
+                          "autocomplete": "off",
+                          "aria-invalid": "true",
+                          "aria-describedby": "#2",
+                          "type": "text"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "type": "element",
+                        "tag": "button",
+                        "classes": [
+                          "cds--date-picker__icon"
+                        ],
+                        "attributes": {
+                          "type": "button",
+                          "aria-label": "Open calendar",
+                          "tabindex": "-1"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "svg",
+                            "classes": [],
+                            "attributes": {
+                              "focusable": "false",
+                              "preserveAspectRatio": "xMidYMid meet",
+                              "xmlns": "http://www.w3.org/2000/svg",
+                              "fill": "currentColor",
+                              "width": "16",
+                              "height": "16",
+                              "viewBox": "0 0 32 32",
+                              "aria-hidden": "true"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "path",
+                                "classes": [],
+                                "attributes": {
+                                  "d": "M26,4h-4V2h-2v2h-8V2h-2v2H6C4.9,4,4,4.9,4,6v20c0,1.1,0.9,2,2,2h20c1.1,0,2-0.9,2-2V6C28,4.9,27.1,4,26,4z M26,26H6V12h20 V26z M26,10H6V6h4v2h2V6h8v2h2V6h4V10z"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--form-requirement"
+                ],
+                "attributes": {
+                  "id": "#2"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Invalid date"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--date-picker-container",
+              "cds--date-picker-container--to"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "label",
+                "classes": [
+                  "cds--label"
+                ],
+                "attributes": {
+                  "for": "#3"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "End date"
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--date-picker-input__wrapper"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "input",
+                        "classes": [
+                          "cds--date-picker__input",
+                          "cds--date-picker__input--invalid"
+                        ],
+                        "attributes": {
+                          "id": "#3",
+                          "placeholder": "mm/dd/yyyy",
+                          "autocomplete": "off",
+                          "aria-invalid": "true",
+                          "aria-describedby": "#4",
+                          "type": "text"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "type": "element",
+                        "tag": "button",
+                        "classes": [
+                          "cds--date-picker__icon"
+                        ],
+                        "attributes": {
+                          "type": "button",
+                          "aria-label": "Open calendar",
+                          "tabindex": "-1"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "svg",
+                            "classes": [],
+                            "attributes": {
+                              "focusable": "false",
+                              "preserveAspectRatio": "xMidYMid meet",
+                              "xmlns": "http://www.w3.org/2000/svg",
+                              "fill": "currentColor",
+                              "width": "16",
+                              "height": "16",
+                              "viewBox": "0 0 32 32",
+                              "aria-hidden": "true"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "path",
+                                "classes": [],
+                                "attributes": {
+                                  "d": "M26,4h-4V2h-2v2h-8V2h-2v2H6C4.9,4,4,4.9,4,6v20c0,1.1,0.9,2,2,2h20c1.1,0,2-0.9,2-2V6C28,4.9,27.1,4,26,4z M26,26H6V12h20 V26z M26,10H6V6h4v2h2V6h8v2h2V6h4V10z"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--form-requirement"
+                ],
+                "attributes": {
+                  "id": "#4"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Invalid date"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [],
+            "attributes": {
+              "tabindex": "-1",
+              "aria-hidden": "true"
+            },
+            "style": {
+              "position": "absolute",
+              "width": "0px",
+              "height": "0px",
+              "overflow": "hidden"
+            },
+            "children": []
+          }
+        ]
+      }
+    },
+    "range-disabled": {
+      "props": {
+        "datePickerType": "range",
+        "disabled": true
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--date-picker",
+          "cds--date-picker--next",
+          "cds--date-picker--range"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--date-picker-container",
+              "cds--date-picker-container--from"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "label",
+                "classes": [
+                  "cds--label",
+                  "cds--label--disabled"
+                ],
+                "attributes": {
+                  "for": "#1"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Start date"
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--date-picker-input__wrapper"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "input",
+                        "classes": [
+                          "cds--date-picker__input"
+                        ],
+                        "attributes": {
+                          "id": "#1",
+                          "placeholder": "mm/dd/yyyy",
+                          "disabled": true,
+                          "autocomplete": "off",
+                          "type": "text"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "type": "element",
+                        "tag": "button",
+                        "classes": [
+                          "cds--date-picker__icon"
+                        ],
+                        "attributes": {
+                          "type": "button",
+                          "disabled": true,
+                          "aria-label": "Open calendar",
+                          "tabindex": "-1"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "svg",
+                            "classes": [],
+                            "attributes": {
+                              "focusable": "false",
+                              "preserveAspectRatio": "xMidYMid meet",
+                              "xmlns": "http://www.w3.org/2000/svg",
+                              "fill": "currentColor",
+                              "width": "16",
+                              "height": "16",
+                              "viewBox": "0 0 32 32",
+                              "aria-hidden": "true"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "path",
+                                "classes": [],
+                                "attributes": {
+                                  "d": "M26,4h-4V2h-2v2h-8V2h-2v2H6C4.9,4,4,4.9,4,6v20c0,1.1,0.9,2,2,2h20c1.1,0,2-0.9,2-2V6C28,4.9,27.1,4,26,4z M26,26H6V12h20 V26z M26,10H6V6h4v2h2V6h8v2h2V6h4V10z"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--date-picker-container",
+              "cds--date-picker-container--to"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "label",
+                "classes": [
+                  "cds--label",
+                  "cds--label--disabled"
+                ],
+                "attributes": {
+                  "for": "#2"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "End date"
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--date-picker-input__wrapper"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "input",
+                        "classes": [
+                          "cds--date-picker__input"
+                        ],
+                        "attributes": {
+                          "id": "#2",
+                          "placeholder": "mm/dd/yyyy",
+                          "disabled": true,
+                          "autocomplete": "off",
+                          "type": "text"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "type": "element",
+                        "tag": "button",
+                        "classes": [
+                          "cds--date-picker__icon"
+                        ],
+                        "attributes": {
+                          "type": "button",
+                          "disabled": true,
+                          "aria-label": "Open calendar",
+                          "tabindex": "-1"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "svg",
+                            "classes": [],
+                            "attributes": {
+                              "focusable": "false",
+                              "preserveAspectRatio": "xMidYMid meet",
+                              "xmlns": "http://www.w3.org/2000/svg",
+                              "fill": "currentColor",
+                              "width": "16",
+                              "height": "16",
+                              "viewBox": "0 0 32 32",
+                              "aria-hidden": "true"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "path",
+                                "classes": [],
+                                "attributes": {
+                                  "d": "M26,4h-4V2h-2v2h-8V2h-2v2H6C4.9,4,4,4.9,4,6v20c0,1.1,0.9,2,2,2h20c1.1,0,2-0.9,2-2V6C28,4.9,27.1,4,26,4z M26,26H6V12h20 V26z M26,10H6V6h4v2h2V6h8v2h2V6h4V10z"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [],
+            "attributes": {
+              "tabindex": "-1",
+              "aria-hidden": "true"
+            },
+            "style": {
+              "position": "absolute",
+              "width": "0px",
+              "height": "0px",
+              "overflow": "hidden"
+            },
+            "children": []
+          }
+        ]
+      }
+    },
+    "range-read-only": {
+      "props": {
+        "datePickerType": "range",
+        "readOnly": true
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--date-picker",
+          "cds--date-picker--next",
+          "cds--date-picker--range"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--date-picker-container",
+              "cds--date-picker-container--from"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "label",
+                "classes": [
+                  "cds--label"
+                ],
+                "attributes": {
+                  "for": "#1"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Start date"
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--date-picker-input__wrapper"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "input",
+                        "classes": [
+                          "cds--date-picker__input"
+                        ],
+                        "attributes": {
+                          "id": "#1",
+                          "placeholder": "mm/dd/yyyy",
+                          "readonly": true,
+                          "autocomplete": "off",
+                          "type": "text"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "type": "element",
+                        "tag": "button",
+                        "classes": [
+                          "cds--date-picker__icon"
+                        ],
+                        "attributes": {
+                          "type": "button",
+                          "disabled": true,
+                          "aria-label": "Open calendar",
+                          "tabindex": "-1"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "svg",
+                            "classes": [],
+                            "attributes": {
+                              "focusable": "false",
+                              "preserveAspectRatio": "xMidYMid meet",
+                              "xmlns": "http://www.w3.org/2000/svg",
+                              "fill": "currentColor",
+                              "width": "16",
+                              "height": "16",
+                              "viewBox": "0 0 32 32",
+                              "aria-hidden": "true"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "path",
+                                "classes": [],
+                                "attributes": {
+                                  "d": "M26,4h-4V2h-2v2h-8V2h-2v2H6C4.9,4,4,4.9,4,6v20c0,1.1,0.9,2,2,2h20c1.1,0,2-0.9,2-2V6C28,4.9,27.1,4,26,4z M26,26H6V12h20 V26z M26,10H6V6h4v2h2V6h8v2h2V6h4V10z"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--date-picker-container",
+              "cds--date-picker-container--to"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "label",
+                "classes": [
+                  "cds--label"
+                ],
+                "attributes": {
+                  "for": "#2"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "End date"
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--date-picker-input__wrapper"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "input",
+                        "classes": [
+                          "cds--date-picker__input"
+                        ],
+                        "attributes": {
+                          "id": "#2",
+                          "placeholder": "mm/dd/yyyy",
+                          "readonly": true,
+                          "autocomplete": "off",
+                          "type": "text"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "type": "element",
+                        "tag": "button",
+                        "classes": [
+                          "cds--date-picker__icon"
+                        ],
+                        "attributes": {
+                          "type": "button",
+                          "disabled": true,
+                          "aria-label": "Open calendar",
+                          "tabindex": "-1"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "svg",
+                            "classes": [],
+                            "attributes": {
+                              "focusable": "false",
+                              "preserveAspectRatio": "xMidYMid meet",
+                              "xmlns": "http://www.w3.org/2000/svg",
+                              "fill": "currentColor",
+                              "width": "16",
+                              "height": "16",
+                              "viewBox": "0 0 32 32",
+                              "aria-hidden": "true"
+                            },
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "path",
+                                "classes": [],
+                                "attributes": {
+                                  "d": "M26,4h-4V2h-2v2h-8V2h-2v2H6C4.9,4,4,4.9,4,6v20c0,1.1,0.9,2,2,2h20c1.1,0,2-0.9,2-2V6C28,4.9,27.1,4,26,4z M26,26H6V12h20 V26z M26,10H6V6h4v2h2V6h8v2h2V6h4V10z"
+                                },
+                                "style": {},
+                                "children": []
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [],
+            "attributes": {
+              "tabindex": "-1",
+              "aria-hidden": "true"
+            },
+            "style": {
+              "position": "absolute",
+              "width": "0px",
+              "height": "0px",
+              "overflow": "hidden"
+            },
+            "children": []
+          }
+        ]
+      }
+    }
+  }
+}

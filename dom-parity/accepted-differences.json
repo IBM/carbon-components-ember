@@ -1050,5 +1050,23 @@
       "path": "div > div[0] > div[1] > button[0] > div[0]",
       "reason": "The toggle renders Tag's markup in a `span`, as a button takes only phrasing content. Upstream's is a `cds-tag` element, which the comparison turns into a `div`."
     }
+  ],
+  "PreviewDatePicker": [
+    {
+      "path": "div > span[1].classes",
+      "reason": "This addon's focus-exit sentinel has the `cds--ember-preview-date-picker__exit` class, which holds the styles upstream puts in a `style` attribute."
+    },
+    {
+      "path": "div > span[1].style",
+      "reason": "Upstream styles the focus-exit sentinel with a `style` attribute (position, width, height and overflow). Ours is a class, as strict CSPs block style attributes."
+    },
+    {
+      "path": "div > span[2].classes",
+      "reason": "This addon's focus-exit sentinel has the `cds--ember-preview-date-picker__exit` class, which holds the styles upstream puts in a `style` attribute."
+    },
+    {
+      "path": "div > span[2].style",
+      "reason": "Upstream styles the focus-exit sentinel with a `style` attribute (position, width, height and overflow). Ours is a class, as strict CSPs block style attributes."
+    }
   ]
 }
