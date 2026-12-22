@@ -6,6 +6,7 @@
  * argument. Run with --help for usage.
  */
 
+import { existsSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
@@ -27,6 +28,9 @@ export const KNOWN_FILE = path.join(
 
 const CARBON = 'carbon-design-system/carbon';
 const OUR_SOURCE = 'https://github.com/ibm/carbon-components-ember/';
+// A link to a file or folder on this repository's main branch, and its path.
+const OUR_FILE =
+  /^https?:\/\/(?:www\.)?github\.com\/ibm\/carbon-components-ember\/(?:blob|tree)\/main\/([^#?]+)/i;
 
 // The header links of Carbon React's pages, by the text React gives them.
 export const LINKS = {
@@ -59,8 +63,9 @@ docs-parity-react.json.
 
   --ember <dir|url>  Our Storybook build (default: main's, deployed)
   --title <title>    Only this page, e.g. "Components/Button"
-  --check            Fail on gaps that aren't listed as known, and on listed
-                     ones that are fixed
+  --check            Fail on gaps that aren't listed as known, on listed ones
+                     that are fixed, and on links to files of this repository
+                     that don't exist
   --update           Rewrite docs-parity-known-gaps.json to match
   --update-react     Rewrite docs-parity-react.json from Carbon React's pages
                      at the pinned version
@@ -423,12 +428,18 @@ export function emberPages(index, manifest) {
 
   for (const component of Object.values(manifest.components ?? {})) {
     const title = titles.get(component.id) ?? component.id;
+    const links = [
+      ...(component.description ?? '').matchAll(/\]\(\s*<?([^)\s>]+)/g),
+    ].map((match) => match[1]);
 
     pages.set(key(title), {
       title,
-      links: [
-        ...(component.description ?? '').matchAll(/\]\(\s*<?([^)\s>]+)/g),
-      ].map((match) => normalizeUrl(match[1])),
+      links: links.map(normalizeUrl),
+      // As written: paths are case-sensitive on Linux, where CI runs.
+      files: links
+        .map((link) => link.trim().match(OUR_FILE)?.[1])
+        .filter(Boolean)
+        .map((file) => decodePath(file).replace(/\/+$/, '')),
       stories: new Map(
         (component.stories ?? []).map((story) => [
           key(story.name),
@@ -448,6 +459,7 @@ export function emberPages(index, manifest) {
         title: entry.title,
         inManifest: false,
         links: [],
+        files: [],
         stories: new Map(),
         args: null,
       });
@@ -455,6 +467,28 @@ export function emberPages(index, manifest) {
   }
 
   return pages;
+}
+
+// A path that isn't valid percent-encoding stays as written, so it's
+// reported as a file that doesn't exist.
+const decodePath = (file) => {
+  try {
+    return decodeURIComponent(file);
+  } catch {
+    return file;
+  }
+};
+
+/**
+ * The links in our pages' descriptions to files or folders on this
+ * repository's main branch that `exists` says aren't there.
+ */
+export function brokenLinks(ember, exists) {
+  return [...ember.values()].flatMap((page) =>
+    page.files
+      .filter((file) => !exists(file))
+      .map((file) => ({ title: page.title, file })),
+  );
 }
 
 const skipped = (title) => SKIPPED.some((skip) => skip.title?.test(title));
@@ -608,7 +642,14 @@ const percent = (part, total) =>
 const list = (names) => names.map((name) => `\`${name}\``).join(', ');
 
 /** A Markdown report of a comparison. */
-export function docsReport({ checked, complete, matched, absent, gaps }) {
+export function docsReport({
+  checked,
+  complete,
+  matched,
+  absent,
+  gaps,
+  brokenLinks = [],
+}) {
   const pages = Object.entries(gaps);
   const lines = [
     '## Docs',
@@ -648,6 +689,15 @@ export function docsReport({ checked, complete, matched, absent, gaps }) {
       `### React docs pages with no page of ours (${missing.length})`,
       '',
       ...missing.map(([title]) => `- ${title}`),
+    );
+  }
+
+  if (brokenLinks.length) {
+    lines.push(
+      '',
+      `### Links to files that don't exist (${brokenLinks.length})`,
+      '',
+      ...brokenLinks.map(({ title, file }) => `- ${title}: \`${file}\``),
     );
   }
 
@@ -721,7 +771,12 @@ async function main() {
     return;
   }
 
-  const comparison = compareDocs(react.pages, emberPages(index, manifest));
+  const ember = emberPages(index, manifest);
+  const comparison = compareDocs(react.pages, ember);
+  const root = path.join(import.meta.dirname, '..');
+  const broken = brokenLinks(ember, (file) =>
+    existsSync(path.join(root, file)),
+  );
 
   if (values.update) {
     await writeJson(KNOWN_FILE, comparison.gaps);
@@ -744,10 +799,17 @@ async function main() {
       console.log(`Fixed, so remove it from the known gaps: ${gap}`);
     }
 
+    for (const { title, file } of broken) {
+      console.log(`Links to a file that doesn't exist: ${title}: ${file}`);
+    }
+
     if (added.length || fixed.length) {
       console.log(
         '\nFix the new gaps, or list them as known with `node scripts/docs-parity.mjs --update --ember http://localhost:6006` (a running Storybook, or a build: carbon-components-ember/storybook-static).',
       );
+    }
+
+    if (added.length || fixed.length || broken.length) {
       process.exitCode = 1;
     } else {
       console.log(
@@ -758,12 +820,18 @@ async function main() {
     return;
   }
 
+  let brokenLinksShown = broken;
+
   if (values.title) {
     const title = Object.keys(comparison.gaps).find(
       (page) => key(page) === key(values.title),
     );
 
-    if (!title && !values.json) {
+    brokenLinksShown = broken.filter(
+      (link) => key(link.title) === key(values.title),
+    );
+
+    if (!title && !brokenLinksShown.length && !values.json) {
       console.log(`${values.title}: no gaps.`);
 
       return;
@@ -772,10 +840,12 @@ async function main() {
     comparison.gaps = title ? { [title]: comparison.gaps[title] } : {};
   }
 
+  const report = { ...comparison, brokenLinks: brokenLinksShown };
+
   console.log(
     values.json
-      ? JSON.stringify(comparison, null, 2)
-      : docsReport(comparison).trimEnd(),
+      ? JSON.stringify(report, null, 2)
+      : docsReport(report).trimEnd(),
   );
 }
 
