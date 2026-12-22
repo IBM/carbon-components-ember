@@ -107,6 +107,17 @@
       "isFluid": "Stands in for Carbon React's FormContext, through which its FluidDatePicker turns on the fluid style. Marked @internal."
     }
   },
+  "PreviewDatePickerInput": {
+    "missing": {
+      "autoComplete": "An attribute: it reaches the <input> through ...attributes, after the component's default, so a caller's wins.",
+      "defaultValue": "Carbon React's picker gives its input a `value` of its own, which a `defaultValue` loses to. The picker's `@value` starts it with a date.",
+      "name": "An attribute: it reaches the <input> through ...attributes.",
+      "onOpen": "Carbon React's DatePickerInput takes it and never calls it. The picker's `@onOpen` is called when the calendar opens.",
+      "pattern": "An attribute: it reaches the <input> through ...attributes, after the component's default, so a caller's wins.",
+      "placeholder": "An attribute: it reaches the <input> through ...attributes, after the translatable default `mm/dd/yyyy`, so a caller's wins.",
+      "type": "An attribute: it reaches the <input> through ...attributes, after the component's default, so a caller's wins."
+    }
+  },
   "Dropdown": {
     "missing": {
       "downshiftProps": "It isn't built on downshift, so there's nothing to pass them to.",
