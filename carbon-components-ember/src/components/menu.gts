@@ -118,6 +118,12 @@ export interface MenuSignature {
      * automatically by `MenuItem`. Not part of the public API.
      */
     closeRoot?: () => void;
+    /**
+     * @internal Whether `@x` and `@y` are in the viewport, as a pointer's
+     * are, rather than in the menu's containing block. Set by
+     * `ContextMenu`. Not part of the public API.
+     */
+    viewportCoordinates?: boolean;
   };
   Blocks: {
     /**
@@ -331,11 +337,14 @@ export default class Menu extends Component<MenuSignature> {
     if (this.isRoot) {
       const [ax1, ax2] = range(this.args.x ?? 0);
       const [ay1, ay2] = range(this.args.y ?? 0);
+      const [dx, dy] = this.args.viewportCoordinates
+        ? [0, 0]
+        : [originLeft, originTop];
 
-      x1 = ax1 + originLeft;
-      x2 = ax2 + originLeft;
-      y1 = ay1 + originTop;
-      y2 = ay2 + originTop;
+      x1 = ax1 + dx;
+      x2 = ax2 + dx;
+      y1 = ay1 + dy;
+      y2 = ay2 + dy;
     } else if (this.args.anchor) {
       const anchorRect = this.args.anchor.getBoundingClientRect();
 

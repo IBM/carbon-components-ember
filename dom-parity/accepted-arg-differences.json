@@ -231,7 +231,8 @@
   },
   "Menu": {
     "extra": {
-      "closeRoot": "Stands in for Carbon React's Menu context, through which a submenu's items close the root menu (`requestCloseRoot`). Marked @internal."
+      "closeRoot": "Stands in for Carbon React's Menu context, through which a submenu's items close the root menu (`requestCloseRoot`). Marked @internal.",
+      "viewportCoordinates": "The `@x` and `@y` ContextMenu passes are the pointer's, in the viewport, and a root menu takes them in its containing block, as Carbon React's does; the two differ in a transformed `@target`. Marked @internal."
     }
   },
   "Modal": {
