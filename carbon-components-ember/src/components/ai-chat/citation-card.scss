@@ -105,9 +105,10 @@
   color: theme.$link-primary;
   gap: layout.$spacing-03;
 
-  // Holds the label row's height even when the card shows no label, or before
-  // the overflow check adds one: the carousel sizes every slide to the
-  // shortest card it measures, so a card that grows after that gets cut off.
+  // Holds a label row's height without a label too, or the carousel, which
+  // sizes its slides to the shortest card, cuts off the rest. Content-box, as
+  // in upstream's shadow root, which Carbon's border-box reset doesn't reach.
+  box-sizing: content-box;
   min-block-size: layout.$spacing-05;
   padding-block-start: layout.$spacing-05;
 }

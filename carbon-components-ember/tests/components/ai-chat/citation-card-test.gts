@@ -1,6 +1,12 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { find, render, triggerEvent, waitUntil } from '@ember/test-helpers';
+import {
+  find,
+  findAll,
+  render,
+  triggerEvent,
+  waitUntil,
+} from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
 import CitationCard from '#src/components/ai-chat/citation-card.gts';
 import { waitForAnimationFrame } from '../../helpers';
@@ -199,6 +205,28 @@ module('Integration | Component | ai-chat/CitationCard', (hooks) => {
       timeoutMessage: 'five lines fit',
     });
     assert.dom('button').doesNotExist();
+  });
+
+  test("a footer without a label is as tall as one with it, as upstream's", async function (assert) {
+    await render(
+      <template>
+        <CitationCard>
+          <:title><div>Static</div></:title>
+          <:body><div>Short</div></:body>
+        </CitationCard>
+        <CitationCard @url="https://example.com" @sourceLabel="View source">
+          <:title><div>Link</div></:title>
+        </CitationCard>
+      </template>,
+    );
+    await waitForAnimationFrame();
+
+    const [empty, labelled] = findAll('.cds-aichat-citation-card__footer').map(
+      (footer) => footer.getBoundingClientRect().height,
+    );
+
+    assert.dom('.cds-aichat-citation-card__label').exists({ count: 1 });
+    assert.strictEqual(empty, labelled);
   });
 
   test('@selected marks the card', async function (assert) {
