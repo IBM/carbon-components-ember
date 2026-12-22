@@ -283,12 +283,30 @@ function chevronArrowSvg(icon: ChevronIcon, label: string): string {
   return `<svg xmlns="${xmlns}" viewBox="${viewBox}" width="${width}" height="${height}" aria-label="${ariaLabel}" role="img"><path d="${path}" /></svg>`;
 }
 
+// The padding box the calendar is placed against: a positioned or
+// transformed ancestor's, or the document's. A probe beside it lands there
+// whatever sets it up, and, unlike the calendar, isn't moved by a fade-in.
+function containingBlockBounds(calendar: HTMLElement): DOMRect {
+  const probe = document.createElement('div');
+
+  probe.style.position = 'absolute';
+  probe.style.inset = '0 0 auto';
+  probe.style.visibility = 'hidden';
+  calendar.after(probe);
+
+  const bounds = probe.getBoundingClientRect();
+
+  probe.remove();
+
+  return bounds;
+}
+
 // flatpickr positions the calendar in document coordinates, which puts it
-// next to the input only when nothing between it and `<body>` is
-// positioned. This positions it within its containing block instead: a
-// Modal's dialog, a popover, or an `@appendTo` under a positioned ancestor.
-// As flatpickr's, it lines the calendar up with the input's right edge when
-// it would run past the viewport's.
+// next to the input only when nothing between it and the document sets up
+// its containing block. This positions it within that block instead: a
+// Modal's dialog, a popover, an `@appendTo` under a positioned ancestor, or
+// a transformed `<body>`. As flatpickr's, it lines the calendar up with the
+// input's right edge when it would run past the viewport's.
 function positionCalendarWithinAppendTo(
   instance: FlatpickrInstance,
   customPositionElement?: HTMLElement,
@@ -300,17 +318,8 @@ function positionCalendarWithinAppendTo(
     return;
   }
 
-  const { offsetParent } = calendar;
-  // `<body>` is the offset parent when nothing is positioned too, but the
-  // calendar is then placed against the document.
-  const containingBlock =
-    !offsetParent ||
-    (offsetParent === document.body &&
-      getComputedStyle(offsetParent).position === 'static')
-      ? document.documentElement
-      : offsetParent;
   const inputBounds = positionElement.getBoundingClientRect();
-  const parentBounds = containingBlock.getBoundingClientRect();
+  const parentBounds = containingBlockBounds(calendar);
   const calendarHeight = Array.from(calendar.children).reduce(
     (acc, child) => acc + (child as HTMLElement).offsetHeight,
     0,

@@ -736,6 +736,37 @@ module('Integration | Component | DatePicker', (hooks) => {
     }
   });
 
+  test('single: the calendar lands next to its input whether <body> has a margin or a transform', async function (this: RenderingTestContext, assert) {
+    this.owner.lookup('service:carbon.layers').root = null;
+
+    // A margin leaves the calendar placed against the document; a transform
+    // makes <body> what it's placed against.
+    for (const [property, value] of [
+      ['margin', '40px'],
+      ['transform', 'translateX(100px)'],
+    ] as const) {
+      document.body.style.setProperty(property, value);
+
+      try {
+        await render(
+          <template>
+            <DatePicker @datePickerType="single" as |Input|>
+              <Input @labelText="Date" />
+            </DatePicker>
+          </template>,
+        );
+
+        await openCalendar();
+        // Its fade-in moves it.
+        await waitForAnimationFrame();
+
+        assert.true(nextToInput(flatpickrCalendar()!), property);
+      } finally {
+        document.body.style.removeProperty(property);
+      }
+    }
+  });
+
   test('single: the calendar stays interactive across two selections when @value is controlled', async function (assert) {
     const date = tracked<Date | undefined>(new Date(2024, 0, 15));
 
