@@ -1,0 +1,1375 @@
+{
+  "version": "1.123.0",
+  "pages": {
+    "Components/Accordion": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/Accordion",
+        "usage": "https://www.carbondesignsystem.com/components/accordion/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/accordion/accessibility"
+      },
+      "stories": ["Default", "Controlled", "Skeleton"]
+    },
+    "Components/AddSelect": {
+      "links": {},
+      "stories": [
+        "AddSelect.Body",
+        "AddSelect.Column",
+        "AddSelect.Row",
+        "AddSelect.SelectionSummary",
+        "AddSelect.SelectionSummaryItem",
+        "AddSelect.ItemPanel"
+      ]
+    },
+    "Components/AILabel": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/AILabel"
+      },
+      "stories": ["Default", "Inline", "Inline With Content"]
+    },
+    "Components/AspectRatio": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/AspectRatio",
+        "usage": "https://carbondesignsystem.com/elements/2x-grid/overview/#aspect-ratio"
+      },
+      "stories": ["Default"]
+    },
+    "Components/Breadcrumb": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/Breadcrumb",
+        "usage": "https://www.carbondesignsystem.com/components/breadcrumb/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/breadcrumb/accessibility"
+      },
+      "stories": ["Default", "Breadcrumb With Overflow Menu", "Skeleton"]
+    },
+    "Components/Button": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/Button",
+        "usage": "https://www.carbondesignsystem.com/components/button/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/button/accessibility"
+      },
+      "stories": ["Default", "Icon Button", "Skeleton"]
+    },
+    "Components/Checkbox": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/Checkbox",
+        "usage": "https://www.carbondesignsystem.com/components/checkbox/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/checkbox/accessibility"
+      },
+      "stories": [
+        "Default",
+        "Horizontal",
+        "Single",
+        "Skeleton",
+        "With AI Label"
+      ]
+    },
+    "Components/ClassPrefix": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/ClassPrefix"
+      },
+      "stories": ["Default"]
+    },
+    "Components/CodeSnippet": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/CodeSnippet",
+        "usage": "https://www.carbondesignsystem.com/components/code-snippet/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/code-snippet/accessibility"
+      },
+      "stories": ["Inline", "Multiline", "Singleline", "Skeleton"]
+    },
+    "Components/ComboBox": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/ComboBox",
+        "usage": "https://www.carbondesignsystem.com/components/dropdown/usage#combo-box",
+        "accessibility": "https://www.carbondesignsystem.com/components/dropdown/accessibility"
+      },
+      "stories": [
+        "Default",
+        "Autocomplete With Typeahead",
+        "Controlled",
+        "Allow Custom Value",
+        "With AI Label",
+        "With Layer"
+      ]
+    },
+    "Components/ComboBox/Feature Flag": {
+      "links": {},
+      "stories": ["Floating Styles"]
+    },
+    "Components/ComboButton": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/ComboButton"
+      },
+      "stories": [
+        "Default",
+        "With Icons",
+        "With Danger",
+        "Experimental Auto Align"
+      ]
+    },
+    "Components/ComboButton/Feature Flag": {
+      "links": {},
+      "stories": ["Floating Styles"]
+    },
+    "Components/ComposedModal": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/ComposedModal",
+        "usage": "https://www.carbondesignsystem.com/components/modal/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/modal/accessibility"
+      },
+      "stories": ["With State Manager"]
+    },
+    "Components/ComposedModal/Feature Flags": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/ComposedModal",
+        "usage": "https://www.carbondesignsystem.com/components/modal/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/modal/accessibility"
+      },
+      "stories": []
+    },
+    "Components/ConditionBuilder": {
+      "links": {
+        "usage": "https://pages.github.ibm.com/carbon/ibm-products/components/condition-builder/usage/"
+      },
+      "stories": ["Default"]
+    },
+    "Components/ContainedList": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/ContainedList",
+        "usage": "https://carbondesignsystem.com/components/contained-list/usage/"
+      },
+      "stories": [
+        "Default",
+        "With Expandable Search",
+        "With Persistent Search",
+        "Usage Examples",
+        "Disclosed",
+        "With Actions",
+        "With Icons",
+        "With Interactive Items",
+        "With Interactive Items And Actions",
+        "With List Title Decorators",
+        "With Layer"
+      ]
+    },
+    "Components/ContentSwitcher": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/ContentSwitcher",
+        "usage": "https://www.carbondesignsystem.com/components/content-switcher/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/content-switcher/accessibility"
+      },
+      "stories": ["Default", "Icon Only", "Icon Only With Layer", "With Layer"]
+    },
+    "Components/CopyButton": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/CopyButton",
+        "usage": "https://www.carbondesignsystem.com/patterns/common-actions/#copy"
+      },
+      "stories": ["Default"]
+    },
+    "Components/DataTable/Basic": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/DataTable",
+        "usage": "https://www.carbondesignsystem.com/components/data-table/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/data-table/accessibility"
+      },
+      "stories": [
+        "Default",
+        { "title": "Components/DataTable/Sorting", "name": "Default" },
+        { "title": "Components/DataTable/Expansion", "name": "Default" },
+        { "title": "Components/DataTable/Selection", "name": "Default" },
+        { "title": "Components/DataTable/Filtering", "name": "Default" },
+        { "title": "Components/DataTable/Batch Actions", "name": "Default" },
+        { "title": "Components/DataTable/Toolbar", "name": "Default" }
+      ]
+    },
+    "Components/DataTable/Batch Actions": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/DataTable",
+        "usage": "https://www.carbondesignsystem.com/components/data-table/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/data-table/accessibility"
+      },
+      "stories": [
+        { "title": "Components/DataTable/Basic", "name": "Default" },
+        { "title": "Components/DataTable/Sorting", "name": "Default" },
+        { "title": "Components/DataTable/Expansion", "name": "Default" },
+        { "title": "Components/DataTable/Selection", "name": "Default" },
+        { "title": "Components/DataTable/Filtering", "name": "Default" },
+        "Default",
+        { "title": "Components/DataTable/Toolbar", "name": "Default" }
+      ]
+    },
+    "Components/DataTable/Expansion": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/DataTable",
+        "usage": "https://www.carbondesignsystem.com/components/data-table/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/data-table/accessibility"
+      },
+      "stories": [
+        { "title": "Components/DataTable/Basic", "name": "Default" },
+        { "title": "Components/DataTable/Sorting", "name": "Default" },
+        "Default",
+        { "title": "Components/DataTable/Selection", "name": "Default" },
+        { "title": "Components/DataTable/Filtering", "name": "Default" },
+        { "title": "Components/DataTable/Batch Actions", "name": "Default" },
+        { "title": "Components/DataTable/Toolbar", "name": "Default" }
+      ]
+    },
+    "Components/DataTable/Filtering": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/DataTable",
+        "usage": "https://www.carbondesignsystem.com/components/data-table/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/data-table/accessibility"
+      },
+      "stories": [
+        { "title": "Components/DataTable/Basic", "name": "Default" },
+        { "title": "Components/DataTable/Sorting", "name": "Default" },
+        { "title": "Components/DataTable/Expansion", "name": "Default" },
+        { "title": "Components/DataTable/Selection", "name": "Default" },
+        "Default",
+        { "title": "Components/DataTable/Batch Actions", "name": "Default" },
+        { "title": "Components/DataTable/Toolbar", "name": "Default" }
+      ]
+    },
+    "Components/DataTable/Pagination": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/DataTable",
+        "usage": "https://www.carbondesignsystem.com/components/data-table/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/data-table/accessibility"
+      },
+      "stories": [
+        { "title": "Components/DataTable/Basic", "name": "Default" },
+        { "title": "Components/DataTable/Sorting", "name": "Default" },
+        { "title": "Components/DataTable/Expansion", "name": "Default" },
+        { "title": "Components/DataTable/Selection", "name": "Default" },
+        { "title": "Components/DataTable/Filtering", "name": "Default" },
+        { "title": "Components/DataTable/Batch Actions", "name": "Default" },
+        { "title": "Components/DataTable/Toolbar", "name": "Default" }
+      ]
+    },
+    "Components/DataTable/Selection": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/DataTable",
+        "usage": "https://www.carbondesignsystem.com/components/data-table/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/data-table/accessibility"
+      },
+      "stories": [
+        { "title": "Components/DataTable/Basic", "name": "Default" },
+        { "title": "Components/DataTable/Sorting", "name": "Default" },
+        { "title": "Components/DataTable/Expansion", "name": "Default" },
+        "Default",
+        { "title": "Components/DataTable/Filtering", "name": "Default" },
+        { "title": "Components/DataTable/Batch Actions", "name": "Default" },
+        { "title": "Components/DataTable/Toolbar", "name": "Default" }
+      ]
+    },
+    "Components/DataTable/Sorting": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/DataTable",
+        "usage": "https://www.carbondesignsystem.com/components/data-table/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/data-table/accessibility"
+      },
+      "stories": [
+        { "title": "Components/DataTable/Basic", "name": "Default" },
+        "Default",
+        { "title": "Components/DataTable/Expansion", "name": "Default" },
+        { "title": "Components/DataTable/Selection", "name": "Default" },
+        { "title": "Components/DataTable/Filtering", "name": "Default" },
+        { "title": "Components/DataTable/Batch Actions", "name": "Default" },
+        { "title": "Components/DataTable/Toolbar", "name": "Default" }
+      ]
+    },
+    "Components/DataTable/Toolbar": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/DataTable",
+        "usage": "https://www.carbondesignsystem.com/components/data-table/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/data-table/accessibility"
+      },
+      "stories": [
+        { "title": "Components/DataTable/Basic", "name": "Default" },
+        { "title": "Components/DataTable/Sorting", "name": "Default" },
+        { "title": "Components/DataTable/Expansion", "name": "Default" },
+        { "title": "Components/DataTable/Selection", "name": "Default" },
+        { "title": "Components/DataTable/Filtering", "name": "Default" },
+        { "title": "Components/DataTable/Batch Actions", "name": "Default" },
+        "Default"
+      ]
+    },
+    "Components/DataTable/WithAILabel": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/AILabel"
+      },
+      "stories": [
+        "Column AI Label With Selection And Expansion",
+        "AI Label With Selection"
+      ]
+    },
+    "Components/DatePicker": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/DatePicker",
+        "usage": "https://www.carbondesignsystem.com/components/date-picker/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/date-picker/accessibility"
+      },
+      "stories": [
+        "Default",
+        "Simple",
+        "Single With Calendar",
+        "Range With Calendar",
+        "Skeleton",
+        "With AI Label"
+      ]
+    },
+    "Components/DefinitionTooltip": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/Tooltip/DefinitionTooltip.tsx",
+        "usage": "https://www.carbondesignsystem.com/components/tooltip/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/tooltip/accessibility"
+      },
+      "stories": ["Default"]
+    },
+    "Components/Dropdown": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/Dropdown",
+        "usage": "https://www.carbondesignsystem.com/components/dropdown/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/dropdown/accessibility"
+      },
+      "stories": [
+        "Default",
+        "Inline",
+        "Experimental Auto Align",
+        "Skeleton",
+        "With AI Label"
+      ]
+    },
+    "Components/Dropdown/Feature Flag": {
+      "links": {},
+      "stories": ["Floating Styles"]
+    },
+    "Components/EditInPlace": {
+      "links": {},
+      "stories": ["Default", "Invalid", "Custom Blur Function", "Read Only"]
+    },
+    "Components/ErrorBoundary": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/ErrorBoundary"
+      },
+      "stories": ["Default"]
+    },
+    "Components/FileUploader": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/FileUploader",
+        "usage": "https://www.carbondesignsystem.com/components/file-uploader/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/file-uploader/accessibility"
+      },
+      "stories": [
+        "Default",
+        "Drag And Drop Upload Container Example Application",
+        "Drag And Drop Upload Single Container Example Application",
+        "File Uploader Drop Container",
+        "File Uploader Item",
+        "Skeleton"
+      ]
+    },
+    "Components/FileUploader/Feature Flag": { "links": {}, "stories": [] },
+    "Components/Fluid Components/FluidComboBox": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/FluidComboBox",
+        "usage": "https://www.carbondesignsystem.com/components/ComboBox/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/ComboBox/accessibility"
+      },
+      "stories": ["Default", "Skeleton", "With AI Label", "Condensed"]
+    },
+    "Components/Fluid Components/FluidDatePicker": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/FluidDatePicker"
+      },
+      "stories": ["Simple", "Skeleton", "Single", "Range With Calendar"]
+    },
+    "Components/Fluid Components/FluidDropdown": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/FluidDropdown",
+        "usage": "https://www.carbondesignsystem.com/components/Dropdown/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/Dropdown/accessibility"
+      },
+      "stories": ["Default", "Skeleton", "With AI Label", "Condensed"]
+    },
+    "Components/Fluid Components/FluidForm": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/FluidForm",
+        "usage": "https://www.carbondesignsystem.com/components/form/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/form/accessibility"
+      },
+      "stories": ["Default"]
+    },
+    "Components/Fluid Components/FluidMultiSelect": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/FluidMultiselect",
+        "usage": "https://www.carbondesignsystem.com/components/Multiselect/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/Multiselect/accessibility"
+      },
+      "stories": [
+        "Default",
+        "Filterable",
+        "Filterable With Layer",
+        "Skeleton",
+        "With AI Label",
+        "Condensed"
+      ]
+    },
+    "Components/Fluid Components/FluidNumberInput": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/FluidNumberInput",
+        "usage": "https://www.carbondesignsystem.com/components/NumberInput/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/NumberInput/accessibility"
+      },
+      "stories": ["Default", "Skeleton"]
+    },
+    "Components/Fluid Components/FluidPasswordInput": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/FluidPasswordInput"
+      },
+      "stories": ["Default"]
+    },
+    "Components/Fluid Components/FluidSearch": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/FluidSearch",
+        "usage": "https://www.carbondesignsystem.com/components/Search/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/Search/accessibility"
+      },
+      "stories": ["Default", "Skeleton"]
+    },
+    "Components/Fluid Components/FluidSelect": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/FluidSelect"
+      },
+      "stories": ["Default", "With AI Label", "Skeleton"]
+    },
+    "Components/Fluid Components/FluidTextArea": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/FluidTextArea"
+      },
+      "stories": [
+        "Default",
+        "Skeleton",
+        "Default With Toggletip",
+        "Default With Layers"
+      ]
+    },
+    "Components/Fluid Components/FluidTextInput": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/FluidTextInput"
+      },
+      "stories": ["Default", "Skeleton", "Default With Toggletip"]
+    },
+    "Components/Fluid Components/FluidTimePicker": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/FluidTimePicker"
+      },
+      "stories": ["Default", "Skeleton"]
+    },
+    "Components/Form": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/Form",
+        "usage": "https://www.carbondesignsystem.com/components/form/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/form/accessibility"
+      },
+      "stories": ["Default", "With AI Label"]
+    },
+    "Components/FormGroup": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/master/packages/react/src/components/FormGroup",
+        "usage": "https://www.carbondesignsystem.com/components/form/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/form/accessibility"
+      },
+      "stories": ["Default"]
+    },
+    "Components/FormLabel": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/FormLabel",
+        "usage": "https://www.carbondesignsystem.com/components/form/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/form/accessibility"
+      },
+      "stories": ["Default", "With Toggletip"]
+    },
+    "Components/FullPageError": {
+      "links": {},
+      "stories": ["Default", "Error 403", "Error 404"]
+    },
+    "Components/Heading": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/master/packages/react/src/components/Heading"
+      },
+      "stories": ["Default", "Custom Level"]
+    },
+    "Components/IconButton": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/IconButton",
+        "usage": "https://www.carbondesignsystem.com/components/button/usage"
+      },
+      "stories": ["Default"]
+    },
+    "Components/IdPrefix": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/ClassPrefix"
+      },
+      "stories": ["Default"]
+    },
+    "Components/InlineLoading": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/InlineLoading",
+        "usage": "https://www.carbondesignsystem.com/components/inline-loading/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/inline-loading/accessibility"
+      },
+      "stories": ["Default", "Ux Example"]
+    },
+    "Components/InterstitialScreen": {
+      "links": {
+        "usage": "https://pages.github.ibm.com/carbon/ibm-products/components/onboarding/interstitial-screen/usage"
+      },
+      "stories": []
+    },
+    "Components/Layer": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/Layer"
+      },
+      "stories": ["Default", "With Background", "Custom Level"]
+    },
+    "Components/Link": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/Link",
+        "usage": "https://www.carbondesignsystem.com/components/link/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/link/accessibility"
+      },
+      "stories": ["Default", "Inline", "Paired With Icon"]
+    },
+    "Components/Loading": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/Loading",
+        "usage": "https://www.carbondesignsystem.com/components/loading/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/loading/accessibility"
+      },
+      "stories": ["Default", "Overlay Loading", "Overlay Loading Behind Modal"]
+    },
+    "Components/Menu": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/Menu"
+      },
+      "stories": []
+    },
+    "Components/MenuButton": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/MenuButton"
+      },
+      "stories": [
+        "Default",
+        "With Danger",
+        "With Dividers",
+        "With Icons",
+        "With Menu Alignment",
+        "Experimental Auto Align"
+      ]
+    },
+    "Components/MenuButton/Feature Flag": { "links": {}, "stories": [] },
+    "Components/Modal": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/Modal",
+        "usage": "https://www.carbondesignsystem.com/components/modal/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/modal/accessibility"
+      },
+      "stories": ["With State Manager"]
+    },
+    "Components/Modal/Feature Flags": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/Modal",
+        "usage": "https://www.carbondesignsystem.com/components/modal/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/modal/accessibility"
+      },
+      "stories": []
+    },
+    "Components/MultiSelect": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/MultiSelect",
+        "usage": "https://www.carbondesignsystem.com/components/dropdown/usage#multiselect",
+        "accessibility": "https://www.carbondesignsystem.com/components/dropdown/accessibility"
+      },
+      "stories": [
+        "Default",
+        "With Initial Selected Items",
+        "Filterable",
+        "With Layer Multi Select"
+      ]
+    },
+    "Components/MultiSelect/Feature Flag": { "links": {}, "stories": [] },
+    "Components/Notifications/Actionable": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/Notification",
+        "usage": "https://www.carbondesignsystem.com/components/notification/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/notification/accessibility"
+      },
+      "stories": ["Default"]
+    },
+    "Components/Notifications/Actionable/Feature Flag": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/Notification",
+        "usage": "https://www.carbondesignsystem.com/components/notification/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/notification/accessibility"
+      },
+      "stories": []
+    },
+    "Components/Notifications/Callout": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/Notification",
+        "usage": "https://www.carbondesignsystem.com/components/notification/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/notification/accessibility"
+      },
+      "stories": ["Default"]
+    },
+    "Components/Notifications/Inline": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/Notification",
+        "usage": "https://www.carbondesignsystem.com/components/notification/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/notification/accessibility"
+      },
+      "stories": ["Default"]
+    },
+    "Components/Notifications/Toast": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/Notification",
+        "usage": "https://www.carbondesignsystem.com/components/notification/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/notification/accessibility"
+      },
+      "stories": ["Default"]
+    },
+    "Components/NotificationsPanel": {
+      "links": {
+        "usage": "https://pages.github.ibm.com/carbon/ibm-products/components/notification-panel/usage/"
+      },
+      "stories": ["Default"]
+    },
+    "Components/NumberInput": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/NumberInput",
+        "usage": "https://www.carbondesignsystem.com/components/number-input/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/number-input/accessibility"
+      },
+      "stories": ["Default", "Skeleton", "With AI Label", "With Type Of Text"]
+    },
+    "Components/Onboarding/Coachmark": {
+      "links": {},
+      "stories": ["Tooltip", "Floating"]
+    },
+    "Components/OptionsTile": { "links": {}, "stories": ["Default", "Static"] },
+    "Components/OrderedList": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/OrderedList",
+        "usage": "https://www.carbondesignsystem.com/components/list/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/list/accessibility"
+      },
+      "stories": ["Default", "Native List Styles", "Nested"]
+    },
+    "Components/OverflowMenu": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/OverflowMenu",
+        "usage": "https://www.carbondesignsystem.com/components/overflow-menu/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/overflow-menu/accessibility"
+      },
+      "stories": ["Default", "Render Custom Icon"]
+    },
+    "Components/OverflowMenu/Feature Flag": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/OverflowMenu/next"
+      },
+      "stories": []
+    },
+    "Components/PageHeader": {
+      "links": {},
+      "stories": [
+        "Default",
+        "Custom Render With Callbacks",
+        "Content With Contextual Actions And Page Actions",
+        "Content With Hero Image",
+        "Tab Bar With Tabs And Tags"
+      ]
+    },
+    "Components/Pagination": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/Pagination",
+        "usage": "https://www.carbondesignsystem.com/components/pagination/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/pagination/accessibility"
+      },
+      "stories": [
+        "Default",
+        "Multiple Pagination components",
+        "Unknown pages and items",
+        "Pagination with custom page sizes label"
+      ]
+    },
+    "Components/PaginationNav": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/PaginationNav"
+      },
+      "stories": ["Default"]
+    },
+    "Components/Popover": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/Popover",
+        "usage": "https://www.carbondesignsystem.com/components/popover/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/popover/accessibility"
+      },
+      "stories": [
+        "Default",
+        "Tab Tip",
+        "Experimental Auto Align",
+        "Experimental Auto Align Boundary",
+        "Tab Tip Experimental Auto Align"
+      ]
+    },
+    "Components/Popover/Feature Flag": { "links": {}, "stories": [] },
+    "Components/ProgressBar": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/ProgressBar",
+        "usage": "https://www.carbondesignsystem.com/components/progress-bar/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/progress-bar/accessibility"
+      },
+      "stories": ["Default"]
+    },
+    "Components/ProgressIndicator": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/ProgressIndicator",
+        "usage": "https://www.carbondesignsystem.com/components/progress-indicator/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/progress-indicator/accessibility"
+      },
+      "stories": ["Default", "Interactive", "Skeleton"]
+    },
+    "Components/RadioButton": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/RadioButton",
+        "usage": "https://www.carbondesignsystem.com/components/radio-button/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/radio-button/accessibility"
+      },
+      "stories": ["Default", "Vertical", "Skeleton", "With AI Label"]
+    },
+    "Components/Search": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/Search",
+        "usage": "https://www.carbondesignsystem.com/components/search/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/search/accessibility"
+      },
+      "stories": ["Default", "Expandable"]
+    },
+    "Components/Section/Overview": {
+      "links": {},
+      "stories": [],
+      "docsOnly": true
+    },
+    "Components/Select": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/Select",
+        "usage": "https://www.carbondesignsystem.com/components/select/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/select/accessibility"
+      },
+      "stories": ["Default", "Inline", "Skeleton", "With AI Label"]
+    },
+    "Components/SidePanel": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/SidePanel",
+        "usage": "https://www.carbondesignsystem.com/patterns/side-panel-pattern"
+      },
+      "stories": [
+        "Slide over",
+        "Slide in",
+        "With action toolbar",
+        "Multi-step panel",
+        "With AI Label"
+      ]
+    },
+    "Components/Skeleton/AISkeleton": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/AISkeleton"
+      },
+      "stories": [
+        "AI Skeleton Icon",
+        "AI Skeleton Placeholder",
+        "AI Skeleton Text"
+      ]
+    },
+    "Components/Skeleton/SkeletonIcon": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/SkeletonIcon",
+        "usage": "https://www.carbondesignsystem.com/patterns/loading-pattern/#skeleton-states"
+      },
+      "stories": ["Default"]
+    },
+    "Components/Skeleton/SkeletonPlaceholder": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/SkeletonPlaceholder",
+        "usage": "https://www.carbondesignsystem.com/patterns/loading-pattern/#skeleton-states"
+      },
+      "stories": ["Default"]
+    },
+    "Components/Skeleton/SkeletonText": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/SkeletonText",
+        "usage": "https://www.carbondesignsystem.com/patterns/loading-pattern/#skeleton-states"
+      },
+      "stories": ["Default"]
+    },
+    "Components/Slider": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/Slider",
+        "usage": "https://www.carbondesignsystem.com/components/slider/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/slider/accessibility"
+      },
+      "stories": [
+        "Default",
+        "Controlled Slider",
+        "Skeleton",
+        "Slider With Custom Value Label",
+        "Slider With Hidden Inputs",
+        "Two Handle Skeleton",
+        "Two Handle Slider",
+        "Two Handle Slider With Hidden Inputs"
+      ]
+    },
+    "Components/StructuredList": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/StructuredList",
+        "usage": "https://www.carbondesignsystem.com/components/structured-list/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/structured-list/accessibility"
+      },
+      "stories": ["Default", "Skeleton", "Initial Selection"]
+    },
+    "Components/StructuredList/Feature Flag": { "links": {}, "stories": [] },
+    "Components/Tabs": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/Tabs",
+        "usage": "https://www.carbondesignsystem.com/components/tabs/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/tabs/accessibility"
+      },
+      "stories": [
+        "Default",
+        "Contained",
+        "Contained Full Width",
+        "Contained With Icons",
+        "Contained With Secondary Labels",
+        "Contained With Secondary Labels And Icons",
+        "Icon Only",
+        "Icon 20 Only",
+        "Dismissable",
+        "Dismissable With Icons",
+        "Manual",
+        "Skeleton",
+        "With Icons",
+        "Vertical"
+      ]
+    },
+    "Components/Tag": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/Tag",
+        "usage": "https://www.carbondesignsystem.com/components/tag/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/tag/accessibility"
+      },
+      "stories": [
+        "Read Only",
+        "Dismissible",
+        "Selectable",
+        "Operational",
+        "With AI Label",
+        "Skeleton"
+      ]
+    },
+    "Components/TagOverflow": {
+      "links": {},
+      "stories": ["Tags With Overflow Count"]
+    },
+    "Components/Tearsheet": {
+      "links": {},
+      "stories": [
+        "Default",
+        "With Influencer",
+        "With Tabs",
+        "Narrow Tearsheet",
+        "Stacking Tearsheet"
+      ]
+    },
+    "Components/TextArea": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/TextArea",
+        "usage": "https://carbondesignsystem.com/components/text-input/usage/#text-area",
+        "accessibility": "https://www.carbondesignsystem.com/components/text-input/accessibility"
+      },
+      "stories": ["Default", "Skeleton", "With AI Label"]
+    },
+    "Components/TextInput": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/TextInput",
+        "usage": "https://www.carbondesignsystem.com/components/text-input/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/text-input/accessibility"
+      },
+      "stories": [
+        "Default",
+        "Read Only",
+        "Skeleton",
+        "With AI Label",
+        "With Layer"
+      ]
+    },
+    "Components/Theme": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/Theme"
+      },
+      "stories": ["Default", "useTheme"]
+    },
+    "Components/Tile": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/Tile",
+        "usage": "https://www.carbondesignsystem.com/components/tile/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/tile/accessibility"
+      },
+      "stories": [
+        "Default",
+        "Clickable",
+        "Clickable With Custom Icon",
+        "Expandable",
+        "Expandable With Interactive",
+        "Selectable",
+        "Multi Select",
+        "Radio",
+        { "title": "Components/Tile/Feature Flag", "name": "Clickable" },
+        { "title": "Components/Tile/Feature Flag", "name": "Expandable" },
+        { "title": "Components/Tile/Feature Flag", "name": "Multi Select" },
+        { "title": "Components/Tile/Feature Flag", "name": "Radio" },
+        { "title": "Components/Tile/Feature Flag", "name": "Selectable" }
+      ]
+    },
+    "Components/Tile/Feature Flag": {
+      "links": {
+        "usage": "https://carbondesignsystem.com/components/tile/usage/#feature-flags"
+      },
+      "stories": []
+    },
+    "Components/TimePicker": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/TimePicker",
+        "usage": "https://www.carbondesignsystem.com/components/date-picker/usage#time-picker",
+        "accessibility": "https://www.carbondesignsystem.com/components/date-picker/accessibility"
+      },
+      "stories": ["Default"]
+    },
+    "Components/Toggle": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/Toggle",
+        "usage": "https://www.carbondesignsystem.com/components/toggle/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/toggle/accessibility"
+      },
+      "stories": [
+        "Default",
+        "Small Toggle",
+        "Skeleton",
+        "With Accessible Labels"
+      ]
+    },
+    "Components/Toggle/Feature Flag": { "links": {}, "stories": [] },
+    "Components/Toggletip": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/Toggletip",
+        "usage": "https://www.carbondesignsystem.com/components/toggletip/usage"
+      },
+      "stories": ["Default"]
+    },
+    "Components/Toggletip/Feature Flag": { "links": {}, "stories": [] },
+    "Components/Tooltip": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/Tooltip",
+        "usage": "https://www.carbondesignsystem.com/components/tooltip/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/tooltip/accessibility"
+      },
+      "stories": ["Default", "Alignment", "Duration"]
+    },
+    "Components/Tooltip/Feature Flag": { "links": {}, "stories": [] },
+    "components/TreeView": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/TreeView",
+        "usage": "https://www.carbondesignsystem.com/components/tree-view/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/tree-view/accessibility"
+      },
+      "stories": [
+        "Default",
+        "With Controlled Expansion",
+        "With Icons",
+        "With Links"
+      ]
+    },
+    "Components/TreeView/Feature Flag": { "links": {}, "stories": [] },
+    "Components/UI Shell/Header": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/UIShell",
+        "usage": "https://www.carbondesignsystem.com/components/UI-shell-header/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/UI-shell-header/accessibility"
+      },
+      "stories": []
+    },
+    "Components/UI Shell/SideNav": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/UIShell",
+        "usage": "https://www.carbondesignsystem.com/components/UI-shell-header/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/UI-shell-header/accessibility"
+      },
+      "stories": []
+    },
+    "Components/UnorderedList": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/UnorderedList",
+        "usage": "https://www.carbondesignsystem.com/components/list/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/list/accessibility"
+      },
+      "stories": ["Default", "nested"]
+    },
+    "Components/UserAvatar": { "links": {}, "stories": ["Default"] },
+    "Deprecated/preview__PageHeader": { "links": {}, "stories": [] },
+    "Deprecated/preview__StaticNotification": { "links": {}, "stories": [] },
+    "Elements/FlexGrid": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/Grid",
+        "usage": "https://carbondesignsystem.com/elements/2x-grid/overview/"
+      },
+      "stories": [
+        "Responsive Grid",
+        "Full Width",
+        "Narrow",
+        "Condensed",
+        "Mixed Gutter Modes",
+        "Auto Columns",
+        "Offset",
+        "With Row Gap"
+      ]
+    },
+    "Elements/Grid": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/Grid",
+        "usage": "https://carbondesignsystem.com/elements/2x-grid/overview/"
+      },
+      "stories": [
+        "Default",
+        "Full Width",
+        "Condensed",
+        "Narrow",
+        "With Row Gap",
+        "Subgrid",
+        "With Grid Settings",
+        "Mixed Gutter Modes",
+        "Responsive",
+        "Offset"
+      ]
+    },
+    "Elements/Icons": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/Icons",
+        "usage": "https://carbondesignsystem.com/elements/icons/usage/"
+      },
+      "stories": ["Default", "With Relative Size"]
+    },
+    "Examples/About Modal": {
+      "links": {
+        "usage": "https://pages.github.ibm.com/carbon/ibm-products/components/about-modal/usage/"
+      },
+      "stories": ["Standard", "With Additional Content"]
+    },
+    "Examples/Add and select/MultiAddSelect": {
+      "links": {
+        "usage": "https://pages.github.ibm.com/carbon/ibm-products/patterns/add-and-select/usage/"
+      },
+      "stories": [
+        "Default",
+        "With Hierarchy",
+        "With Modifiers",
+        "Non-Hierarchical with Peek Inside Item",
+        "With Hierarchy (No Select All)",
+        "With Modifiers and Bulk Actions",
+        "With Global Actions",
+        "With Column Actions",
+        "With Scroll (progressive loading)",
+        "With DataTable"
+      ]
+    },
+    "Examples/Add and select/Overview": {
+      "links": {
+        "usage": "https://pages.github.ibm.com/carbon/ibm-products/patterns/add-and-select/usage/"
+      },
+      "stories": [],
+      "docsOnly": true
+    },
+    "Examples/Add and select/SingleAddSelect": {
+      "links": {
+        "usage": "https://pages.github.ibm.com/carbon/ibm-products/patterns/add-and-select/usage/"
+      },
+      "stories": ["Default", "With Hierarchy", "With Hierarchy and Side Panel"]
+    },
+    "Examples/Carousel": {
+      "links": {},
+      "stories": ["Carousel with navigation", "ViewStack navigation"]
+    },
+    "Examples/Coachmark/Coachmark Fixed": {
+      "links": {
+        "usage": "https://pages.github.ibm.com/carbon/ibm-products/components/onboarding/coachmark/usage/#fixed"
+      },
+      "stories": ["Coachmark Fixed"]
+    },
+    "Examples/Coachmark/Coachmark Overlay Elements": {
+      "links": {
+        "usage": "https://pages.github.ibm.com/carbon/ibm-products/components/onboarding/coachmark/usage"
+      },
+      "stories": ["Coachmark Overlay"]
+    },
+    "Examples/Coachmark/Coachmark Stacked": {
+      "links": {
+        "usage": "https://pages.github.ibm.com/carbon/ibm-products/components/onboarding/coachmark/usage/#stacked"
+      },
+      "stories": ["Coachmark Stack"]
+    },
+    "Examples/Create flows/Create Full Page": {
+      "links": {
+        "usage": "https://carbondesignsystem.com/patterns/create-flows/usage/#full-page"
+      },
+      "stories": [
+        "Create Full Page",
+        "Create Full Page With Sections",
+        "Create Full Page With Header",
+        "Create Full Page With Step In Error State",
+        "Create Full Page With Global Header"
+      ]
+    },
+    "Examples/Create flows/Create Modal": {
+      "links": {
+        "usage": "https://carbondesignsystem.com/patterns/create-flows/usage/#modal"
+      },
+      "stories": ["Create Modal", "With Form Validation"]
+    },
+    "Examples/Create flows/Create Side Panel": {
+      "links": {
+        "usage": "https://carbondesignsystem.com/patterns/create-flows/usage/#side-panel"
+      },
+      "stories": ["Default", "With Form Validation"]
+    },
+    "Examples/Create flows/Create Tearsheet": {
+      "links": {
+        "usage": "https://carbondesignsystem.com/patterns/create-flows/usage/#wide-tearsheet"
+      },
+      "stories": [
+        "Create tearsheet",
+        "Create tearsheet with intro step",
+        "Create tearsheet with step in error state"
+      ]
+    },
+    "Examples/Create flows/Create Tearsheet Narrow": {
+      "links": {
+        "usage": "https://carbondesignsystem.com/patterns/create-flows/usage/#narrow-tearsheet"
+      },
+      "stories": ["Default", "With Form Validation"]
+    },
+    "Examples/Date Time Format": {
+      "links": {},
+      "stories": ["Date Time Format"]
+    },
+    "Examples/Delete and remove": {
+      "links": {
+        "usage": "https://carbondesignsystem.com/patterns/delete-and-remove/"
+      },
+      "stories": [
+        "High impact deletion",
+        "Deletion with connected items",
+        "Batch deletion",
+        "Medium impact deletion",
+        "Low impact deletion"
+      ]
+    },
+    "Examples/EmptyState": {
+      "links": {
+        "usage": "https://carbondesignsystem.com/patterns/empty-states-pattern/"
+      },
+      "stories": [
+        "Default",
+        "Empty State unit with isometric illustration",
+        "Empty State unit with pictogram illustration",
+        "Empty State in a UI",
+        "Error empty state",
+        "No data empty state",
+        "No tags empty state",
+        "Not found empty state",
+        "Notifications empty state",
+        "Unauthorized empty state"
+      ]
+    },
+    "Examples/ExportModal": {
+      "links": { "usage": "https://carbondesignsystem.com/patterns/export/" },
+      "stories": [
+        "Standard",
+        "With extension validation",
+        "With preformatted extensions"
+      ]
+    },
+    "Examples/Generate an API Key": {
+      "links": {
+        "usage": "https://carbondesignsystem.com/patterns/generate-an-api-key/"
+      },
+      "stories": [
+        "Generate",
+        "Generate with error",
+        "Instant generate",
+        "Custom generate",
+        "Edit",
+        "Edit with error",
+        "Custom edit"
+      ]
+    },
+    "Examples/GetStartedCard": {
+      "links": {},
+      "stories": [
+        "Default",
+        "With sequence",
+        "With media and pictogram",
+        "With media and sequence",
+        "With horizontal media",
+        "With AI label and actions",
+        "With disabled"
+      ]
+    },
+    "Examples/Import and upload": {
+      "links": {
+        "usage": "https://carbondesignsystem.com/patterns/file-upload/"
+      },
+      "stories": ["Import and Upload"]
+    },
+    "Examples/Saving": {
+      "links": { "usage": "https://carbondesignsystem.com/patterns/saving/" },
+      "stories": ["Auto", "Manual"]
+    },
+    "Examples/Web Terminal": {
+      "links": {
+        "usage": "https://pages.github.ibm.com/carbon/ibm-products/patterns/web-terminal/usage/"
+      },
+      "stories": ["Default"]
+    },
+    "Getting Started/Feature Flags": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/FeatureFlags"
+      },
+      "stories": [],
+      "docsOnly": true
+    },
+    "Helpers/HideAtBreakpoint": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/HideAtBreakpoint"
+      },
+      "stories": ["Hide At Breakpoint"]
+    },
+    "Hooks/useContextMenu": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/ContextMenu"
+      },
+      "stories": ["Specific Element", "Use Context Menu"]
+    },
+    "Hooks/usePrefix": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/blob/main/packages/react/src/internal/usePrefix.ts"
+      },
+      "stories": [],
+      "docsOnly": true
+    },
+    "Preview/Onboarding/preview__Guidebanner": {
+      "links": {},
+      "stories": ["Default", "Collapsible", "Many Insights"]
+    },
+    "Preview/preview__BigNumber": { "links": {}, "stories": ["Default"] },
+    "Preview/preview__Card": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/Card"
+      },
+      "stories": [
+        "Minimal",
+        "With Densities",
+        "Clickable",
+        "Disabled",
+        "With Media",
+        "With Header Actions",
+        "With AI Label",
+        "With Horizontal Media"
+      ]
+    },
+    "Preview/preview__DatePicker": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/DatePicker/next",
+        "usage": "https://www.carbondesignsystem.com/components/date-picker/usage",
+        "accessibility": "https://www.carbondesignsystem.com/components/date-picker/accessibility"
+      },
+      "stories": [
+        "Single With Calendar",
+        "Simple",
+        "Range With Calendar",
+        "Skeleton",
+        "With AI Label"
+      ]
+    },
+    "Preview/preview__Dialog": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/Dialog"
+      },
+      "stories": []
+    },
+    "Preview/preview__Layout": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/Layout"
+      },
+      "stories": ["Default"]
+    },
+    "Preview/preview__SidePanel": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/SidePanel/next",
+        "usage": "https://www.carbondesignsystem.com/patterns/side-panel-pattern"
+      },
+      "stories": [
+        "Default",
+        "Without Title",
+        "Static Title",
+        "With Icon Header",
+        "With Toolbar Actions",
+        "With Nav Bar",
+        "With Multi Step Navigation",
+        "Slide In Variant"
+      ]
+    },
+    "Preview/preview_Text": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/Text"
+      },
+      "stories": [
+        "Default",
+        "Layout And Text",
+        "Set Text Direction",
+        "Usage Examples"
+      ]
+    },
+    "Preview/StatusIndicators/preview__IconIndicator": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/IconIndicator"
+      },
+      "stories": ["Default"]
+    },
+    "Preview/StatusIndicators/preview__ShapeIndicator": {
+      "links": {
+        "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/ShapeIndicator"
+      },
+      "stories": ["Default"]
+    },
+    "Utilities/makeDraggable": {
+      "links": {},
+      "stories": ["Draggable Popover", "Draggable Custom Div"]
+    },
+    "Utilities/Resizer": { "links": {}, "stories": ["Two panels (vertical)"] },
+    "Utilities/ScrollGradient": {
+      "links": {},
+      "stories": ["Default (vertical)"]
+    },
+    "Utilities/TruncatedText": { "links": {}, "stories": ["With tooltip"] }
+  }
+}

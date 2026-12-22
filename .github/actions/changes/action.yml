@@ -6,7 +6,7 @@ description: >
 
 outputs:
   addon:
-    description: '"true" when carbon-components-ember (or dom-parity, which its tests import) changed'
+    description: '"true" when carbon-components-ember changed, or dom-parity (which its tests import) or the docs parity check its Storybook build runs'
     value: ${{ steps.changes.outputs.addon }}
   packages:
     description: Space-separated names of the changed packages
@@ -58,6 +58,10 @@ runs:
           grep -q "^$p/" <<< "$changed" && packages+=("$p")
         done
         if [[ " ${packages[*]} " == *" dom-parity "* && " ${packages[*]} " != *" carbon-components-ember "* ]]; then
+          packages+=(carbon-components-ember)
+        fi
+        # The Storybook build checks the docs with these.
+        if grep -qE '^scripts/(docs-parity|story-parity\.mjs|parity-check\.mjs)' <<< "$changed" && [[ " ${packages[*]} " != *" carbon-components-ember "* ]]; then
           packages+=(carbon-components-ember)
         fi
         # The MCP server sends the addon's skill, and its tests read it.

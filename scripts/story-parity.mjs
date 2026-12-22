@@ -39,19 +39,24 @@ missing.
   --json                 Print the comparison as JSON
   --help                 Show this message`;
 
-const key = (text) => text.toLowerCase().replace(/[^a-z0-9]/g, '');
-const storyKey = (title, name) => `${key(title)}/${key(name)}`;
+export const key = (text) => text.toLowerCase().replace(/[^a-z0-9]/g, '');
+export const storyKey = (title, name) => `${key(title)}/${key(name)}`;
 
-/** The stories (not docs pages or test entries) in a Storybook index.json. */
-export async function loadIndex(location) {
-  const text = /^https?:\/\//.test(location)
-    ? await fetch(location).then((response) => {
+/** A file's text, from a path or a URL. */
+export async function readText(location) {
+  return /^https?:\/\//.test(location)
+    ? fetch(location).then((response) => {
         if (!response.ok) {
           throw new Error(`${location}: HTTP ${response.status}`);
         }
         return response.text();
       })
-    : await fs.readFile(location, 'utf-8');
+    : fs.readFile(location, 'utf-8');
+}
+
+/** The stories (not docs pages or test entries) in a Storybook index.json. */
+export async function loadIndex(location) {
+  const text = await readText(location);
 
   return Object.values(JSON.parse(text).entries ?? {})
     .filter((entry) => entry.type === 'story' && entry.subtype !== 'test')
