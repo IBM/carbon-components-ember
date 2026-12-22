@@ -544,6 +544,43 @@ module('Integration | Component | Menu', (hooks) => {
     );
   });
 
+  test('a root menu takes @x and @y in its containing block, as Carbon React does, when @target has a transform', async function (this: {
+    container: HTMLElement;
+  }, assert) {
+    const target = this.container;
+
+    // The transform makes the target the menu's containing block, which @x
+    // and @y count from, as `left` and `top` do in Carbon React.
+    Object.assign(target.style, {
+      position: 'fixed',
+      left: '100px',
+      top: '50px',
+      transform: 'translate(0)',
+    });
+
+    await render(
+      <template>
+        <Menu
+          @label="Test menu"
+          @open={{true}}
+          @x={{30}}
+          @y={{90}}
+          @target={{target}}
+          as |MenuItem|
+        >
+          <MenuItem @label="Cut" />
+        </Menu>
+      </template>,
+    );
+    await waitForAnimationFrame();
+
+    const { left, top } = target
+      .querySelector('[role="menu"]')!
+      .getBoundingClientRect();
+
+    assert.deepEqual([left, top], [130, 140]);
+  });
+
   test('without @target it renders into an open Modal', async function (assert) {
     await render(
       <template>
