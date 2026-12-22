@@ -23,8 +23,6 @@ import type { TableSignature } from './table.gts';
 //   ~400px, 5 below); the Ember port defaults to 5.
 // - Upstream's `data-rounded` (set here by `useCard`) isn't exposed, so the
 //   card wrapper doesn't clip the table's corners.
-// - Upstream's download button has a built-in label; the Ember port needs
-//   `@downloadLabelText`, so these stories pass one.
 
 const HEADERS = [
   { text: 'Name' },
@@ -94,7 +92,6 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
     previousPageText: 'Previous page',
     nextPageText: 'Next page',
     itemsPerPageText: 'Items per page',
-    downloadLabelText: 'Download as CSV',
     locale: 'en',
     defaultPageSize: 5,
   },
@@ -219,8 +216,6 @@ export const Loading = meta.story({
   args: {
     loading: true,
   },
-  // The skeleton has no download button, so none of the meta's known
-  // violations apply: hold it to the default bar.
 });
 
 Loading.test(
@@ -243,5 +238,6 @@ export const Invoices = meta.story({
     headers: INVOICE_HEADERS,
     rows: INVOICE_ROWS,
     filterPlaceholderText: 'Filter table',
+    downloadLabelText: 'Download as CSV',
   },
 });

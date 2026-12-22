@@ -9,9 +9,11 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import Search from '../search.gts';
 import Pagination from '../pagination.gts';
-import Button from '../button.gts';
+import IconButton from '../icon-button.gts';
 import Download from '../icons/download.ts';
 import { stringifyCSV } from './-csv.ts';
+import { textDefaults } from '../../utils/translator.ts';
+import rightToLeft from '../../modifiers/right-to-left.ts';
 import './table.scss';
 
 import type { PaginationChange } from '../pagination.gts';
@@ -47,7 +49,7 @@ export interface TableSignature {
     rows?: AiChatTableRow[];
     /** `true` to show a loading skeleton instead of the table. */
     loading?: boolean;
-    /** The filter field's label and placeholder. Only the placeholder has a default, `'Search'`. */
+    /** The filter field's label and placeholder. Defaults to `'Filter table...'`. */
     filterPlaceholderText?: string;
     /** Names the pagination's previous page button. */
     previousPageText?: string;
@@ -57,7 +59,7 @@ export interface TableSignature {
      * Text for the pagination's "items per page" label.
      */
     itemsPerPageText?: string;
-    /** Names the download button. */
+    /** Names the download button. Defaults to `'Download table data'`. */
     downloadLabelText?: string;
     /** BCP 47 locale used for sorting column values via `Intl.Collator`. */
     locale?: string;
@@ -92,7 +94,7 @@ const PAGE_SIZE_OPTIONS = [5, 10, 15, 20, 50];
  * internal too rather than inventing controlled props upstream doesn't
  * have.
  *
- * Reuses this addon's own `Search`/`Pagination`/`Button` components rather
+ * Reuses this addon's own `Search`/`Pagination`/`IconButton` components rather
  * than upstream's DOM-attribute `data-hidden` row-hiding trick, which only
  * exists because upstream renders through Carbon Web Components' own
  * `cds-table`/`cds-pagination` custom elements.
@@ -103,11 +105,26 @@ const PAGE_SIZE_OPTIONS = [5, 10, 15, 20, 50];
  * nothing in this port provides that outer shell context.
  */
 export default class Table extends Component<TableSignature> {
-  get filterPlaceholder() {
-    return this.args.filterPlaceholderText ?? 'Search';
+  defaultText = textDefaults(this, 'ai-chat.table', {
+    'download-label-text': 'Download table data',
+    'filter-placeholder-text': 'Filter table...',
+  });
+
+  get filterPlaceholderText() {
+    return (
+      this.args.filterPlaceholderText ??
+      this.defaultText('filter-placeholder-text')
+    );
+  }
+
+  get downloadLabelText() {
+    return (
+      this.args.downloadLabelText ?? this.defaultText('download-label-text')
+    );
   }
 
   @tracked filterTerm = '';
+  @tracked isRtl = false;
   @tracked sortColumnIndex: number | null = null;
   @tracked sortDirection: 'ascending' | 'descending' = 'ascending';
   @tracked rowsPerPageChanged = false;
@@ -220,6 +237,10 @@ export default class Table extends Component<TableSignature> {
     }
   };
 
+  setRtl = () => {
+    this.isRtl = true;
+  };
+
   download = () => {
     const table = [
       this.headers.map((cell) => cell.text),
@@ -248,7 +269,11 @@ export default class Table extends Component<TableSignature> {
   };
 
   <template>
-    <div class="cds-aichat-table-container" ...attributes>
+    <div
+      class="cds-aichat-table-container"
+      ...attributes
+      {{rightToLeft this.setRtl}}
+    >
       {{#if @loading}}
         <div class="cds--data-table-container cds--skeleton" data-loading>
           <table class="cds--data-table">
@@ -277,19 +302,19 @@ export default class Table extends Component<TableSignature> {
           <div class="cds--table-toolbar">
             <div class="cds--toolbar-content">
               <Search
-                @labelText={{@filterPlaceholderText}}
+                @labelText={{this.filterPlaceholderText}}
                 @expandable={{false}}
-                placeholder={{this.filterPlaceholder}}
+                placeholder={{this.filterPlaceholderText}}
                 {{on "input" this.search}}
               />
-              <Button
+              <IconButton
                 @kind="ghost"
-                @hasIconOnly={{true}}
-                @iconDescription={{@downloadLabelText}}
+                @label={{this.downloadLabelText}}
+                @align={{if this.isRtl "right-start" "left-start"}}
                 {{on "click" this.download}}
               >
                 <Download @size={{16}} @fill="currentColor" />
-              </Button>
+              </IconButton>
             </div>
           </div>
           <table class="cds--data-table cds--data-table--sort">

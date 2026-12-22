@@ -3,6 +3,14 @@
     "defaultMessage": "title",
     "description": "An AccordionItem's heading without a @title or <:title> block, as Carbon React's placeholder."
   },
+  "carbon.ai-chat.table.download-label-text": {
+    "defaultMessage": "Download table data",
+    "description": "Names AI Chat Table's download button, which shows only an icon."
+  },
+  "carbon.ai-chat.table.filter-placeholder-text": {
+    "defaultMessage": "Filter table...",
+    "description": "AI Chat Table's filter field's label and placeholder."
+  },
   "carbon.ai-chat.tool-call-data.input-label-text": {
     "defaultMessage": "Input",
     "description": "AI Chat ToolCallData's label for the tool's input."
