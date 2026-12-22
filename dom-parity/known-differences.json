@@ -1366,5 +1366,11 @@
       "variant": "header-actions",
       "reason": "Carbon's `createOverflowHandler` sets `data-hidden` on every item it measures, the menu button's wrapper too, to `\"\"` once it has run. jsdom never runs it, so Carbon React keeps the attribute it renders (`true`)."
     }
+  ],
+  "AiChatConversationalSearchShell": [
+    {
+      "path": "div > div[0] > div[1] > button[0] > div[0]",
+      "reason": "The toggle renders Tag's markup in a `span`, as a button takes only phrasing content. Upstream's is a `cds-tag` element, which the comparison turns into a `div`."
+    }
   ]
 }

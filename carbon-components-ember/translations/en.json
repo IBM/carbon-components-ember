@@ -47,6 +47,14 @@
     "defaultMessage": "Additional actions",
     "description": "ComboButton's button that opens its menu."
   },
+  "carbon.conversational-search-shell.citations-label": {
+    "defaultMessage": "Citations",
+    "description": "The text on a ConversationalSearchShell's citations toggle."
+  },
+  "carbon.conversational-search-shell.toggle-label": {
+    "defaultMessage": "Toggle citations",
+    "description": "The accessible name of a ConversationalSearchShell's citations toggle."
+  },
   "carbon.copy-button.feedback": {
     "defaultMessage": "Copied!",
     "description": "Shown after CopyButton is clicked."

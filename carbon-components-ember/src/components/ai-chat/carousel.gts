@@ -13,6 +13,7 @@ import { initCarousel } from '@carbon/utilities/carousel';
 import Button from '../button.gts';
 import ChevronLeft from '../icons/chevron-left.ts';
 import ChevronRight from '../icons/chevron-right.ts';
+import { observeResize } from '../../utils/resize-observer.ts';
 import './carousel.scss';
 
 import type {
@@ -32,7 +33,11 @@ export interface CarouselSignature {
      * Leave it out for a carousel the user alone steps through.
      */
     currentIndex?: number;
-    /** Called whenever the active view finishes transitioning. */
+    /**
+     * Called whenever the active view finishes transitioning, and once for the
+     * first view when the carousel starts (when it shows, if it mounts hidden),
+     * unless `@currentIndex` is set.
+     */
     onChange?: (data: CarouselResponse) => void;
   };
   Blocks: {
@@ -70,7 +75,9 @@ export interface CarouselSignature {
  * Matches upstream's own deliberate 100ms delay before calling
  * `initCarousel` ("temp solution to account for image load time", per its
  * source comment) so multi-line/image-bearing views get an accurate initial
- * height measurement. Also matches upstream in having no bounds-disabled
+ * height measurement. Unlike upstream, a carousel mounted hidden then waits
+ * until it shows, which is also when it reports its first view: hidden
+ * views measure 0. Also matches upstream in having no bounds-disabled
  * state for the prev/next buttons - `initCarousel`'s own index clamping
  * makes clicking past either end a no-op.
  *
@@ -189,6 +196,25 @@ export default class Carousel extends Component<CarouselSignature> {
 
   mountCarousel = task(async (element: HTMLDivElement) => {
     await timeout(100);
+
+    // initCarousel sizes itself from its views once, and hidden ones (in
+    // closed citations, say) measure 0, so it waits until they show.
+    if (element.getClientRects().length === 0) {
+      let stop: (() => void) | undefined;
+
+      try {
+        await new Promise<void>((resolve) => {
+          stop = observeResize(element, () => {
+            if (element.getClientRects().length > 0) {
+              resolve();
+            }
+          });
+        });
+      } finally {
+        stop?.();
+      }
+    }
+
     this.reducedMotion = window.matchMedia(
       '(prefers-reduced-motion: reduce)',
     ).matches;
