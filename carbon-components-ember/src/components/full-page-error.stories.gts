@@ -48,7 +48,16 @@ const meta = preview.type<{ args: FullPageErrorSignature['Args'] }>().meta({
   </template>,
 });
 
-export const Default = meta.story({});
+export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`@kind="custom"`, the default, fits any error that isn\'t a 403 or a 404. `@label`, `@title` and `@description` set its text.',
+      },
+    },
+  },
+});
 
 export const Error403 = meta.story({
   name: '403',

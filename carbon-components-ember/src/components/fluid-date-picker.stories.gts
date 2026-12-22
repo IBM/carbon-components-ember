@@ -131,10 +131,26 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
 });
 
 export const Simple = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`@datePickerType="simple"` is a text input for a date, with no calendar.',
+      },
+    },
+  },
   args: { datePickerType: 'simple' },
 });
 
 export const Single = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`@datePickerType="single"` adds a calendar, opened from the input, to pick one date.',
+      },
+    },
+  },
   args: { datePickerType: 'single' },
 });
 
@@ -167,6 +183,14 @@ Single.test(
 );
 
 export const RangeWithCalendar = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`@datePickerType="range"` has two inputs, for the start and end of a range, and one calendar to pick both.',
+      },
+    },
+  },
   args: { datePickerType: 'range' },
 });
 

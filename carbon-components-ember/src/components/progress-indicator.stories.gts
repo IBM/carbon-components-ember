@@ -64,11 +64,28 @@ const meta = preview.meta({
   </template>,
 });
 
-export const Default = meta.story();
+export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`ProgressIndicator` lists the steps of a process, each a `Step` it yields. `@currentIndex` marks the current step. A step is `@complete`, `@invalid` or `@disabled`, and takes a `@secondaryLabel`.',
+      },
+    },
+  },
+});
 
 // Clicking a step reports its index through `@onChange`; the story keeps the
 // current index in local state so the indicator follows along.
 export const Interactive = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'With `@onChange`, the steps can be clicked, and the handler gets the index of the one clicked. The story keeps that index and passes it back as `@currentIndex`.',
+      },
+    },
+  },
   args: {
     currentIndex: 1,
     onChange: fn(),

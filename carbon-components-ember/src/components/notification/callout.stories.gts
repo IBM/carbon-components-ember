@@ -45,6 +45,14 @@ const meta = preview.meta({
 });
 
 export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`Callout` is a notification that sits in the page's content. `@title` and `@subtitle` set its text, and `@kind` its colour and icon.",
+      },
+    },
+  },
   args: {
     subtitle: 'Subtitle text goes here',
     title: 'Notification title',

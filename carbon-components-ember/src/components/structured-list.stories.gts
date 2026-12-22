@@ -95,6 +95,12 @@ For a list the user picks one row from, give the wrapper \`@selection\`, each bo
 
 export const Default = meta.story({
   parameters: {
+    docs: {
+      description: {
+        story:
+          '`StructuredListWrapper` holds a `StructuredListHead` and a `StructuredListBody` of `StructuredListRow`s, each with its `StructuredListCell`s.',
+      },
+    },
     controls: { include: ['aria-label', 'isCondensed', 'isFlush'] },
   },
 });
@@ -145,6 +151,12 @@ export const InitialSelection = meta.story({
     },
   },
   parameters: {
+    docs: {
+      description: {
+        story:
+          '`@selectedInitialRow` on `StructuredListWrapper` selects the row whose `@id` it names, with `@selection`, when the list renders.',
+      },
+    },
     controls: {
       include: ['aria-label', 'isCondensed', 'selectedInitialRow'],
     },
@@ -186,6 +198,13 @@ export const WithBackgroundLayer = meta.story({
 export const Condensed = Default.extend({
   args: {
     isCondensed: true,
+  },
+  parameters: {
+    docs: {
+      description: {
+        story: '`@isCondensed` gives the rows less padding.',
+      },
+    },
   },
 });
 

@@ -51,6 +51,15 @@ const meta = preview.type<{ args: TruncatedTextSignature['Args'] }>().meta({
   </template>,
 });
 
-export const WithTooltip = meta.story({});
+export const WithTooltip = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'With `@type="tooltip"`, the default, text cut off after `@lines` lines shows all of it in a tooltip.',
+      },
+    },
+  },
+});
 
 export const WithExpand = meta.story({ args: { type: 'expand' } });

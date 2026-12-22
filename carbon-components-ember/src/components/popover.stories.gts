@@ -78,6 +78,14 @@ const meta = preview.meta({
 // against; `@caret`, `@dropShadow`, `@border`, `@highContrast` and
 // `@backgroundToken` its appearance.
 export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`Popover` is controlled: the story owns `@open` and toggles it from the trigger. `@onRequestClose` is called when a click outside, focus leaving or Escape asks to close it.',
+      },
+    },
+  },
   decorators: [
     (Story, context) => <template>
       <div class="popover-story__centered-row">
@@ -151,6 +159,14 @@ Default.test(
 // customization menu: it defaults `@align` to `bottom-start`, disables the
 // caret and adds `cds--popover--tab-tip__button` to the trigger.
 export const TabTip = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`@isTabTip` renders the tab tip variant: no caret, `@align` defaults to `bottom-start`, and the trigger takes `cds--popover--tab-tip__button`.',
+      },
+    },
+  },
   render: (args: PopoverSignature['Args']) => {
     const one = openState(args, true);
     const two = openState(args, false);
@@ -240,7 +256,13 @@ export const TabTip = meta.story({
 // viewport, and keeps doing so as the page scrolls.
 export const ExperimentalAutoAlign = meta.story({
   parameters: {
-    docs: { story: { inline: false, iframeHeight: '400px' } },
+    docs: {
+      story: { inline: false, iframeHeight: '400px' },
+      description: {
+        story:
+          'Experimental: `@autoAlign` moves the content to a side that fits in the viewport, here from `top`, and keeps doing so as the page scrolls.',
+      },
+    },
   },
   render: (args: PopoverSignature['Args']) => {
     const { state, toggle, close } = openState(args);
@@ -281,6 +303,14 @@ export const ExperimentalAutoAlign = meta.story({
 // Same, but the space is measured against `@autoAlignBoundary` (the dashed,
 // scrollable box) rather than the viewport.
 export const ExperimentalAutoAlignBoundary = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Experimental: `@autoAlignBoundary` measures the room against an element, here the dashed scrollable box, in place of the viewport.',
+      },
+    },
+  },
   render: (args: PopoverSignature['Args']) => {
     const { state, toggle, close } = openState(args);
     const boundary = trackedObject<{ element?: HTMLElement }>({});
@@ -329,7 +359,13 @@ export const ExperimentalAutoAlignBoundary = meta.story({
 
 export const TabTipExperimentalAutoAlign = meta.story({
   parameters: {
-    docs: { story: { inline: false, iframeHeight: '400px' } },
+    docs: {
+      story: { inline: false, iframeHeight: '400px' },
+      description: {
+        story:
+          'Experimental: `@isTabTip` with `@autoAlign`. Requested to open at `bottom-end`, the content moves to a side that fits in the viewport.',
+      },
+    },
   },
   render: (args: PopoverSignature['Args']) => {
     const { state, toggle, close } = openState(args);

@@ -95,7 +95,16 @@ All children components that support it will react to the \`@size\` and \`@densi
   </template>,
 });
 
-export const Default = meta.story();
+export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The same components outside and inside a `Layout`. Inside, they take the `@size` and `@density` set on it.',
+      },
+    },
+  },
+});
 
 export const SmallCondensed = meta.story({
   args: {

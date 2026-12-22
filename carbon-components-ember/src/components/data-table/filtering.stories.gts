@@ -119,7 +119,16 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   </template>,
 });
 
-export const Default = meta.story();
+export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`TableToolbarSearch` with `@onChange={{table.onInputChange}}` filters the rows to those with a cell that contains the search, ignoring case.',
+      },
+    },
+  },
+});
 
 Default.test(
   'filters rows by the search term',

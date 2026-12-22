@@ -58,7 +58,15 @@ const ClockToggletip = <template>
 </template>;
 
 export const Skeleton = meta.story({
-  parameters: { controls: { disable: true } },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`FluidTimePickerSkeleton` stands in for the component while its content loads. `@isOnlyTwo` renders the variant with two inputs.',
+      },
+    },
+    controls: { disable: true },
+  },
   render: () => <template>
     <div class="fluid-time-picker-story__skeletons">
       <FluidTimePickerSkeleton />
@@ -68,6 +76,14 @@ export const Skeleton = meta.story({
 });
 
 export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`FluidTimePicker` yields `FluidTimePickerSelect` for each select beside the time field, so a picker can have one or two. The label sits inside the field.',
+      },
+    },
+  },
   render: (args: Args) => <template>
     <div class="fluid-time-picker-story__pickers">
       <div class="fluid-time-picker-story__picker">

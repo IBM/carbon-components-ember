@@ -40,4 +40,13 @@ const meta = preview.type<{ args: { width: number; height: number } }>().meta({
   </template>,
 });
 
-export const Default = meta.story();
+export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`SkeletonPlaceholder` stands in for an image or other block while it loads. Give it a size with a class or the `{{style}}` modifier, as this story does from its `width` and `height` controls.',
+      },
+    },
+  },
+});

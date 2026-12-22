@@ -72,6 +72,14 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
 });
 
 export const AILabelWithSelection = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Rows with an AI label, beside selection checkboxes. The label goes in a `TableDecoratorRow`'s `decorator` block, the row's first cell.",
+      },
+    },
+  },
   render: (args: StoryArgs) => <template>
     <DataTable
       @rows={{args.rows}}
@@ -358,6 +366,14 @@ AILabelWithExpansion.test(
 );
 
 export const ColumnAILabelWithSelectionAndExpansion = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Columns with an AI label, on a table with selectable and expandable rows. The label goes in the `decorator` block of the column's `table.TableHeader`.",
+      },
+    },
+  },
   args: { headers: COLUMN_HEADERS },
   render: (args: StoryArgs) => <template>
     <DataTable

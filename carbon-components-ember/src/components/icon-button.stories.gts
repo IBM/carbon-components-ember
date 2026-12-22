@@ -65,6 +65,14 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
 });
 
 export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`IconButton` is a button with only an icon, which goes in its block. `@label` is the text of its tooltip and its accessible name, and `@align` sets where the tooltip sits.',
+      },
+    },
+  },
   args: {
     defaultOpen: true,
     label: 'Custom label',

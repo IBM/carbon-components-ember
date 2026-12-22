@@ -47,7 +47,16 @@ const meta = preview.meta({
   </template>,
 });
 
-export const Default = meta.story();
+export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`Breadcrumb` shows the path to the current page. Each `BreadcrumbItem` it yields takes an `@href`, or a link of your own.',
+      },
+    },
+  },
+});
 
 Default.test('lists the trail as links', async ({ canvas }) => {
   const nav = canvas.getByRole('navigation', {

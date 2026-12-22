@@ -66,6 +66,14 @@ const meta = preview.type<{ args: PaginationSignature['Args'] }>().meta({
 });
 
 export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`@page`, `@pageSize` and `@totalItems` set the range shown, `@pageSizes` fills the page size select, and `@onChange` receives the new `page` and `pageSize`.',
+      },
+    },
+  },
   render: (args: PaginationSignature['Args']) => <template>
     <Pagination
       @backwardText={{args.backwardText}}
@@ -129,6 +137,14 @@ export const TooltipHover = Default.extend({
 });
 
 export const MultiplePaginationComponents = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Several `Pagination` components on one page, each with its own state.',
+      },
+    },
+  },
   name: 'Multiple Pagination components',
   render: (args: PaginationSignature['Args']) => <template>
     <div>
@@ -184,7 +200,15 @@ const CUSTOM_PAGE_SIZES = [
 
 export const PaginationWithCustomPageSizesLabel = meta.story({
   name: 'Pagination with custom page sizes label',
-  parameters: { controls: { exclude: ['pageSizes'] } },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`@pageSizes` takes objects with `text` and `value`, so the page size select shows a label of your own for each size.',
+      },
+    },
+    controls: { exclude: ['pageSizes'] },
+  },
   render: (args: PaginationSignature['Args']) => <template>
     <Pagination
       @backwardText={{args.backwardText}}
@@ -211,6 +235,12 @@ export const PaginationWithCustomPageSizesLabel = meta.story({
 export const PaginationUnknownPages = meta.story({
   name: 'Unknown pages and items',
   parameters: {
+    docs: {
+      description: {
+        story:
+          '`@pagesUnknown` without `@totalItems` shows the page number and the range of items, with no totals.',
+      },
+    },
     controls: { exclude: ['pageInputDisabled', 'pagesUnknown', 'totalItems'] },
   },
   render: (args: PaginationSignature['Args']) => <template>

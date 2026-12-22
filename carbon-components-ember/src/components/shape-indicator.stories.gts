@@ -59,6 +59,14 @@ const meta = preview.meta({
 });
 
 export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`ShapeIndicator` shows every kind with its label. `@textSize` takes 12, the default, or 14.',
+      },
+    },
+  },
   args: {
     compact: false,
     shapeDescription: 'Shape',

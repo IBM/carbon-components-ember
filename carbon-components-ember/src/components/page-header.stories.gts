@@ -117,7 +117,16 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   </template>,
 });
 
-export const Default = meta.story({});
+export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The header with its breadcrumb bar, title, subtitle, page actions and a tab bar. Scrolling the page collapses the content and sticks the bar to the top.',
+      },
+    },
+  },
+});
 
 export const ContentWithIcon = meta.story({
   render: () => <template>
@@ -179,6 +188,14 @@ export const ContentWithContextualActions = meta.story({
 });
 
 export const ContentWithHeroImage = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`PageHeader.HeroImage` puts an image beside the content, in a grid column of its own. `@objectFit` sets how the image fills its box.',
+      },
+    },
+  },
   render: () => <template>
     <PageHeader as |PageHeader|>
       <Grid as |grid|>
@@ -221,6 +238,14 @@ export const ContentWithHeroImage = meta.story({
 });
 
 export const ContentWithContextualActionsAndPageActions = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "The content's `contextualActions` block holds a `Tag` beside the title, and its `pageActions` block holds `ContentPageActions`, whose `@actions` overflow into a menu. `@titleTruncate` limits the title's lines.",
+      },
+    },
+  },
   render: () => <template>
     <PageHeader as |PageHeader|>
       <PageHeader.BreadcrumbBar @renderIcon={{BreadcrumbBeeIcon}}>
@@ -259,6 +284,14 @@ export const ContentWithContextualActionsAndPageActions = meta.story({
 });
 
 export const TabBarWithTabsAndTags = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "The tab bar's `tags` block holds a `TagOverflow`, which hides the tags that don't fit behind an overflow tag. Its `scroller` block holds a `ScrollButton` for the tabs.",
+      },
+    },
+  },
   render: (args: StoryArgs) => <template>
     <div class="page-header-story__wrapper">
       <PageHeader as |PageHeader|>
@@ -416,6 +449,14 @@ export const Compact = meta.story({
 });
 
 export const CustomRenderWithCallbacks = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`@onContentFullyCollapsed`, `@onTitleClipped` and `@onContentActionsClipped` report the header's state. Blocks that take a param get that state, so the page actions show only while the content is expanded, and the breadcrumb bar's content actions only once the content's actions are clipped.",
+      },
+    },
+  },
   render: (args: StoryArgs) => <template>
     <PageHeader
       @fullWidthGrid={{args.fullWidthGrid}}

@@ -45,6 +45,14 @@ const meta = preview.type<{ args: DefinitionTooltipSignature['Args'] }>().meta({
 });
 
 export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`DefinitionTooltip` underlines a term with dots and shows `@definition` in a tooltip when it is pressed or focused, and with `@openOnHover` when it is hovered.',
+      },
+    },
+  },
   render: (args) => <template>
     <p class="definition-tooltip-story__text">
       Custom domains direct requests for your apps in this Cloud Foundry

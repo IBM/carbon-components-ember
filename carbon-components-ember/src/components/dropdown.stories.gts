@@ -104,7 +104,16 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   </template>,
 });
 
-export const Default = meta.story();
+export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A `Dropdown` presents `@items` to choose one from. `@titleText` is its label, `@label` the text before a choice, and `@onChange` gets the selected item.',
+      },
+    },
+  },
+});
 
 Default.test(
   'selects an item from the menu',
@@ -178,6 +187,14 @@ ExperimentalAutoAlign.test(
 );
 
 export const Inline = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`@type="inline"` places the `Dropdown` inline with other content, its label beside the field.',
+      },
+    },
+  },
   args: {
     type: 'inline',
   },
@@ -185,6 +202,14 @@ export const Inline = meta.story({
 
 export const InlineWithLayer = Inline.extend({
   decorators: [withLayer],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The field takes its background from the layer it is on, so it stays visible inside nested layers.',
+      },
+    },
+  },
 });
 
 export const Controlled = meta.story({
@@ -269,6 +294,14 @@ export const Disabled = meta.story({
 });
 
 export const WithAILabel = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'An `AILabel` in the `<:decorator>` block marks the field as AI generated.',
+      },
+    },
+  },
   render: (args: StoryArgs) => <template>
     <Dropdown
       @titleText={{args.titleText}}
@@ -286,7 +319,17 @@ export const WithAILabel = meta.story({
   </template>,
 });
 
-export const WithLayer = Default.extend({ decorators: [withLayer] });
+export const WithLayer = Default.extend({
+  decorators: [withLayer],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The field takes its background from the layer it is on, so it stays visible inside nested layers.',
+      },
+    },
+  },
+});
 
 export const Skeleton = meta.story({
   parameters: {

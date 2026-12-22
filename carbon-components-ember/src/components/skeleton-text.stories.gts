@@ -24,6 +24,14 @@ const meta = preview.meta({
 });
 
 export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`SkeletonText` stands in for a line of text while it loads, `@width` wide. `@heading` and `@paragraph` (with `@lineCount`) shape it into a heading or a paragraph.',
+      },
+    },
+  },
   args: {
     heading: false,
     paragraph: false,

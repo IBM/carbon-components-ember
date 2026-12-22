@@ -72,7 +72,16 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   </template>,
 });
 
-export const Default = meta.story();
+export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`OverflowMenu` holds the actions that don't fit in the space available. It yields `Item`, which takes `@itemText`, `@disabled`, `@hasDivider` and `@isDelete`.",
+      },
+    },
+  },
+});
 
 Default.test(
   'opens the menu on the first item, and closes it after choosing one',
@@ -118,6 +127,14 @@ Default.test(
 );
 
 export const RenderCustomIcon = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`@renderIcon` replaces the default overflow icon on the trigger.',
+      },
+    },
+  },
   render: (args: StoryArgs) => <template>
     <OverflowMenu
       @align={{args.align}}

@@ -63,6 +63,14 @@ const meta = preview.meta({
 });
 
 export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`FluidForm` yields the inputs Carbon React's `FluidForm` makes fluid (`form.TextInput`, `form.Dropdown`, `form.ComboBox`, ...), here as a form for setting up a project. `skeleton` swaps in their skeletons.",
+      },
+    },
+  },
   render: (args: Args) => <template>
     <div class="fluid-form-story__container">
       {{#if args.skeleton}}

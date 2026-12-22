@@ -78,6 +78,14 @@ const meta = preview.meta({
 });
 
 export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`@step` sets how far dragging or an arrow key moves the value, here `5`. A typed value can fall between steps.',
+      },
+    },
+  },
   args: {
     labelText: 'Slider (must be an increment of 5)',
     step: 5,
@@ -116,6 +124,14 @@ Default.test('accepts a typed value', async ({ canvas, userEvent }) => {
 });
 
 export const SliderWithHiddenInputs = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`@hideTextInput` hides the text input and leaves the handle and the track.',
+      },
+    },
+  },
   args: {
     hideTextInput: true,
     invalidText: 'Invalid message goes here',
@@ -226,9 +242,24 @@ export const WithLayer = meta.story({
 
 export const ControlledSliderWithLayer = ControlledSlider.extend({
   decorators: [withLayer],
+  parameters: {
+    docs: {
+      description: {
+        story: '`Slider` on the background and inside two nested `Layer`s.',
+      },
+    },
+  },
 });
 
 export const TwoHandleSlider = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Passing `@unstable_valueUpper` in addition to `@value` renders two handles, for a range. `@value` is the lower bound, and `@onChange` receives both as `value` and `valueUpper`.',
+      },
+    },
+  },
   args: {
     ariaLabelInput: 'Lower bound',
     unstable_ariaLabelInputUpper: 'Upper bound',
@@ -259,6 +290,14 @@ TwoHandleSlider.test(
 );
 
 export const TwoHandleSliderWithHiddenInputs = TwoHandleSlider.extend({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A two-handle slider with `@hideTextInput`, so only the handles and the track show.',
+      },
+    },
+  },
   args: {
     hideTextInput: true,
   },
@@ -297,9 +336,25 @@ export const Warning = meta.story({
 });
 
 export const Skeleton = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`SliderSkeleton` stands in for the slider while its content loads.',
+      },
+    },
+  },
   render: () => <template><SliderSkeleton /></template>,
 });
 
 export const TwoHandleSkeleton = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`SliderSkeleton` with `@twoHandles` stands in for a two-handle slider.',
+      },
+    },
+  },
   render: () => <template><SliderSkeleton @twoHandles={{true}} /></template>,
 });

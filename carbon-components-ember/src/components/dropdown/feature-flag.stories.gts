@@ -91,6 +91,14 @@ const meta = preview.type<{ args: DropdownSignature<Item>['Args'] }>().meta({
 });
 
 export const FloatingStyles = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "With `enable-v12-dynamic-floating-styles`, Floating UI positions the menu with fixed positioning, so an ancestor that clips its overflow doesn't clip it. Set `autoAlign` to false to see the flag alone.",
+      },
+    },
+  },
   render: (args) => <template>
     <div class="dropdown-feature-flag-story__container">
       <Dropdown

@@ -129,7 +129,16 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   </template>,
 });
 
-export const Default = meta.story();
+export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`table.TableToolbar` yields a `Content` that holds a search, a menu of actions and a button. The search filters the rows through `@onChange={{table.onInputChange}}`.',
+      },
+    },
+  },
+});
 
 Default.test('runs a toolbar action', async ({ canvas, userEvent, args }) => {
   await userEvent.click(canvas.getByRole('button', { name: 'Settings' }));

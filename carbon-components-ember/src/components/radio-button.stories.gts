@@ -85,7 +85,16 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   </template>,
 });
 
-export const Default = meta.story();
+export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`RadioButtonGroup` yields `Radio`s of which one can be selected at a time. `@defaultSelected` is the value selected at first, and `@onChange` reports the selected value.',
+      },
+    },
+  },
+});
 
 Default.test(
   'selects one option at a time',
@@ -107,6 +116,14 @@ Default.test(
 );
 
 export const Vertical = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`@orientation="vertical"` stacks the radio buttons. A `Radio` takes `@disabled`.',
+      },
+    },
+  },
   args: {
     legendText: 'Group label',
     name: 'radio-button-vertical-group',
@@ -261,6 +278,14 @@ Standalone.test(
 // label. Carbon React sizes an inline one `md`, so pass `@size="md"` with
 // `@kind="inline"`.
 export const WithAILabel = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "The group's `decorator` block yields an `AILabel` already set up for it. An individual `Radio` has its own `decorator` block.",
+      },
+    },
+  },
   render: () => <template>
     <div class="radio-button-story__stack">
       <RadioButtonGroup

@@ -49,6 +49,14 @@ const meta = preview.type<{ args: PaginationNavSignature['Args'] }>().meta({
 });
 
 export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`@page` is the index of the current page, starting at 0, and `@totalItems` is how many pages there are. `@onChange` receives the index of the page the user goes to.',
+      },
+    },
+  },
   render: (args: PaginationNavSignature['Args']) => <template>
     <div class="pagination-nav-story__frame">
       <PaginationNav

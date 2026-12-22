@@ -67,7 +67,15 @@ export const Default = meta.story({
     size: { control: 'select', options: [16, 20, 32] },
   },
   decorators: [withSizeHeading],
-  parameters: { controls: { include: ['size'] } },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Each icon is a component, rendered at 16px by default. `@size` takes a number of pixels.',
+      },
+    },
+    controls: { include: ['size'] },
+  },
   render: (args) => <template><Bee @size={{args.size}} /></template>,
 });
 
@@ -85,7 +93,15 @@ export const WithRelativeSize = meta.story({
   args: { size: '1rem' },
   argTypes: { size: { control: 'text' } },
   decorators: [withSizeHeading],
-  parameters: { controls: { include: ['size'] } },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`@size` also takes a string with a unit. `@size="1rem"` scales the icon with the browser\'s font size.',
+      },
+    },
+    controls: { include: ['size'] },
+  },
   render: (args) => <template><Edit @size={{args.size}} /></template>,
 });
 
@@ -206,6 +222,14 @@ export const Gallery = meta.story({
 
 export const GalleryFiltered = Gallery.extend({
   args: { filter: 'bookmark' },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The gallery filtered to the icons whose names contain `bookmark`.',
+      },
+    },
+  },
 });
 
 GalleryFiltered.test(

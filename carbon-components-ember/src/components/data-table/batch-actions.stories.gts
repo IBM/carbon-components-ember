@@ -75,6 +75,14 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
 });
 
 export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`TableBatchActions` replaces the toolbar with its `TableBatchAction`s while rows are selected. Each action gets the selected rows, and `table.batchActionProps` says whether the bar is showing.',
+      },
+    },
+  },
   render: (args: StoryArgs) => <template>
     <DataTable
       @rows={{args.rows}}

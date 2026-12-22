@@ -21,6 +21,14 @@ const meta = preview.meta({
 });
 
 export const HideAtBreakpoint = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Each box includes the `hide-at-*` mixin for one breakpoint, so it disappears at that breakpoint and shows at the others. Resize the preview to see them change.',
+      },
+    },
+  },
   render: () => <template>
     <div class="hide-at-breakpoint-story__sm">
       <code>@include hide-at-sm</code>

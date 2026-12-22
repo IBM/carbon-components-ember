@@ -22,6 +22,14 @@ const meta = preview.meta({
 });
 
 export const _AISkeletonIcon = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`AISkeletonIcon` is `SkeletonIcon` with the AI gradient. Size it with a `class` attribute.',
+      },
+    },
+  },
   name: 'AI Skeleton Icon',
   render: () => <template>
     <AISkeletonIcon class="ai-skeleton-story__icon" />
@@ -30,10 +38,26 @@ export const _AISkeletonIcon = meta.story({
 });
 
 export const _AISkeletonPlaceholder = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`AISkeletonPlaceholder` is `SkeletonPlaceholder` with the AI gradient. Size it with a `class` attribute.',
+      },
+    },
+  },
   name: 'AI Skeleton Placeholder',
   render: () => <template><AISkeletonPlaceholder /></template>,
 });
 
 export const _AISkeletonText = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`AISkeletonText` is `SkeletonText` with the AI gradient, and takes its arguments.',
+      },
+    },
+  },
   name: 'AI Skeleton Text',
 });

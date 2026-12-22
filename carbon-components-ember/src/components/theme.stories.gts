@@ -132,7 +132,16 @@ The block receives \`theme\` and \`isDark\`, like React's \`useTheme\` hook; out
   </template>,
 });
 
-export const Default = meta.story();
+export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Each `Theme` applies one of the Carbon themes to its block: `white`, `g10`, `g90` and `g100`.',
+      },
+    },
+  },
+});
 
 Default.test('applies the theme zone classes', async ({ canvas }) => {
   for (const theme of THEMES) {

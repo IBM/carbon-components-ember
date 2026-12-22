@@ -60,7 +60,16 @@ const meta = preview.type<{ args: AILabelSignature['Args'] }>().meta({
   </template>,
 });
 
-export const Default = meta.story();
+export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'An `AILabel` is a button that opens an explanation of how AI was used. `@size` sets the button, `@aiText` its text, and `@align` where the callout opens.',
+      },
+    },
+  },
+});
 
 Default.test(
   'opens the explanation from its button',
@@ -78,6 +87,14 @@ Default.test(
 );
 
 export const Inline = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`@kind="inline"` shows the AI text beside the icon in place of the icon-only button.',
+      },
+    },
+  },
   args: {
     kind: 'inline',
     size: 'md',
@@ -85,6 +102,14 @@ export const Inline = meta.story({
 });
 
 export const InlineWithContent = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`@kind="inline"` with `@textLabel` shows that text after the AI text.',
+      },
+    },
+  },
   args: {
     kind: 'inline',
     size: 'md',

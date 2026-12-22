@@ -68,7 +68,16 @@ const meta = preview.type<{ args: Args }>().meta({
   </template>,
 });
 
-export const Default = meta.story();
+export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`TimePicker` is a text input for a time, with the `TimePickerSelect`s it yields beside it, here for AM or PM and a time zone.',
+      },
+    },
+  },
+});
 
 Default.test(
   'accepts a typed time and a period',
@@ -222,4 +231,14 @@ HiddenLabel.test('keeps the accessible name', async ({ canvas }) => {
   ).toBeInTheDocument();
 });
 
-export const WithLayer = Default.extend({ decorators: [withLayer] });
+export const WithLayer = Default.extend({
+  decorators: [withLayer],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The field takes its background from the layer it is on, so it stays visible inside nested layers.',
+      },
+    },
+  },
+});

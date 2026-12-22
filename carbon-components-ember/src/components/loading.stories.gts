@@ -55,7 +55,16 @@ const meta = preview.meta({
   },
 });
 
-export const Default = meta.story();
+export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A spinner for content that is loading. `@description` is its accessible name.',
+      },
+    },
+  },
+});
 
 export const Small = meta.story({
   args: {
@@ -72,7 +81,13 @@ export const Inactive = meta.story({
 
 export const OverlayLoading = meta.story({
   parameters: {
-    docs: { story: { inline: false, iframeHeight: '200px' } },
+    docs: {
+      story: { inline: false, iframeHeight: '200px' },
+      description: {
+        story:
+          '`@withOverlay` shows the spinner over the page in an overlay that blocks the content behind it. While it is active, focus moves to it and returns to the previous element when it ends. Select Start to load for two seconds.',
+      },
+    },
   },
   render: (args: LoadingSignature['Args']) => {
     const { state, startLoading, cleanup } = overlayState();
@@ -113,7 +128,13 @@ OverlayLoading.test(
 export const OverlayLoadingBehindModal = meta.story({
   name: 'Overlay Loading Behind Modal',
   parameters: {
-    docs: { story: { inline: false, iframeHeight: '500px' } },
+    docs: {
+      story: { inline: false, iframeHeight: '500px' },
+      description: {
+        story:
+          "When a modal is open above the overlay, the overlay doesn't take its focus. Open the modal and select Save to load for two seconds: focus stays on Save and Tab keeps cycling through the modal.",
+      },
+    },
   },
   render: (args: LoadingSignature['Args']) => {
     const { state, startLoading, cleanup } = overlayState();

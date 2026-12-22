@@ -81,6 +81,14 @@ const meta = preview.type<{ args: Args }>().meta({
 });
 
 export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A multi-line field for free-form text. `@labelText` labels it, `{{on "input"}}` hears what is typed, and `@enableCounter` shows how many characters of `@maxCount` are used.',
+      },
+    },
+  },
   args: {
     enableCounter: true,
   },
@@ -132,6 +140,14 @@ export const WithAILabel = meta.story({
 });
 
 export const Skeleton = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`TextAreaSkeleton` stands in for the field while its content loads.',
+      },
+    },
+  },
   render: () => <template><TextAreaSkeleton /></template>,
 });
 

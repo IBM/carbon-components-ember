@@ -43,7 +43,16 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   </template>,
 });
 
-export const Default = meta.story();
+export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`Link` navigates to its `@href`, or to one of the app's routes with `@route`. `@size`, `@visited` and `@disabled` change how it looks and acts.",
+      },
+    },
+  },
+});
 
 Default.test(
   'calls onClick when clicked',
@@ -56,6 +65,14 @@ Default.test(
 );
 
 export const Inline = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`@inline` styles a link that sits in a sentence or paragraph, underlined so it reads as a link among the text around it. Use it sparingly.',
+      },
+    },
+  },
   args: {
     inline: true,
   },
@@ -75,6 +92,13 @@ export const Inline = meta.story({
 });
 
 export const PairedWithIcon = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story: '`@renderIcon` adds an icon after the label.',
+      },
+    },
+  },
   args: {
     label: 'Carbon Docs',
     renderIcon: ArrowRight,

@@ -65,7 +65,16 @@ const meta = preview.meta({
   </template>,
 });
 
-export const Default = meta.story();
+export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`Accordion` yields `Item`, which takes `@title` for its heading and renders its block in the panel.',
+      },
+    },
+  },
+});
 
 Default.test(
   'opens and closes each item from its heading, on its own',
@@ -323,7 +332,16 @@ TitleWithMarkup.test(
   },
 );
 
-export const WithLayer = Default.extend({ decorators: [withLayer] });
+export const WithLayer = Default.extend({
+  decorators: [withLayer],
+  parameters: {
+    docs: {
+      description: {
+        story: '`Accordion` on the background and inside two nested `Layer`s.',
+      },
+    },
+  },
+});
 
 export const Skeleton = meta.story({
   parameters: {

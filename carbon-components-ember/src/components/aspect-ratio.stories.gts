@@ -33,6 +33,14 @@ const meta = preview.type<{ args: AspectRatioSignature['Args'] }>().meta({
 });
 
 export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`@ratio` sets the proportion between the width and the height. The width spans the space the layout gives it, here a grid column, and the height follows from the ratio.',
+      },
+    },
+  },
   render: (args: AspectRatioSignature['Args']) => <template>
     <div class="aspect-ratio-story__frame">
       <Grid as |g|>

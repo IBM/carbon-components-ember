@@ -122,7 +122,16 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   </template>,
 });
 
-export const Default = meta.story();
+export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'A `DatePicker` with `@datePickerType="single"` takes one `Input` and opens a calendar to pick a date.',
+      },
+    },
+  },
+});
 
 export const Simple = meta.story({
   args: {
@@ -145,6 +154,14 @@ Simple.test('accepts typed dates', async ({ canvas, userEvent }) => {
 });
 
 export const SingleWithCalendar = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`@datePickerType="single"` opens a calendar from its one input. It shows the current date, a month at a time, and the user can move through months and years.',
+      },
+    },
+  },
   args: {
     datePickerType: 'single',
     size: 'md',
@@ -179,6 +196,14 @@ SingleWithCalendar.test(
 );
 
 export const RangeWithCalendar = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`@datePickerType="range"` takes two `Input`s, for the start and the end date, and picks both from one calendar.',
+      },
+    },
+  },
   args: {
     datePickerType: 'range',
     size: 'md',
@@ -216,14 +241,38 @@ RangeWithCalendar.test(
 
 export const SimpleWithLayer = Simple.extend({
   decorators: [withLayer],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The field takes its background from the layer it is on, so it stays visible inside nested layers.',
+      },
+    },
+  },
 });
 
 export const SingleWithCalendarWithLayer = SingleWithCalendar.extend({
   decorators: [withLayer],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The field takes its background from the layer it is on, so it stays visible inside nested layers.',
+      },
+    },
+  },
 });
 
 export const RangeWithCalendarWithLayer = RangeWithCalendar.extend({
   decorators: [withLayer],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The field takes its background from the layer it is on, so it stays visible inside nested layers.',
+      },
+    },
+  },
 });
 
 export const CustomFormat = meta.story({
@@ -289,6 +338,14 @@ export const Warning = meta.story({
 });
 
 export const WithAILabel = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "An `AILabel` in the `Input`'s `<:decorator>` block marks the date as AI generated.",
+      },
+    },
+  },
   render: (args: StoryArgs) => <template>
     <DatePicker
       @datePickerType={{args.datePickerType}}

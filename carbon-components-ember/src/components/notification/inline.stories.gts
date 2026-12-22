@@ -56,6 +56,14 @@ const meta = preview.meta({
 });
 
 export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`@kind` sets the status, `@title` and `@subtitle` the message, and the close button, unless `@hideCloseButton`, calls `@onClose`.',
+      },
+    },
+  },
   args: {
     title: 'Notification title',
     subtitle: 'Subtitle text goes here',

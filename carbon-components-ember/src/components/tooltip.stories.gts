@@ -69,6 +69,14 @@ const meta = preview.meta({
 });
 
 export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`Tooltip` shows brief, non-interactive information for the interactive element it yields `trigger` to. `@label` names the trigger, and `@description` adds secondary information to it. For interactive content, use `Toggletip`.',
+      },
+    },
+  },
   args: {
     closeOnActivation: false,
   },
@@ -109,7 +117,15 @@ Default.test(
 export const Alignment = meta.story({
   // As Carbon React's story: `@label` names a button with its own text.
   // `@description` suits that trigger (see Description).
-  parameters: { a11y: skipLabelInName },
+  parameters: {
+    a11y: skipLabelInName,
+    docs: {
+      description: {
+        story:
+          '`@align` places the tooltip relative to its trigger, such as `top` or `bottom`, and `-left` or `-right` moves the caret towards that edge.',
+      },
+    },
+  },
   args: {
     label: 'Tooltip alignment',
     align: 'bottom-left',
@@ -193,7 +209,15 @@ export const ExperimentalAutoAlign = meta.story({
 export const Duration = meta.story({
   // As Carbon React's story: `@label` names a button with its own text.
   // `@description` suits that trigger (see Description).
-  parameters: { a11y: skipLabelInName },
+  parameters: {
+    a11y: skipLabelInName,
+    docs: {
+      description: {
+        story:
+          '`@enterDelayMs` is how long the tooltip waits before it shows, `@leaveDelayMs` before it hides. They default to 100ms and 300ms.',
+      },
+    },
+  },
   args: {
     label: 'Label one',
     enterDelayMs: 0,

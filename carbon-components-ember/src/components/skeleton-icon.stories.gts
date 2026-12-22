@@ -37,4 +37,12 @@ const meta = preview.type<{ args: { size: number } }>().meta({
   </template>,
 });
 
-export const Default = meta.story();
+export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story: '`SkeletonIcon` stands in for an icon while its content loads.',
+      },
+    },
+  },
+});
