@@ -9,7 +9,7 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
 import Popover from './popover.gts';
-import { isActivationKey } from '../utils/keyboard.ts';
+import { isActivationKey, stopKey } from '../utils/keyboard.ts';
 import { floats } from '../utils/auto-align.ts';
 import { ScopedFeatureFlags } from '../utils/feature-flags.ts';
 
@@ -116,7 +116,7 @@ export default class DefinitionTooltip extends Component<DefinitionTooltipSignat
       event.preventDefault();
       this.isOpen = !this.isOpen;
     } else if (this.isOpen && event.key === 'Escape') {
-      event.stopPropagation();
+      stopKey(event);
       this.isOpen = false;
     }
   };

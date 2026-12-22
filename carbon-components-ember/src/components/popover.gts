@@ -15,6 +15,7 @@ import { afterRender } from '../utils/after-render.ts';
 import { floats, resolveAutoAlign } from '../utils/auto-align.ts';
 import { clippingBoundary, float } from '../utils/floating.ts';
 import { ScopedFeatureFlags } from '../utils/feature-flags.ts';
+import { stopKey } from '../utils/keyboard.ts';
 import './popover.scss';
 
 import type { Boundary, Placement } from '@floating-ui/dom';
@@ -585,7 +586,7 @@ export default class Popover extends Component<PopoverSignature> {
       return;
     }
 
-    event.stopPropagation();
+    stopKey(event);
     this.args.onRequestClose?.();
     this.containerElement
       .querySelector<HTMLElement>('button, [tabindex]')

@@ -36,6 +36,7 @@ import setAttributes from '../modifiers/set-attributes.ts';
 import { afterRender } from '../utils/after-render.ts';
 import { appLocale, textDefaults } from '../utils/translator.ts';
 import { resolveAutoAlign } from '../utils/auto-align.ts';
+import { stopKey } from '../utils/keyboard.ts';
 import { ScopedFeatureFlags } from '../utils/feature-flags.ts';
 
 import type Owner from '@ember/owner';
@@ -857,7 +858,7 @@ export default class FilterableMultiSelect<T> extends Component<
   // closes the menu, and Delete edits the text; on the closed field, both
   // clear the text and the selection.
   #clearKey(event: KeyboardEvent) {
-    event.stopPropagation();
+    stopKey(event);
 
     if (this.isOpen) {
       if (event.key === 'Escape') {

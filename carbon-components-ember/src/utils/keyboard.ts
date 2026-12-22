@@ -9,3 +9,15 @@
 export function isActivationKey(event: KeyboardEvent): boolean {
   return event.key === 'Enter' || event.key === ' ';
 }
+
+/**
+ * Keeps a key a component used from what's around it: stops it, and prevents
+ * an Escape too, so a Modal's `<dialog>` gets no `cancel` for it.
+ */
+export function stopKey(event: KeyboardEvent): void {
+  event.stopPropagation();
+
+  if (event.key === 'Escape') {
+    event.preventDefault();
+  }
+}

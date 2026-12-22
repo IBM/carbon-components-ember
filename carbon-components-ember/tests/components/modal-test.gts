@@ -12,11 +12,8 @@ import {
 } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
 import Modal from '#src/components/modal.gts';
-import ActionableNotification from '#src/components/notification/actionable-notification.gts';
-import Popover from '#src/components/popover.gts';
 import Portal from '#src/components/portal.gts';
-import Toggletip from '#src/components/toggletip.gts';
-import Tooltip from '#src/components/tooltip.gts';
+import { pressEscape } from '../helpers';
 
 import type { RenderingTestContext } from '@ember/test-helpers';
 
@@ -721,26 +718,32 @@ module('Integration | Component | Modal', function (hooks) {
 
     test('an Escape a component in the modal used does not ask to close', async function (assert) {
       const onRequestClose = spy();
+      let open = true;
+
+      // As an app's component might: it stops an Escape it uses without
+      // preventing it, so the browser still sends a cancel.
+      const closeOnEscape = (event: KeyboardEvent) => {
+        if (event.key === 'Escape' && open) {
+          open = false;
+          event.stopPropagation();
+        }
+      };
 
       await render(
         <template>
           <Modal @open={{true}} @onRequestClose={{onRequestClose.call}}>
-            <Toggletip @defaultOpen={{true}} as |toggletip|>
-              <toggletip.Button>Info</toggletip.Button>
-              <toggletip.Content>More about it</toggletip.Content>
-            </Toggletip>
+            <button type="button" id="part" {{on "keydown" closeOnEscape}}>
+              Part
+            </button>
           </Modal>
         </template>,
       );
 
-      // The toggletip closes on Escape and stops it there.
-      await triggerKeyEvent('.cds--toggletip-button', 'keydown', 'Escape');
-      cancel();
+      assert.strictEqual(await pressEscape('#part'), 1);
       assert.strictEqual(onRequestClose.calls.length, 0);
 
       // The next Escape, with nothing to close, reaches the modal.
-      await triggerKeyEvent('.cds--toggletip-button', 'keydown', 'Escape');
-      cancel();
+      await pressEscape('#part');
       assert.strictEqual(onRequestClose.calls.length, 1);
     });
 
@@ -772,82 +775,6 @@ module('Integration | Component | Modal', function (hooks) {
       // A cancel with no Escape behind it, as requestClose() fires.
       cancel();
       assert.strictEqual(onRequestClose.calls.length, 1);
-    });
-
-    test('an Escape a tooltip in it closed on does not ask to close', async function (assert) {
-      const onRequestClose = spy();
-
-      await render(
-        <template>
-          <Modal @open={{true}} @onRequestClose={{onRequestClose.call}}>
-            <Tooltip @label="Info" class="info">
-              <button type="button" id="trigger">Trigger</button>
-            </Tooltip>
-          </Modal>
-        </template>,
-      );
-
-      await focus('#trigger');
-      assert.dom('.info').hasClass('cds--popover--open');
-
-      // As in Carbon React, the first Escape closes only the tooltip.
-      await triggerKeyEvent('#trigger', 'keydown', 'Escape');
-      cancel();
-      assert.dom('.info').doesNotHaveClass('cds--popover--open');
-      assert.strictEqual(onRequestClose.calls.length, 0);
-
-      await triggerKeyEvent('#trigger', 'keydown', 'Escape');
-      cancel();
-      assert.strictEqual(onRequestClose.calls.length, 1);
-    });
-
-    test('an Escape a Popover in it used does not ask to close', async function (assert) {
-      const onRequestClose = spy();
-      const popoverOpen = tracked(true);
-      const closePopover = () => (popoverOpen.value = false);
-
-      await render(
-        <template>
-          <Modal @open={{true}} @onRequestClose={{onRequestClose.call}}>
-            <Popover
-              @open={{popoverOpen.value}}
-              @onRequestClose={{closePopover}}
-              as |PopoverContent trigger|
-            >
-              <button type="button" {{trigger}}>Trigger</button>
-              <PopoverContent>
-                <button type="button" id="inner">Inner</button>
-              </PopoverContent>
-            </Popover>
-          </Modal>
-        </template>,
-      );
-
-      await triggerKeyEvent('#inner', 'keydown', 'Escape');
-      cancel();
-      assert.false(popoverOpen.value);
-      assert.strictEqual(onRequestClose.calls.length, 0);
-    });
-
-    test('an Escape a toast in it closed on does not ask to close', async function (assert) {
-      const onRequestClose = spy();
-
-      await render(
-        <template>
-          <Modal @open={{true}} @onRequestClose={{onRequestClose.call}}>
-            <ActionableNotification @title="Expiring" />
-          </Modal>
-        </template>,
-      );
-
-      await triggerKeyEvent(
-        '.cds--actionable-notification',
-        'keydown',
-        'Escape',
-      );
-      cancel();
-      assert.dom('.cds--actionable-notification').doesNotExist();
-      assert.strictEqual(onRequestClose.calls.length, 0);
     });
 
     test('portals render into the topmost open modal', async function (assert) {

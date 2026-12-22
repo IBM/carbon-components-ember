@@ -136,6 +136,7 @@ export async function waitForAnimationFrame() {
 
 export { waitForAnnouncement } from './announcement.ts';
 export { failOnCspViolations, nonce, takeCspViolations } from './csp.ts';
+export { pressEscape } from './escape.ts';
 export { FloatingLayout } from './floating-layout.gts';
 export { setupClipboard } from './clipboard.ts';
 export { setInputFiles } from './files.ts';

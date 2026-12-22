@@ -6,6 +6,7 @@ import ToggletipContentComponent from './toggletip/toggletip-content.gts';
 import captureElement from '../modifiers/capture-element.ts';
 import closeOnOutsideClick from '../modifiers/close-on-outside-click.ts';
 import Popover from './popover.gts';
+import { stopKey } from '../utils/keyboard.ts';
 
 import type Owner from '@ember/owner';
 import type { WithBoundArgs } from '@glint/template';
@@ -133,7 +134,7 @@ export default class Toggletip extends Component<ToggletipSignature> {
 
   onKeyDown = (event: KeyboardEvent) => {
     if (this.open && event.key === 'Escape') {
-      event.stopPropagation();
+      stopKey(event);
       this.close(true);
     }
   };

@@ -6,6 +6,7 @@
  */
 
 import { concat } from '@ember/helper';
+import { stopKey } from '../../../utils/keyboard.ts';
 
 import type { TOC } from '@ember/component/template-only';
 import type { FieldValidationArgs } from '../field.gts';
@@ -58,7 +59,7 @@ export interface ListBoxSignature {
 // would keep an open Popover elsewhere from closing on them, so it doesn't.
 const stopEscape = (event: KeyboardEvent) => {
   if (event.key === 'Escape') {
-    event.stopPropagation();
+    stopKey(event);
   }
 };
 

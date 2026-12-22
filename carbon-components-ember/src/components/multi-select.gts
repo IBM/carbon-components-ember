@@ -37,6 +37,7 @@ import {
 import { afterRender } from '../utils/after-render.ts';
 import { appLocale, textDefaults } from '../utils/translator.ts';
 import { typeaheadIndex } from '../utils/roving-focus.ts';
+import { stopKey } from '../utils/keyboard.ts';
 import { floats, resolveAutoAlign } from '../utils/auto-align.ts';
 import { ScopedFeatureFlags } from '../utils/feature-flags.ts';
 
@@ -650,7 +651,7 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
       case 'Delete':
       case 'Escape':
         // As in Carbon React, both clear the closed field.
-        event.stopPropagation();
+        stopKey(event);
 
         if (key === 'Delete' && this.selectedItems.length > 0) {
           this.itemsCleared = true;

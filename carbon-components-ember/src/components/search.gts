@@ -6,6 +6,7 @@ import { registerDestructor } from '@ember/destroyable';
 import { modifier } from 'ember-modifier';
 import { afterRender } from '../utils/after-render.ts';
 import { textDefaults } from '../utils/translator.ts';
+import { stopKey } from '../utils/keyboard.ts';
 import Close from './icons/close.ts';
 import SearchIcon from './icons/search.ts';
 
@@ -169,7 +170,7 @@ export default class Search extends Component<SearchSignature> {
     }
 
     // Clearing the field is all Escape does, so a Modal around it stays open.
-    event.stopPropagation();
+    stopKey(event);
     this.clear();
   };
 

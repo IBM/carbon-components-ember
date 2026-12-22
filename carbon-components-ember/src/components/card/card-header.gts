@@ -9,6 +9,7 @@ import Component from '@glimmer/component';
 import { modifier } from 'ember-modifier';
 import AILabel from '../ai-label.gts';
 import { afterRender } from '../../utils/after-render.ts';
+import { stopKey } from '../../utils/keyboard.ts';
 
 import type Card from '../card.gts';
 
@@ -45,7 +46,7 @@ export default class CardHeader extends Component<CardHeaderSignature> {
     const stop = (event: Event) => event.stopPropagation();
 
     element.addEventListener('click', stop);
-    element.addEventListener('keydown', stop);
+    element.addEventListener('keydown', stopKey);
     const { card } = this.args;
     let counted = false;
     const cancel = afterRender(this, () => {
@@ -59,7 +60,7 @@ export default class CardHeader extends Component<CardHeaderSignature> {
 
     return () => {
       element.removeEventListener('click', stop);
-      element.removeEventListener('keydown', stop);
+      element.removeEventListener('keydown', stopKey);
       cancel();
 
       if (card && counted) {

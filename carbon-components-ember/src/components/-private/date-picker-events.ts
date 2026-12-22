@@ -6,6 +6,7 @@
  */
 
 import baseRangePlugin from 'flatpickr/dist/plugins/rangePlugin';
+import { stopKey } from '../../utils/keyboard.ts';
 
 import type { Hook, Plugin } from 'flatpickr/dist/types/options';
 import type { Instance as FlatpickrInstance } from 'flatpickr/dist/types/instance';
@@ -233,7 +234,7 @@ export function bindEvents(
   const handleCalendarKeydown = (event: KeyboardEvent) => {
     // flatpickr has closed the calendar; a Modal it's in stays open.
     if (event.key === 'Escape') {
-      event.stopPropagation();
+      stopKey(event);
     }
 
     if (event.key !== 'Tab') {
