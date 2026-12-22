@@ -1,6 +1,6 @@
 {
   "component": "RadioTile",
-  "generatedAt": "2026-12-20T13:25:17.115Z",
+  "generatedAt": "2026-12-21T13:20:24.634Z",
   "carbonReactVersion": "1.123.0",
   "reactVersion": "19.3.1",
   "variants": {
@@ -727,6 +727,229 @@
                         ]
                       }
                     ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "radio-icons": {
+      "props": {
+        "value": "a"
+      },
+      "flags": {
+        "enableV12TileRadioIcons": true
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--radio-tile__wrapper"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "input",
+            "classes": [
+              "cds--tile-input"
+            ],
+            "attributes": {
+              "id": "#1",
+              "tabindex": "0",
+              "type": "radio",
+              "value": "a"
+            },
+            "style": {},
+            "children": []
+          },
+          {
+            "type": "element",
+            "tag": "label",
+            "classes": [
+              "cds--tile",
+              "cds--tile--radio",
+              "cds--tile--selectable"
+            ],
+            "attributes": {
+              "for": "#1"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--tile__checkmark"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "svg",
+                    "classes": [],
+                    "attributes": {
+                      "focusable": "false",
+                      "preserveAspectRatio": "xMidYMid meet",
+                      "fill": "currentColor",
+                      "width": "16",
+                      "height": "16",
+                      "viewBox": "0 0 32 32",
+                      "aria-hidden": "true",
+                      "xmlns": "http://www.w3.org/2000/svg"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "path",
+                        "classes": [],
+                        "attributes": {
+                          "d": "M16,2A14,14,0,1,0,30,16,14,14,0,0,0,16,2Zm0,26A12,12,0,1,1,28,16,12,12,0,0,1,16,28Z"
+                        },
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--tile-content"
+                ],
+                "attributes": {
+                  "dir": "auto"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Radio tile content"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "radio-icons-checked": {
+      "props": {
+        "value": "a",
+        "checked": true
+      },
+      "flags": {
+        "enableV12TileRadioIcons": true
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--radio-tile__wrapper"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "input",
+            "classes": [
+              "cds--tile-input"
+            ],
+            "attributes": {
+              "id": "#1",
+              "tabindex": "0",
+              "type": "radio",
+              "value": "a",
+              "checked": true
+            },
+            "style": {},
+            "children": []
+          },
+          {
+            "type": "element",
+            "tag": "label",
+            "classes": [
+              "cds--tile",
+              "cds--tile--is-selected",
+              "cds--tile--radio",
+              "cds--tile--selectable"
+            ],
+            "attributes": {
+              "for": "#1"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--tile__checkmark"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "svg",
+                    "classes": [],
+                    "attributes": {
+                      "focusable": "false",
+                      "preserveAspectRatio": "xMidYMid meet",
+                      "fill": "currentColor",
+                      "width": "16",
+                      "height": "16",
+                      "viewBox": "0 0 32 32",
+                      "aria-hidden": "true",
+                      "xmlns": "http://www.w3.org/2000/svg"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "path",
+                        "classes": [],
+                        "attributes": {
+                          "d": "M16,2A14,14,0,1,0,30,16,14,14,0,0,0,16,2Zm0,26A12,12,0,1,1,28,16,12,12,0,0,1,16,28Z"
+                        },
+                        "style": {},
+                        "children": []
+                      },
+                      {
+                        "type": "element",
+                        "tag": "path",
+                        "classes": [],
+                        "attributes": {
+                          "d": "M16,10a6,6,0,1,0,6,6A6,6,0,0,0,16,10Z"
+                        },
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--tile-content"
+                ],
+                "attributes": {
+                  "dir": "auto"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Radio tile content"
                   }
                 ]
               }

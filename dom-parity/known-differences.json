@@ -80,6 +80,11 @@
       "reason": "Harness limitation, not a functional gap: Glimmer sets a bound `checked={{...}}` on an `<input>` as the DOM `checked` IDL property, not a reflected HTML attribute - confirmed by this addon's own `tile-group-test.gts`, which already asserts `assert.dom('input.cds--tile-input').isChecked()` (a property-based check) and passes. `normalizeElement` only inspects `el.attributes` (real attribute nodes), which can't see property-only state, so React's copy (which jsdom does reflect onto the attribute) shows as present and Ember's as absent even though both render a genuinely checked radio button."
     },
     {
+      "path": "div > input[0].attributes.checked",
+      "variant": "radio-icons-checked",
+      "reason": "The same as the `checked` variant: Glimmer sets `checked` as the input's property, not its attribute."
+    },
+    {
       "path": "div > div[2] > div[0] > span[0] > button[0].attributes.aria-controls",
       "variant": "decorator",
       "reason": "The AI label's own toggletip id, which differs per render."

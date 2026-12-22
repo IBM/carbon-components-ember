@@ -141,9 +141,10 @@
  *
  * `ClickableTile` renders with `enable-v12-tile-default-icons` off (no
  * default `ArrowRight`/`Error` icon) and `RadioTile` with
- * `enable-v12-tile-radio-icons` off (`CheckmarkFilled`), as Ember's do. A
- * `@carbon/react` bump that flips either default changes what these fixtures
- * assert.
+ * `enable-v12-tile-radio-icons` off (`CheckmarkFilled`), as both default,
+ * except in their `default-icons*` and `radio-icons*` variants, which turn
+ * the flag on. A `@carbon/react` bump that flips either default changes
+ * what these fixtures assert.
  *
  * A `RadioTile` inside a `@disabled` `TileGroup` has no variant. React's
  * `getRadioTilesWithWrappers` never passes `disabled` to its children, so
@@ -3177,6 +3178,14 @@ export const COMPONENTS = [
         { href: '#', hasRoundedCorners: true },
         { decorator: true },
       ),
+      withFlags(
+        { enableV12TileDefaultIcons: true },
+        clickableTile('default-icons', { href: '#' }),
+      ),
+      withFlags(
+        { enableV12TileDefaultIcons: true },
+        clickableTile('default-icons-disabled', { href: '#', disabled: true }),
+      ),
     ],
   },
   {
@@ -3190,6 +3199,14 @@ export const COMPONENTS = [
         'decorator-rounded',
         { value: 'a', hasRoundedCorners: true },
         { decorator: true },
+      ),
+      withFlags(
+        { enableV12TileRadioIcons: true },
+        radioTile('radio-icons', { value: 'a' }),
+      ),
+      withFlags(
+        { enableV12TileRadioIcons: true },
+        radioTile('radio-icons-checked', { value: 'a', checked: true }),
       ),
     ],
   },

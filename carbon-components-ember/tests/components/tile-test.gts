@@ -10,6 +10,9 @@ import TileBelowTheFoldContent from '#src/components/tile/tile-below-the-fold-co
 import SelectableTile from '#src/components/tile/selectable-tile.gts';
 import style from 'ember-style-modifier';
 import ArrowRight from '#src/components/icons/arrow-right.ts';
+import ErrorIcon from '#src/components/icons/error.ts';
+import Add from '#src/components/icons/add.ts';
+import FeatureFlags from '#src/components/feature-flags.gts';
 import { setupRoutes, visitWith } from '../helpers';
 
 import type { RenderingTestContext } from '@ember/test-helpers/setup-rendering-context';
@@ -62,6 +65,73 @@ module('Integration | Component | Tile', (hooks) => {
 
     assert.dom('a.cds--tile--clickable svg.cds--tile--icon').exists();
     assert.dom('a.cds--tile--clickable').hasText('Go');
+  });
+
+  test('with enable-v12-tile-default-icons, a clickable tile draws an arrow, or an error icon while disabled, as Carbon React', async function (assert) {
+    const state = trackedObject({ disabled: false });
+
+    await render(
+      <template>
+        <FeatureFlags @enableV12TileDefaultIcons={{true}}>
+          <ClickableTile
+            @href="#"
+            @disabled={{state.disabled}}
+            data-test-flagged
+          >
+            Go
+          </ClickableTile>
+          <ClickableTile
+            @href="#"
+            @renderIcon={{Add}}
+            @disabled={{state.disabled}}
+            data-test-own-icon
+          >
+            Go
+          </ClickableTile>
+        </FeatureFlags>
+        <ClickableTile @href="#" data-test-unflagged>Go</ClickableTile>
+        <ClickableTile
+          @href="#"
+          @renderIcon={{Add}}
+          @disabled={{state.disabled}}
+          data-test-unflagged-own-icon
+        >
+          Go
+        </ClickableTile>
+        <div hidden>
+          <span data-test-arrow><ArrowRight /></span>
+          <span data-test-error><ErrorIcon /></span>
+          <span data-test-add><Add /></span>
+        </div>
+      </template>,
+    );
+
+    const icon = (name: string) =>
+      document.querySelector(`[data-test-${name}] svg`)?.innerHTML;
+
+    assert.dom('[data-test-flagged] svg').hasClass('cds--tile--icon');
+    assert.strictEqual(icon('flagged'), icon('arrow'));
+    assert.dom('[data-test-own-icon] svg').hasClass('cds--tile--icon');
+    assert.strictEqual(icon('own-icon'), icon('add'));
+    assert.dom('[data-test-unflagged] svg').doesNotExist();
+
+    state.disabled = true;
+    await settled();
+
+    assert
+      .dom('[data-test-flagged] svg')
+      .hasClass('cds--tile--disabled-icon')
+      .doesNotHaveClass('cds--tile--icon');
+    assert.strictEqual(icon('flagged'), icon('error'));
+    assert
+      .dom('[data-test-own-icon] svg')
+      .hasClass('cds--tile--disabled-icon')
+      .doesNotHaveClass('cds--tile--icon');
+    assert.strictEqual(icon('own-icon'), icon('error'));
+    assert
+      .dom('[data-test-unflagged-own-icon] svg')
+      .hasClass('cds--tile--icon');
+    assert.strictEqual(icon('unflagged-own-icon'), icon('add'));
   });
 
   test('a selectable tile calls @onChange with the event, selected and id', async function (assert) {

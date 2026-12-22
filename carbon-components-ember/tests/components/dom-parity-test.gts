@@ -3684,6 +3684,40 @@ module('DOM parity | Carbon React', function (hooks) {
       );
     });
 
+    test('default-icons', async function (this: RenderingTestContext, assert) {
+      this.owner
+        .lookup('service:carbon.feature-flags')
+        .enable('enable-v12-tile-default-icons');
+      await render(
+        <template>
+          <ClickableTile @href="#">Clickable tile content</ClickableTile>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        clickableTileFixture,
+        'default-icons',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('default-icons-disabled', async function (this: RenderingTestContext, assert) {
+      this.owner
+        .lookup('service:carbon.feature-flags')
+        .enable('enable-v12-tile-default-icons');
+      await render(
+        <template>
+          <ClickableTile @href="#" @disabled={{true}}>Clickable tile content</ClickableTile>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        clickableTileFixture,
+        'default-icons-disabled',
+        this.element.firstElementChild,
+      );
+    });
+
     test('every fixture variant is covered', function (assert) {
       assertFullCoverage(assert, clickableTileFixture, [
         'default',
@@ -3693,6 +3727,8 @@ module('DOM parity | Carbon React', function (hooks) {
         'ai-icon-rounded',
         'decorator',
         'decorator-rounded',
+        'default-icons',
+        'default-icons-disabled',
       ]);
     });
   });
@@ -3774,6 +3810,40 @@ module('DOM parity | Carbon React', function (hooks) {
       );
     });
 
+    test('radio-icons', async function (this: RenderingTestContext, assert) {
+      this.owner
+        .lookup('service:carbon.feature-flags')
+        .enable('enable-v12-tile-radio-icons');
+      await render(
+        <template>
+          <RadioTile @value="a">Radio tile content</RadioTile>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        radioTileFixture,
+        'radio-icons',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('radio-icons-checked', async function (this: RenderingTestContext, assert) {
+      this.owner
+        .lookup('service:carbon.feature-flags')
+        .enable('enable-v12-tile-radio-icons');
+      await render(
+        <template>
+          <RadioTile @value="a" @checked={{true}}>Radio tile content</RadioTile>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        radioTileFixture,
+        'radio-icons-checked',
+        this.element.firstElementChild,
+      );
+    });
+
     test('every fixture variant is covered', function (assert) {
       assertFullCoverage(assert, radioTileFixture, [
         'default',
@@ -3781,6 +3851,8 @@ module('DOM parity | Carbon React', function (hooks) {
         'disabled',
         'decorator',
         'decorator-rounded',
+        'radio-icons',
+        'radio-icons-checked',
       ]);
     });
   });

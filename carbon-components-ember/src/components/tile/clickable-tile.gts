@@ -9,6 +9,9 @@ import Component from '@glimmer/component';
 import Link from '../link.gts';
 import AILabel from '../ai-label.gts';
 import AILabelIcon from '../icons/ai-label.ts';
+import ArrowRight from '../icons/arrow-right.ts';
+import ErrorIcon from '../icons/error.ts';
+import { ScopedFeatureFlags } from '../../utils/feature-flags.ts';
 import { isActivationKey } from '../../utils/keyboard.ts';
 
 import type { IconComponent } from '../icon.gts';
@@ -57,6 +60,30 @@ export interface ClickableTileSignature {
 }
 
 export default class ClickableTile extends Component<ClickableTileSignature> {
+  featureFlags = new ScopedFeatureFlags(this);
+
+  get defaultIcons() {
+    return this.featureFlags.enabled('enable-v12-tile-default-icons');
+  }
+
+  // With `enable-v12-tile-default-icons`, as Carbon React's: an arrow when
+  // `@renderIcon` gives none, and an error icon while disabled.
+  get icon(): IconComponent | undefined {
+    if (!this.defaultIcons) {
+      return this.args.renderIcon;
+    }
+
+    return this.args.disabled
+      ? ErrorIcon
+      : (this.args.renderIcon ?? ArrowRight);
+  }
+
+  get iconClass() {
+    return this.defaultIcons && this.args.disabled
+      ? 'cds--tile--disabled-icon'
+      : 'cds--tile--icon';
+  }
+
   get isLink() {
     return Boolean(
       this.args.href || this.args.route || this.args.externalRoute,
@@ -87,6 +114,7 @@ export default class ClickableTile extends Component<ClickableTileSignature> {
   };
 
   <template>
+    {{~this.featureFlags.marker~}}
     {{#let (element (if (has-block "decorator") "div" "")) as |Wrapper|~}}
       <Wrapper class="cds--clickable-tile__wrapper">
         {{~! The link, then its decorator, as Carbon React's. ~}}
@@ -122,8 +150,8 @@ export default class ClickableTile extends Component<ClickableTileSignature> {
           {{~#if @decorator~}}
             <AILabelIcon @size="24" @svgClass="cds--tile--ai-label-icon" />
           {{~/if~}}
-          {{~#if @renderIcon~}}
-            <@renderIcon @svgClass="cds--tile--icon" />
+          {{~#if this.icon~}}
+            <this.icon @svgClass={{this.iconClass}} />
           {{~/if~}}
         </Link>
         {{~#if (has-block "decorator")~}}
