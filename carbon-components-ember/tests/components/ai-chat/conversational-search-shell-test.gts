@@ -368,6 +368,47 @@ module(
       assert.deepEqual(requests, [{ index: 1 }]);
     });
 
+    test('a card that turns interactive keeps the classes the carousel gives its slides', async function (assert) {
+      const expandable = tracked(false);
+
+      await render(
+        <template>
+          <ConversationalSearchShell
+            @citationsOpen={{true}}
+            @selectedCitationIndex={{0}}
+          >
+            <:citations as |CitationCard Carousel|>
+              <Carousel @previousBtnText="Previous" @nextBtnText="Next">
+                {{#each CARDS as |index|}}
+                  <CitationCard
+                    @index={{index}}
+                    @expandable={{expandable.value}}
+                  >
+                    <:title><div>Card {{index}}</div></:title>
+                  </CitationCard>
+                {{/each}}
+              </Carousel>
+            </:citations>
+          </ConversationalSearchShell>
+        </template>,
+      );
+
+      await waitUntil(() => find('.carousel__view'));
+
+      // No slide change follows, so the carousel doesn't add them again.
+      expandable.value = true;
+      await rerender();
+
+      assert.strictEqual(
+        findAll('.cds-aichat-citation-card__frame.carousel__view').length,
+        3,
+      );
+      assert
+        .dom('.carousel__view-active')
+        .hasClass('cds-aichat-citation-card__frame--interactive');
+      assert.dom('.carousel__view-active').includesText('Card 0');
+    });
+
     test('with no selection, the carousel requests its first citation once it shows', async function (assert) {
       const open = tracked(false);
       const requests: CitationsSelectEventDetail[] = [];

@@ -1,6 +1,7 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
 import { find, render, triggerEvent, waitUntil } from '@ember/test-helpers';
+import { tracked } from '@glimmer/tracking';
 import CitationCard from '#src/components/ai-chat/citation-card.gts';
 import { waitForAnimationFrame } from '../../helpers';
 
@@ -163,6 +164,41 @@ module('Integration | Component | ai-chat/CitationCard', (hooks) => {
 
     assert.dom('.cds-aichat-citation-card__label').hasText('View source');
     assert.dom('.cds-aichat-citation-card__icon svg').exists();
+  });
+
+  test('an element the body renders later is measured too, as upstream re-observes its slot', async function (assert) {
+    const lines = tracked<string[]>([]);
+
+    await render(
+      <template>
+        <CitationCard>
+          <:title><div>Title</div></:title>
+          <:body>
+            <div>First</div>
+            {{#if lines.value.length}}
+              <div>
+                {{#each lines.value as |line|}}<div>{{line}}</div>{{/each}}
+              </div>
+            {{/if}}
+          </:body>
+        </CitationCard>
+      </template>,
+    );
+    await waitForAnimationFrame();
+    assert.dom('button').doesNotExist('one line fits');
+
+    lines.value = ['2', '3', '4', '5', '6', '7', '8', '9'];
+    await waitUntil(() => find('button.cds-aichat-citation-card__action'), {
+      timeoutMessage: 'nine lines overflow',
+    });
+
+    // Five lines fit exactly, and the clamped box keeps its size, so only the
+    // element that shrank can tell.
+    lines.value = ['2', '3', '4', '5'];
+    await waitUntil(() => !find('button'), {
+      timeoutMessage: 'five lines fit',
+    });
+    assert.dom('button').doesNotExist();
   });
 
   test('@selected marks the card', async function (assert) {

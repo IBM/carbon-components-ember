@@ -127,11 +127,26 @@ export default class CitationCard extends Component<CitationCardSignature> {
     this.select();
   };
 
-  // The clamped text overflows when its content is taller than its box.
-  // Observes the text and what's in it, since the box stops resizing once
-  // it's clamped.
+  // The clamped text overflows when its content is taller than its box. The
+  // box stops resizing once clamped, so each check also observes the elements
+  // in it then, as upstream re-observes its slot's.
   measure = modifier((text: HTMLElement) => {
+    const stops = new Map<Element, () => void>();
+
     const check = () => {
+      for (const [element, stop] of stops) {
+        if (element.parentElement !== text) {
+          stop();
+          stops.delete(element);
+        }
+      }
+
+      for (const element of text.children) {
+        if (!stops.has(element)) {
+          stops.set(element, observeResize(element, check));
+        }
+      }
+
       const overflowing = text.scrollHeight > text.clientHeight;
 
       if (overflowing !== this.overflowing) {
@@ -139,22 +154,32 @@ export default class CitationCard extends Component<CitationCardSignature> {
       }
     };
 
-    const stops = [text, ...text.children].map((element) =>
-      observeResize(element, check),
-    );
+    const stopText = observeResize(text, check);
 
     return () => {
-      for (const stop of stops) {
+      stopText();
+
+      for (const stop of stops.values()) {
         stop();
       }
     };
   });
 
+  // Toggled, not bound: rewriting the class would drop the carousel's.
+  stateClasses = modifier(
+    (frame: HTMLElement, [interactive, selected]: [boolean, boolean]) => {
+      frame.classList.toggle(
+        'cds-aichat-citation-card__frame--interactive',
+        interactive,
+      );
+      frame.classList.toggle('cds-aichat-citation-card--selected', selected);
+    },
+  );
+
   <template>
     <div
-      class="cds-aichat-citation-card__frame
-        {{if this.isInteractive 'cds-aichat-citation-card__frame--interactive'}}
-        {{if this.isSelected 'cds-aichat-citation-card--selected'}}"
+      class="cds-aichat-citation-card__frame"
+      {{this.stateClasses this.isInteractive this.isSelected}}
       ...attributes
     >
       <Card class="cds-aichat-citation-card__card">
