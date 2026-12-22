@@ -10,9 +10,8 @@
 // (src/components/markdown/src/markdown-token-tree.ts's `createMarkdownIt`)
 // but collapsed to a single `markdown-it .render()` call producing a plain
 // HTML string, rather than upstream's token-tree diff + Lit `TemplateResult`
-// renderer - see `markdown.gts`'s class doc for why that streaming/diffing
-// machinery and its `cds-aichat-table`/`cds-aichat-code-snippet` embeds
-// aren't reproduced here.
+// renderer. Its `customRenderers` types are upstream's
+// (markdown-renderer-types.ts).
 
 import MarkdownIt from 'markdown-it';
 import DOMPurify from 'dompurify';
@@ -20,7 +19,21 @@ import { markdownItAttrs } from './-markdown-it-attrs.ts';
 import { markdownItHighlight } from './-markdown-it-highlight.ts';
 import { markdownItTaskLists } from './-markdown-it-task-lists.ts';
 
-const SANITIZE_OPTIONS = { ADD_ATTR: ['target'] };
+import type {
+  PluginSimple,
+  PluginWithOptions,
+  PluginWithParams,
+  StateCore,
+  Token,
+} from 'markdown-it';
+
+// DOMPurify removes `annotation`, which holds a formula's source (a math
+// plugin's TeX): drop its text with it, rather than show it beside the
+// formula.
+const SANITIZE_OPTIONS = {
+  ADD_ATTR: ['target'],
+  ADD_FORBID_CONTENTS: ['annotation'],
+};
 
 let purifier: ReturnType<typeof DOMPurify> | undefined;
 
@@ -59,7 +72,402 @@ function sanitize(html: string): string {
   return purifier.sanitize(html, SANITIZE_OPTIONS);
 }
 
-function createMarkdownIt(html: boolean): MarkdownIt {
+/**
+ * A markdown-it plugin, or a plugin with the options or parameters
+ * `MarkdownIt.use` passes it: `[plugin, options]`.
+ */
+export type MarkdownItPlugin =
+  | PluginSimple
+  | [PluginWithOptions<unknown>, unknown]
+  | [PluginWithParams, ...unknown[]];
+
+/** A table cell, as the `table` block gets it. */
+export interface TableCellData {
+  /** Plain text of the cell, with markdown syntax stripped. */
+  text: string;
+  /**
+   * The cell's inline markdown-it tokens, or `null` when the cell is plain
+   * text: the links, code spans and emphasis that `text` drops.
+   */
+  tokens: Token[] | null;
+}
+
+/** A markdown table, for rendering in place of the default one. */
+export interface MarkdownRendererTableData {
+  /** The header row's cells, in column order. */
+  headers: TableCellData[];
+  /** The body rows, each an array of cells in column order. */
+  rows: TableCellData[][];
+  /** Whether `@streaming` is on. */
+  isStreaming: boolean;
+  /**
+   * Whether the table ends the content while streaming, so the next chunk
+   * may still add rows: show a loading state.
+   */
+  isLoading: boolean;
+}
+
+/** What the `table` block yields. */
+export interface MarkdownRendererTableArgs extends MarkdownRendererTableData {
+  /** The table's `table_open` token. */
+  token: Readonly<Token>;
+  /**
+   * Unique on the page, and the same across renders, streamed chunks
+   * included, while the table starts on the same line. Treat it as opaque.
+   */
+  slotName: string;
+}
+
+/** A fenced code block, for rendering in place of the default one. */
+export interface MarkdownRendererCodeBlockData {
+  /** The language from the fence's info string, or `''`. */
+  language: string;
+  /** The code in the fence, which may be incomplete while streaming. */
+  code: string;
+  /** Whether `@streaming` is on. */
+  isStreaming: boolean;
+}
+
+/** What the `codeBlock` block yields. */
+export interface MarkdownRendererCodeBlockArgs extends MarkdownRendererCodeBlockData {
+  /** The code block's `fence` token. */
+  token: Readonly<Token>;
+  /** As the table's `slotName`. */
+  slotName: string;
+}
+
+/** What a `link` renderer gets. */
+export interface MarkdownRendererLinkArgs {
+  /** The link's `href`, which may be a linkified bare URL. */
+  href: string;
+  /** The link's `title`, when it has one. */
+  title?: string;
+  /** The plain text of the link's content, which renders regardless. */
+  text: string;
+  /** The link's attributes as the markdown sets them, before sanitizing. */
+  attributes: Record<string, string>;
+  /** The link's `link_open` token. */
+  token: Readonly<Token>;
+}
+
+/**
+ * What a `link` renderer returns. A field left out keeps the default, and
+ * `null` keeps them all.
+ */
+export interface MarkdownRendererLinkResult {
+  /** Replaces the `href`. */
+  href?: string;
+  /** Replaces the default `_blank` target, as with `_self`. */
+  target?: string;
+  /** Replaces the `rel`. */
+  rel?: string;
+  /** Merged over the link's attributes, and sanitized. */
+  attributes?: Record<string, string>;
+  /**
+   * Listens for the link's clicks. Call `event.preventDefault()` to stop the
+   * browser navigating.
+   */
+  onClick?: (event: MouseEvent) => void;
+}
+
+/** What an `image` renderer gets. */
+export interface MarkdownRendererImageArgs {
+  /** The image's `src`. */
+  src: string;
+  /** The image's alternative text, when it has some. */
+  alt?: string;
+  /** The image's `title`, when it has one. */
+  title?: string;
+  /**
+   * The image's attributes as the markdown sets them, `alt` included, before
+   * sanitizing.
+   */
+  attributes: Record<string, string>;
+  /** The image's `image` token. */
+  token: Readonly<Token>;
+}
+
+/**
+ * What an `image` renderer returns. A field left out keeps the default, and
+ * `null` keeps them all.
+ */
+export interface MarkdownRendererImageResult {
+  /** Replaces the `src`. */
+  src?: string;
+  /** Merged over the image's attributes, and sanitized. */
+  attributes?: Record<string, string>;
+}
+
+/** A task list item, as `getChecked` gets it. */
+export interface MarkdownRendererChecklistItemArgs {
+  /**
+   * The item's line in the source, which stays the same while the lines
+   * before it don't change.
+   */
+  id: string;
+  /** The item's text. */
+  label: string;
+  /** Whether the markdown checks it (`[x]`). */
+  checked: boolean;
+  /** The checkbox's `task_checkbox_open` token. */
+  token: Readonly<Token>;
+}
+
+/** What `onToggle` gets when the user checks or unchecks an item. */
+export interface MarkdownRendererChecklistToggleArgs {
+  /** As the item's `id`. */
+  id: string;
+  /** The item's text. */
+  label: string;
+  /** Whether it's checked now. */
+  checked: boolean;
+}
+
+/** Makes task list checkboxes something the user can check. */
+export interface MarkdownRendererChecklist {
+  /** Called when the user checks or unchecks an item. */
+  onToggle: (args: MarkdownRendererChecklistToggleArgs) => void;
+  /**
+   * Says whether an item is checked on each render, so a toggle survives
+   * streaming: `undefined` keeps what the markdown says.
+   */
+  getChecked?: (args: MarkdownRendererChecklistItemArgs) => boolean | undefined;
+}
+
+/**
+ * Changes how links, images and task list checkboxes render, as upstream's
+ * `customRenderers`. Tables and code blocks take the `table` and `codeBlock`
+ * blocks instead.
+ */
+export interface MarkdownCustomRenderers {
+  /** Changes a link's attributes. The link and its content still render. */
+  link?: (args: MarkdownRendererLinkArgs) => MarkdownRendererLinkResult | null;
+  /** Changes an image's attributes. */
+  image?: (
+    args: MarkdownRendererImageArgs,
+  ) => MarkdownRendererImageResult | null;
+  /** Lets the user check task list items. */
+  checklist?: MarkdownRendererChecklist;
+}
+
+/** A table or code block that renders in a block, in place of the default. */
+export type MarkdownSlot =
+  | { kind: 'table'; slotName: string; data: MarkdownRendererTableArgs }
+  | {
+      kind: 'codeBlock';
+      slotName: string;
+      data: MarkdownRendererCodeBlockArgs;
+    };
+
+/** What a link renderer returned that sanitizing would drop. */
+export interface MarkdownLinkOverride {
+  target?: string;
+  onClick?: (event: MouseEvent) => void;
+}
+
+export interface MarkdownRenderOptions {
+  removeHTML: boolean;
+  plugins?: MarkdownItPlugin[] | undefined;
+  customRenderers?: MarkdownCustomRenderers | undefined;
+  streaming?: boolean | undefined;
+  /**
+   * Renders tables and code blocks as slots, named after `prefix`, for the
+   * blocks that replace them.
+   */
+  slots?: { prefix: string; table: boolean; codeBlock: boolean };
+}
+
+export interface MarkdownRenderResult {
+  /** The sanitized HTML. */
+  html: string;
+  /**
+   * Random for each render, so markdown can't claim a slot or a link
+   * override: `data-cds-aichat-slot` and `data-cds-aichat-link` start with it.
+   */
+  key: string;
+  slots: MarkdownSlot[];
+  links: Map<string, MarkdownLinkOverride>;
+}
+
+interface RenderEnv {
+  key?: string;
+  customRenderers?: MarkdownCustomRenderers | undefined;
+  streaming?: boolean | undefined;
+  slots?: MarkdownRenderOptions['slots'];
+  slotList?: MarkdownSlot[];
+  links?: Map<string, MarkdownLinkOverride>;
+}
+
+type RenderRule = NonNullable<MarkdownIt['renderer']['rules'][string]>;
+
+// The text a reader sees in inline tokens, with a line break as `breakText`.
+function plainText(tokens: readonly Token[], breakText = ' '): string {
+  return tokens
+    .map((token) => {
+      switch (token.type) {
+        case 'text':
+        case 'code_inline':
+          return token.content;
+        case 'softbreak':
+        case 'hardbreak':
+          return breakText;
+        default:
+          return token.children ? plainText(token.children, breakText) : '';
+      }
+    })
+    .join('');
+}
+
+// The text between an inline opening token and its closing one.
+function textUntil(tokens: Token[], index: number, closeType: string): string {
+  const level = tokens[index]!.level;
+  let end = index + 1;
+
+  while (
+    end < tokens.length &&
+    !(tokens[end]!.type === closeType && tokens[end]!.level === level)
+  ) {
+    end++;
+  }
+
+  return plainText(tokens.slice(index + 1, end));
+}
+
+function tableData(tokens: Token[], start: number, end: number) {
+  const headers: TableCellData[] = [];
+  const rows: TableCellData[][] = [];
+  let row: TableCellData[] = [];
+  let inHead = false;
+
+  for (let index = start; index <= end; index++) {
+    const token = tokens[index]!;
+
+    switch (token.type) {
+      case 'thead_open':
+        inHead = true;
+        break;
+      case 'thead_close':
+        inHead = false;
+        break;
+      case 'tr_open':
+        row = [];
+        break;
+      case 'tr_close':
+        if (!inHead) {
+          rows.push(row);
+        }
+
+        break;
+      case 'th_open':
+      case 'td_open':
+        (inHead ? headers : row).push({ text: '', tokens: null });
+        break;
+      case 'inline': {
+        const cells = inHead ? headers : row;
+        const children = token.children ?? [];
+
+        cells[cells.length - 1] = {
+          // As upstream's, a break in a cell stays one.
+          text: plainText(children, '\n'),
+          tokens: children.some((child) => child.type !== 'text')
+            ? children
+            : null,
+        };
+        break;
+      }
+    }
+  }
+
+  return { headers, rows };
+}
+
+function slotToken(state: StateCore, name: string): Token {
+  const token = new state.Token('cds_aichat_slot', 'div', 0);
+
+  token.block = true;
+  token.meta = { name };
+
+  return token;
+}
+
+// Replaces each table and fenced code block a block renders with a slot.
+function renderSlots(state: StateCore): void {
+  const env = state.env as RenderEnv;
+  const config = env.slots;
+
+  if (!config || (!config.table && !config.codeBlock)) {
+    return;
+  }
+
+  const { tokens } = state;
+  const slots: MarkdownSlot[] = [];
+  const result: Token[] = [];
+  const isStreaming = !!env.streaming;
+
+  for (let index = 0; index < tokens.length; index++) {
+    const token = tokens[index]!;
+    // A token a plugin made may have no line.
+    const line = token.map ? token.map[0] : `i${index}`;
+
+    if (token.type === 'table_open' && config.table) {
+      let end = index;
+
+      while (end < tokens.length - 1 && tokens[end]!.type !== 'table_close') {
+        end++;
+      }
+
+      const slotName = `${config.prefix}-table-${line}`;
+
+      slots.push({
+        kind: 'table',
+        slotName,
+        data: {
+          ...tableData(tokens, index, end),
+          isStreaming,
+          // Upstream's checks that the table is its parent's last child; this
+          // checks that it ends the content, so a table in a quote that more
+          // content follows is done.
+          isLoading:
+            isStreaming &&
+            tokens.slice(end + 1).every((after) => after.nesting === -1),
+          token,
+          slotName,
+        },
+      });
+      result.push(slotToken(state, `${env.key}:${slotName}`));
+      index = end;
+    } else if (token.type === 'fence' && config.codeBlock) {
+      const slotName = `${config.prefix}-codeBlock-${line}`;
+
+      slots.push({
+        kind: 'codeBlock',
+        slotName,
+        data: {
+          language: token.info.trim().split(/\s+/)[0] ?? '',
+          code: token.content,
+          isStreaming,
+          token,
+          slotName,
+        },
+      });
+      result.push(slotToken(state, `${env.key}:${slotName}`));
+    } else {
+      result.push(token);
+    }
+  }
+
+  state.tokens = result;
+  env.slotList = slots;
+}
+
+function attributesOf(token: Token): Record<string, string> {
+  return Object.fromEntries(token.attrs ?? []);
+}
+
+function createMarkdownIt(
+  html: boolean,
+  plugins: readonly MarkdownItPlugin[],
+): MarkdownIt {
   const md = new MarkdownIt('commonmark', {
     html,
     breaks: true,
@@ -72,55 +480,194 @@ function createMarkdownIt(html: boolean): MarkdownIt {
     .use(markdownItHighlight)
     .use(markdownItTaskLists);
 
+  // As upstream's, after the built-in plugins.
+  for (const plugin of plugins) {
+    if (Array.isArray(plugin)) {
+      const [use, ...params] = plugin;
+
+      md.use(use as PluginWithParams, ...params);
+    } else {
+      md.use(plugin);
+    }
+  }
+
+  // The rules below go on after the plugins', wrapping any they set, so
+  // `customRenderers` and the defaults still apply.
+  md.core.ruler.push('cds_aichat_slots', renderSlots);
+
+  md.renderer.rules['cds_aichat_slot'] = (tokens, index) =>
+    `<div data-cds-aichat-slot="${md.utils.escapeHtml(
+      (tokens[index]!.meta as { name: string }).name,
+    )}"></div>\n`;
+
   // Upstream's task-lists plugin (`-markdown-it-task-lists.ts`) stamps
   // `task_checkbox_open`/`task_checkbox_close` tokens with tag
-  // `cds-checkbox` for its own Lit custom element. This port has no
-  // `cds-checkbox` equivalent (and no `checklist.onToggle` callback to wire
-  // one up to - see `markdown.gts`'s class doc), so render them as plain,
-  // read-only `<input type="checkbox">` instead of letting markdown-it's
-  // generic tag-based fallback emit an unstyled, meaningless
-  // `<cds-checkbox>` element.
-  md.renderer.rules['task_checkbox_open'] = (tokens, index) => {
-    const checked = tokens[index]!.attrGet('checked') === 'true';
+  // `cds-checkbox` for its own Lit custom element. This port renders a plain
+  // `<input type="checkbox">`, read-only unless `customRenderers.checklist`
+  // lets the user check it, instead of letting markdown-it's generic
+  // tag-based fallback emit an unstyled `<cds-checkbox>` element.
+  md.renderer.rules['task_checkbox_open'] = (
+    tokens,
+    index,
+    _options,
+    env: RenderEnv,
+  ) => {
+    const token = tokens[index]!;
+    const id = token.attrGet('data-cds-aichat-checklist-id') ?? '';
+    const checklist = env.customRenderers?.checklist;
+    let checked = token.attrGet('checked') === 'true';
+    const override = checklist?.getChecked?.({
+      id,
+      label: textUntil(tokens, index, 'task_checkbox_close'),
+      checked,
+      token,
+    });
+
+    if (typeof override === 'boolean') {
+      checked = override;
+    }
 
     // The open/close tokens bracket the item's text, so wrapping it in a
     // `<label>` names the checkbox.
-    return `<label><input type="checkbox" class="cds-aichat-markdown__checkbox"${checked ? ' checked' : ''} disabled>`;
+    return `<label><input type="checkbox" class="cds-aichat-markdown__checkbox" data-cds-aichat-checklist-id="${md.utils.escapeHtml(id)}"${checked ? ' checked' : ''}${checklist ? '' : ' disabled'}>`;
   };
 
   md.renderer.rules['task_checkbox_close'] = () => '</label>';
 
-  // As upstream's renderer does: a link opens in a new tab.
-  const renderLinkOpen =
-    md.renderer.rules.link_open ??
-    ((tokens, index, options, _env, self) =>
-      self.renderToken(tokens, index, options));
+  const renderToken: RenderRule = (tokens, index, options, _env, self) =>
+    self.renderToken(tokens, index, options);
 
-  md.renderer.rules.link_open = (tokens, index, options, env, self) => {
+  // As upstream's renderer does: a link opens in a new tab, unless a `link`
+  // renderer says otherwise.
+  const renderLinkOpen = md.renderer.rules.link_open ?? renderToken;
+
+  md.renderer.rules.link_open = (
+    tokens,
+    index,
+    options,
+    env: RenderEnv,
+    self,
+  ) => {
     const token = tokens[index]!;
+    const result = env.customRenderers?.link?.({
+      href: token.attrGet('href') ?? '',
+      title: token.attrGet('title') ?? undefined,
+      text: textUntil(tokens, index, 'link_close'),
+      attributes: attributesOf(token),
+      token,
+    });
 
     token.attrSet('target', '_blank');
 
+    if (result) {
+      const { target = result.attributes?.['target'], onClick } = result;
+
+      for (const [name, value] of Object.entries(result.attributes ?? {})) {
+        if (name !== 'target') {
+          token.attrSet(name, value);
+        }
+      }
+
+      if (result.href !== undefined) {
+        token.attrSet('href', result.href);
+      }
+
+      if (result.rel !== undefined) {
+        token.attrSet('rel', result.rel);
+      }
+
+      // The sanitizer keeps only a `_blank` target, and no handlers, so the
+      // link gets these once it's sanitized.
+      if ((target !== undefined || onClick) && env.links) {
+        const id = `${env.key}-${env.links.size}`;
+
+        env.links.set(id, { target, onClick });
+        token.attrSet('data-cds-aichat-link', id);
+      }
+    }
+
     return renderLinkOpen(tokens, index, options, env, self);
+  };
+
+  const renderImage = md.renderer.rules.image ?? renderToken;
+
+  // As upstream's, an `image` renderer renders a plain `<img>`, in place of a
+  // plugin's.
+  md.renderer.rules.image = (tokens, index, options, env: RenderEnv, self) => {
+    const token = tokens[index]!;
+    const renderer = env.customRenderers?.image;
+
+    if (!renderer) {
+      return renderImage(tokens, index, options, env, self);
+    }
+
+    const alt = self.renderInlineAsText(token.children ?? [], options, env);
+
+    token.attrSet('alt', alt);
+
+    const result = renderer({
+      src: token.attrGet('src') ?? '',
+      alt: alt || undefined,
+      title: token.attrGet('title') ?? undefined,
+      attributes: attributesOf(token),
+      token,
+    });
+
+    if (result) {
+      for (const [name, value] of Object.entries(result.attributes ?? {})) {
+        token.attrSet(name, value);
+      }
+
+      if (result.src !== undefined) {
+        token.attrSet('src', result.src);
+      }
+    }
+
+    return self.renderToken(tokens, index, options);
   };
 
   return md;
 }
 
-let htmlEnabledInstance: MarkdownIt | undefined;
-let htmlDisabledInstance: MarkdownIt | undefined;
+const NO_PLUGINS: MarkdownItPlugin[] = [];
+const htmlEnabledInstances = new WeakMap<
+  readonly MarkdownItPlugin[],
+  MarkdownIt
+>();
+const htmlDisabledInstances = new WeakMap<
+  readonly MarkdownItPlugin[],
+  MarkdownIt
+>();
 
-function getMarkdownIt(removeHTML: boolean): MarkdownIt {
-  if (removeHTML) {
-    return (htmlDisabledInstance ??= createMarkdownIt(false));
+// One instance for each set of plugins, as upstream's: a new array makes a
+// new instance.
+function getMarkdownIt(
+  removeHTML: boolean,
+  plugins: readonly MarkdownItPlugin[] = NO_PLUGINS,
+): MarkdownIt {
+  const instances = removeHTML ? htmlDisabledInstances : htmlEnabledInstances;
+  let md = instances.get(plugins);
+
+  if (!md) {
+    md = createMarkdownIt(!removeHTML, plugins);
+    instances.set(plugins, md);
   }
 
-  return (htmlEnabledInstance ??= createMarkdownIt(true));
+  return md;
+}
+
+function randomKey(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(8));
+
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join(
+    '',
+  );
 }
 
 /**
- * Parses `markdown` and returns sanitized HTML, safe to inject via
- * `trustHTML()`.
+ * Parses `markdown` and returns sanitized HTML, safe to inject, with the
+ * tables and code blocks that blocks render and the link overrides to apply
+ * once it's in the page.
  *
  * Unlike upstream, sanitization is **unconditional** - it does not depend
  * on a `sanitizeHTML`-equivalent flag. Upstream's own default
@@ -134,11 +681,23 @@ function getMarkdownIt(removeHTML: boolean): MarkdownIt {
  * source render as literal escaped text instead of being parsed as markup
  * in the first place.
  */
-export function renderMarkdown(markdown: string, removeHTML: boolean): string {
-  const md = getMarkdownIt(removeHTML);
-  const rawHtml = md.render(markdown);
+export function renderMarkdown(
+  markdown: string,
+  options: MarkdownRenderOptions,
+): MarkdownRenderResult {
+  const md = getMarkdownIt(options.removeHTML, options.plugins);
+  const key = randomKey();
+  const links = new Map<string, MarkdownLinkOverride>();
+  const env: RenderEnv = {
+    key,
+    customRenderers: options.customRenderers,
+    streaming: options.streaming,
+    slots: options.slots,
+    links,
+  };
+  const html = sanitize(md.render(markdown, env));
 
-  return sanitize(rawHtml);
+  return { html, key, slots: env.slotList ?? [], links };
 }
 
 /** Thrown for source or output that can't sit in an inline paragraph. */

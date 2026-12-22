@@ -23,6 +23,7 @@ They reuse the addon's args, types and helpers (Button's `kind`, the icon type) 
 - Adapt upstream shadow-DOM `:host(...)` selectors to plain light-DOM classes.
 - Reference `@carbon/styles` compiled CSS custom properties directly (`var(--cds-*)`) rather than theme Sass variables.
 - Prefer static SCSS for layout over upstream's shadow-DOM-specific runtime CSSOM-injection helpers.
+- A caller's block rendered inside content the component writes itself (Markdown's `table` and `codeBlock`) falls under the component's descendant rules, where upstream's slotted element doesn't. Stop them at the block's host with `@scope (.root) to (.host > *)`, prefixing each rule with `:scope` to keep its specificity, as `markdown.scss` does.
 - The page's styles don't reach into upstream's shadow root, but they reach ours: Carbon's `box-sizing: border-box` reset, so a rule that pairs padding with a size takes `box-sizing: content-box` (CitationCard's footer), and an app's element styles, so reset what upstream's shadow root resets (UserMessageContent's paragraphs).
 
 ## 4. Technical Gotchas for AI Chat Components
