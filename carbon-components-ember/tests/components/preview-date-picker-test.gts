@@ -963,7 +963,7 @@ module('Integration | Component | PreviewDatePicker', (hooks) => {
       assert.dom(input()).hasValue('01/15/2026');
     });
 
-    test('a year of two digits is no date', async function (assert) {
+    test('a year that is not four digits is no date', async function (assert) {
       const changes: string[][] = [];
       const change = (dates: Date[]) => changes.push(iso(dates));
 
@@ -979,7 +979,13 @@ module('Integration | Component | PreviewDatePicker', (hooks) => {
         </template>,
       );
 
-      for (const text of ['1/5/26', '01/05/26', '01/05/226', '1/5/20266']) {
+      for (const text of [
+        '1/5/26',
+        '01/05/26',
+        '01/05/0026',
+        '01/05/226',
+        '1/5/20266',
+      ]) {
         await fillIn(input(), text);
 
         assert.dom(input()).hasValue('01/15/2026', text);

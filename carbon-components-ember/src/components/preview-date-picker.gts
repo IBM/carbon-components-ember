@@ -151,13 +151,14 @@ function initialDates(value: string | undefined) {
 const bareNumbers = (text: string) => text.replace(/\b0+(?=\d)/g, '');
 
 const TOKEN_SHAPES: Record<string, string> = {
-  Y: '\\d{4}',
+  Y: '[1-9]\\d{3}',
   m: '\\d{1,2}',
   d: '\\d{1,2}',
 };
 
 // Whether typed text has the shape of the format: a year of four digits, as
-// `1/5/26` would be the year 26, and a month and a day of one or two.
+// `1/5/26` and `1/5/0026` would be the year 26, and a month and a day of one
+// or two.
 function hasShapeOf(text: string, format: string) {
   const shape = [...format]
     .map(
