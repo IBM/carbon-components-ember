@@ -571,6 +571,22 @@ function resolveAutoScrollAction({
   return { type: 'noop' };
 }
 
+// The element's top in the (positioned) scroller, through any positioned
+// wrapper a row sits in: offsetTop counts from the nearest one's padding.
+function offsetTopIn(element: HTMLElement, scrollElement: HTMLElement) {
+  let top = element.offsetTop;
+
+  for (
+    let parent = element.offsetParent;
+    parent instanceof HTMLElement && parent !== scrollElement;
+    parent = parent.offsetParent
+  ) {
+    top += parent.clientTop + parent.offsetTop;
+  }
+
+  return top;
+}
+
 function calculatePinnedScrollTop(
   targetElement: HTMLElement,
   scrollElement: HTMLElement,
@@ -682,6 +698,7 @@ function recalculatePinnedMessageSpacer({
 
 function createMessageResizeObserver(config: {
   onResize: () => void;
+  onUnpinnedResize: () => void;
   hasPinnedMessage: () => boolean;
 }): MessageResizeObserverState {
   const messageSizes = new Map<Element, number>();
@@ -712,6 +729,10 @@ function createMessageResizeObserver(config: {
       // ResizeObserver runs before paint. Deferring this write exposes a frame with a capped scrollTop.
       // Only message rows are observed; changing their sibling spacer does not resize them.
       config.onResize();
+    } else if (changed) {
+      // Unlike upstream's, the scroll-down button follows a row's size
+      // without a pin too.
+      config.onUnpinnedResize();
     }
   });
 
@@ -881,18 +902,18 @@ export class MessagesScrollController {
 
     // observeResize calls back in an animation frame, as upstream's own
     // observer did, so the callback never runs inside the notification.
+    // Upstream reads the scroll generation there, which observeResize has no
+    // hook for, so every resize counts.
     if (scrollContainer) {
-      const generation = this.scrollGeneration;
-
-      this.stopObservingScrollPanel = observeResize(scrollContainer, () => {
-        if (this.isCurrentScrollWork(generation)) {
-          this.onContainerResize();
-        }
-      });
+      this.stopObservingScrollPanel = observeResize(
+        scrollContainer,
+        this.onContainerResize,
+      );
     }
 
     this.messageResizeObserverState = createMessageResizeObserver({
       onResize: this.handleMessageResize,
+      onUnpinnedResize: () => this.host.onScrollGeometryChanged(),
       hasPinnedMessage: () => this.pinnedMessageId !== null,
     });
 
@@ -2006,7 +2027,7 @@ export class MessagesScrollController {
         }
 
         // Scroll to the top of the message.
-        const setScrollTop = messageElement.offsetTop;
+        const setScrollTop = offsetTopIn(messageElement, scrollElement);
 
         // Do the scrolling.
         this.prepareExplicitScroll();

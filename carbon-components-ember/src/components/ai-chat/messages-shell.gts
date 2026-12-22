@@ -11,6 +11,7 @@ import { modifier } from 'ember-modifier';
 import { MessagesScrollController } from './-messages-shell/messages-scroll-controller.ts';
 import { Throttle } from '../../utils/throttle.ts';
 import { afterRender } from '../../utils/after-render.ts';
+import { stopKey } from '../../utils/keyboard.ts';
 import './messages-shell.scss';
 
 import type { ModifierLike } from '@glint/template';
@@ -27,6 +28,17 @@ const FOCUS_CLASS = `${BLOCK}__scroller--handle-focused`;
 
 // A trailing throttle, as the 200 ms one in Carbon React's MessagesComponent.
 const SCROLL_DOWN_BUTTON_THROTTLE_MS = 200;
+
+// Rows are usually siblings, which is quick to check; others are compared
+// through the tree. A row removed before the rebuild counts as in order.
+function precedes(a?: Element | null, b?: Element | null): boolean {
+  return (
+    !a?.isConnected ||
+    !b?.isConnected ||
+    a.nextElementSibling === b ||
+    Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)
+  );
+}
 
 /**
  * What a row tells the shell about itself, through the `row` modifier the
@@ -201,7 +213,7 @@ export default class MessagesShell extends Component<MessagesShellSignature> {
       this.#scroll?.getContainerScrollBottom() ?? 0,
     isScrolledAwayFromBottom: () =>
       this.#scroll?.isScrolledAwayFromBottom() ?? false,
-    getMessages: () => this.#portableMessages,
+    getMessages: () => this.#messagesInOrder(),
     hasMessage: (messageId) =>
       this.#portableMessages.some((message) => message.messageId === messageId),
   };
@@ -216,7 +228,7 @@ export default class MessagesShell extends Component<MessagesShellSignature> {
     // Keeps the scroll range reachable through a transient content collapse
     // (a reasoning step that collapses and regrows before ResizeObserver fires).
     setScrollHeightFloor: (px) => setMinBlockSize(this.#content, px),
-    getMessages: () => this.#portableMessages,
+    getMessages: () => this.#messagesInOrder(),
     hasMessage: (messageId) => this.api.hasMessage(messageId),
     onScrollGeometryChanged: () => this.#updateScrollDownButton.run(),
   };
@@ -278,14 +290,27 @@ export default class MessagesShell extends Component<MessagesShellSignature> {
     this.#scroll?.onHostUpdated(lastScrollTop);
   }
 
+  // A keyed `{{#each}}` moves rows without running their modifiers again,
+  // where upstream's slot would tell it, so a read puts them back in order.
+  #messagesInOrder(): PortableMessage[] {
+    const messages = this.#portableMessages;
+
+    for (let i = 1; i < messages.length; i++) {
+      if (!precedes(messages[i - 1]?.element, messages[i]?.element)) {
+        this.#portableMessages = [...messages].sort((a, b) =>
+          precedes(a.element, b.element) ? -1 : 1,
+        );
+        break;
+      }
+    }
+
+    return this.#portableMessages;
+  }
+
   // In document order, as upstream's slot assigns them.
   #buildPortableMessages(): PortableMessage[] {
     return [...this.#rows]
-      .sort(([a], [b]) =>
-        a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING
-          ? -1
-          : 1,
-      )
+      .sort(([a], [b]) => (precedes(a, b) ? -1 : 1))
       .map(([element, { messageId, pinnable, streaming, response }]) => ({
         id: element.id,
         messageId: messageId || element.id,
@@ -352,7 +377,7 @@ export default class MessagesShell extends Component<MessagesShellSignature> {
 
   onHandleKeyDown = (event: KeyboardEvent) => {
     if (event.key === 'Escape') {
-      event.preventDefault();
+      stopKey(event);
       (event.currentTarget as HTMLElement).blur();
     }
   };

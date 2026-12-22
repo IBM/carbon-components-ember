@@ -13,6 +13,8 @@ import {
 import { tracked } from '@glimmer/tracking';
 import style from 'ember-style-modifier';
 import MessagesShell from '#src/components/ai-chat/messages-shell.gts';
+import SidePanel from '#src/components/side-panel.gts';
+import { waitForAnimationFrame } from '../../helpers';
 
 import type {
   MessagesShellApi,
@@ -119,17 +121,23 @@ module('Integration | Component | ai-chat/MessagesShell', (hooks) => {
         </template>,
       );
 
-      scroller().scrollTop = 150;
+      // Past the first 200px too, the height the content box measures.
+      for (const top of [150, 380]) {
+        scroller().scrollTop = top;
 
-      const scrollerRect = scroller().getBoundingClientRect();
-      const controlRect = find('.control')!.getBoundingClientRect();
+        const scrollerRect = scroller().getBoundingClientRect();
+        const controlRect = find('.control')!.getBoundingClientRect();
 
-      // A sticky control stays in view; one that isn't would be 150px up.
-      assert.true(
-        controlRect.bottom <= scrollerRect.bottom,
-        'above the bottom',
-      );
-      assert.true(controlRect.top >= scrollerRect.top, 'below the top');
+        // A sticky control stays in view; one that isn't would be further up.
+        assert.true(
+          controlRect.bottom <= scrollerRect.bottom,
+          `above the bottom at ${top}`,
+        );
+        assert.true(
+          controlRect.top >= scrollerRect.top,
+          `below the top at ${top}`,
+        );
+      }
     });
   });
 
@@ -238,6 +246,28 @@ module('Integration | Component | ai-chat/MessagesShell', (hooks) => {
 
       await triggerKeyEvent(HANDLE, 'keydown', 'Escape');
       assert.dom(HANDLE).isNotFocused();
+    });
+
+    test('Escape on a handle leaves a SidePanel it is in open', async function (assert) {
+      let requests = 0;
+      const requestClose = () => void requests++;
+
+      await render(
+        <template>
+          <SidePanel
+            @open={{true}}
+            @title="Chat"
+            @onRequestClose={{requestClose}}
+          >
+            <MessagesShell @topHandleLabel="Top" />
+          </SidePanel>
+        </template>,
+      );
+
+      await focus(HANDLE);
+      await triggerKeyEvent(HANDLE, 'keydown', 'Escape');
+      assert.dom(HANDLE).isNotFocused();
+      assert.strictEqual(requests, 0);
     });
   });
 
@@ -390,6 +420,92 @@ module('Integration | Component | ai-chat/MessagesShell', (hooks) => {
       assert.true(scroller().scrollTop > max() / 2, `${scroller().scrollTop}`);
     });
 
+    test('the scroll-down button follows the panel resizing after an explicit scroll', async function (assert) {
+      const apis: MessagesShellApi[] = [];
+      const onReady = (api: MessagesShellApi) => apis.push(api);
+      const height = tracked('200px');
+
+      await render(
+        <template>
+          <div {{style blockSize=height.value inlineSize="200px"}}>
+            <MessagesShell
+              @scrollDownButtonLabel="Scroll to bottom"
+              @onReady={{onReady}}
+              as |row|
+            >
+              <div {{row}} {{style ROW_HEIGHT_600}}></div>
+            </MessagesShell>
+          </div>
+        </template>,
+      );
+
+      apis[0]?.doAutoScroll({ scrollToTop: 0 });
+      await scrollTo(0);
+      assert.dom(BUTTON).doesNotHaveAttribute('hidden');
+
+      // Nothing scrolls as the list comes to fit, so only the resize can tell.
+      height.value = '1000px';
+      await waitUntil(() => find(BUTTON)?.hasAttribute('hidden'), {
+        timeout: 2000,
+      });
+      assert.dom(BUTTON).hasAttribute('hidden');
+    });
+
+    test('the scroll-down button shows when a row grows past the panel', async function (assert) {
+      const height = tracked('100px');
+
+      await render(
+        <template>
+          <div {{style BOX}}>
+            <MessagesShell @scrollDownButtonLabel="Scroll to bottom" as |row|>
+              <div {{row}} {{style blockSize=height.value}}></div>
+            </MessagesShell>
+          </div>
+        </template>,
+      );
+
+      // The panel's first resize callback comes a frame later.
+      await waitForAnimationFrame();
+      await settled();
+      assert.dom(BUTTON).hasAttribute('hidden');
+
+      // None of the row's arguments change, and nothing scrolls.
+      height.value = '600px';
+      await waitUntil(() => !find(BUTTON)?.hasAttribute('hidden'), {
+        timeout: 2000,
+      });
+      assert.dom(BUTTON).doesNotHaveAttribute('hidden');
+    });
+
+    test('scrolling to a row puts it at the top, in a positioned wrapper too', async function (assert) {
+      const apis: MessagesShellApi[] = [];
+      const onReady = (api: MessagesShellApi) => apis.push(api);
+
+      await render(
+        <template>
+          <div {{style BOX}}>
+            <MessagesShell @onReady={{onReady}} as |row|>
+              <div {{row}} {{style ROW_HEIGHT_600}}></div>
+              <div {{style position="relative" borderBlockStart="10px solid"}}>
+                <div {{row}} {{style ROW_HEIGHT_600}}></div>
+                <div id="target" {{row}} {{style ROW_HEIGHT_600}}></div>
+              </div>
+              <div {{row}} {{style ROW_HEIGHT_600}}></div>
+            </MessagesShell>
+          </div>
+        </template>,
+      );
+
+      const target = find('#target') as HTMLElement;
+
+      apis[0]?.doScrollToMessageElement(target);
+      await settled();
+      assert.strictEqual(
+        target.getBoundingClientRect().top,
+        scroller().getBoundingClientRect().top,
+      );
+    });
+
     test('@onReady hands over the scroll API once', async function (assert) {
       const apis: MessagesShellApi[] = [];
       const onReady = (api: MessagesShellApi) => apis.push(api);
@@ -397,8 +513,8 @@ module('Integration | Component | ai-chat/MessagesShell', (hooks) => {
       await render(
         <template>
           <div {{style BOX}}>
-            <MessagesShell @onReady={{onReady}}>
-              <div {{style ROW_HEIGHT_600}}></div>
+            <MessagesShell @onReady={{onReady}} as |row|>
+              <div {{row}} {{style ROW_HEIGHT_600}}></div>
             </MessagesShell>
           </div>
         </template>,
@@ -538,6 +654,36 @@ module('Integration | Component | ai-chat/MessagesShell', (hooks) => {
         ['b'],
       );
     });
+
+    for (const wrapped of [false, true]) {
+      test(`the message list follows rows reordered in place${wrapped ? ', in wrappers' : ''}`, async function (assert) {
+        const apis: MessagesShellApi[] = [];
+        const onReady = (api: MessagesShellApi) => apis.push(api);
+        const state = tracked(['a', 'b', 'c']);
+
+        await render(
+          <template>
+            <MessagesShell @onReady={{onReady}} as |row|>
+              {{#each state.value as |id|}}
+                {{#if wrapped}}
+                  <div><div id={{id}} {{row}}></div></div>
+                {{else}}
+                  <div id={{id}} {{row}}></div>
+                {{/if}}
+              {{/each}}
+            </MessagesShell>
+          </template>,
+        );
+
+        // A keyed each moves the rows without running their modifiers again.
+        state.value = ['c', 'a', 'b'];
+        await settled();
+        assert.deepEqual(
+          apis[0]?.getMessages().map(({ id }) => id),
+          ['c', 'a', 'b'],
+        );
+      });
+    }
 
     test('it sees the streaming flag change on an existing row', async function (assert) {
       const apis: MessagesShellApi[] = [];
