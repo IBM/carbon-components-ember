@@ -184,24 +184,33 @@ export function renderInlineMarkdown(
 ): string {
   const source = markdown.replace(/^[\r\n]+|[\r\n]+$/g, '');
   const md = getMarkdownIt(removeHTML);
-  const types = md.parse(source, {}).map((token) => token.type);
+  const env = {};
+  const tokens = md.parse(source, env);
 
-  if (types.length === 0 && /\S/.test(source)) {
-    throw new InlineMarkdownError('Source with no content to render inline.');
+  if (tokens.length === 0) {
+    if (/\S/.test(source)) {
+      throw new InlineMarkdownError('Source with no content to render inline.');
+    }
+
+    return source.replace(/[\r\n]/g, '');
   }
 
   if (
-    types.length > 0 &&
-    types.join() !== 'paragraph_open,inline,paragraph_close'
+    tokens.map((token) => token.type).join() !==
+    'paragraph_open,inline,paragraph_close'
   ) {
     throw new InlineMarkdownError('Only one inline paragraph is accepted.');
   }
 
-  const html = sanitize(md.renderInline(source));
+  // As upstream's, the paragraph renders from this parse, so its references
+  // and annotations apply. The parse trims it; its edge spaces go back on.
+  const html = sanitize(
+    md.renderer.renderInline(tokens[1]!.children ?? [], md.options, env),
+  );
 
   if (!isInlineOutput(html)) {
     throw new InlineMarkdownError('The output is not phrasing content.');
   }
 
-  return html;
+  return `${/^[\t ]*/.exec(source)![0]}${html}${/[\t ]*$/.exec(source)![0]}`;
 }

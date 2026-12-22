@@ -4,6 +4,13 @@ import { render } from '@ember/test-helpers';
 import SystemMessage from '#src/components/ai-chat/system-message.gts';
 import Headset from '#src/components/icons/headset.ts';
 
+import type { TOC } from '@ember/component/template-only';
+
+// An icon of the caller's that names itself.
+const LabelledIcon: TOC<{ Element: SVGSVGElement }> = <template>
+  <svg role="img" aria-label="Agent" ...attributes></svg>
+</template>;
+
 module('Integration | Component | ai-chat/SystemMessage', (hooks) => {
   setupRenderingTest(hooks);
 
@@ -110,6 +117,18 @@ module('Integration | Component | ai-chat/SystemMessage', (hooks) => {
         .nextElementSibling,
       document.querySelector('.cds-aichat-system-message__text'),
     );
+  });
+
+  test("an @icon that names itself is hidden too, as upstream's always is", async function (assert) {
+    await render(
+      <template>
+        <SystemMessage @icon={{LabelledIcon}}>The agent joined</SystemMessage>
+      </template>,
+    );
+
+    assert
+      .dom('.cds-aichat-system-message__icon')
+      .hasAttribute('aria-hidden', 'true');
   });
 
   test('...attributes land on the root', async function (assert) {

@@ -1,6 +1,6 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { render } from '@ember/test-helpers';
+import { findAll, render } from '@ember/test-helpers';
 import UserMessageContent from '#src/components/ai-chat/user-message-content.gts';
 import { splitRunBreaks } from '#src/components/ai-chat/-split-run-breaks.ts';
 
@@ -114,6 +114,34 @@ module('Integration | Component | ai-chat/UserMessageContent', (hooks) => {
       .hasText('here')
       .hasAttribute('target', '_blank');
     assert.dom('p > .cds-aichat--token').exists({ count: 1 });
+  });
+
+  test('beside a chip, references and annotations apply as in a paragraph', async function (assert) {
+    const content = doc(
+      paragraph(
+        mention('Jane'),
+        text(' read [the docs][r]'),
+        { type: 'hardBreak' },
+        { type: 'hardBreak' },
+        text('[r]: /docs'),
+      ),
+      paragraph(mention('Jane'), text(' says hi {{class=note}}')),
+    );
+
+    await render(
+      <template><UserMessageContent @content={{content}} /></template>,
+    );
+
+    const [reference, annotated] = findAll(
+      '.cds-aichat-user-message-content__content p',
+    );
+
+    assert
+      .dom('.cds-aichat-inline-markdown a', reference)
+      .hasText('the docs')
+      .hasAttribute('href', '/docs');
+    assert.dom(reference).hasText('Jane read the docs');
+    assert.dom(annotated).hasText('Jane says hi');
   });
 
   test('the inline markdown styles reach a link and an image beside a chip', async function (assert) {

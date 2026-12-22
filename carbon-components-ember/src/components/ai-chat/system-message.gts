@@ -22,7 +22,7 @@ export interface SystemMessageSignature {
     divider?: boolean;
     /** Renders the "response stopped" indicator styling. */
     responseStopped?: boolean;
-    /** An optional icon shown before the text. It is decorative, so the text must carry the meaning. */
+    /** An optional icon shown before the text. It's hidden from screen readers, so the text must carry the meaning. */
     icon?: IconComponent;
   };
   Blocks: {
@@ -48,7 +48,8 @@ const SystemMessage: TOC<SystemMessageSignature> = <template>
     ...attributes
   >
     {{~#if @icon~}}
-      <span class="cds-aichat-system-message__icon"><@icon /></span>
+      <span class="cds-aichat-system-message__icon" aria-hidden="true"><@icon
+        /></span>
     {{~/if~}}
     <span
       class="cds-aichat-system-message__text
