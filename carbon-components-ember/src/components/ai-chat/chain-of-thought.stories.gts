@@ -5,8 +5,7 @@ import preview from '#storybook/preview.ts';
 import ChainOfThought from './chain-of-thought.gts';
 import ChainOfThoughtToggle from './chain-of-thought-toggle.gts';
 import Markdown from './markdown.gts';
-
-import '#storybook/styles/ai-chat/chain-of-thought.css';
+import ToolCallData from './tool-call-data.gts';
 
 import type {
   ChainOfThoughtSignature,
@@ -15,24 +14,19 @@ import type {
 import type { TOC } from '@ember/component/template-only';
 
 // Mirrors `@carbon/ai-chat-components`' `Components/Chain of thought`
-// stories (chain-of-thought/__stories__/chain-of-thought.stories.js) and, as
-// `Step`/`StaticStep`, its `Components/Chain of thought/Step` stories
-// (chain-of-thought-step.stories.js): the step is only reachable as the
-// component `ChainOfThought` yields, so it's documented here. The toggle
-// has its own file (chain-of-thought-toggle.stories.gts).
+// stories (chain-of-thought/__stories__/chain-of-thought.stories.js). Its
+// `Step` page is chain-of-thought/step.stories.gts, and the toggle has its
+// own file (chain-of-thought-toggle.stories.gts).
 //
-// Parity gaps:
-// - `cds-aichat-tool-call-data` (and its `Components/Chain of thought/Tool
-//   call data` stories) isn't ported. `ToolCallData` below is a story-only
-//   stand-in rendering the same description/input/output markdown.
-// - Upstream's container also emits `chain-of-thought-step-toggled` for any
-//   child step; the Ember port only has step-level `@onToggle`.
+// Parity gap: upstream's container also emits
+// `chain-of-thought-step-toggled` for any child step; the Ember port only
+// has step-level `@onToggle`.
 
 type ToolStep = {
   title: string;
   description?: string;
-  toolName?: string;
-  input?: string;
+  toolName: string;
+  input: string;
   output?: string;
   status?: ChainOfThoughtStepStatus;
   open?: boolean;
@@ -159,40 +153,35 @@ const STEPS_WITH_COMPLEX_RESPONSES: ToolStep[] = [
   },
 ];
 
-// upstream chain-of-thought-step.stories.js `Default`.
-const INCIDENT_LOOKUP: ToolStep = {
-  title: 'Check recent incidents',
-  toolName: 'incident_lookup',
-  description:
-    'Look up recent outages affecting the EU region before escalating.',
-  input: `\`\`\`json
-{ "query": "recent outages in eu-west", "limit": 3 }
-\`\`\``,
-  output: `\`\`\`json
-{
-  "incidents": [
-    { "id": "OUT-483", "status": "resolved" },
-    { "id": "OUT-479", "status": "monitoring" }
-  ]
-}
-\`\`\``,
-};
-
-/** Story-only stand-in for upstream's unported `cds-aichat-tool-call-data`. */
-const ToolCallData: TOC<{ Args: { step: ToolStep } }> = <template>
-  <div class="ai-chat-chain-of-thought-story__stack">
-    {{#if @step.description}}
-      <Markdown @markdown={{@step.description}} />
-    {{/if}}
-    {{#if @step.input}}
-      <strong>Input ({{@step.toolName}})</strong>
-      <Markdown @markdown={{@step.input}} />
-    {{/if}}
+// A block given always shows its section, so pass only the parts a step has.
+const StepToolCall: TOC<{ Args: { step: ToolStep } }> = <template>
+  {{#if @step.description}}
     {{#if @step.output}}
-      <strong>Output</strong>
-      <Markdown @markdown={{@step.output}} />
+      <ToolCallData @toolName={{@step.toolName}}>
+        <:description><Markdown
+            @markdown={{@step.description}}
+          /></:description>
+        <:input><Markdown @markdown={{@step.input}} /></:input>
+        <:output><Markdown @markdown={{@step.output}} /></:output>
+      </ToolCallData>
+    {{else}}
+      <ToolCallData @toolName={{@step.toolName}}>
+        <:description><Markdown
+            @markdown={{@step.description}}
+          /></:description>
+        <:input><Markdown @markdown={{@step.input}} /></:input>
+      </ToolCallData>
     {{/if}}
-  </div>
+  {{else if @step.output}}
+    <ToolCallData @toolName={{@step.toolName}}>
+      <:input><Markdown @markdown={{@step.input}} /></:input>
+      <:output><Markdown @markdown={{@step.output}} /></:output>
+    </ToolCallData>
+  {{else}}
+    <ToolCallData @toolName={{@step.toolName}}>
+      <:input><Markdown @markdown={{@step.input}} /></:input>
+    </ToolCallData>
+  {{/if}}
 </template>;
 
 type StoryArgs = ChainOfThoughtSignature['Args'] & {
@@ -258,7 +247,7 @@ independently and shows a status icon (success/failure/processing).`,
             @open={{step.open}}
             @stepNumber={{increment index}}
           >
-            <ToolCallData @step={{step}} />
+            <StepToolCall @step={{step}} />
           </CotStep>
         {{/each}}
       </ChainOfThought>
@@ -348,52 +337,6 @@ Statuses.test(
     await expect(second).toHaveAttribute('aria-expanded', 'false');
   },
 );
-
-// upstream `Components/Chain of thought/Step` `Default`.
-export const Step = meta.story({
-  render: () => <template>
-    <ChainOfThought @open={{true}} as |CotStep|>
-      <CotStep
-        @title="Check recent incidents"
-        @status="success"
-        @open={{true}}
-        @statusSucceededLabelText="Succeeded"
-        @statusFailedLabelText="Failed"
-        @statusProcessingLabelText="Processing"
-        @stepNumber={{1}}
-      >
-        <ToolCallData @step={{INCIDENT_LOOKUP}} />
-      </CotStep>
-      <CotStep
-        @title="Awaiting confirmation"
-        @status="processing"
-        @stepNumber={{2}}
-      />
-    </ChainOfThought>
-  </template>,
-});
-
-// upstream `Components/Chain of thought/Step` `Static`.
-export const StaticStep = meta.story({
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'A step with no body content renders a static, non-clickable header instead of a disclosure button.',
-      },
-    },
-  },
-  render: () => <template>
-    <ChainOfThought @open={{true}} as |CotStep|>
-      <CotStep @title="Plan remediation" @status="success" @stepNumber={{1}} />
-    </ChainOfThought>
-  </template>,
-});
-
-StaticStep.test('renders no disclosure button', async ({ canvas }) => {
-  await expect(canvas.queryByRole('button')).toBeNull();
-  await expect(canvas.getByText(/Plan remediation/)).toBeVisible();
-});
 
 export const ControlledSteps = meta.story({
   parameters: {

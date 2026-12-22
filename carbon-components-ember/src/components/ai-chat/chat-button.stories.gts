@@ -5,15 +5,15 @@ import preview from '#storybook/preview.ts';
 import Add from '../icons/add.ts';
 import Link from '../icons/link.ts';
 import ChatButton from './chat-button.gts';
+import ChatButtonSkeleton from './chat-button-skeleton.gts';
 
 import '#storybook/styles/ai-chat/chat-button.css';
 
 import type { ChatButtonSignature } from './chat-button.gts';
 
 // Mirrors `@carbon/ai-chat-components`' `Components/Chat button` stories
-// (chat-button/__stories__/chat-button.stories.js). Its `Skeleton` story is
-// in `AI Chat/Chat button/Skeleton` (chat-button-skeleton.stories.gts), next
-// to `ChatButtonSkeleton`.
+// (chat-button/__stories__/chat-button.stories.js). `ChatButtonSkeleton` has
+// its own page too, with controls.
 //
 // Parity gaps (ChatButton wraps this addon's `Button`, not
 // `cds-button`):
@@ -21,8 +21,6 @@ import type { ChatButtonSignature } from './chat-button.gts';
 //   `tooltipText`/`tooltipAlignment`/`tooltipPosition` args, and no
 //   icon-only mode — so upstream's `IconOnly` and `IconOnly (danger)`
 //   stories have no equivalent.
-// - Only `danger` of upstream's danger kinds (no `danger--tertiary`/
-//   `danger--ghost`).
 // - The `icon` slot is the default block here: `iconSlot` renders the icon
 //   after the text inside the block.
 
@@ -40,6 +38,7 @@ const iconFor = (name: StoryArgs['iconSlot']) => ICONS[name ?? 'None'];
 const meta = preview.type<{ args: StoryArgs }>().meta({
   title: 'AI Chat/Chat button',
   component: ChatButton,
+  subcomponents: { ChatButtonSkeleton },
   parameters: {
     docs: {
       description: {
@@ -229,3 +228,16 @@ SelectingQuickActions.test(
     ).not.toHaveAttribute('data-is-selected');
   },
 );
+
+export const Skeleton = meta.story({
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        story:
+          '`ChatButtonSkeleton` stands in for the button while it loads. Its own page has controls for its arguments.',
+      },
+    },
+  },
+  render: () => <template><ChatButtonSkeleton @size="md" /></template>,
+});

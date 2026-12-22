@@ -2,9 +2,9 @@ import preview from '#storybook/preview.ts';
 import ChatButtonSkeleton from './chat-button-skeleton.gts';
 import '#storybook/styles/ai-chat/chat-button-skeleton.css';
 
-// Mirrors the `Skeleton` story of `@carbon/ai-chat-components`'
-// `Components/Chat button` (chat-button/__stories__/chat-button.stories.js),
-// next to the `ChatButtonSkeleton` component it documents.
+// `ChatButtonSkeleton`'s own page, with controls. Upstream's `Skeleton`
+// story (`Components/Chat button`, chat-button/__stories__/
+// chat-button.stories.js) is on the Chat button page.
 
 const meta = preview.meta({
   title: 'AI Chat/Chat button/Skeleton',

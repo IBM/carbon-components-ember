@@ -13,9 +13,8 @@ import type { CardSignature } from './card.gts';
 import type { CardFooterAction } from './card-footer.gts';
 
 // Mirrors `@carbon/ai-chat-components`' `Components/Card` stories
-// (card/__stories__/card.stories.js). Upstream's `CardFooter` story lives in
-// `AI Chat/Card/Card Footer` (card-footer.stories.gts), next to the
-// `CardFooter` component it documents.
+// (card/__stories__/card.stories.js). `CardFooter` has its own page too, with
+// every preset and the states upstream's story doesn't show.
 //
 // Parity gaps:
 // - `CardFooter` has no `size` arg (upstream's `footerSize`
@@ -268,6 +267,32 @@ export const OnlyVideo = meta.story({
           </div>
         </:media>
       </Card>
+    </div>
+  </template>,
+});
+
+// The export can't be `CardFooter`, the component's name; `name` keeps
+// upstream's.
+export const CardFooterStory = meta.story({
+  name: 'Card Footer',
+  parameters: {
+    controls: { include: ['footerActions', 'maxWidth'] },
+    docs: {
+      description: {
+        story:
+          '`CardFooter` on its own. Its own page has every preset and its other states.',
+      },
+    },
+  },
+  args: {
+    footerActions: 'primary danger buttons',
+  },
+  render: (args) => <template>
+    <div {{style (maxWidthStyle args.maxWidth)}}>
+      <CardFooter
+        @actions={{footerActionsFor args.footerActions}}
+        @onAction={{args.onAction}}
+      />
     </div>
   </template>,
 });

@@ -11,45 +11,32 @@ import '#storybook/styles/ai-chat/reasoning-steps.css';
 import type { ReasoningStepsSignature } from './reasoning-steps.gts';
 
 // Mirrors `@carbon/ai-chat-components`' `reasoning-steps.stories.js`
-// (`Components/Reasoning steps`: Default, WithStaticSteps, Controlled) AND
-// `reasoning-step.stories.js` (`Components/Reasoning steps/Step`: Default,
-// Static). `ReasoningStep` isn't exported from its own file - it's only
-// reachable as the component `ReasoningSteps` yields - and CSF allows one
-// meta per file, so upstream's Step stories live here as `StepDefault` and
-// `StepStatic` instead of under their own `.../Step` title.
+// (`Components/Reasoning steps`: Default, WithStaticSteps, Controlled). Its
+// `Step` page is reasoning-steps/step.stories.gts.
 //
 // docs-app demos: the first demo (an open list of two steps) is covered by
 // `Default`; the "Controlled steps" demo (`@controlled` + per-step
 // `@open`/`@onToggle` owned by the host) is covered by `Controlled`.
 //
 // Parity gaps (not faked):
-// - Upstream seeds an *uncontrolled* step's initial state from its `open`
-//   attribute (its Default story starts with the first step expanded). The
-//   Ember `ReasoningStep` ignores `@open` unless `@controlled` is set, so
-//   every uncontrolled step here starts collapsed.
 // - Upstream's `cds-aichat-reasoning-step-toggled` event bubbles to the
 //   container; the Ember port has no container-level toggle callback, so
 //   each step gets its own `@onToggle` (wired to the `onToggle` action).
-// - Upstream marks collapsed steps `inert`; not reproduced (see the
-//   component's class doc).
 // - Upstream's `carbonTheme` arg isn't ported: the Storybook toolbar's
 //   theme switcher applies Carbon's theme classes instead.
 
 type StoryArgs = ReasoningStepsSignature['Args'] & {
   /** Story-only: called by every step's `@onToggle`. */
   onToggle: (open: boolean) => void;
-  /** Story-only (`StepDefault`): the step's title. */
-  stepTitle?: string;
-  /** Story-only (`StepDefault`): the step's `@open`, honored when `controlled`. */
-  stepOpen?: boolean;
 };
 
-type Step = { id: string; title: string; body?: string };
+type Step = { id: string; title: string; body?: string; open?: boolean };
 
 const defaultSteps: Step[] = [
   {
     id: 'understand',
     title: 'Understand the request',
+    open: true,
     body: "Parsed the user's intent and restated it as a concise objective to make sure downstream steps share the same goal.",
   },
   {
@@ -73,6 +60,7 @@ const mixedSteps: Step[] = [
   {
     id: 'missing-data',
     title: 'Detect missing data',
+    open: true,
     body: 'Noticed the prompt referenced an attachment that was not available, so I documented the gap before drafting an answer.',
   },
   { id: 'citations', title: 'Awaiting supporting citations' },
@@ -102,9 +90,6 @@ const controlledSteps: Step[] = [
   { id: 'handoff', title: 'Ready for human review' },
 ];
 
-const stepBody =
-  'Validated supporting documents, captured relevant citations, and noted confidence levels before drafting a response.';
-
 const meta = preview.type<{ args: StoryArgs }>().meta({
   title: 'AI Chat/Reasoning steps',
   component: ReasoningSteps,
@@ -115,9 +100,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
 
 \`ReasoningSteps\` and its yielded \`ReasoningStep\` render a collapsible list of model-reasoning steps for [Carbon AI Chat](https://github.com/carbon-design-system/carbon-ai-chat) — the same disclosure shape as \`ChainOfThought\`, but without step numbering or status icons. A step without body content renders a static (non-interactive) header.
 
-Passing \`@controlled={{true}}\` to \`ReasoningSteps\` propagates \`@controlled\` to every yielded step: each step's own \`@open\` becomes the sole source of truth, and a click only calls \`@onToggle\`.
-
-The \`Step*\` stories mirror upstream's separate \`Reasoning steps/Step\` stories: \`ReasoningStep\` is only available as the component \`ReasoningSteps\` yields.`,
+Passing \`@controlled={{true}}\` to \`ReasoningSteps\` propagates \`@controlled\` to every yielded step: each step's own \`@open\` becomes the sole source of truth, and a click only calls \`@onToggle\`.`,
       },
     },
   },
@@ -135,7 +118,11 @@ The \`Step*\` stories mirror upstream's separate \`Reasoning steps/Step\` storie
       as |ReasoningStep|
     >
       {{#each defaultSteps as |step|}}
-        <ReasoningStep @title={{step.title}} @onToggle={{args.onToggle}}>
+        <ReasoningStep
+          @title={{step.title}}
+          @open={{step.open}}
+          @onToggle={{args.onToggle}}
+        >
           <Markdown @markdown={{step.body}} />
         </ReasoningStep>
       {{/each}}
@@ -144,6 +131,12 @@ The \`Step*\` stories mirror upstream's separate \`Reasoning steps/Step\` storie
 });
 
 export const Default = meta.story();
+
+Default.test('starts with the first step open', async ({ canvas }) => {
+  await expect(
+    canvas.getByRole('button', { name: 'Understand the request' }),
+  ).toHaveAttribute('aria-expanded', 'true');
+});
 
 Default.test(
   'expands and collapses a step on click',
@@ -190,7 +183,11 @@ export const WithStaticSteps = meta.story({
     >
       {{#each mixedSteps as |step|}}
         {{#if step.body}}
-          <ReasoningStep @title={{step.title}} @onToggle={{args.onToggle}}>
+          <ReasoningStep
+            @title={{step.title}}
+            @open={{step.open}}
+            @onToggle={{args.onToggle}}
+          >
             <Markdown @markdown={{step.body}} />
           </ReasoningStep>
         {{else}}
@@ -319,43 +316,3 @@ Controlled.test(
     await expect(wrapperToggle).toHaveTextContent('Hide all');
   },
 );
-
-// Upstream `Reasoning steps/Step` → Default. `stepOpen` only takes effect
-// with `controlled` (see the parity note at the top of this file).
-export const StepDefault = meta.story({
-  name: 'Step: Default',
-  args: {
-    stepTitle: 'Review retrieved context',
-    stepOpen: true,
-  },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          'Represents a single entry within the reasoning steps timeline. Supports controlled or uncontrolled open state when paired with `ReasoningSteps`.',
-      },
-    },
-  },
-  render: (args: StoryArgs) => <template>
-    <ReasoningSteps @open={{true}} @controlled={{args.controlled}} as |Step|>
-      <Step
-        @title={{args.stepTitle}}
-        @open={{args.stepOpen}}
-        @onToggle={{args.onToggle}}
-      >
-        <Markdown @markdown={{stepBody}} />
-      </Step>
-      <Step @title="Awaiting attachments" />
-    </ReasoningSteps>
-  </template>,
-});
-
-// Upstream `Reasoning steps/Step` → Static.
-export const StepStatic = meta.story({
-  name: 'Step: Static',
-  render: () => <template>
-    <ReasoningSteps @open={{true}} as |Step|>
-      <Step @title="Context missing" />
-    </ReasoningSteps>
-  </template>,
-});
