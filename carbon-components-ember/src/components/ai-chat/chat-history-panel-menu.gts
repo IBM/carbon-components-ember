@@ -18,6 +18,7 @@ import type { WithBoundArgs } from '@glint/template';
 export interface ChatHistoryPanelMenuSignature {
   Element: HTMLDivElement;
   Args: {
+    /** The group's heading, shown in its header. */
     title?: string;
     /**
      * Whether this group's items are expanded. Case B: seeded from `@expanded`

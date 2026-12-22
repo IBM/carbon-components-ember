@@ -61,7 +61,9 @@ export interface NumberInputSignature {
        * other attributes go on the `<input>`.
        */
       className?: string;
+      /** The `id` of the `<input>`. Defaults to a generated one. */
       id?: string;
+      /** The label's text. Use `@hideLabel` to hide it visually. */
       label?: string;
       /**
        * The value. With `type="text"` a string is parsed with `@locale` and
@@ -98,14 +100,32 @@ export interface NumberInputSignature {
        * locale's separators.
        */
       validate?: (value: string, locale: string) => boolean | undefined;
+      /**
+       * The smallest value; the decrement stepper stops at it, and a lower
+       * value is invalid.
+       */
       min?: number;
+      /**
+       * The largest value; the increment stepper stops at it, and a higher
+       * value is invalid.
+       */
       max?: number;
+      /** How much a stepper changes the value. Defaults to `1`. */
       step?: number;
+      /** The value a step starts from when the input is empty. */
       stepStartValue?: number;
+      /** `true` to let the field be empty, rather than invalid. */
       allowEmpty?: boolean;
+      /** `true` to disable the input and its steppers. */
       disabled?: boolean;
+      /** `true` to hide the steppers. */
       hideSteppers?: boolean;
+      /** The input's height. Defaults to `'md'`. */
       size?: 'xs' | 'sm' | 'md' | 'lg';
+      /**
+       * `true` to use the light version.
+       * @deprecated Use `Layer` to place it on a different background.
+       */
       light?: boolean;
       /**
        * The steppers' label, used only when their translation is empty, as in
@@ -136,8 +156,9 @@ export interface NumberInputSignature {
       /** Stops the mouse wheel changing the value while the input has focus. */
       disableWheel?: boolean;
       /**
-       * @internal Set by FluidNumberInput, as Carbon React's `FormContext`:
-       * the fluid style, with a divider above the invalid or warning text.
+       * Set by FluidNumberInput, as Carbon React's `FormContext`: the fluid
+       * style, with a divider above the invalid or warning text.
+       * @internal
        */
       isFluid?: boolean;
     };

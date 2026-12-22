@@ -43,9 +43,13 @@ export interface AudioPlayerSignature {
     readyLabel?: string;
     /** Defaults to `'Error'`. */
     errorLabel?: string;
+    /** Called when the audio has loaded and can play. */
     onReady?: () => void;
+    /** Called when playback starts. */
     onPlay?: () => void;
+    /** Called when playback pauses. */
     onPause?: () => void;
+    /** Called with `{ message }`, the error message shown, when the audio fails to load or play. */
     onError?: (detail: { message: string }) => void;
   };
 }

@@ -67,8 +67,9 @@ export interface SelectSignature {
        */
       value?: string | number;
       /**
-       * @internal Set by FluidSelect, as Carbon React's `FormContext`: the
-       * fluid style, with the invalid or warning text inside the field.
+       * Set by FluidSelect, as Carbon React's `FormContext`: the fluid style,
+       * with the invalid or warning text inside the field.
+       * @internal
        */
       isFluid?: boolean;
     };

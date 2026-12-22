@@ -30,6 +30,8 @@ const meta = preview.meta({
     },
   },
   argTypes: {
+    // Deprecated, so hidden, as in Carbon React's stories.
+    light: { table: { disable: true } },
     size: { control: 'inline-radio', options: ['xs', 'sm', 'md', 'lg'] },
     type: { control: 'inline-radio', options: ['number', 'text'] },
   },
@@ -266,7 +268,6 @@ export const WithAILabel = meta.story({
       @invalidText={{args.invalidText}}
       @warn={{args.warn}}
       @warnText={{args.warnText}}
-      @light={{args.light}}
       @onChange={{args.onChange}}
     >
       <:decorator as |AILabel|>

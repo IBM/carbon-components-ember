@@ -69,6 +69,8 @@ const meta = preview.type<{ args: Args }>().meta({
     },
   },
   argTypes: {
+    // Deprecated, so hidden, as in Carbon React's stories.
+    light: { table: { disable: true } },
     size: { control: 'inline-radio', options: ['xs', 'sm', 'md', 'lg'] },
   },
   args: {
@@ -91,7 +93,6 @@ const meta = preview.type<{ args: Args }>().meta({
       @expandable={{args.expandable}}
       @isExpanded={{args.isExpanded}}
       @renderIcon={{args.renderIcon}}
-      @light={{args.light}}
       @disabled={{args.disabled}}
       @closeButtonLabelText={{args.closeButtonLabelText}}
       @onClear={{args.onClear}}

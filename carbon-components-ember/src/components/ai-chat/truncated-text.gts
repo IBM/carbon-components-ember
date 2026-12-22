@@ -28,6 +28,7 @@ export interface TruncatedTextSignature {
     collapseLabel?: string;
     /** Label for the expand ("show more") button in `'expand'` mode. */
     expandLabel?: string;
+    /** The id of the text element, which the expand toggle controls. Defaults to a generated one. */
     id?: string;
     /** Maximum number of lines to show before truncating. Defaults to `0` (no clamping). */
     lines?: number;

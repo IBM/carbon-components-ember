@@ -49,8 +49,11 @@ export interface ShapeIndicatorSignature {
     autoAlign?: boolean;
     kind: ShapeIndicatorKind;
     label: string;
+    /** `true` to show only the shape, with the label in a tooltip. */
     compact?: boolean;
+    /** Describes the shape for assistive technology. Defaults to `@label`. */
     shapeDescription?: string;
+    /** The label's font size in pixels, `12` or `14`. Defaults to `12`. */
     textSize?: 12 | 14;
     /** The tooltip trigger's tab order with `@compact`. */
     tabIndex?: number;

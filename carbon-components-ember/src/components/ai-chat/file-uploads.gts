@@ -22,8 +22,11 @@ import type {
 export interface FileUploadsSignature {
   Element: HTMLDivElement;
   Args: {
+    /** The files to list, in order. */
     uploads?: FileUpload[];
+    /** Names each remove button, unless `@getRemoveFileLabel` names it. */
     removeFileLabel?: string;
+    /** Names a file's progress while it uploads. Defaults to `'Uploading file'`. */
     uploadingFileLabel?: string;
     /** Announced when a file is removed. */
     fileRemovedLabel?: string;
@@ -39,6 +42,7 @@ export interface FileUploadsSignature {
     getFilesAddedText?: (args: { count: number }) => string;
     /** Announcement made when one or more files begin uploading in the same frame. Receives the batch count. */
     getFilesUploadingText?: (args: { count: number }) => string;
+    /** Called with `{ fileId }` when a file's remove button is clicked, after the removal is announced. */
     onRemove?: (detail: FileRemoveEventDetail) => void;
   };
 }

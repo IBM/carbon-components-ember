@@ -36,6 +36,10 @@ const meta = preview.type<{ args: Args }>().meta({
       },
     },
   },
+  argTypes: {
+    // Deprecated, so hidden, as in Carbon React's stories.
+    light: { table: { disable: true } },
+  },
   args: {
     className: 'test-class',
     cols: 40,
@@ -78,7 +82,6 @@ const meta = preview.type<{ args: Args }>().meta({
       @warnText={{args.warnText}}
       @enableCounter={{args.enableCounter}}
       @maxCount={{args.maxCount}}
-      @light={{args.light}}
       @translateWithId={{args.translateWithId}}
       placeholder={{args.placeholder}}
       rows={{args.rows}}

@@ -16,13 +16,21 @@ import './feedback.scss';
 export interface FeedbackButtonsSignature {
   Element: HTMLDivElement;
   Args: {
+    /** `true` while the thumbs-up button's details panel is open, setting its `aria-expanded`. */
     isPositiveOpen?: boolean;
+    /** `true` while the thumbs-down button's details panel is open, setting its `aria-expanded`. */
     isNegativeOpen?: boolean;
+    /** `true` to show the thumbs-up button as selected. */
     isPositiveSelected?: boolean;
+    /** `true` to show the thumbs-down button as selected. */
     isNegativeSelected?: boolean;
+    /** `true` if the thumbs-up button has a details panel, so it gets `aria-expanded`. */
     hasPositiveDetails?: boolean;
+    /** `true` if the thumbs-down button has a details panel, so it gets `aria-expanded`. */
     hasNegativeDetails?: boolean;
+    /** `true` to disable the thumbs-up button. */
     isPositiveDisabled?: boolean;
+    /** `true` to disable the thumbs-down button. */
     isNegativeDisabled?: boolean;
     /** Defaults to `'Good response'`. */
     positiveLabel?: string;

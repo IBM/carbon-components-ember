@@ -28,6 +28,7 @@ export interface MenuButtonSignature {
     kind?: 'primary' | 'tertiary' | 'ghost';
     /** Defaults to `lg`. */
     size?: MenuSignature['Args']['size'];
+    /** Disables the button. */
     disabled?: boolean;
     /** Where the menu opens against the button. Defaults to `bottom`. */
     menuAlignment?:

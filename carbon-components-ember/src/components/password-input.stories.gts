@@ -32,6 +32,8 @@ const meta = preview.type<{ args: Args }>().meta({
     },
   },
   argTypes: {
+    // Deprecated, so hidden, as in Carbon React's stories.
+    light: { table: { disable: true } },
     size: { control: 'inline-radio', options: ['xs', 'sm', 'md', 'lg'] },
     type: { control: 'inline-radio', options: ['password', 'text'] },
     tooltipPosition: {
@@ -78,7 +80,6 @@ const meta = preview.type<{ args: Args }>().meta({
       @warn={{args.warn}}
       @warnText={{args.warnText}}
       @inline={{args.inline}}
-      @light={{args.light}}
       @hidePasswordLabel={{args.hidePasswordLabel}}
       @showPasswordLabel={{args.showPasswordLabel}}
       @tooltipPosition={{args.tooltipPosition}}

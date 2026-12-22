@@ -20,7 +20,9 @@ import type Owner from '@ember/owner';
 export interface ChatHistoryPanelItemInputSignature {
   Element: HTMLDivElement;
   Args: {
+    /** The name the field starts with. */
     value?: string;
+    /** The field's placeholder text. */
     placeholder?: string;
     /** Text read by a screen reader when visiting the input. Defaults to `'Chat name'`. */
     labelText?: string;
@@ -28,12 +30,24 @@ export interface ChatHistoryPanelItemInputSignature {
     cancelLabel?: string;
     /** Defaults to `'Save'`. */
     saveLabel?: string;
+    /** `true` to mark the field invalid, showing `@invalidMessage`. */
     invalid?: boolean;
+    /** The text shown under the field while `@invalid` is `true`. */
     invalidMessage?: string;
     /** Id of the parent `ChatHistoryPanelItem`, threaded through to every callback. */
     itemId?: string;
+    /** Called with the new value on every edit. */
     onChange?: (value: string) => void;
+    /**
+     * Called when renaming is cancelled, by the cancel button, Escape, or
+     * Enter or focus leaving the field with nothing to save.
+     */
     onCancel?: () => void;
+    /**
+     * Called with the new name when it's saved, by the save button, Enter or
+     * focus leaving the field, once the name has changed and `@invalid` isn't
+     * set.
+     */
     onSave?: (newName: string) => void;
   };
 }

@@ -15,6 +15,7 @@ export interface InlineCheckboxSignature {
     ariaLabel: string;
     /** Whether the control is checked. An indeterminate control is unchecked. */
     checked?: boolean;
+    /** Disables the checkbox. */
     disabled?: boolean;
     /** The `id` of the `<input>`, which its label points at. */
     id: string;

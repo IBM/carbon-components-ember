@@ -33,6 +33,7 @@ export interface ChatHistoryPanelItemSignature {
     selected?: boolean;
     /** Id of this chat history item, threaded through to every callback. */
     id?: string;
+    /** The chat's name, shown as the item's label. */
     name?: string;
     /**
      * `true` to enter rename mode (swaps to a `ChatHistoryPanelItemInput`).
@@ -49,12 +50,15 @@ export interface ChatHistoryPanelItemSignature {
      * also closes this item's rename UI.
      */
     rename?: boolean;
+    /** The options in the item's overflow menu. Choosing one calls `@onMenuAction` with its `text`. */
     actions?: ChatHistoryItemAction[];
     /** Defaults to `'Options'`. */
     overflowMenuLabel?: string;
     /** `true` to always show the overflow-actions menu (usually bound from `ChatHistoryPanel`/`ChatHistoryPanelItems`). */
     showActions?: boolean;
+    /** `true` to mark the rename field invalid, showing `@renameInvalidMessage`. */
     renameInvalid?: boolean;
+    /** The text shown under the rename field while `@renameInvalid` is `true`. */
     renameInvalidMessage?: string;
     /**
      * `true` if this item's parent `ChatHistoryPanelMenu` group is expanded
@@ -63,9 +67,13 @@ export interface ChatHistoryPanelItemSignature {
      * Defaults to `true`.
      */
     parentMenuExpanded?: boolean;
+    /** Called with `{ itemId, itemName }` when the item is clicked. */
     onSelect?: (detail: { itemId?: string; itemName?: string }) => void;
+    /** Called with the new value on every edit in the rename field. */
     onRenameChange?: (value: string) => void;
+    /** Called when renaming is cancelled. */
     onRenameCancel?: () => void;
+    /** Called with the new name when renaming is saved. */
     onRenameSave?: (newName: string) => void;
     /**
      * Upstream's own `Action` type declares a per-action `onClick`, but its

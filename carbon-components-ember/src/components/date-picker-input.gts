@@ -60,9 +60,10 @@ export interface DatePickerInputSignature {
        */
       disabled?: boolean;
       /**
-       * @internal Set by FluidDatePickerInput, as Carbon React's
-       * `FormContext`: the fluid style, with a divider above the invalid or
-       * warning text when the `enable-v12-release` flag is on.
+       * Set by FluidDatePickerInput, as Carbon React's `FormContext`: the fluid
+       * style, with a divider above the invalid or warning text when the
+       * `enable-v12-release` flag is on.
+       * @internal
        */
       isFluid?: boolean;
       /** Bound by the `DatePicker` that yields this input. */

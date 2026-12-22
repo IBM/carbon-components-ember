@@ -19,6 +19,7 @@ export interface ChatHistoryHeaderSignature {
     closeButtonLabel?: string;
     /** Renders the close button. Defaults to `false`. */
     showCloseAction?: boolean;
+    /** Called when the close button is clicked. */
     onClose?: () => void;
   };
 }

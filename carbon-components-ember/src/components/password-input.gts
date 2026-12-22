@@ -33,22 +33,52 @@ export interface PasswordInputSignature {
   Args: FieldValidationArgs &
     FieldHelperArgs &
     FieldLabelArgs & {
+      /** The `id` of the `<input>`. Defaults to a generated one. */
       id?: string;
+      /** The value. A new one replaces what was typed. */
       value?: string;
+      /** The initial value, when it isn't controlled by `@value`. */
       defaultValue?: string;
+      /**
+       * Whether the password shows at first: `'text'` shows it. Defaults to
+       * `'password'`.
+       */
       type?: 'password' | 'text';
+      /** The input's height. Defaults to `'md'`. */
       size?: 'xs' | 'sm' | 'md' | 'lg';
+      /** `true` to disable the input and its toggle. */
       disabled?: boolean;
+      /** `true` to use the inline version. */
       inline?: boolean;
+      /**
+       * `true` to use the light version.
+       * @deprecated Use `Layer` to place it on a different background.
+       */
       light?: boolean;
+      /**
+       * The toggle button's tooltip while the password shows. Defaults to
+       * "Hide password".
+       */
       hidePasswordLabel?: string;
+      /**
+       * The toggle button's tooltip while the password is hidden. Defaults to
+       * "Show password".
+       */
       showPasswordLabel?: string;
+      /** Where the toggle button's tooltip opens. Defaults to `'bottom'`. */
       tooltipPosition?: 'top' | 'right' | 'bottom' | 'left';
+      /** How the toggle button's tooltip aligns to it. Defaults to `'end'`. */
       tooltipAlignment?: 'start' | 'center' | 'end';
+      /**
+       * Called with the click event when the toggle button shows or hides the
+       * password.
+       */
       onTogglePasswordVisibility?: (event: MouseEvent) => void;
       /**
-       * @internal Set by FluidTextInput, as Carbon React's `FormContext`: the
-       * fluid style, with the invalid or warning text inside the field.
+       * Set by FluidTextInput and FluidPasswordInput, as Carbon React's
+       * `FormContext`: the fluid style, with the invalid or warning text
+       * inside the field.
+       * @internal
        */
       isFluid?: boolean;
     };

@@ -172,8 +172,9 @@ export interface MultiSelectSignature<T> {
       /** `inline` lays the field out next to its label. */
       type?: ListBoxType;
       /**
-       * @internal Set by the Fluid wrappers, as Carbon React's `FormContext`:
-       * the fluid style, with a divider under the field.
+       * Set by FluidMultiSelect, as Carbon React's `FormContext`: the fluid
+       * style, with a divider under the field.
+       * @internal
        */
       isFluid?: boolean;
     };

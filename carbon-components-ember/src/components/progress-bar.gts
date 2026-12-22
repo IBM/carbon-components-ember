@@ -20,7 +20,9 @@ export interface ProgressBarSignature {
     value?: number;
     /** Defaults to `100`. */
     max?: number;
+    /** The label above the bar. `@hideLabel` hides it visually. */
     label?: string;
+    /** Text below the bar, which the bar's `aria-describedby` points at. */
     helperText?: string;
     /**
      * Whether the label should be visually hidden.

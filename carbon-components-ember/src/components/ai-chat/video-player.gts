@@ -57,9 +57,13 @@ export interface VideoPlayerSignature {
     readyLabel?: string;
     /** Defaults to `'Error'`. */
     errorLabel?: string;
+    /** Called when the video has loaded and can play. */
     onReady?: () => void;
+    /** Called when playback starts. */
     onPlay?: () => void;
+    /** Called when playback pauses. */
     onPause?: () => void;
+    /** Called with `{ message }`, the error message shown, when the video fails to load or play. */
     onError?: (detail: { message: string }) => void;
   };
 }

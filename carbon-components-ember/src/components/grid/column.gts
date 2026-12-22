@@ -27,6 +27,7 @@ export type {
 export interface ColumnSignature {
   Element: HTMLElement;
   Args: {
+    /** The element to render. Defaults to `'div'`. */
     as?: keyof HTMLElementTagNameMap;
     /**
      * Which grid the column is in. The `Column` a `Grid`, `FlexGrid` or

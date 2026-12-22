@@ -4,7 +4,9 @@ import ListItem from './list-item.gts';
 export interface UnorderedListSignature {
   Element: HTMLUListElement;
   Args: {
+    /** `true` for a list inside another list's item. */
     nested?: boolean;
+    /** `true` to use the expressive type. */
     isExpressive?: boolean;
   };
   Blocks: {

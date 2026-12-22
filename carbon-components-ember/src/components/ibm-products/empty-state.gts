@@ -77,6 +77,7 @@ export interface EmptyStateSignature {
     headingAs?: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
     /** Defaults to `lg`. */
     size?: 'lg' | 'sm';
+    /** The text under the title. Use the `<:subtitle>` block for a link or a tooltip. */
     subtitle?: string;
     title: string;
   };

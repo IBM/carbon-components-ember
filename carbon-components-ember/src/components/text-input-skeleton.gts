@@ -14,6 +14,7 @@ export interface TextInputSkeletonSignature {
   Args: {
     /** Leaves out the label placeholder. */
     hideLabel?: boolean;
+    /** The placeholder's height. Defaults to `'md'`. */
     size?: 'xs' | 'sm' | 'md' | 'lg';
   };
 }

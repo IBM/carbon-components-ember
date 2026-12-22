@@ -10,7 +10,9 @@ export interface SliderSkeletonSignature {
     ariaLabel?: string;
     /** Labels the upper handle's icon with two handles. Defaults to "upper slider handle". */
     unstable_ariaLabelHandleUpper?: string;
+    /** Leaves out the label placeholder. */
     hideLabel?: boolean;
+    /** `true` to show two handles, for a range. */
     twoHandles?: boolean;
   };
   Element: HTMLDivElement;

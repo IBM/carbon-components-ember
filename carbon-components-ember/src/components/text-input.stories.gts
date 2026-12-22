@@ -33,6 +33,8 @@ const meta = preview.type<{ args: Args }>().meta({
     },
   },
   argTypes: {
+    // Deprecated, so hidden, as in Carbon React's stories.
+    light: { table: { disable: true } },
     size: { control: 'inline-radio', options: ['xs', 'sm', 'md', 'lg'] },
   },
   args: {
@@ -59,7 +61,6 @@ const meta = preview.type<{ args: Args }>().meta({
       @warnText={{args.warnText}}
       @enableCounter={{args.enableCounter}}
       @maxCount={{args.maxCount}}
-      @light={{args.light}}
       @translateWithId={{args.translateWithId}}
       placeholder={{args.placeholder}}
       {{on "input" args.onInput}}
@@ -214,7 +215,6 @@ export const WithAILabel = meta.story({
       @invalidText={{args.invalidText}}
       @warn={{args.warn}}
       @warnText={{args.warnText}}
-      @light={{args.light}}
       {{on "input" args.onInput}}
     >
       <:decorator as |AILabel|>

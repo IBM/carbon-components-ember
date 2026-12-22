@@ -47,6 +47,7 @@ export interface GridBlock {
 export interface GridSignature {
   Element: HTMLElement;
   Args: {
+    /** The element to render. Defaults to `'div'`. */
     as?: keyof HTMLElementTagNameMap;
     /**
      * Specify grid alignment. Default is center

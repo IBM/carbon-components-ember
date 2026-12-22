@@ -65,11 +65,15 @@ export interface PromptLineSignature {
   Args: {
     /** Current plain-text value. Always-controlled: typing only fires `@onChange`. */
     content?: string;
+    /** `true` to disable the field. */
     disabled?: boolean;
+    /** The text shown while the field is empty. */
     placeholder?: string;
     /** Defaults to `'Message'`. */
     ariaLabel?: string;
+    /** Set as the editor's `data-testid`. */
     testId?: string;
+    /** `true` to focus the field when it mounts. */
     autofocus?: boolean;
     /** Fires with the new value on every input, in either mode. */
     onChange?: (value: string) => void;

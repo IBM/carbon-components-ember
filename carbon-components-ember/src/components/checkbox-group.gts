@@ -27,6 +27,10 @@ export interface CheckboxGroupSignature {
     FieldValidationArgs & {
       /** Specify whether the group, and so each checkbox in it, is disabled. */
       disabled?: boolean;
+      /**
+       * The `id` of the fieldset's legend, which its `aria-labelledby` points
+       * at.
+       */
       legendId?: FormGroupSignature['Args']['legendId'];
       legendText: FormGroupSignature['Args']['legendText'];
       /** Provide the orientation for how the checkboxes should be displayed. */

@@ -104,24 +104,25 @@ export interface MenuSignature {
      */
     onClose?: () => void;
     /**
-     * @internal Set automatically when `MenuItem` renders a submenu. Not
-     * part of the public API.
+     * Whether the menu is the root, rather than a submenu. Set by `MenuItem`
+     * when it renders a submenu.
+     * @internal
      */
     isRoot?: boolean;
     /**
-     * @internal The element a submenu is anchored to. Set automatically by
-     * `MenuItem`. Not part of the public API.
+     * The element a submenu is anchored to. Set by `MenuItem`.
+     * @internal
      */
     anchor?: HTMLElement;
     /**
-     * @internal Closes the root menu, for a submenu's items. Set
-     * automatically by `MenuItem`. Not part of the public API.
+     * Closes the root menu, for a submenu's items. Set by `MenuItem`.
+     * @internal
      */
     closeRoot?: () => void;
     /**
-     * @internal Whether `@x` and `@y` are in the viewport, as a pointer's
-     * are, rather than in the menu's containing block. Set by
-     * `ContextMenu`. Not part of the public API.
+     * Whether `@x` and `@y` are in the viewport, as a pointer's are, rather
+     * than in the menu's containing block. Set by `ContextMenu`.
+     * @internal
      */
     viewportCoordinates?: boolean;
   };

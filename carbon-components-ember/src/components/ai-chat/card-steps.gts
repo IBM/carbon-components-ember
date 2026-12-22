@@ -22,6 +22,7 @@ export type CardStep = {
 export interface CardStepsSignature {
   Element: HTMLDivElement;
   Args: {
+    /** The steps to list, each with a `title` and optionally a `description`, a status `kind` and a status `label`. */
     steps?: CardStep[];
   };
 }

@@ -46,17 +46,26 @@ export interface TextInputSignature {
        * other attributes go on the `<input>`.
        */
       className?: string;
+      /** The `id` of the `<input>`. Defaults to a generated one. */
       id?: string;
+      /** The value. A new one replaces what was typed. */
       value?: string;
+      /** The initial value, when it isn't controlled by `@value`. */
       defaultValue?: string;
+      /** The input's height. Defaults to `'md'`. */
       size?: 'xs' | 'sm' | 'md' | 'lg';
       /** `true` to use the inline version. */
       inline?: boolean;
+      /** `true` to disable the input. */
       disabled?: boolean;
       /** Shows the count against `@maxCount`, and stops typing at it. */
       enableCounter?: boolean;
       /** The most characters, announced as the value nears it. */
       maxCount?: number;
+      /**
+       * `true` to use the light version.
+       * @deprecated Use `Layer` to place it on a different background.
+       */
       light?: boolean;
       /**
        * Returns the text for each message: what the counter announces, or
@@ -68,8 +77,9 @@ export interface TextInputSignature {
         args?: CounterTranslationArgs,
       ) => string | undefined;
       /**
-       * @internal Set by FluidTextInput, as Carbon React's `FormContext`: the
-       * fluid style, with the invalid or warning text inside the field.
+       * Set by FluidTextInput, as Carbon React's `FormContext`: the fluid style,
+       * with the invalid or warning text inside the field.
+       * @internal
        */
       isFluid?: boolean;
     };

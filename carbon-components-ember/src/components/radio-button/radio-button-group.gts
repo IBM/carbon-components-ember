@@ -24,12 +24,33 @@ export interface RadioButtonGroupSignature {
       orientation?: 'horizontal' | 'vertical';
       /** Defaults to `'right'`. */
       labelPosition?: 'left' | 'right';
+      /** The legend's text. For markup, use the `<:heading>` block. */
       legendText?: string;
+      /**
+       * The `name` of the group's radio buttons. Auto-generated when omitted.
+       */
       name?: string;
+      /** Disables the group, and so each radio button in it. */
       disabled?: boolean;
+      /**
+       * Whether a choice is required, for each radio button in the group that
+       * doesn't say otherwise.
+       */
       required?: boolean;
+      /**
+       * The selected value, for full control of the selection: pair it with
+       * `@onChange`. Wins over internal state whenever it's defined.
+       */
       valueSelected?: Value;
+      /**
+       * The value selected at first, for the uncontrolled case.
+       * `@valueSelected` wins over it.
+       */
       defaultSelected?: Value;
+      /**
+       * Called when a radio button is chosen, with its value, its name and the
+       * `change` event.
+       */
       onChange?: (value: Value, name: string | undefined, event: Event) => void;
     };
   Element: HTMLFieldSetElement;

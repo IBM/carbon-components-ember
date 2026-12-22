@@ -34,7 +34,9 @@ export interface ChatButtonSignature {
      * them.
      */
     isSelected?: boolean;
+    /** `true` to disable the button. */
     disabled?: boolean;
+    /** Called when the button is clicked. A selected quick action doesn't call it. */
     onClick?: () => void;
     /**
      * An icon after the text, upstream's `icon` slot. Without a block, the

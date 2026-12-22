@@ -2,6 +2,7 @@ import type { TOC } from '@ember/component/template-only';
 
 export interface TextAreaSkeletonSignature {
   Args: {
+    /** Leaves out the label placeholder. */
     hideLabel?: boolean;
   };
   Element: HTMLDivElement;
