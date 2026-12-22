@@ -12,6 +12,7 @@ import { definePreview } from 'ember-storybook';
 import { configure } from 'storybook/test';
 
 import { createApp } from './app.ts';
+import { configureDirection, directionGlobalType } from './direction.ts';
 import { configureLocale, localeGlobalType } from './locale.ts';
 import theme from './theme.ts';
 
@@ -37,9 +38,11 @@ export default definePreview({
 
   globalTypes: {
     locale: localeGlobalType,
+    dir: directionGlobalType,
   },
   initialGlobals: {
     locale: 'en',
+    dir: 'ltr',
   },
 
   parameters: {
@@ -54,12 +57,14 @@ export default definePreview({
     ember: {
       app: createApp,
       // The toolbar's theme is the app's, as Carbon React's Storybook wraps
-      // stories in its `GlobalTheme`, and so is its locale.
+      // stories in its `GlobalTheme`, and so is its locale. Its text
+      // direction is the page's.
       updateGlobals: (globals: Record<string, unknown>, owner: Owner) => {
         const service = owner.lookup('service:carbon.theme');
 
         service.theme = THEMES[globals.theme as string] ?? 'white';
         configureLocale(owner, globals.locale);
+        configureDirection(globals.dir);
       },
     },
   },
