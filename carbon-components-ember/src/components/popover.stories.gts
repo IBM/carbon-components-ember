@@ -56,7 +56,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          "`Popover` is used for triggering a pop-up next to a trigger element, typically a button, in a given direction. It is a controlled component: the consumer owns the `@open` argument and toggles it (usually from the trigger's click handler), while `Popover` calls `@onRequestClose` whenever the user clicks outside of the popover, moves focus out of it, or presses <kbd>Escape</kbd> while focus is inside the popover content.\n\nRender the trigger element with the `trigger` modifier `Popover` yields on it (`@autoAlign` and `@isTabTip` need it), then the `PopoverContent` it yields, bound to it: `<Popover @open={{this.open}} as |PopoverContent trigger|>`.",
+          "`Popover` is used for triggering a pop-up next to a trigger element, typically a button, in a given direction. It is a controlled component: the consumer owns the `@open` argument and toggles it (usually from the trigger's click handler), while `Popover` calls `@onRequestClose` whenever the user clicks outside of the popover, moves focus out of it, or presses <kbd>Escape</kbd> while focus is inside the popover content.\n\nRender the trigger element with the `trigger` modifier `Popover` yields on it (`@autoAlign` and `@isTabTip` need it), then the `PopoverContent` it yields, bound to it: `<Popover @open={{this.open}} as |PopoverContent trigger|>`.\n\n[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/popover.gts) | [Usage guidelines](https://www.carbondesignsystem.com/components/popover/usage) | [Accessibility](https://www.carbondesignsystem.com/components/popover/accessibility)",
       },
     },
   },

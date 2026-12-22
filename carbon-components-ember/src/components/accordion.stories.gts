@@ -16,7 +16,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          'An accordion component is an element that organizes content into collapsible sections, enabling users to expand or collapse them for efficient information presentation and navigation.\n\nThe yielded `Item` is already bound to its accordion: pass each one a `@title` and its content as the block. A title with markup goes in its `<:title>` block, with the content in `<:default>`.\n\nEach item opens and closes on its own, as in Carbon React. `@open` opens one from outside, and its heading still toggles it until `@open` changes; `@onHeadingClick` reports whether a click opened it.',
+          'An accordion component is an element that organizes content into collapsible sections, enabling users to expand or collapse them for efficient information presentation and navigation.\n\nThe yielded `Item` is already bound to its accordion: pass each one a `@title` and its content as the block. A title with markup goes in its `<:title>` block, with the content in `<:default>`.\n\nEach item opens and closes on its own, as in Carbon React. `@open` opens one from outside, and its heading still toggles it until `@open` changes; `@onHeadingClick` reports whether a click opened it.\n\n[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/accordion.gts) | [Usage guidelines](https://www.carbondesignsystem.com/components/accordion/usage) | [Accessibility](https://www.carbondesignsystem.com/components/accordion/accessibility)',
       },
     },
   },

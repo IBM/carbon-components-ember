@@ -15,7 +15,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          "A callout is the most passive notification: a styled block of information that loads with the page's content, next to what it relates to. It can't be closed and only comes in `info` and `warning` kinds. Screen readers don't announce it, so render it with the page (or modal), never in response to user input: users whose focus has already passed it won't know it appeared. Give any action or interactive element in its block an `aria-describedby` that matches `@titleId`.",
+          "A callout is the most passive notification: a styled block of information that loads with the page's content, next to what it relates to. It can't be closed and only comes in `info` and `warning` kinds. Screen readers don't announce it, so render it with the page (or modal), never in response to user input: users whose focus has already passed it won't know it appeared. Give any action or interactive element in its block an `aria-describedby` that matches `@titleId`.\n\n[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/notification/callout.gts) | [Usage guidelines](https://www.carbondesignsystem.com/components/notification/usage) | [Accessibility](https://www.carbondesignsystem.com/components/notification/accessibility)",
       },
     },
   },

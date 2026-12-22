@@ -55,7 +55,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
     docs: {
       description: {
         component:
-          "`Dropdown` is a single-select field that opens a listbox of items on click. Like Carbon React's, it's built on the ListBox parts: the menu is a plain descendant of the field, positioned with Carbon's own CSS or, with `@autoAlign` or the `enable-v12-dynamic-floating-styles` flag, with Floating UI, and focus stays on the field while the arrow keys move the highlight.\n\nItems can be any value: `@itemToString` turns one into its label (by default, a string or number item itself, or an object's string `label`), or a block can render each item, and a `<:selectedItem>` block the selection in the closed field. An item with `disabled: true` can't be chosen.",
+          "`Dropdown` is a single-select field that opens a listbox of items on click. Like Carbon React's, it's built on the ListBox parts: the menu is a plain descendant of the field, positioned with Carbon's own CSS or, with `@autoAlign` or the `enable-v12-dynamic-floating-styles` flag, with Floating UI, and focus stays on the field while the arrow keys move the highlight.\n\nItems can be any value: `@itemToString` turns one into its label (by default, a string or number item itself, or an object's string `label`), or a block can render each item, and a `<:selectedItem>` block the selection in the closed field. An item with `disabled: true` can't be chosen.\n\n[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/dropdown.gts) | [Usage guidelines](https://www.carbondesignsystem.com/components/dropdown/usage) | [Accessibility](https://www.carbondesignsystem.com/components/dropdown/accessibility)",
       },
     },
   },

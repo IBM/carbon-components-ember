@@ -17,7 +17,9 @@ const meta = preview.meta({
       description: {
         component: `Ordered lists are groupings of related content where the order of the items within the group is meaningful.
 
-Each item is a \`ListItem\`: a single \`<li>\` with the styles it needs to work as a child of \`OrderedList\` or \`UnorderedList\`. It has no arguments of its own; any attributes passed to it (\`id\`, \`class\`, ...) are applied to the underlying \`<li>\`. A \`ListItem\` can contain a nested list to build multi-level lists.`,
+Each item is a \`ListItem\`: a single \`<li>\` with the styles it needs to work as a child of \`OrderedList\` or \`UnorderedList\`. It has no arguments of its own; any attributes passed to it (\`id\`, \`class\`, ...) are applied to the underlying \`<li>\`. A \`ListItem\` can contain a nested list to build multi-level lists.
+
+[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/ordered-list.gts) | [Usage guidelines](https://www.carbondesignsystem.com/components/list/usage) | [Accessibility](https://www.carbondesignsystem.com/components/list/accessibility)`,
       },
     },
   },

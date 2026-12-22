@@ -48,7 +48,9 @@ For a list the user picks one row from, give the wrapper \`@selection\`, each bo
     </StructuredListRow>
   </StructuredListBody>
 </StructuredListWrapper>
-\`\`\``,
+\`\`\`
+
+[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/structured-list/structured-list-wrapper.gts) | [Usage guidelines](https://www.carbondesignsystem.com/components/structured-list/usage) | [Accessibility](https://www.carbondesignsystem.com/components/structured-list/accessibility)`,
       },
     },
   },

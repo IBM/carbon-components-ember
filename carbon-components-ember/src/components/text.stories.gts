@@ -20,7 +20,9 @@ const meta = preview.meta({
       description: {
         component: `\`Text\` renders content wrapped in an element with the appropriate \`dir\` attribute set (\`auto\` by default), so that bidirectional text (mixing left-to-right and right-to-left scripts) is displayed and aligned correctly. Use \`@as\` to change the element (defaults to \`span\`).
 
-\`TextDirection\` sets a text direction for all of the content rendered inside of it, which is useful for wrapping a subtree that should use a fixed or auto-detected direction.`,
+\`TextDirection\` sets a text direction for all of the content rendered inside of it, which is useful for wrapping a subtree that should use a fixed or auto-detected direction.
+
+[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/text.gts)`,
       },
     },
   },

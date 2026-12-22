@@ -15,7 +15,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          "The breadcrumb is a secondary navigation pattern that helps a user understand the hierarchy among levels and navigate back through them. Its items are the `BreadcrumbItem` it yields: one with `@href`, or `@route` for one of the app's routes, is a link, one without is text, and `@isCurrentPage` marks the current page. To render your own link, give the item block params (`<BreadcrumbItem as |item|>`): `@href` is then unused, and `item.class` and `item.ariaCurrent` go on your link. `item.ariaCurrent` comes from `@ariaCurrent` only, as in Carbon React. For levels collapsed into a menu, render `item.OverflowMenu`, which the item sets up for a breadcrumb.",
+          "The breadcrumb is a secondary navigation pattern that helps a user understand the hierarchy among levels and navigate back through them. Its items are the `BreadcrumbItem` it yields: one with `@href`, or `@route` for one of the app's routes, is a link, one without is text, and `@isCurrentPage` marks the current page. To render your own link, give the item block params (`<BreadcrumbItem as |item|>`): `@href` is then unused, and `item.class` and `item.ariaCurrent` go on your link. `item.ariaCurrent` comes from `@ariaCurrent` only, as in Carbon React. For levels collapsed into a menu, render `item.OverflowMenu`, which the item sets up for a breadcrumb.\n\n[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/breadcrumb.gts) | [Usage guidelines](https://www.carbondesignsystem.com/components/breadcrumb/usage) | [Accessibility](https://www.carbondesignsystem.com/components/breadcrumb/accessibility)",
       },
     },
   },

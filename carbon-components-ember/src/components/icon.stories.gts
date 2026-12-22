@@ -53,7 +53,9 @@ const meta = preview
     parameters: {
       docs: {
         description: {
-          component: `Every icon in \`@carbon/icons\` is a component exported from \`carbon-components-ember/icons\` (\`<Bee />\`), as \`@carbon/icons-react\` exports them. \`@size\` takes a number, in pixels, 16 by default, or a string with a unit: \`<Edit @size="1rem" />\` scales with the browser's font size, which helps people who make text bigger. A component that renders an icon you give it as \`@renderIcon\` takes one with its size bound the same way: \`@renderIcon={{component Edit size="1rem"}}\`.\n\nTo render an SVG from \`@carbon/icons\` by name, register it with \`registerIcon(name, svg)\` and render \`<Icon @icon="name" />\`.`,
+          component: `Every icon in \`@carbon/icons\` is a component exported from \`carbon-components-ember/icons\` (\`<Bee />\`), as \`@carbon/icons-react\` exports them. \`@size\` takes a number, in pixels, 16 by default, or a string with a unit: \`<Edit @size="1rem" />\` scales with the browser's font size, which helps people who make text bigger. A component that renders an icon you give it as \`@renderIcon\` takes one with its size bound the same way: \`@renderIcon={{component Edit size="1rem"}}\`.\n\nTo render an SVG from \`@carbon/icons\` by name, register it with \`registerIcon(name, svg)\` and render \`<Icon @icon="name" />\`.
+
+[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/icon.gts) | [Usage guidelines](https://carbondesignsystem.com/elements/icons/usage/)`,
         },
       },
     },

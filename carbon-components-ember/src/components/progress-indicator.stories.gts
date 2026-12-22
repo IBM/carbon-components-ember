@@ -14,6 +14,14 @@ import type { ProgressIndicatorSignature } from './progress-indicator.gts';
 const meta = preview.meta({
   title: 'Components/ProgressIndicator',
   component: ProgressIndicator,
+  parameters: {
+    docs: {
+      description: {
+        component:
+          "A progress indicator guides users through a task of several steps, showing the ones they've completed, the one they're on and those still to come.\n\nThe yielded `ProgressStep` is already bound to its indicator. `@currentIndex` picks the current step, and every step before it shows as complete. `@onChange` makes the other steps clickable, unless they're disabled, and gets the index of the one clicked.\n\n[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/progress-indicator.gts) | [Usage guidelines](https://www.carbondesignsystem.com/components/progress-indicator/usage) | [Accessibility](https://www.carbondesignsystem.com/components/progress-indicator/accessibility)",
+      },
+    },
+  },
   args: {
     currentIndex: 0,
     spaceEqually: false,

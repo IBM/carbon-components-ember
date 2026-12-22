@@ -31,7 +31,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          'The Flexbox flavour of the 2x Grid: a grid renders one or more `Row`s, and each `Row` renders one or more `Column`s. `Grid` renders it too when the `enable-css-grid` feature flag is off, as in Carbon React. See *Elements/Grid* for the column span shorthand and the CSS Grid.',
+          'The Flexbox flavour of the 2x Grid: a grid renders one or more `Row`s, and each `Row` renders one or more `Column`s. `Grid` renders it too when the `enable-css-grid` feature flag is off, as in Carbon React. See *Elements/Grid* for the column span shorthand and the CSS Grid.\n\n[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/grid/flex-grid.gts) | [Usage guidelines](https://carbondesignsystem.com/elements/2x-grid/overview/)',
       },
     },
   },

@@ -43,7 +43,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          'A spinner for content that is loading. `@small` draws the small one, `@active={{false}}` stops it, and `@description` is its accessible name (`loading` by default). By default it covers the page with an overlay (`@withOverlay`): while active, the overlay is a dialog that takes focus when nothing has it, keeps it from the page behind (Tab included), and gives it back when it stops or goes. A modal opened over it keeps its own focus.',
+          'A spinner for content that is loading. `@small` draws the small one, `@active={{false}}` stops it, and `@description` is its accessible name (`loading` by default). By default it covers the page with an overlay (`@withOverlay`): while active, the overlay is a dialog that takes focus when nothing has it, keeps it from the page behind (Tab included), and gives it back when it stops or goes. A modal opened over it keeps its own focus.\n\n[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/loading.gts) | [Usage guidelines](https://www.carbondesignsystem.com/components/loading/usage) | [Accessibility](https://www.carbondesignsystem.com/components/loading/accessibility)',
       },
     },
   },

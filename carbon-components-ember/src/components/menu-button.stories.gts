@@ -25,7 +25,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
     docs: {
       description: {
         component:
-          'A button that opens a menu of actions. It yields `MenuItem`, `MenuItemSelectable` and `MenuItemRadioGroup`, as Menu does (`<MenuButton @label="Actions" as |MenuItem|>`); separate them with `MenuItemDivider`, which you import. `@menuAlignment` places the menu against the button (`bottom` by default, as wide as the button when it opens straight above or below), and it flips when there\'s no room. Choosing an item, pressing <kbd>Escape</kbd> or moving focus away closes the menu.',
+          'A button that opens a menu of actions. It yields `MenuItem`, `MenuItemSelectable` and `MenuItemRadioGroup`, as Menu does (`<MenuButton @label="Actions" as |MenuItem|>`); separate them with `MenuItemDivider`, which you import. `@menuAlignment` places the menu against the button (`bottom` by default, as wide as the button when it opens straight above or below), and it flips when there\'s no room. Choosing an item, pressing <kbd>Escape</kbd> or moving focus away closes the menu.\n\n[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/menu-button.gts)',
       },
     },
   },

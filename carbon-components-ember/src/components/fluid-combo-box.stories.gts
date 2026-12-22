@@ -39,7 +39,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
     docs: {
       description: {
         component:
-          "`FluidComboBox` is a `ComboBox` in the fluid style, for fluid forms: it fills its container, puts its label inside the field, and shows the invalid or warning text below it, after a divider. Like Carbon React's, it leaves out the helper text.\n\nIt takes the arguments of `ComboBox`, and `@isCondensed` for the menu's condensed height.",
+          "`FluidComboBox` is a `ComboBox` in the fluid style, for fluid forms: it fills its container, puts its label inside the field, and shows the invalid or warning text below it, after a divider. Like Carbon React's, it leaves out the helper text.\n\nIt takes the arguments of `ComboBox`, and `@isCondensed` for the menu's condensed height.\n\n[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/fluid-combo-box.gts) | [Usage guidelines](https://www.carbondesignsystem.com/components/ComboBox/usage) | [Accessibility](https://www.carbondesignsystem.com/components/ComboBox/accessibility)",
       },
     },
   },

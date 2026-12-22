@@ -111,39 +111,22 @@
   },
   "AI Chat/Workspace shell/Footer": { "args": ["actions", "onClick"] },
   "AI Chat/Workspace shell/Header": { "args": ["titleText", "subTitleText"] },
-  "Components/Accordion": {
-    "links": ["source", "usage", "accessibility"],
-    "stories": ["Default"],
-    "args": ["align"]
-  },
+  "Components/Accordion": { "stories": ["Default"], "args": ["align"] },
   "Components/AILabel": {
-    "links": ["source"],
     "stories": ["Default", "Inline", "Inline With Content"]
   },
-  "Components/AspectRatio": {
-    "links": ["source", "usage"],
-    "stories": ["Default"]
-  },
-  "Components/Breadcrumb": {
-    "links": ["source", "usage", "accessibility"],
-    "stories": ["Default"]
-  },
+  "Components/AspectRatio": { "stories": ["Default"] },
+  "Components/Breadcrumb": { "stories": ["Default"] },
   "Components/Breadcrumb/BreadcrumbSkeleton": { "args": ["size"] },
-  "Components/Button": {
-    "links": ["source", "usage", "accessibility"],
-    "stories": ["Default"]
-  },
+  "Components/Button": { "stories": ["Default"] },
   "Components/Checkbox": {
-    "links": ["source", "usage", "accessibility"],
     "stories": ["Default", "Horizontal", "Single", "With AI Label"]
   },
   "Components/Checkbox/CheckboxGroup": { "args": ["legendId"] },
   "Components/CodeSnippet": {
-    "links": ["source", "usage", "accessibility"],
     "stories": ["Inline", "Multiline", "Singleline"]
   },
   "Components/ComboBox": {
-    "links": ["source", "usage", "accessibility"],
     "stories": ["Default", "With Layer", "With AI Label"],
     "args": ["isFluid"]
   },
@@ -152,7 +135,6 @@
     "args": ["isFluid"]
   },
   "Components/ComboButton": {
-    "links": ["source"],
     "stories": [
       "Default",
       "Experimental Auto Align",
@@ -165,13 +147,8 @@
     "stories": ["Floating Styles"],
     "args": ["disabled"]
   },
-  "Components/ComposedModal": { "links": ["source", "usage", "accessibility"] },
-  "Components/ComposedModal/Feature Flags": {
-    "links": ["source", "usage", "accessibility"]
-  },
   "Components/Copy": { "args": ["disabled"] },
   "Components/CopyButton": {
-    "links": ["source", "usage"],
     "stories": ["Default"],
     "args": [
       "align",
@@ -182,47 +159,21 @@
       "iconDescription"
     ]
   },
-  "Components/DataTable/Basic": {
-    "links": ["source", "usage", "accessibility"],
-    "stories": ["Default"]
-  },
-  "Components/DataTable/Batch Actions": {
-    "links": ["source", "usage", "accessibility"],
-    "stories": ["Default"]
-  },
-  "Components/DataTable/Expansion": {
-    "links": ["source", "usage", "accessibility"],
-    "stories": ["Default"]
-  },
-  "Components/DataTable/Filtering": {
-    "links": ["source", "usage", "accessibility"],
-    "stories": ["Default"]
-  },
-  "Components/DataTable/Pagination": {
-    "links": ["source", "usage", "accessibility"]
-  },
-  "Components/DataTable/Selection": {
-    "links": ["source", "usage", "accessibility"],
-    "stories": ["Default"]
-  },
+  "Components/DataTable/Basic": { "stories": ["Default"] },
+  "Components/DataTable/Batch Actions": { "stories": ["Default"] },
+  "Components/DataTable/Expansion": { "stories": ["Default"] },
+  "Components/DataTable/Filtering": { "stories": ["Default"] },
+  "Components/DataTable/Selection": { "stories": ["Default"] },
   "Components/DataTable/Skeleton": { "args": ["zebra"] },
-  "Components/DataTable/Sorting": {
-    "links": ["source", "usage", "accessibility"],
-    "stories": ["Default"]
-  },
-  "Components/DataTable/Toolbar": {
-    "links": ["source", "usage", "accessibility"],
-    "stories": ["Default"]
-  },
+  "Components/DataTable/Sorting": { "stories": ["Default"] },
+  "Components/DataTable/Toolbar": { "stories": ["Default"] },
   "Components/DataTable/WithAILabel": {
-    "links": ["source"],
     "stories": [
       "AI Label With Selection",
       "Column AI Label With Selection And Expansion"
     ]
   },
   "Components/DatePicker": {
-    "links": ["source", "usage", "accessibility"],
     "stories": [
       "Default",
       "Single With Calendar",
@@ -232,12 +183,8 @@
     "args": ["light", "isFluid"]
   },
   "Components/DatePicker/DatePickerInput": { "args": ["isFluid"] },
-  "Components/DefinitionTooltip": {
-    "links": ["source", "usage", "accessibility"],
-    "stories": ["Default"]
-  },
+  "Components/DefinitionTooltip": { "stories": ["Default"] },
   "Components/Dropdown": {
-    "links": ["source", "usage", "accessibility"],
     "stories": ["Default", "Inline", "With AI Label"],
     "args": ["isFluid", "hasBlocks"]
   },
@@ -247,7 +194,6 @@
     "args": ["isFluid", "hasBlocks"]
   },
   "Components/FileUploader": {
-    "links": ["source", "usage", "accessibility"],
     "stories": [
       "Default",
       "File Uploader Item",
@@ -257,23 +203,16 @@
     ]
   },
   "Components/Fluid Components/FluidComboBox": {
-    "links": ["source", "usage", "accessibility"],
     "stories": ["Default", "Condensed", "With AI Label"]
   },
   "Components/Fluid Components/FluidDatePicker": {
-    "links": ["source"],
     "stories": ["Simple", "Single", "Range With Calendar"]
   },
   "Components/Fluid Components/FluidDropdown": {
-    "links": ["source", "usage", "accessibility"],
     "stories": ["Default", "Condensed", "With AI Label"]
   },
-  "Components/Fluid Components/FluidForm": {
-    "links": ["source", "usage", "accessibility"],
-    "stories": ["Default"]
-  },
+  "Components/Fluid Components/FluidForm": { "stories": ["Default"] },
   "Components/Fluid Components/FluidMultiSelect": {
-    "links": ["source", "usage", "accessibility"],
     "stories": [
       "Default",
       "Filterable",
@@ -283,12 +222,10 @@
     ]
   },
   "Components/Fluid Components/FluidNumberInput": {
-    "links": ["source", "usage", "accessibility"],
     "stories": ["Default"],
     "args": ["disabled", "id", "label", "allowEmpty", "max", "min", "step"]
   },
   "Components/Fluid Components/FluidPasswordInput": {
-    "links": ["source"],
     "stories": ["Default"],
     "args": [
       "disabled",
@@ -301,21 +238,17 @@
     ]
   },
   "Components/Fluid Components/FluidSearch": {
-    "links": ["source", "usage", "accessibility"],
     "stories": ["Default"],
     "args": ["disabled", "id"]
   },
   "Components/Fluid Components/FluidSelect": {
-    "links": ["source"],
     "stories": ["Default", "With AI Label"]
   },
   "Components/Fluid Components/FluidTextArea": {
-    "links": ["source"],
     "stories": ["Default", "Default With Layers", "Default With Toggletip"],
     "args": ["disabled", "id", "value", "defaultValue", "cols", "light"]
   },
   "Components/Fluid Components/FluidTextInput": {
-    "links": ["source"],
     "stories": ["Default", "Default With Toggletip"],
     "args": [
       "id",
@@ -331,7 +264,6 @@
     ]
   },
   "Components/Fluid Components/FluidTimePicker": {
-    "links": ["source"],
     "stories": ["Skeleton", "Default"],
     "args": [
       "disabled",
@@ -343,48 +275,27 @@
       "isPassword"
     ]
   },
-  "Components/Form": {
-    "links": ["source", "usage", "accessibility"],
-    "stories": ["Default", "With AI Label"]
-  },
-  "Components/FormGroup": {
-    "links": ["source", "usage", "accessibility"],
-    "stories": ["Default"]
-  },
+  "Components/Form": { "stories": ["Default", "With AI Label"] },
+  "Components/FormGroup": { "stories": ["Default"] },
   "Components/FormInput": {
     "args": ["label", "help", "errors", "type", "value", "placeholder"]
   },
-  "Components/FormLabel": {
-    "links": ["source", "usage", "accessibility"],
-    "stories": ["Default"]
-  },
+  "Components/FormLabel": { "stories": ["Default"] },
   "Components/FullPageError": { "stories": ["Default"] },
-  "Components/IconButton": {
-    "links": ["source", "usage"],
-    "stories": ["Default"]
-  },
+  "Components/IconButton": { "stories": ["Default"] },
   "Components/InlineCheckbox": { "args": ["disabled"] },
-  "Components/InlineLoading": {
-    "links": ["source", "usage", "accessibility"],
-    "stories": ["Ux Example", "Default"]
-  },
-  "Components/Layer": { "links": ["source"], "stories": ["Default"] },
+  "Components/InlineLoading": { "stories": ["Ux Example", "Default"] },
+  "Components/Layer": { "stories": ["Default"] },
   "Components/LayoutDirection": { "args": ["as"] },
-  "Components/Link": {
-    "links": ["source", "usage", "accessibility"],
-    "stories": ["Default", "Inline", "Paired With Icon"]
-  },
+  "Components/Link": { "stories": ["Default", "Inline", "Paired With Icon"] },
   "Components/Loading": {
-    "links": ["source", "usage", "accessibility"],
     "stories": ["Default", "Overlay Loading", "Overlay Loading Behind Modal"],
     "args": ["small"]
   },
   "Components/Menu": {
-    "links": ["source"],
     "args": ["isRoot", "anchor", "closeRoot", "viewportCoordinates"]
   },
   "Components/MenuButton": {
-    "links": ["source"],
     "stories": [
       "Default",
       "Experimental Auto Align",
@@ -396,12 +307,7 @@
     "args": ["disabled"]
   },
   "Components/MenuButton/Feature Flag": { "args": ["disabled"] },
-  "Components/Modal": { "links": ["source", "usage", "accessibility"] },
-  "Components/Modal/Feature Flags": {
-    "links": ["source", "usage", "accessibility"]
-  },
   "Components/MultiSelect": {
-    "links": ["source", "usage", "accessibility"],
     "stories": [
       "Default",
       "With Initial Selected Items",
@@ -410,27 +316,11 @@
     "args": ["isFluid"]
   },
   "Components/MultiSelect/Feature Flag": { "args": ["isFluid"] },
-  "Components/Notifications/Actionable": {
-    "links": ["source", "usage", "accessibility"],
-    "stories": ["Default"]
-  },
-  "Components/Notifications/Actionable/Feature Flag": {
-    "links": ["source", "usage", "accessibility"]
-  },
-  "Components/Notifications/Callout": {
-    "links": ["source", "usage", "accessibility"],
-    "stories": ["Default"]
-  },
-  "Components/Notifications/Inline": {
-    "links": ["source", "usage", "accessibility"],
-    "stories": ["Default"]
-  },
-  "Components/Notifications/Toast": {
-    "links": ["source", "usage", "accessibility"],
-    "stories": ["Default"]
-  },
+  "Components/Notifications/Actionable": { "stories": ["Default"] },
+  "Components/Notifications/Callout": { "stories": ["Default"] },
+  "Components/Notifications/Inline": { "stories": ["Default"] },
+  "Components/Notifications/Toast": { "stories": ["Default"] },
   "Components/NumberInput": {
-    "links": ["source", "usage", "accessibility"],
     "stories": ["With AI Label"],
     "args": [
       "id",
@@ -449,14 +339,10 @@
   },
   "Components/NumberInput/NumberInputSkeleton": { "args": ["size"] },
   "Components/OrderedList": {
-    "links": ["source", "usage", "accessibility"],
     "stories": ["Default"],
     "args": ["nested", "native", "isExpressive"]
   },
-  "Components/OverflowMenu": {
-    "links": ["source", "usage", "accessibility"],
-    "stories": ["Default", "Render Custom Icon"]
-  },
+  "Components/OverflowMenu": { "stories": ["Default", "Render Custom Icon"] },
   "Components/PageHeader": {
     "stories": [
       "Default",
@@ -467,7 +353,6 @@
     ]
   },
   "Components/Pagination": {
-    "links": ["source", "usage", "accessibility"],
     "stories": [
       "Default",
       "Multiple Pagination components",
@@ -475,7 +360,7 @@
       "Unknown pages and items"
     ]
   },
-  "Components/PaginationNav": { "links": ["source"], "stories": ["Default"] },
+  "Components/PaginationNav": { "stories": ["Default"] },
   "Components/PasswordInput": {
     "args": [
       "id",
@@ -495,7 +380,6 @@
     ]
   },
   "Components/Popover": {
-    "links": ["source", "usage", "accessibility"],
     "stories": [
       "Default",
       "Tab Tip",
@@ -505,16 +389,11 @@
     ]
   },
   "Components/ProgressBar": {
-    "links": ["source", "usage", "accessibility"],
     "stories": ["Default"],
     "args": ["label", "helperText"]
   },
-  "Components/ProgressIndicator": {
-    "links": ["source", "usage", "accessibility"],
-    "stories": ["Default", "Interactive"]
-  },
+  "Components/ProgressIndicator": { "stories": ["Default", "Interactive"] },
   "Components/RadioButton": {
-    "links": ["source", "usage", "accessibility"],
     "stories": ["Default", "Vertical", "With AI Label"],
     "args": [
       "id",
@@ -539,19 +418,16 @@
     ]
   },
   "Components/Search": {
-    "links": ["source", "usage", "accessibility"],
     "stories": ["Default", "Expandable"],
     "args": ["labelText", "size", "light", "disabled", "id"]
   },
   "Components/Search/SearchSkeleton": { "args": ["size"] },
   "Components/Section/Overview": { "page": true },
   "Components/Select": {
-    "links": ["source", "usage", "accessibility"],
     "stories": ["Default", "Inline", "With AI Label"],
     "args": ["isFluid"]
   },
   "Components/SidePanel": {
-    "links": ["source", "usage"],
     "stories": [
       "Slide over",
       "Slide in",
@@ -561,27 +437,16 @@
     ]
   },
   "Components/Skeleton/AISkeleton": {
-    "links": ["source"],
     "stories": [
       "AI Skeleton Icon",
       "AI Skeleton Placeholder",
       "AI Skeleton Text"
     ]
   },
-  "Components/Skeleton/SkeletonIcon": {
-    "links": ["source", "usage"],
-    "stories": ["Default"]
-  },
-  "Components/Skeleton/SkeletonPlaceholder": {
-    "links": ["source", "usage"],
-    "stories": ["Default"]
-  },
-  "Components/Skeleton/SkeletonText": {
-    "links": ["source", "usage"],
-    "stories": ["Default"]
-  },
+  "Components/Skeleton/SkeletonIcon": { "stories": ["Default"] },
+  "Components/Skeleton/SkeletonPlaceholder": { "stories": ["Default"] },
+  "Components/Skeleton/SkeletonText": { "stories": ["Default"] },
   "Components/Slider": {
-    "links": ["source", "usage", "accessibility"],
     "stories": [
       "Default",
       "Slider With Hidden Inputs",
@@ -612,14 +477,10 @@
     ]
   },
   "Components/Slider/SliderSkeleton": { "args": ["hideLabel", "twoHandles"] },
-  "Components/StructuredList": {
-    "links": ["source", "usage", "accessibility"],
-    "stories": ["Default", "Initial Selection"]
-  },
+  "Components/StructuredList": { "stories": ["Default", "Initial Selection"] },
   "Components/Table/TableSelectAll": { "args": ["disabled"] },
   "Components/Table/TableSelectRow": { "args": ["disabled"] },
   "Components/Tabs": {
-    "links": ["source", "usage", "accessibility"],
     "stories": [
       "Default",
       "Dismissable",
@@ -634,10 +495,7 @@
     ],
     "noArguments": true
   },
-  "Components/Tag": {
-    "links": ["source", "usage", "accessibility"],
-    "stories": ["With AI Label"]
-  },
+  "Components/Tag": { "stories": ["With AI Label"] },
   "Components/Tag/TagSkeleton": { "args": ["size"] },
   "Components/Tearsheet": {
     "stories": [
@@ -649,7 +507,6 @@
     ]
   },
   "Components/TextArea": {
-    "links": ["source", "usage", "accessibility"],
     "stories": ["Default", "Skeleton"],
     "args": [
       "id",
@@ -664,7 +521,6 @@
   },
   "Components/TextArea/TextAreaSkeleton": { "args": ["hideLabel"] },
   "Components/TextInput": {
-    "links": ["source", "usage", "accessibility"],
     "stories": ["Default", "Read Only", "With Layer", "With AI Label"],
     "args": [
       "id",
@@ -677,9 +533,8 @@
     ]
   },
   "Components/TextInput/TextInputSkeleton": { "args": ["size"] },
-  "Components/Theme": { "links": ["source"], "stories": ["Default"] },
+  "Components/Theme": { "stories": ["Default"] },
   "Components/Tile": {
-    "links": ["source", "usage", "accessibility"],
     "stories": [
       "Default",
       "Clickable",
@@ -692,7 +547,6 @@
     ]
   },
   "Components/Tile/Feature Flag": {
-    "links": ["usage"],
     "stories": [
       "Clickable",
       "Selectable",
@@ -701,24 +555,13 @@
       "Expandable"
     ]
   },
-  "Components/TimePicker": {
-    "links": ["source", "usage", "accessibility"],
-    "stories": ["Default"]
-  },
+  "Components/TimePicker": { "stories": ["Default"] },
   "Components/Toggle": {
-    "links": ["source", "usage", "accessibility"],
     "stories": ["Default", "Small Toggle", "With Accessible Labels"]
   },
-  "Components/Toggletip": {
-    "links": ["source", "usage"],
-    "stories": ["Default"]
-  },
-  "Components/Tooltip": {
-    "links": ["source", "usage", "accessibility"],
-    "stories": ["Default", "Alignment", "Duration"]
-  },
+  "Components/Toggletip": { "stories": ["Default"] },
+  "Components/Tooltip": { "stories": ["Default", "Alignment", "Duration"] },
   "Components/TreeView": {
-    "links": ["source", "usage", "accessibility"],
     "stories": ["Default", "With Icons", "With Controlled Expansion"],
     "args": [
       "hideLabel",
@@ -730,19 +573,11 @@
       "onActivate"
     ]
   },
-  "Components/UI Shell/Header": {
-    "links": ["source", "usage", "accessibility"]
-  },
-  "Components/UI Shell/SideNav": {
-    "links": ["source", "usage", "accessibility"]
-  },
   "Components/UnorderedList": {
-    "links": ["source", "usage", "accessibility"],
     "stories": ["Default", "nested"],
     "args": ["nested", "isExpressive"]
   },
   "Elements/FlexGrid": {
-    "links": ["source", "usage"],
     "stories": [
       "Auto Columns",
       "Responsive Grid",
@@ -755,26 +590,22 @@
     ],
     "args": ["as"]
   },
-  "Elements/Grid": { "links": ["source", "usage"], "args": ["as"] },
+  "Elements/Grid": { "args": ["as"] },
   "Elements/Grid/Column": { "args": ["as"] },
   "Elements/Grid/ColumnHang": { "args": ["as"] },
   "Elements/Grid/Row": { "args": ["as"] },
   "Elements/IBM Plex": { "noArguments": true },
   "Elements/Icons": {
-    "links": ["source", "usage"],
     "stories": ["Default", "With Relative Size"],
     "args": ["fill"]
   },
   "Examples/Add and select/Overview": { "page": true },
   "Examples/EmptyState": { "notInManifest": true },
-  "Getting Started/Feature Flags": { "links": ["source"] },
   "Helpers/HideAtBreakpoint": {
-    "links": ["source"],
     "stories": ["Hide At Breakpoint"],
     "noArguments": true
   },
   "Hooks/useContextMenu": {
-    "links": ["source"],
     "stories": ["Use Context Menu", "Specific Element"]
   },
   "Hooks/usePrefix": { "page": true },
@@ -800,7 +631,6 @@
     "args": ["subtitle"]
   },
   "Preview/preview__Card": {
-    "links": ["source"],
     "stories": [
       "Clickable",
       "Disabled",
@@ -812,20 +642,14 @@
       "With Media"
     ]
   },
-  "Preview/preview__Dialog": { "links": ["source"] },
-  "Preview/preview__Layout": { "links": ["source"], "stories": ["Default"] },
+  "Preview/preview__Layout": { "stories": ["Default"] },
   "Preview/preview_Text": {
-    "links": ["source"],
     "stories": ["Default", "Layout And Text"],
     "args": ["as", "dir"]
   },
   "Preview/preview_Text/TextDirection": { "args": ["as", "dir"] },
-  "Preview/StatusIndicators/preview__IconIndicator": {
-    "links": ["source"],
-    "stories": ["Default"]
-  },
+  "Preview/StatusIndicators/preview__IconIndicator": { "stories": ["Default"] },
   "Preview/StatusIndicators/preview__ShapeIndicator": {
-    "links": ["source"],
     "stories": ["Default"],
     "args": ["compact", "shapeDescription", "textSize"]
   },

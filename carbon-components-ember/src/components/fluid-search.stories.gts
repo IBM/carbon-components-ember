@@ -33,7 +33,7 @@ const meta = preview.type<{ args: Args }>().meta({
     docs: {
       description: {
         component:
-          'FluidSearch is a Search in the fluid style, for fluid forms: it fills its container and puts its label inside the field.\n\nAttributes go to the `<input>`, so `{{on "input"}}` hears every change, and the term is `event.target.value`. Clearing the field with its close button or Escape fires one more `input` event with the empty value, then calls `@onClear`. Pass `@defaultValue` for an uncontrolled field, or `@value` to set it.',
+          'FluidSearch is a Search in the fluid style, for fluid forms: it fills its container and puts its label inside the field.\n\nAttributes go to the `<input>`, so `{{on "input"}}` hears every change, and the term is `event.target.value`. Clearing the field with its close button or Escape fires one more `input` event with the empty value, then calls `@onClear`. Pass `@defaultValue` for an uncontrolled field, or `@value` to set it.\n\n[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/fluid-search.gts) | [Usage guidelines](https://www.carbondesignsystem.com/components/Search/usage) | [Accessibility](https://www.carbondesignsystem.com/components/Search/accessibility)',
       },
     },
   },

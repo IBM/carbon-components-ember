@@ -28,7 +28,7 @@ const meta = preview.type<{ args: Args }>().meta({
     docs: {
       description: {
         component:
-          'FluidSelect is a Select in the fluid style, for fluid forms: it fills its container, and its label and any invalid or warning text sit inside the field.\n\nIt yields `SelectItem` for the options. Attributes go to the `<select>`, so `{{on "change"}}` hears each change, and the value is `event.target.value`. The `decorator` block takes an AI label.',
+          'FluidSelect is a Select in the fluid style, for fluid forms: it fills its container, and its label and any invalid or warning text sit inside the field.\n\nIt yields `SelectItem` for the options. Attributes go to the `<select>`, so `{{on "change"}}` hears each change, and the value is `event.target.value`. The `decorator` block takes an AI label.\n\n[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/fluid-select.gts)',
       },
     },
   },

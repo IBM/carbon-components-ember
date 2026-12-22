@@ -40,7 +40,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
     docs: {
       description: {
         component:
-          'FluidDatePicker is a DatePicker in the fluid style, for fluid forms: the field fills its container and the invalid or warning text sits inside it. It takes the arguments of `DatePicker` plus `@invalid`, `@invalidText`, `@warn` and `@warnText`, and yields `FluidDatePickerInput`, already set up for it, to render the field(s) - one for `simple` and `single`, two (start, then end) for `range`.',
+          'FluidDatePicker is a DatePicker in the fluid style, for fluid forms: the field fills its container and the invalid or warning text sits inside it. It takes the arguments of `DatePicker` plus `@invalid`, `@invalidText`, `@warn` and `@warnText`, and yields `FluidDatePickerInput`, already set up for it, to render the field(s) - one for `simple` and `single`, two (start, then end) for `range`.\n\n[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/fluid-date-picker.gts)',
       },
     },
   },

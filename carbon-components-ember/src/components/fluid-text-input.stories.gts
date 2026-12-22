@@ -32,7 +32,7 @@ const meta = preview.type<{ args: Args }>().meta({
     docs: {
       description: {
         component:
-          'FluidTextInput is a text input variant with fluid styling - a full-width bottom divider and inline validation message, intended for use in fluid forms.\n\nPass `@defaultValue` for an uncontrolled field, or `@value` and update it from `{{on "input"}}` to control it. `@isPassword` masks the value and adds a visibility toggle. The `labelText` block replaces `@labelText` when the label needs markup.',
+          'FluidTextInput is a text input variant with fluid styling - a full-width bottom divider and inline validation message, intended for use in fluid forms.\n\nPass `@defaultValue` for an uncontrolled field, or `@value` and update it from `{{on "input"}}` to control it. `@isPassword` masks the value and adds a visibility toggle. The `labelText` block replaces `@labelText` when the label needs markup.\n\n[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/fluid-text-input.gts)',
       },
     },
   },

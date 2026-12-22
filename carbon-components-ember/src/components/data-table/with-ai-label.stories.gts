@@ -55,7 +55,9 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
     <AILabel as |label|><label.Content>Explanation</label.Content></AILabel>
   </:decorator>
 </table.TableHeader>
-\`\`\``,
+\`\`\`
+
+[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/data-table.gts)`,
       },
     },
   },

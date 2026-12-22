@@ -13,7 +13,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          'A toggle is used to quickly switch between two possible states.\n\n`@labelText` labels it, and `@labelA` and `@labelB` name its off and on states. `@defaultToggled` sets its first state, and `@onToggle` is called with the new one; pass `@toggled` to control it instead.',
+          'A toggle is used to quickly switch between two possible states.\n\n`@labelText` labels it, and `@labelA` and `@labelB` name its off and on states. `@defaultToggled` sets its first state, and `@onToggle` is called with the new one; pass `@toggled` to control it instead.\n\n[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/toggle.gts) | [Usage guidelines](https://www.carbondesignsystem.com/components/toggle/usage) | [Accessibility](https://www.carbondesignsystem.com/components/toggle/accessibility)',
       },
     },
   },

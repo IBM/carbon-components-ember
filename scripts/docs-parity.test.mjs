@@ -3,6 +3,7 @@ import { test } from 'node:test';
 
 import {
   argumentsTable,
+  brokenLinks,
   checkGaps,
   compareDocs,
   docsReport,
@@ -349,6 +350,47 @@ test('finds the header links in the description, however the URLs are written', 
   );
 
   assert.equal(gaps['Components/Accordion'].links, undefined);
+});
+
+test("lists links to this repository's files that don't exist", () => {
+  const ember = emberPages(
+    index,
+    manifest(
+      'Accordion.\n\n[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/accordion.gts#L10) | [Folder](<https://www.github.com/IBM/carbon-components-ember/tree/main/carbon-components-ember/src/components/Gone/>) | [Bad](https://github.com/IBM/carbon-components-ember/blob/main/a%zz.gts) | [Permalink](https://github.com/IBM/carbon-components-ember/blob/0391de7/old.gts) | [Issue](https://github.com/IBM/carbon-components-ember/issues/1) | [Usage guidelines](https://carbondesignsystem.com/components/accordion/usage)',
+    ),
+  );
+  const seen = [];
+  const broken = brokenLinks(ember, (file) => {
+    seen.push(file);
+
+    return file === 'carbon-components-ember/src/components/accordion.gts';
+  });
+
+  assert.deepEqual(broken, [
+    {
+      title: 'Components/Accordion',
+      file: 'carbon-components-ember/src/components/Gone',
+    },
+    // Not valid percent-encoding: kept as written.
+    { title: 'Components/Accordion', file: 'a%zz.gts' },
+  ]);
+  // Only links to main's files and folders, with their case.
+  assert.deepEqual(seen, [
+    'carbon-components-ember/src/components/accordion.gts',
+    'carbon-components-ember/src/components/Gone',
+    'a%zz.gts',
+  ]);
+  assert.match(
+    docsReport({
+      checked: 1,
+      complete: 1,
+      matched: 1,
+      absent: 0,
+      gaps: {},
+      brokenLinks: broken,
+    }),
+    /### Links to files that don't exist \(2\)\n\n- Components\/Accordion: `carbon-components-ember\/src\/components\/Gone`/,
+  );
 });
 
 test('fails on new gaps and on known ones that are fixed', () => {
