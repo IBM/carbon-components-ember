@@ -1,0 +1,114 @@
+// Ported from `@carbon/ai-chat-components`' `messages-shell.scss`. Selectors
+// are adapted from upstream's shadow-DOM `:host(...)` and `slot[name]` rules
+// to plain classes: each slot is a wrapper element here.
+@use "@carbon/layout";
+
+$block-class: "cds-aichat-messages-shell";
+
+.#{$block-class} {
+  display: flex;
+  overflow: hidden;
+  flex-direction: column;
+  block-size: 100%;
+  inline-size: 100%;
+  min-block-size: 0;
+}
+
+.#{$block-class}__notifications {
+  display: block;
+  flex-shrink: 0;
+}
+
+.#{$block-class}__scroll-handle {
+  position: absolute;
+  overflow: hidden;
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  margin: 0;
+  background: none;
+  block-size: 1px;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  color: inherit;
+  cursor: default;
+  font: inherit;
+  inline-size: 1px;
+  outline: none;
+  white-space: nowrap;
+
+  @media (hover: hover) and (pointer: fine) {
+    position: static;
+    overflow: hidden;
+    padding: 0 layout.$spacing-05;
+    block-size: 0;
+    clip: auto;
+    clip-path: none;
+    inline-size: 100%;
+    margin-inline: auto;
+    max-inline-size: var(--cds-aichat-messages-max-width, 672px);
+    pointer-events: none;
+    white-space: normal;
+
+    &:focus-visible {
+      border: 1px solid var(--cds-focus);
+      block-size: auto;
+      outline: none;
+      padding-block: layout.$spacing-05;
+      pointer-events: auto;
+    }
+  }
+}
+
+.#{$block-class}__scroller {
+  position: relative;
+  overflow: hidden auto;
+  flex: 1 1 auto;
+  block-size: 100%;
+  inline-size: 100%;
+  min-block-size: 0;
+  overscroll-behavior: contain;
+
+  &--handle-focused {
+    outline: 2px solid var(--cds-focus);
+    outline-offset: -2px;
+  }
+}
+
+.#{$block-class}__content {
+  block-size: 100%;
+  inline-size: 100%;
+}
+
+.#{$block-class}__processing {
+  display: block;
+  min-block-size: layout.$spacing-07;
+}
+
+.#{$block-class}__scroll-down {
+  position: sticky;
+  z-index: 1;
+  display: block;
+  inset-block-end: layout.$spacing-05;
+}
+
+.#{$block-class}__error {
+  display: block;
+  flex-shrink: 0;
+}
+
+// The built-in scroll-to-bottom button is sticky inside the scroller. Upstream
+// leaves its look to the host (the `scroll-down-button` CSS part), and so does
+// this: only stickiness and z-index are enforced.
+.#{$block-class}__scroll-down-button {
+  position: sticky;
+  z-index: 1;
+  display: block;
+  inset-block-end: layout.$spacing-05;
+
+  // `display: block` above is an author rule and beats the UA sheet's
+  // `[hidden] { display: none }`, so hide it again.
+  &[hidden] {
+    display: none;
+  }
+}

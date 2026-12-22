@@ -1,0 +1,43 @@
+.ai-chat-messages-shell-story__container {
+  border: 1px solid var(--cds-border-subtle-01);
+  block-size: 400px;
+  inline-size: 100%;
+  max-inline-size: 600px;
+}
+
+.ai-chat-messages-shell-story__message {
+  padding: 1rem;
+  border-radius: 0.25rem;
+  margin-block-end: 0.5rem;
+}
+
+.ai-chat-messages-shell-story__message--user {
+  background: var(--cds-layer-accent-01);
+}
+
+.ai-chat-messages-shell-story__message--assistant {
+  background: var(--cds-layer-01);
+}
+
+.ai-chat-messages-shell-story__notification,
+.ai-chat-messages-shell-story__processing,
+.ai-chat-messages-shell-story__error {
+  padding-block: 0.5rem;
+  padding-inline: 1rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.32px;
+  line-height: 1.33333;
+}
+
+.ai-chat-messages-shell-story__notification {
+  background: var(--cds-layer-accent-01);
+}
+
+.ai-chat-messages-shell-story__processing {
+  color: var(--cds-text-secondary);
+}
+
+.ai-chat-messages-shell-story__error {
+  background: var(--cds-layer-01);
+  color: var(--cds-text-error);
+}

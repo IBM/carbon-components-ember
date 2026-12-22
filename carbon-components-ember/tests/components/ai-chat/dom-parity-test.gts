@@ -14,6 +14,7 @@ import MessageByline from '#src/components/ai-chat/message-byline.gts';
 import MessageItemShell from '#src/components/ai-chat/message-item-shell.gts';
 import SystemMessage from '#src/components/ai-chat/system-message.gts';
 import UserMessageContent from '#src/components/ai-chat/user-message-content.gts';
+import MessagesShell from '#src/components/ai-chat/messages-shell.gts';
 import Headset from '#src/components/icons/headset.ts';
 
 // Registers the real custom elements as a side effect.
@@ -29,6 +30,7 @@ import '@carbon/ai-chat-components/es/components/message-byline/index.js';
 import '@carbon/ai-chat-components/es/components/message-item-shell/index.js';
 import '@carbon/ai-chat-components/es/components/system-message/index.js';
 import '@carbon/ai-chat-components/es/components/user-message-content/index.js';
+import '@carbon/ai-chat-components/es/components/messages-shell/index.js';
 import HeadsetIcon from '@carbon/icons/es/headset/16';
 
 import { normalizeElement } from '../../../../dom-parity/lib/normalize-dom.mjs';
@@ -135,6 +137,31 @@ function assertAiChatDomParity(
       `@carbon/ai-chat-components, modulo classes (see this file's module doc) and the ` +
       `documented gaps in dom-parity/known-differences.json`,
   );
+}
+
+/**
+ * MessagesShell's blocks sit in wrapper elements, where upstream has `<slot>`
+ * elements. `flattenComposedTree` resolves a slot into what it assigns, and
+ * into nothing when nothing is assigned, so the port's wrappers are resolved
+ * the same way before comparing.
+ */
+const MESSAGES_SHELL_SLOTS = [
+  'notifications',
+  'processing',
+  'scroll-down',
+  'error',
+]
+  .map((name) => `.cds-aichat-messages-shell__${name}`)
+  .join(', ');
+
+function unwrapMessagesShellSlots(root: Element | null) {
+  const clone = root?.cloneNode(true) as Element | undefined;
+
+  for (const slot of clone?.querySelectorAll(MESSAGES_SHELL_SLOTS) ?? []) {
+    slot.replaceWith(...slot.childNodes);
+  }
+
+  return clone ?? null;
 }
 
 const EDGES: Record<string, string[]> = {
@@ -1009,5 +1036,73 @@ module('DOM parity | Carbon AI Chat', function (hooks) {
         cleanup();
       });
     }
+  });
+
+  module('MessagesShell', function () {
+    test('handles, scroll-down button and rows', async function (this: RenderingTestContext, assert) {
+      const { root, cleanup } = await mountUpstream(
+        'cds-aichat-messages-shell',
+        (host) => {
+          host.setAttribute('top-handle-label', 'Top');
+          host.setAttribute('bottom-handle-label', 'Bottom');
+          host.setAttribute('scroll-down-button-label', 'Down');
+
+          for (const text of ['One', 'Two']) {
+            const row = document.createElement('div');
+
+            row.textContent = text;
+            host.appendChild(row);
+          }
+        },
+      );
+
+      await render(
+        <template>
+          <MessagesShell
+            @topHandleLabel="Top"
+            @bottomHandleLabel="Bottom"
+            @scrollDownButtonLabel="Down"
+          >
+            <div>One</div>
+            <div>Two</div>
+          </MessagesShell>
+        </template>,
+      );
+      assertAiChatDomParity(
+        assert,
+        'AiChatMessagesShell',
+        'handles-button-rows',
+        root,
+        unwrapMessagesShellSlots(this.element.firstElementChild),
+      );
+      cleanup();
+    });
+
+    // With no handles, upstream's shadow root has one element, which stands
+    // in for its host; that has no counterpart in the port, so keep one.
+    test('top handle only', async function (this: RenderingTestContext, assert) {
+      const { root, cleanup } = await mountUpstream(
+        'cds-aichat-messages-shell',
+        (host) => host.setAttribute('top-handle-label', 'Top'),
+      );
+
+      await render(
+        <template>
+          <MessagesShell
+            @topHandleLabel="Top"
+            @bottomHandleLabel=""
+            @scrollDownButtonLabel=""
+          />
+        </template>,
+      );
+      assertAiChatDomParity(
+        assert,
+        'AiChatMessagesShell',
+        'top-handle-only',
+        root,
+        unwrapMessagesShellSlots(this.element.firstElementChild),
+      );
+      cleanup();
+    });
   });
 });

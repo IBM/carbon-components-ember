@@ -59,6 +59,13 @@
       "reason": "Upstream's `icon` is a `@carbon/icons` descriptor, which its icon loader always renders hidden. Ours takes any icon component, which could name itself, so the wrapper hides it."
     }
   ],
+  "AiChatMessagesShell": [
+    {
+      "path": "div > div[1].attributes.data-cds-aichat-messages-shell-id",
+      "variant": ["handles-button-rows", "top-handle-only"],
+      "reason": "Upstream marks the scroller with a per-instance id, to scope the CSS rules it writes for the spacer's height into its shadow root. The port sets the height through CSSOM on the element itself."
+    }
+  ],
   "AiChatReasoningSteps": [
     {
       "path": "div > div[0] > div[0] > div[0].attributes.role",
