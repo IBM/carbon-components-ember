@@ -12,6 +12,7 @@ import MenuItem from './menu-item.gts';
 import type Owner from '@ember/owner';
 import type { IconComponent } from '../icon.gts';
 import type Menu from '../menu.gts';
+import type { MenuItemSignature } from './menu-item.gts';
 
 export interface MenuItemSelectableSignature {
   Element: HTMLLIElement;
@@ -36,6 +37,10 @@ export interface MenuItemSelectableSignature {
      */
     onChange?: (checked: boolean) => void;
     disabled?: boolean;
+    /** `danger` for an option that does something destructive. */
+    kind?: MenuItemSignature['Args']['kind'];
+    /** What screen readers read for a `danger` item, besides its label. */
+    dangerDescription?: MenuItemSignature['Args']['dangerDescription'];
     shortcut?: string;
     renderIcon?: IconComponent;
   };
@@ -67,6 +72,8 @@ export default class MenuItemSelectable extends Component<MenuItemSelectableSign
       @shortcut={{@shortcut}}
       @renderIcon={{@renderIcon}}
       @disabled={{@disabled}}
+      @kind={{@kind}}
+      @dangerDescription={{@dangerDescription}}
       @role="menuitemcheckbox"
       @ariaChecked={{this.checked}}
       @onClick={{this.handleClick}}
