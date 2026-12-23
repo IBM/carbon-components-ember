@@ -154,13 +154,13 @@ test("reads an input's value and checked state from its properties", () => {
 test('maps a reference to a generated id outside the subtree to one placeholder', () => {
   const { document } = new JSDOM('<!doctype html><body></body>').window;
   document.body.innerHTML =
-    '<div><button aria-controls="id-_r_1_ tip-ember12 :r2: «r3» missing member1"' +
+    '<div><button aria-controls="id-_r_1_ tip-ember12 :r2: «r3» transcript-content-k3x9 missing member1"' +
     ' aria-describedby="hint"></button><p id="hint"></p></div>';
   const [button] = normalizeElement(document.body.firstElementChild).children;
 
   assert.deepEqual(button.attributes, {
     'aria-controls':
-      '#unresolved #unresolved #unresolved #unresolved missing member1',
+      '#unresolved #unresolved #unresolved #unresolved #unresolved missing member1',
     'aria-describedby': '#1',
   });
 });

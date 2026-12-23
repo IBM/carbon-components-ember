@@ -26,31 +26,18 @@
  * (`cds-aichat-reasoning-step` vs. Ember's `div`) before ever reaching the
  * interesting content inside. A shadow root with several root elements
  * (`cds-aichat-file-uploads`' live regions and list) has none to unwrap to,
- * so its host stays, as an attribute-less `<div>`: the counterpart of the
- * Ember port's own `...attributes` root.
+ * so its host stays, as a `<div>`: the counterpart of the Ember port's own
+ * `...attributes` root.
  *
  * Shadow-scoped `<style>` elements and `slot="..."` attributes are dropped
  * too: both only serve the shadow boundary, which the Ember port doesn't
  * have.
  *
- * The host element's *own* light-DOM attributes are deliberately dropped,
- * not folded onto the unwrapped root - a first version tried merging them
- * in, and it produced false positives, not real coverage: an attribute set
- * purely to *configure* the element (e.g. this test's own
- * `host.setAttribute('title', ...)`, or a Lit `@property({reflect: true})`
- * like `reasoning-steps`' `open`/`controlled`) remains a literal light-DOM
- * attribute on the host regardless of whether the component's own render
- * output uses it, and is indistinguishable, via plain DOM APIs, from a
- * genuine output attribute the component sets on itself imperatively
- * (`reasoning-step`'s `connectedCallback`-applied `role="listitem"`).
- * Ember never reflects an arg onto its rendered root as a DOM attribute
- * either way, so merging host attributes made every configuration input
- * look like a spurious extra attribute on the Ember side. The one real
- * cost of dropping this entirely: a host-imperative attribute like
- * `reasoning-step`'s `role="listitem"` is no longer checked by this
- * harness (verified by hand instead, when each variant was added) - a
- * narrower guarantee than the `react` source's, documented here rather
- * than silently assumed.
+ * Of the host element's own attributes, `role`, `aria-*` and `tabindex` go
+ * onto what replaces it, unless that has its own: `reasoning-step`, for one,
+ * sets `role="listitem"` on itself. Ones Lit observes don't, as they're a
+ * property's, which configures the component, and Ember never reflects an
+ * argument onto its root. Other attributes, such as `hidden`, aren't compared.
  *
  * Only standard DOM APIs are used, matching normalize-dom.mjs's own
  * constraint - this file is meant to run in a real browser (Playwright/
@@ -75,15 +62,35 @@ function flattenChildren(parent, target) {
   }
 }
 
-function shadowHostReplacement(shadowContent) {
+function copySemantics(host, target) {
+  const configuration = host.constructor.observedAttributes ?? [];
+
+  for (const { name, value } of host.attributes) {
+    if (
+      /^(role|tabindex|aria-.+)$/.test(name) &&
+      !configuration.includes(name) &&
+      !target.hasAttribute(name)
+    ) {
+      target.setAttribute(name, value);
+    }
+  }
+}
+
+function shadowHostReplacement(host, shadowContent) {
   const elementChildren = Array.from(shadowContent.childNodes).filter(
     isElement,
   );
-  if (elementChildren.length <= 1) return elementChildren[0] ?? null;
+  let replacement = elementChildren[0];
 
-  const host = document.createElement('div');
-  host.appendChild(shadowContent);
-  return host;
+  if (elementChildren.length > 1) {
+    replacement = document.createElement('div');
+    replacement.appendChild(shadowContent);
+  }
+
+  if (!replacement) return null;
+
+  copySemantics(host, replacement);
+  return replacement;
 }
 
 /**
@@ -127,7 +134,7 @@ export function flattenComposedTree(node) {
   }
 
   if (node.shadowRoot) {
-    return shadowHostReplacement(flattenComposedTree(node.shadowRoot));
+    return shadowHostReplacement(node, flattenComposedTree(node.shadowRoot));
   }
 
   if (tagName === 'style') return null;

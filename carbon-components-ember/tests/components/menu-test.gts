@@ -1171,6 +1171,37 @@ module('Integration | Component | Menu', (hooks) => {
       );
   });
 
+  test('a selectable item takes @kind and @dangerDescription', async function (this: {
+    container: HTMLElement;
+  }, assert) {
+    const target = this.container;
+
+    await render(
+      <template>
+        <Menu
+          @label="Test menu"
+          @open={{true}}
+          @target={{target}}
+          as |_MenuItem MenuItemSelectable|
+        >
+          <MenuItemSelectable
+            @label="Delete backups too"
+            @kind="danger"
+            @dangerDescription="This cannot be undone"
+          />
+        </Menu>
+      </template>,
+    );
+    await waitForAnimationFrame();
+
+    assert
+      .dom('[role="menuitemcheckbox"]', this.container)
+      .hasClass('cds--menu-item--danger');
+    assert
+      .dom('[role="menuitemcheckbox"] .cds--visually-hidden', this.container)
+      .hasText('This cannot be undone');
+  });
+
   test('a MenuItem with a submenu ignores @disabled since it cannot be individually disabled', async function (this: {
     container: HTMLElement;
   }, assert) {

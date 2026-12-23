@@ -597,6 +597,36 @@
     {
       "path": "div.style.--cds-page-header-breadcrumb-top",
       "reason": "Both sides set the same two custom properties from layout measurements (header offset and content height); the React fixture is rendered in jsdom, which has no layout and records 0px, while our test measures in real Chromium."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[0] > div[1] > ul[1] > li[0] > div[0]",
+      "variant": "breadcrumb-page-actions",
+      "reason": "Carbon React's PageHeader renders its overflow menu with v12's OverflowMenu (the `enable-v12-overflowmenu` flag), a Menu in a `<div>`. Ours follows v11's, a `<span>`, until we support v12 (#1363)."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[0] > div[1] > ul[1] > li[0] > div[0].classes",
+      "variant": "breadcrumb-page-actions",
+      "reason": "v12's OverflowMenu, as in the entry above: its container, its trigger and the trigger's icon."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[0] > div[1] > ul[1] > li[0] > div[0].attributes.aria-label",
+      "variant": "breadcrumb-page-actions",
+      "reason": "v12's OverflowMenu, as in the entry above: its container, its trigger and the trigger's icon."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[0] > div[1] > ul[1] > li[0] > div[0] > span[0] > div[0] > button[0].classes[cds--btn--sm]",
+      "variant": "breadcrumb-page-actions",
+      "reason": "v12's OverflowMenu, as in the entry above: its container, its trigger and the trigger's icon."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[0] > div[1] > ul[1] > li[0] > div[0] > span[0] > div[0] > button[0].attributes.tabindex",
+      "variant": "breadcrumb-page-actions",
+      "reason": "v12's OverflowMenu, as in the entry above: its container, its trigger and the trigger's icon."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[0] > div[1] > ul[1] > li[0] > div[0] > span[0] > div[0] > button[0] > svg[0].attributes",
+      "variant": "breadcrumb-page-actions",
+      "reason": "v12's OverflowMenu, as in the entry above: its container, its trigger and the trigger's icon."
     }
   ],
   "DefinitionTooltip": [
@@ -1067,6 +1097,26 @@
     {
       "path": "div > span[2].style",
       "reason": "Upstream styles the focus-exit sentinel with a `style` attribute (position, width, height and overflow). Ours is a class, as strict CSPs block style attributes."
+    }
+  ],
+  "OverflowMenu": [
+    {
+      "path": "ul.attributes.popover",
+      "reason": "Deliberate: the menu shows in the top layer (popover=\"manual\"), positioned by Floating UI, like this addon's other floating parts, so nothing clips it and it works inside a Modal. Carbon React portals an absolutely positioned FloatingMenu."
+    },
+    {
+      "path": "ul.style",
+      "reason": "Same as the `ul.attributes.popover` entry: Floating UI writes a fixed position with left and top, where FloatingMenu writes absolute offsets (hidden in jsdom, which it can't measure)."
+    }
+  ],
+  "TableToolbarMenu": [
+    {
+      "path": "ul.attributes.popover",
+      "reason": "Deliberate: the menu shows in the top layer (popover=\"manual\"), positioned by Floating UI, like this addon's other floating parts, so nothing clips it and it works inside a Modal. Carbon React portals an absolutely positioned FloatingMenu."
+    },
+    {
+      "path": "ul.style",
+      "reason": "Same as the `ul.attributes.popover` entry: Floating UI writes a fixed position with left and top, where FloatingMenu writes absolute offsets (hidden in jsdom, which it can't measure)."
     }
   ]
 }

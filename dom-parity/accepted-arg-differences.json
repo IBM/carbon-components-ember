@@ -79,7 +79,8 @@
       "downshiftProps": "It isn't built on downshift, so there's nothing to pass them to.",
       "inputProps": "Attributes on the component go to the input, through ...attributes.",
       "itemToElement": "The default block renders each item.",
-      "placeholder": "An attribute: it reaches the <input> through ...attributes."
+      "placeholder": "An attribute: it reaches the <input> through ...attributes.",
+      "downshiftActions": "It isn't built on downshift, so it has none to hand out. `@selectedItem` selects and clears from outside; nothing opens it, types in it or moves its highlight from outside, which Carbon React advises against too."
     },
     "extra": {
       "isFluid": "Stands in for Carbon React's FormContext, through which its Fluid components turn on the fluid style. Marked @internal."
@@ -149,7 +150,8 @@
       "inputProps": "Attributes on the component go to the input, through ...attributes.",
       "itemToElement": "The default block renders each item.",
       "label": "Carbon React's FluidComboBox declares it, but its ComboBox never reads it; it would only reach the input as an attribute.",
-      "placeholder": "An attribute: it reaches the <input> through ...attributes."
+      "placeholder": "An attribute: it reaches the <input> through ...attributes.",
+      "downshiftActions": "It isn't built on downshift, so it has none to hand out. `@selectedItem` selects and clears from outside; nothing opens it, types in it or moves its highlight from outside, which Carbon React advises against too."
     }
   },
   "FluidDropdown": {
@@ -220,6 +222,11 @@
   "FluidTextInput": {
     "missing": {
       "placeholder": "An attribute: it reaches the <input> through ...attributes."
+    },
+    "extra": {
+      "hidePasswordLabel": "Carbon React's FluidTextInput passes it to its PasswordInput at runtime with `isPassword`, though its types leave it out.",
+      "onTogglePasswordVisibility": "Carbon React's FluidTextInput passes it to its PasswordInput at runtime with `isPassword`, though its types leave it out.",
+      "showPasswordLabel": "Carbon React's FluidTextInput passes it to its PasswordInput at runtime with `isPassword`, though its types leave it out."
     }
   },
   "FluidTimePicker": {
@@ -243,7 +250,9 @@
   "Menu": {
     "extra": {
       "closeRoot": "Stands in for Carbon React's Menu context, through which a submenu's items close the root menu (`requestCloseRoot`). Marked @internal.",
-      "viewportCoordinates": "The `@x` and `@y` ContextMenu passes are the pointer's, in the viewport, and a root menu takes them in its containing block, as Carbon React's does; the two differ in a transformed `@target`. Marked @internal."
+      "viewportCoordinates": "The `@x` and `@y` ContextMenu passes are the pointer's, in the viewport, and a root menu takes them in its containing block, as Carbon React's does; the two differ in a transformed `@target`. Marked @internal.",
+      "anchor": "MenuItem hands its submenu its element, which Carbon React's MenuItem positions with Floating UI itself. Marked @internal.",
+      "isRoot": "Stands in for Carbon React's Menu context (`isRoot`). Marked @internal."
     }
   },
   "Modal": {
@@ -300,7 +309,14 @@
       "href": "The trigger opens the menu, so it's always a button: Carbon React's IconButton would render a link that can't.",
       "label": "Carbon React's OverflowMenu passes `iconDescription` as its IconButton's `label`, after the rest of its props, so a `label` does nothing.",
       "light": "Deprecated in Carbon React; use Layer.",
-      "target": "The trigger opens the menu, so it's always a button: Carbon React's IconButton would render a link that can't."
+      "target": "The trigger opens the menu, so it's always a button: Carbon React's IconButton would render a link that can't.",
+      "menuAlignment": "Carbon React takes it only with the `enable-v12-overflowmenu` flag, which renders v12's OverflowMenu. Ours follows v11's until we support v12 (#1363).",
+      "menuTarget": "Carbon React takes it only with the `enable-v12-overflowmenu` flag, which renders v12's OverflowMenu. Ours follows v11's until we support v12 (#1363).",
+      "tooltipAlignment": "Carbon React takes it only with the `enable-v12-overflowmenu` flag, which renders v12's OverflowMenu. Ours follows v11's until we support v12 (#1363).",
+      "tooltipAutoAlign": "Carbon React takes it only with the `enable-v12-overflowmenu` flag, which renders v12's OverflowMenu. Ours follows v11's until we support v12 (#1363).",
+      "tooltipDefaultOpen": "Carbon React takes it only with the `enable-v12-overflowmenu` flag, which renders v12's OverflowMenu. Ours follows v11's until we support v12 (#1363).",
+      "tooltipEnterDelayMs": "Carbon React takes it only with the `enable-v12-overflowmenu` flag, which renders v12's OverflowMenu. Ours follows v11's until we support v12 (#1363).",
+      "tooltipLeaveDelayMs": "Carbon React takes it only with the `enable-v12-overflowmenu` flag, which renders v12's OverflowMenu. Ours follows v11's until we support v12 (#1363)."
     },
     "values": {
       "direction": "Carbon React's OverflowMenu only supports top and bottom: its default menuOffset throws for left and right, which its type allows."
@@ -701,6 +717,21 @@
     "missing": {
       "rel": "A plain attribute, through `...attributes`, as on a native `<a>`.",
       "target": "A plain attribute, through `...attributes`, as on a native `<a>`."
+    }
+  },
+  "AILabel": {
+    "missing": {
+      "AILabelContent": "Does nothing in Carbon React, which spreads it onto the Toggletip. The content goes in the yielded `Content`, as it does in React's `AILabelContent` component.",
+      "aiTextLabel": "Deprecated in Carbon React; use `@textLabel`.",
+      "slugLabel": "Deprecated in Carbon React; use `@ariaLabel`."
+    },
+    "extra": {
+      "ariaLabel": "React's aria-label names the button; an aria-label attribute would go on the toggletip around it."
+    }
+  },
+  "MenuItem": {
+    "extra": {
+      "ariaChecked": "MenuItemSelectable and MenuItemRadioGroup pass React's aria-checked, which the item also reads to show its checkmark. Marked @internal."
     }
   }
 }
