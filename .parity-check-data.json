@@ -2,7 +2,7 @@
   "lastCheckedVersion": "v11.123.0",
   "lastCheckedCommitSHA": "472442bb88ab79334bf413b51665615cb06d44bd",
   "lastCheckedCommitDate": "2026-12-16T15:04:45Z",
-  "lastCheckDate": "2026-12-23T20:01:15.722Z",
+  "lastCheckDate": "2026-12-23T20:16:50.232Z",
   "components": {
     "react": [
       "AILabel",
@@ -214,7 +214,6 @@
       "FluidTimePickerSkeleton",
       "Form",
       "FormGroup",
-      "FormInput",
       "FormItem",
       "FormLabel",
       "FullPageError",
@@ -1083,7 +1082,7 @@
       "lastCheckedVersion": "v11.123.0",
       "lastCheckedCommitSHA": "472442bb88ab79334bf413b51665615cb06d44bd",
       "lastCheckedCommitDate": "2026-12-16T15:04:45Z",
-      "lastCheckDate": "2026-12-23T20:01:14.494Z",
+      "lastCheckDate": "2026-12-23T20:16:48.961Z",
       "components": {
         "upstream": [
           "AILabel",
@@ -1295,7 +1294,6 @@
           "FluidTimePickerSkeleton",
           "Form",
           "FormGroup",
-          "FormInput",
           "FormItem",
           "FormLabel",
           "FullPageError",
@@ -2205,7 +2203,7 @@
       "lastCheckedVersion": "@carbon/ai-chat-components@1.16.0",
       "lastCheckedCommitSHA": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
       "lastCheckedCommitDate": "2026-12-07T20:37:37Z",
-      "lastCheckDate": "2026-12-23T20:01:15.720Z",
+      "lastCheckDate": "2026-12-23T20:16:50.231Z",
       "components": {
         "upstream": [
           "audio-player",
