@@ -14,13 +14,10 @@ import '#storybook/styles/ai-chat/chat-shell.css';
 import type { ChatShellSignature } from './chat-shell.gts';
 
 // Mirrors `@carbon/ai-chat-components`' `Preview/Chat shell` stories
-// (chat-shell/__stories__/shell.stories.js). Its `Preview/Chat shell/Input`
-// stories are in chat-shell/input.stories.gts.
+// (chat-shell/__stories__/shell.stories.js). Its `Preview/Chat shell/Input`,
+// `Header` and `Panels` stories are in chat-shell/.
 //
 // Parity gaps:
-// - `Preview/Chat shell/Header` (`cds-aichat-chat-header`) and
-//   `Preview/Chat shell/Panels` (`cds-aichat-panel`) document components
-//   that aren't ported; ChatShell's `panels` block takes caller markup.
 // - Upstream's `SidebarWorkspace` also animates the shell's width open
 //   through a story stylesheet; here only `@showWorkspace` toggles.
 

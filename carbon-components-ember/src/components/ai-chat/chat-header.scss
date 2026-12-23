@@ -1,0 +1,19 @@
+// Ported from `@carbon/ai-chat-components`' `chat-header.scss`. Toolbar styles
+// the header itself, its title and name included.
+$radius: var(
+  --cds-aichat-border-radius-start-start,
+  var(--cds-aichat-border-radius, 0px)
+);
+
+.cds-aichat-chat-header__overflow-wrapper {
+  position: relative;
+}
+
+.cds-aichat-chat-header__overflow-wrapper .cds--overflow-menu,
+.cds-aichat-chat-header__overflow-wrapper .cds--overflow-menu.cds--btn {
+  border-start-start-radius: calc($radius - 0.0625rem);
+}
+
+.cds-aichat-chat-header__overflow-icon {
+  color: var(--cds-icon-primary, #161616);
+}

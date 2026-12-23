@@ -2,9 +2,8 @@
 // (packages/ai-chat-components/src/components/chat-shell/src/_shell-base.scss
 // and _variables.scss), trimmed to the structure `<ChatShell>` actually
 // renders. Not ported: the responsive workspace inline-vs-panel breakpoint
-// styles (_workspace.scss), the internal sliding panel (panel.scss) and the
-// per-corner dynamic CornerManager rules — see the class doc in
-// components/ai-chat/chat-shell.gts for what's deferred and why.
+// styles (_workspace.scss) and the per-corner dynamic CornerManager rules —
+// see the class doc in components/ai-chat/chat-shell.gts.
 //
 // Selectors are adapted from upstream's `:host(...)` (shadow DOM) to plain
 // `.cds-aichat-shell` classes (light DOM, matching every other component in
@@ -12,6 +11,7 @@
 // custom properties rather than its Sass theme module.
 
 @use "@carbon/layout";
+@use "@carbon/styles/scss/motion";
 
 // Layout tokens, matching ai-chat-components' own defaults
 // (packages/ai-chat-components/src/globals/scss/_tokens-layout.scss).
@@ -42,6 +42,12 @@ $history-width: 320px;
 }
 
 .cds-aichat-shell.rounded:not(.frameless) {
+  // Panels take the shell's corners from these.
+  --cds-aichat-border-radius-start-start: #{layout.$spacing-05};
+  --cds-aichat-border-radius-start-end: #{layout.$spacing-05};
+  --cds-aichat-border-radius-end-start: #{layout.$spacing-05};
+  --cds-aichat-border-radius-end-end: #{layout.$spacing-05};
+
   border-radius: layout.$spacing-05;
 }
 
@@ -169,6 +175,22 @@ $history-width: 320px;
   position: absolute;
   inset: 0;
   pointer-events: none;
+}
+
+// Upstream fades out what an open panel makes inert.
+.cds-aichat-shell [data-panel-slot][inert] {
+  opacity: 0;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .cds-aichat-shell [data-panel-slot] {
+    transition: opacity motion.$duration-fast-02
+      motion.motion(standard, productive);
+  }
+}
+
+.cds-aichat-shell.panels-animating {
+  overflow: hidden;
 }
 
 .cds-aichat-shell__panels:empty {

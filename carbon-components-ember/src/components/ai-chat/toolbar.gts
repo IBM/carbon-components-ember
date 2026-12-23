@@ -9,8 +9,8 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { modifier } from 'ember-modifier';
 import OverflowMenu from '../overflow-menu.gts';
-import TruncatedText from './truncated-text.gts';
 import ToolbarActionButton from './-toolbar-action.gts';
+import ToolbarTitle from './-toolbar-title.gts';
 import './toolbar.scss';
 import './workspace-shell.scss';
 import { observeResize } from '../../utils/resize-observer.ts';
@@ -298,17 +298,11 @@ export default class Toolbar extends Component<ToolbarSignature> {
           {{#if (has-block "title")}}
             {{yield to="title"}}
           {{else if (or @titleText @nameText)}}
-            <TruncatedText
-              @lines={{1}}
-              @type="tooltip"
-              @align={{if this.mirrorTooltips "bottom-end" "bottom-start"}}
-              @value="{{@titleText}} {{@nameText}}"
-            >
-              {{#if @titleText}}<span>{{@titleText}}</span>{{/if}}
-              {{#if @nameText}}<span
-                  class="cds-aichat-toolbar__name"
-                >{{@nameText}}</span>{{/if}}
-            </TruncatedText>
+            <ToolbarTitle
+              @titleText={{@titleText}}
+              @nameText={{@nameText}}
+              @mirrorTooltip={{this.mirrorTooltips}}
+            />
           {{/if}}
         </div>
       </div>
