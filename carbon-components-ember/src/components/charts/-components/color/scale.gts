@@ -4,7 +4,9 @@ import type CarbonChart from '../../../../components/charts/-components/chart.gt
 
 export interface ColorScaleSignature {
   Args: {
+    /** The data group's name. */
     name: string;
+    /** The group's color, as CSS writes it. */
     color: string;
     chart: CarbonChart | null;
   };

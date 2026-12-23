@@ -34,8 +34,11 @@ node parity-check.mjs --source carbon-ai-chat --mark-synced Launcher   # source-
 
 **Environment Variables:**
 
-- `GITHUB_TOKEN` - GitHub personal access token (required for API access)
+- `GITHUB_TOKEN` (or `GH_TOKEN`) - GitHub token. Reading works without one until GitHub's rate limit stops it; creating, commenting on and closing issues needs it.
+- `GITHUB_REPOSITORY` - the repository to file issues in, `IBM/carbon-components-ember`. GitHub Actions sets it. Without it, no issue is created, commented on or closed.
 - `CREATE_ISSUES` - Set to 'true' to automatically create issues (default: false; also requires the target source's `createIssues: true`)
+- `EMBER_STORYBOOK_INDEX` - the Storybook `index.json` to compare stories from, instead of main's
+- `TARGET_REPO_PATH` - the checkout to check, instead of the one the script is in
 
 **CLI flags:**
 
@@ -79,57 +82,33 @@ node scripts/docs-parity.mjs --update-react                   # after upgrading 
 
 Every Storybook build (`docs.yml`) runs `--check`, which fails on gaps that `docs-parity-known-gaps.json` doesn't list, on listed ones that are fixed, and on links in a page's description to files of this repository that don't exist. On main and tags, a failure doesn't stop the deploy.
 
-`pnpm --filter scripts test` runs the tests of both.
+`pnpm --filter scripts test` runs the tests of all three.
 
 ### fix-parity-issue.sh
 
-Local script to investigate and fix parity issues using agent.
-
-**Prerequisites:**
-
-- AI agent installed
-- [GitHub CLI](https://cli.github.com/) installed (`gh` command)
-- Node.js and pnpm
-- Playwright (will be installed automatically if missing)
-
-**Usage:**
+Has Claude Code work on a parity issue unattended, up to the pull request.
 
 ```bash
-./scripts/fix-parity-issue.sh <issue_number>
+./scripts/fix-parity-issue.sh 123   # this issue
+./scripts/fix-parity-issue.sh       # whatever needs work
 ```
 
-**Example:**
+It runs `claude --dangerously-skip-permissions` in your checkout, where it switches branches, commits, pushes, and writes to issues and pull requests as you. So it only picks issues and reads comments written by you or the `github-actions` bot. An issue whose number you pass can be anyone's; it warns when it's neither's.
 
-```bash
-./scripts/fix-parity-issue.sh 123
-```
+It needs `claude`, [`gh`](https://cli.github.com/) (signed in), `jq`, `shuf` (`brew install coreutils` on macOS) and Node.js, and installs Playwright if it's missing.
 
-**What it does:**
+On a `fix-issue-<number>` branch, it always finishes that issue first. Without an issue number, it reviews an open `parity-check` pull request labeled `review`, else picks a random open `parity-check` issue. With five `parity-check` pull requests open, it starts nothing new.
 
-1. Fetches issue details from GitHub
-2. Extracts component name from issue title
-3. Takes screenshot of React Storybook for visual reference
-4. Generates context file with investigation tasks
-5. Runs agent with structured prompt
-6. agent will:
-   - Review React implementation
-   - Compare with Ember implementation (if exists)
-   - Fix discrepancies or implement missing component
-   - Create PR and link to issue
-   - Add 'preview' label for deployment
+For an issue, it:
 
-**Output:**
+1. creates or checks out `fix-issue-<number>`;
+2. takes screenshots of the component's stories in Carbon React's Storybook;
+3. starts the agent with the issue, the screenshots and [the prompt template](../.github/workflows/templates/agent-prompt.md);
+4. has the diff reviewed, up to five times, and fixes what each review finds;
+5. checks that the work is committed, pushed and in a pull request, and finishes what isn't;
+6. goes back to `main`, or stays on the branch for the next run if something is left.
 
-- Screenshot: `/tmp/screenshots/<ComponentName>-react.png`
-- Context file: `/tmp/component-context-<issue_number>.md`
-- agent will create commits and PR automatically
-
-**Tips:**
-
-- Review AGENTS.md for component implementation patterns
-- Check .github/workflows/templates/agent-prompt.md for the structured prompt
-- The script uses the same prompt template as the automated workflow
-- You can modify the prompt template to customize agent's behavior
+Its files (screenshots, context, reviews) go in `scripts/tmp/`.
 
 ## Workflow Integration
 
@@ -157,23 +136,7 @@ The `parity-check-weekly.yml` workflow runs every Monday at 9:00 AM UTC:
    gh issue list --label parity-check
    ```
 
-3. **Fix the issue locally:**
-
-   ```bash
-   ./scripts/fix-parity-issue.sh <issue_number>
-   ```
-
-4. **Review and test:**
-
-   ```bash
-   cd carbon-components-ember
-   pnpm build
-   pnpm test
-   ```
-
-5. **Push and create PR:**
-   - agent will handle this automatically
-   - Or manually: `git push && gh pr create`
+3. **Fix it**, following the [implement-component](../.claude/skills/implement-component/SKILL.md) steps, or have `./scripts/fix-parity-issue.sh <issue_number>` do it.
 
 ## Maintenance
 
@@ -211,8 +174,8 @@ Some React components don't make sense to implement in Ember (a React-only utili
 ```bash
 cd scripts
 node parity-check.mjs --exclude ComponentName --reason "why this doesn't apply to Ember"
-# Also comment on and close the linked issue:
-node parity-check.mjs --exclude ComponentName --reason "why this doesn't apply to Ember" --issue 123
+# Also comment on and close the linked issue, with GITHUB_TOKEN set:
+GITHUB_REPOSITORY=IBM/carbon-components-ember node parity-check.mjs --exclude ComponentName --reason "why this doesn't apply to Ember" --issue 123
 ```
 
 Exclusions are stored in `.parity-check-exclusions.json` (committed to the repo) and filtered out before any comparison runs, so they never appear in the parity data file or report.
@@ -235,17 +198,12 @@ node parity-check.mjs --list-exclusions
 4. **Issues**: missing components get "Investigate" issues, outdated ones "Update" issues listing the changed files and a compare link.
 5. **Metadata**: `.parity-check-data.json` stores the checked release and, per component, `lastSyncedCommit` and the changed files.
 
-### Debugging agent Script
+### Debugging fix-parity-issue.sh
 
-Add `set -x` at the top of `fix-parity-issue.sh` to see detailed execution:
-
-```bash
-#!/bin/bash
-set -x  # Add this line
-set -euo pipefail
-```
+`bash -x scripts/fix-parity-issue.sh <issue_number>` prints each command it runs.
 
 ## Related Documentation
 
-- [AGENTS.md](../AGENTS.md) - Component implementation patterns for AI agents
-- [.github/workflows/templates/agent-prompt.md](../.github/workflows/templates/agent-prompt.md) - Structured prompt template
+- [AGENTS.md](../AGENTS.md) - the codebase's conventions
+- [CONTRIBUTING.md](../CONTRIBUTING.md) - setup and the workflow
+- [implement-component](../.claude/skills/implement-component/SKILL.md) - the steps for adding or aligning a component

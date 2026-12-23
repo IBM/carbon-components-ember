@@ -40,8 +40,7 @@ class PointDate extends Date {
 /** The chart options each chart takes. */
 export interface ChartArgs {
   /**
-   * The chart's title, rendered by @carbon/charts as the chart's heading
-   * (its `title` option).
+   * The chart's title, which Carbon Charts renders as its heading.
    */
   title?: string;
   /** Whether the chart resizes with its container. Defaults to `true`. */
@@ -52,8 +51,8 @@ export interface ChartArgs {
    */
   legendClickable?: boolean;
   /**
-   * Whether @carbon/charts animates the chart as its data and options
-   * change. Defaults to `true`.
+   * Whether Carbon Charts animates the chart as its data and options change.
+   * Defaults to `true`.
    */
   animations?: boolean;
 }

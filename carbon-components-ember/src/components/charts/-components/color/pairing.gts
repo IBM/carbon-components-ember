@@ -5,12 +5,11 @@ import type CarbonChart from '../../../charts/-components/chart.gts';
 export interface ColorPairingSignature {
   Args: {
     /**
-     * define palette with {numberOfVariants} color variants
+     * The number of colors in the palette. Defaults to the number of data
+     * groups.
      */
     numberOfVariants?: number;
-    /**
-     * the option number of the color paring
-     */
+    /** Which of Carbon's palettes of that size to use, counted from 1. */
     option: number;
     chart: CarbonChart;
   };
