@@ -4,7 +4,6 @@ import {
   render,
   click,
   find,
-  getRootElement,
   focus,
   rerender,
   settled,
@@ -886,7 +885,7 @@ module('Integration | Component | TreeView > link nodes', function (hooks) {
     );
     // Keeps the test page where it is: capturing, as the node stops the
     // click from bubbling.
-    getRootElement().addEventListener(
+    find('[role="tree"]')!.addEventListener(
       'click',
       (event) => event.preventDefault(),
       true,

@@ -433,7 +433,9 @@ module('Integration | Component | ai-chat/Markdown', (hooks) => {
     const link = this.element.querySelector('.cds-aichat-markdown a')!;
 
     // A click no renderer handles mustn't open a tab.
-    this.element.addEventListener('click', (event) => event.preventDefault());
+    this.element
+      .querySelector('.cds-aichat-markdown')!
+      .addEventListener('click', (event) => event.preventDefault());
 
     version.value = 'second';
     await settled();

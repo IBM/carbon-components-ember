@@ -59,6 +59,7 @@
     "prepack": "pnpm generate && rollup --config && pnpm build:skill",
     "start": "vite dev",
     "test": "vite build --mode=development --out-dir dist-tests && testem --file testem.cjs ci --port 0",
+    "test:leaks": "vite build --mode=development --minify false --out-dir dist-tests && LEAKS=true testem --file testem.cjs ci --port 0",
     "test:update-snapshots": "vite build --mode=development --out-dir dist-tests && UPDATE_SNAPSHOTS=true testem --file testem.cjs ci --port 0",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",

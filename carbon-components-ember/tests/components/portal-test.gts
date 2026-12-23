@@ -31,6 +31,8 @@ module('Integration | Component | Portal', (hooks) => {
       this.element.querySelector('[data-test-portal-content]'),
       'content is not rendered in place',
     );
+
+    container.remove();
   });
 
   test('it keeps what is already in the container', async function (assert) {

@@ -23,9 +23,14 @@ function snapshotWriter(app) {
   });
 }
 
-const testPage = process.env.UPDATE_SNAPSHOTS
-  ? 'tests/index.html?hidepassed&save-snapshots'
-  : 'tests/index.html?hidepassed';
+const testPage = [
+  'tests/index.html?hidepassed',
+  process.env.UPDATE_SNAPSHOTS ? 'save-snapshots' : null,
+  // Fails tests that leave something behind (tests/helpers/leaks.gts).
+  process.env.LEAKS ? 'leaks=gc' : null,
+]
+  .filter(Boolean)
+  .join('&');
 
 if (typeof module !== 'undefined') {
   module.exports = {
@@ -46,6 +51,8 @@ if (typeof module !== 'undefined') {
         ci: [
           // --no-sandbox is needed when running Chrome inside a container
           process.env.CI ? '--no-sandbox' : null,
+          // Lets the leak tests collect garbage.
+          process.env.LEAKS ? '--js-flags=--expose-gc' : null,
           '--headless=new',
           '--disable-dev-shm-usage',
           '--disable-software-rasterizer',

@@ -296,6 +296,7 @@ A caller's `{{on}}` runs before the component's own listeners on the same elemen
 
 - **Carbon's stylesheet loads globally** in `tests/test-helper.ts`, ahead of the components' own stylesheets (which they import), as in an app. Never inline Carbon's CSS in a test.
 - **Style snapshots** record the diff from an unstyled baseline: call `disableCarbonStyles()` before rendering, capture the baseline, then `enableCarbonStyles()` and `waitForAnimationFrame()` (from `tests/helpers`) so Carbon's transitions finish. A global hook re-enables Carbon after every test.
+- **Leaks**: `pnpm --filter carbon-components-ember test:leaks`, as CI's Test job runs, removes what each test rendered while its app still runs, and fails the test if a listener, observer, timer or element on the page outlives it. Its last test fails for elements still in memory. A test cleans up what it sets up outside its template, such as an element it adds to `<body>`. `?leaks` on the tests page does the same, but checks memory only in a Chrome started with `--js-flags=--expose-gc`.
 
 ---
 
