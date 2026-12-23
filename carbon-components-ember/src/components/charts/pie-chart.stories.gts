@@ -27,7 +27,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          'A pie chart, rendered by `@carbon/charts`: one slice per `TabularData` group. Load `@carbon/charts/styles.css` alongside the Carbon styles.',
+          "A pie chart, rendered by `@carbon/charts`: one slice per `TabularData` group. It takes the theme of the `Theme` around it, else the app's. Load `@carbon/charts/styles.css` alongside the Carbon styles.",
       },
     },
   },

@@ -25,13 +25,22 @@ declare module 'vitest/browser' {
 // Before any story loads Carbon's stylesheet (see vite.config.mjs).
 await commands.servePlexLocally();
 
-// Blocks style attributes, as apps' strict CSPs do (see tests/helpers/csp.ts
-// for the QUnit side). The browser drops them silently, so fail the story
-// that rendered one.
+// Blocks style attributes, and <style> elements without the page's nonce, as
+// apps' strict CSPs do (see tests/helpers/csp.ts for the QUnit side). The
+// browser drops them silently, so fail the story that rendered one. The nonce
+// is vite.config.mjs's, and the hashes are of the two <style> elements
+// Storybook pauses animations with.
 const policy = document.createElement('meta');
 
 policy.httpEquiv = 'Content-Security-Policy';
-policy.content = "style-src-attr 'none'";
+policy.content = [
+  "style-src-attr 'none'",
+  [
+    "style-src-elem 'self' 'nonce-carbon-stories'",
+    "'sha256-fgU9HWMbRTEZSvtF3yn0anF3XIFm15K91rWFmBzGHO4='",
+    "'sha256-FE2B2mJ5ELNeRDlzWxPtPWyujhxeMpcz94XolEQPim0='",
+  ].join(' '),
+].join('; ');
 document.head.prepend(policy);
 
 // Storybook's a11y addon injects its vision filters with a style attribute.
@@ -66,7 +75,7 @@ afterEach(async () => {
 
   if (blocked.length) {
     throw new Error(
-      `The CSP blocked these style attributes; use a class, or {{style}} for computed values:\n${blocked.map(describe).join('\n')}`,
+      `The CSP blocked these. For a style attribute, use a class, or {{style}} for computed values; give an injected <style> the page's nonce (src/utils/csp-nonce.ts):\n${blocked.map(describe).join('\n')}`,
     );
   }
 });

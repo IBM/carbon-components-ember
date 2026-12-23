@@ -105,7 +105,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          'A line chart, rendered by `@carbon/charts`: one line per `TabularData` group. It yields `Axis` (one each for `left` and `bottom`, both required), `TabularData` (from `@values` plus `@keys` or `@dates`, or from `@data`), `ColorScale` (a color per group) and `ColorPairing` (a Carbon color pairing). Load `@carbon/charts/styles.css` alongside the Carbon styles.',
+          "A line chart, rendered by `@carbon/charts`: one line per `TabularData` group. It yields `Axis` (one each for `left` and `bottom`, both required), `TabularData` (from `@values` plus `@keys` or `@dates`, or from `@data`), `ColorScale` (a color per group) and `ColorPairing` (a Carbon color pairing). It takes the theme of the `Theme` around it, else the app's. Load `@carbon/charts/styles.css` alongside the Carbon styles.",
       },
     },
   },
