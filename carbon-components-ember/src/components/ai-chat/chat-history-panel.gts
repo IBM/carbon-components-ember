@@ -14,15 +14,7 @@ import type { WithBoundArgs } from '@glint/template';
 export interface ChatHistoryPanelSignature {
   Element: HTMLElement;
   Args: {
-    /**
-     * Defaults to `true`. Upstream's `history-panel` always forces its
-     * underlying `CDSSideNav`'s `collapse-mode` to `'fixed'` (see its
-     * `connectedCallback`) - this port always renders in that fixed mode
-     * too, so `@expanded` only toggles between the "expanded"/"collapsed"
-     * CSS classes, never the hover/rail/responsive behavior a plain
-     * `CDSSideNav` would otherwise have. Those responsive modes aren't part
-     * of what `history-panel` itself exposes, so they aren't ported.
-     */
+    /** Whether the panel is expanded. Defaults to `true`. */
     expanded?: boolean;
     /**
      * `true` to always show every descendant `ChatHistoryPanelItem`'s

@@ -34,11 +34,8 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   parameters: {
     docs: {
       description: {
-        component: [
-          'The header section of a `WorkspaceShell`: a title, an optional subtitle/description, and action content - optionally collapsible.',
-          '',
-          "Usually obtained via `WorkspaceShell`'s yielded `header` block param rather than imported directly - see `WorkspaceShell`'s docs.",
-        ].join('\n'),
+        component:
+          "The header section of a `WorkspaceShell`: a title, an optional subtitle/description, and action content - optionally collapsible.\n\nUsually obtained via `WorkspaceShell`'s yielded `header` block param rather than imported directly - see `WorkspaceShell`'s docs.",
       },
     },
   },

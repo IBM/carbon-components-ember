@@ -45,7 +45,7 @@ import type { SuggestionItem, TriggerSuggestionConfig } from './types.ts';
  * real `@tiptap/extension-mention` — do this only from a lazily-loaded
  * module (e.g. behind a dynamic `import()`, the same way `rich-controller.ts`
  * itself is reached), never from `PromptLine.gts` or the components barrel,
- * or Tiptap lands in the main bundle for every consumer. See AGENTS.md.
+ * or Tiptap lands in the main bundle for every consumer.
  */
 
 interface BuildOptions {

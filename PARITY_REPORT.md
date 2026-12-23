@@ -1,27 +1,24 @@
 # Carbon React Parity Report
-Generated: 2026-12-17T17:13:48.808Z
+Generated: 2026-12-23T20:01:14.495Z
 Upstream: carbon-design-system/carbon
 Version: v11.123.0 (pinned)
 Commit: 472442b (2026-12-16T15:04:45Z)
 
 ## Summary
-- Total Upstream Components: 113
-- Total Ember Components (in this namespace): 258
-- Parity: 93%
-- Outdated Components: 10
+- Total Upstream Components: 114
+- Total Ember Components (in this namespace): 288
+- Parity: 96%
+- Outdated Components: 1
 - Issue creation for this source: enabled
 
-## Missing in Ember (8)
-- [ ] ChatButton
+## Missing in Ember (5)
 - [ ] Coachmark
 - [ ] ContainedList
 - [ ] ContentSwitcher
-- [ ] ContextMenu
 - [ ] ExpandableSearch
 - [ ] Heading
-- [ ] Tearsheet
 
-## Implemented in Both (105)
+## Implemented in Both (109)
 - [x] AILabel
 - [x] Accordion
 - [x] AspectRatio
@@ -30,12 +27,14 @@ Commit: 472442b (2026-12-16T15:04:45Z)
 - [x] Button
 - [x] ButtonSet
 - [x] Card
+- [x] ChatButton
 - [x] Checkbox
 - [x] CheckboxGroup
 - [x] CodeSnippet
 - [x] ComboBox
 - [x] ComboButton
 - [x] ComposedModal
+- [x] ContextMenu
 - [x] Copy
 - [x] CopyButton
 - [x] DataTable
@@ -44,6 +43,7 @@ Commit: 472442b (2026-12-16T15:04:45Z)
 - [x] DatePickerInput
 - [x] Dialog
 - [x] Dropdown
+- [x] FeatureFlags
 - [x] FileUploader
 - [x] FlexGrid
 - [x] FluidComboBox
@@ -112,6 +112,7 @@ Commit: 472442b (2026-12-16T15:04:45Z)
 - [x] TabContent
 - [x] Tabs
 - [x] Tag
+- [x] Tearsheet
 - [x] Text
 - [x] TextArea
 - [x] TextInput
@@ -129,23 +130,14 @@ Commit: 472442b (2026-12-16T15:04:45Z)
 - [x] UnorderedList
 
 
-## Outdated Components (10)
+## Outdated Components (1)
 These components exist in Ember but have updates upstream that need to be synced:
 
-- [ ] Button (2 source files)
-- [ ] ComposedModal (1 source files)
-- [ ] CopyButton (1 source files)
-- [ ] DataTable (5 source files)
-- [ ] Modal (1 source files)
-- [ ] MultiSelect (2 source files)
-- [ ] OverflowMenu (1 source files)
 - [ ] Search (1 source files)
-- [ ] Slider (1 source files)
-- [ ] UIShell (7 source files)
 
 
 
-## Ember-Specific (153)
+## Ember-Specific (179)
 - AISkeletonIcon
 - AISkeletonPlaceholder
 - AISkeletonText
@@ -161,10 +153,13 @@ These components exist in Ember but have updates upstream that need to be synced
 - CardHeader
 - CardMedia
 - CardTitle
+- ChatButtonSkeleton
 - CheckboxSkeleton
+- ClickableTile
 - CodeSnippetSkeleton
 - Column
 - ColumnHang
+- ComposedModalPresence
 - Content
 - DatePickerSkeleton
 - DefinitionTooltip
@@ -177,6 +172,7 @@ These components exist in Ember but have updates upstream that need to be synced
 - DialogTitle
 - DismissibleTag
 - DropdownSkeleton
+- ExpandableTile
 - FileUploaderButton
 - FileUploaderDropContainer
 - FileUploaderItem
@@ -206,6 +202,7 @@ These components exist in Ember but have updates upstream that need to be synced
 - HeaderNavigation
 - HeaderPanel
 - HeaderSideNavItems
+- IconTab
 - InlineNotification
 - MenuItem
 - MenuItemDivider
@@ -215,6 +212,7 @@ These components exist in Ember but have updates upstream that need to be synced
 - ModalBody
 - ModalFooter
 - ModalHeader
+- ModalPresence
 - NotificationActionButton
 - NotificationButton
 - NumberInputSkeleton
@@ -231,12 +229,16 @@ These components exist in Ember but have updates upstream that need to be synced
 - PageHeaderTagOverflow
 - PageHeaderTitleBreadcrumb
 - PaginationSkeleton
+- PreviewDatePicker
+- PreviewDatePickerInput
+- PreviewDatePickerSkeleton
 - ProgressIndicatorSkeleton
 - RadioButtonSkeleton
 - Row
 - SearchSkeleton
 - SelectSkeleton
 - SelectableTag
+- SelectableTile
 - SideNav
 - SideNavDetails
 - SideNavDivider
@@ -252,6 +254,7 @@ These components exist in Ember but have updates upstream that need to be synced
 - SideNavSwitcher
 - SkipToContent
 - SliderSkeleton
+- StackProvider
 - StructuredListBody
 - StructuredListCell
 - StructuredListHead
@@ -264,6 +267,7 @@ These components exist in Ember but have updates upstream that need to be synced
 - SwitcherItem
 - Tab
 - TabList
+- TabListVertical
 - TabPanel
 - TabPanels
 - Table
@@ -288,10 +292,24 @@ These components exist in Ember but have updates upstream that need to be synced
 - TableToolbarMenu
 - TableToolbarSearch
 - TabsSkeleton
+- TabsVertical
 - TagSkeleton
+- TearsheetBody
+- TearsheetFooter
+- TearsheetHeader
+- TearsheetHeaderActionItem
+- TearsheetHeaderActions
+- TearsheetHeaderContent
+- TearsheetInfluencer
+- TearsheetMainContent
+- TearsheetNavigationBar
+- TearsheetScrollButton
+- TearsheetSummaryContent
 - TextAreaSkeleton
 - TextDirection
 - TextInputSkeleton
+- TileAboveTheFoldContent
+- TileBelowTheFoldContent
 - ToastNotification
 - ToastNotificationList
 - ToggleSkeleton
@@ -304,77 +322,51 @@ These components exist in Ember but have updates upstream that need to be synced
 
 ## Stories
 
-Matched **403 of 502** Carbon React stories (80%). 17 React pages have no page of ours.
+Matched **493 of 516** Carbon React stories (96%). 5 React pages have no page of ours.
 
-### Pages missing stories (12)
+### Pages missing stories (1)
 
 | Page | Matched | Missing |
 | --- | --- | --- |
-| Components/Accordion | 3/4 | `Controlled` |
-| Components/Button | 10/11 | `Radius` |
-| Components/Dropdown | 7/8 | `Test Invalid Text No Overlap` |
-| Components/Fluid Components/FluidDatePicker | 3/4 | `Skeleton` |
-| Components/Layer | 3/4 | `Use Layer` |
-| Components/NumberInput | 3/6 | `With Type Of Custom Validation`, `With Type Of Text`, `With Type Of Text Controlled` |
-| Components/Pagination | 6/7 | `Tooltip Hover` |
-| Components/Tabs | 12/15 | `Icon 20 Only`, `Icon Only`, `Vertical` |
-| Components/TextInput | 5/7 | `Inline`, `Test Invalid Text No Overlap` |
-| Components/Tile | 11/13 | `Clickable With Custom Icon`, `With AI Label` |
-| Preview/preview__Card | 16/17 | `With Densities` |
 | Preview/preview_Text | 3/4 | `Usage Examples` |
 
-### React pages with no page of ours (17)
+### React pages with no page of ours (5)
 
-- Components/ClassPrefix (1)
 - Components/ContainedList (11)
 - Components/ContentSwitcher (6)
-- Components/ErrorBoundary (2)
 - Components/Heading (2)
-- Components/IdPrefix (1)
 - Components/Onboarding/Coachmark (2)
-- Components/Tearsheet (10)
-- Elements/IBM Plex (8)
-- Elements/Icons (2)
-- Examples/EmptyState (10)
-- Helpers/HideAtBreakpoint (1)
-- Preview/preview__ChatButton (2)
-- Preview/preview__DatePicker (9)
-- Preview/preview__OverflowMenuV2 (1)
-- Preview/preview__SidePanel (12)
-- Utilities/OverflowHandler (1)
+- components/TreeView/Feature Flag (1)
 
 ### Not tracked
 
 - 3 stories: visual-regression fixtures for React's own tests
-- 36 stories: React behaviour behind a feature flag
+- 2 stories: React contexts for the class and id prefixes: the addon's CSS has Carbon's own prefix, and its ids are unique across the app
+- 2 stories: Ember has no error boundaries: routes' error substates do this
+- 1 story: a React hook: components read the layer from context
+- 6 stories: the OverflowMenu of Carbon v12, which comes with v12 (#1363)
 - 6 stories: deprecated in React
-- 2 stories: React hooks
+- 12 stories: a preview of the SidePanel of Carbon v12 (#1499)
+- 1 story: manual tests of `@carbon/utilities`, which isn't a component
 
 ---
 
 # Carbon AI Chat Parity Report
-Generated: 2026-12-17T17:13:50.381Z
+Generated: 2026-12-23T20:01:15.720Z
 Upstream: carbon-design-system/carbon-ai-chat
 Version: @carbon/ai-chat-components@1.16.0 (pinned)
 Commit: 7e494b9 (2026-12-07T20:37:37Z)
 
 ## Summary
 - Total Upstream Components: 28
-- Parity: 71%
-- Outdated Components: 13
+- Parity: 100%
+- Outdated Components: 0
 - Issue creation for this source: enabled
 
-## Missing in Ember (8)
-- [ ] conversational-search
-- [ ] inline-error
-- [ ] message-byline
-- [ ] message-item-shell
-- [ ] messages-shell
-- [ ] system-message
-- [ ] user-avatar
-- [ ] user-message-content
+## Missing in Ember (0)
 
-## Implemented in Both (20)
+
+## Implemented in Both (28)
 - [x] audio-player
 - [x] card
 - [x] carousel
@@ -383,36 +375,27 @@ Commit: 7e494b9 (2026-12-07T20:37:37Z)
 - [x] chat-history
 - [x] chat-shell
 - [x] code-snippet
+- [x] conversational-search
 - [x] feedback
 - [x] file-uploads
+- [x] inline-error
 - [x] launcher
 - [x] markdown
+- [x] message-byline
+- [x] message-item-shell
+- [x] messages-shell
 - [x] processing
 - [x] prompt-line
 - [x] reasoning-steps
+- [x] system-message
 - [x] table
 - [x] toolbar
 - [x] truncated-text
+- [x] user-avatar
+- [x] user-message-content
 - [x] video-player
 - [x] workspace-shell
 
-
-## Outdated Components (13)
-These components exist in Ember but have updates upstream that need to be synced:
-
-- [ ] carousel (1 source files)
-- [ ] chat-button (1 source files)
-- [ ] chat-history (4 source files)
-- [ ] chat-shell (4 source files)
-- [ ] code-snippet (4 source files)
-- [ ] file-uploads (4 source files)
-- [ ] markdown (13 source files)
-- [ ] prompt-line (28 source files)
-- [ ] reasoning-steps (3 source files)
-- [ ] table (2 source files)
-- [ ] toolbar (1 source files)
-- [ ] video-player (1 source files)
-- [ ] workspace-shell (2 source files)
 
 
 

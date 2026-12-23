@@ -63,13 +63,8 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   parameters: {
     docs: {
       description: {
-        component: [
-          '`FileUploads` displays a list of staged file uploads with status indicators (uploading / done / error), and announces upload-state changes to screen readers.',
-          '',
-          'See also `FileUploadItem` (`AI Chat/File uploads/Item`), which renders a single chip and is also used for a file already attached to a sent message.',
-          '',
-          '`@uploads` is controlled: removing a file calls `@onRemove` with `{ fileId }`, and the host passes a new array without it.',
-        ].join('\n'),
+        component:
+          '`FileUploads` displays a list of staged file uploads with status indicators (uploading / done / error), and announces upload-state changes to screen readers.\n\nSee also `FileUploadItem` (`AI Chat/File uploads/Item`), which renders a single chip and is also used for a file already attached to a sent message.\n\n`@uploads` is controlled: removing a file calls `@onRemove` with `{ fileId }`, and the host passes a new array without it.',
       },
     },
   },

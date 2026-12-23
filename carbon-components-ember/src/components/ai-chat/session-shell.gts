@@ -52,22 +52,14 @@ export interface SessionShellSignature {
     /** Aria label for the messages region. */
     messagesAriaLabel?: string;
     /**
-     * Resolves which `ChatSession` this shell drives, via
-     * `@service('carbon.ai-chat-session').for(instanceId)` - for isolating
-     * several independent chat widgets on one page. Omit it for a
-     * single-widget page (resolves to the default session, matching this
-     * component's pre-multi-instance behavior).
+     * The id of the chat session to show, for a page with more than one chat:
+     * the service's `for(id)` returns the same session. Defaults to the page's
+     * default session.
      */
     instanceId?: string;
     /**
-     * Host-supplied list of past chat history items, rendered by
-     * `SessionShell`'s own default `<:history>` assembly (a `ChatHistory`
-     * built from `ChatHistoryHeader`/`Toolbar`/`Content`/`Panel`) - pass a
-     * `<:history>` block instead for full control. Host-owned rather than
-     * tracked by `carbon.ai-chat-session` itself, matching upstream's own
-     * division of responsibility (`HistoryService#loadHistory()`'s
-     * `customLoadHistory` host callback, not a Redux store slice) - see
-     * AGENTS.md.
+     * The past chats the history panel lists. The app keeps them, not the
+     * session.
      */
     historyItems?: SessionShellHistoryItem[];
     /** Id of the currently-selected history item. */
@@ -83,52 +75,29 @@ export interface SessionShellSignature {
     /** Shell header content, shown only while open. */
     header: [];
     /**
-     * History panel content. Overrides `SessionShell`'s own default
-     * `ChatHistory` assembly entirely when passed - see `@historyItems`
-     * and AGENTS.md's "Persistence and the `chat-history` integration"
-     * section for the session-owned/host-owned split the default assembly
-     * draws. This component only owns
-     * `@service('carbon.ai-chat-session').for(@instanceId).showHistory`/
-     * `toggleHistory`, the same "inject the service, pass args down, don't
-     * prop-drill" boundary `ChatShell` itself already draws for every other
-     * slot - a filler that needs the same session this shell drives must
-     * resolve it with the same `@instanceId` this shell was given.
+     * Replaces the history panel. It's shown while the session's `showHistory`
+     * is `true`.
      */
     history: [];
-    /** Workspace panel content. Left entirely to the caller - see `<:history>`. */
+    /**
+     * The workspace panel's content. The session's `toggleWorkspace()` shows
+     * and hides it.
+     */
     workspace: [];
   };
 }
 
 /**
- * Top-level container that wires the `carbon.ai-chat-session` service (this
- * addon's Ember-native equivalent of `@carbon/ai-chat`'s React `AppShell` +
- * `services/`/`store/` orchestration layer) into the already-ported
- * presentational `ai-chat/*` components - `Launcher` while closed,
- * `ChatShell` + `PromptLineShell`/`PromptLine` + `Processing` while open.
+ * A whole chat: `Launcher` while closed, `ChatShell`, `PromptLine` and
+ * `Processing` while open, wired to the session `@instanceId` names. Only this
+ * component reads the `carbon.ai-chat-session` service: the ones it renders get
+ * the session's state as arguments. It covers the core of `@carbon/ai-chat`'s
+ * React `AppShell`: sending, streaming and stopping, history and several chats
+ * on a page. Messages are plain text, and there are no custom panels and no
+ * handing over to a human agent.
  *
- * This is the intended injection point for `Launcher`/`ChatShell`/
- * `PromptLine`, which themselves stay exactly as ported (stateless/always-
- * controlled, per their own class docs) and receive session state purely
- * as args from here, matching AGENTS.md's "React context -> a service, or
- * the parent component instance yielded down to children" convention
- * rather than threading the service through every descendant individually.
- * `<:workspace>` is a deliberate exception - left entirely to the caller,
- * which injects the service itself if it needs a `carbon.ai-chat-session`
- * affordance. `<:history>` is *not* a pure passthrough: `SessionShell`
- * assembles a default `ai-chat/chat-history` panel from `@historyItems`
- * (host-owned data) plus the session's own `showHistory`/`toggleHistory`/
- * `restart` (session-owned chrome) unless a `<:history>` block overrides
- * it outright - see AGENTS.md's "Persistence and the `chat-history`
- * integration" section for why the split lands there.
- *
- * `carbon.ai-chat-session` is a registry keyed by an id (see
- * `ChatSessionService#for()`), not a single flat bag of state - this
- * component resolves its own `ChatSession` from `@instanceId` so several
- * `SessionShell`s on one page can drive fully independent conversations.
- *
- * See AGENTS.md's "Porting Carbon AI Chat" -> "Orchestration layer" section
- * for the full React -> Ember mapping and the scope this first pass cuts.
+ * The session owns whether the history shows and starting a new chat; the app
+ * owns the list of past chats, as with upstream's `customLoadHistory`.
  */
 export default class SessionShell extends Component<SessionShellSignature> {
   @service('carbon.ai-chat-session') declare sessions: ChatSessionService;

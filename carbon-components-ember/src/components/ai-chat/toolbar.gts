@@ -79,11 +79,7 @@ export interface ToolbarSignature {
     title: [];
     /** Actions that always stay visible, rendered after the overflow menu. */
     fixedActions: [];
-    /**
-     * Upstream's own JSDoc calls this slot `toolbar-ai-label`, but its
-     * actual template renders `<slot name="decorator">` - this port
-     * matches the real behavior, not the stale doc comment.
-     */
+    /** An AI label, before the actions. */
     decorator: [];
   };
 }

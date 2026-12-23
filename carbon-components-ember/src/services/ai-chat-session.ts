@@ -105,12 +105,8 @@ interface PersistedChatSession {
  * (`packages/ai-chat/src/chat`: `AppShell` + `services/` + the Redux
  * `store/`).
  *
- * See AGENTS.md's "Porting Carbon AI Chat" -> "Orchestration layer" section
- * for the full React -> Ember mapping table and the list of upstream
- * responsibilities deliberately left out of this first pass (human-agent
- * handoff, custom panels, theming - the host app's (here Storybook's) theme
- * switcher owns that last one) and the "Persistence" subsection for
- * `enablePersistence()`'s design.
+ * Left out: handing over to a human agent, custom panels, and theming, which is
+ * the app's.
  */
 export class ChatSession {
   /** The id this instance was created for. See `ChatSessionService#for()`. */
@@ -139,7 +135,7 @@ export class ChatSession {
    * the `response_id`/`item_id` aliasing `StreamingTracker` layers on top
    * of it - this service has no wire protocol with a second id to
    * resolve, `appendChunk()`'s `id` is always whatever `receive()`
-   * returned, so that aliasing is deliberately not ported. See AGENTS.md.
+   * returned, so that aliasing isn't needed.
    */
   #streamControllers = new Map<string, AbortController>();
   /**
@@ -397,8 +393,7 @@ export class ChatSession {
    * Ember equivalent of upstream's `UserSessionStorageService` +
    * `HYDRATE_CHAT`/`HYDRATE_MESSAGE_HISTORY`, combined into one opt-in call
    * (this service has no separate "UI view state" vs. "message history"
-   * subsystem to split across upstream's two mechanisms - see AGENTS.md's
-   * "Persistence" subsection for the full design rationale). Attempts an
+   * subsystem to split across upstream's two mechanisms). Attempts an
    * immediate restore from `storage` (`window.sessionStorage` by default -
    * matching upstream's own choice, made specifically to avoid needing a
    * public cookie-policy notice under EU law), then persists
@@ -594,10 +589,6 @@ export class ChatSession {
  * chat widgets gives each one its own id (e.g. a `SessionShell`'s
  * `@instanceId` arg) - `service.for('support')` and `service.for('sales')`
  * never share messages, drafts, panel state, or event-bus listeners.
- *
- * See AGENTS.md's "Porting Carbon AI Chat" -> "Orchestration layer" ->
- * "Multi-instance isolation" section for why this is a registry on one
- * singleton rather than a non-singleton factory per widget.
  */
 export default class ChatSessionService extends Service {
   #sessions = new Map<string, ChatSession>();

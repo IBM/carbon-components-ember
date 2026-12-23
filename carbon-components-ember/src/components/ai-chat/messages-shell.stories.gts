@@ -37,13 +37,8 @@ const meta = preview
     parameters: {
       docs: {
         description: {
-          component: [
-            '`MessagesShell` is the layout container for the chat message list. It has blocks for the rows and the controls around them (`notifications`, `processing`, `scrollDown` and `error`), reports scroll position to `@onScroll`, and owns the autoscroll engine: a new request stays near the top of the list while its response fills the space below, until the user scrolls away.',
-            '',
-            'Put the rows in the default block, each with an `id` and the `row` modifier it yields: `<:default as |row|>`. `row` takes `pinnable` for a request the list can pin near the top, `streaming` while its content streams in, `response` for a response, and `messageId` for the message it belongs to when a message has several rows.',
-            '',
-            "`@onReady` hands over the scroll API (`doAutoScroll`, `scrollElementIntoView`, `doScrollToMessageElement`, `getContainerScrollBottom`, `isScrolledAwayFromBottom`, `getMessages` and `hasMessage`), which upstream has on the element. Without a label, a scroll handle or the scroll-to-bottom button is left out, so pass them translated for the app's locale.",
-          ].join('\n'),
+          component:
+            "`MessagesShell` is the layout container for the chat message list. It has blocks for the rows and the controls around them (`notifications`, `processing`, `scrollDown` and `error`), reports scroll position to `@onScroll`, and owns the autoscroll engine: a new request stays near the top of the list while its response fills the space below, until the user scrolls away.\n\nPut the rows in the default block, each with an `id` and the `row` modifier it yields: `<:default as |row|>`. `row` takes `pinnable` for a request the list can pin near the top, `streaming` while its content streams in, `response` for a response, and `messageId` for the message it belongs to when a message has several rows.\n\n`@onReady` hands over the scroll API (`doAutoScroll`, `scrollElementIntoView`, `doScrollToMessageElement`, `getContainerScrollBottom`, `isScrolledAwayFromBottom`, `getMessages` and `hasMessage`), which upstream has on the element. Without a label, a scroll handle or the scroll-to-bottom button is left out, so pass them translated for the app's locale.",
         },
       },
     },

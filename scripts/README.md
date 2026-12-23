@@ -47,7 +47,7 @@ node parity-check.mjs --source carbon-ai-chat --mark-synced Launcher   # source-
 
 ### story-parity.mjs
 
-Compares our Storybook with [Carbon React's](https://react.carbondesignsystem.com/), story by story. A React story counts as matched when we have a story of the same name on the page with the same title, ignoring case, spaces and punctuation. Deprecated pages and React's visual-snapshot stories aren't tracked (`SKIPPED` lists them, with reasons). Feature Flag pages are, since `FeatureFlags` sets flags for part of the page, and so are hook pages: `ContextMenu` is `useContextMenu`.
+Compares our Storybook with [Carbon React's](https://react.carbondesignsystem.com/), story by story. A React story counts as matched when we have a story of the same name on the page with the same title, ignoring case, spaces and punctuation. `SKIPPED` lists the ones we leave out, with the reason: deprecated pages, React's visual-snapshot stories, and what has no meaning in Ember or waits for Carbon v12. What's reported missing is still to do.
 
 ```bash
 node scripts/story-parity.mjs                                    # against main's deployed Storybook

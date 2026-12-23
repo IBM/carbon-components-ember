@@ -3,6 +3,5 @@
   "Elements/IBM Plex": { "noArguments": true },
   "Examples/Add and select/Overview": { "page": true },
   "Examples/EmptyState": { "notInManifest": true },
-  "Helpers/HideAtBreakpoint": { "noArguments": true },
-  "Hooks/usePrefix": { "page": true }
+  "Helpers/HideAtBreakpoint": { "noArguments": true }
 }

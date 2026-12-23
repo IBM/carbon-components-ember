@@ -73,11 +73,8 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   parameters: {
     docs: {
       description: {
-        component: [
-          'The AI Chat `Table` (exported as `Table`, not `DataTable` — see `DataTable` for the general-purpose Carbon data table) is a sortable, filterable, paginated table for [Carbon AI Chat](https://github.com/carbon-design-system/carbon-ai-chat), with a built-in CSV download action.',
-          '',
-          "It's always internally-controlled — sort/filter/page state live inside the component, matching upstream, which has no equivalent change callbacks.",
-        ].join('\n'),
+        component:
+          "The AI Chat `Table` (exported as `Table`, not `DataTable` — see `DataTable` for the general-purpose Carbon data table) is a sortable, filterable, paginated table for [Carbon AI Chat](https://github.com/carbon-design-system/carbon-ai-chat), with a built-in CSV download action.\n\nIt's always internally-controlled — sort/filter/page state live inside the component, matching upstream, which has no equivalent change callbacks.",
       },
     },
   },

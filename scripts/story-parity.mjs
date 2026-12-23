@@ -15,9 +15,37 @@ export const REACT_INDEX_URL =
 export const EMBER_INDEX_URL =
   'https://ibm.github.io/carbon-components-ember/versions/main/index.json';
 
-// React stories we don't mirror, and why.
+// React stories we don't mirror, and why: those that match every pattern an
+// entry has.
 export const SKIPPED = [
   { title: /^Deprecated\//, reason: 'deprecated in React' },
+  {
+    title: /^(Components\/(ClassPrefix|IdPrefix)|Hooks\/usePrefix)$/,
+    reason:
+      "React contexts for the class and id prefixes: the addon's CSS has Carbon's own prefix, and its ids are unique across the app",
+  },
+  {
+    title: /^Components\/ErrorBoundary$/,
+    reason: "Ember has no error boundaries: routes' error substates do this",
+  },
+  {
+    title:
+      /^(Components\/OverflowMenu\/Feature Flag|Preview\/preview__OverflowMenuV2)$/,
+    reason: 'the OverflowMenu of Carbon v12, which comes with v12 (#1363)',
+  },
+  {
+    title: /^Preview\/preview__SidePanel$/,
+    reason: 'a preview of the SidePanel of Carbon v12 (#1499)',
+  },
+  {
+    title: /^Utilities\/OverflowHandler$/,
+    reason: "manual tests of `@carbon/utilities`, which isn't a component",
+  },
+  {
+    title: /^Components\/Layer$/,
+    name: /^Use Layer$/,
+    reason: 'a React hook: components read the layer from context',
+  },
   {
     name: /Visual Snapshots?$/i,
     reason: "visual-regression fixtures for React's own tests",
@@ -75,7 +103,8 @@ export function compareStories(react, ember) {
 
   for (const story of react) {
     const skip = SKIPPED.find(
-      (s) => s.title?.test(story.title) || s.name?.test(story.name),
+      ({ title, name }) =>
+        (!title || title.test(story.title)) && (!name || name.test(story.name)),
     );
     if (skip) {
       skipped.set(skip.reason, (skipped.get(skip.reason) ?? 0) + 1);

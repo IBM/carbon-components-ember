@@ -51,11 +51,8 @@ const meta = preview.meta({
   parameters: {
     docs: {
       description: {
-        component: [
-          'A single file chip with an optional media preview or file-type icon.',
-          '',
-          'Used by `FileUploads` for staged uploads (a `FileUpload`, with live status and a remove button), and directly for a file already attached to a sent message via `@readOnly` (a `FileUpload` or a `FileAttachment` - the latter for a message restored from conversation history, where there is no live `File`).',
-        ].join('\n'),
+        component:
+          'A single file chip with an optional media preview or file-type icon.\n\nUsed by `FileUploads` for staged uploads (a `FileUpload`, with live status and a remove button), and directly for a file already attached to a sent message via `@readOnly` (a `FileUpload` or a `FileAttachment` - the latter for a message restored from conversation history, where there is no live `File`).',
       },
     },
   },

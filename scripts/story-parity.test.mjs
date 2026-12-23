@@ -59,6 +59,26 @@ test('skips visual snapshots, counting them', () => {
   ]);
 });
 
+test('skips one story of a page without skipping the others', () => {
+  const { skipped, pages } = compareStories(
+    [
+      { title: 'Components/Layer', name: 'Default' },
+      { title: 'Components/Layer', name: 'Use Layer' },
+      { title: 'Components/Other', name: 'Use Layer' },
+    ],
+    [],
+  );
+
+  assert.deepEqual(
+    skipped.map(({ count }) => count),
+    [1],
+  );
+  assert.deepEqual(
+    pages.map(({ missing }) => missing),
+    [['Default'], ['Use Layer']],
+  );
+});
+
 test('lists the stories one comparison matches and the other does not', () => {
   const withoutDefault = compareStories(react, ember.slice(1));
   const withComboBox = compareStories(react, [
