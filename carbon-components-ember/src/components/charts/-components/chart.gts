@@ -6,7 +6,11 @@ import { createChart } from './create-chart.ts';
 import { modifier } from 'ember-modifier';
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
+import { service } from '@ember/service';
+import { ThemeContext } from '../../-private/theme-context.ts';
+import { ContextConsumer } from '../../../utils/context.ts';
 
+import type ThemeService from '../../../services/theme.ts';
 import type {
   AxisChartOptions,
   Chart as CarbonChartsChart,
@@ -22,6 +26,16 @@ export type ChartData = {
   key?: string;
   value: number;
 };
+
+/**
+ * A date whose string has its milliseconds. `@carbon/charts` keys points by
+ * that string, so on every change it would draw those within one second again.
+ */
+class PointDate extends Date {
+  override toString() {
+    return Number.isNaN(this.getTime()) ? super.toString() : this.toISOString();
+  }
+}
 
 /** The chart options each chart takes. */
 export interface ChartArgs {
@@ -62,6 +76,10 @@ export interface ChartSignature {
 }
 
 export default class Chart extends Component<ChartSignature> {
+  @service('carbon.theme') declare globalTheme: ThemeService;
+
+  parentTheme = new ContextConsumer(ThemeContext);
+
   /**
    * The yielded `Axis`, `TabularData`, `ColorScale` and `ColorPairing`
    * components register themselves here. The chart's options and data are
@@ -107,14 +125,26 @@ export default class Chart extends Component<ChartSignature> {
       },
       legend: { clickable: this.args.legendClickable ?? true },
       resizable: this.args.resizable ?? true,
+      // The nearest `Theme`'s, else the app's: the chart has its own tokens.
+      theme: this.parentTheme.value ?? this.globalTheme.theme,
       timeScale: {},
       title: this.args.title,
     };
   }
 
   get data(): ChartData[] {
-    return this.parts.flatMap((part) =>
+    const points = this.parts.flatMap((part) =>
       part instanceof TabularData ? part.data : [],
+    );
+    // On a time axis, `@carbon/charts` makes numbers dates too.
+    const hasTimeAxis = this.parts.some(
+      (part) => part instanceof Axis && part.args.scaleType === 'time',
+    );
+
+    return points.map((point) =>
+      point.date instanceof Date || (hasTimeAxis && point.date != null)
+        ? { ...point, date: new PointDate(point.date) }
+        : point,
     );
   }
 
@@ -182,6 +212,7 @@ export default class Chart extends Component<ChartSignature> {
   );
 
   <template>
+    {{~this.parentTheme.marker~}}
     <div
       ...attributes
       {{this.mountChart}}
