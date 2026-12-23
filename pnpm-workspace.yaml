@@ -71,6 +71,13 @@ overrides:
   # updating within ranges; re-check `pnpm audit` before adding to this list.
   # micromark-extension-math (via markdownlint) pins katex ^0.16.
   katex@<0.18.2: ^0.18.2
+  # jsdom 25 (via @embroider/core) pins parse5 ^7.
+  parse5@>=7.0.0 <8.1.1: ^8.1.1
+  # testem, rimraf, typedoc and others pin older majors of these two.
+  glob@>=9.0.0 <14.0.6: ^14.0.6
+  # It uses the default export glob 10 dropped, and 7 isn't affected.
+  babel-plugin-module-resolver>glob: ^7.2.3
+  minimatch@>=7.0.0 <11.0.8: ^11.0.8
 
 patchedDependencies:
   # ember-storybook's docs data unfolds the object types arguments take, but
