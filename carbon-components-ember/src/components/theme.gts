@@ -8,15 +8,14 @@
 import Component from '@glimmer/component';
 import { service } from '@ember/service';
 import { LayerContext } from './-private/layer-context.ts';
-import { Context, ContextConsumer, ContextProvider } from '../utils/context.ts';
+import { ThemeContext } from './-private/theme-context.ts';
+import { ContextConsumer, ContextProvider } from '../utils/context.ts';
 import { isDarkTheme, themeClass } from '../utils/theme.ts';
 
 import type ThemeService from '../services/theme.ts';
 import type { CarbonTheme } from '../utils/theme.ts';
 
 export type { CarbonTheme } from '../utils/theme.ts';
-
-const ThemeContext = new Context<CarbonTheme>('Theme');
 
 export interface ThemeSignature {
   Element: HTMLElement;
