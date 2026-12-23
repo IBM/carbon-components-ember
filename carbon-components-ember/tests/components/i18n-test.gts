@@ -27,6 +27,7 @@ import ChatShell from '#src/components/ai-chat/chat-shell.gts';
 import Feedback from '#src/components/ai-chat/feedback.gts';
 import FeedbackButtons from '#src/components/ai-chat/feedback-buttons.gts';
 import FileUploads from '#src/components/ai-chat/file-uploads.gts';
+import Markdown from '#src/components/ai-chat/markdown.gts';
 import PromptLineAutocomplete from '#src/components/ai-chat/prompt-line-autocomplete.gts';
 import ReasoningStepsToggle from '#src/components/ai-chat/reasoning-steps-toggle.gts';
 import SessionShell from '#src/components/ai-chat/session-shell.gts';
@@ -124,6 +125,7 @@ const APPLE = ['Apple'];
 const noop = () => {};
 
 const CODE = Array.from({ length: 30 }, (_, i) => `line ${i + 1}`).join('\n');
+const FENCED_CODE = '```\ncode\n```';
 const LONG_TAG = 'Tag content with a long text description that goes on';
 const PAGE_ACTIONS = ['one', 'two', 'three'].map((id) => ({
   id,
@@ -558,6 +560,7 @@ module('Integration | i18n', function (hooks) {
         <VideoPlayer @source="/test-fixtures/tiny.mp4" />
         <AiChatCodeSnippet @code={{CODE}} @language="javascript" />
         <AiChatCodeSnippet @code="" @editable={{true}} />
+        <Markdown @markdown={{FENCED_CODE}} />
         <CardSteps @steps={{STEPS}} />
         <ChainOfThought as |Step|>
           <Step @title="One" />

@@ -290,6 +290,7 @@ imported the first time a snippet actually renders — a page with no
       <Card @isFlush={{true}}>
         <:body>
           <CodeSnippet
+            data-rounded
             @code={{args.code}}
             @language={{args.language}}
             @editable={{args.editable}}
@@ -388,6 +389,7 @@ export const Streaming = meta.story({
         <Card @isFlush={{true}}>
           <:body>
             <CodeSnippet
+              data-rounded
               @code={{code}}
               @language={{args.language}}
               @editable={{args.editable}}
