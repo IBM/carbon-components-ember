@@ -85,7 +85,6 @@ export { default as FluidTimePickerSelect } from './components/fluid-time-picker
 export { default as FluidTimePickerSkeleton } from './components/fluid-time-picker-skeleton.gts'
 export { default as FluidTimePicker } from './components/fluid-time-picker.gts'
 export { default as FormGroup } from './components/form-group.gts'
-export { default as FormInput } from './components/form-input.gts'
 export { default as FormItem } from './components/form-item.gts'
 export { default as FormLabel } from './components/form-label.gts'
 export { default as Form } from './components/form.gts'
