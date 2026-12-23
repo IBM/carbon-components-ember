@@ -51,12 +51,12 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
     docs: {
       description: {
         component:
-          "A transcript for audio or video, such as an `AudioPlayer`'s, behind a toggle that shows and hides it. `@text` is markdown. Without `@onToggle` it toggles itself, and `@expanded` only sets how it starts; with `@onToggle`, `@expanded` decides.",
+          "A transcript for audio or video, such as an `AudioPlayer`'s, behind a toggle that shows and hides it. `@text` is markdown. Without `@onToggle` it toggles itself, and follows `@expanded` when that changes; with both, `@expanded` decides.",
       },
     },
   },
   argTypes: {
-    // Without `@onToggle`, `@expanded` only sets how it starts.
+    // Without `@onToggle`, the toggle changes it too.
     expanded: { control: false },
   },
   args: {

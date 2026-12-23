@@ -11,6 +11,12 @@ import {
 } from '@ember/test-helpers';
 import { trackedObject } from '@ember/reactive/collections';
 import Accordion from '#src/components/accordion.gts';
+import ChainOfThought from '#src/components/ai-chat/chain-of-thought.gts';
+import ChainOfThoughtToggle from '#src/components/ai-chat/chain-of-thought-toggle.gts';
+import ChatHistoryPanelMenu from '#src/components/ai-chat/chat-history-panel-menu.gts';
+import ReasoningSteps from '#src/components/ai-chat/reasoning-steps.gts';
+import ReasoningStepsToggle from '#src/components/ai-chat/reasoning-steps-toggle.gts';
+import Transcript from '#src/components/ai-chat/transcript.gts';
 import Checkbox from '#src/components/checkbox.gts';
 import ComboBox from '#src/components/combo-box.gts';
 import Dropdown from '#src/components/dropdown.gts';
@@ -116,6 +122,87 @@ const text = {
 };
 
 const cases: Record<string, Case<unknown>> = {
+  'AI Chat ChainOfThought step': define<boolean>({
+    component: (s) => <template>
+      <ChainOfThought @open={{true}} as |Step|>
+        <Step @title="T" @open={{s.value}} @onToggle={{s.onChange}}>Body</Step>
+      </ChainOfThought>
+    </template>,
+    a: [true, 'true'],
+    b: [false, 'false'],
+    pick: () => click('.cds-aichat-chain-of-thought-step button'),
+    picked: 'true',
+    read: attribute(
+      '.cds-aichat-chain-of-thought-step button',
+      'aria-expanded',
+    ),
+    holds: false,
+  }),
+  'AI Chat ChainOfThoughtToggle': define<boolean>({
+    component: (s) => <template>
+      <ChainOfThoughtToggle @open={{s.value}} @onToggle={{s.onChange}} />
+    </template>,
+    a: [true, 'true'],
+    b: [false, 'false'],
+    pick: () => click('.cds-aichat-chain-of-thought-toggle'),
+    picked: 'true',
+    read: attribute('.cds-aichat-chain-of-thought-toggle', 'aria-expanded'),
+    holds: true,
+  }),
+  'AI Chat ReasoningSteps step': define<boolean>({
+    component: (s) => <template>
+      <ReasoningSteps @open={{true}} as |Step|>
+        <Step @title="T" @open={{s.value}} @onToggle={{s.onChange}}>Body</Step>
+      </ReasoningSteps>
+    </template>,
+    a: [true, 'true'],
+    b: [false, 'false'],
+    pick: () => click('.cds-aichat-reasoning-step button'),
+    picked: 'true',
+    read: attribute('.cds-aichat-reasoning-step button', 'aria-expanded'),
+    holds: false,
+  }),
+  'AI Chat ReasoningStepsToggle': define<boolean>({
+    component: (s) => <template>
+      <ReasoningStepsToggle @open={{s.value}} @onToggle={{s.onChange}} />
+    </template>,
+    a: [true, 'true'],
+    b: [false, 'false'],
+    pick: () => click('.cds-aichat-reasoning-steps-toggle'),
+    picked: 'true',
+    read: attribute('.cds-aichat-reasoning-steps-toggle', 'aria-expanded'),
+    holds: true,
+  }),
+  'AI Chat Transcript': define<boolean>({
+    component: (s) => <template>
+      <Transcript
+        @text="Hello"
+        @expanded={{s.value}}
+        @onToggle={{s.onChange}}
+      />
+    </template>,
+    a: [true, 'true'],
+    b: [false, 'false'],
+    pick: () => click('.cds-aichat-transcript__toggle'),
+    picked: 'true',
+    read: attribute('.cds-aichat-transcript__toggle', 'aria-expanded'),
+    holds: true,
+  }),
+  'AI Chat ChatHistoryPanelMenu': define<boolean>({
+    component: (s) => <template>
+      <ChatHistoryPanelMenu
+        @title="T"
+        @expanded={{s.value}}
+        @onToggle={{s.onChange}}
+      />
+    </template>,
+    a: [false, 'false'],
+    b: [true, 'true'],
+    pick: () => click('.cds--side-nav__submenu'),
+    picked: 'false',
+    read: attribute('.cds--side-nav__submenu', 'aria-expanded'),
+    holds: true,
+  }),
   Accordion: define<boolean>({
     component: (s) => <template>
       <Accordion as |Item|>
@@ -788,6 +875,21 @@ module('Integration | Arguments that set state', (hooks) => {
         await rerender();
         assert.strictEqual(read(), b[1]);
       });
+
+      if (holds) {
+        test('it drops a change its argument turned down', async function (assert) {
+          const state = trackedObject<State<unknown>>({
+            value: b[0],
+            onChange: () => {},
+          });
+
+          await render(component(state));
+          await pick();
+          state.onChange = undefined;
+          await rerender();
+          assert.strictEqual(read(), b[1]);
+        });
+      }
     });
   }
 });

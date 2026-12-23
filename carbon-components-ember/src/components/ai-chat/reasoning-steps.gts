@@ -6,10 +6,10 @@
  */
 
 import Component from '@glimmer/component';
-import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
 import ChevronDown from '../icons/chevron-down.ts';
 import { stopKey } from '../../utils/keyboard.ts';
+import { ArgState } from '../../utils/arg-state.ts';
 import './reasoning-steps.scss';
 
 import type { WithBoundArgs } from '@glint/template';
@@ -19,7 +19,7 @@ export interface ReasoningStepSignature {
   Args: {
     /** Title shown in the step's own trigger/static header. */
     title?: string;
-    /** Whether the step's body panel is expanded. Without `@controlled`, whether it starts expanded. */
+    /** Whether the step's body panel is expanded. Without `@controlled`, a click changes it too. */
     open?: boolean;
     /** When `true`, `@open` is the sole source of truth; a click only calls `@onToggle`. */
     controlled?: boolean;
@@ -37,22 +37,23 @@ export interface ReasoningStepSignature {
 }
 
 class ReasoningStep extends Component<ReasoningStepSignature> {
-  #initialOpen = this.args.open ?? false;
-  @tracked internalOpen = this.#initialOpen;
+  #own = new ArgState(() => this.args.open ?? false);
 
   guid = guidFor(this);
   contentId = `cds-aichat-reasoning-step-content-${this.guid}`;
   headerId = `cds-aichat-reasoning-step-header-${this.guid}`;
 
   get isOpen() {
-    return this.args.controlled ? Boolean(this.args.open) : this.internalOpen;
+    const own = this.#own.value;
+
+    return this.args.controlled ? Boolean(this.args.open) : own;
   }
 
   toggle = () => {
     const next = !this.isOpen;
 
     if (!this.args.controlled) {
-      this.internalOpen = next;
+      this.#own.value = next;
     }
 
     this.args.onToggle?.(next);
@@ -63,7 +64,7 @@ class ReasoningStep extends Component<ReasoningStepSignature> {
       stopKey(event);
 
       if (!this.args.controlled) {
-        this.internalOpen = false;
+        this.#own.value = false;
       }
 
       this.args.onToggle?.(false);

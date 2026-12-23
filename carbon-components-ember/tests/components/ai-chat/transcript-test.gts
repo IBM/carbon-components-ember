@@ -75,29 +75,6 @@ module('Integration | Component | ai-chat/Transcript', (hooks) => {
       .hasAria('label', 'Afficher Transcript');
   });
 
-  test('without @onToggle, @expanded only sets where it starts', async function (assert) {
-    const expanded = tracked(true);
-
-    await render(
-      <template>
-        <Transcript @text="Hi" @expanded={{expanded.value}} />
-      </template>,
-    );
-
-    assert.dom('[role="region"]').exists();
-
-    expanded.value = false;
-    await settled();
-
-    assert
-      .dom('[role="region"]')
-      .exists('it keeps its own state when @expanded changes');
-
-    await click('.cds-aichat-transcript__toggle');
-
-    assert.dom('[role="region"]').doesNotExist();
-  });
-
   test('with @onToggle, @expanded is the only source of truth', async function (assert) {
     const expanded = tracked(false);
     const calls: boolean[] = [];
