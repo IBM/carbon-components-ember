@@ -131,8 +131,13 @@ Modal.test(
     await expect(dialog.matches(':modal')).toBe(true);
 
     // Closed as Escape closes it, which the story keeps `open` in step with.
+    const closed = new Promise((resolve) => {
+      dialog.addEventListener('close', resolve, { once: true });
+    });
+
     dialog.close();
-    await waitFor(() => expect(dialog).not.toHaveAttribute('open'));
+    await closed;
+    await expect(dialog).not.toHaveAttribute('open');
     await userEvent.click(canvas.getByRole('button', { name: 'Toggle open' }));
     await waitFor(() => expect(dialog).toHaveAttribute('open'));
   },
