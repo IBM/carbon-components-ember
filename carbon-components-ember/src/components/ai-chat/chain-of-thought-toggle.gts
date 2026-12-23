@@ -6,12 +6,10 @@
  */
 
 import Component from '@glimmer/component';
-import { tracked } from '@glimmer/tracking';
 import ChevronDown from '../icons/chevron-down.ts';
+import { ArgState } from '../../utils/arg-state.ts';
 import { textDefaults } from '../../utils/translator.ts';
 import './chain-of-thought.scss';
-
-import type Owner from '@ember/owner';
 
 export interface ChainOfThoughtToggleSignature {
   Element: HTMLButtonElement;
@@ -48,21 +46,16 @@ export default class ChainOfThoughtToggle extends Component<ChainOfThoughtToggle
     'open-label-text': 'Hide chain of thought',
   });
 
-  // Seeded from `@open` so a static `@open={{true}}` (without `@onToggle`)
-  // still sets the initial state — it just isn't a permanent lock afterward.
-  @tracked internalOpen: boolean;
+  #own = new ArgState(() => this.args.open ?? false);
 
-  constructor(owner: Owner, args: ChainOfThoughtToggleSignature['Args']) {
-    super(owner, args);
-    this.internalOpen = args.open ?? false;
+  get isControlled() {
+    return Boolean(this.args.onToggle) && this.args.open !== undefined;
   }
 
   get open() {
-    if (this.args.onToggle) {
-      return this.args.open ?? false;
-    }
+    const own = this.#own.value;
 
-    return this.internalOpen;
+    return this.isControlled ? Boolean(this.args.open) : own;
   }
 
   get labelText() {
@@ -78,7 +71,10 @@ export default class ChainOfThoughtToggle extends Component<ChainOfThoughtToggle
 
     const next = !this.open;
 
-    this.internalOpen = next;
+    if (!this.isControlled) {
+      this.#own.value = next;
+    }
+
     this.args.onToggle?.(next);
   };
 

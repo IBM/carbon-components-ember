@@ -182,9 +182,9 @@
  * including the 6 Skeleton ones, the 13 static-form-control ones, the
  * 10 layout/scaffolding-wrapper ones, the 5 indicator ones, and the 4
  * Accordion/StructuredList/Tabs/TabContent ones, maps 1:1 to its own real
- * export) - of the remaining ~45, `FormInput` and
- * `TextDirection` (verified while working the layout/scaffolding-wrappers
- * batch) join `Resizer`/`Portal`/`GridSettings` (see the
+ * export) - of the remaining ~45, `TextDirection` (verified while working
+ * the layout/scaffolding-wrappers batch) joins
+ * `Resizer`/`Portal`/`GridSettings` (see the
  * "explicit non-goals" bullets further down) as components with no real
  * upstream DOM for this harness to ever diff against - counted here at
  * face value like the rest of that list, not subtracted, so the ~45
@@ -245,10 +245,9 @@
  *    investigation, just fixturing.
  * 4. DONE in part - FormGroup, FormItem, FormLabel, Stack, Layer, Theme,
  *    Text, Layout(+LayoutConstraint), and LayoutDirection are covered
- *    below. `FormInput` and `TextDirection` turn out not to belong in this
- *    harness at all - see the "explicit non-goals" bullets further down
- *    for why (no upstream counterpart at all for the former, zero rendered
- *    DOM nodes upstream for the latter). `Text`/`Layout`/`LayoutConstraint`/
+ *    below. `TextDirection` turns out not to belong in this harness at
+ *    all - see the "explicit non-goals" bullets further down for why (zero
+ *    rendered DOM nodes upstream). `Text`/`Layout`/`LayoutConstraint`/
  *    `LayoutDirection` are only reachable via `@carbon/react`'s
  *    `preview_`/`unstable_` prefixed aliases (`LayoutConstraint` isn't
  *    re-exported from the top level at all, under either prefix - see the
@@ -449,11 +448,6 @@
  * - `Resizer` has no `@carbon/react` export at all (confirmed by listing
  *   its `es/components` directory) - Ember's `cds--resizer`-based
  *   component has no upstream React counterpart to diff against.
- * - `FormInput` is the same case as `Resizer`: no `@carbon/react` export of
- *   that name exists at all (confirmed by grepping its top-level
- *   `index.js`). Ember's `form-input.gts` is a bespoke, addon-only
- *   label+input+error widget - the closest upstream analog is
- *   `TextInput`, which is already covered by its own fixture above.
  * - `TextDirection` has a real `@carbon/react` export, but it renders zero
  *   DOM nodes of its own: reading `Text/TextDirection.js` shows it's a bare
  *   `TextDirectionContext.Provider` wrapping `children` directly, with no

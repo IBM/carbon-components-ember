@@ -1,12 +1,12 @@
 # Carbon React Parity Report
-Generated: 2026-12-23T20:01:14.495Z
+Generated: 2026-12-23T20:16:48.965Z
 Upstream: carbon-design-system/carbon
 Version: v11.123.0 (pinned)
 Commit: 472442b (2026-12-16T15:04:45Z)
 
 ## Summary
 - Total Upstream Components: 114
-- Total Ember Components (in this namespace): 288
+- Total Ember Components (in this namespace): 287
 - Parity: 96%
 - Outdated Components: 1
 - Issue creation for this source: enabled
@@ -137,7 +137,7 @@ These components exist in Ember but have updates upstream that need to be synced
 
 
 
-## Ember-Specific (179)
+## Ember-Specific (178)
 - AISkeletonIcon
 - AISkeletonPlaceholder
 - AISkeletonText
@@ -189,7 +189,6 @@ These components exist in Ember but have updates upstream that need to be synced
 - FluidTextAreaSkeleton
 - FluidTextInputSkeleton
 - FluidTimePickerSkeleton
-- FormInput
 - GridSettings
 - Header
 - HeaderContainer
@@ -352,7 +351,7 @@ Matched **493 of 516** Carbon React stories (96%). 5 React pages have no page of
 ---
 
 # Carbon AI Chat Parity Report
-Generated: 2026-12-23T20:01:15.720Z
+Generated: 2026-12-23T20:16:50.231Z
 Upstream: carbon-design-system/carbon-ai-chat
 Version: @carbon/ai-chat-components@1.16.0 (pinned)
 Commit: 7e494b9 (2026-12-07T20:37:37Z)

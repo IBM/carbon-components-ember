@@ -34,7 +34,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
     title: { description: 'Label displayed in the step header.' },
     open: {
       description:
-        'Whether the step is expanded. Unless `controlled` is set, whether it starts expanded.',
+        'Whether the step is expanded. Unless `controlled` is set, a click changes it too.',
     },
     controlled: {
       description:

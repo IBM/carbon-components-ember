@@ -6,7 +6,6 @@
  */
 
 import Component from '@glimmer/component';
-import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
 import { modifier } from 'ember-modifier';
 import InlineLoading from '../inline-loading.gts';
@@ -14,6 +13,7 @@ import CheckmarkFilled from '../icons/checkmark-filled.ts';
 import ChevronRight from '../icons/chevron-right.ts';
 import ErrorFilled from '../icons/error-filled.ts';
 import { stopKey } from '../../utils/keyboard.ts';
+import { ArgState } from '../../utils/arg-state.ts';
 import { textDefaults } from '../../utils/translator.ts';
 import './chain-of-thought.scss';
 
@@ -32,7 +32,7 @@ export interface ChainOfThoughtStepSignature {
     labelText?: string;
     /** Defaults to `'success'`. */
     status?: ChainOfThoughtStepStatus;
-    /** Whether the step's body panel is expanded. Without `@controlled`, whether it starts expanded. */
+    /** Whether the step's body panel is expanded. Without `@controlled`, a click changes it too. */
     open?: boolean;
     /** When `true`, `@open` is the sole source of truth; a click only calls `@onToggle`. */
     controlled?: boolean;
@@ -111,13 +111,14 @@ class StepStatus extends Component<StepStatusSignature> {
 }
 
 class ChainOfThoughtStep extends Component<ChainOfThoughtStepSignature> {
-  #initialOpen = this.args.open ?? false;
-  @tracked internalOpen = this.#initialOpen;
+  #own = new ArgState(() => this.args.open ?? false);
 
   guid = guidFor(this);
 
   get isOpen() {
-    return this.args.controlled ? Boolean(this.args.open) : this.internalOpen;
+    const own = this.#own.value;
+
+    return this.args.controlled ? Boolean(this.args.open) : own;
   }
 
   get headerTitle() {
@@ -155,7 +156,7 @@ class ChainOfThoughtStep extends Component<ChainOfThoughtStepSignature> {
     const next = !this.isOpen;
 
     if (!this.args.controlled) {
-      this.internalOpen = next;
+      this.#own.value = next;
     }
 
     this.args.onToggle?.(next);
@@ -166,7 +167,7 @@ class ChainOfThoughtStep extends Component<ChainOfThoughtStepSignature> {
       stopKey(event);
 
       if (!this.args.controlled) {
-        this.internalOpen = false;
+        this.#own.value = false;
       }
 
       this.args.onToggle?.(false);
