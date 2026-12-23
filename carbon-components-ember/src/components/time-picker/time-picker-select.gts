@@ -11,6 +11,7 @@ import { guidFor } from '@ember/object/internals';
 import { modifier } from 'ember-modifier';
 import ChevronDown from '../icons/chevron-down.ts';
 import readOnlySelect from '../../modifiers/read-only-select.ts';
+import { changesOf, countChange } from '../../utils/control-changes.ts';
 import { textDefaults } from '../../utils/translator.ts';
 
 import type Owner from '@ember/owner';
@@ -91,9 +92,12 @@ export default class TimePickerSelect extends Component<TimePickerSelectSignatur
   }
 
   // Glimmer sets a <select>'s value before its options render, so a value
-  // attribute would select nothing. Select it once they're in.
+  // attribute would select nothing. Select it once they're in, and again when
+  // the user picks another and it stays as it was.
   syncValue = modifier(
     (select: HTMLSelectElement, [value]: [value: string | undefined]) => {
+      void changesOf(select);
+
       if (value !== undefined) {
         select.value = value;
       }
@@ -101,14 +105,8 @@ export default class TimePickerSelect extends Component<TimePickerSelectSignatur
   );
 
   handleChange = (event: Event) => {
-    const select = event.currentTarget as HTMLSelectElement;
-
-    this.internalValue = select.value;
-
-    // A controlled select goes back to `@value` if the change didn't update it.
-    if (this.args.value !== undefined) {
-      select.value = this.args.value;
-    }
+    this.internalValue = (event.currentTarget as HTMLSelectElement).value;
+    countChange(event);
   };
 
   <template>

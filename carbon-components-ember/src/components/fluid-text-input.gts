@@ -28,7 +28,7 @@ export interface FluidTextInputSignature {
       className?: string;
       /** The `id` of the `<input>`. Defaults to a generated one. */
       id?: string;
-      /** The value. A new one replaces what was typed. */
+      /** The value. The field goes back to it unless your `input` listener updates it. */
       value?: string;
       /** The initial value, when it isn't controlled by `@value`. */
       defaultValue?: string;

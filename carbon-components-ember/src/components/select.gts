@@ -16,6 +16,7 @@ import WarningAltFilled from './icons/warning-alt-filled.ts';
 import WarningFilled from './icons/warning-filled.ts';
 import readOnlySelect from '../modifiers/read-only-select.ts';
 import { afterRender } from '../utils/after-render.ts';
+import { changesOf, countChange } from '../utils/control-changes.ts';
 import { textDefaults } from '../utils/translator.ts';
 import { FieldMessage, fieldState } from './-private/field.gts';
 
@@ -204,12 +205,14 @@ export default class Select extends Component<SelectSignature> {
 
   // The options render after the <select>'s attributes are set, so a value
   // attribute would find nothing to select. Select it once they're in, and
-  // whenever `@value` changes.
+  // whenever `@value` changes, or the user picks another and it doesn't.
   syncValue = modifier(
     (
       select: HTMLSelectElement,
       [value]: [value: string | number | undefined],
     ) => {
+      void changesOf(select);
+
       if (value !== undefined) {
         selectValue(select, value);
       } else if (
@@ -253,15 +256,7 @@ export default class Select extends Component<SelectSignature> {
     this.isFocused = event.type === 'focusin';
   };
 
-  handleChange = (event: Event) => {
-    const select = event.currentTarget as HTMLSelectElement;
-
-    if (this.args.value !== undefined) {
-      selectValue(select, this.args.value);
-    }
-
-    this.title = selectedText(select);
-  };
+  handleChange = (event: Event) => countChange(event);
 
   <template>
     <div class="cds--form-item {{@className}}">

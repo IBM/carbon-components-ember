@@ -13,6 +13,7 @@ import {
 import CounterAlert, {
   counterAnnouncement,
 } from './-private/counter-alert.gts';
+import controlledValue from '../modifiers/controlled-value.ts';
 import { translator } from '../utils/translator.ts';
 
 import type Owner from '@ember/owner';
@@ -48,7 +49,7 @@ export interface TextInputSignature {
       className?: string;
       /** The `id` of the `<input>`. Defaults to a generated one. */
       id?: string;
-      /** The value. A new one replaces what was typed. */
+      /** The value. The field goes back to it unless your `input` listener updates it. */
       value?: string;
       /** The initial value, when it isn't controlled by `@value`. */
       defaultValue?: string;
@@ -259,6 +260,7 @@ export default class TextInput extends Component<TextInputSignature> {
             aria-invalid={{if this.isInvalid "true"}}
             data-invalid={{if this.isInvalid "true"}}
             value={{this.boundValue}}
+            {{controlledValue @value}}
             {{on "input" this.updateValue}}
           />
           {{#if this.isInvalid}}

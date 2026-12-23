@@ -17,7 +17,7 @@ export interface TableSelectRowSignature {
   Args: {
     /** Names the control: Carbon React's `aria-label`. */
     ariaLabel?: string;
-    /** Whether the row is selected. */
+    /** Whether the row is selected. The control goes back to this unless you update it. */
     checked?: boolean;
     /** Disables the control. */
     disabled?: boolean;

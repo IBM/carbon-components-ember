@@ -13,6 +13,7 @@ import {
   triggerKeyEvent,
   typeIn,
 } from '@ember/test-helpers';
+import { tracked } from '@glimmer/tracking';
 import { trackedObject } from '@ember/reactive/collections';
 import NumberInput, {
   parseNumberWithLocale,
@@ -274,6 +275,52 @@ module('Integration | Component | NumberInput', (hooks) => {
     await click('.cds--number__control-btn.up-icon');
     assert.dom('input').hasValue('43');
     assert.dom('#out').hasText('43');
+  });
+
+  test('keeps a decimal while it is typed, controlled or not', async function (assert) {
+    class State {
+      @tracked amount: number | '' = '';
+    }
+
+    const state = new State();
+
+    const update = (_event: Event, { value }: { value: number | '' }) => {
+      state.amount = value;
+    };
+
+    await render(
+      <template>
+        <NumberInput @id="own" @allowEmpty={{true}} @defaultValue="" />
+        <NumberInput
+          @id="controlled"
+          @allowEmpty={{true}}
+          @value={{state.amount}}
+          @onChange={{update}}
+        />
+      </template>,
+    );
+
+    for (const id of ['#own', '#controlled']) {
+      for (const text of ['1', '1.0', '1.05', '-0', '-0.0', '-0.05']) {
+        await fillIn(id, text);
+        assert.dom(id).hasValue(text);
+      }
+    }
+
+    assert.strictEqual(state.amount, -0.05);
+
+    await fillIn('#controlled', '7.0');
+    state.amount = 8;
+    await settled();
+    state.amount = 7;
+    await settled();
+    assert.dom('#controlled').hasValue('7', 'not what was typed before');
+
+    // Rendered again at the same number.
+    await fillIn('#controlled', '7.0');
+    state.amount = 7;
+    await settled();
+    assert.dom('#controlled').hasValue('7.0');
   });
 
   test('renders an AI label in its decorator block with the decorator wrapper classes', async function (assert) {

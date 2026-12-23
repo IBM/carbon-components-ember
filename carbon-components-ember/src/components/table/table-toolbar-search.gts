@@ -88,7 +88,7 @@ export interface TableToolbarSearchSignature {
     translateWithId?: (
       id: TableToolbarSearchTranslationId,
     ) => string | undefined;
-    /** The field's value. A new one replaces what was typed. */
+    /** The field's value. It goes back to this unless you update it as the user types. */
     value?: SearchSignature['Args']['value'];
   };
 }

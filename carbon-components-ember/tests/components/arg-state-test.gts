@@ -72,8 +72,7 @@ interface Case<T> {
   required?: boolean;
   /**
    * With a change handler that leaves `value` as it is, whether the state
-   * stays, or moves as Carbon React's does. Unset where the browser moves the
-   * control and Carbon React moves it back, which we don't (#1652).
+   * stays, or moves as Carbon React's does. Set unless `controlled` is false.
    */
   holds?: boolean;
 }
@@ -113,6 +112,7 @@ const text = {
   picked: 'typed',
   read: values('#field'),
   initial: true,
+  holds: true,
 };
 
 const cases: Record<string, Case<unknown>> = {
@@ -144,6 +144,7 @@ const cases: Record<string, Case<unknown>> = {
     picked: 'true',
     read: checked('input'),
     initial: true,
+    holds: true,
   }),
   ComboBox: define<string>({
     component: (s) => <template>
@@ -565,6 +566,7 @@ const cases: Record<string, Case<unknown>> = {
     picked: 'false,false,true',
     read: checked('input'),
     initial: true,
+    holds: true,
   }),
   TimePicker: define<string>({
     ...text,
@@ -776,10 +778,7 @@ module('Integration | Arguments that set state', (hooks) => {
         await pick();
 
         assert.verifySteps(['change']);
-
-        if (holds !== undefined) {
-          assert.strictEqual(read(), holds ? b[1] : picked);
-        }
+        assert.strictEqual(read(), holds ? b[1] : picked);
 
         state.onChange = undefined;
         state.value = a[0];

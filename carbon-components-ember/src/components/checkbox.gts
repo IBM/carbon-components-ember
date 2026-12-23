@@ -10,6 +10,7 @@ import { guidFor } from '@ember/object/internals';
 import AILabel from './ai-label.gts';
 import WarningAltFilled from './icons/warning-alt-filled.ts';
 import WarningFilled from './icons/warning-filled.ts';
+import controlledChecked from '../modifiers/controlled-checked.ts';
 import indeterminate from '../modifiers/indeterminate.ts';
 import { fieldState } from './-private/field.gts';
 
@@ -30,7 +31,7 @@ export interface CheckboxSignature {
        * the other attributes go on the `<input>`.
        */
       className?: string;
-      /** Specify whether the checkbox is checked. */
+      /** Whether the checkbox is checked. It goes back to this unless `@onChange` updates it. */
       checked?: boolean;
       /**
        * Specify whether the checkbox is checked when first rendered, leaving
@@ -132,6 +133,7 @@ export default class Checkbox extends Component<CheckboxSignature> {
         id={{this.id}}
         aria-readonly={{if this.field.readOnly "true"}}
         checked={{this.checked}}
+        {{controlledChecked @checked}}
         {{indeterminate @indeterminate}}
         {{on "click" this.preventToggle}}
         {{on "change" this.handleChange}}

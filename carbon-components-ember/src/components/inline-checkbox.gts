@@ -6,6 +6,7 @@
  */
 
 import Component from '@glimmer/component';
+import controlledChecked from '../modifiers/controlled-checked.ts';
 import indeterminate from '../modifiers/indeterminate.ts';
 
 export interface InlineCheckboxSignature {
@@ -13,7 +14,10 @@ export interface InlineCheckboxSignature {
   Args: {
     /** Names the control, in a visually hidden label: Carbon React's `aria-label`. */
     ariaLabel: string;
-    /** Whether the control is checked. An indeterminate control is unchecked. */
+    /**
+     * Whether the control is checked, false unless set. It goes back to this
+     * unless `@onChange` updates it. An indeterminate control is unchecked.
+     */
     checked?: boolean;
     /** Disables the checkbox. */
     disabled?: boolean;
@@ -79,6 +83,7 @@ export default class InlineCheckbox extends Component<InlineCheckboxSignature> {
         name={{@name}}
         disabled={{@disabled}}
         checked={{this.checked}}
+        {{controlledChecked this.checked}}
         {{indeterminate @indeterminate}}
         {{on "click" this.handleClick}}
         {{on "change" this.handleChange}}

@@ -196,35 +196,6 @@ module('Integration | Component | Search', (hooks) => {
     assert.strictEqual((received?.target as HTMLInputElement).value, 'carbon');
   });
 
-  test('a new @value replaces what was typed, even one it had before', async function (assert) {
-    const value = tracked('');
-
-    await render(
-      <template>
-        <Search @labelText="Search" @value={{value.value}} />
-      </template>,
-    );
-
-    await fillIn('input.cds--search-input', 'a');
-    value.value = 'a';
-    await settled();
-    assert.dom('input.cds--search-input').hasValue('a');
-
-    value.value = '';
-    await settled();
-    assert.dom('input.cds--search-input').hasValue('');
-    assert.dom('.cds--search-close').hasClass('cds--search-close--hidden');
-  });
-
-  test('what was typed shows until @value catches up', async function (assert) {
-    await render(<template><Search @labelText="Search" @value="" /></template>);
-
-    await fillIn('input.cds--search-input', 'a');
-
-    assert.dom('input.cds--search-input').hasValue('a');
-    assert.dom('.cds--search-close').exists();
-  });
-
   test('@defaultValue fills an uncontrolled field', async function (assert) {
     await render(
       <template>
@@ -238,7 +209,7 @@ module('Integration | Component | Search', (hooks) => {
 
   test('shows a clear button once there is input and clears it on click', async function (assert) {
     await render(
-      <template><Search @labelText="Search" @value="abc" /></template>,
+      <template><Search @labelText="Search" @defaultValue="abc" /></template>,
     );
 
     assert.dom('.cds--search-close').exists();
