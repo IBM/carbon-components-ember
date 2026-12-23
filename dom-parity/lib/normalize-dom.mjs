@@ -65,11 +65,11 @@ const LIVE_VALUE_TYPES = new Set([
 
 // A generated id referred to from outside the subtree, such as a closed
 // toggletip's content's: React's `useId` (`_r_1_`, or `:r1:` and `«r1»`
-// before React 19.1) and Ember's `guidFor` (`ember12`, not `member1`) can't
-// match, so only the fact that it's dangling is compared. Any other id keeps
-// its value.
+// before React 19.1), Ember's `guidFor` (`ember12`, not `member1`) and AI
+// Chat's random transcript ids can't match, so only the fact that it's
+// dangling is compared. Any other id keeps its value.
 const GENERATED_ID =
-  /_r_[\da-z]+_|:r[\da-z]+:|«r[\da-z]+»|(?<![\da-z])ember\d+(?![\da-z])/i;
+  /_r_[\da-z]+_|:r[\da-z]+:|«r[\da-z]+»|(?<![\da-z])ember\d+(?![\da-z])|^transcript-content-[\da-z]+$/i;
 const UNRESOLVED_ID = '#unresolved';
 
 const unresolved = (id, ref) => (GENERATED_ID.test(id) ? UNRESOLVED_ID : ref);

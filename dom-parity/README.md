@@ -239,7 +239,7 @@ DOM subtree first, since `normalizeElement` only ever walks
 see that file's own doc comment for the "unwrap every nested custom-
 element boundary, not just the outermost one" design decision. A host
 whose shadow root renders several root elements, as FileUploads' does,
-stays as an attribute-less `<div>`, so compare it with a variant whose
+stays as a `<div>`, so compare it with a variant whose
 upstream root count matches the Ember template: an empty named slot can
 leave upstream with a single root.
 

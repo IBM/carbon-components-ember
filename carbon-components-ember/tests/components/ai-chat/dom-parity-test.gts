@@ -420,10 +420,13 @@ module('DOM parity | Carbon AI Chat', function (hooks) {
         const { root, cleanup } = await mountUpstream(
           'cds-aichat-file-uploads',
           (host) => Object.assign(host, { uploads }),
+          // As `render` does, wait for a failure to be announced too.
           (host) =>
             Boolean(
               host.shadowRoot?.querySelector('cds-aichat-file-upload-item')
-                ?.shadowRoot?.childElementCount,
+                ?.shadowRoot?.childElementCount &&
+              (!upload.isError ||
+                host.shadowRoot.textContent?.includes('There was an error')),
             ),
         );
 
