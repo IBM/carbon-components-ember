@@ -1,4 +1,109 @@
 {
+  "ai-chat/CardFooter": {
+    "missing": [
+      "size"
+    ]
+  },
+  "ai-chat/cds-aichat-error-message": {
+    "missing": [
+      "a component"
+    ]
+  },
+  "ai-chat/cds-aichat-input-send-control": {
+    "missing": [
+      "a component"
+    ]
+  },
+  "ai-chat/cds-aichat-stop-streaming-button": {
+    "missing": [
+      "a component"
+    ]
+  },
+  "ai-chat/ChainOfThoughtStep": {
+    "missing": [
+      "<:title>"
+    ]
+  },
+  "ai-chat/ChatButton": {
+    "extra": [
+      "onClick"
+    ]
+  },
+  "ai-chat/ChatHistory": {
+    "missing": [
+      "<:default>"
+    ]
+  },
+  "ai-chat/ChatHistoryPanelItem": {
+    "missing": [
+      "<:actions>"
+    ]
+  },
+  "ai-chat/ChatHistoryPanelItemInput": {
+    "missing": [
+      "tooltipAlignment"
+    ]
+  },
+  "ai-chat/ChatHistoryToolbar": {
+    "missing": [
+      "autofocus"
+    ]
+  },
+  "ai-chat/CodeSnippet": {
+    "missing": [
+      "<:decorator>",
+      "<:fixedActions>"
+    ]
+  },
+  "ai-chat/Markdown": {
+    "missing": [
+      "codeSnippetAriaLabelEditable",
+      "codeSnippetAriaLabelReadOnly",
+      "codeSnippetCopyButtonTooltipContent",
+      "codeSnippetFeedback",
+      "codeSnippetFeedbackTimeout",
+      "codeSnippetGetLineCountText",
+      "codeSnippetHighlight",
+      "codeSnippetShowLessText",
+      "codeSnippetShowMoreText",
+      "tableDownloadLabelText",
+      "tableFilterPlaceholderText",
+      "tableGetPaginationStatusText",
+      "tableGetPaginationSupplementalText",
+      "tableItemsPerPageText",
+      "tableLocale",
+      "tableNextPageText",
+      "tablePreviousPageText"
+    ]
+  },
+  "ai-chat/PromptLine": {
+    "missing": [
+      "cds-aichat-prompt-focus",
+      "cds-aichat-prompt-typing"
+    ]
+  },
+  "ai-chat/PromptLineAutocomplete": {
+    "missing": [
+      "cds-aichat-custom-list-render",
+      "cds-aichat-list-navigated"
+    ]
+  },
+  "ai-chat/ReasoningStep": {
+    "missing": [
+      "<:title>"
+    ]
+  },
+  "ai-chat/TruncatedText": {
+    "extra": [
+      "isLayered"
+    ]
+  },
+  "ai-chat/UserMessageContent": {
+    "missing": [
+      "customRenderers",
+      "markdownItPlugins"
+    ]
+  },
   "Search": {
     "missing": [
       "onExpand",

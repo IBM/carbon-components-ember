@@ -2,7 +2,8 @@
 
 /**
  * Compares each component's arguments with its Carbon React counterpart's
- * props, reading both libraries' TypeScript types. Run with --help for usage.
+ * props, reading both libraries' TypeScript types, and AI Chat's components
+ * with Carbon AI Chat's elements. Run with --help for usage.
  */
 
 import { execFileSync } from 'node:child_process';
@@ -13,6 +14,19 @@ import { parseArgs } from 'node:util';
 import { pathToFileURL } from 'node:url';
 
 import ts from 'typescript';
+
+import {
+  AI_CHAT,
+  AI_CHAT_PREFIX,
+  readElementTypes,
+} from './lib/ai-chat-types.mjs';
+import {
+  boundArgs,
+  createProgram,
+  describe,
+  emberComponents,
+  signatureTypes,
+} from './lib/ember-types.mjs';
 
 const ADDON = path.resolve(import.meta.dirname, '../carbon-components-ember');
 export const KNOWN_FILE = path.join(
@@ -56,10 +70,15 @@ component of the same name, in the @carbon/react version dom-parity pins:
            when it yields the component
   values   arguments whose values differ from React's
 
+Also compares the ai-chat barrel's components with the elements of
+@carbon/ai-chat-components: their properties, slots and events. Those are
+listed as ai-chat/<name>, or ai-chat/<tag> for an element we don't have.
+
 Known differences are listed in known-arg-differences.json, and deliberate
 ones, with the reason, in accepted-arg-differences.json.
 
-  --component <name>    Only show this component, e.g. Button
+  --component <name>    Only show this component, e.g. Button, or
+                        ai-chat/CodeSnippet for AI Chat's
   --check               Fail on differences that aren't listed as known, and
                         on listed ones that are fixed
   --update              Rewrite known-arg-differences.json to match
@@ -111,43 +130,6 @@ export function fixDeclarations(out) {
   }
 }
 
-/** The components a declarations directory's barrel exports, by name. */
-export function emberComponents(declarations, barrelName = 'components') {
-  const barrel = fs.readFileSync(
-    path.join(declarations, `${barrelName}.d.ts`),
-    'utf-8',
-  );
-  const components = new Map();
-  for (const [, name, from] of barrel.matchAll(
-    /export \{ default as (\w+)(?:, [^}]*)? \} from '\.\/(.+?)(?:\.gts|\.ts)?';/g,
-  )) {
-    components.set(name, path.join(declarations, `${from}.d.ts`));
-  }
-  return components;
-}
-
-/** A prop or argument's type: its kind, and its values if they're fixed. */
-function describe(type) {
-  const parts = (type.isUnion() ? type.types : [type]).filter(
-    (part) => !(part.flags & (ts.TypeFlags.Undefined | ts.TypeFlags.Null)),
-  );
-  const every = (flag) => parts.every((part) => part.flags & flag);
-  if (parts.length && parts.every((part) => part.isStringLiteral())) {
-    return { kind: 'string', values: parts.map((part) => part.value).sort() };
-  }
-  if (every(ts.TypeFlags.BooleanLike)) return { kind: 'boolean' };
-  if (every(ts.TypeFlags.StringLike)) return { kind: 'string' };
-  if (every(ts.TypeFlags.NumberLike)) return { kind: 'number' };
-  // A tag name or a component, like React's `as`.
-  if (parts.some((part) => part.flags & ts.TypeFlags.StringLike)) {
-    return { kind: 'other' };
-  }
-  if (parts.some((part) => part.getCallSignatures().length)) {
-    return { kind: 'function' };
-  }
-  return { kind: 'other' };
-}
-
 /**
  * Whether a prop is a DOM event handler (one React's `DOMAttributes` has)
  * that takes only the event, so `{{on}}` can stand in for it.
@@ -169,44 +151,6 @@ function isDomEvent(checker, domEvents, name, type) {
         ),
     )
   );
-}
-
-/**
- * The arguments a parent binds when it yields a component, as
- * `WithBoundArgs<typeof Component, 'a' | 'b'>`, by the component's file.
- */
-function boundArgs(program, checker, declarations) {
-  const bound = new Map();
-  const visit = (node) => {
-    if (
-      ts.isTypeReferenceNode(node) &&
-      ts.isIdentifier(node.typeName) &&
-      node.typeName.text === 'WithBoundArgs' &&
-      node.typeArguments?.length === 2 &&
-      ts.isTypeQueryNode(node.typeArguments[0])
-    ) {
-      const [component, names] = node.typeArguments;
-      let symbol = checker.getSymbolAtLocation(component.exprName);
-      if (symbol && symbol.flags & ts.SymbolFlags.Alias) {
-        symbol = checker.getAliasedSymbol(symbol);
-      }
-      const file = symbol?.declarations?.[0]?.getSourceFile().fileName;
-      if (file) {
-        const args = bound.get(file) ?? new Set();
-        for (const type of ts.isUnionTypeNode(names) ? names.types : [names]) {
-          if (ts.isLiteralTypeNode(type) && ts.isStringLiteral(type.literal)) {
-            args.add(type.literal.text);
-          }
-        }
-        bound.set(file, args);
-      }
-    }
-    ts.forEachChild(node, visit);
-  };
-  for (const file of program.getSourceFiles()) {
-    if (file.fileName.startsWith(declarations)) visit(file);
-  }
-  return bound;
 }
 
 const isDeprecated = (symbol) =>
@@ -336,23 +280,7 @@ export function readTypes({
     ]),
   ].join('\n');
 
-  const options = {
-    strict: true,
-    noEmit: true,
-    skipLibCheck: true,
-    // As the addon's own build resolves its extensionless imports.
-    module: ts.ModuleKind.ESNext,
-    moduleResolution: ts.ModuleResolutionKind.Bundler,
-    target: ts.ScriptTarget.ES2022,
-    jsx: ts.JsxEmit.ReactJSX,
-    types: [],
-  };
-  const host = ts.createCompilerHost(options);
-  const { readFile, fileExists } = host;
-  host.readFile = (file) =>
-    file === entry ? source : readFile.call(host, file);
-  host.fileExists = (file) => file === entry || fileExists.call(host, file);
-  const program = ts.createProgram([entry], options, host);
+  const program = createProgram(entry, source);
   const checker = program.getTypeChecker();
   const exports = new Map(
     checker
@@ -421,23 +349,10 @@ export function readTypes({
     const signatures = module.filter((s) => s.name.endsWith('Signature'));
     const signature =
       signatures.find((s) => s.name === `${name}Signature`) ?? signatures[0];
-    const members = (key) => {
-      const type = signature && checker.getDeclaredTypeOfSymbol(signature);
-      const member = type?.getProperty(key);
-      return member
-        ? checker.getPropertiesOfType(checker.getTypeOfSymbol(member))
-        : [];
-    };
 
     components.set(name, {
       props,
-      args: new Map(
-        members('Args').map((arg) => [
-          arg.name,
-          describe(checker.getTypeOfSymbol(arg)),
-        ]),
-      ),
-      blocks: new Set(members('Blocks').map((block) => block.name)),
+      ...signatureTypes(checker, signature),
       bound: bound.get(file) ?? new Set(),
     });
   }
@@ -572,8 +487,15 @@ export function withoutAccepted(differences, accepted) {
 
 const quote = (values) => values.map((v) => `"${v}"`).join(', ');
 
-function formatValues({ name, missing, extra, react, ember }) {
-  if (react) return `@${name} (${ember}; React's is ${react})`;
+// AI Chat's slots (`<:header>`) and events (`history-item-selected`) aren't
+// named as arguments are.
+const label = (name) => (/^\w+$/.test(name) ? `@${name}` : name);
+
+const upstreamOf = (component) =>
+  component.startsWith(AI_CHAT_PREFIX) ? 'Carbon AI Chat' : 'React';
+
+function formatValues({ name, missing, extra, react, ember }, upstream) {
+  if (react) return `@${name} (${ember}; ${upstream}'s is ${react})`;
   const parts = [];
   if (missing.length) parts.push(`lacks ${quote(missing)}`);
   if (extra.length) parts.push(`adds ${quote(extra)}`);
@@ -581,24 +503,25 @@ function formatValues({ name, missing, extra, react, ember }) {
 }
 
 export function formatComponent(name, difference) {
+  const upstream = upstreamOf(name);
   const lines = [name];
   if (difference.missing.length) {
-    lines.push(
-      `  missing: ${difference.missing.map((n) => `@${n}`).join(', ')}`,
-    );
+    lines.push(`  missing: ${difference.missing.map(label).join(', ')}`);
   }
   if (difference.extra.length) {
     lines.push(`  extra:   ${difference.extra.map((n) => `@${n}`).join(', ')}`);
   }
   if (difference.values.length) {
-    lines.push(`  values:  ${difference.values.map(formatValues).join(', ')}`);
+    lines.push(
+      `  values:  ${difference.values.map((v) => formatValues(v, upstream)).join(', ')}`,
+    );
   }
-  if (lines.length === 1) lines.push('  matches React');
+  if (lines.length === 1) lines.push(`  matches ${upstream}`);
   return lines.join('\n');
 }
 
 const describeEntry = ({ component, category, name }) =>
-  `${component}: ${category} @${name}`;
+  `${component}: ${category} ${label(name)}`;
 
 export function main(argv = process.argv.slice(2)) {
   const { values } = parseArgs({
@@ -631,6 +554,7 @@ export function main(argv = process.argv.slice(2)) {
             react: path.join(import.meta.dirname, 'ibm-products-types'),
             barrel: 'ibm-products',
           }),
+          ...readElementTypes({ declarations }),
         ].map(([name, types]) => [name, compareArgs(types)]),
       ),
       accepted,
@@ -640,9 +564,14 @@ export function main(argv = process.argv.slice(2)) {
     return 1;
   }
   const require = createRequire(import.meta.url);
-  const version = require('@carbon/react/package.json').version;
-  const ibmProductsVersion =
-    require('@carbon/ibm-products/package.json').version;
+  const packages = [
+    '@carbon/react/package.json',
+    '@carbon/ibm-products/package.json',
+    path.join(AI_CHAT, 'package.json'),
+  ]
+    .map((file) => require(file))
+    .map(({ name, version }) => `${name} ${version}`);
+  const upstream = `${packages.slice(0, -1).join(', ')} and ${packages.at(-1)}`;
 
   if (values.update) {
     fs.writeFileSync(
@@ -658,7 +587,7 @@ export function main(argv = process.argv.slice(2)) {
     : [...differences].sort(([a], [b]) => a.localeCompare(b));
   if (values.component && !shown[0][1]) {
     console.error(
-      `${values.component} isn't a component we share with Carbon React or Carbon for IBM Products.`,
+      `${values.component} isn't a component we share with Carbon React or Carbon for IBM Products, or, as ${AI_CHAT_PREFIX}<name>, with Carbon AI Chat.`,
     );
     return 1;
   }
@@ -675,8 +604,7 @@ export function main(argv = process.argv.slice(2)) {
       console.log(`${formatComponent(name, difference)}\n`);
     }
     console.log(
-      `${differences.size} components compared with @carbon/react ${version} ` +
-        `and @carbon/ibm-products ${ibmProductsVersion}: ` +
+      `${differences.size} components compared with ${upstream}: ` +
         `${differences.size - differing.length} match, ${differing.length} differ.`,
     );
   }
@@ -690,7 +618,9 @@ export function main(argv = process.argv.slice(2)) {
       );
     }
     for (const entry of added) {
-      console.error(`New difference from React: ${describeEntry(entry)}`);
+      console.error(
+        `New difference from ${upstreamOf(entry.component)}: ${describeEntry(entry)}`,
+      );
     }
     for (const entry of fixed) {
       console.error(
@@ -704,12 +634,12 @@ export function main(argv = process.argv.slice(2)) {
     }
     if (added.length || fixed.length || unused.length) {
       console.error(
-        `\nMatch React's API, or run \`pnpm --filter dom-parity args --update\` to record the change in ${path.basename(KNOWN_FILE)}. Record a deliberate difference, with the reason, in ${path.basename(ACCEPTED_FILE)}.`,
+        `\nMatch the upstream API, or run \`pnpm --filter dom-parity args --update\` to record the change in ${path.basename(KNOWN_FILE)}. Record a deliberate difference, with the reason, in ${path.basename(ACCEPTED_FILE)}.`,
       );
       return 1;
     }
     console.log(
-      `Arguments match @carbon/react ${version} and @carbon/ibm-products ${ibmProductsVersion}, apart from the known differences.`,
+      `Arguments match ${upstream}, apart from the known differences.`,
     );
   }
   return 0;

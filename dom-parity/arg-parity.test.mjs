@@ -8,10 +8,12 @@ import {
   compareArgs,
   diffKnown,
   fixDeclarations,
+  formatComponent,
   readTypes,
   toKnown,
   withoutAccepted,
 } from './arg-parity.mjs';
+import { readElementTypes } from './lib/ai-chat-types.mjs';
 
 const fixtures = path.join(import.meta.dirname, 'arg-parity-fixtures');
 const compare = () =>
@@ -116,6 +118,57 @@ test('leaves out accepted differences, and lists unused ones', () => {
     () => withoutAccepted(compare(), { Tag: { missing: ['size'] } }),
     /Tag\.missing: map each name to its reason/,
   );
+});
+
+test("compares AI Chat's components with the elements they port", () => {
+  const differences = new Map(
+    [
+      ...readElementTypes({
+        declarations: path.join(fixtures, 'ember'),
+        root: path.join(fixtures, 'ai-chat'),
+      }),
+    ].map(([name, types]) => [name, compareArgs(types)]),
+  );
+  // OnlyHere ports no element.
+  assert.deepEqual(
+    [...differences.keys()],
+    ['ai-chat/ChatPanel', 'ai-chat/Chip', 'ai-chat/cds-aichat-stop-button'],
+  );
+  assert.deepEqual(differences.get('ai-chat/ChatPanel'), {
+    // Not panelID, which is @panelId; the header and header-after slots,
+    // which are blocks; the icon slot, which is @icon; the deprecated old;
+    // slot, which says where the panel goes; or the private and internal
+    // fields. @label is the property, not the slot of its name. The manifest
+    // lists neither the slots nor three of the events. The old-footer
+    // slot is only in a comment.
+    missing: [
+      '<:bodyActions>',
+      '<:default>',
+      '<:label>',
+      'cds-aichat-panel-body-toggled',
+      'cds-aichat-panel-resize-end',
+      'title',
+    ],
+    // Not onClose or onToggle, which stand in for panel-close-click and
+    // panel-toggled. onToggle doesn't stand in for panel-body-toggled too.
+    extra: ['padded'],
+    values: [{ name: 'size', missing: ['md'], extra: [] }],
+  });
+  assert.deepEqual(differences.get('ai-chat/Chip'), {
+    missing: [],
+    // Not disabled, which the element inherits from Carbon's. Every HTML
+    // element has a title, so that isn't from Carbon.
+    extra: ['title'],
+    values: [{ name: 'label', react: 'number', ember: 'string' }],
+  });
+  assert.match(
+    formatComponent('ai-chat/Chip', differences.get('ai-chat/Chip')),
+    /@label \(string; Carbon AI Chat's is number\)/,
+  );
+  // An element without a component.
+  assert.deepEqual(differences.get('ai-chat/cds-aichat-stop-button').missing, [
+    'a component',
+  ]);
 });
 
 test("fixes emitted declarations as the addon's build does", (t) => {
