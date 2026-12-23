@@ -3,8 +3,8 @@ import { expect, fn as spy, within } from 'storybook/test';
 
 import preview from '#storybook/preview.ts';
 import Button from '../button.gts';
-import Send from '../icons/send.ts';
 import ChatShell from './chat-shell.gts';
+import InputSendControl from './input-send-control.gts';
 import PromptLine from './prompt-line.gts';
 import PromptLineShell from './prompt-line-shell.gts';
 
@@ -48,6 +48,8 @@ type StoryArgs = ChatShellSignature['Args'] & {
   /** Story-only: called when a message is sent from the input. */
   onSend?: (message: string) => void;
 };
+
+const hasText = (draft: string) => draft.trim().length > 0;
 
 // The custom properties whose args are set.
 const shellVars = (args: StoryArgs) =>
@@ -404,16 +406,10 @@ export const WithPromptLine = meta.story({
                   />
                 </:editor>
                 <:sendControl>
-                  <Button
-                    @kind="ghost"
-                    @hasIconOnly={{true}}
-                    @autoAlign={{true}}
-                    @size="sm"
-                    @iconDescription="Send"
-                    {{on "click" send}}
-                  >
-                    <Send @size="16" />
-                  </Button>
+                  <InputSendControl
+                    @hasValidInput={{hasText state.draft}}
+                    @onSend={{send}}
+                  />
                 </:sendControl>
               </PromptLineShell>
             </div>

@@ -62,7 +62,7 @@ interface HostArgs {
  * Plays the host application's part: listens for the session's `'send'`
  * event and streams a simulated reply back through `receive()`/
  * `appendChunk()`/`finalizeStreaming()`, checking `getAbortSignal()` between
- * chunks so "Stop generating" (`cancelStreaming()`) breaks the loop. Also
+ * chunks so the stop button (`cancelStreaming()`) breaks the loop. Also
  * owns the history panel's item list, which is host data.
  */
 class SessionShellHost extends Component<{ Args: HostArgs }> {
@@ -179,7 +179,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
     docs: {
       description: {
         component:
-          "`SessionShell` is a whole chat: this addon's `Launcher`, `ChatShell` and `PromptLine`, wired to the `carbon.ai-chat-session` service, which holds the messages and whether the chat is open. Give each chat an `@instanceId` when a page has more than one.\n\nYour app writes the replies, as with upstream's `customSendMessage`: listen for the session's `send` event, then call `receive()`, `appendChunk()` as text arrives, and `finalizeStreaming()`. Check `getAbortSignal()` between chunks, so \"Stop generating\" also stops your reply. These stories simulate one.\n\n`@historyItems` fills the chat history panel, and the `history` block replaces it. The `workspace` block is yours to fill, and the session's `toggleWorkspace()` shows it. Call the session's `enablePersistence()` to restore the conversation when the page reloads. It covers the core of `@carbon/ai-chat`'s React app shell: messages are plain text, and there are no custom panels and no handing over to a human agent.",
+          "`SessionShell` is a whole chat: this addon's `Launcher`, `ChatShell` and `PromptLine`, wired to the `carbon.ai-chat-session` service, which holds the messages and whether the chat is open. Give each chat an `@instanceId` when a page has more than one.\n\nYour app writes the replies, as with upstream's `customSendMessage`: listen for the session's `send` event, then call `receive()`, `appendChunk()` as text arrives, and `finalizeStreaming()`. Check `getAbortSignal()` between chunks, so the stop button also stops your reply. These stories simulate one.\n\n`@historyItems` fills the chat history panel, and the `history` block replaces it. The `workspace` block is yours to fill, and the session's `toggleWorkspace()` shows it. Call the session's `enablePersistence()` to restore the conversation when the page reloads. It covers the core of `@carbon/ai-chat`'s React app shell: messages are plain text, and there are no custom panels and no handing over to a human agent.",
       },
     },
   },
