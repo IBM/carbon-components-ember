@@ -204,9 +204,9 @@ export const TabTip = meta.story({
             <hr />
             <fieldset class="cds--fieldset">
               <legend class="cds--label">Edit columns</legend>
-              <Checkbox @labelText="Name" @checked={{true}} />
-              <Checkbox @labelText="Type" @checked={{true}} />
-              <Checkbox @labelText="Location" @checked={{true}} />
+              <Checkbox @labelText="Name" @defaultChecked={{true}} />
+              <Checkbox @labelText="Type" @defaultChecked={{true}} />
+              <Checkbox @labelText="Location" @defaultChecked={{true}} />
             </fieldset>
           </PopoverContent>
         </Popover>
@@ -241,9 +241,9 @@ export const TabTip = meta.story({
             <hr />
             <fieldset class="cds--fieldset">
               <legend class="cds--label">Testing</legend>
-              <Checkbox @labelText="Name" @checked={{true}} />
-              <Checkbox @labelText="Type" @checked={{true}} />
-              <Checkbox @labelText="Location" @checked={{true}} />
+              <Checkbox @labelText="Name" @defaultChecked={{true}} />
+              <Checkbox @labelText="Type" @defaultChecked={{true}} />
+              <Checkbox @labelText="Location" @defaultChecked={{true}} />
             </fieldset>
           </PopoverContent>
         </Popover>

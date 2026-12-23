@@ -21,7 +21,10 @@ import {
   parseNumberWithLocale,
   validateNumberSeparators,
 } from '../utils/number-separators.ts';
+import captureElement from '../modifiers/capture-element.ts';
+import controlledValue from '../modifiers/controlled-value.ts';
 import disableWheel from '../modifiers/disable-wheel.ts';
+import { textFor } from '../utils/text-for.ts';
 
 import type Owner from '@ember/owner';
 import type { NumberFormatOptions } from '@carbon/utilities';
@@ -66,8 +69,9 @@ export interface NumberInputSignature {
       /** The label's text. Use `@hideLabel` to hide it visually. */
       label?: string;
       /**
-       * The value. With `type="text"` a string is parsed with `@locale` and
-       * `@formatOptions`, and an empty one is `NaN`.
+       * The value. The field goes back to it unless `@onChange` updates it,
+       * which `type="text"` calls on blur. There, a string is parsed with
+       * `@locale` and `@formatOptions`, and an empty one is `NaN`.
        */
       value?: number | string;
       /**
@@ -211,6 +215,7 @@ export default class NumberInput extends Component<NumberInputSignature> {
   #appLocale = appLocale(this);
   // The number last committed (blur or a step), when uncontrolled.
   #committed: number;
+  #input?: HTMLInputElement;
 
   constructor(owner: Owner, args: NumberInputSignature['Args']) {
     super(owner, args);
@@ -219,6 +224,10 @@ export default class NumberInput extends Component<NumberInputSignature> {
       args.defaultValue === undefined ? NaN : this.toNumber(args.defaultValue);
     this.#committed = this.numberValue;
   }
+
+  setInput = (element: HTMLElement) => {
+    this.#input = element as HTMLInputElement;
+  };
 
   get isText() {
     return this.args.type === 'text';
@@ -287,7 +296,9 @@ export default class NumberInput extends Component<NumberInputSignature> {
   }
 
   get displayValue(): number | string {
-    return this.isText ? this.inputText : this.value;
+    return this.isText
+      ? this.inputText
+      : textFor(this.value, this.#input?.value);
   }
 
   get id() {
@@ -625,6 +636,8 @@ export default class NumberInput extends Component<NumberInputSignature> {
             max={{@max}}
             step={{this.step}}
             value={{this.displayValue}}
+            {{controlledValue (unless this.isText this.value)}}
+            {{captureElement this.setInput}}
             {{on "input" this.updateValue}}
             {{on "keydown" this.handleKeyDown}}
             {{on "click" this.handleClick}}

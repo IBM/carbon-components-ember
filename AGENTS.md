@@ -181,7 +181,7 @@ Type a `renderIcon`-style arg as `IconComponent` from `icon.gts`, never `typeof 
 
 ### 3. Model Controlled vs Uncontrolled Explicitly
 
-- **Case A (React `value` + `defaultValue`):** Keep both args. `@defaultValue` seeds private tracked state, and changing it later does nothing; `@value` wins whenever defined.
+- **Case A (React `value` + `defaultValue`):** Keep both args. `@defaultValue` seeds private tracked state, and changing it later does nothing; `@value` wins whenever defined. A change the caller doesn't take is undone, so `@value` alone locks the control: put `controlledValue` or `controlledChecked` (`modifiers/`) on a native one, which the browser changes itself.
 - **Case B (React has single controllable prop):** Key on the change handler: the arg is the source of truth only when both it and the change handler are passed. Without the handler it sets the state at first and each time it changes, so the control isn't locked; without the arg, the component keeps its own state.
 
 Add a component that keeps state to `tests/components/arg-state-test.gts`, which runs each through both cases.

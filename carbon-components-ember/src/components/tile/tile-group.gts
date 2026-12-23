@@ -11,6 +11,7 @@ export interface TileGroupSignature {
     name: string;
     disabled?: boolean;
     required?: boolean;
+    /** The selected value. The group goes back to it unless `@onChange` updates it. */
     valueSelected?: Value;
     defaultSelected?: Value;
     onChange?: (

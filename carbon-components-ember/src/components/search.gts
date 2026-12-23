@@ -4,7 +4,7 @@ import { tracked } from '@glimmer/tracking';
 import { concat } from '@ember/helper';
 import { registerDestructor } from '@ember/destroyable';
 import { modifier } from 'ember-modifier';
-import { afterRender } from '../utils/after-render.ts';
+import controlledValue from '../modifiers/controlled-value.ts';
 import { textDefaults } from '../utils/translator.ts';
 import { stopKey } from '../utils/keyboard.ts';
 import Close from './icons/close.ts';
@@ -24,7 +24,7 @@ export interface SearchSignature {
     onClear?: () => void;
     /** The field's label, which is visually hidden and names the input. */
     labelText?: string;
-    /** The field's value. A new one replaces what was typed. */
+    /** The field's value. It goes back to this unless you update it as the user types. */
     value?: string;
     /** The field's initial value, when it isn't controlled by `@value`. */
     defaultValue?: string;
@@ -62,10 +62,7 @@ export interface SearchSignature {
 
 export default class Search extends Component<SearchSignature> {
   @tracked isActive: boolean = false;
-  // What was typed shows until `@value` changes, so a controlled value that
-  // catches up later doesn't hide it.
-  @tracked typed?: string;
-  #defaultValue = this.args.defaultValue;
+  @tracked internalValue: string;
   #input?: HTMLInputElement;
   #stopListening?: () => void;
 
@@ -83,11 +80,12 @@ export default class Search extends Component<SearchSignature> {
 
   constructor(owner: Owner, args: SearchSignature['Args']) {
     super(owner, args);
+    this.internalValue = args.defaultValue ?? '';
     registerDestructor(this, () => this.#stopListening?.());
   }
 
   get value() {
-    return this.typed ?? this.args.value ?? this.#defaultValue ?? '';
+    return this.args.value ?? this.internalValue;
   }
 
   // An empty initial value renders no `value` attribute, as in Carbon React.
@@ -137,21 +135,8 @@ export default class Search extends Component<SearchSignature> {
     this.#input = input;
   });
 
-  // Runs again whenever `@value` changes, even back to an earlier value. It
-  // reads `typed` after the render, so typing doesn't run it.
-  followValue = modifier(
-    (_input: HTMLInputElement, [value]: [value: string | undefined]) => {
-      void value;
-      afterRender(this, () => {
-        if (this.typed !== undefined) {
-          this.typed = undefined;
-        }
-      });
-    },
-  );
-
   handleInput = (event: Event) => {
-    this.typed = (event.target as HTMLInputElement).value;
+    this.internalValue = (event.target as HTMLInputElement).value;
   };
 
   // As in Carbon React: the empty value goes through an `input` event, then
@@ -255,8 +240,8 @@ export default class Search extends Component<SearchSignature> {
         class="cds--search-input"
         id={{this.inputId}}
         value={{this.boundValue}}
+        {{controlledValue @value}}
         {{this.registerInput}}
-        {{this.followValue @value}}
         {{on "input" this.handleInput}}
         {{on "keydown" this.handleKeyDown}}
         {{! eslint-disable-next-line ember/template-no-pointer-down-event-binding }}

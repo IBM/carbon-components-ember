@@ -88,5 +88,8 @@ module('Integration | Component | ai-chat/ChatHistoryToolbar', (hooks) => {
       .dom('.cds-aichat-history-toolbar__search input')
       .hasAttribute('placeholder', 'Search chats');
     assert.dom('.cds-aichat-history-toolbar__search input').hasValue('hi');
+
+    await fillIn('.cds-aichat-history-toolbar__search input', 'typed');
+    assert.dom('.cds-aichat-history-toolbar__search input').hasValue('typed');
   });
 });

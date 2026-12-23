@@ -17,7 +17,7 @@ export interface TableSelectAllSignature {
      * all rows in the table`.
      */
     ariaLabel?: string;
-    /** Whether every row is selected. */
+    /** Whether every row is selected. The checkbox goes back to this unless you update it. */
     checked?: boolean;
     /** Disables the checkbox. */
     disabled?: boolean;

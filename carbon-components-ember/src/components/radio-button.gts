@@ -2,6 +2,7 @@ import Component from '@glimmer/component';
 import { guidFor } from '@ember/object/internals';
 import AILabel from './ai-label.gts';
 import { FieldMessage, fieldState } from './-private/field.gts';
+import controlledChecked from '../modifiers/controlled-checked.ts';
 
 import type RadioButtonGroup from './radio-button/radio-button-group.gts';
 import type { WithBoundArgs } from '@glint/template';
@@ -167,6 +168,7 @@ export default class RadioButton extends Component<RadioButtonSignature> {
         required={{this.required}}
         name={{this.name}}
         checked={{this.checked}}
+        {{controlledChecked (if @group this.checked @checked)}}
         {{on "change" this.handleChange}}
       />
       <label for={{this.id}} class="cds--radio-button__label">

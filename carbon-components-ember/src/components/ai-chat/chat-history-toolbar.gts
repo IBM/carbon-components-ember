@@ -9,6 +9,7 @@ import Component from '@glimmer/component';
 import Search from '../search.gts';
 import Button from '../button.gts';
 import AddComment from '../icons/add-comment.ts';
+import { ArgState } from '../../utils/arg-state.ts';
 import './chat-history.scss';
 
 /**
@@ -60,12 +61,18 @@ export interface ChatHistoryToolbarSignature {
  * upstream's own documented preference for the newer prop.
  */
 export default class ChatHistoryToolbar extends Component<ChatHistoryToolbarSignature> {
+  // As upstream's search, which keeps what is typed until `value` changes.
+  searchValue = new ArgState(() => this.args.searchAttributes?.value);
+
   get searchPlaceholder() {
     return this.args.searchAttributes?.placeholder ?? 'Search';
   }
 
   search = (event: Event) => {
-    this.args.onSearch?.((event.target as HTMLInputElement).value);
+    const { value } = event.target as HTMLInputElement;
+
+    this.searchValue.value = value;
+    this.args.onSearch?.(value);
   };
 
   handleNewChat = () => this.args.onNewChat?.();
@@ -78,7 +85,7 @@ export default class ChatHistoryToolbar extends Component<ChatHistoryToolbarSign
           @className="cds-aichat-history-toolbar__search"
           @labelText={{@searchAttributes.labelText}}
           @disabled={{@searchAttributes.disabled}}
-          @value={{@searchAttributes.value}}
+          @value={{this.searchValue.value}}
           @closeButtonLabelText={{or
             @searchAttributes.closeButtonLabelText
             "Clear search"

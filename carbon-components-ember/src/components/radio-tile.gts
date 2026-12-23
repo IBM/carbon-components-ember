@@ -4,6 +4,7 @@ import AILabel from './ai-label.gts';
 import CheckmarkFilled from './icons/checkmark-filled.ts';
 import RadioButton from './icons/radio-button.ts';
 import RadioButtonChecked from './icons/radio-button-checked.ts';
+import controlledChecked from '../modifiers/controlled-checked.ts';
 import { ScopedFeatureFlags } from '../utils/feature-flags.ts';
 
 import type RadioTileGroup from './tile/tile-group.gts';
@@ -20,6 +21,7 @@ export interface RadioTileSignature {
     id?: string;
     value: Value;
     name?: string;
+    /** For a tile of its own; in a group, the group's selection says. */
     checked?: boolean;
     disabled?: boolean;
     /** The tab index of the radio `<input>`. */
@@ -120,6 +122,7 @@ export default class RadioTile extends Component<RadioTileSignature> {
         required={{this.required}}
         name={{this.name}}
         checked={{this.checked}}
+        {{controlledChecked (if @group this.checked @checked)}}
         {{! eslint-disable-next-line ember/template-no-positive-tabindex }}
         tabindex={{this.tabIndex}}
         aria-describedby={{@aria-describedby}}

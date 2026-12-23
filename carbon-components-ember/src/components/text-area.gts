@@ -8,6 +8,7 @@ import { FieldMessage, fieldState } from './-private/field.gts';
 import CounterAlert, {
   counterAnnouncement,
 } from './-private/counter-alert.gts';
+import controlledValue from '../modifiers/controlled-value.ts';
 import { translator } from '../utils/translator.ts';
 import './text-area.scss';
 
@@ -60,7 +61,7 @@ export interface TextAreaSignature {
       className?: string;
       /** The `id` of the `<textarea>`. Defaults to a generated one. */
       id?: string;
-      /** The value. A new one replaces what was typed. */
+      /** The value. The field goes back to it unless your `input` listener updates it. */
       value?: string;
       /** The initial value, when it isn't controlled by `@value`. */
       defaultValue?: string;
@@ -305,6 +306,7 @@ export default class TextArea extends Component<TextAreaSignature> {
           aria-readonly={{if this.isReadOnly "true"}}
           {{! Once typed in, a <textarea> no longer shows its content. }}
           value={{this.value}}
+          {{controlledValue @value}}
           {{on "input" this.updateValue}}
         >{{this.value}}</textarea>
         {{#if (has-block "decorator")}}

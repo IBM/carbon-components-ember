@@ -1,5 +1,4 @@
 import Component from '@glimmer/component';
-import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
 import AILabel from '../ai-label.gts';
 import RadioButton from '../radio-button.gts';
@@ -7,7 +6,9 @@ import WarningAltFilled from '../icons/warning-alt-filled.ts';
 import WarningFilled from '../icons/warning-filled.ts';
 import { fieldState } from '../-private/field.gts';
 import readOnlyRadios from '../../modifiers/read-only-radios.ts';
+import { ArgState } from '../../utils/arg-state.ts';
 
+import type Owner from '@ember/owner';
 import type { WithBoundArgs } from '@glint/template';
 import type { Value } from '../radio-button.gts';
 import type {
@@ -38,8 +39,8 @@ export interface RadioButtonGroupSignature {
        */
       required?: boolean;
       /**
-       * The selected value, for full control of the selection: pair it with
-       * `@onChange`. Wins over internal state whenever it's defined.
+       * The selected value: pair it with `@onChange`. As in Carbon React, a
+       * choice still shows when this stays as it was, and a new one replaces it.
        */
       valueSelected?: Value;
       /**
@@ -70,8 +71,16 @@ export interface RadioButtonGroupSignature {
 export default class RadioButtonGroup extends Component<RadioButtonGroupSignature> {
   guid = guidFor(this);
 
-  @tracked _selectedValue?: Value;
-  #defaultSelected = this.args.defaultSelected;
+  // As Carbon React's, a choice shows until `@valueSelected` changes.
+  selection = new ArgState(() => this.args.valueSelected);
+
+  constructor(owner: Owner, args: RadioButtonGroupSignature['Args']) {
+    super(owner, args);
+
+    if (args.valueSelected === undefined) {
+      this.selection.value = args.defaultSelected;
+    }
+  }
 
   get field() {
     return fieldState(`radio-button-group-${this.guid}`, this.args);
@@ -86,9 +95,7 @@ export default class RadioButtonGroup extends Component<RadioButtonGroupSignatur
   }
 
   get selectedValue() {
-    return (
-      this.args.valueSelected ?? this._selectedValue ?? this.#defaultSelected
-    );
+    return this.selection.value;
   }
 
   get helperId() {
@@ -108,7 +115,7 @@ export default class RadioButtonGroup extends Component<RadioButtonGroupSignatur
   }
 
   setCurrent = (value: Value, name: string | undefined, event: Event) => {
-    this._selectedValue = value;
+    this.selection.value = value;
     this.args.onChange?.(value, name, event);
   };
 

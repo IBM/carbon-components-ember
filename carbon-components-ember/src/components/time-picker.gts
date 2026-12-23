@@ -12,6 +12,7 @@ import { concat } from '@ember/helper';
 import WarningFilled from './icons/warning-filled.ts';
 import WarningAltFilled from './icons/warning-alt-filled.ts';
 import TimePickerSelect from './time-picker/time-picker-select.gts';
+import controlledValue from '../modifiers/controlled-value.ts';
 import { textDefaults } from '../utils/translator.ts';
 
 import type Owner from '@ember/owner';
@@ -35,9 +36,7 @@ export interface TimePickerSignature {
        * Specify a custom `id` for the `<input>`
        */
       id?: string;
-      /**
-       * Specify the value of the `<input>`
-       */
+      /** The value. The field goes back to it unless your `input` listener updates it. */
       value?: string;
       /**
        * Optionally provide the initial value of the `<input>` when uncontrolled
@@ -166,6 +165,7 @@ export default class TimePicker extends Component<TimePickerSignature> {
               {{if this.isInvalid 'cds--time-picker__input-field-error'}}
               {{if this.isWarn 'cds--time-picker__input-field-error'}}"
             value={{this.value}}
+            {{controlledValue @value}}
             aria-invalid={{if this.isInvalid "true"}}
             data-invalid={{if this.isInvalid "true"}}
             {{on "input" this.handleChange}}
