@@ -10,7 +10,7 @@ import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
 import { modifier } from 'ember-modifier';
 import { task, timeout } from 'ember-concurrency';
-import { morph } from './-markdown-morph.ts';
+import { keepUserState, morph } from './-markdown-morph.ts';
 import { renderMarkdown } from './-markdown-render.ts';
 import './code-snippet.scss';
 import './markdown.scss';
@@ -95,6 +95,7 @@ export interface MarkdownSignature {
 }
 
 interface Rendered extends MarkdownRenderResult {
+  markdown: string;
   tables: {
     slotName: string;
     host: HTMLElement;
@@ -242,7 +243,12 @@ export default class Markdown extends Component<MarkdownSignature> {
       return host;
     };
 
-    const rendered: Rendered = { ...result, tables: [], codeBlocks: [] };
+    const rendered: Rendered = {
+      ...result,
+      markdown,
+      tables: [],
+      codeBlocks: [],
+    };
 
     for (const slot of result.slots) {
       if (slot.kind === 'table') {
@@ -302,6 +308,10 @@ export default class Markdown extends Component<MarkdownSignature> {
       return;
     }
 
+    const appended = rendered.markdown.startsWith(
+      this.#mounted?.markdown ?? '',
+    );
+
     this.#mounted = rendered;
 
     const template = document.createElement('template');
@@ -330,7 +340,19 @@ export default class Markdown extends Component<MarkdownSignature> {
       }
     }
 
-    morph(element, template.content, hosts, (node) => this.#allHosts.has(node));
+    keepUserState(
+      element,
+      appended,
+      (node) => this.#isInBlock(node, element),
+      (item) =>
+        rendered.decided.has(
+          item.getAttribute('data-cds-aichat-checklist-id') ?? '',
+        ),
+      () =>
+        morph(element, template.content, hosts, (node) =>
+          this.#allHosts.has(node),
+        ),
+    );
 
     this.#linkClicks = new WeakMap();
 

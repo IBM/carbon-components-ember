@@ -737,6 +737,135 @@ module('Integration | Component | ai-chat/Markdown', (hooks) => {
     assert.dom('.cds-aichat-markdown li:last-child input').isNotChecked();
   });
 
+  test('what the user checked stays with its item when the items around it change', async function (this: RenderingTestContext, assert) {
+    const markdown = tracked('- [ ] Buy bread\n- [ ] Call dentist');
+    const customRenderers: MarkdownCustomRenderers = {
+      checklist: { onToggle: () => {} },
+    };
+    const checked = () =>
+      [
+        ...this.element.querySelectorAll<HTMLInputElement>(
+          '.cds-aichat-markdown__checkbox:checked',
+        ),
+      ].map((checkbox) => checkbox.closest('li')?.textContent?.trim());
+
+    await render(
+      <template>
+        <Markdown
+          @markdown={{markdown.value}}
+          @customRenderers={{customRenderers}}
+        />
+      </template>,
+    );
+
+    await click('.cds-aichat-markdown li:first-child input');
+    markdown.value = '- [ ] Call dentist';
+    await settled();
+    assert.deepEqual(checked(), [], 'a removed item takes its check with it');
+
+    await click('.cds-aichat-markdown li:first-child input');
+    markdown.value = '- [ ] Buy milk\n- [ ] Call dentist';
+    await settled();
+    assert.deepEqual(checked(), ['Call dentist'], 'an item added before it');
+
+    markdown.value = '- [ ] Call dentist\n- [ ] Call dentist';
+    await settled();
+    assert.deepEqual(checked(), ['Call dentist'], 'only one of two alike');
+
+    markdown.value = '- [ ] Pay rent\n- [ ] Water plants';
+    await settled();
+    assert.deepEqual(checked(), [], 'other items');
+  });
+
+  test('an item the user unchecks stays unchecked with its item', async function (this: RenderingTestContext, assert) {
+    const markdown = tracked('- [x] One\n- [x] Two');
+    const customRenderers: MarkdownCustomRenderers = {
+      checklist: { onToggle: () => {} },
+    };
+
+    await render(
+      <template>
+        <Markdown
+          @markdown={{markdown.value}}
+          @customRenderers={{customRenderers}}
+        />
+      </template>,
+    );
+
+    await click('.cds-aichat-markdown li:first-child input');
+    markdown.value = '- [x] Zero\n- [x] One\n- [x] Two';
+    await settled();
+
+    assert.dom('.cds-aichat-markdown li:nth-child(1) input').isChecked();
+    assert.dom('.cds-aichat-markdown li:nth-child(2) input').isNotChecked();
+    assert.dom('.cds-aichat-markdown li:nth-child(3) input').isChecked();
+  });
+
+  test('getChecked has the last word on each render', async function (this: RenderingTestContext, assert) {
+    const markdown = tracked('- [ ] Buy bread\n- [ ] Call dentist');
+    const customRenderers: MarkdownCustomRenderers = {
+      checklist: {
+        onToggle: () => {},
+        getChecked: ({ label }) =>
+          label === 'Call dentist' ? false : undefined,
+      },
+    };
+
+    await render(
+      <template>
+        <Markdown
+          @markdown={{markdown.value}}
+          @customRenderers={{customRenderers}}
+        />
+      </template>,
+    );
+
+    await click('.cds-aichat-markdown li:first-child input');
+    await click('.cds-aichat-markdown li:last-child input');
+    markdown.value += '\n- [ ] Buy milk';
+    await settled();
+
+    assert.dom('.cds-aichat-markdown li:nth-child(1) input').isChecked();
+    assert.dom('.cds-aichat-markdown li:nth-child(2) input').isNotChecked();
+    assert.dom('.cds-aichat-markdown li:nth-child(3) input').isNotChecked();
+
+    markdown.value = '- [ ] Call dentist';
+    await settled();
+    assert.dom('.cds-aichat-markdown__checkbox').isNotChecked();
+  });
+
+  test('details the user opens stay open while the content streams', async function (this: RenderingTestContext, assert) {
+    const markdown = tracked(
+      '<details><summary>More</summary>Text</details>\n\nOne',
+    );
+
+    await render(
+      <template><Markdown @markdown={{markdown.value}} /></template>,
+    );
+
+    await click('.cds-aichat-markdown summary');
+    assert.dom('.cds-aichat-markdown details').hasAttribute('open');
+    markdown.value += ' two';
+    await settled();
+    assert.dom('.cds-aichat-markdown details').hasAttribute('open');
+
+    markdown.value = '<details><summary>Other</summary>Text</details>';
+    await settled();
+    assert
+      .dom('.cds-aichat-markdown details')
+      .doesNotHaveAttribute('open', 'other details start closed');
+
+    markdown.value = '<details open><summary>Open</summary>Text</details>';
+    await settled();
+    assert.dom('.cds-aichat-markdown details').hasAttribute('open');
+    await click('.cds-aichat-markdown summary');
+    markdown.value += '\n\nOne';
+    await settled();
+    assert
+      .dom('.cds-aichat-markdown details')
+      .doesNotHaveAttribute('open', 'details the user closes stay closed');
+  });
+
   test("a Markdown in a block gets its own checklist's toggles", async function (this: RenderingTestContext, assert) {
     const outer: string[] = [];
     const inner: string[] = [];

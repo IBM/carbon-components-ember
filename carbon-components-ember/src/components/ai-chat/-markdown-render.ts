@@ -228,8 +228,8 @@ export interface MarkdownRendererChecklist {
   /** Called when the user checks or unchecks an item. */
   onToggle: (args: MarkdownRendererChecklistToggleArgs) => void;
   /**
-   * Says whether an item is checked on each render, so a toggle survives
-   * streaming: `undefined` keeps what the markdown says.
+   * Says whether an item is checked on each render: `undefined` keeps what
+   * the user made it, or else what the markdown says.
    */
   getChecked?: (args: MarkdownRendererChecklistItemArgs) => boolean | undefined;
 }
@@ -287,6 +287,8 @@ export interface MarkdownRenderResult {
   key: string;
   slots: MarkdownSlot[];
   links: Map<string, MarkdownLinkOverride>;
+  /** The ids of the task list items `getChecked` decided. */
+  decided: Set<string>;
 }
 
 interface RenderEnv {
@@ -296,6 +298,7 @@ interface RenderEnv {
   slots?: MarkdownRenderOptions['slots'];
   slotList?: MarkdownSlot[];
   links?: Map<string, MarkdownLinkOverride>;
+  decided?: Set<string>;
 }
 
 type RenderRule = NonNullable<MarkdownIt['renderer']['rules'][string]>;
@@ -525,6 +528,7 @@ function createMarkdownIt(
 
     if (typeof override === 'boolean') {
       checked = override;
+      env.decided?.add(id);
     }
 
     // The open/close tokens bracket the item's text, so wrapping it in a
@@ -688,16 +692,18 @@ export function renderMarkdown(
   const md = getMarkdownIt(options.removeHTML, options.plugins);
   const key = randomKey();
   const links = new Map<string, MarkdownLinkOverride>();
+  const decided = new Set<string>();
   const env: RenderEnv = {
     key,
     customRenderers: options.customRenderers,
     streaming: options.streaming,
     slots: options.slots,
     links,
+    decided,
   };
   const html = sanitize(md.render(markdown, env));
 
-  return { html, key, slots: env.slotList ?? [], links };
+  return { html, key, slots: env.slotList ?? [], links, decided };
 }
 
 /** Thrown for source or output that can't sit in an inline paragraph. */
