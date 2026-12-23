@@ -20,6 +20,8 @@
  *
  * Unlike upstream's, its text is in a compartment of its own, so it can
  * change with the app's language, and CodeMirror's phrases are translated.
+ * There is no `lintKeymap` either: with no linter, its shortcut opens an empty
+ * panel.
  */
 import { EditorState } from '@codemirror/state';
 import { lineNumbers, drawSelection, keymap } from '@codemirror/view';
@@ -32,7 +34,6 @@ import {
 } from '@codemirror/language';
 import { defaultKeymap } from '@codemirror/commands';
 import { closeBrackets, closeBracketsKeymap } from '@codemirror/autocomplete';
-import { lintKeymap } from '@codemirror/lint';
 import {
   createCarbonFoldMarker,
   carbonFoldMarkerKeyHandler,
@@ -111,7 +112,6 @@ export function baseCodeMirrorSetup(
       ...closeBracketsKeymap,
       ...defaultKeymap,
       ...(hideFold ? [] : foldKeymap),
-      ...lintKeymap,
     ]),
     // Conditionally add diff line decorator for diff language
     ...(enableDiffDecorator ? [createDiffDecorator()] : []),
