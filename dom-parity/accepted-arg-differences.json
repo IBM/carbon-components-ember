@@ -80,7 +80,7 @@
       "inputProps": "Attributes on the component go to the input, through ...attributes.",
       "itemToElement": "The default block renders each item.",
       "placeholder": "An attribute: it reaches the <input> through ...attributes.",
-      "downshiftActions": "It isn't built on downshift, so it has no downshift actions to hand out. Control it with `@selectedItem`."
+      "downshiftActions": "It isn't built on downshift, so it has none to hand out. `@selectedItem` selects and clears from outside; nothing opens it, types in it or moves its highlight from outside, which Carbon React advises against too."
     },
     "extra": {
       "isFluid": "Stands in for Carbon React's FormContext, through which its Fluid components turn on the fluid style. Marked @internal."
@@ -151,7 +151,7 @@
       "itemToElement": "The default block renders each item.",
       "label": "Carbon React's FluidComboBox declares it, but its ComboBox never reads it; it would only reach the input as an attribute.",
       "placeholder": "An attribute: it reaches the <input> through ...attributes.",
-      "downshiftActions": "It isn't built on downshift, so it has no downshift actions to hand out. Control it with `@selectedItem`."
+      "downshiftActions": "It isn't built on downshift, so it has none to hand out. `@selectedItem` selects and clears from outside; nothing opens it, types in it or moves its highlight from outside, which Carbon React advises against too."
     }
   },
   "FluidDropdown": {
@@ -310,13 +310,13 @@
       "label": "Carbon React's OverflowMenu passes `iconDescription` as its IconButton's `label`, after the rest of its props, so a `label` does nothing.",
       "light": "Deprecated in Carbon React; use Layer.",
       "target": "The trigger opens the menu, so it's always a button: Carbon React's IconButton would render a link that can't.",
-      "menuAlignment": "Belongs to Carbon v12's OverflowMenu, which Carbon React renders only with the `enable-v12-overflowmenu` flag; ours comes with #1363.",
-      "menuTarget": "Belongs to Carbon v12's OverflowMenu, which Carbon React renders only with the `enable-v12-overflowmenu` flag; ours comes with #1363.",
-      "tooltipAlignment": "Belongs to Carbon v12's OverflowMenu, which Carbon React renders only with the `enable-v12-overflowmenu` flag; ours comes with #1363.",
-      "tooltipAutoAlign": "Belongs to Carbon v12's OverflowMenu, which Carbon React renders only with the `enable-v12-overflowmenu` flag; ours comes with #1363.",
-      "tooltipDefaultOpen": "Belongs to Carbon v12's OverflowMenu, which Carbon React renders only with the `enable-v12-overflowmenu` flag; ours comes with #1363.",
-      "tooltipEnterDelayMs": "Belongs to Carbon v12's OverflowMenu, which Carbon React renders only with the `enable-v12-overflowmenu` flag; ours comes with #1363.",
-      "tooltipLeaveDelayMs": "Belongs to Carbon v12's OverflowMenu, which Carbon React renders only with the `enable-v12-overflowmenu` flag; ours comes with #1363."
+      "menuAlignment": "Carbon React takes it only with the `enable-v12-overflowmenu` flag, which renders v12's OverflowMenu. Ours follows v11's until we support v12 (#1363).",
+      "menuTarget": "Carbon React takes it only with the `enable-v12-overflowmenu` flag, which renders v12's OverflowMenu. Ours follows v11's until we support v12 (#1363).",
+      "tooltipAlignment": "Carbon React takes it only with the `enable-v12-overflowmenu` flag, which renders v12's OverflowMenu. Ours follows v11's until we support v12 (#1363).",
+      "tooltipAutoAlign": "Carbon React takes it only with the `enable-v12-overflowmenu` flag, which renders v12's OverflowMenu. Ours follows v11's until we support v12 (#1363).",
+      "tooltipDefaultOpen": "Carbon React takes it only with the `enable-v12-overflowmenu` flag, which renders v12's OverflowMenu. Ours follows v11's until we support v12 (#1363).",
+      "tooltipEnterDelayMs": "Carbon React takes it only with the `enable-v12-overflowmenu` flag, which renders v12's OverflowMenu. Ours follows v11's until we support v12 (#1363).",
+      "tooltipLeaveDelayMs": "Carbon React takes it only with the `enable-v12-overflowmenu` flag, which renders v12's OverflowMenu. Ours follows v11's until we support v12 (#1363)."
     },
     "values": {
       "direction": "Carbon React's OverflowMenu only supports top and bottom: its default menuOffset throws for left and right, which its type allows."

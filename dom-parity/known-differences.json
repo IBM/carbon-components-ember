@@ -5,37 +5,5 @@
       "variant": "disabled",
       "reason": "Carbon React's Dropdown doesn't pass `disabled` to its ListBox, as its ComboBox does, so an inline disabled Dropdown takes `cds--list-box--inline`'s hover background. With the class, it stays transparent. carbon#24499 fixes Dropdown upstream, so the Carbon upgrade that ships it closes this."
     }
-  ],
-  "PageHeader": [
-    {
-      "path": "div > div[0] > div[0] > div[0] > div[0] > div[1] > ul[1] > li[0] > div[0]",
-      "variant": "breadcrumb-page-actions",
-      "reason": "Carbon React renders the overflow menu with the v12 OverflowMenu (the `enableV12Overflowmenu` flag), a Menu in a `<div>`. This addon's OverflowMenu is the v11 one, a `<span>`, until #1363."
-    },
-    {
-      "path": "div > div[0] > div[0] > div[0] > div[0] > div[1] > ul[1] > li[0] > div[0].classes",
-      "variant": "breadcrumb-page-actions",
-      "reason": "The v12 OverflowMenu of the entry above, until #1363: its container, its trigger and the trigger's icon."
-    },
-    {
-      "path": "div > div[0] > div[0] > div[0] > div[0] > div[1] > ul[1] > li[0] > div[0].attributes.aria-label",
-      "variant": "breadcrumb-page-actions",
-      "reason": "The v12 OverflowMenu of the entry above, until #1363: its container, its trigger and the trigger's icon."
-    },
-    {
-      "path": "div > div[0] > div[0] > div[0] > div[0] > div[1] > ul[1] > li[0] > div[0] > span[0] > div[0] > button[0].classes[cds--btn--sm]",
-      "variant": "breadcrumb-page-actions",
-      "reason": "The v12 OverflowMenu of the entry above, until #1363: its container, its trigger and the trigger's icon."
-    },
-    {
-      "path": "div > div[0] > div[0] > div[0] > div[0] > div[1] > ul[1] > li[0] > div[0] > span[0] > div[0] > button[0].attributes.tabindex",
-      "variant": "breadcrumb-page-actions",
-      "reason": "The v12 OverflowMenu of the entry above, until #1363: its container, its trigger and the trigger's icon."
-    },
-    {
-      "path": "div > div[0] > div[0] > div[0] > div[0] > div[1] > ul[1] > li[0] > div[0] > span[0] > div[0] > button[0] > svg[0].attributes",
-      "variant": "breadcrumb-page-actions",
-      "reason": "The v12 OverflowMenu of the entry above, until #1363: its container, its trigger and the trigger's icon."
-    }
   ]
 }

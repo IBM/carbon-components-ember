@@ -33,12 +33,11 @@
  * too: both only serve the shadow boundary, which the Ember port doesn't
  * have.
  *
- * Of the host element's own attributes, only what assistive technology reads
- * (`role`, `aria-*` and `tabindex`) goes onto what replaces it, and only when
- * the component set it itself, as `reasoning-step` sets `role="listitem"` on
- * connecting. The rest configure the component, and Ember never reflects an
- * argument onto its root: Lit observes the attribute of each property, so one
- * it observes is configuration, whoever wrote it.
+ * Of the host element's own attributes, `role`, `aria-*` and `tabindex` go
+ * onto what replaces it, unless that has its own: `reasoning-step`, for one,
+ * sets `role="listitem"` on itself. Ones Lit observes don't, as they're a
+ * property's, which configures the component, and Ember never reflects an
+ * argument onto its root. Other attributes, such as `hidden`, aren't compared.
  *
  * Only standard DOM APIs are used, matching normalize-dom.mjs's own
  * constraint - this file is meant to run in a real browser (Playwright/

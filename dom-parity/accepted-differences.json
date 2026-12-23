@@ -597,6 +597,36 @@
     {
       "path": "div.style.--cds-page-header-breadcrumb-top",
       "reason": "Both sides set the same two custom properties from layout measurements (header offset and content height); the React fixture is rendered in jsdom, which has no layout and records 0px, while our test measures in real Chromium."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[0] > div[1] > ul[1] > li[0] > div[0]",
+      "variant": "breadcrumb-page-actions",
+      "reason": "Carbon React's PageHeader renders its overflow menu with v12's OverflowMenu (the `enable-v12-overflowmenu` flag), a Menu in a `<div>`. Ours follows v11's, a `<span>`, until we support v12 (#1363)."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[0] > div[1] > ul[1] > li[0] > div[0].classes",
+      "variant": "breadcrumb-page-actions",
+      "reason": "v12's OverflowMenu, as in the entry above: its container, its trigger and the trigger's icon."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[0] > div[1] > ul[1] > li[0] > div[0].attributes.aria-label",
+      "variant": "breadcrumb-page-actions",
+      "reason": "v12's OverflowMenu, as in the entry above: its container, its trigger and the trigger's icon."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[0] > div[1] > ul[1] > li[0] > div[0] > span[0] > div[0] > button[0].classes[cds--btn--sm]",
+      "variant": "breadcrumb-page-actions",
+      "reason": "v12's OverflowMenu, as in the entry above: its container, its trigger and the trigger's icon."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[0] > div[1] > ul[1] > li[0] > div[0] > span[0] > div[0] > button[0].attributes.tabindex",
+      "variant": "breadcrumb-page-actions",
+      "reason": "v12's OverflowMenu, as in the entry above: its container, its trigger and the trigger's icon."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[0] > div[0] > div[1] > ul[1] > li[0] > div[0] > span[0] > div[0] > button[0] > svg[0].attributes",
+      "variant": "breadcrumb-page-actions",
+      "reason": "v12's OverflowMenu, as in the entry above: its container, its trigger and the trigger's icon."
     }
   ],
   "DefinitionTooltip": [
