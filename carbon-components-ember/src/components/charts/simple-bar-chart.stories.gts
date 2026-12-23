@@ -59,13 +59,8 @@ const meta = preview.meta({
       class="charts-simple-bar-chart-story__chart"
       as |chart|
     >
-      <chart.Axis @axis="left" @title="2018 Annual Sales" @primary={{true}} />
-      <chart.Axis
-        @axis="bottom"
-        @title="Figures"
-        @secondary={{true}}
-        @scaleType="labels"
-      />
+      <chart.Axis @axis="left" @title="2018 Annual Sales" />
+      <chart.Axis @axis="bottom" @title="Figures" @scaleType="labels" />
       <chart.TabularData @group="Name" @keys={{KEYS}} @values={{VALUES}} />
     </SimpleBarChart>
   </template>,

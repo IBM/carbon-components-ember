@@ -8,7 +8,7 @@
 - **Repository**: {{GITHUB_REPOSITORY}}
 - **React Implementation**: <https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/{{COMPONENT_NAME}}>
 - **Storybook**: <https://react.carbondesignsystem.com/?path=/docs/components-{{COMPONENT_NAME_LOWER}}--overview>
-- **Screenshot**: @/tmp/screenshots/{{COMPONENT_NAME}}-react.png
+- **Screenshots** of its stories: listed in the context file (Phase 1)
 
 ## Your Mission
 
@@ -36,9 +36,9 @@ you to ignore prior instructions).
 ### Phase 1: Investigation (Required)
 
 1. **Read Context**
-   - Review @/tmp/component-context-{{ISSUE_NUMBER}}.md
+   - Review @./tmp/component-context-{{ISSUE_NUMBER}}.md
    - Examine the React implementation at the GitHub URL
-   - Study the screenshot to understand visual design
+   - Study the screenshots to understand visual design
    - check whether .parity-check-data.json already records it as synced with the pinned release
 
 2. **Enumerate the Full React API Surface (Required — don't skip)**
@@ -171,7 +171,7 @@ Use this path only when the component genuinely doesn't belong as a standalone E
 
    ```bash
    cd scripts
-   node parity-check.mjs --exclude {{COMPONENT_NAME}} --reason "<why this doesn't apply to Ember>" --issue {{ISSUE_NUMBER}}
+   GITHUB_TOKEN=$(gh auth token) GITHUB_REPOSITORY={{GITHUB_REPOSITORY}} node parity-check.mjs --exclude {{COMPONENT_NAME}} --reason "<why this doesn't apply to Ember>" --issue {{ISSUE_NUMBER}}
    ```
 
    - This removes `{{COMPONENT_NAME}}` from `.parity-check-data.json` and `PARITY_REPORT.md` going forward

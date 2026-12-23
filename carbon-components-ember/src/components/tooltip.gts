@@ -129,7 +129,7 @@ export interface TooltipSignature {
      * without it, the tooltip does that to the first element in the block.
      */
     default: [trigger: ModifierLike<{ Element: Element }>];
-    /** Custom tooltip content, used instead of @label/@description */
+    /** Custom tooltip content, used instead of `@label` or `@description`. */
     content: [];
   };
 }
