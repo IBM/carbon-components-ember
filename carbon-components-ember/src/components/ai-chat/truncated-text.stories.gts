@@ -23,11 +23,8 @@ const meta = preview.meta({
   parameters: {
     docs: {
       description: {
-        component: [
-          '`TruncatedText` clamps text (or arbitrary block content) to a maximum number of `@lines`, revealing the rest via a tooltip (`@type="tooltip"`, the default) or an inline expand/collapse toggle (`@type="expand"`).',
-          '',
-          "Pass `@value` for plain text, or a block for rich content — the tooltip variant's label always uses `@value`, matching upstream.",
-        ].join('\n'),
+        component:
+          '`TruncatedText` clamps text (or arbitrary block content) to a maximum number of `@lines`, revealing the rest via a tooltip (`@type="tooltip"`, the default) or an inline expand/collapse toggle (`@type="expand"`).\n\nPass `@value` for plain text, or a block for rich content — the tooltip variant\'s label always uses `@value`, matching upstream.',
       },
     },
   },

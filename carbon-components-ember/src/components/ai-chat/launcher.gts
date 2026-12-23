@@ -29,13 +29,8 @@ export interface LauncherSignature {
      */
     closedLabel?: string;
     /**
-     * Aria label for the launcher's "close chat" state. Declared for parity
-     * with upstream's `cds-aichat-launcher` (it takes an `open-label`
-     * attribute), but upstream's own computed aria-label never actually reads
-     * it — only `closedLabel`/`unreadLabel` feed it, in every released
-     * version through 1.9.0. This port matches that behaviour rather than
-     * "fixing" it, since the launcher itself has no open/closed state to key
-     * off (see the class doc below).
+     * Not used, as upstream's `open-label` isn't: the launcher always shows its
+     * closed state, which `@closedLabel` names.
      */
     openLabel?: string;
     /**

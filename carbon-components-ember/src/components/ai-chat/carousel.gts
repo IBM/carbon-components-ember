@@ -41,13 +41,7 @@ export interface CarouselSignature {
     onChange?: (data: CarouselResponse) => void;
   };
   Blocks: {
-    /**
-     * Each direct child rendered here becomes one carousel view (upstream's
-     * unnamed/"body" slot - its own JSDoc calls it `body`, but the actual
-     * implementation never names the slot, an upstream doc/code mismatch
-     * this port doesn't "fix", matching this addon's own precedent for
-     * upstream inconsistencies).
-     */
+    /** Each direct child is one view of the carousel. */
     default: [];
   };
 }

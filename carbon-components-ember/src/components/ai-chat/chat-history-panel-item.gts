@@ -36,18 +36,9 @@ export interface ChatHistoryPanelItemSignature {
     /** The chat's name, shown as the item's label. */
     name?: string;
     /**
-     * `true` to enter rename mode (swaps to a `ChatHistoryPanelItemInput`).
-     * Upstream's own `history-panel-item.ts` mutates its own `rename` field
-     * back to `false` directly once a rename is saved/canceled, rather than
-     * treating it as a value the host exclusively owns (a looser convention
-     * common in plain web components, not a strict controlled/uncontrolled
-     * split) - this port matches that: a local save/cancel always exits
-     * rename mode immediately (without waiting for `@rename` to change),
-     * while `@onRenameSave`/`@onRenameCancel` still fire so a host can keep
-     * its own state in sync. `@rename` itself is mirrored in both
-     * directions by `watchRename` below, so a host resetting `@rename` back
-     * to `false` (e.g. because it switched to renaming a *different* item)
-     * also closes this item's rename UI.
+     * `true` shows a text field to rename the item. Saving or cancelling closes
+     * it at once, without waiting for this to change: set it back to `false` in
+     * `@onRenameSave` and `@onRenameCancel`.
      */
     rename?: boolean;
     /** The options in the item's overflow menu. Choosing one calls `@onMenuAction` with its `text`. */
@@ -76,14 +67,8 @@ export interface ChatHistoryPanelItemSignature {
     /** Called with the new name when renaming is saved. */
     onRenameSave?: (newName: string) => void;
     /**
-     * Upstream's own `Action` type declares a per-action `onClick`, but its
-     * actual render() wires every `cds-overflow-menu-item` to one shared
-     * handler that dispatches a single `history-item-menu-action` event
-     * with the action's text - `action.onClick` is never actually invoked
-     * (matches this port's "match behavior over intent" principle
-     * elsewhere). This port omits `onClick` from `ChatHistoryItemAction`
-     * entirely rather than accepting-and-ignoring it, and exposes the real
-     * behavior as a single `@onMenuAction` callback instead.
+     * Called when an action is chosen from the item's menu, with the action's
+     * text and the item's id and name.
      */
     onMenuAction?: (detail: {
       action?: string;

@@ -169,11 +169,8 @@ const meta = preview
     parameters: {
       docs: {
         description: {
-          component: [
-            '`WorkspaceShell` is the outer AI Chat "workspace" surface: a vertical stack of an optional toolbar, notification area, header, scrollable body and footer. See also `WorkspaceShellHeader`, `WorkspaceShellBody` and `WorkspaceShellFooter`.',
-            '',
-            "The `header` block yields a `WorkspaceShellHeader` pre-bound with `@collapsible` - use it instead of importing `WorkspaceShellHeader` directly to get `@autoCollapsibleHeader`'s automatic behavior.",
-          ].join('\n'),
+          component:
+            '`WorkspaceShell` is the outer AI Chat "workspace" surface: a vertical stack of an optional toolbar, notification area, header, scrollable body and footer. See also `WorkspaceShellHeader`, `WorkspaceShellBody` and `WorkspaceShellFooter`.\n\nThe `header` block yields a `WorkspaceShellHeader` pre-bound with `@collapsible` - use it instead of importing `WorkspaceShellHeader` directly to get `@autoCollapsibleHeader`\'s automatic behavior.',
         },
       },
     },

@@ -48,18 +48,15 @@ export interface MarkdownSignature {
     /** Direct markdown source input. Always-controlled, always-authoritative. */
     markdown?: string;
     /**
-     * Accepted for API parity with upstream's `sanitize-html` attribute, but
-     * not wired to anything: this port always sanitizes rendered HTML via
-     * DOMPurify, regardless of this flag. See `-markdown-render.ts`'s
-     * `renderMarkdown` doc for why.
+     * Not used: the rendered HTML is always sanitized. Upstream sanitizes it
+     * only when `sanitize-html` is set.
      */
     sanitizeHTML?: boolean;
     /** Strip all raw HTML from the parsed markdown. Defaults to `false`. */
     removeHTML?: boolean;
     /**
-     * Throttles re-render to at most once per 100ms (leading + trailing),
-     * matching upstream's own default streaming throttle - reduces layout
-     * thrash while a caller is appending markdown token-by-token.
+     * Renders at most once every 100ms, for text that arrives a piece at a
+     * time.
      */
     streaming?: boolean;
     /**

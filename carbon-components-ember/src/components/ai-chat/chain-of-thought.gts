@@ -248,13 +248,7 @@ export interface ChainOfThoughtSignature {
     controlled?: boolean;
     /** ID applied to the content panel `<div>`. */
     panelId?: string;
-    /**
-     * Called whenever `@open` changes after initial render, including
-     * externally-driven changes (not just user interaction) — mirrors
-     * upstream's `updated()`-driven `chain-of-thought-toggled` event. Passes
-     * just the new open state, not upstream's panel element, for consistency
-     * with this port's other `onToggle` callbacks (e.g. `ChainOfThoughtStep`).
-     */
+    /** Called with the new open state when `@open` changes after the first render. */
     onToggle?: (open: boolean) => void;
   };
   Blocks: {

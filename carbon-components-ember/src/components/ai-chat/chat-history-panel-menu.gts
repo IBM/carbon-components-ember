@@ -21,10 +21,9 @@ export interface ChatHistoryPanelMenuSignature {
     /** The group's heading, shown in its header. */
     title?: string;
     /**
-     * Whether this group's items are expanded. Case B: seeded from `@expanded`
-     * (defaulting to `true`, matching upstream's own default), and owned
-     * internally unless `@onToggle` is passed - see `ChainOfThoughtToggle`
-     * for the same convention.
+     * Whether the group's items are shown. Defaults to `true`. With
+     * `@onToggle`, change it there, or the group stays as it is; without, the
+     * group opens and closes on its own.
      */
     expanded?: boolean;
     /** Called with the new expanded state whenever the header is clicked. */

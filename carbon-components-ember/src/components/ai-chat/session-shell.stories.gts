@@ -178,21 +178,8 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   parameters: {
     docs: {
       description: {
-        component: [
-          "`SessionShell` is this addon's Ember-native equivalent of `@carbon/ai-chat`'s React `AppShell` - the orchestration container that wires the `carbon.ai-chat-session` service into the already-ported presentational `Launcher`/`ChatShell`/`PromptLineShell`/`PromptLine`/`Processing` components. Those components stay exactly as ported (stateless, always-controlled); `SessionShell` is the one place that injects `@service('carbon.ai-chat-session')` and passes session state down as plain args.",
-          '',
-          "Producing an assistant reply is left to the host application, matching upstream's own `customSendMessage` boundary - these stories listen for the session's `'send'` event and call `receive()`/`appendChunk()`/`finalizeStreaming()` themselves, simulating a streamed response. They also check `getAbortSignal()` between chunks, so the \"Stop generating\" button that appears while streaming (wired to `cancelStreaming()`) actually breaks the host's own reply loop, not just the service's internal bookkeeping.",
-          '',
-          '### Design notes',
-          '',
-          '- **One injection point.** `SessionShell` is the only component in this family that injects `carbon.ai-chat-session` - everything it renders receives session state as ordinary `@arg`s.',
-          '- **`<:workspace>` is yielded outward**, left entirely for the caller to fill in. A filler that needs the same session this shell drives resolves it with the same `@instanceId`.',
-          '- **`<:history>` has a built-in default**: passing `@historyItems` (plus the optional `@selectedHistoryItemId`/`@onHistoryItem*` callbacks) renders a real `ChatHistory` assembly with no extra wiring; passing a `<:history>` block instead overrides it completely. The item *list* is always host-owned (matching upstream\'s own `customLoadHistory` boundary - this service tracks one live conversation, not a list of past ones); only the panel\'s open/close chrome and "new chat" action are session-owned.',
-          "- **Cancellation.** `cancelStreaming()` aborts the response's `AbortSignal` (`getAbortSignal()`), marks the message no longer streaming/`cancelled`, and permanently drops any further `appendChunk()` call for that response id. `response_id`/`item_id` aliasing (upstream's `StreamingTracker`) is deliberately not ported.",
-          "- **`@instanceId` resolves which `ChatSession` this shell drives** - the Ember equivalent of upstream's `NamespaceService`. Omit it for a single-widget page.",
-          "- **`enablePersistence()`** opts a session into storage-backed rehydration (`window.sessionStorage` by default, matching upstream's own `UserSessionStorageService` choice). Off by default.",
-          "- **Scope cuts**: human-agent handoff, custom panels, and most of upstream's ~50 Redux action types are not ported - only message send/receive, streaming chunk append + cancellation, panel open state, multi-instance isolation, persistence, and a minimal `on()`/`off()`/`emit()` event bus.",
-        ].join('\n'),
+        component:
+          "`SessionShell` is a whole chat: this addon's `Launcher`, `ChatShell` and `PromptLine`, wired to the `carbon.ai-chat-session` service, which holds the messages and whether the chat is open. Give each chat an `@instanceId` when a page has more than one.\n\nYour app writes the replies, as with upstream's `customSendMessage`: listen for the session's `send` event, then call `receive()`, `appendChunk()` as text arrives, and `finalizeStreaming()`. Check `getAbortSignal()` between chunks, so \"Stop generating\" also stops your reply. These stories simulate one.\n\n`@historyItems` fills the chat history panel, and the `history` block replaces it. The `workspace` block is yours to fill, and the session's `toggleWorkspace()` shows it. Call the session's `enablePersistence()` to restore the conversation when the page reloads. It covers the core of `@carbon/ai-chat`'s React app shell: messages are plain text, and there are no custom panels and no handing over to a human agent.",
       },
     },
   },

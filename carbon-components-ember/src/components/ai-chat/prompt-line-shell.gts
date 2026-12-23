@@ -24,14 +24,7 @@ export interface PromptLineShellSignature {
     hasError?: boolean;
     /** `true` to style the shell as disabled. It doesn't disable what's inside it. */
     disabled?: boolean;
-    /**
-     * Whether the `<:fileUploads>` block currently has real uploads to show.
-     * Upstream derives this by watching the slotted file-uploads element's
-     * own `has-uploads` attribute via a `MutationObserver`; Ember has no
-     * equivalent DOM-introspection hook for a block's rendered content, so
-     * this port takes it as a plain controlled arg instead — pass it
-     * straight through from whatever tracks the upload list.
-     */
+    /** Whether the `fileUploads` block has uploads to show. */
     hasFileUploads?: boolean;
   };
   Blocks: {

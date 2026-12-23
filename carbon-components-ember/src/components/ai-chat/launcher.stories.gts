@@ -26,11 +26,8 @@ const meta = preview.meta({
   parameters: {
     docs: {
       description: {
-        component: [
-          '`Launcher` is the floating button that opens a [Carbon AI Chat](https://github.com/carbon-design-system/carbon-ai-chat) window.',
-          '',
-          'It is stateless — it always renders its "open chat" appearance and fires `@onToggle` on click. The host application owns whether the chat window is open, and decides whether to keep rendering this button, swap it for a close button, or render `ChatShell` instead.',
-        ].join('\n'),
+        component:
+          '`Launcher` is the floating button that opens a [Carbon AI Chat](https://github.com/carbon-design-system/carbon-ai-chat) window.\n\nIt is stateless — it always renders its "open chat" appearance and fires `@onToggle` on click. The host application owns whether the chat window is open, and decides whether to keep rendering this button, swap it for a close button, or render `ChatShell` instead.',
       },
     },
   },

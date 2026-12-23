@@ -42,11 +42,8 @@ const meta = preview.meta({
   parameters: {
     docs: {
       description: {
-        component: [
-          '`Feedback` renders a panel requesting free-text and/or categorized feedback on a chat response, typically opened from a `FeedbackButtons` thumbs-down click.',
-          '',
-          '`@isReadonly` disables every control (categories, text area, disclaimer checkbox, submit) without hiding the panel. `@initialValues` seeds (and, on identity change, resets) the text area and selected categories.',
-        ].join('\n'),
+        component:
+          '`Feedback` renders a panel requesting free-text and/or categorized feedback on a chat response, typically opened from a `FeedbackButtons` thumbs-down click.\n\n`@isReadonly` disables every control (categories, text area, disclaimer checkbox, submit) without hiding the panel. `@initialValues` seeds (and, on identity change, resets) the text area and selected categories.',
       },
     },
   },

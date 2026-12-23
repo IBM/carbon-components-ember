@@ -12,6 +12,14 @@ import FormInput from './form-input.gts';
 const meta = preview.meta({
   title: 'Components/FormInput',
   component: FormInput,
+  parameters: {
+    docs: {
+      description: {
+        component:
+          "A text field with a label, help and an error, that calls `@onChange` with its text. Carbon React has no FormInput: use `TextInput`, which has Carbon's whole API, in new code.",
+      },
+    },
+  },
   args: {
     label: 'Label',
     onChange: fn(),

@@ -144,6 +144,13 @@ for (const [id, component] of Object.entries(components)) {
     throw new Error(`${id} isn't in ${storybook}/index.json`);
   }
 
+  // The manifest reads a string literal, not one that code puts together.
+  if (!component.description) {
+    throw new Error(
+      `${title} has no description: set \`parameters.docs.description.component\` to a string literal in ${component.path}`,
+    );
+  }
+
   const [group, ...rest] = title.split('/');
   const name = rest.join('/') || group;
   const file = `${fileName(component, title)}.md`;

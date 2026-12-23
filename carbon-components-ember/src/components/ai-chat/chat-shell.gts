@@ -47,14 +47,9 @@ export interface ChatShellSignature {
     cornerEndStart?: CornerStyle;
     /** Controls the end-end corner (bottom-right in LTR). Overrides `@cornerAll` if set. */
     cornerEndEnd?: CornerStyle;
-    /**
-     * Shows the history panel. Always-controlled boolean — matches upstream's
-     * `show-history` attribute, which has no `default-show-history`
-     * counterpart and no change event, so there's no uncontrolled path to
-     * offer (see AGENTS.md §3).
-     */
+    /** Shows the history panel. */
     showHistory?: boolean;
-    /** Shows the workspace panel. Always-controlled, same shape as `@showHistory`. */
+    /** Shows the workspace panel. */
     showWorkspace?: boolean;
     /** Location of the workspace panel. Defaults to `'start'`. */
     workspaceLocation?: StartOrEnd;
