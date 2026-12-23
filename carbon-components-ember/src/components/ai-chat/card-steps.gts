@@ -8,6 +8,7 @@
 import Component from '@glimmer/component';
 import Loading from '../loading.gts';
 import IconIndicator from '../icon-indicator.gts';
+import { textDefaults } from '../../utils/translator.ts';
 import './card.scss';
 
 import type { IconIndicatorKind } from '../icon-indicator.gts';
@@ -38,6 +39,10 @@ export interface CardStepsSignature {
  * with no `kind` at all renders only its `label`, matching upstream too).
  */
 export default class CardSteps extends Component<CardStepsSignature> {
+  defaultText = textDefaults(this, 'ai-chat.card-steps', {
+    loading: 'Loading',
+  });
+
   get steps() {
     return this.args.steps ?? [];
   }
@@ -52,7 +57,7 @@ export default class CardSteps extends Component<CardStepsSignature> {
                 <Loading
                   @small={{true}}
                   @withOverlay={{false}}
-                  @description="Loading"
+                  @description={{this.defaultText "loading"}}
                 />
                 {{step.label}}
               {{else}}

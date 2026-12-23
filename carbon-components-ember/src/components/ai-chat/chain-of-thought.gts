@@ -14,9 +14,9 @@ import CheckmarkFilled from '../icons/checkmark-filled.ts';
 import ChevronRight from '../icons/chevron-right.ts';
 import ErrorFilled from '../icons/error-filled.ts';
 import { stopKey } from '../../utils/keyboard.ts';
+import { textDefaults } from '../../utils/translator.ts';
 import './chain-of-thought.scss';
 
-import type { TOC } from '@ember/component/template-only';
 import type { WithBoundArgs } from '@glint/template';
 
 export type ChainOfThoughtStepStatus = 'processing' | 'failure' | 'success';
@@ -69,37 +69,46 @@ interface StepStatusSignature {
   > & { status: ChainOfThoughtStepStatus };
 }
 
-const StepStatus: TOC<StepStatusSignature> = <template>
-  <span class="cds-aichat-chain-of-thought-step__header-status" ...attributes>
-    {{#if (eq @status "processing")}}
-      <InlineLoading
-        @iconDescription={{if
-          @statusProcessingLabelText
-          @statusProcessingLabelText
-          "Processing"
-        }}
-      />
-    {{else if (eq @status "failure")}}
-      <span
-        class="cds-aichat-chain-of-thought-step__header-status--failure"
-        aria-label={{if @statusFailedLabelText @statusFailedLabelText "Failed"}}
-      >
-        <ErrorFilled @size="16" />
-      </span>
-    {{else}}
-      <span
-        class="cds-aichat-chain-of-thought-step__header-status--success"
-        aria-label={{if
-          @statusSucceededLabelText
-          @statusSucceededLabelText
-          "Succeeded"
-        }}
-      >
-        <CheckmarkFilled @size="16" />
-      </span>
-    {{/if}}
-  </span>
-</template>;
+class StepStatus extends Component<StepStatusSignature> {
+  defaultText = textDefaults(this, 'ai-chat.chain-of-thought-step', {
+    'status-failed-label-text': 'Failed',
+    'status-processing-label-text': 'Processing',
+    'status-succeeded-label-text': 'Succeeded',
+  });
+
+  <template>
+    <span class="cds-aichat-chain-of-thought-step__header-status" ...attributes>
+      {{#if (eq @status "processing")}}
+        <InlineLoading
+          @iconDescription={{or
+            @statusProcessingLabelText
+            (this.defaultText "status-processing-label-text")
+          }}
+        />
+      {{else if (eq @status "failure")}}
+        <span
+          class="cds-aichat-chain-of-thought-step__header-status--failure"
+          aria-label={{or
+            @statusFailedLabelText
+            (this.defaultText "status-failed-label-text")
+          }}
+        >
+          <ErrorFilled @size="16" />
+        </span>
+      {{else}}
+        <span
+          class="cds-aichat-chain-of-thought-step__header-status--success"
+          aria-label={{or
+            @statusSucceededLabelText
+            (this.defaultText "status-succeeded-label-text")
+          }}
+        >
+          <CheckmarkFilled @size="16" />
+        </span>
+      {{/if}}
+    </span>
+  </template>
+}
 
 class ChainOfThoughtStep extends Component<ChainOfThoughtStepSignature> {
   #initialOpen = this.args.open ?? false;

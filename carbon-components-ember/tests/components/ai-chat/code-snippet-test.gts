@@ -413,4 +413,55 @@ module('Integration | Component | ai-chat/CodeSnippet', (hooks) => {
     );
     assert.dom('.cm-content').hasAttribute('aria-label', 'Updated code');
   });
+
+  test("the editor's own text follows the app's language", async function (assert) {
+    const language = tracked('en');
+    const german: Record<string, string> = {
+      'carbon.ai-chat.code-snippet.fold-collapse-label': 'Zuklappen',
+      'carbon.ai-chat.code-snippet.folded-code': 'zugeklappter Code',
+      'carbon.ai-chat.code-snippet.unfold': 'aufklappen',
+    };
+
+    this.owner.lookup('service:carbon.i18n').configure({
+      translate: (id) => (language.value === 'de' ? german[id] : undefined),
+    });
+
+    await render(
+      <template>
+        <CodeSnippet
+          @code="function a() {
+  return 1;
+}
+
+function b() {
+  return 2;
+}"
+          @language="javascript"
+          @highlight={{true}}
+        />
+      </template>,
+    );
+    await waitForEditor();
+
+    const marker = (label: string) =>
+      find(`.cm-foldGutter [role="button"][aria-label="${label}"]`);
+
+    await waitUntil(() => marker('Collapse code block'), { timeout: 5000 });
+    await click(marker('Collapse code block')!);
+    assert
+      .dom('.cm-foldPlaceholder')
+      .hasAttribute('aria-label', 'folded code')
+      .hasAttribute('title', 'unfold');
+
+    const editor = find('.cm-editor');
+
+    language.value = 'de';
+    await waitUntil(() => marker('Zuklappen'));
+    assert
+      .dom('.cm-foldPlaceholder')
+      .exists({ count: 1 }, 'the code stays folded')
+      .hasAttribute('aria-label', 'zugeklappter Code')
+      .hasAttribute('title', 'aufklappen');
+    assert.strictEqual(find('.cm-editor'), editor, 'the editor stays');
+  });
 });

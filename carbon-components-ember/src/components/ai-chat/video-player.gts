@@ -6,7 +6,7 @@
  */
 
 import Component from '@glimmer/component';
-import { tracked } from '@glimmer/tracking';
+import { cached, tracked } from '@glimmer/tracking';
 import { modifier } from 'ember-modifier';
 import { rawTimeout, task } from 'ember-concurrency';
 import style from 'ember-style-modifier';
@@ -20,11 +20,13 @@ import { YouTubeProvider } from './-video-player/youtube-provider.ts';
 import { VimeoProvider } from './-video-player/vimeo-provider.ts';
 import { KalturaProvider } from './-video-player/kaltura-provider.ts';
 import { LOADING_TIMEOUT_MS } from './-media/loading-timeout.ts';
+import { textDefaults } from '../../utils/translator.ts';
 import './video-player.scss';
 
 import type Owner from '@ember/owner';
 import type {
   BaseProvider,
+  ProviderLabels,
   SubtitleTrack,
 } from './-video-player/base-provider.ts';
 
@@ -93,6 +95,16 @@ export interface VideoPlayerSignature {
  * reason documented on `AudioPlayer`.
  */
 export default class VideoPlayer extends Component<VideoPlayerSignature> {
+  defaultText = textDefaults(this, 'ai-chat.video-player', {
+    'aria-label': 'Video player',
+    'error-label': 'Error',
+    'error-message': 'Failed to load video',
+    'loading-label': 'Loading',
+    'loading-status-message': 'Video player loading',
+    'ready-label': 'Ready',
+    'ready-status-message': 'Video player ready',
+  });
+
   @tracked isLoading = true;
   @tracked hasError = false;
   @tracked isReady = false;
@@ -118,11 +130,22 @@ export default class VideoPlayer extends Component<VideoPlayerSignature> {
   }
 
   get ariaLabel(): string {
-    return this.args.ariaLabel ?? 'Video player';
+    return this.args.ariaLabel ?? this.defaultText('aria-label');
   }
 
   get errorMessage(): string {
-    return this.args.errorMessage ?? 'Failed to load video';
+    return this.args.errorMessage ?? this.defaultText('error-message');
+  }
+
+  @cached
+  get labels(): ProviderLabels {
+    return {
+      ariaLabel: this.ariaLabel,
+      errorMessage: this.errorMessage,
+      loadingLabel: this.args.loadingLabel ?? this.defaultText('loading-label'),
+      readyLabel: this.args.readyLabel ?? this.defaultText('ready-label'),
+      errorLabel: this.args.errorLabel ?? this.defaultText('error-label'),
+    };
   }
 
   get aspectRatioPercentage(): number {
@@ -182,7 +205,8 @@ export default class VideoPlayer extends Component<VideoPlayerSignature> {
     this.isReady = true;
     this.providerReady = true;
     this.lastSyncedPlaying = this.args.playing ?? false;
-    this.statusMessage = this.args.readyStatusMessage ?? 'Video player ready';
+    this.statusMessage =
+      this.args.readyStatusMessage ?? this.defaultText('ready-status-message');
     this.args.onReady?.();
   }
 
@@ -223,7 +247,8 @@ export default class VideoPlayer extends Component<VideoPlayerSignature> {
     this.hasError = false;
     this.isReady = false;
     this.statusMessage =
-      this.args.loadingStatusMessage ?? 'Video player loading';
+      this.args.loadingStatusMessage ??
+      this.defaultText('loading-status-message');
 
     void this.failIfStillLoading.perform();
 
@@ -260,13 +285,9 @@ export default class VideoPlayer extends Component<VideoPlayerSignature> {
 
     try {
       await provider.initialize(container, {
-        ariaLabel: this.ariaLabel,
+        ...this.labels,
         playing: this.args.playing ?? false,
         subtitleTracks: this.args.subtitleTracks,
-        errorMessage: this.errorMessage,
-        loadingLabel: this.args.loadingLabel ?? 'Loading',
-        readyLabel: this.args.readyLabel ?? 'Ready',
-        errorLabel: this.args.errorLabel ?? 'Error',
       });
 
       if (generation !== this.loadGeneration) {
@@ -321,6 +342,15 @@ export default class VideoPlayer extends Component<VideoPlayerSignature> {
     }
   });
 
+  // Labels the media element again when its text changes, as with the app's
+  // language, which mustn't load it again.
+  syncLabels = modifier<{
+    Element: HTMLDivElement;
+    Args: { Positional: [ProviderLabels] };
+  }>((_element, [labels]) => {
+    this.provider?.updateLabels(labels);
+  });
+
   <template>
     <div
       class="cds-aichat-video-player"
@@ -354,6 +384,7 @@ export default class VideoPlayer extends Component<VideoPlayerSignature> {
         <div
           class={{this.providerClasses}}
           {{this.attachProvider @source}}
+          {{this.syncLabels this.labels}}
           {{this.syncPlaying @playing}}
         ></div>
       </div>

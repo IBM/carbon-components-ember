@@ -6,7 +6,7 @@
  */
 
 import Component from '@glimmer/component';
-import { tracked } from '@glimmer/tracking';
+import { cached, tracked } from '@glimmer/tracking';
 import { modifier } from 'ember-modifier';
 import { rawTimeout, task } from 'ember-concurrency';
 import { registerDestructor } from '@ember/destroyable';
@@ -17,10 +17,14 @@ import {
 import { NativeAudioProvider } from './-audio-player/native-audio-provider.ts';
 import { SoundCloudProvider } from './-audio-player/soundcloud-provider.ts';
 import { LOADING_TIMEOUT_MS } from './-media/loading-timeout.ts';
+import { textDefaults } from '../../utils/translator.ts';
 import './audio-player.scss';
 
 import type Owner from '@ember/owner';
-import type { BaseProvider } from './-audio-player/base-provider.ts';
+import type {
+  BaseProvider,
+  ProviderLabels,
+} from './-audio-player/base-provider.ts';
 
 export interface AudioPlayerSignature {
   Element: HTMLDivElement;
@@ -89,6 +93,16 @@ export interface AudioPlayerSignature {
  * established for `ChatShell`'s `ResizeObserverManager`).
  */
 export default class AudioPlayer extends Component<AudioPlayerSignature> {
+  defaultText = textDefaults(this, 'ai-chat.audio-player', {
+    'aria-label': 'Audio player',
+    'error-label': 'Error',
+    'error-message': 'Failed to load audio',
+    'loading-label': 'Loading',
+    'loading-status-message': 'Audio player loading',
+    'ready-label': 'Ready',
+    'ready-status-message': 'Audio player ready',
+  });
+
   @tracked isLoading = true;
   @tracked hasError = false;
   @tracked isReady = false;
@@ -125,11 +139,22 @@ export default class AudioPlayer extends Component<AudioPlayerSignature> {
   }
 
   get ariaLabel(): string {
-    return this.args.ariaLabel ?? 'Audio player';
+    return this.args.ariaLabel ?? this.defaultText('aria-label');
   }
 
   get errorMessage(): string {
-    return this.args.errorMessage ?? 'Failed to load audio';
+    return this.args.errorMessage ?? this.defaultText('error-message');
+  }
+
+  @cached
+  get labels(): ProviderLabels {
+    return {
+      ariaLabel: this.ariaLabel,
+      errorMessage: this.errorMessage,
+      loadingLabel: this.args.loadingLabel ?? this.defaultText('loading-label'),
+      readyLabel: this.args.readyLabel ?? this.defaultText('ready-label'),
+      errorLabel: this.args.errorLabel ?? this.defaultText('error-label'),
+    };
   }
 
   get containerClasses(): string {
@@ -183,7 +208,8 @@ export default class AudioPlayer extends Component<AudioPlayerSignature> {
     this.isReady = true;
     this.providerReady = true;
     this.lastSyncedPlaying = this.args.playing ?? false;
-    this.statusMessage = this.args.readyStatusMessage ?? 'Audio player ready';
+    this.statusMessage =
+      this.args.readyStatusMessage ?? this.defaultText('ready-status-message');
     this.args.onReady?.();
   }
 
@@ -225,7 +251,8 @@ export default class AudioPlayer extends Component<AudioPlayerSignature> {
     this.hasError = false;
     this.isReady = false;
     this.statusMessage =
-      this.args.loadingStatusMessage ?? 'Audio player loading';
+      this.args.loadingStatusMessage ??
+      this.defaultText('loading-status-message');
 
     void this.failIfStillLoading.perform();
 
@@ -262,12 +289,8 @@ export default class AudioPlayer extends Component<AudioPlayerSignature> {
 
     try {
       await provider.initialize(container, {
-        ariaLabel: this.ariaLabel,
+        ...this.labels,
         playing: this.args.playing ?? false,
-        errorMessage: this.errorMessage,
-        loadingLabel: this.args.loadingLabel ?? 'Loading',
-        readyLabel: this.args.readyLabel ?? 'Ready',
-        errorLabel: this.args.errorLabel ?? 'Error',
       });
 
       // Teardown may have destroyed this same provider instance while the
@@ -341,6 +364,15 @@ export default class AudioPlayer extends Component<AudioPlayerSignature> {
     }
   });
 
+  // Labels the media element again when its text changes, as with the app's
+  // language, which mustn't load it again.
+  syncLabels = modifier<{
+    Element: HTMLDivElement;
+    Args: { Positional: [ProviderLabels] };
+  }>((_element, [labels]) => {
+    this.provider?.updateLabels(labels);
+  });
+
   <template>
     <div
       class="cds-aichat-audio-player"
@@ -371,6 +403,7 @@ export default class AudioPlayer extends Component<AudioPlayerSignature> {
         <div
           class={{this.providerClasses}}
           {{this.attachProvider @source}}
+          {{this.syncLabels this.labels}}
           {{this.syncPlaying @playing}}
         ></div>
       </div>

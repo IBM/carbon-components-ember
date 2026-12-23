@@ -6,7 +6,7 @@
  */
 
 import Component from '@glimmer/component';
-import { tracked } from '@glimmer/tracking';
+import { cached, tracked } from '@glimmer/tracking';
 import { service } from '@ember/service';
 import { modifier } from 'ember-modifier';
 import Button from '../button.gts';
@@ -26,6 +26,7 @@ import Close from '../icons/close.ts';
 import RecentlyViewed from '../icons/recently-viewed.ts';
 import Edit from '../icons/edit.ts';
 import TrashCan from '../icons/trash-can.ts';
+import { textDefaults } from '../../utils/translator.ts';
 import './session-shell.scss';
 
 import type { ChatHistoryItemAction } from './chat-history-panel-item.gts';
@@ -36,11 +37,6 @@ export type SessionShellHistoryItem = {
   id: string;
   name: string;
 };
-
-const HISTORY_ITEM_ACTIONS: ChatHistoryItemAction[] = [
-  { text: 'Rename', icon: Edit },
-  { text: 'Delete', icon: TrashCan, delete: true, divider: true },
-];
 
 export interface SessionShellSignature {
   Element: HTMLDivElement;
@@ -100,6 +96,18 @@ export interface SessionShellSignature {
  * owns the list of past chats, as with upstream's `customLoadHistory`.
  */
 export default class SessionShell extends Component<SessionShellSignature> {
+  defaultText = textDefaults(this, 'ai-chat.session-shell', {
+    'chat-history': 'Chat history',
+    'close-chat': 'Close chat',
+    'closed-label': 'Open chat',
+    delete: 'Delete',
+    placeholder: 'Type a message…',
+    rename: 'Rename',
+    send: 'Send',
+    'stop-generating': 'Stop generating',
+    stopped: '(stopped)',
+  });
+
   @service('carbon.ai-chat-session') declare sessions: ChatSessionService;
 
   get session(): ChatSession {
@@ -117,7 +125,19 @@ export default class SessionShell extends Component<SessionShellSignature> {
   @tracked renamingId: string | null = null;
   @tracked deletingId: string | null = null;
 
-  historyItemActions = HISTORY_ITEM_ACTIONS;
+  // Cached, so every item gets the same array.
+  @cached
+  get historyItemActions(): ChatHistoryItemAction[] {
+    return [
+      { text: this.defaultText('rename'), icon: Edit },
+      {
+        text: this.defaultText('delete'),
+        icon: TrashCan,
+        delete: true,
+        divider: true,
+      },
+    ];
+  }
 
   // `renamingId`/`deletingId` live on `SessionShell` itself, which is never
   // remounted, while `ChatShell` only renders `<:history>` content (this
@@ -145,11 +165,7 @@ export default class SessionShell extends Component<SessionShellSignature> {
   };
 
   get closedLabel(): string {
-    return this.args.closedLabel ?? 'Open chat';
-  }
-
-  get messagesAriaLabel(): string {
-    return this.args.messagesAriaLabel ?? 'Chat messages';
+    return this.args.closedLabel ?? this.defaultText('closed-label');
   }
 
   // Only ever invoked while the panel is showing (both call sites - the
@@ -181,9 +197,9 @@ export default class SessionShell extends Component<SessionShellSignature> {
       return;
     }
 
-    if (detail.action === 'Rename') {
+    if (detail.action === this.defaultText('rename')) {
       this.renamingId = detail.itemId;
-    } else if (detail.action === 'Delete') {
+    } else if (detail.action === this.defaultText('delete')) {
       this.deletingId = detail.itemId;
     }
   };
@@ -216,7 +232,7 @@ export default class SessionShell extends Component<SessionShellSignature> {
           @aiEnabled={{@aiEnabled}}
           @showHistory={{this.session.showHistory}}
           @showWorkspace={{this.session.showWorkspace}}
-          @messagesAriaLabel={{this.messagesAriaLabel}}
+          @messagesAriaLabel={{@messagesAriaLabel}}
         >
           <:header>
             {{yield to="header"}}
@@ -225,7 +241,7 @@ export default class SessionShell extends Component<SessionShellSignature> {
               @hasIconOnly={{true}}
               @autoAlign={{true}}
               @size="sm"
-              @iconDescription="Chat history"
+              @iconDescription={{this.defaultText "chat-history"}}
               {{on "click" this.session.toggleHistory}}
             >
               <RecentlyViewed @size="16" />
@@ -235,7 +251,7 @@ export default class SessionShell extends Component<SessionShellSignature> {
               @hasIconOnly={{true}}
               @autoAlign={{true}}
               @size="sm"
-              @iconDescription="Close chat"
+              @iconDescription={{this.defaultText "close-chat"}}
               {{on "click" this.session.toggleOpen}}
             >
               <Close @size="16" />
@@ -300,7 +316,7 @@ export default class SessionShell extends Component<SessionShellSignature> {
                 {{#if message.cancelled}}
                   <span
                     class="cds-aichat-session-shell__stopped-label"
-                  >(stopped)</span>
+                  >{{this.defaultText "stopped"}}</span>
                 {{/if}}
               </div>
             {{/each}}
@@ -312,7 +328,7 @@ export default class SessionShell extends Component<SessionShellSignature> {
                   @size="sm"
                   {{on "click" this.stopStreaming}}
                 >
-                  Stop generating
+                  {{~this.defaultText "stop-generating"~}}
                 </Button>
               </div>
             {{/if}}
@@ -326,7 +342,7 @@ export default class SessionShell extends Component<SessionShellSignature> {
                 <:editor>
                   <PromptLine
                     @content={{this.session.draft}}
-                    @placeholder="Type a message…"
+                    @placeholder={{this.defaultText "placeholder"}}
                     @disabled={{this.session.isReadonly}}
                     @onChange={{this.session.setDraft}}
                     @onSendIntent={{this.session.send}}
@@ -339,7 +355,7 @@ export default class SessionShell extends Component<SessionShellSignature> {
                     @autoAlign={{true}}
                     @size="sm"
                     @disabled={{this.session.isReadonly}}
-                    @iconDescription="Send"
+                    @iconDescription={{this.defaultText "send"}}
                     {{on "click" this.sendMessage}}
                   >
                     <Send @size="16" />

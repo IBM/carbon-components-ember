@@ -12,6 +12,7 @@ import { task, timeout } from 'ember-concurrency';
 import { guidFor } from '@ember/object/internals';
 import SendFilled from '../icons/send-filled.ts';
 import { resetTriggerChangeState } from './-prompt-line/tiptap/trigger-utils.ts';
+import { textDefaults } from '../../utils/translator.ts';
 import './prompt-line-autocomplete.scss';
 import './prompt-line.scss';
 
@@ -88,7 +89,7 @@ export interface PromptLineAutocompleteSignature {
     starters?: StartersConfig;
     /** When `true`, the "send directly" click path (see `BaseSuggestionConfig.disableDirectSend`) becomes a no-op instead of firing `@onItemSend`. */
     isSendDisabled?: boolean;
-    /** Overrides the suggestions' announcements and labels. Each entry left out keeps its English default. */
+    /** Overrides the suggestions' announcements and labels. Each entry left out keeps its default: the app's translation (`carbon.i18n`), else English. */
     i18n?: Partial<AutocompleteI18n>;
     /** Shows a header above the suggestions: `showHeader` turns it on and `title` is its text. */
     headerConfig?: HeaderConfig;
@@ -335,6 +336,37 @@ async function resolveConfigItems(
  * fight a state change the user just caused.
  */
 export default class PromptLineAutocomplete extends Component<PromptLineAutocompleteSignature> {
+  defaultText = textDefaults(this, 'ai-chat.prompt-line-autocomplete', {
+    'listbox-label': defaultAutocompleteI18n.listboxLabel,
+    'no-suggestions': defaultAutocompleteI18n.noSuggestions,
+    'non-grouped-items-label': defaultAutocompleteI18n.nonGroupedItemsLabel,
+    'suggestions-closed': defaultAutocompleteI18n.suggestionsClosed,
+  });
+
+  countText = textDefaults<'suggestions-available', { count: number }>(
+    this,
+    'ai-chat.prompt-line-autocomplete',
+    (_, { count }) => defaultAutocompleteI18n.suggestionsAvailable(count),
+  );
+
+  itemText = textDefaults<'item-inserted' | 'item-sent', { label: string }>(
+    this,
+    'ai-chat.prompt-line-autocomplete',
+    (id, { label }) =>
+      id === 'item-inserted'
+        ? defaultAutocompleteI18n.itemInserted(label)
+        : defaultAutocompleteI18n.itemSent(label),
+  );
+
+  positionText = textDefaults<
+    'item-position',
+    { index: number; total: number }
+  >(
+    this,
+    'ai-chat.prompt-line-autocomplete',
+    (_, { index, total }) => `${index} of ${total}`,
+  );
+
   @tracked private trigger: TriggerChangeEventDetail | null = null;
   @tracked private items: SuggestionItem[] = [];
   // -1 until the user moves through the list: nothing is active, and Enter
@@ -355,7 +387,19 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
   private readonly labelIdBase = guidFor(this);
 
   private get i18n(): AutocompleteI18n {
-    return { ...defaultAutocompleteI18n, ...this.args.i18n };
+    return {
+      noSuggestions: this.defaultText('no-suggestions'),
+      suggestionsAvailable: (count) =>
+        this.countText('suggestions-available', { count }),
+      // Joins what it's given, so it has nothing to translate.
+      itemNavigation: defaultAutocompleteI18n.itemNavigation,
+      itemInserted: (label) => this.itemText('item-inserted', { label }),
+      itemSent: (label) => this.itemText('item-sent', { label }),
+      suggestionsClosed: this.defaultText('suggestions-closed'),
+      listboxLabel: this.defaultText('listbox-label'),
+      nonGroupedItemsLabel: this.defaultText('non-grouped-items-label'),
+      ...this.args.i18n,
+    };
   }
 
   private get partition() {
@@ -778,7 +822,10 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
         return;
       }
 
-      const position = `${index + 1} of ${total}`;
+      const position = this.positionText('item-position', {
+        index: index + 1,
+        total,
+      });
 
       this.announce(
         this.i18n.itemNavigation(

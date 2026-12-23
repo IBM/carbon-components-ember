@@ -22,19 +22,26 @@ export interface SubtitleTrack {
   default?: boolean;
 }
 
-export interface ProviderConfig {
+export interface ProviderLabels {
   ariaLabel?: string;
-  playing?: boolean;
-  subtitleTracks?: SubtitleTrack[];
   errorMessage?: string;
   loadingLabel?: string;
   readyLabel?: string;
   errorLabel?: string;
 }
 
+export interface ProviderConfig extends ProviderLabels {
+  playing?: boolean;
+  subtitleTracks?: SubtitleTrack[];
+}
+
 export abstract class BaseProvider {
   protected container: HTMLElement | null = null;
   protected config: ProviderConfig = {};
+  private labelled: {
+    element: HTMLElement;
+    state: 'loading' | 'ready' | 'error';
+  } | null = null;
   protected readyCallback: (() => void) | null = null;
   protected playCallback: (() => void) | null = null;
   protected pauseCallback: (() => void) | null = null;
@@ -69,10 +76,23 @@ export abstract class BaseProvider {
     this.errorCallback = callback;
   }
 
-  protected abstract updateAriaAttributes(
+  protected updateAriaAttributes(
     element: HTMLElement,
     state: 'loading' | 'ready' | 'error',
-  ): void;
+  ): void {
+    this.labelled = { element, state };
+    element.setAttribute('aria-label', this.getStateLabel(state));
+    element.setAttribute('aria-busy', state === 'loading' ? 'true' : 'false');
+  }
+
+  /** Labels the media element again, as when the app's language changes. */
+  updateLabels(labels: ProviderLabels): void {
+    this.config = { ...this.config, ...labels };
+
+    if (this.labelled) {
+      this.updateAriaAttributes(this.labelled.element, this.labelled.state);
+    }
+  }
 
   protected getStateLabel(state: 'loading' | 'ready' | 'error'): string {
     const baseLabel = this.config.ariaLabel || 'Video player';

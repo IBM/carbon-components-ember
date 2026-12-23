@@ -6,7 +6,7 @@
  */
 
 import Component from '@glimmer/component';
-import { tracked } from '@glimmer/tracking';
+import { cached, tracked } from '@glimmer/tracking';
 import { modifier } from 'ember-modifier';
 import { waitForPromise } from '@ember/test-waiters';
 import style from 'ember-style-modifier';
@@ -21,8 +21,8 @@ import {
   buildContainerStyles,
   evaluateShowMoreButton,
 } from './-code-snippet/layout-utils.ts';
-import { defaultLineCountText } from './-code-snippet/formatters.ts';
 import { loadCodeMirrorRuntime } from './-code-snippet/codemirror-loader.ts';
+import { textDefaults } from '../../utils/translator.ts';
 import './code-snippet.scss';
 
 import type Owner from '@ember/owner';
@@ -33,6 +33,7 @@ import type {
   LanguageController,
   LanguageStateUpdate,
 } from './-code-snippet/language-controller.ts';
+import type { EditorText } from './-code-snippet/base-setup.ts';
 import type { ContentSyncHandle } from './-code-snippet/content-sync.ts';
 import type { LineCountFormatter } from './-code-snippet/formatters.ts';
 import type { CodeMirrorRuntimeModule } from './-code-snippet/codemirror-loader.ts';
@@ -156,6 +157,29 @@ export interface CodeSnippetSignature {
  * dynamic-stylesheet helper, for the same reason as the copy fallback above.
  */
 export default class CodeSnippet extends Component<CodeSnippetSignature> {
+  defaultText = textDefaults(this, 'ai-chat.code-snippet', {
+    'aria-label-editable': 'Code editor',
+    'aria-label-read-only': 'Code snippet',
+    'copy-button-tooltip-content': 'Copy to clipboard',
+    feedback: 'Copied!',
+    'fold-collapse-label': 'Collapse code block',
+    'fold-expand-label': 'Expand code block',
+    'folded-code': 'folded code',
+    'folded-lines': 'Folded lines',
+    'selection-deleted': 'Selection deleted',
+    'show-less-text': 'Show less',
+    'show-more-text': 'Show more',
+    'to-line': 'to',
+    unfold: 'unfold',
+    'unfolded-lines': 'Unfolded lines',
+  });
+
+  lineText = textDefaults<'get-line-count-text', { count: number }>(
+    this,
+    'ai-chat.code-snippet',
+    (_, { count }) => `${count} lines`,
+  );
+
   @tracked private detectedLanguage: string | null = null;
   @tracked private languageLabelLocked = false;
   @tracked private lineCount: number | null = null;
@@ -175,6 +199,9 @@ export default class CodeSnippet extends Component<CodeSnippetSignature> {
   private readOnlyCompartment: Compartment | null = null;
   private wrapCompartment: Compartment | null = null;
   private contentAttributesCompartment: Compartment | null = null;
+  private textCompartment: Compartment | null = null;
+  /** The text the editor has now. */
+  private shownText: EditorText | null = null;
   private isCreatingEditor = false;
   private fontSettleScheduled = false;
   private readonly rowHeightInPixels = 16;
@@ -221,11 +248,15 @@ export default class CodeSnippet extends Component<CodeSnippetSignature> {
   }
 
   get ariaLabelEditable(): string {
-    return this.args.ariaLabelEditable ?? 'Code editor';
+    return (
+      this.args.ariaLabelEditable ?? this.defaultText('aria-label-editable')
+    );
   }
 
   get ariaLabelReadOnly(): string {
-    return this.args.ariaLabelReadOnly ?? 'Code snippet';
+    return (
+      this.args.ariaLabelReadOnly ?? this.defaultText('aria-label-read-only')
+    );
   }
 
   private get ariaLabel(): string {
@@ -237,6 +268,24 @@ export default class CodeSnippet extends Component<CodeSnippetSignature> {
     return language ? label.replace('{language}', language) : label;
   }
 
+  @cached
+  get editorText(): EditorText {
+    return {
+      foldCollapseLabel:
+        this.args.foldCollapseLabel ?? this.defaultText('fold-collapse-label'),
+      foldExpandLabel:
+        this.args.foldExpandLabel ?? this.defaultText('fold-expand-label'),
+      phrases: {
+        'folded code': this.defaultText('folded-code'),
+        'Folded lines': this.defaultText('folded-lines'),
+        'Selection deleted': this.defaultText('selection-deleted'),
+        to: this.defaultText('to-line'),
+        unfold: this.defaultText('unfold'),
+        'Unfolded lines': this.defaultText('unfolded-lines'),
+      },
+    };
+  }
+
   get showLanguageLabel(): boolean {
     return (
       !!this.detectedLanguage &&
@@ -246,15 +295,18 @@ export default class CodeSnippet extends Component<CodeSnippetSignature> {
   }
 
   get lineCountText(): string {
-    const formatter = this.args.getLineCountText ?? defaultLineCountText;
+    const count = this.lineCount ?? 0;
 
-    return formatter({ count: this.lineCount ?? 0 });
+    return (
+      this.args.getLineCountText?.({ count }) ??
+      this.lineText('get-line-count-text', { count })
+    );
   }
 
   get expandButtonText(): string {
     return this.expandedCode
-      ? (this.args.showLessText ?? 'Show less')
-      : (this.args.showMoreText ?? 'Show more');
+      ? (this.args.showLessText ?? this.defaultText('show-less-text'))
+      : (this.args.showMoreText ?? this.defaultText('show-more-text'));
   }
 
   get toolbarActions(): ToolbarAction[] {
@@ -266,9 +318,11 @@ export default class CodeSnippet extends Component<CodeSnippetSignature> {
 
     return [
       {
-        text: this.args.copyButtonTooltipContent ?? 'Copy to clipboard',
+        text:
+          this.args.copyButtonTooltipContent ??
+          this.defaultText('copy-button-tooltip-content'),
         icon: Copy,
-        feedback: this.args.feedback ?? 'Copied!',
+        feedback: this.args.feedback ?? this.defaultText('feedback'),
         feedbackTimeout: this.args.feedbackTimeout ?? 2000,
         onClick: () => void this.handleCopyClick(),
       },
@@ -317,6 +371,7 @@ export default class CodeSnippet extends Component<CodeSnippetSignature> {
         this.readOnlyCompartment = new runtime.Compartment();
         this.wrapCompartment = new runtime.Compartment();
         this.contentAttributesCompartment = new runtime.Compartment();
+        this.textCompartment = new runtime.Compartment();
         this.languageController = new runtime.LanguageController({
           getLanguageAttribute: () => this.args.language ?? '',
           getContent: () => this.code,
@@ -397,6 +452,7 @@ export default class CodeSnippet extends Component<CodeSnippetSignature> {
     const readOnlyCompartment = this.readOnlyCompartment;
     const wrapCompartment = this.wrapCompartment;
     const contentAttributesCompartment = this.contentAttributesCompartment;
+    const textCompartment = this.textCompartment;
 
     if (
       !container ||
@@ -405,7 +461,8 @@ export default class CodeSnippet extends Component<CodeSnippetSignature> {
       !languageCompartment ||
       !readOnlyCompartment ||
       !wrapCompartment ||
-      !contentAttributesCompartment
+      !contentAttributesCompartment ||
+      !textCompartment
     ) {
       return;
     }
@@ -416,6 +473,7 @@ export default class CodeSnippet extends Component<CodeSnippetSignature> {
 
     try {
       container.replaceChildren();
+      this.shownText = this.editorText;
       this.editorView = runtime.createEditorView({
         container,
         doc: this.code,
@@ -437,9 +495,8 @@ export default class CodeSnippet extends Component<CodeSnippetSignature> {
           }
         },
         setupOptions: {
-          foldCollapseLabel:
-            this.args.foldCollapseLabel ?? 'Collapse code block',
-          foldExpandLabel: this.args.foldExpandLabel ?? 'Expand code block',
+          text: this.shownText,
+          textCompartment,
           hideLineNumbers: !!this.args.hideLineNumbers,
           hideFold: !!this.args.hideFold,
         },
@@ -666,6 +723,34 @@ export default class CodeSnippet extends Component<CodeSnippetSignature> {
     })();
   });
 
+  /** In-place swap of the editor's text, as when the app's language changes. */
+  syncText = modifier<{
+    Element: HTMLDivElement;
+    Args: { Positional: [EditorText] };
+  }>((_element, [text]) => {
+    void (async () => {
+      const ready = await this.ensureCodeMirrorRuntime();
+
+      if (
+        !ready ||
+        !this.editorView ||
+        !this.codemirrorRuntime ||
+        !this.textCompartment ||
+        this.shownText === text
+      ) {
+        return;
+      }
+
+      this.shownText = text;
+      this.codemirrorRuntime.updateText(
+        this.editorView,
+        this.textCompartment,
+        text,
+        { hideFold: !!this.args.hideFold },
+      );
+    })();
+  });
+
   <template>
     <div
       class="cds-aichat-code-snippet
@@ -733,6 +818,7 @@ export default class CodeSnippet extends Component<CodeSnippetSignature> {
               this.ariaLabelReadOnly
               this.ariaLabelEditable
             }}
+            {{this.syncText this.editorText}}
           ></div>
           {{#if this.isEditorLoading}}
             <div class="cds-aichat-snippet__editor-skeleton" aria-hidden="true">

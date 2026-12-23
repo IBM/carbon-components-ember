@@ -1,6 +1,7 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { render, click, fillIn, findAll } from '@ember/test-helpers';
+import { render, click, fillIn, findAll, settled } from '@ember/test-helpers';
+import { tracked } from '@glimmer/tracking';
 import AiChatTable from '#src/components/ai-chat/table.gts';
 
 import type {
@@ -147,6 +148,40 @@ module('Integration | Component | ai-chat/AiChatTable', (hooks) => {
 
     assert.dom('input.cds--search-input').hasValue('');
     assert.dom('tbody tr').exists({ count: 3 });
+  });
+
+  test("it sorts in @locale, else the app's locale, else English", async function (assert) {
+    const appLocale = tracked<string | undefined>('sv-SE');
+    const locale = tracked<string | undefined>(undefined);
+    const headers = [{ text: 'Name' }];
+    const rows = ['zebra', 'äpple'].map((text) => ({ cells: [{ text }] }));
+
+    this.owner
+      .lookup('service:carbon.i18n')
+      .configure({ locale: () => appLocale.value });
+    await render(
+      <template>
+        <AiChatTable
+          @headers={{headers}}
+          @rows={{rows}}
+          @locale={{locale.value}}
+        />
+      </template>,
+    );
+    await click('.cds--table-sort');
+    const names = () =>
+      findAll('tbody td').map((cell) => cell.textContent.trim());
+
+    assert.deepEqual(names(), ['zebra', 'äpple'], 'Swedish sorts ä last');
+
+    locale.value = 'de';
+    await settled();
+    assert.deepEqual(names(), ['äpple', 'zebra'], '@locale wins');
+
+    locale.value = undefined;
+    appLocale.value = undefined;
+    await settled();
+    assert.deepEqual(names(), ['äpple', 'zebra']);
   });
 
   test('it sorts rows when a column header is clicked', async function (assert) {

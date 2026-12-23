@@ -9,6 +9,7 @@ import Component from '@glimmer/component';
 import { modifier } from 'ember-modifier';
 import ChatButton from './chat-button.gts';
 import TrashCan from '../icons/trash-can.ts';
+import { textDefaults } from '../../utils/translator.ts';
 import './chat-history.scss';
 
 export interface ChatHistoryDeletePanelSignature {
@@ -54,6 +55,13 @@ const autofocus = modifier((element: HTMLElement) => {
  * should do so itself from that callback.
  */
 export default class ChatHistoryDeletePanel extends Component<ChatHistoryDeletePanelSignature> {
+  defaultText = textDefaults(this, 'ai-chat.chat-history-delete-panel', {
+    'cancel-text': 'Cancel',
+    'delete-text': 'Delete',
+    description: 'This conversation will be permanently deleted.',
+    title: 'Confirm Delete',
+  });
+
   handleCancel = () => this.args.onCancel?.();
   handleDelete = () => this.args.onConfirm?.({ itemId: this.args.itemId });
 
@@ -64,14 +72,14 @@ export default class ChatHistoryDeletePanel extends Component<ChatHistoryDeleteP
           {{~#if (has-block "title")~}}
             {{yield to="title"}}
           {{~else~}}
-            Confirm Delete
+            {{this.defaultText "title"}}
           {{~/if~}}
         </h1>
         <span>
           {{~#if (has-block "description")~}}
             {{yield to="description"}}
           {{~else~}}
-            This conversation will be permanently deleted.
+            {{this.defaultText "description"}}
           {{~/if~}}
         </span>
         <div class="cds-aichat-history-delete-panel__actions">
@@ -80,7 +88,7 @@ export default class ChatHistoryDeletePanel extends Component<ChatHistoryDeleteP
             @size="sm"
             @onClick={{this.handleCancel}}
           >
-            {{~or @cancelText "Cancel"~}}
+            {{~or @cancelText (this.defaultText "cancel-text")~}}
           </ChatButton>
           <ChatButton
             @kind="danger"
@@ -89,7 +97,7 @@ export default class ChatHistoryDeletePanel extends Component<ChatHistoryDeleteP
             @onClick={{this.handleDelete}}
             {{autofocus}}
           >
-            {{~or @deleteText "Delete"~}}
+            {{~or @deleteText (this.defaultText "delete-text")~}}
           </ChatButton>
         </div>
       </div>

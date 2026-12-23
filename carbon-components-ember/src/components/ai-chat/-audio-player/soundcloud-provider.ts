@@ -63,14 +63,6 @@ export class SoundCloudProvider extends BaseProvider {
   private duration = 0;
   private currentTime = 0;
 
-  protected updateAriaAttributes(
-    element: HTMLElement,
-    state: 'loading' | 'ready' | 'error',
-  ): void {
-    element.setAttribute('aria-label', this.getStateLabel(state));
-    element.setAttribute('aria-busy', state === 'loading' ? 'true' : 'false');
-  }
-
   async initialize(
     container: HTMLElement,
     config: ProviderConfig,

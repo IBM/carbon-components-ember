@@ -11,6 +11,7 @@ import ThumbsDown from '../icons/thumbs-down.ts';
 import ThumbsDownFilled from '../icons/thumbs-down-filled.ts';
 import ThumbsUp from '../icons/thumbs-up.ts';
 import ThumbsUpFilled from '../icons/thumbs-up-filled.ts';
+import { textDefaults } from '../../utils/translator.ts';
 import './feedback.scss';
 
 export interface FeedbackButtonsSignature {
@@ -57,6 +58,11 @@ export interface FeedbackButtonsSignature {
  * port just uses the default `'top'` alignment.
  */
 export default class FeedbackButtons extends Component<FeedbackButtonsSignature> {
+  defaultText = textDefaults(this, 'ai-chat.feedback-buttons', {
+    'negative-label': 'Bad response',
+    'positive-label': 'Good response',
+  });
+
   get positiveControls() {
     return this.args.panelId
       ? `${this.args.panelId}-feedback-positive`
@@ -98,7 +104,10 @@ export default class FeedbackButtons extends Component<FeedbackButtonsSignature>
       <Button
         @kind="ghost"
         @hasIconOnly={{true}}
-        @iconDescription={{if @positiveLabel @positiveLabel "Good response"}}
+        @iconDescription={{or
+          @positiveLabel
+          (this.defaultText "positive-label")
+        }}
         @autoAlign={{true}}
         @size="sm"
         @disabled={{@isPositiveDisabled}}
@@ -117,7 +126,10 @@ export default class FeedbackButtons extends Component<FeedbackButtonsSignature>
       <Button
         @kind="ghost"
         @hasIconOnly={{true}}
-        @iconDescription={{if @negativeLabel @negativeLabel "Bad response"}}
+        @iconDescription={{or
+          @negativeLabel
+          (this.defaultText "negative-label")
+        }}
         @autoAlign={{true}}
         @size="sm"
         @disabled={{@isNegativeDisabled}}

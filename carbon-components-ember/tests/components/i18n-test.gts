@@ -15,12 +15,24 @@ import {
 import { tracked } from '@glimmer/tracking';
 import { IntlMessageFormat } from 'intl-messageformat';
 import Accordion from '#src/components/accordion.gts';
+import AiChatCodeSnippet from '#src/components/ai-chat/code-snippet.gts';
 import AiChatTable from '#src/components/ai-chat/table.gts';
+import AudioPlayer from '#src/components/ai-chat/audio-player.gts';
+import CardSteps from '#src/components/ai-chat/card-steps.gts';
+import ChainOfThought from '#src/components/ai-chat/chain-of-thought.gts';
+import ChainOfThoughtToggle from '#src/components/ai-chat/chain-of-thought-toggle.gts';
 import ChatHeader from '#src/components/ai-chat/chat-header.gts';
 import ChatPanel from '#src/components/ai-chat/chat-panel.gts';
 import ChatShell from '#src/components/ai-chat/chat-shell.gts';
+import Feedback from '#src/components/ai-chat/feedback.gts';
+import FeedbackButtons from '#src/components/ai-chat/feedback-buttons.gts';
+import FileUploads from '#src/components/ai-chat/file-uploads.gts';
+import PromptLineAutocomplete from '#src/components/ai-chat/prompt-line-autocomplete.gts';
+import ReasoningStepsToggle from '#src/components/ai-chat/reasoning-steps-toggle.gts';
+import SessionShell from '#src/components/ai-chat/session-shell.gts';
 import ToolCallData from '#src/components/ai-chat/tool-call-data.gts';
 import Transcript from '#src/components/ai-chat/transcript.gts';
+import VideoPlayer from '#src/components/ai-chat/video-player.gts';
 import AILabel from '#src/components/ai-label.gts';
 import Breadcrumb from '#src/components/breadcrumb.gts';
 import CardActions from '#src/components/card/card-actions.gts';
@@ -87,9 +99,11 @@ import Toggle from '#src/components/toggle.gts';
 import Toggletip from '#src/components/toggletip.gts';
 import styleModifier from 'ember-style-modifier';
 import catalog from '../../translations/en.json';
-import { nonce, setInputFiles, setupClipboard } from '../helpers';
+import { findButton, nonce, setInputFiles, setupClipboard } from '../helpers';
 
 import type { TOC } from '@ember/component/template-only';
+import type { CardStep } from '#src/components/ai-chat/card-steps.gts';
+import type { FileUpload } from '#src/components/ai-chat/-file-uploads/types.ts';
 import type { MessageValues } from '#src/services/i18n.ts';
 
 type Catalog = Record<string, { defaultMessage: string; description: string }>;
@@ -126,6 +140,23 @@ const BREADCRUMB_ACTIONS = ['one', 'two', 'three'].map((id) => ({
 const PAGE_SIZES = [10, 20];
 const TAGS = ['a', 'b', 'c', 'd', 'e', 'f'];
 const NARROW = { 'inline-size': '40px' };
+
+const AUDIO =
+  'data:audio/wav;base64,UklGRjgAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YRQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==';
+const STEPS: CardStep[] = [{ title: 'Searching', kind: 'in-progress' }];
+const CATEGORIES = ['Accurate'];
+const CHATS = [{ id: 'a', name: 'First chat' }];
+const SUGGESTIONS = {
+  items: [
+    { id: '1', label: 'Alice' },
+    { id: '2', label: 'Bob', groupId: 'team', groupTitle: 'Team' },
+  ],
+};
+const COMMAND = {
+  trigger: '/',
+  items: (query: string) =>
+    query === 'none' ? [] : [{ id: 's', label: 'summarize' }],
+};
 
 module('Integration | i18n', function (hooks) {
   setupRenderingTest(hooks);
@@ -520,6 +551,119 @@ module('Integration | i18n', function (hooks) {
     await settled();
     panelOpen.value = false;
     await settled();
+
+    await render(
+      <template>
+        <AudioPlayer @source={{AUDIO}} />
+        <VideoPlayer @source="/test-fixtures/tiny.mp4" />
+        <AiChatCodeSnippet @code={{CODE}} @language="javascript" />
+        <AiChatCodeSnippet @code="" @editable={{true}} />
+        <CardSteps @steps={{STEPS}} />
+        <ChainOfThought as |Step|>
+          <Step @title="One" />
+          <Step @title="Two" @status="failure" />
+          <Step @title="Three" @status="processing" />
+        </ChainOfThought>
+        <ChainOfThoughtToggle />
+        <ChainOfThoughtToggle @open={{true}} />
+        <ReasoningStepsToggle />
+        <ReasoningStepsToggle @open={{true}} />
+        <FeedbackButtons />
+        <Feedback
+          @isOpen={{true}}
+          @showBody={{true}}
+          @showTextArea={{true}}
+          @categories={{CATEGORIES}}
+        />
+      </template>,
+    );
+    await waitUntil(
+      () =>
+        find('.cds-aichat-audio-player__provider--ready') &&
+        find('.cds-aichat-video-player__provider--ready') &&
+        findButton('Show more'),
+      { timeout: 5000 },
+    );
+    await click(findButton('Show more'));
+
+    const uploads = tracked<FileUpload[]>([]);
+    const upload = (
+      name: string,
+      type: string,
+      status: FileUpload['status'],
+      isError = false,
+    ): FileUpload => ({
+      id: name,
+      file: new File(['x'], name, { type }),
+      status,
+      isError,
+    });
+
+    await render(
+      <template><FileUploads @uploads={{uploads.value}} /></template>,
+    );
+    uploads.value = [
+      upload('', '', 'edit'),
+      upload('a.png', 'image/png', 'edit'),
+    ];
+    await settled();
+    uploads.value = [
+      ...uploads.value,
+      upload('b.mp4', 'video/mp4', 'edit'),
+      upload('c.pdf', '', 'uploading'),
+    ];
+    await settled();
+    uploads.value = [
+      upload('c.pdf', '', 'success'),
+      upload('d.pdf', '', 'edit', true),
+      upload('e.pdf', '', 'uploading'),
+      upload('f.pdf', '', 'uploading'),
+    ];
+    await settled();
+    uploads.value = [upload('g.pdf', '', 'edit')];
+    await settled();
+    await click('.cds--file-close');
+
+    const suggest = async (type: 'autocomplete' | 'command', query = '') => {
+      await triggerEvent('[data-test-prompt]', 'cds-aichat-trigger-change', {
+        detail: { type, query, triggerOffset: 0 },
+      });
+    };
+
+    await render(
+      <template>
+        <div class="cds-aichat-prompt-line-shell" data-test-prompt>
+          <PromptLineAutocomplete
+            @autocomplete={{SUGGESTIONS}}
+            @command={{COMMAND}}
+          />
+        </div>
+      </template>,
+    );
+    await suggest('autocomplete');
+    await triggerKeyEvent('[data-test-prompt]', 'keydown', 'ArrowDown');
+    await click('.cds-aichat-autocomplete-item');
+    await suggest('command');
+    await click('.cds-aichat-autocomplete-item');
+    await suggest('command', 'none');
+
+    const chat = this.owner.lookup('service:carbon.ai-chat-session').default;
+
+    await render(<template><SessionShell @historyItems={{CHATS}} /></template>);
+    await click('.cds-aichat-launcher__button');
+    chat.receive('Hel', { streaming: true });
+    await settled();
+    chat.cancelStreaming();
+    await click(findButton('Chat history'));
+    await click(findButton('Options'));
+    await click('.cds--overflow-menu-options__option:first-child button');
+    await triggerKeyEvent(
+      '.cds-aichat-history-panel-item-input input',
+      'keydown',
+      'Escape',
+    );
+    await click(findButton('Options'));
+    await click('.cds--overflow-menu-options__option:last-child button');
 
     const messages = catalog as Catalog;
 

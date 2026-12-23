@@ -6,6 +6,7 @@
  */
 
 import Component from '@glimmer/component';
+import { textDefaults } from '../../utils/translator.ts';
 import './chat-history.scss';
 
 export interface ChatHistoryContentSignature {
@@ -29,6 +30,10 @@ export interface ChatHistoryContentSignature {
  * [`cds-aichat-history-content`](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/packages/ai-chat-components/src/components/chat-history).
  */
 export default class ChatHistoryContent extends Component<ChatHistoryContentSignature> {
+  defaultText = textDefaults(this, 'ai-chat.chat-history-content', {
+    'results-label': 'Results',
+  });
+
   get shouldDisplay() {
     return (
       this.args.resultsCount !== undefined &&
@@ -38,7 +43,7 @@ export default class ChatHistoryContent extends Component<ChatHistoryContentSign
   }
 
   get displayText() {
-    const label = this.args.resultsLabel ?? 'Results';
+    const label = this.args.resultsLabel ?? this.defaultText('results-label');
 
     return this.shouldDisplay && label
       ? `${label}: ${this.args.resultsCount}`

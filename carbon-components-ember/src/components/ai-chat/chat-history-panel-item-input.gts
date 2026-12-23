@@ -13,6 +13,7 @@ import Checkmark from '../icons/checkmark.ts';
 import Close from '../icons/close.ts';
 import WarningFilled from '../icons/warning-filled.ts';
 import { stopKey } from '../../utils/keyboard.ts';
+import { textDefaults } from '../../utils/translator.ts';
 import './chat-history.scss';
 
 import type Owner from '@ember/owner';
@@ -66,6 +67,12 @@ export interface ChatHistoryPanelItemInputSignature {
  * button) hardcodes its own alignment the same way.
  */
 export default class ChatHistoryPanelItemInput extends Component<ChatHistoryPanelItemInputSignature> {
+  defaultText = textDefaults(this, 'ai-chat.chat-history-panel-item-input', {
+    'cancel-label': 'Cancel',
+    'label-text': 'Chat name',
+    'save-label': 'Save',
+  });
+
   @tracked value: string;
 
   constructor(owner: Owner, args: ChatHistoryPanelItemInputSignature['Args']) {
@@ -172,7 +179,7 @@ export default class ChatHistoryPanelItemInput extends Component<ChatHistoryPane
           type="text"
           placeholder={{@placeholder}}
           value={{this.value}}
-          aria-label={{or @labelText "Chat name"}}
+          aria-label={{or @labelText (this.defaultText "label-text")}}
           data-invalid={{if @invalid ""}}
           {{on "input" this.handleInput}}
           {{on "keydown" this.handleKeydown}}
@@ -182,7 +189,10 @@ export default class ChatHistoryPanelItemInput extends Component<ChatHistoryPane
           <Button
             @kind="ghost"
             @hasIconOnly={{true}}
-            @iconDescription={{or @cancelLabel "Cancel"}}
+            @iconDescription={{or
+              @cancelLabel
+              (this.defaultText "cancel-label")
+            }}
             @size="sm"
             class="cds-aichat-history-panel-item-input__cancel"
             {{on "click" this.handleCancel}}
@@ -192,7 +202,7 @@ export default class ChatHistoryPanelItemInput extends Component<ChatHistoryPane
           <Button
             @kind="ghost"
             @hasIconOnly={{true}}
-            @iconDescription={{or @saveLabel "Save"}}
+            @iconDescription={{or @saveLabel (this.defaultText "save-label")}}
             @size="sm"
             @disabled={{not this.canSave}}
             class="cds-aichat-history-panel-item-input__save"

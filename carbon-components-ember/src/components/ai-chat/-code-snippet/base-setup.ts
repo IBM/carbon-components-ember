@@ -17,7 +17,11 @@
  * `hideLineNumbers` drops the line-number gutter and `hideFold` drops the
  * folding affordances (gutter, marker key handler, and fold keymap) so callers
  * can render a leaner surface for short, static snippets.
+ *
+ * Unlike upstream's, its text is in a compartment of its own, so it can
+ * change with the app's language, and CodeMirror's phrases are translated.
  */
+import { EditorState } from '@codemirror/state';
 import { lineNumbers, drawSelection, keymap } from '@codemirror/view';
 import {
   foldGutter,
@@ -36,22 +40,50 @@ import {
 import { createCarbonHighlightStyle } from './theme.ts';
 import { createDiffDecorator } from './diff-decorator.ts';
 
-import type { Extension } from '@codemirror/state';
+import type { Compartment, Extension } from '@codemirror/state';
+
+/** The text CodeMirror shows, or announces to screen readers. */
+export interface EditorText {
+  foldCollapseLabel: string;
+  foldExpandLabel: string;
+  /** CodeMirror's own text, by its English. */
+  phrases: Record<string, string>;
+}
 
 export interface BaseCodeMirrorSetupOptions {
-  foldCollapseLabel?: string;
-  foldExpandLabel?: string;
+  text: EditorText;
+  textCompartment: Compartment;
   enableDiffDecorator?: boolean;
   hideLineNumbers?: boolean;
   hideFold?: boolean;
 }
 
+/** The extensions with text: CodeMirror's phrases and the fold gutter. */
+export function editorText(
+  { foldCollapseLabel, foldExpandLabel, phrases }: EditorText,
+  hideFold: boolean,
+): Extension {
+  return [
+    EditorState.phrases.of(phrases),
+    ...(hideFold
+      ? []
+      : [
+          foldGutter({
+            markerDOM: createCarbonFoldMarker({
+              collapseLabel: foldCollapseLabel,
+              expandLabel: foldExpandLabel,
+            }),
+          }),
+        ]),
+  ];
+}
+
 export function baseCodeMirrorSetup(
-  options: BaseCodeMirrorSetupOptions = {},
+  options: BaseCodeMirrorSetupOptions,
 ): Extension {
   const {
-    foldCollapseLabel = 'Collapse code block',
-    foldExpandLabel = 'Expand code block',
+    text,
+    textCompartment,
     enableDiffDecorator = false,
     hideLineNumbers = false,
     hideFold = false,
@@ -62,17 +94,8 @@ export function baseCodeMirrorSetup(
     ...(hideLineNumbers ? [] : [lineNumbers()]),
     // Folding affordances: keyboard handler + Carbon chevron gutter. Dropped
     // together when folding is hidden so no open/close control survives.
-    ...(hideFold
-      ? []
-      : [
-          carbonFoldMarkerKeyHandler(),
-          foldGutter({
-            markerDOM: createCarbonFoldMarker({
-              collapseLabel: foldCollapseLabel,
-              expandLabel: foldExpandLabel,
-            }),
-          }),
-        ]),
+    ...(hideFold ? [] : [carbonFoldMarkerKeyHandler()]),
+    textCompartment.of(editorText(text, hideFold)),
     // Selection rendering that respects multiple carets
     drawSelection(),
     // Maintain indentation on new lines

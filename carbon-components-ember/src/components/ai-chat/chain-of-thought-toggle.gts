@@ -8,6 +8,7 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import ChevronDown from '../icons/chevron-down.ts';
+import { textDefaults } from '../../utils/translator.ts';
 import './chain-of-thought.scss';
 
 import type Owner from '@ember/owner';
@@ -42,6 +43,11 @@ export interface ChainOfThoughtToggleSignature {
  * [`cds-aichat-chain-of-thought-toggle`](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/packages/ai-chat-components/src/components/chain-of-thought).
  */
 export default class ChainOfThoughtToggle extends Component<ChainOfThoughtToggleSignature> {
+  defaultText = textDefaults(this, 'ai-chat.chain-of-thought-toggle', {
+    'closed-label-text': 'Show chain of thought',
+    'open-label-text': 'Hide chain of thought',
+  });
+
   // Seeded from `@open` so a static `@open={{true}}` (without `@onToggle`)
   // still sets the initial state — it just isn't a permanent lock afterward.
   @tracked internalOpen: boolean;
@@ -61,8 +67,8 @@ export default class ChainOfThoughtToggle extends Component<ChainOfThoughtToggle
 
   get labelText() {
     return this.open
-      ? (this.args.openLabelText ?? 'Hide chain of thought')
-      : (this.args.closedLabelText ?? 'Show chain of thought');
+      ? (this.args.openLabelText ?? this.defaultText('open-label-text'))
+      : (this.args.closedLabelText ?? this.defaultText('closed-label-text'));
   }
 
   handleClick = () => {

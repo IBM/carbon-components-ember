@@ -50,14 +50,6 @@ export class KalturaProvider extends BaseProvider {
   private iframe: HTMLIFrameElement | null = null;
   private isReady = false;
 
-  protected updateAriaAttributes(
-    element: HTMLElement,
-    state: 'loading' | 'ready' | 'error',
-  ): void {
-    element.setAttribute('aria-label', this.getStateLabel(state));
-    element.setAttribute('aria-busy', state === 'loading' ? 'true' : 'false');
-  }
-
   async initialize(
     container: HTMLElement,
     config: ProviderConfig,

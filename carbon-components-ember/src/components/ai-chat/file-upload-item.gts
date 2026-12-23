@@ -13,6 +13,7 @@ import ErrorFilled from '../icons/error-filled.ts';
 import PlayFilledAlt from '../icons/play-filled-alt.ts';
 import { pickFileTypeIcon } from './-file-uploads/file-type-icon.ts';
 import { FileStatusValue } from './-file-uploads/types.ts';
+import { textDefaults } from '../../utils/translator.ts';
 import './file-uploads.scss';
 
 import type { TOC } from '@ember/component/template-only';
@@ -83,6 +84,14 @@ const PreviewImage: TOC<PreviewImageSignature> = <template>
  * `FileUploaderStatusIcon`, so those patches don't apply.
  */
 export default class FileUploadItem extends Component<FileUploadItemSignature> {
+  defaultText = textDefaults(this, 'ai-chat.file-upload-item', {
+    'fallback-label': 'Attachment',
+    'open-image': 'Open image',
+    'play-video': 'Play video',
+    'remove-file-label': 'Remove file',
+    'uploading-file-label': 'Uploading file',
+  });
+
   @tracked failedPreviewURL: string | null = null;
   /**
    * Deliberately not `@tracked`: it's never bound directly in the template,
@@ -198,7 +207,11 @@ export default class FileUploadItem extends Component<FileUploadItemSignature> {
   }
 
   get displayName() {
-    return this.resolved?.name || this.args.fallbackLabel || 'Attachment';
+    return (
+      this.resolved?.name ||
+      this.args.fallbackLabel ||
+      this.defaultText('fallback-label')
+    );
   }
 
   get hasImagePreview() {
@@ -317,7 +330,7 @@ export default class FileUploadItem extends Component<FileUploadItemSignature> {
               href={{this.previewHref}}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Open image"
+              aria-label={{this.defaultText "open-image"}}
             >
               <PreviewImage
                 @src={{this.previewURL}}
@@ -336,7 +349,7 @@ export default class FileUploadItem extends Component<FileUploadItemSignature> {
           <button
             type="button"
             class="cds-aichat-file-upload-item__preview-wrapper"
-            aria-label="Play video"
+            aria-label={{this.defaultText "play-video"}}
             {{on "click" this.openVideo}}
           >
             <video
@@ -372,8 +385,12 @@ export default class FileUploadItem extends Component<FileUploadItemSignature> {
             @invalidIcon={{ErrorFilled}}
             @iconDescription={{if
               (eq this.iconStatus "uploading")
-              (or @uploadingFileLabel "Uploading file")
-              (or @removeFileNamedLabel @removeFileLabel "Remove file")
+              (or @uploadingFileLabel (this.defaultText "uploading-file-label"))
+              (or
+                @removeFileNamedLabel
+                @removeFileLabel
+                (this.defaultText "remove-file-label")
+              )
             }}
             @onActivate={{this.handleRemove}}
           />
