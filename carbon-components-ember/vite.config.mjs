@@ -162,6 +162,9 @@ export default defineConfig({
     projects: [
       {
         extends: true,
+        // For the stories' CSP (see .storybook/vitest.setup.ts): Vite puts the
+        // nonce on the page, and on the stylesheets it injects.
+        html: { cspNonce: 'carbon-stories' },
         plugins: [
           logFailedRequests(),
           storybookTest({
