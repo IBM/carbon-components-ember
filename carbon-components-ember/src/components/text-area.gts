@@ -50,6 +50,25 @@ const defaultTranslateWithId = (
   }
 };
 
+// Carbon React's idea of a word: a run of letters.
+const WORD = /\p{L}+/gu;
+
+function countWords(text: string): number {
+  return text.match(WORD)?.length ?? 0;
+}
+
+// `text`, which has more words, cut after `count` of them, or before the next
+// one when a word follows it, so the two don't join.
+function firstWords(text: string, count: number, after: string): string {
+  const words = [...text.matchAll(WORD)];
+  const last = words[count - 1]!;
+
+  return text.slice(
+    0,
+    /^\p{L}/u.test(after) ? words[count]!.index : last.index + last[0].length,
+  );
+}
+
 export interface TextAreaSignature {
   Args: FieldValidationArgs &
     FieldHelperArgs &
@@ -77,7 +96,9 @@ export interface TextAreaSignature {
       maxCount?: number;
       /**
        * What the counter counts against `@maxCount`: `'character'` or
-       * `'word'`. Defaults to `'character'`.
+       * `'word'`, a run of letters. Typing stops at the limit, and a paste is
+       * cut to it, or with `'word'` and `@value`, ignored. Defaults to
+       * `'character'`.
        */
       counterMode?: 'character' | 'word';
       /**
@@ -171,15 +192,9 @@ export default class TextArea extends Component<TextAreaSignature> {
     return ids.length > 0 ? ids.join(' ') : undefined;
   }
 
-  get wordCount() {
-    const trimmed = this.value.trim();
-
-    return trimmed === '' ? 0 : trimmed.split(/\s+/).length;
-  }
-
   get count() {
     return this.args.counterMode === 'word'
-      ? this.wordCount
+      ? countWords(this.value)
       : this.value.length;
   }
 
@@ -232,8 +247,59 @@ export default class TextArea extends Component<TextAreaSignature> {
       : undefined;
   }
 
+  // `maxlength` limits characters, and nothing in the browser limits words.
+  get maxWords() {
+    return this.showCounter && this.args.counterMode === 'word'
+      ? this.args.maxCount
+      : undefined;
+  }
+
   updateValue = (event: Event) => {
     this.internalValue = (event.target as HTMLTextAreaElement).value;
+  };
+
+  stopAtLastWord = (event: KeyboardEvent) => {
+    if (
+      this.maxWords &&
+      this.count >= this.maxWords &&
+      (event.key === ' ' || event.key === 'Enter') &&
+      !event.isComposing
+    ) {
+      event.preventDefault();
+    }
+  };
+
+  cutPaste = (event: ClipboardEvent) => {
+    const textarea = event.currentTarget as HTMLTextAreaElement;
+    const { value, selectionStart, selectionEnd } = textarea;
+    const before = value.slice(0, selectionStart);
+    const after = value.slice(selectionEnd);
+    const pasted = event.clipboardData?.getData('text') ?? '';
+
+    if (
+      this.maxWords === undefined ||
+      this.isReadOnly ||
+      event.defaultPrevented ||
+      countWords(before + pasted + after) <= this.maxWords
+    ) {
+      return;
+    }
+
+    event.preventDefault();
+
+    // A paste right after a letter adds to that word.
+    const joined = /\p{L}$/u.test(before) && /^\p{L}/u.test(pasted) ? 1 : 0;
+    const room =
+      this.maxWords - countWords(before) - countWords(after) + joined;
+
+    // As Carbon React's, a paste over the limit doesn't change a `@value`.
+    if (this.args.value !== undefined || room <= 0) {
+      return;
+    }
+
+    // Deprecated, but the only way to insert text as the user does: undo works,
+    // and the browser sends `input`, and `change` on blur.
+    document.execCommand('insertText', false, firstWords(pasted, room, after));
   };
 
   <template>
@@ -308,6 +374,8 @@ export default class TextArea extends Component<TextAreaSignature> {
           value={{this.value}}
           {{controlledValue @value}}
           {{on "input" this.updateValue}}
+          {{on "keydown" this.stopAtLastWord}}
+          {{on "paste" this.cutPaste}}
         >{{this.value}}</textarea>
         {{#if (has-block "decorator")}}
           <div class="cds--text-area__inner-wrapper--decorator">

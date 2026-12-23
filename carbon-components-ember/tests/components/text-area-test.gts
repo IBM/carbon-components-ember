@@ -1,10 +1,14 @@
 import { module, test } from 'qunit';
+import { tracked } from '@glimmer/tracking';
 import { setupRenderingTest } from 'ember-qunit';
 import {
+  blur,
   click,
   fillIn,
   find,
+  focus,
   render,
+  settled,
   triggerKeyEvent,
 } from '@ember/test-helpers';
 import TextArea from '#src/components/text-area.gts';
@@ -231,6 +235,185 @@ module('Integration | Component | TextArea', (hooks) => {
     );
 
     assert.dom('.cds--text-area__label-counter').hasText('3/5');
+  });
+
+  test('a word is a run of letters, as in Carbon React', async function (assert) {
+    await render(
+      <template>
+        <TextArea
+          @defaultValue="a, b: 1 2 3 – été"
+          @enableCounter={{true}}
+          @maxCount={{5}}
+          @counterMode="word"
+        />
+      </template>,
+    );
+
+    assert.dom('.cds--text-area__label-counter').hasText('3/5');
+  });
+
+  test('Space and Enter stop at the word limit', async function (assert) {
+    const prevented: string[] = [];
+
+    const track = (event: KeyboardEvent) => {
+      if (event.defaultPrevented) {
+        prevented.push(event.key);
+      }
+    };
+
+    await render(
+      <template>
+        {{! eslint-disable-next-line ember/template-no-invalid-interactive }}
+        <div {{on "keydown" track}}>
+          <TextArea
+            @defaultValue="one"
+            @enableCounter={{true}}
+            @maxCount={{2}}
+            @counterMode="word"
+          />
+        </div>
+      </template>,
+    );
+
+    await triggerKeyEvent('textarea', 'keydown', ' ');
+    await triggerKeyEvent('textarea', 'keydown', 'Enter');
+    assert.deepEqual(prevented, [], 'below the limit');
+
+    await fillIn('textarea', 'one two');
+    await triggerKeyEvent('textarea', 'keydown', ' ');
+    await triggerKeyEvent('textarea', 'keydown', 'Enter');
+    await triggerKeyEvent('textarea', 'keydown', 'S');
+    assert.deepEqual(prevented, [' ', 'Enter'], 'at the limit');
+  });
+
+  const paste = async (text: string, start: number, end = start) => {
+    const textarea = find('textarea') as HTMLTextAreaElement;
+    const clipboardData = new DataTransfer();
+
+    clipboardData.setData('text', text);
+    textarea.focus();
+    textarea.setSelectionRange(start, end);
+    const event = new ClipboardEvent('paste', {
+      bubbles: true,
+      cancelable: true,
+      clipboardData,
+    });
+
+    textarea.dispatchEvent(event);
+    await settled();
+
+    return event.defaultPrevented;
+  };
+
+  test('a paste is cut to the word limit, and keeps the text around it', async function (assert) {
+    const values: string[] = [];
+    const track = (event: Event) =>
+      values.push((event.target as HTMLTextAreaElement).value);
+
+    await render(
+      <template>
+        <TextArea
+          @defaultValue="One, two. Five!"
+          @enableCounter={{true}}
+          @maxCount={{5}}
+          @counterMode="word"
+          {{on "input" track}}
+        />
+      </template>,
+    );
+
+    assert.false(await paste('three ', 10), 'one that fits is left alone');
+    assert.true(await paste('Three, four, and more. ', 10));
+    assert.dom('textarea').hasValue('One, two. Three, four, Five!');
+    assert.deepEqual(values, ['One, two. Three, four, Five!']);
+  });
+
+  test('a paste over the word limit replaces the selection, or nothing at the limit', async function (assert) {
+    await render(
+      <template>
+        <TextArea
+          @defaultValue="one two three"
+          @enableCounter={{true}}
+          @maxCount={{3}}
+          @counterMode="word"
+        />
+      </template>,
+    );
+
+    assert.true(await paste(' four', 13));
+    assert.dom('textarea').hasValue('one two three');
+
+    assert.true(await paste('2 deux trois', 4, 7));
+    assert.dom('textarea').hasValue('one 2 deux three');
+    assert.dom('.cds--text-area__label-counter').hasText('3/3');
+
+    await fillIn('textarea', 'one');
+    assert.true(await paste(' two, three. four', 3));
+    assert.dom('textarea').hasValue('one two, three');
+
+    await fillIn('textarea', 'one');
+    assert.true(await paste('two three four five', 3));
+    assert
+      .dom('textarea')
+      .hasValue('onetwo three four', 'the word it joins counts once');
+  });
+
+  test('a cut paste is an edit the user can undo, and sends change', async function (assert) {
+    const events: string[] = [];
+    const track = (event: Event) => events.push(event.type);
+
+    await render(
+      <template>
+        <TextArea
+          @defaultValue="one"
+          @enableCounter={{true}}
+          @maxCount={{2}}
+          @counterMode="word"
+          {{on "input" track}}
+          {{on "change" track}}
+        />
+      </template>,
+    );
+
+    await paste(' two three', 3);
+    assert.dom('textarea').hasValue('one two');
+    await blur('textarea');
+    assert.deepEqual(events, ['input', 'change']);
+
+    await focus('textarea');
+    document.execCommand('undo');
+    assert.dom('textarea').hasValue('one');
+  });
+
+  test('a paste over the word limit leaves a @value or a read-only field alone', async function (assert) {
+    const value = tracked<string | undefined>('one');
+    const readOnly = tracked(false);
+    let inputs = 0;
+    const countInput = () => inputs++;
+
+    await render(
+      <template>
+        <TextArea
+          @value={{value.value}}
+          @defaultValue="one"
+          @readOnly={{readOnly.value}}
+          @enableCounter={{true}}
+          @maxCount={{2}}
+          @counterMode="word"
+          {{on "input" countInput}}
+        />
+      </template>,
+    );
+
+    assert.true(await paste(' two three', 3));
+    assert.dom('textarea').hasValue('one');
+
+    value.value = undefined;
+    readOnly.value = true;
+    await settled();
+    await paste(' two three', 3);
+    assert.dom('textarea').hasValue('one');
+    assert.strictEqual(inputs, 0);
   });
 
   test('a click handler goes on the textarea', async function (assert) {
