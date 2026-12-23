@@ -1068,5 +1068,25 @@
       "path": "div > span[2].style",
       "reason": "Upstream styles the focus-exit sentinel with a `style` attribute (position, width, height and overflow). Ours is a class, as strict CSPs block style attributes."
     }
+  ],
+  "OverflowMenu": [
+    {
+      "path": "ul.attributes.popover",
+      "reason": "Deliberate: the menu shows in the top layer (popover=\"manual\"), positioned by Floating UI, like this addon's other floating parts, so nothing clips it and it works inside a Modal. Carbon React portals an absolutely positioned FloatingMenu."
+    },
+    {
+      "path": "ul.style",
+      "reason": "Same as the `ul.attributes.popover` entry: Floating UI writes a fixed position with left and top, where FloatingMenu writes absolute offsets (hidden in jsdom, which it can't measure)."
+    }
+  ],
+  "TableToolbarMenu": [
+    {
+      "path": "ul.attributes.popover",
+      "reason": "Deliberate: the menu shows in the top layer (popover=\"manual\"), positioned by Floating UI, like this addon's other floating parts, so nothing clips it and it works inside a Modal. Carbon React portals an absolutely positioned FloatingMenu."
+    },
+    {
+      "path": "ul.style",
+      "reason": "Same as the `ul.attributes.popover` entry: Floating UI writes a fixed position with left and top, where FloatingMenu writes absolute offsets (hidden in jsdom, which it can't measure)."
+    }
   ]
 }
