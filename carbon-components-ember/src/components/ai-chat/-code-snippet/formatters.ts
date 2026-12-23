@@ -6,6 +6,3 @@
  */
 
 export type LineCountFormatter = (info: { count: number }) => string;
-
-export const defaultLineCountText: LineCountFormatter = ({ count }) =>
-  `${count} lines`;

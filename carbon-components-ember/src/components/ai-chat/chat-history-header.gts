@@ -8,6 +8,7 @@
 import Component from '@glimmer/component';
 import Button from '../button.gts';
 import ChevronLeft from '../icons/chevron-left.ts';
+import { textDefaults } from '../../utils/translator.ts';
 import './chat-history.scss';
 
 export interface ChatHistoryHeaderSignature {
@@ -31,6 +32,11 @@ export interface ChatHistoryHeaderSignature {
  * [`cds-aichat-history-header`](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/packages/ai-chat-components/src/components/chat-history).
  */
 export default class ChatHistoryHeader extends Component<ChatHistoryHeaderSignature> {
+  defaultText = textDefaults(this, 'ai-chat.chat-history-header', {
+    'close-button-label': 'Close chat history',
+    'header-title': 'Chats',
+  });
+
   handleClose = () => this.args.onClose?.();
 
   <template>
@@ -39,7 +45,10 @@ export default class ChatHistoryHeader extends Component<ChatHistoryHeaderSignat
         <Button
           @kind="ghost"
           @hasIconOnly={{true}}
-          @iconDescription={{or @closeButtonLabel "Close chat history"}}
+          @iconDescription={{or
+            @closeButtonLabel
+            (this.defaultText "close-button-label")
+          }}
           @tooltipPosition="bottom"
           @size="md"
           class="cds-aichat-history-header__close-button"
@@ -50,7 +59,7 @@ export default class ChatHistoryHeader extends Component<ChatHistoryHeaderSignat
       {{/if}}
       <span class="cds-aichat-history-header__title">{{or
           @headerTitle
-          "Chats"
+          (this.defaultText "header-title")
         }}</span>
     </div>
   </template>

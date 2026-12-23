@@ -302,4 +302,30 @@ module('Integration | Component | ai-chat/AudioPlayer', (hooks) => {
     );
     await waitForReady();
   });
+
+  test("the audio's label follows the app's language, without loading it again", async function (assert) {
+    const language = tracked('en');
+    const german: Record<string, string> = {
+      'carbon.ai-chat.audio-player.aria-label': 'Wiedergabe',
+      'carbon.ai-chat.audio-player.ready-label': 'Bereit',
+    };
+
+    this.owner.lookup('service:carbon.i18n').configure({
+      translate: (id) => (language.value === 'de' ? german[id] : undefined),
+    });
+
+    await render(
+      <template><AudioPlayer @source={{NATIVE_AUDIO_SOURCE}} /></template>,
+    );
+    await waitForReady();
+
+    const media = find('audio');
+
+    assert.dom(media).hasAttribute('aria-label', 'Audio player - Ready');
+
+    language.value = 'de';
+    await settled();
+    assert.dom(media).hasAttribute('aria-label', 'Wiedergabe - Bereit');
+    assert.strictEqual(find('audio'), media, 'the element stays');
+  });
 });

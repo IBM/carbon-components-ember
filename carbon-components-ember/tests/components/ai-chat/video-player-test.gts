@@ -431,4 +431,30 @@ module('Integration | Component | ai-chat/VideoPlayer', (hooks) => {
       'the same <video> element instance is still in the DOM, not replaced',
     );
   });
+
+  test("the video's label follows the app's language, without loading it again", async function (assert) {
+    const language = tracked('en');
+    const german: Record<string, string> = {
+      'carbon.ai-chat.video-player.aria-label': 'Wiedergabe',
+      'carbon.ai-chat.video-player.ready-label': 'Bereit',
+    };
+
+    this.owner.lookup('service:carbon.i18n').configure({
+      translate: (id) => (language.value === 'de' ? german[id] : undefined),
+    });
+
+    await render(
+      <template><VideoPlayer @source={{NATIVE_VIDEO_SOURCE}} /></template>,
+    );
+    await waitForReady();
+
+    const media = find('video');
+
+    assert.dom(media).hasAttribute('aria-label', 'Video player - Ready');
+
+    language.value = 'de';
+    await settled();
+    assert.dom(media).hasAttribute('aria-label', 'Wiedergabe - Bereit');
+    assert.strictEqual(find('video'), media, 'the element stays');
+  });
 });

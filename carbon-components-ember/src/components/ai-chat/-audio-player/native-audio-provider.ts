@@ -27,14 +27,6 @@ import type { ProviderConfig } from './base-provider.ts';
 export class NativeAudioProvider extends BaseProvider {
   private audioElement: HTMLAudioElement | null = null;
 
-  protected updateAriaAttributes(
-    element: HTMLElement,
-    state: 'loading' | 'ready' | 'error',
-  ): void {
-    element.setAttribute('aria-label', this.getStateLabel(state));
-    element.setAttribute('aria-busy', state === 'loading' ? 'true' : 'false');
-  }
-
   async initialize(
     container: HTMLElement,
     config: ProviderConfig,

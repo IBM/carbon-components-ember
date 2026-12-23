@@ -12,12 +12,12 @@
 import { EditorState } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
 import { createCarbonTheme, makeScrollerFocusable } from './theme.ts';
-import { baseCodeMirrorSetup } from './base-setup.ts';
+import { baseCodeMirrorSetup, editorText } from './base-setup.ts';
 import { cspNonce } from '../../../utils/csp-nonce.ts';
 
 import type { Compartment } from '@codemirror/state';
 import type { LanguageSupport } from '@codemirror/language';
-import type { BaseCodeMirrorSetupOptions } from './base-setup.ts';
+import type { BaseCodeMirrorSetupOptions, EditorText } from './base-setup.ts';
 
 interface EditorDocChangePayload {
   content: string;
@@ -37,7 +37,7 @@ interface EditorCreationOptions {
   ariaLabel: string;
   detectedLanguage?: string | null;
   onDocChanged?: (payload: EditorDocChangePayload) => void;
-  setupOptions?: BaseCodeMirrorSetupOptions;
+  setupOptions: BaseCodeMirrorSetupOptions;
 }
 
 const emptyLanguageExtensions: never[] = [];
@@ -138,6 +138,17 @@ export function updateReadOnlyConfiguration(
       EditorState.readOnly.of(!editable || disabled),
       EditorView.editable.of(editable && !disabled),
     ]),
+  });
+}
+
+export function updateText(
+  view: EditorView | undefined,
+  textCompartment: Compartment,
+  text: EditorText,
+  { hideFold }: { hideFold: boolean },
+) {
+  view?.dispatch({
+    effects: textCompartment.reconfigure(editorText(text, hideFold)),
   });
 }
 

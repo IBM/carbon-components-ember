@@ -25,6 +25,7 @@ export {
   applyLanguageSupport,
   updateReadOnlyConfiguration,
   updateContentAttributes,
+  updateText,
 } from './editor-manager.ts';
 export { EditorView } from '@codemirror/view';
 export { Compartment } from '@codemirror/state';

@@ -15,6 +15,7 @@ import { TextareaController } from './-prompt-line/textarea-controller.ts';
 import { textOffsetToDocPos } from './-prompt-line/text-utils.ts';
 import { afterRender } from '../../utils/after-render.ts';
 import './prompt-line-autocomplete.scss';
+import { textDefaults } from '../../utils/translator.ts';
 import './prompt-line.scss';
 
 import type Owner from '@ember/owner';
@@ -163,6 +164,10 @@ export interface PromptLineSignature {
  * short of a static import can avoid that on a page's very first mount.
  */
 export default class PromptLine extends Component<PromptLineSignature> {
+  defaultText = textDefaults(this, 'ai-chat.prompt-line', {
+    'aria-label': 'Message',
+  });
+
   // Captured once at construction so `mountSurface` (below) never reads a
   // tracked arg directly — doing so would make ember-modifier treat it as a
   // dependency and tear down/rebuild the whole surface (discarding the live
@@ -199,7 +204,7 @@ export default class PromptLine extends Component<PromptLineSignature> {
     this.initialContent = args.content ?? '';
     this.initialPlaceholder = args.placeholder ?? '';
     this.initialDisabled = !!args.disabled;
-    this.initialAriaLabel = args.ariaLabel ?? 'Message';
+    this.initialAriaLabel = this.ariaLabel;
     this.initialTestId = args.testId;
     this.initialAutofocus = !!args.autofocus;
     this.initialRich = !!args.rich;
@@ -224,7 +229,7 @@ export default class PromptLine extends Component<PromptLineSignature> {
   }
 
   get ariaLabel() {
-    return this.args.ariaLabel ?? 'Message';
+    return this.args.ariaLabel ?? this.defaultText('aria-label');
   }
 
   /**

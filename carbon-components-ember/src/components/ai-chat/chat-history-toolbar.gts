@@ -10,6 +10,7 @@ import Search from '../search.gts';
 import Button from '../button.gts';
 import AddComment from '../icons/add-comment.ts';
 import { ArgState } from '../../utils/arg-state.ts';
+import { textDefaults } from '../../utils/translator.ts';
 import './chat-history.scss';
 
 /**
@@ -61,11 +62,19 @@ export interface ChatHistoryToolbarSignature {
  * upstream's own documented preference for the newer prop.
  */
 export default class ChatHistoryToolbar extends Component<ChatHistoryToolbarSignature> {
+  defaultText = textDefaults(this, 'ai-chat.chat-history-toolbar', {
+    'close-button-label-text': 'Clear search',
+    'new-chat-label': 'New chat',
+    placeholder: 'Search',
+  });
+
   // As upstream's search, which keeps what is typed until `value` changes.
   searchValue = new ArgState(() => this.args.searchAttributes?.value);
 
   get searchPlaceholder() {
-    return this.args.searchAttributes?.placeholder ?? 'Search';
+    return (
+      this.args.searchAttributes?.placeholder ?? this.defaultText('placeholder')
+    );
   }
 
   search = (event: Event) => {
@@ -88,7 +97,7 @@ export default class ChatHistoryToolbar extends Component<ChatHistoryToolbarSign
           @value={{this.searchValue.value}}
           @closeButtonLabelText={{or
             @searchAttributes.closeButtonLabelText
-            "Clear search"
+            (this.defaultText "close-button-label-text")
           }}
           @onClear={{@onSearchClear}}
           placeholder={{this.searchPlaceholder}}
@@ -98,7 +107,10 @@ export default class ChatHistoryToolbar extends Component<ChatHistoryToolbarSign
       {{yield to="actionsEnd"}}
       <Button
         @hasIconOnly={{true}}
-        @iconDescription={{or @newChatLabel "New chat"}}
+        @iconDescription={{or
+          @newChatLabel
+          (this.defaultText "new-chat-label")
+        }}
         @tooltipAlignment="end"
         @size="md"
         class="cds-aichat-history-toolbar__new-chat"

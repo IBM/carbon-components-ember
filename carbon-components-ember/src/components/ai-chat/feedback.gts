@@ -13,6 +13,7 @@ import Button from '../button.gts';
 import Checkbox from '../checkbox.gts';
 import Markdown from './markdown.gts';
 import Close from '../icons/close.ts';
+import { textDefaults } from '../../utils/translator.ts';
 import './feedback.scss';
 import './markdown.scss';
 
@@ -79,6 +80,15 @@ export interface FeedbackSignature {
  * component, matching upstream's use of its sibling `cds-aichat-markdown`.
  */
 export default class Feedback extends Component<FeedbackSignature> {
+  defaultText = textDefaults(this, 'ai-chat.feedback', {
+    body: 'What do you think of this response?',
+    'categories-label': 'Feedback categories',
+    close: 'Close',
+    placeholder: 'Provide additional feedback...',
+    'primary-label': 'Submit',
+    title: 'Provide additional feedback',
+  });
+
   @tracked textInput = '';
   @tracked selectedCategories: string[] = [];
   @tracked disclaimerChecked = false;
@@ -186,7 +196,7 @@ export default class Feedback extends Component<FeedbackSignature> {
           <Button
             @kind="ghost"
             @hasIconOnly={{true}}
-            @iconDescription="Close"
+            @iconDescription={{this.defaultText "close"}}
             @size="lg"
             @disabled={{@isReadonly}}
             {{on "click" this.handleClose}}
@@ -196,24 +206,23 @@ export default class Feedback extends Component<FeedbackSignature> {
         </div>
         <div class="cds-aichat-feedback__title-row">
           <div class="cds-aichat-feedback__title">
-            {{~if @title @title "Provide additional feedback"~}}
+            {{~or @title (this.defaultText "title")~}}
           </div>
         </div>
         <div class="cds-aichat-feedback__body-content">
           <div class="cds-aichat-feedback__prompt-categories">
             {{#if @showBody}}
               <div class="cds-aichat-feedback__prompt">
-                {{~if @body @body "What do you think of this response?"~}}
+                {{~or @body (this.defaultText "body")~}}
               </div>
             {{/if}}
             {{#if @categories.length}}
               <div
                 class="cds-aichat-feedback__tag-list"
                 role="group"
-                aria-label={{if
+                aria-label={{or
                   @categoriesLabel
-                  @categoriesLabel
-                  "Feedback categories"
+                  (this.defaultText "categories-label")
                 }}
               >
                 {{#each @categories as |category|}}
@@ -240,10 +249,9 @@ export default class Feedback extends Component<FeedbackSignature> {
                   id="{{this.id}}-text-area"
                   class="cds-aichat-feedback__text-area"
                   disabled={{@isReadonly}}
-                  placeholder={{if
+                  placeholder={{or
                     @placeholder
-                    @placeholder
-                    "Provide additional feedback..."
+                    (this.defaultText "placeholder")
                   }}
                   rows="3"
                   maxlength={{@maxLength}}
@@ -276,7 +284,7 @@ export default class Feedback extends Component<FeedbackSignature> {
               @disabled={{this.isSubmitDisabled}}
               {{on "click" this.handleSubmit}}
             >
-              {{~if @primaryLabel @primaryLabel "Submit"~}}
+              {{~or @primaryLabel (this.defaultText "primary-label")~}}
             </Button>
           </div>
         </div>

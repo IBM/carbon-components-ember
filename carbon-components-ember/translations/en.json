@@ -3,9 +3,117 @@
     "defaultMessage": "title",
     "description": "An AccordionItem's heading without a @title or <:title> block, as Carbon React's placeholder."
   },
+  "carbon.ai-chat.audio-player.aria-label": {
+    "defaultMessage": "Audio player",
+    "description": "Names AI Chat AudioPlayer's region and the player in it."
+  },
+  "carbon.ai-chat.audio-player.error-label": {
+    "defaultMessage": "Error",
+    "description": "The state after AI Chat AudioPlayer's name once its file fails to load."
+  },
+  "carbon.ai-chat.audio-player.error-message": {
+    "defaultMessage": "Failed to load audio",
+    "description": "AI Chat AudioPlayer's error, shown and passed to @onError."
+  },
+  "carbon.ai-chat.audio-player.loading-label": {
+    "defaultMessage": "Loading",
+    "description": "The state after AI Chat AudioPlayer's name while its file loads."
+  },
+  "carbon.ai-chat.audio-player.loading-status-message": {
+    "defaultMessage": "Audio player loading",
+    "description": "Announced while AI Chat AudioPlayer's file loads."
+  },
+  "carbon.ai-chat.audio-player.ready-label": {
+    "defaultMessage": "Ready",
+    "description": "The state after AI Chat AudioPlayer's name once its file can play."
+  },
+  "carbon.ai-chat.audio-player.ready-status-message": {
+    "defaultMessage": "Audio player ready",
+    "description": "Announced once AI Chat AudioPlayer's file can play."
+  },
+  "carbon.ai-chat.card-steps.loading": {
+    "defaultMessage": "Loading",
+    "description": "The spinner's title on AI Chat CardSteps' step in progress."
+  },
+  "carbon.ai-chat.chain-of-thought-step.status-failed-label-text": {
+    "defaultMessage": "Failed",
+    "description": "Names the icon of AI Chat ChainOfThought's failed step."
+  },
+  "carbon.ai-chat.chain-of-thought-step.status-processing-label-text": {
+    "defaultMessage": "Processing",
+    "description": "Names the spinner of AI Chat ChainOfThought's step in progress."
+  },
+  "carbon.ai-chat.chain-of-thought-step.status-succeeded-label-text": {
+    "defaultMessage": "Succeeded",
+    "description": "Names the icon of AI Chat ChainOfThought's finished step."
+  },
+  "carbon.ai-chat.chain-of-thought-toggle.closed-label-text": {
+    "defaultMessage": "Show chain of thought",
+    "description": "AI Chat ChainOfThoughtToggle's text while closed."
+  },
+  "carbon.ai-chat.chain-of-thought-toggle.open-label-text": {
+    "defaultMessage": "Hide chain of thought",
+    "description": "AI Chat ChainOfThoughtToggle's text while open."
+  },
   "carbon.ai-chat.chat-header.navigation-back-label": {
     "defaultMessage": "Back",
     "description": "Names AI Chat ChatHeader's back button, and is its tooltip."
+  },
+  "carbon.ai-chat.chat-history-content.results-label": {
+    "defaultMessage": "Results",
+    "description": "Comes before the number of chats AI Chat ChatHistoryContent lists, as in 'Results: 12'."
+  },
+  "carbon.ai-chat.chat-history-delete-panel.cancel-text": {
+    "defaultMessage": "Cancel",
+    "description": "AI Chat ChatHistoryDeletePanel's button that keeps the chat."
+  },
+  "carbon.ai-chat.chat-history-delete-panel.delete-text": {
+    "defaultMessage": "Delete",
+    "description": "AI Chat ChatHistoryDeletePanel's button that deletes the chat."
+  },
+  "carbon.ai-chat.chat-history-delete-panel.description": {
+    "defaultMessage": "This conversation will be permanently deleted.",
+    "description": "AI Chat ChatHistoryDeletePanel's text without a <:description> block."
+  },
+  "carbon.ai-chat.chat-history-delete-panel.title": {
+    "defaultMessage": "Confirm Delete",
+    "description": "AI Chat ChatHistoryDeletePanel's heading without a <:title> block."
+  },
+  "carbon.ai-chat.chat-history-header.close-button-label": {
+    "defaultMessage": "Close chat history",
+    "description": "Names AI Chat ChatHistoryHeader's close button, and is its tooltip."
+  },
+  "carbon.ai-chat.chat-history-header.header-title": {
+    "defaultMessage": "Chats",
+    "description": "AI Chat ChatHistoryHeader's title."
+  },
+  "carbon.ai-chat.chat-history-panel-item-input.cancel-label": {
+    "defaultMessage": "Cancel",
+    "description": "Names the button that keeps a chat's old name in AI Chat's history, and is its tooltip."
+  },
+  "carbon.ai-chat.chat-history-panel-item-input.label-text": {
+    "defaultMessage": "Chat name",
+    "description": "Names the field that renames a chat in AI Chat's history."
+  },
+  "carbon.ai-chat.chat-history-panel-item-input.save-label": {
+    "defaultMessage": "Save",
+    "description": "Names the button that saves a chat's new name in AI Chat's history, and is its tooltip."
+  },
+  "carbon.ai-chat.chat-history-panel-item.overflow-menu-label": {
+    "defaultMessage": "Options",
+    "description": "Names the menu button of a chat in AI Chat's history, and is its tooltip."
+  },
+  "carbon.ai-chat.chat-history-toolbar.close-button-label-text": {
+    "defaultMessage": "Clear search",
+    "description": "Names the clear button of AI Chat ChatHistoryToolbar's search."
+  },
+  "carbon.ai-chat.chat-history-toolbar.new-chat-label": {
+    "defaultMessage": "New chat",
+    "description": "Names AI Chat ChatHistoryToolbar's button that starts a chat, and is its tooltip."
+  },
+  "carbon.ai-chat.chat-history-toolbar.placeholder": {
+    "defaultMessage": "Search",
+    "description": "The placeholder of AI Chat ChatHistoryToolbar's search."
   },
   "carbon.ai-chat.chat-panel.panel-aria-label": {
     "defaultMessage": "Panel",
@@ -30,6 +138,230 @@
   "carbon.ai-chat.chat-shell.workspace-aria-label": {
     "defaultMessage": "Workspace panel",
     "description": "Names AI Chat ChatShell's workspace region."
+  },
+  "carbon.ai-chat.code-snippet.aria-label-editable": {
+    "defaultMessage": "Code editor",
+    "description": "Names AI Chat CodeSnippet's editor when it's @editable. A literal {language} in the text, quoted as '{language}' in ICU, becomes the code's language."
+  },
+  "carbon.ai-chat.code-snippet.aria-label-read-only": {
+    "defaultMessage": "Code snippet",
+    "description": "Names AI Chat CodeSnippet's code. A literal {language} in the text, quoted as '{language}' in ICU, becomes the code's language."
+  },
+  "carbon.ai-chat.code-snippet.copy-button-tooltip-content": {
+    "defaultMessage": "Copy to clipboard",
+    "description": "Names AI Chat CodeSnippet's copy button, and is its tooltip."
+  },
+  "carbon.ai-chat.code-snippet.feedback": {
+    "defaultMessage": "Copied!",
+    "description": "Shown after AI Chat CodeSnippet's copy button is clicked."
+  },
+  "carbon.ai-chat.code-snippet.fold-collapse-label": {
+    "defaultMessage": "Collapse code block",
+    "description": "Names AI Chat CodeSnippet's button that folds a block of code."
+  },
+  "carbon.ai-chat.code-snippet.fold-expand-label": {
+    "defaultMessage": "Expand code block",
+    "description": "Names AI Chat CodeSnippet's button that unfolds a block of code."
+  },
+  "carbon.ai-chat.code-snippet.folded-code": {
+    "defaultMessage": "folded code",
+    "description": "Names the ellipsis AI Chat CodeSnippet shows in place of folded code."
+  },
+  "carbon.ai-chat.code-snippet.folded-lines": {
+    "defaultMessage": "Folded lines",
+    "description": "Starts what AI Chat CodeSnippet announces when code is folded, as in \"Folded lines 3 to 8.\""
+  },
+  "carbon.ai-chat.code-snippet.get-line-count-text": {
+    "defaultMessage": "{count} lines",
+    "description": "Follows the language above AI Chat CodeSnippet's code. count: the number of lines."
+  },
+  "carbon.ai-chat.code-snippet.selection-deleted": {
+    "defaultMessage": "Selection deleted",
+    "description": "Announced by AI Chat CodeSnippet when the selected code is deleted."
+  },
+  "carbon.ai-chat.code-snippet.show-less-text": {
+    "defaultMessage": "Show less",
+    "description": "AI Chat CodeSnippet's button while expanded."
+  },
+  "carbon.ai-chat.code-snippet.show-more-text": {
+    "defaultMessage": "Show more",
+    "description": "AI Chat CodeSnippet's button while collapsed."
+  },
+  "carbon.ai-chat.code-snippet.to-line": {
+    "defaultMessage": "to",
+    "description": "Goes between the line numbers AI Chat CodeSnippet announces, as in \"Folded lines 3 to 8.\""
+  },
+  "carbon.ai-chat.code-snippet.unfold": {
+    "defaultMessage": "unfold",
+    "description": "The tooltip of the ellipsis AI Chat CodeSnippet shows in place of folded code, which unfolds it."
+  },
+  "carbon.ai-chat.code-snippet.unfolded-lines": {
+    "defaultMessage": "Unfolded lines",
+    "description": "Starts what AI Chat CodeSnippet announces when code is unfolded, as in \"Unfolded lines 3 to 8.\""
+  },
+  "carbon.ai-chat.conversational-search-shell.citations-label": {
+    "defaultMessage": "Citations",
+    "description": "The text on a ConversationalSearchShell's citations toggle."
+  },
+  "carbon.ai-chat.conversational-search-shell.toggle-label": {
+    "defaultMessage": "Toggle citations",
+    "description": "The accessible name of a ConversationalSearchShell's citations toggle."
+  },
+  "carbon.ai-chat.feedback-buttons.negative-label": {
+    "defaultMessage": "Bad response",
+    "description": "Names AI Chat FeedbackButtons' thumbs-down button, and is its tooltip."
+  },
+  "carbon.ai-chat.feedback-buttons.positive-label": {
+    "defaultMessage": "Good response",
+    "description": "Names AI Chat FeedbackButtons' thumbs-up button, and is its tooltip."
+  },
+  "carbon.ai-chat.feedback.body": {
+    "defaultMessage": "What do you think of this response?",
+    "description": "The text under AI Chat Feedback's title, with @showBody."
+  },
+  "carbon.ai-chat.feedback.categories-label": {
+    "defaultMessage": "Feedback categories",
+    "description": "Names AI Chat Feedback's group of categories."
+  },
+  "carbon.ai-chat.feedback.close": {
+    "defaultMessage": "Close",
+    "description": "Names AI Chat Feedback's close button, and is its tooltip."
+  },
+  "carbon.ai-chat.feedback.placeholder": {
+    "defaultMessage": "Provide additional feedback...",
+    "description": "The placeholder of AI Chat Feedback's text area."
+  },
+  "carbon.ai-chat.feedback.primary-label": {
+    "defaultMessage": "Submit",
+    "description": "AI Chat Feedback's submit button."
+  },
+  "carbon.ai-chat.feedback.title": {
+    "defaultMessage": "Provide additional feedback",
+    "description": "AI Chat Feedback's title."
+  },
+  "carbon.ai-chat.file-upload-item.fallback-label": {
+    "defaultMessage": "Attachment",
+    "description": "Stands in for the name of an AI Chat file that has none."
+  },
+  "carbon.ai-chat.file-upload-item.open-image": {
+    "defaultMessage": "Open image",
+    "description": "Names the preview that opens an AI Chat file's image."
+  },
+  "carbon.ai-chat.file-upload-item.play-video": {
+    "defaultMessage": "Play video",
+    "description": "Names the preview that opens an AI Chat file's video."
+  },
+  "carbon.ai-chat.file-upload-item.remove-file-label": {
+    "defaultMessage": "Remove file",
+    "description": "Names the button that removes an AI Chat file."
+  },
+  "carbon.ai-chat.file-upload-item.uploading-file-label": {
+    "defaultMessage": "Uploading file",
+    "description": "Names the spinner of an AI Chat file while it uploads."
+  },
+  "carbon.ai-chat.file-uploads.file-removed-label": {
+    "defaultMessage": "File removed.",
+    "description": "Announced when a file is removed from AI Chat FileUploads."
+  },
+  "carbon.ai-chat.file-uploads.get-files-added-text": {
+    "defaultMessage": "{count, plural, one {File added.} other {# files added.}}",
+    "description": "Announced when files are added to AI Chat FileUploads. count: how many."
+  },
+  "carbon.ai-chat.file-uploads.get-files-uploading-text": {
+    "defaultMessage": "{count, plural, one {Uploading file.} other {Uploading # files.}}",
+    "description": "Announced when files in AI Chat FileUploads start uploading. count: how many."
+  },
+  "carbon.ai-chat.file-uploads.get-remove-file-label": {
+    "defaultMessage": "Remove {name}",
+    "description": "Names the button that removes a file from AI Chat FileUploads. name: the file's name."
+  },
+  "carbon.ai-chat.file-uploads.upload-failure-label": {
+    "defaultMessage": "There was an error uploading the file.",
+    "description": "Announced when a file in AI Chat FileUploads fails, before the reasons, and part of that file's name."
+  },
+  "carbon.ai-chat.file-uploads.upload-success-label": {
+    "defaultMessage": "The file was uploaded successfully.",
+    "description": "Announced when a file in AI Chat FileUploads finishes uploading."
+  },
+  "carbon.ai-chat.prompt-line-autocomplete.item-inserted": {
+    "defaultMessage": "{label} inserted.",
+    "description": "Announced when a suggestion is put in AI Chat's prompt line. label: the suggestion."
+  },
+  "carbon.ai-chat.prompt-line-autocomplete.item-position": {
+    "defaultMessage": "{index} of {total}",
+    "description": "Ends the announcement of the suggestion the arrow keys reach in AI Chat's prompt line. index: its place, from 1; total: the number of suggestions."
+  },
+  "carbon.ai-chat.prompt-line-autocomplete.item-sent": {
+    "defaultMessage": "{label} sent.",
+    "description": "Announced when a suggestion is sent from AI Chat's prompt line. label: the suggestion."
+  },
+  "carbon.ai-chat.prompt-line-autocomplete.listbox-label": {
+    "defaultMessage": "Autocomplete options",
+    "description": "Names the list of suggestions for AI Chat's prompt line."
+  },
+  "carbon.ai-chat.prompt-line-autocomplete.no-suggestions": {
+    "defaultMessage": "No suggestions.",
+    "description": "Announced when nothing matches what's typed in AI Chat's prompt line."
+  },
+  "carbon.ai-chat.prompt-line-autocomplete.non-grouped-items-label": {
+    "defaultMessage": "Non-grouped options",
+    "description": "Names the suggestions for AI Chat's prompt line that are in no group, when others are."
+  },
+  "carbon.ai-chat.prompt-line-autocomplete.suggestions-available": {
+    "defaultMessage": "{count, plural, one {# suggestion} other {# suggestions}}. Use up and down arrows to move, Enter to pick, Escape to close.",
+    "description": "Announced when suggestions for AI Chat's prompt line open, or their number changes. count: how many."
+  },
+  "carbon.ai-chat.prompt-line-autocomplete.suggestions-closed": {
+    "defaultMessage": "Suggestions closed.",
+    "description": "Announced when the suggestions for AI Chat's prompt line close."
+  },
+  "carbon.ai-chat.prompt-line.aria-label": {
+    "defaultMessage": "Message",
+    "description": "Names AI Chat PromptLine's field."
+  },
+  "carbon.ai-chat.reasoning-steps-toggle.closed-label-text": {
+    "defaultMessage": "Show reasoning steps",
+    "description": "AI Chat ReasoningStepsToggle's text while closed."
+  },
+  "carbon.ai-chat.reasoning-steps-toggle.open-label-text": {
+    "defaultMessage": "Hide reasoning steps",
+    "description": "AI Chat ReasoningStepsToggle's text while open."
+  },
+  "carbon.ai-chat.session-shell.chat-history": {
+    "defaultMessage": "Chat history",
+    "description": "Names AI Chat SessionShell's button that shows and hides past chats, and is its tooltip."
+  },
+  "carbon.ai-chat.session-shell.close-chat": {
+    "defaultMessage": "Close chat",
+    "description": "Names AI Chat SessionShell's button that closes the chat, and is its tooltip."
+  },
+  "carbon.ai-chat.session-shell.closed-label": {
+    "defaultMessage": "Open chat",
+    "description": "Names AI Chat SessionShell's launcher, and is its tooltip."
+  },
+  "carbon.ai-chat.session-shell.delete": {
+    "defaultMessage": "Delete",
+    "description": "Deletes a chat, in its menu in AI Chat SessionShell's history."
+  },
+  "carbon.ai-chat.session-shell.placeholder": {
+    "defaultMessage": "Type a message…",
+    "description": "The placeholder of AI Chat SessionShell's prompt line."
+  },
+  "carbon.ai-chat.session-shell.rename": {
+    "defaultMessage": "Rename",
+    "description": "Renames a chat, in its menu in AI Chat SessionShell's history."
+  },
+  "carbon.ai-chat.session-shell.send": {
+    "defaultMessage": "Send",
+    "description": "Names AI Chat SessionShell's send button, and is its tooltip."
+  },
+  "carbon.ai-chat.session-shell.stop-generating": {
+    "defaultMessage": "Stop generating",
+    "description": "AI Chat SessionShell's button that stops the reply being written."
+  },
+  "carbon.ai-chat.session-shell.stopped": {
+    "defaultMessage": "(stopped)",
+    "description": "Follows a reply that was stopped in AI Chat SessionShell."
   },
   "carbon.ai-chat.table.download-label-text": {
     "defaultMessage": "Download table data",
@@ -62,6 +394,34 @@
   "carbon.ai-chat.transcript.show-label": {
     "defaultMessage": "Show",
     "description": "Starts the name of AI Chat Transcript's toggle while the transcript is hidden, before its label."
+  },
+  "carbon.ai-chat.video-player.aria-label": {
+    "defaultMessage": "Video player",
+    "description": "Names AI Chat VideoPlayer's region and the player in it."
+  },
+  "carbon.ai-chat.video-player.error-label": {
+    "defaultMessage": "Error",
+    "description": "The state after AI Chat VideoPlayer's name once its file fails to load."
+  },
+  "carbon.ai-chat.video-player.error-message": {
+    "defaultMessage": "Failed to load video",
+    "description": "AI Chat VideoPlayer's error, shown and passed to @onError."
+  },
+  "carbon.ai-chat.video-player.loading-label": {
+    "defaultMessage": "Loading",
+    "description": "The state after AI Chat VideoPlayer's name while its file loads."
+  },
+  "carbon.ai-chat.video-player.loading-status-message": {
+    "defaultMessage": "Video player loading",
+    "description": "Announced while AI Chat VideoPlayer's file loads."
+  },
+  "carbon.ai-chat.video-player.ready-label": {
+    "defaultMessage": "Ready",
+    "description": "The state after AI Chat VideoPlayer's name once its file can play."
+  },
+  "carbon.ai-chat.video-player.ready-status-message": {
+    "defaultMessage": "Video player ready",
+    "description": "Announced once AI Chat VideoPlayer's file can play."
   },
   "carbon.ai-label.ai-text": {
     "defaultMessage": "AI",
@@ -106,14 +466,6 @@
   "carbon.combo-button.additional-actions": {
     "defaultMessage": "Additional actions",
     "description": "ComboButton's button that opens its menu."
-  },
-  "carbon.conversational-search-shell.citations-label": {
-    "defaultMessage": "Citations",
-    "description": "The text on a ConversationalSearchShell's citations toggle."
-  },
-  "carbon.conversational-search-shell.toggle-label": {
-    "defaultMessage": "Toggle citations",
-    "description": "The accessible name of a ConversationalSearchShell's citations toggle."
   },
   "carbon.copy-button.feedback": {
     "defaultMessage": "Copied!",

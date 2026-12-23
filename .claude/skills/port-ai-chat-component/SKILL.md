@@ -13,6 +13,8 @@ AI Chat's components live in `src/components/ai-chat/` and are exported from the
 
 They reuse the addon's args, types and helpers (Button's `kind`, the icon type) rather than declaring their own copies; see AGENTS.md, "Declare each arg, type and helper once".
 
+Their text goes through `textDefaults()` as AGENTS.md's "Translatable Text" says, with `ai-chat.` before the component's name: `textDefaults(this, 'ai-chat.feedback', …)`.
+
 ## 2. Slots and Block Mappings
 
 - Upstream kebab-case slots become camelCase named blocks (e.g. `header-after` -> `<:headerAfter>`).

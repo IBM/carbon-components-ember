@@ -8,6 +8,7 @@
 import Component from '@glimmer/component';
 import ChevronUp from '../icons/chevron-up.ts';
 import { ArgState } from '../../utils/arg-state.ts';
+import { textDefaults } from '../../utils/translator.ts';
 import './reasoning-steps.scss';
 
 export interface ReasoningStepsToggleSignature {
@@ -36,6 +37,11 @@ export interface ReasoningStepsToggleSignature {
  * [`cds-aichat-reasoning-steps-toggle`](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/packages/ai-chat-components/src/components/reasoning-steps).
  */
 export default class ReasoningStepsToggle extends Component<ReasoningStepsToggleSignature> {
+  defaultText = textDefaults(this, 'ai-chat.reasoning-steps-toggle', {
+    'closed-label-text': 'Show reasoning steps',
+    'open-label-text': 'Hide reasoning steps',
+  });
+
   #own = new ArgState(() => this.args.open ?? false);
 
   get isControlled() {
@@ -50,8 +56,8 @@ export default class ReasoningStepsToggle extends Component<ReasoningStepsToggle
 
   get labelText() {
     return this.open
-      ? (this.args.openLabelText ?? 'Hide reasoning steps')
-      : (this.args.closedLabelText ?? 'Show reasoning steps');
+      ? (this.args.openLabelText ?? this.defaultText('open-label-text'))
+      : (this.args.closedLabelText ?? this.defaultText('closed-label-text'));
   }
 
   handleClick = () => {

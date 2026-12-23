@@ -11,6 +11,7 @@ import { modifier } from 'ember-modifier';
 import { task, timeout } from 'ember-concurrency';
 import FileUploadItem from './file-upload-item.gts';
 import { FileStatusValue } from './-file-uploads/types.ts';
+import { textDefaults } from '../../utils/translator.ts';
 import './file-uploads.scss';
 import { observeResize } from '../../utils/resize-observer.ts';
 
@@ -67,6 +68,29 @@ interface UploadSnapshot {
  * of Carbon React's `FileUploader`), despite the similar name.
  */
 export default class FileUploads extends Component<FileUploadsSignature> {
+  defaultText = textDefaults(this, 'ai-chat.file-uploads', {
+    'file-removed-label': 'File removed.',
+    'upload-failure-label': 'There was an error uploading the file.',
+    'upload-success-label': 'The file was uploaded successfully.',
+  });
+
+  removeFileText = textDefaults<'get-remove-file-label', { name: string }>(
+    this,
+    'ai-chat.file-uploads',
+    (_, { name }) => `Remove ${name}`,
+  );
+
+  countText = textDefaults<
+    'get-files-added-text' | 'get-files-uploading-text',
+    { count: number }
+  >(this, 'ai-chat.file-uploads', (id, { count }) => {
+    if (id === 'get-files-added-text') {
+      return count === 1 ? 'File added.' : `${count} files added.`;
+    }
+
+    return count === 1 ? 'Uploading file.' : `Uploading ${count} files.`;
+  });
+
   @tracked hasOverflow = false;
   @tracked politeA = '';
   @tracked politeB = '';
@@ -181,7 +205,9 @@ export default class FileUploads extends Component<FileUploadsSignature> {
 
     const label = this.args.removeFileLabel;
 
-    return label ? `${label} - ${name}` : `Remove ${name}`;
+    return label
+      ? `${label} - ${name}`
+      : this.removeFileText('get-remove-file-label', { name });
   };
 
   failureText = (messages: string[]) =>
@@ -189,7 +215,7 @@ export default class FileUploads extends Component<FileUploadsSignature> {
       ? this.args.getFileUploadFailureText({ messages })
       : [
           this.args.uploadFailureLabel ??
-            'There was an error uploading the file.',
+            this.defaultText('upload-failure-label'),
           ...messages,
         ]
           .filter(Boolean)
@@ -286,7 +312,8 @@ export default class FileUploads extends Component<FileUploadsSignature> {
         !isError
       ) {
         this.announce(
-          this.args.uploadSuccessLabel ?? 'The file was uploaded successfully.',
+          this.args.uploadSuccessLabel ??
+            this.defaultText('upload-success-label'),
         );
       } else if (
         before.status !== FileStatusValue.UPLOADING &&
@@ -299,9 +326,7 @@ export default class FileUploads extends Component<FileUploadsSignature> {
     if (addedCount > 0) {
       const text = this.args.getFilesAddedText
         ? this.args.getFilesAddedText({ count: addedCount })
-        : addedCount === 1
-          ? 'File added.'
-          : `${addedCount} files added.`;
+        : this.countText('get-files-added-text', { count: addedCount });
 
       this.announce(text);
     }
@@ -309,9 +334,7 @@ export default class FileUploads extends Component<FileUploadsSignature> {
     if (uploadingCount > 0) {
       const text = this.args.getFilesUploadingText
         ? this.args.getFilesUploadingText({ count: uploadingCount })
-        : uploadingCount === 1
-          ? 'Uploading file.'
-          : `Uploading ${uploadingCount} files.`;
+        : this.countText('get-files-uploading-text', { count: uploadingCount });
 
       this.announce(text);
     }
@@ -345,7 +368,9 @@ export default class FileUploads extends Component<FileUploadsSignature> {
   }
 
   handleRemove = (detail: FileRemoveEventDetail) => {
-    this.announce(this.args.fileRemovedLabel ?? 'File removed.');
+    this.announce(
+      this.args.fileRemovedLabel ?? this.defaultText('file-removed-label'),
+    );
     this.args.onRemove?.(detail);
   };
 

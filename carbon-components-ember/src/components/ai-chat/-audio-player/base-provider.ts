@@ -7,10 +7,19 @@
 
 import { destroy } from '@ember/destroyable';
 
+export interface ProviderLabels {
+  ariaLabel?: string;
+  errorMessage?: string;
+  loadingLabel?: string;
+  readyLabel?: string;
+  errorLabel?: string;
+}
+
 /**
  * Ember port of `@carbon/ai-chat-components`' `audio-player/src/providers/
  * base-provider.ts`, ported verbatim but for `teardown()` destroying the
- * provider, which cancels its tasks - plain TS/DOM code with nothing
+ * provider, which cancels its tasks, and `updateLabels()`, for text that
+ * changes with the app's language - plain TS/DOM code with nothing
  * Lit-specific in it. Deliberately kept as its own copy rather than shared
  * with `-video-player/base-provider.ts`: upstream itself duplicates this
  * class per component (audio's `ProviderConfig` has no `subtitleTracks`,
@@ -18,18 +27,17 @@ import { destroy } from '@ember/destroyable';
  * unifying them here would be inventing an abstraction upstream doesn't
  * have.
  */
-export interface ProviderConfig {
-  ariaLabel?: string;
+export interface ProviderConfig extends ProviderLabels {
   playing?: boolean;
-  errorMessage?: string;
-  loadingLabel?: string;
-  readyLabel?: string;
-  errorLabel?: string;
 }
 
 export abstract class BaseProvider {
   protected container: HTMLElement | null = null;
   protected config: ProviderConfig = {};
+  private labelled: {
+    element: HTMLElement;
+    state: 'loading' | 'ready' | 'error';
+  } | null = null;
   protected readyCallback: (() => void) | null = null;
   protected playCallback: (() => void) | null = null;
   protected pauseCallback: (() => void) | null = null;
@@ -83,10 +91,23 @@ export abstract class BaseProvider {
     return `${baseLabel} - ${suffix}`;
   }
 
-  protected abstract updateAriaAttributes(
+  protected updateAriaAttributes(
     element: HTMLElement,
     state: 'loading' | 'ready' | 'error',
-  ): void;
+  ): void {
+    this.labelled = { element, state };
+    element.setAttribute('aria-label', this.getStateLabel(state));
+    element.setAttribute('aria-busy', state === 'loading' ? 'true' : 'false');
+  }
+
+  /** Labels the media element again, as when the app's language changes. */
+  updateLabels(labels: ProviderLabels): void {
+    this.config = { ...this.config, ...labels };
+
+    if (this.labelled) {
+      this.updateAriaAttributes(this.labelled.element, this.labelled.state);
+    }
+  }
 
   teardown(): void {
     // Cancels the provider's tasks.

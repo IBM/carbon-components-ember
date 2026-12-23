@@ -12,7 +12,7 @@ import Pagination from '../pagination.gts';
 import IconButton from '../icon-button.gts';
 import Download from '../icons/download.ts';
 import { stringifyCSV } from './-csv.ts';
-import { textDefaults } from '../../utils/translator.ts';
+import { appLocale, textDefaults } from '../../utils/translator.ts';
 import rightToLeft from '../../modifiers/right-to-left.ts';
 import './table.scss';
 
@@ -61,7 +61,7 @@ export interface TableSignature {
     itemsPerPageText?: string;
     /** Names the download button. Defaults to `'Download table data'`. */
     downloadLabelText?: string;
-    /** BCP 47 locale used for sorting column values via `Intl.Collator`. */
+    /** BCP 47 locale used for sorting column values via `Intl.Collator`. Defaults to the app's (`carbon.i18n`), else `en`. */
     locale?: string;
     /**
      * Initial page size. Upstream calculates this from the rendered
@@ -109,6 +109,8 @@ export default class Table extends Component<TableSignature> {
     'download-label-text': 'Download table data',
     'filter-placeholder-text': 'Filter table...',
   });
+
+  #appLocale = appLocale(this);
 
   get filterPlaceholderText() {
     return (
@@ -162,7 +164,9 @@ export default class Table extends Component<TableSignature> {
       return this.filteredRows;
     }
 
-    const collator = new Intl.Collator(this.args.locale ?? 'en');
+    const collator = new Intl.Collator(
+      this.args.locale ?? this.#appLocale() ?? 'en',
+    );
     const direction = this.sortDirection === 'ascending' ? 1 : -1;
 
     return [...this.filteredRows].sort(

@@ -116,7 +116,7 @@ export default class ConversationalSearchShell
 {
   citationsId = `cds-aichat-citations-${guidFor(this)}`;
 
-  defaultText = textDefaults(this, 'conversational-search-shell', {
+  defaultText = textDefaults(this, 'ai-chat.conversational-search-shell', {
     'citations-label': 'Citations',
     'toggle-label': 'Toggle citations',
   });

@@ -68,14 +68,6 @@ export class YouTubeProvider extends BaseProvider {
   private iframe: HTMLIFrameElement | null = null;
   private isReady = false;
 
-  protected updateAriaAttributes(
-    element: HTMLElement,
-    state: 'loading' | 'ready' | 'error',
-  ): void {
-    element.setAttribute('aria-label', this.getStateLabel(state));
-    element.setAttribute('aria-busy', state === 'loading' ? 'true' : 'false');
-  }
-
   private getVideoId(url: string): string | null {
     const match = url.match(MATCH_URL_YOUTUBE);
 

@@ -5,11 +5,13 @@ import {
   click,
   fillIn,
   find,
+  findAll,
   triggerKeyEvent,
   settled,
   clearRender,
 } from '@ember/test-helpers';
 import Component from '@glimmer/component';
+import { tracked } from '@glimmer/tracking';
 import { registerDestructor } from '@ember/destroyable';
 import { service } from '@ember/service';
 import SessionShell from '#src/components/ai-chat/session-shell.gts';
@@ -460,6 +462,43 @@ module('Integration | Component | ai-chat/SessionShell', (hooks) => {
       await click('.cds-aichat-history-delete-panel button:last-child');
       assert.deepEqual(deleteCalls, ['1']);
       assert.dom('.cds-aichat-history-delete-panel').doesNotExist();
+    });
+
+    test("rename and delete work in the app's language, which they follow", async function (assert) {
+      const svc = session(this);
+      const language = tracked('de');
+      const german: Record<string, string> = {
+        'carbon.ai-chat.session-shell.rename': 'Umbenennen',
+        'carbon.ai-chat.session-shell.delete': 'Löschen',
+      };
+
+      this.owner.lookup('service:carbon.i18n').configure({
+        translate: (id) => (language.value === 'de' ? german[id] : undefined),
+      });
+      svc.open = true;
+      svc.showHistory = true;
+      const items = [{ id: '1', name: 'Trip planning' }];
+      const actions = () =>
+        findAll('.cds--overflow-menu-options__option').map((option) =>
+          option.textContent.trim(),
+        );
+
+      await render(
+        <template><SessionShell @historyItems={{items}} /></template>,
+      );
+
+      await click('.cds--overflow-menu');
+      assert.deepEqual(actions(), ['Umbenennen', 'Löschen']);
+      await click('.cds--overflow-menu-options__option:last-child button');
+      assert.dom('.cds-aichat-history-delete-panel').exists();
+      await click('.cds-aichat-history-delete-panel button');
+
+      language.value = 'en';
+      await settled();
+      await click('.cds--overflow-menu');
+      assert.deepEqual(actions(), ['Rename', 'Delete']);
+      await click('.cds--overflow-menu-options__option:first-child button');
+      assert.dom('.cds-aichat-history-panel-item-input').exists();
     });
 
     test('closing the panel via the header toggle (not Cancel/Confirm) resets a pending delete so reopening does not resurrect it', async function (assert) {

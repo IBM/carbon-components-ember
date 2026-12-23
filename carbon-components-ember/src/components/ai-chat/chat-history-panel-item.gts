@@ -10,6 +10,7 @@ import { tracked } from '@glimmer/tracking';
 import { modifier } from 'ember-modifier';
 import OverflowMenu from '../overflow-menu.gts';
 import ChatHistoryPanelItemInput from './chat-history-panel-item-input.gts';
+import { textDefaults } from '../../utils/translator.ts';
 import './chat-history.scss';
 
 import type Owner from '@ember/owner';
@@ -117,6 +118,10 @@ export interface ChatHistoryPanelItemSignature {
  * grows back over the panel instead of out of it.
  */
 export default class ChatHistoryPanelItem extends Component<ChatHistoryPanelItemSignature> {
+  defaultText = textDefaults(this, 'ai-chat.chat-history-panel-item', {
+    'overflow-menu-label': 'Options',
+  });
+
   @tracked internalRename: boolean;
 
   constructor(owner: Owner, args: ChatHistoryPanelItemSignature['Args']) {
@@ -273,7 +278,10 @@ export default class ChatHistoryPanelItem extends Component<ChatHistoryPanelItem
             }}"
         >
           <OverflowMenu
-            @iconDescription={{or @overflowMenuLabel "Options"}}
+            @iconDescription={{or
+              @overflowMenuLabel
+              (this.defaultText "overflow-menu-label")
+            }}
             @flipped={{true}}
             @open={{this.menuOpen}}
             @onOpen={{this.handleMenuOpen}}
