@@ -1081,10 +1081,13 @@ module('Integration | Component | ai-chat/PromptLine', (hooks) => {
 
     await clearRender();
 
-    const timeout = new Promise((resolve) =>
-      setTimeout(() => resolve('timed out'), 500),
-    );
+    let timer = 0;
+    const timeout = new Promise((resolve) => {
+      timer = window.setTimeout(() => resolve('timed out'), 500);
+    });
     const outcome = await Promise.race([settledOutcome, timeout]);
+
+    clearTimeout(timer);
 
     assert.strictEqual(
       outcome,

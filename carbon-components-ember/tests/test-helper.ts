@@ -13,6 +13,7 @@ import {
   failOnCspViolations,
   installCarbonStyles,
 } from './helpers/index.ts';
+import { addLeakTests, failOnLeaks } from './helpers/leaks.gts';
 import '#src/styles.scss';
 
 // `@carbon/styles` itself, ahead of the addon's stylesheets (its type
@@ -24,6 +25,13 @@ installCarbonStyles();
 QUnit.hooks.afterEach(() => enableCarbonStyles());
 
 failOnCspViolations();
+
+// `pnpm test:leaks`, or `?leaks` on the tests page.
+const checkLeaks = new URLSearchParams(location.search).has('leaks');
+
+if (checkLeaks) {
+  failOnLeaks();
+}
 
 class Router extends EmberRouter {
   location = 'none';
@@ -51,5 +59,10 @@ export function start() {
   setup(QUnit.assert);
   setupSnapshot(QUnit.assert);
   setupEmberOnerrorValidation();
+
+  if (checkLeaks) {
+    addLeakTests();
+  }
+
   qunitStart();
 }

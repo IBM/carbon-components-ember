@@ -18,6 +18,16 @@ const registrations = new Map<Element, Set<Registration>>();
 const pending = new Map<Element, ResizeObserverEntry>();
 let frame = 0;
 
+// Not inside `observeResize`, whose scope the callback would then keep, and
+// with it the first element observed, for as long as the page lives.
+function notify(entries: ResizeObserverEntry[]) {
+  for (const entry of entries) {
+    pending.set(entry.target, entry);
+  }
+
+  frame ||= requestAnimationFrame(deliver);
+}
+
 function deliver() {
   frame = 0;
   const entries = [...pending];
@@ -49,13 +59,7 @@ export function observeResize(
   element: Element,
   callback: ResizeCallback,
 ): () => void {
-  observer ??= new ResizeObserver((entries) => {
-    for (const entry of entries) {
-      pending.set(entry.target, entry);
-    }
-
-    frame ||= requestAnimationFrame(deliver);
-  });
+  observer ??= new ResizeObserver(notify);
   let elementRegistrations = registrations.get(element);
 
   if (!elementRegistrations) {

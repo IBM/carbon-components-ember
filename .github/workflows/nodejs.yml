@@ -169,8 +169,9 @@ jobs:
           pnpm --filter carbon-components-ember exec playwright install chromium
           pnpm --filter carbon-components-ember generate
 
-      - name: Run tests
-        run: pnpm run test
+      # The scenarios below run the tests without the leak checks.
+      - name: Run tests, and fail those that leave something behind
+        run: pnpm --filter carbon-components-ember test:leaks
         env:
           CI: true
 
