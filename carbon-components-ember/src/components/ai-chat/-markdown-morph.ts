@@ -80,21 +80,8 @@ function update(
     return;
   }
 
-  const element = live as Element;
-  const source = next as Element;
-  const wasChecked = element.hasAttribute('checked');
-
-  syncAttributes(element, source);
-
-  // A checkbox the user checked no longer follows its attribute.
-  if (
-    element instanceof HTMLInputElement &&
-    element.hasAttribute('checked') !== wasChecked
-  ) {
-    element.checked = !wasChecked;
-  }
-
-  morph(element, source, hosts, isHost);
+  syncAttributes(live as Element, next as Element);
+  morph(live as Element, next as Element, hosts, isHost);
 }
 
 /**
@@ -141,5 +128,89 @@ export function morph(
     }
 
     current = after;
+  }
+}
+
+type Changeable = HTMLInputElement | HTMLDetailsElement;
+
+const CHANGEABLE = 'input[type="checkbox"], input[type="radio"], details';
+
+// What each one was rendered with, to tell what the user changed since.
+const renderedStates = new WeakMap<Changeable, boolean>();
+
+function stateOf(element: Changeable): boolean {
+  return element instanceof HTMLDetailsElement ? element.open : element.checked;
+}
+
+function textOf(element: Changeable): string {
+  const text =
+    element instanceof HTMLDetailsElement
+      ? element.querySelector(':scope > summary')
+      : element.closest('label');
+
+  return text?.textContent?.trim() ?? '';
+}
+
+function changeables(
+  root: ParentNode,
+  byText: boolean,
+  isInBlock: (node: Node) => boolean,
+): Map<string, Changeable> {
+  const found = new Map<string, Changeable>();
+  const counts = new Map<string, number>();
+
+  for (const element of root.querySelectorAll<Changeable>(CHANGEABLE)) {
+    if (isInBlock(element)) {
+      continue;
+    }
+
+    const name = `${element.localName} ${byText ? textOf(element) : ''}`;
+    const count = counts.get(name) ?? 0;
+
+    counts.set(name, count + 1);
+    found.set(`${count} ${name}`, element);
+  }
+
+  return found;
+}
+
+/**
+ * Runs `update`, which morphs `root`, and keeps what the user checked or
+ * opened in it. `morph` reuses the element in the same place, so when the
+ * content was only `appended` to, an item is the one in its place, and
+ * otherwise the one with its text. `isDecided` says which take the state
+ * they're rendered with, whatever the user did.
+ */
+export function keepUserState(
+  root: ParentNode,
+  appended: boolean,
+  isInBlock: (node: Node) => boolean,
+  isDecided: (element: Element) => boolean,
+  update: () => void,
+): void {
+  const changed = new Map<string, boolean>();
+
+  for (const [key, element] of changeables(root, !appended, isInBlock)) {
+    if (stateOf(element) !== renderedStates.get(element)) {
+      changed.set(key, stateOf(element));
+    }
+  }
+
+  update();
+
+  for (const [key, element] of changeables(root, !appended, isInBlock)) {
+    const isDetails = element instanceof HTMLDetailsElement;
+    const rendered = isDetails ? element.open : element.defaultChecked;
+    const state = isDecided(element)
+      ? rendered
+      : (changed.get(key) ?? rendered);
+
+    renderedStates.set(element, rendered);
+
+    if (isDetails) {
+      element.open = state;
+    } else {
+      element.checked = state;
+    }
   }
 }

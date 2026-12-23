@@ -89,8 +89,3 @@ patchedDependencies:
   # is being proposed to Vite; drop this patch, and the exact `vite` pin and
   # Dependabot ignore that go with it, once a release has it (#1057).
   vite@8.3.7: patches/vite@8.3.7.patch
-
-# ember-storybook 0.7.0 is under a day old, which pnpm won't install by
-# default; drop this from 2026-12-23.
-minimumReleaseAgeExclude:
-  - ember-storybook@0.7.0

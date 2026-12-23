@@ -10,7 +10,7 @@ import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
 import { modifier } from 'ember-modifier';
 import { task, timeout } from 'ember-concurrency';
-import { morph } from './-markdown-morph.ts';
+import { keepUserState, morph } from './-markdown-morph.ts';
 import { renderMarkdown } from './-markdown-render.ts';
 import './code-snippet.scss';
 import './markdown.scss';
@@ -95,6 +95,9 @@ export interface MarkdownSignature {
 }
 
 interface Rendered extends MarkdownRenderResult {
+  markdown: string;
+  removeHTML: boolean;
+  plugins: MarkdownItPlugin[] | undefined;
   tables: {
     slotName: string;
     host: HTMLElement;
@@ -217,8 +220,9 @@ export default class Markdown extends Component<MarkdownSignature> {
     table: boolean,
     codeBlock: boolean,
   ): Rendered => {
+    const source = { markdown, removeHTML: removeHTML ?? false, plugins };
     const result = renderMarkdown(markdown, {
-      removeHTML: removeHTML ?? false,
+      removeHTML: source.removeHTML,
       plugins,
       customRenderers,
       streaming,
@@ -242,7 +246,12 @@ export default class Markdown extends Component<MarkdownSignature> {
       return host;
     };
 
-    const rendered: Rendered = { ...result, tables: [], codeBlocks: [] };
+    const rendered: Rendered = {
+      ...result,
+      ...source,
+      tables: [],
+      codeBlocks: [],
+    };
 
     for (const slot of result.slots) {
       if (slot.kind === 'table') {
@@ -302,6 +311,14 @@ export default class Markdown extends Component<MarkdownSignature> {
       return;
     }
 
+    const previous = this.#mounted;
+    // Then what was there before still is, in the same place.
+    const appended =
+      previous !== undefined &&
+      rendered.markdown.startsWith(previous.markdown) &&
+      rendered.removeHTML === previous.removeHTML &&
+      rendered.plugins === previous.plugins;
+
     this.#mounted = rendered;
 
     const template = document.createElement('template');
@@ -330,7 +347,20 @@ export default class Markdown extends Component<MarkdownSignature> {
       }
     }
 
-    morph(element, template.content, hosts, (node) => this.#allHosts.has(node));
+    keepUserState(
+      element,
+      appended,
+      (node) => this.#isInBlock(node, element),
+      (item) => {
+        const id = item.getAttribute('data-cds-aichat-checklist-id');
+
+        return id !== null && rendered.decided.has(id);
+      },
+      () =>
+        morph(element, template.content, hosts, (node) =>
+          this.#allHosts.has(node),
+        ),
+    );
 
     this.#linkClicks = new WeakMap();
 
