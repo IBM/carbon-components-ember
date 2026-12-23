@@ -65,6 +65,7 @@ export default class Search extends Component<SearchSignature> {
   // What was typed shows until `@value` changes, so a controlled value that
   // catches up later doesn't hide it.
   @tracked typed?: string;
+  #defaultValue = this.args.defaultValue;
   #input?: HTMLInputElement;
   #stopListening?: () => void;
 
@@ -86,7 +87,7 @@ export default class Search extends Component<SearchSignature> {
   }
 
   get value() {
-    return this.typed ?? this.args.value ?? this.args.defaultValue ?? '';
+    return this.typed ?? this.args.value ?? this.#defaultValue ?? '';
   }
 
   // An empty initial value renders no `value` attribute, as in Carbon React.

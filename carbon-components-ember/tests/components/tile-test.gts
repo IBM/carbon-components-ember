@@ -1,6 +1,12 @@
 import { module, test } from 'qunit';
 import { setupApplicationTest, setupRenderingTest } from 'ember-qunit';
-import { click, render, settled, triggerKeyEvent } from '@ember/test-helpers';
+import {
+  click,
+  render,
+  rerender,
+  settled,
+  triggerKeyEvent,
+} from '@ember/test-helpers';
 import { trackedObject } from '@ember/reactive/collections';
 import Tile from '#src/components/tile.gts';
 import ClickableTile from '#src/components/tile/clickable-tile.gts';
@@ -196,6 +202,26 @@ module('Integration | Component | Tile', (hooks) => {
     await settled();
     assert.dom('.cds--tile--selectable').hasAria('checked', 'true');
     assert.dom('.cds--tile--selectable').hasClass('cds--tile--is-selected');
+  });
+
+  test('a selectable tile whose @selected goes back to undefined is deselected', async function (assert) {
+    const state = trackedObject<{ selected?: boolean }>({});
+
+    const onChange = (_event: Event, selected?: boolean) => {
+      state.selected = selected;
+    };
+
+    await render(
+      <template>
+        <SelectableTile @selected={{state.selected}} @onChange={{onChange}} />
+      </template>,
+    );
+
+    await click('.cds--tile--selectable');
+    assert.dom('.cds--tile--selectable').hasAria('checked', 'true');
+    state.selected = undefined;
+    await rerender();
+    assert.dom('.cds--tile--selectable').hasAria('checked', 'false');
   });
 
   test('a disabled selectable tile cannot be focused or selected, and calls no handler', async function (assert) {

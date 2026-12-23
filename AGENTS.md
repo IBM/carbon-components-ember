@@ -127,7 +127,7 @@ Parity means matching Carbon React's **public API surface and behaviour**, not i
 | An object of props spread onto a part (`action: ButtonProps`) | The keys the component uses, plus `attributes` for the rest, which the `setAttributes` modifier puts on the part; the template binds `attributes.class` itself | `components/-private/action-set.gts` |
 | `value` + `defaultValue` + `onChange` | Keep both: `@defaultValue` seeds `@tracked` state, `@value` wins whenever defined | `components/text-input.gts` |
 | `useNormalizedInputProps` and the helper, invalid and warning `Text` | `fieldState()` and `<FieldMessage>` from `components/-private/field.gts`, with the control's `aria-*` attributes as that React component sets them; the args come from its `FieldValidationArgs`, `FieldHelperArgs` and `FieldLabelArgs` | `components/text-input.gts` |
-| State/controllable single prop | One arg plus a private `@tracked` fallback; arg is source of truth only when change handler is passed | `components/tree-view.gts` |
+| State/controllable single prop | One arg plus an `ArgState` (`utils/arg-state.ts`), the component's own state until the arg changes; the arg is the source of truth only when it and the change handler are passed | `components/tree-view.gts` |
 | `useRef` + `useEffect` DOM listeners | A functional `modifier()` from `ember-modifier` returning its teardown | `modifiers/close-on-outside-click.ts` |
 | `useRef` to measure or drive an element | The `captureElement` modifier, handing the element to a class field | `modifiers/capture-element.ts` |
 | `forwardRef`, or a ref a component puts on a child it's given | Yield a `ModifierLike` for the caller to apply to their own element | `components/popover.gts` (`trigger`) |
@@ -181,8 +181,10 @@ Type a `renderIcon`-style arg as `IconComponent` from `icon.gts`, never `typeof 
 
 ### 3. Model Controlled vs Uncontrolled Explicitly
 
-- **Case A (React `value` + `defaultValue`):** Keep both args. `@defaultValue` seeds private tracked state; `@value` wins whenever defined.
-- **Case B (React has single controllable prop):** Key on the change handler: the arg is the source of truth only when the change handler was also passed; otherwise it just seeds tracked state so the control isn't locked.
+- **Case A (React `value` + `defaultValue`):** Keep both args. `@defaultValue` seeds private tracked state, and changing it later does nothing; `@value` wins whenever defined.
+- **Case B (React has single controllable prop):** Key on the change handler: the arg is the source of truth only when both it and the change handler are passed. Without the handler it sets the state at first and each time it changes, so the control isn't locked; without the arg, the component keeps its own state.
+
+Add a component that keeps state to `tests/components/arg-state-test.gts`, which runs each through both cases.
 
 ### 4. Use Modifiers for DOM Work and Refs
 

@@ -6,15 +6,14 @@
  */
 
 import Component from '@glimmer/component';
-import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
 import { concat } from '@ember/helper';
 import style from 'ember-style-modifier';
+import { ArgState } from '../utils/arg-state.ts';
 import { RovingFocus } from '../utils/roving-focus.ts';
 import RouterLink from './-private/router-link.gts';
 import { isActivationKey } from '../utils/keyboard.ts';
 
-import type Owner from '@ember/owner';
 import type { WithBoundArgs } from '@glint/template';
 import type { RouteArgs } from './-private/router-link.gts';
 import type { IconComponent } from './icon.gts';
@@ -34,10 +33,10 @@ export interface TreeNodeSignature {
     label: string;
     disabled?: boolean;
     /**
-     * Whether the node is expanded. Uncontrolled (just sets the initial
-     * state) unless `@onToggle` is also passed, in which case this becomes
-     * the source of truth and the consumer is expected to update it from
-     * `@onToggle` — see the "Controlled expansion" docs example.
+     * Whether the node is expanded. Alone, it sets the state at first and
+     * each time it changes, and the node still toggles itself. With
+     * `@onToggle` too, it's the source of truth, which `@onToggle` should
+     * update: see the "Controlled expansion" docs example.
      */
     isExpanded?: boolean;
     onToggle?: (expanded: boolean, node: TreeNode) => void;
@@ -138,23 +137,18 @@ const NodeLabel: TOC<{
 </template>;
 
 class TreeNode extends Component<TreeNodeSignature> {
-  @tracked uncontrolledExpanded: boolean;
+  #expanded = new ArgState(() => this.args.isExpanded);
 
-  constructor(owner: Owner, args: TreeNodeSignature['Args']) {
-    super(owner, args);
-    this.uncontrolledExpanded = args.isExpanded ?? false;
+  // As AGENTS.md's Case B: `@isExpanded` alone only sets the state, so a
+  // plain `@isExpanded={{true}}` doesn't lock the node open.
+  get controlled() {
+    return Boolean(this.args.onToggle) && this.args.isExpanded !== undefined;
   }
 
   get expanded() {
-    // `@isExpanded` only sets the initial state unless `@onToggle` is also
-    // passed, in which case the node becomes fully controlled — otherwise
-    // a plain `@isExpanded={{true}}` (not bound to mutable state) would
-    // permanently lock the node open/closed instead of just seeding it.
-    if (this.args.onToggle) {
-      return this.args.isExpanded ?? false;
-    }
+    const { value } = this.#expanded;
 
-    return this.uncontrolledExpanded;
+    return Boolean(this.controlled ? this.args.isExpanded : value);
   }
 
   get nodeId() {
@@ -222,7 +216,10 @@ class TreeNode extends Component<TreeNodeSignature> {
   };
 
   setExpanded(expanded: boolean) {
-    this.uncontrolledExpanded = expanded;
+    if (!this.controlled) {
+      this.#expanded.value = expanded;
+    }
+
     this.args.onToggle?.(expanded, this);
   }
 
@@ -406,11 +403,14 @@ export interface TreeViewSignature {
      */
     multiselect?: boolean;
     /**
-     * The ids of the nodes to mark as selected. Selecting a node selects it
-     * too.
+     * The ids of the selected nodes, at first and each time they change.
+     * Selecting a node replaces them.
      */
     selected?: Array<string>;
-    /** The id of the node to mark as active. Selecting a node marks it too. */
+    /**
+     * The id of the active node, at first and each time this changes.
+     * Selecting a node makes it the active one.
+     */
     active?: string;
     /** The nodes' size, `'xs'` or `'sm'`. Defaults to `'sm'`. */
     size?: 'xs' | 'sm';
@@ -428,8 +428,12 @@ export interface TreeViewSignature {
 }
 
 export default class TreeView extends Component<TreeViewSignature> {
-  @tracked selectedIds: Array<string> = [];
-  @tracked activeId?: string;
+  // By their ids, so a parent building the array again keeps what was picked.
+  #selected = new ArgState(
+    () => this.args.selected,
+    (a, b) => a?.join('\n') === b?.join('\n'),
+  );
+  #active = new ArgState(() => this.args.active);
 
   // A tall tree usually scrolls in a panel.
   rovingFocus = new RovingFocus({
@@ -441,12 +445,16 @@ export default class TreeView extends Component<TreeViewSignature> {
     return `tree-view-${guidFor(this)}__label`;
   }
 
+  get selectedIds() {
+    return this.#selected.value ?? [];
+  }
+
   isSelected(id: string) {
-    return this.selectedIds.includes(id) || !!this.args.selected?.includes(id);
+    return this.selectedIds.includes(id);
   }
 
   isActive(id: string) {
-    return this.activeId === id || this.args.active === id;
+    return this.#active.value === id;
   }
 
   select = (node: TreeNode, event: Event) => {
@@ -455,16 +463,17 @@ export default class TreeView extends Component<TreeViewSignature> {
       this.args.multiselect &&
       ((event as MouseEvent).metaKey || (event as MouseEvent).ctrlKey);
 
+    let selectedIds = [id];
+
     if (isMultiselectClick) {
-      this.selectedIds = this.isSelected(id)
+      selectedIds = this.isSelected(id)
         ? this.selectedIds.filter((selectedId) => selectedId !== id)
         : [...this.selectedIds, id];
-    } else {
-      this.selectedIds = [id];
     }
 
-    this.activeId = id;
-    this.args.onSelect?.(this.selectedIds, node);
+    this.#selected.value = selectedIds;
+    this.#active.value = id;
+    this.args.onSelect?.(selectedIds, node);
     this.args.onActivate?.(id);
   };
 

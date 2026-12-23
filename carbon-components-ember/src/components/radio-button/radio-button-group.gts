@@ -71,6 +71,7 @@ export default class RadioButtonGroup extends Component<RadioButtonGroupSignatur
   guid = guidFor(this);
 
   @tracked _selectedValue?: Value;
+  #defaultSelected = this.args.defaultSelected;
 
   get field() {
     return fieldState(`radio-button-group-${this.guid}`, this.args);
@@ -86,9 +87,7 @@ export default class RadioButtonGroup extends Component<RadioButtonGroupSignatur
 
   get selectedValue() {
     return (
-      this.args.valueSelected ??
-      this._selectedValue ??
-      this.args.defaultSelected
+      this.args.valueSelected ?? this._selectedValue ?? this.#defaultSelected
     );
   }
 

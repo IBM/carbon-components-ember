@@ -20,9 +20,10 @@ import type { TOC } from '@ember/component/template-only';
 //   isn't reproduced: a `<div>` inside the node's `role="group"` list is
 //   invalid markup; the "TreeNode rendered from another component" pattern
 //   is.
-// - React's `isExpanded` re-syncs whenever the prop changes; in Ember it
-//   only seeds the node unless `@onToggle` is passed too (see
-//   `WithControlledExpansion`).
+// - With both `@isExpanded` and `@onToggle`, a node waits for `@isExpanded`
+//   to change (see `WithControlledExpansion`); React's toggles itself.
+// - `@selected` and `@active` are followed when they change; React's only
+//   set the first render's.
 // - No "Feature Flag" page: TreeView doesn't read
 //   `enable-treeview-controllable` yet (#1545).
 

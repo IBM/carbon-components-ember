@@ -21,18 +21,17 @@ export interface TileGroupSignature {
   };
   Element: HTMLFieldSetElement;
   Blocks: {
-    default: [RadioTile: WithBoundArgs<typeof RadioTile, 'group' | 'onChange'>];
+    default: [RadioTile: WithBoundArgs<typeof RadioTile, 'group'>];
   };
 }
 
 export default class TileGroup extends Component<TileGroupSignature> {
   @tracked _selectedValue?: Value;
+  #defaultSelected = this.args.defaultSelected;
 
   get selectedValue() {
     return (
-      this.args.valueSelected ??
-      this._selectedValue ??
-      this.args.defaultSelected
+      this.args.valueSelected ?? this._selectedValue ?? this.#defaultSelected
     );
   }
 
@@ -51,7 +50,7 @@ export default class TileGroup extends Component<TileGroupSignature> {
         <legend class="cds--label">{{@legend}}</legend>
       {{/if}}
       <div>
-        {{~yield (component RadioTile group=this onChange=this.setCurrent)~}}
+        {{~yield (component RadioTile group=this)~}}
       </div>
     </fieldset>
   </template>

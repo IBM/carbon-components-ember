@@ -422,6 +422,25 @@ module('Integration | Component | OverflowMenu', (hooks) => {
     assert.strictEqual(onOpen.calls.length, 2);
   });
 
+  test('@open going from unset to false closes it, as in Carbon React', async function (assert) {
+    const open = tracked<boolean | undefined>(undefined);
+
+    await render(
+      <template>
+        <OverflowMenu @open={{open.value}} as |Item|>
+          <Item @itemText="Stop app" />
+        </OverflowMenu>
+      </template>,
+    );
+
+    await click(TRIGGER);
+    assert.dom(MENU).exists();
+    open.value = false;
+    await rerender();
+    await settled();
+    assert.dom(MENU).doesNotExist();
+  });
+
   test("lines the menu up with the trigger's start edge, or its end edge when @flipped", async function (assert) {
     const flipped = tracked(false);
 

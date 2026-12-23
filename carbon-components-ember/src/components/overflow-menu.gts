@@ -137,12 +137,12 @@ export default class OverflowMenu extends Component<OverflowMenuSignature> {
     'icon-description': 'Options',
   });
   trigger?: OverflowMenuSignature['Element'];
-  #lastOpenArg: boolean;
+  #lastOpenArg?: boolean;
 
   constructor(owner: Owner, args: OverflowMenuSignature['Args']) {
     super(owner, args);
     this.isOpen = Boolean(args.open);
-    this.#lastOpenArg = this.isOpen;
+    this.#lastOpenArg = args.open;
   }
 
   get direction() {
@@ -278,14 +278,12 @@ export default class OverflowMenu extends Component<OverflowMenuSignature> {
   // Opens or closes the menu when @open changes, as Carbon React does.
   syncOpen = modifier(
     (_element: HTMLElement, [open]: [open: boolean | undefined]) => {
-      const value = Boolean(open);
-
-      if (value === this.#lastOpenArg) {
+      if (open === this.#lastOpenArg) {
         return;
       }
 
-      this.#lastOpenArg = value;
-      afterRender(this, () => this.#setOpen(value));
+      this.#lastOpenArg = open;
+      afterRender(this, () => this.#setOpen(Boolean(open)));
     },
   );
 
