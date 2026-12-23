@@ -6,13 +6,13 @@
  */
 
 import Component from '@glimmer/component';
-import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
 import ChevronDown from '../icons/chevron-down.ts';
 import ChevronUp from '../icons/chevron-up.ts';
 import Markdown from './markdown.gts';
 import './transcript.scss';
 import { textDefaults } from '../../utils/translator.ts';
+import { ArgState } from '../../utils/arg-state.ts';
 
 export interface TranscriptSignature {
   Element: HTMLDivElement;
@@ -27,10 +27,10 @@ export interface TranscriptSignature {
     showLabel?: string;
     /** Starts the toggle's name while the transcript shows. Defaults to `'Hide'`. */
     hideLabel?: string;
-    /** Whether the transcript shows. Without `@onToggle`, whether it starts shown. */
+    /** Whether the transcript shows. Without `@onToggle`, the toggle changes it too. */
     expanded?: boolean;
     /**
-     * Called with the state a click on the toggle asks for. With it,
+     * Called with the state a click on the toggle asks for. With it, a passed
      * `@expanded` is the only source of truth, as upstream's always is.
      */
     onToggle?: (expanded: boolean) => void;
@@ -53,13 +53,16 @@ export default class Transcript extends Component<TranscriptSignature> {
 
   contentId = `${guidFor(this)}-content`;
 
-  #initialExpanded = this.args.expanded ?? false;
-  @tracked internalExpanded = this.#initialExpanded;
+  #own = new ArgState(() => this.args.expanded ?? false);
+
+  get isControlled() {
+    return Boolean(this.args.onToggle) && this.args.expanded !== undefined;
+  }
 
   get expanded() {
-    return this.args.onToggle
-      ? Boolean(this.args.expanded)
-      : this.internalExpanded;
+    const own = this.#own.value;
+
+    return this.isControlled ? Boolean(this.args.expanded) : own;
   }
 
   get label() {
@@ -77,11 +80,11 @@ export default class Transcript extends Component<TranscriptSignature> {
   toggle = () => {
     const next = !this.expanded;
 
-    if (this.args.onToggle) {
-      this.args.onToggle(next);
-    } else {
-      this.internalExpanded = next;
+    if (!this.isControlled) {
+      this.#own.value = next;
     }
+
+    this.args.onToggle?.(next);
   };
 
   <template>

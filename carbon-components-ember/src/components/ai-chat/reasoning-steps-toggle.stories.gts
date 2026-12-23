@@ -53,7 +53,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
       description: {
         component: `A dedicated toggle button for expanding or collapsing reasoning steps. Compose it with \`ReasoningSteps\` when you want to manage the open state externally.
 
-The toggle is DOM-decoupled from the panel (same as \`ChainOfThoughtToggle\`/\`ChainOfThought\`): point \`@panelId\` at the \`ReasoningSteps\`' own \`id\` for \`aria-controls\`. With \`@onToggle\`, \`@open\` is controlled; without it, \`@open\` only seeds the initial state.`,
+The toggle is DOM-decoupled from the panel (same as \`ChainOfThoughtToggle\`/\`ChainOfThought\`): point \`@panelId\` at the \`ReasoningSteps\`' own \`id\` for \`aria-controls\`. With \`@onToggle\`, \`@open\` is controlled; without it, a click changes the state too.`,
       },
     },
   },

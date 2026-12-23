@@ -6,11 +6,9 @@
  */
 
 import Component from '@glimmer/component';
-import { tracked } from '@glimmer/tracking';
 import ChevronUp from '../icons/chevron-up.ts';
+import { ArgState } from '../../utils/arg-state.ts';
 import './reasoning-steps.scss';
-
-import type Owner from '@ember/owner';
 
 export interface ReasoningStepsToggleSignature {
   Element: HTMLButtonElement;
@@ -38,21 +36,16 @@ export interface ReasoningStepsToggleSignature {
  * [`cds-aichat-reasoning-steps-toggle`](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/packages/ai-chat-components/src/components/reasoning-steps).
  */
 export default class ReasoningStepsToggle extends Component<ReasoningStepsToggleSignature> {
-  // Seeded from `@open` so a static `@open={{true}}` (without `@onToggle`)
-  // still sets the initial state — it just isn't a permanent lock afterward.
-  @tracked internalOpen: boolean;
+  #own = new ArgState(() => this.args.open ?? false);
 
-  constructor(owner: Owner, args: ReasoningStepsToggleSignature['Args']) {
-    super(owner, args);
-    this.internalOpen = args.open ?? false;
+  get isControlled() {
+    return Boolean(this.args.onToggle) && this.args.open !== undefined;
   }
 
   get open() {
-    if (this.args.onToggle) {
-      return this.args.open ?? false;
-    }
+    const own = this.#own.value;
 
-    return this.internalOpen;
+    return this.isControlled ? Boolean(this.args.open) : own;
   }
 
   get labelText() {
@@ -68,7 +61,10 @@ export default class ReasoningStepsToggle extends Component<ReasoningStepsToggle
 
     const next = !this.open;
 
-    this.internalOpen = next;
+    if (!this.isControlled) {
+      this.#own.value = next;
+    }
+
     this.args.onToggle?.(next);
   };
 

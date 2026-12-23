@@ -6,13 +6,12 @@
  */
 
 import Component from '@glimmer/component';
-import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
 import ChatHistoryPanelItem from './chat-history-panel-item.gts';
 import ChevronDown from '../icons/chevron-down.ts';
+import { ArgState } from '../../utils/arg-state.ts';
 import './chat-history.scss';
 
-import type Owner from '@ember/owner';
 import type { WithBoundArgs } from '@glint/template';
 
 export interface ChatHistoryPanelMenuSignature {
@@ -61,28 +60,28 @@ export interface ChatHistoryPanelMenuSignature {
  * plain bound arg.
  */
 export default class ChatHistoryPanelMenu extends Component<ChatHistoryPanelMenuSignature> {
-  @tracked internalExpanded: boolean;
+  #own = new ArgState(() => this.args.expanded ?? true);
 
-  constructor(owner: Owner, args: ChatHistoryPanelMenuSignature['Args']) {
-    super(owner, args);
-    this.internalExpanded = args.expanded ?? true;
+  get isControlled() {
+    return Boolean(this.args.onToggle) && this.args.expanded !== undefined;
   }
 
   guid = guidFor(this);
   menuId = `cds-aichat-history-panel-menu-${this.guid}`;
 
   get expanded() {
-    if (this.args.onToggle) {
-      return this.args.expanded ?? true;
-    }
+    const own = this.#own.value;
 
-    return this.internalExpanded;
+    return this.isControlled ? Boolean(this.args.expanded) : own;
   }
 
   toggle = () => {
     const next = !this.expanded;
 
-    this.internalExpanded = next;
+    if (!this.isControlled) {
+      this.#own.value = next;
+    }
+
     this.args.onToggle?.(next);
   };
 
