@@ -10,9 +10,12 @@ import {
 import LineChart from '#src/components/charts/line-chart.gts';
 import PieChart from '#src/components/charts/pie-chart.gts';
 import SimpleBarChart from '#src/components/charts/simple-bar-chart.gts';
+import Theme from '#src/components/theme.gts';
 import style from 'ember-style-modifier';
 
 import type { Chart as CarbonChart } from '@carbon/charts';
+import type { RenderingTestContext } from '@ember/test-helpers';
+import type { CarbonTheme } from '#src/utils/theme.ts';
 import type { ChartData } from '#src/components/charts/-components/chart.gts';
 
 const KEYS = ['Qty', 'More', 'Sold'];
@@ -274,6 +277,78 @@ module('Integration | Component | Charts', function (hooks) {
 
     assert.deepEqual(animated(), [false, false, false]);
   });
+
+  test("it has the theme around it, else the app's, and follows it", async function (this: RenderingTestContext, assert) {
+    const theme = tracked<CarbonTheme>('g90');
+    const service = this.owner.lookup('service:carbon.theme');
+    const themes = () =>
+      findAll('.cds--chart-holder').map((holder) =>
+        holder.getAttribute('data-carbon-theme'),
+      );
+
+    service.theme = 'g100';
+
+    const Pie = <template>
+      <PieChart @animations={{false}} as |chart|>
+        <chart.Axis @axis="left" @title="y" />
+        <chart.Axis @axis="bottom" @title="x" @scaleType="labels" />
+        <chart.TabularData @group="First" @keys={{KEYS}} @values={{FIRST}} />
+      </PieChart>
+    </template>;
+
+    await render(
+      <template>
+        <Theme @theme={{theme.value}}><Pie /></Theme>
+        <Pie />
+      </template>,
+    );
+    assert.deepEqual(themes(), ['g90', 'g100']);
+
+    theme.value = 'white';
+    service.theme = 'g10';
+    await settled();
+    assert.deepEqual(themes(), ['white', 'g10']);
+  });
+
+  for (const [name, dateOf] of [
+    ['dates days apart', (i: number) => new Date(2026, 0, i + 1)],
+    ['dates within a second', (i: number) => new Date(2026, 0, 1, 0, 0, 0, i)],
+    ['timestamps within a second', (i: number) => i],
+  ] as const) {
+    test(`a point added keeps the others' dots, with ${name}`, async function (assert) {
+      const point = (i: number): ChartData => ({
+        group: '',
+        date: dateOf(i),
+        value: i % 5,
+      });
+      const data = tracked(Array.from({ length: 10 }, (_, i) => point(i)));
+
+      await render(
+        <template>
+          <LineChart
+            data-test-chart
+            @animations={{false}}
+            {{style height="300px" width="500px"}}
+            as |chart|
+          >
+            <chart.Axis @axis="left" @title="y" />
+            <chart.Axis @axis="bottom" @title="x" @scaleType="time" />
+            <chart.TabularData @group="First" @data={{data.value}} />
+          </LineChart>
+        </template>,
+      );
+      await waitUntil(() => findAll('circle.dot').length === 10);
+      const dots = findAll('circle.dot');
+
+      data.value = [...data.value, point(10)];
+      await waitUntil(() => findAll('circle.dot').length === 11);
+      assert.strictEqual(
+        dots.filter((dot) => dot.isConnected).length,
+        10,
+        'none is drawn again',
+      );
+    });
+  }
 
   test('@data points are copied, not tagged in place', async function (assert) {
     const data: ChartData[] = KEYS.map((key, i) => ({

@@ -40,7 +40,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          'A simple bar chart, rendered by `@carbon/charts`. It yields `Axis` (one each for `left` and `bottom`, both required), `TabularData` (one per data group, from `@values` plus `@keys` or `@dates`, or from `@data`), `ColorScale` (a color per group) and `ColorPairing` (a Carbon color pairing). Load `@carbon/charts/styles.css` alongside the Carbon styles.',
+          "A simple bar chart, rendered by `@carbon/charts`. It yields `Axis` (one each for `left` and `bottom`, both required), `TabularData` (one per data group, from `@values` plus `@keys` or `@dates`, or from `@data`), `ColorScale` (a color per group) and `ColorPairing` (a Carbon color pairing). It takes the theme of the `Theme` around it, else the app's. Load `@carbon/charts/styles.css` alongside the Carbon styles.",
       },
     },
   },
