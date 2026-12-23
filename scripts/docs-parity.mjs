@@ -491,7 +491,8 @@ export function brokenLinks(ember, exists) {
   );
 }
 
-const skipped = (title) => SKIPPED.some((skip) => skip.title?.test(title));
+const skipped = (title) =>
+  SKIPPED.some((skip) => !skip.name && skip.title.test(title));
 
 /**
  * Each page's gaps: the header links, story descriptions and argument

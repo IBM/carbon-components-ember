@@ -2,7 +2,7 @@
   "lastCheckedVersion": "v11.123.0",
   "lastCheckedCommitSHA": "472442bb88ab79334bf413b51665615cb06d44bd",
   "lastCheckedCommitDate": "2026-12-16T15:04:45Z",
-  "lastCheckDate": "2026-12-17T17:13:50.382Z",
+  "lastCheckDate": "2026-12-23T20:01:15.722Z",
   "components": {
     "react": [
       "AILabel",
@@ -33,6 +33,7 @@
       "Dialog",
       "Dropdown",
       "ExpandableSearch",
+      "FeatureFlags",
       "FileUploader",
       "FlexGrid",
       "FluidComboBox",
@@ -143,9 +144,12 @@
       "CardHeader",
       "CardMedia",
       "CardTitle",
+      "ChatButton",
+      "ChatButtonSkeleton",
       "Checkbox",
       "CheckboxGroup",
       "CheckboxSkeleton",
+      "ClickableTile",
       "CodeSnippet",
       "CodeSnippetSkeleton",
       "Column",
@@ -153,7 +157,9 @@
       "ComboBox",
       "ComboButton",
       "ComposedModal",
+      "ComposedModalPresence",
       "Content",
+      "ContextMenu",
       "Copy",
       "CopyButton",
       "DataTable",
@@ -173,6 +179,8 @@
       "DismissibleTag",
       "Dropdown",
       "DropdownSkeleton",
+      "ExpandableTile",
+      "FeatureFlags",
       "FileUploader",
       "FileUploaderButton",
       "FileUploaderDropContainer",
@@ -226,6 +234,7 @@
       "Icon",
       "IconButton",
       "IconIndicator",
+      "IconTab",
       "InlineCheckbox",
       "InlineLoading",
       "InlineNotification",
@@ -246,6 +255,7 @@
       "ModalBody",
       "ModalFooter",
       "ModalHeader",
+      "ModalPresence",
       "MultiSelect",
       "NotificationActionButton",
       "NotificationButton",
@@ -273,6 +283,9 @@
       "PasswordInput",
       "Popover",
       "Portal",
+      "PreviewDatePicker",
+      "PreviewDatePickerInput",
+      "PreviewDatePickerSkeleton",
       "ProgressBar",
       "ProgressIndicator",
       "ProgressIndicatorSkeleton",
@@ -289,6 +302,7 @@
       "SelectItemGroup",
       "SelectSkeleton",
       "SelectableTag",
+      "SelectableTile",
       "ShapeIndicator",
       "SideNav",
       "SideNavDetails",
@@ -311,6 +325,7 @@
       "Slider",
       "SliderSkeleton",
       "Stack",
+      "StackProvider",
       "StructuredListBody",
       "StructuredListCell",
       "StructuredListHead",
@@ -324,6 +339,7 @@
       "Tab",
       "TabContent",
       "TabList",
+      "TabListVertical",
       "TabPanel",
       "TabPanels",
       "Table",
@@ -349,8 +365,21 @@
       "TableToolbarSearch",
       "Tabs",
       "TabsSkeleton",
+      "TabsVertical",
       "Tag",
       "TagSkeleton",
+      "Tearsheet",
+      "TearsheetBody",
+      "TearsheetFooter",
+      "TearsheetHeader",
+      "TearsheetHeaderActionItem",
+      "TearsheetHeaderActions",
+      "TearsheetHeaderContent",
+      "TearsheetInfluencer",
+      "TearsheetMainContent",
+      "TearsheetNavigationBar",
+      "TearsheetScrollButton",
+      "TearsheetSummaryContent",
       "Text",
       "TextArea",
       "TextAreaSkeleton",
@@ -359,6 +388,8 @@
       "TextInputSkeleton",
       "Theme",
       "Tile",
+      "TileAboveTheFoldContent",
+      "TileBelowTheFoldContent",
       "TileGroup",
       "TimePicker",
       "TimePickerSelect",
@@ -377,14 +408,11 @@
       "UnorderedList"
     ],
     "missing": [
-      "ChatButton",
       "Coachmark",
       "ContainedList",
       "ContentSwitcher",
-      "ContextMenu",
       "ExpandableSearch",
-      "Heading",
-      "Tearsheet"
+      "Heading"
     ],
     "implemented": [
       "AILabel",
@@ -395,12 +423,14 @@
       "Button",
       "ButtonSet",
       "Card",
+      "ChatButton",
       "Checkbox",
       "CheckboxGroup",
       "CodeSnippet",
       "ComboBox",
       "ComboButton",
       "ComposedModal",
+      "ContextMenu",
       "Copy",
       "CopyButton",
       "DataTable",
@@ -409,6 +439,7 @@
       "DatePickerInput",
       "Dialog",
       "Dropdown",
+      "FeatureFlags",
       "FileUploader",
       "FlexGrid",
       "FluidComboBox",
@@ -477,6 +508,7 @@
       "TabContent",
       "Tabs",
       "Tag",
+      "Tearsheet",
       "Text",
       "TextArea",
       "TextInput",
@@ -538,6 +570,11 @@
       "lastSyncedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
       "changedFiles": []
     },
+    "ChatButton": {
+      "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
+      "lastSyncedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
+      "changedFiles": []
+    },
     "Checkbox": {
       "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
       "lastSyncedCommit": "a2cee90e7ac2c531ba390be017ba1dcbb110ae21",
@@ -564,6 +601,11 @@
       "changedFiles": []
     },
     "ComposedModal": {
+      "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
+      "lastSyncedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
+      "changedFiles": []
+    },
+    "ContextMenu": {
       "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
       "lastSyncedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
       "changedFiles": []
@@ -604,6 +646,11 @@
       "changedFiles": []
     },
     "Dropdown": {
+      "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
+      "lastSyncedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
+      "changedFiles": []
+    },
+    "FeatureFlags": {
       "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
       "lastSyncedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
       "changedFiles": []
@@ -950,6 +997,11 @@
       "lastSyncedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
       "changedFiles": []
     },
+    "Tearsheet": {
+      "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
+      "lastSyncedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
+      "changedFiles": []
+    },
     "Text": {
       "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
       "lastSyncedCommit": "571cd549545dd156e11f06fd046eb14efa6a61c3",
@@ -1024,10 +1076,6 @@
       "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
       "lastSyncedCommit": "5102bd860864c2580048183ffaf50d1ffd4400b5",
       "changedFiles": []
-    },
-    "FeatureFlags": {
-      "lastSyncedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
-      "changedFiles": []
     }
   },
   "sources": {
@@ -1035,7 +1083,7 @@
       "lastCheckedVersion": "v11.123.0",
       "lastCheckedCommitSHA": "472442bb88ab79334bf413b51665615cb06d44bd",
       "lastCheckedCommitDate": "2026-12-16T15:04:45Z",
-      "lastCheckDate": "2026-12-17T17:13:48.807Z",
+      "lastCheckDate": "2026-12-23T20:01:14.494Z",
       "components": {
         "upstream": [
           "AILabel",
@@ -1066,6 +1114,7 @@
           "Dialog",
           "Dropdown",
           "ExpandableSearch",
+          "FeatureFlags",
           "FileUploader",
           "FlexGrid",
           "FluidComboBox",
@@ -1176,9 +1225,12 @@
           "CardHeader",
           "CardMedia",
           "CardTitle",
+          "ChatButton",
+          "ChatButtonSkeleton",
           "Checkbox",
           "CheckboxGroup",
           "CheckboxSkeleton",
+          "ClickableTile",
           "CodeSnippet",
           "CodeSnippetSkeleton",
           "Column",
@@ -1186,7 +1238,9 @@
           "ComboBox",
           "ComboButton",
           "ComposedModal",
+          "ComposedModalPresence",
           "Content",
+          "ContextMenu",
           "Copy",
           "CopyButton",
           "DataTable",
@@ -1206,6 +1260,8 @@
           "DismissibleTag",
           "Dropdown",
           "DropdownSkeleton",
+          "ExpandableTile",
+          "FeatureFlags",
           "FileUploader",
           "FileUploaderButton",
           "FileUploaderDropContainer",
@@ -1259,6 +1315,7 @@
           "Icon",
           "IconButton",
           "IconIndicator",
+          "IconTab",
           "InlineCheckbox",
           "InlineLoading",
           "InlineNotification",
@@ -1279,6 +1336,7 @@
           "ModalBody",
           "ModalFooter",
           "ModalHeader",
+          "ModalPresence",
           "MultiSelect",
           "NotificationActionButton",
           "NotificationButton",
@@ -1306,6 +1364,9 @@
           "PasswordInput",
           "Popover",
           "Portal",
+          "PreviewDatePicker",
+          "PreviewDatePickerInput",
+          "PreviewDatePickerSkeleton",
           "ProgressBar",
           "ProgressIndicator",
           "ProgressIndicatorSkeleton",
@@ -1322,6 +1383,7 @@
           "SelectItemGroup",
           "SelectSkeleton",
           "SelectableTag",
+          "SelectableTile",
           "ShapeIndicator",
           "SideNav",
           "SideNavDetails",
@@ -1344,6 +1406,7 @@
           "Slider",
           "SliderSkeleton",
           "Stack",
+          "StackProvider",
           "StructuredListBody",
           "StructuredListCell",
           "StructuredListHead",
@@ -1357,6 +1420,7 @@
           "Tab",
           "TabContent",
           "TabList",
+          "TabListVertical",
           "TabPanel",
           "TabPanels",
           "Table",
@@ -1382,8 +1446,21 @@
           "TableToolbarSearch",
           "Tabs",
           "TabsSkeleton",
+          "TabsVertical",
           "Tag",
           "TagSkeleton",
+          "Tearsheet",
+          "TearsheetBody",
+          "TearsheetFooter",
+          "TearsheetHeader",
+          "TearsheetHeaderActionItem",
+          "TearsheetHeaderActions",
+          "TearsheetHeaderContent",
+          "TearsheetInfluencer",
+          "TearsheetMainContent",
+          "TearsheetNavigationBar",
+          "TearsheetScrollButton",
+          "TearsheetSummaryContent",
           "Text",
           "TextArea",
           "TextAreaSkeleton",
@@ -1392,6 +1469,8 @@
           "TextInputSkeleton",
           "Theme",
           "Tile",
+          "TileAboveTheFoldContent",
+          "TileBelowTheFoldContent",
           "TileGroup",
           "TimePicker",
           "TimePickerSelect",
@@ -1410,14 +1489,11 @@
           "UnorderedList"
         ],
         "missing": [
-          "ChatButton",
           "Coachmark",
           "ContainedList",
           "ContentSwitcher",
-          "ContextMenu",
           "ExpandableSearch",
-          "Heading",
-          "Tearsheet"
+          "Heading"
         ],
         "implemented": [
           "AILabel",
@@ -1428,12 +1504,14 @@
           "Button",
           "ButtonSet",
           "Card",
+          "ChatButton",
           "Checkbox",
           "CheckboxGroup",
           "CodeSnippet",
           "ComboBox",
           "ComboButton",
           "ComposedModal",
+          "ContextMenu",
           "Copy",
           "CopyButton",
           "DataTable",
@@ -1442,6 +1520,7 @@
           "DatePickerInput",
           "Dialog",
           "Dropdown",
+          "FeatureFlags",
           "FileUploader",
           "FlexGrid",
           "FluidComboBox",
@@ -1510,6 +1589,7 @@
           "TabContent",
           "Tabs",
           "Tag",
+          "Tearsheet",
           "Text",
           "TextArea",
           "TextInput",
@@ -1571,6 +1651,11 @@
           "lastSyncedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
           "changedFiles": []
         },
+        "ChatButton": {
+          "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
+          "lastSyncedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
+          "changedFiles": []
+        },
         "Checkbox": {
           "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
           "lastSyncedCommit": "a2cee90e7ac2c531ba390be017ba1dcbb110ae21",
@@ -1597,6 +1682,11 @@
           "changedFiles": []
         },
         "ComposedModal": {
+          "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
+          "lastSyncedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
+          "changedFiles": []
+        },
+        "ContextMenu": {
           "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
           "lastSyncedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
           "changedFiles": []
@@ -1637,6 +1727,11 @@
           "changedFiles": []
         },
         "Dropdown": {
+          "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
+          "lastSyncedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
+          "changedFiles": []
+        },
+        "FeatureFlags": {
           "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
           "lastSyncedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
           "changedFiles": []
@@ -1983,6 +2078,11 @@
           "lastSyncedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
           "changedFiles": []
         },
+        "Tearsheet": {
+          "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
+          "lastSyncedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
+          "changedFiles": []
+        },
         "Text": {
           "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
           "lastSyncedCommit": "571cd549545dd156e11f06fd046eb14efa6a61c3",
@@ -2057,25 +2157,12 @@
           "lastCheckedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
           "lastSyncedCommit": "5102bd860864c2580048183ffaf50d1ffd4400b5",
           "changedFiles": []
-        },
-        "FeatureFlags": {
-          "lastSyncedCommit": "472442bb88ab79334bf413b51665615cb06d44bd",
-          "changedFiles": []
         }
       },
       "stories": {
-        "matched": 403,
-        "total": 502,
+        "matched": 493,
+        "total": 516,
         "missing": {
-          "Components/Accordion": [
-            "Controlled"
-          ],
-          "Components/Button": [
-            "Radius"
-          ],
-          "Components/ClassPrefix": [
-            "Default"
-          ],
           "Components/ContainedList": [
             "Default",
             "Usage Examples",
@@ -2097,132 +2184,19 @@
             "Low Contrast Icon Only",
             "With Layer"
           ],
-          "Components/Dropdown": [
-            "Test Invalid Text No Overlap"
-          ],
-          "Components/ErrorBoundary": [
-            "Default",
-            "with custom context"
-          ],
-          "Components/Fluid Components/FluidDatePicker": [
-            "Skeleton"
-          ],
           "Components/Heading": [
             "Default",
             "Custom Level"
-          ],
-          "Components/IdPrefix": [
-            "Default"
-          ],
-          "Components/Layer": [
-            "Use Layer"
-          ],
-          "Components/NumberInput": [
-            "With Type Of Custom Validation",
-            "With Type Of Text",
-            "With Type Of Text Controlled"
           ],
           "Components/Onboarding/Coachmark": [
             "Floating",
             "Tooltip"
           ],
-          "Components/Pagination": [
-            "Tooltip Hover"
-          ],
-          "Components/Tabs": [
-            "Icon 20 Only",
-            "Icon Only",
-            "Vertical"
-          ],
-          "Components/Tearsheet": [
-            "Default",
-            "Narrow Tearsheet",
-            "Stacking Narrow Tearsheets",
-            "Stacking Tearsheet",
-            "Stacking With Different Sizes",
-            "With Custom Footer Actions",
-            "With Influencer",
-            "With Steps",
-            "With Steps And Horizontal Progress Indicator",
-            "With Tabs"
-          ],
-          "Components/TextInput": [
-            "Inline",
-            "Test Invalid Text No Overlap"
-          ],
-          "Components/Tile": [
-            "Clickable With Custom Icon",
-            "With AI Label"
-          ],
-          "Elements/IBM Plex": [
-            "IBM Plex Mono",
-            "IBM Plex Sans",
-            "IBM Plex Sans Arabic",
-            "IBM Plex Sans Devanagari",
-            "IBM Plex Sans Hebrew",
-            "IBM Plex Sans Thai",
-            "IBM Plex Sans Thai Looped",
-            "IBM Plex Serif"
-          ],
-          "Elements/Icons": [
-            "Default",
-            "With Relative Size"
-          ],
-          "Examples/EmptyState": [
-            "Default",
-            "Empty State in a UI",
-            "Empty State unit with isometric illustration",
-            "Empty State unit with pictogram illustration",
-            "Error empty state",
-            "No data empty state",
-            "No tags empty state",
-            "Not found empty state",
-            "Notifications empty state",
-            "Unauthorized empty state"
-          ],
-          "Helpers/HideAtBreakpoint": [
-            "Hide At Breakpoint"
-          ],
-          "Preview/preview__Card": [
-            "With Densities"
-          ],
-          "Preview/preview__ChatButton": [
-            "Default",
-            "Skeleton"
-          ],
-          "Preview/preview__DatePicker": [
-            "Default",
-            "Range With Calendar",
-            "Range With Calendar With Layer",
-            "Simple",
-            "Simple With Layer",
-            "Single With Calendar",
-            "Single With Calendar With Layer",
-            "Skeleton",
-            "With AI Label"
-          ],
-          "Preview/preview__OverflowMenuV2": [
-            "Overflow Menu V 2"
-          ],
-          "Preview/preview__SidePanel": [
-            "Default",
-            "Slide In Variant",
-            "Static Title",
-            "With AI Label",
-            "With Header Actions",
-            "With Header Actions And AI Label",
-            "With Icon Header",
-            "With Multi Step Navigation",
-            "With Nav Bar",
-            "With Title Media",
-            "With Toolbar Actions",
-            "Without Title"
+          "components/TreeView/Feature Flag": [
+            "Default"
           ],
           "Preview/preview_Text": [
             "Usage Examples"
-          ],
-          "Utilities/OverflowHandler": [
-            "Default"
           ]
         }
       }
@@ -2231,7 +2205,7 @@
       "lastCheckedVersion": "@carbon/ai-chat-components@1.16.0",
       "lastCheckedCommitSHA": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
       "lastCheckedCommitDate": "2026-12-07T20:37:37Z",
-      "lastCheckDate": "2026-12-17T17:13:50.381Z",
+      "lastCheckDate": "2026-12-23T20:01:15.720Z",
       "components": {
         "upstream": [
           "audio-player",
@@ -2273,6 +2247,7 @@
           "ChainOfThoughtToggle",
           "ChatButton",
           "ChatButtonSkeleton",
+          "ChatHeader",
           "ChatHistory",
           "ChatHistoryContent",
           "ChatHistoryDeletePanel",
@@ -2285,14 +2260,21 @@
           "ChatHistoryPanelMenu",
           "ChatHistorySearchItem",
           "ChatHistoryToolbar",
+          "ChatPanel",
           "ChatShell",
+          "CitationCard",
           "CodeSnippet",
+          "ConversationalSearchShell",
           "Feedback",
           "FeedbackButtons",
           "FileUploadItem",
           "FileUploads",
+          "InlineError",
           "Launcher",
           "Markdown",
+          "MessageByline",
+          "MessageItemShell",
+          "MessagesShell",
           "Processing",
           "PromptLine",
           "PromptLineAutocomplete",
@@ -2300,25 +2282,21 @@
           "ReasoningSteps",
           "ReasoningStepsToggle",
           "SessionShell",
+          "SystemMessage",
           "Table",
+          "ToolCallData",
           "Toolbar",
+          "Transcript",
           "TruncatedText",
+          "UserAvatar",
+          "UserMessageContent",
           "VideoPlayer",
           "WorkspaceShell",
           "WorkspaceShellBody",
           "WorkspaceShellFooter",
           "WorkspaceShellHeader"
         ],
-        "missing": [
-          "conversational-search",
-          "inline-error",
-          "message-byline",
-          "message-item-shell",
-          "messages-shell",
-          "system-message",
-          "user-avatar",
-          "user-message-content"
-        ],
+        "missing": [],
         "implemented": [
           "audio-player",
           "card",
@@ -2328,16 +2306,24 @@
           "chat-history",
           "chat-shell",
           "code-snippet",
+          "conversational-search",
           "feedback",
           "file-uploads",
+          "inline-error",
           "launcher",
           "markdown",
+          "message-byline",
+          "message-item-shell",
+          "messages-shell",
           "processing",
           "prompt-line",
           "reasoning-steps",
+          "system-message",
           "table",
           "toolbar",
           "truncated-text",
+          "user-avatar",
+          "user-message-content",
           "video-player",
           "workspace-shell"
         ],
@@ -2384,6 +2370,11 @@
           "lastSyncedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
           "changedFiles": []
         },
+        "conversational-search": {
+          "lastCheckedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
+          "lastSyncedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
+          "changedFiles": []
+        },
         "feedback": {
           "lastCheckedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
           "lastSyncedCommit": "27001f31bd5bc3d286e672818c4214156366f603",
@@ -2394,12 +2385,32 @@
           "lastSyncedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
           "changedFiles": []
         },
+        "inline-error": {
+          "lastCheckedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
+          "lastSyncedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
+          "changedFiles": []
+        },
         "launcher": {
           "lastCheckedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
           "lastSyncedCommit": "27001f31bd5bc3d286e672818c4214156366f603",
           "changedFiles": []
         },
         "markdown": {
+          "lastCheckedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
+          "lastSyncedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
+          "changedFiles": []
+        },
+        "message-byline": {
+          "lastCheckedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
+          "lastSyncedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
+          "changedFiles": []
+        },
+        "message-item-shell": {
+          "lastCheckedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
+          "lastSyncedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
+          "changedFiles": []
+        },
+        "messages-shell": {
           "lastCheckedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
           "lastSyncedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
           "changedFiles": []
@@ -2419,6 +2430,11 @@
           "lastSyncedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
           "changedFiles": []
         },
+        "system-message": {
+          "lastCheckedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
+          "lastSyncedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
+          "changedFiles": []
+        },
         "table": {
           "lastCheckedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
           "lastSyncedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
@@ -2432,6 +2448,16 @@
         "truncated-text": {
           "lastCheckedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
           "lastSyncedCommit": "27001f31bd5bc3d286e672818c4214156366f603",
+          "changedFiles": []
+        },
+        "user-avatar": {
+          "lastCheckedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
+          "lastSyncedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
+          "changedFiles": []
+        },
+        "user-message-content": {
+          "lastCheckedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
+          "lastSyncedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
           "changedFiles": []
         },
         "video-player": {
