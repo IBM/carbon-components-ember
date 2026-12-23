@@ -1,0 +1,49 @@
+.ai-chat-chat-shell-panels-story__shell {
+  display: block;
+  block-size: 512px;
+  inline-size: 100%;
+}
+
+.ai-chat-chat-shell-panels-story__sample {
+  padding: 0.5rem;
+  text-align: center;
+  color: #161616;
+}
+
+.ai-chat-chat-shell-panels-story__sample--messages {
+  block-size: 100%;
+  inline-size: 100%;
+  background-color: rgb(255 0 0 / 50%);
+}
+
+.ai-chat-chat-shell-panels-story__sample--input {
+  background-color: rgb(0 255 0 / 50%);
+}
+
+.ai-chat-chat-shell-panels-story__sample--header {
+  background-color: rgb(255 255 0 / 50%);
+}
+
+.ai-chat-chat-shell-panels-story__sample--history {
+  block-size: 100%;
+  background-color: rgb(255 213 145 / 50%);
+}
+
+.ai-chat-chat-shell-panels-story__sample--workspace {
+  block-size: 100%;
+  background-color: rgb(0 0 255 / 50%);
+}
+
+.ai-chat-chat-shell-panels-story__panel-sample {
+  border-radius: var(--cds-aichat-border-radius-start-start, 0)
+    var(--cds-aichat-border-radius-start-end, 0)
+    var(--cds-aichat-border-radius-end-end, 0)
+    var(--cds-aichat-border-radius-end-start, 0);
+}
+
+.ai-chat-chat-shell-panels-story__controls {
+  display: flex;
+  flex-wrap: wrap;
+  margin-block-end: 1rem;
+  gap: 1rem;
+}

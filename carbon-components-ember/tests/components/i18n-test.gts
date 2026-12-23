@@ -16,6 +16,9 @@ import { tracked } from '@glimmer/tracking';
 import { IntlMessageFormat } from 'intl-messageformat';
 import Accordion from '#src/components/accordion.gts';
 import AiChatTable from '#src/components/ai-chat/table.gts';
+import ChatHeader from '#src/components/ai-chat/chat-header.gts';
+import ChatPanel from '#src/components/ai-chat/chat-panel.gts';
+import ChatShell from '#src/components/ai-chat/chat-shell.gts';
 import ToolCallData from '#src/components/ai-chat/tool-call-data.gts';
 import Transcript from '#src/components/ai-chat/transcript.gts';
 import AILabel from '#src/components/ai-label.gts';
@@ -146,6 +149,7 @@ module('Integration | i18n', function (hooks) {
 
     const text = tracked('abc');
     const words = tracked('one two');
+    const panelOpen = tracked(false);
 
     await render(
       <template>
@@ -501,6 +505,21 @@ module('Integration | i18n', function (hooks) {
         ?.getAttribute('title')
         ?.includes('One'),
     );
+
+    await render(
+      <template>
+        <ChatShell @showHistory={{true}} @showWorkspace={{true}}>
+          <:header>
+            <ChatHeader @navigationType="back" @navigationBackIcon={{Add}} />
+          </:header>
+          <:panels><ChatPanel @open={{panelOpen.value}} /></:panels>
+        </ChatShell>
+      </template>,
+    );
+    panelOpen.value = true;
+    await settled();
+    panelOpen.value = false;
+    await settled();
 
     const messages = catalog as Catalog;
 

@@ -3,6 +3,34 @@
     "defaultMessage": "title",
     "description": "An AccordionItem's heading without a @title or <:title> block, as Carbon React's placeholder."
   },
+  "carbon.ai-chat.chat-header.navigation-back-label": {
+    "defaultMessage": "Back",
+    "description": "Names AI Chat ChatHeader's back button, and is its tooltip."
+  },
+  "carbon.ai-chat.chat-panel.panel-aria-label": {
+    "defaultMessage": "Panel",
+    "description": "Names AI Chat ChatPanel's dialog without a @panelAriaLabel."
+  },
+  "carbon.ai-chat.chat-shell.history-aria-label": {
+    "defaultMessage": "Conversation history",
+    "description": "Names AI Chat ChatShell's history region."
+  },
+  "carbon.ai-chat.chat-shell.messages-aria-label": {
+    "defaultMessage": "Chat messages",
+    "description": "Names AI Chat ChatShell's messages region."
+  },
+  "carbon.ai-chat.chat-shell.panel-closed-announcement": {
+    "defaultMessage": "Panel closed",
+    "description": "Announced by AI Chat ChatShell when a panel closes."
+  },
+  "carbon.ai-chat.chat-shell.panel-opened-announcement": {
+    "defaultMessage": "Panel opened",
+    "description": "Announced by AI Chat ChatShell when a panel opens."
+  },
+  "carbon.ai-chat.chat-shell.workspace-aria-label": {
+    "defaultMessage": "Workspace panel",
+    "description": "Names AI Chat ChatShell's workspace region."
+  },
   "carbon.ai-chat.table.download-label-text": {
     "defaultMessage": "Download table data",
     "description": "Names AI Chat Table's download button, which shows only an icon."

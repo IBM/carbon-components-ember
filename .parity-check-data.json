@@ -2341,9 +2341,7 @@
           "video-player",
           "workspace-shell"
         ],
-        "outdated": [
-          "chat-shell"
-        ]
+        "outdated": []
       },
       "componentMetadata": {
         "audio-player": {
@@ -2378,13 +2376,8 @@
         },
         "chat-shell": {
           "lastCheckedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
-          "lastSyncedCommit": "27001f31bd5bc3d286e672818c4214156366f603",
-          "changedFiles": [
-            "chat-shell/src/chat-header.ts",
-            "chat-shell/src/panel-manager.ts",
-            "chat-shell/src/panel.ts",
-            "chat-shell/src/shell.ts"
-          ]
+          "lastSyncedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
+          "changedFiles": []
         },
         "code-snippet": {
           "lastCheckedCommit": "7e494b9d3ff3a6f9430732b9b75f8410ea4c9e81",
