@@ -693,6 +693,9 @@ export default class DatePicker extends Component<DatePickerSignature> {
         noCalendar: readOnly,
         disableMobile: true,
         appendTo: appendTarget,
+        // flatpickr's default is one array for every picker, which its range
+        // plugin adds the end input to, and which would keep it in memory.
+        ignoredFocusElements: [],
         position: positionCalendarWithinAppendTo,
         prevArrow: prevMonthArrow,
         nextArrow: nextMonthArrow,

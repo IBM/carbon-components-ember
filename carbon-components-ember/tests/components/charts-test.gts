@@ -1,6 +1,6 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { findAll, render, settled, waitUntil } from '@ember/test-helpers';
+import { find, findAll, render, settled, waitUntil } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
 import {
   LineChart as CarbonLineChart,
@@ -273,6 +273,44 @@ module('Integration | Component | Charts', function (hooks) {
     await settled();
 
     assert.deepEqual(animated(), [false, false, false]);
+  });
+
+  test('it redraws when it resizes, and marks its holder while the page is full screen', async function (assert) {
+    const width = tracked('500px');
+
+    await render(
+      <template>
+        <SimpleBarChart
+          data-test-chart
+          @animations={{false}}
+          {{style height="300px" width=width.value}}
+          as |chart|
+        >
+          <chart.Axis @axis="left" @title="y" />
+          <chart.Axis @axis="bottom" @title="x" @scaleType="labels" />
+          <chart.TabularData @group="First" @keys={{KEYS}} @values={{FIRST}} />
+        </SimpleBarChart>
+      </template>,
+    );
+
+    const barWidth = () => find('path.bar')?.getBoundingClientRect().width ?? 0;
+    const axisWidth = () =>
+      find('g.axis.bottom path.domain')?.getBoundingClientRect().width ?? 0;
+
+    await waitUntil(() => axisWidth() > 0);
+    const before = axisWidth();
+
+    width.value = '300px';
+    await waitUntil(() => axisWidth() < before);
+    assert.true(barWidth() > 0, 'it is redrawn to fit');
+
+    const holder = '[data-test-chart] > .cds--chart-holder';
+
+    document.dispatchEvent(new Event('fullscreenchange'));
+    assert.dom(holder).hasClass('fullscreen');
+
+    document.dispatchEvent(new Event('fullscreenchange'));
+    assert.dom(holder).doesNotHaveClass('fullscreen');
   });
 
   test('@data points are copied, not tagged in place', async function (assert) {

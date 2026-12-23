@@ -2,6 +2,7 @@ import TabularData from '../../charts/-components/tabular-data.gts';
 import Axis from '../../charts/-components/axis.gts';
 import ColorPairing from '../../charts/-components/color/pairing.gts';
 import ColorScale from '../../charts/-components/color/scale.gts';
+import { createChart } from './create-chart.ts';
 import { modifier } from 'ember-modifier';
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
@@ -157,7 +158,7 @@ export default class Chart extends Component<ChartSignature> {
         this.chartContainer = document.createElement('div');
         this.chartContainer.style.height = element.style.height;
         element.appendChild(this.chartContainer);
-        this.chart = new this.args.ChartClass(this.chartContainer, {
+        this.chart = createChart(this.args.ChartClass, this.chartContainer, {
           options,
           data: data.slice(),
         });
