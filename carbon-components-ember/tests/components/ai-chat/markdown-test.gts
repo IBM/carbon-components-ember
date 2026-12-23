@@ -834,6 +834,33 @@ module('Integration | Component | ai-chat/Markdown', (hooks) => {
     assert.dom('.cds-aichat-markdown__checkbox').isNotChecked();
   });
 
+  test('what the user checked stays with its item when @removeHTML changes', async function (this: RenderingTestContext, assert) {
+    const removeHTML = tracked(false);
+    const source = '<input type="checkbox">\n\n- [ ] One\n- [ ] Two';
+    const customRenderers: MarkdownCustomRenderers = {
+      checklist: { onToggle: () => {} },
+    };
+
+    await render(
+      <template>
+        <Markdown
+          @markdown={{source}}
+          @removeHTML={{removeHTML.value}}
+          @customRenderers={{customRenderers}}
+        />
+      </template>,
+    );
+
+    await click('.cds-aichat-markdown > input');
+    await click('.cds-aichat-markdown li:last-child input');
+    removeHTML.value = true;
+    await settled();
+
+    assert.dom('.cds-aichat-markdown > input').doesNotExist();
+    assert.dom('.cds-aichat-markdown li:first-child input').isNotChecked();
+    assert.dom('.cds-aichat-markdown li:last-child input').isChecked();
+  });
+
   test('details the user opens stay open while the content streams', async function (this: RenderingTestContext, assert) {
     const markdown = tracked(
       '<details><summary>More</summary>Text</details>\n\nOne',
@@ -848,6 +875,16 @@ module('Integration | Component | ai-chat/Markdown', (hooks) => {
     markdown.value += ' two';
     await settled();
     assert.dom('.cds-aichat-markdown details').hasAttribute('open');
+
+    markdown.value =
+      '<details><summary>First</summary>Text</details>\n\n<details><summary>More</summary>Text</details>';
+    await settled();
+    assert
+      .dom('.cds-aichat-markdown details:first-of-type')
+      .doesNotHaveAttribute('open');
+    assert
+      .dom('.cds-aichat-markdown details:last-of-type')
+      .hasAttribute('open', '', 'they stay open where they move');
 
     markdown.value = '<details><summary>Other</summary>Text</details>';
     await settled();

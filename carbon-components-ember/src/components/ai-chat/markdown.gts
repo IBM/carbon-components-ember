@@ -96,6 +96,8 @@ export interface MarkdownSignature {
 
 interface Rendered extends MarkdownRenderResult {
   markdown: string;
+  removeHTML: boolean;
+  plugins: MarkdownItPlugin[] | undefined;
   tables: {
     slotName: string;
     host: HTMLElement;
@@ -218,8 +220,9 @@ export default class Markdown extends Component<MarkdownSignature> {
     table: boolean,
     codeBlock: boolean,
   ): Rendered => {
+    const source = { markdown, removeHTML: removeHTML ?? false, plugins };
     const result = renderMarkdown(markdown, {
-      removeHTML: removeHTML ?? false,
+      removeHTML: source.removeHTML,
       plugins,
       customRenderers,
       streaming,
@@ -245,7 +248,7 @@ export default class Markdown extends Component<MarkdownSignature> {
 
     const rendered: Rendered = {
       ...result,
-      markdown,
+      ...source,
       tables: [],
       codeBlocks: [],
     };
@@ -308,9 +311,13 @@ export default class Markdown extends Component<MarkdownSignature> {
       return;
     }
 
-    const appended = rendered.markdown.startsWith(
-      this.#mounted?.markdown ?? '',
-    );
+    const previous = this.#mounted;
+    // Then what was there before still is, in the same place.
+    const appended =
+      previous !== undefined &&
+      rendered.markdown.startsWith(previous.markdown) &&
+      rendered.removeHTML === previous.removeHTML &&
+      rendered.plugins === previous.plugins;
 
     this.#mounted = rendered;
 
@@ -344,10 +351,11 @@ export default class Markdown extends Component<MarkdownSignature> {
       element,
       appended,
       (node) => this.#isInBlock(node, element),
-      (item) =>
-        rendered.decided.has(
-          item.getAttribute('data-cds-aichat-checklist-id') ?? '',
-        ),
+      (item) => {
+        const id = item.getAttribute('data-cds-aichat-checklist-id');
+
+        return id !== null && rendered.decided.has(id);
+      },
       () =>
         morph(element, template.content, hosts, (node) =>
           this.#allHosts.has(node),
