@@ -5,12 +5,19 @@ import type { ChartData } from '../../charts/-components/chart.gts';
 
 export interface ChartTabularDataSignature {
   Args: {
-    backgroundColors?: string[];
+    /** The name of the data group, which the legend shows. */
     group: string;
     chart?: CarbonChart;
+    /** The points' values, each with its entry in `@keys` or `@dates`. */
     values?: number[];
+    /** The date of each of the `@values`, for a `time` axis. */
     dates?: Date[];
+    /** The label of each of the `@values`, for a `labels` axis. */
     keys?: string[];
+    /**
+     * The points themselves, instead of `@values`. They all get this
+     * `@group`, whatever their own.
+     */
     data?: ChartData[];
   };
 }

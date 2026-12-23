@@ -47,13 +47,8 @@ const GITHUB_LABEL = 'parity-check';
  *
  * `createIssues` is a per-source kill switch on top of the global
  * CREATE_ISSUES/--create-issues flag - both must allow issue creation for
- * a given source to actually file issues. `carbon-ai-chat` started with
- * this off while there wasn't a single Ember component under that
- * namespace (every upstream component would've shown up as "missing" and
- * a live run would've immediately opened ~20 issues); now that `Launcher`
- * and `ChatShell` have landed (see AGENTS.md's "Porting Carbon AI Chat"
- * section) it's on, and the next live run will open issues for the
- * remaining ~18 still-unported components.
+ * a given source to actually file issues. Leave it off for a new source
+ * until its first components land, or a run files an issue for each one.
  */
 const SOURCES = [
   {
@@ -119,8 +114,6 @@ const SOURCES = [
     storybookIndexUrl: null,
     storybookBaseUrl: null,
     issueTitlePrefix: '[Parity Check][AI Chat]',
-    // On since `Launcher` and `ChatShell` landed (AGENTS.md's "Porting
-    // Carbon AI Chat"), so the missing components are worth issues.
     createIssues: true,
     // Off: the ai-chat barrel also exports the parts upstream keeps inside
     // its components' folders (e.g. `ChatHistoryPanelItem`), which would

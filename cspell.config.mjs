@@ -29,6 +29,7 @@ export default {
     // GitHub's project item ids start with it.
     'PVTI',
     'runloop',
+    'shuf',
     'splattributes',
     'subclassing',
     'teardowns',

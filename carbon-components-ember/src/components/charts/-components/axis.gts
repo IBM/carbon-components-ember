@@ -6,21 +6,20 @@ import type { ScaleTypes } from '@carbon/charts';
 
 export interface ChartAxisSignature {
   Args: {
-    /**
-     * The Axis Title
-     */
+    /** The axis's title. */
     title: string;
-
+    /**
+     * Whether a value axis is long enough for the groups' values added up,
+     * instead of the highest one.
+     */
     stacked?: boolean | string;
-
-    primary?: boolean;
-
-    secondary?: boolean;
-
+    /**
+     * How the axis places its points: `labels` goes with the data's keys, and
+     * `time` with its dates. Defaults to `linear`.
+     */
     scaleType?: `${ScaleTypes}`;
-
     chart: CarbonChart;
-
+    /** Which side of the chart it's on. A chart needs one of each. */
     axis: 'left' | 'bottom';
   };
 }

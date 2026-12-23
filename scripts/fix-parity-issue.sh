@@ -587,7 +587,7 @@ $ISSUE_BODY
 
 ## Reference Documentation
 - See AGENTS.md for component patterns and examples
-- See PARITY_CHECK.md for parity workflow details
+- See scripts/README.md for how the parity check works
 EOF
 
 echo "Context file created: $CONTEXT_FILE"
@@ -643,7 +643,7 @@ Your task:
    - Doesn't make sense in an Ember context, or is really just a piece of another already-implemented component: exclude it instead of implementing it (see below) - only do this for a genuine reason, when in doubt implement it
    - Otherwise: implement it (new or fix existing) following AGENTS.md patterns
 5b. Before writing code, read AGENTS.md's 'Idiomatic Ember Patterns' section — its React → Ember translation table, worked examples and 'What NOT to Reach For' list are the single source of truth here — and map each React construct in the source to its Ember idiom before you write any of it. The ones most often transliterated: yielded contextual components with WithBoundArgs instead of inspecting children, ComponentLike args instead of component-shaped props, a real modifier() with teardown instead of useRef/useEffect (and instead of did-insert/did-update), and a restartable ember-concurrency task instead of a debounce timer. Match React's API surface and behaviour, not its implementation structure.
-6. If excluding, run from the scripts directory: node parity-check.mjs --exclude $COMPONENT_NAME --reason \"<why this doesn't apply to Ember>\" --issue $ISSUE_NUMBER
+6. If excluding, run from the scripts directory: GITHUB_TOKEN=\$(gh auth token) GITHUB_REPOSITORY=\$(gh repo view --json nameWithOwner -q .nameWithOwner) node parity-check.mjs --exclude $COMPONENT_NAME --reason \"<why this doesn't apply to Ember>\" --issue $ISSUE_NUMBER
    - This drops the component from .parity-check-data.json and PARITY_REPORT.md, and comments on + closes the issue for you. Don't create a PR or make component changes in this case - you're done.
 7. Otherwise (i.e. you did NOT exclude it), update issue #$ISSUE_NUMBER with your findings
 8. Mark the component synced — do this even if the component already matched React and you made no code changes at all; \"nothing to fix\" is a successful outcome, not a skip:
