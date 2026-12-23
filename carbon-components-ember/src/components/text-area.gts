@@ -303,6 +303,8 @@ export default class TextArea extends Component<TextAreaSignature> {
             {{if this.isWarn 'cds--text-area--warn'}}"
           aria-invalid={{if this.isInvalid "true" "false"}}
           aria-readonly={{if this.isReadOnly "true"}}
+          {{! Once typed in, a <textarea> no longer shows its content. }}
+          value={{this.value}}
           {{on "input" this.updateValue}}
         >{{this.value}}</textarea>
         {{#if (has-block "decorator")}}

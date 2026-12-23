@@ -6,10 +6,10 @@
  */
 
 import Component from '@glimmer/component';
-import { tracked } from '@glimmer/tracking';
 import Checkbox from '../icons/checkbox.ts';
 import CheckboxCheckedFilled from '../icons/checkbox-checked-filled.ts';
 import AILabel from '../ai-label.gts';
+import { ArgState } from '../../utils/arg-state.ts';
 import { isActivationKey } from '../../utils/keyboard.ts';
 
 import type { WithBoundArgs } from '@glint/template';
@@ -59,16 +59,16 @@ export interface SelectableTileSignature {
 }
 
 export default class SelectableTile extends Component<SelectableTileSignature> {
-  #initial = this.args.selected ?? false;
-
-  @tracked uncontrolled = this.#initial;
+  #selected = new ArgState(() => this.args.selected);
 
   get controlled() {
     return Boolean(this.args.onChange) && this.args.selected !== undefined;
   }
 
   get isSelected() {
-    return this.controlled ? Boolean(this.args.selected) : this.uncontrolled;
+    const { value } = this.#selected;
+
+    return Boolean(this.controlled ? this.args.selected : value);
   }
 
   get tabIndex() {
@@ -79,7 +79,7 @@ export default class SelectableTile extends Component<SelectableTileSignature> {
     const selected = !this.isSelected;
 
     if (!this.controlled) {
-      this.uncontrolled = selected;
+      this.#selected.value = selected;
     }
 
     this.args.onChange?.(event, selected, this.args.id);

@@ -14,6 +14,7 @@ import TreeView from '#src/components/tree-view.gts';
 import { Folder, Document } from '#src/icons.ts';
 import * as carbonDarkStyle from '../styles/carbon-gray-90.scss?inline';
 import { tracked } from '@glimmer/tracking';
+import { trackedObject } from '@ember/reactive/collections';
 import {
   getAllElementComputedStyles,
   getStylesDiff,
@@ -219,6 +220,79 @@ module('Integration | Component | TreeView', (hooks) => {
 
     await click('#node-1');
     assert.dom('#node-1').doesNotHaveClass('cds--tree-node--selected');
+  });
+
+  test('a node whose @isExpanded goes back to undefined collapses', async function (assert) {
+    const state = trackedObject<{ expanded?: boolean }>({});
+
+    const onToggle = (expanded: boolean) => {
+      state.expanded = expanded || undefined;
+    };
+
+    await render(
+      <template>
+        <TreeView @label="Tree View" as |Node|>
+          <Node
+            @id="node-1"
+            @label="Node 1"
+            @isExpanded={{state.expanded}}
+            @onToggle={{onToggle}}
+            as |Child|
+          ><Child @label="Node 1.1" /></Node>
+        </TreeView>
+      </template>,
+    );
+
+    await click('.cds--tree-parent-node__toggle');
+    assert.dom('#node-1').hasAttribute('aria-expanded', 'true');
+    await click('.cds--tree-parent-node__toggle');
+    assert.dom('#node-1').hasAttribute('aria-expanded', 'false');
+  });
+
+  test('another @selected array with the same ids keeps what was picked', async function (assert) {
+    const state = trackedObject({ selected: ['node-1'] });
+
+    await render(
+      <template>
+        <TreeView @label="Tree View" @selected={{state.selected}} as |Node|>
+          <Node @id="node-1" @label="Node 1" />
+          <Node @id="node-2" @label="Node 2" />
+        </TreeView>
+      </template>,
+    );
+
+    await click('#node-2');
+    state.selected = ['node-1'];
+    await rerender();
+    assert.dom('#node-1').hasAttribute('aria-selected', 'false');
+    assert.dom('#node-2').hasAttribute('aria-selected', 'true');
+  });
+
+  test('@multiselect adds to and takes from @selected', async function (assert) {
+    const selected = ['node-1'];
+    const calls: string[][] = [];
+    const onSelect = (ids: string[]) => calls.push(ids);
+
+    await render(
+      <template>
+        <TreeView
+          @label="Tree View"
+          @multiselect={{true}}
+          @selected={{selected}}
+          @onSelect={{onSelect}}
+          as |Node|
+        >
+          <Node @id="node-1" @label="Node 1" />
+          <Node @id="node-2" @label="Node 2" />
+        </TreeView>
+      </template>,
+    );
+
+    await click('#node-2', { metaKey: true });
+    await click('#node-1', { metaKey: true });
+
+    assert.deepEqual(calls, [['node-1', 'node-2'], ['node-2']]);
+    assert.dom('#node-1').hasAttribute('aria-selected', 'false');
   });
 
   test('@multiselect allows selecting multiple nodes with the meta key', async function (assert) {

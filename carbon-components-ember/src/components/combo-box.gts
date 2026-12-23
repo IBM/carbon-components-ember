@@ -212,6 +212,7 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
   // The selection this field last reported, so @selectedItem changing to
   // anything else is reported too, as Carbon React does.
   #knownSelection: T | null;
+  #lastSelectedArg?: T | null;
   #reportedInput?: string;
   #committedCustomValue = '';
   #pointerPressed = false;
@@ -219,6 +220,7 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
   constructor(owner: Owner, args: ComboBoxSignature<T>['Args']) {
     super(owner, args);
     this.internalSelectedItem = args.initialSelectedItem ?? null;
+    this.#lastSelectedArg = args.selectedItem;
     this.#knownSelection =
       args.selectedItem !== undefined
         ? args.selectedItem
@@ -458,6 +460,14 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
   #showText(text: string) {
     this.edit = { text, selection: this.selectedItem };
     this.suggestion = '';
+  }
+
+  // Text kept over an earlier selection, which would show again should
+  // @selectedItem go back to it.
+  #dropOldEdit() {
+    if (this.edit && this.edit.selection !== this.selectedItem) {
+      this.edit = null;
+    }
   }
 
   #setSelection(item: T | null) {
@@ -885,6 +895,15 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
       _input: HTMLInputElement,
       [selected]: [selected: T | null | undefined],
     ) => {
+      // Before it reads any state, which would run it again: only the
+      // argument changing counts, not a pick @selectedItem didn't follow.
+      if (selected === this.#lastSelectedArg) {
+        return;
+      }
+
+      this.#lastSelectedArg = selected;
+      afterRender(this, () => this.#dropOldEdit());
+
       if (selected === undefined || selected === this.#knownSelection) {
         return;
       }
