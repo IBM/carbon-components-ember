@@ -17,6 +17,7 @@ import MessageItemShell from '#src/components/ai-chat/message-item-shell.gts';
 import SystemMessage from '#src/components/ai-chat/system-message.gts';
 import UserMessageContent from '#src/components/ai-chat/user-message-content.gts';
 import MessagesShell from '#src/components/ai-chat/messages-shell.gts';
+import ErrorMessage from '#src/components/ai-chat/error-message.gts';
 import Headset from '#src/components/icons/headset.ts';
 
 // Registers the real custom elements as a side effect.
@@ -35,6 +36,7 @@ import '@carbon/ai-chat-components/es/components/message-item-shell/index.js';
 import '@carbon/ai-chat-components/es/components/system-message/index.js';
 import '@carbon/ai-chat-components/es/components/user-message-content/index.js';
 import '@carbon/ai-chat-components/es/components/messages-shell/index.js';
+import '@carbon/ai-chat-components/es/components/prompt-line/index.js';
 import HeadsetIcon from '@carbon/icons/es/headset/16';
 
 import { normalizeElement } from '../../../../dom-parity/lib/normalize-dom.mjs';
@@ -1113,6 +1115,41 @@ module('DOM parity | Carbon AI Chat', function (hooks) {
       );
       cleanup();
     });
+  });
+
+  module('ErrorMessage', function () {
+    for (const fullscreen of [false, true]) {
+      const variant = fullscreen ? 'fullscreen' : 'default';
+
+      test(variant, async function (this: RenderingTestContext, assert) {
+        const { root, cleanup } = await mountUpstream(
+          'cds-aichat-error-message',
+          (host) => {
+            host.setAttribute('title', 'Not sent.');
+            host.setAttribute('description', 'Check your connection.');
+            host.toggleAttribute('fullscreen', fullscreen);
+          },
+        );
+
+        await render(
+          <template>
+            <ErrorMessage
+              @title="Not sent."
+              @description="Check your connection."
+              @fullscreen={{fullscreen}}
+            />
+          </template>,
+        );
+        assertAiChatDomParity(
+          assert,
+          'AiChatErrorMessage',
+          variant,
+          root,
+          this.element.firstElementChild,
+        );
+        cleanup();
+      });
+    }
   });
 
   module('ToolCallData', function () {
