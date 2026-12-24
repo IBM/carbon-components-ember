@@ -1040,16 +1040,6 @@
       "reason": "jsdom's focus: with `hideCloseButton`, the only close button is the modal header's, which `cds--tearsheet__header--no-close-icon` hides (`display: none`). Carbon React focuses it when the tearsheet opens, which opens its tooltip in jsdom, with no styles. A browser doesn't focus a hidden element, so the tooltip stays closed, in Carbon React too."
     },
     {
-      "path": "div > div[0] > div[0] > div[0] > div[0] > div[0] > div[0] > span[0] > span[1].attributes.id",
-      "variant": ["ai-label", "v12-release"],
-      "reason": "Deliberate: every PopoverContent, the AI label's toggletip's too, puts its attributes, the id among them, on its `cds--popover-content`, where Carbon React puts them on the `cds--popover` wrapper (see the comment in popover.gts). `liftTooltipAttributes` handles the same for Tooltip."
-    },
-    {
-      "path": "div > div[0] > div[0] > div[0] > div[0] > div[0] > div[0] > span[0] > span[1] > span[0].attributes.id",
-      "variant": ["ai-label", "v12-release"],
-      "reason": "Deliberate: every PopoverContent, the AI label's toggletip's too, puts its attributes, the id among them, on its `cds--popover-content`, where Carbon React puts them on the `cds--popover` wrapper (see the comment in popover.gts). `liftTooltipAttributes` handles the same for Tooltip."
-    },
-    {
       "path": "div > div[0] > div[0] > div[0] > div[0] > div[1] > span[0] > span[1] > span[0].attributes.popover",
       "variant": "v12-release",
       "reason": "The close button is focused when the tearsheet opens, so its v12 floating tooltip is open in both. Ours is in the top layer (`popover=\"manual\"`) and positioned with `left` and `top`. Carbon React's `useFloating` leaves those at 0 and positions it with a `transform`, zero in jsdom, which has no layout, and Carbon writes `visibility: visible`."
