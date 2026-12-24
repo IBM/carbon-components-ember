@@ -1,0 +1,26 @@
+{
+  "component": "HeaderGlobalBar",
+  "generatedAt": "2026-12-24T02:53:54.472Z",
+  "carbonReactVersion": "1.123.0",
+  "reactVersion": "19.3.1",
+  "variants": {
+    "default": {
+      "props": {},
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--header__global"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "text",
+            "text": "Actions"
+          }
+        ]
+      }
+    }
+  }
+}

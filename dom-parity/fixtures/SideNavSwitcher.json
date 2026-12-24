@@ -1,0 +1,151 @@
+{
+  "component": "SideNavSwitcher",
+  "generatedAt": "2026-12-24T02:53:54.499Z",
+  "carbonReactVersion": "1.123.0",
+  "reactVersion": "19.3.1",
+  "variants": {
+    "default": {
+      "props": {
+        "labelText": "Switcher",
+        "options": [
+          "One",
+          "Two"
+        ]
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--side-nav__switcher"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "label",
+            "classes": [
+              "cds--assistive-text"
+            ],
+            "attributes": {
+              "for": "#1"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "Switcher"
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "select",
+            "classes": [
+              "cds--side-nav__select"
+            ],
+            "attributes": {
+              "id": "#1"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "option",
+                "classes": [
+                  "cds--side-nav__option"
+                ],
+                "attributes": {
+                  "disabled": true,
+                  "hidden": true,
+                  "value": "",
+                  "selected": true
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Switcher"
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "option",
+                "classes": [
+                  "cds--side-nav__option"
+                ],
+                "attributes": {
+                  "value": "One"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "One"
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "option",
+                "classes": [
+                  "cds--side-nav__option"
+                ],
+                "attributes": {
+                  "value": "Two"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Two"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--side-nav__switcher-chevron"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "svg",
+                "classes": [],
+                "attributes": {
+                  "focusable": "false",
+                  "preserveAspectRatio": "xMidYMid meet",
+                  "fill": "currentColor",
+                  "width": "20",
+                  "height": "20",
+                  "viewBox": "0 0 32 32",
+                  "aria-hidden": "true",
+                  "xmlns": "http://www.w3.org/2000/svg"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "path",
+                    "classes": [],
+                    "attributes": {
+                      "d": "M16 22 6 12 7.4 10.6 16 19.2 24.6 10.6 26 12z"
+                    },
+                    "style": {},
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

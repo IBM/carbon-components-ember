@@ -1,0 +1,120 @@
+{
+  "component": "SwitcherItem",
+  "generatedAt": "2026-12-24T02:53:54.483Z",
+  "carbonReactVersion": "1.123.0",
+  "reactVersion": "19.3.1",
+  "variants": {
+    "default": {
+      "props": {
+        "aria-label": "One",
+        "href": "#"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "li",
+        "classes": [
+          "cds--switcher__item"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "a",
+            "classes": [
+              "cds--switcher__item-link"
+            ],
+            "attributes": {
+              "href": "#",
+              "tabindex": "-1",
+              "aria-label": "One"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "One"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "selected": {
+      "props": {
+        "aria-label": "One",
+        "href": "#",
+        "isSelected": true
+      },
+      "dom": {
+        "type": "element",
+        "tag": "li",
+        "classes": [
+          "cds--switcher__item"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "a",
+            "classes": [
+              "cds--switcher__item-link",
+              "cds--switcher__item-link--selected"
+            ],
+            "attributes": {
+              "href": "#",
+              "tabindex": "-1",
+              "aria-label": "One"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "One"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "li-class": {
+      "props": {
+        "aria-label": "One",
+        "href": "#",
+        "className": "custom"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "li",
+        "classes": [
+          "cds--switcher__item",
+          "custom"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "a",
+            "classes": [
+              "cds--switcher__item-link"
+            ],
+            "attributes": {
+              "href": "#",
+              "tabindex": "-1",
+              "aria-label": "One"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "One"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

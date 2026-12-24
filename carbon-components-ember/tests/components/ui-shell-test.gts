@@ -28,6 +28,7 @@ import HeaderPanel from '#src/components/ui-shell/header-panel.gts';
 import SideNav from '#src/components/ui-shell/side-nav.gts';
 import SideNavDivider from '#src/components/ui-shell/side-nav-divider.gts';
 import SideNavFooter from '#src/components/ui-shell/side-nav-footer.gts';
+import SideNavMenu from '#src/components/ui-shell/side-nav-menu.gts';
 import SideNavSwitcher from '#src/components/ui-shell/side-nav-switcher.gts';
 import SkipToContent from '#src/components/ui-shell/skip-to-content.gts';
 import SwitcherDivider from '#src/components/ui-shell/switcher-divider.gts';
@@ -177,6 +178,33 @@ module('Integration | Component | UI Shell | Header', function (hooks) {
     assert.dom(title).hasAria('expanded', 'true');
     await blur(title);
     assert.dom(title).hasAria('expanded', 'false');
+  });
+
+  test("a link's @ariaCurrent is Carbon React's aria-current", async function (assert) {
+    await render(
+      <template>
+        <HeaderMenuItem
+          @href="#"
+          @isActive={{true}}
+          @ariaCurrent="page"
+          data-test-page
+        >Page</HeaderMenuItem>
+        <SideNavMenu @title="Menu" data-test-menu as |SideNavMenuItem|>
+          <SideNavMenuItem
+            @href="#"
+            @ariaCurrent="page"
+            data-test-item
+          >Item</SideNavMenuItem>
+        </SideNavMenu>
+      </template>,
+    );
+
+    assert
+      .dom('[data-test-page]')
+      .doesNotHaveClass('cds--header__menu-item--current')
+      .hasAria('current', 'page');
+    assert.dom('[data-test-item]').hasAria('current', 'page');
+    assert.dom('[data-test-menu]').hasClass('cds--side-nav__item--active');
   });
 
   test('a header menu is current while closed when one of its items is', async function (assert) {

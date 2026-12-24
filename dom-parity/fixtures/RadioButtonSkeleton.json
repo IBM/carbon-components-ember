@@ -1,0 +1,44 @@
+{
+  "component": "RadioButtonSkeleton",
+  "generatedAt": "2026-12-24T02:53:54.526Z",
+  "carbonReactVersion": "1.123.0",
+  "reactVersion": "19.3.1",
+  "variants": {
+    "default": {
+      "props": {},
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--radio-button-wrapper"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--radio-button",
+              "cds--skeleton"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": []
+          },
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [
+              "cds--radio-button__label",
+              "cds--skeleton"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": []
+          }
+        ]
+      }
+    }
+  }
+}

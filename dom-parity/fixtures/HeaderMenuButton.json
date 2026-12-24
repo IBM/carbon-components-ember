@@ -1,0 +1,351 @@
+{
+  "component": "HeaderMenuButton",
+  "generatedAt": "2026-12-24T02:53:54.477Z",
+  "carbonReactVersion": "1.123.0",
+  "reactVersion": "19.3.1",
+  "variants": {
+    "default": {
+      "props": {
+        "aria-label": "Open menu"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "button",
+        "classes": [
+          "cds--header__action",
+          "cds--header__menu-toggle",
+          "cds--header__menu-toggle__hidden",
+          "cds--header__menu-trigger"
+        ],
+        "attributes": {
+          "aria-label": "Open menu",
+          "title": "Open menu",
+          "type": "button"
+        },
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "svg",
+            "classes": [],
+            "attributes": {
+              "focusable": "false",
+              "preserveAspectRatio": "xMidYMid meet",
+              "fill": "currentColor",
+              "width": "20",
+              "height": "20",
+              "viewBox": "0 0 20 20",
+              "aria-hidden": "true",
+              "xmlns": "http://www.w3.org/2000/svg"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "path",
+                "classes": [],
+                "attributes": {
+                  "d": "M2 14.8H18V16H2z"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "type": "element",
+                "tag": "path",
+                "classes": [],
+                "attributes": {
+                  "d": "M2 11.2H18V12.399999999999999H2z"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "type": "element",
+                "tag": "path",
+                "classes": [],
+                "attributes": {
+                  "d": "M2 7.6H18V8.799999999999999H2z"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "type": "element",
+                "tag": "path",
+                "classes": [],
+                "attributes": {
+                  "d": "M2 4H18V5.2H2z"
+                },
+                "style": {},
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "active": {
+      "props": {
+        "aria-label": "Open menu",
+        "isActive": true
+      },
+      "dom": {
+        "type": "element",
+        "tag": "button",
+        "classes": [
+          "cds--header__action",
+          "cds--header__action--active",
+          "cds--header__menu-toggle",
+          "cds--header__menu-toggle__hidden",
+          "cds--header__menu-trigger"
+        ],
+        "attributes": {
+          "aria-label": "Open menu",
+          "title": "Open menu",
+          "type": "button"
+        },
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "svg",
+            "classes": [],
+            "attributes": {
+              "focusable": "false",
+              "preserveAspectRatio": "xMidYMid meet",
+              "fill": "currentColor",
+              "width": "20",
+              "height": "20",
+              "viewBox": "0 0 32 32",
+              "aria-hidden": "true",
+              "xmlns": "http://www.w3.org/2000/svg"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "path",
+                "classes": [],
+                "attributes": {
+                  "d": "M17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859 17.4141 16z"
+                },
+                "style": {},
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "collapsible": {
+      "props": {
+        "aria-label": "Open menu",
+        "isCollapsible": true
+      },
+      "dom": {
+        "type": "element",
+        "tag": "button",
+        "classes": [
+          "cds--header__action",
+          "cds--header__menu-toggle",
+          "cds--header__menu-trigger"
+        ],
+        "attributes": {
+          "aria-label": "Open menu",
+          "title": "Open menu",
+          "type": "button"
+        },
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "svg",
+            "classes": [],
+            "attributes": {
+              "focusable": "false",
+              "preserveAspectRatio": "xMidYMid meet",
+              "fill": "currentColor",
+              "width": "20",
+              "height": "20",
+              "viewBox": "0 0 20 20",
+              "aria-hidden": "true",
+              "xmlns": "http://www.w3.org/2000/svg"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "path",
+                "classes": [],
+                "attributes": {
+                  "d": "M2 14.8H18V16H2z"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "type": "element",
+                "tag": "path",
+                "classes": [],
+                "attributes": {
+                  "d": "M2 11.2H18V12.399999999999999H2z"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "type": "element",
+                "tag": "path",
+                "classes": [],
+                "attributes": {
+                  "d": "M2 7.6H18V8.799999999999999H2z"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "type": "element",
+                "tag": "path",
+                "classes": [],
+                "attributes": {
+                  "d": "M2 4H18V5.2H2z"
+                },
+                "style": {},
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "menu-icon": {
+      "props": {
+        "aria-label": "Open menu",
+        "renderMenuIcon": "Add",
+        "renderCloseIcon": "Chat"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "button",
+        "classes": [
+          "cds--header__action",
+          "cds--header__menu-toggle",
+          "cds--header__menu-toggle__hidden",
+          "cds--header__menu-trigger"
+        ],
+        "attributes": {
+          "aria-label": "Open menu",
+          "title": "Open menu",
+          "type": "button"
+        },
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "svg",
+            "classes": [],
+            "attributes": {
+              "focusable": "false",
+              "preserveAspectRatio": "xMidYMid meet",
+              "fill": "currentColor",
+              "width": "16",
+              "height": "16",
+              "viewBox": "0 0 32 32",
+              "aria-hidden": "true",
+              "xmlns": "http://www.w3.org/2000/svg"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "path",
+                "classes": [],
+                "attributes": {
+                  "d": "M17 15 17 8 15 8 15 15 8 15 8 17 15 17 15 24 17 24 17 17 24 17 24 15z"
+                },
+                "style": {},
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "close-icon": {
+      "props": {
+        "aria-label": "Open menu",
+        "isActive": true,
+        "renderMenuIcon": "Add",
+        "renderCloseIcon": "Chat"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "button",
+        "classes": [
+          "cds--header__action",
+          "cds--header__action--active",
+          "cds--header__menu-toggle",
+          "cds--header__menu-toggle__hidden",
+          "cds--header__menu-trigger"
+        ],
+        "attributes": {
+          "aria-label": "Open menu",
+          "title": "Open menu",
+          "type": "button"
+        },
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "svg",
+            "classes": [],
+            "attributes": {
+              "focusable": "false",
+              "preserveAspectRatio": "xMidYMid meet",
+              "fill": "currentColor",
+              "width": "16",
+              "height": "16",
+              "viewBox": "0 0 32 32",
+              "aria-hidden": "true",
+              "xmlns": "http://www.w3.org/2000/svg"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "path",
+                "classes": [],
+                "attributes": {
+                  "d": "M17.74,30,16,29l4-7h6a2,2,0,0,0,2-2V8a2,2,0,0,0-2-2H6A2,2,0,0,0,4,8V20a2,2,0,0,0,2,2h9v2H6a4,4,0,0,1-4-4V8A4,4,0,0,1,6,4H26a4,4,0,0,1,4,4V20a4,4,0,0,1-4,4H21.16Z"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "type": "element",
+                "tag": "path",
+                "classes": [],
+                "attributes": {
+                  "d": "M8 10H24V12H8z"
+                },
+                "style": {},
+                "children": []
+              },
+              {
+                "type": "element",
+                "tag": "path",
+                "classes": [],
+                "attributes": {
+                  "d": "M8 16H18V18H8z"
+                },
+                "style": {},
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

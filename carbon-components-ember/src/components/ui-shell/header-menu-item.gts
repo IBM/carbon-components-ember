@@ -28,6 +28,12 @@ export interface HeaderMenuItemSignature {
     role?: string;
     /** Marks it as the current link, as does a link to the current route. */
     isActive?: boolean;
+    /**
+     * The link's `aria-current`. With `"page"`, an active link leaves out the
+     * current class, as Carbon React's does; an `aria-current` attribute
+     * doesn't change the class.
+     */
+    ariaCurrent?: string;
     menu?: HeaderMenu;
   };
   Blocks: {
@@ -58,6 +64,14 @@ export default class HeaderMenuItem extends Component<HeaderMenuItemSignature> {
     );
   }
 
+  get hasCurrentClass() {
+    return this.isActive && this.args.ariaCurrent !== 'page';
+  }
+
+  get ariaCurrent() {
+    return this.hasCurrentClass ? 'true' : this.args.ariaCurrent;
+  }
+
   <template>
     <li class={{@className}} role={{@role}}>
       <Link
@@ -67,11 +81,11 @@ export default class HeaderMenuItem extends Component<HeaderMenuItemSignature> {
         @externalRoute={{@externalRoute}}
         @models={{@models}}
         @query={{@query}}
-        aria-current={{if this.isActive "true"}}
+        aria-current={{this.ariaCurrent}}
         tabindex="0"
         ...attributes
         class="cds--header__menu-item
-          {{if this.isActive 'cds--header__menu-item--current'}}"
+          {{if this.hasCurrentClass 'cds--header__menu-item--current'}}"
       >
         <span class="cds--text-truncate--end">{{yield}}</span>
       </Link>

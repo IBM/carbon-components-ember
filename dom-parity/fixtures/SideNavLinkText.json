@@ -1,0 +1,26 @@
+{
+  "component": "SideNavLinkText",
+  "generatedAt": "2026-12-24T02:53:54.498Z",
+  "carbonReactVersion": "1.123.0",
+  "reactVersion": "19.3.1",
+  "variants": {
+    "default": {
+      "props": {},
+      "dom": {
+        "type": "element",
+        "tag": "span",
+        "classes": [
+          "cds--side-nav__link-text"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "text",
+            "text": "Text"
+          }
+        ]
+      }
+    }
+  }
+}

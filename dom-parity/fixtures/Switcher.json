@@ -1,0 +1,205 @@
+{
+  "component": "Switcher",
+  "generatedAt": "2026-12-24T02:53:54.483Z",
+  "carbonReactVersion": "1.123.0",
+  "reactVersion": "19.3.1",
+  "variants": {
+    "default": {
+      "props": {
+        "aria-label": "Products"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "ul",
+        "classes": [
+          "cds--switcher"
+        ],
+        "attributes": {
+          "aria-label": "Products"
+        },
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "li",
+            "classes": [
+              "cds--switcher__item"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "a",
+                "classes": [
+                  "cds--switcher__item-link"
+                ],
+                "attributes": {
+                  "href": "#",
+                  "tabindex": "-1",
+                  "aria-label": "One"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "One"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "li",
+            "classes": [],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "hr",
+                "classes": [
+                  "cds--switcher__item--divider"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "li",
+            "classes": [
+              "cds--switcher__item"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "a",
+                "classes": [
+                  "cds--switcher__item-link",
+                  "cds--switcher__item-link--selected"
+                ],
+                "attributes": {
+                  "href": "#",
+                  "tabindex": "-1",
+                  "aria-label": "Two"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Two"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "expanded": {
+      "props": {
+        "aria-label": "Products",
+        "expanded": true
+      },
+      "dom": {
+        "type": "element",
+        "tag": "ul",
+        "classes": [
+          "cds--switcher"
+        ],
+        "attributes": {
+          "aria-label": "Products"
+        },
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "li",
+            "classes": [
+              "cds--switcher__item"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "a",
+                "classes": [
+                  "cds--switcher__item-link"
+                ],
+                "attributes": {
+                  "href": "#",
+                  "tabindex": "0",
+                  "aria-label": "One"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "One"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "li",
+            "classes": [],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "hr",
+                "classes": [
+                  "cds--switcher__item--divider"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "li",
+            "classes": [
+              "cds--switcher__item"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "a",
+                "classes": [
+                  "cds--switcher__item-link",
+                  "cds--switcher__item-link--selected"
+                ],
+                "attributes": {
+                  "href": "#",
+                  "tabindex": "0",
+                  "aria-label": "Two"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Two"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

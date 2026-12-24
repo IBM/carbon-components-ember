@@ -91,7 +91,7 @@ export const FixedSideNav = meta.story({
             L0 menu item
           </SideNavMenuItem>
           <SideNavMenuItem
-            aria-current="page"
+            @ariaCurrent="page"
             @href="https://www.carbondesignsystem.com/"
           >
             L0 menu item
@@ -178,7 +178,7 @@ export const FixedSideNavWIcons = meta.story({
             Link
           </SideNavMenuItem>
           <SideNavMenuItem
-            aria-current="page"
+            @ariaCurrent="page"
             @href="https://www.carbondesignsystem.com/"
           >
             Link
@@ -253,7 +253,7 @@ export const FixedSideNavWDivider = meta.story({
             L0 menu item
           </SideNavMenuItem>
           <SideNavMenuItem
-            aria-current="page"
+            @ariaCurrent="page"
             @href="https://www.carbondesignsystem.com/"
           >
             L0 menu item
@@ -455,7 +455,7 @@ export const SideNavRailWHeader = meta.story({
                 Link
               </SideNavMenuItem>
               <SideNavMenuItem
-                aria-current="page"
+                @ariaCurrent="page"
                 @href="https://www.carbondesignsystem.com/"
               >
                 Link

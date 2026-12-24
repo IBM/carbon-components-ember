@@ -341,7 +341,7 @@ export const HeaderWNavigationActionsAndSideNav = meta.story({
                 Link 11
               </SideNavMenuItem>
               <SideNavMenuItem
-                aria-current="page"
+                @ariaCurrent="page"
                 @href="https://www.carbondesignsystem.com/"
               >
                 Link 12
@@ -418,7 +418,7 @@ export const HeaderWSideNav = meta.story({
                 Link
               </SideNavMenuItem>
               <SideNavMenuItem
-                aria-current="page"
+                @ariaCurrent="page"
                 @href="https://www.carbondesignsystem.com/"
               >
                 Link

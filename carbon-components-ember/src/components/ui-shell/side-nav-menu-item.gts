@@ -30,6 +30,11 @@ export interface SideNavMenuItemSignature {
      * link to the current route.
      */
     isActive?: boolean;
+    /**
+     * The link's `aria-current`, which marks its closed `SideNavMenu` as
+     * active, as Carbon React's does; an `aria-current` attribute doesn't.
+     */
+    ariaCurrent?: string;
     menu?: SideNavMenu;
   };
   Blocks: {
@@ -60,6 +65,15 @@ export default class SideNavMenuItem extends Component<SideNavMenuItemSignature>
     );
   }
 
+  get ariaCurrent() {
+    return this.args.ariaCurrent ?? (this.isActive ? 'page' : undefined);
+  }
+
+  // Whether it marks its closed menu as active.
+  get marksMenu() {
+    return this.isActive || Boolean(this.args.ariaCurrent);
+  }
+
   <template>
     <li class="cds--side-nav__menu-item {{@className}}">
       <Link
@@ -69,7 +83,7 @@ export default class SideNavMenuItem extends Component<SideNavMenuItemSignature>
         @externalRoute={{@externalRoute}}
         @models={{@models}}
         @query={{@query}}
-        aria-current={{if this.isActive "page"}}
+        aria-current={{this.ariaCurrent}}
         ...attributes
         class="cds--side-nav__link
           {{if this.isActive 'cds--side-nav__link--current'}}"

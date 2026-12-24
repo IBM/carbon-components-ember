@@ -1,0 +1,45 @@
+{
+  "component": "SideNavDetails",
+  "generatedAt": "2026-12-24T02:53:54.495Z",
+  "carbonReactVersion": "1.123.0",
+  "reactVersion": "19.3.1",
+  "variants": {
+    "default": {
+      "props": {
+        "title": "Title"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--side-nav__details"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "h2",
+            "classes": [
+              "cds--side-nav__title"
+            ],
+            "attributes": {
+              "title": "Title"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "Title"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": "Details"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -342,6 +342,111 @@ import notFoundEmptyStateFixture from '../../../dom-parity/fixtures/NotFoundEmpt
 import notificationsEmptyStateFixture from '../../../dom-parity/fixtures/NotificationsEmptyState.json';
 import unauthorizedEmptyStateFixture from '../../../dom-parity/fixtures/UnauthorizedEmptyState.json';
 
+import Header from '#src/components/ui-shell/header.gts';
+import headerFixture from '../../../dom-parity/fixtures/Header.json';
+import HeaderGlobalAction from '#src/components/ui-shell/header-global-action.gts';
+import headerGlobalActionFixture from '../../../dom-parity/fixtures/HeaderGlobalAction.json';
+import HeaderGlobalBar from '#src/components/ui-shell/header-global-bar.gts';
+import headerGlobalBarFixture from '../../../dom-parity/fixtures/HeaderGlobalBar.json';
+import HeaderMenu from '#src/components/ui-shell/header-menu.gts';
+import headerMenuFixture from '../../../dom-parity/fixtures/HeaderMenu.json';
+import HeaderMenuButton from '#src/components/ui-shell/header-menu-button.gts';
+import headerMenuButtonFixture from '../../../dom-parity/fixtures/HeaderMenuButton.json';
+import HeaderMenuItem from '#src/components/ui-shell/header-menu-item.gts';
+import headerMenuItemFixture from '../../../dom-parity/fixtures/HeaderMenuItem.json';
+import HeaderName from '#src/components/ui-shell/header-name.gts';
+import headerNameFixture from '../../../dom-parity/fixtures/HeaderName.json';
+import HeaderNavigation from '#src/components/ui-shell/header-navigation.gts';
+import headerNavigationFixture from '../../../dom-parity/fixtures/HeaderNavigation.json';
+import HeaderPanel from '#src/components/ui-shell/header-panel.gts';
+import headerPanelFixture from '../../../dom-parity/fixtures/HeaderPanel.json';
+import HeaderSideNavItems from '#src/components/ui-shell/header-side-nav-items.gts';
+import headerSideNavItemsFixture from '../../../dom-parity/fixtures/HeaderSideNavItems.json';
+import SkipToContent from '#src/components/ui-shell/skip-to-content.gts';
+import skipToContentFixture from '../../../dom-parity/fixtures/SkipToContent.json';
+import Content from '#src/components/ui-shell/content.gts';
+import contentFixture from '../../../dom-parity/fixtures/Content.json';
+import Switcher from '#src/components/ui-shell/switcher.gts';
+import switcherFixture from '../../../dom-parity/fixtures/Switcher.json';
+import SwitcherItem from '#src/components/ui-shell/switcher-item.gts';
+import switcherItemFixture from '../../../dom-parity/fixtures/SwitcherItem.json';
+import SwitcherDivider from '#src/components/ui-shell/switcher-divider.gts';
+import switcherDividerFixture from '../../../dom-parity/fixtures/SwitcherDivider.json';
+import SideNav from '#src/components/ui-shell/side-nav.gts';
+import sideNavFixture from '../../../dom-parity/fixtures/SideNav.json';
+import SideNavItems from '#src/components/ui-shell/side-nav-items.gts';
+import sideNavItemsFixture from '../../../dom-parity/fixtures/SideNavItems.json';
+import SideNavLink from '#src/components/ui-shell/side-nav-link.gts';
+import sideNavLinkFixture from '../../../dom-parity/fixtures/SideNavLink.json';
+import SideNavMenu from '#src/components/ui-shell/side-nav-menu.gts';
+import sideNavMenuFixture from '../../../dom-parity/fixtures/SideNavMenu.json';
+import SideNavMenuItem from '#src/components/ui-shell/side-nav-menu-item.gts';
+import sideNavMenuItemFixture from '../../../dom-parity/fixtures/SideNavMenuItem.json';
+import SideNavDetails from '#src/components/ui-shell/side-nav-details.gts';
+import sideNavDetailsFixture from '../../../dom-parity/fixtures/SideNavDetails.json';
+import SideNavDivider from '#src/components/ui-shell/side-nav-divider.gts';
+import sideNavDividerFixture from '../../../dom-parity/fixtures/SideNavDivider.json';
+import SideNavFooter from '#src/components/ui-shell/side-nav-footer.gts';
+import sideNavFooterFixture from '../../../dom-parity/fixtures/SideNavFooter.json';
+import SideNavHeader from '#src/components/ui-shell/side-nav-header.gts';
+import sideNavHeaderFixture from '../../../dom-parity/fixtures/SideNavHeader.json';
+import SideNavIcon from '#src/components/ui-shell/side-nav-icon.gts';
+import sideNavIconFixture from '../../../dom-parity/fixtures/SideNavIcon.json';
+import SideNavItem from '#src/components/ui-shell/side-nav-item.gts';
+import sideNavItemFixture from '../../../dom-parity/fixtures/SideNavItem.json';
+import SideNavLinkText from '#src/components/ui-shell/side-nav-link-text.gts';
+import sideNavLinkTextFixture from '../../../dom-parity/fixtures/SideNavLinkText.json';
+import SideNavSwitcher from '#src/components/ui-shell/side-nav-switcher.gts';
+import sideNavSwitcherFixture from '../../../dom-parity/fixtures/SideNavSwitcher.json';
+import AccordionSkeleton from '#src/components/accordion-skeleton.gts';
+import accordionSkeletonFixture from '../../../dom-parity/fixtures/AccordionSkeleton.json';
+import AISkeletonIcon from '#src/components/ai-skeleton-icon.gts';
+import aiSkeletonIconFixture from '../../../dom-parity/fixtures/AISkeletonIcon.json';
+import AISkeletonPlaceholder from '#src/components/ai-skeleton-placeholder.gts';
+import aiSkeletonPlaceholderFixture from '../../../dom-parity/fixtures/AISkeletonPlaceholder.json';
+import AISkeletonText from '#src/components/ai-skeleton-text.gts';
+import aiSkeletonTextFixture from '../../../dom-parity/fixtures/AISkeletonText.json';
+import BreadcrumbSkeleton from '#src/components/breadcrumb-skeleton.gts';
+import breadcrumbSkeletonFixture from '../../../dom-parity/fixtures/BreadcrumbSkeleton.json';
+import ButtonSkeleton from '#src/components/button-skeleton.gts';
+import buttonSkeletonFixture from '../../../dom-parity/fixtures/ButtonSkeleton.json';
+import CheckboxSkeleton from '#src/components/checkbox-skeleton.gts';
+import checkboxSkeletonFixture from '../../../dom-parity/fixtures/CheckboxSkeleton.json';
+import CodeSnippetSkeleton from '#src/components/code-snippet-skeleton.gts';
+import codeSnippetSkeletonFixture from '../../../dom-parity/fixtures/CodeSnippetSkeleton.json';
+import DataTableSkeleton from '#src/components/data-table-skeleton.gts';
+import dataTableSkeletonFixture from '../../../dom-parity/fixtures/DataTableSkeleton.json';
+import DatePickerSkeleton from '#src/components/date-picker-skeleton.gts';
+import datePickerSkeletonFixture from '../../../dom-parity/fixtures/DatePickerSkeleton.json';
+import DropdownSkeleton from '#src/components/dropdown-skeleton.gts';
+import dropdownSkeletonFixture from '../../../dom-parity/fixtures/DropdownSkeleton.json';
+import FluidTextInputSkeleton from '#src/components/fluid-text-input-skeleton.gts';
+import fluidTextInputSkeletonFixture from '../../../dom-parity/fixtures/FluidTextInputSkeleton.json';
+import NumberInputSkeleton from '#src/components/number-input-skeleton.gts';
+import numberInputSkeletonFixture from '../../../dom-parity/fixtures/NumberInputSkeleton.json';
+import PaginationSkeleton from '#src/components/pagination-skeleton.gts';
+import paginationSkeletonFixture from '../../../dom-parity/fixtures/PaginationSkeleton.json';
+import ProgressIndicatorSkeleton from '#src/components/progress-indicator-skeleton.gts';
+import progressIndicatorSkeletonFixture from '../../../dom-parity/fixtures/ProgressIndicatorSkeleton.json';
+import RadioButtonSkeleton from '#src/components/radio-button-skeleton.gts';
+import radioButtonSkeletonFixture from '../../../dom-parity/fixtures/RadioButtonSkeleton.json';
+import SearchSkeleton from '#src/components/search-skeleton.gts';
+import searchSkeletonFixture from '../../../dom-parity/fixtures/SearchSkeleton.json';
+import SelectSkeleton from '#src/components/select-skeleton.gts';
+import selectSkeletonFixture from '../../../dom-parity/fixtures/SelectSkeleton.json';
+import StructuredListSkeleton from '#src/components/structured-list-skeleton.gts';
+import structuredListSkeletonFixture from '../../../dom-parity/fixtures/StructuredListSkeleton.json';
+import TabsSkeleton from '#src/components/tabs-skeleton.gts';
+import tabsSkeletonFixture from '../../../dom-parity/fixtures/TabsSkeleton.json';
+import TagSkeleton from '#src/components/tag-skeleton.gts';
+import tagSkeletonFixture from '../../../dom-parity/fixtures/TagSkeleton.json';
+import TextInputSkeleton from '#src/components/text-input-skeleton.gts';
+import textInputSkeletonFixture from '../../../dom-parity/fixtures/TextInputSkeleton.json';
+import ToggleSkeleton from '#src/components/toggle-skeleton.gts';
+import toggleSkeletonFixture from '../../../dom-parity/fixtures/ToggleSkeleton.json';
+import AspectRatio from '#src/components/aspect-ratio.gts';
+import aspectRatioFixture from '../../../dom-parity/fixtures/AspectRatio.json';
+
 import type { TOC } from '@ember/component/template-only';
 import type { RenderingTestContext } from '@ember/test-helpers/setup-rendering-context';
 import type { CheckboxSignature } from '#src/components/checkbox.gts';
@@ -574,6 +679,9 @@ function enableFlag(context: RenderingTestContext, flag?: FeatureFlagName) {
     context.owner.lookup('service:carbon.feature-flags').enable(flag);
   }
 }
+
+const switcherOptions = ['One', 'Two'];
+const skeletonHeaders = [{ header: 'Name' }, { header: 'Status' }];
 
 const fluidInputProps = { maxlength: '10', 'data-test': 'filter' };
 
@@ -15247,6 +15355,2816 @@ module('DOM parity | Carbon React', function (hooks) {
         'lines',
         'expand',
         'id-and-class',
+      ]);
+    });
+  });
+
+  module('Header', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <Header aria-label="Platform">Header</Header>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        headerFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, headerFixture, ['default']);
+    });
+  });
+
+  module('HeaderGlobalAction', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <HeaderGlobalAction @ariaLabel="Notifications"><Notification
+              @size={{20}}
+            /></HeaderGlobalAction>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        headerGlobalActionFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('active', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <HeaderGlobalAction
+            @ariaLabel="Notifications"
+            @isActive={{true}}
+          ><Notification @size={{20}} /></HeaderGlobalAction>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        headerGlobalActionFixture,
+        'active',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('align-start', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <HeaderGlobalAction
+            @ariaLabel="Notifications"
+            @tooltipAlignment="start"
+          ><Notification @size={{20}} /></HeaderGlobalAction>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        headerGlobalActionFixture,
+        'align-start',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('align-end', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <HeaderGlobalAction
+            @ariaLabel="Notifications"
+            @tooltipAlignment="end"
+          ><Notification @size={{20}} /></HeaderGlobalAction>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        headerGlobalActionFixture,
+        'align-end',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('low-contrast', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <HeaderGlobalAction
+            @ariaLabel="Notifications"
+            @tooltipHighContrast={{false}}
+          ><Notification @size={{20}} /></HeaderGlobalAction>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        headerGlobalActionFixture,
+        'low-contrast',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('drop-shadow', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <HeaderGlobalAction
+            @ariaLabel="Notifications"
+            @tooltipDropShadow={{true}}
+          ><Notification @size={{20}} /></HeaderGlobalAction>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        headerGlobalActionFixture,
+        'drop-shadow',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('badge-dot', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <HeaderGlobalAction
+            @ariaLabel="Notifications"
+            @badgeCount={{0}}
+          ><Notification @size={{20}} /></HeaderGlobalAction>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        headerGlobalActionFixture,
+        'badge-dot',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('badge-count', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <HeaderGlobalAction
+            @ariaLabel="Notifications"
+            @badgeCount={{4}}
+          ><Notification @size={{20}} /></HeaderGlobalAction>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        headerGlobalActionFixture,
+        'badge-count',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, headerGlobalActionFixture, [
+        'default',
+        'active',
+        'align-start',
+        'align-end',
+        'low-contrast',
+        'drop-shadow',
+        'badge-dot',
+        'badge-count',
+      ]);
+    });
+  });
+
+  module('HeaderGlobalBar', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <HeaderGlobalBar>Actions</HeaderGlobalBar>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        headerGlobalBarFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, headerGlobalBarFixture, ['default']);
+    });
+  });
+
+  module('HeaderMenu', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <HeaderMenu
+            @menuLinkName="Menu"
+            @ariaLabel="Products"
+            as |HeaderMenuItem|
+          ><HeaderMenuItem @href="#">Item</HeaderMenuItem></HeaderMenu>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        headerMenuFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('labelled-by', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <HeaderMenu
+            @menuLinkName="Menu"
+            @ariaLabelledBy="Products"
+            as |HeaderMenuItem|
+          ><HeaderMenuItem @href="#">Item</HeaderMenuItem></HeaderMenu>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        headerMenuFixture,
+        'labelled-by',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('active', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <HeaderMenu
+            @menuLinkName="Menu"
+            @ariaLabel="Products"
+            @isActive={{true}}
+            as |HeaderMenuItem|
+          ><HeaderMenuItem @href="#">Item</HeaderMenuItem></HeaderMenu>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        headerMenuFixture,
+        'active',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('current-item', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <HeaderMenu
+            @menuLinkName="Menu"
+            @ariaLabel="Products"
+            as |HeaderMenuItem|
+          ><HeaderMenuItem
+              @href="#"
+              @isActive={{true}}
+            >Item</HeaderMenuItem></HeaderMenu>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        headerMenuFixture,
+        'current-item',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('menu-content', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <HeaderMenu
+            @menuLinkName="Menu"
+            @ariaLabel="Products"
+            @renderMenuContent={{Add}}
+            as |HeaderMenuItem|
+          ><HeaderMenuItem @href="#">Item</HeaderMenuItem></HeaderMenu>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        headerMenuFixture,
+        'menu-content',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, headerMenuFixture, [
+        'default',
+        'labelled-by',
+        'active',
+        'current-item',
+        'menu-content',
+      ]);
+    });
+  });
+
+  module('HeaderMenuButton', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template><HeaderMenuButton @ariaLabel="Open menu" /></template>,
+      );
+      assertDomParity(
+        assert,
+        headerMenuButtonFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('active', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <HeaderMenuButton @ariaLabel="Open menu" @isActive={{true}} />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        headerMenuButtonFixture,
+        'active',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('collapsible', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <HeaderMenuButton @ariaLabel="Open menu" @isCollapsible={{true}} />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        headerMenuButtonFixture,
+        'collapsible',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('menu-icon', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <HeaderMenuButton
+            @ariaLabel="Open menu"
+            @renderMenuIcon={{Add}}
+            @renderCloseIcon={{Chat}}
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        headerMenuButtonFixture,
+        'menu-icon',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('close-icon', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <HeaderMenuButton
+            @ariaLabel="Open menu"
+            @isActive={{true}}
+            @renderMenuIcon={{Add}}
+            @renderCloseIcon={{Chat}}
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        headerMenuButtonFixture,
+        'close-icon',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, headerMenuButtonFixture, [
+        'default',
+        'active',
+        'collapsible',
+        'menu-icon',
+        'close-icon',
+      ]);
+    });
+  });
+
+  module('HeaderMenuItem', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <HeaderMenuItem @href="#">Link</HeaderMenuItem>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        headerMenuItemFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('active', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <HeaderMenuItem @href="#" @isActive={{true}}>Link</HeaderMenuItem>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        headerMenuItemFixture,
+        'active',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('active-aria-current-page', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <HeaderMenuItem
+            @href="#"
+            @isActive={{true}}
+            @ariaCurrent="page"
+          >Link</HeaderMenuItem>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        headerMenuItemFixture,
+        'active-aria-current-page',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('li-class-and-role', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <HeaderMenuItem
+            @href="#"
+            @className="custom"
+            @role="none"
+          >Link</HeaderMenuItem>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        headerMenuItemFixture,
+        'li-class-and-role',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('as-button', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <HeaderMenuItem @as="button">Link</HeaderMenuItem>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        headerMenuItemFixture,
+        'as-button',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, headerMenuItemFixture, [
+        'default',
+        'active',
+        'active-aria-current-page',
+        'li-class-and-role',
+        'as-button',
+      ]);
+    });
+  });
+
+  module('HeaderName', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <HeaderName @href="#">Platform</HeaderName>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        headerNameFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('prefix', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <HeaderName @href="#" @prefix="Acme">Platform</HeaderName>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        headerNameFixture,
+        'prefix',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('no-prefix', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <HeaderName @href="#" @prefix="">Platform</HeaderName>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        headerNameFixture,
+        'no-prefix',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('as-button', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <HeaderName @as="button">Platform</HeaderName>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        headerNameFixture,
+        'as-button',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, headerNameFixture, [
+        'default',
+        'prefix',
+        'no-prefix',
+        'as-button',
+      ]);
+    });
+  });
+
+  module('HeaderNavigation', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <HeaderNavigation aria-label="Platform"><HeaderMenuItem
+              @href="#"
+            >Link</HeaderMenuItem></HeaderNavigation>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        headerNavigationFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, headerNavigationFixture, ['default']);
+    });
+  });
+
+  module('HeaderPanel', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <HeaderPanel>Panel</HeaderPanel>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        headerPanelFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('expanded', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <HeaderPanel @expanded={{true}}>Panel</HeaderPanel>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        headerPanelFixture,
+        'expanded',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('switcher-expanded', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <HeaderPanel @expanded={{true}} as |Switcher|><Switcher
+              aria-label="Products"
+              @expanded={{true}}
+              as |SwitcherItem|
+            ><SwitcherItem
+                aria-label="One"
+                @href="#"
+              >One</SwitcherItem><SwitcherDivider /><SwitcherItem
+                aria-label="Two"
+                @href="#"
+                @isSelected={{true}}
+              >Two</SwitcherItem></Switcher></HeaderPanel>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        headerPanelFixture,
+        'switcher-expanded',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, headerPanelFixture, [
+        'default',
+        'expanded',
+        'switcher-expanded',
+      ]);
+    });
+  });
+
+  module('HeaderSideNavItems', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <HeaderSideNavItems><HeaderMenuItem
+              @href="#"
+            >Link</HeaderMenuItem></HeaderSideNavItems>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        headerSideNavItemsFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('divider', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <HeaderSideNavItems @hasDivider={{true}}><HeaderMenuItem
+              @href="#"
+            >Link</HeaderMenuItem></HeaderSideNavItems>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        headerSideNavItemsFixture,
+        'divider',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, headerSideNavItemsFixture, [
+        'default',
+        'divider',
+      ]);
+    });
+  });
+
+  module('SkipToContent', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(<template><SkipToContent /></template>);
+      assertDomParity(
+        assert,
+        skipToContentFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('text-and-href', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <SkipToContent href="#content" tabindex="-1">Skip</SkipToContent>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        skipToContentFixture,
+        'text-and-href',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, skipToContentFixture, [
+        'default',
+        'text-and-href',
+      ]);
+    });
+  });
+
+  module('Content', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <Content>Content</Content>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        contentFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('tag-name', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <Content @tagName="div">Content</Content>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        contentFixture,
+        'tag-name',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, contentFixture, ['default', 'tag-name']);
+    });
+  });
+
+  module('Switcher', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <Switcher aria-label="Products" as |SwitcherItem|><SwitcherItem
+              aria-label="One"
+              @href="#"
+            >One</SwitcherItem><SwitcherDivider /><SwitcherItem
+              aria-label="Two"
+              @href="#"
+              @isSelected={{true}}
+            >Two</SwitcherItem></Switcher>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        switcherFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('expanded', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <Switcher
+            aria-label="Products"
+            @expanded={{true}}
+            as |SwitcherItem|
+          ><SwitcherItem
+              aria-label="One"
+              @href="#"
+            >One</SwitcherItem><SwitcherDivider /><SwitcherItem
+              aria-label="Two"
+              @href="#"
+              @isSelected={{true}}
+            >Two</SwitcherItem></Switcher>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        switcherFixture,
+        'expanded',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, switcherFixture, ['default', 'expanded']);
+    });
+  });
+
+  module('SwitcherItem', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <SwitcherItem aria-label="One" @href="#">One</SwitcherItem>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        switcherItemFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('selected', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <SwitcherItem
+            aria-label="One"
+            @href="#"
+            @isSelected={{true}}
+          >One</SwitcherItem>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        switcherItemFixture,
+        'selected',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('li-class', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <SwitcherItem
+            aria-label="One"
+            @href="#"
+            @className="custom"
+          >One</SwitcherItem>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        switcherItemFixture,
+        'li-class',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, switcherItemFixture, [
+        'default',
+        'selected',
+        'li-class',
+      ]);
+    });
+  });
+
+  module('SwitcherDivider', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(<template><SwitcherDivider /></template>);
+      assertDomParity(
+        assert,
+        switcherDividerFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, switcherDividerFixture, ['default']);
+    });
+  });
+
+  module('SideNav', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <div><SideNav
+              aria-label="Side navigation"
+              as |SideNavItems|
+            ><SideNavItems as |SideNavLink|><SideNavLink
+                  @href="#"
+                >Link</SideNavLink></SideNavItems></SideNav></div>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        sideNavFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('expanded', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <div><SideNav
+              aria-label="Side navigation"
+              @expanded={{true}}
+              as |SideNavItems|
+            ><SideNavItems as |SideNavLink|><SideNavLink
+                  @href="#"
+                >Link</SideNavLink></SideNavItems></SideNav></div>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        sideNavFixture,
+        'expanded',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('default-expanded', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <div><SideNav
+              aria-label="Side navigation"
+              @defaultExpanded={{true}}
+              as |SideNavItems|
+            ><SideNavItems as |SideNavLink|><SideNavLink
+                  @href="#"
+                >Link</SideNavLink></SideNavItems></SideNav></div>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        sideNavFixture,
+        'default-expanded',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('fixed', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <div><SideNav
+              aria-label="Side navigation"
+              @isFixedNav={{true}}
+              as |SideNavItems|
+            ><SideNavItems as |SideNavLink|><SideNavLink
+                  @href="#"
+                >Link</SideNavLink></SideNavItems></SideNav></div>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        sideNavFixture,
+        'fixed',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('fixed-expanded', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <div><SideNav
+              aria-label="Side navigation"
+              @isFixedNav={{true}}
+              @expanded={{true}}
+              as |SideNavItems|
+            ><SideNavItems as |SideNavLink|><SideNavLink
+                  @href="#"
+                >Link</SideNavLink></SideNavItems></SideNav></div>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        sideNavFixture,
+        'fixed-expanded',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('rail', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <div><SideNav
+              aria-label="Side navigation"
+              @isRail={{true}}
+              as |SideNavItems|
+            ><SideNavItems as |SideNavLink|><SideNavLink
+                  @href="#"
+                >Link</SideNavLink></SideNavItems></SideNav></div>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        sideNavFixture,
+        'rail',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('rail-expanded', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <div><SideNav
+              aria-label="Side navigation"
+              @isRail={{true}}
+              @expanded={{true}}
+              as |SideNavItems|
+            ><SideNavItems as |SideNavLink|><SideNavLink
+                  @href="#"
+                >Link</SideNavLink></SideNavItems></SideNav></div>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        sideNavFixture,
+        'rail-expanded',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('not-child-of-header', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <div><SideNav
+              aria-label="Side navigation"
+              @isChildOfHeader={{false}}
+              as |SideNavItems|
+            ><SideNavItems as |SideNavLink|><SideNavLink
+                  @href="#"
+                >Link</SideNavLink></SideNavItems></SideNav></div>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        sideNavFixture,
+        'not-child-of-header',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('not-persistent', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <div><SideNav
+              aria-label="Side navigation"
+              @isPersistent={{false}}
+              as |SideNavItems|
+            ><SideNavItems as |SideNavLink|><SideNavLink
+                  @href="#"
+                >Link</SideNavLink></SideNavItems></SideNav></div>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        sideNavFixture,
+        'not-persistent',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, sideNavFixture, [
+        'default',
+        'expanded',
+        'default-expanded',
+        'fixed',
+        'fixed-expanded',
+        'rail',
+        'rail-expanded',
+        'not-child-of-header',
+        'not-persistent',
+      ]);
+    });
+  });
+
+  module('SideNavItems', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <SideNavItems as |SideNavLink|><SideNavLink
+              @href="#"
+            >Link</SideNavLink></SideNavItems>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        sideNavItemsFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('expanded', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <SideNavItems
+            @isSideNavExpanded={{true}}
+            as |SideNavLink|
+          ><SideNavLink @href="#">Link</SideNavLink></SideNavItems>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        sideNavItemsFixture,
+        'expanded',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, sideNavItemsFixture, ['default', 'expanded']);
+    });
+  });
+
+  module('SideNavLink', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <SideNavLink @href="#">Link</SideNavLink>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        sideNavLinkFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('expanded', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <SideNavLink @href="#" @isSideNavExpanded={{true}}>Link</SideNavLink>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        sideNavLinkFixture,
+        'expanded',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('active', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <SideNavLink @href="#" @isActive={{true}}>Link</SideNavLink>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        sideNavLinkFixture,
+        'active',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('large', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <SideNavLink @href="#" @large={{true}}>Link</SideNavLink>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        sideNavLinkFixture,
+        'large',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('icon', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <SideNavLink @href="#" @renderIcon={{Add}}>Link</SideNavLink>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        sideNavLinkFixture,
+        'icon',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('as-button', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <SideNavLink @as="button">Link</SideNavLink>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        sideNavLinkFixture,
+        'as-button',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, sideNavLinkFixture, [
+        'default',
+        'expanded',
+        'active',
+        'large',
+        'icon',
+        'as-button',
+      ]);
+    });
+  });
+
+  module('SideNavMenu', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <SideNavMenu @title="Menu" as |SideNavMenuItem|><SideNavMenuItem
+              @href="#"
+            >Item</SideNavMenuItem></SideNavMenu>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        sideNavMenuFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('side-nav-expanded', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <SideNavMenu
+            @title="Menu"
+            @isSideNavExpanded={{true}}
+            as |SideNavMenuItem|
+          ><SideNavMenuItem @href="#">Item</SideNavMenuItem></SideNavMenu>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        sideNavMenuFixture,
+        'side-nav-expanded',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('open', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <SideNavMenu
+            @title="Menu"
+            @defaultExpanded={{true}}
+            as |SideNavMenuItem|
+          ><SideNavMenuItem @href="#">Item</SideNavMenuItem></SideNavMenu>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        sideNavMenuFixture,
+        'open',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('active', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <SideNavMenu
+            @title="Menu"
+            @isActive={{true}}
+            as |SideNavMenuItem|
+          ><SideNavMenuItem @href="#">Item</SideNavMenuItem></SideNavMenu>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        sideNavMenuFixture,
+        'active',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('large', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <SideNavMenu
+            @title="Menu"
+            @large={{true}}
+            as |SideNavMenuItem|
+          ><SideNavMenuItem @href="#">Item</SideNavMenuItem></SideNavMenu>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        sideNavMenuFixture,
+        'large',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('icon', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <SideNavMenu
+            @title="Menu"
+            @renderIcon={{Add}}
+            as |SideNavMenuItem|
+          ><SideNavMenuItem @href="#">Item</SideNavMenuItem></SideNavMenu>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        sideNavMenuFixture,
+        'icon',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('tab-index', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <SideNavMenu
+            @title="Menu"
+            @tabIndex={{0}}
+            as |SideNavMenuItem|
+          ><SideNavMenuItem @href="#">Item</SideNavMenuItem></SideNavMenu>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        sideNavMenuFixture,
+        'tab-index',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('current-item', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <SideNavMenu @title="Menu" as |SideNavMenuItem|><SideNavMenuItem
+              @href="#"
+              @isActive={{true}}
+            >Item</SideNavMenuItem></SideNavMenu>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        sideNavMenuFixture,
+        'current-item',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('aria-current-item', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <SideNavMenu @title="Menu" as |SideNavMenuItem|><SideNavMenuItem
+              @href="#"
+              @ariaCurrent="page"
+            >Item</SideNavMenuItem></SideNavMenu>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        sideNavMenuFixture,
+        'aria-current-item',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, sideNavMenuFixture, [
+        'default',
+        'side-nav-expanded',
+        'open',
+        'active',
+        'large',
+        'icon',
+        'tab-index',
+        'current-item',
+        'aria-current-item',
+      ]);
+    });
+  });
+
+  module('SideNavMenuItem', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <SideNavMenuItem @href="#">Item</SideNavMenuItem>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        sideNavMenuItemFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('active', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <SideNavMenuItem @href="#" @isActive={{true}}>Item</SideNavMenuItem>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        sideNavMenuItemFixture,
+        'active',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('li-class', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <SideNavMenuItem @href="#" @className="custom">Item</SideNavMenuItem>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        sideNavMenuItemFixture,
+        'li-class',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('as-button', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <SideNavMenuItem @as="button">Item</SideNavMenuItem>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        sideNavMenuItemFixture,
+        'as-button',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('aria-current', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <SideNavMenuItem @href="#" @ariaCurrent="page">Item</SideNavMenuItem>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        sideNavMenuItemFixture,
+        'aria-current',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, sideNavMenuItemFixture, [
+        'default',
+        'active',
+        'li-class',
+        'as-button',
+        'aria-current',
+      ]);
+    });
+  });
+
+  module('SideNavDetails', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <SideNavDetails @title="Title">Details</SideNavDetails>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        sideNavDetailsFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, sideNavDetailsFixture, ['default']);
+    });
+  });
+
+  module('SideNavDivider', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(<template><SideNavDivider /></template>);
+      assertDomParity(
+        assert,
+        sideNavDividerFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, sideNavDividerFixture, ['default']);
+    });
+  });
+
+  module('SideNavFooter', function () {
+    test('collapsed', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <SideNavFooter @expanded={{false}} @onToggle={{noop}} />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        sideNavFooterFixture,
+        'collapsed',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('expanded', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <SideNavFooter @expanded={{true}} @onToggle={{noop}} />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        sideNavFooterFixture,
+        'expanded',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('assistive-text', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <SideNavFooter
+            @expanded={{false}}
+            @assistiveText="Toggle navigation"
+            @onToggle={{noop}}
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        sideNavFooterFixture,
+        'assistive-text',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, sideNavFooterFixture, [
+        'collapsed',
+        'expanded',
+        'assistive-text',
+      ]);
+    });
+  });
+
+  module('SideNavHeader', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <SideNavHeader @renderIcon={{Add}}>Header</SideNavHeader>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        sideNavHeaderFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, sideNavHeaderFixture, ['default']);
+    });
+  });
+
+  module('SideNavIcon', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <SideNavIcon><Add /></SideNavIcon>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        sideNavIconFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('small', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <SideNavIcon @small={{true}}><Add /></SideNavIcon>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        sideNavIconFixture,
+        'small',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, sideNavIconFixture, ['default', 'small']);
+    });
+  });
+
+  module('SideNavItem', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <SideNavItem>Item</SideNavItem>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        sideNavItemFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('large', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <SideNavItem @large={{true}}>Item</SideNavItem>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        sideNavItemFixture,
+        'large',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, sideNavItemFixture, ['default', 'large']);
+    });
+  });
+
+  module('SideNavLinkText', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <SideNavLinkText>Text</SideNavLinkText>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        sideNavLinkTextFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, sideNavLinkTextFixture, ['default']);
+    });
+  });
+
+  module('SideNavSwitcher', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <SideNavSwitcher @labelText="Switcher" @options={{switcherOptions}} />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        sideNavSwitcherFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, sideNavSwitcherFixture, ['default']);
+    });
+  });
+
+  module('AccordionSkeleton', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(<template><AccordionSkeleton /></template>);
+      assertDomParity(
+        assert,
+        accordionSkeletonFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('align-start', async function (this: RenderingTestContext, assert) {
+      await render(<template><AccordionSkeleton @align="start" /></template>);
+      assertDomParity(
+        assert,
+        accordionSkeletonFixture,
+        'align-start',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('flush', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template><AccordionSkeleton @isFlush={{true}} /></template>,
+      );
+      assertDomParity(
+        assert,
+        accordionSkeletonFixture,
+        'flush',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('flush-align-start', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <AccordionSkeleton @isFlush={{true}} @align="start" />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        accordionSkeletonFixture,
+        'flush-align-start',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('closed', async function (this: RenderingTestContext, assert) {
+      await render(<template><AccordionSkeleton @open={{false}} /></template>);
+      assertDomParity(
+        assert,
+        accordionSkeletonFixture,
+        'closed',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('count', async function (this: RenderingTestContext, assert) {
+      await render(<template><AccordionSkeleton @count={{2}} /></template>);
+      assertDomParity(
+        assert,
+        accordionSkeletonFixture,
+        'count',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('ordered', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template><AccordionSkeleton @ordered={{true}} /></template>,
+      );
+      assertDomParity(
+        assert,
+        accordionSkeletonFixture,
+        'ordered',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, accordionSkeletonFixture, [
+        'default',
+        'align-start',
+        'flush',
+        'flush-align-start',
+        'closed',
+        'count',
+        'ordered',
+      ]);
+    });
+  });
+
+  module('AISkeletonIcon', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(<template><AISkeletonIcon /></template>);
+      assertDomParity(
+        assert,
+        aiSkeletonIconFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, aiSkeletonIconFixture, ['default']);
+    });
+  });
+
+  module('AISkeletonPlaceholder', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(<template><AISkeletonPlaceholder /></template>);
+      assertDomParity(
+        assert,
+        aiSkeletonPlaceholderFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, aiSkeletonPlaceholderFixture, ['default']);
+    });
+  });
+
+  module('AISkeletonText', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(<template><AISkeletonText /></template>);
+      assertDomParity(
+        assert,
+        aiSkeletonTextFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('heading', async function (this: RenderingTestContext, assert) {
+      await render(<template><AISkeletonText @heading={{true}} /></template>);
+      assertDomParity(
+        assert,
+        aiSkeletonTextFixture,
+        'heading',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('paragraph', async function (this: RenderingTestContext, assert) {
+      await render(<template><AISkeletonText @paragraph={{true}} /></template>);
+      assertDomParity(
+        assert,
+        aiSkeletonTextFixture,
+        'paragraph',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('paragraph-line-count', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <AISkeletonText @paragraph={{true}} @lineCount={{5}} />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        aiSkeletonTextFixture,
+        'paragraph-line-count',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('width', async function (this: RenderingTestContext, assert) {
+      await render(<template><AISkeletonText @width="300px" /></template>);
+      assertDomParity(
+        assert,
+        aiSkeletonTextFixture,
+        'width',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, aiSkeletonTextFixture, [
+        'default',
+        'heading',
+        'paragraph',
+        'paragraph-line-count',
+        'width',
+      ]);
+    });
+  });
+
+  module('BreadcrumbSkeleton', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(<template><BreadcrumbSkeleton /></template>);
+      assertDomParity(
+        assert,
+        breadcrumbSkeletonFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('items', async function (this: RenderingTestContext, assert) {
+      await render(<template><BreadcrumbSkeleton @items={{2}} /></template>);
+      assertDomParity(
+        assert,
+        breadcrumbSkeletonFixture,
+        'items',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('no-trailing-slash', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template><BreadcrumbSkeleton @noTrailingSlash={{true}} /></template>,
+      );
+      assertDomParity(
+        assert,
+        breadcrumbSkeletonFixture,
+        'no-trailing-slash',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('size-sm', async function (this: RenderingTestContext, assert) {
+      await render(<template><BreadcrumbSkeleton @size="sm" /></template>);
+      assertDomParity(
+        assert,
+        breadcrumbSkeletonFixture,
+        'size-sm',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, breadcrumbSkeletonFixture, [
+        'default',
+        'items',
+        'no-trailing-slash',
+        'size-sm',
+      ]);
+    });
+  });
+
+  module('ButtonSkeleton', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(<template><ButtonSkeleton /></template>);
+      assertDomParity(
+        assert,
+        buttonSkeletonFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('size-xs', async function (this: RenderingTestContext, assert) {
+      await render(<template><ButtonSkeleton @size="xs" /></template>);
+      assertDomParity(
+        assert,
+        buttonSkeletonFixture,
+        'size-xs',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('size-sm', async function (this: RenderingTestContext, assert) {
+      await render(<template><ButtonSkeleton @size="sm" /></template>);
+      assertDomParity(
+        assert,
+        buttonSkeletonFixture,
+        'size-sm',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('size-md', async function (this: RenderingTestContext, assert) {
+      await render(<template><ButtonSkeleton @size="md" /></template>);
+      assertDomParity(
+        assert,
+        buttonSkeletonFixture,
+        'size-md',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('size-xl', async function (this: RenderingTestContext, assert) {
+      await render(<template><ButtonSkeleton @size="xl" /></template>);
+      assertDomParity(
+        assert,
+        buttonSkeletonFixture,
+        'size-xl',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('size-2xl', async function (this: RenderingTestContext, assert) {
+      await render(<template><ButtonSkeleton @size="2xl" /></template>);
+      assertDomParity(
+        assert,
+        buttonSkeletonFixture,
+        'size-2xl',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('href', async function (this: RenderingTestContext, assert) {
+      await render(<template><ButtonSkeleton @href="#" /></template>);
+      assertDomParity(
+        assert,
+        buttonSkeletonFixture,
+        'href',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, buttonSkeletonFixture, [
+        'default',
+        'size-xs',
+        'size-sm',
+        'size-md',
+        'size-xl',
+        'size-2xl',
+        'href',
+      ]);
+    });
+  });
+
+  module('CheckboxSkeleton', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(<template><CheckboxSkeleton /></template>);
+      assertDomParity(
+        assert,
+        checkboxSkeletonFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, checkboxSkeletonFixture, ['default']);
+    });
+  });
+
+  module('CodeSnippetSkeleton', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(<template><CodeSnippetSkeleton /></template>);
+      assertDomParity(
+        assert,
+        codeSnippetSkeletonFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('multi', async function (this: RenderingTestContext, assert) {
+      await render(<template><CodeSnippetSkeleton @type="multi" /></template>);
+      assertDomParity(
+        assert,
+        codeSnippetSkeletonFixture,
+        'multi',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, codeSnippetSkeletonFixture, [
+        'default',
+        'multi',
+      ]);
+    });
+  });
+
+  module('DataTableSkeleton', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(<template><DataTableSkeleton /></template>);
+      assertDomParity(
+        assert,
+        dataTableSkeletonFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('headers', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <DataTableSkeleton @headers={{skeletonHeaders}} @rowCount={{1}} />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        dataTableSkeletonFixture,
+        'headers',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('column-and-row-count', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <DataTableSkeleton @columnCount={{2}} @rowCount={{3}} />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        dataTableSkeletonFixture,
+        'column-and-row-count',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('no-header', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template><DataTableSkeleton @showHeader={{false}} /></template>,
+      );
+      assertDomParity(
+        assert,
+        dataTableSkeletonFixture,
+        'no-header',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('no-toolbar', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template><DataTableSkeleton @showToolbar={{false}} /></template>,
+      );
+      assertDomParity(
+        assert,
+        dataTableSkeletonFixture,
+        'no-toolbar',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('toolbar-label', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template><DataTableSkeleton @toolbarLabel="Team toolbar" /></template>,
+      );
+      assertDomParity(
+        assert,
+        dataTableSkeletonFixture,
+        'toolbar-label',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('size-sm', async function (this: RenderingTestContext, assert) {
+      await render(<template><DataTableSkeleton @size="sm" /></template>);
+      assertDomParity(
+        assert,
+        dataTableSkeletonFixture,
+        'size-sm',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('zebra', async function (this: RenderingTestContext, assert) {
+      await render(<template><DataTableSkeleton @zebra={{true}} /></template>);
+      assertDomParity(
+        assert,
+        dataTableSkeletonFixture,
+        'zebra',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, dataTableSkeletonFixture, [
+        'default',
+        'headers',
+        'column-and-row-count',
+        'no-header',
+        'no-toolbar',
+        'toolbar-label',
+        'size-sm',
+        'zebra',
+      ]);
+    });
+  });
+
+  module('DatePickerSkeleton', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(<template><DatePickerSkeleton /></template>);
+      assertDomParity(
+        assert,
+        datePickerSkeletonFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('range', async function (this: RenderingTestContext, assert) {
+      await render(<template><DatePickerSkeleton @range={{true}} /></template>);
+      assertDomParity(
+        assert,
+        datePickerSkeletonFixture,
+        'range',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('hide-label', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template><DatePickerSkeleton @hideLabel={{true}} /></template>,
+      );
+      assertDomParity(
+        assert,
+        datePickerSkeletonFixture,
+        'hide-label',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, datePickerSkeletonFixture, [
+        'default',
+        'range',
+        'hide-label',
+      ]);
+    });
+  });
+
+  module('DropdownSkeleton', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(<template><DropdownSkeleton /></template>);
+      assertDomParity(
+        assert,
+        dropdownSkeletonFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('size-sm', async function (this: RenderingTestContext, assert) {
+      await render(<template><DropdownSkeleton @size="sm" /></template>);
+      assertDomParity(
+        assert,
+        dropdownSkeletonFixture,
+        'size-sm',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('size-lg', async function (this: RenderingTestContext, assert) {
+      await render(<template><DropdownSkeleton @size="lg" /></template>);
+      assertDomParity(
+        assert,
+        dropdownSkeletonFixture,
+        'size-lg',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('hide-label', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template><DropdownSkeleton @hideLabel={{true}} /></template>,
+      );
+      assertDomParity(
+        assert,
+        dropdownSkeletonFixture,
+        'hide-label',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, dropdownSkeletonFixture, [
+        'default',
+        'size-sm',
+        'size-lg',
+        'hide-label',
+      ]);
+    });
+  });
+
+  module('FluidTextInputSkeleton', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(<template><FluidTextInputSkeleton /></template>);
+      assertDomParity(
+        assert,
+        fluidTextInputSkeletonFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, fluidTextInputSkeletonFixture, ['default']);
+    });
+  });
+
+  module('NumberInputSkeleton', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(<template><NumberInputSkeleton /></template>);
+      assertDomParity(
+        assert,
+        numberInputSkeletonFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('size-sm', async function (this: RenderingTestContext, assert) {
+      await render(<template><NumberInputSkeleton @size="sm" /></template>);
+      assertDomParity(
+        assert,
+        numberInputSkeletonFixture,
+        'size-sm',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('size-lg', async function (this: RenderingTestContext, assert) {
+      await render(<template><NumberInputSkeleton @size="lg" /></template>);
+      assertDomParity(
+        assert,
+        numberInputSkeletonFixture,
+        'size-lg',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('hide-label', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template><NumberInputSkeleton @hideLabel={{true}} /></template>,
+      );
+      assertDomParity(
+        assert,
+        numberInputSkeletonFixture,
+        'hide-label',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, numberInputSkeletonFixture, [
+        'default',
+        'size-sm',
+        'size-lg',
+        'hide-label',
+      ]);
+    });
+  });
+
+  module('PaginationSkeleton', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(<template><PaginationSkeleton /></template>);
+      assertDomParity(
+        assert,
+        paginationSkeletonFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, paginationSkeletonFixture, ['default']);
+    });
+  });
+
+  module('ProgressIndicatorSkeleton', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(<template><ProgressIndicatorSkeleton /></template>);
+      assertDomParity(
+        assert,
+        progressIndicatorSkeletonFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('vertical', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template><ProgressIndicatorSkeleton @vertical={{true}} /></template>,
+      );
+      assertDomParity(
+        assert,
+        progressIndicatorSkeletonFixture,
+        'vertical',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, progressIndicatorSkeletonFixture, [
+        'default',
+        'vertical',
+      ]);
+    });
+  });
+
+  module('RadioButtonSkeleton', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(<template><RadioButtonSkeleton /></template>);
+      assertDomParity(
+        assert,
+        radioButtonSkeletonFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, radioButtonSkeletonFixture, ['default']);
+    });
+  });
+
+  module('SearchSkeleton', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(<template><SearchSkeleton /></template>);
+      assertDomParity(
+        assert,
+        searchSkeletonFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('size-sm', async function (this: RenderingTestContext, assert) {
+      await render(<template><SearchSkeleton @size="sm" /></template>);
+      assertDomParity(
+        assert,
+        searchSkeletonFixture,
+        'size-sm',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('size-md', async function (this: RenderingTestContext, assert) {
+      await render(<template><SearchSkeleton @size="md" /></template>);
+      assertDomParity(
+        assert,
+        searchSkeletonFixture,
+        'size-md',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('size-lg', async function (this: RenderingTestContext, assert) {
+      await render(<template><SearchSkeleton @size="lg" /></template>);
+      assertDomParity(
+        assert,
+        searchSkeletonFixture,
+        'size-lg',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, searchSkeletonFixture, [
+        'default',
+        'size-sm',
+        'size-md',
+        'size-lg',
+      ]);
+    });
+  });
+
+  module('SelectSkeleton', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(<template><SelectSkeleton /></template>);
+      assertDomParity(
+        assert,
+        selectSkeletonFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('hide-label', async function (this: RenderingTestContext, assert) {
+      await render(<template><SelectSkeleton @hideLabel={{true}} /></template>);
+      assertDomParity(
+        assert,
+        selectSkeletonFixture,
+        'hide-label',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, selectSkeletonFixture, [
+        'default',
+        'hide-label',
+      ]);
+    });
+  });
+
+  module('StructuredListSkeleton', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(<template><StructuredListSkeleton /></template>);
+      assertDomParity(
+        assert,
+        structuredListSkeletonFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('row-count', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template><StructuredListSkeleton @rowCount={{2}} /></template>,
+      );
+      assertDomParity(
+        assert,
+        structuredListSkeletonFixture,
+        'row-count',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, structuredListSkeletonFixture, [
+        'default',
+        'row-count',
+      ]);
+    });
+  });
+
+  module('TabsSkeleton', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(<template><TabsSkeleton /></template>);
+      assertDomParity(
+        assert,
+        tabsSkeletonFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('contained', async function (this: RenderingTestContext, assert) {
+      await render(<template><TabsSkeleton @contained={{true}} /></template>);
+      assertDomParity(
+        assert,
+        tabsSkeletonFixture,
+        'contained',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, tabsSkeletonFixture, ['default', 'contained']);
+    });
+  });
+
+  module('TagSkeleton', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(<template><TagSkeleton /></template>);
+      assertDomParity(
+        assert,
+        tagSkeletonFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('size-sm', async function (this: RenderingTestContext, assert) {
+      await render(<template><TagSkeleton @size="sm" /></template>);
+      assertDomParity(
+        assert,
+        tagSkeletonFixture,
+        'size-sm',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('size-md', async function (this: RenderingTestContext, assert) {
+      await render(<template><TagSkeleton @size="md" /></template>);
+      assertDomParity(
+        assert,
+        tagSkeletonFixture,
+        'size-md',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('size-lg', async function (this: RenderingTestContext, assert) {
+      await render(<template><TagSkeleton @size="lg" /></template>);
+      assertDomParity(
+        assert,
+        tagSkeletonFixture,
+        'size-lg',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, tagSkeletonFixture, [
+        'default',
+        'size-sm',
+        'size-md',
+        'size-lg',
+      ]);
+    });
+  });
+
+  module('TextInputSkeleton', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(<template><TextInputSkeleton /></template>);
+      assertDomParity(
+        assert,
+        textInputSkeletonFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('size-sm', async function (this: RenderingTestContext, assert) {
+      await render(<template><TextInputSkeleton @size="sm" /></template>);
+      assertDomParity(
+        assert,
+        textInputSkeletonFixture,
+        'size-sm',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('size-lg', async function (this: RenderingTestContext, assert) {
+      await render(<template><TextInputSkeleton @size="lg" /></template>);
+      assertDomParity(
+        assert,
+        textInputSkeletonFixture,
+        'size-lg',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('hide-label', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template><TextInputSkeleton @hideLabel={{true}} /></template>,
+      );
+      assertDomParity(
+        assert,
+        textInputSkeletonFixture,
+        'hide-label',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, textInputSkeletonFixture, [
+        'default',
+        'size-sm',
+        'size-lg',
+        'hide-label',
+      ]);
+    });
+  });
+
+  module('ToggleSkeleton', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(<template><ToggleSkeleton /></template>);
+      assertDomParity(
+        assert,
+        toggleSkeletonFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, toggleSkeletonFixture, ['default']);
+    });
+  });
+
+  module('AspectRatio', function () {
+    test('default', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <AspectRatio>Content</AspectRatio>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        aspectRatioFixture,
+        'default',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('ratio-1x1', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <AspectRatio @ratio="1x1">Content</AspectRatio>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        aspectRatioFixture,
+        'ratio-1x1',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('ratio-2x3', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <AspectRatio @ratio="2x3">Content</AspectRatio>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        aspectRatioFixture,
+        'ratio-2x3',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('ratio-3x2', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <AspectRatio @ratio="3x2">Content</AspectRatio>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        aspectRatioFixture,
+        'ratio-3x2',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('ratio-3x4', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <AspectRatio @ratio="3x4">Content</AspectRatio>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        aspectRatioFixture,
+        'ratio-3x4',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('ratio-4x3', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <AspectRatio @ratio="4x3">Content</AspectRatio>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        aspectRatioFixture,
+        'ratio-4x3',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('ratio-1x2', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <AspectRatio @ratio="1x2">Content</AspectRatio>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        aspectRatioFixture,
+        'ratio-1x2',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('ratio-2x1', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <AspectRatio @ratio="2x1">Content</AspectRatio>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        aspectRatioFixture,
+        'ratio-2x1',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('ratio-9x16', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <AspectRatio @ratio="9x16">Content</AspectRatio>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        aspectRatioFixture,
+        'ratio-9x16',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('ratio-16x9', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <AspectRatio @ratio="16x9">Content</AspectRatio>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        aspectRatioFixture,
+        'ratio-16x9',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('as', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <AspectRatio @as="article">Content</AspectRatio>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        aspectRatioFixture,
+        'as',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, aspectRatioFixture, [
+        'default',
+        'ratio-1x1',
+        'ratio-2x3',
+        'ratio-3x2',
+        'ratio-3x4',
+        'ratio-4x3',
+        'ratio-1x2',
+        'ratio-2x1',
+        'ratio-9x16',
+        'ratio-16x9',
+        'as',
       ]);
     });
   });

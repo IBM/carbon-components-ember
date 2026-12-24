@@ -1,0 +1,324 @@
+{
+  "component": "SideNavLink",
+  "generatedAt": "2026-12-24T02:53:54.490Z",
+  "carbonReactVersion": "1.123.0",
+  "reactVersion": "19.3.1",
+  "variants": {
+    "default": {
+      "props": {
+        "href": "#"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "li",
+        "classes": [
+          "cds--side-nav__item"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "a",
+            "classes": [
+              "cds--side-nav__link"
+            ],
+            "attributes": {
+              "href": "#",
+              "tabindex": "-1"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--side-nav__link-text"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Link"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "expanded": {
+      "props": {
+        "href": "#",
+        "isSideNavExpanded": true
+      },
+      "dom": {
+        "type": "element",
+        "tag": "li",
+        "classes": [
+          "cds--side-nav__item"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "a",
+            "classes": [
+              "cds--side-nav__link"
+            ],
+            "attributes": {
+              "href": "#",
+              "tabindex": "0"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--side-nav__link-text"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Link"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "active": {
+      "props": {
+        "href": "#",
+        "isActive": true
+      },
+      "dom": {
+        "type": "element",
+        "tag": "li",
+        "classes": [
+          "cds--side-nav__item"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "a",
+            "classes": [
+              "cds--side-nav__link",
+              "cds--side-nav__link--current"
+            ],
+            "attributes": {
+              "href": "#",
+              "aria-current": "page",
+              "tabindex": "-1"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--side-nav__link-text"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Link"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "large": {
+      "props": {
+        "href": "#",
+        "large": true
+      },
+      "dom": {
+        "type": "element",
+        "tag": "li",
+        "classes": [
+          "cds--side-nav__item",
+          "cds--side-nav__item--large"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "a",
+            "classes": [
+              "cds--side-nav__link"
+            ],
+            "attributes": {
+              "href": "#",
+              "tabindex": "-1"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--side-nav__link-text"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Link"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "icon": {
+      "props": {
+        "href": "#",
+        "renderIcon": "Add"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "li",
+        "classes": [
+          "cds--side-nav__item"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "a",
+            "classes": [
+              "cds--side-nav__link"
+            ],
+            "attributes": {
+              "href": "#",
+              "tabindex": "-1"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--side-nav__icon",
+                  "cds--side-nav__icon--small"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "svg",
+                    "classes": [],
+                    "attributes": {
+                      "focusable": "false",
+                      "preserveAspectRatio": "xMidYMid meet",
+                      "fill": "currentColor",
+                      "width": "16",
+                      "height": "16",
+                      "viewBox": "0 0 32 32",
+                      "aria-hidden": "true",
+                      "xmlns": "http://www.w3.org/2000/svg"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "path",
+                        "classes": [],
+                        "attributes": {
+                          "d": "M17 15 17 8 15 8 15 15 8 15 8 17 15 17 15 24 17 24 17 17 24 17 24 15z"
+                        },
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--side-nav__link-text"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Link"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "as-button": {
+      "props": {
+        "as": "button"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "li",
+        "classes": [
+          "cds--side-nav__item"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "button",
+            "classes": [
+              "cds--side-nav__link"
+            ],
+            "attributes": {
+              "tabindex": "-1"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--side-nav__link-text"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Link"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}
