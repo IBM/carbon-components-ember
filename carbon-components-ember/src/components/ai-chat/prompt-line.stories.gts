@@ -22,13 +22,12 @@ import Microphone from '../icons/microphone.ts';
 import Person from '../icons/person.ts';
 import Search from '../icons/search.ts';
 import ErrorMessage from './error-message.gts';
-import FileUploadsList from './file-uploads.gts';
+import FileUploadsList, { FileStatusValue } from './file-uploads.gts';
 import InputSendControl from './input-send-control.gts';
 import PromptLine from './prompt-line.gts';
 import PromptLineAutocomplete from './prompt-line-autocomplete.gts';
 import PromptLineShell from './prompt-line-shell.gts';
-import { FileStatusValue } from './-file-uploads/types.ts';
-import { buildCarbonExtensions } from './-prompt-line/tiptap/build-extensions.ts';
+import { buildCarbonExtensions } from '../../ai-chat/prompt-line.ts';
 
 import '#storybook/styles/ai-chat/prompt-line.css';
 
@@ -36,16 +35,13 @@ import type { TOC } from '@ember/component/template-only';
 import type { IconComponent } from '../icon.gts';
 import type { Editor, Extension, JSONContent } from '@tiptap/core';
 import type { PromptLineSignature, PromptLineApi } from './prompt-line.gts';
-import type {
-  FileRemoveEventDetail,
-  FileUpload,
-} from './-file-uploads/types.ts';
+import type { FileRemoveEventDetail, FileUpload } from './file-uploads.gts';
 import type {
   AutocompleteConfig,
   StartersConfig,
   SuggestionItem,
   TriggerSuggestionConfig,
-} from './-prompt-line/tiptap/types.ts';
+} from '../../ai-chat/prompt-line.ts';
 
 // Mirrors `@carbon/ai-chat-components`' `prompt-line.stories.js` (upstream
 // title `Preview/Prompt line`), which composes the shell, the prompt line
@@ -339,7 +335,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
 
 ### Mention, command, autocomplete, and starter triggers
 
-\`buildCarbonExtensions\` (and the individual \`carbonMention\`/\`carbonCommand\`/\`carbonAutocomplete\`/\`carbonStarterTrigger\` factories it wraps, all under \`carbon-components-ember/components/ai-chat/-prompt-line/tiptap/\`) build Tiptap extensions you pass through \`@extensions\` like any other — \`PromptLine\` itself has no dedicated mention/command/autocomplete/starter args, matching upstream's own \`<cds-aichat-prompt-line>\`. The extensions only dispatch a bubbling \`cds-aichat-trigger-change\` DOM event with \`{ type, query, triggerOffset }\`; **the actual popup is \`PromptLineAutocomplete\`** — pair it with a \`PromptLine\` via the imperative handle from \`@onReady\`.
+\`buildCarbonExtensions\` (and the individual \`carbonMention\`/\`carbonCommand\`/\`carbonAutocomplete\`/\`carbonStarterTrigger\` factories it wraps, from \`carbon-components-ember/ai-chat/prompt-line\`) build Tiptap extensions you pass through \`@extensions\` like any other — \`PromptLine\` itself has no dedicated mention/command/autocomplete/starter args, matching upstream's own \`<cds-aichat-prompt-line>\`. The extensions only dispatch a bubbling \`cds-aichat-trigger-change\` DOM event with \`{ type, query, triggerOffset }\`; **the actual popup is \`PromptLineAutocomplete\`** — pair it with a \`PromptLine\` via the imperative handle from \`@onReady\`.
 
 A command chip (\`/summarize\`) is prefixed with its trigger character by default; a mention chip (\`Jane Smith\`) isn't — either default can be overridden per-config or per-item via \`showTriggerInChip\`.
 

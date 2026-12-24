@@ -19,13 +19,13 @@ import PromptLine from './prompt-line.gts';
 import PromptLineAutocomplete from './prompt-line-autocomplete.gts';
 import PromptLineShell from './prompt-line-shell.gts';
 import UserMessageContent from './user-message-content.gts';
-import { buildCarbonExtensions } from './-prompt-line/tiptap/build-extensions.ts';
+import { buildCarbonExtensions } from '../../ai-chat/prompt-line.ts';
 
 import '#storybook/styles/ai-chat/user-message-content.css';
 
 import type { JSONContent } from '@tiptap/core';
 import type { PromptLineApi } from './prompt-line.gts';
-import type { TriggerSuggestionConfig } from './-prompt-line/tiptap/types.ts';
+import type { TriggerSuggestionConfig } from '../../ai-chat/prompt-line.ts';
 
 // Mirrors `@carbon/ai-chat-components`' `user-message-content.stories.js`
 // (`Preview/Message item shell/User message content`: Default, WithChip,

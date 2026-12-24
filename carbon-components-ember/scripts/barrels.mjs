@@ -4,7 +4,8 @@
  * `carbon-components-ember/components`, `/ai-chat`, `/charts`,
  * `/ibm-products` and `/icons` (dist/*.js, via the package.json `./*`
  * export). Run it after icons.mjs, which writes the icon components;
- * `pnpm generate` runs both.
+ * `pnpm generate` runs both. src/ai-chat/prompt-line.ts, whose exports need
+ * Tiptap, is written by hand.
  */
 
 import fs from 'node:fs';
@@ -119,8 +120,12 @@ function writeBarrel(components, file) {
       .readFileSync(path.join('./src/components', relativePath))
       .toString();
     const namedExports = [
-      ...source.matchAll(/^export (?:class|const|function) ([A-Za-z0-9_]+)/gm),
-    ].map((m) => m[1]);
+      ...source.matchAll(
+        /^export (?:(?:class|const|function) (\w+)|\{([^}]*)\})/gm,
+      ),
+    ].flatMap(
+      ([, name, list]) => name ?? list.match(/\w+(?=\s*(?:,|$))/g) ?? [],
+    );
     const specifiers = [`default as ${camelCased}`, ...namedExports];
 
     lines.push(

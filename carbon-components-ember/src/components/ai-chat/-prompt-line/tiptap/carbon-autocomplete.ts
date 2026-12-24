@@ -39,9 +39,13 @@ export interface ExcludedTrigger {
   position: 'anywhere' | 'start';
 }
 
+/**
+ * Takes upstream's list of triggers to stand down for. `onSelect` is called
+ * with the item `selectSuggestion()` inserts, which upstream's list does.
+ */
 export function carbonAutocomplete(
-  config: AutocompleteConfig,
   excludeTriggers: ExcludedTrigger[] = [],
+  { onSelect }: Pick<AutocompleteConfig, 'onSelect'> = {},
 ): Extension {
   const pluginKey = new PluginKey('carbonAutocompleteSuggestion');
 
@@ -108,7 +112,6 @@ export function carbonAutocomplete(
               text: query,
             };
           },
-          items: ({ query }) => resolveItems(config, query),
           command: ({ editor: ed, range, props }) => {
             const item = props as SuggestionItem;
             const insert = afterChips(
@@ -128,7 +131,7 @@ export function carbonAutocomplete(
             }
 
             chain.run();
-            config.onSelect?.(item);
+            onSelect?.(item);
           },
           render: () => ({
             onStart: (props) => {
@@ -216,29 +219,4 @@ function isChip(node: ProseMirrorNode): boolean {
   const { value, label } = node.attrs as Record<string, unknown>;
 
   return typeof value === 'string' || typeof label === 'string';
-}
-
-async function resolveItems(
-  config: AutocompleteConfig,
-  query: string,
-): Promise<SuggestionItem[]> {
-  const minQueryLength = config.minQueryLength ?? 0;
-
-  if (query.length < minQueryLength) {
-    return [];
-  }
-
-  if (typeof config.items === 'function') {
-    return Promise.resolve(config.items(query));
-  }
-
-  if (!query) {
-    return config.items;
-  }
-
-  const lower = query.toLowerCase();
-
-  return config.items.filter((item) =>
-    item.label.toLowerCase().includes(lower),
-  );
 }

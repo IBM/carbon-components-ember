@@ -30,6 +30,8 @@ import type { EditingSurfaceController } from './-prompt-line/controller.ts';
 import type { TokenChipAttrs } from './-prompt-line/tiptap/token-chip.ts';
 import type { SuggestionItem } from './-prompt-line/tiptap/types.ts';
 
+export { getRawText, textToDoc } from './-prompt-line/text-utils.ts';
+
 /**
  * Imperative handle to the live editing surface, handed to `@onReady` once
  * after mount. Works the same in both modes — `getEditor()` returns `null`
@@ -60,9 +62,9 @@ export interface PromptLineApi {
   /**
    * Completes the active mention/command/autocomplete trigger with `item` —
    * the counterpart to a host-rendered popup's click/Enter handling. `false`
-   * when textarea mode or no trigger is currently active. See
-   * `-prompt-line/tiptap/build-extensions.ts` for building the extensions
-   * that open a trigger in the first place.
+   * when textarea mode or no trigger is currently active. The extensions
+   * that open a trigger come from
+   * `carbon-components-ember/ai-chat/prompt-line`.
    */
   selectSuggestion(item: SuggestionItem): boolean;
   /** Closes the active trigger without selecting. `false` when none is active. */
@@ -96,6 +98,7 @@ export interface PromptLineSignature {
     /**
      * Fires on every input, in either mode, with the new text and the document
      * it's in, which `UserMessageContent` renders with its chips.
+     * `getRawText` and `textToDoc` turn a document to text and back.
      */
     onChange?: (value: string, document: JSONContent) => void;
     /**
@@ -162,13 +165,14 @@ export interface PromptLineSignature {
  * needs to branch on which is currently mounted.
  *
  * Mention (`@`), command (`/`), autocomplete, and starter-prompt Tiptap
- * extensions are available under `-prompt-line/tiptap/` (`carbonMention`/
- * `carbonCommand`/`carbonAutocomplete`/`carbonStarterTrigger`, or
- * `buildCarbonExtensions` to assemble several at once) — build one and pass
- * it through `@extensions` like any other Tiptap extension; `PromptLine`
- * itself has no dedicated mention/command/autocomplete/starter args,
- * matching upstream's own `<cds-aichat-prompt-line>` (which doesn't have
- * them either — only its *host application* builds and passes extensions).
+ * extensions come from `carbon-components-ember/ai-chat/prompt-line`
+ * (`carbonMention`/`carbonCommand`/`carbonAutocomplete`/
+ * `carbonStarterTrigger`, or `buildCarbonExtensions` to assemble several at
+ * once) — build one and pass it through `@extensions` like any other Tiptap
+ * extension; `PromptLine` itself has no dedicated
+ * mention/command/autocomplete/starter args, matching upstream's own
+ * `<cds-aichat-prompt-line>` (which doesn't have them either — only its
+ * *host application* builds and passes extensions).
  * `PromptLineAutocomplete` shows the suggestions they open. A list of your
  * own can do without it: listen for the bubbling `cds-aichat-trigger-change`
  * event, whose detail is `{ type, query, triggerOffset }`, and complete or

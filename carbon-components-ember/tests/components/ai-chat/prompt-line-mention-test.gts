@@ -11,17 +11,15 @@ import {
 import { tracked } from '@glimmer/tracking';
 import PromptLine from '#src/components/ai-chat/prompt-line.gts';
 import { resetRichRuntimeForTests } from '#src/components/ai-chat/-prompt-line/rich-loader.ts';
-import { buildCarbonExtensions } from '#src/components/ai-chat/-prompt-line/tiptap/build-extensions.ts';
 import {
-  carbonMention,
+  buildCarbonExtensions,
+  carbonAutocomplete,
   carbonCommand,
-} from '#src/components/ai-chat/-prompt-line/tiptap/carbon-mention.ts';
-import { carbonAutocomplete } from '#src/components/ai-chat/-prompt-line/tiptap/carbon-autocomplete.ts';
-import { carbonStarterTrigger } from '#src/components/ai-chat/-prompt-line/tiptap/carbon-starter-trigger.ts';
-import {
+  carbonMention,
+  carbonStarterTrigger,
   isHostOrigin,
   setHostOriginMeta,
-} from '#src/components/ai-chat/-prompt-line/tiptap/origin-meta.ts';
+} from '#src/ai-chat/prompt-line.ts';
 import { closeHistory } from '@tiptap/pm/history';
 import { Plugin } from '@tiptap/pm/state';
 import { Extension } from '@tiptap/core';
@@ -32,7 +30,7 @@ import type { PromptLineApi } from '#src/components/ai-chat/prompt-line.gts';
 import type {
   SuggestionItem,
   TriggerChangeEventDetail,
-} from '#src/components/ai-chat/-prompt-line/tiptap/types.ts';
+} from '#src/ai-chat/prompt-line.ts';
 
 module(
   'Integration | Component | ai-chat/PromptLine mention/autocomplete/starter extensions',
@@ -905,6 +903,57 @@ module(
       );
     });
 
+    test('carbonAutocomplete takes the triggers to stand down for, as upstream', async function (assert) {
+      const queries: string[] = [];
+      const picked: SuggestionItem[] = [];
+      let api!: PromptLineApi;
+      const onReady = (fn: PromptLineApi) => (api = fn);
+
+      const onTriggerChange = (event: Event) => {
+        const { detail } =
+          event as CustomEvent<TriggerChangeEventDetail | null>;
+
+        if (detail) {
+          queries.push(detail.query);
+        }
+      };
+
+      const extensions = [
+        carbonAutocomplete([{ char: '#', position: 'anywhere' }], {
+          onSelect: (item) => picked.push(item),
+        }),
+      ];
+
+      await render(
+        <template>
+          <PromptLine
+            @rich={{true}}
+            @extensions={{extensions}}
+            @onReady={{onReady}}
+            {{on "cds-aichat-trigger-change" onTriggerChange}}
+          />
+        </template>,
+      );
+      await api.ensureEditor();
+
+      api.getEditor()!.commands.insertContent('#wid');
+      await settled();
+      assert.deepEqual(queries, []);
+
+      api.clearContent();
+      api.getEditor()!.commands.insertContent('wid');
+      await settled();
+      assert.deepEqual(queries, ['wid']);
+
+      api.selectSuggestion({ id: 'w1', label: 'widget' });
+      await settled();
+      assert.strictEqual(api.getValue(), 'widget');
+      assert.deepEqual(
+        picked.map(({ id }) => id),
+        ['w1'],
+      );
+    });
+
     test('carbonAutocomplete selection inserts plain text, not a token chip', async function (assert) {
       let api!: PromptLineApi;
       const onReady = (fn: PromptLineApi) => (api = fn);
@@ -1147,7 +1196,7 @@ module(
     test('carbonMention and carbonCommand are exported and usable directly, not just via buildCarbonExtensions', function (assert) {
       assert.ok(carbonMention({ trigger: '@', items: PEOPLE }));
       assert.ok(carbonCommand({ trigger: '/', items: PEOPLE }));
-      assert.ok(carbonAutocomplete({ items: PEOPLE }));
+      assert.ok(carbonAutocomplete());
       assert.ok(carbonStarterTrigger(PEOPLE));
     });
   },

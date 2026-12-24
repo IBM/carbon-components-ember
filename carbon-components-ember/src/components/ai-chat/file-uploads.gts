@@ -20,6 +20,13 @@ import type {
   FileUpload,
 } from './-file-uploads/types.ts';
 
+export { FileStatusValue };
+export type {
+  FileAttachment,
+  FileRemoveEventDetail,
+  FileUpload,
+} from './-file-uploads/types.ts';
+
 export interface FileUploadsSignature {
   Element: HTMLDivElement;
   Args: {

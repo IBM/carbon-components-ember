@@ -124,7 +124,7 @@ export { default as NotificationButton } from './components/notification/notific
 export { default as ToastNotificationList } from './components/notification/toast-notification-list.gts'
 export { default as ToastNotification } from './components/notification/toast-notification.gts'
 export { default as NumberInputSkeleton } from './components/number-input-skeleton.gts'
-export { default as NumberInput } from './components/number-input.gts'
+export { default as NumberInput, parseNumberWithLocale, validateNumberSeparators } from './components/number-input.gts'
 export { default as OperationalTag } from './components/operational-tag.gts'
 export { default as OrderedList } from './components/ordered-list.gts'
 export { default as OverflowMenu } from './components/overflow-menu.gts'

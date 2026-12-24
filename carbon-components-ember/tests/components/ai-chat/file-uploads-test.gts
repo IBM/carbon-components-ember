@@ -1,13 +1,14 @@
 import { module, test } from 'qunit';
-import { FileStatusValue } from '#src/components/ai-chat/-file-uploads/types.ts';
 import { setupRenderingTest } from 'ember-qunit';
 import { render, click, focus, settled } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
 import Component from '@glimmer/component';
-import FileUploads from '#src/components/ai-chat/file-uploads.gts';
+import FileUploads, {
+  FileStatusValue,
+} from '#src/components/ai-chat/file-uploads.gts';
 
 import type Owner from '@ember/owner';
-import type { FileUpload } from '#src/components/ai-chat/-file-uploads/types.ts';
+import type { FileUpload } from '#src/components/ai-chat/file-uploads.gts';
 
 module('Integration | Component | ai-chat/FileUploads', (hooks) => {
   setupRenderingTest(hooks);

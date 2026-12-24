@@ -55,7 +55,7 @@ import acceptedDifferences from '../../../../dom-parity/accepted-differences.jso
 import { failOnStaleDifferences, takeCspViolations } from '../../helpers';
 
 import type { RenderingTestContext } from '@ember/test-helpers/setup-rendering-context';
-import type { FileUpload } from '#src/components/ai-chat/-file-uploads/types.ts';
+import type { FileUpload } from '#src/components/ai-chat/file-uploads.gts';
 import type { Difference } from '../../../../dom-parity/lib/diff-normalized.mjs';
 
 /**
