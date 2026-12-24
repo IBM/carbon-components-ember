@@ -6,7 +6,9 @@ import {
   compareIn,
   differencesFor,
   diffNormalized,
+  lookExceptions,
   takeStaleDifferences,
+  withDocumentedStyles,
 } from './diff-normalized.mjs';
 
 const element = (
@@ -346,5 +348,78 @@ test('lists the entries of the components a scope owns but never compared', () =
         matches: 'nothing',
       },
     ],
+  );
+});
+
+test('accepts a look only with what to leave out of it', () => {
+  const differences = [
+    { path: 'look', kind: 'look', detail: ['ours: text'] },
+    { path: 'look without h2', kind: 'look', detail: ['React: box'] },
+  ];
+  const left = (entries) => {
+    compareIn(Symbol('looks'));
+
+    return applyKnownDifferences(differences, entries, 'open').map(
+      ({ path }) => path,
+    );
+  };
+  const entries = [
+    { path: 'look', without: 'h2', variant: 'open', reason: '' },
+    { path: 'look', without: 'th, td', reason: '' },
+    { path: 'look', reason: '' },
+  ];
+
+  assert.equal(lookExceptions(entries, 'open'), 'h2, th, td');
+  assert.equal(lookExceptions(entries, 'closed'), 'th, td');
+  assert.equal(lookExceptions([entries[2]], 'open'), '');
+  assert.deepEqual(left(entries), ['look without h2']);
+  assert.deepEqual(left([entries[2]]), ['look', 'look without h2']);
+});
+
+test('takes our values for documented styles, on the elements where we set one', () => {
+  const react = element(
+    'div',
+    { style: { height: '0px', color: 'red' } },
+    { type: 'text', text: 'Text' },
+    element('ul', { style: { visibility: 'hidden', top: '0px' } }),
+    element('textarea', { style: { width: '100%' } }),
+  );
+  const ember = element(
+    'div',
+    { style: { height: '96px', color: 'blue' } },
+    { type: 'text', text: 'Text' },
+    element('ul', { style: { top: '20px', left: '4px' } }),
+    element('textarea'),
+  );
+  const entries = [
+    { path: 'div.style.height', variant: 'open', reason: '' },
+    { path: 'div > ul[1].style', reason: '' },
+    { path: 'div > textarea[2].style.width', reason: '' },
+  ];
+  const styles = (variant) => {
+    const { style, children } = withDocumentedStyles(
+      react,
+      ember,
+      entries,
+      variant,
+    );
+
+    return [style, ...children.slice(1).map((child) => child.style)];
+  };
+
+  assert.deepEqual(styles('open'), [
+    { height: '96px', color: 'red' },
+    { top: '20px', left: '4px' },
+    { width: '100%' },
+  ]);
+  assert.deepEqual(styles('closed')[0], { height: '0px', color: 'red' });
+  assert.equal(withDocumentedStyles(null, ember, entries, 'open'), null);
+
+  const inside = [{ path: 'div', inside: true, reason: '' }];
+
+  assert.deepEqual(
+    withDocumentedStyles(react, ember, inside, 'open'),
+    react,
+    'not where the markup inside differs',
   );
 });

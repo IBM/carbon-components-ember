@@ -20,12 +20,12 @@ root are differences: JSX trims them, and templates keep them unless they use
 `~` (see AGENTS.md). Whitespace between two elements isn't compared. A
 no-break space is text, not whitespace.
 
-An input's `checked` and `value` are read from its properties, which is what
-it shows: React writes them to the attributes too, Glimmer only to the
-properties. An empty value counts as none. A reference to a generated id
-outside the subtree, such as a closed toggletip's content's, reads
-`#unresolved` on both sides, since React's `useId` and Ember's `guidFor`
-can't match; any other id keeps its value.
+An input's `checked`, `indeterminate` and `value` are read from its
+properties, which is what it shows: React writes `checked` and `value` to the
+attributes too, Glimmer only to the properties. An empty value counts as none.
+A reference to a generated id outside the subtree, such as a closed
+toggletip's content's, reads `#unresolved` on both sides, since React's
+`useId` and Ember's `guidFor` can't match; any other id keeps its value.
 
 Each component is covered by multiple **variants** - one per distinct value
 of each arg it takes (and a handful of realistic combinations), not just a
@@ -44,6 +44,30 @@ dedicated "every fixture variant is covered" test in that file guards
 against a variant being added to `lib/components.mjs` (and regenerated)
 with no matching Ember render case - it fails loudly instead of the new
 variant silently going untested.
+
+## How it looks
+
+The same DOM can look different, through the addon's own styles, and DOM that
+differs on purpose has to look the same. So the test also rebuilds React's DOM
+from the fixture, in the place of ours and without the addon's styles, and
+compares what each side paints: an ordered list of boxes, text, shapes,
+controls and pseudo-elements, with their place, colors and font
+(`carbon-components-ember/tests/helpers/look-parity.ts`). What only one side
+paints is a difference at the path `look`.
+
+- Both sides are copies, so focus and hover count on neither.
+- A style documented as a difference, on an element where we set one, takes our
+  value on React's side too: those are measured, such as a popover's place,
+  which jsdom can't do.
+- What Carbon's stylesheet leaves out, and the addon's adds (`src/styles.scss`,
+  the flex grid, the empty states and a Modal's `<dialog>`), is on both
+  sides, so a mistake in it doesn't show.
+- It doesn't see what's clipped or on top of what, a Modal's backdrop, how far
+  something is scrolled, a placeholder's color, or which option a `<select>`
+  shows, which fixtures don't record. Story screenshots cover those from one
+  version to the next.
+- AI Chat's components aren't covered: their upstream styles are in shadow
+  roots.
 
 ## Regenerating fixtures
 
@@ -104,6 +128,9 @@ recorded per component.
    reproduces there (e.g. a class name that embeds the variant's own arg
    value, like `cds--btn--lg`, only needs one entry per distinct value, not
    one per variant that happens to use that value).
+   A variant that looks different on purpose has an entry with the path `look`
+   and, as `without`, a selector for the elements that do. They're left out of
+   both sides, and the rest still has to look the same.
 5. A full run of the suite, as in CI, fails on an entry that matches no
    difference, or only differences other entries match too, since it
    documents nothing: delete it. Of entries that match the same differences,

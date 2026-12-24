@@ -219,7 +219,7 @@ function normalizeAttributes(el, idMap) {
 /**
  * Records what an input shows, from its properties: React mirrors `checked`
  * and `value` into the attributes, while Glimmer sets only the properties.
- * An empty value counts as none.
+ * An empty value counts as none. `indeterminate` has no attribute at all.
  */
 function readLiveState(input, attributes) {
   if (input.type === 'checkbox' || input.type === 'radio') {
@@ -227,6 +227,10 @@ function readLiveState(input, attributes) {
       attributes.checked = true;
     } else {
       delete attributes.checked;
+    }
+
+    if (input.indeterminate) {
+      attributes.indeterminate = true;
     }
   } else if (LIVE_VALUE_TYPES.has(input.type)) {
     if (input.value) {

@@ -129,13 +129,16 @@ test("reads an input's value and checked state from its properties", () => {
   const { document } = new JSDOM('<!doctype html><body></body>').window;
   document.body.innerHTML =
     '<div><input type="text" value="default"><input type="checkbox" checked>' +
-    '<input type="radio"><input type="number" value="3"><input type="hidden" value="h"></div>';
-  const [text, checkbox, radio, number] = document.querySelectorAll('input');
+    '<input type="radio"><input type="number" value="3"><input type="hidden" value="h">' +
+    '<input type="checkbox"></div>';
+  const [text, checkbox, radio, number, , mixed] =
+    document.querySelectorAll('input');
   // As Glimmer sets them: the properties, not the attributes.
   text.value = 'typed';
   checkbox.checked = false;
   radio.checked = true;
   number.value = '';
+  mixed.indeterminate = true;
 
   assert.deepEqual(
     normalizeElement(document.body.firstElementChild).children.map(
@@ -147,6 +150,7 @@ test("reads an input's value and checked state from its properties", () => {
       { type: 'radio', checked: true },
       { type: 'number' },
       { type: 'hidden', value: 'h' },
+      { type: 'checkbox', indeterminate: true },
     ],
   );
 });

@@ -1,6 +1,6 @@
 {
   "component": "DataTable",
-  "generatedAt": "2026-12-17T17:07:22.135Z",
+  "generatedAt": "2026-12-24T05:50:23.022Z",
   "carbonReactVersion": "1.123.0",
   "reactVersion": "19.3.1",
   "variants": {
@@ -1597,7 +1597,8 @@
                                     "attributes": {
                                       "id": "#2",
                                       "type": "checkbox",
-                                      "name": "select-all-5"
+                                      "name": "select-all-5",
+                                      "indeterminate": true
                                     },
                                     "style": {},
                                     "children": []
@@ -4476,7 +4477,8 @@
                                     "attributes": {
                                       "id": "#2",
                                       "type": "checkbox",
-                                      "name": "select-all-10"
+                                      "name": "select-all-10",
+                                      "indeterminate": true
                                     },
                                     "style": {},
                                     "children": []

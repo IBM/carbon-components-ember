@@ -191,9 +191,7 @@ export function differencesFor(component, ...files) {
  * `variant`, alone or in a list.
  */
 export function applyKnownDifferences(differences, knownDifferences, variant) {
-  const applicable = knownDifferences.filter(
-    (known) => !known.variant || [known.variant].flat().includes(variant),
-  );
+  const applicable = entriesFor(knownDifferences, variant);
   const { hits } = comparisonsIn(currentScope);
 
   return differences.filter((diff) => {
@@ -205,6 +203,61 @@ export function applyKnownDifferences(differences, knownDifferences, variant) {
 
     return matching.length === 0;
   });
+}
+
+/**
+ * Selects what the given entries leave out of how a variant looks, with their
+ * `without`. An entry for the path `look` matches only with one.
+ */
+export function lookExceptions(knownDifferences, variant) {
+  return entriesFor(knownDifferences, variant)
+    .filter(({ path, without }) => path === 'look' && without)
+    .map(({ without }) => without)
+    .join(', ');
+}
+
+/**
+ * React's tree with our values for the styles the given entries document for
+ * a variant, on the elements where we set any: those are measured, which jsdom
+ * can't do, so React's own say nothing about how it looks. An entry's `inside`
+ * doesn't count: it's for markup that differs, whose elements don't pair up.
+ */
+export function withDocumentedStyles(
+  reactTree,
+  emberTree,
+  knownDifferences,
+  variant,
+) {
+  const applicable = entriesFor(knownDifferences, variant);
+
+  const visit = (react, ember, path) => {
+    if (react?.type !== 'element' || ember?.type !== 'element') return react;
+
+    const documented = (name) =>
+      applicable.some((known) =>
+        matches({ path: known.path }, `${path}.style.${name}`),
+      );
+    const ours = Object.entries(ember.style).filter(([name]) =>
+      documented(name),
+    );
+    const theirs = Object.entries(react.style).filter(
+      ([name]) => ours.length === 0 || !documented(name),
+    );
+
+    return {
+      ...react,
+      style: Object.fromEntries([...theirs, ...ours]),
+      children: react.children.map((child, i) =>
+        visit(
+          child,
+          ember.children[i],
+          `${path} > ${describeNode(child)}[${i}]`,
+        ),
+      ),
+    };
+  };
+
+  return visit(reactTree, emberTree, reactTree?.tag);
 }
 
 /**
@@ -256,7 +309,14 @@ export function takeStaleDifferences(scope, files, owns = () => false) {
     }));
 }
 
-function matches({ path: knownPath, inside }, path) {
+function entriesFor(knownDifferences, variant) {
+  return knownDifferences.filter(
+    (known) => !known.variant || [known.variant].flat().includes(variant),
+  );
+}
+
+function matches({ path: knownPath, inside, without }, path) {
+  if (knownPath === 'look' && !without) return false;
   if (knownPath === path) return true;
   if (inside && path.startsWith(`${knownPath} > `)) return true;
   return (
