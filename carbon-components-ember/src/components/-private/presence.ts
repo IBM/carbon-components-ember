@@ -15,11 +15,12 @@ import type { ComposedModalState } from './composed-modal-state.ts';
 
 /**
  * Keeps a modal rendered after it closes until its exit animation ends, as
- * Carbon React's `usePresence`: the `cds--presence` animations on its element
- * and inside it.
+ * Carbon React's `usePresence`: the animations on its element and inside it
+ * whose names start with `animationPrefix`.
  */
 export class Presence {
   readonly #open: () => boolean;
+  readonly #animationPrefix: string;
 
   // The last exit is over, or no modal renders with it.
   @tracked exited = true;
@@ -29,8 +30,9 @@ export class Presence {
   // The last `watch`, while a modal renders with it.
   #watcher?: object;
 
-  constructor(open: () => boolean) {
+  constructor(open: () => boolean, animationPrefix = 'cds--presence') {
     this.#open = open;
+    this.#animationPrefix = animationPrefix;
   }
 
   get isPresent(): boolean {
@@ -106,7 +108,7 @@ export class Presence {
       .filter(
         (animation) =>
           animation instanceof CSSAnimation &&
-          animation.animationName.startsWith('cds--presence'),
+          animation.animationName.startsWith(this.#animationPrefix),
       );
     let cancelled = false;
 

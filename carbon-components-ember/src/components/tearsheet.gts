@@ -14,6 +14,7 @@ import TearsheetBody from './tearsheet/tearsheet-body.gts';
 import TearsheetFooter from './tearsheet/tearsheet-footer.gts';
 import TearsheetHeader from './tearsheet/tearsheet-header.gts';
 import TearsheetInfluencer from './tearsheet/tearsheet-influencer.gts';
+import { Presence } from './-private/presence.ts';
 import { StackContext } from './tearsheet/-tearsheet-stack.ts';
 import { ContextConsumer } from '../utils/context.ts';
 import { afterRender } from '../utils/after-render.ts';
@@ -94,6 +95,11 @@ export interface TearsheetSignature {
 export default class Tearsheet extends Component<TearsheetSignature> {
   featureFlags = new ScopedFeatureFlags(this);
   stackConsumer = new ContextConsumer(StackContext);
+  // Carbon names the tearsheet's animations differently from the modals'.
+  presence = new Presence(
+    () => !!(this.args.keepMounted || this.args.open),
+    'cds--tearsheet--presence',
+  );
 
   #narrow = mediaQuery(this, maxWidth('md'));
   id = guidFor(this);
@@ -146,9 +152,7 @@ export default class Tearsheet extends Component<TearsheetSignature> {
     return this.args.keepMounted ? !!this.args.open : true;
   }
 
-  get rendered() {
-    return this.args.keepMounted || this.args.open;
-  }
+  watchPresence = modifier((root: HTMLElement) => this.presence.watch(root));
 
   // Closing is up to `@open`, as in Carbon React.
   close = (event: Event) => {
@@ -330,7 +334,7 @@ export default class Tearsheet extends Component<TearsheetSignature> {
   <template>
     {{~this.featureFlags.marker~}}
     {{~this.stackConsumer.marker~}}
-    {{~#if this.rendered~}}
+    {{~#if this.presence.isPresent~}}
       <ComposedModal
         class="cds--tearsheet
           {{if (eq this.variant 'wide') 'cds--tearsheet--wide'}}
@@ -350,9 +354,11 @@ export default class Tearsheet extends Component<TearsheetSignature> {
         @size={{if (eq this.variant "narrow") "sm"}}
         aria-label={{@ariaLabel}}
         aria-labelledby={{unless @ariaLabel this.titleId}}
+        data-tearsheet-exiting={{if this.presence.isExiting "true"}}
         ...attributes
+        {{this.watchPresence}}
         {{this.captureRoot}}
-        {{this.joinStack this.open}}
+        {{this.joinStack @open}}
         {{this.styleStack}}
         {{this.styleVars
           this.isSm

@@ -34,8 +34,6 @@ import type { TearsheetSignature } from './tearsheet.gts';
 //   story passes it to `Button`, which hands it on untyped.
 // - `launcherButtonRef` isn't passed: the native <dialog> returns focus to
 //   the button that opened it.
-// - No exit animation: a closing tearsheet leaves at once, as `ComposedModal`
-//   has no presence support yet (#1543).
 // - `withSteps` and `withStepsAndHorizontalProgressIndicator` keep their step
 //   state in the story, where React's use `@carbon/utilities-react`'s
 //   `StepProvider`, and leave out its steps' `aria-label`s, which don't
