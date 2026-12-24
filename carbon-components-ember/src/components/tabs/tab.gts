@@ -9,6 +9,7 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { registerDestructor } from '@ember/destroyable';
 import { modifier } from 'ember-modifier';
+import { followTextDirection } from '../-private/text-direction.ts';
 import captureElement from '../../modifiers/capture-element.ts';
 import { afterRender } from '../../utils/after-render.ts';
 import { observeResize } from '../../utils/resize-observer.ts';
@@ -337,6 +338,7 @@ export default class Tab extends Component<TabSignature> {
             <span
               class="cds--tabs__nav-item-label"
               dir="auto"
+              {{followTextDirection}}
               {{this.readLabel}}
               {{this.measureLabel @list.vertical @renderIcon @list.args.size}}
             >
@@ -353,6 +355,7 @@ export default class Tab extends Component<TabSignature> {
               class="cds--tabs__nav-item-secondary-label"
               title={{@secondaryLabel}}
               dir="auto"
+              {{followTextDirection}}
             >
               {{~@secondaryLabel~}}
             </div>
@@ -394,6 +397,7 @@ export default class Tab extends Component<TabSignature> {
               <span
                 class="cds--tabs__nav-item-label"
                 dir="auto"
+                {{followTextDirection}}
                 {{this.readLabel}}
                 {{this.measureLabel @list.vertical @renderIcon @list.args.size}}
               >
@@ -410,6 +414,7 @@ export default class Tab extends Component<TabSignature> {
                 class="cds--tabs__nav-item-secondary-label"
                 title={{@secondaryLabel}}
                 dir="auto"
+                {{followTextDirection}}
               >
                 {{~@secondaryLabel~}}
               </div>

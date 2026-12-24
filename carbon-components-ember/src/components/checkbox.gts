@@ -7,6 +7,7 @@
 
 import Component from '@glimmer/component';
 import { guidFor } from '@ember/object/internals';
+import { followTextDirection } from './-private/text-direction.ts';
 import AILabel from './ai-label.gts';
 import WarningAltFilled from './icons/warning-alt-filled.ts';
 import WarningFilled from './icons/warning-filled.ts';
@@ -147,6 +148,7 @@ export default class Checkbox extends Component<CheckboxSignature> {
           class="cds--checkbox-label-text
             {{if @hideLabel 'cds--visually-hidden'}}"
           dir="auto"
+          {{followTextDirection}}
         >
           {{~#if (has-block)~}}
             {{yield}}

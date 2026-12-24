@@ -1,5 +1,6 @@
 import Component from '@glimmer/component';
 import { guidFor } from '@ember/object/internals';
+import { followTextDirection } from './-private/text-direction.ts';
 import AILabel from './ai-label.gts';
 import { FieldMessage, fieldState } from './-private/field.gts';
 import controlledChecked from '../modifiers/controlled-checked.ts';
@@ -178,6 +179,7 @@ export default class RadioButton extends Component<RadioButtonSignature> {
             class="cds--radio-button__label-text
               {{if @hideLabel 'cds--visually-hidden'}}"
             dir="auto"
+            {{followTextDirection}}
           >
             {{~#if (has-block)~}}
               {{yield}}

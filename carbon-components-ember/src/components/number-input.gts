@@ -9,6 +9,7 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
 import { concat } from '@ember/helper';
+import { followTextDirection } from './-private/text-direction.ts';
 import Add from './icons/add.ts';
 import Subtract from './icons/subtract.ts';
 import WarningFilled from './icons/warning-filled.ts';
@@ -608,6 +609,7 @@ export default class NumberInput extends Component<NumberInputSignature> {
               {{if this.field.readOnly 'cds--label--readonly'}}
               {{if @hideLabel 'cds--visually-hidden'}}"
             dir="auto"
+            {{followTextDirection}}
           >
             {{~@label~}}
           </label>

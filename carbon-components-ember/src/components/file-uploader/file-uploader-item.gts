@@ -9,6 +9,7 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
 import { modifier } from 'ember-modifier';
+import { followTextDirection } from '../-private/text-direction.ts';
 import Tooltip from '../tooltip.gts';
 import { isTruncated } from '../../utils/truncation.ts';
 import FileUploaderStatusIcon from './-status-icon.gts';
@@ -139,6 +140,7 @@ export default class FileUploaderItem extends Component<FileUploaderItemSignatur
             <button type="button" class="cds--file-filename-button" {{trigger}}>
               <p
                 dir="auto"
+                {{followTextDirection}}
                 title={{@name}}
                 class="cds--file-filename-button"
                 id={{this.filteredName}}
@@ -150,6 +152,7 @@ export default class FileUploaderItem extends Component<FileUploaderItemSignatur
       {{else}}
         <p
           dir="auto"
+          {{followTextDirection}}
           title={{@name}}
           class="cds--file-filename"
           id={{this.filteredName}}
@@ -175,11 +178,13 @@ export default class FileUploaderItem extends Component<FileUploaderItemSignatur
         <div class="cds--form-requirement" role="alert" id={{this.errorId}}>
           <div
             dir="auto"
+            {{followTextDirection}}
             class="cds--form-requirement__title"
           >{{@errorSubject}}</div>
           {{#if @errorBody}}
             <p
               dir="auto"
+              {{followTextDirection}}
               class="cds--form-requirement__supplement"
             >{{@errorBody}}</p>
           {{/if}}

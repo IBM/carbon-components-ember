@@ -9,6 +9,7 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
 import { modifier } from 'ember-modifier';
+import { followTextDirection } from './-private/text-direction.ts';
 import AILabel from './ai-label.gts';
 import Tooltip from './tooltip.gts';
 import Close from './icons/close.ts';
@@ -136,12 +137,13 @@ export default class DismissibleTag extends Component<DismissibleTagSignature> {
       {{~#if this.showIcon~}}
         <div class="cds--tag__custom-icon"><@renderIcon /></div>
       {{~/if~}}
-      <span title="" dir="auto"><div
+      <span title="" dir="auto" {{followTextDirection}}><div
           class="cds--interactive--tag-children"
         ><span
             class="cds--tag__label"
             title={{if @tagTitle @tagTitle @text}}
             dir="auto"
+            {{followTextDirection}}
             {{this.watchTruncation}}
           >{{@text}}</span>
           {{~#if (has-block "decorator")~}}

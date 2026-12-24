@@ -1,5 +1,6 @@
 import Component from '@glimmer/component';
 import { guidFor } from '@ember/object/internals';
+import { followTextDirection } from '../-private/text-direction.ts';
 import AILabel from '../ai-label.gts';
 import RadioButton from '../radio-button.gts';
 import WarningAltFilled from '../icons/warning-alt-filled.ts';
@@ -139,7 +140,7 @@ export default class RadioButtonGroup extends Component<RadioButtonGroupSignatur
         {{readOnlyRadios @readOnly}}
       >
         {{#if (or (has-block "heading") @legendText)}}
-          <legend class="cds--label" dir="auto">
+          <legend class="cds--label" dir="auto" {{followTextDirection}}>
             {{~#if (has-block "heading")~}}
               {{yield to="heading"}}
             {{~else~}}

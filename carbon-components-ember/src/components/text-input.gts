@@ -2,6 +2,7 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
 import { concat } from '@ember/helper';
+import { followTextDirection } from './-private/text-direction.ts';
 import WarningFilled from './icons/warning-filled.ts';
 import WarningAltFilled from './icons/warning-alt-filled.ts';
 import AILabel from './ai-label.gts';
@@ -211,6 +212,7 @@ export default class TextInput extends Component<TextInputSignature> {
                   (concat 'cds--label--inline--' @size)
                 }}"
               dir="auto"
+              {{followTextDirection}}
             >
               {{~#if (has-block "labelText")~}}
                 {{yield to="labelText"}}
@@ -225,6 +227,7 @@ export default class TextInput extends Component<TextInputSignature> {
                 {{if this.field.disabled 'cds--label--disabled'}}
                 cds--text-input__label-counter"
               dir="auto"
+              {{followTextDirection}}
             >{{this.count}}/{{@maxCount}}</div>
           {{/if}}
         </div>

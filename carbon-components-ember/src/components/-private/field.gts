@@ -5,6 +5,8 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import { followTextDirection } from './text-direction.ts';
+
 import type { TOC } from '@ember/component/template-only';
 
 export interface FieldState {
@@ -114,6 +116,7 @@ export const FieldMessage: TOC<FieldMessageSignature> = <template>
           id={{@field.invalidId}}
           role={{@role}}
           dir="auto"
+          {{followTextDirection}}
         >{{@invalidText}}</div>
       {{~else if @field.warn~}}
         <div
@@ -121,6 +124,7 @@ export const FieldMessage: TOC<FieldMessageSignature> = <template>
           id={{@field.warnId}}
           role={{@role}}
           dir="auto"
+          {{followTextDirection}}
         >{{@warnText}}</div>
       {{~else if @helperText~}}
         <div
@@ -129,6 +133,7 @@ export const FieldMessage: TOC<FieldMessageSignature> = <template>
             {{if @disabled 'cds--form__helper-text--disabled'}}
             {{if @inline 'cds--form__helper-text--inline'}}"
           dir={{unless @plainHelper "auto"}}
+          {{followTextDirection}}
         >{{@helperText}}</div>
       {{~/if~}}
     </Wrapper>

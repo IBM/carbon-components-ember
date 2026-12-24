@@ -9,6 +9,7 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
 import { modifier } from 'ember-modifier';
+import { followTextDirection } from '../-private/text-direction.ts';
 import { afterRender } from '../../utils/after-render.ts';
 import Checkmark from '../icons/checkmark.ts';
 import CaretRight from '../icons/caret-right.ts';
@@ -218,7 +219,11 @@ export default class MenuItem
             <@renderIcon />
           {{~/if~}}
         </div>
-        <div dir="auto" class="cds--menu-item__label">{{@label}}</div>
+        <div
+          dir="auto"
+          {{followTextDirection}}
+          class="cds--menu-item__label"
+        >{{@label}}</div>
         {{#if (this.isDanger hasChildren)}}
           {{#if @dangerDescription}}
             <span

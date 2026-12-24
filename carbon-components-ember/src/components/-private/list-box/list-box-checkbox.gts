@@ -6,6 +6,7 @@
  */
 
 import './list-box-checkbox.scss';
+import { followTextDirection } from '../text-direction.ts';
 
 import type { TOC } from '@ember/component/template-only';
 
@@ -40,7 +41,11 @@ const ListBoxCheckbox: TOC<ListBoxCheckboxSignature> = <template>
         data-contained-checkbox-disabled={{if @disabled "true" "false"}}
         title={{@title}}
       >
-        <div class="cds--checkbox-label-text" dir="auto">{{yield}}</div>
+        <div
+          class="cds--checkbox-label-text"
+          dir="auto"
+          {{followTextDirection}}
+        >{{yield}}</div>
       </div>
     </div>
   </div>

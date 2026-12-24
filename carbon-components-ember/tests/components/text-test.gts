@@ -40,6 +40,24 @@ module('Integration | Component | Text', (hooks) => {
     assert.dom('span').hasAttribute('dir', 'rtl');
   });
 
+  test('a Text inside one with the same direction has no dir', async function (assert) {
+    await render(
+      <template>
+        <Text @dir="rtl">
+          <Text id="same" @dir="rtl">text</Text>
+          <Text id="other" @dir="ltr">text</Text>
+        </Text>
+        <Text>
+          <Text id="auto">text</Text>
+        </Text>
+      </template>,
+    );
+
+    assert.dom('#same').hasNoAttribute('dir');
+    assert.dom('#other').hasAttribute('dir', 'ltr');
+    assert.dom('#auto').hasAttribute('dir', 'auto');
+  });
+
   test('passes through html attributes', async function (assert) {
     await render(
       <template>

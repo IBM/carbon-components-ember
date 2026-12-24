@@ -9,6 +9,7 @@ import Component from '@glimmer/component';
 import { cached, tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
 import { modifier } from 'ember-modifier';
+import { followTextDirection } from './-private/text-direction.ts';
 import Checkmark from './icons/checkmark.ts';
 import WarningFilled from './icons/warning-filled.ts';
 import WarningAltFilled from './icons/warning-alt-filled.ts';
@@ -965,6 +966,7 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
           id={{this.labelId}}
           for={{this.id}}
           dir="auto"
+          {{followTextDirection}}
           class="cds--label
             {{if @disabled 'cds--label--disabled'}}
             {{if this.isReadOnly 'cds--label--readonly'}}"
@@ -1095,6 +1097,7 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
         <div
           id={{this.helperId}}
           dir="auto"
+          {{followTextDirection}}
           class="cds--form__helper-text
             {{if @disabled 'cds--form__helper-text--disabled'}}"
         >{{@helperText}}</div>

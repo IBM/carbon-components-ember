@@ -6,6 +6,7 @@
  */
 
 import Component from '@glimmer/component';
+import { followTextDirection } from '../-private/text-direction.ts';
 import Checkbox from '../icons/checkbox.ts';
 import CheckboxCheckedFilled from '../icons/checkbox-checked-filled.ts';
 import AILabel from '../ai-label.gts';
@@ -145,7 +146,12 @@ export default class SelectableTile extends Component<SelectableTileSignature> {
             {{/if}}
           </span>
           {{! eslint-disable-next-line ember/template-require-presentational-children, ember/template-no-nested-interactive }}
-          <label for={{@id}} class="cds--tile-content" dir="auto">
+          <label
+            for={{@id}}
+            class="cds--tile-content"
+            dir="auto"
+            {{followTextDirection}}
+          >
             {{~yield~}}
           </label>
         </div>

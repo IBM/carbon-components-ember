@@ -1680,11 +1680,8 @@ const theme = (name, props) => ({
     React.createElement(Carbon.Theme, props, 'Theme content'),
 });
 
-// Rendered standalone, with no ambient `TextDirectionContext` - matching
-// every other variant in this file, none of which nest one of these
-// wrapper components inside another of the same family (see `TextDirection`'s
-// own "explicit non-goals" entry above for why nesting isn't exercised
-// here at all).
+// Without a `TextDirection` or another `Text` around it:
+// tests/components/text-direction-test.gts covers those.
 const text = (name, props) => ({
   name,
   props,

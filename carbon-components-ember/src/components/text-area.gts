@@ -1,6 +1,7 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
+import { followTextDirection } from './-private/text-direction.ts';
 import WarningFilled from './icons/warning-filled.ts';
 import WarningAltFilled from './icons/warning-alt-filled.ts';
 import AILabel from './ai-label.gts';
@@ -312,6 +313,7 @@ export default class TextArea extends Component<TextAreaSignature> {
               {{if (if @isFluid false @hideLabel) 'cds--visually-hidden'}}
               {{if @disabled 'cds--label--disabled'}}"
             dir="auto"
+            {{followTextDirection}}
           >
             {{~@labelText~}}
           </label>
@@ -322,6 +324,7 @@ export default class TextArea extends Component<TextAreaSignature> {
               {{if @disabled 'cds--label--disabled'}}
               cds--text-area__label-counter"
             dir="auto"
+            {{followTextDirection}}
             aria-hidden="true"
           >{{this.count}}/{{@maxCount}}</div>
         {{/if}}
@@ -396,6 +399,7 @@ export default class TextArea extends Component<TextAreaSignature> {
               id={{this.field.invalidId}}
               role="alert"
               dir="auto"
+              {{followTextDirection}}
             >{{@invalidText}}<WarningFilled
                 @size="16"
                 @svgClass="cds--text-area__invalid-icon"
@@ -406,6 +410,7 @@ export default class TextArea extends Component<TextAreaSignature> {
               id={{this.field.warnId}}
               role="alert"
               dir="auto"
+              {{followTextDirection}}
             >{{@warnText}}<WarningAltFilled
                 @size="16"
                 @svgClass="cds--text-area__invalid-icon cds--text-area__invalid-icon--warning"

@@ -9,6 +9,7 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
 import { modifier } from 'ember-modifier';
+import { followTextDirection } from './-private/text-direction.ts';
 import TagLabelTooltip from './-private/tag-label-tooltip.gts';
 import { tagClasses } from './-private/tag-classes.ts';
 import { observeTruncation } from '../utils/truncation.ts';
@@ -91,10 +92,11 @@ export default class OperationalTag extends Component<OperationalTagSignature> {
         {{~#if this.showIcon~}}
           <div class="cds--tag__custom-icon"><@renderIcon /></div>
         {{~/if~}}
-        <span title="" dir="auto"><span
+        <span title="" dir="auto" {{followTextDirection}}><span
             class="cds--tag__label"
             title={{@text}}
             dir="auto"
+            {{followTextDirection}}
             {{this.watchTruncation}}
           >{{@text}}</span></span></button></TagLabelTooltip>
   </template>

@@ -5,6 +5,8 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import { followTextDirection } from '../-private/text-direction.ts';
+
 import type { TOC } from '@ember/component/template-only';
 
 export interface StructuredListCellSignature {
@@ -29,6 +31,7 @@ const StructuredListCell: TOC<StructuredListCellSignature> = <template>
     <span
       role="columnheader"
       dir="auto"
+      {{followTextDirection}}
       class="cds--structured-list-th
         {{if @noWrap 'cds--structured-list-content--nowrap'}}"
       ...attributes
@@ -39,6 +42,7 @@ const StructuredListCell: TOC<StructuredListCellSignature> = <template>
     <div
       role="cell"
       dir="auto"
+      {{followTextDirection}}
       class="cds--structured-list-td
         {{if @noWrap 'cds--structured-list-content--nowrap'}}"
       ...attributes
