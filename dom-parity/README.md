@@ -3,7 +3,8 @@
 Compares carbon-components-ember with a pinned `@carbon/react` release, and
 its `carbon-components-ember/ibm-products` components with a pinned
 `@carbon/ibm-products` one: their rendered DOM (below) and their components'
-arguments ([Argument parity](#argument-parity)).
+arguments ([Argument parity](#argument-parity)). AI Chat's components are
+compared with `@carbon/ai-chat-components`' elements the same two ways.
 
 DOM-level parity fixtures for `carbon-components-ember`.
 
@@ -131,6 +132,7 @@ Carbon for IBM Products' (FullPageError).
 ```sh
 pnpm --filter dom-parity args                     # components that differ
 pnpm --filter dom-parity args --component Button  # one component
+pnpm --filter dom-parity args --component ai-chat/CodeSnippet  # one of AI Chat's
 pnpm --filter dom-parity args --check             # what CI runs
 pnpm --filter dom-parity args --update            # record the differences
 ```
@@ -171,6 +173,28 @@ needing its value:
 
 They're left out of the comparison, and `--check` fails on an accepted
 difference that no longer differs.
+
+### AI Chat's elements
+
+The components in the `ai-chat` barrel are compared with the elements of
+`@carbon/ai-chat-components` they port, as `ai-chat/<Name>`, since some share
+a name with Carbon React's. `lib/ai-chat-types.mjs` reads what an element
+takes from the package's `custom-elements.json`, compiled source and types:
+
+- its public reactive properties, which are arguments here;
+- its slots, which are blocks: `header-after` is `<:headerAfter>`, and the
+  unnamed one `<:default>`. An argument of a slot's name stands in for it,
+  unless the element has a property of that name too;
+- its events, which are callback arguments named after some of the event's
+  words: `@onToggle` for `chain-of-thought-toggled`. An argument stands in for
+  one event, and an event without one is missing under its own name. An event
+  whose name the element's own file doesn't spell out counts only if
+  `custom-elements.json` lists it.
+
+What an element inherits from a Carbon web component isn't missing when we
+don't take it, nor extra when we do. An element no component ports is listed
+under its tag, missing `a component`. A component named differently from its
+element goes in `COMPONENTS`.
 
 ## Version pinning
 

@@ -109,7 +109,7 @@ jobs:
           for p in $PACKAGES; do pnpm --filter "$p" lint || status=1; done
           exit $status
 
-      - name: Compare arguments with Carbon React
+      - name: Compare arguments with Carbon's
         if: ${{ !cancelled() && needs.changes.outputs.addon == 'true' }}
         run: pnpm --filter dom-parity args --check
 
