@@ -86,6 +86,8 @@ module('Integration | Component | ai-chat/SessionShell', (hooks) => {
     assert
       .dom('.cds-aichat-session-shell__message--user')
       .hasText('via button');
+    assert.dom(findButton('Send')).isDisabled('there is nothing left to send');
+    assert.dom('.cds-aichat-prompt-line__field').isFocused();
   });
 
   test('a streaming assistant message shows the Processing indicator until finalized', async function (assert) {
@@ -150,7 +152,7 @@ module('Integration | Component | ai-chat/SessionShell', (hooks) => {
       .hasText('hello there');
   });
 
-  test('the Stop generating button cancels the active stream and hides once cancelled', async function (assert) {
+  test('the stop button cancels the active stream and hides once cancelled', async function (assert) {
     const svc = session(this);
 
     svc.open = true;
@@ -161,15 +163,14 @@ module('Integration | Component | ai-chat/SessionShell', (hooks) => {
     await settled();
 
     assert.dom('.cds-aichat-processing').exists();
-    assert
-      .dom('.cds-aichat-session-shell__streaming-actions button')
-      .hasText('Stop generating');
 
-    await click('.cds-aichat-session-shell__streaming-actions button');
+    await click(findButton('Stop response'));
 
     assert
       .dom('.cds-aichat-processing')
       .doesNotExist('the Processing indicator disappears once cancelled');
+    assert.dom(findButton('Send')).exists('the send button is back');
+    assert.dom('.cds-aichat-prompt-line__field').isFocused();
     assert.strictEqual(
       svc.messages.find((m) => m.id === message.id)?.cancelled,
       true,

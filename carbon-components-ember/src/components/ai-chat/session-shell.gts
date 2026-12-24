@@ -10,6 +10,7 @@ import { cached, tracked } from '@glimmer/tracking';
 import { service } from '@ember/service';
 import { modifier } from 'ember-modifier';
 import Button from '../button.gts';
+import InputSendControl from './input-send-control.gts';
 import Launcher from './launcher.gts';
 import ChatShell from './chat-shell.gts';
 import Processing from './processing.gts';
@@ -21,7 +22,6 @@ import ChatHistoryToolbar from './chat-history-toolbar.gts';
 import ChatHistoryContent from './chat-history-content.gts';
 import ChatHistoryPanel from './chat-history-panel.gts';
 import ChatHistoryDeletePanel from './chat-history-delete-panel.gts';
-import Send from '../icons/send.ts';
 import Close from '../icons/close.ts';
 import RecentlyViewed from '../icons/recently-viewed.ts';
 import Edit from '../icons/edit.ts';
@@ -30,6 +30,7 @@ import { textDefaults } from '../../utils/translator.ts';
 import './session-shell.scss';
 
 import type { ChatHistoryItemAction } from './chat-history-panel-item.gts';
+import type { PromptLineApi } from './prompt-line.gts';
 import type ChatSessionService from '../../services/ai-chat-session.ts';
 import type { ChatSession } from '../../services/ai-chat-session.ts';
 
@@ -103,12 +104,12 @@ export default class SessionShell extends Component<SessionShellSignature> {
     delete: 'Delete',
     placeholder: 'Type a message…',
     rename: 'Rename',
-    send: 'Send',
-    'stop-generating': 'Stop generating',
     stopped: '(stopped)',
   });
 
   @service('carbon.ai-chat-session') declare sessions: ChatSessionService;
+
+  #promptLine?: PromptLineApi;
 
   get session(): ChatSession {
     return this.sessions.for(this.args.instanceId);
@@ -156,12 +157,24 @@ export default class SessionShell extends Component<SessionShellSignature> {
     };
   });
 
+  get hasDraft(): boolean {
+    return this.session.draft.trim().length > 0;
+  }
+
+  setPromptLine = (promptLine: PromptLineApi): void => {
+    this.#promptLine = promptLine;
+  };
+
+  // Sending and stopping both take away the button that had the focus, so it
+  // goes to the editor instead of the page.
   sendMessage = (): void => {
     this.session.send();
+    this.#promptLine?.focus();
   };
 
   stopStreaming = (): void => {
     this.session.cancelStreaming();
+    this.#promptLine?.focus();
   };
 
   get closedLabel(): string {
@@ -321,16 +334,7 @@ export default class SessionShell extends Component<SessionShellSignature> {
               </div>
             {{/each}}
             {{#if this.session.isStreaming}}
-              <div class="cds-aichat-session-shell__streaming-actions">
-                <Processing />
-                <Button
-                  @kind="ghost"
-                  @size="sm"
-                  {{on "click" this.stopStreaming}}
-                >
-                  {{~this.defaultText "stop-generating"~}}
-                </Button>
-              </div>
+              <Processing />
             {{/if}}
           </:messages>
           <:input>
@@ -346,20 +350,17 @@ export default class SessionShell extends Component<SessionShellSignature> {
                     @disabled={{this.session.isReadonly}}
                     @onChange={{this.session.setDraft}}
                     @onSendIntent={{this.session.send}}
+                    @onReady={{this.setPromptLine}}
                   />
                 </:editor>
                 <:sendControl>
-                  <Button
-                    @kind="ghost"
-                    @hasIconOnly={{true}}
-                    @autoAlign={{true}}
-                    @size="sm"
+                  <InputSendControl
+                    @hasValidInput={{this.hasDraft}}
                     @disabled={{this.session.isReadonly}}
-                    @iconDescription={{this.defaultText "send"}}
-                    {{on "click" this.sendMessage}}
-                  >
-                    <Send @size="16" />
-                  </Button>
+                    @isStopStreamingButtonVisible={{this.session.isStreaming}}
+                    @onSend={{this.sendMessage}}
+                    @onStopStreaming={{this.stopStreaming}}
+                  />
                 </:sendControl>
               </PromptLineShell>
             </div>

@@ -20,8 +20,9 @@ import MagicWand from '../icons/magic-wand.ts';
 import Microphone from '../icons/microphone.ts';
 import Person from '../icons/person.ts';
 import Search from '../icons/search.ts';
-import Send from '../icons/send.ts';
+import ErrorMessage from './error-message.gts';
 import FileUploadsList from './file-uploads.gts';
+import InputSendControl from './input-send-control.gts';
 import PromptLine from './prompt-line.gts';
 import PromptLineAutocomplete from './prompt-line-autocomplete.gts';
 import PromptLineShell from './prompt-line-shell.gts';
@@ -53,14 +54,6 @@ import type {
 // are kept as `Standalone`, `RichMode` and `AllTriggers`.
 //
 // Parity gaps (not faked here):
-// - `cds-aichat-input-send-control` isn't ported, so the stories compose a
-//   plain icon-only `Button` as the send control. Its `isStopStreamingButton
-//   Visible`/`isStopStreamingButtonDisabled`/`stopResponseLabel` args have
-//   no Ember equivalent; `disableSend`/`buttonLabel` are kept as story args.
-// - `cds-aichat-error-message` isn't ported: `hasError` styles the shell and
-//   `errorTitle`/`errorDescription` render as plain caller-supplied
-//   `<:fieldMessaging>` content (`errorCollapsible`/`errorFullscreen` have
-//   no equivalent).
 // - The inline message actions are plain icon buttons: upstream's story-only
 //   responsive overflow (`createOverflowHandler` + `cds-menu`) isn't
 //   reproduced, so the non-expanded stories show the first three actions.
@@ -81,14 +74,26 @@ type StoryArgs = PromptLineSignature['Args'] & {
   errorTitle?: string;
   /** Optional longer description shown below the error title. */
   errorDescription?: string;
+  /** Hides the error's description until its button is clicked. */
+  errorCollapsible?: boolean;
+  /** Uses the error's fullscreen layout. */
+  errorFullscreen?: boolean;
+  /** Swaps the send button for the stop button. */
+  isStopStreamingButtonVisible?: boolean;
   /** Disables only the send button. */
   disableSend?: boolean;
+  /** Disables the stop button. */
+  isStopStreamingButtonDisabled?: boolean;
   /** Tooltip/accessible label of the send button. */
   buttonLabel?: string;
+  /** Tooltip/accessible label of the stop button. */
+  stopResponseLabel?: string;
   /** Autocomplete/starter items insert into the editor instead of sending directly. */
   disableDirectSend?: boolean;
   /** The host sent a message (send button, or Enter via `onSendIntent`). */
   onSend: (text: string) => void;
+  /** The stop button was clicked. */
+  onStopStreaming: () => void;
   /** An inline message action was clicked. */
   onAction: (text: string) => void;
   /** A suggestion was inserted into the editor (`PromptLineAutocomplete`'s `@onItemSelected`). */
@@ -216,16 +221,12 @@ class Composer {
     this.args = args;
   }
 
-  get canSend() {
-    return (
-      this.content.trim().length > 0 &&
-      !this.args.disabled &&
-      !this.args.disableSend
-    );
+  get hasValidInput() {
+    return this.content.trim().length > 0;
   }
 
-  get sendDisabled() {
-    return !this.canSend;
+  get canSend() {
+    return this.hasValidInput && !this.args.disabled && !this.args.disableSend;
   }
 
   get lastSent() {
@@ -308,15 +309,8 @@ class UploadsComposer extends Composer {
     return this.uploads.length > 0;
   }
 
-  override get canSend() {
-    const hasUploads =
-      this.uploads.length > 0 && !this.uploads.every((u) => u.isError);
-
-    return (
-      (this.content.trim().length > 0 || hasUploads) &&
-      !this.args.disabled &&
-      !this.args.disableSend
-    );
+  override get hasValidInput() {
+    return super.hasValidInput || this.uploads.some((u) => !u.isError);
   }
 
   attach = (event: MouseEvent) => {
@@ -367,22 +361,6 @@ function commandConfig(args: StoryArgs): TriggerSuggestionConfig {
   };
 }
 
-const SendControl: TOC<{
-  Args: { label?: string; disabled: boolean; onSend: () => void };
-}> = <template>
-  <Button
-    @kind="ghost"
-    @hasIconOnly={{true}}
-    @autoAlign={{true}}
-    @size="sm"
-    @disabled={{@disabled}}
-    @iconDescription={{@label}}
-    {{on "click" @onSend}}
-  >
-    <Send @size="16" />
-  </Button>
-</template>;
-
 // A click handler that calls `onAction` with the action's text alone.
 const act = (onAction: (text: string) => void, text: string) => () =>
   onAction(text);
@@ -409,19 +387,6 @@ const InlineActions: TOC<{
       </Button>
     {{/each}}
   </div>
-</template>;
-
-const ErrorMessage: TOC<{
-  Args: { title?: string; description?: string };
-}> = <template>
-  {{#if @title}}
-    <div role="alert" class="ai-chat-prompt-line-story__alert">
-      <p class="ai-chat-prompt-line-story__alert-title">{{@title}}</p>
-      {{#if @description}}
-        <p>{{@description}}</p>
-      {{/if}}
-    </div>
-  {{/if}}
 </template>;
 
 const SentMessages: TOC<{ Args: { messages: string[] } }> = <template>
@@ -460,8 +425,16 @@ Mention, command, autocomplete, and starter extensions each react to the *same* 
     hasError: { table: { category: 'Shell' } },
     errorTitle: { control: 'text', table: { category: 'Shell' } },
     errorDescription: { control: 'text', table: { category: 'Shell' } },
+    errorCollapsible: { table: { category: 'Shell' } },
+    errorFullscreen: { table: { category: 'Shell' } },
+    isStopStreamingButtonVisible: { table: { category: 'Send control' } },
     disableSend: { table: { category: 'Send control' } },
+    isStopStreamingButtonDisabled: { table: { category: 'Send control' } },
     buttonLabel: { control: 'text', table: { category: 'Send control' } },
+    stopResponseLabel: {
+      control: 'text',
+      table: { category: 'Send control' },
+    },
     disableDirectSend: { table: { category: 'Autocomplete' } },
   },
   args: {
@@ -472,12 +445,18 @@ Mention, command, autocomplete, and starter extensions each react to the *same* 
     hasError: false,
     errorTitle: 'Something went wrong.',
     errorDescription: '',
+    errorCollapsible: false,
+    errorFullscreen: true,
+    isStopStreamingButtonVisible: false,
     disableSend: false,
+    isStopStreamingButtonDisabled: false,
     buttonLabel: 'Send',
+    stopResponseLabel: 'Stop response',
     disableDirectSend: false,
     onChange: spy(),
     onSendIntent: spy(),
     onSend: spy(),
+    onStopStreaming: spy(),
     onAction: spy(),
     onItemSelected: spy(),
     onItemSend: spy(),
@@ -542,8 +521,11 @@ export const Default = meta.story({
         <:fieldMessaging>
           {{#if args.hasError}}
             <ErrorMessage
+              role="alert"
               @title={{args.errorTitle}}
               @description={{args.errorDescription}}
+              @collapsible={{args.errorCollapsible}}
+              @fullscreen={{args.errorFullscreen}}
             />
           {{/if}}
         </:fieldMessaging>
@@ -567,10 +549,16 @@ export const Default = meta.story({
           {{/if}}
         </:messageActions>
         <:sendControl>
-          <SendControl
-            @label={{args.buttonLabel}}
-            @disabled={{state.sendDisabled}}
+          <InputSendControl
+            @hasValidInput={{state.hasValidInput}}
+            @disabled={{args.disabled}}
+            @disableSend={{args.disableSend}}
+            @isStopStreamingButtonVisible={{args.isStopStreamingButtonVisible}}
+            @isStopStreamingButtonDisabled={{args.isStopStreamingButtonDisabled}}
+            @buttonLabel={{args.buttonLabel}}
+            @stopResponseLabel={{args.stopResponseLabel}}
             @onSend={{state.send}}
+            @onStopStreaming={{args.onStopStreaming}}
           />
         </:sendControl>
       </PromptLineShell>
@@ -657,8 +645,11 @@ export const CommandsAndMentions = meta.story({
         <:fieldMessaging>
           {{#if args.hasError}}
             <ErrorMessage
+              role="alert"
               @title={{args.errorTitle}}
               @description={{args.errorDescription}}
+              @collapsible={{args.errorCollapsible}}
+              @fullscreen={{args.errorFullscreen}}
             />
           {{/if}}
         </:fieldMessaging>
@@ -690,10 +681,16 @@ export const CommandsAndMentions = meta.story({
           />
         </:messageActions>
         <:sendControl>
-          <SendControl
-            @label={{args.buttonLabel}}
-            @disabled={{state.sendDisabled}}
+          <InputSendControl
+            @hasValidInput={{state.hasValidInput}}
+            @disabled={{args.disabled}}
+            @disableSend={{args.disableSend}}
+            @isStopStreamingButtonVisible={{args.isStopStreamingButtonVisible}}
+            @isStopStreamingButtonDisabled={{args.isStopStreamingButtonDisabled}}
+            @buttonLabel={{args.buttonLabel}}
+            @stopResponseLabel={{args.stopResponseLabel}}
             @onSend={{state.send}}
+            @onStopStreaming={{args.onStopStreaming}}
           />
         </:sendControl>
       </PromptLineShell>
@@ -764,8 +761,11 @@ export const ConversationStarters = meta.story({
         <:fieldMessaging>
           {{#if args.hasError}}
             <ErrorMessage
+              role="alert"
               @title={{args.errorTitle}}
               @description={{args.errorDescription}}
+              @collapsible={{args.errorCollapsible}}
+              @fullscreen={{args.errorFullscreen}}
             />
           {{/if}}
         </:fieldMessaging>
@@ -808,10 +808,16 @@ export const ConversationStarters = meta.story({
           </Button>
         </:messageActions>
         <:sendControl>
-          <SendControl
-            @label={{args.buttonLabel}}
-            @disabled={{state.sendDisabled}}
+          <InputSendControl
+            @hasValidInput={{state.hasValidInput}}
+            @disabled={{args.disabled}}
+            @disableSend={{args.disableSend}}
+            @isStopStreamingButtonVisible={{args.isStopStreamingButtonVisible}}
+            @isStopStreamingButtonDisabled={{args.isStopStreamingButtonDisabled}}
+            @buttonLabel={{args.buttonLabel}}
+            @stopResponseLabel={{args.stopResponseLabel}}
             @onSend={{state.send}}
+            @onStopStreaming={{args.onStopStreaming}}
           />
         </:sendControl>
       </PromptLineShell>
@@ -876,8 +882,11 @@ export const FileUploads = meta.story({
         <:fieldMessaging>
           {{#if args.hasError}}
             <ErrorMessage
+              role="alert"
               @title={{args.errorTitle}}
               @description={{args.errorDescription}}
+              @collapsible={{args.errorCollapsible}}
+              @fullscreen={{args.errorFullscreen}}
             />
           {{/if}}
         </:fieldMessaging>
@@ -922,10 +931,16 @@ export const FileUploads = meta.story({
           </div>
         </:messageActions>
         <:sendControl>
-          <SendControl
-            @label={{args.buttonLabel}}
-            @disabled={{state.sendDisabled}}
+          <InputSendControl
+            @hasValidInput={{state.hasValidInput}}
+            @disabled={{args.disabled}}
+            @disableSend={{args.disableSend}}
+            @isStopStreamingButtonVisible={{args.isStopStreamingButtonVisible}}
+            @isStopStreamingButtonDisabled={{args.isStopStreamingButtonDisabled}}
+            @buttonLabel={{args.buttonLabel}}
+            @stopResponseLabel={{args.stopResponseLabel}}
             @onSend={{state.send}}
+            @onStopStreaming={{args.onStopStreaming}}
           />
         </:sendControl>
       </PromptLineShell>
@@ -980,8 +995,11 @@ export const Typeahead = meta.story({
         <:fieldMessaging>
           {{#if args.hasError}}
             <ErrorMessage
+              role="alert"
               @title={{args.errorTitle}}
               @description={{args.errorDescription}}
+              @collapsible={{args.errorCollapsible}}
+              @fullscreen={{args.errorFullscreen}}
             />
           {{/if}}
         </:fieldMessaging>
@@ -1013,10 +1031,16 @@ export const Typeahead = meta.story({
           />
         </:messageActions>
         <:sendControl>
-          <SendControl
-            @label={{args.buttonLabel}}
-            @disabled={{state.sendDisabled}}
+          <InputSendControl
+            @hasValidInput={{state.hasValidInput}}
+            @disabled={{args.disabled}}
+            @disableSend={{args.disableSend}}
+            @isStopStreamingButtonVisible={{args.isStopStreamingButtonVisible}}
+            @isStopStreamingButtonDisabled={{args.isStopStreamingButtonDisabled}}
+            @buttonLabel={{args.buttonLabel}}
+            @stopResponseLabel={{args.stopResponseLabel}}
             @onSend={{state.send}}
+            @onStopStreaming={{args.onStopStreaming}}
           />
         </:sendControl>
       </PromptLineShell>
