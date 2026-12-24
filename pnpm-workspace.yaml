@@ -89,6 +89,13 @@ patchedDependencies:
   # there as enough. Drop it once a release has
   # ember-integrations/ember-storybook#145 (#1060).
   ember-storybook@0.7.0: patches/ember-storybook@0.7.0.patch
+  # oxc-parser's Visitor keeps every handler, and all its closure holds, in a
+  # pool it never clears. ember-storybook visits each stories file for the
+  # components manifest, so a dev Storybook kept 175 MB more for each request
+  # and ran out of memory after about 20. This makes a new object instead.
+  # Drop it once ember-storybook uses a release with oxc-project/oxc#25694
+  # (#1709).
+  oxc-parser@0.153.0: patches/oxc-parser@0.153.0.patch
   # Vite's dependency optimizer hashes every discovered dependency again each
   # time its scan finds another one, so the work grows with the square of the
   # count: minutes on CI for the ~11k @carbon/icons modules our stories import,

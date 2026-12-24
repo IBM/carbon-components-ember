@@ -236,6 +236,7 @@ overrides:
 
 patchedDependencies:
   ember-storybook@0.7.0: e8f26d17bd962d5230f2c1c7cf3809da0fa77d0531f96b39520acafa63b944ea
+  oxc-parser@0.153.0: acb51b6cdc7952d1bab0ffcd10d227e910245384ccc0f7dab1d0442f3e75c0ff
   vite@8.3.7: 3a1e5f3b0b80e8d8683595b2d70fa6d59c9c7e2dfc3507ed0b8ed0f73d09967a
 
 importers:
@@ -14294,7 +14295,7 @@ snapshots:
       '@storybook/global': 5.0.0
       content-tag: 4.3.0
       ember-modifier: 4.3.0(@babel/core@8.1.9)
-      oxc-parser: 0.153.0
+      oxc-parser: 0.153.0(patch_hash=acb51b6cdc7952d1bab0ffcd10d227e910245384ccc0f7dab1d0442f3e75c0ff)
       storybook: 10.6.11(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1)
       tinyglobby: 0.2.17
       ts-dedent: 2.3.0
@@ -16055,7 +16056,7 @@ snapshots:
       '@oxc-parser/binding-win32-ia32-msvc': 0.130.0
       '@oxc-parser/binding-win32-x64-msvc': 0.130.0
 
-  oxc-parser@0.153.0:
+  oxc-parser@0.153.0(patch_hash=acb51b6cdc7952d1bab0ffcd10d227e910245384ccc0f7dab1d0442f3e75c0ff):
     dependencies:
       '@oxc-project/types': 0.153.0
     optionalDependencies:
