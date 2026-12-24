@@ -6,15 +6,18 @@
  */
 
 import Component from '@glimmer/component';
-import { tracked } from '@glimmer/tracking';
+import { cached, tracked } from '@glimmer/tracking';
 import { concat } from '@ember/helper';
 import { task, timeout } from 'ember-concurrency';
 import { modifier } from 'ember-modifier';
+import ChatShellLayout from './-chat-shell-layout.ts';
 import ChatShellPanels, {
   ChatShellPanelsContext,
 } from './-chat-shell-panels.ts';
+import ChatPanel from './chat-panel.gts';
 import './chat-shell.scss';
-import { ContextProvider } from '../../utils/context.ts';
+import { ContextBridge, ContextProvider } from '../../utils/context.ts';
+import { moveNode } from '../../utils/move-node.ts';
 import { observeResize } from '../../utils/resize-observer.ts';
 import { textDefaults } from '../../utils/translator.ts';
 
@@ -31,12 +34,7 @@ export interface ChatShellSignature {
     /**
      * Sets the corner style for all corners. Individual `@cornerStartStart` /
      * `@cornerStartEnd` / `@cornerEndStart` / `@cornerEndEnd` args override
-     * this value. Defaults to `'square'`.
-     *
-     * Upstream renders each corner independently via a per-instance dynamic
-     * stylesheet (`CornerManager`). This port only distinguishes "at least one
-     * corner is round" vs. "all square" (a single `.rounded` modifier class) —
-     * genuinely mixed round/square corners on one shell aren't yet supported.
+     * this value. Without a frame, corners are square. Defaults to `'square'`.
      */
     cornerAll?: CornerStyle;
     /** Controls the start-start corner (top-left in LTR). Overrides `@cornerAll` if set. */
@@ -47,9 +45,12 @@ export interface ChatShellSignature {
     cornerEndStart?: CornerStyle;
     /** Controls the end-end corner (bottom-right in LTR). Overrides `@cornerAll` if set. */
     cornerEndEnd?: CornerStyle;
-    /** Shows the history panel. */
+    /** Shows the history beside the messages, while there's room for both. */
     showHistory?: boolean;
-    /** Shows the workspace panel. */
+    /**
+     * Shows the workspace: beside the messages while there's room for both, in
+     * a panel over them otherwise.
+     */
     showWorkspace?: boolean;
     /** Location of the workspace panel. Defaults to `'start'`. */
     workspaceLocation?: StartOrEnd;
@@ -74,21 +75,26 @@ export interface ChatShellSignature {
      * input.
      */
     onPanelFocusFallback?: () => void;
-    /**
-     * Announcement text for when the workspace opens. Accepted for API
-     * parity; not yet wired to an actual screen-reader announcement in this
-     * port (see class doc).
-     */
+    /** Announced when the workspace opens. Defaults to "Workspace opened". */
     workspaceOpenedAnnouncement?: string;
-    /** Announcement text for when the workspace closes. See `@workspaceOpenedAnnouncement`. */
+    /**
+     * Announced when the workspace closes. Defaults to "Workspace closed,
+     * returned to chat".
+     */
     workspaceClosedAnnouncement?: string;
-    /** Announcement text for when history becomes visible. See `@workspaceOpenedAnnouncement`. */
+    /**
+     * Announced when the shell gets wide enough for the history again.
+     * Defaults to "Conversation history is now visible".
+     */
     historyShownAnnouncement?: string;
-    /** Announcement text for when history becomes hidden. See `@workspaceOpenedAnnouncement`. */
+    /**
+     * Announced when the shell gets too narrow for the history. Defaults to
+     * "Conversation history is now hidden".
+     */
     historyHiddenAnnouncement?: string;
     /**
-     * Constrains the input/messages column to a maximum width. When `false`,
-     * those slots extend to the full container width.
+     * Limits the blocks around the input to
+     * `--cds-aichat-messages-max-width`. Otherwise they take the whole width.
      */
     contentMaxWidth?: boolean;
   };
@@ -107,9 +113,17 @@ export interface ChatShellSignature {
     inputAfter: [];
     /** Upstream `messages` slot — the conversation itself. */
     messages: [];
-    /** Upstream `history` slot. Only rendered when `@showHistory` is true. */
+    /**
+     * Upstream `history` slot. Only rendered when `@showHistory` is true and
+     * it fits.
+     */
     history: [];
-    /** Upstream `workspace` slot. Only rendered when `@showWorkspace` is true. */
+    /**
+     * Upstream `workspace` slot. Only rendered when `@showWorkspace` is true.
+     * It stays the same element as it moves between the shell and the panel,
+     * and keeps its focus and scroll position where the browser has
+     * `moveBefore`.
+     */
     workspace: [];
     /** Upstream `panels` slot: `ChatPanel`s, or overlays of the app's own. */
     panels: [];
@@ -131,20 +145,16 @@ export interface ChatShellSignature {
  * `@showChatHeader`) and other open panels are covered; when it closes, focus
  * returns to what opened it. Other markup in the block is left alone.
  *
- * This port deliberately does not replicate upstream's internal managers,
- * only its public prop/slot surface and resulting DOM/class structure:
+ * What shows depends on the shell's own width, and these custom properties set
+ * the widths it compares: `--cds-aichat-messages-min-width` (320px),
+ * `--cds-aichat-messages-max-width` (672px), `--cds-aichat-history-width`
+ * (320px) and `--cds-aichat-workspace-min-width` (640px).
  *
- * - No `ResizeObserverManager` / responsive workspace inline-vs-panel
- *   switching. The `workspace` block always renders inline when
- *   `@showWorkspace` is true; upstream additionally slides it into a bottom
- *   panel below a container-width breakpoint, and hides the history.
- * - No `CornerManager` per-instance dynamic stylesheet — corners are either
- *   all-square or (if any `@corner*` arg is `'round'`) uniformly rounded via
- *   a single CSS class, not individually shaped per corner.
- * - No `InitializationManager`, which hides the shell until it has measured
- *   itself.
- * - Only panels are announced: the workspace and history announcement args
- *   are accepted and typed but currently inert.
+ * - The history hides while it doesn't fit beside the messages. Show it in a
+ *   `ChatPanel` instead, as `SessionShell` does.
+ * - The workspace opens in a panel over the messages while it doesn't fit
+ *   beside them. When the window is wide enough, the shell first waits for its
+ *   own width to settle, so an app can animate it.
  *
  * ```gjs
  * import { ChatShell } from 'carbon-components-ember/ai-chat';
@@ -171,6 +181,33 @@ export default class ChatShell extends Component<ChatShellSignature> {
     'messages-aria-label': 'Chat messages',
     'panel-opened-announcement': 'Panel opened',
     'panel-closed-announcement': 'Panel closed',
+    'workspace-opened-announcement': 'Workspace opened',
+    'workspace-closed-announcement': 'Workspace closed, returned to chat',
+    'history-shown-announcement': 'Conversation history is now visible',
+    'history-hidden-announcement': 'Conversation history is now hidden',
+  });
+
+  layout = new ChatShellLayout(this, this.args, {
+    workspaceOpened: () =>
+      this.announce(
+        this.args.workspaceOpenedAnnouncement ??
+          this.defaultText('workspace-opened-announcement'),
+      ),
+    workspaceClosed: () =>
+      this.announce(
+        this.args.workspaceClosedAnnouncement ??
+          this.defaultText('workspace-closed-announcement'),
+      ),
+    historyShown: () =>
+      this.announce(
+        this.args.historyShownAnnouncement ??
+          this.defaultText('history-shown-announcement'),
+      ),
+    historyHidden: () =>
+      this.announce(
+        this.args.historyHiddenAnnouncement ??
+          this.defaultText('history-hidden-announcement'),
+      ),
   });
 
   panels = new ChatShellPanels(this, {
@@ -190,6 +227,27 @@ export default class ChatShell extends Component<ChatShellSignature> {
   panelsProvider = new ContextProvider(
     ChatShellPanelsContext,
     () => this.panels,
+  );
+
+  // The workspace renders once, in an element that moves to where it shows.
+  workspaceBridge = new ContextBridge();
+
+  @cached
+  get workspaceElement() {
+    const element = document.createElement('div');
+
+    element.className = 'cds-aichat-shell__workspace-content';
+
+    return element;
+  }
+
+  holdWorkspace = modifier(
+    (element: HTMLElement, [holds]: [holds: boolean]) => {
+      // It runs again as the width changes.
+      if (holds && this.workspaceElement.parentNode !== element) {
+        moveNode(element, this.workspaceElement);
+      }
+    },
   );
 
   announce(message: string) {
@@ -249,14 +307,22 @@ export default class ChatShell extends Component<ChatShellSignature> {
     return this.args.historyLocation ?? 'start';
   }
 
-  get hasAnyRoundedCorner() {
-    return (
-      this.args.cornerAll === 'round' ||
-      this.args.cornerStartStart === 'round' ||
-      this.args.cornerStartEnd === 'round' ||
-      this.args.cornerEndStart === 'round' ||
-      this.args.cornerEndEnd === 'round'
-    );
+  /** The corners to round, as class names. */
+  get roundCorners() {
+    const {
+      cornerAll,
+      cornerStartStart = cornerAll,
+      cornerStartEnd = cornerAll,
+      cornerEndStart = cornerAll,
+      cornerEndEnd = cornerAll,
+    } = this.args;
+
+    return [
+      cornerStartStart === 'round' && 'round-start-start',
+      cornerStartEnd === 'round' && 'round-start-end',
+      cornerEndStart === 'round' && 'round-end-start',
+      cornerEndEnd === 'round' && 'round-end-end',
+    ].filter(Boolean);
   }
 
   get workspaceAriaLabel() {
@@ -280,27 +346,36 @@ export default class ChatShell extends Component<ChatShellSignature> {
       'cds-aichat-shell',
       this.args.aiEnabled ? 'ai-theme' : '',
       this.args.showFrame ? '' : 'frameless',
-      this.hasAnyRoundedCorner ? 'rounded' : '',
+      this.roundCorners.length > 0 ? 'rounded' : '',
+      ...this.roundCorners,
       this.showHistory ? 'show-history' : '',
       this.showWorkspace ? 'show-workspace' : '',
       this.panels.isAnimating ? 'panels-animating' : '',
+      ...this.layout.classes,
     ]
       .filter(Boolean)
       .join(' ');
   }
 
-  get inputAndMessagesClasses() {
-    return [
-      'cds-aichat-shell__input-and-messages',
-      this.args.contentMaxWidth ? 'at-max-width' : '',
-    ]
-      .filter(Boolean)
-      .join(' ');
+  // Upstream's sense of it: nothing narrower than the shell to centre in it.
+  get isAtMaxWidth() {
+    return !this.args.contentMaxWidth || this.layout.isAtMessagesMaxWidth;
+  }
+
+  get isWorkspacePanelRendered() {
+    return this.showWorkspace || this.layout.isWorkspaceRendered;
   }
 
   <template>
     <div
-      class={{this.shellClasses}}
+      class={{concat
+        this.shellClasses
+        (if
+          (or (has-block "header") (has-block "headerAfter"))
+          " has-header-content"
+        )
+        (if (has-block "footer") " has-footer-content")
+      }}
       {{! @glint-expect-error: non-standard host attributes mirrored from upstream cds-aichat-shell; chat-shell.scss selects on them }}
       workspace-location={{this.workspaceLocation}}
       {{! @glint-expect-error: see workspace-location above }}
@@ -308,6 +383,8 @@ export default class ChatShell extends Component<ChatShellSignature> {
       ...attributes
       {{this.panels.trackFocus}}
       {{this.panels.manageFocus}}
+      {{this.layout.observe}}
+      {{this.layout.syncWorkspace this.showWorkspace}}
     >
       {{#each this.announcements key="@index" as |announcement|}}
         <div
@@ -344,7 +421,7 @@ export default class ChatShell extends Component<ChatShellSignature> {
 
         <div class="cds-aichat-shell__main-content">
           <div class="cds-aichat-shell__main-content-body">
-            {{#if this.showHistory}}
+            {{#if this.layout.isHistoryShown}}
               <div
                 class="cds-aichat-shell__history"
                 role="region"
@@ -357,22 +434,24 @@ export default class ChatShell extends Component<ChatShellSignature> {
               </div>
             {{/if}}
 
-            {{#if this.showWorkspace}}
+            {{#if this.layout.isWorkspaceRendered}}
               <div
                 class="cds-aichat-shell__workspace"
                 role="region"
                 aria-label={{this.workspaceAriaLabel}}
                 data-panel-slot="workspace"
-                inert={{this.isContentInert}}
-              >
-                <div class="cds-aichat-shell__workspace-content">
-                  {{~yield to="workspace"~}}
-                </div>
-              </div>
+                hidden={{not this.layout.isWorkspaceInline}}
+                inert={{or
+                  this.isContentInert
+                  (not this.layout.isWorkspaceOpen)
+                }}
+                {{this.holdWorkspace this.layout.isWorkspaceInline}}
+              ></div>
             {{/if}}
 
             <div
-              class={{this.inputAndMessagesClasses}}
+              class="cds-aichat-shell__input-and-messages
+                {{if this.isAtMaxWidth 'at-max-width'}}"
               role="region"
               aria-label={{this.messagesAriaLabel}}
             >
@@ -435,11 +514,51 @@ export default class ChatShell extends Component<ChatShellSignature> {
       </div>
 
       <div class="cds-aichat-shell__panels" data-panel-slot="panels">
-        {{~#if (has-block "panels")~}}
-          {{~this.panelsProvider.start~}}
-          {{~yield to="panels"~}}
+        {{~this.panelsProvider.start~}}
+        {{~#if this.isWorkspacePanelRendered~}}
+          <ChatPanel
+            @open={{this.layout.isWorkspaceInPanel}}
+            @fullWidth={{true}}
+            @noScroll={{true}}
+            @showChatHeader={{true}}
+            @bodyNoPadding={{true}}
+            @animationOnOpen={{if
+              this.layout.isSlidingIn
+              "slide-in-from-bottom"
+            }}
+            @animationOnClose={{unless
+              this.layout.isWorkspaceInline
+              "slide-out-to-bottom"
+            }}
+            @panelAriaLabel={{this.workspaceAriaLabel}}
+            @onOpenStart={{this.layout.panelOpening}}
+            @onOpenEnd={{this.layout.panelOpened}}
+            @onCloseEnd={{this.layout.panelClosed}}
+            data-internal-panel
+          >
+            <:body>
+              {{#if
+                (or this.layout.isWorkspaceInPanel this.layout.isPanelShown)
+              }}
+                <div
+                  class="cds-aichat-shell__workspace-slot"
+                  {{this.holdWorkspace true}}
+                ></div>
+              {{/if}}
+            </:body>
+          </ChatPanel>
         {{~/if~}}
+        {{~yield to="panels"~}}
       </div>
+
+      {{! After what holds it, so that it's in the page before the modifiers of what's in it run. }}
+      {{~this.workspaceBridge.outer~}}
+      {{~#if this.layout.isWorkspaceRendered~}}
+        {{~#in-element this.workspaceElement insertBefore=null~}}
+          {{~(this.workspaceBridge.start)~}}
+          {{~yield to="workspace"~}}
+        {{~/in-element~}}
+      {{~/if~}}
     </div>
   </template>
 }

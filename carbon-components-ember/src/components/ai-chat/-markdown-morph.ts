@@ -9,6 +9,8 @@
 // does, so the nodes that stay keep their focus, selection and state while
 // the content streams, and a block's host is never taken out of the page.
 
+import { moveNode } from '../../utils/move-node.ts';
+
 /** Where `morph` puts each block's host: its placeholder in the new HTML. */
 export type MorphHosts = Map<Node, Element>;
 
@@ -48,19 +50,10 @@ function syncAttributes(live: Element, next: Element): void {
   }
 }
 
-// Keeps a moved host's state where the browser can (`moveBefore`).
-function move(parent: ParentNode & Node, node: Node, before: Node | null) {
-  if ('moveBefore' in parent && parent.isConnected && node.isConnected) {
-    parent.moveBefore(node, before);
-  } else {
-    parent.insertBefore(node, before);
-  }
-}
-
 function placeHosts(node: Node, hosts: MorphHosts): void {
   for (const [placeholder, host] of hosts) {
     if (node.contains(placeholder)) {
-      move(placeholder.parentNode!, host, placeholder);
+      moveNode(placeholder.parentNode!, host, placeholder);
       placeholder.parentNode!.removeChild(placeholder);
     }
   }
@@ -104,7 +97,7 @@ export function morph(
       if (host === current) {
         current = current.nextSibling;
       } else {
-        move(live, host, current);
+        moveNode(live, host, current);
       }
     } else if (current && !isHost(current) && isSameKind(current, node)) {
       update(current, node, hosts, isHost);

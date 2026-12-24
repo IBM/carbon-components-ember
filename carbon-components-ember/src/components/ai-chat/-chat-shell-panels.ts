@@ -52,6 +52,10 @@ function composedContains(
   return false;
 }
 
+function isInternal(panel: ChatPanel) {
+  return Boolean(panel.element?.hasAttribute('data-internal-panel'));
+}
+
 export default class ChatShellPanels {
   @tracked panels: ChatPanel[] = [];
 
@@ -112,12 +116,17 @@ export default class ChatShellPanels {
     return this.panels.some((panel) => panel.isAnimating);
   }
 
-  opened() {
-    this.#callbacks.opened();
+  // The shell announces its own panel, the workspace's, in its own words.
+  opened(panel: ChatPanel) {
+    if (!isInternal(panel)) {
+      this.#callbacks.opened();
+    }
   }
 
-  closed() {
-    this.#callbacks.closed();
+  closed(panel: ChatPanel) {
+    if (!isInternal(panel)) {
+      this.#callbacks.closed();
+    }
   }
 
   /** Follows which element has focus. Put it on the shell. */
@@ -230,10 +239,13 @@ export default class ChatShellPanels {
 
     const { target } = pending;
 
+    // The workspace can move into its panel with focus in it, which makes the
+    // target part of what closed.
     if (
       target instanceof HTMLElement &&
       target !== document.body &&
       target.isConnected &&
+      !composedContains(pending.panel.element, target) &&
       (!active || composedContains(active.element, target))
     ) {
       target.focus();

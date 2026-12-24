@@ -1,5 +1,6 @@
+import { concat } from '@ember/helper';
 import { trackedArray, trackedObject } from '@ember/reactive/collections';
-import { expect, fn as spy, within } from 'storybook/test';
+import { expect, fn as spy, waitFor, within } from 'storybook/test';
 
 import preview from '#storybook/preview.ts';
 import Button from '../button.gts';
@@ -16,10 +17,6 @@ import type { ChatShellSignature } from './chat-shell.gts';
 // Mirrors `@carbon/ai-chat-components`' `Preview/Chat shell` stories
 // (chat-shell/__stories__/shell.stories.js). Its `Preview/Chat shell/Input`,
 // `Header` and `Panels` stories are in chat-shell/.
-//
-// Parity gaps:
-// - Upstream's `SidebarWorkspace` also animates the shell's width open
-//   through a story stylesheet; here only `@showWorkspace` toggles.
 
 const SLOTS = [
   { name: 'header', label: 'Header' },
@@ -70,14 +67,18 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
       description: {
         component: `\`ChatShell\` is the layout shell for a
 [Carbon AI Chat](https://github.com/carbon-design-system/carbon-ai-chat)
-window — header, message history, input, and optional history/workspace side
-panels. Content is supplied entirely through named blocks; \`ChatShell\` itself
-owns no conversation state.
+window: header, messages, input, and an optional history and workspace.
+Content is supplied entirely through named blocks; \`ChatShell\` itself owns no
+conversation state.
 
-\`@showHistory\`/\`@showWorkspace\` are always-controlled booleans — there is no
-uncontrolled/default-open variant, matching upstream's own API.
+\`@showHistory\` and \`@showWorkspace\` are always controlled, as upstream's
+are. What shows also depends on the shell's own width: the history hides while
+it doesn't fit beside the messages, and the workspace opens in a panel over
+them instead. The \`--cds-aichat-messages-min-width\`,
+\`--cds-aichat-history-width\` and \`--cds-aichat-workspace-min-width\` custom
+properties say how much room each takes.
 
-The \`input\` block is entirely caller-supplied too — \`ChatShell\` doesn't own a
+The \`input\` block is entirely caller-supplied too: \`ChatShell\` doesn't own a
 text field or send button. The **With prompt line** story composes
 \`PromptLineShell\` + \`PromptLine\` (upstream's own separate \`prompt-line\`
 component) into it.`,
@@ -247,6 +248,14 @@ Default.test('slots can be toggled off', async ({ canvas, userEvent }) => {
 });
 
 export const SidebarWorkspace = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "The app widens the shell as it opens the workspace. `ChatShell` waits for the width to settle before it shows the workspace, beside the messages if they both fit by then. It's the same as it closes.",
+      },
+    },
+  },
   render: (args: StoryArgs) => {
     const state = trackedObject({ open: false });
 
@@ -256,7 +265,10 @@ export const SidebarWorkspace = meta.story({
 
     return <template>
       <ChatShell
-        class="ai-chat-chat-shell-story__shell"
+        class={{concat
+          "ai-chat-chat-shell-story__shell ai-chat-chat-shell-story__shell--sidebar"
+          (if state.open " ai-chat-chat-shell-story__shell--expanded")
+        }}
         @aiEnabled={{args.aiEnabled}}
         @showFrame={{args.showFrame}}
         @cornerAll={{args.cornerAll}}
@@ -316,9 +328,9 @@ SidebarWorkspace.test(
     await userEvent.click(
       within(workspace).getByRole('button', { name: 'Close' }),
     );
-    await expect(
-      canvas.queryByRole('region', { name: 'Workspace' }),
-    ).toBeNull();
+    await waitFor(() =>
+      expect(canvas.queryByRole('region', { name: 'Workspace' })).toBeNull(),
+    );
   },
 );
 

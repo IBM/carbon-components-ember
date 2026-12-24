@@ -6,30 +6,24 @@
  */
 
 import Component from '@glimmer/component';
-import { cached, tracked } from '@glimmer/tracking';
+import { tracked } from '@glimmer/tracking';
 import { service } from '@ember/service';
 import { modifier } from 'ember-modifier';
 import Button from '../button.gts';
+import { fitsHistory, observeShellWidths } from './-chat-shell-layout.ts';
+import SessionShellHistory from './-session-shell-history.gts';
+import ChatPanel from './chat-panel.gts';
+import ChatShell from './chat-shell.gts';
 import InputSendControl from './input-send-control.gts';
 import Launcher from './launcher.gts';
-import ChatShell from './chat-shell.gts';
 import Processing from './processing.gts';
 import PromptLine from './prompt-line.gts';
 import PromptLineShell from './prompt-line-shell.gts';
-import ChatHistory from './chat-history.gts';
-import ChatHistoryHeader from './chat-history-header.gts';
-import ChatHistoryToolbar from './chat-history-toolbar.gts';
-import ChatHistoryContent from './chat-history-content.gts';
-import ChatHistoryPanel from './chat-history-panel.gts';
-import ChatHistoryDeletePanel from './chat-history-delete-panel.gts';
 import Close from '../icons/close.ts';
 import RecentlyViewed from '../icons/recently-viewed.ts';
-import Edit from '../icons/edit.ts';
-import TrashCan from '../icons/trash-can.ts';
 import { textDefaults } from '../../utils/translator.ts';
 import './session-shell.scss';
 
-import type { ChatHistoryItemAction } from './chat-history-panel-item.gts';
 import type { PromptLineApi } from './prompt-line.gts';
 import type ChatSessionService from '../../services/ai-chat-session.ts';
 import type { ChatSession } from '../../services/ai-chat-session.ts';
@@ -72,8 +66,8 @@ export interface SessionShellSignature {
     /** Shell header content, shown only while open. */
     header: [];
     /**
-     * Replaces the history panel. It's shown while the session's `showHistory`
-     * is `true`.
+     * Replaces the history. It's shown while the session's `showHistory` is
+     * `true`: beside the messages, or in a panel while it doesn't fit there.
      */
     history: [];
     /**
@@ -101,9 +95,7 @@ export default class SessionShell extends Component<SessionShellSignature> {
     'chat-history': 'Chat history',
     'close-chat': 'Close chat',
     'closed-label': 'Open chat',
-    delete: 'Delete',
     placeholder: 'Type a message…',
-    rename: 'Rename',
     stopped: '(stopped)',
   });
 
@@ -115,47 +107,40 @@ export default class SessionShell extends Component<SessionShellSignature> {
     return this.sessions.for(this.args.instanceId);
   }
 
-  /**
-   * Which history item (if any) is mid-rename or mid-delete-confirm.
-   * Transient view state owned by `SessionShell` itself, not the
-   * session - same category as `historyItems`' selection/name/id data
-   * being host-owned but the *UI* of editing them being local (mirrors
-   * the pre-existing `chat-history.gjs.md` docs demo's own
-   * `renamingId`/`deletingId` tracked fields).
-   */
-  @tracked renamingId: string | null = null;
-  @tracked deletingId: string | null = null;
+  // ChatShell hides the history while it doesn't fit beside the messages. As in
+  // upstream's chat, it's in a panel then. Undefined until measured: rendered
+  // after that, the panel of a history that already shows is open at once.
+  @tracked isHistoryInPanel?: boolean;
+  @tracked isHistoryPanelShown = false;
 
-  // Cached, so every item gets the same array.
-  @cached
-  get historyItemActions(): ChatHistoryItemAction[] {
-    return [
-      { text: this.defaultText('rename'), icon: Edit },
-      {
-        text: this.defaultText('delete'),
-        icon: TrashCan,
-        delete: true,
-        divider: true,
-      },
-    ];
-  }
+  observeHistoryFit = modifier((shell: HTMLElement) => {
+    const stop = observeShellWidths(this, shell, (widths) => {
+      const isInPanel = !fitsHistory(widths);
 
-  // `renamingId`/`deletingId` live on `SessionShell` itself, which is never
-  // remounted, while `ChatShell` only renders `<:history>` content (this
-  // `ChatHistory` assembly included) while `showHistory` is true - so the
-  // panel's own contents are destroyed/recreated on every open/close, but
-  // without this modifier the two fields would silently survive the
-  // round-trip and reopen straight into a stale rename/delete-confirm view.
-  // Attached directly to the default `ChatHistory` assembly so it fires on
-  // every path that can close the panel (the header's toggle button, the
-  // shell's own close button, `newChat()`) without needing to intercept
-  // each call site individually.
-  resetHistoryEditState = modifier(() => {
+      if (this.isHistoryInPanel === undefined) {
+        this.isHistoryPanelShown = isInPanel && this.session.showHistory;
+      }
+
+      this.isHistoryInPanel = isInPanel;
+    });
+
     return () => {
-      this.renamingId = null;
-      this.deletingId = null;
+      stop();
+      this.isHistoryInPanel = undefined;
     };
   });
+
+  get isHistoryMeasured(): boolean {
+    return this.isHistoryInPanel !== undefined;
+  }
+
+  historyPanelOpening = (): void => {
+    this.isHistoryPanelShown = true;
+  };
+
+  historyPanelClosed = (): void => {
+    this.isHistoryPanelShown = false;
+  };
 
   get hasDraft(): boolean {
     return this.session.draft.trim().length > 0;
@@ -181,12 +166,8 @@ export default class SessionShell extends Component<SessionShellSignature> {
     return this.args.closedLabel ?? this.defaultText('closed-label');
   }
 
-  // Only ever invoked while the panel is showing (both call sites - the
-  // header close button and `newChat()` below - only exist/act while
-  // `session.showHistory` is already true), so `toggleHistory()` is
-  // exactly "close it" here - and, unlike setting `showHistory` directly,
-  // it also fires `emit('change:history', ...)` and persists the change,
-  // consistent with every other session mutation.
+  // Only called while the history shows, so toggling closes it. Unlike setting
+  // `showHistory`, that emits the change and persists it.
   closeHistory = (): void => {
     this.session.toggleHistory();
   };
@@ -196,56 +177,17 @@ export default class SessionShell extends Component<SessionShellSignature> {
     this.closeHistory();
   };
 
-  selectHistoryItem = (detail: { itemId?: string }): void => {
-    if (detail.itemId) {
-      this.args.onHistoryItemSelect?.(detail.itemId);
-    }
-  };
-
-  handleHistoryMenuAction = (detail: {
-    action?: string;
-    itemId?: string;
-  }): void => {
-    if (!detail.itemId) {
-      return;
-    }
-
-    if (detail.action === this.defaultText('rename')) {
-      this.renamingId = detail.itemId;
-    } else if (detail.action === this.defaultText('delete')) {
-      this.deletingId = detail.itemId;
-    }
-  };
-
-  saveHistoryItemRename = (itemId: string, newName: string): void => {
-    this.renamingId = null;
-    this.args.onHistoryItemRename?.(itemId, newName);
-  };
-
-  cancelHistoryItemRename = (): void => {
-    this.renamingId = null;
-  };
-
-  confirmHistoryItemDelete = (detail: { itemId?: string }): void => {
-    this.deletingId = null;
-
-    if (detail.itemId) {
-      this.args.onHistoryItemDelete?.(detail.itemId);
-    }
-  };
-
-  cancelHistoryItemDelete = (): void => {
-    this.deletingId = null;
-  };
-
   <template>
-    <div ...attributes>
+    <div class="cds-aichat-session-shell" ...attributes>
       {{#if this.session.open}}
         <ChatShell
           @aiEnabled={{@aiEnabled}}
           @showHistory={{this.session.showHistory}}
           @showWorkspace={{this.session.showWorkspace}}
           @messagesAriaLabel={{@messagesAriaLabel}}
+          @historyShownAnnouncement=""
+          @historyHiddenAnnouncement=""
+          {{this.observeHistoryFit}}
         >
           <:header>
             {{yield to="header"}}
@@ -274,49 +216,7 @@ export default class SessionShell extends Component<SessionShellSignature> {
             {{#if (has-block "history")}}
               {{yield to="history"}}
             {{else}}
-              <ChatHistory {{this.resetHistoryEditState}}>
-                <:header>
-                  <ChatHistoryHeader
-                    @showCloseAction={{true}}
-                    @onClose={{this.closeHistory}}
-                  />
-                </:header>
-                <:toolbar>
-                  <ChatHistoryToolbar @onNewChat={{this.newChat}} />
-                </:toolbar>
-                <:content>
-                  <ChatHistoryContent @resultsCount={{@historyItems.length}}>
-                    <ChatHistoryPanel as |Items|>
-                      <Items as |Item|>
-                        {{#each @historyItems as |item|}}
-                          <Item
-                            @id={{item.id}}
-                            @name={{item.name}}
-                            @selected={{eq item.id @selectedHistoryItemId}}
-                            @rename={{eq item.id this.renamingId}}
-                            @actions={{this.historyItemActions}}
-                            @onSelect={{this.selectHistoryItem}}
-                            @onMenuAction={{this.handleHistoryMenuAction}}
-                            @onRenameSave={{fn
-                              this.saveHistoryItemRename
-                              item.id
-                            }}
-                            @onRenameCancel={{this.cancelHistoryItemRename}}
-                          />
-                        {{/each}}
-                      </Items>
-                    </ChatHistoryPanel>
-                  </ChatHistoryContent>
-                  {{! A sibling of ChatHistoryContent (not of ChatHistory) so it lands inside ChatHistory's own position:relative root - see the class doc above. }}
-                  {{#if this.deletingId}}
-                    <ChatHistoryDeletePanel
-                      @itemId={{this.deletingId}}
-                      @onCancel={{this.cancelHistoryItemDelete}}
-                      @onConfirm={{this.confirmHistoryItemDelete}}
-                    />
-                  {{/if}}
-                </:content>
-              </ChatHistory>
+              <SessionShellHistory @shell={{this}} />
             {{/if}}
           </:history>
           <:workspace>{{yield to="workspace"}}</:workspace>
@@ -365,6 +265,41 @@ export default class SessionShell extends Component<SessionShellSignature> {
               </PromptLineShell>
             </div>
           </:input>
+          <:panels>
+            {{#if this.isHistoryMeasured}}
+              <ChatPanel
+                @open={{and this.isHistoryInPanel this.session.showHistory}}
+                @fullWidth={{true}}
+                @noScroll={{true}}
+                @showChatHeader={{true}}
+                @bodyNoPadding={{true}}
+                @aiEnabled={{@aiEnabled}}
+                @animationOnOpen="slide-in-from-start"
+                @animationOnClose={{if
+                  this.isHistoryInPanel
+                  "slide-out-to-start"
+                }}
+                @panelAriaLabel={{this.defaultText "chat-history"}}
+                @onOpenStart={{this.historyPanelOpening}}
+                @onCloseEnd={{this.historyPanelClosed}}
+              >
+                <:body>
+                  {{#if
+                    (and
+                      this.isHistoryInPanel
+                      (or this.session.showHistory this.isHistoryPanelShown)
+                    )
+                  }}
+                    {{#if (has-block "history")}}
+                      {{yield to="history"}}
+                    {{else}}
+                      <SessionShellHistory @shell={{this}} />
+                    {{/if}}
+                  {{/if}}
+                </:body>
+              </ChatPanel>
+            {{/if}}
+          </:panels>
         </ChatShell>
       {{else}}
         <Launcher

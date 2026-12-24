@@ -123,6 +123,14 @@
     "defaultMessage": "Conversation history",
     "description": "Names AI Chat ChatShell's history region."
   },
+  "carbon.ai-chat.chat-shell.history-hidden-announcement": {
+    "defaultMessage": "Conversation history is now hidden",
+    "description": "Announced by AI Chat ChatShell when it gets too narrow for the history."
+  },
+  "carbon.ai-chat.chat-shell.history-shown-announcement": {
+    "defaultMessage": "Conversation history is now visible",
+    "description": "Announced by AI Chat ChatShell when it gets wide enough for the history again."
+  },
   "carbon.ai-chat.chat-shell.messages-aria-label": {
     "defaultMessage": "Chat messages",
     "description": "Names AI Chat ChatShell's messages region."
@@ -138,6 +146,14 @@
   "carbon.ai-chat.chat-shell.workspace-aria-label": {
     "defaultMessage": "Workspace panel",
     "description": "Names AI Chat ChatShell's workspace region."
+  },
+  "carbon.ai-chat.chat-shell.workspace-closed-announcement": {
+    "defaultMessage": "Workspace closed, returned to chat",
+    "description": "Announced by AI Chat ChatShell when its workspace closes."
+  },
+  "carbon.ai-chat.chat-shell.workspace-opened-announcement": {
+    "defaultMessage": "Workspace opened",
+    "description": "Announced by AI Chat ChatShell when its workspace opens."
   },
   "carbon.ai-chat.code-snippet.aria-label-editable": {
     "defaultMessage": "Code editor",
