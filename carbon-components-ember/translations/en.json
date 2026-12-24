@@ -207,6 +207,14 @@
     "defaultMessage": "Toggle citations",
     "description": "The accessible name of a ConversationalSearchShell's citations toggle."
   },
+  "carbon.ai-chat.error-message.collapse": {
+    "defaultMessage": "Collapse error message",
+    "description": "Names AI Chat ErrorMessage's button that hides the description, and is its tooltip."
+  },
+  "carbon.ai-chat.error-message.expand": {
+    "defaultMessage": "Expand error message",
+    "description": "Names AI Chat ErrorMessage's button that shows the description, and is its tooltip."
+  },
   "carbon.ai-chat.feedback-buttons.negative-label": {
     "defaultMessage": "Bad response",
     "description": "Names AI Chat FeedbackButtons' thumbs-down button, and is its tooltip."
@@ -283,6 +291,14 @@
     "defaultMessage": "The file was uploaded successfully.",
     "description": "Announced when a file in AI Chat FileUploads finishes uploading."
   },
+  "carbon.ai-chat.input-send-control.button-label": {
+    "defaultMessage": "Send",
+    "description": "Names AI Chat InputSendControl's send button, and is its tooltip."
+  },
+  "carbon.ai-chat.input-send-control.stop-response-label": {
+    "defaultMessage": "Stop response",
+    "description": "Names AI Chat InputSendControl's button that stops the reply being written, and is its tooltip."
+  },
   "carbon.ai-chat.markdown.code-snippet-copy-button-tooltip-content": {
     "defaultMessage": "Copy code",
     "description": "The tooltip of the copy button of a code block in AI Chat's Markdown."
@@ -354,14 +370,6 @@
   "carbon.ai-chat.session-shell.rename": {
     "defaultMessage": "Rename",
     "description": "Renames a chat, in its menu in AI Chat SessionShell's history."
-  },
-  "carbon.ai-chat.session-shell.send": {
-    "defaultMessage": "Send",
-    "description": "Names AI Chat SessionShell's send button, and is its tooltip."
-  },
-  "carbon.ai-chat.session-shell.stop-generating": {
-    "defaultMessage": "Stop generating",
-    "description": "AI Chat SessionShell's button that stops the reply being written."
   },
   "carbon.ai-chat.session-shell.stopped": {
     "defaultMessage": "(stopped)",

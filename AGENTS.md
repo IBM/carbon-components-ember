@@ -79,7 +79,7 @@ Ember uses `@args` instead of React props:
 <Button @size="lg" @kind="primary" />
 ```
 
-Keep Carbon React's prop names and values. Props React inherits from the HTML element (`type`, `onClick`, ...) are plain attributes and `{{on}}` through `...attributes`; take one as an argument only when the component needs its value, as Button does `disabled`. `disabled` is an argument wherever Carbon React takes it, needed or not, so apps don't have to know which components take it as an attribute. `pnpm --filter dom-parity args --component <Name>` lists a component's differences from React's props, and CI fails on new ones (see `dom-parity/known-arg-differences.json`). Record a deliberate one, such as an attribute Carbon re-declares that the component doesn't need, with its reason in `dom-parity/accepted-arg-differences.json`.
+Keep Carbon React's prop names and values. Props React inherits from the HTML element (`type`, `onClick`, ...) are plain attributes and `{{on}}` through `...attributes`; take one as an argument only when the component needs its value, as Button does `disabled`. `disabled` is an argument wherever Carbon React takes it, needed or not, so apps don't have to know which components take it as an attribute. `pnpm --filter dom-parity args --component <Name>` lists a component's differences from React's props, and CI fails on new ones (see `dom-parity/known-arg-differences.json`). Record a deliberate one, such as an attribute Carbon re-declares that the component doesn't need, with its reason in `dom-parity/accepted-arg-differences.json`. AI Chat's components are compared with upstream's elements the same way, as `--component ai-chat/<Name>`.
 
 ### 5. Event Handling
 

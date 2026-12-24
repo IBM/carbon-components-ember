@@ -2,14 +2,13 @@ import { tracked } from '@glimmer/tracking';
 import { expect, fn, waitFor, within } from 'storybook/test';
 
 import preview from '#storybook/preview.ts';
-import Button from '../button.gts';
 import Book from '../icons/book.ts';
 import ChartLine from '../icons/chart-line.ts';
 import DataBase from '../icons/data-base.ts';
 import Help from '../icons/help.ts';
-import Send from '../icons/send.ts';
 import Tools from '../icons/tools.ts';
 import UserAvatar from '../icons/user-avatar.ts';
+import InputSendControl from './input-send-control.gts';
 import PromptLine from './prompt-line.gts';
 import PromptLineAutocomplete from './prompt-line-autocomplete.gts';
 import PromptLineShell from './prompt-line-shell.gts';
@@ -155,8 +154,8 @@ class Host {
     this.content = '';
   };
 
-  get sendDisabled() {
-    return this.content.trim().length === 0;
+  get hasValidInput() {
+    return this.content.trim().length > 0;
   }
 }
 
@@ -528,17 +527,10 @@ export const InShell = meta.story({
           />
         </:editor>
         <:sendControl>
-          <Button
-            @kind="ghost"
-            @hasIconOnly={{true}}
-            @autoAlign={{true}}
-            @size="sm"
-            @disabled={{host.sendDisabled}}
-            @iconDescription="Send"
-            {{on "click" host.send}}
-          >
-            <Send @size="16" />
-          </Button>
+          <InputSendControl
+            @hasValidInput={{host.hasValidInput}}
+            @onSend={{host.send}}
+          />
         </:sendControl>
       </PromptLineShell>
     </template>;

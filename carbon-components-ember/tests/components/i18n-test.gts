@@ -24,6 +24,7 @@ import ChainOfThoughtToggle from '#src/components/ai-chat/chain-of-thought-toggl
 import ChatHeader from '#src/components/ai-chat/chat-header.gts';
 import ChatPanel from '#src/components/ai-chat/chat-panel.gts';
 import ChatShell from '#src/components/ai-chat/chat-shell.gts';
+import ErrorMessage from '#src/components/ai-chat/error-message.gts';
 import Feedback from '#src/components/ai-chat/feedback.gts';
 import FeedbackButtons from '#src/components/ai-chat/feedback-buttons.gts';
 import FileUploads from '#src/components/ai-chat/file-uploads.gts';
@@ -567,6 +568,7 @@ module('Integration | i18n', function (hooks) {
           <Step @title="Two" @status="failure" />
           <Step @title="Three" @status="processing" />
         </ChainOfThought>
+        <ErrorMessage @title="Oops" @description="Why" @collapsible={{true}} />
         <ChainOfThoughtToggle />
         <ChainOfThoughtToggle @open={{true}} />
         <ReasoningStepsToggle />
@@ -588,6 +590,7 @@ module('Integration | i18n', function (hooks) {
       { timeout: 5000 },
     );
     await click(findButton('Show more'));
+    await click(findButton('Expand error message'));
 
     const uploads = tracked<FileUpload[]>([]);
     const upload = (

@@ -15,6 +15,8 @@ They reuse the addon's args, types and helpers (Button's `kind`, the icon type) 
 
 Their text goes through `textDefaults()` as AGENTS.md's "Translatable Text" says, with `ai-chat.` before the component's name: `textDefaults(this, 'ai-chat.feedback', …)`.
 
+`pnpm --filter dom-parity args --component ai-chat/<Name>` compares a component's arguments and blocks with its element's properties, slots and events, and CI fails on new differences. An argument for an event is named after some of the event's words (`@onToggle` for `chain-of-thought-toggled`). Record a deliberate difference, with its reason, in `dom-parity/accepted-arg-differences.json`.
+
 ## 2. Slots and Block Mappings
 
 - Upstream kebab-case slots become camelCase named blocks (e.g. `header-after` -> `<:headerAfter>`).

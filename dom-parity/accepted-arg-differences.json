@@ -733,5 +733,143 @@
     "extra": {
       "ariaChecked": "MenuItemSelectable and MenuItemRadioGroup pass React's aria-checked, which the item also reads to show its checkmark. Marked @internal."
     }
+  },
+  "ai-chat/CardFooter": {
+    "missing": {
+      "isIconButton": "Upstream works it out from `actions` whenever they change, whatever is passed; so does ours."
+    }
+  },
+  "ai-chat/ChainOfThought": {
+    "missing": {
+      "onStepToggle": "Each step it yields takes its own `@onToggle`."
+    }
+  },
+  "ai-chat/ChainOfThoughtStep": {
+    "missing": {
+      "chain-of-thought-step-beingtoggled": "Upstream's cancelable event before a step opens or closes. `@controlled` with `@onToggle` decides that here."
+    }
+  },
+  "ai-chat/ChatButton": {
+    "extra": {
+      "renderIcon": "Upstream's `icon` slot, passed as Button takes it."
+    },
+    "values": {
+      "kind": "Button's values, which are Carbon React's; Carbon's web component writes the danger kinds with one dash.",
+      "tooltipAlignment": "Button's values, which are Carbon React's; Carbon's web component takes `left` and `right`."
+    }
+  },
+  "ai-chat/ChatHeader": {
+    "extra": {
+      "navigationOverflowAriaLabel": "Names the overflow menu, as OverflowMenu's `@ariaLabel` does; upstream leaves the menu without a name.",
+      "onReady": "Hands over upstream's `requestFocus()`, a method of its element."
+    }
+  },
+  "ai-chat/ChatHistory": {
+    "missing": {
+      "history-item-selected": "Upstream sends it for the next chat once the selected one is deleted. The app owns the list here, and selects the next one itself in ChatHistoryDeletePanel's `@onConfirm`."
+    }
+  },
+  "ai-chat/ChatHistoryPanelItem": {
+    "missing": {
+      "history-panel-item-input-cancel": "`@onRenameCancel`, named after `@rename`, which shows the input that sends it.",
+      "history-panel-item-input-change": "`@onRenameChange`, named after `@rename`, which shows the input that sends it.",
+      "history-panel-item-input-save": "`@onRenameSave`, named after `@rename`, which shows the input that sends it."
+    },
+    "extra": {
+      "onRenameCancel": "Upstream's `history-panel-item-input-cancel`, from the rename input the item renders.",
+      "onRenameChange": "Upstream's `history-panel-item-input-change`, from the rename input the item renders.",
+      "onRenameSave": "Upstream's `history-panel-item-input-save`, from the rename input the item renders."
+    }
+  },
+  "ai-chat/ChatHistoryPanelMenu": {
+    "extra": {
+      "onToggle": "`cds-side-nav-menu-toggled`, from the Carbon web component upstream's extends."
+    }
+  },
+  "ai-chat/ChatHistorySearchItem": {
+    "extra": {
+      "disabled": "Upstream's stories set it, on \"No available chats\", though its element ignores it."
+    }
+  },
+  "ai-chat/ChatHistoryToolbar": {
+    "extra": {
+      "onSearch": "`cds-search-input`, from the Carbon search upstream's toolbar renders.",
+      "onSearchClear": "`cds-search-input` with an empty value, from the Carbon search upstream's toolbar renders."
+    }
+  },
+  "ai-chat/CodeSnippet": {
+    "missing": {
+      "code-snippet-render-end": "Tells a host the editor has its final height; a ResizeObserver on the component does here.",
+      "copyText": "Upstream copies it only when the snippet has no code.",
+      "<:default>": "The code comes in `@code`, which upstream's `code` property also takes."
+    }
+  },
+  "ai-chat/Markdown": {
+    "missing": {
+      "cds-aichat-markdown-plugin-host-mount": "Takes a plugin's output out of upstream's shadow roots, to where the page's styles reach it. They reach ours already.",
+      "cds-aichat-markdown-plugin-host-unmount": "Takes a plugin's output out of upstream's shadow roots, to where the page's styles reach it. They reach ours already.",
+      "cds-aichat-markdown-plugin-host-update": "Takes a plugin's output out of upstream's shadow roots, to where the page's styles reach it. They reach ours already."
+    }
+  },
+  "ai-chat/MessagesShell": {
+    "extra": {
+      "onReady": "Hands over the methods upstream's element has."
+    }
+  },
+  "ai-chat/PromptLine": {
+    "missing": {
+      "cds-aichat-light-dom-portal": "Renders a chip outside upstream's shadow root. There is none here.",
+      "cds-aichat-prompt-blur": "`{{on \"focusout\"}}` on the component.",
+      "cds-aichat-prompt-keydown": "`{{on \"keydown\"}}` on the component.",
+      "<:editor>": "Where upstream's own editor goes, outside its shadow root.",
+      "cds-aichat-trigger-change": "Our editor sends the same DOM event, which PromptLineAutocomplete listens for."
+    },
+    "extra": {
+      "onReady": "Hands over the methods upstream's element has."
+    }
+  },
+  "ai-chat/PromptLineAutocomplete": {
+    "missing": {
+      "anchorElement": "A property of the list upstream's controller renders; the list is part of this component, which finds the editor itself.",
+      "disableDirectSend": "A property of the list upstream's controller renders; the list is part of this component, which reads it from the config in use.",
+      "groups": "A property of the list upstream's controller renders; the list is part of this component, which makes the groups from the config's items.",
+      "inputText": "A property of the list upstream's controller renders; the list is part of this component, and upstream's controller never sets it.",
+      "items": "A property of the list upstream's controller renders; the list is part of this component, which gets them from the config in use.",
+      "cds-aichat-autocomplete-dismiss": "Goes from upstream's list to its controller, which are one component here.",
+      "cds-aichat-autocomplete-navigated": "Ours sends the same DOM event, for the prompt line's send button.",
+      "cds-aichat-autocomplete-select": "Goes from upstream's list to its controller, which are one component here.",
+      "cds-aichat-autocomplete-send": "Goes from upstream's list to its controller, which are one component here."
+    },
+    "extra": {
+      "promptLine": "The PromptLine to insert into, from its `@onReady`; upstream finds the element.",
+      "target": "The element whose events it follows, for a PromptLine outside a PromptLineShell."
+    }
+  },
+  "ai-chat/PromptLineShell": {
+    "extra": {
+      "hasFileUploads": "Upstream watches what's in its slot for a `has-uploads` attribute; a block has nothing to watch."
+    }
+  },
+  "ai-chat/ReasoningStep": {
+    "missing": {
+      "reasoning-animation-end": "Tells a host the panel has its final height, so it can measure again. Its `transitionend` reaches `...attributes` here, and a ResizeObserver also sees a change without a transition.",
+      "reasoning-step-beingtoggled": "Upstream's cancelable event before a step opens or closes. `@controlled` with `@onToggle` decides that here."
+    }
+  },
+  "ai-chat/ReasoningSteps": {
+    "missing": {
+      "reasoning-animation-end": "Tells a host the panel has its final height, so it can measure again. Its `transitionend` reaches `...attributes` here, and a ResizeObserver also sees a change without a transition.",
+      "reasoning-animation-start": "Sent as the panel starts to close, so a host can measure it first. Its `transitionstart` reaches `...attributes` here."
+    }
+  },
+  "ai-chat/StopStreamingButton": {
+    "missing": {
+      "onClick": "`{{on \"click\"}}` on the component."
+    }
+  },
+  "ai-chat/UserMessageContent": {
+    "missing": {
+      "slotPrefix": "Starts the names of upstream's slots, one for each node; the `node` block yields each node's path."
+    }
   }
 }

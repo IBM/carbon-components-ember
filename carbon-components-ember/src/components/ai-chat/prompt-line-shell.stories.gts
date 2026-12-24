@@ -2,8 +2,8 @@ import { tracked } from '@glimmer/tracking';
 import { expect, fn } from 'storybook/test';
 
 import preview from '#storybook/preview.ts';
-import Button from '../button.gts';
-import Send from '../icons/send.ts';
+import ErrorMessage from './error-message.gts';
+import InputSendControl from './input-send-control.gts';
 import PromptLine from './prompt-line.gts';
 import PromptLineShell from './prompt-line-shell.gts';
 
@@ -19,10 +19,7 @@ import type { PromptLineShellSignature } from './prompt-line-shell.gts';
 // docs-app page instead (its one demo is `Default`) and show each variant
 // the shell itself expresses.
 //
-// Parity gaps: upstream's `cds-aichat-input-send-control` and
-// `cds-aichat-error-message` aren't ported, so the send control is a plain
-// icon-only `Button` and the error message is plain `<:fieldMessaging>`
-// content. Upstream's `carbonTheme` arg isn't ported: the Storybook
+// Parity gaps: upstream's `carbonTheme` arg isn't ported: the Storybook
 // toolbar's theme switcher applies Carbon's theme classes instead.
 
 type StoryArgs = PromptLineShellSignature['Args'] & {
@@ -41,8 +38,8 @@ class Conversation {
     this.args = args;
   }
 
-  get sendDisabled() {
-    return Boolean(this.args.disabled) || this.content.trim().length === 0;
+  get hasValidInput() {
+    return this.content.trim().length > 0;
   }
 
   onChange = (value: string) => {
@@ -50,7 +47,7 @@ class Conversation {
   };
 
   send = () => {
-    if (this.sendDisabled) {
+    if (!this.hasValidInput) {
       return;
     }
 
@@ -105,10 +102,11 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
       >
         <:fieldMessaging>
           {{#if args.hasError}}
-            <p
+            <ErrorMessage
               role="alert"
-              class="ai-chat-prompt-line-shell-story__error"
-            >{{args.errorTitle}}</p>
+              @title={{args.errorTitle}}
+              @fullscreen={{true}}
+            />
           {{/if}}
         </:fieldMessaging>
         <:editor>
@@ -121,17 +119,11 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
           />
         </:editor>
         <:sendControl>
-          <Button
-            @kind="ghost"
-            @hasIconOnly={{true}}
-            @autoAlign={{true}}
-            @size="sm"
-            @disabled={{state.sendDisabled}}
-            @iconDescription="Send"
-            {{on "click" state.send}}
-          >
-            <Send @size="16" />
-          </Button>
+          <InputSendControl
+            @hasValidInput={{state.hasValidInput}}
+            @disabled={{args.disabled}}
+            @onSend={{state.send}}
+          />
         </:sendControl>
       </PromptLineShell>
     </template>;
