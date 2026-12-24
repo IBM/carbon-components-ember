@@ -12,17 +12,13 @@ import type { PluginKey } from '@tiptap/pm/state';
 import type { SuggestionItem } from './types.ts';
 
 /**
- * New in this port — no upstream equivalent. Upstream's own suggestion
- * popup UI (`autocomplete-controller.ts` / `<cds-aichat-autocomplete>`,
- * deliberately not ported — see `PromptLine`'s class doc) lives *inside*
- * each factory's `render()` closure, so it always has `props.command`
- * (the only way `@tiptap/suggestion` exposes "complete this suggestion")
- * in scope already. This port has no such popup, so `props.command` (and
- * the plugin's own `pluginKey`, needed to target `exitSuggestion` at the
- * right one when more than one trigger is installed) are stashed here
- * instead, keyed by editor, so `PromptLine.selectSuggestion()`/
- * `dismissSuggestion()` can reach whichever trigger is currently active
- * without a host ever touching Tiptap internals.
+ * New in this port — no upstream equivalent. `@tiptap/suggestion` hands
+ * `props.command`, the only way to complete a suggestion, to each factory's
+ * `render()` closure. It's stashed here by editor, with the plugin's
+ * `pluginKey`, which `exitSuggestion` needs to close the right trigger, so
+ * `PromptLine.selectSuggestion()`/`dismissSuggestion()` reach whichever
+ * trigger is active without `PromptLineAutocomplete` or a host touching
+ * Tiptap internals.
  */
 interface ActiveSuggestion {
   command: (item: SuggestionItem) => void;

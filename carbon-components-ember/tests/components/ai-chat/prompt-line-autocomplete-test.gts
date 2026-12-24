@@ -855,6 +855,284 @@ module('Integration | Component | ai-chat/PromptLineAutocomplete', (hooks) => {
       .doesNotExist('typing more does not reopen the dismissed trigger');
   });
 
+  module('renderCustomList', () => {
+    const pmContent = '.cds-aichat-prompt-line__pm-content';
+    const mentionConfig = { trigger: '@', items: PEOPLE };
+    const header = { showHeader: true, title: 'Prompt suggestions' };
+
+    test('it replaces the list, which the arrow keys and Enter still drive', async function (assert) {
+      const { handle: api, onReady } = apiHandle();
+      const extensions = buildCarbonExtensions({ mention: mentionConfig });
+
+      await render(
+        <template>
+          <div class="cds-aichat-prompt-line-shell">
+            <PromptLine
+              @rich={{true}}
+              @extensions={{extensions}}
+              @onReady={{onReady}}
+            />
+            <PromptLineAutocomplete
+              @promptLine={{api.value}}
+              @mention={{mentionConfig}}
+            >
+              <:renderCustomList as |list|>
+                <p data-test-about>{{list.type}}: {{list.query}}</p>
+                {{#each list.items key="id" as |item|}}
+                  <button
+                    type="button"
+                    data-test-item
+                    aria-current={{if (eq item list.activeItem) "true"}}
+                    {{on "click" (fn list.onSelect item)}}
+                  >{{item.label}}</button>
+                {{/each}}
+                <button
+                  type="button"
+                  data-test-close
+                  {{on "click" list.onDismiss}}
+                >Close</button>
+              </:renderCustomList>
+            </PromptLineAutocomplete>
+          </div>
+        </template>,
+      );
+      const editor = await api.value!.ensureEditor();
+
+      assert.dom('[data-test-about]').doesNotExist('nothing to suggest yet');
+
+      editor.commands.insertContent('@b');
+      await settled();
+      assert.dom('.cds-aichat-autocomplete').doesNotExist();
+      assert.dom('[data-test-about]').hasText('mention: b');
+      assert.dom('[data-test-item]').exists({ count: 1 }).hasText('Bob');
+      assert.dom('[aria-current]').doesNotExist();
+
+      await triggerKeyEvent(pmContent, 'keydown', 'ArrowDown');
+      assert.dom('[aria-current]').hasText('Bob');
+
+      await triggerKeyEvent(pmContent, 'keydown', 'Enter');
+      assert.dom('.cds-aichat--token').hasText('Bob');
+      assert.dom('[data-test-about]').doesNotExist('picking closes it');
+
+      editor.commands.insertContent('@');
+      await settled();
+      await click('[data-test-item]');
+      assert.dom('.cds-aichat--token').exists({ count: 2 });
+
+      editor.commands.insertContent('@');
+      await settled();
+      await click('[data-test-close]');
+      assert.dom('[data-test-about]').doesNotExist();
+      assert.dom('.cds-aichat--token').exists({ count: 2 });
+    });
+
+    test('onSend sends without the editor, unless @isSendDisabled', async function (assert) {
+      const { handle: api, onReady } = apiHandle();
+      const isSendDisabled = tracked(true);
+      const sent: string[] = [];
+      const onItemSend = (text: string) => sent.push(text);
+      const startersConfig = { items: [{ id: 's1', label: 'Get started' }] };
+      const extensions = buildCarbonExtensions({ starters: startersConfig });
+
+      await render(
+        <template>
+          <div class="cds-aichat-prompt-line-shell">
+            <PromptLine
+              @rich={{true}}
+              @extensions={{extensions}}
+              @onReady={{onReady}}
+            />
+            <PromptLineAutocomplete
+              @promptLine={{api.value}}
+              @starters={{startersConfig}}
+              @isSendDisabled={{isSendDisabled.value}}
+              @onItemSend={{onItemSend}}
+            >
+              <:renderCustomList as |list|>
+                <button
+                  type="button"
+                  data-test-send
+                  {{on "click" (fn list.onSend "Hello")}}
+                >Say hello</button>
+              </:renderCustomList>
+            </PromptLineAutocomplete>
+          </div>
+        </template>,
+      );
+      await api.value!.ensureEditor();
+      api.value!.focus();
+      await waitForAnimationFrame();
+
+      await click('[data-test-send]');
+      assert.deepEqual(sent, []);
+      assert.dom('[data-test-send]').exists('it stays open');
+      assert
+        .dom('.cds-aichat-autocomplete-controller')
+        .doesNotIncludeText('Hello sent.');
+
+      isSendDisabled.value = false;
+      await settled();
+      await click('[data-test-send]');
+      assert.deepEqual(sent, ['Hello']);
+      assert.dom('[data-test-send]').doesNotExist();
+      assert.dom('.cds-aichat-autocomplete-controller').hasText('Hello sent.');
+      assert.strictEqual(api.value!.getValue(), '');
+    });
+
+    test('Default is the list, with a header of its own', async function (assert) {
+      const { handle: api, onReady } = apiHandle();
+      const startersConfig = { items: [{ id: 's1', label: 'Get started' }] };
+      const extensions = buildCarbonExtensions({
+        mention: mentionConfig,
+        starters: startersConfig,
+      });
+
+      await render(
+        <template>
+          <div class="cds-aichat-prompt-line-shell">
+            <PromptLine
+              @rich={{true}}
+              @extensions={{extensions}}
+              @onReady={{onReady}}
+            />
+            <PromptLineAutocomplete
+              @promptLine={{api.value}}
+              @mention={{mentionConfig}}
+              @starters={{startersConfig}}
+            >
+              <:renderCustomList as |list Default|>
+                {{#if (eq list.type "starter")}}
+                  <Default @headerConfig={{header}} @attached={{false}} />
+                {{else}}
+                  <Default />
+                {{/if}}
+              </:renderCustomList>
+            </PromptLineAutocomplete>
+          </div>
+        </template>,
+      );
+      const editor = await api.value!.ensureEditor();
+
+      api.value!.focus();
+      await waitForAnimationFrame();
+      assert
+        .dom('.cds-aichat-autocomplete__title')
+        .hasText('Prompt suggestions');
+      assert
+        .dom('.cds-aichat-autocomplete')
+        .doesNotHaveClass('cds-aichat-autocomplete--attached');
+      assert
+        .dom('.cds-aichat-autocomplete-item')
+        .doesNotHaveClass('cds-aichat-autocomplete-item--first');
+
+      editor.commands.insertContent('@');
+      await settled();
+      assert.dom('.cds-aichat-autocomplete__title').doesNotExist();
+      assert
+        .dom('.cds-aichat-autocomplete')
+        .hasClass('cds-aichat-autocomplete--attached');
+      assert
+        .dom('.cds-aichat-autocomplete-item')
+        .hasClass('cds-aichat-autocomplete-item--first');
+
+      await triggerKeyEvent(pmContent, 'keydown', 'End');
+      assert.dom('[aria-selected="true"]').hasText('Bob');
+      await click('.cds-aichat-autocomplete-item');
+      assert.dom('.cds-aichat--token').hasText('Alice');
+    });
+
+    test('type and query stay those of the items while others load', async function (assert) {
+      const load: ((items: SuggestionItem[]) => void)[] = [];
+      const api = fakeApi();
+      const items = () =>
+        new Promise<SuggestionItem[]>((resolve) => load.push(resolve));
+      const mention = { trigger: '@', items };
+      const command = { trigger: '/', items };
+
+      await render(
+        <template>
+          <div class="cds-aichat-prompt-line-shell" data-test-container>
+            <PromptLineAutocomplete
+              @promptLine={{api}}
+              @mention={{mention}}
+              @command={{command}}
+            >
+              <:renderCustomList as |list|>
+                <p data-test-about>
+                  {{list.query}}:
+                  {{#each list.items as |item|}}{{item.label}}{{/each}}
+                </p>
+              </:renderCustomList>
+            </PromptLineAutocomplete>
+          </div>
+        </template>,
+      );
+
+      dispatch({ type: 'mention', query: 'a', triggerOffset: 1 });
+      await settled();
+      load[0]!([PEOPLE[0]!]);
+      await settled();
+      assert.dom('[data-test-about]').hasText('a: Alice');
+
+      dispatch({ type: 'mention', query: 'b', triggerOffset: 1 });
+      await settled();
+      assert.dom('[data-test-about]').hasText('a: Alice');
+
+      load[1]!([PEOPLE[1]!]);
+      await settled();
+      assert.dom('[data-test-about]').hasText('b: Bob');
+
+      dispatch({ type: 'command', query: '', triggerOffset: 1 });
+      await settled();
+      assert
+        .dom('[data-test-about]')
+        .doesNotExist("a mention can't complete a command");
+    });
+
+    test('an item that takes no focus can be clicked', async function (assert) {
+      const { handle: api, onReady } = apiHandle();
+      const extensions = buildCarbonExtensions({ mention: mentionConfig });
+
+      await render(
+        <template>
+          <div class="cds-aichat-prompt-line-shell">
+            <PromptLine
+              @rich={{true}}
+              @extensions={{extensions}}
+              @onReady={{onReady}}
+            />
+            <PromptLineAutocomplete
+              @promptLine={{api.value}}
+              @mention={{mentionConfig}}
+            >
+              <:renderCustomList as |list|>
+                <ul role="listbox" aria-label="People">
+                  {{#each list.items key="id" as |item|}}
+                    <li
+                      role="option"
+                      aria-selected="false"
+                      data-test-item
+                      {{on "click" (fn list.onSelect item)}}
+                    >{{item.label}}</li>
+                  {{/each}}
+                </ul>
+              </:renderCustomList>
+            </PromptLineAutocomplete>
+          </div>
+        </template>,
+      );
+      const editor = await api.value!.ensureEditor();
+
+      api.value!.focus();
+      await waitForAnimationFrame();
+      editor.commands.insertContent('@');
+      await settled();
+      await click('[data-test-item]');
+      assert.dom('.cds-aichat--token').hasText('Alice');
+      assert.dom(pmContent).isFocused();
+    });
+  });
+
   test('clicking outside dismisses the list', async function (assert) {
     const { handle: api, onReady } = apiHandle();
     const mentionConfig = { trigger: '@', items: PEOPLE };
@@ -933,6 +1211,17 @@ module('Integration | Component | ai-chat/PromptLineAutocomplete', (hooks) => {
       ['Bare', 'Alice', 'widget'],
       'ungrouped items render first, then groups in first-occurrence order',
     );
+    assert
+      .dom('.cds-aichat-autocomplete-item--first')
+      .exists({ count: 1 })
+      .hasText('Bare', "it's at the top of the list");
+
+    api.value!.getEditor()!.commands.insertContent('ali');
+    await settled();
+    assert.dom('.cds-aichat-autocomplete-item').hasText('Alice');
+    assert
+      .dom('.cds-aichat-autocomplete-item--first')
+      .doesNotExist("the group's title is at the top");
   });
 
   module('keyboard navigation', () => {

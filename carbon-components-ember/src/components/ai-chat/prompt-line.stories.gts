@@ -2,17 +2,18 @@ import { tracked } from '@glimmer/tracking';
 import { expect, fn as spy, waitFor } from 'storybook/test';
 
 import preview from '#storybook/preview.ts';
+import {
+  COMMAND_ITEMS,
+  filterItems,
+  MENTION_ITEMS,
+} from '#storybook/fixtures/prompt-line.ts';
 import Button from '../button.gts';
 import AddLarge from '../icons/add-large.ts';
-import Book from '../icons/book.ts';
-import ChartLine from '../icons/chart-line.ts';
 import Chat from '../icons/chat.ts';
 import ChatOff from '../icons/chat-off.ts';
 import Code from '../icons/code.ts';
-import DataBase from '../icons/data-base.ts';
 import Document from '../icons/document.ts';
 import Edit from '../icons/edit.ts';
-import Help from '../icons/help.ts';
 import Idea from '../icons/idea.ts';
 import Image from '../icons/image.ts';
 import Language from '../icons/language.ts';
@@ -33,8 +34,7 @@ import '#storybook/styles/ai-chat/prompt-line.css';
 
 import type { TOC } from '@ember/component/template-only';
 import type { IconComponent } from '../icon.gts';
-import type { userEvent as UserEventApi } from 'storybook/test';
-import type { Editor, Extension } from '@tiptap/core';
+import type { Editor, Extension, JSONContent } from '@tiptap/core';
 import type { PromptLineSignature, PromptLineApi } from './prompt-line.gts';
 import type {
   FileRemoveEventDetail,
@@ -51,17 +51,13 @@ import type {
 // title `Preview/Prompt line`), which composes the shell, the prompt line
 // and a send control: `Default`, `Expanded`, `CommandsAndMentions`,
 // `ConversationStarters`, `FileUploads` and `Typeahead`. The docs-app demos
-// are kept as `Standalone`, `RichMode` and `AllTriggers`.
+// are kept as `Standalone`, `RichMode` and `AllTriggers`; `CustomTokens` is
+// this addon's own.
 //
 // Parity gaps (not faked here):
 // - The inline message actions are plain icon buttons: upstream's story-only
 //   responsive overflow (`createOverflowHandler` + `cds-menu`) isn't
 //   reproduced, so the non-expanded stories show the first three actions.
-// - `PromptLineAutocomplete` has no `attached` arg (corner rounding), and
-//   upstream's `renderCustomList` (used by its Conversation starters story
-//   to add a header) is dropped; `@headerConfig` covers the header instead.
-// - Upstream's `carbonTheme` arg isn't ported: the Storybook toolbar's theme
-//   switcher applies Carbon's theme classes instead.
 
 type StoryArgs = PromptLineSignature['Args'] & {
   /** Shell: rounded corners. */
@@ -90,6 +86,8 @@ type StoryArgs = PromptLineSignature['Args'] & {
   stopResponseLabel?: string;
   /** Autocomplete/starter items insert into the editor instead of sending directly. */
   disableDirectSend?: boolean;
+  /** Whether the suggestions are attached to the editor, without rounded bottom corners. */
+  attached?: boolean;
   /** The host sent a message (send button, or Enter via `onSendIntent`). */
   onSend: (text: string) => void;
   /** The stop button was clicked. */
@@ -105,66 +103,6 @@ type StoryArgs = PromptLineSignature['Args'] & {
   /** A file chip was removed (`FileUploads`' `@onRemove`). */
   onFileRemove: (detail: FileRemoveEventDetail) => void;
 };
-
-const MENTION_ITEMS: SuggestionItem[] = [
-  {
-    id: 'u1',
-    label: 'Jane Smith',
-    description: 'Design Lead',
-    avatar: Person,
-  },
-  {
-    id: 'u2',
-    label: 'Bob Chen',
-    description: 'Frontend Engineer',
-    avatar: Book,
-  },
-  {
-    id: 'u3',
-    label: 'Alice Park',
-    description: 'Product Manager',
-    avatar: ChartLine,
-  },
-  {
-    id: 'u4',
-    label: 'Carlos Rivera',
-    description: 'Backend Engineer',
-    avatar: DataBase,
-  },
-  {
-    id: 'u5',
-    label: 'Dana Williams',
-    description: 'QA Engineer',
-    avatar: Help,
-  },
-];
-
-const COMMAND_ITEMS: SuggestionItem[] = [
-  {
-    id: 'summarize',
-    label: 'summarize',
-    description: 'Summarize the conversation',
-    avatar: Book,
-  },
-  {
-    id: 'translate',
-    label: 'translate',
-    description: 'Translate to another language',
-    avatar: Language,
-  },
-  {
-    id: 'clear',
-    label: 'clear',
-    description: 'Clear the conversation',
-    avatar: DataBase,
-  },
-  {
-    id: 'help',
-    label: 'help',
-    description: 'Show available commands',
-    avatar: Help,
-  },
-];
 
 const STARTER_ITEMS: SuggestionItem[] = [
   { id: 'starter-1', label: 'Generate a chart for key metrics' },
@@ -197,16 +135,6 @@ const ACTIONS: { text: string; icon: IconComponent }[] = [
 ];
 const FEW_ACTIONS = ACTIONS.slice(0, 3);
 
-function filterItems(items: SuggestionItem[], query: string) {
-  if (!query) {
-    return items;
-  }
-
-  const lower = query.toLowerCase();
-
-  return items.filter((item) => item.label.toLowerCase().includes(lower));
-}
-
 /**
  * Story-local host state. `PromptLine` is always-controlled: the host keeps
  * the text, clears it on send and hands it back through `@content`.
@@ -233,9 +161,9 @@ class Composer {
     return this.sent[this.sent.length - 1] ?? 'none yet';
   }
 
-  onChange = (value: string) => {
+  onChange = (value: string, document: JSONContent) => {
     this.content = value;
-    this.args.onChange?.(value);
+    this.args.onChange?.(value, document);
   };
 
   onReady = (api: PromptLineApi) => {
@@ -405,7 +333,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
       description: {
         component: `\`PromptLine\` is the editing surface of the chat input stack, typically composed inside a \`PromptLineShell\`'s \`<:editor>\` block. It renders a plain \`<textarea>\` by default and never statically imports \`@tiptap/*\` — setting \`@rich\` (or calling \`ensureEditor()\` off the handle \`@onReady\` provides) dynamically loads a small Tiptap runtime chunk and upgrades the surface in place, carrying the text, caret, and focus over losslessly. Both modes share the same \`@content\`/\`@onChange\`/\`@onSendIntent\` contract.
 
-\`@content\` is always-controlled: typing only fires \`@onChange\`, so the host keeps the text and hands it back. Press Enter to send (Shift+Enter inserts a newline instead).
+\`@content\` is always-controlled: typing only fires \`@onChange\`, so the host keeps the text and hands it back. \`@onChange\`'s second argument is the document the text is in, a Tiptap \`JSONContent\` with its mentions and commands: \`@content\` takes it too, and \`UserMessageContent\` renders it once it's sent. Press Enter to send (Shift+Enter inserts a newline instead).
 
 \`@extensions\` accepts plain Tiptap \`Extension\`s appended to the base Carbon bundle (schema, undo/redo, placeholder, plain-text paste, the Enter/Mod-Enter keymap) — memoize the array you pass, since a fresh one every render rebuilds the live editor (content, selection, and focus survive; undo history doesn't).
 
@@ -436,6 +364,7 @@ Mention, command, autocomplete, and starter extensions each react to the *same* 
       table: { category: 'Send control' },
     },
     disableDirectSend: { table: { category: 'Autocomplete' } },
+    attached: { table: { category: 'Autocomplete' } },
   },
   args: {
     placeholder: 'Type something...',
@@ -453,6 +382,7 @@ Mention, command, autocomplete, and starter extensions each react to the *same* 
     buttonLabel: 'Send',
     stopResponseLabel: 'Stop response',
     disableDirectSend: false,
+    attached: false,
     onChange: spy(),
     onSendIntent: spy(),
     onSend: spy(),
@@ -464,19 +394,6 @@ Mention, command, autocomplete, and starter extensions each react to the *same* 
     onFileRemove: spy(),
   },
 });
-
-type UserEvent = ReturnType<typeof UserEventApi.setup>;
-
-/**
- * `PromptLineAutocomplete` re-creates its option elements whenever the
- * active option changes (a keyless `{{#each}}` over freshly-built entries),
- * including on `mouseenter`. A real pointer then clicks the new element
- * under it, but user-event keeps dispatching to the element it was given —
- * now detached. Clicking without the hover step sidesteps that.
- */
-function clickOption(userEvent: UserEvent, option: HTMLElement) {
-  return userEvent.setup({ skipHover: true }).click(option);
-}
 
 async function findRichEditor(canvasElement: HTMLElement) {
   return waitFor(
@@ -511,57 +428,59 @@ export const Default = meta.story({
     const state = new Composer(args);
 
     return <template>
-      <SentMessages @messages={{state.sent}} />
-      <PromptLineShell
-        @rounded={{args.rounded}}
-        @disabled={{args.disabled}}
-        @hasError={{args.hasError}}
-        @expanded={{args.expanded}}
-      >
-        <:fieldMessaging>
-          {{#if args.hasError}}
-            <ErrorMessage
-              role="alert"
-              @title={{args.errorTitle}}
-              @description={{args.errorDescription}}
-              @collapsible={{args.errorCollapsible}}
-              @fullscreen={{args.errorFullscreen}}
-            />
-          {{/if}}
-        </:fieldMessaging>
-        <:editor>
-          <PromptLine
-            @content={{state.content}}
-            @placeholder={{args.placeholder}}
-            @disabled={{args.disabled}}
-            @onChange={{state.onChange}}
-            @onSendIntent={{state.onSendIntent}}
-            @onReady={{state.onReady}}
-          />
-        </:editor>
-        <:messageActions>
-          {{#if args.expanded}}
-            <InlineActions
-              @actions={{ACTIONS}}
+      <div class="ai-chat-prompt-line-story__wrapper">
+        <SentMessages @messages={{state.sent}} />
+        <PromptLineShell
+          @rounded={{args.rounded}}
+          @disabled={{args.disabled}}
+          @hasError={{args.hasError}}
+          @expanded={{args.expanded}}
+        >
+          <:fieldMessaging>
+            {{#if args.hasError}}
+              <ErrorMessage
+                role="alert"
+                @title={{args.errorTitle}}
+                @description={{args.errorDescription}}
+                @collapsible={{args.errorCollapsible}}
+                @fullscreen={{args.errorFullscreen}}
+              />
+            {{/if}}
+          </:fieldMessaging>
+          <:editor>
+            <PromptLine
+              @content={{state.content}}
+              @placeholder={{args.placeholder}}
               @disabled={{args.disabled}}
-              @onAction={{args.onAction}}
+              @onChange={{state.onChange}}
+              @onSendIntent={{state.onSendIntent}}
+              @onReady={{state.onReady}}
             />
-          {{/if}}
-        </:messageActions>
-        <:sendControl>
-          <InputSendControl
-            @hasValidInput={{state.hasValidInput}}
-            @disabled={{args.disabled}}
-            @disableSend={{args.disableSend}}
-            @isStopStreamingButtonVisible={{args.isStopStreamingButtonVisible}}
-            @isStopStreamingButtonDisabled={{args.isStopStreamingButtonDisabled}}
-            @buttonLabel={{args.buttonLabel}}
-            @stopResponseLabel={{args.stopResponseLabel}}
-            @onSend={{state.send}}
-            @onStopStreaming={{args.onStopStreaming}}
-          />
-        </:sendControl>
-      </PromptLineShell>
+          </:editor>
+          <:messageActions>
+            {{#if args.expanded}}
+              <InlineActions
+                @actions={{ACTIONS}}
+                @disabled={{args.disabled}}
+                @onAction={{args.onAction}}
+              />
+            {{/if}}
+          </:messageActions>
+          <:sendControl>
+            <InputSendControl
+              @hasValidInput={{state.hasValidInput}}
+              @disabled={{args.disabled}}
+              @disableSend={{args.disableSend}}
+              @isStopStreamingButtonVisible={{args.isStopStreamingButtonVisible}}
+              @isStopStreamingButtonDisabled={{args.isStopStreamingButtonDisabled}}
+              @buttonLabel={{args.buttonLabel}}
+              @stopResponseLabel={{args.stopResponseLabel}}
+              @onSend={{state.send}}
+              @onStopStreaming={{args.onStopStreaming}}
+            />
+          </:sendControl>
+        </PromptLineShell>
+      </div>
     </template>;
   },
 });
@@ -575,7 +494,10 @@ Default.test(
     await expect(send).toBeDisabled();
 
     await userEvent.type(textbox, 'Hello there');
-    await expect(args.onChange).toHaveBeenLastCalledWith('Hello there');
+    await expect(args.onChange).toHaveBeenLastCalledWith(
+      'Hello there',
+      expect.objectContaining({ type: 'doc' }),
+    );
     await expect(send).toBeEnabled();
 
     await userEvent.click(send);
@@ -628,72 +550,77 @@ export const CommandsAndMentions = meta.story({
     const extensions = buildCarbonExtensions({ mention, command });
 
     return <template>
-      <p class="ai-chat-prompt-line-story__spaced">
-        Type
-        <code>@</code>
-        anywhere to mention a team member. Type
-        <code>/</code>
-        at the start of the line to run a command.
-      </p>
-      <SentMessages @messages={{state.sent}} />
-      <PromptLineShell
-        @rounded={{args.rounded}}
-        @disabled={{args.disabled}}
-        @hasError={{args.hasError}}
-        @expanded={{true}}
+      <div
+        class="ai-chat-prompt-line-story__wrapper ai-chat-prompt-line-story__wrapper--autocomplete"
       >
-        <:fieldMessaging>
-          {{#if args.hasError}}
-            <ErrorMessage
-              role="alert"
-              @title={{args.errorTitle}}
-              @description={{args.errorDescription}}
-              @collapsible={{args.errorCollapsible}}
-              @fullscreen={{args.errorFullscreen}}
+        <p class="ai-chat-prompt-line-story__hint">
+          Type
+          <code>@</code>
+          anywhere to mention a team member. Type
+          <code>/</code>
+          at the start of the line to run a command.
+        </p>
+        <SentMessages @messages={{state.sent}} />
+        <PromptLineShell
+          @rounded={{args.rounded}}
+          @disabled={{args.disabled}}
+          @hasError={{args.hasError}}
+          @expanded={{true}}
+        >
+          <:fieldMessaging>
+            {{#if args.hasError}}
+              <ErrorMessage
+                role="alert"
+                @title={{args.errorTitle}}
+                @description={{args.errorDescription}}
+                @collapsible={{args.errorCollapsible}}
+                @fullscreen={{args.errorFullscreen}}
+              />
+            {{/if}}
+          </:fieldMessaging>
+          <:autocompleteContent>
+            <PromptLineAutocomplete
+              @promptLine={{state.api}}
+              @mention={{mention}}
+              @command={{command}}
+              @attached={{args.attached}}
+              @onItemSelected={{args.onItemSelected}}
             />
-          {{/if}}
-        </:fieldMessaging>
-        <:autocompleteContent>
-          <PromptLineAutocomplete
-            @promptLine={{state.api}}
-            @mention={{mention}}
-            @command={{command}}
-            @onItemSelected={{args.onItemSelected}}
-          />
-        </:autocompleteContent>
-        <:editor>
-          <PromptLine
-            @content={{state.content}}
-            @placeholder={{args.placeholder}}
-            @disabled={{args.disabled}}
-            @rich={{true}}
-            @extensions={{extensions}}
-            @onChange={{state.onChange}}
-            @onSendIntent={{state.onSendIntent}}
-            @onReady={{state.onReady}}
-          />
-        </:editor>
-        <:messageActions>
-          <InlineActions
-            @actions={{ACTIONS}}
-            @disabled={{args.disabled}}
-            @onAction={{args.onAction}}
-          />
-        </:messageActions>
-        <:sendControl>
-          <InputSendControl
-            @hasValidInput={{state.hasValidInput}}
-            @disabled={{args.disabled}}
-            @disableSend={{args.disableSend}}
-            @isStopStreamingButtonVisible={{args.isStopStreamingButtonVisible}}
-            @isStopStreamingButtonDisabled={{args.isStopStreamingButtonDisabled}}
-            @buttonLabel={{args.buttonLabel}}
-            @stopResponseLabel={{args.stopResponseLabel}}
-            @onSend={{state.send}}
-            @onStopStreaming={{args.onStopStreaming}}
-          />
-        </:sendControl>
-      </PromptLineShell>
+          </:autocompleteContent>
+          <:editor>
+            <PromptLine
+              @content={{state.content}}
+              @placeholder={{args.placeholder}}
+              @disabled={{args.disabled}}
+              @rich={{true}}
+              @extensions={{extensions}}
+              @onChange={{state.onChange}}
+              @onSendIntent={{state.onSendIntent}}
+              @onReady={{state.onReady}}
+            />
+          </:editor>
+          <:messageActions>
+            <InlineActions
+              @actions={{ACTIONS}}
+              @disabled={{args.disabled}}
+              @onAction={{args.onAction}}
+            />
+          </:messageActions>
+          <:sendControl>
+            <InputSendControl
+              @hasValidInput={{state.hasValidInput}}
+              @disabled={{args.disabled}}
+              @disableSend={{args.disableSend}}
+              @isStopStreamingButtonVisible={{args.isStopStreamingButtonVisible}}
+              @isStopStreamingButtonDisabled={{args.isStopStreamingButtonDisabled}}
+              @buttonLabel={{args.buttonLabel}}
+              @stopResponseLabel={{args.stopResponseLabel}}
+              @onSend={{state.send}}
+              @onStopStreaming={{args.onStopStreaming}}
+            />
+          </:sendControl>
+        </PromptLineShell>
+      </div>
     </template>;
   },
 });
@@ -711,7 +638,7 @@ CommandsAndMentions.test(
     await expect(canvas.queryByRole('option', { name: /Jane Smith/ })).toBe(
       null,
     );
-    await clickOption(userEvent, option);
+    await userEvent.click(option);
 
     await expect(args.onItemSelected).toHaveBeenCalledWith(
       expect.objectContaining({ id: 'u3', label: 'Alice Park' }),
@@ -751,76 +678,83 @@ export const ConversationStarters = meta.story({
     const header = { showHeader: true, title: 'Prompt suggestions' };
 
     return <template>
-      <SentMessages @messages={{state.sent}} />
-      <PromptLineShell
-        @rounded={{args.rounded}}
-        @disabled={{args.disabled}}
-        @hasError={{args.hasError}}
-        @expanded={{true}}
+      <div
+        class="ai-chat-prompt-line-story__wrapper ai-chat-prompt-line-story__wrapper--autocomplete"
       >
-        <:fieldMessaging>
-          {{#if args.hasError}}
-            <ErrorMessage
-              role="alert"
-              @title={{args.errorTitle}}
-              @description={{args.errorDescription}}
-              @collapsible={{args.errorCollapsible}}
-              @fullscreen={{args.errorFullscreen}}
-            />
-          {{/if}}
-        </:fieldMessaging>
-        <:autocompleteContent>
-          <PromptLineAutocomplete
-            @promptLine={{state.api}}
-            @starters={{state.starters}}
-            @headerConfig={{header}}
-            @onItemSelected={{args.onItemSelected}}
-            @onItemSend={{args.onItemSend}}
-          />
-        </:autocompleteContent>
-        <:editor>
-          <PromptLine
-            @content={{state.content}}
-            @placeholder={{args.placeholder}}
-            @disabled={{args.disabled}}
-            @rich={{true}}
-            @extensions={{state.extensions}}
-            @onChange={{state.onChange}}
-            @onSendIntent={{state.onSendIntent}}
-            @onReady={{state.onReady}}
-          />
-        </:editor>
-        <:messageActions>
-          <Button
-            @kind="ghost"
-            @hasIconOnly={{true}}
-            @autoAlign={{true}}
-            @size="sm"
-            @disabled={{state.toggleDisabled}}
-            @iconDescription={{state.toggleLabel}}
-            {{on "click" state.toggleStarters}}
-          >
-            {{#if state.startersOn}}
-              <ChatOff @size="16" />
-            {{else}}
-              <Chat @size="16" />
+        <SentMessages @messages={{state.sent}} />
+        <PromptLineShell
+          @rounded={{args.rounded}}
+          @disabled={{args.disabled}}
+          @hasError={{args.hasError}}
+          @expanded={{true}}
+        >
+          <:fieldMessaging>
+            {{#if args.hasError}}
+              <ErrorMessage
+                role="alert"
+                @title={{args.errorTitle}}
+                @description={{args.errorDescription}}
+                @collapsible={{args.errorCollapsible}}
+                @fullscreen={{args.errorFullscreen}}
+              />
             {{/if}}
-          </Button>
-        </:messageActions>
-        <:sendControl>
-          <InputSendControl
-            @hasValidInput={{state.hasValidInput}}
-            @disabled={{args.disabled}}
-            @disableSend={{args.disableSend}}
-            @isStopStreamingButtonVisible={{args.isStopStreamingButtonVisible}}
-            @isStopStreamingButtonDisabled={{args.isStopStreamingButtonDisabled}}
-            @buttonLabel={{args.buttonLabel}}
-            @stopResponseLabel={{args.stopResponseLabel}}
-            @onSend={{state.send}}
-            @onStopStreaming={{args.onStopStreaming}}
-          />
-        </:sendControl>
-      </PromptLineShell>
+          </:fieldMessaging>
+          <:autocompleteContent>
+            <PromptLineAutocomplete
+              @promptLine={{state.api}}
+              @starters={{state.starters}}
+              @onItemSelected={{args.onItemSelected}}
+              @onItemSend={{args.onItemSend}}
+            >
+              <:renderCustomList as |_list Default|>
+                <Default @headerConfig={{header}} @attached={{args.attached}} />
+              </:renderCustomList>
+            </PromptLineAutocomplete>
+          </:autocompleteContent>
+          <:editor>
+            <PromptLine
+              @content={{state.content}}
+              @placeholder={{args.placeholder}}
+              @disabled={{args.disabled}}
+              @rich={{true}}
+              @extensions={{state.extensions}}
+              @onChange={{state.onChange}}
+              @onSendIntent={{state.onSendIntent}}
+              @onReady={{state.onReady}}
+            />
+          </:editor>
+          <:messageActions>
+            <Button
+              @kind="ghost"
+              @hasIconOnly={{true}}
+              @autoAlign={{true}}
+              @size="sm"
+              @disabled={{state.toggleDisabled}}
+              @iconDescription={{state.toggleLabel}}
+              {{on "click" state.toggleStarters}}
+            >
+              {{#if state.startersOn}}
+                <ChatOff @size="16" />
+              {{else}}
+                <Chat @size="16" />
+              {{/if}}
+            </Button>
+          </:messageActions>
+          <:sendControl>
+            <InputSendControl
+              @hasValidInput={{state.hasValidInput}}
+              @disabled={{args.disabled}}
+              @disableSend={{args.disableSend}}
+              @isStopStreamingButtonVisible={{args.isStopStreamingButtonVisible}}
+              @isStopStreamingButtonDisabled={{args.isStopStreamingButtonDisabled}}
+              @buttonLabel={{args.buttonLabel}}
+              @stopResponseLabel={{args.stopResponseLabel}}
+              @onSend={{state.send}}
+              @onStopStreaming={{args.onStopStreaming}}
+            />
+          </:sendControl>
+        </PromptLineShell>
+      </div>
     </template>;
   },
 });
@@ -833,8 +767,7 @@ ConversationStarters.test(
     await userEvent.click(editor);
 
     await expect(await canvas.findByText('Prompt suggestions')).toBeVisible();
-    await clickOption(
-      userEvent,
+    await userEvent.click(
       await canvas.findByRole('option', {
         name: /Convert my question into an SQL query/,
       }),
@@ -871,79 +804,81 @@ export const FileUploads = meta.story({
     const state = new UploadsComposer(args);
 
     return <template>
-      <SentMessages @messages={{state.sent}} />
-      <PromptLineShell
-        @rounded={{args.rounded}}
-        @disabled={{args.disabled}}
-        @hasError={{args.hasError}}
-        @expanded={{true}}
-        @hasFileUploads={{state.hasUploads}}
-      >
-        <:fieldMessaging>
-          {{#if args.hasError}}
-            <ErrorMessage
-              role="alert"
-              @title={{args.errorTitle}}
-              @description={{args.errorDescription}}
-              @collapsible={{args.errorCollapsible}}
-              @fullscreen={{args.errorFullscreen}}
+      <div class="ai-chat-prompt-line-story__wrapper">
+        <SentMessages @messages={{state.sent}} />
+        <PromptLineShell
+          @rounded={{args.rounded}}
+          @disabled={{args.disabled}}
+          @hasError={{args.hasError}}
+          @expanded={{true}}
+          @hasFileUploads={{state.hasUploads}}
+        >
+          <:fieldMessaging>
+            {{#if args.hasError}}
+              <ErrorMessage
+                role="alert"
+                @title={{args.errorTitle}}
+                @description={{args.errorDescription}}
+                @collapsible={{args.errorCollapsible}}
+                @fullscreen={{args.errorFullscreen}}
+              />
+            {{/if}}
+          </:fieldMessaging>
+          <:fileUploads>
+            {{! Always mounted so its live regions persist after the last file is removed. }}
+            <FileUploadsList
+              @uploads={{state.uploads}}
+              @onRemove={{state.removeFile}}
             />
-          {{/if}}
-        </:fieldMessaging>
-        <:fileUploads>
-          {{! Always mounted so its live regions persist after the last file is removed. }}
-          <FileUploadsList
-            @uploads={{state.uploads}}
-            @onRemove={{state.removeFile}}
-          />
-        </:fileUploads>
-        <:editor>
-          <PromptLine
-            @content={{state.content}}
-            @placeholder={{args.placeholder}}
-            @disabled={{args.disabled}}
-            @onChange={{state.onChange}}
-            @onSendIntent={{state.onSendIntent}}
-            @onReady={{state.onReady}}
-          />
-        </:editor>
-        <:messageActions>
-          <div class="ai-chat-prompt-line-story__attach">
-            <input
-              type="file"
-              multiple
-              tabindex="-1"
-              hidden
-              aria-label="Attach file"
-              {{on "change" state.filesSelected}}
-            />
-            <Button
-              @kind="ghost"
-              @hasIconOnly={{true}}
-              @autoAlign={{true}}
-              @size="sm"
+          </:fileUploads>
+          <:editor>
+            <PromptLine
+              @content={{state.content}}
+              @placeholder={{args.placeholder}}
               @disabled={{args.disabled}}
-              @iconDescription="Attach file"
-              {{on "click" state.attach}}
-            >
-              <AddLarge @size="16" />
-            </Button>
-          </div>
-        </:messageActions>
-        <:sendControl>
-          <InputSendControl
-            @hasValidInput={{state.hasValidInput}}
-            @disabled={{args.disabled}}
-            @disableSend={{args.disableSend}}
-            @isStopStreamingButtonVisible={{args.isStopStreamingButtonVisible}}
-            @isStopStreamingButtonDisabled={{args.isStopStreamingButtonDisabled}}
-            @buttonLabel={{args.buttonLabel}}
-            @stopResponseLabel={{args.stopResponseLabel}}
-            @onSend={{state.send}}
-            @onStopStreaming={{args.onStopStreaming}}
-          />
-        </:sendControl>
-      </PromptLineShell>
+              @onChange={{state.onChange}}
+              @onSendIntent={{state.onSendIntent}}
+              @onReady={{state.onReady}}
+            />
+          </:editor>
+          <:messageActions>
+            <div class="ai-chat-prompt-line-story__attach">
+              <input
+                type="file"
+                multiple
+                tabindex="-1"
+                hidden
+                aria-label="Attach file"
+                {{on "change" state.filesSelected}}
+              />
+              <Button
+                @kind="ghost"
+                @hasIconOnly={{true}}
+                @autoAlign={{true}}
+                @size="sm"
+                @disabled={{args.disabled}}
+                @iconDescription="Attach file"
+                {{on "click" state.attach}}
+              >
+                <AddLarge @size="16" />
+              </Button>
+            </div>
+          </:messageActions>
+          <:sendControl>
+            <InputSendControl
+              @hasValidInput={{state.hasValidInput}}
+              @disabled={{args.disabled}}
+              @disableSend={{args.disableSend}}
+              @isStopStreamingButtonVisible={{args.isStopStreamingButtonVisible}}
+              @isStopStreamingButtonDisabled={{args.isStopStreamingButtonDisabled}}
+              @buttonLabel={{args.buttonLabel}}
+              @stopResponseLabel={{args.stopResponseLabel}}
+              @onSend={{state.send}}
+              @onStopStreaming={{args.onStopStreaming}}
+            />
+          </:sendControl>
+        </PromptLineShell>
+      </div>
     </template>;
   },
 });
@@ -985,65 +920,70 @@ export const Typeahead = meta.story({
     const extensions = buildCarbonExtensions({ autocomplete });
 
     return <template>
-      <SentMessages @messages={{state.sent}} />
-      <PromptLineShell
-        @rounded={{args.rounded}}
-        @disabled={{args.disabled}}
-        @hasError={{args.hasError}}
-        @expanded={{true}}
+      <div
+        class="ai-chat-prompt-line-story__wrapper ai-chat-prompt-line-story__wrapper--autocomplete"
       >
-        <:fieldMessaging>
-          {{#if args.hasError}}
-            <ErrorMessage
-              role="alert"
-              @title={{args.errorTitle}}
-              @description={{args.errorDescription}}
-              @collapsible={{args.errorCollapsible}}
-              @fullscreen={{args.errorFullscreen}}
+        <SentMessages @messages={{state.sent}} />
+        <PromptLineShell
+          @rounded={{args.rounded}}
+          @disabled={{args.disabled}}
+          @hasError={{args.hasError}}
+          @expanded={{true}}
+        >
+          <:fieldMessaging>
+            {{#if args.hasError}}
+              <ErrorMessage
+                role="alert"
+                @title={{args.errorTitle}}
+                @description={{args.errorDescription}}
+                @collapsible={{args.errorCollapsible}}
+                @fullscreen={{args.errorFullscreen}}
+              />
+            {{/if}}
+          </:fieldMessaging>
+          <:autocompleteContent>
+            <PromptLineAutocomplete
+              @promptLine={{state.api}}
+              @autocomplete={{autocomplete}}
+              @attached={{args.attached}}
+              @onItemSelected={{args.onItemSelected}}
+              @onItemSend={{args.onItemSend}}
             />
-          {{/if}}
-        </:fieldMessaging>
-        <:autocompleteContent>
-          <PromptLineAutocomplete
-            @promptLine={{state.api}}
-            @autocomplete={{autocomplete}}
-            @onItemSelected={{args.onItemSelected}}
-            @onItemSend={{args.onItemSend}}
-          />
-        </:autocompleteContent>
-        <:editor>
-          <PromptLine
-            @content={{state.content}}
-            @placeholder={{args.placeholder}}
-            @disabled={{args.disabled}}
-            @rich={{true}}
-            @extensions={{extensions}}
-            @onChange={{state.onChange}}
-            @onSendIntent={{state.onSendIntent}}
-            @onReady={{state.onReady}}
-          />
-        </:editor>
-        <:messageActions>
-          <InlineActions
-            @actions={{FEW_ACTIONS}}
-            @disabled={{args.disabled}}
-            @onAction={{args.onAction}}
-          />
-        </:messageActions>
-        <:sendControl>
-          <InputSendControl
-            @hasValidInput={{state.hasValidInput}}
-            @disabled={{args.disabled}}
-            @disableSend={{args.disableSend}}
-            @isStopStreamingButtonVisible={{args.isStopStreamingButtonVisible}}
-            @isStopStreamingButtonDisabled={{args.isStopStreamingButtonDisabled}}
-            @buttonLabel={{args.buttonLabel}}
-            @stopResponseLabel={{args.stopResponseLabel}}
-            @onSend={{state.send}}
-            @onStopStreaming={{args.onStopStreaming}}
-          />
-        </:sendControl>
-      </PromptLineShell>
+          </:autocompleteContent>
+          <:editor>
+            <PromptLine
+              @content={{state.content}}
+              @placeholder={{args.placeholder}}
+              @disabled={{args.disabled}}
+              @rich={{true}}
+              @extensions={{extensions}}
+              @onChange={{state.onChange}}
+              @onSendIntent={{state.onSendIntent}}
+              @onReady={{state.onReady}}
+            />
+          </:editor>
+          <:messageActions>
+            <InlineActions
+              @actions={{FEW_ACTIONS}}
+              @disabled={{args.disabled}}
+              @onAction={{args.onAction}}
+            />
+          </:messageActions>
+          <:sendControl>
+            <InputSendControl
+              @hasValidInput={{state.hasValidInput}}
+              @disabled={{args.disabled}}
+              @disableSend={{args.disableSend}}
+              @isStopStreamingButtonVisible={{args.isStopStreamingButtonVisible}}
+              @isStopStreamingButtonDisabled={{args.isStopStreamingButtonDisabled}}
+              @buttonLabel={{args.buttonLabel}}
+              @stopResponseLabel={{args.stopResponseLabel}}
+              @onSend={{state.send}}
+              @onStopStreaming={{args.onStopStreaming}}
+            />
+          </:sendControl>
+        </PromptLineShell>
+      </div>
     </template>;
   },
 });
@@ -1057,8 +997,7 @@ Typeahead.test(
     await userEvent.keyboard('eclipse');
 
     await waitFor(() => expect(canvas.getAllByRole('option')).toHaveLength(2));
-    await clickOption(
-      userEvent,
+    await userEvent.click(
       canvas.getByRole('option', { name: /next solar eclipse/ }),
     );
     await expect(args.onItemSend).toHaveBeenCalledWith(
@@ -1091,8 +1030,7 @@ TypeaheadInsert.test(
     await userEvent.click(editor);
     await userEvent.keyboard('spring');
 
-    await clickOption(
-      userEvent,
+    await userEvent.click(
       await canvas.findByRole('option', { name: /start of Spring/ }),
     );
     await expect(args.onItemSelected).toHaveBeenCalledWith(
@@ -1104,6 +1042,127 @@ TypeaheadInsert.test(
         'When is the start of Spring?',
       ),
     );
+  },
+);
+
+const CUSTOM_TOKENS_DOC: JSONContent = {
+  type: 'doc',
+  content: [
+    {
+      type: 'paragraph',
+      content: [
+        {
+          type: 'command',
+          attrs: { id: 'c1', label: 'summarize', trigger: '/' },
+        },
+        { type: 'text', text: ' the feedback from ' },
+        { type: 'mention', attrs: { id: 'u1', label: 'Jane Smith' } },
+        { type: 'text', text: ' ' },
+      ],
+    },
+  ],
+};
+
+export const CustomTokens = meta.story({
+  name: 'Custom tokens',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`<:renderCustomToken>` draws the mention and command chips in the editor. It yields the chip's item and its kind, and `<Default />` for the chips to leave as they are. `UserMessageContent`'s `<:node>` does the same for the sent message.",
+      },
+    },
+  },
+  render: (args) => {
+    const state = new Composer(args);
+    const mention = mentionConfig(args);
+    const command = commandConfig(args);
+    const extensions = buildCarbonExtensions({ mention, command });
+
+    const onReady = (api: PromptLineApi) => {
+      state.onReady(api);
+      void api
+        .ensureEditor()
+        .then((editor) =>
+          editor.commands.setContent(CUSTOM_TOKENS_DOC, { emitUpdate: true }),
+        );
+    };
+
+    return <template>
+      <div
+        class="ai-chat-prompt-line-story__wrapper ai-chat-prompt-line-story__wrapper--autocomplete"
+      >
+        <PromptLineShell @rounded={{args.rounded}} @disabled={{args.disabled}}>
+          <:autocompleteContent>
+            <PromptLineAutocomplete
+              @promptLine={{state.api}}
+              @mention={{mention}}
+              @command={{command}}
+              @attached={{args.attached}}
+              @onItemSelected={{args.onItemSelected}}
+            />
+          </:autocompleteContent>
+          <:editor>
+            <PromptLine
+              @content={{state.content}}
+              @placeholder={{args.placeholder}}
+              @disabled={{args.disabled}}
+              @rich={{true}}
+              @extensions={{extensions}}
+              @onChange={{state.onChange}}
+              @onSendIntent={{state.onSendIntent}}
+              @onReady={{onReady}}
+            >
+              <:renderCustomToken as |item Default type|>
+                {{~#if (eq type "mention")~}}
+                  <span class="ai-chat-prompt-line-story__person">
+                    {{~! no whitespace around the name ~}}
+                    <Person />{{item.label~}}
+                  </span>
+                {{~else~}}
+                  <Default />
+                {{~/if~}}
+              </:renderCustomToken>
+            </PromptLine>
+          </:editor>
+          <:sendControl>
+            <InputSendControl
+              @hasValidInput={{state.hasValidInput}}
+              @disabled={{args.disabled}}
+              @onSend={{state.send}}
+            />
+          </:sendControl>
+        </PromptLineShell>
+      </div>
+    </template>;
+  },
+});
+
+CustomTokens.test(
+  'a picked mention gets the block, a command keeps its chip',
+  async ({ canvas, canvasElement, userEvent }) => {
+    const editor = await findRichEditor(canvasElement);
+
+    await waitFor(() =>
+      expect(
+        editor.querySelectorAll('.ai-chat-prompt-line-story__person'),
+      ).toHaveLength(1),
+    );
+    await userEvent.click(editor);
+    await userEvent.keyboard('@ali');
+    await userEvent.click(
+      await canvas.findByRole('option', { name: /Alice Park/ }),
+    );
+    await waitFor(() =>
+      expect(
+        [...editor.querySelectorAll('.ai-chat-prompt-line-story__person')].map(
+          (chip) => chip.textContent,
+        ),
+      ).toEqual(['Jane Smith', 'Alice Park']),
+    );
+    await expect(
+      editor.querySelector('[data-token-type="command"]'),
+    ).toHaveTextContent('/summarize');
   },
 );
 
@@ -1220,7 +1279,10 @@ RichMode.test(
     await userEvent.click(editor);
     await userEvent.keyboard(' more');
     await waitFor(() =>
-      expect(args.onChange).toHaveBeenLastCalledWith('kept more'),
+      expect(args.onChange).toHaveBeenLastCalledWith(
+        'kept more',
+        expect.objectContaining({ type: 'doc' }),
+      ),
     );
 
     await userEvent.click(canvas.getByRole('button', { name: 'Undo' }));

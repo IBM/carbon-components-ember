@@ -5,8 +5,9 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import type { Editor, Extension } from '@tiptap/core';
+import type { Editor, Extension, JSONContent } from '@tiptap/core';
 import type { FocusOrigin } from './focus-origin.ts';
+import type { TokenHosts } from './tiptap/token-hosts.ts';
 import type { SuggestionItem } from './tiptap/types.ts';
 
 /**
@@ -20,7 +21,7 @@ import type { SuggestionItem } from './tiptap/types.ts';
  * real `@tiptap/core` import into this (eagerly-loaded) file.
  */
 export interface EditingSurfaceInit {
-  value: string;
+  content: string | JSONContent;
   placeholder: string;
   disabled: boolean;
   ariaLabel?: string;
@@ -28,8 +29,10 @@ export interface EditingSurfaceInit {
   /** Ignored by `TextareaController`; installed by `RichController` only. */
   extensions: Extension[];
   focusOrigin: FocusOrigin;
+  /** Where the editor lists its chips. Ignored by `TextareaController`. */
+  tokenHosts: TokenHosts;
   /** `byUser` is `false` for a change made through the `PromptLineApi`. */
-  onChange: (value: string, byUser: boolean) => void;
+  onChange: (value: string, document: JSONContent, byUser: boolean) => void;
   onSendIntent: () => void;
 }
 
@@ -38,8 +41,8 @@ export interface EditingSurfaceController {
   destroy(): void;
   getValue(): string;
   /** Controlled `@content` sync — must not itself invoke `onChange`. */
-  setContent(value: string): void;
-  insertContent(text: string, opts?: { at?: number }): void;
+  setContent(content: string | JSONContent): void;
+  insertContent(content: string | JSONContent, opts?: { at?: number }): void;
   clearContent(): void;
   getEditor(): Editor | null;
   /** `synchronous` focuses now rather than on a queue; for a focus restored after a disable. */

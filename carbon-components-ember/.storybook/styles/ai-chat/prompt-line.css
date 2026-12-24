@@ -11,3 +11,28 @@
   gap: 1rem;
   margin-block-end: 1rem;
 }
+
+.ai-chat-prompt-line-story__person {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding-inline: 0.5rem;
+  background-color: var(--cds-tag-background-blue);
+  border-radius: 0.75rem;
+}
+
+.ai-chat-prompt-line-story__wrapper {
+  inline-size: 640px;
+  max-inline-size: 100%;
+}
+
+/* Room for the suggestions, which open upward. */
+.ai-chat-prompt-line-story__wrapper--autocomplete {
+  margin-block-start: 320px;
+}
+
+.ai-chat-prompt-line-story__hint {
+  margin-block-end: 0.5rem;
+  color: var(--cds-text-helper);
+  font-size: 0.875rem;
+}

@@ -13,6 +13,7 @@ import {
   unregisterSuggestionCommand,
 } from './active-suggestion.ts';
 import { CarbonTokenNodeView } from './token-chip.ts';
+import { getTokenHosts } from './token-hosts.ts';
 import { dispatchTriggerChange } from './trigger-utils.ts';
 import { isEqual } from '../../../-private/list-box/items.ts';
 
@@ -25,13 +26,12 @@ import type { SuggestionItem, TriggerSuggestionConfig } from './types.ts';
  * Ported from `@carbon/ai-chat-components`' `tiptap/carbon-mention.ts`.
  * `carbonMention` and `carbonCommand` factories, wrapping
  * `@tiptap/extension-mention` with carbon-specific: chip rendering via
- * `CarbonTokenNodeView` (default chip only — see `token-chip.ts`), extra
+ * `CarbonTokenNodeView`, extra
  * schema attrs (`value`, `data`, `trigger`) layered on `Mention`'s default
  * `id`/`label`, direct `cds-aichat-trigger-change` dispatch from the
  * suggestion-render lifecycle, and `onSelect`/`onRemove` callbacks fired when
  * a token node enters or leaves the doc by a user edit (a pick, undo, redo
- * or delete). Cut from upstream: the `renderCustomToken`
- * option (see `token-chip.ts`'s doc comment) and `mentionSuggestionChar`'s
+ * or delete). Cut from upstream: `mentionSuggestionChar`'s
  * separate schema attr (upstream's own `trigger` attr already carries this,
  * once `showTriggerInChip` resolves it — keeping both was redundant).
  *
@@ -77,7 +77,12 @@ function buildTriggerExtension(
     },
 
     addNodeView() {
-      return ({ node }: { node: PMNode }) => new CarbonTokenNodeView(node);
+      return ({ node, editor }: { node: PMNode; editor: Editor }) =>
+        new CarbonTokenNodeView(
+          node,
+          attrsToItem(node.attrs),
+          getTokenHosts(editor),
+        );
     },
 
     addProseMirrorPlugins() {

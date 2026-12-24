@@ -14,15 +14,20 @@ import {
   loadRichRuntime,
 } from './-prompt-line/rich-loader.ts';
 import { TextareaController } from './-prompt-line/textarea-controller.ts';
-import { textOffsetToDocPos } from './-prompt-line/text-utils.ts';
+import { toText } from './-prompt-line/text-utils.ts';
+import { tokenChipText } from './-prompt-line/tiptap/token-chip.ts';
+import { TokenHosts } from './-prompt-line/tiptap/token-hosts.ts';
 import { afterRender } from '../../utils/after-render.ts';
 import './prompt-line-autocomplete.scss';
 import { textDefaults } from '../../utils/translator.ts';
 import './prompt-line.scss';
 
+import type { TOC } from '@ember/component/template-only';
 import type Owner from '@ember/owner';
-import type { Editor, Extension } from '@tiptap/core';
+import type { WithBoundArgs } from '@glint/template';
+import type { Editor, Extension, JSONContent } from '@tiptap/core';
 import type { EditingSurfaceController } from './-prompt-line/controller.ts';
+import type { TokenChipAttrs } from './-prompt-line/tiptap/token-chip.ts';
 import type { SuggestionItem } from './-prompt-line/tiptap/types.ts';
 
 /**
@@ -44,7 +49,8 @@ export interface PromptLineApi {
   blur(): void;
   hasFocus(): boolean;
   clearContent(): void;
-  insertContent(text: string, opts?: { at?: number }): void;
+  /** Inserts text as it is, or the node a Tiptap `JSONContent` describes. */
+  insertContent(content: string | JSONContent, opts?: { at?: number }): void;
   setTextSelection(pos: number | { from: number; to: number }): void;
   selectAll(): void;
   /** Drops the undo and redo history, keeping the content and focus. A no-op in textarea mode. */
@@ -63,11 +69,20 @@ export interface PromptLineApi {
   dismissSuggestion(): boolean;
 }
 
+// eslint-disable-next-line ember/template-require-splattributes -- renders a chip's text, with no element of its own
+const TokenText: TOC<{ Args: { chip: TokenChipAttrs } }> = <template>
+  {{~tokenChipText @chip~}}
+</template>;
+
 export interface PromptLineSignature {
   Element: HTMLDivElement;
   Args: {
-    /** Current plain-text value. Always-controlled: typing only fires `@onChange`. */
-    content?: string;
+    /**
+     * The current value: text, or the document `@onChange` reports, which
+     * keeps its mentions and commands as chips. Always controlled: typing only
+     * fires `@onChange`.
+     */
+    content?: string | JSONContent;
     /** `true` to disable the field. */
     disabled?: boolean;
     /** The text shown while the field is empty. */
@@ -78,8 +93,11 @@ export interface PromptLineSignature {
     testId?: string;
     /** `true` to focus the field when it mounts. */
     autofocus?: boolean;
-    /** Fires with the new value on every input, in either mode. */
-    onChange?: (value: string) => void;
+    /**
+     * Fires on every input, in either mode, with the new text and the document
+     * it's in, which `UserMessageContent` renders with its chips.
+     */
+    onChange?: (value: string, document: JSONContent) => void;
     /**
      * Fires on plain Enter (non-empty field) or Mod-Enter (any field),
      * mirroring upstream's Enter-to-send keymap. Identical in both modes.
@@ -112,6 +130,21 @@ export interface PromptLineSignature {
     /** Called once, right after mount, with an imperative handle to the surface. */
     onReady?: (api: PromptLineApi) => void;
   };
+  Blocks: {
+    /**
+     * Content for each mention and command chip in the rich editor, as
+     * upstream's `renderCustomToken`. It yields the chip's item, without the
+     * fields only a list shows (`avatar`, `description`, `disabled` and
+     * `showTriggerInChip`), and what kind it is. `<Default />` renders the
+     * chip's text, for the ones to leave as they are. A chip sits in a line of
+     * text, so it takes phrasing content (a `span`, not a `div`).
+     */
+    renderCustomToken: [
+      item: SuggestionItem,
+      Default: WithBoundArgs<typeof TokenText, 'chip'>,
+      type: 'mention' | 'command',
+    ];
+  };
 }
 
 /**
@@ -136,14 +169,11 @@ export interface PromptLineSignature {
  * itself has no dedicated mention/command/autocomplete/starter args,
  * matching upstream's own `<cds-aichat-prompt-line>` (which doesn't have
  * them either — only its *host application* builds and passes extensions).
- * This port ships **no suggestion popup UI** (upstream's own
- * `autocomplete-controller.ts` + `<cds-aichat-autocomplete>`, a separate,
- * not-yet-ported feature) — a host listens for the real, bubbling
- * `cds-aichat-trigger-change` DOM event the same way it already can for
- * `keydown` (see below), renders its own popup from the `{ type, query,
- * triggerOffset }` detail plus its own copy of whichever config it passed
- * to the extension factory, and completes or cancels the trigger via
- * `PromptLineApi.selectSuggestion()`/`dismissSuggestion()`.
+ * `PromptLineAutocomplete` shows the suggestions they open. A list of your
+ * own can do without it: listen for the bubbling `cds-aichat-trigger-change`
+ * event, whose detail is `{ type, query, triggerOffset }`, and complete or
+ * cancel the trigger with `PromptLineApi.selectSuggestion()` or
+ * `dismissSuggestion()`.
  *
  * Upstream's `cds-aichat-prompt-keydown` event is `{{on 'keydown' ...}}` on
  * the component, since keydown bubbles to it from either surface.
@@ -175,7 +205,7 @@ export default class PromptLine extends Component<PromptLineSignature> {
   // mount this is meant to be. Later changes flow through the separate
   // small modifiers underneath, each keyed on exactly the arg it reacts to
   // (same split `DatePicker`'s `attachFlatpickr`/`syncValue` already use).
-  private readonly initialContent: string;
+  private readonly initialContent: string | JSONContent;
   private readonly initialPlaceholder: string;
   private readonly initialDisabled: boolean;
   private readonly initialAriaLabel: string;
@@ -189,6 +219,7 @@ export default class PromptLine extends Component<PromptLineSignature> {
   // own DOM imperatively inside a single, otherwise-static host `<div>`).
   private controller: EditingSurfaceController | null = null;
   private editorHost: HTMLElement | null = null;
+  tokenHosts = new TokenHosts();
   private mode: 'textarea' | 'rich' = 'textarea';
   private upgrading = false;
   private richReadyPromise: Promise<Editor> | null = null;
@@ -291,7 +322,11 @@ export default class PromptLine extends Component<PromptLineSignature> {
     }
   }
 
-  private handleChange = (value: string, byUser: boolean) => {
+  private handleChange = (
+    value: string,
+    document: JSONContent,
+    byUser: boolean,
+  ) => {
     if (byUser) {
       if (!this.isTyping) {
         this.isTyping = true;
@@ -301,7 +336,7 @@ export default class PromptLine extends Component<PromptLineSignature> {
       void this.stopTyping.perform();
     }
 
-    this.args.onChange?.(value);
+    this.args.onChange?.(value, document);
   };
 
   // rawTimeout, so tests don't wait for it.
@@ -336,7 +371,8 @@ export default class PromptLine extends Component<PromptLineSignature> {
     },
     hasFocus: () => this.controller?.hasFocus() ?? false,
     clearContent: () => this.controller?.clearContent(),
-    insertContent: (text, opts) => this.controller?.insertContent(text, opts),
+    insertContent: (content, opts) =>
+      this.controller?.insertContent(content, opts),
     setTextSelection: (pos) => this.controller?.setTextSelection(pos),
     selectAll: () => this.controller?.selectAll(),
     resetHistory: () => this.controller?.resetHistory(),
@@ -419,6 +455,7 @@ export default class PromptLine extends Component<PromptLineSignature> {
       }
 
       const value = previous.getValue();
+      const { content } = this.args;
       const selection = previous.getSelection();
       const hadFocus = previous.hasFocus();
 
@@ -428,22 +465,20 @@ export default class PromptLine extends Component<PromptLineSignature> {
       this.controller = rich;
       this.mode = 'rich';
       rich.mount(host, {
-        value,
+        // The textarea holds text alone, so its chips come from the argument.
+        content: content && toText(content) === value ? content : value,
         placeholder: this.placeholder,
         disabled: this.isDisabled,
         ariaLabel: this.ariaLabel,
         testId: this.args.testId,
         extensions: this.args.extensions ?? [],
         focusOrigin: this.focusOrigin,
+        tokenHosts: this.tokenHosts,
         onChange: this.handleChange,
         onSendIntent: this.handleSendIntent,
       });
-      // Seeded losslessly from the textarea's plain text (which is all a
-      // textarea can ever hold), so the caret lands at the same offset.
-      rich.setTextSelection({
-        from: textOffsetToDocPos(value, selection.from),
-        to: textOffsetToDocPos(value, selection.to),
-      });
+
+      rich.setTextRange(selection);
 
       if (hadFocus) {
         this.focusOrigin.expectRestored();
@@ -498,7 +533,7 @@ export default class PromptLine extends Component<PromptLineSignature> {
     this.controller = controller;
     this.mode = warmModule ? 'rich' : 'textarea';
     controller.mount(element, {
-      value: this.initialContent,
+      content: this.initialContent,
       placeholder: this.initialPlaceholder,
       disabled: this.initialDisabled,
       ariaLabel: this.initialAriaLabel,
@@ -509,6 +544,7 @@ export default class PromptLine extends Component<PromptLineSignature> {
       // list up front.
       extensions: warmModule ? this.initialExtensions : [],
       focusOrigin: this.focusOrigin,
+      tokenHosts: this.tokenHosts,
       onChange: this.handleChange,
       onSendIntent: this.handleSendIntent,
     });
@@ -584,7 +620,7 @@ export default class PromptLine extends Component<PromptLineSignature> {
     Element: HTMLDivElement;
     Args: {
       Named: {
-        content: string | undefined;
+        content: string | JSONContent | undefined;
         disabled: boolean;
         placeholder: string;
         ariaLabel: string;
@@ -630,6 +666,18 @@ export default class PromptLine extends Component<PromptLineSignature> {
           testId=@testId
         }}
       ></div>
+      {{~#if (has-block "renderCustomToken")~}}
+        {{~#each this.tokenHosts.current key="@identity" as |token|~}}
+          {{~#in-element token.element~}}
+            {{~yield
+              token.item
+              (component TokenText chip=token.attrs)
+              token.type
+              to="renderCustomToken"
+            ~}}
+          {{~/in-element~}}
+        {{~/each~}}
+      {{~/if~}}
     </div>
   </template>
 }

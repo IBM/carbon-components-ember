@@ -18,9 +18,6 @@ import type { PromptLineShellSignature } from './prompt-line-shell.gts';
 // the file-uploads and autocomplete compositions). These stories follow the
 // docs-app page instead (its one demo is `Default`) and show each variant
 // the shell itself expresses.
-//
-// Parity gaps: upstream's `carbonTheme` arg isn't ported: the Storybook
-// toolbar's theme switcher applies Carbon's theme classes instead.
 
 type StoryArgs = PromptLineShellSignature['Args'] & {
   /** Story-only: the message shown in `<:fieldMessaging>` when `hasError` is set. */
