@@ -266,12 +266,20 @@
   padding: 0 layout.$spacing-06;
   inline-size: 100%;
 
+  .cds-aichat-history-panel-item-input__field {
+    outline: layout.$spacing-01 solid var(--cds-focus, #0f62fe);
+  }
+
   .cds-aichat-history-panel-item-input__row {
     display: flex;
     align-items: center;
     justify-content: space-between;
     block-size: layout.$spacing-07;
-    outline: layout.$spacing-01 solid var(--cds-focus, #0f62fe);
+  }
+
+  .cds-aichat-history-panel-item-input__actions {
+    display: flex;
+    flex: none;
   }
 
   input {
@@ -282,18 +290,20 @@
     border: none;
     background-color: transparent;
     color: var(--cds-text-primary, #161616);
+    min-inline-size: 0;
     padding-inline-start: layout.$spacing-05;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  input:focus {
+  // The field around it shows both.
+  input:is(:focus, [data-invalid]) {
     outline: none;
   }
 }
 
 .cds-aichat-history-panel-item-input--invalid
-  .cds-aichat-history-panel-item-input__row {
+  .cds-aichat-history-panel-item-input__field {
   outline: layout.$spacing-01 solid var(--cds-support-error, #da1e28);
 }
 
@@ -312,8 +322,9 @@
   }
 
   svg {
-    flex: 0 0 layout.$spacing-07;
+    flex: none;
     fill: var(--cds-support-error, #da1e28);
+    margin-inline: layout.$spacing-03;
   }
 }
 

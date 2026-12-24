@@ -173,49 +173,51 @@ export default class ChatHistoryPanelItemInput extends Component<ChatHistoryPane
       {{on "focusout" this.handleFocusOut}}
       ...attributes
     >
-      <div class="cds-aichat-history-panel-item-input__row">
-        <input
-          type="text"
-          placeholder={{@placeholder}}
-          value={{this.value}}
-          aria-label={{or @labelText (this.defaultText "label-text")}}
-          data-invalid={{if @invalid ""}}
-          {{on "input" this.handleInput}}
-          {{on "keydown" this.handleKeydown}}
-          {{this.focusAndSelect}}
-        />
-        <div class="cds-aichat-history-panel-item-input__actions">
-          <IconButton
-            @kind="ghost"
-            @label={{or @cancelLabel (this.defaultText "cancel-label")}}
-            @align={{or @tooltipAlignment "top"}}
-            @size="sm"
-            class="cds-aichat-history-panel-item-input__cancel"
-            {{on "click" this.handleCancel}}
-          >
-            <Close @size="16" />
-          </IconButton>
-          <IconButton
-            @kind="ghost"
-            @label={{or @saveLabel (this.defaultText "save-label")}}
-            @align={{or @tooltipAlignment "top"}}
-            @size="sm"
-            @disabled={{not this.canSave}}
-            class="cds-aichat-history-panel-item-input__save"
-            {{on "click" this.handleSave}}
-          >
-            <Checkmark @size="16" />
-          </IconButton>
+      <div class="cds-aichat-history-panel-item-input__field">
+        <div class="cds-aichat-history-panel-item-input__row">
+          <input
+            type="text"
+            placeholder={{@placeholder}}
+            value={{this.value}}
+            aria-label={{or @labelText (this.defaultText "label-text")}}
+            data-invalid={{if @invalid ""}}
+            {{on "input" this.handleInput}}
+            {{on "keydown" this.handleKeydown}}
+            {{this.focusAndSelect}}
+          />
+          <div class="cds-aichat-history-panel-item-input__actions">
+            <IconButton
+              @kind="ghost"
+              @label={{or @cancelLabel (this.defaultText "cancel-label")}}
+              @align={{or @tooltipAlignment "top"}}
+              @size="sm"
+              class="cds-aichat-history-panel-item-input__cancel"
+              {{on "click" this.handleCancel}}
+            >
+              <Close @size="16" />
+            </IconButton>
+            <IconButton
+              @kind="ghost"
+              @label={{or @saveLabel (this.defaultText "save-label")}}
+              @align={{or @tooltipAlignment "top"}}
+              @size="sm"
+              @disabled={{not this.canSave}}
+              class="cds-aichat-history-panel-item-input__save"
+              {{on "click" this.handleSave}}
+            >
+              <Checkmark @size="16" />
+            </IconButton>
+          </div>
         </div>
+        {{#if (and @invalid @invalidMessage)}}
+          <div class="cds-aichat-history-panel-item-input__invalid-message">
+            <div
+              class="cds-aichat-history-panel-item-input__invalid-message-text"
+            >{{@invalidMessage}}</div>
+            <WarningFilled @size="16" />
+          </div>
+        {{/if}}
       </div>
-      {{#if (and @invalid @invalidMessage)}}
-        <div class="cds-aichat-history-panel-item-input__invalid-message">
-          <div
-            class="cds-aichat-history-panel-item-input__invalid-message-text"
-          >{{@invalidMessage}}</div>
-          <WarningFilled @size="16" />
-        </div>
-      {{/if}}
     </div>
   </template>
 }
