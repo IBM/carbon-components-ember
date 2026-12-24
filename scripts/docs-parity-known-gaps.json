@@ -1,7 +1,3 @@
 {
-  "Components/Section/Overview": { "page": true },
-  "Elements/IBM Plex": { "noArguments": true },
-  "Examples/Add and select/Overview": { "page": true },
-  "Examples/EmptyState": { "notInManifest": true },
-  "Helpers/HideAtBreakpoint": { "noArguments": true }
+  "Components/Section/Overview": { "page": true }
 }

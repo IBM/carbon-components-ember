@@ -39,6 +39,22 @@ export const LINKS = {
   accessibility: 'Accessibility',
 };
 
+// Whole categories of gaps that are deliberate, by page, and why.
+export const ACCEPTED = {
+  'Elements/IBM Plex': {
+    noArguments: 'a typeface, with no component to take arguments',
+  },
+  'Examples/Add and select/Overview': {
+    page: 'comes with AddSelect, which Carbon v12 has (#926)',
+  },
+  'Examples/EmptyState': {
+    notInManifest: "a recipe the package doesn't ship, so agents can't use it",
+  },
+  'Helpers/HideAtBreakpoint': {
+    noArguments: 'Sass mixins, with no component to take arguments',
+  },
+};
+
 // As Carbon React's Storybook finds them.
 const STORIES_FILE = /(\.stories|-story)\.[jt]sx?$/;
 
@@ -58,8 +74,8 @@ title, in the @carbon/react version pnpm-workspace.yaml pins:
 A page React has that our component manifest has no entry for, such as an
 example's, can't be checked: that's its gap.
 
-Known gaps are listed in docs-parity-known-gaps.json, and React's pages in
-docs-parity-react.json.
+Known gaps are listed in docs-parity-known-gaps.json, deliberate ones in this
+script's ACCEPTED, and React's pages in docs-parity-react.json.
 
   --ember <dir|url>  Our Storybook build (default: main's, deployed)
   --title <title>    Only this page, e.g. "Components/Button"
@@ -498,9 +514,9 @@ const skipped = (title) =>
  * Each page's gaps: the header links, story descriptions and argument
  * descriptions it lacks, and React's docs-only pages we have no page for.
  * A page React has but the manifest doesn't can't be checked, so that's its
- * gap.
+ * gap. The `accepted` ones are listed apart, those that aren't gaps as `stale`.
  */
-export function compareDocs(react, ember) {
+export function compareDocs(react, ember, acceptedGaps = {}) {
   const gaps = {};
   const add = (title, category, item) => {
     gaps[title] ??= {};
@@ -588,6 +604,25 @@ export function compareDocs(react, ember) {
     }
   }
 
+  const accepted = [];
+  const stale = [];
+
+  for (const [title, categories] of Object.entries(acceptedGaps)) {
+    for (const [category, reason] of Object.entries(categories)) {
+      if (!gaps[title]?.[category]) {
+        stale.push(`${title}: ${category}`);
+        continue;
+      }
+
+      accepted.push({ title, category, reason });
+      delete gaps[title][category];
+
+      if (!Object.keys(gaps[title]).length) {
+        delete gaps[title];
+      }
+    }
+  }
+
   const sorted = Object.fromEntries(
     Object.entries(gaps).sort(([a], [b]) => a.localeCompare(b)),
   );
@@ -605,6 +640,8 @@ export function compareDocs(react, ember) {
     matched: [...ember.keys()].filter((title) => reactTitles.has(title)).length,
     absent,
     gaps: sorted,
+    accepted,
+    stale,
   };
 }
 
@@ -649,6 +686,7 @@ export function docsReport({
   matched,
   absent,
   gaps,
+  accepted = [],
   brokenLinks = [],
 }) {
   const pages = Object.entries(gaps);
@@ -690,6 +728,15 @@ export function docsReport({
       `### React docs pages with no page of ours (${missing.length})`,
       '',
       ...missing.map(([title]) => `- ${title}`),
+    );
+  }
+
+  if (accepted.length) {
+    lines.push(
+      '',
+      `### Deliberate gaps (${accepted.length})`,
+      '',
+      ...accepted.map(({ title, reason }) => `- ${title}: ${reason}`),
     );
   }
 
@@ -773,7 +820,7 @@ async function main() {
   }
 
   const ember = emberPages(index, manifest);
-  const comparison = compareDocs(react.pages, ember);
+  const comparison = compareDocs(react.pages, ember, ACCEPTED);
   const root = path.join(import.meta.dirname, '..');
   const broken = brokenLinks(ember, (file) =>
     existsSync(path.join(root, file)),
@@ -800,6 +847,10 @@ async function main() {
       console.log(`Fixed, so remove it from the known gaps: ${gap}`);
     }
 
+    for (const gap of comparison.stale) {
+      console.log(`No longer a gap, so remove it from ACCEPTED: ${gap}`);
+    }
+
     for (const { title, file } of broken) {
       console.log(`Links to a file that doesn't exist: ${title}: ${file}`);
     }
@@ -810,7 +861,12 @@ async function main() {
       );
     }
 
-    if (added.length || fixed.length || broken.length) {
+    if (
+      added.length ||
+      fixed.length ||
+      comparison.stale.length ||
+      broken.length
+    ) {
       process.exitCode = 1;
     } else {
       console.log(
@@ -832,7 +888,16 @@ async function main() {
       (link) => key(link.title) === key(values.title),
     );
 
-    if (!title && !brokenLinksShown.length && !values.json) {
+    comparison.accepted = comparison.accepted.filter(
+      (gap) => key(gap.title) === key(values.title),
+    );
+
+    if (
+      !title &&
+      !comparison.accepted.length &&
+      !brokenLinksShown.length &&
+      !values.json
+    ) {
       console.log(`${values.title}: no gaps.`);
 
       return;
