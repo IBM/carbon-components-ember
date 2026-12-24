@@ -30,6 +30,8 @@ import type { EditingSurfaceController } from './-prompt-line/controller.ts';
 import type { TokenChipAttrs } from './-prompt-line/tiptap/token-chip.ts';
 import type { SuggestionItem } from './-prompt-line/tiptap/types.ts';
 
+export { getRawText, textToDoc } from './-prompt-line/text-utils.ts';
+
 /**
  * Imperative handle to the live editing surface, handed to `@onReady` once
  * after mount. Works the same in both modes — `getEditor()` returns `null`
@@ -60,9 +62,9 @@ export interface PromptLineApi {
   /**
    * Completes the active mention/command/autocomplete trigger with `item` —
    * the counterpart to a host-rendered popup's click/Enter handling. `false`
-   * when textarea mode or no trigger is currently active. See
-   * `-prompt-line/tiptap/build-extensions.ts` for building the extensions
-   * that open a trigger in the first place.
+   * when textarea mode or no trigger is currently active. The extensions
+   * that open a trigger come from
+   * `carbon-components-ember/ai-chat/prompt-line`.
    */
   selectSuggestion(item: SuggestionItem): boolean;
   /** Closes the active trigger without selecting. `false` when none is active. */
@@ -96,6 +98,7 @@ export interface PromptLineSignature {
     /**
      * Fires on every input, in either mode, with the new text and the document
      * it's in, which `UserMessageContent` renders with its chips.
+     * `getRawText` and `textToDoc` turn a document to text and back.
      */
     onChange?: (value: string, document: JSONContent) => void;
     /**

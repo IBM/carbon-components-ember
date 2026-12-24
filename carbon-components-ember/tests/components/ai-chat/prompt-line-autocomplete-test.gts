@@ -398,6 +398,47 @@ module('Integration | Component | ai-chat/PromptLineAutocomplete', (hooks) => {
     );
   });
 
+  test('items are looked up once per query, by the list', async function (assert) {
+    const { handle: api, onReady } = apiHandle();
+    const lookups: string[] = [];
+
+    const lookup = (kind: string) => (query: string) => {
+      lookups.push(`${kind} ${query}`);
+
+      return PEOPLE;
+    };
+
+    const mention = { trigger: '@', items: lookup('mention') };
+    const autocomplete = { items: lookup('autocomplete') };
+    const extensions = buildCarbonExtensions({ mention, autocomplete });
+
+    await render(
+      <template>
+        <div class="cds-aichat-prompt-line-shell">
+          <PromptLine
+            @rich={{true}}
+            @extensions={{extensions}}
+            @onReady={{onReady}}
+          />
+          <PromptLineAutocomplete
+            @promptLine={{api.value}}
+            @mention={{mention}}
+            @autocomplete={{autocomplete}}
+          />
+        </div>
+      </template>,
+    );
+    await api.value!.ensureEditor();
+
+    api.value!.getEditor()!.commands.insertContent('al');
+    await settled();
+    assert.deepEqual(lookups, ['autocomplete al']);
+
+    api.value!.getEditor()!.commands.insertContent(' @b');
+    await settled();
+    assert.deepEqual(lookups, ['autocomplete al', 'mention b']);
+  });
+
   test('autocomplete gets a chip as its text in the query', async function (assert) {
     const { handle: api, onReady } = apiHandle();
     const queries: string[] = [];

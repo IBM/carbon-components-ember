@@ -903,6 +903,57 @@ module(
       );
     });
 
+    test('carbonAutocomplete takes the triggers to stand down for, as upstream', async function (assert) {
+      const queries: string[] = [];
+      const picked: SuggestionItem[] = [];
+      let api!: PromptLineApi;
+      const onReady = (fn: PromptLineApi) => (api = fn);
+
+      const onTriggerChange = (event: Event) => {
+        const { detail } =
+          event as CustomEvent<TriggerChangeEventDetail | null>;
+
+        if (detail) {
+          queries.push(detail.query);
+        }
+      };
+
+      const extensions = [
+        carbonAutocomplete([{ char: '#', position: 'anywhere' }], {
+          onSelect: (item) => picked.push(item),
+        }),
+      ];
+
+      await render(
+        <template>
+          <PromptLine
+            @rich={{true}}
+            @extensions={{extensions}}
+            @onReady={{onReady}}
+            {{on "cds-aichat-trigger-change" onTriggerChange}}
+          />
+        </template>,
+      );
+      await api.ensureEditor();
+
+      api.getEditor()!.commands.insertContent('#wid');
+      await settled();
+      assert.deepEqual(queries, []);
+
+      api.clearContent();
+      api.getEditor()!.commands.insertContent('wid');
+      await settled();
+      assert.deepEqual(queries, ['wid']);
+
+      api.selectSuggestion({ id: 'w1', label: 'widget' });
+      await settled();
+      assert.strictEqual(api.getValue(), 'widget');
+      assert.deepEqual(
+        picked.map(({ id }) => id),
+        ['w1'],
+      );
+    });
+
     test('carbonAutocomplete selection inserts plain text, not a token chip', async function (assert) {
       let api!: PromptLineApi;
       const onReady = (fn: PromptLineApi) => (api = fn);
@@ -1145,7 +1196,7 @@ module(
     test('carbonMention and carbonCommand are exported and usable directly, not just via buildCarbonExtensions', function (assert) {
       assert.ok(carbonMention({ trigger: '@', items: PEOPLE }));
       assert.ok(carbonCommand({ trigger: '/', items: PEOPLE }));
-      assert.ok(carbonAutocomplete({ items: PEOPLE }));
+      assert.ok(carbonAutocomplete());
       assert.ok(carbonStarterTrigger(PEOPLE));
     });
   },

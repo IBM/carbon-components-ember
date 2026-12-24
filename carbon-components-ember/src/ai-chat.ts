@@ -40,7 +40,7 @@ export { default as MessagesShell } from './components/ai-chat/messages-shell.gt
 export { default as Processing } from './components/ai-chat/processing.gts'
 export { default as PromptLineAutocomplete, defaultAutocompleteI18n } from './components/ai-chat/prompt-line-autocomplete.gts'
 export { default as PromptLineShell } from './components/ai-chat/prompt-line-shell.gts'
-export { default as PromptLine } from './components/ai-chat/prompt-line.gts'
+export { default as PromptLine, getRawText, textToDoc } from './components/ai-chat/prompt-line.gts'
 export { default as ReasoningStepsToggle } from './components/ai-chat/reasoning-steps-toggle.gts'
 export { default as ReasoningSteps } from './components/ai-chat/reasoning-steps.gts'
 export { default as SessionShell } from './components/ai-chat/session-shell.gts'

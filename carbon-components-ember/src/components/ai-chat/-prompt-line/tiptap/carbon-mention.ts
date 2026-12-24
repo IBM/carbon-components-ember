@@ -41,11 +41,13 @@ import type { SuggestionItem, TriggerSuggestionConfig } from './types.ts';
  * overridden per-config or per-item (`SuggestionItem.showTriggerInChip`
  * wins when set).
  *
+ * The extensions only announce a trigger; whatever shows the suggestions
+ * looks the items up, so `items` isn't called here.
+ *
  * Importing this module (directly, or via `build-extensions.ts`) pulls in a
- * real `@tiptap/extension-mention` — do this only from a lazily-loaded
- * module (e.g. behind a dynamic `import()`, the same way `rich-controller.ts`
- * itself is reached), never from `PromptLine.gts` or the components barrel,
- * or Tiptap lands in the main bundle for every consumer.
+ * real `@tiptap/extension-mention`. Only `src/ai-chat/prompt-line.ts`, the
+ * entry apps opt into, does so statically: from `prompt-line.gts` or the
+ * barrel, Tiptap would land in the main bundle for every consumer.
  */
 
 interface BuildOptions {
@@ -153,7 +155,6 @@ function buildTriggerExtension(
       char: config.trigger,
       pluginKey,
       startOfLine: config.triggerPosition === 'start',
-      items: ({ query }) => resolveItems(config, query),
       command: ({ editor, range, props }) => {
         const item = props as SuggestionItem;
 
@@ -310,31 +311,6 @@ function diffAddedTokens(
   }
 
   return added;
-}
-
-async function resolveItems(
-  config: TriggerSuggestionConfig,
-  query: string,
-): Promise<SuggestionItem[]> {
-  const minQueryLength = config.minQueryLength ?? 0;
-
-  if (query.length < minQueryLength) {
-    return [];
-  }
-
-  if (typeof config.items === 'function') {
-    return Promise.resolve(config.items(query));
-  }
-
-  if (!query) {
-    return config.items;
-  }
-
-  const lower = query.toLowerCase();
-
-  return config.items.filter((item) =>
-    item.label.toLowerCase().includes(lower),
-  );
 }
 
 /**

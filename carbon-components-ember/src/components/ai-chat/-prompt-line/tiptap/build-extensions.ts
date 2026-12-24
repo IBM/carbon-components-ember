@@ -27,10 +27,9 @@ import type {
  * reconcile). Enter-to-send is **not** included here — `PromptLine` bakes
  * `carbonChatEnter` into its own base bundle already.
  *
- * Leave a field out of `configs` to leave its extension out. Reached only
- * through a dynamic `import()` — see `carbon-mention.ts`'s class doc for why
- * this must never be statically imported from `PromptLine.gts` or the
- * components barrel.
+ * Leave a field out of `configs` to leave its extension out. Apps import it
+ * from `src/ai-chat/prompt-line.ts`; see `carbon-mention.ts` for why nothing
+ * else may import it statically.
  */
 export interface BuildCarbonExtensionsConfig {
   /** Config for the `@`-style mention picker. */
@@ -75,7 +74,7 @@ export function buildCarbonExtensions(
       });
     }
 
-    out.push(carbonAutocomplete(configs.autocomplete, excludeTriggers));
+    out.push(carbonAutocomplete(excludeTriggers, configs.autocomplete));
   }
 
   if (configs.starters) {
