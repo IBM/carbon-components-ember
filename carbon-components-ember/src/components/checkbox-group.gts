@@ -12,6 +12,7 @@ import Checkbox from './checkbox.gts';
 import WarningAltFilled from './icons/warning-alt-filled.ts';
 import WarningFilled from './icons/warning-filled.ts';
 import { fieldState } from './-private/field.gts';
+import describedBy from '../modifiers/described-by.ts';
 import legendId from '../modifiers/legend-id.ts';
 
 import type { WithBoundArgs } from '@glint/template';
@@ -101,6 +102,7 @@ export default class CheckboxGroup extends Component<CheckboxGroupSignature> {
       aria-disabled={{this.disabledLabel}}
       aria-describedby={{if this.showHelper this.helperId}}
       ...attributes
+      {{describedBy (if this.showHelper this.helperId)}}
       {{legendId @legendId}}
     >
       <legend class="cds--label" id={{@legendId}}>{{@legendText}}</legend>

@@ -32,6 +32,7 @@ import { afterRender } from '../utils/after-render.ts';
 import { floats, resolveAutoAlign } from '../utils/auto-align.ts';
 import { ScopedFeatureFlags } from '../utils/feature-flags.ts';
 import { textDefaults } from '../utils/translator.ts';
+import describedBy from '../modifiers/described-by.ts';
 
 import type Owner from '@ember/owner';
 import type {
@@ -1001,11 +1002,12 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
             autocomplete="off"
             title={{this.inputValue}}
             value={{this.inputValue}}
+            aria-describedby={{this.describedBy}}
             ...attributes
+            {{describedBy this.describedBy}}
             id={{this.id}}
             disabled={{@disabled}}
             readonly={{this.isReadOnly}}
-            aria-describedby={{this.describedBy}}
             {{on "input" this.handleInput}}
             {{on "keydown" this.handleKeydown}}
             {{on "click" this.handleInputClick}}

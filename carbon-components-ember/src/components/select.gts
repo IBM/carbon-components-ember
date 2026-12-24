@@ -14,6 +14,7 @@ import SelectItem from './select-item.gts';
 import ChevronDown from './icons/chevron-down.ts';
 import WarningAltFilled from './icons/warning-alt-filled.ts';
 import WarningFilled from './icons/warning-filled.ts';
+import describedBy from '../modifiers/described-by.ts';
 import readOnlySelect from '../modifiers/read-only-select.ts';
 import { afterRender } from '../utils/after-render.ts';
 import { changesOf, countChange } from '../utils/control-changes.ts';
@@ -297,6 +298,7 @@ export default class Select extends Component<SelectSignature> {
                 disabled={{this.field.disabled}}
                 aria-describedby={{this.describedBy}}
                 ...attributes
+                {{describedBy this.describedBy}}
                 id={{this.id}}
                 class="cds--select-input"
                 aria-invalid={{if this.field.invalid "true"}}

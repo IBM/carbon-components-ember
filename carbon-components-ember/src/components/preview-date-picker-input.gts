@@ -11,6 +11,7 @@ import { registerDestructor } from '@ember/destroyable';
 import { formatPlainDate } from '@carbon/utilities/date-picker';
 import AILabel from './ai-label.gts';
 import Calendar from './icons/calendar.ts';
+import describedBy from '../modifiers/described-by.ts';
 import captureElement from '../modifiers/capture-element.ts';
 import { afterRender } from '../utils/after-render.ts';
 import { textDefaults } from '../utils/translator.ts';
@@ -251,7 +252,9 @@ export default class PreviewDatePickerInput extends Component<PreviewDatePickerI
             type="text"
             autocomplete="off"
             placeholder={{this.defaultText "placeholder"}}
+            aria-describedby={{this.describedBy}}
             ...attributes
+            {{describedBy this.describedBy}}
             id={{this.id}}
             class="cds--date-picker__input
               {{if (eq @size 'sm') 'cds--date-picker__input--sm'}}
@@ -263,7 +266,6 @@ export default class PreviewDatePickerInput extends Component<PreviewDatePickerI
             readonly={{this.isReadonlyAttribute}}
             required={{@required}}
             aria-invalid={{if @invalid "true"}}
-            aria-describedby={{this.describedBy}}
             {{captureElement this.setElement}}
             {{on "focus" this.handleFocus}}
             {{on "blur" this.handleBlur}}

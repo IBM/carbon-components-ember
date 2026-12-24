@@ -13,6 +13,7 @@ import WarningFilled from './icons/warning-filled.ts';
 import WarningAltFilled from './icons/warning-alt-filled.ts';
 import TimePickerSelect from './time-picker/time-picker-select.gts';
 import { FieldMessage, fieldState } from './-private/field.gts';
+import describedBy from '../modifiers/described-by.ts';
 import controlledValue from '../modifiers/controlled-value.ts';
 import { textDefaults } from '../utils/translator.ts';
 
@@ -160,6 +161,7 @@ export default class TimePicker extends Component<TimePickerSignature> {
             readonly={{this.field.readOnly}}
             aria-describedby={{this.describedBy}}
             ...attributes
+            {{describedBy this.describedBy}}
             id={{this.id}}
             class="cds--time-picker__input-field cds--text-input
               {{@inputClassName}}

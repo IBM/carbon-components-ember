@@ -13,6 +13,7 @@ import {
 import CounterAlert, {
   counterAnnouncement,
 } from './-private/counter-alert.gts';
+import describedBy from '../modifiers/described-by.ts';
 import controlledValue from '../modifiers/controlled-value.ts';
 import { translator } from '../utils/translator.ts';
 
@@ -250,6 +251,7 @@ export default class TextInput extends Component<TextInputSignature> {
             disabled={{this.field.disabled}}
             readonly={{this.field.readOnly}}
             ...attributes
+            {{describedBy this.describedBy}}
             id={{this.id}}
             class="cds--text-input
               {{if @size (concat 'cds--text-input--' @size)}}

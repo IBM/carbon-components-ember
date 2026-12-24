@@ -19,6 +19,7 @@ import {
   LabelHelperWrapper,
   fieldState,
 } from './-private/field.gts';
+import describedBy from '../modifiers/described-by.ts';
 import controlledValue from '../modifiers/controlled-value.ts';
 import { textDefaults } from '../utils/translator.ts';
 
@@ -263,6 +264,7 @@ export default class PasswordInput extends Component<PasswordInputSignature> {
             disabled={{@disabled}}
             readonly={{this.field.readOnly}}
             ...attributes
+            {{describedBy this.describedBy}}
             id={{this.id}}
             type={{this.inputType}}
             class="cds--text-input cds--password-input
