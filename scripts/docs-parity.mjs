@@ -330,11 +330,14 @@ export function guidance(source) {
   for (let i = 0; i < parts.length; i += 2) {
     const heading = parts[i].trim();
     const body = parts[i + 1];
-    const words = body.replace(/<[^>]*>|\uE000\d+\uE000/g, '').match(/\w+/g);
+    // Tags and code samples match first, so their words don't count.
+    const words = (body.match(/<[^>]*>|\uE000\d+\uE000|\w+/g) ?? []).filter(
+      (match) => /^\w/.test(match),
+    );
 
     if (
       NOT_GUIDANCE.test(heading) ||
-      (words?.length ?? 0) < GUIDANCE_WORDS ||
+      words.length < GUIDANCE_WORDS ||
       /<(Canvas|Story)\b[^>]*\b(of|id)=/.test(body)
     ) {
       continue;
