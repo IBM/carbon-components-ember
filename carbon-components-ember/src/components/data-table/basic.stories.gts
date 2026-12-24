@@ -11,6 +11,7 @@ import DataTable from '../data-table.gts';
 import TableBody from '../table/table-body.gts';
 import TableHead from '../table/table-head.gts';
 import TableRow from '../table/table-row.gts';
+import guide from './basic.guide.md?raw';
 
 import type { TableArgs } from '#storybook/fixtures/data-table.gts';
 
@@ -27,6 +28,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   title: 'Components/DataTable/Basic',
   component: DataTable,
   parameters: {
+    guide,
     docs: {
       description: {
         component: `Data tables organize and display data efficiently. \`DataTable\` takes \`@rows\` (each an \`id\` and a value for each header's \`key\`) and \`@headers\` (each a \`key\` and the \`header\` to show), keeps their sorting, filtering, selection and expansion, and yields them as Carbon React's render props: \`rows\`, \`headers\`, \`sortBy\`, \`selectRow\` and the rest. It also yields the table parts already bound to that state, in place of React's \`getHeaderProps\`, \`getRowProps\` and \`getCellProps\`: \`TableContainer\`, \`Table\`, \`TableHeader\`, \`TableRow\`, \`TableExpandRow\`, \`TableExpandedRow\`, \`TableExpandHeader\`, \`TableSelectAll\`, \`TableSelectRow\`, \`TableCell\`, \`TableToolbar\` and \`TableBatchActions\`. The parts that need no state (\`TableHead\`, \`TableBody\`, \`TableToolbarSearch\`, ...) are imported from \`table/\`. Every \`<td>\` is linked to its column's \`<th>\` through \`headers\`.

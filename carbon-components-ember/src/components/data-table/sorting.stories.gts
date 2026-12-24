@@ -11,6 +11,7 @@ import DataTable from '../data-table.gts';
 import TableBody from '../table/table-body.gts';
 import TableHead from '../table/table-head.gts';
 import TableRow from '../table/table-row.gts';
+import guide from './sorting.guide.md?raw';
 
 import type { TableArgs } from '#storybook/fixtures/data-table.gts';
 
@@ -20,6 +21,7 @@ const meta = preview.type<{ args: TableArgs }>().meta({
   title: 'Components/DataTable/Sorting',
   component: DataTable,
   parameters: {
+    guide,
     docs: {
       description: {
         component: `\`@isSortable\` lets users sort by every header, and a header's own \`isSortable\` overrides it. A click on a \`table.TableHeader @header={{header}}\` sorts the rows ascending, then descending, then back to their order; \`@sortRow\` replaces how two cells compare, and \`@locale\` sets the locale text sorts in. \`table.sortBy\` sorts by a header's key from your own control.

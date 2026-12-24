@@ -6,6 +6,7 @@ import preview from '#storybook/preview.ts';
 import PreviewDatePicker from './preview-date-picker.gts';
 import PreviewDatePickerInput from './preview-date-picker-input.gts';
 import PreviewDatePickerSkeleton from './preview-date-picker-skeleton.gts';
+import guide from './preview-date-picker.guide.md?raw';
 
 import '#storybook/styles/preview-date-picker.css';
 
@@ -42,6 +43,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   component: PreviewDatePicker,
   subcomponents: { PreviewDatePickerInput },
   parameters: {
+    guide,
     docs: {
       description: {
         component:

@@ -25,6 +25,7 @@ import Share from './icons/share.ts';
 import Time from './icons/time.ts';
 import TrashCan from './icons/trash-can.ts';
 import View from './icons/view.ts';
+import guide from './card.guide.md?raw';
 
 import '#storybook/styles/card.css';
 
@@ -92,6 +93,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   title: 'Preview/preview__Card',
   component: Card,
   parameters: {
+    guide,
     layout: 'fullscreen',
     docs: {
       description: {

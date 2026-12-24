@@ -7,6 +7,7 @@ import Resizer from './resizer.gts';
 import DragVertical from './icons/drag-vertical.ts';
 
 import style from 'ember-style-modifier';
+import guide from './resizer.guide.md?raw';
 import '#storybook/styles/resizer.css';
 
 import type { ResizerSignature } from './resizer.gts';
@@ -22,6 +23,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   title: 'Utilities/Resizer',
   component: Resizer,
   parameters: {
+    guide,
     docs: {
       description: {
         component:

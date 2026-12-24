@@ -14,6 +14,7 @@ import StructuredListCell from './structured-list/structured-list-cell.gts';
 import StructuredListHead from './structured-list/structured-list-head.gts';
 import StructuredListWrapper from './structured-list/structured-list-wrapper.gts';
 import TextInput from './text-input.gts';
+import guide from './composed-modal.guide.md?raw';
 
 import '#storybook/styles/composed-modal.css';
 
@@ -91,6 +92,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   title: 'Components/ComposedModal',
   component: ComposedModal,
   parameters: {
+    guide,
     docs: {
       // An open modal covers the page and makes the rest of it inert, so
       // each story gets its own iframe.

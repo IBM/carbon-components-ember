@@ -54,7 +54,7 @@ Other agents take the same command: `npx --no carbon-components-ember-mcp`.
 | Tool              | What it returns                                                              |
 | ----------------- | ---------------------------------------------------------------------------- |
 | `docs-list`       | Every component, with its ID and a summary                                   |
-| `docs-show`       | One component: its description, import, arguments, blocks and story examples |
+| `docs-show`       | One component: its description, import, guidance, API and story examples     |
 | `docs-show-story` | One story's example code                                                     |
 
 ## Instructions for your agent

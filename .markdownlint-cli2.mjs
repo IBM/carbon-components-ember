@@ -5,6 +5,10 @@ export default {
   config: {
     default: true,
     MD013: false,
+    // The keys in the components' guides.
+    MD033: { allowed_elements: ['kbd'] },
+    // A guide's links to the stories on its docs page.
+    MD051: { ignored_pattern: '^anchor--' },
   },
   globs: ['**/*.md'],
   gitignore: true,

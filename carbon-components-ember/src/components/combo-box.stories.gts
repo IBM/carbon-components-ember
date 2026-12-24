@@ -10,6 +10,7 @@ import ComboBox from './combo-box.gts';
 
 import '#storybook/styles/combo-box.css';
 import { listBoxSizes } from './-private/list-box/list-box.gts';
+import guide from './combo-box.guide.md?raw';
 
 import type { ComboBoxChange, ComboBoxSignature } from './combo-box.gts';
 
@@ -55,6 +56,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   title: 'Components/ComboBox',
   component: ComboBox,
   parameters: {
+    guide,
     a11y: {
       // WCAG 1.4.3 exempts inactive components from contrast minimums; axe
       // can't tell a disabled item is inactive.

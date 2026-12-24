@@ -17,6 +17,7 @@ import StructuredListHead from './structured-list/structured-list-head.gts';
 import StructuredListWrapper from './structured-list/structured-list-wrapper.gts';
 import TextArea from './text-area.gts';
 import TextInput from './text-input.gts';
+import guide from './modal.guide.md?raw';
 
 import '#storybook/styles/modal.css';
 
@@ -62,6 +63,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   title: 'Components/Modal',
   component: Modal,
   parameters: {
+    guide,
     docs: {
       // An open modal covers the page and makes the rest of it inert, so
       // each story gets its own iframe.

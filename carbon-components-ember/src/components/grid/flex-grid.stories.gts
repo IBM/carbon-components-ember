@@ -4,6 +4,7 @@ import preview from '#storybook/preview.ts';
 import Column from './column.gts';
 import FlexGrid from './flex-grid.gts';
 import Row from './row.gts';
+import guide from './flex-grid.guide.md?raw';
 
 import '#storybook/styles/grid/flex-grid.css';
 
@@ -24,6 +25,7 @@ const meta = preview.meta({
   component: FlexGrid,
   subcomponents: { Row, Column },
   parameters: {
+    guide,
     layout: 'fullscreen',
     docs: {
       description: {

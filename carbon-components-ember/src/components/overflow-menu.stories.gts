@@ -4,6 +4,7 @@ import preview from '#storybook/preview.ts';
 import OverflowMenu from './overflow-menu.gts';
 import Filter from './icons/filter.ts';
 import { NewPopoverAlignments } from './popover.gts';
+import guide from './overflow-menu.guide.md?raw';
 
 import type { OverflowMenuSignature } from './overflow-menu.gts';
 
@@ -22,6 +23,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   title: 'Components/OverflowMenu',
   component: OverflowMenu,
   parameters: {
+    guide,
     docs: {
       description: {
         component:

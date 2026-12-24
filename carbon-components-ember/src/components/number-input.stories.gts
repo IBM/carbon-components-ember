@@ -6,6 +6,7 @@ import { INPUT_MODES } from '#storybook/fixtures/number-input.ts';
 import preview from '#storybook/preview.ts';
 import NumberInput, { validateNumberSeparators } from './number-input.gts';
 import NumberInputSkeleton from './number-input-skeleton.gts';
+import guide from './number-input.guide.md?raw';
 
 import '#storybook/styles/number-input.css';
 
@@ -21,6 +22,7 @@ const meta = preview.type<{ args: Args }>().meta({
   title: 'Components/NumberInput',
   component: NumberInput,
   parameters: {
+    guide,
     docs: {
       description: {
         component:

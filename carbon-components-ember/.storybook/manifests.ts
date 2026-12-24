@@ -1,9 +1,9 @@
 /**
- * A Storybook preset that points the components manifest's imports, which
- * agents read, at the barrel that exports each component:
+ * A Storybook preset for the components manifest, which agents read. It points
+ * each component's import at the barrel that exports it:
  * `carbon-components-ember/components`, or `/ai-chat`, `/charts` and
  * `/ibm-products`. Every component is a named export there, including those that
- * aren't their file's default export.
+ * aren't their file's default export. And it adds each page's guide.
  */
 
 import { readFileSync } from 'node:fs';
@@ -42,6 +42,29 @@ function barrelExports() {
   return byFile;
 }
 
+/**
+ * The guide a stories file imports for its page, in the shape Storybook gives
+ * an MDX page attached to a component.
+ */
+function guideOf(id: string, storiesPath: string) {
+  const stories = new URL(`../${storiesPath}`, import.meta.url);
+  const file = readFileSync(stories, 'utf8').match(
+    /from '(\.[^']+\.guide\.md)\?raw'/,
+  )?.[1];
+
+  if (!file) {
+    return undefined;
+  }
+
+  const [, title = '', content = ''] =
+    readFileSync(new URL(file, stories), 'utf8').match(
+      /^# (.+)\n+([\s\S]*)$/,
+    ) ?? [];
+  const guide = { id: `${id}--guide`, name: 'Guide', title, content };
+
+  return { [guide.id]: guide };
+}
+
 export const experimental_manifests = (manifests: Manifests | undefined) => {
   const byFile = barrelExports();
 
@@ -65,6 +88,13 @@ export const experimental_manifests = (manifests: Manifests | undefined) => {
 
     if (exported?.names.has(component.name)) {
       component.import = `import { ${component.name} } from 'carbon-components-ember/${exported.barrel}';`;
+    }
+
+    const docs = guideOf(id, component.path);
+
+    if (docs) {
+      // Not in Storybook's types, though its MCP server reads it.
+      Object.assign(component, { docs });
     }
   }
 

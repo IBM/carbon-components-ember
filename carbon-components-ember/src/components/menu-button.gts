@@ -42,7 +42,10 @@ export interface MenuButtonSignature {
     menuBackgroundToken?: MenuSignature['Args']['backgroundToken'];
     /** Draws a border around the menu. */
     menuBorder?: boolean;
-    /** The element the menu renders in, as Menu's `@target`. */
+    /**
+     * The element the menu renders in, as Menu's `@target`. By default that's
+     * the topmost open `Modal`, so the menu can be used over it, else the page.
+     */
     menuTarget?: MenuSignature['Args']['target'];
     /** The button's `tabindex`. Defaults to 0. */
     tabIndex?: number;

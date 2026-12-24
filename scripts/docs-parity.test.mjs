@@ -2,13 +2,18 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import {
+  argumentNames,
   argumentsTable,
   brokenLinks,
+  changedGuidance,
   checkGaps,
   compareDocs,
+  componentFiles,
   docsReport,
   emberPages,
   flattenGaps,
+  guidance,
+  guideProblems,
   parseMdx,
   parseStories,
   reactPages,
@@ -411,6 +416,17 @@ test("lists links to this repository's files that don't exist", () => {
     // Not valid percent-encoding: kept as written.
     { title: 'Components/Accordion', file: 'a%zz.gts' },
   ]);
+  // In the guide too, whose links aren't the page's header's.
+  const page = guided({
+    'Components/Modal':
+      '[Usage](https://carbondesignsystem.com/components/modal/usage) and [Old](https://github.com/IBM/carbon-components-ember/blob/main/old.gts)',
+  });
+
+  assert.deepEqual(
+    brokenLinks(page, () => false),
+    [{ title: 'Components/Modal', file: 'old.gts' }],
+  );
+  assert.deepEqual([...page.values()][0].links, []);
   // Only links to main's files and folders, with their case.
   assert.deepEqual(seen, [
     'carbon-components-ember/src/components/accordion.gts',
@@ -485,10 +501,10 @@ test('reports the gaps in Markdown', () => {
 
 ### Pages with gaps (2)
 
-| Page | Header links | Stories without a description | Arguments without a description |
-| --- | --- | --- | --- |
-| Components/Accordion | usage | \`Default\` | \`@align\` |
-| Components/Tabs |  |  | no table of arguments |
+| Page | Header links | Missing guidance | Stories without a description | Arguments without a description |
+| --- | --- | --- | --- | --- |
+| Components/Accordion | usage |  | \`Default\` | \`@align\` |
+| Components/Tabs |  |  |  | no table of arguments |
 
 ### Pages the component manifest has no entry for, so not checked (1)
 
@@ -498,5 +514,232 @@ test('reports the gaps in Markdown', () => {
 
 - Components/Tag/Feature Flag
 `,
+  );
+});
+
+const PROSE =
+  'A sentence long enough to count as guidance, which takes at least fourteen words here.';
+
+test("reads the guidance on React's pages, by heading", () => {
+  const sections = guidance(`
+# Accordion
+
+## Table of Contents
+
+- [A list of links to every one of the sections on this page, however long](#a)
+
+## Alignment
+
+${PROSE}
+
+\`\`\`jsx
+## Not a heading
+<Accordion align="start" />
+\`\`\`
+
+## With a story
+
+${PROSE}
+
+<Canvas of={AccordionStories.Default} />
+
+### Accordion \`align\`
+
+${PROSE}
+
+### align prop
+
+${PROSE}
+
+### Short
+
+See the example below.
+`);
+
+  assert.deepEqual(Object.keys(sections), ['Alignment']);
+  assert.match(sections.Alignment, /^[\da-f]{8}$/);
+  // Its code counts, but not how it's wrapped.
+  const of = (code) =>
+    guidance(`## Alignment\n\n${code}\n${PROSE}\n`).Alignment;
+
+  assert.equal(of('Set  it.\n'), of('Set it.'));
+  assert.notEqual(of('```jsx\n<A />\n```\n'), of('```jsx\n<B />\n```\n'));
+});
+
+test("lists the guidance that changed in React's pages", () => {
+  assert.deepEqual(
+    changedGuidance(
+      {
+        'Components/Tabs': { sections: { Sizes: 'a', Same: 'b', Old: 'c' } },
+      },
+      {
+        'Components/Button': { sections: { Radius: 'e' } },
+        'Components/Tabs': { sections: { Sizes: 'd', Same: 'b' } },
+      },
+    ),
+    [
+      { title: 'Components/Button', heading: 'Radius', change: 'new' },
+      { title: 'Components/Tabs', heading: 'Sizes', change: 'changed' },
+      { title: 'Components/Tabs', heading: 'Old', change: 'gone' },
+    ],
+  );
+});
+
+const guided = (guides) =>
+  emberPages(
+    {
+      entries: Object.fromEntries(
+        Object.keys(guides).map((title) => {
+          const id = title.toLowerCase().replaceAll('/', '-');
+
+          return [`${id}--default`, { id: `${id}--default`, title }];
+        }),
+      ),
+    },
+    {
+      components: Object.fromEntries(
+        Object.entries(guides).map(([title, content]) => {
+          const id = title.toLowerCase().replaceAll('/', '-');
+
+          return [
+            id,
+            {
+              id,
+              name: title.split('/').at(-1),
+              description: '',
+              docs: content && { [`${id}--guide`]: { content } },
+              apiDescription:
+                '## Arguments\n\n| Name | Type | Default | Description |\n| --- | --- | --- | --- |\n| `@open` | `boolean` |  | Opens it. |\n',
+              stories: [],
+            },
+          ];
+        }),
+      ),
+    },
+  );
+
+test("lists React's sections our guides lack", () => {
+  const page = (sections) => ({ links: {}, stories: [], sections });
+  const { gaps, accepted, stale } = compareDocs(
+    {
+      'Components/Tearsheet': page({
+        'Tearsheet.Header': 'a',
+        'Collapsed header (onHeaderCollapse)': 'b',
+        Stacking: 'b',
+      }),
+      'Components/Table/Basic': {
+        ...page({ Sorting: 'c', Name: 'd' }),
+        shares: 'Table.mdx',
+      },
+      'Components/Table/Sorting': {
+        ...page({ Sorting: 'c', Name: 'd' }),
+        shares: 'Table.mdx',
+      },
+      'Components/Tabs': page({ History: 'e', Sizes: 'f' }),
+    },
+    guided({
+      'Components/Tearsheet':
+        '# Tearsheet\n\n## Header\n\nText.\n\n### Collapsed header\n\nText.',
+      'Components/Table/Basic': undefined,
+      'Components/Table/Sorting': '# Sorting\n\n### Sorting\n\nText.',
+      'Components/Tabs': '## Sizes\n\nText.',
+    }),
+    {
+      'Components/Tabs': {
+        sections: { History: 'only for React', Sizes: 'elsewhere' },
+      },
+    },
+  );
+
+  assert.deepEqual(gaps, {
+    'Components/Tearsheet': { sections: ['Stacking'] },
+    // Once, for the pages that share React's.
+    'Components/Table/Basic': { sections: ['Name'] },
+  });
+  assert.deepEqual(
+    accepted.map(({ title, item, reason }) => [title, item, reason]),
+    [['Components/Tabs', 'History', 'only for React']],
+  );
+  assert.equal(stale.length, 1);
+  assert.match(stale[0], /Components\/Tabs.*Sizes/);
+});
+
+test("lists the arguments and stories guides name that don't exist", () => {
+  const problems = (guide) =>
+    guideProblems(
+      guided({ 'Components/Modal': guide, 'Components/Menu': undefined }),
+      new Set(['components-modal--default']),
+      (name) => (name === 'ModalHeader' ? ['title'] : []),
+    ).map(({ problem }) => problem);
+
+  assert.deepEqual(
+    problems(
+      "Set `@open` and `ModalHeader`'s `@title`, with `@carbon/styles` loaded. See [Default](#anchor--components-modal--default).\n\n```gts\n<Modal @open={{true}} />\n```\n\n```scss\n@use '@carbon/styles';\n```",
+    ),
+    [],
+  );
+  assert.deepEqual(
+    problems('Set `@title`. See [Gone](#anchor--components-modal--gone).'),
+    [
+      'names @title, which no component in it has',
+      "links to components-modal--gone, which isn't a story",
+    ],
+  );
+  // A decorator isn't an argument, and a word of the prose isn't a component.
+  assert.deepEqual(
+    problems(
+      '```gts\nclass Example {\n  @tracked open = false;\n\n  <template>\n    <Modal\n      @open={{this.open}}\n      @size="sm"\n    />\n  </template>\n}\n```',
+    ),
+    ['names @size, which no component in it has'],
+  );
+  assert.deepEqual(problems('ModalHeader takes `@title`.'), [
+    'names @title, which no component in it has',
+  ]);
+  assert.match(
+    docsReport({
+      checked: 1,
+      complete: 0,
+      matched: 1,
+      absent: 0,
+      gaps: { 'Components/Modal': { sections: ['Sizes', 'Focus'] } },
+      guideProblems: [{ title: 'Components/Modal', problem: 'names @gone' }],
+    }),
+    /\| Components\/Modal \| {2}\| [^|]*Sizes[^|]*Focus[^|]* \|[\s\S]*### Mistakes in guides \(1\)\n\n- Components\/Modal: names @gone/,
+  );
+});
+
+test("reads the arguments a component's source declares", () => {
+  assert.deepEqual(
+    argumentNames(`interface SharedArgs {
+  size?: string;
+}
+
+export interface CardSignature {
+  Element: HTMLDivElement;
+  Args: SharedArgs & {
+    /** As in \`{{this.open}}\`. */
+    open?: boolean;
+  };
+  Blocks: {
+    header: [];
+  };
+}
+
+const defaults = {
+  label: 'Card',
+};
+`),
+    ['size', 'open'],
+  );
+});
+
+test('finds the files of the components our barrels export', () => {
+  assert.deepEqual(
+    [
+      ...componentFiles(`export { default as Card } from './components/card.gts';
+export { default as Card, type CardSignature } from './components/ai-chat/card.gts';
+`),
+    ],
+    [['Card', ['src/components/card.gts', 'src/components/ai-chat/card.gts']]],
   );
 });

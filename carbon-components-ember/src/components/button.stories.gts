@@ -7,6 +7,7 @@ import Button from './button.gts';
 import ButtonSkeleton from './button-skeleton.gts';
 import Add from './icons/add.ts';
 import Notification from './icons/notification.ts';
+import guide from './button.guide.md?raw';
 import '#storybook/styles/button.css';
 
 import type { ButtonSignature } from './button.gts';
@@ -92,6 +93,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   title: 'Components/Button',
   component: Button,
   parameters: {
+    guide,
     docs: {
       description: {
         component:

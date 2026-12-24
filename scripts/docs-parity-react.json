@@ -7,7 +7,10 @@
         "usage": "https://www.carbondesignsystem.com/components/accordion/usage",
         "accessibility": "https://www.carbondesignsystem.com/components/accordion/accessibility"
       },
-      "stories": ["Default", "Controlled", "Skeleton"]
+      "stories": ["Default", "Controlled", "Skeleton"],
+      "sections": {
+        "Why is interactive content in a heading considered an accessibility violation?": "4c56bcd6"
+      }
     },
     "Components/AddSelect": {
       "links": {},
@@ -18,13 +21,15 @@
         "AddSelect.SelectionSummary",
         "AddSelect.SelectionSummaryItem",
         "AddSelect.ItemPanel"
-      ]
+      ],
+      "sections": { "Key Features": "9faf20e1" }
     },
     "Components/AILabel": {
       "links": {
         "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/AILabel"
       },
-      "stories": ["Default", "Inline", "Inline With Content"]
+      "stories": ["Default", "Inline", "Inline With Content"],
+      "sections": { "AILabel anatomy": "0310287f" }
     },
     "Components/AspectRatio": {
       "links": {
@@ -47,7 +52,14 @@
         "usage": "https://www.carbondesignsystem.com/components/button/usage",
         "accessibility": "https://www.carbondesignsystem.com/components/button/accessibility"
       },
-      "stories": ["Default", "Icon Button", "Skeleton"]
+      "stories": ["Default", "Icon Button", "Skeleton"],
+      "sections": {
+        "Radius": "70809ce7",
+        "Flatten a region": "e4589563",
+        "Per-corner": "e0e6381a",
+        "Nested regions": "85c73e93",
+        "Danger Button": "05e92ad7"
+      }
     },
     "Components/Checkbox": {
       "links": {
@@ -90,7 +102,12 @@
         "Allow Custom Value",
         "With AI Label",
         "With Layer"
-      ]
+      ],
+      "sections": {
+        "Disabled": "d7810cca",
+        "Combobox uses Downshift": "afd4b68a",
+        "Placeholders and Labeling": "d8ba4729"
+      }
     },
     "Components/ComboBox/Feature Flag": {
       "links": {},
@@ -105,7 +122,8 @@
         "With Icons",
         "With Danger",
         "Experimental Auto Align"
-      ]
+      ],
+      "sections": { "Menu Alignment (experimental)": "b055c70c" }
     },
     "Components/ComboButton/Feature Flag": {
       "links": {},
@@ -117,7 +135,16 @@
         "usage": "https://www.carbondesignsystem.com/components/modal/usage",
         "accessibility": "https://www.carbondesignsystem.com/components/modal/accessibility"
       },
-      "stories": ["With State Manager"]
+      "stories": ["With State Manager"],
+      "sections": {
+        "Opening/closing modal": "d416b7e2",
+        "Modal sizes": "b452f105",
+        "Alignment": "d742e422",
+        "Overflow content": "24b6b087",
+        "Modal button variants": "5fb410da",
+        "Using modal title as message": "e033a95a",
+        "Focus management": "1811cc20"
+      }
     },
     "Components/ComposedModal/Feature Flags": {
       "links": {
@@ -125,13 +152,33 @@
         "usage": "https://www.carbondesignsystem.com/components/modal/usage",
         "accessibility": "https://www.carbondesignsystem.com/components/modal/accessibility"
       },
-      "stories": []
+      "stories": [],
+      "sections": { "Enabling the flag": "4f716dbd" }
     },
     "Components/ConditionBuilder": {
       "links": {
         "usage": "https://pages.github.ibm.com/carbon/ibm-products/components/condition-builder/usage/"
       },
-      "stories": ["Default"]
+      "stories": ["Default"],
+      "sections": {
+        "inputConfig": "3055d585",
+        "Condition state shape": "5b0e2f97",
+        "popOverSearchThreshold": "6834ae30",
+        "readOnly mode": "600b2025",
+        "value and onChange": "9048ea0c",
+        "Uncontrolled seed (read-once)": "bcd202a1",
+        "Controlled (full two-way sync)": "2169b20e",
+        "Custom operators": "d9932825",
+        "Custom statements": "184a74b2",
+        "Disable or hide a specific property": "b005bf14",
+        "Dynamic options": "4f6df9ae",
+        "Actions": "595fc0fc",
+        "onAddItem": "57c9a532",
+        "onRemoveItem": "46faa470",
+        "Providing a help description": "d2dfd5ab",
+        "Keyboard interaction": "36320229",
+        "Translations": "3025fa9a"
+      }
     },
     "Components/ContainedList": {
       "links": {
@@ -158,7 +205,8 @@
         "usage": "https://www.carbondesignsystem.com/components/content-switcher/usage",
         "accessibility": "https://www.carbondesignsystem.com/components/content-switcher/accessibility"
       },
-      "stories": ["Default", "Icon Only", "Icon Only With Layer", "With Layer"]
+      "stories": ["Default", "Icon Only", "Icon Only With Layer", "With Layer"],
+      "sections": { "Accessibility concerns": "e9565eb3" }
     },
     "Components/CopyButton": {
       "links": {
@@ -181,7 +229,23 @@
         { "title": "Components/DataTable/Filtering", "name": "Default" },
         { "title": "Components/DataTable/Batch Actions", "name": "Default" },
         { "title": "Components/DataTable/Toolbar", "name": "Default" }
-      ]
+      ],
+      "shares": "DataTable.mdx",
+      "sections": {
+        "Getting started": "37423a65",
+        "Programmatic sorting": "83165b7c",
+        "Custom sorting": "b5094836",
+        "Programmatic expansion": "b8c36fd8",
+        "Programmatic selection": "74085265",
+        "Multiple filters with batch updates": "3bc502db",
+        "Overflow Menu": "599f8b9d",
+        "Text Wrapping Alignment": "1c63f411",
+        "Accessible Name": "f55dd090",
+        "Render function": "26610274",
+        "Prop getters": "93c26d6e",
+        "Actions": "9c9fd109",
+        "State": "d26efd06"
+      }
     },
     "Components/DataTable/Batch Actions": {
       "links": {
@@ -197,7 +261,23 @@
         { "title": "Components/DataTable/Filtering", "name": "Default" },
         "Default",
         { "title": "Components/DataTable/Toolbar", "name": "Default" }
-      ]
+      ],
+      "shares": "DataTable.mdx",
+      "sections": {
+        "Getting started": "37423a65",
+        "Programmatic sorting": "83165b7c",
+        "Custom sorting": "b5094836",
+        "Programmatic expansion": "b8c36fd8",
+        "Programmatic selection": "74085265",
+        "Multiple filters with batch updates": "3bc502db",
+        "Overflow Menu": "599f8b9d",
+        "Text Wrapping Alignment": "1c63f411",
+        "Accessible Name": "f55dd090",
+        "Render function": "26610274",
+        "Prop getters": "93c26d6e",
+        "Actions": "9c9fd109",
+        "State": "d26efd06"
+      }
     },
     "Components/DataTable/Expansion": {
       "links": {
@@ -213,7 +293,23 @@
         { "title": "Components/DataTable/Filtering", "name": "Default" },
         { "title": "Components/DataTable/Batch Actions", "name": "Default" },
         { "title": "Components/DataTable/Toolbar", "name": "Default" }
-      ]
+      ],
+      "shares": "DataTable.mdx",
+      "sections": {
+        "Getting started": "37423a65",
+        "Programmatic sorting": "83165b7c",
+        "Custom sorting": "b5094836",
+        "Programmatic expansion": "b8c36fd8",
+        "Programmatic selection": "74085265",
+        "Multiple filters with batch updates": "3bc502db",
+        "Overflow Menu": "599f8b9d",
+        "Text Wrapping Alignment": "1c63f411",
+        "Accessible Name": "f55dd090",
+        "Render function": "26610274",
+        "Prop getters": "93c26d6e",
+        "Actions": "9c9fd109",
+        "State": "d26efd06"
+      }
     },
     "Components/DataTable/Filtering": {
       "links": {
@@ -229,7 +325,23 @@
         "Default",
         { "title": "Components/DataTable/Batch Actions", "name": "Default" },
         { "title": "Components/DataTable/Toolbar", "name": "Default" }
-      ]
+      ],
+      "shares": "DataTable.mdx",
+      "sections": {
+        "Getting started": "37423a65",
+        "Programmatic sorting": "83165b7c",
+        "Custom sorting": "b5094836",
+        "Programmatic expansion": "b8c36fd8",
+        "Programmatic selection": "74085265",
+        "Multiple filters with batch updates": "3bc502db",
+        "Overflow Menu": "599f8b9d",
+        "Text Wrapping Alignment": "1c63f411",
+        "Accessible Name": "f55dd090",
+        "Render function": "26610274",
+        "Prop getters": "93c26d6e",
+        "Actions": "9c9fd109",
+        "State": "d26efd06"
+      }
     },
     "Components/DataTable/Pagination": {
       "links": {
@@ -245,7 +357,23 @@
         { "title": "Components/DataTable/Filtering", "name": "Default" },
         { "title": "Components/DataTable/Batch Actions", "name": "Default" },
         { "title": "Components/DataTable/Toolbar", "name": "Default" }
-      ]
+      ],
+      "shares": "DataTable.mdx",
+      "sections": {
+        "Getting started": "37423a65",
+        "Programmatic sorting": "83165b7c",
+        "Custom sorting": "b5094836",
+        "Programmatic expansion": "b8c36fd8",
+        "Programmatic selection": "74085265",
+        "Multiple filters with batch updates": "3bc502db",
+        "Overflow Menu": "599f8b9d",
+        "Text Wrapping Alignment": "1c63f411",
+        "Accessible Name": "f55dd090",
+        "Render function": "26610274",
+        "Prop getters": "93c26d6e",
+        "Actions": "9c9fd109",
+        "State": "d26efd06"
+      }
     },
     "Components/DataTable/Selection": {
       "links": {
@@ -261,7 +389,23 @@
         { "title": "Components/DataTable/Filtering", "name": "Default" },
         { "title": "Components/DataTable/Batch Actions", "name": "Default" },
         { "title": "Components/DataTable/Toolbar", "name": "Default" }
-      ]
+      ],
+      "shares": "DataTable.mdx",
+      "sections": {
+        "Getting started": "37423a65",
+        "Programmatic sorting": "83165b7c",
+        "Custom sorting": "b5094836",
+        "Programmatic expansion": "b8c36fd8",
+        "Programmatic selection": "74085265",
+        "Multiple filters with batch updates": "3bc502db",
+        "Overflow Menu": "599f8b9d",
+        "Text Wrapping Alignment": "1c63f411",
+        "Accessible Name": "f55dd090",
+        "Render function": "26610274",
+        "Prop getters": "93c26d6e",
+        "Actions": "9c9fd109",
+        "State": "d26efd06"
+      }
     },
     "Components/DataTable/Sorting": {
       "links": {
@@ -277,7 +421,23 @@
         { "title": "Components/DataTable/Filtering", "name": "Default" },
         { "title": "Components/DataTable/Batch Actions", "name": "Default" },
         { "title": "Components/DataTable/Toolbar", "name": "Default" }
-      ]
+      ],
+      "shares": "DataTable.mdx",
+      "sections": {
+        "Getting started": "37423a65",
+        "Programmatic sorting": "83165b7c",
+        "Custom sorting": "b5094836",
+        "Programmatic expansion": "b8c36fd8",
+        "Programmatic selection": "74085265",
+        "Multiple filters with batch updates": "3bc502db",
+        "Overflow Menu": "599f8b9d",
+        "Text Wrapping Alignment": "1c63f411",
+        "Accessible Name": "f55dd090",
+        "Render function": "26610274",
+        "Prop getters": "93c26d6e",
+        "Actions": "9c9fd109",
+        "State": "d26efd06"
+      }
     },
     "Components/DataTable/Toolbar": {
       "links": {
@@ -293,7 +453,23 @@
         { "title": "Components/DataTable/Filtering", "name": "Default" },
         { "title": "Components/DataTable/Batch Actions", "name": "Default" },
         "Default"
-      ]
+      ],
+      "shares": "DataTable.mdx",
+      "sections": {
+        "Getting started": "37423a65",
+        "Programmatic sorting": "83165b7c",
+        "Custom sorting": "b5094836",
+        "Programmatic expansion": "b8c36fd8",
+        "Programmatic selection": "74085265",
+        "Multiple filters with batch updates": "3bc502db",
+        "Overflow Menu": "599f8b9d",
+        "Text Wrapping Alignment": "1c63f411",
+        "Accessible Name": "f55dd090",
+        "Render function": "26610274",
+        "Prop getters": "93c26d6e",
+        "Actions": "9c9fd109",
+        "State": "d26efd06"
+      }
     },
     "Components/DataTable/WithAILabel": {
       "links": {
@@ -302,7 +478,12 @@
       "stories": [
         "Column AI Label With Selection And Expansion",
         "AI Label With Selection"
-      ]
+      ],
+      "sections": {
+        "AILabel anatomy": "ae1ce802",
+        "Using as a column header": "3b50f883",
+        "Using in a row": "7f4172d1"
+      }
     },
     "Components/DatePicker": {
       "links": {
@@ -325,7 +506,11 @@
         "usage": "https://www.carbondesignsystem.com/components/tooltip/usage",
         "accessibility": "https://www.carbondesignsystem.com/components/tooltip/accessibility"
       },
-      "stories": ["Default"]
+      "stories": ["Default"],
+      "sections": {
+        "Customizing the content of a definition tooltip": "599eba62",
+        "Tooltip alignment": "f622f28a"
+      }
     },
     "Components/Dropdown": {
       "links": {
@@ -377,13 +562,15 @@
         "usage": "https://www.carbondesignsystem.com/components/ComboBox/usage",
         "accessibility": "https://www.carbondesignsystem.com/components/ComboBox/accessibility"
       },
-      "stories": ["Default", "Skeleton", "With AI Label", "Condensed"]
+      "stories": ["Default", "Skeleton", "With AI Label", "Condensed"],
+      "sections": { "Accessible Name": "3975b248" }
     },
     "Components/Fluid Components/FluidDatePicker": {
       "links": {
         "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/FluidDatePicker"
       },
-      "stories": ["Simple", "Skeleton", "Single", "Range With Calendar"]
+      "stories": ["Simple", "Skeleton", "Single", "Range With Calendar"],
+      "sections": { "Accessible Name": "3975b248" }
     },
     "Components/Fluid Components/FluidDropdown": {
       "links": {
@@ -391,7 +578,8 @@
         "usage": "https://www.carbondesignsystem.com/components/Dropdown/usage",
         "accessibility": "https://www.carbondesignsystem.com/components/Dropdown/accessibility"
       },
-      "stories": ["Default", "Skeleton", "With AI Label", "Condensed"]
+      "stories": ["Default", "Skeleton", "With AI Label", "Condensed"],
+      "sections": { "Accessible Name": "3975b248" }
     },
     "Components/Fluid Components/FluidForm": {
       "links": {
@@ -399,7 +587,8 @@
         "usage": "https://www.carbondesignsystem.com/components/form/usage",
         "accessibility": "https://www.carbondesignsystem.com/components/form/accessibility"
       },
-      "stories": ["Default"]
+      "stories": ["Default"],
+      "sections": { "Accessible Name": "3975b248" }
     },
     "Components/Fluid Components/FluidMultiSelect": {
       "links": {
@@ -414,7 +603,8 @@
         "Skeleton",
         "With AI Label",
         "Condensed"
-      ]
+      ],
+      "sections": { "Accessible Name": "3975b248" }
     },
     "Components/Fluid Components/FluidNumberInput": {
       "links": {
@@ -422,13 +612,15 @@
         "usage": "https://www.carbondesignsystem.com/components/NumberInput/usage",
         "accessibility": "https://www.carbondesignsystem.com/components/NumberInput/accessibility"
       },
-      "stories": ["Default", "Skeleton"]
+      "stories": ["Default", "Skeleton"],
+      "sections": { "Accessible Name": "3975b248" }
     },
     "Components/Fluid Components/FluidPasswordInput": {
       "links": {
         "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/FluidPasswordInput"
       },
-      "stories": ["Default"]
+      "stories": ["Default"],
+      "sections": { "Accessible Name": "3975b248" }
     },
     "Components/Fluid Components/FluidSearch": {
       "links": {
@@ -436,13 +628,20 @@
         "usage": "https://www.carbondesignsystem.com/components/Search/usage",
         "accessibility": "https://www.carbondesignsystem.com/components/Search/accessibility"
       },
-      "stories": ["Default", "Skeleton"]
+      "stories": ["Default", "Skeleton"],
+      "sections": { "Accessible Name": "3975b248" }
     },
     "Components/Fluid Components/FluidSelect": {
       "links": {
         "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/FluidSelect"
       },
-      "stories": ["Default", "With AI Label", "Skeleton"]
+      "stories": ["Default", "With AI Label", "Skeleton"],
+      "sections": {
+        "Default state": "57d87240",
+        "Empty default option": "9e232df7",
+        "First option default": "483885ae",
+        "Custom option default": "f68a48e7"
+      }
     },
     "Components/Fluid Components/FluidTextArea": {
       "links": {
@@ -453,19 +652,22 @@
         "Skeleton",
         "Default With Toggletip",
         "Default With Layers"
-      ]
+      ],
+      "sections": { "Accessible Name": "3975b248" }
     },
     "Components/Fluid Components/FluidTextInput": {
       "links": {
         "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/FluidTextInput"
       },
-      "stories": ["Default", "Skeleton", "Default With Toggletip"]
+      "stories": ["Default", "Skeleton", "Default With Toggletip"],
+      "sections": { "Accessible Name": "3975b248" }
     },
     "Components/Fluid Components/FluidTimePicker": {
       "links": {
         "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/FluidTimePicker"
       },
-      "stories": ["Default", "Skeleton"]
+      "stories": ["Default", "Skeleton"],
+      "sections": { "Accessible Name": "3975b248" }
     },
     "Components/Form": {
       "links": {
@@ -473,7 +675,8 @@
         "usage": "https://www.carbondesignsystem.com/components/form/usage",
         "accessibility": "https://www.carbondesignsystem.com/components/form/accessibility"
       },
-      "stories": ["Default", "With AI Label"]
+      "stories": ["Default", "With AI Label"],
+      "sections": { "Accessible Name": "3975b248" }
     },
     "Components/FormGroup": {
       "links": {
@@ -506,7 +709,12 @@
         "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/IconButton",
         "usage": "https://www.carbondesignsystem.com/components/button/usage"
       },
-      "stories": ["Default"]
+      "stories": ["Default"],
+      "sections": {
+        "Kind": "e85a98f4",
+        "Alignment": "c0a72908",
+        "Customizing the label": "d7114a4a"
+      }
     },
     "Components/IdPrefix": {
       "links": {
@@ -526,13 +734,21 @@
       "links": {
         "usage": "https://pages.github.ibm.com/carbon/ibm-products/components/onboarding/interstitial-screen/usage"
       },
-      "stories": []
+      "stories": [],
+      "sections": {
+        "Expected Composability": "6b3053c9",
+        "InterstitialScreen.Header": "9b7cd920",
+        "InterstitialScreen.Body": "ad1b8ebc",
+        "InterstitialScreen.Footer": "3bdecf8e",
+        "About Onboarding": "c27cdf4a"
+      }
     },
     "Components/Layer": {
       "links": {
         "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/Layer"
       },
-      "stories": ["Default", "With Background", "Custom Level"]
+      "stories": ["Default", "With Background", "Custom Level"],
+      "sections": { "Get the current layer": "c77a6e6e" }
     },
     "Components/Link": {
       "links": {
@@ -554,7 +770,16 @@
       "links": {
         "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/Menu"
       },
-      "stories": []
+      "stories": [],
+      "sections": {
+        "Positioning": "ebec9021",
+        "MenuItem": "9ce0ecc3",
+        "MenuItemDivider": "4ac8cbee",
+        "MenuItemGroup": "848e7a9f",
+        "MenuItemSelectable": "44c9b76e",
+        "MenuItemRadioGroup": "df206501",
+        "Context menu (right-click menu)": "1f40f016"
+      }
     },
     "Components/MenuButton": {
       "links": {
@@ -576,7 +801,16 @@
         "usage": "https://www.carbondesignsystem.com/components/modal/usage",
         "accessibility": "https://www.carbondesignsystem.com/components/modal/accessibility"
       },
-      "stories": ["With State Manager"]
+      "stories": ["With State Manager"],
+      "sections": {
+        "Opening/closing modal": "d416b7e2",
+        "Modal sizes": "8ef5d7ce",
+        "Alignment": "3a07fbf6",
+        "Overflow content": "3025202e",
+        "Modal button variants": "5fb410da",
+        "Using modal title as message": "e033a95a",
+        "Focus management": "5a9130b1"
+      }
     },
     "Components/Modal/Feature Flags": {
       "links": {
@@ -584,7 +818,8 @@
         "usage": "https://www.carbondesignsystem.com/components/modal/usage",
         "accessibility": "https://www.carbondesignsystem.com/components/modal/accessibility"
       },
-      "stories": []
+      "stories": [],
+      "sections": { "Enabling the flag": "e5ab4e90" }
     },
     "Components/MultiSelect": {
       "links": {
@@ -597,7 +832,8 @@
         "With Initial Selected Items",
         "Filterable",
         "With Layer Multi Select"
-      ]
+      ],
+      "sections": { "Select all": "99c94369" }
     },
     "Components/MultiSelect/Feature Flag": { "links": {}, "stories": [] },
     "Components/Notifications/Actionable": {
@@ -606,7 +842,13 @@
         "usage": "https://www.carbondesignsystem.com/components/notification/usage",
         "accessibility": "https://www.carbondesignsystem.com/components/notification/accessibility"
       },
-      "stories": ["Default"]
+      "stories": ["Default"],
+      "shares": "Notification.mdx",
+      "sections": {
+        "ActionableNotification": "6afbee45",
+        "InlineNotification and ToastNotification": "7483acd2",
+        "Callout (previously StaticNotification)": "52d39d41"
+      }
     },
     "Components/Notifications/Actionable/Feature Flag": {
       "links": {
@@ -614,7 +856,8 @@
         "usage": "https://www.carbondesignsystem.com/components/notification/usage",
         "accessibility": "https://www.carbondesignsystem.com/components/notification/accessibility"
       },
-      "stories": []
+      "stories": [],
+      "sections": { "Experimental focus wrap without sentinels": "a9ce718c" }
     },
     "Components/Notifications/Callout": {
       "links": {
@@ -622,7 +865,13 @@
         "usage": "https://www.carbondesignsystem.com/components/notification/usage",
         "accessibility": "https://www.carbondesignsystem.com/components/notification/accessibility"
       },
-      "stories": ["Default"]
+      "stories": ["Default"],
+      "shares": "Notification.mdx",
+      "sections": {
+        "ActionableNotification": "6afbee45",
+        "InlineNotification and ToastNotification": "7483acd2",
+        "Callout (previously StaticNotification)": "52d39d41"
+      }
     },
     "Components/Notifications/Inline": {
       "links": {
@@ -630,7 +879,13 @@
         "usage": "https://www.carbondesignsystem.com/components/notification/usage",
         "accessibility": "https://www.carbondesignsystem.com/components/notification/accessibility"
       },
-      "stories": ["Default"]
+      "stories": ["Default"],
+      "shares": "Notification.mdx",
+      "sections": {
+        "ActionableNotification": "6afbee45",
+        "InlineNotification and ToastNotification": "7483acd2",
+        "Callout (previously StaticNotification)": "52d39d41"
+      }
     },
     "Components/Notifications/Toast": {
       "links": {
@@ -638,13 +893,20 @@
         "usage": "https://www.carbondesignsystem.com/components/notification/usage",
         "accessibility": "https://www.carbondesignsystem.com/components/notification/accessibility"
       },
-      "stories": ["Default"]
+      "stories": ["Default"],
+      "shares": "Notification.mdx",
+      "sections": {
+        "ActionableNotification": "6afbee45",
+        "InlineNotification and ToastNotification": "7483acd2",
+        "Callout (previously StaticNotification)": "52d39d41"
+      }
     },
     "Components/NotificationsPanel": {
       "links": {
         "usage": "https://pages.github.ibm.com/carbon/ibm-products/components/notification-panel/usage/"
       },
-      "stories": ["Default"]
+      "stories": ["Default"],
+      "sections": { "Localization": "ce80a135" }
     },
     "Components/NumberInput": {
       "links": {
@@ -652,7 +914,8 @@
         "usage": "https://www.carbondesignsystem.com/components/number-input/usage",
         "accessibility": "https://www.carbondesignsystem.com/components/number-input/accessibility"
       },
-      "stories": ["Default", "Skeleton", "With AI Label", "With Type Of Text"]
+      "stories": ["Default", "Skeleton", "With AI Label", "With Type Of Text"],
+      "sections": { "Configurable start value with stepStartValue": "4c9ed7f6" }
     },
     "Components/Onboarding/Coachmark": {
       "links": {},
@@ -673,13 +936,18 @@
         "usage": "https://www.carbondesignsystem.com/components/overflow-menu/usage",
         "accessibility": "https://www.carbondesignsystem.com/components/overflow-menu/accessibility"
       },
-      "stories": ["Default", "Render Custom Icon"]
+      "stories": ["Default", "Render Custom Icon"],
+      "sections": { "Customizing the tooltip": "8a94712b" }
     },
     "Components/OverflowMenu/Feature Flag": {
       "links": {
         "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/OverflowMenu/next"
       },
-      "stories": []
+      "stories": [],
+      "sections": {
+        "Menu Alignment": "d759f8dc",
+        "Dynamically set floating styles": "1ab21ed1"
+      }
     },
     "Components/PageHeader": {
       "links": {},
@@ -689,7 +957,17 @@
         "Content With Contextual Actions And Page Actions",
         "Content With Hero Image",
         "Tab Bar With Tabs And Tags"
-      ]
+      ],
+      "sections": {
+        "Observer Callbacks": "a62e6206",
+        "PageHeader.BreadcrumbBar": "d296a80d",
+        "PageHeader.BreadcrumbPageActions": "7552db20",
+        "PageHeader.TabBar": "6d8b7ea7",
+        "PageHeader.TabBar With scroller button": "11ac5b53",
+        "Migration guidance from deprecated PageHeader to preview_PageHeader": "5e7bc47a",
+        "Import path": "f9d21660",
+        "Prop-to-component mapping": "7a6a7c65"
+      }
     },
     "Components/Pagination": {
       "links": {
@@ -722,7 +1000,8 @@
         "Experimental Auto Align",
         "Experimental Auto Align Boundary",
         "Tab Tip Experimental Auto Align"
-      ]
+      ],
+      "sections": { "Appearance": "e5844236" }
     },
     "Components/Popover/Feature Flag": { "links": {}, "stories": [] },
     "Components/ProgressBar": {
@@ -768,7 +1047,12 @@
         "usage": "https://www.carbondesignsystem.com/components/select/usage",
         "accessibility": "https://www.carbondesignsystem.com/components/select/accessibility"
       },
-      "stories": ["Default", "Inline", "Skeleton", "With AI Label"]
+      "stories": ["Default", "Inline", "Skeleton", "With AI Label"],
+      "sections": {
+        "Empty default option": "1af20020",
+        "First option default": "2115f328",
+        "Custom option default": "bea09a55"
+      }
     },
     "Components/SidePanel": {
       "links": {
@@ -861,7 +1145,14 @@
         "Skeleton",
         "With Icons",
         "Vertical"
-      ]
+      ],
+      "sections": {
+        "Tab - tab activation modes": "63f58b45",
+        "Tabs and the Grid - fullWidth prop": "f83e7ccd",
+        "Tabs composition": "a51841af",
+        "Various updates": "3ad553f7",
+        "Max width": "940f98b0"
+      }
     },
     "Components/Tag": {
       "links": {
@@ -880,7 +1171,8 @@
     },
     "Components/TagOverflow": {
       "links": {},
-      "stories": ["Tags With Overflow Count"]
+      "stories": ["Tags With Overflow Count"],
+      "sections": { "Considerations": "7be027a8" }
     },
     "Components/Tearsheet": {
       "links": {},
@@ -890,7 +1182,16 @@
         "With Tabs",
         "Narrow Tearsheet",
         "Stacking Tearsheet"
-      ]
+      ],
+      "sections": {
+        "Main Anatomy": "b6e00200",
+        "Tearsheet.Header": "cbe9910d",
+        "Collapsed header": "19feda20",
+        "Tearsheet.Footer": "2de0216b",
+        "Trigger button": "4e3e0d7f",
+        "Landmark regions": "967562b2",
+        "Stacking": "5bd1af72"
+      }
     },
     "Components/TextArea": {
       "links": {
@@ -898,7 +1199,8 @@
         "usage": "https://carbondesignsystem.com/components/text-input/usage/#text-area",
         "accessibility": "https://www.carbondesignsystem.com/components/text-input/accessibility"
       },
-      "stories": ["Default", "Skeleton", "With AI Label"]
+      "stories": ["Default", "Skeleton", "With AI Label"],
+      "sections": { "Translations": "33942663" }
     },
     "Components/TextInput": {
       "links": {
@@ -912,13 +1214,15 @@
         "Skeleton",
         "With AI Label",
         "With Layer"
-      ]
+      ],
+      "sections": { "Password Input": "5d1da373", "Translations": "8f760a9b" }
     },
     "Components/Theme": {
       "links": {
         "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/Theme"
       },
-      "stories": ["Default", "useTheme"]
+      "stories": ["Default", "useTheme"],
+      "sections": { "Setting the global theme": "82c79f57" }
     },
     "Components/Tile": {
       "links": {
@@ -946,7 +1250,12 @@
       "links": {
         "usage": "https://carbondesignsystem.com/components/tile/usage/#feature-flags"
       },
-      "stories": []
+      "stories": [],
+      "sections": {
+        "Enable tile contrast": "ce1547ff",
+        "Enable tile default icons": "32ef67d6",
+        "Enable tile radio icons": "39454618"
+      }
     },
     "Components/TimePicker": {
       "links": {
@@ -975,7 +1284,13 @@
         "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/Toggletip",
         "usage": "https://www.carbondesignsystem.com/components/toggletip/usage"
       },
-      "stories": ["Default"]
+      "stories": ["Default"],
+      "sections": {
+        "Toggletips vs Tooltips": "54b7b7db",
+        "Alignment": "65aae3ed",
+        "Customizing content": "377d08c3",
+        "Actions": "2a4c7cff"
+      }
     },
     "Components/Toggletip/Feature Flag": { "links": {}, "stories": [] },
     "Components/Tooltip": {
@@ -984,7 +1299,11 @@
         "usage": "https://www.carbondesignsystem.com/components/tooltip/usage",
         "accessibility": "https://www.carbondesignsystem.com/components/tooltip/accessibility"
       },
-      "stories": ["Default", "Alignment", "Duration"]
+      "stories": ["Default", "Alignment", "Duration"],
+      "sections": {
+        "Toggletips vs Tooltips": "54b7b7db",
+        "Customizing the content of a tooltip": "0a28b3b8"
+      }
     },
     "Components/Tooltip/Feature Flag": { "links": {}, "stories": [] },
     "components/TreeView": {
@@ -1007,7 +1326,8 @@
         "usage": "https://www.carbondesignsystem.com/components/UI-shell-header/usage",
         "accessibility": "https://www.carbondesignsystem.com/components/UI-shell-header/accessibility"
       },
-      "stories": []
+      "stories": [],
+      "shares": "UIShell.mdx"
     },
     "Components/UI Shell/SideNav": {
       "links": {
@@ -1015,7 +1335,8 @@
         "usage": "https://www.carbondesignsystem.com/components/UI-shell-header/usage",
         "accessibility": "https://www.carbondesignsystem.com/components/UI-shell-header/accessibility"
       },
-      "stories": []
+      "stories": [],
+      "shares": "UIShell.mdx"
     },
     "Components/UnorderedList": {
       "links": {
@@ -1025,7 +1346,11 @@
       },
       "stories": ["Default", "nested"]
     },
-    "Components/UserAvatar": { "links": {}, "stories": ["Default"] },
+    "Components/UserAvatar": {
+      "links": {},
+      "stories": ["Default"],
+      "sections": { "Note on theming": "474e9589" }
+    },
     "Deprecated/preview__PageHeader": { "links": {}, "stories": [] },
     "Deprecated/preview__StaticNotification": { "links": {}, "stories": [] },
     "Elements/FlexGrid": {
@@ -1042,7 +1367,13 @@
         "Auto Columns",
         "Offset",
         "With Row Gap"
-      ]
+      ],
+      "sections": {
+        "Gutter modes": "9b562b0e",
+        "How can I hide columns at a certain breakpoint?": "af2c36ff",
+        "Can I nest FlexGrid components?": "bdefa2a3",
+        "Why are the FlexGrid styles not working?": "459f4f31"
+      }
     },
     "Elements/Grid": {
       "links": {
@@ -1060,7 +1391,13 @@
         "Mixed Gutter Modes",
         "Responsive",
         "Offset"
-      ]
+      ],
+      "sections": {
+        "Debugging": "cd6206db",
+        "Gutter modes": "cc76841b",
+        "How can I hide columns at a certain breakpoint?": "af2c36ff",
+        "Can I nest grid components?": "caa118d5"
+      }
     },
     "Elements/Icons": {
       "links": {
@@ -1090,42 +1427,93 @@
         "With Column Actions",
         "With Scroll (progressive loading)",
         "With DataTable"
-      ]
+      ],
+      "sections": {
+        "Multi add and select": "69e8660e",
+        "Multi add and select with hierarchy": "ab44dbd5",
+        "Multi add and select with modifiers": "90cbd997",
+        "Non-hierarchical with peek inside item": "24387ab7",
+        "With global actions": "2b2c3733",
+        "With column actions": "80756aac",
+        "With hierarchy and no select all": "c8abf983",
+        "With modifiers and bulk actions": "e4530dc2",
+        "With scroll (progressive loading)": "b8b3a63e",
+        "Multi add and select with DataTable": "88216823",
+        "How this pattern can be used": "cf4bbdf4"
+      }
     },
     "Examples/Add and select/Overview": {
       "links": {
         "usage": "https://pages.github.ibm.com/carbon/ibm-products/patterns/add-and-select/usage/"
       },
       "stories": [],
-      "docsOnly": true
+      "docsOnly": true,
+      "sections": {
+        "SingleAddSelect": "c6a917cd",
+        "MultiAddSelect": "513b6bab",
+        "Pattern philosophy": "00994d12",
+        "How to use": "81c8cbc9",
+        "Components used": "e182324d",
+        "Best practices": "91179002",
+        "Accessibility": "34158505",
+        "Related resources": "c50ee683",
+        "Support": "8fe9b52c"
+      }
     },
     "Examples/Add and select/SingleAddSelect": {
       "links": {
         "usage": "https://pages.github.ibm.com/carbon/ibm-products/patterns/add-and-select/usage/"
       },
-      "stories": ["Default", "With Hierarchy", "With Hierarchy and Side Panel"]
+      "stories": ["Default", "With Hierarchy", "With Hierarchy and Side Panel"],
+      "sections": {
+        "Single add and select": "cee66809",
+        "Single add and select with hierarchy and side panel": "ed5a1cbc",
+        "How this pattern can be used": "ea54e494"
+      }
     },
     "Examples/Carousel": {
       "links": {},
-      "stories": ["Carousel with navigation", "ViewStack navigation"]
+      "stories": ["Carousel with navigation", "ViewStack navigation"],
+      "sections": {
+        "Real-world Usage": "3733853b",
+        "Features": "34d60049",
+        "Getting Started": "6b6db7a1",
+        "Basic Usage": "f7dd27c0",
+        "initCarousel(container, config)": "0c3e82be",
+        "Callback Response": "044cfe8a",
+        "Height Management": "6500df90",
+        "Default Mode (Minimum Height)": "c736a007",
+        "Maximum Height Mode": "19f249df",
+        "2. Set CSS Height on the Container": "9cce79b5",
+        "3. Set Height on Individual Items": "740b984b",
+        "Styling": "eb7289c5",
+        "SCSS Import Options": "d5ed1c94",
+        "For Web Component Applications": "917fd0bd",
+        "Available Mixins": "8725f583",
+        "Implementation Notes": "68a88598",
+        "Accessibility": "748ea554"
+      }
     },
     "Examples/Coachmark/Coachmark Fixed": {
       "links": {
         "usage": "https://pages.github.ibm.com/carbon/ibm-products/components/onboarding/coachmark/usage/#fixed"
       },
-      "stories": ["Coachmark Fixed"]
+      "stories": ["Coachmark Fixed"],
+      "sections": { "Ingredients": "a766b1ba" }
     },
     "Examples/Coachmark/Coachmark Overlay Elements": {
       "links": {
         "usage": "https://pages.github.ibm.com/carbon/ibm-products/components/onboarding/coachmark/usage"
       },
-      "stories": ["Coachmark Overlay"]
+      "stories": ["Coachmark Overlay"],
+      "sections": { "Ingredients": "c32102b6", "About Onboarding": "478e96e4" }
     },
     "Examples/Coachmark/Coachmark Stacked": {
       "links": {
         "usage": "https://pages.github.ibm.com/carbon/ibm-products/components/onboarding/coachmark/usage/#stacked"
       },
-      "stories": ["Coachmark Stack"]
+      "stories": ["Coachmark Stack"],
+      "sections": { "About Onboarding": "478e96e4" }
     },
     "Examples/Create flows/Create Full Page": {
       "links": {
@@ -1137,13 +1525,26 @@
         "Create Full Page With Header",
         "Create Full Page With Step In Error State",
         "Create Full Page With Global Header"
-      ]
+      ],
+      "sections": {
+        "What is a Pattern?": "bff91869",
+        "Getting Started": "7a35a644",
+        "Key Features": "9734f499",
+        "Key Implementation Steps": "2c51d316",
+        "Customization": "3099c1ae",
+        "Architecture": "0b2bc99a",
+        "Step Management": "db937440",
+        "Layout Structure": "e88b158e",
+        "State Management": "d883ad15",
+        "Form Validation": "bd120bb8"
+      }
     },
     "Examples/Create flows/Create Modal": {
       "links": {
         "usage": "https://carbondesignsystem.com/patterns/create-flows/usage/#modal"
       },
-      "stories": ["Create Modal", "With Form Validation"]
+      "stories": ["Create Modal", "With Form Validation"],
+      "sections": { "Form validation": "8b7106ca" }
     },
     "Examples/Create flows/Create Side Panel": {
       "links": {
@@ -1159,7 +1560,18 @@
         "Create tearsheet",
         "Create tearsheet with intro step",
         "Create tearsheet with step in error state"
-      ]
+      ],
+      "sections": {
+        "What is a Pattern?": "907f08dd",
+        "Getting Started": "77455dc6",
+        "Key Features": "f81e3e64",
+        "Key Implementation Steps": "5d51b799",
+        "Customization": "3099c1ae",
+        "Architecture": "c1188549",
+        "Step Management": "9064c2b1",
+        "Responsive Behavior": "c2e064a9",
+        "State Management": "0b5c1c6c"
+      }
     },
     "Examples/Create flows/Create Tearsheet Narrow": {
       "links": {
@@ -1169,7 +1581,8 @@
     },
     "Examples/Date Time Format": {
       "links": {},
-      "stories": ["Date Time Format"]
+      "stories": ["Date Time Format"],
+      "sections": { "Reference": "1a4ea85e" }
     },
     "Examples/Delete and remove": {
       "links": {
@@ -1242,20 +1655,32 @@
     },
     "Examples/Saving": {
       "links": { "usage": "https://carbondesignsystem.com/patterns/saving/" },
-      "stories": ["Auto", "Manual"]
+      "stories": ["Auto", "Manual"],
+      "sections": { "Example": "f63ee01f", "Design guidelines": "24a6dfc9" }
     },
     "Examples/Web Terminal": {
       "links": {
         "usage": "https://pages.github.ibm.com/carbon/ibm-products/patterns/web-terminal/usage/"
       },
-      "stories": ["Default"]
+      "stories": ["Default"],
+      "sections": {
+        "What is a Pattern?": "f52e9ed2",
+        "Default": "c1f37706",
+        "With documentation links": "f070e04f",
+        "With actions": "c478afcc"
+      }
     },
     "Getting Started/Feature Flags": {
       "links": {
         "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/FeatureFlags"
       },
       "stories": [],
-      "docsOnly": true
+      "docsOnly": true,
+      "sections": {
+        "Turning on feature flags in Javascript/react": "a656425d",
+        "Turning on feature flags in Sass": "fe89e343",
+        "FeatureFlags Prop Update": "1a5a1f94"
+      }
     },
     "Helpers/HideAtBreakpoint": {
       "links": {
@@ -1294,7 +1719,13 @@
         "With Header Actions",
         "With AI Label",
         "With Horizontal Media"
-      ]
+      ],
+      "sections": {
+        "Subcomponents": "b82c4167",
+        "Clickable cards": "fa4bb11d",
+        "Action card (onClick)": "4b6c3d6c",
+        "Navigation card (as=\"a\")": "b6a91a05"
+      }
     },
     "Preview/preview__DatePicker": {
       "links": {
@@ -1308,7 +1739,17 @@
         "Range With Calendar",
         "Skeleton",
         "With AI Label"
-      ]
+      ],
+      "sections": {
+        "API Compatibility": "8fb05602",
+        "Breaking Changes": "9ca84722",
+        "Modern implementation": "1afecb2c",
+        "State machine": "b05f0514",
+        "Keyboard navigation": "b6b41d2e",
+        "Import path": "c2267409",
+        "Behavioral differences": "56424d84",
+        "Migration checklist": "60c2a2ee"
+      }
     },
     "Preview/preview__Dialog": {
       "links": {
@@ -1320,7 +1761,8 @@
       "links": {
         "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/Layout"
       },
-      "stories": ["Default"]
+      "stories": ["Default"],
+      "sections": { "LayoutConstraint": "14b2df9f" }
     },
     "Preview/preview__SidePanel": {
       "links": {
@@ -1336,7 +1778,17 @@
         "With Nav Bar",
         "With Multi Step Navigation",
         "Slide In Variant"
-      ]
+      ],
+      "sections": {
+        "Anatomy": "b71a40fa",
+        "Header": "355252a3",
+        "Collapsing header": "1892fc3a",
+        "Toolbar": "f3490da2",
+        "Navigation bar": "c653e710",
+        "Footer": "6064449a",
+        "Accessibility": "913634b1",
+        "Current status": "e47ebd11"
+      }
     },
     "Preview/preview_Text": {
       "links": {
@@ -1353,19 +1805,30 @@
       "links": {
         "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/IconIndicator"
       },
-      "stories": ["Default"]
+      "stories": ["Default"],
+      "sections": { "Kind": "76bfcd11", "Compact mode": "7248372c" }
     },
     "Preview/StatusIndicators/preview__ShapeIndicator": {
       "links": {
         "source": "https://github.com/carbon-design-system/carbon/tree/main/packages/react/src/components/ShapeIndicator"
       },
-      "stories": ["Default"]
+      "stories": ["Default"],
+      "sections": {
+        "Kind": "0ab39bea",
+        "Text Size": "879558df",
+        "Compact mode": "17a343ee"
+      }
     },
     "Utilities/makeDraggable": {
       "links": {},
-      "stories": ["Draggable Popover", "Draggable Custom Div"]
+      "stories": ["Draggable Popover", "Draggable Custom Div"],
+      "sections": { "Accessibility": "9a33b1a9" }
     },
-    "Utilities/Resizer": { "links": {}, "stories": ["Two panels (vertical)"] },
+    "Utilities/Resizer": {
+      "links": {},
+      "stories": ["Two panels (vertical)"],
+      "sections": { "A11y": "e9302e57" }
+    },
     "Utilities/ScrollGradient": {
       "links": {},
       "stories": ["Default (vertical)"]

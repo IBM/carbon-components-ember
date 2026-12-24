@@ -32,6 +32,7 @@
     "skills",
     "src",
     "translations",
+    "!src/**/*.guide.md",
     "!src/**/*.stories.*"
   ],
   "sideEffects": [
