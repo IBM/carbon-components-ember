@@ -1,3 +1,4 @@
+import checkLabel from '../modifiers/check-label.ts';
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
@@ -715,6 +716,7 @@ export default class Slider extends Component<SliderSignature> {
         id="{{this.id}}-label"
         dir="auto"
         {{followTextDirection}}
+        {{checkLabel "Slider"}}
       >
         {{~@labelText~}}
       </label>

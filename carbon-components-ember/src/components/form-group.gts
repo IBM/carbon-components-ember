@@ -5,6 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import checkLabel from '../modifiers/check-label.ts';
 import legendId from '../modifiers/legend-id.ts';
 
 import type { TOC } from '@ember/component/template-only';
@@ -51,7 +52,11 @@ const FormGroup: TOC<FormGroupSignature> = <template>
     aria-labelledby={{@legendId}}
     ...attributes
     {{legendId @legendId}}
-  ><legend class="cds--label" id={{@legendId}}>{{@legendText}}</legend>
+  ><legend
+      class="cds--label"
+      id={{@legendId}}
+      {{checkLabel "FormGroup"}}
+    >{{@legendText}}</legend>
     {{~yield~}}
     {{#if @message~}}
       <div class="cds--form__requirements">{{@messageText}}</div>

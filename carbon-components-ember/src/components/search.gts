@@ -1,3 +1,4 @@
+import checkLabel from '../modifiers/check-label.ts';
 import Component from '@glimmer/component';
 import { guidFor } from '@ember/object/internals';
 import { tracked } from '@glimmer/tracking';
@@ -228,6 +229,7 @@ export default class Search extends Component<SearchSignature> {
         id="search-input-label-{{this.guid}}"
         for={{this.inputId}}
         class="cds--label"
+        {{checkLabel "Search"}}
       >
         {{~@labelText~}}
       </label>

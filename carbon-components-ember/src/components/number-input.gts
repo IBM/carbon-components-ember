@@ -5,6 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import checkLabel from '../modifiers/check-label.ts';
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
@@ -611,6 +612,7 @@ export default class NumberInput extends Component<NumberInputSignature> {
               {{if @hideLabel 'cds--visually-hidden'}}"
             dir="auto"
             {{followTextDirection}}
+            {{checkLabel "NumberInput"}}
           >
             {{~@label~}}
           </label>

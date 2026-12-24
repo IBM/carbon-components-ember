@@ -5,6 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import checkLabel from '../../modifiers/check-label.ts';
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
@@ -195,6 +196,7 @@ export default class TableHeader extends Component<TableHeaderSignature> {
             <div
               class="cds--table-header-label"
               {{captureElement this.setLabel}}
+              {{checkLabel "TableHeader"}}
             >{{yield}}</div>
             <ArrowUp @size="20" @svgClass="cds--table-sort__icon" />
             <ArrowsVertical

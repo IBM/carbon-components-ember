@@ -5,6 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import checkLabel from '../modifiers/check-label.ts';
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
@@ -140,6 +141,7 @@ export default class TimePicker extends Component<TimePickerSignature> {
             {{if @hideLabel 'cds--visually-hidden'}}
             {{if @disabled 'cds--label--disabled'}}
             {{if this.field.readOnly 'cds--label--readonly'}}"
+          {{checkLabel "TimePicker"}}
         >{{@labelText}}</label>
       {{/if}}
       <div

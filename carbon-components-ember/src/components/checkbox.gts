@@ -5,6 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import checkLabel from '../modifiers/check-label.ts';
 import Component from '@glimmer/component';
 import { guidFor } from '@ember/object/internals';
 import { followTextDirection } from './-private/text-direction.ts';
@@ -149,6 +150,7 @@ export default class Checkbox extends Component<CheckboxSignature> {
             {{if @hideLabel 'cds--visually-hidden'}}"
           dir="auto"
           {{followTextDirection}}
+          {{checkLabel "Checkbox"}}
         >
           {{~#if (has-block)~}}
             {{yield}}

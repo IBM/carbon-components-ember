@@ -5,6 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import checkLabel from '../../modifiers/check-label.ts';
 import Component from '@glimmer/component';
 import { followTextDirection } from '../-private/text-direction.ts';
 import Checkbox from '../icons/checkbox.ts';
@@ -151,6 +152,7 @@ export default class SelectableTile extends Component<SelectableTileSignature> {
             class="cds--tile-content"
             dir="auto"
             {{followTextDirection}}
+            {{checkLabel "SelectableTile"}}
           >
             {{~yield~}}
           </label>

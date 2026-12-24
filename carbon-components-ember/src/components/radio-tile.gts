@@ -1,3 +1,4 @@
+import checkLabel from '../modifiers/check-label.ts';
 import Component from '@glimmer/component';
 import { guidFor } from '@ember/object/internals';
 import { followTextDirection } from './-private/text-direction.ts';
@@ -147,7 +148,12 @@ export default class RadioTile extends Component<RadioTileSignature> {
           <this.checkmark />
         </span>
         {{! @carbon/react wraps this in Text, which defaults to a span with dir='auto' - same Text/dir='auto' pattern as Tag/ListItem }}
-        <span class="cds--tile-content" dir="auto" {{followTextDirection}}>
+        <span
+          class="cds--tile-content"
+          dir="auto"
+          {{followTextDirection}}
+          {{checkLabel "RadioTile"}}
+        >
           {{~yield~}}
         </span>
       </label>
