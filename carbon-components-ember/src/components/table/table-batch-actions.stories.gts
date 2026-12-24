@@ -19,8 +19,6 @@ import type { TableBatchActionsSignature } from './table-batch-actions.gts';
 // select. `OneSelected` is Ember-only. There is no story for the hidden bar: its
 // buttons stay focusable under `aria-hidden`, as in Carbon React's, which axe
 // rejects.
-//
-// Parity gaps: none.
 
 type StoryArgs = {
   totalSelected: number;

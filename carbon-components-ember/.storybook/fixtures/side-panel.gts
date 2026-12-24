@@ -1,3 +1,5 @@
+import Component from '@glimmer/component';
+import { tracked } from '@glimmer/tracking';
 import { trackedObject } from '@ember/reactive/collections';
 import { modifier } from 'ember-modifier';
 import { RenderStory } from 'ember-storybook';
@@ -131,6 +133,34 @@ export const Table: TOC<object> = <template>
 const ITEMS = [{ id: 'all', text: 'Multiselect A' }];
 const itemText = (item: { text: string }) => item.text;
 
+// React's Notes field counts what's typed against 100 characters.
+class Notes extends Component {
+  @tracked value = '';
+
+  get tooLong() {
+    return this.value.length > 100;
+  }
+
+  setValue = (event: Event) => {
+    this.value = (event.target as HTMLTextAreaElement).value;
+  };
+
+  <template>
+    <div class="side-panel-story__text-area-container">
+      <span
+        class="side-panel-story__allowed-characters
+          {{if this.tooLong 'side-panel-story__allowed-characters--invalid'}}"
+      >{{this.value.length}}/100</span>
+      <TextArea
+        @labelText="Notes"
+        @value={{this.value}}
+        class="side-panel-story__text-area"
+        {{on "input" this.setValue}}
+      />
+    </div>
+  </template>
+}
+
 export const Body: TOC<object> = <template>
   <div class="side-panel-story__body-content">
     <h3 class="side-panel-story__body-subheading">Section</h3>
@@ -151,7 +181,7 @@ export const Body: TOC<object> = <template>
         @selectionFeedback="top-after-reopen"
       />
     </div>
-    <TextArea @labelText="Notes" class="side-panel-story__text-area" />
+    <Notes />
     <h3
       class="side-panel-story__content-subtitle side-panel-story__body-subheading"
     >Section</h3>

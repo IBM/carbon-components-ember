@@ -4,8 +4,7 @@ import preview from '#storybook/preview.ts';
 import FileUploaderDropContainer from './file-uploader-drop-container.gts';
 
 // Mirrors the `FileUploaderDropContainer` story of Carbon React's
-// Components/FileUploader. Parity gap: no `size` arg. No `render`: it takes
-// no blocks.
+// Components/FileUploader. No `render`: it takes no blocks.
 
 const meta = preview.meta({
   title: 'Components/FileUploader/FileUploaderDropContainer',

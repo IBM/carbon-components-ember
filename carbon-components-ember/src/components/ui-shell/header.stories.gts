@@ -1,6 +1,7 @@
 import { trackedObject } from '@ember/reactive/collections';
 import { expect, fn as spy } from 'storybook/test';
 
+import { skipLabelInName } from '#storybook/a11y.ts';
 import {
   StoryContent,
   headerArgs,
@@ -30,13 +31,11 @@ import SwitcherIcon from '../icons/switcher.ts';
 
 import type { StoryArgs } from '#storybook/fixtures/ui-shell.gts';
 
-// Parity gaps with Carbon React's Header stories:
-// - `Header with Actions and Right Panel`: no `badgeCount` on the
-//   notifications action: no `IconButton` with a `badgeCount` yet (#454).
-
 type HeaderStoryArgs = StoryArgs & {
   navigationAriaLabel: string;
   navigationMenuLabel: string;
+  /** Only the story with a badge has it. */
+  badgeCount?: number;
 };
 
 const meta = preview.type<{ args: HeaderStoryArgs }>().meta({
@@ -465,6 +464,16 @@ export const HeaderWSideNav = meta.story({
 
 export const HeaderWActionsAndRightPanel = meta.story({
   name: 'Header with Actions and Right Panel',
+  args: { badgeCount: 4 },
+  argTypes: {
+    badgeCount: {
+      description:
+        '**Experimental:** the badge on the notifications action: a dot for `0`, the count above it.',
+      control: { type: 'number' },
+    },
+  },
+  // As Carbon React's: the badge's count shows in the button its label names.
+  parameters: { a11y: skipLabelInName },
   render: (args: HeaderStoryArgs) => {
     const state = trackedObject({ expanded: false });
     const toggle = () => (state.expanded = !state.expanded);
@@ -487,6 +496,7 @@ export const HeaderWActionsAndRightPanel = meta.story({
           </HeaderGlobalAction>
           <HeaderGlobalAction
             @ariaLabel="Notifications"
+            @badgeCount={{args.badgeCount}}
             @isActive={{state.expanded}}
             @tooltipAlignment="center"
             id="notification-button"

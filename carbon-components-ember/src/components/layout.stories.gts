@@ -10,9 +10,6 @@ import '#storybook/styles/layout.css';
 
 import type { TOC } from '@ember/component/template-only';
 
-// Carbon React parity gaps: none (Carbon React's `HStack`/`VStack` in the
-// demo become `Stack @orientation`).
-
 // Carbon React's `Demo`: components at their default and small sizes, so the
 // effect of the surrounding layout context is visible.
 const Demo: TOC<{ Element: null }> = <template>

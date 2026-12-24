@@ -4,9 +4,9 @@ import preview from '#storybook/preview.ts';
 import Text from './text.gts';
 import TextDirection from './text-direction.gts';
 
-// Carbon React parity gap (see Preview/preview_Text): Ember's TextDirection
-// has no `getTextDirection` callback; it only sets a fixed or `auto` `dir`
-// on its wrapper element.
+// Carbon React parity gap (see Preview/preview_Text): it has no
+// `getTextDirection` callback, and only sets a fixed or `auto` `dir` on its
+// wrapper element (#1683).
 
 const meta = preview.meta({
   title: 'Preview/preview_Text/TextDirection',

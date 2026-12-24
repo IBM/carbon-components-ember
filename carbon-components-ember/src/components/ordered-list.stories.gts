@@ -2,8 +2,6 @@ import preview from '#storybook/preview.ts';
 import ListItem from './list-item.gts';
 import OrderedList from './ordered-list.gts';
 
-// Carbon React parity gaps: none.
-
 // Carbon React's stories repeat the same item; render it from a list.
 const ITEMS = Array.from({ length: 13 });
 const NATIVE_TAIL = Array.from({ length: 8 });

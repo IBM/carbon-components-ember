@@ -4,10 +4,9 @@ import Text from './text.gts';
 import TextDirection from './text-direction.gts';
 
 // Carbon React parity gaps:
-// - `SetTextDirection`: Ember's TextDirection has no `getTextDirection`
-//   callback, and Text doesn't read an enclosing TextDirection (it always
-//   defaults to `dir="auto"`); TextDirection only sets a fixed or `auto`
-//   `dir` on its wrapper. The story below shows that instead.
+// - `SetTextDirection`: TextDirection has no `getTextDirection`, and Text
+//   doesn't read the direction around it (#1683). TextDirection only sets a
+//   fixed or `auto` `dir` on its wrapper, which the story below shows.
 // - `UsageExamples`: needs `Heading` (#452) and `ContentSwitcher`'s `Switch`
 //   (#421). Dropdown's default block is React's `itemToElement`.
 

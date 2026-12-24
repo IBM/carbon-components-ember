@@ -13,6 +13,8 @@ import Tag from '../../src/components/tag.gts';
 import type { PageHeaderBreadcrumbPageActionItem } from '../../src/components/page-header/page-header-breadcrumb-page-actions.gts';
 import type { PageHeaderContentPageAction } from '../../src/components/page-header/page-header-content-page-actions.gts';
 import type { ButtonSignature } from '../../src/components/button.gts';
+import type { WithBoundArgs } from '@glint/template';
+import type TabList from '../../src/components/tabs/tab-list.gts';
 import type { TOC } from '@ember/component/template-only';
 
 // What Carbon React's PageHeader stories share.
@@ -166,35 +168,41 @@ export const breadcrumbPageActionItems = (
   },
 ];
 
-/** Seven tabs; the page's content is below, in `StoryTallPanel`. */
-export const StoryTabs: TOC<{ Element: HTMLDivElement }> = <template>
-  <Tabs as |TabList TabPanels|>
-    <TabList aria-label="List of tabs" ...attributes as |Tab|>
-      <Tab>Tab 1</Tab>
-      <Tab>Tab 2</Tab>
-      <Tab>Tab 3</Tab>
-      <Tab>Tab 4</Tab>
-      <Tab>Tab 5</Tab>
-      <Tab>Tab 6</Tab>
-      <Tab>Tab 7</Tab>
-    </TabList>
-    <TabPanels as |TabPanel|>
-      <TabPanel />
-      <TabPanel />
-      <TabPanel />
-      <TabPanel />
-      <TabPanel />
-      <TabPanel />
-      <TabPanel />
-    </TabPanels>
-  </Tabs>
+const TabStrip: TOC<{
+  Element: HTMLDivElement;
+  Args: { list: WithBoundArgs<typeof TabList, 'tabs'> };
+}> = <template>
+  <@list aria-label="List of tabs" ...attributes as |Tab|>
+    <Tab>Tab 1</Tab>
+    <Tab>Tab 2</Tab>
+    <Tab>Tab 3</Tab>
+    <Tab>Tab 4</Tab>
+    <Tab>Tab 5</Tab>
+    <Tab>Tab 6</Tab>
+    <Tab>Tab 7</Tab>
+  </@list>
 </template>;
 
-/** Content tall enough for the page to scroll. */
-export const StoryTallPanel: TOC<{ Element: HTMLDivElement }> = <template>
-  <div class="page-header-story__tall-panel" ...attributes>
-    Tab Panel 1
-  </div>
+/**
+ * Seven tabs around a header, as Carbon React's stories have them: the block
+ * puts the yielded tab list in the header, and the panels follow, tall enough
+ * for the page to scroll.
+ */
+export const StoryTabs: TOC<{
+  Blocks: { default: [TabStrip: WithBoundArgs<typeof TabStrip, 'list'>] };
+}> = <template>
+  <Tabs as |TabList TabPanels|>
+    {{yield (component TabStrip list=TabList)}}
+    <TabPanels as |TabPanel|>
+      <TabPanel class="page-header-story__tall-panel">Tab Panel 1</TabPanel>
+      <TabPanel class="page-header-story__tall-panel">Tab Panel 2</TabPanel>
+      <TabPanel class="page-header-story__tall-panel">Tab Panel 3</TabPanel>
+      <TabPanel class="page-header-story__tall-panel">Tab Panel 4</TabPanel>
+      <TabPanel class="page-header-story__tall-panel">Tab Panel 5</TabPanel>
+      <TabPanel class="page-header-story__tall-panel">Tab Panel 6</TabPanel>
+      <TabPanel class="page-header-story__tall-panel">Tab Panel 7</TabPanel>
+    </TabPanels>
+  </Tabs>
 </template>;
 
 export const TAB_BAR_TAGS = [

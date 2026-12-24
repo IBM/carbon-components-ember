@@ -9,9 +9,7 @@ import TextInput from './text-input.gts';
 import '#storybook/styles/form-group.css';
 
 // Mirrors Carbon React's `Components/FormGroup` stories (`Default`), plus the
-// disabled and invalid examples from the docs-app page. No parity gaps:
-// every FormGroup prop React exposes (`disabled`, `invalid`, `legendId`,
-// `legendText`, `message`, `messageText`) is an arg here too.
+// disabled and invalid examples from the docs-app page.
 const meta = preview.meta({
   title: 'Components/FormGroup',
   component: FormGroup,

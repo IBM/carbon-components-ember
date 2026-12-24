@@ -7,8 +7,6 @@ import Add from './icons/add.ts';
 
 import type { ChatButtonSignature } from './chat-button.gts';
 
-// Carbon React parity gaps (Preview/preview__ChatButton): none.
-
 const ICONS = { Add, None: undefined } as const;
 
 type StoryArgs = Omit<ChatButtonSignature['Args'], 'renderIcon'> & {

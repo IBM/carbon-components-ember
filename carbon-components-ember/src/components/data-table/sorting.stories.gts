@@ -15,8 +15,6 @@ import TableRow from '../table/table-row.gts';
 import type { TableArgs } from '#storybook/fixtures/data-table.gts';
 
 // Carbon React's `DataTable/Sorting` page: `Default`.
-//
-// Parity gaps: none.
 
 const meta = preview.type<{ args: TableArgs }>().meta({
   title: 'Components/DataTable/Sorting',

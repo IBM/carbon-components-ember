@@ -9,9 +9,6 @@ import { NewPopoverAlignments } from './popover.gts';
 
 import type { CodeSnippetSignature } from './code-snippet.gts';
 
-// Carbon React parity gaps (Components/CodeSnippet):
-// - No `light`: deprecated in Carbon React in favour of Layer.
-
 const singlelineCode =
   'yarn add carbon-components@latest carbon-components-react@latest @carbon/icons-react@latest carbon-icons@latest';
 

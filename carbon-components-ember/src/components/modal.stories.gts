@@ -5,9 +5,12 @@ import { expect, fn, waitFor } from 'storybook/test';
 import { AIExplanation } from '#storybook/fixtures/ai-label.gts';
 import preview from '#storybook/preview.ts';
 import Button from './button.gts';
-import Checkbox from './checkbox.gts';
+import CheckboxGroup from './checkbox-group.gts';
+import ComboBox from './combo-box.gts';
 import Dropdown from './dropdown.gts';
 import Modal from './modal.gts';
+import MultiSelect from './multi-select.gts';
+import Select from './select.gts';
 import StructuredListBody from './structured-list/structured-list-body.gts';
 import StructuredListCell from './structured-list/structured-list-cell.gts';
 import StructuredListHead from './structured-list/structured-list-head.gts';
@@ -19,10 +22,9 @@ import '#storybook/styles/modal.css';
 
 import type { ModalSignature } from './modal.gts';
 
-// Carbon React parity gaps (Components/Modal):
-// - The forms leave out Select, ComboBox and MultiSelect, still to add,
-//   and CheckboxGroup, which isn't here yet.
-// - No `numberOfButtons` control: set `secondaryButtons` instead.
+// Carbon React parity gap (Components/Modal): no `numberOfButtons` control.
+// Clear `secondaryButtonText` for one button, or set `secondaryButtons` to two
+// (`[{ "buttonText": "Keep both" }, …]`) for three.
 
 type StoryArgs = ModalSignature['Args'];
 
@@ -49,6 +51,12 @@ const TLS_ITEMS = [
   { id: 'option-2', text: '1.2' },
 ];
 const itemText = (item: { text: string }) => item.text;
+const PERMISSIONS = ['Viewer', 'Editor', 'Manager'];
+const DOMAINS = [
+  { id: 'domain-0', text: 'Cloud Foundry' },
+  { id: 'domain-1', text: 'Kubernetes Ingress' },
+  { id: 'domain-2', text: 'VPC Load Balancer' },
+];
 
 const meta = preview.type<{ args: StoryArgs }>().meta({
   title: 'Components/Modal',
@@ -64,13 +72,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
       },
     },
     controls: {
-      exclude: [
-        'id',
-        'open',
-        'secondaryButtons',
-        'secondaryButtonText',
-        'selectorPrimaryFocus',
-      ],
+      exclude: ['id', 'open', 'selectorPrimaryFocus'],
     },
   },
   argTypes: {
@@ -101,6 +103,7 @@ export const Default = meta.story({
         @modalLabel={{args.modalLabel}}
         @primaryButtonText={{args.primaryButtonText}}
         @secondaryButtonText={{args.secondaryButtonText}}
+        @secondaryButtons={{args.secondaryButtons}}
         @danger={{args.danger}}
         @alert={{args.alert}}
         @size={{args.size}}
@@ -119,17 +122,42 @@ export const Default = meta.story({
           data-modal-primary-focus
         />
         <div class="modal-story__field">
+          <Select @defaultValue="us-south" @labelText="Region" as |SelectItem|>
+            <SelectItem @value="us-south" @text="US South" />
+            <SelectItem @value="us-east" @text="US East" />
+          </Select>
+        </div>
+        <div class="modal-story__field">
+          <ComboBox
+            @allowCustomValue={{true}}
+            @autoAlign={{true}}
+            @items={{PERMISSIONS}}
+            @titleText="Permissions (Example of Floating UI)"
+          />
+        </div>
+        <div class="modal-story__field">
           <Dropdown
-            @titleText="TLS"
+            @autoAlign={{true}}
+            @titleText="TLS (Example of Floating UI)"
             @label="Option 1"
             @items={{TLS_ITEMS}}
             @itemToString={{itemText}}
           />
         </div>
-        <Checkbox>
-          I confirm domain ownership and accept IBM service terms and applicable
-          charges.
-        </Checkbox>
+        <div class="modal-story__field">
+          <MultiSelect
+            @label="Choose options"
+            @titleText="Mapping domain"
+            @autoAlign={{true}}
+            @items={{DOMAINS}}
+            @itemToString={{itemText}}
+          />
+        </div>
+        <CheckboxGroup @legendText="Terms of Agreement" as |Checkbox|>
+          <Checkbox
+            @labelText="I confirm domain ownership and accept IBM service terms and applicable charges."
+          />
+        </CheckboxGroup>
       </Modal>
     </template>;
   },
@@ -188,6 +216,7 @@ export const FullWidth = meta.story({
         @modalLabel={{args.modalLabel}}
         @primaryButtonText={{args.primaryButtonText}}
         @secondaryButtonText={{args.secondaryButtonText}}
+        @secondaryButtons={{args.secondaryButtons}}
         @isFullWidth={{args.isFullWidth}}
         @size={{args.size}}
       >
@@ -251,6 +280,7 @@ export const DangerModal = meta.story({
         @modalLabel={{args.modalLabel}}
         @primaryButtonText={{args.primaryButtonText}}
         @secondaryButtonText={{args.secondaryButtonText}}
+        @secondaryButtons={{args.secondaryButtons}}
         @size={{args.size}}
       >
         <p>
@@ -293,6 +323,7 @@ export const WithScrollingContent = meta.story({
         @modalLabel={{args.modalLabel}}
         @primaryButtonText={{args.primaryButtonText}}
         @secondaryButtonText={{args.secondaryButtonText}}
+        @secondaryButtons={{args.secondaryButtons}}
         @size={{args.size}}
       >
         <p class="modal-story__paragraph">
@@ -314,6 +345,27 @@ export const WithScrollingContent = meta.story({
           placeholder="For example, GitHub.com"
           class="modal-story__field"
           data-modal-primary-focus
+        />
+        <div class="modal-story__field">
+          <Select @defaultValue="us-south" @labelText="Region" as |SelectItem|>
+            <SelectItem @value="us-south" @text="US South" />
+            <SelectItem @value="us-east" @text="US East" />
+          </Select>
+        </div>
+        <div class="modal-story__field">
+          <ComboBox
+            @allowCustomValue={{true}}
+            @autoAlign={{true}}
+            @items={{PERMISSIONS}}
+            @titleText="Permissions (Example of Floating UI)"
+          />
+        </div>
+        <MultiSelect
+          @label="Choose options"
+          @titleText="Mapping domain"
+          @autoAlign={{true}}
+          @items={{DOMAINS}}
+          @itemToString={{itemText}}
         />
       </Modal>
     </template>;
@@ -359,6 +411,7 @@ export const WithStateManager = meta.story({
         @modalLabel={{args.modalLabel}}
         @primaryButtonText={{args.primaryButtonText}}
         @secondaryButtonText={{args.secondaryButtonText}}
+        @secondaryButtons={{args.secondaryButtons}}
         @size={{args.size}}
       >
         <p class="modal-story__paragraph">
@@ -369,8 +422,13 @@ export const WithStateManager = meta.story({
         <TextInput
           @labelText="Domain name"
           placeholder="e.g. github.com"
+          class="modal-story__paragraph"
           data-modal-primary-focus
         />
+        <Select @defaultValue="us-south" @labelText="Region" as |SelectItem|>
+          <SelectItem @value="us-south" @text="US South" />
+          <SelectItem @value="us-east" @text="US East" />
+        </Select>
       </Modal>
     </template>;
   },
@@ -481,6 +539,7 @@ export const WithInlineLoading = meta.story({
           @modalLabel={{args.modalLabel}}
           @primaryButtonText={{args.primaryButtonText}}
           @secondaryButtonText={{args.secondaryButtonText}}
+          @secondaryButtons={{args.secondaryButtons}}
           @size={{args.size}}
         />
       </div>
@@ -520,6 +579,7 @@ export const WithAILabel = meta.story({
         @modalLabel={{args.modalLabel}}
         @primaryButtonText={{args.primaryButtonText}}
         @secondaryButtonText={{args.secondaryButtonText}}
+        @secondaryButtons={{args.secondaryButtons}}
         @size={{args.size}}
       >
         <:default>
@@ -534,6 +594,16 @@ export const WithAILabel = meta.story({
             class="modal-story__field"
             data-modal-primary-focus
           />
+          <div class="modal-story__field">
+            <Select
+              @defaultValue="us-south"
+              @labelText="Region"
+              as |SelectItem|
+            >
+              <SelectItem @value="us-south" @text="US South" />
+              <SelectItem @value="us-east" @text="US East" />
+            </Select>
+          </div>
           <TextArea @labelText="Comments" />
         </:default>
         <:decorator as |AILabel|>

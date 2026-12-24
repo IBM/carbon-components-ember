@@ -2,6 +2,7 @@ import { expect } from 'storybook/test';
 
 import preview from '#storybook/preview.ts';
 import FormLabel from './form-label.gts';
+import ActionableNotification from './notification/actionable-notification.gts';
 import Toggletip from './toggletip.gts';
 import Information from './icons/information.ts';
 
@@ -12,10 +13,7 @@ import type { PopoverAlignment } from './popover.gts';
 
 // Mirrors Carbon React's `Components/FormLabel` stories (`Default`,
 // `WithToggletip`). `label` (the yielded text) and `align` (the Toggletip's
-// alignment) are story-only args. Parity gaps: none in FormLabel itself; the
-// React `WithToggletip` story's accessibility note is an
-// `ActionableNotification`, which this addon doesn't have, so the note lives
-// in the story description instead.
+// alignment) are story-only args.
 const meta = preview
   .type<{
     args: FormLabelSignature['Args'] & {
@@ -62,12 +60,12 @@ export const WithToggletip = meta.story({
     docs: {
       description: {
         story:
-          'It is not recommended to include interactive items, such as links or tooltips, inside a form label for accessibility reasons (see [MDN](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/label#accessibility_concerns) and [CSS-Tricks](https://css-tricks.com/html-inputs-and-labels-a-love-story/#aa-dont-put-interactive-elements-inside-labels)). Instead, place a `Toggletip` (or `Tooltip`) as a sibling of the `FormLabel`.',
+          'Place a `Toggletip` (or `Tooltip`) beside a `FormLabel`, not inside it.',
       },
     },
   },
   render: (args) => <template>
-    <div class="form-label-story__row">
+    <div class="form-label-story__wrapper form-label-story__row">
       <FormLabel @id={{args.id}}>{{args.label}}</FormLabel>
       <Toggletip @align={{args.align}} as |t|>
         <t.Button @label="Show information">
@@ -78,6 +76,31 @@ export const WithToggletip = meta.story({
         </t.Content>
       </Toggletip>
     </div>
+    <ActionableNotification
+      @kind="info"
+      @hideCloseButton={{true}}
+      @lowContrast={{true}}
+      @inline={{true}}
+      @title="Accessibility note"
+      @actionButtonLabel="Accessibility button note on form labels"
+      class="form-label-story__notification"
+      aria-label="Accessibility note on form labels"
+    >
+      <p>
+        <strong>Note:</strong>
+        It is not recommended to include interactive items, such as links or
+        tooltips, inside a form label for accessibility reasons. For this
+        reason, we place the tooltip and toggletip as sibling components rather
+        than children. You can read more about this
+        <a
+          href="https://developer.mozilla.org/en-US/docs/Web/HTML/Element/label#accessibility_concerns"
+        >here</a>
+        and
+        <a
+          href="https://css-tricks.com/html-inputs-and-labels-a-love-story/#aa-dont-put-interactive-elements-inside-labels"
+        >here</a>.
+      </p>
+    </ActionableNotification>
   </template>,
 });
 

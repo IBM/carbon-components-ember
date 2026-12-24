@@ -21,7 +21,7 @@ type Args = SearchSignature['Args'] & {
 };
 
 // Carbon React parity gaps (Components/Search):
-// - `Expandable`: there is no separate ExpandableSearch; `@expandable`
+// - `Expandable`: there is no separate ExpandableSearch (#432); `@expandable`
 //   only switches to the expandable toolbar styling, so the field doesn't
 //   collapse to its icon.
 // - There is no `onExpand` or `tooltipAlignment`.

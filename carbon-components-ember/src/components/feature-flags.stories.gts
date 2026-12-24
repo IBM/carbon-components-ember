@@ -7,7 +7,7 @@ import '#storybook/styles/feature-flags.css';
 
 import type { FeatureFlagsSignature } from './feature-flags.gts';
 
-// Carbon React parity gaps: its page is documentation only, and has no story.
+// Carbon React's page is documentation only, and has no story.
 
 const meta = preview.type<{ args: FeatureFlagsSignature['Args'] }>().meta({
   title: 'Getting Started/Feature Flags',

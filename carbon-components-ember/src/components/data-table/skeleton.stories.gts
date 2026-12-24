@@ -7,9 +7,6 @@ import '#storybook/styles/data-table/skeleton.css';
 import type { DataTableSkeletonSignature } from '../data-table-skeleton.gts';
 
 // Carbon React's `DataTable/Skeleton` page: `Skeleton`.
-//
-// Parity gaps:
-// - React's `DataTable` has no loading state to show, so none is ported.
 
 const meta = preview.type<{ args: DataTableSkeletonSignature['Args'] }>().meta({
   title: 'Components/DataTable/Skeleton',

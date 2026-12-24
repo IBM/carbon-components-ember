@@ -16,12 +16,11 @@ import type { TableArgs } from '#storybook/fixtures/data-table.gts';
 
 // Carbon React's `DataTable/Expansion` page: `Default`, `StickyHeader`,
 // `BatchExpansion` and `BatchExpansionMultipleTables`.
-//
-// Parity gaps:
-// - React's `TableExpandRow` `onClick` spy: `table.TableExpandRow` takes
-//   `@onExpand`, called after the row toggles.
 
-type StoryArgs = TableArgs & { onExpand: (event: MouseEvent) => void };
+type StoryArgs = TableArgs & {
+  onClick: (event: MouseEvent) => void;
+  onExpand: (event: MouseEvent) => void;
+};
 
 const meta = preview.type<{ args: StoryArgs }>().meta({
   title: 'Components/DataTable/Expansion',
@@ -49,6 +48,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
     ...DATA_TABLE_ARGS,
     rows: ROWS,
     headers: HEADERS,
+    onClick: spy(),
     onExpand: spy(),
   },
   argTypes: DATA_TABLE_ARG_TYPES,
@@ -83,7 +83,11 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
           </TableHead>
           <TableBody>
             {{#each table.rows key="id" as |row|}}
-              <table.TableExpandRow @row={{row}} @onExpand={{args.onExpand}}>
+              <table.TableExpandRow
+                @row={{row}}
+                @onExpand={{args.onExpand}}
+                {{on "click" args.onClick}}
+              >
                 {{#each row.cells key="id" as |cell|}}
                   <table.TableCell
                     @cell={{cell}}

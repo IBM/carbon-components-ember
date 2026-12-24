@@ -7,7 +7,6 @@ import FluidTextInput from './fluid-text-input.gts';
 import FluidTextInputSkeleton from './fluid-text-input-skeleton.gts';
 import Information from './icons/information.ts';
 import Toggletip from './toggletip.gts';
-import ToggletipLabel from './toggletip/toggletip-label.gts';
 
 import '#storybook/styles/fluid-text-input.css';
 
@@ -19,11 +18,6 @@ type Args = FluidTextInputSignature['Args'] & {
   /** Story-only: called on each `input`, through `{{on "input"}}`. */
   onInput: (event: Event) => void;
 };
-
-// Carbon React parity gaps (Components/Fluid Components/FluidTextInput):
-// - `DefaultWithToggletip`: the `labelText` block renders inside the
-//   `<label>`, so the toggletip ends up in the label (React keeps it next
-//   to the label, since interactive content is invalid in labels).
 
 const meta = preview.type<{ args: Args }>().meta({
   title: 'Components/Fluid Components/FluidTextInput',
@@ -108,18 +102,14 @@ export const DefaultWithToggletip = meta.story({
     docs: {
       description: {
         story:
-          'The `<:labelText>` block takes a `ToggletipLabel` and a `Toggletip` to put interactive information next to the label.',
+          "A `Toggletip` puts interactive information next to the label. It sits beside the field, not in the `labelText` block, as a `<label>` mustn't hold interactive content.",
       },
     },
   },
   render: (args: Args) => <template>
-    <FluidTextInput
-      placeholder={{args.placeholder}}
-      {{on "input" args.onInput}}
-    >
-      <:labelText>
-        <ToggletipLabel>Label</ToggletipLabel>
-        <Toggletip @align="top-start" as |t|>
+    <div class="fluid-text-input-story">
+      <span class="fluid-text-input-story__toggletip">
+        <Toggletip @align="top-left" as |t|>
           <t.Button @label="Show information">
             <Information />
           </t.Button>
@@ -127,8 +117,25 @@ export const DefaultWithToggletip = meta.story({
             <p>Additional field information here.</p>
           </t.Content>
         </Toggletip>
-      </:labelText>
-    </FluidTextInput>
+      </span>
+      <FluidTextInput
+        @id={{args.id}}
+        @className={{args.className}}
+        @labelText="Label"
+        @value={{args.value}}
+        @defaultValue={{args.defaultValue}}
+        @disabled={{args.disabled}}
+        @readOnly={{args.readOnly}}
+        @invalid={{args.invalid}}
+        @invalidText={{args.invalidText}}
+        @warn={{args.warn}}
+        @warnText={{args.warnText}}
+        @enableCounter={{args.enableCounter}}
+        @maxCount={{args.maxCount}}
+        placeholder={{args.placeholder}}
+        {{on "input" args.onInput}}
+      />
+    </div>
   </template>,
 });
 

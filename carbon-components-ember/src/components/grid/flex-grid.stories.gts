@@ -9,12 +9,9 @@ import '#storybook/styles/grid/flex-grid.css';
 
 import type { TOC } from '@ember/component/template-only';
 
-// Mirrors Carbon React's `Elements/FlexGrid` stories; `grid.stories.gts`
-// covers the CSS Grid (`Elements/Grid`).
-//
-// Parity gap: React's FlexGrid stories expose an `align` control. FlexGrid
-// takes `@align` like React's, but alignment only applies to the CSS Grid,
-// so the control is left out.
+// Mirrors Carbon React's `Elements/FlexGrid` stories; `grid.stories.gts` covers
+// the CSS Grid (`Elements/Grid`). React's `align` control is left out: alignment
+// only applies to the CSS Grid.
 
 const DemoContent: TOC<{ Blocks: { default: [] } }> = <template>
   <div class="grid-flex-grid-story__cell">

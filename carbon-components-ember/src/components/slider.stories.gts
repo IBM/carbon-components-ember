@@ -8,9 +8,6 @@ import SliderSkeleton from './slider-skeleton.gts';
 
 import type { SliderSignature } from './slider.gts';
 
-// Carbon React parity gaps (Components/Slider):
-// - No `light` or `noValidate`.
-
 const meta = preview.meta({
   title: 'Components/Slider',
   component: Slider,

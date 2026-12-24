@@ -25,7 +25,7 @@ import type { TableArgs } from '#storybook/fixtures/data-table.gts';
 // - React's empty state when no row matches the search: its `EmptyState` is
 //   an example in Carbon's repository (`examples/EmptyState`), not part of
 //   `@carbon/react`. The addon's IBM Products `EmptyState` is another design.
-// - React's v12 `Menu` flavour of `WithOverflowMenu`, behind a feature flag.
+// - React's v12 `Menu` flavour of `WithOverflowMenu`, behind a feature flag (#1363).
 
 type StoryArgs = TableArgs & {
   persistent: boolean;

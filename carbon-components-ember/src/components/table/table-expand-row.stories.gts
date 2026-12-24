@@ -21,8 +21,6 @@ import TableRow from './table-row.gts';
 //
 // Parity gaps: `BatchExpansionMultipleTables` and `StickyHeader` (the
 // Expansion page's) are not ported; the expansion parts add nothing to them.
-// `TableSlugRow`, Carbon React's deprecated alias of `TableDecoratorRow`, is
-// not ported either: `TableExpandRow`'s `decorator` block replaces it.
 //
 // The expand header's visually hidden label is Ember-only: Carbon React's
 // header is empty there, which axe flags.

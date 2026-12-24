@@ -4,6 +4,7 @@ import { task, timeout } from 'ember-concurrency';
 import { expect, fn, waitFor } from 'storybook/test';
 
 import preview from '#storybook/preview.ts';
+import captureElement from '../modifiers/capture-element.ts';
 import Button from './button.gts';
 import FileUploader from './file-uploader.gts';
 import FileUploaderButton from './file-uploader/file-uploader-button.gts';
@@ -23,15 +24,6 @@ import type { FileUploaderItemSignature } from './file-uploader/file-uploader-it
 // `FileUploaderItem`, `FileUploaderDropContainer`, the two drag-and-drop
 // example applications and `Skeleton`. The docs-app's "clear files" example
 // is `WithClearFiles`.
-//
-// Parity gaps:
-// - `FileUploaderDropContainer` has no `size` arg (React sizes the drop
-//   area `sm`/`md`/`lg`), and no `innerRef`, so the example apps can't hand
-//   focus back to the drop area after deleting a file the way React's do.
-// - `FileUploaderItem` has no `filesize` arg.
-// - `FileUploader`'s `onDelete` isn't reachable from React-style
-//   `iconDescription`-only usage: files are only removable when
-//   `@filenameStatus` is `edit` (same as React).
 
 type Size = FileUploaderItemSignature['Args']['size'];
 type Status = 'uploading' | 'edit' | 'complete';
@@ -157,8 +149,16 @@ class ExampleDropContainerApp extends Component<{ Args: StoryArgs }> {
     }
   };
 
+  dropArea?: HTMLElement;
+
+  captureDropArea = (element: HTMLElement) => {
+    this.dropArea = element;
+  };
+
   onDelete = (event: Event, { uuid }: { uuid: string }) => {
     this.args.onDelete?.(event, { uuid });
+    // The deleted file's button had focus: hand it to the drop area.
+    this.dropArea?.focus();
     this.files = this.files.filter((file) => file.uuid !== uuid);
   };
 
@@ -179,6 +179,7 @@ class ExampleDropContainerApp extends Component<{ Args: StoryArgs }> {
         @multiple={{@multiple}}
         @name={{@name}}
         @onAddFiles={{this.onAddFiles}}
+        {{captureElement this.captureDropArea}}
         {{on "click" @onClick}}
       />
       <div class="cds--file-container cds--file-container--drop">
@@ -586,6 +587,11 @@ DragAndDropUploadContainerExampleApplication.test(
 
     await userEvent.click(remove);
     await expect(args.onDelete).toHaveBeenCalledOnce();
+    await expect(
+      canvas.getByRole('button', {
+        name: 'Drag and drop files here or click to upload',
+      }),
+    ).toHaveFocus();
     await expect(canvas.queryByText('first.png')).toBeNull();
     await expect(canvas.getByText('second.jpg')).toBeVisible();
   },

@@ -15,6 +15,11 @@ export interface HeaderGlobalActionSignature {
   Args: {
     /** Names the button, in its tooltip, as Carbon React's `aria-label`. */
     ariaLabel?: string;
+    /**
+     * **Experimental:** Shows a badge on the button: a dot for `0`, the count
+     * above it.
+     */
+    badgeCount?: ButtonSignature['Args']['badgeCount'];
     /** Shows it as active, while the panel it opens is open. */
     isActive?: boolean;
     tooltipAlignment?: ButtonSignature['Args']['tooltipAlignment'];
@@ -41,6 +46,7 @@ const HeaderGlobalAction: TOC<HeaderGlobalActionSignature> = <template>
     @size="lg"
     @kind="ghost"
     @iconDescription={{@ariaLabel}}
+    @badgeCount={{@badgeCount}}
     @tooltipPosition="bottom"
     @tooltipAlignment={{@tooltipAlignment}}
     @tooltipDropShadow={{@tooltipDropShadow}}

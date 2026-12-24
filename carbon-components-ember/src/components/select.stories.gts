@@ -13,8 +13,6 @@ import '#storybook/styles/select.css';
 
 import type { SelectSignature } from './select.gts';
 
-// Carbon React parity gaps (Components/Select): none.
-
 type StoryArgs = SelectSignature['Args'] & {
   /** Story-only: called on each `change`, through `{{on "change"}}`. */
   onChange: (event: Event) => void;

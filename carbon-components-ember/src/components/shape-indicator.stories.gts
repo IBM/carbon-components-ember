@@ -7,10 +7,6 @@ import '#storybook/styles/shape-indicator.css';
 
 import type { ShapeIndicatorKind } from './shape-indicator.gts';
 
-// Carbon React parity gaps:
-// - `align` and `autoAlign` (placement of the compact-mode tooltip) aren't
-//   supported: Ember's ShapeIndicator always places its tooltip on top.
-
 // "cautious" -> "Cautious", matching Carbon React's story labels.
 const KINDS = ShapeIndicatorKinds.map((kind) => ({
   kind,
@@ -33,6 +29,24 @@ const meta = preview.meta({
     },
   },
   argTypes: {
+    align: {
+      control: { type: 'select' },
+      options: [
+        'top',
+        'top-start',
+        'top-end',
+        'bottom',
+        'bottom-start',
+        'bottom-end',
+        'left',
+        'left-start',
+        'left-end',
+        'right',
+        'right-start',
+        'right-end',
+      ],
+    },
+    autoAlign: { control: { type: 'boolean' } },
     compact: { control: { type: 'boolean' } },
     label: { control: { type: 'text' } },
     kind: { control: false },
@@ -49,6 +63,8 @@ const meta = preview.meta({
         <ShapeIndicator
           @kind={{k.kind}}
           @label={{k.label}}
+          @align={{args.align}}
+          @autoAlign={{args.autoAlign}}
           @compact={{args.compact}}
           @shapeDescription={{args.shapeDescription}}
           @textSize={{args.textSize}}
@@ -68,6 +84,7 @@ export const Default = meta.story({
     },
   },
   args: {
+    align: 'right',
     compact: false,
     shapeDescription: 'Shape',
     textSize: 12,
@@ -76,6 +93,7 @@ export const Default = meta.story({
 
 export const DefaultWithTextSize14 = meta.story({
   args: {
+    align: 'right',
     compact: false,
     shapeDescription: 'Shape',
     textSize: 14,
@@ -106,6 +124,8 @@ export const Compact = meta.story({
     <ShapeIndicator
       @kind={{args.kind}}
       @label={{args.label}}
+      @align={{args.align}}
+      @autoAlign={{args.autoAlign}}
       @compact={{args.compact}}
       @shapeDescription={{args.shapeDescription}}
       @textSize={{args.textSize}}

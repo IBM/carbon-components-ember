@@ -22,8 +22,6 @@ import type { ModalFooterSignature } from './composed-modal/modal-footer.gts';
 import type { ModalHeaderSignature } from './composed-modal/modal-header.gts';
 import type { TOC } from '@ember/component/template-only';
 
-// Carbon React parity gaps (Components/ComposedModal): none.
-
 type StoryArgs = ComposedModalSignature['Args'] &
   Pick<ModalHeaderSignature['Args'], 'label' | 'title' | 'iconDescription'> &
   Pick<

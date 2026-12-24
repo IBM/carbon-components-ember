@@ -10,9 +10,6 @@ import TableToolbar from './table-toolbar.gts';
 // DataTable's render prop. Its stories `Default`, `PersistentToolbar`,
 // `SmallPersistentToolbar` and `WithOverflowMenu` are ported here with the
 // parts on their own.
-//
-// Parity gaps: React's `TableToolbar` also takes the deprecated `ariaLabel`
-// prop; use `aria-label`.
 
 type StoryArgs = { onRefresh: () => void };
 

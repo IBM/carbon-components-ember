@@ -7,10 +7,6 @@ import ProgressIndicatorSkeleton from './progress-indicator-skeleton.gts';
 
 import type { ProgressIndicatorSignature } from './progress-indicator.gts';
 
-// Parity gaps with Carbon React's ProgressIndicator stories:
-// - ProgressStep has no `current` arg; the current step is always the one at
-//   `@currentIndex`.
-
 const meta = preview.meta({
   title: 'Components/ProgressIndicator',
   component: ProgressIndicator,
@@ -65,6 +61,7 @@ const meta = preview.meta({
 });
 
 export const Default = meta.story({
+  args: { currentIndex: 1 },
   parameters: {
     docs: {
       description: {

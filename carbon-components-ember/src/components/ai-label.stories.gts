@@ -7,10 +7,6 @@ import { NewPopoverAlignments } from './popover.gts';
 
 import type { AILabelSignature } from './ai-label.gts';
 
-// Parity gaps with Carbon React's AILabel stories:
-// - The revert button has no tooltip (React's IconButton shows its label);
-//   `@revertLabel` names it for assistive technology.
-
 const meta = preview.type<{ args: AILabelSignature['Args'] }>().meta({
   title: 'Components/AILabel',
   component: AILabel,

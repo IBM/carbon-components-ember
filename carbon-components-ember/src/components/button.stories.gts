@@ -11,8 +11,6 @@ import '#storybook/styles/button.css';
 
 import type { ButtonSignature } from './button.gts';
 
-// Carbon React parity gaps (Components/Button): none.
-
 const radiusTokenScale: [string, string][] = [
   ['00', '0'],
   ['02', '0.125rem'],

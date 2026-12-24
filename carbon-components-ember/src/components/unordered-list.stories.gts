@@ -2,8 +2,6 @@ import preview from '#storybook/preview.ts';
 import ListItem from './list-item.gts';
 import UnorderedList from './unordered-list.gts';
 
-// Carbon React parity gaps: none.
-
 const meta = preview.meta({
   title: 'Components/UnorderedList',
   component: UnorderedList,
