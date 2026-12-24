@@ -11,7 +11,7 @@ import {
 import PromptLine from '#src/components/ai-chat/prompt-line.gts';
 import PromptLineAutocomplete from '#src/components/ai-chat/prompt-line-autocomplete.gts';
 import { resetRichRuntimeForTests } from '#src/components/ai-chat/-prompt-line/rich-loader.ts';
-import { buildCarbonExtensions } from '#src/components/ai-chat/-prompt-line/tiptap/build-extensions.ts';
+import { buildCarbonExtensions } from '#src/ai-chat/prompt-line.ts';
 import { waitForAnimationFrame } from '../../helpers';
 import { tracked } from '@glimmer/tracking';
 
@@ -19,7 +19,7 @@ import type { PromptLineApi } from '#src/components/ai-chat/prompt-line.gts';
 import type {
   SuggestionItem,
   TriggerChangeEventDetail,
-} from '#src/components/ai-chat/-prompt-line/tiptap/types.ts';
+} from '#src/ai-chat/prompt-line.ts';
 
 module('Integration | Component | ai-chat/PromptLineAutocomplete', (hooks) => {
   setupRenderingTest(hooks);

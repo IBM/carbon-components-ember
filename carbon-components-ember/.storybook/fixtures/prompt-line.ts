@@ -5,7 +5,7 @@ import Help from '../../src/components/icons/help.ts';
 import Language from '../../src/components/icons/language.ts';
 import Person from '../../src/components/icons/person.ts';
 
-import type { SuggestionItem } from '../../src/components/ai-chat/-prompt-line/tiptap/types.ts';
+import type { SuggestionItem } from '../../src/ai-chat/prompt-line.ts';
 
 export const MENTION_ITEMS: SuggestionItem[] = [
   {

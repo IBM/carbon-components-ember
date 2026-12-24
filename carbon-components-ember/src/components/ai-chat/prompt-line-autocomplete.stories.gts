@@ -12,7 +12,7 @@ import InputSendControl from './input-send-control.gts';
 import PromptLine from './prompt-line.gts';
 import PromptLineAutocomplete from './prompt-line-autocomplete.gts';
 import PromptLineShell from './prompt-line-shell.gts';
-import { buildCarbonExtensions } from './-prompt-line/tiptap/build-extensions.ts';
+import { buildCarbonExtensions } from '../../ai-chat/prompt-line.ts';
 
 import '#storybook/styles/ai-chat/prompt-line-autocomplete.css';
 
@@ -24,7 +24,7 @@ import type {
   StartersConfig,
   SuggestionItem,
   TriggerSuggestionConfig,
-} from './-prompt-line/tiptap/types.ts';
+} from '../../ai-chat/prompt-line.ts';
 
 // Mirrors `@carbon/ai-chat-components`' `autocomplete.stories.js` (upstream
 // title `Preview/Prompt line/Autocomplete`): `Default`, `WithHeader`,
@@ -228,7 +228,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   parameters: {
     docs: {
       description: {
-        component: `The suggestion overlay for \`PromptLine\`'s mention (\`@\`), command (\`/\`), autocomplete, and starter-prompt Tiptap extensions (see **AI Chat/Prompt line** for building those). Pair one \`PromptLineAutocomplete\` with exactly one \`PromptLine\` via the imperative handle from its \`@onReady\` — typically composed inside a \`PromptLineShell\`'s \`<:autocompleteContent>\` block.
+        component: `The suggestion overlay for \`PromptLine\`'s mention (\`@\`), command (\`/\`), autocomplete, and starter-prompt Tiptap extensions, which \`buildCarbonExtensions\` from \`carbon-components-ember/ai-chat/prompt-line\` builds (see **AI Chat/Prompt line**). Pair one \`PromptLineAutocomplete\` with exactly one \`PromptLine\` via the imperative handle from its \`@onReady\` — typically composed inside a \`PromptLineShell\`'s \`<:autocompleteContent>\` block.
 
 Mention and command items always insert into the editor as a chip (a \`data-token-type="mention"\`/\`"command"\` node — \`disableDirectSend\` is forced \`true\` for these two regardless of config). Autocomplete and starter items default to **sending directly**: clicking one fires \`@onItemSend\` with its \`value ?? label\` and never touches the editor at all — the host owns actually sending it (this component carries no chat-domain logic, matching \`PromptLineShell\`). Set \`disableDirectSend: true\` on an autocomplete/starters config to switch that trigger's items to the "insert into the editor" path instead, firing \`@onItemSelected\` (and, for starters specifically, \`@onStarterSelected\` with the editor's full text) rather than \`@onItemSend\`.
 

@@ -119,8 +119,12 @@ function writeBarrel(components, file) {
       .readFileSync(path.join('./src/components', relativePath))
       .toString();
     const namedExports = [
-      ...source.matchAll(/^export (?:class|const|function) ([A-Za-z0-9_]+)/gm),
-    ].map((m) => m[1]);
+      ...source.matchAll(
+        /^export (?:(?:class|const|function) (\w+)|\{([^}]*)\})/gm,
+      ),
+    ].flatMap(
+      ([, name, list]) => name ?? list.match(/\w+(?=\s*(?:,|$))/g) ?? [],
+    );
     const specifiers = [`default as ${camelCased}`, ...namedExports];
 
     lines.push(

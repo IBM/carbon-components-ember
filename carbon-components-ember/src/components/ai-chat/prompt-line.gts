@@ -162,13 +162,14 @@ export interface PromptLineSignature {
  * needs to branch on which is currently mounted.
  *
  * Mention (`@`), command (`/`), autocomplete, and starter-prompt Tiptap
- * extensions are available under `-prompt-line/tiptap/` (`carbonMention`/
- * `carbonCommand`/`carbonAutocomplete`/`carbonStarterTrigger`, or
- * `buildCarbonExtensions` to assemble several at once) — build one and pass
- * it through `@extensions` like any other Tiptap extension; `PromptLine`
- * itself has no dedicated mention/command/autocomplete/starter args,
- * matching upstream's own `<cds-aichat-prompt-line>` (which doesn't have
- * them either — only its *host application* builds and passes extensions).
+ * extensions come from `carbon-components-ember/ai-chat/prompt-line`
+ * (`carbonMention`/`carbonCommand`/`carbonAutocomplete`/
+ * `carbonStarterTrigger`, or `buildCarbonExtensions` to assemble several at
+ * once) — build one and pass it through `@extensions` like any other Tiptap
+ * extension; `PromptLine` itself has no dedicated
+ * mention/command/autocomplete/starter args, matching upstream's own
+ * `<cds-aichat-prompt-line>` (which doesn't have them either — only its
+ * *host application* builds and passes extensions).
  * `PromptLineAutocomplete` shows the suggestions they open. A list of your
  * own can do without it: listen for the bubbling `cds-aichat-trigger-change`
  * event, whose detail is `{ type, query, triggerOffset }`, and complete or

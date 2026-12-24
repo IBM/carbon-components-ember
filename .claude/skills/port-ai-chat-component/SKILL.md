@@ -11,6 +11,8 @@ The port target is the Lit-based framework-agnostic widget library `@carbon/ai-c
 
 AI Chat's components live in `src/components/ai-chat/` and are exported from their own barrel, `carbon-components-ember/ai-chat`, as upstream's are from a package of their own. So they take upstream's names even where Carbon React has a component of the same name: `ai-chat/code-snippet.gts` exports `CodeSnippet` from `carbon-components-ember/ai-chat`, next to Carbon's `CodeSnippet` in `carbon-components-ember/components`. The parity check compares each source with its own barrel.
 
+An app never imports from a `-` path. A value or type an app needs beside a component is re-exported from the component's file (`FileStatusValue` from `file-uploads.gts`), and the barrel then exports the values. What imports Tiptap (`buildCarbonExtensions`) goes in `src/ai-chat/prompt-line.ts` instead, which apps import as `carbon-components-ember/ai-chat/prompt-line`: in the barrel, every chat's dev server would load Tiptap.
+
 They reuse the addon's args, types and helpers (Button's `kind`, the icon type) rather than declaring their own copies; see AGENTS.md, "Declare each arg, type and helper once".
 
 Their text goes through `textDefaults()` as AGENTS.md's "Translatable Text" says, with `ai-chat.` before the component's name: `textDefaults(this, 'ai-chat.feedback', …)`.

@@ -111,7 +111,7 @@ import {
 
 import type { TOC } from '@ember/component/template-only';
 import type { CardStep } from '#src/components/ai-chat/card-steps.gts';
-import type { FileUpload } from '#src/components/ai-chat/-file-uploads/types.ts';
+import type { FileUpload } from '#src/components/ai-chat/file-uploads.gts';
 import type { MessageValues } from '#src/services/i18n.ts';
 
 type Catalog = Record<string, { defaultMessage: string; description: string }>;

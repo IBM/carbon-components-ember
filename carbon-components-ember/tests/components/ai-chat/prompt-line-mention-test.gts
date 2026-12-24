@@ -11,17 +11,15 @@ import {
 import { tracked } from '@glimmer/tracking';
 import PromptLine from '#src/components/ai-chat/prompt-line.gts';
 import { resetRichRuntimeForTests } from '#src/components/ai-chat/-prompt-line/rich-loader.ts';
-import { buildCarbonExtensions } from '#src/components/ai-chat/-prompt-line/tiptap/build-extensions.ts';
 import {
-  carbonMention,
+  buildCarbonExtensions,
+  carbonAutocomplete,
   carbonCommand,
-} from '#src/components/ai-chat/-prompt-line/tiptap/carbon-mention.ts';
-import { carbonAutocomplete } from '#src/components/ai-chat/-prompt-line/tiptap/carbon-autocomplete.ts';
-import { carbonStarterTrigger } from '#src/components/ai-chat/-prompt-line/tiptap/carbon-starter-trigger.ts';
-import {
+  carbonMention,
+  carbonStarterTrigger,
   isHostOrigin,
   setHostOriginMeta,
-} from '#src/components/ai-chat/-prompt-line/tiptap/origin-meta.ts';
+} from '#src/ai-chat/prompt-line.ts';
 import { closeHistory } from '@tiptap/pm/history';
 import { Plugin } from '@tiptap/pm/state';
 import { Extension } from '@tiptap/core';
@@ -32,7 +30,7 @@ import type { PromptLineApi } from '#src/components/ai-chat/prompt-line.gts';
 import type {
   SuggestionItem,
   TriggerChangeEventDetail,
-} from '#src/components/ai-chat/-prompt-line/tiptap/types.ts';
+} from '#src/ai-chat/prompt-line.ts';
 
 module(
   'Integration | Component | ai-chat/PromptLine mention/autocomplete/starter extensions',

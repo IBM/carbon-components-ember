@@ -2,7 +2,7 @@ import { expect, fn } from 'storybook/test';
 
 import preview from '#storybook/preview.ts';
 import FileUploadItem from './file-upload-item.gts';
-import { FileStatusValue } from './-file-uploads/types.ts';
+import { FileStatusValue } from './file-uploads.gts';
 
 import '#storybook/styles/ai-chat/file-upload-item.css';
 

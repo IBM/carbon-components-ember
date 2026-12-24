@@ -2,16 +2,15 @@ import { trackedObject } from '@ember/reactive/collections';
 import { expect, fn, waitFor } from 'storybook/test';
 
 import preview from '#storybook/preview.ts';
-import FileUploads from './file-uploads.gts';
-import { FileStatusValue } from './-file-uploads/types.ts';
+import FileUploads, { FileStatusValue } from './file-uploads.gts';
 
 import '#storybook/styles/ai-chat/file-uploads.css';
 
-import type { FileUploadsSignature } from './file-uploads.gts';
 import type {
   FileRemoveEventDetail,
   FileUpload,
-} from './-file-uploads/types.ts';
+  FileUploadsSignature,
+} from './file-uploads.gts';
 
 // `@carbon/ai-chat-components` ships no stories for `cds-aichat-file-uploads`,
 // so these are based on the docs-app page; the title follows upstream's
@@ -61,7 +60,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
     docs: {
       description: {
         component:
-          '`FileUploads` displays a list of staged file uploads with status indicators (uploading / done / error), and announces upload-state changes to screen readers.\n\nSee also `FileUploadItem` (`AI Chat/File uploads/Item`), which renders a single chip and is also used for a file already attached to a sent message.\n\n`@uploads` is controlled: removing a file calls `@onRemove` with `{ fileId }`, and the host passes a new array without it.',
+          "`FileUploads` displays a list of staged file uploads with status indicators (uploading / done / error), and announces upload-state changes to screen readers.\n\nSee also `FileUploadItem` (`AI Chat/File uploads/Item`), which renders a single chip and is also used for a file already attached to a sent message.\n\n`@uploads` is controlled: removing a file calls `@onRemove` with `{ fileId }`, and the host passes a new array without it. Each upload's `status` is a `FileStatusValue`, which `carbon-components-ember/ai-chat` exports too.",
       },
     },
   },
