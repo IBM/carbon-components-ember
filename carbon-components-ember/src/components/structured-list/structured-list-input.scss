@@ -1,5 +1,9 @@
-// Carbon fills a row's checkmark when the checked input comes right before
-// its cell; here the input sits in a cell of its own.
+// Carbon end-aligns the cell after the input, and fills the checkmark in it
+// when the input is checked; here the input sits in a cell of its own.
+.cds--ember-structured-list-input + .cds--structured-list-td {
+  text-align: end;
+}
+
 .cds--ember-structured-list-input:has(> .cds--structured-list-input:checked)
   + .cds--structured-list-td
   .cds--structured-list-svg {
