@@ -1,0 +1,102 @@
+/* Storybook's own section headings, such as Stories, look like the docs
+   page's others. Uppercase ones shout in its table of contents. */
+.sbdocs-content h2:not(.docs-story *) {
+  border-bottom: 1px solid var(--docs-page-line);
+  color: var(--docs-page-heading);
+  font-size: 24px;
+  font-weight: 400;
+  letter-spacing: normal;
+  line-height: 30px;
+  text-transform: none;
+}
+
+/* The colors follow Storybook's docs theme (see theme.ts), not Carbon's. */
+.sbdocs-wrapper {
+  --docs-page-heading: #2e3338;
+  --docs-page-line: rgb(38 74 115 / 15%);
+  --docs-page-muted: #5c6570;
+}
+
+@media (prefers-color-scheme: dark) {
+  .sbdocs-wrapper {
+    --docs-page-heading: #c9cccf;
+    --docs-page-line: rgb(255 255 255 / 10%);
+    --docs-page-muted: #989ba0;
+  }
+}
+
+/* The table of contents: one line beside every entry, the current one marked
+   on it. Storybook draws a line, and an indent, for each nested list. */
+.sbdocs-wrapper .sbdocs-toc--custom {
+  &,
+  & > nav {
+    width: 12rem;
+  }
+
+  & > nav > h2 {
+    font-size: 14px;
+    margin: 0 0 12px;
+    text-transform: none;
+  }
+
+  & .toc-wrapper > .toc-list {
+    border-left: 1px solid var(--docs-page-line);
+  }
+
+  & .toc-wrapper .toc-list .toc-list {
+    border: 0;
+    margin: 0;
+  }
+
+  & .toc-wrapper .toc-list-item {
+    margin: 0;
+    padding: 0;
+
+    &::before {
+      content: none;
+    }
+  }
+
+  /* Sets the sections apart. */
+  & .toc-wrapper > .toc-list > .toc-list-item + .toc-list-item {
+    margin-top: 8px;
+  }
+
+  & .toc-wrapper .toc-list-item > .toc-link {
+    border-left: 2px solid transparent;
+    display: block;
+    font-weight: 400;
+    line-height: 18px;
+    margin-left: -1px;
+    overflow-wrap: anywhere;
+    padding: 4px 0 4px 14px;
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      outline: 2px solid currentcolor;
+      outline-offset: -2px;
+    }
+  }
+
+  & .toc-wrapper .toc-list .toc-list .toc-link {
+    padding-left: 26px;
+  }
+
+  & .toc-wrapper .toc-list .toc-list .toc-link:not(.is-active-link) {
+    color: var(--docs-page-muted);
+  }
+
+  & .toc-wrapper .toc-list-item > .is-active-link {
+    border-left-color: currentcolor;
+  }
+}
+
+/* Leaves the arguments and code room. Storybook hides it from 768px down. */
+@media (width <= 1024px) {
+  .sbdocs-wrapper .sbdocs-toc--custom {
+    display: none;
+  }
+}

@@ -13,6 +13,7 @@ import { configure } from 'storybook/test';
 
 import { createApp } from './app.ts';
 import { configureDirection, directionGlobalType } from './direction.ts';
+import docsPage from './docs-page.ts';
 import { configureLocale, localeGlobalType } from './locale.ts';
 import theme from './theme.ts';
 
@@ -53,6 +54,7 @@ export default definePreview({
     docs: {
       codePanel: true,
       theme,
+      ...docsPage,
     },
     ember: {
       app: createApp,
