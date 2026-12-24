@@ -304,6 +304,43 @@ test('lists the gaps on each page', () => {
   assert.equal(comparison.absent, 1);
 });
 
+test('lists accepted gaps apart, and those that are none', () => {
+  const comparison = compareDocs(react, emberPages(index, manifest('')), {
+    'Components/Tabs': { noArguments: 'no component' },
+    'Components/Tag': { noArguments: 'it has them' },
+    'Components/Tag/Feature Flag': { page: 'comes later' },
+    'Components/Gone': { page: 'no page of theirs' },
+  });
+
+  assert.deepEqual(Object.keys(comparison.gaps), [
+    'Components/Accordion',
+    'Components/Tag',
+  ]);
+  assert.deepEqual(comparison.accepted, [
+    {
+      title: 'Components/Tabs',
+      category: 'noArguments',
+      reason: 'no component',
+    },
+    {
+      title: 'Components/Tag/Feature Flag',
+      category: 'page',
+      reason: 'comes later',
+    },
+  ]);
+  assert.deepEqual(comparison.stale, [
+    'Components/Tag: noArguments',
+    'Components/Gone: page',
+  ]);
+  // Our three pages, of which Tabs has no gaps left.
+  assert.equal(comparison.checked, 3);
+  assert.equal(comparison.complete, 1);
+  assert.match(
+    docsReport(comparison),
+    /### Deliberate gaps \(2\)\n\n- Components\/Tabs: no component\n- Components\/Tag\/Feature Flag: comes later\n/,
+  );
+});
+
 test("doesn't check a page the manifest has no entry for", () => {
   const comparison = compareDocs(
     {

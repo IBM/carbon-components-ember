@@ -197,8 +197,8 @@ jobs:
 
       # Fails on gaps from Carbon React's docs pages (header links, story and
       # argument descriptions) that scripts/docs-parity-known-gaps.json
-      # doesn't list, on listed ones that are fixed, and on links to files
-      # of this repository that don't exist. React's pages are in the
+      # doesn't list, on listed or accepted ones that are fixed, and on links
+      # to files of this repository that don't exist. React's pages are in the
       # repository, so this needs no network. On main and tags it doesn't
       # hold back the deploy: a pull request checked before another one
       # merged can still fail it there.

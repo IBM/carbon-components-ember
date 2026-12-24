@@ -80,7 +80,7 @@ node scripts/docs-parity.mjs --update --ember http://localhost:6006   # list the
 node scripts/docs-parity.mjs --update-react                   # after upgrading @carbon/react
 ```
 
-Every Storybook build (`docs.yml`) runs `--check`, which fails on gaps that `docs-parity-known-gaps.json` doesn't list, on listed ones that are fixed, and on links in a page's description to files of this repository that don't exist. On main and tags, a failure doesn't stop the deploy.
+Every Storybook build (`docs.yml`) runs `--check`, which fails on gaps that `docs-parity-known-gaps.json` doesn't list, on listed ones that are fixed, and on links in a page's description to files of this repository that don't exist. On main and tags, a failure doesn't stop the deploy. A gap we mean to keep goes in the script's `ACCEPTED`, with the reason, and the check fails once it's no longer one.
 
 `pnpm --filter scripts test` runs the tests of all three.
 
