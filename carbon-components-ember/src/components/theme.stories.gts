@@ -3,6 +3,7 @@ import { service } from '@ember/service';
 import { expect } from 'storybook/test';
 
 import preview from '#storybook/preview.ts';
+import CurrentTheme from './current-theme.gts';
 import Layer from './layer.gts';
 import Stack from './stack.gts';
 import Theme from './theme.gts';
@@ -27,26 +28,13 @@ const WithLayerTemplate: TOC<{ Blocks: { default: [] } }> = <template>
   </Layer>
 </template>;
 
-// Carbon React's `ThemeText`, given what `useTheme` returns.
-const ThemeText: TOC<{
-  Args: { theme: CarbonTheme; isDark: boolean };
-  Blocks: { default: [] };
-}> = <template>
-  <p>{{yield}}
-    useTheme reveals... { theme: '{{@theme}}', isDark: '{{@isDark}}'}</p>
+// Carbon React's `ThemeText`.
+const ThemeText: TOC<{ Blocks: { default: [] } }> = <template>
+  <CurrentTheme as |current|>
+    <p>{{yield}}
+      useTheme reveals... { theme: '{{current.theme}}', isDark: '{{current.isDark}}'}</p>
+  </CurrentTheme>
 </template>;
-
-// `useTheme` outside a `Theme`: the app's theme, from the service.
-class GlobalThemeText extends Component {
-  @service('carbon.theme') declare globalTheme: ThemeService;
-
-  <template>
-    <ThemeText
-      @isDark={{this.globalTheme.isDark}}
-      @theme={{this.globalTheme.theme}}
-    />
-  </template>
-}
 
 // Carbon React's `usePrefersDarkScheme` story: four themes, chosen by the
 // system's colour scheme.
@@ -72,13 +60,13 @@ class PrefersDarkSchemeThemes extends Component {
     {{#let this.themes as |themes|}}
       <Theme @theme={{themes.theme1}} as |t|>
         <section class="theme-story__section">
-          <ThemeText @isDark={{t.isDark}} @theme={{t.theme}}>
+          <ThemeText>
             usePrefersDarkScheme() is '{{this.prefersDark}}'. Theme set to '{{t.theme}}'.
           </ThemeText>
         </section>
         <Theme @theme={{themes.theme2}} as |t|>
           <section class="theme-story__section">
-            <ThemeText @isDark={{t.isDark}} @theme={{t.theme}}>
+            <ThemeText>
               usePrefersDarkScheme() is '{{this.prefersDark}}'. An alternative
               theme set of '{{t.theme}}'.
             </ThemeText>
@@ -86,14 +74,14 @@ class PrefersDarkSchemeThemes extends Component {
         </Theme>
         <Theme @theme={{themes.theme3}} as |t|>
           <section class="theme-story__section">
-            <ThemeText @isDark={{t.isDark}} @theme={{t.theme}}>
+            <ThemeText>
               usePrefersDarkScheme() is '{{this.prefersDark}}'. Theme set to '{{t.theme}}'.
             </ThemeText>
           </section>
         </Theme>
         <Theme @theme={{themes.theme4}} as |t|>
           <section class="theme-story__section">
-            <ThemeText @isDark={{t.isDark}} @theme={{t.theme}}>
+            <ThemeText>
               usePrefersDarkScheme() is '{{this.prefersDark}}'. An alternative
               theme set of '{{t.theme}}'.
             </ThemeText>
@@ -107,6 +95,7 @@ class PrefersDarkSchemeThemes extends Component {
 const meta = preview.meta({
   title: 'Components/Theme',
   component: Theme,
+  subcomponents: { CurrentTheme },
   parameters: {
     docs: {
       description: {
@@ -114,7 +103,7 @@ const meta = preview.meta({
 
 The app's own theme, Carbon React's \`GlobalTheme\`, is the \`carbon.theme\` service. Carbon defines its tokens only under a theme's class, which the service puts on \`<html>\`. Call its \`configure({ light: 'white', dark: 'g100', preference: 'system' })\` when the app starts, in the application route: it follows the system's colour scheme, or \`light\` or \`dark\`, until the user picks one, which a theme switcher sets as \`preference\` and the service saves. An app with one theme sets \`theme\` instead. \`prefersDarkScheme\` is React's \`usePrefersDarkScheme\`. The README shows the head script that applies a saved theme before the page first paints.
 
-The block receives \`theme\` and \`isDark\`, like React's \`useTheme\` hook; outside a \`Theme\`, the service has them. (These stories' app theme is the toolbar's.)
+\`CurrentTheme\` is React's \`useTheme\` hook: it yields the \`theme\` and \`isDark\` of the \`Theme\` around it, or else the app's. A \`Theme\`'s own block receives them too. (These stories' app theme is the toolbar's.)
 
 [Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/theme.gts)`,
       },
@@ -157,18 +146,18 @@ export const UseTheme = meta.story({
     docs: {
       description: {
         story:
-          "A `Theme`'s block receives its `theme` and `isDark`, like React's `useTheme` hook; outside a `Theme`, the `carbon.theme` service has the app's.",
+          "`CurrentTheme` yields the `theme` and `isDark` of the `Theme` it's in, like React's `useTheme` hook, and the app's outside one.",
       },
     },
   },
   render: () => <template>
     <div>
       <section class="theme-story__section">
-        <GlobalThemeText />
+        <ThemeText />
       </section>
-      <Theme @theme="g100" as |t|>
+      <Theme @theme="g100">
         <section class="theme-story__section">
-          <ThemeText @isDark={{t.isDark}} @theme={{t.theme}} />
+          <ThemeText />
         </section>
       </Theme>
     </div>

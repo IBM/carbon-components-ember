@@ -36,6 +36,8 @@ export { default as ModalHeader } from './components/composed-modal/modal-header
 export { default as ContextMenu } from './components/context-menu.gts'
 export { default as CopyButton } from './components/copy-button.gts'
 export { default as Copy } from './components/copy.gts'
+export { default as CurrentLayer } from './components/current-layer.gts'
+export { default as CurrentTheme } from './components/current-theme.gts'
 export { default as DataTableSkeleton } from './components/data-table-skeleton.gts'
 export { default as DataTable } from './components/data-table.gts'
 export { default as DatePickerInput } from './components/date-picker-input.gts'
