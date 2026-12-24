@@ -1,0 +1,720 @@
+{
+  "component": "Tooltip",
+  "generatedAt": "2026-12-23T22:57:16.121Z",
+  "carbonReactVersion": "1.123.0",
+  "reactVersion": "19.3.1",
+  "variants": {
+    "label": {
+      "props": {},
+      "dom": {
+        "type": "element",
+        "tag": "span",
+        "classes": [
+          "cds--popover--caret",
+          "cds--popover--high-contrast",
+          "cds--popover--top",
+          "cds--popover-container",
+          "cds--tooltip"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--tooltip-trigger__wrapper"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "button",
+                "classes": [],
+                "attributes": {
+                  "type": "button",
+                  "aria-labelledby": "#1"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Trigger"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [
+              "cds--popover"
+            ],
+            "attributes": {
+              "aria-hidden": "true",
+              "id": "#1",
+              "role": "tooltip"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--popover-content",
+                  "cds--tooltip-content"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Tooltip label"
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--popover-caret"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "description": {
+      "props": {
+        "description": "Tooltip description"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "span",
+        "classes": [
+          "cds--popover--caret",
+          "cds--popover--high-contrast",
+          "cds--popover--top",
+          "cds--popover-container",
+          "cds--tooltip"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--tooltip-trigger__wrapper"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "button",
+                "classes": [],
+                "attributes": {
+                  "type": "button",
+                  "aria-describedby": "#1"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Trigger"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [
+              "cds--popover"
+            ],
+            "attributes": {
+              "aria-hidden": "true",
+              "id": "#1",
+              "role": "tooltip"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--popover-content",
+                  "cds--tooltip-content"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Tooltip description"
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--popover-caret"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "open": {
+      "props": {
+        "defaultOpen": true
+      },
+      "dom": {
+        "type": "element",
+        "tag": "span",
+        "classes": [
+          "cds--popover--caret",
+          "cds--popover--high-contrast",
+          "cds--popover--open",
+          "cds--popover--top",
+          "cds--popover-container",
+          "cds--tooltip"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--tooltip-trigger__wrapper"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "button",
+                "classes": [],
+                "attributes": {
+                  "type": "button",
+                  "aria-labelledby": "#1"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Trigger"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [
+              "cds--popover"
+            ],
+            "attributes": {
+              "aria-hidden": "false",
+              "id": "#1",
+              "role": "tooltip"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--popover-content",
+                  "cds--tooltip-content"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Tooltip label"
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--popover-caret"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "align-bottom": {
+      "props": {
+        "align": "bottom"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "span",
+        "classes": [
+          "cds--popover--bottom",
+          "cds--popover--caret",
+          "cds--popover--high-contrast",
+          "cds--popover-container",
+          "cds--tooltip"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--tooltip-trigger__wrapper"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "button",
+                "classes": [],
+                "attributes": {
+                  "type": "button",
+                  "aria-labelledby": "#1"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Trigger"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [
+              "cds--popover"
+            ],
+            "attributes": {
+              "aria-hidden": "true",
+              "id": "#1",
+              "role": "tooltip"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--popover-content",
+                  "cds--tooltip-content"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Tooltip label"
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--popover-caret"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "align-left-start": {
+      "props": {
+        "align": "left-start"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "span",
+        "classes": [
+          "cds--popover--caret",
+          "cds--popover--high-contrast",
+          "cds--popover--left-start",
+          "cds--popover-container",
+          "cds--tooltip"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--tooltip-trigger__wrapper"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "button",
+                "classes": [],
+                "attributes": {
+                  "type": "button",
+                  "aria-labelledby": "#1"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Trigger"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [
+              "cds--popover"
+            ],
+            "attributes": {
+              "aria-hidden": "true",
+              "id": "#1",
+              "role": "tooltip"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--popover-content",
+                  "cds--tooltip-content"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Tooltip label"
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--popover-caret"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "no-high-contrast": {
+      "props": {
+        "highContrast": false
+      },
+      "dom": {
+        "type": "element",
+        "tag": "span",
+        "classes": [
+          "cds--popover--caret",
+          "cds--popover--top",
+          "cds--popover-container",
+          "cds--tooltip"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--tooltip-trigger__wrapper"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "button",
+                "classes": [],
+                "attributes": {
+                  "type": "button",
+                  "aria-labelledby": "#1"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Trigger"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [
+              "cds--popover"
+            ],
+            "attributes": {
+              "aria-hidden": "true",
+              "id": "#1",
+              "role": "tooltip"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--popover-content",
+                  "cds--tooltip-content"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Tooltip label"
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--popover-caret"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "drop-shadow": {
+      "props": {
+        "dropShadow": true
+      },
+      "dom": {
+        "type": "element",
+        "tag": "span",
+        "classes": [
+          "cds--popover--caret",
+          "cds--popover--drop-shadow",
+          "cds--popover--high-contrast",
+          "cds--popover--top",
+          "cds--popover-container",
+          "cds--tooltip"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--tooltip-trigger__wrapper"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "button",
+                "classes": [],
+                "attributes": {
+                  "type": "button",
+                  "aria-labelledby": "#1"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Trigger"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [
+              "cds--popover"
+            ],
+            "attributes": {
+              "aria-hidden": "true",
+              "id": "#1",
+              "role": "tooltip"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--popover-content",
+                  "cds--tooltip-content"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Tooltip label"
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--popover-caret"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "auto-align": {
+      "props": {
+        "autoAlign": true
+      },
+      "dom": {
+        "type": "element",
+        "tag": "span",
+        "classes": [
+          "cds--autoalign",
+          "cds--popover--auto-align",
+          "cds--popover--caret",
+          "cds--popover--high-contrast",
+          "cds--popover--top",
+          "cds--popover-container",
+          "cds--tooltip"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--tooltip-trigger__wrapper"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "button",
+                "classes": [],
+                "attributes": {
+                  "type": "button",
+                  "aria-labelledby": "#1"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Trigger"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [
+              "cds--popover"
+            ],
+            "attributes": {
+              "aria-hidden": "true",
+              "id": "#1",
+              "role": "tooltip"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--popover-content",
+                  "cds--tooltip-content"
+                ],
+                "attributes": {},
+                "style": {
+                  "position": "fixed",
+                  "left": "0px",
+                  "top": "0px",
+                  "visibility": "visible",
+                  "transform": "translate(0px, 0px)"
+                },
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Tooltip label"
+                  },
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [
+                      "cds--popover--auto-align",
+                      "cds--popover-caret"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

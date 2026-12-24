@@ -345,12 +345,13 @@ function textBeside(node, sibling) {
 const TOOLTIP_ATTRIBUTES = ['id', 'role', 'aria-hidden'];
 
 /**
- * Our Tooltip puts its `id`, `role` and `aria-hidden` on the
- * `.cds--tooltip-content` span, where Carbon React puts them on the
- * `.cds--popover` span around it. Carbon hides the content span while the
- * tooltip is closed, and testing-library leaves hidden content out of a name
- * unless it's referenced itself, so React's markup leaves an icon-only button
- * unnamed in tests. Moves them up, so the rest of the tooltip is compared.
+ * Our PopoverContent puts its attributes on the `.cds--popover-content` span,
+ * with its class, where Carbon React puts them on the `.cds--popover` span
+ * around it. So a Tooltip's `id`, `role` and `aria-hidden`, and a Toggletip's
+ * `id`, are on the content here. Carbon hides that span while it's closed, and
+ * testing-library leaves hidden content out of a name unless it's referenced
+ * itself, so React's markup leaves an icon-only button unnamed in tests. Moves
+ * them up, so the rest is compared.
  */
 export function liftTooltipAttributes(node) {
   if (node?.type !== 'element') return node;
@@ -358,7 +359,7 @@ export function liftTooltipAttributes(node) {
   const content = children.find(
     (child) =>
       child.type === 'element' &&
-      child.classes.includes('cds--tooltip-content'),
+      child.classes.includes('cds--popover-content'),
   );
   if (!node.classes.includes('cds--popover') || !content) {
     return { ...node, children };

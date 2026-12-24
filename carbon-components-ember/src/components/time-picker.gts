@@ -12,6 +12,7 @@ import { concat } from '@ember/helper';
 import WarningFilled from './icons/warning-filled.ts';
 import WarningAltFilled from './icons/warning-alt-filled.ts';
 import TimePickerSelect from './time-picker/time-picker-select.gts';
+import { FieldMessage, fieldState } from './-private/field.gts';
 import controlledValue from '../modifiers/controlled-value.ts';
 import { textDefaults } from '../utils/translator.ts';
 
@@ -113,16 +114,16 @@ export default class TimePicker extends Component<TimePickerSignature> {
     return this.args.size ?? 'md';
   }
 
-  get isInvalid() {
-    return !!this.args.invalid;
+  get field() {
+    const { disabled, readOnly, invalid, warning } = this.args;
+
+    return fieldState(this.id, { disabled, readOnly, invalid, warn: warning });
   }
 
-  get isWarn() {
-    return this.isInvalid ? false : !!this.args.warning;
-  }
+  get describedBy() {
+    const { invalid, warn, invalidId, warnId } = this.field;
 
-  get isReadOnly() {
-    return !!this.args.readOnly && !this.args.disabled;
+    return invalid ? invalidId : warn ? warnId : undefined;
   }
 
   handleChange = (event: Event) => {
@@ -137,15 +138,15 @@ export default class TimePicker extends Component<TimePickerSignature> {
           class="cds--label
             {{if @hideLabel 'cds--visually-hidden'}}
             {{if @disabled 'cds--label--disabled'}}
-            {{if this.isReadOnly 'cds--label--readonly'}}"
+            {{if this.field.readOnly 'cds--label--readonly'}}"
         >{{@labelText}}</label>
       {{/if}}
       <div
         class="cds--time-picker
           {{if @light 'cds--time-picker--light'}}
-          {{if this.isInvalid 'cds--time-picker--invalid'}}
-          {{if this.isWarn 'cds--time-picker--warning'}}
-          {{if this.isReadOnly 'cds--time-picker--readonly'}}
+          {{if this.field.invalid 'cds--time-picker--invalid'}}
+          {{if this.field.warn 'cds--time-picker--warning'}}
+          {{if this.field.readOnly 'cds--time-picker--readonly'}}
           {{concat 'cds--time-picker--' this.size}}
           {{@pickerClassName}}"
       >
@@ -156,28 +157,29 @@ export default class TimePicker extends Component<TimePickerSignature> {
             maxlength="5"
             pattern="(1[012]|[1-9]):[0-5][0-9](\s)?"
             disabled={{@disabled}}
-            readonly={{this.isReadOnly}}
+            readonly={{this.field.readOnly}}
+            aria-describedby={{this.describedBy}}
             ...attributes
             id={{this.id}}
             class="cds--time-picker__input-field cds--text-input
               {{@inputClassName}}
               {{if @light 'cds--text-input--light'}}
-              {{if this.isInvalid 'cds--time-picker__input-field-error'}}
-              {{if this.isWarn 'cds--time-picker__input-field-error'}}"
+              {{if this.field.invalid 'cds--time-picker__input-field-error'}}
+              {{if this.field.warn 'cds--time-picker__input-field-error'}}"
             value={{this.value}}
             {{controlledValue @value}}
-            aria-invalid={{if this.isInvalid "true"}}
-            data-invalid={{if this.isInvalid "true"}}
+            aria-invalid={{if this.field.invalid "true"}}
+            data-invalid={{if this.field.invalid "true"}}
             {{on "input" this.handleChange}}
           />
-          {{#if this.isInvalid}}
+          {{#if this.field.invalid}}
             <div class="cds--time-picker__error__icon">
               <WarningFilled
                 @size="16"
                 @svgClass="cds--checkbox__invalid-icon"
               />
             </div>
-          {{else if this.isWarn}}
+          {{else if this.field.warn}}
             <div class="cds--time-picker__error__icon">
               <WarningAltFilled
                 @size="16"
@@ -188,11 +190,11 @@ export default class TimePicker extends Component<TimePickerSignature> {
         </div>
         {{~yield (component TimePickerSelect picker=this)~}}
       </div>
-      {{#if this.isInvalid}}
-        <div class="cds--form-requirement">{{@invalidText}}</div>
-      {{else if this.isWarn}}
-        <div class="cds--form-requirement">{{@warningText}}</div>
-      {{/if}}
+      <FieldMessage
+        @field={{this.field}}
+        @invalidText={{@invalidText}}
+        @warnText={{@warningText}}
+      />
     </div>
   </template>
 }

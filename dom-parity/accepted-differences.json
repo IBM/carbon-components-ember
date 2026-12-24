@@ -1118,5 +1118,543 @@
       "path": "ul.style",
       "reason": "Same as the `ul.attributes.popover` entry: Floating UI writes a fixed position with left and top, where FloatingMenu writes absolute offsets (hidden in jsdom, which it can't measure)."
     }
+  ],
+  "Popover": [
+    {
+      "path": "span > span[1] > span[0].attributes.popover",
+      "variant": ["auto-align", "v12-release", "floating-styles"],
+      "reason": "Open content is in the top layer (popover=\"manual\"), positioned by Floating UI, so nothing clips it; React keeps it in place, and jsdom can't measure where Floating UI puts it."
+    },
+    {
+      "path": "span > span[1] > span[0].style",
+      "variant": ["auto-align", "v12-release", "floating-styles"],
+      "reason": "Open content is in the top layer (popover=\"manual\"), positioned by Floating UI, so nothing clips it; React keeps it in place, and jsdom can't measure where Floating UI puts it."
+    },
+    {
+      "path": "span > span[1] > span[0] > span[1].style",
+      "variant": ["auto-align", "floating-styles"],
+      "reason": "Floating UI's offsets for the caret, which jsdom can't measure."
+    }
+  ],
+  "Tooltip": [
+    {
+      "path": "span > span[1] > span[0].style",
+      "variant": "auto-align",
+      "reason": "Same cause as Button's: React writes `useFloating` styles to closed content that Carbon's CSS hides; ours enters the top layer and positions it only while open."
+    }
+  ],
+  "Toggletip": [
+    {
+      "path": "span > span[1] > span[0].style",
+      "variant": "auto-align",
+      "reason": "Same cause as Button's: React writes `useFloating` styles to closed content that Carbon's CSS hides; ours enters the top layer and positions it only while open."
+    }
+  ],
+  "AILabel": [
+    {
+      "path": "div > span[0] > span[1] > span[0].style",
+      "variant": [
+        "default",
+        "size-mini",
+        "size-2xs",
+        "size-sm",
+        "size-md",
+        "size-lg",
+        "size-xl",
+        "inline",
+        "inline-text",
+        "text-label",
+        "ai-text",
+        "align-bottom",
+        "class-name"
+      ],
+      "reason": "Same cause as Button's: React writes `useFloating` styles to closed content that Carbon's CSS hides; ours enters the top layer and positions it only while open."
+    },
+    {
+      "path": "div > span[0] > span[1] > span[0].style",
+      "variant": "open",
+      "reason": "Open content is in the top layer (popover=\"manual\"), positioned by Floating UI, so nothing clips it; React keeps it in place, and jsdom can't measure where Floating UI puts it."
+    },
+    {
+      "path": "div > span[0] > span[1] > span[0].attributes.popover",
+      "variant": "open",
+      "reason": "Open content is in the top layer (popover=\"manual\"), positioned by Floating UI, so nothing clips it; React keeps it in place, and jsdom can't measure where Floating UI puts it."
+    },
+    {
+      "path": "div > span[0] > span[1] > span[0] > span[1].style",
+      "variant": "open",
+      "reason": "Floating UI's offsets for the caret, which jsdom can't measure."
+    }
+  ],
+  "Menu": [
+    {
+      "path": "ul > li[0] > ul[4].attributes.tabindex",
+      "variant": "submenu",
+      "reason": "React's MenuItem wraps its submenu in Floating UI's FloatingFocusManager, which marks the menu this way and takes the menu itself into the tab order. Here focus goes to its items."
+    },
+    {
+      "path": "ul > li[0] > ul[4].attributes.data-floating-ui-focusable",
+      "variant": "submenu",
+      "reason": "React's MenuItem wraps its submenu in Floating UI's FloatingFocusManager, which marks the menu this way and takes the menu itself into the tab order. Here focus goes to its items."
+    }
+  ],
+  "FileUploaderItem": [
+    {
+      "path": "span > div[1] > span[0] > button[0].attributes.tabindex",
+      "variant": [
+        "edit",
+        "icon-description",
+        "size-sm",
+        "size-md",
+        "size-lg",
+        "disabled"
+      ],
+      "reason": "`tabindex=\"0\"` is what a button has anyway."
+    },
+    {
+      "path": "span > div[1] > span[0] > button[1].attributes.tabindex",
+      "variant": ["invalid", "invalid-text", "invalid-texts"],
+      "reason": "`tabindex=\"0\"` is what a button has anyway."
+    },
+    {
+      "path": "span > div[1] > span[0] > svg[0].attributes.focusable",
+      "variant": "complete",
+      "reason": "React's quirk: `tabIndex={-1}` on the icon, which `@carbon/icons-react` turns into `focusable` too. Nothing focuses it."
+    },
+    {
+      "path": "span > div[1] > span[0] > svg[0].attributes.tabindex",
+      "variant": "complete",
+      "reason": "React's quirk: `tabIndex={-1}` on the icon, which `@carbon/icons-react` turns into `focusable` too. Nothing focuses it."
+    }
+  ],
+  "Dropdown": [
+    {
+      "path": "div > div[1] > button[0].attributes.aria-activedescendant",
+      "variant": [
+        "default",
+        "size-sm",
+        "size-lg",
+        "helper-text",
+        "disabled",
+        "read-only",
+        "selected",
+        "decorator",
+        "direction-top",
+        "auto-align",
+        "floating-styles",
+        "v12-autoalign",
+        "open",
+        "open-disabled-item",
+        "inline",
+        "hide-label"
+      ],
+      "reason": "React renders an empty `aria-activedescendant` while nothing is highlighted; here it's left out, which is the same to assistive technology."
+    },
+    {
+      "path": "div > div[1] > button[0] > div[1] > svg[0].attributes.name",
+      "variant": [
+        "default",
+        "size-sm",
+        "size-lg",
+        "helper-text",
+        "disabled",
+        "read-only",
+        "selected",
+        "decorator",
+        "direction-top",
+        "auto-align",
+        "floating-styles",
+        "v12-autoalign",
+        "open",
+        "open-selected",
+        "open-disabled-item",
+        "inline",
+        "hide-label"
+      ],
+      "reason": "Carbon React's ListBoxMenuIcon passes `name` to the chevron, which its icon renders as an attribute; this one is only decorative."
+    },
+    {
+      "path": "div > div[1] > button[1].attributes.aria-activedescendant",
+      "variant": ["invalid", "warn", "inline-invalid"],
+      "reason": "React renders an empty `aria-activedescendant` while nothing is highlighted; here it's left out, which is the same to assistive technology."
+    },
+    {
+      "path": "div > div[1] > button[1] > div[1] > svg[0].attributes.name",
+      "variant": ["invalid", "warn", "inline-invalid"],
+      "reason": "Carbon React's ListBoxMenuIcon passes `name` to the chevron, which its icon renders as an attribute; this one is only decorative."
+    },
+    {
+      "path": "div > div[1] > ul[1].style",
+      "variant": ["auto-align", "floating-styles", "v12-autoalign"],
+      "reason": "The menu floats only while it's open. Carbon React's `useFloating` also writes its initial styles on the closed, empty one."
+    }
+  ],
+  "ComboBox": [
+    {
+      "path": "div > div[1] > div[0] > input[0].attributes.aria-activedescendant",
+      "variant": [
+        "default",
+        "size-sm",
+        "size-lg",
+        "helper-text",
+        "invalid",
+        "warn",
+        "disabled",
+        "read-only",
+        "selected",
+        "decorator",
+        "direction-top",
+        "auto-align",
+        "floating-styles",
+        "v12-autoalign",
+        "open",
+        "open-disabled-item",
+        "typeahead",
+        "class-name"
+      ],
+      "reason": "React renders an empty `aria-activedescendant` while nothing is highlighted; here it's left out, which is the same to assistive technology."
+    },
+    {
+      "path": "div > div[1] > div[0] > input[0].attributes.title",
+      "variant": [
+        "default",
+        "size-sm",
+        "size-lg",
+        "helper-text",
+        "invalid",
+        "warn",
+        "disabled",
+        "read-only",
+        "selected",
+        "decorator",
+        "direction-top",
+        "typeahead",
+        "class-name"
+      ],
+      "reason": "React's quirk: it sets `title` from the input's text read during render, so the first render has none and later ones are one render stale."
+    },
+    {
+      "path": "div > div[1] > ul[1].style",
+      "variant": ["auto-align", "floating-styles", "v12-autoalign"],
+      "reason": "The menu floats only while it's open. Carbon React's `useFloating` also writes its initial styles on the closed, empty one."
+    }
+  ],
+  "MultiSelect": [
+    {
+      "path": "div > div[1] > div[0] > button[0] > div[1] > svg[0].attributes.name",
+      "variant": [
+        "default",
+        "size-sm",
+        "size-lg",
+        "helper-text",
+        "disabled",
+        "read-only",
+        "decorator",
+        "direction-top",
+        "auto-align",
+        "floating-styles",
+        "v12-autoalign",
+        "open",
+        "open-disabled-item",
+        "inline",
+        "hide-label",
+        "open-item-titles",
+        "open-select-all"
+      ],
+      "reason": "Carbon React's ListBoxMenuIcon passes `name` to the chevron, which its icon renders as an attribute; this one is only decorative."
+    },
+    {
+      "path": "div > div[1] > span[2]",
+      "variant": [
+        "default",
+        "size-sm",
+        "size-lg",
+        "helper-text",
+        "disabled",
+        "read-only",
+        "selected",
+        "decorator",
+        "direction-top",
+        "auto-align",
+        "floating-styles",
+        "v12-autoalign",
+        "open",
+        "open-selected",
+        "open-disabled-item",
+        "inline",
+        "hide-label",
+        "open-item-titles",
+        "open-select-all"
+      ],
+      "reason": "MultiSelect's live region, there from the start so a screen reader reads \"all items have been cleared\" when it fills in. Carbon React adds its own only once the items are cleared, with the message as an `aria-label`, which isn't announced."
+    },
+    {
+      "path": "div > div[1] > div[1] > button[0].attributes.aria-describedby",
+      "variant": ["invalid", "warn", "inline-invalid"],
+      "reason": "React's Dropdown and ComboBox point `aria-describedby` at the invalid or warning text, but its MultiSelects only at the helper text, so an error isn't read with the field. Ours do too, so the text has an id."
+    },
+    {
+      "path": "div > div[1] > div[1] > button[0] > div[1] > svg[0].attributes.name",
+      "variant": ["invalid", "warn", "inline-invalid"],
+      "reason": "Carbon React's ListBoxMenuIcon passes `name` to the chevron, which its icon renders as an attribute; this one is only decorative."
+    },
+    {
+      "path": "div > div[1] > span[3]",
+      "variant": ["invalid", "warn", "inline-invalid"],
+      "reason": "MultiSelect's live region, there from the start so a screen reader reads \"all items have been cleared\" when it fills in. Carbon React adds its own only once the items are cleared, with the message as an `aria-label`, which isn't announced."
+    },
+    {
+      "path": "div > div[2].attributes.id",
+      "variant": ["invalid", "warn", "inline-invalid"],
+      "reason": "React's Dropdown and ComboBox point `aria-describedby` at the invalid or warning text, but its MultiSelects only at the helper text, so an error isn't read with the field. Ours do too, so the text has an id."
+    },
+    {
+      "path": "div > label[0] > span[1] > text(\"Total items selected: 1 ,To clear selection, press Delete or Backspace\")[0]",
+      "variant": ["selected", "open-selected"],
+      "reason": "React builds the hidden summary from each item's `text`, which these items don't have, so it names none; ours uses `@itemToString`."
+    },
+    {
+      "path": "div > div[1] > div[0] > div[0] > div[1]",
+      "variant": ["selected", "open-selected"],
+      "reason": "React's clear button is a `<div role=\"button\">` with its own key handling; ours is a native `<button>`, which handles Enter, Space and `disabled` itself."
+    },
+    {
+      "path": "div > div[1] > div[0] > div[0] > div[1].attributes.role",
+      "variant": ["selected", "open-selected"],
+      "reason": "React's clear button is a `<div role=\"button\">` with its own key handling; ours is a native `<button>`, which handles Enter, Space and `disabled` itself."
+    },
+    {
+      "path": "div > div[1] > div[0] > div[0] > div[1].attributes.type",
+      "variant": ["selected", "open-selected"],
+      "reason": "React's clear button is a `<div role=\"button\">` with its own key handling; ours is a native `<button>`, which handles Enter, Space and `disabled` itself."
+    },
+    {
+      "path": "div > div[1] > div[0] > button[1] > div[1] > svg[0].attributes.name",
+      "variant": ["selected", "open-selected"],
+      "reason": "Carbon React's ListBoxMenuIcon passes `name` to the chevron, which its icon renders as an attribute; this one is only decorative."
+    },
+    {
+      "path": "div > div[1] > ul[1].style",
+      "variant": ["auto-align", "floating-styles", "v12-autoalign"],
+      "reason": "The menu floats only while it's open. Carbon React's `useFloating` also writes its initial styles on the closed, empty one."
+    },
+    {
+      "path": "div > div[1] > ul[1] > li[0] > div[0] > div[0] > div[0]",
+      "inside": true,
+      "variant": [
+        "open",
+        "open-selected",
+        "open-disabled-item",
+        "open-item-titles",
+        "open-select-all"
+      ],
+      "reason": "An option's children can't be interactive, so its checkbox is only drawn, from Carbon's contained checkbox styles. React renders a Checkbox, with its input, label and validation message. Nothing in it is compared, so the components' own tests check its text and title."
+    },
+    {
+      "path": "div > div[1] > ul[1] > li[1].attributes.id",
+      "variant": [
+        "open",
+        "open-selected",
+        "open-disabled-item",
+        "open-item-titles",
+        "open-select-all"
+      ],
+      "reason": "Only the numbering: React's Checkbox in the options before this one has an id, and ours has none (see their entries)."
+    },
+    {
+      "path": "div > div[1] > ul[1] > li[1] > div[0] > div[0] > div[0]",
+      "inside": true,
+      "variant": [
+        "open",
+        "open-selected",
+        "open-disabled-item",
+        "open-item-titles",
+        "open-select-all"
+      ],
+      "reason": "An option's children can't be interactive, so its checkbox is only drawn, from Carbon's contained checkbox styles. React renders a Checkbox, with its input, label and validation message. Nothing in it is compared, so the components' own tests check its text and title."
+    },
+    {
+      "path": "div > div[1] > ul[1] > li[2].attributes.id",
+      "variant": [
+        "open",
+        "open-selected",
+        "open-item-titles",
+        "open-select-all"
+      ],
+      "reason": "Only the numbering: React's Checkbox in the options before this one has an id, and ours has none (see their entries)."
+    },
+    {
+      "path": "div > div[1] > ul[1] > li[2] > div[0] > div[0] > div[0]",
+      "inside": true,
+      "variant": [
+        "open",
+        "open-selected",
+        "open-item-titles",
+        "open-select-all"
+      ],
+      "reason": "An option's children can't be interactive, so its checkbox is only drawn, from Carbon's contained checkbox styles. React renders a Checkbox, with its input, label and validation message. Nothing in it is compared, so the components' own tests check its text and title."
+    }
+  ],
+  "FilterableMultiSelect": [
+    {
+      "path": "div > div[1] > div[0] > input[0].attributes.aria-activedescendant",
+      "variant": [
+        "default",
+        "size-sm",
+        "size-lg",
+        "helper-text",
+        "invalid",
+        "warn",
+        "disabled",
+        "read-only",
+        "decorator",
+        "direction-top",
+        "auto-align",
+        "floating-styles",
+        "v12-autoalign",
+        "open",
+        "open-disabled-item",
+        "inline",
+        "inline-invalid",
+        "hide-label",
+        "open-item-titles",
+        "open-select-all"
+      ],
+      "reason": "React renders an empty `aria-activedescendant` while nothing is highlighted; here it's left out, which is the same to assistive technology."
+    },
+    {
+      "path": "div > div[1] > div[0] > input[0].attributes.aria-describedby",
+      "variant": ["invalid", "warn", "inline-invalid"],
+      "reason": "React's Dropdown and ComboBox point `aria-describedby` at the invalid or warning text, but its MultiSelects only at the helper text, so an error isn't read with the field. Ours do too, so the text has an id."
+    },
+    {
+      "path": "div > div[2].attributes.id",
+      "variant": ["invalid", "warn", "inline-invalid"],
+      "reason": "React's Dropdown and ComboBox point `aria-describedby` at the invalid or warning text, but its MultiSelects only at the helper text, so an error isn't read with the field. Ours do too, so the text has an id."
+    },
+    {
+      "path": "div > div[1] > div[0] > input[1].attributes.aria-activedescendant",
+      "variant": ["selected", "open-selected"],
+      "reason": "React renders an empty `aria-activedescendant` while nothing is highlighted; here it's left out, which is the same to assistive technology."
+    },
+    {
+      "path": "div > div[1] > ul[1].style",
+      "variant": ["auto-align", "v12-autoalign"],
+      "reason": "The menu floats only while it's open. Carbon React's `useFloating` also writes its initial styles on the closed, empty one."
+    },
+    {
+      "path": "div > div[1] > ul[1] > li[0] > div[0] > div[0] > div[0]",
+      "inside": true,
+      "variant": [
+        "open",
+        "open-selected",
+        "open-disabled-item",
+        "open-item-titles",
+        "open-select-all"
+      ],
+      "reason": "An option's children can't be interactive, so its checkbox is only drawn, from Carbon's contained checkbox styles. React renders a Checkbox, with its input, label and validation message. Nothing in it is compared, so the components' own tests check its text and title."
+    },
+    {
+      "path": "div > div[1] > ul[1] > li[1].attributes.id",
+      "variant": [
+        "open",
+        "open-selected",
+        "open-disabled-item",
+        "open-item-titles",
+        "open-select-all"
+      ],
+      "reason": "Only the numbering: React's Checkbox in the options before this one has an id, and ours has none (see their entries)."
+    },
+    {
+      "path": "div > div[1] > ul[1] > li[1] > div[0] > div[0] > div[0]",
+      "inside": true,
+      "variant": [
+        "open",
+        "open-selected",
+        "open-disabled-item",
+        "open-item-titles",
+        "open-select-all"
+      ],
+      "reason": "An option's children can't be interactive, so its checkbox is only drawn, from Carbon's contained checkbox styles. React renders a Checkbox, with its input, label and validation message. Nothing in it is compared, so the components' own tests check its text and title."
+    },
+    {
+      "path": "div > div[1] > ul[1] > li[2].attributes.id",
+      "variant": [
+        "open",
+        "open-selected",
+        "open-item-titles",
+        "open-select-all"
+      ],
+      "reason": "Only the numbering: React's Checkbox in the options before this one has an id, and ours has none (see their entries)."
+    },
+    {
+      "path": "div > div[1] > ul[1] > li[2] > div[0] > div[0] > div[0]",
+      "inside": true,
+      "variant": [
+        "open",
+        "open-selected",
+        "open-item-titles",
+        "open-select-all"
+      ],
+      "reason": "An option's children can't be interactive, so its checkbox is only drawn, from Carbon's contained checkbox styles. React renders a Checkbox, with its input, label and validation message. Nothing in it is compared, so the components' own tests check its text and title."
+    }
+  ],
+  "DatePicker": [
+    {
+      "path": "div > div[0] > div[0] > div[1] > span[0] > svg[1].attributes.role",
+      "variant": [
+        "single",
+        "range",
+        "single-light",
+        "single-size-sm",
+        "single-size-lg",
+        "single-value",
+        "single-helper-text",
+        "single-hide-label",
+        "single-disabled",
+        "single-read-only",
+        "range-disabled"
+      ],
+      "reason": "React gives the decorative calendar icon `role=\"img\"` together with `aria-hidden=\"true\"`, a pointless pair since a hidden element has no role to expose; ours is hidden from assistive technology the same way."
+    },
+    {
+      "path": "div > div[0] > div[1] > div[1] > span[0] > svg[1].attributes.role",
+      "variant": ["range", "range-disabled"],
+      "reason": "React gives the decorative calendar icon `role=\"img\"` together with `aria-hidden=\"true\"`, a pointless pair since a hidden element has no role to expose; ours is hidden from assistive technology the same way."
+    },
+    {
+      "path": "div.classes[arrowLeft]",
+      "variant": ["single-calendar", "range-calendar"],
+      "reason": "Where the calendar is relative to its input, which jsdom can't measure."
+    },
+    {
+      "path": "div.style",
+      "variant": ["single-calendar", "range-calendar"],
+      "reason": "Where the calendar is relative to its input, which jsdom can't measure."
+    },
+    {
+      "path": "div > div[0] > div[0] > div[1] > span[0] > svg[2].attributes.role",
+      "variant": "single-decorator",
+      "reason": "React gives the decorative calendar icon `role=\"img\"` together with `aria-hidden=\"true\"`, a pointless pair since a hidden element has no role to expose; ours is hidden from assistive technology the same way."
+    }
+  ],
+  "DatePickerInput": [
+    {
+      "path": "div > div[1] > span[0] > svg[1].attributes.role",
+      "variant": [
+        "default",
+        "size-sm",
+        "size-lg",
+        "helper-text",
+        "hide-label",
+        "disabled"
+      ],
+      "reason": "React gives the decorative calendar icon `role=\"img\"` together with `aria-hidden=\"true\"`, a pointless pair since a hidden element has no role to expose; ours is hidden from assistive technology the same way."
+    },
+    {
+      "path": "div > div[1] > span[0] > svg[2].attributes.role",
+      "variant": "decorator",
+      "reason": "React gives the decorative calendar icon `role=\"img\"` together with `aria-hidden=\"true\"`, a pointless pair since a hidden element has no role to expose; ours is hidden from assistive technology the same way."
+    }
   ]
 }

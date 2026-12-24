@@ -913,6 +913,14 @@ export default class FilterableMultiSelect<T> extends Component<
     this.#input = input;
   });
 
+  // As downshift does in Carbon React, so the keys of a menu that starts open
+  // work.
+  focusStartingOpen = modifier((input: HTMLInputElement) => {
+    if (this.#lastOpenArg) {
+      return afterRender(this, () => input.focus());
+    }
+  });
+
   // Opens or closes the menu when @open changes, as Carbon React does.
   syncOpen = modifier(
     (_input: HTMLInputElement, [open]: [open: boolean | undefined]) => {
@@ -951,7 +959,6 @@ export default class FilterableMultiSelect<T> extends Component<
         id={{this.id}}
         class={{this.fieldClasses}}
         @size={{@size}}
-        @type={{if this.isInline "inline" "default"}}
         @disabled={{@disabled}}
         @isFluid={{@isFluid}}
         @isOpen={{and (not @readOnly) this.isOpen}}
@@ -1008,6 +1015,7 @@ export default class FilterableMultiSelect<T> extends Component<
             {{on "focus" this.handleFocus}}
             {{on "blur" this.handleBlur}}
             {{this.registerInput}}
+            {{this.focusStartingOpen}}
             {{this.syncOpen @open}}
           />
           {{#if this.isInvalid}}

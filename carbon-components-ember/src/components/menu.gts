@@ -228,11 +228,7 @@ export default class Menu extends Component<MenuSignature> {
   }
 
   get classes() {
-    const classes = ['cds--menu'];
-
-    if (this.isRoot) {
-      classes.push(`cds--menu--${this.size}`);
-    }
+    const classes = ['cds--menu', `cds--menu--${this.size}`];
 
     if (this.args.open) {
       classes.push('cds--menu--open');

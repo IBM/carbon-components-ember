@@ -1260,7 +1260,7 @@ module('Integration | Component | Dropdown', (hooks) => {
         .hasAttribute('disabled');
       assert
         .dom('[role="option"]:nth-child(2)')
-        .doesNotHaveAttribute('aria-disabled')
+        .hasAttribute('aria-disabled', 'false')
         .doesNotHaveAttribute('disabled');
 
       await triggerEvent('[role="option"]:nth-child(3)', 'mousemove');
@@ -1516,7 +1516,10 @@ module('Integration | Component | Dropdown', (hooks) => {
     assert
       .dom('.cds--dropdown__wrapper')
       .hasClass('cds--list-box__wrapper--inline');
-    assert.dom('.cds--dropdown').hasClass('cds--dropdown--inline');
+    assert
+      .dom('.cds--dropdown')
+      .hasClass('cds--dropdown--inline')
+      .doesNotHaveClass('cds--list-box--inline', 'which would pad it less');
     assert
       .dom('.cds--label')
       .exists('the label row is still rendered when inline');

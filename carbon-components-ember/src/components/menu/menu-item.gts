@@ -197,7 +197,7 @@ export default class MenuItem
         class={{this.classesFor hasChildren}}
         tabindex={{if @disabled "-1" "0"}}
         aria-disabled={{if (this.isDisabled hasChildren) "true"}}
-        aria-haspopup={{if hasChildren "true"}}
+        aria-haspopup={{if hasChildren "true" "false"}}
         aria-expanded={{if hasChildren (if this.submenuOpen "true" "false")}}
         aria-checked={{if this.hasAriaChecked (if @ariaChecked "true" "false")}}
         title={{@label}}
@@ -218,7 +218,7 @@ export default class MenuItem
             <@renderIcon />
           {{~/if~}}
         </div>
-        <div class="cds--menu-item__label">{{@label}}</div>
+        <div dir="auto" class="cds--menu-item__label">{{@label}}</div>
         {{#if (this.isDanger hasChildren)}}
           {{#if @dangerDescription}}
             <span
@@ -240,6 +240,7 @@ export default class MenuItem
           </div>
           <@menu.Submenu
             @label={{@label}}
+            @size={{@menu.size}}
             @open={{this.submenuOpen}}
             @isRoot={{false}}
             @anchor={{this.liElement}}

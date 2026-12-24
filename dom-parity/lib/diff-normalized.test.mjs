@@ -117,6 +117,28 @@ test("an entry for an element's classes, attributes or style matches each of the
   assert.deepEqual(unexpected('ul'), paths(differences));
 });
 
+test('an entry with `inside` matches everything in its element', () => {
+  const option = (...children) =>
+    element('ul', {}, element('li', {}, ...children), element('li', {}));
+  const differences = diffNormalized(
+    option(element('input', { attributes: { type: 'checkbox' } })),
+    option(element('div', { classes: ['box'] }, element('span', {}))),
+  );
+  const unexpected = (path, inside) =>
+    paths(
+      applyKnownDifferences(
+        differences,
+        [{ path, inside, reason: '' }],
+        'default',
+      ),
+    );
+
+  assert.ok(differences.length > 1);
+  assert.deepEqual(unexpected('ul > li[0]', true), []);
+  assert.deepEqual(unexpected('ul > li[0]'), paths(differences));
+  assert.deepEqual(unexpected('ul > li[1]', true), paths(differences));
+});
+
 test('an entry for one class, attribute or text matches only that', () => {
   const differences = diffNormalized(
     element(

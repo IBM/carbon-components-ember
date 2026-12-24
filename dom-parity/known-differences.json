@@ -3,7 +3,43 @@
     {
       "path": "div > div[1].classes[cds--list-box--disabled]",
       "variant": "disabled",
-      "reason": "Carbon React's Dropdown doesn't pass `disabled` to its ListBox, as its ComboBox does, so an inline disabled Dropdown takes `cds--list-box--inline`'s hover background. With the class, it stays transparent. carbon#24499 fixes Dropdown upstream, so the Carbon upgrade that ships it closes this."
+      "reason": "Carbon React's Dropdown doesn't pass `disabled` to its ListBox, as its ComboBox does. carbon#24499 fixes Dropdown upstream, so the Carbon upgrade that ships it closes this."
+    }
+  ],
+  "Menu": [
+    {
+      "path": "ul > li[0] > ul[4].style",
+      "variant": "submenu",
+      "reason": "React places a submenu with Floating UI, ours against its item's rectangle, a few pixels off. #1374 closes this."
+    }
+  ],
+  "TimePicker": [
+    {
+      "path": "div > div[1] > div[1] > select[0].attributes.readonly",
+      "variant": "read-only",
+      "reason": "React puts `readonly` on the read-only picker's `<select>`s, where HTML doesn't define it, so nothing says they're read-only; ours have `aria-readonly`. carbon#24466 does that upstream, so the Carbon upgrade that ships it closes this."
+    },
+    {
+      "path": "div > div[1] > div[1] > select[0].attributes.aria-readonly",
+      "variant": "read-only",
+      "reason": "React puts `readonly` on the read-only picker's `<select>`s, where HTML doesn't define it, so nothing says they're read-only; ours have `aria-readonly`. carbon#24466 does that upstream, so the Carbon upgrade that ships it closes this."
+    },
+    {
+      "path": "div > div[1] > div[2] > select[0].attributes.readonly",
+      "variant": "read-only",
+      "reason": "React puts `readonly` on the read-only picker's `<select>`s, where HTML doesn't define it, so nothing says they're read-only; ours have `aria-readonly`. carbon#24466 does that upstream, so the Carbon upgrade that ships it closes this."
+    },
+    {
+      "path": "div > div[1] > div[2] > select[0].attributes.aria-readonly",
+      "variant": "read-only",
+      "reason": "React puts `readonly` on the read-only picker's `<select>`s, where HTML doesn't define it, so nothing says they're read-only; ours have `aria-readonly`. carbon#24466 does that upstream, so the Carbon upgrade that ships it closes this."
+    }
+  ],
+  "Dropdown": [
+    {
+      "path": "div > div[1].classes[cds--list-box--disabled]",
+      "variant": "disabled",
+      "reason": "Carbon React's Dropdown doesn't pass `disabled` to its ListBox, as its ComboBox does. carbon#24499 fixes Dropdown upstream, so the Carbon upgrade that ships it closes this."
     }
   ]
 }

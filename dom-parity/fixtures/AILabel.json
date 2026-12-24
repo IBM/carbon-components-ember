@@ -1,0 +1,2759 @@
+{
+  "component": "AILabel",
+  "generatedAt": "2026-12-23T22:57:16.147Z",
+  "carbonReactVersion": "1.123.0",
+  "reactVersion": "19.3.1",
+  "variants": {
+    "default": {
+      "props": {},
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--ai-label"
+        ],
+        "attributes": {
+          "id": "#1"
+        },
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [
+              "cds--autoalign",
+              "cds--popover--auto-align",
+              "cds--popover--bottom",
+              "cds--popover--caret",
+              "cds--popover--high-contrast",
+              "cds--popover-container",
+              "cds--toggletip"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "button",
+                "classes": [
+                  "cds--ai-label__button",
+                  "cds--ai-label__button--default",
+                  "cds--ai-label__button--xs",
+                  "cds--toggletip-button"
+                ],
+                "attributes": {
+                  "aria-expanded": "false",
+                  "aria-controls": "#2",
+                  "aria-label": "AI Show information",
+                  "type": "button"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [
+                      "cds--ai-label__text"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "text",
+                        "text": "AI"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--popover"
+                ],
+                "attributes": {
+                  "id": "#2"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [
+                      "cds--ai-label-content",
+                      "cds--popover-content"
+                    ],
+                    "attributes": {},
+                    "style": {
+                      "position": "fixed",
+                      "left": "0px",
+                      "top": "0px",
+                      "visibility": "visible",
+                      "transform": "translate(0px, 0px)"
+                    },
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "div",
+                        "classes": [
+                          "cds--toggletip-content"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "p",
+                            "classes": [],
+                            "attributes": {},
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "text",
+                                "text": "AI Explained"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "element",
+                            "tag": "div",
+                            "classes": [
+                              "cds--ai-label-actions",
+                              "cds--toggletip-actions"
+                            ],
+                            "attributes": {},
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "button",
+                                "classes": [
+                                  "cds--btn",
+                                  "cds--btn--primary"
+                                ],
+                                "attributes": {
+                                  "type": "button"
+                                },
+                                "style": {},
+                                "children": [
+                                  {
+                                    "type": "text",
+                                    "text": "View details"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--popover--auto-align",
+                          "cds--popover-caret"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "open": {
+      "props": {
+        "defaultOpen": true
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--ai-label"
+        ],
+        "attributes": {
+          "id": "#1"
+        },
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [
+              "cds--autoalign",
+              "cds--popover--auto-align",
+              "cds--popover--bottom",
+              "cds--popover--caret",
+              "cds--popover--high-contrast",
+              "cds--popover--open",
+              "cds--popover-container",
+              "cds--toggletip",
+              "cds--toggletip--open"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "button",
+                "classes": [
+                  "cds--ai-label__button",
+                  "cds--ai-label__button--default",
+                  "cds--ai-label__button--xs",
+                  "cds--toggletip-button"
+                ],
+                "attributes": {
+                  "aria-expanded": "true",
+                  "aria-controls": "#2",
+                  "aria-label": "AI Show information",
+                  "type": "button"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [
+                      "cds--ai-label__text"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "text",
+                        "text": "AI"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--popover"
+                ],
+                "attributes": {
+                  "id": "#2"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [
+                      "cds--ai-label-content",
+                      "cds--popover-content"
+                    ],
+                    "attributes": {},
+                    "style": {
+                      "position": "fixed",
+                      "left": "0px",
+                      "top": "0px",
+                      "visibility": "visible",
+                      "transform": "translate(0px, 0px)"
+                    },
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "div",
+                        "classes": [
+                          "cds--toggletip-content"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "p",
+                            "classes": [],
+                            "attributes": {},
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "text",
+                                "text": "AI Explained"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "element",
+                            "tag": "div",
+                            "classes": [
+                              "cds--ai-label-actions",
+                              "cds--toggletip-actions"
+                            ],
+                            "attributes": {},
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "button",
+                                "classes": [
+                                  "cds--btn",
+                                  "cds--btn--primary"
+                                ],
+                                "attributes": {
+                                  "type": "button"
+                                },
+                                "style": {},
+                                "children": [
+                                  {
+                                    "type": "text",
+                                    "text": "View details"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--popover--auto-align",
+                          "cds--popover-caret"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "size-mini": {
+      "props": {
+        "size": "mini"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--ai-label"
+        ],
+        "attributes": {
+          "id": "#1"
+        },
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [
+              "cds--autoalign",
+              "cds--popover--auto-align",
+              "cds--popover--bottom",
+              "cds--popover--caret",
+              "cds--popover--high-contrast",
+              "cds--popover-container",
+              "cds--toggletip"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "button",
+                "classes": [
+                  "cds--ai-label__button",
+                  "cds--ai-label__button--default",
+                  "cds--ai-label__button--mini",
+                  "cds--toggletip-button"
+                ],
+                "attributes": {
+                  "aria-expanded": "false",
+                  "aria-controls": "#2",
+                  "aria-label": "AI Show information",
+                  "type": "button"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [
+                      "cds--ai-label__text"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "text",
+                        "text": "AI"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--popover"
+                ],
+                "attributes": {
+                  "id": "#2"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [
+                      "cds--ai-label-content",
+                      "cds--popover-content"
+                    ],
+                    "attributes": {},
+                    "style": {
+                      "position": "fixed",
+                      "left": "0px",
+                      "top": "0px",
+                      "visibility": "visible",
+                      "transform": "translate(0px, 0px)"
+                    },
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "div",
+                        "classes": [
+                          "cds--toggletip-content"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "p",
+                            "classes": [],
+                            "attributes": {},
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "text",
+                                "text": "AI Explained"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "element",
+                            "tag": "div",
+                            "classes": [
+                              "cds--ai-label-actions",
+                              "cds--toggletip-actions"
+                            ],
+                            "attributes": {},
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "button",
+                                "classes": [
+                                  "cds--btn",
+                                  "cds--btn--primary"
+                                ],
+                                "attributes": {
+                                  "type": "button"
+                                },
+                                "style": {},
+                                "children": [
+                                  {
+                                    "type": "text",
+                                    "text": "View details"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--popover--auto-align",
+                          "cds--popover-caret"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "size-2xs": {
+      "props": {
+        "size": "2xs"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--ai-label"
+        ],
+        "attributes": {
+          "id": "#1"
+        },
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [
+              "cds--autoalign",
+              "cds--popover--auto-align",
+              "cds--popover--bottom",
+              "cds--popover--caret",
+              "cds--popover--high-contrast",
+              "cds--popover-container",
+              "cds--toggletip"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "button",
+                "classes": [
+                  "cds--ai-label__button",
+                  "cds--ai-label__button--2xs",
+                  "cds--ai-label__button--default",
+                  "cds--toggletip-button"
+                ],
+                "attributes": {
+                  "aria-expanded": "false",
+                  "aria-controls": "#2",
+                  "aria-label": "AI Show information",
+                  "type": "button"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [
+                      "cds--ai-label__text"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "text",
+                        "text": "AI"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--popover"
+                ],
+                "attributes": {
+                  "id": "#2"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [
+                      "cds--ai-label-content",
+                      "cds--popover-content"
+                    ],
+                    "attributes": {},
+                    "style": {
+                      "position": "fixed",
+                      "left": "0px",
+                      "top": "0px",
+                      "visibility": "visible",
+                      "transform": "translate(0px, 0px)"
+                    },
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "div",
+                        "classes": [
+                          "cds--toggletip-content"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "p",
+                            "classes": [],
+                            "attributes": {},
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "text",
+                                "text": "AI Explained"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "element",
+                            "tag": "div",
+                            "classes": [
+                              "cds--ai-label-actions",
+                              "cds--toggletip-actions"
+                            ],
+                            "attributes": {},
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "button",
+                                "classes": [
+                                  "cds--btn",
+                                  "cds--btn--primary"
+                                ],
+                                "attributes": {
+                                  "type": "button"
+                                },
+                                "style": {},
+                                "children": [
+                                  {
+                                    "type": "text",
+                                    "text": "View details"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--popover--auto-align",
+                          "cds--popover-caret"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "size-sm": {
+      "props": {
+        "size": "sm"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--ai-label"
+        ],
+        "attributes": {
+          "id": "#1"
+        },
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [
+              "cds--autoalign",
+              "cds--popover--auto-align",
+              "cds--popover--bottom",
+              "cds--popover--caret",
+              "cds--popover--high-contrast",
+              "cds--popover-container",
+              "cds--toggletip"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "button",
+                "classes": [
+                  "cds--ai-label__button",
+                  "cds--ai-label__button--default",
+                  "cds--ai-label__button--sm",
+                  "cds--toggletip-button"
+                ],
+                "attributes": {
+                  "aria-expanded": "false",
+                  "aria-controls": "#2",
+                  "aria-label": "AI Show information",
+                  "type": "button"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [
+                      "cds--ai-label__text"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "text",
+                        "text": "AI"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--popover"
+                ],
+                "attributes": {
+                  "id": "#2"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [
+                      "cds--ai-label-content",
+                      "cds--popover-content"
+                    ],
+                    "attributes": {},
+                    "style": {
+                      "position": "fixed",
+                      "left": "0px",
+                      "top": "0px",
+                      "visibility": "visible",
+                      "transform": "translate(0px, 0px)"
+                    },
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "div",
+                        "classes": [
+                          "cds--toggletip-content"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "p",
+                            "classes": [],
+                            "attributes": {},
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "text",
+                                "text": "AI Explained"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "element",
+                            "tag": "div",
+                            "classes": [
+                              "cds--ai-label-actions",
+                              "cds--toggletip-actions"
+                            ],
+                            "attributes": {},
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "button",
+                                "classes": [
+                                  "cds--btn",
+                                  "cds--btn--primary"
+                                ],
+                                "attributes": {
+                                  "type": "button"
+                                },
+                                "style": {},
+                                "children": [
+                                  {
+                                    "type": "text",
+                                    "text": "View details"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--popover--auto-align",
+                          "cds--popover-caret"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "size-md": {
+      "props": {
+        "size": "md"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--ai-label"
+        ],
+        "attributes": {
+          "id": "#1"
+        },
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [
+              "cds--autoalign",
+              "cds--popover--auto-align",
+              "cds--popover--bottom",
+              "cds--popover--caret",
+              "cds--popover--high-contrast",
+              "cds--popover-container",
+              "cds--toggletip"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "button",
+                "classes": [
+                  "cds--ai-label__button",
+                  "cds--ai-label__button--default",
+                  "cds--ai-label__button--md",
+                  "cds--toggletip-button"
+                ],
+                "attributes": {
+                  "aria-expanded": "false",
+                  "aria-controls": "#2",
+                  "aria-label": "AI Show information",
+                  "type": "button"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [
+                      "cds--ai-label__text"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "text",
+                        "text": "AI"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--popover"
+                ],
+                "attributes": {
+                  "id": "#2"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [
+                      "cds--ai-label-content",
+                      "cds--popover-content"
+                    ],
+                    "attributes": {},
+                    "style": {
+                      "position": "fixed",
+                      "left": "0px",
+                      "top": "0px",
+                      "visibility": "visible",
+                      "transform": "translate(0px, 0px)"
+                    },
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "div",
+                        "classes": [
+                          "cds--toggletip-content"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "p",
+                            "classes": [],
+                            "attributes": {},
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "text",
+                                "text": "AI Explained"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "element",
+                            "tag": "div",
+                            "classes": [
+                              "cds--ai-label-actions",
+                              "cds--toggletip-actions"
+                            ],
+                            "attributes": {},
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "button",
+                                "classes": [
+                                  "cds--btn",
+                                  "cds--btn--primary"
+                                ],
+                                "attributes": {
+                                  "type": "button"
+                                },
+                                "style": {},
+                                "children": [
+                                  {
+                                    "type": "text",
+                                    "text": "View details"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--popover--auto-align",
+                          "cds--popover-caret"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "size-lg": {
+      "props": {
+        "size": "lg"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--ai-label"
+        ],
+        "attributes": {
+          "id": "#1"
+        },
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [
+              "cds--autoalign",
+              "cds--popover--auto-align",
+              "cds--popover--bottom",
+              "cds--popover--caret",
+              "cds--popover--high-contrast",
+              "cds--popover-container",
+              "cds--toggletip"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "button",
+                "classes": [
+                  "cds--ai-label__button",
+                  "cds--ai-label__button--default",
+                  "cds--ai-label__button--lg",
+                  "cds--toggletip-button"
+                ],
+                "attributes": {
+                  "aria-expanded": "false",
+                  "aria-controls": "#2",
+                  "aria-label": "AI Show information",
+                  "type": "button"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [
+                      "cds--ai-label__text"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "text",
+                        "text": "AI"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--popover"
+                ],
+                "attributes": {
+                  "id": "#2"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [
+                      "cds--ai-label-content",
+                      "cds--popover-content"
+                    ],
+                    "attributes": {},
+                    "style": {
+                      "position": "fixed",
+                      "left": "0px",
+                      "top": "0px",
+                      "visibility": "visible",
+                      "transform": "translate(0px, 0px)"
+                    },
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "div",
+                        "classes": [
+                          "cds--toggletip-content"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "p",
+                            "classes": [],
+                            "attributes": {},
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "text",
+                                "text": "AI Explained"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "element",
+                            "tag": "div",
+                            "classes": [
+                              "cds--ai-label-actions",
+                              "cds--toggletip-actions"
+                            ],
+                            "attributes": {},
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "button",
+                                "classes": [
+                                  "cds--btn",
+                                  "cds--btn--primary"
+                                ],
+                                "attributes": {
+                                  "type": "button"
+                                },
+                                "style": {},
+                                "children": [
+                                  {
+                                    "type": "text",
+                                    "text": "View details"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--popover--auto-align",
+                          "cds--popover-caret"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "size-xl": {
+      "props": {
+        "size": "xl"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--ai-label"
+        ],
+        "attributes": {
+          "id": "#1"
+        },
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [
+              "cds--autoalign",
+              "cds--popover--auto-align",
+              "cds--popover--bottom",
+              "cds--popover--caret",
+              "cds--popover--high-contrast",
+              "cds--popover-container",
+              "cds--toggletip"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "button",
+                "classes": [
+                  "cds--ai-label__button",
+                  "cds--ai-label__button--default",
+                  "cds--ai-label__button--xl",
+                  "cds--toggletip-button"
+                ],
+                "attributes": {
+                  "aria-expanded": "false",
+                  "aria-controls": "#2",
+                  "aria-label": "AI Show information",
+                  "type": "button"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [
+                      "cds--ai-label__text"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "text",
+                        "text": "AI"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--popover"
+                ],
+                "attributes": {
+                  "id": "#2"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [
+                      "cds--ai-label-content",
+                      "cds--popover-content"
+                    ],
+                    "attributes": {},
+                    "style": {
+                      "position": "fixed",
+                      "left": "0px",
+                      "top": "0px",
+                      "visibility": "visible",
+                      "transform": "translate(0px, 0px)"
+                    },
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "div",
+                        "classes": [
+                          "cds--toggletip-content"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "p",
+                            "classes": [],
+                            "attributes": {},
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "text",
+                                "text": "AI Explained"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "element",
+                            "tag": "div",
+                            "classes": [
+                              "cds--ai-label-actions",
+                              "cds--toggletip-actions"
+                            ],
+                            "attributes": {},
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "button",
+                                "classes": [
+                                  "cds--btn",
+                                  "cds--btn--primary"
+                                ],
+                                "attributes": {
+                                  "type": "button"
+                                },
+                                "style": {},
+                                "children": [
+                                  {
+                                    "type": "text",
+                                    "text": "View details"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--popover--auto-align",
+                          "cds--popover-caret"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "inline": {
+      "props": {
+        "kind": "inline"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--ai-label"
+        ],
+        "attributes": {
+          "id": "#1"
+        },
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [
+              "cds--autoalign",
+              "cds--popover--auto-align",
+              "cds--popover--bottom",
+              "cds--popover--caret",
+              "cds--popover--high-contrast",
+              "cds--popover-container",
+              "cds--toggletip"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "button",
+                "classes": [
+                  "cds--ai-label__button",
+                  "cds--ai-label__button--inline",
+                  "cds--ai-label__button--xs",
+                  "cds--toggletip-button"
+                ],
+                "attributes": {
+                  "aria-expanded": "false",
+                  "aria-controls": "#2",
+                  "aria-label": "",
+                  "type": "button"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [
+                      "cds--ai-label__text"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "text",
+                        "text": "AI"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--popover"
+                ],
+                "attributes": {
+                  "id": "#2"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [
+                      "cds--ai-label-content",
+                      "cds--popover-content"
+                    ],
+                    "attributes": {},
+                    "style": {
+                      "position": "fixed",
+                      "left": "0px",
+                      "top": "0px",
+                      "visibility": "visible",
+                      "transform": "translate(0px, 0px)"
+                    },
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "div",
+                        "classes": [
+                          "cds--toggletip-content"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "p",
+                            "classes": [],
+                            "attributes": {},
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "text",
+                                "text": "AI Explained"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "element",
+                            "tag": "div",
+                            "classes": [
+                              "cds--ai-label-actions",
+                              "cds--toggletip-actions"
+                            ],
+                            "attributes": {},
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "button",
+                                "classes": [
+                                  "cds--btn",
+                                  "cds--btn--primary"
+                                ],
+                                "attributes": {
+                                  "type": "button"
+                                },
+                                "style": {},
+                                "children": [
+                                  {
+                                    "type": "text",
+                                    "text": "View details"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--popover--auto-align",
+                          "cds--popover-caret"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "inline-text": {
+      "props": {
+        "kind": "inline",
+        "textLabel": "Text goes here"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--ai-label"
+        ],
+        "attributes": {
+          "id": "#1"
+        },
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [
+              "cds--autoalign",
+              "cds--popover--auto-align",
+              "cds--popover--bottom",
+              "cds--popover--caret",
+              "cds--popover--high-contrast",
+              "cds--popover-container",
+              "cds--toggletip"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "button",
+                "classes": [
+                  "cds--ai-label__button",
+                  "cds--ai-label__button--inline",
+                  "cds--ai-label__button--inline-with-content",
+                  "cds--ai-label__button--xs",
+                  "cds--toggletip-button"
+                ],
+                "attributes": {
+                  "aria-expanded": "false",
+                  "aria-controls": "#2",
+                  "aria-label": "",
+                  "type": "button"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [
+                      "cds--ai-label__text"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "text",
+                        "text": "AI"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [
+                      "cds--ai-label__additional-text"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "text",
+                        "text": "Text goes here"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--popover"
+                ],
+                "attributes": {
+                  "id": "#2"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [
+                      "cds--ai-label-content",
+                      "cds--popover-content"
+                    ],
+                    "attributes": {},
+                    "style": {
+                      "position": "fixed",
+                      "left": "0px",
+                      "top": "0px",
+                      "visibility": "visible",
+                      "transform": "translate(0px, 0px)"
+                    },
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "div",
+                        "classes": [
+                          "cds--toggletip-content"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "p",
+                            "classes": [],
+                            "attributes": {},
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "text",
+                                "text": "AI Explained"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "element",
+                            "tag": "div",
+                            "classes": [
+                              "cds--ai-label-actions",
+                              "cds--toggletip-actions"
+                            ],
+                            "attributes": {},
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "button",
+                                "classes": [
+                                  "cds--btn",
+                                  "cds--btn--primary"
+                                ],
+                                "attributes": {
+                                  "type": "button"
+                                },
+                                "style": {},
+                                "children": [
+                                  {
+                                    "type": "text",
+                                    "text": "View details"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--popover--auto-align",
+                          "cds--popover-caret"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "text-label": {
+      "props": {
+        "textLabel": "Text goes here"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--ai-label"
+        ],
+        "attributes": {
+          "id": "#1"
+        },
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [
+              "cds--autoalign",
+              "cds--popover--auto-align",
+              "cds--popover--bottom",
+              "cds--popover--caret",
+              "cds--popover--high-contrast",
+              "cds--popover-container",
+              "cds--toggletip"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "button",
+                "classes": [
+                  "cds--ai-label__button",
+                  "cds--ai-label__button--default",
+                  "cds--ai-label__button--xs",
+                  "cds--toggletip-button"
+                ],
+                "attributes": {
+                  "aria-expanded": "false",
+                  "aria-controls": "#2",
+                  "aria-label": "AI Text goes here",
+                  "type": "button"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [
+                      "cds--ai-label__text"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "text",
+                        "text": "AI"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--popover"
+                ],
+                "attributes": {
+                  "id": "#2"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [
+                      "cds--ai-label-content",
+                      "cds--popover-content"
+                    ],
+                    "attributes": {},
+                    "style": {
+                      "position": "fixed",
+                      "left": "0px",
+                      "top": "0px",
+                      "visibility": "visible",
+                      "transform": "translate(0px, 0px)"
+                    },
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "div",
+                        "classes": [
+                          "cds--toggletip-content"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "p",
+                            "classes": [],
+                            "attributes": {},
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "text",
+                                "text": "AI Explained"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "element",
+                            "tag": "div",
+                            "classes": [
+                              "cds--ai-label-actions",
+                              "cds--toggletip-actions"
+                            ],
+                            "attributes": {},
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "button",
+                                "classes": [
+                                  "cds--btn",
+                                  "cds--btn--primary"
+                                ],
+                                "attributes": {
+                                  "type": "button"
+                                },
+                                "style": {},
+                                "children": [
+                                  {
+                                    "type": "text",
+                                    "text": "View details"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--popover--auto-align",
+                          "cds--popover-caret"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "ai-text": {
+      "props": {
+        "aiText": "IA"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--ai-label"
+        ],
+        "attributes": {
+          "id": "#1"
+        },
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [
+              "cds--autoalign",
+              "cds--popover--auto-align",
+              "cds--popover--bottom",
+              "cds--popover--caret",
+              "cds--popover--high-contrast",
+              "cds--popover-container",
+              "cds--toggletip"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "button",
+                "classes": [
+                  "cds--ai-label__button",
+                  "cds--ai-label__button--default",
+                  "cds--ai-label__button--xs",
+                  "cds--toggletip-button"
+                ],
+                "attributes": {
+                  "aria-expanded": "false",
+                  "aria-controls": "#2",
+                  "aria-label": "IA Show information",
+                  "type": "button"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [
+                      "cds--ai-label__text"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "text",
+                        "text": "IA"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--popover"
+                ],
+                "attributes": {
+                  "id": "#2"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [
+                      "cds--ai-label-content",
+                      "cds--popover-content"
+                    ],
+                    "attributes": {},
+                    "style": {
+                      "position": "fixed",
+                      "left": "0px",
+                      "top": "0px",
+                      "visibility": "visible",
+                      "transform": "translate(0px, 0px)"
+                    },
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "div",
+                        "classes": [
+                          "cds--toggletip-content"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "p",
+                            "classes": [],
+                            "attributes": {},
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "text",
+                                "text": "AI Explained"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "element",
+                            "tag": "div",
+                            "classes": [
+                              "cds--ai-label-actions",
+                              "cds--toggletip-actions"
+                            ],
+                            "attributes": {},
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "button",
+                                "classes": [
+                                  "cds--btn",
+                                  "cds--btn--primary"
+                                ],
+                                "attributes": {
+                                  "type": "button"
+                                },
+                                "style": {},
+                                "children": [
+                                  {
+                                    "type": "text",
+                                    "text": "View details"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--popover--auto-align",
+                          "cds--popover-caret"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "align-bottom": {
+      "props": {
+        "align": "bottom"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--ai-label"
+        ],
+        "attributes": {
+          "id": "#1"
+        },
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [
+              "cds--autoalign",
+              "cds--popover--auto-align",
+              "cds--popover--bottom",
+              "cds--popover--caret",
+              "cds--popover--high-contrast",
+              "cds--popover-container",
+              "cds--toggletip"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "button",
+                "classes": [
+                  "cds--ai-label__button",
+                  "cds--ai-label__button--default",
+                  "cds--ai-label__button--xs",
+                  "cds--toggletip-button"
+                ],
+                "attributes": {
+                  "aria-expanded": "false",
+                  "aria-controls": "#2",
+                  "aria-label": "AI Show information",
+                  "type": "button"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [
+                      "cds--ai-label__text"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "text",
+                        "text": "AI"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--popover"
+                ],
+                "attributes": {
+                  "id": "#2"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [
+                      "cds--ai-label-content",
+                      "cds--popover-content"
+                    ],
+                    "attributes": {},
+                    "style": {
+                      "position": "fixed",
+                      "left": "0px",
+                      "top": "0px",
+                      "visibility": "visible",
+                      "transform": "translate(0px, 0px)"
+                    },
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "div",
+                        "classes": [
+                          "cds--toggletip-content"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "p",
+                            "classes": [],
+                            "attributes": {},
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "text",
+                                "text": "AI Explained"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "element",
+                            "tag": "div",
+                            "classes": [
+                              "cds--ai-label-actions",
+                              "cds--toggletip-actions"
+                            ],
+                            "attributes": {},
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "button",
+                                "classes": [
+                                  "cds--btn",
+                                  "cds--btn--primary"
+                                ],
+                                "attributes": {
+                                  "type": "button"
+                                },
+                                "style": {},
+                                "children": [
+                                  {
+                                    "type": "text",
+                                    "text": "View details"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--popover--auto-align",
+                          "cds--popover-caret"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "no-auto-align": {
+      "props": {
+        "autoAlign": false
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--ai-label"
+        ],
+        "attributes": {
+          "id": "#1"
+        },
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [
+              "cds--popover--bottom",
+              "cds--popover--caret",
+              "cds--popover--high-contrast",
+              "cds--popover-container",
+              "cds--toggletip"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "button",
+                "classes": [
+                  "cds--ai-label__button",
+                  "cds--ai-label__button--default",
+                  "cds--ai-label__button--xs",
+                  "cds--toggletip-button"
+                ],
+                "attributes": {
+                  "aria-expanded": "false",
+                  "aria-controls": "#2",
+                  "aria-label": "AI Show information",
+                  "type": "button"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [
+                      "cds--ai-label__text"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "text",
+                        "text": "AI"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--popover"
+                ],
+                "attributes": {
+                  "id": "#2"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [
+                      "cds--ai-label-content",
+                      "cds--popover-content"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "div",
+                        "classes": [
+                          "cds--toggletip-content"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "p",
+                            "classes": [],
+                            "attributes": {},
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "text",
+                                "text": "AI Explained"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "element",
+                            "tag": "div",
+                            "classes": [
+                              "cds--ai-label-actions",
+                              "cds--toggletip-actions"
+                            ],
+                            "attributes": {},
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "button",
+                                "classes": [
+                                  "cds--btn",
+                                  "cds--btn--primary"
+                                ],
+                                "attributes": {
+                                  "type": "button"
+                                },
+                                "style": {},
+                                "children": [
+                                  {
+                                    "type": "text",
+                                    "text": "View details"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [
+                      "cds--popover-caret"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "class-name": {
+      "props": {
+        "className": "custom-class"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--ai-label",
+          "custom-class"
+        ],
+        "attributes": {
+          "id": "#1"
+        },
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [
+              "cds--autoalign",
+              "cds--popover--auto-align",
+              "cds--popover--bottom",
+              "cds--popover--caret",
+              "cds--popover--high-contrast",
+              "cds--popover-container",
+              "cds--toggletip"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "button",
+                "classes": [
+                  "cds--ai-label__button",
+                  "cds--ai-label__button--default",
+                  "cds--ai-label__button--xs",
+                  "cds--toggletip-button"
+                ],
+                "attributes": {
+                  "aria-expanded": "false",
+                  "aria-controls": "#2",
+                  "aria-label": "AI Show information",
+                  "type": "button"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [
+                      "cds--ai-label__text"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "text",
+                        "text": "AI"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--popover"
+                ],
+                "attributes": {
+                  "id": "#2"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [
+                      "cds--ai-label-content",
+                      "cds--popover-content"
+                    ],
+                    "attributes": {},
+                    "style": {
+                      "position": "fixed",
+                      "left": "0px",
+                      "top": "0px",
+                      "visibility": "visible",
+                      "transform": "translate(0px, 0px)"
+                    },
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "div",
+                        "classes": [
+                          "cds--toggletip-content"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "p",
+                            "classes": [],
+                            "attributes": {},
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "text",
+                                "text": "AI Explained"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "element",
+                            "tag": "div",
+                            "classes": [
+                              "cds--ai-label-actions",
+                              "cds--toggletip-actions"
+                            ],
+                            "attributes": {},
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "element",
+                                "tag": "button",
+                                "classes": [
+                                  "cds--btn",
+                                  "cds--btn--primary"
+                                ],
+                                "attributes": {
+                                  "type": "button"
+                                },
+                                "style": {},
+                                "children": [
+                                  {
+                                    "type": "text",
+                                    "text": "View details"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "element",
+                        "tag": "span",
+                        "classes": [
+                          "cds--popover--auto-align",
+                          "cds--popover-caret"
+                        ],
+                        "attributes": {},
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "revert": {
+      "props": {
+        "revertActive": true
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--ai-label",
+          "cds--ai-label--revert"
+        ],
+        "attributes": {
+          "id": "#1"
+        },
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [
+              "cds--icon-tooltip",
+              "cds--popover--caret",
+              "cds--popover--high-contrast",
+              "cds--popover--top",
+              "cds--popover-container",
+              "cds--tooltip"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--tooltip-trigger__wrapper"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "button",
+                    "classes": [
+                      "cds--btn",
+                      "cds--btn--ghost",
+                      "cds--btn--icon-only",
+                      "cds--btn--sm",
+                      "cds--layout--size-sm"
+                    ],
+                    "attributes": {
+                      "aria-labelledby": "#2",
+                      "type": "button"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "svg",
+                        "classes": [],
+                        "attributes": {
+                          "focusable": "false",
+                          "preserveAspectRatio": "xMidYMid meet",
+                          "fill": "currentColor",
+                          "width": "16",
+                          "height": "16",
+                          "viewBox": "0 0 32 32",
+                          "aria-hidden": "true",
+                          "xmlns": "http://www.w3.org/2000/svg"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "path",
+                            "classes": [],
+                            "attributes": {
+                              "d": "M20,10H7.8149l3.5874-3.5859L10,5,4,11,10,17l1.4023-1.4146L7.8179,12H20a6,6,0,0,1,0,12H12v2h8a8,8,0,0,0,0-16Z"
+                            },
+                            "style": {},
+                            "children": []
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--popover"
+                ],
+                "attributes": {
+                  "aria-hidden": "true",
+                  "id": "#2",
+                  "role": "tooltip"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [
+                      "cds--popover-content",
+                      "cds--tooltip-content"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "text",
+                        "text": "Revert to AI input"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [
+                      "cds--popover-caret"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "revert-label": {
+      "props": {
+        "revertActive": true,
+        "revertLabel": "Undo"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--ai-label",
+          "cds--ai-label--revert"
+        ],
+        "attributes": {
+          "id": "#1"
+        },
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [
+              "cds--icon-tooltip",
+              "cds--popover--caret",
+              "cds--popover--high-contrast",
+              "cds--popover--top",
+              "cds--popover-container",
+              "cds--tooltip"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--tooltip-trigger__wrapper"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "button",
+                    "classes": [
+                      "cds--btn",
+                      "cds--btn--ghost",
+                      "cds--btn--icon-only",
+                      "cds--btn--sm",
+                      "cds--layout--size-sm"
+                    ],
+                    "attributes": {
+                      "aria-labelledby": "#2",
+                      "type": "button"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "svg",
+                        "classes": [],
+                        "attributes": {
+                          "focusable": "false",
+                          "preserveAspectRatio": "xMidYMid meet",
+                          "fill": "currentColor",
+                          "width": "16",
+                          "height": "16",
+                          "viewBox": "0 0 32 32",
+                          "aria-hidden": "true",
+                          "xmlns": "http://www.w3.org/2000/svg"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "path",
+                            "classes": [],
+                            "attributes": {
+                              "d": "M20,10H7.8149l3.5874-3.5859L10,5,4,11,10,17l1.4023-1.4146L7.8179,12H20a6,6,0,0,1,0,12H12v2h8a8,8,0,0,0,0-16Z"
+                            },
+                            "style": {},
+                            "children": []
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--popover"
+                ],
+                "attributes": {
+                  "aria-hidden": "true",
+                  "id": "#2",
+                  "role": "tooltip"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [
+                      "cds--popover-content",
+                      "cds--tooltip-content"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "text",
+                        "text": "Undo"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [
+                      "cds--popover-caret"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

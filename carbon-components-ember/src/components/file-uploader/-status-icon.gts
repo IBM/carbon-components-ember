@@ -16,7 +16,7 @@ import type { LoadingSignature } from '../loading.gts';
 import type { IconComponent } from '../icon.gts';
 
 export interface FileUploaderStatusIconSignature {
-  Element: LoadingSignature['Element'] | HTMLButtonElement | HTMLSpanElement;
+  Element: LoadingSignature['Element'] | HTMLButtonElement;
   Args: {
     status?: 'uploading' | 'edit' | 'complete';
     name?: string;
@@ -90,10 +90,11 @@ export default class FileUploaderStatusIcon extends Component<FileUploaderStatus
         <Close @size="16" />
       </button>
     {{else if (eq this.status "complete")~}}
-      <span tabindex="-1" ...attributes>
-        <CheckmarkFilled @size="16" @svgClass="cds--file-complete" />
-        <span class="cds--visually-hidden">{{this.iconDescription}}</span>
-      </span>
+      <CheckmarkFilled
+        @svgClass="cds--file-complete"
+        @ariaLabel={{this.iconDescription}}
+        @title={{this.iconDescription}}
+      />
     {{~/if}}
   </template>
 }

@@ -30,9 +30,10 @@ function flatpickrCalendar() {
   return document.querySelector<HTMLElement>('.flatpickr-calendar');
 }
 
-function flatpickrDay(ariaLabel: string) {
+// A day by its date, `January 15, 2024`: its label starts with the weekday.
+function flatpickrDay(date: string) {
   return document.querySelector<HTMLElement>(
-    `.flatpickr-day:not(.prevMonthDay):not(.nextMonthDay)[aria-label="${ariaLabel}"]`,
+    `.flatpickr-day:not(.prevMonthDay):not(.nextMonthDay)[aria-label$=", ${date}"]`,
   );
 }
 
@@ -241,26 +242,34 @@ module('Integration | Component | DatePicker', (hooks) => {
     const prevSvg = document.querySelector('.flatpickr-prev-month svg');
     const nextSvg = document.querySelector('.flatpickr-next-month svg');
 
-    assert.strictEqual(
-      prevSvg?.getAttribute('width'),
-      '16',
-      'prev arrow svg has an explicit width',
+    for (const svg of [prevSvg, nextSvg]) {
+      assert.strictEqual(svg?.getAttribute('width'), '16px');
+      assert.strictEqual(svg?.getAttribute('height'), '16px');
+    }
+  });
+
+  test('single: days are buttons named with their weekday, and today loses its border once a date is picked', async function (assert) {
+    await render(
+      <template>
+        <DatePicker @datePickerType="single" as |Input|>
+          <Input @labelText="Date" />
+        </DatePicker>
+      </template>,
     );
-    assert.strictEqual(
-      prevSvg?.getAttribute('height'),
-      '16',
-      'prev arrow svg has an explicit height',
-    );
-    assert.strictEqual(
-      nextSvg?.getAttribute('width'),
-      '16',
-      'next arrow svg has an explicit width',
-    );
-    assert.strictEqual(
-      nextSvg?.getAttribute('height'),
-      '16',
-      'next arrow svg has an explicit height',
-    );
+    await openCalendar();
+
+    const today = () => document.querySelector('.flatpickr-day.today');
+    const label = new Intl.DateTimeFormat('en-US', { dateStyle: 'full' });
+
+    assert
+      .dom(today())
+      .hasAttribute('role', 'button')
+      .hasAttribute('aria-label', label.format(new Date()))
+      .doesNotHaveClass('no-border');
+
+    await click(today()!);
+    await openCalendar();
+    assert.dom(today()).hasClass('no-border');
   });
 
   test('single: labels the month arrows as Carbon React does, or with @nextMonthAriaLabel and @prevMonthAriaLabel, without rebuilding the calendar', async function (assert) {

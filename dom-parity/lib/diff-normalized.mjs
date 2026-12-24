@@ -185,8 +185,9 @@ export function differencesFor(component, ...files) {
 /**
  * Filters out the differences the given entries document for a variant. An
  * entry matches the difference at its `path`, and an entry for an element's
- * `classes`, `attributes` or `style` matches each of them. It either carries
- * no `variant` (applies to every variant of the component) or names this
+ * `classes`, `attributes` or `style` matches each of them. One with `inside`
+ * matches everything inside its element as well. It either carries no
+ * `variant` (applies to every variant of the component) or names this
  * `variant`, alone or in a list.
  */
 export function applyKnownDifferences(differences, knownDifferences, variant) {
@@ -196,9 +197,7 @@ export function applyKnownDifferences(differences, knownDifferences, variant) {
   const { hits } = comparisonsIn(currentScope);
 
   return differences.filter((diff) => {
-    const matching = applicable.filter((known) =>
-      matches(known.path, diff.path),
-    );
+    const matching = applicable.filter((known) => matches(known, diff.path));
 
     if (matching.length > 0) {
       hits.push(matching);
@@ -257,8 +256,9 @@ export function takeStaleDifferences(scope, files, owns = () => false) {
     }));
 }
 
-function matches(knownPath, path) {
+function matches({ path: knownPath, inside }, path) {
   if (knownPath === path) return true;
+  if (inside && path.startsWith(`${knownPath} > `)) return true;
   return (
     /\.(classes|attributes|style)$/.test(knownPath) &&
     (path.startsWith(`${knownPath}.`) || path.startsWith(`${knownPath}[`))
