@@ -17,10 +17,6 @@ import type { TOC } from '@ember/component/template-only';
 // stories (chain-of-thought/__stories__/chain-of-thought.stories.js). Its
 // `Step` page is chain-of-thought/step.stories.gts, and the toggle has its
 // own file (chain-of-thought-toggle.stories.gts).
-//
-// Parity gap: upstream's container also emits
-// `chain-of-thought-step-toggled` for any child step; the Ember port only
-// has step-level `@onToggle`.
 
 type ToolStep = {
   title: string;

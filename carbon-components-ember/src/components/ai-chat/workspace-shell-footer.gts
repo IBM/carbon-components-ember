@@ -9,6 +9,7 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { modifier } from 'ember-modifier';
 import Button from '../button.gts';
+import './rounded.scss';
 import './workspace-shell.scss';
 import { observeResize } from '../../utils/resize-observer.ts';
 

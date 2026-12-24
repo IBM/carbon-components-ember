@@ -48,6 +48,9 @@ module('Integration | Component | ai-chat/CardSteps', (hooks) => {
 
     assert.dom('.cds-aichat-card-step-indicator svg').exists();
     assert.dom('.cds-aichat-card-step-indicator').hasText('Done');
+    assert
+      .dom('.cds-aichat-card-step-indicator .cds--icon-indicator')
+      .hasText('', "the label is beside the icon, in the step's own type");
   });
 
   test('it renders a loading spinner for the in-progress kind', async function (assert) {

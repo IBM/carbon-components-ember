@@ -11,11 +11,14 @@ import { guidFor } from '@ember/object/internals';
 import { modifier } from 'ember-modifier';
 import Button from '../button.gts';
 import Checkbox from '../checkbox.gts';
+import SelectableTag from '../selectable-tag.gts';
+import TextArea from '../text-area.gts';
 import Markdown from './markdown.gts';
 import Close from '../icons/close.ts';
 import { textDefaults } from '../../utils/translator.ts';
 import './feedback.scss';
 import './markdown.scss';
+import './rounded.scss';
 
 export type FeedbackDetails = {
   text?: string;
@@ -72,12 +75,6 @@ export interface FeedbackSignature {
  *
  * Ember port of `@carbon/ai-chat-components`'
  * [`cds-aichat-feedback`](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/packages/ai-chat-components/src/components/feedback).
- *
- * Category chips are plain `<button>`s styled to match upstream's
- * `cds-selectable-tag` (no `SelectableTag` component exists in this addon —
- * Carbon React's own `Tag` has no selectable variant either), not a shared
- * component. The disclaimer renders through this port's own `Markdown`
- * component, matching upstream's use of its sibling `cds-aichat-markdown`.
  */
 export default class Feedback extends Component<FeedbackSignature> {
   defaultText = textDefaults(this, 'ai-chat.feedback', {
@@ -133,34 +130,14 @@ export default class Feedback extends Component<FeedbackSignature> {
     this.textInput = (event.currentTarget as HTMLTextAreaElement).value;
   };
 
-  // A plain `{{this.textInput}}` child-text mustache only sets the
-  // textarea's *initial* value — once a user types, the browser detaches
-  // the live `.value` from further child-content re-renders, so a later
-  // `@initialValues` reset would silently leave the stale typed text on
-  // screen even though `this.textInput` was updated internally. Write
-  // `.value` imperatively instead, same technique as PromptLine's
-  // `syncContent` modifier.
-  syncTextInput = modifier<{
-    Element: HTMLTextAreaElement;
-    Args: { Positional: [string] };
-  }>((element, [value]) => {
-    if (element.value !== value) {
-      element.value = value;
-    }
-  });
-
   isCategorySelected = (category: string) => {
     return this.selectedCategories.includes(category);
   };
 
-  toggleCategory = (category: string) => {
-    if (this.args.isReadonly) {
-      return;
-    }
-
-    this.selectedCategories = this.selectedCategories.includes(category)
-      ? this.selectedCategories.filter((c) => c !== category)
-      : [...this.selectedCategories, category];
+  toggleCategory = (category: string, selected: boolean) => {
+    this.selectedCategories = selected
+      ? [...this.selectedCategories, category]
+      : this.selectedCategories.filter((c) => c !== category);
   };
 
   handleDisclaimerCheckboxChange = (
@@ -192,12 +169,13 @@ export default class Feedback extends Component<FeedbackSignature> {
         class="cds-aichat-feedback__container
           {{unless @isOpen 'cds-aichat-feedback__container--closed'}}"
       >
-        <div class="cds-aichat-feedback__close">
+        <div class="cds-aichat-feedback__close" data-rounded="top-right">
           <Button
             @kind="ghost"
             @hasIconOnly={{true}}
             @iconDescription={{this.defaultText "close"}}
             @size="lg"
+            @tooltipAlignment="end"
             @disabled={{@isReadonly}}
             {{on "click" this.handleClose}}
           >
@@ -226,18 +204,14 @@ export default class Feedback extends Component<FeedbackSignature> {
                 }}
               >
                 {{#each @categories as |category|}}
-                  <button
-                    type="button"
-                    class="cds-aichat-feedback__tag
-                      {{if
-                        (this.isCategorySelected category)
-                        'cds-aichat-feedback__tag--selected'
-                      }}"
-                    disabled={{@isReadonly}}
-                    {{on "click" (fn this.toggleCategory category)}}
-                  >
-                    {{~category~}}
-                  </button>
+                  <SelectableTag
+                    @size="md"
+                    @text={{category}}
+                    @selected={{this.isCategorySelected category}}
+                    @disabled={{@isReadonly}}
+                    @onChange={{fn this.toggleCategory category}}
+                    class="cds-aichat-feedback__tag"
+                  />
                 {{/each}}
               </div>
             {{/if}}
@@ -245,10 +219,11 @@ export default class Feedback extends Component<FeedbackSignature> {
           <div class="cds-aichat-feedback__text">
             {{#if @showTextArea}}
               <div class="cds-aichat-feedback__input">
-                <textarea
-                  id="{{this.id}}-text-area"
+                <TextArea
+                  @id="{{this.id}}-text-area"
+                  @value={{this.textInput}}
+                  @disabled={{@isReadonly}}
                   class="cds-aichat-feedback__text-area"
-                  disabled={{@isReadonly}}
                   placeholder={{or
                     @placeholder
                     (this.defaultText "placeholder")
@@ -256,8 +231,7 @@ export default class Feedback extends Component<FeedbackSignature> {
                   rows="3"
                   maxlength={{@maxLength}}
                   {{on "input" this.handleTextInput}}
-                  {{this.syncTextInput this.textInput}}
-                ></textarea>
+                />
               </div>
             {{/if}}
             {{#if @disclaimer}}
@@ -277,7 +251,7 @@ export default class Feedback extends Component<FeedbackSignature> {
           {{/if}}
         </div>
         <div class="cds-aichat-feedback__buttons">
-          <div class="cds-aichat-feedback__submit">
+          <div class="cds-aichat-feedback__submit" data-rounded="bottom-right">
             <Button
               @kind="primary"
               @size="lg"

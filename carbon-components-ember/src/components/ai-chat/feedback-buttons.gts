@@ -51,11 +51,6 @@ export interface FeedbackButtonsSignature {
  *
  * Ember port of `@carbon/ai-chat-components`'
  * [`cds-aichat-feedback-buttons`](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/packages/ai-chat-components/src/components/feedback).
- *
- * Upstream flips its tooltip alignment (`top-start`/`top-end`) based on
- * document direction. Not reproduced — `Tooltip`'s own `@autoAlign` already
- * repositions to stay within the viewport regardless of direction, so this
- * port just uses the default `'top'` alignment.
  */
 export default class FeedbackButtons extends Component<FeedbackButtonsSignature> {
   defaultText = textDefaults(this, 'ai-chat.feedback-buttons', {
@@ -108,6 +103,7 @@ export default class FeedbackButtons extends Component<FeedbackButtonsSignature>
           @positiveLabel
           (this.defaultText "positive-label")
         }}
+        @tooltipAlignment="start"
         @autoAlign={{true}}
         @size="sm"
         @disabled={{@isPositiveDisabled}}
@@ -130,6 +126,7 @@ export default class FeedbackButtons extends Component<FeedbackButtonsSignature>
           @negativeLabel
           (this.defaultText "negative-label")
         }}
+        @tooltipAlignment="start"
         @autoAlign={{true}}
         @size="sm"
         @disabled={{@isNegativeDisabled}}

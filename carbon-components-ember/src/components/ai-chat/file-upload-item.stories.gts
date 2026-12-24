@@ -11,10 +11,7 @@ import type { FileUploadItemSignature } from './file-upload-item.gts';
 // `@carbon/ai-chat-components` ships no stories for
 // `cds-aichat-file-upload-item`, so these are based on the docs-app page;
 // the title nests it under `AI Chat/File uploads` the way upstream nests
-// sub-components (e.g. `Components/Workspace shell/Header`). Upstream's
-// `carbonTheme`-style theming isn't ported anywhere in these AI Chat
-// stories: the Storybook toolbar's theme switcher applies Carbon's theme
-// classes instead.
+// sub-components (e.g. `Components/Workspace shell/Header`).
 //
 // Previews use in-memory `File`s (an SVG for the image preview, a few bytes
 // tagged `video/mp4` for the video preview), so no static assets are needed;

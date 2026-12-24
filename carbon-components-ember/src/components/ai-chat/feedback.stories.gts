@@ -15,9 +15,6 @@ import '#storybook/styles/ai-chat/feedback.css';
 // `WithDisclaimer` (categories + disclaimer + disclaimer checkbox, with the
 // submission shown in the Actions panel); its "Read-only mode" demo is
 // covered by `ReadOnly`.
-//
-// Parity gaps: none in the args these stories exercise. Upstream's
-// `text-area-placeholder` attribute is the Ember `@placeholder` arg.
 
 const NEGATIVE_CATEGORIES = [
   'Inaccurate',
@@ -73,7 +70,7 @@ export const Default = meta.story();
 
 Default.test(
   'submits the typed comment and reports close',
-  async ({ canvas, canvasElement, userEvent, args }) => {
+  async ({ canvas, userEvent, args }) => {
     const textArea = canvas.getByPlaceholderText('Add a comment');
 
     await userEvent.type(textArea, 'Great answer');
@@ -83,14 +80,7 @@ Default.test(
       selectedCategories: [],
     });
 
-    // The close button has no accessible name yet (see the a11y note on
-    // meta), so it can't be queried by role + name.
-    const close = canvasElement.querySelector<HTMLButtonElement>(
-      '.cds-aichat-feedback__close button',
-    );
-
-    await expect(close).not.toBeNull();
-    await userEvent.click(close!);
+    await userEvent.click(canvas.getByRole('button', { name: 'Close' }));
     await expect(args.onClose).toHaveBeenCalledOnce();
   },
 );
@@ -114,11 +104,11 @@ WithCategories.test(
 
     await userEvent.click(inaccurate);
     await userEvent.click(verbose);
-    await expect(inaccurate).toHaveClass('cds-aichat-feedback__tag--selected');
+    await expect(inaccurate).toHaveAttribute('aria-pressed', 'true');
 
     // Clicking a selected chip deselects it again.
     await userEvent.click(verbose);
-    await expect(verbose).not.toHaveClass('cds-aichat-feedback__tag--selected');
+    await expect(verbose).toHaveAttribute('aria-pressed', 'false');
 
     await userEvent.click(canvas.getByRole('button', { name: 'Submit' }));
     await expect(args.onSubmit).toHaveBeenCalledWith({
@@ -189,7 +179,7 @@ ReadOnly.test(
     const inaccurate = canvas.getByRole('button', { name: 'Inaccurate' });
 
     await expect(inaccurate).toBeDisabled();
-    await expect(inaccurate).toHaveClass('cds-aichat-feedback__tag--selected');
+    await expect(inaccurate).toHaveAttribute('aria-pressed', 'true');
     await expect(canvas.getByRole('button', { name: 'Submit' })).toBeDisabled();
   },
 );

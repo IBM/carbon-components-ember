@@ -19,12 +19,6 @@ import type { ConversationalSearchShellSignature } from './conversational-search
 // Mirrors `@carbon/ai-chat-components`' `Preview/Conversational search/Shell`
 // stories (conversational-search/__stories__/conversational-search-shell.stories.js),
 // as `AI Chat/Conversational search/Shell`.
-//
-// Parity gaps:
-// - Upstream's `markdown`, `citationText`, `sourceLabel` and carousel label
-//   story controls are content the stories write in their `render`, not args.
-// - `applyCitationSelection` isn't ported: the shell yields a `CitationCard`
-//   and a `Carousel` bound to its selection, so it never queries the DOM.
 
 type StoryArgs = ConversationalSearchShellSignature['Args'];
 

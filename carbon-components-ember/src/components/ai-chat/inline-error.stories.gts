@@ -6,8 +6,6 @@ import type { InlineErrorSignature } from './inline-error.gts';
 
 // Mirrors `@carbon/ai-chat-components`' `inline-error.stories.js`
 // (`Preview/Message item shell/Inline error`: Default, WithMarkdown).
-// Upstream's `carbonTheme` arg isn't ported: the Storybook toolbar's theme
-// switcher applies Carbon's theme classes instead.
 
 type StoryArgs = InlineErrorSignature['Args'] & {
   /** Story-only: the text in the default block, as a `Markdown` with HTML removed. */

@@ -18,6 +18,7 @@
 // second time here would be redundant, not additive.
 @use "@carbon/layout";
 @use "@carbon/styles/scss/type";
+@use "./corners";
 
 .cds-aichat-code-snippet {
   display: block;
@@ -28,28 +29,18 @@
   block-size: 100%;
 }
 
-// Upstream's `data-rounded`, for a snippet that fills a `Card`: its corners
-// follow the card's, inside the border. Clipping them would clip the tooltips.
-.cds-aichat-code-snippet[data-rounded] {
-  // Toolbar's corners take it too.
-  --cds-aichat-border-radius: calc(#{layout.$spacing-03} - 1px);
+// Upstream's snippet follows the corners of the Card it's in. Clipping them
+// would clip the tooltips, so what's in a corner takes it too.
+.cds-aichat-snippet {
+  @include corners.follow-all;
+}
 
-  .cds-aichat-snippet {
-    border-radius: var(--cds-aichat-border-radius);
-  }
+.cds-aichat-snippet-container:last-child {
+  @include corners.follow("bottom");
+}
 
-  .cds-aichat-toolbar__end .cds--btn {
-    border-start-end-radius: var(--cds-aichat-border-radius);
-  }
-
-  .cds-aichat-snippet-container:last-child {
-    border-end-end-radius: var(--cds-aichat-border-radius);
-    border-end-start-radius: var(--cds-aichat-border-radius);
-  }
-
-  .cds-aichat-snippet__footer .cds--btn {
-    border-end-end-radius: var(--cds-aichat-border-radius);
-  }
+.cds-aichat-snippet__footer .cds--btn {
+  @include corners.follow("bottom-right");
 }
 
 .cds-aichat-snippet {
@@ -81,6 +72,12 @@
   display: flex;
   flex-direction: column;
   block-size: 100%;
+}
+
+// The toolbar would take its full height too.
+.cds-aichat-code-snippet--fill-mode .cds-aichat-snippet__header {
+  flex: none;
+  block-size: auto;
 }
 
 .cm-diff-line-inserted {

@@ -188,6 +188,9 @@
 
     ol {
       counter-reset: item;
+
+      // Carbon's ordered list has a margin of its own.
+      margin-inline-start: calc(#{layout.$spacing-05} + #{layout.$spacing-06});
     }
 
     ol > li::before {

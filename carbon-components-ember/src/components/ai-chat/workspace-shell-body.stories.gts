@@ -1,3 +1,4 @@
+import { LongWorkspaceContent } from '#storybook/fixtures/ai-chat-workspace.gts';
 import preview from '#storybook/preview.ts';
 import WorkspaceShell from './workspace-shell.gts';
 import WorkspaceShellBody from './workspace-shell-body.gts';
@@ -6,26 +7,10 @@ import '#storybook/styles/ai-chat/workspace-shell-body.css';
 // Mirrors `@carbon/ai-chat-components`' `workspace-shell-body.stories.js`
 // (`Components/Workspace shell/Body`): `Default`, `LongContent`,
 // `WithCustomContent` and `EmptyState`, each rendered inside a
-// `WorkspaceShell` like upstream's decorator. Upstream's `carbonTheme`-style
-// theming isn't ported: the Storybook toolbar's theme switcher applies
-// Carbon's theme classes instead.
-//
-// Parity gaps: upstream's "long" content embeds a `cds-aichat-code-snippet`
-// and a `cds-table`; that's just sample content for a scrollable container,
-// so `LongContent` uses plain long text instead (see the `Workspace shell`
-// stories for the code snippet). `WorkspaceShellBody` itself has no args.
+// `WorkspaceShell` like upstream's decorator.
 
 const SHORT_TEXT =
   'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco.';
-
-const LONG_PARAGRAPHS = [
-  'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Curabitur et velit sed erat faucibus blandit non nec felis. Nulla facilisi. Pellentesque nec finibus lectus. Vestibulum vitae sem eget lacus aliquam congue vitae ut elit.',
-  'Fusce egestas sapien id sem luctus, nec hendrerit velit elementum. In in justo a nunc accumsan vestibulum. Quisque ut interdum est. Proin id felis ac justo blandit dictum. Suspendisse in tellus a risus fermentum volutpat vel quis leo.',
-  'Curabitur varius, libero at pulvinar suscipit, urna nisi volutpat felis, sed maximus diam eros non metus. Integer vitae tortor id justo tempor elementum. Morbi pretium, ipsum ut mattis elementum, augue mi aliquet nisl, a facilisis magna justo eu lorem.',
-  'Aliquam erat volutpat. Sed a eros sit amet nibh placerat tristique. Donec in erat ac sem facilisis aliquet. Etiam vitae turpis id lorem porta faucibus. Nam ultricies, risus et iaculis condimentum, augue nibh tempus nunc, eu ultricies justo nibh eget lacus.',
-  'Vivamus gravida, nisl at feugiat interdum, mauris ipsum sagittis velit, quis finibus nibh nisl vel nisi. Phasellus scelerisque urna a ex hendrerit, non imperdiet ligula pulvinar. Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas.',
-  'Suspendisse potenti. Cras faucibus, mauris ut vestibulum tincidunt, purus erat mattis turpis, eu varius mi velit sit amet nibh. Ut consequat sapien vitae libero maximus, sed aliquet nisl dapibus. Donec euismod efficitur mauris, nec congue lectus fringilla ut.',
-];
 
 const meta = preview.meta({
   title: 'AI Chat/Workspace shell/Body',
@@ -58,11 +43,7 @@ export const LongContent = meta.story({
       <WorkspaceShell class="ai-chat-workspace-shell-body-story__shell">
         <:body>
           <WorkspaceShellBody>
-            {{#each LONG_PARAGRAPHS as |paragraph|}}
-              <p
-                class="ai-chat-workspace-shell-body-story__paragraph"
-              >{{paragraph}}</p>
-            {{/each}}
+            <LongWorkspaceContent />
           </WorkspaceShellBody>
         </:body>
       </WorkspaceShell>

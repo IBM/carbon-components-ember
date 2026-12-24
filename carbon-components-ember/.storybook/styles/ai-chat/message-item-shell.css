@@ -11,6 +11,8 @@
 
 .ai-chat-message-item-shell-story__content {
   font-size: var(--cds-body-01-font-size, 0.875rem);
+  letter-spacing: var(--cds-body-01-letter-spacing, 0.16px);
+  line-height: var(--cds-body-01-line-height, 1.42857);
 }
 
 .ai-chat-message-item-shell-story__request
@@ -18,7 +20,7 @@
   border-radius: 0.5rem 0 0.5rem 0.5rem;
   background-color: var(--cds-layer-01);
   padding-block: 0.5rem;
-  padding-inline: 1rem;
+  padding-inline: 0.75rem;
 }
 
 .ai-chat-message-item-shell-story__attachment,

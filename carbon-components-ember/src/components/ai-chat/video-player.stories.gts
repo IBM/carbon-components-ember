@@ -32,13 +32,8 @@ import type { VideoPlayerSignature } from './video-player.gts';
 // network, so they're tagged `!test` to keep the test run deterministic;
 // tests only cover native-provider (and error-state) stories.
 //
-// Parity gaps:
-// - Upstream's `ErrorState` points at an unreachable host
-//   (`https://invalid-url-that-will-cause-error.com/video.mp4`) and errors
-//   once the network request fails. Here it uses an unrecognized URL, which
-//   errors synchronously - same rendered error state, no network dependency.
-// - Upstream's `carbonTheme` arg isn't ported: the Storybook toolbar's
-//   theme switcher applies Carbon's theme classes instead.
+// Upstream's `ErrorState` waits for a request to an unreachable host to fail.
+// Ours uses a URL no player takes, which shows the same error at once.
 
 const sampleVideoSource = 'demo-support/sample-video.mp4';
 
@@ -99,6 +94,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
       <Card @isFlush={{true}}>
         <:media>
           <VideoPlayer
+            data-rounded="top"
             @source={{args.source}}
             @playing={{args.playing}}
             @aspectRatioPercentage={{args.aspectRatioPercentage}}

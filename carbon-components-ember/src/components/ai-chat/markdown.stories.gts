@@ -30,16 +30,13 @@ import type {
 // docs-app's demo (CommonMark + highlight, task list, table, fenced code and
 // sanitized raw HTML) is the `Overview` story.
 //
-// Parity gaps (not faked):
+// Parity gaps:
 // - `WithMarkdownItPlugin` has KaTeX render MathML alone, which browsers lay
 //   out without KaTeX's stylesheet: its HTML output's style attributes break
 //   the stories' CSP.
-// - `{{target=_self}}` in the source has no effect, as upstream's when it
-//   sanitizes: DOMPurify, which always runs here, keeps only `_blank`.
-// - `@sanitizeHTML` is accepted but a no-op: this port *always* sanitizes
-//   with DOMPurify (upstream renders raw HTML unsanitized by default).
-// - Upstream's `carbonTheme` arg isn't ported: the Storybook toolbar's
-//   theme switcher applies Carbon's theme classes instead.
+// - Raw HTML is always sanitized, whatever `@sanitizeHTML` says, so
+//   `{{target=_self}}` in the source has no effect: DOMPurify keeps only
+//   `_blank`.
 
 const comprehensiveMarkdown = `# Markdown Rendering Demo
 
@@ -99,14 +96,39 @@ class DataProcessor:
         self.data = data
         self.processed = False
 
+    def validate_data(self):
+        """Validate input data before processing."""
+        if not isinstance(self.data, list):
+            raise TypeError("Data must be a list")
+        if len(self.data) == 0:
+            raise ValueError("Data cannot be empty")
+        return True
+
     def clean_data(self):
         """Remove None values and duplicates from data."""
         cleaned = [x for x in self.data if x is not None]
         return list(set(cleaned))
 
+    def sort_data(self, reverse=False):
+        """Sort data in ascending or descending order."""
+        return sorted(self.clean_data(), reverse=reverse)
+
+    def filter_data(self, condition):
+        """Filter data based on a condition function."""
+        return [x for x in self.clean_data() if condition(x)]
+
+    def process(self):
+        """Main processing pipeline."""
+        self.validate_data()
+        cleaned = self.clean_data()
+        sorted_data = sorted(cleaned)
+        self.processed = True
+        return sorted_data
+
 # Example usage
 processor = DataProcessor([3, 6, 8, 10, 1, 2, 1, None, 5])
-print(f"Processed data: {processor.clean_data()}")
+result = processor.process()
+print(f"Processed data: {result}")
 \`\`\`
 
 ### Inline Code
@@ -123,7 +145,15 @@ Use \`npm install\` to install dependencies and \`npm run build\` to build the p
 | February | $143,000 | 5,123 | +15% |
 | March | $156,000 | 5,477 | +18% |
 | April | $168,000 | 5,892 | +21% |
-| **Total** | **$594,000** | **21,324** | **+16%** |
+| May | $175,000 | 6,234 | +23% |
+| June | $182,000 | 6,543 | +25% |
+| July | $191,000 | 6,821 | +28% |
+| August | $198,000 | 7,012 | +30% |
+| September | $205,000 | 7,234 | +32% |
+| October | $213,000 | 7,456 | +34% |
+| November | $221,000 | 7,689 | +36% |
+| December | $235,000 | 7,923 | +38% |
+| **Total** | **$2,214,000** | **79,236** | **+25%** |
 
 ## Custom attributes
 
@@ -213,7 +243,7 @@ Unlike upstream's \`cds-aichat-markdown\`, rendered HTML is **always** run throu
     streaming: false,
     sanitizeHTML: false,
     removeHTML: false,
-    codeSnippetHighlight: false,
+    codeSnippetHighlight: true,
     codeSnippetCopyButtonTooltipContent: 'Copy code',
     codeSnippetShowMoreText: 'Show more',
     codeSnippetShowLessText: 'Show less',
@@ -334,7 +364,6 @@ export const WithHTMLSanitization = meta.story({
   args: {
     markdown: htmlSanitizationMarkdown,
     sanitizeHTML: true,
-    codeSnippetHighlight: true,
   },
   parameters: {
     docs: {
@@ -390,7 +419,6 @@ export const WithHTMLRemoval = meta.story({
   args: {
     markdown: htmlSanitizationMarkdown,
     removeHTML: true,
-    codeSnippetHighlight: true,
   },
   parameters: {
     docs: {
@@ -424,7 +452,6 @@ WithHTMLRemoval.test(
 export const Overview = meta.story({
   args: {
     markdown: docsSample,
-    codeSnippetHighlight: true,
   },
 });
 

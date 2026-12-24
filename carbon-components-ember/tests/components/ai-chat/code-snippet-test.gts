@@ -14,7 +14,7 @@ import Component from '@glimmer/component';
 import CodeSnippet from '#src/components/ai-chat/code-snippet.gts';
 import { resetCodeMirrorRuntimeForTests } from '#src/components/ai-chat/-code-snippet/codemirror-loader.ts';
 import { Add } from '#src/icons.ts';
-import { setupClipboard } from '../../helpers';
+import { nonce, setupClipboard } from '../../helpers';
 
 async function waitForEditor() {
   // The very first invocation of this helper in the whole suite is the only
@@ -190,6 +190,33 @@ module('Integration | Component | ai-chat/CodeSnippet', (hooks) => {
 
     assert.true(isBefore(find('[data-test-decorator]')!, copy));
     assert.true(isBefore(copy, find('[data-test-fixed]')!));
+  });
+
+  test('the header keeps its height when the code fills its container', async function (assert) {
+    await render(
+      <template>
+        <style nonce={{nonce}}>
+          .test-frame {
+            block-size: 600px;
+          }
+        </style>
+        <CodeSnippet @code="const x = 1;" />
+        <div class="test-frame">
+          <CodeSnippet
+            @code="const x = 1;"
+            @maxCollapsedNumberOfRows={{0}}
+            @maxExpandedNumberOfRows={{0}}
+          />
+        </div>
+      </template>,
+    );
+    await waitForEditor();
+
+    const [header, filling] = findAll('.cds-aichat-snippet__header').map(
+      (element) => element.getBoundingClientRect().height,
+    );
+
+    assert.strictEqual(filling, header);
   });
 
   test('@disabled applies the disabled modifier class', async function (assert) {

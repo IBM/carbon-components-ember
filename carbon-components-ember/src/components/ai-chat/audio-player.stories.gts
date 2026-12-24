@@ -14,12 +14,6 @@ import type { AudioPlayerSignature } from './audio-player.gts';
 // Mirrors `@carbon/ai-chat-components`' `Components/Audio player` stories
 // (audio-player/__stories__/audio-player.stories.js).
 //
-// Parity gaps:
-// - Upstream's `aspectRatioPercentage` arg has no Ember equivalent
-//   (AudioPlayer has no dynamic aspect ratio to set).
-// - Upstream sets `data-rounded="top"` on the player inside a card; the
-//   rounded-modifiers mixins aren't ported (see AudioPlayer's class doc).
-//
 // The native-audio stories play a real sample, `demo-support/sample-audio.mp3`,
 // served from `.storybook/public/` (relative to the preview, so it works under
 // any deploy path, and keeps the tests offline). Screenshots skip them: the
@@ -82,6 +76,7 @@ failing silently.`,
       <Card @isFlush={{true}}>
         <:media>
           <AudioPlayer
+            data-rounded="top"
             @source={{args.source}}
             @playing={{args.playing}}
             @ariaLabel={{args.ariaLabel}}

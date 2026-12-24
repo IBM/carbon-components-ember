@@ -15,10 +15,7 @@ import type {
 
 // `@carbon/ai-chat-components` ships no stories for `cds-aichat-file-uploads`,
 // so these are based on the docs-app page; the title follows upstream's
-// `Components/<Name>` naming (`AI Chat/File uploads`). Upstream's
-// `carbonTheme`-style theming isn't ported anywhere in these AI Chat
-// stories: the Storybook toolbar's theme switcher applies Carbon's theme
-// classes instead.
+// `Components/<Name>` naming (`AI Chat/File uploads`).
 //
 // The image preview uses an in-memory SVG `File` (rendered through an object
 // URL), so no static asset is needed.

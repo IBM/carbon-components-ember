@@ -21,6 +21,7 @@ import { VimeoProvider } from './-video-player/vimeo-provider.ts';
 import { KalturaProvider } from './-video-player/kaltura-provider.ts';
 import { LOADING_TIMEOUT_MS } from './-media/loading-timeout.ts';
 import { textDefaults } from '../../utils/translator.ts';
+import './rounded.scss';
 import './video-player.scss';
 
 import type Owner from '@ember/owner';
@@ -91,8 +92,7 @@ export interface VideoPlayerSignature {
  * that machinery isn't ported. `aspectRatioPercentage` below sanitizes the
  * value (a finite, positive number, or the same `56.25` fallback).
  *
- * Upstream's `rounded-modifiers` SCSS mixins are skipped for the same
- * reason documented on `AudioPlayer`.
+ * At the edge of a `Card`, `data-rounded="top"` gives it the card's corners.
  */
 export default class VideoPlayer extends Component<VideoPlayerSignature> {
   defaultText = textDefaults(this, 'ai-chat.video-player', {

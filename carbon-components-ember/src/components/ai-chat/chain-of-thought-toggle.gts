@@ -81,7 +81,8 @@ export default class ChainOfThoughtToggle extends Component<ChainOfThoughtToggle
   <template>
     <button
       type="button"
-      class="cds-aichat-chain-of-thought-toggle cds-aichat-chain-of-thought-toggle__button"
+      class="cds-aichat-chain-of-thought-toggle cds-aichat-chain-of-thought-toggle__button
+        {{if this.open 'cds-aichat-chain-of-thought-toggle--open'}}"
       aria-expanded={{if this.open "true" "false"}}
       aria-controls={{@panelId}}
       disabled={{@disabled}}
@@ -89,8 +90,7 @@ export default class ChainOfThoughtToggle extends Component<ChainOfThoughtToggle
       ...attributes
     >
       <span
-        class="cds-aichat-chain-of-thought-toggle__chevron
-          {{if this.open 'cds-aichat-chain-of-thought-toggle--open'}}"
+        class="cds-aichat-chain-of-thought-toggle__chevron"
         aria-hidden="true"
       >
         <ChevronDown @size="16" />

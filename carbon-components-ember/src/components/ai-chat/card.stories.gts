@@ -7,7 +7,7 @@ import ArrowRight from '../icons/arrow-right.ts';
 import Launch from '../icons/launch.ts';
 
 import style from 'ember-style-modifier';
-import '#storybook/styles/ai-chat/card.css';
+import '#storybook/styles/ai-chat/card.scss';
 
 import type { CardSignature } from './card.gts';
 import type { CardFooterAction, CardFooterSignature } from './card-footer.gts';
@@ -16,13 +16,8 @@ import type { CardFooterAction, CardFooterSignature } from './card-footer.gts';
 // (card/__stories__/card.stories.js). `CardFooter` has its own page too, with
 // every preset and the states upstream's story doesn't show.
 //
-// Parity gaps:
-// - Upstream's media slot sets `data-rounded`; `Card` doesn't
-//   implement externally-set rounding (see its class doc).
-// - Upstream uses a bundled `placeholder.png`; an inline SVG data URI stands
-//   in for it here.
-// - `WithAudio` and `OnlyVideo` embed SoundCloud/YouTube iframes from the
-//   network, so they're excluded from the test run (`!test` tag).
+// `WithAudio` and `OnlyVideo` embed SoundCloud and YouTube iframes from the
+// network, so they're excluded from the test run (`!test` tag).
 
 // Upstream's stories give every action the same payload.
 const payload = { test: 'value' };
@@ -215,7 +210,7 @@ export const WithImage = meta.story({
     <div {{style (maxWidthStyle args.maxWidth)}}>
       <Card @isLayered={{args.isLayered}} @isFlush={{args.isFlush}}>
         <:media>
-          <div class="ai-chat-card-story__media">
+          <div class="ai-chat-card-story__media" data-rounded="top">
             <img
               src={{args.image}}
               alt="Card"
@@ -244,7 +239,7 @@ export const OnlyImage = meta.story({
     <div {{style (maxWidthStyle args.maxWidth)}}>
       <Card @isLayered={{args.isLayered}} @isFlush={{args.isFlush}}>
         <:media>
-          <div class="ai-chat-card-story__media">
+          <div class="ai-chat-card-story__media" data-rounded>
             <img
               src={{args.image}}
               alt="Card"
@@ -267,7 +262,7 @@ export const WithAudio = meta.story({
     <div {{style (maxWidthStyle args.maxWidth)}}>
       <Card @isLayered={{args.isLayered}} @isFlush={{args.isFlush}}>
         <:media>
-          <div class="ai-chat-card-story__media">
+          <div class="ai-chat-card-story__media" data-rounded="top">
             <iframe
               title="audio example"
               allow="autoplay"
@@ -278,9 +273,9 @@ export const WithAudio = meta.story({
         </:media>
         <:body>
           <div class="ai-chat-card-story__padded">
-            <h4 class="ai-chat-card-story__heading-flush">An audio clip from
+            <h4 class="ai-chat-card-story__media-heading">An audio clip from
               SoundCloud</h4>
-            <p class="ai-chat-card-story__text">
+            <p class="ai-chat-card-story__media-text">
               This description and the title above are optional.
             </p>
           </div>
@@ -300,7 +295,7 @@ export const OnlyVideo = meta.story({
     <div {{style (maxWidthStyle args.maxWidth)}}>
       <Card @isLayered={{args.isLayered}} @isFlush={{args.isFlush}}>
         <:media>
-          <div class="ai-chat-card-story__media">
+          <div class="ai-chat-card-story__media" data-rounded>
             <iframe
               src={{args.video}}
               title="YouTube video player"

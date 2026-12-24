@@ -17,13 +17,6 @@ import type { ReasoningStepsSignature } from './reasoning-steps.gts';
 // docs-app demos: the first demo (an open list of two steps) is covered by
 // `Default`; the "Controlled steps" demo (`@controlled` + per-step
 // `@open`/`@onToggle` owned by the host) is covered by `Controlled`.
-//
-// Parity gaps (not faked):
-// - Upstream's `cds-aichat-reasoning-step-toggled` event bubbles to the
-//   container; the Ember port has no container-level toggle callback, so
-//   each step gets its own `@onToggle` (wired to the `onToggle` action).
-// - Upstream's `carbonTheme` arg isn't ported: the Storybook toolbar's
-//   theme switcher applies Carbon's theme classes instead.
 
 type StoryArgs = ReasoningStepsSignature['Args'] & {
   /** Story-only: called by every step's `@onToggle`. */

@@ -257,8 +257,9 @@ module('Integration | Component | ai-chat/Markdown', (hooks) => {
       </template>,
     );
 
-    assert.dom('.cds-aichat-table-container [data-loading]').exists();
-    assert.dom('th').doesNotExist();
+    assert
+      .dom('.cds-aichat-table-container [data-loading]')
+      .hasText('', 'without the text it has so far');
 
     markdown.value += '\n\nAfter';
     await settled();

@@ -2,9 +2,7 @@ import preview from '#storybook/preview.ts';
 import Processing from './processing.gts';
 import '#storybook/styles/ai-chat/processing.css';
 
-// Mirrors `@carbon/ai-chat-components`' `processing.stories.js`. Upstream's
-// `carbonTheme` arg isn't ported: the Storybook toolbar's theme switcher
-// applies Carbon's theme classes instead.
+// Mirrors `@carbon/ai-chat-components`' `processing.stories.js`.
 const meta = preview.meta({
   title: 'AI Chat/Processing',
   component: Processing,

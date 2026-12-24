@@ -59,14 +59,10 @@ export default class CardSteps extends Component<CardStepsSignature> {
                   @withOverlay={{false}}
                   @description={{this.defaultText "loading"}}
                 />
-                {{step.label}}
               {{else}}
-                <IconIndicator
-                  @kind={{step.kind}}
-                  @label={{if step.label step.label ""}}
-                  @size={{16}}
-                />
+                <IconIndicator @kind={{step.kind}} @label="" @size={{16}} />
               {{/if}}
+              {{step.label}}
             </div>
           {{else}}
             {{step.label}}

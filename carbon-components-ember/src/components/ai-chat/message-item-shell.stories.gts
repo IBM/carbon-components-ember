@@ -9,8 +9,7 @@ import type { MessageItemShellSignature } from './message-item-shell.gts';
 
 // Mirrors `@carbon/ai-chat-components`' `message-item-shell.stories.js`
 // (`Preview/Message item shell`: Default, Response, FullWidth,
-// HiddenAvatar). Upstream's `carbonTheme` arg isn't ported: the Storybook
-// toolbar's theme switcher applies Carbon's theme classes instead.
+// HiddenAvatar).
 
 const meta = preview.type<{ args: MessageItemShellSignature['Args'] }>().meta({
   title: 'AI Chat/Message item shell',

@@ -8,6 +8,7 @@
 import Component from '@glimmer/component';
 import Button from '../button.gts';
 import './card.scss';
+import './rounded.scss';
 
 import type { ButtonSignature } from '../button.gts';
 import type { IconComponent } from '../icon.gts';

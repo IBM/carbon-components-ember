@@ -11,6 +11,7 @@ import { modifier } from 'ember-modifier';
 import OverflowMenu from '../overflow-menu.gts';
 import ToolbarActionButton from './-toolbar-action.gts';
 import ToolbarTitle from './-toolbar-title.gts';
+import './rounded.scss';
 import './toolbar.scss';
 import './workspace-shell.scss';
 import { observeResize } from '../../utils/resize-observer.ts';

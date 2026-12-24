@@ -6,8 +6,7 @@ import type { SystemMessageSignature } from './system-message.gts';
 
 // Mirrors `@carbon/ai-chat-components`' `system-message.stories.js`
 // (`Preview/Message item shell/System message`: Default, Divider, WithIcon,
-// ResponseStopped). Upstream's `carbonTheme` arg isn't ported: the Storybook
-// toolbar's theme switcher applies Carbon's theme classes instead.
+// ResponseStopped).
 
 type StoryArgs = Omit<SystemMessageSignature['Args'], 'icon'> & {
   /** Story-only: the text in the default block. */

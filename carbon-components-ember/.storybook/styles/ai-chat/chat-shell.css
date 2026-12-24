@@ -1,11 +1,22 @@
 .ai-chat-chat-shell-story__fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
   margin-block-end: 1rem;
   border: 0;
   padding: 0;
+  font-size: 0.875rem;
+}
+
+.ai-chat-chat-shell-story__legend {
+  margin-block-end: 0.5rem;
+  font-weight: 600;
 }
 
 .ai-chat-chat-shell-story__label {
-  margin-inline-end: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
 }
 
 .ai-chat-chat-shell-story__shell {
@@ -66,6 +77,14 @@
 .ai-chat-chat-shell-story__sample--fill {
   block-size: 100%;
   inline-size: 100%;
+}
+
+.ai-chat-chat-shell-story__sample--center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
 }
 
 .ai-chat-chat-shell-story__sample--yellow {

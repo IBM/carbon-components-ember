@@ -46,12 +46,22 @@ module('Integration | Component | ai-chat/Feedback', (hooks) => {
     await click('.cds-aichat-feedback__tag:first-child');
     assert
       .dom('.cds-aichat-feedback__tag:first-child')
-      .hasClass('cds-aichat-feedback__tag--selected');
+      .hasAttribute('aria-pressed', 'true');
 
     await click('.cds-aichat-feedback__tag:first-child');
     assert
       .dom('.cds-aichat-feedback__tag:first-child')
-      .doesNotHaveClass('cds-aichat-feedback__tag--selected');
+      .hasAttribute('aria-pressed', 'false');
+  });
+
+  test('a disclaimer without a text area gets no space for one', async function (assert) {
+    await render(
+      <template><Feedback @isOpen={{true}} @disclaimer="Be nice" /></template>,
+    );
+
+    assert
+      .dom('.cds-aichat-feedback__text')
+      .hasStyle({ marginBlockStart: '0px' });
   });
 
   test('submit is disabled by default when @disclaimerCheckbox is set, until checked', async function (assert) {
@@ -122,7 +132,7 @@ module('Integration | Component | ai-chat/Feedback', (hooks) => {
     assert.dom('.cds-aichat-feedback__text-area').hasValue('seed');
     assert
       .dom('.cds-aichat-feedback__tag:first-child')
-      .hasClass('cds-aichat-feedback__tag--selected');
+      .hasAttribute('aria-pressed', 'true');
   });
 
   test('changing @initialValues resets the text area and selected categories', async function (assert) {
@@ -163,7 +173,7 @@ module('Integration | Component | ai-chat/Feedback', (hooks) => {
     assert.dom('.cds-aichat-feedback__text-area').hasValue('seed');
     assert
       .dom('.cds-aichat-feedback__tag:first-child')
-      .hasClass('cds-aichat-feedback__tag--selected');
+      .hasAttribute('aria-pressed', 'true');
   });
 
   test('changing @initialValues resets the text area even after the user has typed in it', async function (assert) {
