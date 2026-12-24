@@ -31,6 +31,55 @@ const restrictedGlobals = [
   },
 ];
 
+const restrictedSyntax = [
+  // import-x/order skips side-effect imports.
+  {
+    selector:
+      "ImportDeclaration[importKind='type'] ~ ImportDeclaration[importKind='value'][specifiers.length=0]",
+    message: 'Type imports go last, after side-effect imports too.',
+  },
+  // Signature conventions; see AGENTS.md.
+  {
+    selector: 'TSTypeAliasDeclaration[id.name=/Signature$/]',
+    message: 'Declare signatures with `interface`.',
+  },
+  {
+    selector:
+      "TSInterfaceDeclaration[id.name=/Signature$/] > TSInterfaceBody > TSPropertySignature[key.name='Element'] TSNullKeyword",
+    message: 'Leave out `Element` when nothing spreads `...attributes`.',
+  },
+  {
+    selector:
+      "TSInterfaceDeclaration[id.name=/Signature$/] > TSInterfaceBody > TSPropertySignature[key.name='Args'] > TSTypeAnnotation > TSTypeReference",
+    message:
+      "Declare `Args` inline; elsewhere refer to them as `<Name>Signature['Args']`.",
+  },
+  {
+    selector:
+      "TSInterfaceDeclaration[id.name=/Signature$/] > TSInterfaceBody > TSPropertySignature[key.name='Args'] > TSTypeAnnotation > TSIntersectionType:not(:has(> TSTypeLiteral))",
+    message:
+      "Intersect shared args with the component's own inline `{ … }`: `Args: SharedArgs & { … }`.",
+  },
+  {
+    selector:
+      "TSInterfaceDeclaration[id.name=/Signature$/] > TSInterfaceBody > TSPropertySignature[key.name='Blocks'] TSTupleType > :not(TSNamedTupleMember, TSTypeLiteral)",
+    message: 'Label block params: `default: [item: Item]`.',
+  },
+  // A function modifier re-runs only for the args it reads.
+  {
+    selector:
+      "CallExpression[callee.name='modifier']:has(TSPropertySignature[key.name='Positional']) > ArrowFunctionExpression[params.length<2]",
+    message:
+      'Destructure the positional args, or the modifier never re-runs when they change.',
+  },
+  {
+    selector:
+      "CallExpression[callee.name='modifier']:has(TSPropertySignature[key.name='Named']) > ArrowFunctionExpression[params.length<3]",
+    message:
+      'Destructure the named args, or the modifier never re-runs when they change.',
+  },
+];
+
 export default defineConfig([
   globalIgnores([
     'storybook-static/',
@@ -104,55 +153,7 @@ export default defineConfig([
         },
       ],
       'ember/template-no-deprecated': 'error',
-      'no-restricted-syntax': [
-        'error',
-        // import-x/order skips side-effect imports.
-        {
-          selector:
-            "ImportDeclaration[importKind='type'] ~ ImportDeclaration[importKind='value'][specifiers.length=0]",
-          message: 'Type imports go last, after side-effect imports too.',
-        },
-        // Signature conventions; see AGENTS.md.
-        {
-          selector: 'TSTypeAliasDeclaration[id.name=/Signature$/]',
-          message: 'Declare signatures with `interface`.',
-        },
-        {
-          selector:
-            "TSInterfaceDeclaration[id.name=/Signature$/] > TSInterfaceBody > TSPropertySignature[key.name='Element'] TSNullKeyword",
-          message: 'Leave out `Element` when nothing spreads `...attributes`.',
-        },
-        {
-          selector:
-            "TSInterfaceDeclaration[id.name=/Signature$/] > TSInterfaceBody > TSPropertySignature[key.name='Args'] > TSTypeAnnotation > TSTypeReference",
-          message:
-            "Declare `Args` inline; elsewhere refer to them as `<Name>Signature['Args']`.",
-        },
-        {
-          selector:
-            "TSInterfaceDeclaration[id.name=/Signature$/] > TSInterfaceBody > TSPropertySignature[key.name='Args'] > TSTypeAnnotation > TSIntersectionType:not(:has(> TSTypeLiteral))",
-          message:
-            "Intersect shared args with the component's own inline `{ … }`: `Args: SharedArgs & { … }`.",
-        },
-        {
-          selector:
-            "TSInterfaceDeclaration[id.name=/Signature$/] > TSInterfaceBody > TSPropertySignature[key.name='Blocks'] TSTupleType > :not(TSNamedTupleMember, TSTypeLiteral)",
-          message: 'Label block params: `default: [item: Item]`.',
-        },
-        // A function modifier re-runs only for the args it reads.
-        {
-          selector:
-            "CallExpression[callee.name='modifier']:has(TSPropertySignature[key.name='Positional']) > ArrowFunctionExpression[params.length<2]",
-          message:
-            'Destructure the positional args, or the modifier never re-runs when they change.',
-        },
-        {
-          selector:
-            "CallExpression[callee.name='modifier']:has(TSPropertySignature[key.name='Named']) > ArrowFunctionExpression[params.length<3]",
-          message:
-            'Destructure the named args, or the modifier never re-runs when they change.',
-        },
-      ],
+      'no-restricted-syntax': ['error', ...restrictedSyntax],
     },
   },
   {
@@ -229,6 +230,23 @@ export default defineConfig([
     ignores: ['**/*.stories.gts'],
     rules: {
       'ember/template-require-splattributes': 'error',
+    },
+  },
+  {
+    files: ['src/components/**/*.gts'],
+    ignores: ['**/*.stories.gts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        ...restrictedSyntax,
+        // Where Carbon React renders `Text`.
+        {
+          selector:
+            'GlimmerElementNode:has(> GlimmerAttrNode[name="dir"][value.chars="auto"]):not(:has(> GlimmerElementModifierStatement[path.original="followTextDirection"]))',
+          message:
+            'Add `{{followTextDirection}}` beside `dir="auto"`, so `TextDirection` reaches this text.',
+        },
+      ],
     },
   },
   // Text a component renders goes through `carbon.i18n`, so apps can

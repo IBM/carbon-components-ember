@@ -3,6 +3,7 @@ import { guidFor } from '@ember/object/internals';
 import { tracked } from '@glimmer/tracking';
 import { concat } from '@ember/helper';
 import { modifier } from 'ember-modifier';
+import { followTextDirection } from './-private/text-direction.ts';
 import { afterRender } from '../utils/after-render.ts';
 import { textDefaults } from '../utils/translator.ts';
 
@@ -162,7 +163,7 @@ class AccordionItem extends Component<AccordionItemSignature> {
         >
           <path d="M11 8 6 13 5.3 12.3 9.6 8 5.3 3.7 6 3z"></path>
         </svg>
-        <div class="cds--accordion__title" dir="auto">
+        <div class="cds--accordion__title" dir="auto" {{followTextDirection}}>
           {{~#if (has-block "title")~}}
             {{yield to="title"}}
           {{~else~}}

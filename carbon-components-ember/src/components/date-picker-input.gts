@@ -8,6 +8,7 @@
 import Component from '@glimmer/component';
 import { guidFor } from '@ember/object/internals';
 import { concat } from '@ember/helper';
+import { followTextDirection } from './-private/text-direction.ts';
 import Calendar from './icons/calendar.ts';
 import WarningFilled from './icons/warning-filled.ts';
 import WarningAltFilled from './icons/warning-alt-filled.ts';
@@ -167,6 +168,7 @@ export default class DatePickerInput extends Component<DatePickerInputSignature>
         <label
           for={{this.id}}
           dir="auto"
+          {{followTextDirection}}
           class="cds--label
             {{if @hideLabel 'cds--visually-hidden'}}
             {{if @disabled 'cds--label--disabled'}}
@@ -228,12 +230,14 @@ export default class DatePickerInput extends Component<DatePickerInputSignature>
           id={{this.descriptionId}}
           class="cds--form-requirement"
           dir="auto"
+          {{followTextDirection}}
         >{{@invalidText}}</div>
       {{else if this.isWarn}}
         <div
           id={{this.descriptionId}}
           class="cds--form-requirement"
           dir="auto"
+          {{followTextDirection}}
         >{{@warnText}}</div>
       {{else if @helperText}}
         <div
@@ -241,6 +245,7 @@ export default class DatePickerInput extends Component<DatePickerInputSignature>
           class="cds--form__helper-text
             {{if @disabled 'cds--form__helper-text--disabled'}}"
           dir="auto"
+          {{followTextDirection}}
         >{{@helperText}}</div>
       {{/if}}
     </div>

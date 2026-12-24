@@ -5,6 +5,8 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import { followTextDirection } from './-private/text-direction.ts';
+
 import type { TOC } from '@ember/component/template-only';
 
 export interface ListItemSignature {
@@ -32,7 +34,7 @@ export interface ListItemSignature {
  * ```
  */
 const ListItem: TOC<ListItemSignature> = <template>
-  <li class="cds--list__item" dir="auto" ...attributes>
+  <li class="cds--list__item" dir="auto" {{followTextDirection}} ...attributes>
     {{~yield~}}
   </li>
 </template>;

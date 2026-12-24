@@ -2,6 +2,7 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
 import { modifier } from 'ember-modifier';
+import { followTextDirection } from './-private/text-direction.ts';
 import AILabel from './ai-label.gts';
 import DefinitionTooltip from './definition-tooltip.gts';
 import RouterLink from './-private/router-link.gts';
@@ -205,6 +206,7 @@ export default class Tag extends Component<TagSignature> {
             <span
               class="cds--tag__label"
               dir="auto"
+              {{followTextDirection}}
               {{this.syncLabelTitle @title}}
             >
               {{~yield~}}
@@ -228,6 +230,7 @@ export default class Tag extends Component<TagSignature> {
                 <span
                   class="cds--tag__label"
                   dir="auto"
+                  {{followTextDirection}}
                   {{this.syncLabelTitle @title}}
                   {{this.watchTruncation}}
                 >
@@ -240,6 +243,7 @@ export default class Tag extends Component<TagSignature> {
             <span
               class="cds--tag__label"
               dir="auto"
+              {{followTextDirection}}
               {{this.syncLabelTitle @title}}
               {{this.watchTruncation}}
             >

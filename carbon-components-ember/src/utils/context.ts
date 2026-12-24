@@ -98,6 +98,14 @@ function lookup(context: Context<unknown>, from: Node): Scope | undefined {
 }
 
 /**
+ * The nearest provider's value from where a node is in the page, for a
+ * modifier. To read it while rendering, use a `ContextConsumer`.
+ */
+export function readContext<T>(context: Context<T>, from: Node): T | undefined {
+  return lookup(context, from)?.read() as T | undefined;
+}
+
+/**
  * Provides a value to what renders after `start`: render it first inside the
  * element that holds the scope, or render `end` after the scope too.
  */

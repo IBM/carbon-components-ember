@@ -7,6 +7,7 @@
 
 import Component from '@glimmer/component';
 import { guidFor } from '@ember/object/internals';
+import { followTextDirection } from '../-private/text-direction.ts';
 import RouterLink from '../-private/router-link.gts';
 
 import type { RouteArgs } from '../-private/router-link.gts';
@@ -92,7 +93,12 @@ export default class OverflowMenuItem extends Component<OverflowMenuItemSignatur
   };
 
   <template>
-    <li class={{this.wrapperClass}} role="none" dir="auto">
+    <li
+      class={{this.wrapperClass}}
+      role="none"
+      dir="auto"
+      {{followTextDirection}}
+    >
       {{#if this.isRouteLink}}
         <RouterLink
           @route={{@route}}

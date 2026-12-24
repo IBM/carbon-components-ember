@@ -9,6 +9,7 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
 import { modifier } from 'ember-modifier';
+import { followTextDirection } from './-private/text-direction.ts';
 import captureElement from '../modifiers/capture-element.ts';
 import FileUploaderButton from './file-uploader/file-uploader-button.gts';
 import { layoutSize } from './file-uploader/-layout-size.ts';
@@ -321,12 +322,14 @@ export default class FileUploader extends Component<FileUploaderSignature> {
       {{#if @labelTitle}}
         <h3
           dir="auto"
+          {{followTextDirection}}
           class="cds--file--label
             {{if @disabled 'cds--label-description--disabled'}}"
         >{{@labelTitle}}</h3>
       {{/if}}
       <p
         dir="auto"
+        {{followTextDirection}}
         class="cds--label-description
           {{if @disabled 'cds--label-description--disabled'}}"
         id={{this.helperTextId}}
@@ -352,6 +355,7 @@ export default class FileUploader extends Component<FileUploaderSignature> {
           <span class={{this.selectedFileClasses item}}>
             <p
               dir="auto"
+              {{followTextDirection}}
               class="cds--file-filename"
               id="{{this.guid}}-file-{{item.uuid}}"
             >{{item.name}}</p>

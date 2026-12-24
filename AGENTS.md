@@ -130,6 +130,7 @@ Parity means matching Carbon React's **public API surface and behaviour**, not i
 | State/controllable single prop | One arg plus an `ArgState` (`utils/arg-state.ts`), the component's own state until the arg changes; the arg is the source of truth only when it and the change handler are passed | `components/tree-view.gts` |
 | `useRef` + `useEffect` DOM listeners | A functional `modifier()` from `ember-modifier` returning its teardown | `modifiers/close-on-outside-click.ts` |
 | `useRef` to measure or drive an element | The `captureElement` modifier, handing the element to a class field | `modifiers/capture-element.ts` |
+| `<Text>`, as components render their own labels and texts | The element itself with `dir="auto" {{followTextDirection}}`, which a `TextDirection` around it can override and costs a third of rendering `<Text>`; lint enforces the modifier | `components/text-input.gts` |
 | `forwardRef`, or a ref a component puts on a child it's given | Yield a `ModifierLike` for the caller to apply to their own element | `components/popover.gts` (`trigger`) |
 | A hook returning props to spread onto a component (`useContextMenu`) | A component yielding that component with those args bound, and a modifier for the elements it listens on | `components/context-menu.gts` |
 | `createPortal` | `{{#in-element}}` — use the existing `<Portal>` component, which renders into the topmost open Modal (the `carbon.layers` service), as nothing outside it works. A layer that must keep its state as modals open and close moves its element instead. Another `{{#in-element}}`, or an element moved elsewhere, renders a `ContextBridge` (`utils/context.ts`), so context reaches what's in it, as Menu and ToastNotificationList do | `components/portal.gts`, `notification/toast-notification-list.gts` |
@@ -225,7 +226,7 @@ Signatures follow the [Ember guides](https://guides.emberjs.com/release/typescri
 
 - **Referring to a component, icon or modifier by name** (`<Carbon::Tag>`, `{{component "carbon/tag"}}`) - only `services/**` is re-exported into the app tree (`appReexports` in rollup.config.mjs), so import everything else into strict-mode templates.
 - **`@ember/render-modifiers`** (`did-insert`, `did-update`) - write a real functional modifier instead.
-- **`MutationObserver`** on child DOM nodes - yield contextual components or a `ModifierLike` instead.
+- **`MutationObserver`** on child DOM nodes - yield contextual components or a `ModifierLike` instead. The exception is `-private/text-direction.ts`, which hands the text a block renders to `getTextDirection`: nothing else tells when it changes.
 - **A `ResizeObserver` per component** - use `observeResize` from `utils/resize-observer.ts`: one shared observer, calling back in the next animation frame, so no callback runs inside the observer's own notification. Lint enforces this.
 - **`willDestroy()` overrides** - use `registerDestructor` or modifier teardowns.
 - **`A()`, `NativeArray`, `pushObject`, `removeObject`, or `set()`** - use plain arrays/objects reassigned through `@tracked`.

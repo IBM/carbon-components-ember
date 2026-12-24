@@ -9,6 +9,7 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
 import { modifier } from 'ember-modifier';
+import { followTextDirection } from './-private/text-direction.ts';
 import AILabel from './ai-label.gts';
 import SelectItem from './select-item.gts';
 import ChevronDown from './icons/chevron-down.ts';
@@ -279,6 +280,7 @@ export default class Select extends Component<SelectSignature> {
               {{if this.field.disabled 'cds--label--disabled'}}
               {{if this.field.readOnly 'cds--label--readonly'}}"
             dir="auto"
+            {{followTextDirection}}
           >{{this.labelText}}</label>
         {{/unless}}
         {{! Inline, the field and its validation message share a wrapper. }}
@@ -349,6 +351,7 @@ export default class Select extends Component<SelectSignature> {
             class="cds--form__helper-text
               {{if this.field.disabled 'cds--form__helper-text--disabled'}}"
             dir="auto"
+            {{followTextDirection}}
           >{{@helperText}}</div>
         {{/if}}
       </div>

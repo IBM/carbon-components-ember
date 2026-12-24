@@ -8,6 +8,7 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
+import { followTextDirection } from './-private/text-direction.ts';
 import captureElement from '../modifiers/capture-element.ts';
 import { textDefaults } from '../utils/translator.ts';
 
@@ -185,6 +186,7 @@ export default class Toggle extends Component<ToggleSignature> {
               class="cds--toggle__label-text
                 {{if @hideLabel 'cds--visually-hidden'}}"
               dir="auto"
+              {{followTextDirection}}
             >{{@labelText}}</span>
           {{~/if~}}
           <div
@@ -211,6 +213,7 @@ export default class Toggle extends Component<ToggleSignature> {
                 class="cds--toggle__text"
                 aria-hidden="true"
                 dir="auto"
+                {{followTextDirection}}
               >{{this.sideLabel}}</span>
             {{~/if~}}
           </div>

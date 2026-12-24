@@ -5,6 +5,8 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import { followTextDirection } from './-private/text-direction.ts';
+
 import type { TOC } from '@ember/component/template-only';
 
 export interface FormLabelSignature {
@@ -25,14 +27,10 @@ export interface FormLabelSignature {
 }
 
 const FormLabel: TOC<FormLabelSignature> = <template>
-  {{! @carbon/react's FormLabel renders its label through Text, which
-    defaults dir to "auto" whenever it has no ambient TextDirection
-    context - this addon has no such context (see layer.gts's own note on
-    the same limitation), so the same default is hardcoded here to match
-    the common, unnested case. ~}}
   <label
     for={{@id}}
     dir="auto"
+    {{followTextDirection}}
     class="cds--label cds--label--no-margin"
     ...attributes
   >

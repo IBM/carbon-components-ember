@@ -5,6 +5,7 @@ import { registerDestructor } from '@ember/destroyable';
 import { concat } from '@ember/helper';
 import { modifier } from 'ember-modifier';
 import style from 'ember-style-modifier';
+import { followTextDirection } from './-private/text-direction.ts';
 import captureElement from '../modifiers/capture-element.ts';
 import rightToLeft from '../modifiers/right-to-left.ts';
 import SliderThumb from './slider/-thumb.gts';
@@ -713,6 +714,7 @@ export default class Slider extends Component<SliderSignature> {
           {{if @disabled 'cds--label--disabled'}}"
         id="{{this.id}}-label"
         dir="auto"
+        {{followTextDirection}}
       >
         {{~@labelText~}}
       </label>
@@ -750,10 +752,11 @@ export default class Slider extends Component<SliderSignature> {
           />
         {{/if}}
 
-        <span class="cds--slider__range-label" dir="auto">{{this.formatLabel
-            @min
-            @minLabel
-          }}</span>
+        <span
+          class="cds--slider__range-label"
+          dir="auto"
+          {{followTextDirection}}
+        >{{this.formatLabel @min @minLabel}}</span>
 
         <div
           class="cds--slider
@@ -823,10 +826,11 @@ export default class Slider extends Component<SliderSignature> {
           ></div>
         </div>
 
-        <span class="cds--slider__range-label" dir="auto">{{this.formatLabel
-            @max
-            @maxLabel
-          }}</span>
+        <span
+          class="cds--slider__range-label"
+          dir="auto"
+          {{followTextDirection}}
+        >{{this.formatLabel @max @maxLabel}}</span>
 
         <SliderTextInput
           @handle={{if this.twoHandles "upper" "lower"}}
@@ -861,6 +865,7 @@ export default class Slider extends Component<SliderSignature> {
         <div
           class="cds--slider__validation-msg cds--slider__validation-msg--invalid cds--form-requirement"
           dir="auto"
+          {{followTextDirection}}
         >
           {{~@invalidText~}}
         </div>
@@ -869,6 +874,7 @@ export default class Slider extends Component<SliderSignature> {
         <div
           class="cds--slider__validation-msg cds--form-requirement"
           dir="auto"
+          {{followTextDirection}}
         >
           {{~@warnText~}}
         </div>
@@ -878,6 +884,7 @@ export default class Slider extends Component<SliderSignature> {
           class="cds--slider__status-msg cds--form-requirement"
           role="alert"
           dir="auto"
+          {{followTextDirection}}
         >
           {{~this.correctionMessage~}}
         </div>

@@ -9,6 +9,7 @@ import Component from '@glimmer/component';
 import { cached } from '@glimmer/tracking';
 import { concat } from '@ember/helper';
 import { guidFor } from '@ember/object/internals';
+import { followTextDirection } from './-private/text-direction.ts';
 import AILabel from './ai-label.gts';
 import InlineLoading from './inline-loading.gts';
 import ModalCloseButton from './-private/modal-close-button.gts';
@@ -377,12 +378,14 @@ export default class Modal extends Component<ModalSignature> {
               id={{this.labelId}}
               class="cds--modal-header__label"
               dir="auto"
+              {{followTextDirection}}
             >{{@modalLabel}}</h2>
           {{/if}}
           <h2
             id={{this.headingId}}
             class="cds--modal-header__heading"
             dir="auto"
+            {{followTextDirection}}
           >{{@modalHeading}}</h2>
           {{#if (has-block "decorator")}}
             <div class="cds--modal--inner__decorator">

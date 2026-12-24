@@ -1,12 +1,9 @@
 import { expect } from 'storybook/test';
 
 import preview from '#storybook/preview.ts';
+import LayoutDirection from './layout-direction.gts';
 import Text from './text.gts';
 import TextDirection from './text-direction.gts';
-
-// Carbon React parity gap (see Preview/preview_Text): it has no
-// `getTextDirection` callback, and only sets a fixed or `auto` `dir` on its
-// wrapper element (#1683).
 
 const meta = preview.meta({
   title: 'Preview/preview_Text/TextDirection',
@@ -15,32 +12,50 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          'Sets a text direction (`@dir`: `ltr`, `rtl`, or `auto`, the default) for all of the content rendered inside of it, by wrapping it in an element (`@as`, a `div` by default) with that `dir`. Useful for a subtree of `Text` that should use a fixed or auto-detected direction.',
+          'Tells the `Text`s inside the direction around them, so one with the same `@dir` has no `dir` of its own, or decides the direction of each with `@getTextDirection`. It renders no element: for the direction of the layout, use `LayoutDirection`.',
       },
     },
   },
   argTypes: {
     dir: { control: 'inline-radio', options: ['ltr', 'rtl', 'auto'] },
-    as: { control: 'text' },
   },
   args: {
     dir: 'rtl',
   },
   render: (args) => <template>
-    <TextDirection @as={{args.as}} @dir={{args.dir}}>
-      <Text @as="p">
-        المغلوطة حول استنكار النشوة وتمجيد الألم نشأت بالفعل، وسأعرض لك التفاصيل
-        لتكتشف حقيقة وأساس تلك السعادة البشرية.
-      </Text>
-      <Text @as="p">Hello world</Text>
-    </TextDirection>
+    <LayoutDirection @dir="rtl">
+      <TextDirection
+        @dir={{args.dir}}
+        @getTextDirection={{args.getTextDirection}}
+      >
+        <Text @as="p" @dir="rtl">
+          المغلوطة حول استنكار النشوة وتمجيد الألم نشأت بالفعل، وسأعرض لك
+          التفاصيل لتكتشف حقيقة وأساس تلك السعادة البشرية.
+        </Text>
+        <Text @as="p">Hello world</Text>
+      </TextDirection>
+    </LayoutDirection>
   </template>,
 });
 
-export const Default = meta.story();
-
-Default.test('sets the direction of its subtree', async ({ canvas }) => {
-  const paragraph = canvas.getByText('Hello world');
-
-  await expect(paragraph.parentElement).toHaveAttribute('dir', 'rtl');
+export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The page around the texts is right to left. The first one is too, so it has no `dir`. The second one follows its own text.',
+      },
+    },
+  },
 });
+
+Default.test(
+  'a text has a direction only where it needs one',
+  async ({ canvas }) => {
+    await expect(canvas.getByText(/المغلوطة/)).not.toHaveAttribute('dir');
+    await expect(canvas.getByText('Hello world')).toHaveAttribute(
+      'dir',
+      'auto',
+    );
+  },
+);

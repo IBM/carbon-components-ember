@@ -1,14 +1,17 @@
+import { expect } from 'storybook/test';
+
 import preview from '#storybook/preview.ts';
+import '#storybook/styles/text.css';
 import LayoutDirection from './layout-direction.gts';
+import RadioButtonGroup from './radio-button/radio-button-group.gts';
 import Text from './text.gts';
 import TextDirection from './text-direction.gts';
 
-// Carbon React parity gaps:
-// - `SetTextDirection`: TextDirection has no `getTextDirection`, and Text
-//   doesn't read the direction around it (#1683). TextDirection only sets a
-//   fixed or `auto` `dir` on its wrapper, which the story below shows.
-// - `UsageExamples`: needs `Heading` (#452) and `ContentSwitcher`'s `Switch`
-//   (#421). Dropdown's default block is React's `itemToElement`.
+import type { GetTextDirection } from './text-direction.gts';
+
+// Carbon React parity gap: `UsageExamples` needs `Heading` (#452) and
+// `ContentSwitcher`'s `Switch` (#421). Dropdown's default block is React's
+// `itemToElement`.
 
 const meta = preview.meta({
   title: 'Preview/preview_Text',
@@ -19,7 +22,7 @@ const meta = preview.meta({
       description: {
         component: `\`Text\` renders content wrapped in an element with the appropriate \`dir\` attribute set (\`auto\` by default), so that bidirectional text (mixing left-to-right and right-to-left scripts) is displayed and aligned correctly. Use \`@as\` to change the element (defaults to \`span\`).
 
-\`TextDirection\` sets a text direction for all of the content rendered inside of it, which is useful for wrapping a subtree that should use a fixed or auto-detected direction.
+\`TextDirection\` sets the text direction in part of the page, and its \`@getTextDirection\` decides the direction of each text inside. Components render their own labels and other text arguments with a \`dir\` too, so they follow it. What you pass to a component in a block may not have one: use \`Text\` there.
 
 [Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/text.gts)`,
       },
@@ -80,21 +83,44 @@ export const LayoutAndText = meta.story({
   </template>,
 });
 
+const legendText = 'הכותרת שלי!';
+
+const legendLeftToRight: GetTextDirection = (text) =>
+  text === legendText ? 'ltr' : 'auto';
+
 export const SetTextDirection = meta.story({
   parameters: {
     docs: {
       description: {
         story:
-          '`TextDirection` with a fixed `@dir` wraps a subtree in that direction.',
+          "`TextDirection` sets the text direction in part of the page. Its `@getTextDirection` gets each text inside, the components' own labels too, and returns its direction: here `ltr` for the legend.",
       },
     },
   },
   render: () => <template>
-    <TextDirection @dir="rtl">
-      <Text @as="p">
-        المغلوطة حول استنكار النشوة وتمجيد الألم نشأت بالفعل، وسأعرض لك التفاصيل
-        لتكتشف حقيقة وأساس تلك السعادة البشرية.
-      </Text>
+    <TextDirection @getTextDirection={{legendLeftToRight}}>
+      <RadioButtonGroup
+        class="text-story__group"
+        @legendText={{legendText}}
+        @name="radio-button-group"
+        @defaultSelected="radio-1"
+        as |Radio|
+      >
+        <Radio @labelText="שלום עולם Option 1" @value="radio-1" />
+        <Radio @labelText="שלום עולם Option 2" @value="radio-2" />
+        <Radio @labelText="שלום עולם Option 3" @value="radio-3" />
+      </RadioButtonGroup>
     </TextDirection>
   </template>,
 });
+
+SetTextDirection.test(
+  'sets the direction of the legend',
+  async ({ canvas }) => {
+    await expect(canvas.getByText(legendText)).toHaveAttribute('dir', 'ltr');
+    await expect(canvas.getByText('שלום עולם Option 1')).toHaveAttribute(
+      'dir',
+      'auto',
+    );
+  },
+);

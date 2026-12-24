@@ -5,6 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import { followTextDirection } from '../-private/text-direction.ts';
 import Link from '../link.gts';
 import OverflowMenu from '../overflow-menu.gts';
 import OverflowMenuHorizontal from '../icons/overflow-menu-horizontal.ts';
@@ -119,6 +120,7 @@ const BreadcrumbItem: TOC<BreadcrumbItemSignature> = <template>
           class="cds--link"
           aria-current={{linkAriaCurrent @ariaCurrent @isCurrentPage}}
           dir="auto"
+          {{followTextDirection}}
         >{{yield item}}</span>
       {{/if}}
     {{/let}}

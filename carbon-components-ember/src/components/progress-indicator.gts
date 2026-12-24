@@ -8,6 +8,7 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { registerDestructor } from '@ember/destroyable';
+import { followTextDirection } from './-private/text-direction.ts';
 import { afterRender } from '../utils/after-render.ts';
 import CheckmarkOutline from './icons/checkmark-outline.ts';
 import Warning from './icons/warning.ts';
@@ -227,11 +228,16 @@ class ProgressStep extends Component<ProgressStepSignature> {
           />
         {{/if}}
         <div class="cds--progress-text">
-          <span class="cds--progress-label" dir="auto">{{@label}}</span>
+          <span
+            class="cds--progress-label"
+            dir="auto"
+            {{followTextDirection}}
+          >{{@label}}</span>
           {{#if @secondaryLabel}}
             <span
               class="cds--progress-optional"
               dir="auto"
+              {{followTextDirection}}
             >{{@secondaryLabel}}</span>
           {{/if}}
         </div>
