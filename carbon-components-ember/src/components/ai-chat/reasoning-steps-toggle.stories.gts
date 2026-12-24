@@ -18,13 +18,6 @@ import type { ReasoningStepsToggleSignature } from './reasoning-steps-toggle.gts
 //
 // docs-app's demo (toggle starting closed, panel kept mounted and driven by
 // `@open`) is the `Collapsed` story.
-//
-// Parity gaps (not faked):
-// - Upstream's `steps` arg (an array of step objects for the demo) isn't a
-//   control here: the steps are fixed story data, since `ReasoningSteps`
-//   yields its step component rather than taking data.
-// - Upstream's `carbonTheme` arg isn't ported: the Storybook toolbar's
-//   theme switcher applies Carbon's theme classes instead.
 
 type StoryArgs = ReasoningStepsToggleSignature['Args'] & {
   onToggle: (open: boolean) => void;

@@ -15,10 +15,8 @@ import type { ChatButtonSignature } from './chat-button.gts';
 // (chat-button/__stories__/chat-button.stories.js). `ChatButtonSkeleton` has
 // its own page too, with controls.
 //
-// Parity gaps (ChatButton wraps this addon's `Button`, not `cds-button`):
-// - Upstream's `linkRole`, `type` and `buttonClassName` are the `role`,
-//   `type` and `class` attributes here, so the stories have no controls for
-//   them.
+// Upstream's `linkRole`, `type` and `buttonClassName` are the `role`, `type`
+// and `class` attributes here, so the stories have no controls for them.
 
 const ICONS = { None: undefined, Add16: Add, Link16: Link } as const;
 

@@ -1,12 +1,18 @@
+@use "@carbon/styles/scss/type";
+
 .ai-chat-card-story__padded {
   padding: 1rem;
 }
 
 .ai-chat-card-story__heading {
+  @include type.type-style("body-compact-01");
+
   margin: 0 0 0.75rem;
 }
 
 .ai-chat-card-story__text {
+  @include type.type-style("helper-text-01");
+
   margin: 0;
   color: var(--cds-text-secondary);
 }
@@ -26,8 +32,17 @@
   border: 0;
 }
 
-.ai-chat-card-story__heading-flush {
+.ai-chat-card-story__media-heading {
+  @include type.type-style("body-02");
+
   margin: 0;
+}
+
+.ai-chat-card-story__media-text {
+  @include type.type-style("caption-01");
+
+  margin: 0;
+  color: var(--cds-text-secondary);
 }
 
 .ai-chat-card-story__row {

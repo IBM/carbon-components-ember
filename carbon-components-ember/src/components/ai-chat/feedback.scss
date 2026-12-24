@@ -3,16 +3,15 @@
 // (packages/ai-chat-components/src/components/feedback/src/*.scss).
 //
 // Selectors are adapted from `:host(...)` to plain `.cds-aichat-*` classes;
-// colors reference `@carbon/styles`' compiled `--cds-*` custom properties,
-// spacing uses literal rem values (see `chain-of-thought.scss`'s header
-// comment for why). Upstream's `@include rounded-modifiers` (a generic
-// corner-rounding mixin driving a `data-rounded` attribute matrix) isn't
-// reproduced in full — only the two concrete corners this component itself
-// ever renders (`top-right` on the close button, `bottom-right` on the
-// submit button), matching the precedent set in `card.scss`.
+// colors reference `@carbon/styles`' compiled `--cds-*` custom properties.
+
+@use "@carbon/layout";
+@use "@carbon/styles/scss/type";
 
 .cds-aichat-feedback {
-  border-radius: 0.5rem;
+  @each $corner in start-start, start-end, end-start, end-end {
+    --cds-aichat-border-radius-#{$corner}: #{layout.$spacing-03};
+  }
 }
 
 .cds-aichat-feedback__container {
@@ -20,7 +19,11 @@
   box-sizing: border-box;
   border: 1px solid var(--cds-chat-bubble-border, #e0e0e0);
   background-color: var(--cds-chat-shell-background, #fff);
-  border-radius: inherit;
+
+  @each $corner in start-start, start-end, end-start, end-end {
+    border-#{$corner}-radius: var(--cds-aichat-border-radius-#{$corner}, 0);
+  }
+
   container-type: inline-size;
   inline-size: 100%;
 }
@@ -33,7 +36,6 @@
   position: absolute;
   inset-block-start: 0;
   inset-inline-end: 0;
-  border-start-end-radius: inherit;
 }
 
 .cds-aichat-feedback__title-row {
@@ -42,15 +44,10 @@
   margin-inline: 1rem;
 }
 
-// Carbon's type-scale tokens (unlike color/layout tokens) aren't emitted as
-// runtime `--cds-*` custom properties in the compiled `@carbon/styles`
-// bundle this addon loads, so these use literal values directly rather than
-// a `var(..., fallback)` that would never actually resolve the first half.
 .cds-aichat-feedback__title {
+  @include type.type-style("heading-03");
+
   flex: 1;
-  font-size: 1.25rem;
-  font-weight: 400;
-  line-height: 1.4;
 }
 
 .cds-aichat-feedback__body-content {
@@ -68,9 +65,9 @@
 }
 
 .cds-aichat-feedback__prompt {
+  @include type.type-style("label-01");
+
   color: var(--cds-text-secondary, #525252);
-  font-size: 0.75rem;
-  font-weight: 400;
 }
 
 .cds-aichat-feedback__tag-list {
@@ -80,49 +77,25 @@
   gap: 0.5rem;
 }
 
-.cds-aichat-feedback__tag {
-  display: inline-flex;
-  align-items: center;
-  padding-inline: 0.75rem;
-  border: 1px solid var(--cds-border-subtle, #c6c6c6);
-  border-radius: 0.9375rem;
-  background: transparent;
-  block-size: 1.5rem;
-  color: var(--cds-text-primary, #161616);
-  cursor: pointer;
-  font-size: 0.75rem;
-}
-
-.cds-aichat-feedback__tag--selected {
-  border-color: var(--cds-background-inverse, #393939);
-  background: var(--cds-background-inverse, #393939);
-  color: var(--cds-text-inverse, #fff);
-}
-
-.cds-aichat-feedback__tag:disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
-}
-
-.cds-aichat-feedback__tag:focus,
-.cds-aichat-feedback__tag:focus-visible {
-  outline: 2px solid var(--cds-focus, #0f62fe);
-  outline-offset: 1px;
-}
-
 .cds-aichat-feedback__text {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
 }
 
-.cds-aichat-feedback__disclaimer {
-  color: var(--cds-text-secondary, #525252);
-  font-size: 0.75rem;
+.cds-aichat-feedback__input {
+  // Upstream's empty label keeps its space.
+  margin-block-start: 0.5rem;
+  padding-block-end: 0.25rem;
 }
 
-.cds-aichat-feedback__disclaimer-checkbox {
-  font-size: 0.75rem;
+.cds-aichat-feedback__disclaimer,
+.cds-aichat-feedback__disclaimer-checkbox .cds--checkbox-label-text {
+  color: var(--cds-text-secondary, #525252);
+}
+
+.cds-aichat-feedback__disclaimer {
+  @include type.type-style("helper-text-01");
 }
 
 .cds-aichat-feedback__buttons {
@@ -138,7 +111,6 @@
   align-items: stretch;
   margin-inline-start: 50%;
   min-inline-size: 0;
-  border-end-end-radius: inherit;
 }
 
 .cds-aichat-feedback__submit button {

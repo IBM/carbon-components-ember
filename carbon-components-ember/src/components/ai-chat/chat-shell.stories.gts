@@ -136,7 +136,7 @@ component) into it.`,
 
     return <template>
       <fieldset class="ai-chat-chat-shell-story__fieldset">
-        <legend><strong>Slot Visibility</strong></legend>
+        <legend class="ai-chat-chat-shell-story__legend">Slot Visibility</legend>
         {{#each SLOTS as |slot|}}
           <label class="ai-chat-chat-shell-story__label">
             <input
@@ -288,7 +288,7 @@ export const SidebarWorkspace = meta.story({
         </:header>
         <:messages>
           <div
-            class="ai-chat-chat-shell-story__sample ai-chat-chat-shell-story__sample--red ai-chat-chat-shell-story__sample--fill"
+            class="ai-chat-chat-shell-story__sample ai-chat-chat-shell-story__sample--red ai-chat-chat-shell-story__sample--fill ai-chat-chat-shell-story__sample--center"
           >
             <p>Messages area</p>
             <Button @size="sm" {{on "click" toggle}}>Open workspace</Button>

@@ -8,9 +8,10 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { modifier } from 'ember-modifier';
-import Search from '../search.gts';
-import Pagination from '../pagination.gts';
+import DataTableSkeleton from '../data-table-skeleton.gts';
 import IconButton from '../icon-button.gts';
+import Pagination from '../pagination.gts';
+import Search from '../search.gts';
 import ArrowUp from '../icons/arrow-up.ts';
 import ArrowsVertical from '../icons/arrows-vertical.ts';
 import Download from '../icons/download.ts';
@@ -18,6 +19,7 @@ import { stringifyCSV } from './-csv.ts';
 import { afterRender } from '../../utils/after-render.ts';
 import { appLocale, textDefaults } from '../../utils/translator.ts';
 import rightToLeft from '../../modifiers/right-to-left.ts';
+import './rounded.scss';
 import './table.scss';
 
 import type { PaginationChange } from '../pagination.gts';
@@ -120,10 +122,7 @@ const firstPage = (itemsPerPage: number): Slice => ({
  * exists because upstream renders through Carbon Web Components' own
  * `cds-table`/`cds-pagination` custom elements.
  *
- * Upstream also accepts a `data-rounded` attribute (set by an outer shell)
- * that clips/rounds the table's own corners via `overflow: hidden`. Not
- * exposed here for the same reason `Card` doesn't expose it either —
- * nothing in this port provides that outer shell context.
+ * In a flush `Card`, `data-rounded` gives it the card's corners.
  */
 export default class Table extends Component<TableSignature> {
   defaultText = textDefaults(this, 'ai-chat.table', {
@@ -216,12 +215,6 @@ export default class Table extends Component<TableSignature> {
       this.filteredRows.length > this.currentSlice.itemsPerPage ||
       this.rowsPerPageChanged
     );
-  }
-
-  get skeletonRows() {
-    // Matches upstream's `tableSkeletonTemplate`, which always renders a
-    // fixed 2-column skeleton regardless of the real header count.
-    return Array.from({ length: this.currentSlice.itemsPerPage }, (_, i) => i);
   }
 
   search = (event: Event) => {
@@ -349,18 +342,12 @@ export default class Table extends Component<TableSignature> {
       {{this.fitPageSize @defaultPageSize this.rows @loading}}
     >
       {{#if @loading}}
-        <div class="cds--data-table-container cds--skeleton" data-loading>
-          <table class="cds--data-table">
-            <tbody>
-              {{#each this.skeletonRows}}
-                <tr>
-                  <td><div class="cds--skeleton__text"></div></td>
-                  <td><div class="cds--skeleton__text"></div></td>
-                </tr>
-              {{/each}}
-            </tbody>
-          </table>
-        </div>
+        <DataTableSkeleton
+          data-loading
+          @columnCount={{2}}
+          @rowCount={{this.currentSlice.itemsPerPage}}
+          @showHeader={{false}}
+        />
       {{else}}
         <div class="cds--data-table-container">
           {{#if @tableTitle}}

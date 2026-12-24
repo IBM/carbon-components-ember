@@ -1,0 +1,36 @@
+// Upstream's `rounded-modifiers` mixins (globals/scss/_modifiers.scss).
+// A rounded container, such as Card, sets `--cds-aichat-border-radius-<corner>`,
+// or `--cds-aichat-border-radius` for them all.
+@use "sass:map";
+
+$corners: (
+  "top": (
+    start-start,
+    start-end,
+  ),
+  "top-left": (start-start,),
+  "top-right": (start-end,),
+  "bottom": (
+    end-start,
+    end-end,
+  ),
+  "bottom-left": (end-start,),
+  "bottom-right": (end-end,),
+);
+
+/// Gives corners the container's radius, inside its 1px border.
+@mixin follow($name) {
+  @each $corner in map.get($corners, $name) {
+    $radius: var(
+      --cds-aichat-border-radius-#{$corner},
+      var(--cds-aichat-border-radius, 1px)
+    );
+
+    border-#{$corner}-radius: calc(#{$radius} - 1px);
+  }
+}
+
+@mixin follow-all {
+  @include follow("top");
+  @include follow("bottom");
+}

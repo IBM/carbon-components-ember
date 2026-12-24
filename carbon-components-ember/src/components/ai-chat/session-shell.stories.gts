@@ -24,9 +24,7 @@ import type {
 // `@carbon/ai-chat-components` has no `SessionShell`: it is this addon's
 // Ember-native equivalent of `@carbon/ai-chat`'s React `AppShell`, so these
 // stories are based on the docs-app page, titled like upstream's other AI
-// Chat components (`AI Chat/Session shell`). Upstream's `carbonTheme`-style
-// theming isn't ported anywhere in these AI Chat stories: the Storybook
-// toolbar's theme switcher applies Carbon's theme classes instead.
+// Chat components (`AI Chat/Session shell`).
 //
 // Isolation: `carbon.ai-chat-session` is an app-wide registry, and
 // ember-storybook can reuse one app across story renders, so every render

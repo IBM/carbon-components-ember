@@ -13,11 +13,7 @@ import type { MessageBylineSignature } from './message-byline.gts';
 
 // Mirrors `@carbon/ai-chat-components`' `message-byline.stories.js`
 // (`Preview/Message item shell/Message byline`: Default, WithoutAvatar,
-// WithReasoningSteps). Upstream's `carbonTheme` arg isn't ported: the
-// Storybook toolbar's theme switcher applies Carbon's theme classes instead.
-//
-// Parity gap: an uncontrolled `ReasoningStep` starts collapsed here, so
-// upstream's `open` on its first step isn't reproduced.
+// WithReasoningSteps).
 
 type StoryArgs = MessageBylineSignature['Args'] & {
   /** Story-only: the name for the user avatar in the `avatar` block. Empty hides the avatar box with `@hideAvatar`. */
@@ -27,6 +23,7 @@ type StoryArgs = MessageBylineSignature['Args'] & {
 const steps = [
   {
     title: 'Understand the request',
+    open: true,
     body: 'Parsed the intent and restated it as a concise objective.',
   },
   {
@@ -126,7 +123,7 @@ export const WithReasoningSteps = meta.story({
             as |Step|
           >
             {{#each steps as |step|}}
-              <Step @title={{step.title}}>
+              <Step @title={{step.title}} @open={{step.open}}>
                 <Markdown @markdown={{step.body}} />
               </Step>
             {{/each}}

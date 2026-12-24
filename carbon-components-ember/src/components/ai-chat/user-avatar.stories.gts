@@ -6,8 +6,7 @@ import UserAvatar from './user-avatar.gts';
 
 // Mirrors `@carbon/ai-chat-components`' `user-avatar.stories.js`
 // (`Preview/Message item shell/User avatar`: Default, WithInitial,
-// WithIcon). Upstream's `carbonTheme` arg isn't ported: the Storybook
-// toolbar's theme switcher applies Carbon's theme classes instead.
+// WithIcon).
 
 const meta = preview.meta({
   title: 'AI Chat/Message item shell/User avatar',

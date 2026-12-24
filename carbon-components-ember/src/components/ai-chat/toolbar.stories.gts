@@ -34,10 +34,8 @@ import type { ToolbarSignature, ToolbarAction } from './toolbar.gts';
 // docs-app's demo (a 20rem-wide toolbar whose actions collapse into the
 // overflow menu) is the `NarrowWithOverflow` story.
 //
-// Parity gaps (not faked):
-// - `fixedActions: 'content switcher'` waits for ContentSwitcher (#421).
-// - Upstream's `carbonTheme` arg isn't ported: the Storybook toolbar's
-//   theme switcher applies Carbon's theme classes instead.
+// Parity gap: `fixedActions: 'content switcher'` waits for ContentSwitcher
+// (#421).
 
 type StoryArgs = ToolbarSignature['Args'] & {
   /** Story-only: which predefined action list to render. */

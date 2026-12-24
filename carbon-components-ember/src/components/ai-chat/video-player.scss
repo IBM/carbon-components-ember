@@ -6,13 +6,12 @@
 // in light DOM, so selectors target `.cds-aichat-video-player` classes
 // directly, and colors reference `@carbon/styles`' compiled `--cds-*`
 // custom properties rather than the Sass theme module. Upstream's
-// `rounded-modifiers`/`data-rounded` host-attribute mixins, and its
 // `--video-player-aspect-ratio` custom property (written via a
 // constructable stylesheet, unnecessary here since the `{{style}}` modifier
-// sets the padding directly), are skipped - see `video-player.gts`'s
-// class doc for both.
+// sets the padding directly) is skipped - see `video-player.gts`'s class doc.
 
 @use "@carbon/layout";
+@use "@carbon/styles/scss/type";
 
 .cds-aichat-video-player {
   display: block;
@@ -22,6 +21,7 @@
   position: relative;
   overflow: hidden;
   background-color: var(--cds-layer-accent, #e0e0e0);
+  border-radius: inherit;
   inline-size: 100%;
 }
 
@@ -92,10 +92,9 @@
 }
 
 .cds-aichat-video-player__error-message {
+  @include type.type-style("body-01");
+
   margin: 0;
   color: var(--cds-text-error, #da1e28);
-  font-size: 0.875rem;
-  letter-spacing: 0.16px;
-  line-height: 1.28572;
   text-align: center;
 }

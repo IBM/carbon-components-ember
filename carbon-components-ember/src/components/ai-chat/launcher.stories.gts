@@ -15,8 +15,6 @@ import '#storybook/styles/ai-chat/launcher.css';
 // `WithUnreadIndicator`; the side-by-side layout is `AllVariants`. The
 // click counter is replaced by the `onToggle` spy in the Actions panel.
 //
-// Parity gaps: `@openLabel` is accepted but, like upstream's own
-// `open-label`, never read (see the component's doc comment).
 // `WithAvatar` shows a local avatar, `demo-support/avatar.svg`, where
 // upstream's loads a remote one, so its screenshot doesn't wait on the network.
 

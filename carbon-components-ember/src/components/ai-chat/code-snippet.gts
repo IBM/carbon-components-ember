@@ -24,6 +24,7 @@ import {
 import { loadCodeMirrorRuntime } from './-code-snippet/codemirror-loader.ts';
 import { textDefaults } from '../../utils/translator.ts';
 import './code-snippet.scss';
+import './rounded.scss';
 
 import type Owner from '@ember/owner';
 import type { EditorView } from '@codemirror/view';
@@ -145,11 +146,8 @@ export interface CodeSnippetSignature {
  *   the sole source there is no scenario where it would ever be consulted,
  *   so it would be dead surface here).
  * - **No `focusEditor()`/`@onReady` imperative API and no
- *   `code-snippet-render-end` event.** Both exist upstream to feed a
- *   not-yet-ported surrounding scroll/focus manager (the chat message
- *   list) - same "public surface, not the manager it feeds" call already
- *   made for `ReasoningSteps`' `data-last-item`/animation events. Add if a
- *   real consumer needs one.
+ *   `code-snippet-render-end` event.** Both exist upstream for the message
+ *   list around it, which follows the scroll itself here (`MessagesShell`).
  * - **Modern Clipboard API + a `document.execCommand('copy')` fallback**,
  *   matching upstream, through the addon's shared `writeToClipboard`
  *   (`utils/clipboard.ts`), which also falls back when the API rejects.

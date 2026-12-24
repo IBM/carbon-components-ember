@@ -432,4 +432,30 @@ module('Integration | Component | ai-chat/ChatShell layout', (hooks) => {
       ]);
     });
   });
+
+  test('there is space under the last input block, whichever it is, where the shell is wider than its messages', async function (assert) {
+    const state = new State();
+
+    state.width = 1200;
+    await render(
+      <template>
+        <div {{style inlineSize=state.inlineSize}}>
+          <ChatShell @contentMaxWidth={{true}}>
+            <:input>the input</:input>
+            <:inputAfter>after it</:inputAfter>
+          </ChatShell>
+          <ChatShell class="without-after" @contentMaxWidth={{true}}>
+            <:input>the input</:input>
+          </ChatShell>
+        </div>
+      </template>,
+    );
+
+    const space = (selector: string) =>
+      getComputedStyle(find(selector)!).marginBlockEnd;
+
+    assert.strictEqual(space(slot('input-after')), '32px');
+    assert.strictEqual(space(slot('input')), '0px');
+    assert.strictEqual(space(`.without-after ${slot('input')}`), '32px');
+  });
 });

@@ -19,6 +19,7 @@ import { SoundCloudProvider } from './-audio-player/soundcloud-provider.ts';
 import { LOADING_TIMEOUT_MS } from './-media/loading-timeout.ts';
 import { textDefaults } from '../../utils/translator.ts';
 import './audio-player.scss';
+import './rounded.scss';
 
 import type Owner from '@ember/owner';
 import type {
@@ -87,10 +88,7 @@ export interface AudioPlayerSignature {
  * Upstream's sibling `cds-aichat-transcript` element is the separate
  * `Transcript` component here.
  *
- * Upstream's `rounded-modifiers` SCSS mixins (`data-rounded`/`data-stacked`
- * host attributes) are also skipped - they're driven by a message-list
- * orchestration layer this addon hasn't ported (same scope cut already
- * established for `ChatShell`'s `ResizeObserverManager`).
+ * At the edge of a `Card`, `data-rounded="top"` gives it the card's corners.
  */
 export default class AudioPlayer extends Component<AudioPlayerSignature> {
   defaultText = textDefaults(this, 'ai-chat.audio-player', {

@@ -250,9 +250,10 @@ $all: list.join($top, $bottom);
   @include set-corners($bottom, 0);
 }
 
+// The space upstream's `input-after` slot has below it, filled or not.
 .cds-aichat-shell:not(.show-workspace)
   .cds-aichat-shell__input-and-messages:not(.at-max-width)
-  > .cds-aichat-shell__input-after {
+  > :last-child {
   margin-block-end: layout.$spacing-07;
 }
 

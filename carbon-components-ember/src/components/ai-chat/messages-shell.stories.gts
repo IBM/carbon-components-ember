@@ -9,14 +9,6 @@ import type { MessagesShellSignature } from './messages-shell.gts';
 // Mirrors `@carbon/ai-chat-components`' `messages-shell.stories.js`
 // (`Preview/Messages shell` -> `Default`, `NoContent`), under this addon's
 // `AI Chat/` prefix.
-//
-// Parity gaps:
-// - Upstream's `@cds-aichat-messages-shell-scroll` event is the `@onScroll`
-//   callback here, a spy that the Actions panel logs.
-// - Rows tell the shell about themselves through the `row` modifier it
-//   yields, where upstream reads `data-message-id` and `data-aichat-*`
-//   attributes off them.
-// - Neither upstream story fills the `scrollDown` block, so neither does this.
 
 // Twelve rows, so the list is long enough to scroll. Every third row is from
 // the user, and is a pin target.

@@ -14,7 +14,16 @@
   margin: 0 0 1rem;
 }
 
+p.ai-chat-code-snippet-story__intro {
+  color: var(--cds-text-secondary);
+}
+
 .ai-chat-code-snippet-story__editor {
   flex: 1;
   min-height: 0;
+}
+
+/* The element the story renders in, for the snippet to fill the container. */
+.ai-chat-code-snippet-story__editor > * {
+  height: 100%;
 }

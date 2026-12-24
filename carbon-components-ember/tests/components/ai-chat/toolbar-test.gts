@@ -7,9 +7,13 @@ import {
   triggerEvent,
   waitUntil,
   find,
+  findAll,
   settled,
 } from '@ember/test-helpers';
 import { trackedObject } from '@ember/reactive/collections';
+import { tracked } from '@glimmer/tracking';
+import Button from '#src/components/button.gts';
+import Card from '#src/components/ai-chat/card.gts';
 import Toolbar from '#src/components/ai-chat/toolbar.gts';
 import { Add, Settings } from '#src/icons.ts';
 import style from 'ember-style-modifier';
@@ -21,6 +25,41 @@ const noActions: ToolbarAction[] = [];
 
 module('Integration | Component | ai-chat/Toolbar', (hooks) => {
   setupRenderingTest(hooks);
+
+  test('only the button in the corner of a card follows its radius', async function (assert) {
+    const actions = [
+      { text: 'Add', icon: Add, onClick: () => {} },
+      { text: 'Settings', icon: Settings, onClick: () => {} },
+    ];
+    const hasFixed = tracked(false);
+
+    await render(
+      <template>
+        <Card @isFlush={{true}}>
+          <:header>
+            <Toolbar @actions={{actions}}>
+              <:fixedActions>
+                {{#if hasFixed.value}}
+                  <Button>Fixed</Button>
+                {{/if}}
+              </:fixedActions>
+            </Toolbar>
+          </:header>
+        </Card>
+      </template>,
+    );
+
+    const radii = () =>
+      findAll('button').map(
+        (button) => getComputedStyle(button).borderTopRightRadius,
+      );
+
+    assert.deepEqual(radii(), ['0px', '7px']);
+
+    hasFixed.value = true;
+    await settled();
+    assert.deepEqual(radii(), ['0px', '0px', '7px']);
+  });
 
   test('renders @titleText/@nameText and all actions when @overflow is not set', async function (assert) {
     let clicks = 0;

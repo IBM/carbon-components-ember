@@ -1,6 +1,7 @@
 import { trackedObject } from '@ember/reactive/collections';
 import { expect, fn } from 'storybook/test';
 
+import { LongWorkspaceContent } from '#storybook/fixtures/ai-chat-workspace.gts';
 import preview from '#storybook/preview.ts';
 import AILabel from '../ai-label.gts';
 import Button from '../button.gts';
@@ -13,7 +14,6 @@ import Launch from '../icons/launch.ts';
 import Maximize from '../icons/maximize.ts';
 import Share from '../icons/share.ts';
 import Version from '../icons/version.ts';
-import CodeSnippet from './code-snippet.gts';
 import Toolbar from './toolbar.gts';
 import WorkspaceShell from './workspace-shell.gts';
 import WorkspaceShellBody from './workspace-shell-body.gts';
@@ -26,16 +26,10 @@ import type { WorkspaceShellSignature } from './workspace-shell.gts';
 import type { WorkspaceShellFooterAction } from './workspace-shell-footer.gts';
 
 // Mirrors `@carbon/ai-chat-components`' `workspace-shell.stories.js`
-// (`Components/Workspace shell` -> `Default`). Upstream's `carbonTheme`-style
-// theming isn't ported: the Storybook toolbar's theme switcher applies
-// Carbon's theme classes instead.
+// (`Components/Workspace shell` -> `Default`).
 //
-// Parity gaps (not faked):
-// - The "long" body content uses `CodeSnippet` like upstream, with a
-//   shortened version of upstream's TypeScript showcase snippet. Upstream's
-//   `cds-table` (a full `@carbon/web-components` data table with toolbar
-//   search) isn't reproduced here - the Ember port's `WorkspaceShellBody`
-//   takes arbitrary content, so it has no bearing on the component itself.
+// Upstream puts its AI label in a slot its toolbar doesn't have, so it doesn't
+// show there.
 
 type ToolbarPreset = 'Advanced list' | 'Basic list' | 'Close only' | 'None';
 type FooterPreset = keyof typeof FOOTER_ACTION_LIST;
@@ -111,36 +105,6 @@ const FOOTER_ACTION_LIST = {
     { id: 'danger', label: 'Danger', kind: 'danger', payload },
   ],
 } satisfies Record<string, WorkspaceShellFooterAction[] | undefined>;
-
-const MULTILINE_CODE = `/**
- * Carbon highlight showcase: control keywords, types, literals, doc comments, and more.
- */
-import type { PaletteDefinition } from "./tokens";
-
-type Nullable<T> = T | null | undefined;
-
-interface TokenSwatch {
-  readonly name: string;
-  readonly hex: string;
-  emphasis?: "strong" | "emphasis" | "strikethrough";
-}
-
-enum TokenGroup {
-  Keyword = "keyword",
-  Variable = "variable",
-  String = "string",
-}
-
-export class TokenShowcase<T extends TokenSwatch> {
-  static readonly version = "1.0.0";
-  #cache = new Map<string, T>();
-
-  constructor(private readonly theme: PaletteDefinition) {}
-
-  resolve(name: string): Nullable<T> {
-    return this.#cache.get(name) ?? null;
-  }
-}`;
 
 const meta = preview
   .type<{
@@ -297,7 +261,7 @@ export const Default = meta.story({
                   Ut enim ad minim veniam, quis nostrud exercitation ullamco.
                 </div>
                 {{#if (eq args.headerDescription "withTags")}}
-                  <div class="ai-chat-workspace-shell-story__tags">
+                  <div>
                     <Tag @size="sm" @type="gray">Tag</Tag>
                     <Tag @size="sm" @type="gray">Tag</Tag>
                     <Tag @size="sm" @type="gray">Tag</Tag>
@@ -318,29 +282,7 @@ export const Default = meta.story({
           <:body>
             <WorkspaceShellBody>
               {{#if (eq args.bodyContent "long")}}
-                <div>
-                  <p>
-                    Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-                    Curabitur et velit sed erat faucibus blandit non nec felis.
-                    Nulla facilisi. Pellentesque nec finibus lectus. Vestibulum
-                    vitae sem eget lacus aliquam congue vitae ut elit.
-                  </p>
-                  <br />
-                  <CodeSnippet
-                    @code={{MULTILINE_CODE}}
-                    @language="typescript"
-                    @highlight={{true}}
-                  />
-                  <br />
-                  <p>
-                    Fusce egestas sapien id sem luctus, nec hendrerit velit
-                    elementum. In in justo a nunc accumsan vestibulum. Quisque
-                    ut interdum est. Proin id felis ac justo blandit dictum.
-                    Suspendisse in tellus a risus fermentum volutpat vel quis
-                    leo. Curabitur varius, libero at pulvinar suscipit, urna
-                    nisi volutpat felis, sed maximus diam eros non metus.
-                  </p>
-                </div>
+                <LongWorkspaceContent />
               {{else}}
                 Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do
                 eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut

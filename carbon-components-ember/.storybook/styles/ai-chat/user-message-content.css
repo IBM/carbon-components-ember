@@ -12,6 +12,10 @@
   max-inline-size: 320px;
 }
 
+.ai-chat-user-message-content-story__tile span {
+  color: var(--cds-text-secondary);
+}
+
 .ai-chat-user-message-content-story__composer {
   inline-size: 640px;
   max-inline-size: 100%;

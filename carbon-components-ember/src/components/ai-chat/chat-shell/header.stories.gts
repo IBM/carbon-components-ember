@@ -18,8 +18,8 @@ import type { ChatHeaderHandle, ChatHeaderSignature } from '../chat-header.gts';
 // Mirrors `@carbon/ai-chat-components`' `Preview/Chat shell/Header` stories
 // (chat-shell/__stories__/chat-header.stories.js).
 //
-// Parity gaps:
-// - `fixedActions: 'content switcher'` waits for ContentSwitcher (#421).
+// Parity gap: `fixedActions: 'content switcher'` waits for ContentSwitcher
+// (#421).
 
 type StoryArgs = ChatHeaderSignature['Args'] & {
   /** Story-only: renders the sample actions. */

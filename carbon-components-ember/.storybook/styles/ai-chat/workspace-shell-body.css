@@ -1,14 +1,10 @@
 .ai-chat-workspace-shell-body-story__host {
   display: flex;
-  block-size: 30rem;
+  block-size: 90vh;
 }
 
 .ai-chat-workspace-shell-body-story__shell {
   flex: 1;
-}
-
-.ai-chat-workspace-shell-body-story__paragraph {
-  margin-block-end: 1rem;
 }
 
 .ai-chat-workspace-shell-body-story__spaced {

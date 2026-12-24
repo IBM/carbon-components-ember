@@ -19,10 +19,6 @@ import type { FeedbackDetails } from './feedback.gts';
 // docs-app coverage: its single demo (thumbs-down opening a `Feedback`
 // panel wired via `@panelId`/`aria-controls`) is covered by
 // `WithDetailsPanel`.
-//
-// Parity gaps: upstream flips its tooltip alignment based on document
-// direction; the Ember component relies on `Tooltip`'s `@autoAlign` instead
-// (see the component's own doc comment).
 
 const POSITIVE_CATEGORIES = [
   'Accurate',
@@ -208,19 +204,14 @@ export const Default = meta.story({
 
 Default.test(
   'reports which button was clicked',
-  async ({ canvasElement, userEvent, args }) => {
-    // The buttons have no accessible name yet (see the a11y note on meta),
-    // so they can't be queried by role + name.
-    const positive = canvasElement.querySelector<HTMLButtonElement>(
-      '.cds-aichat-feedback-buttons__positive',
-    )!;
-    const negative = canvasElement.querySelector<HTMLButtonElement>(
-      '.cds-aichat-feedback-buttons__negative',
-    )!;
-
-    await userEvent.click(positive);
+  async ({ canvas, userEvent, args }) => {
+    await userEvent.click(
+      canvas.getByRole('button', { name: args.positiveLabel }),
+    );
     await expect(args.onClick).toHaveBeenLastCalledWith(true);
-    await userEvent.click(negative);
+    await userEvent.click(
+      canvas.getByRole('button', { name: args.negativeLabel }),
+    );
     await expect(args.onClick).toHaveBeenLastCalledWith(false);
   },
 );
@@ -354,10 +345,9 @@ WithDetailsPanel.test(
       )!,
     );
 
-    await expect(
-      await canvas.findByText(/Last submission:/),
-    ).toBeInTheDocument();
-    await expect(canvas.getByText(/Too long/)).toBeInTheDocument();
+    await expect(await canvas.findByText(/Last submission:/)).toHaveTextContent(
+      'Too long',
+    );
     await expect(negative).toBeDisabled();
     await expect(positive).toBeDisabled();
   },

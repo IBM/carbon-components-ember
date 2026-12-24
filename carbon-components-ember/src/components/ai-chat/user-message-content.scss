@@ -24,11 +24,13 @@
   display: flex;
 }
 
-// Upstream's shadow root resets these, so an app's paragraph styles don't
-// reach them.
+// Upstream's shadow root resets these, so an app's paragraph styles, Carbon's
+// among them, don't reach them.
 .cds-aichat-user-message-content__content > p {
   margin: 0;
   padding: 0;
+  font: inherit;
+  letter-spacing: inherit;
 }
 
 .cds-aichat-user-message-content .cds-aichat--token {

@@ -17,9 +17,7 @@ import type {
 // (`Components/Workspace shell/Footer`): `Default`, `ThreeButtons`,
 // `WithDisabled` and `DangerActions`, each rendered inside a `WorkspaceShell`
 // like upstream's decorator. Upstream's `cds-aichat-workspace-shell-footer-
-// clicked` event is the `@onClick` callback here. Upstream's
-// `carbonTheme`-style theming isn't ported: the Storybook toolbar's theme
-// switcher applies Carbon's theme classes instead.
+// clicked` event is the `@onClick` callback here.
 
 const payload = { test: 'value' };
 

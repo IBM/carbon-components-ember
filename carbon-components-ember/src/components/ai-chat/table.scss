@@ -9,6 +9,15 @@
 // `@carbon/styles`' prebuilt CSS.
 
 .cds-aichat-table-container {
+  &[data-rounded] {
+    overflow: hidden;
+  }
+
+  // The card's background would show above the title.
+  .cds--data-table-container {
+    padding-block-start: 0;
+  }
+
   // As upstream's: cells keep to one line, and a table wider than the chat
   // scrolls.
   .cds--data-table-content {

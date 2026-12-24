@@ -16,10 +16,6 @@ import type { WorkspaceShellHeaderSignature } from './workspace-shell-header.gts
 // (`Components/Workspace shell/Header`): `Default`, `WithDescription`,
 // `WithTags`, `WithAction`, `Complete` and `Collapsible`, each rendered
 // inside a `WorkspaceShell` with a short body like upstream's decorator.
-// Upstream's `carbonTheme`-style theming isn't ported: the Storybook
-// toolbar's theme switcher applies Carbon's theme classes instead.
-//
-// Parity gaps: none.
 
 type DescriptionType = 'none' | 'basic' | 'withTags';
 
@@ -82,7 +78,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
                 </div>
               {{/unless}}
               {{#if (eq args.descriptionType "withTags")}}
-                <div class="ai-chat-workspace-shell-header-story__tags">
+                <div>
                   <Tag @size="sm" @type="gray">Tag</Tag>
                   <Tag @size="sm" @type="gray">Tag</Tag>
                   <Tag @size="sm" @type="gray">Tag</Tag>

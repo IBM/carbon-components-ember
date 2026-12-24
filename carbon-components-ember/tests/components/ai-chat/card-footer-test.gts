@@ -86,6 +86,28 @@ module('Integration | Component | ai-chat/CardFooter', (hooks) => {
       .exists({ count: 2 });
   });
 
+  test('the icon of an icon-only action keeps its own color', async function (assert) {
+    const labeled: CardFooterAction[] = [
+      { id: 'a', label: 'Copy', icon: Checkmark, kind: 'ghost' },
+    ];
+    const iconOnly: CardFooterAction[] = [
+      { id: 'a', label: '', tooltipText: 'Copy', icon: Checkmark },
+    ];
+
+    await render(
+      <template>
+        <CardFooter @actions={{labeled}} />
+        <CardFooter @actions={{iconOnly}} />
+      </template>,
+    );
+
+    const colors = findAll('.cds-aichat-card-footer__action-icon').map(
+      (icon) => getComputedStyle(icon).fill,
+    );
+
+    assert.deepEqual(colors, ['rgb(15, 98, 254)', 'rgb(22, 22, 22)']);
+  });
+
   test('icon-only action tooltips are not clipped by the icon-actions container', async function (assert) {
     const actions: CardFooterAction[] = [
       { id: 'a', label: '', tooltipText: 'Copy' },

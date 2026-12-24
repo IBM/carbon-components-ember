@@ -15,11 +15,6 @@ import type { CitationCardSignature } from './citation-card.gts';
 // Mirrors `@carbon/ai-chat-components`' `Preview/Conversational search/Citation
 // card` stories (conversational-search/__stories__/citation-card.stories.js),
 // as `AI Chat/Conversational search/Citation card`.
-//
-// Parity gaps:
-// - Upstream's `title` and `body` story controls are the text of the slots;
-//   here they're the `title` and `body` blocks, written in each story's
-//   `render`.
 
 type StoryArgs = CitationCardSignature['Args'];
 

@@ -1,0 +1,56 @@
+// Upstream's `data-rounded`: put on what fills a rounded container, such as a
+// Card's media, it gives it the container's corners, all of them or those its
+// value names, and gives the parts in those corners the same.
+@use "sass:map";
+@use "./corners";
+
+// A part, or the button in it when it's an icon button's tooltip.
+@mixin part($position, $corner) {
+  > :#{$position}-child,
+  > .cds--popover-container:#{$position}-child .cds--btn {
+    @include corners.follow($corner);
+  }
+}
+
+:is(.cds-aichat-card *, [class*="cds-aichat-"]) {
+  &[data-rounded=""] {
+    @include corners.follow-all;
+
+    > :only-child {
+      @include corners.follow-all;
+    }
+  }
+
+  @each $name in map.keys(corners.$corners) {
+    &[data-rounded="#{$name}"] {
+      @include corners.follow($name);
+    }
+  }
+
+  @each $side in "top", "bottom" {
+    &[data-rounded="#{$side}"]:not([data-stacked]) {
+      @include part("first", "#{$side}-left");
+      @include part("last", "#{$side}-right");
+    }
+
+    &[data-rounded="#{$side}-left"]:not([data-stacked]) {
+      @include part("first", "#{$side}-left");
+    }
+
+    &[data-rounded="#{$side}-right"]:not([data-stacked]) {
+      @include part("last", "#{$side}-right");
+    }
+  }
+
+  @each $name in "top", "top-left", "top-right" {
+    &[data-rounded="#{$name}"][data-stacked] {
+      @include part("first", $name);
+    }
+  }
+
+  @each $name in "bottom", "bottom-left", "bottom-right" {
+    &[data-rounded="#{$name}"][data-stacked] {
+      @include part("last", $name);
+    }
+  }
+}

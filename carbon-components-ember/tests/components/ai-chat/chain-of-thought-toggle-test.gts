@@ -1,6 +1,6 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { render, click, rerender } from '@ember/test-helpers';
+import { render, click, find, rerender } from '@ember/test-helpers';
 import ChainOfThoughtToggle from '#src/components/ai-chat/chain-of-thought-toggle.gts';
 import { tracked } from '@glimmer/tracking';
 
@@ -91,5 +91,27 @@ module('Integration | Component | ai-chat/ChainOfThoughtToggle', (hooks) => {
     assert
       .dom('.cds-aichat-chain-of-thought-toggle__label')
       .hasText('Show chain of thought');
+  });
+
+  test('its chevron points down while open', async function (assert) {
+    await render(<template><ChainOfThoughtToggle /></template>);
+    const chevron = find('svg')!;
+
+    // Its rotation is a transition, so end it.
+    const turn = () => {
+      chevron.getAnimations().forEach((animation) => animation.finish());
+
+      const { a, b } = new DOMMatrix(getComputedStyle(chevron).transform);
+
+      return Math.round((Math.atan2(b, a) * 180) / Math.PI);
+    };
+
+    assert.strictEqual(turn(), -90);
+
+    await click('button');
+    assert.strictEqual(turn(), 0);
+
+    await click('button');
+    assert.strictEqual(turn(), -90);
   });
 });

@@ -114,6 +114,7 @@ export const WithAudioPlayer = meta.story({
       <:media>
         {{#if args.audioSource}}
           <AudioPlayer
+            data-rounded="top"
             @source={{args.audioSource}}
             @ariaLabel={{args.audioTitle}}
           />

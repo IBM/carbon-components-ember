@@ -18,7 +18,7 @@ import CardSteps from './card-steps.gts';
 import Toolbar from './toolbar.gts';
 
 import style from 'ember-style-modifier';
-import '#storybook/styles/ai-chat/card-steps.css';
+import '#storybook/styles/ai-chat/card-steps.scss';
 
 import type Owner from '@ember/owner';
 import type { IconIndicatorKind } from '../icon-indicator.gts';
@@ -258,7 +258,7 @@ export const WithToolbar = meta.story({
             @actions={{toolbarActionsFor args.onToolbarAction}}
           >
             <:title>
-              <h4 class="ai-chat-card-steps-story__heading-flush">Resource
+              <h4 class="ai-chat-card-steps-story__heading-line">Resource
                 consumption</h4>
             </:title>
             <:decorator>
@@ -380,9 +380,7 @@ export const WithSteps = meta.story({
             </Toolbar>
           </:header>
           <:body>
-            <div class="ai-chat-card-steps-story__padded">
-              <CardSteps @steps={{steps}} />
-            </div>
+            <CardSteps @steps={{steps}} />
           </:body>
           <:footer>
             <CardFooter

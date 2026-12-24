@@ -4,22 +4,14 @@
 @use "@carbon/styles/scss/theme";
 @use "@carbon/layout";
 @use "@carbon/styles/scss/type";
+@use "./corners";
 
-// Upstream's `data-rounded="top"`/`data-rounded="top-right"` attributes are
-// driven by a shared `rounded-modifiers` mixin this port hasn't brought
-// over (see `card.scss`'s own comment for the same call) - `Card`
-// is the only consumer that needs a `data-rounded` matrix so far, and
-// `Toolbar`'s own corners are already covered by the explicit
-// `--cds-aichat-border-radius` rule below, so the attributes are left in
-// the markup for forward-compatibility but have no matching CSS yet.
 .cds-aichat-toolbar {
   display: flex;
   block-size: 100%;
   inline-size: 100%;
   max-inline-size: 100%;
   min-block-size: layout.$spacing-08;
-  border-start-end-radius: var(--cds-aichat-border-radius, 0);
-  border-start-start-radius: var(--cds-aichat-border-radius, 0);
   min-inline-size: 0;
 }
 
@@ -42,16 +34,25 @@
     layout.$spacing-04;
 }
 
-.cds-aichat-toolbar__navigation:has(> *) ~ .cds-aichat-toolbar__title {
-  padding-inline-start: 0;
-}
-
 .cds-aichat-toolbar__name {
   font-weight: bold;
 }
 
 .cds-aichat-toolbar__fixed-actions {
   margin-block: auto;
+}
+
+// The button in the corner of a rounded container: the last of the fixed
+// actions or, without any, the last action.
+.cds-aichat-toolbar__fixed-actions > :last-child,
+.cds-aichat-toolbar__actions-container
+  > :has(+ .cds-aichat-toolbar__fixed-actions):not(
+    :has(+ .cds-aichat-toolbar__fixed-actions > *)
+  ) {
+  &.cds--btn,
+  .cds--btn {
+    @include corners.follow("top-right");
+  }
 }
 
 .cds-aichat-toolbar__start,

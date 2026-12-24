@@ -6,6 +6,7 @@
  */
 
 import './card.scss';
+import './rounded.scss';
 
 import type { TOC } from '@ember/component/template-only';
 
@@ -50,14 +51,10 @@ export interface CardSignature {
  * selector names disagree) — a pre-existing upstream inconsistency, not
  * reproduced here since the rule was already dead code upstream too.
  *
- * Upstream also accepts a `data-rounded` attribute set from *outside* (e.g.
- * by a chat-shell wrapper that wants a nested card to only round specific
- * corners instead of all four). This card always rounds all four corners
- * unconditionally (matching upstream's own default, un-overridden
- * behavior) and doesn't expose `data-rounded` as an arg — nothing in this
- * port provides the outer shell context that would ever set it.
- * `CardFooter`'s own `data-rounded` (which *is* always rendered, to
- * match its bottom corners to this card's) is wired up in `card.scss`.
+ * What fills the card to its edge, such as an image, a video or a table,
+ * takes the card's corners with upstream's `data-rounded` attribute: all of
+ * them, or those its value names (`top`, `bottom`, `top-left`, …).
+ * `CardFooter` sets its own.
  *
  * ```gjs
  * import { Card } from 'carbon-components-ember/ai-chat';

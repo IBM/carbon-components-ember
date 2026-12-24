@@ -1,11 +1,12 @@
-import { RenderStory } from 'ember-storybook';
 import { expect, spyOn, waitFor } from 'storybook/test';
 
+import {
+  ROSTER_HEADERS,
+  ROSTER_ROWS,
+} from '#storybook/fixtures/ai-chat-workspace.gts';
 import preview from '#storybook/preview.ts';
 import Card from './card.gts';
 import Table from './table.gts';
-
-import '#storybook/styles/ai-chat/table.css';
 
 import type { TableSignature } from './table.gts';
 
@@ -18,27 +19,9 @@ import type { TableSignature } from './table.gts';
 // state" demo is covered by `Loading` (docs-app used `@defaultPageSize=3`
 // and two headers; the skeleton simply renders one row per page-size slot).
 //
-// Parity gaps (see the component's doc comment):
-// - Upstream sizes the default page from the rendered width (10 above
-//   ~400px, 5 below); the Ember port defaults to 5.
-// - Upstream's `data-rounded` (set here by `useCard`) isn't exposed, so the
-//   card wrapper doesn't clip the table's corners.
-
-const HEADERS = [
-  { text: 'Name' },
-  { text: 'Role' },
-  { text: 'Location' },
-  { text: 'Status' },
-];
-
-const ROWS = [
-  ['Jordan Smith', 'Conversation Designer', 'Austin, TX', 'Active'],
-  ['Priya Patel', 'Applied Scientist', 'Bengaluru, IN', 'Active'],
-  ['Lee Chen', 'Product Manager', 'Singapore', 'Paused'],
-  ['Morgan Reyes', 'Researcher', 'Toronto, CA', 'Active'],
-  ['Samira Khan', 'Engineer', 'San Jose, CA', 'Active'],
-  ['Alex Kim', 'Designer', 'Seoul, KR', 'Inactive'],
-].map((cells) => ({ cells: cells.map((text) => ({ text })) }));
+// Upstream's stories pass `defaultPageSize: 5`, which it takes for its default
+// and raises to 10 where there's room. Ours keeps the page size it's given, so
+// they leave it out.
 
 const INVOICE_HEADERS = [
   { text: 'Name' },
@@ -82,34 +65,26 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
     useCard: true,
     tableTitle: 'Agent roster',
     tableDescription: 'Operational view of AI chat team members.',
-    headers: HEADERS,
-    rows: ROWS,
+    headers: ROSTER_HEADERS,
+    rows: ROSTER_ROWS,
     loading: false,
     filterPlaceholderText: 'Filter rows',
     previousPageText: 'Previous page',
     nextPageText: 'Next page',
     itemsPerPageText: 'Items per page',
     locale: 'en',
-    defaultPageSize: 5,
   },
   argTypes: {
     useCard: { table: { category: 'Wrapper' } },
     headers: { control: false },
     rows: { control: false },
   },
-  // Keep a chat-message-like width.
-  decorators: [
-    (Story, context) => <template>
-      <div class="ai-chat-table-story__container">
-        <RenderStory @story={{Story}} @args={{context.args}} />
-      </div>
-    </template>,
-  ],
   render: (args: StoryArgs) => <template>
     {{#if args.useCard}}
       <Card @isFlush={{true}}>
         <:body>
           <Table
+            data-rounded
             @tableTitle={{args.tableTitle}}
             @tableDescription={{args.tableDescription}}
             @headers={{args.headers}}
@@ -147,10 +122,9 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
 export const Default = meta.story();
 
 Default.test(
-  'pages, sorts and filters rows',
+  'sorts and filters rows',
   async ({ canvas, canvasElement, userEvent }) => {
-    // 6 rows at a page size of 5: the first page shows 5, in source order.
-    await waitFor(() => expect(bodyRowNames(canvasElement)).toHaveLength(5));
+    await waitFor(() => expect(bodyRowNames(canvasElement)).toHaveLength(6));
     await expect(bodyRowNames(canvasElement)[0]).toBe('Jordan Smith');
 
     const nameHeader = canvasElement.querySelector('thead th')!;
@@ -204,7 +178,6 @@ Default.test(
     );
 
     await expect(csv).toContain('Name,Role,Location,Status');
-    // Every row, not just the visible page.
     await expect(csv).toContain('Alex Kim,Designer');
   },
 );
@@ -212,6 +185,14 @@ Default.test(
 export const Loading = meta.story({
   args: {
     loading: true,
+  },
+  parameters: {
+    a11y: {
+      config: {
+        // A skeleton's headers are empty, as Carbon's are.
+        rules: [{ id: 'empty-table-header', enabled: false }],
+      },
+    },
   },
 });
 
@@ -221,8 +202,7 @@ Loading.test(
     const skeleton = canvasElement.querySelector('[data-loading]');
 
     await expect(skeleton).toHaveClass('cds--skeleton');
-    await expect(skeleton!.querySelectorAll('tbody tr')).toHaveLength(5);
-    await expect(canvasElement.querySelector('thead')).toBeNull();
+    await expect(skeleton!.querySelectorAll('tbody tr')).toHaveLength(10);
   },
 );
 
@@ -236,5 +216,15 @@ export const Invoices = meta.story({
     rows: INVOICE_ROWS,
     filterPlaceholderText: 'Filter table',
     downloadLabelText: 'Download as CSV',
+    defaultPageSize: 5,
   },
+});
+
+Invoices.test('pages rows', async ({ canvas, canvasElement, userEvent }) => {
+  await waitFor(() => expect(bodyRowNames(canvasElement)).toHaveLength(5));
+  await userEvent.click(canvas.getByRole('button', { name: 'Next page' }));
+  await expect(bodyRowNames(canvasElement)).toEqual([
+    'invoice-006.pdf',
+    'invoice-007.pdf',
+  ]);
 });

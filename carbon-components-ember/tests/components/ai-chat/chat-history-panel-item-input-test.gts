@@ -4,12 +4,14 @@ import {
   render,
   click,
   fillIn,
+  findAll,
   triggerKeyEvent,
   blur,
   settled,
 } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
 import ChatHistoryPanelItemInput from '#src/components/ai-chat/chat-history-panel-item-input.gts';
+import { nonce } from '../../helpers';
 
 module(
   'Integration | Component | ai-chat/ChatHistoryPanelItemInput',
@@ -25,6 +27,47 @@ module(
         .dom('.cds-aichat-history-panel-item-input input')
         .hasValue('My chat');
       assert.dom('.cds-aichat-history-panel-item-input__save').isDisabled();
+    });
+
+    test('the buttons stay side by side in a narrow panel', async function (assert) {
+      await render(
+        <template>
+          <style nonce={{nonce}}>
+            .test-panel {
+              inline-size: 200px;
+            }
+          </style>
+          <div class="test-panel">
+            <ChatHistoryPanelItemInput @value="My chat" />
+          </div>
+        </template>,
+      );
+
+      const [cancel, save] = findAll('button').map((button) =>
+        button.getBoundingClientRect(),
+      );
+
+      assert.strictEqual(save!.top, cancel!.top);
+      assert.strictEqual(save!.left, cancel!.right);
+    });
+
+    test('only the field is outlined when the name is invalid', async function (assert) {
+      await render(
+        <template>
+          <ChatHistoryPanelItemInput
+            @value="My chat"
+            @invalid={{true}}
+            @invalidMessage="Too long"
+          />
+        </template>,
+      );
+      await blur('input');
+
+      assert.dom('input').hasStyle({ outlineStyle: 'none' });
+      assert
+        .dom('.cds-aichat-history-panel-item-input__field')
+        .hasStyle({ outlineStyle: 'solid', outlineColor: 'rgb(218, 30, 40)' })
+        .includesText('Too long');
     });
 
     test('@tooltipAlignment places the tooltips of both buttons', async function (assert) {

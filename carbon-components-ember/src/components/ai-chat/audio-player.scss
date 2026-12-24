@@ -5,14 +5,20 @@
 // `@carbon/styles`' Sass theme module. This addon renders `<AudioPlayer>`
 // in light DOM, so selectors target `.cds-aichat-audio-player` classes
 // directly, and colors reference `@carbon/styles`' compiled `--cds-*`
-// custom properties rather than the Sass theme module. Upstream's
-// `rounded-modifiers`/`data-rounded` host-attribute mixins are skipped -
-// see `audio-player.gts`'s class doc.
+// custom properties rather than the Sass theme module.
 
 @use "@carbon/layout";
+@use "@carbon/styles/scss/type";
 
 .cds-aichat-audio-player {
   display: block;
+}
+
+.cds-aichat-audio-player__container,
+.cds-aichat-audio-player__provider,
+.cds-aichat-audio-player__provider iframe,
+.cds-aichat-audio-player__error {
+  border-radius: inherit;
 }
 
 .cds-aichat-audio-player__container--soundcloud {
@@ -58,11 +64,10 @@
 }
 
 .cds-aichat-audio-player__error-message {
+  @include type.type-style("body-01");
+
   margin: 0;
   color: var(--cds-text-error, #da1e28);
-  font-size: 0.875rem;
-  letter-spacing: 0.16px;
-  line-height: 1.28572;
   text-align: center;
 }
 
