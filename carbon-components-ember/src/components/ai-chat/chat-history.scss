@@ -42,7 +42,7 @@
   inline-size: 100%;
   letter-spacing: 0.1px;
   line-height: 1.25rem;
-  min-block-size: 2.5rem;
+  min-block-size: calc(2.5rem + 1px);
 
   .cds-aichat-history-header__close-button {
     padding-inline-end: layout.$spacing-01;
@@ -56,6 +56,11 @@
     margin-inline-start: layout.$spacing-04;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  &:has(.cds-aichat-history-header__close-button)
+    .cds-aichat-history-header__title {
+    margin-inline-start: 0;
   }
 }
 
@@ -91,7 +96,7 @@
   overflow: hidden;
   padding: layout.$spacing-06;
 
-  .cds--skeleton__text {
+  .cds-aichat-history-loading__item {
     padding: layout.$spacing-06 0;
   }
 
@@ -99,8 +104,9 @@
     border-block-end: 1px solid var(--cds-border-subtle, #e0e0e0);
     margin-block-end: layout.$spacing-04;
 
+    // The bars' own margin, and upstream's padding around each.
     .cds--skeleton__text {
-      padding: 0 0 layout.$spacing-04 0;
+      margin-block-end: layout.$spacing-03 + layout.$spacing-04;
     }
   }
 }
@@ -122,8 +128,8 @@
 .cds-aichat-history-panel-menu {
   padding-block-start: layout.$spacing-03;
 
-  .cds--side-nav__menu {
-    padding: 0 1rem 0 layout.$spacing-04;
+  .cds--side-nav__submenu {
+    padding: 0 layout.$spacing-05 0 layout.$spacing-04;
   }
 
   .cds--side-nav__submenu-title {
@@ -158,6 +164,7 @@
     font-family: inherit;
     inline-size: 100%;
     outline: 2px solid transparent;
+    min-inline-size: 0;
     outline-offset: -2px;
     padding-inline-start: layout.$spacing-08;
     text-decoration: none;
@@ -177,11 +184,56 @@
   }
 }
 
+// Upstream's actions sit inside the item's button. A button can't hold
+// another, so ours come after it, and the item is what's highlighted and
+// clickable: the button's `::after` covers it, under the actions.
+.cds-aichat-history-panel-item {
+  .cds--side-nav__link,
+  .cds--side-nav__link:focus {
+    position: static;
+    background-color: transparent;
+    outline: none;
+    padding-inline-end: 0;
+  }
+
+  // As specific as Carbon's own, which would darken the button's part twice.
+  // One `:not()` list would count as one class, not two.
+  // stylelint-disable-next-line selector-not-notation
+  .cds--side-nav__link:not(.cds--side-nav__link--current):not(
+      [aria-current="page"]
+    ):hover {
+    background-color: transparent;
+  }
+
+  .cds--side-nav__link::after {
+    position: absolute;
+    content: "";
+    inset: 0;
+  }
+
+  .cds--side-nav__link:focus::after {
+    outline: 2px solid var(--cds-focus, #0f62fe);
+    outline-offset: -2px;
+  }
+
+  &:has(.cds--side-nav__link:is(:hover, :focus)),
+  &:has(.cds-aichat-history-panel-item__actions:hover) {
+    background-color: var(--cds-background-hover, rgb(141 141 141 / 12%));
+  }
+
+  // Not while renaming, as upstream's button is gone then.
+  &[data-selected]:not(.cds-aichat-history-panel-item--rename) {
+    background-color: var(--cds-layer-selected, #e0e0e0);
+  }
+}
+
 .cds-aichat-history-panel-item__actions {
   // Hidden by default - see the hover/focus/selected/always-show rules
   // below, mirroring upstream's own default-hidden `cds-overflow-menu`.
+  position: relative;
   visibility: hidden;
   flex: 0 0 auto;
+  margin-inline-end: layout.$spacing-05;
 }
 
 .cds-aichat-history-panel-item[data-selected][data-parent-menu-expanded]
@@ -197,12 +249,8 @@
 .cds-aichat-history-panel-item--rename {
   display: flex;
   align-items: center;
-  min-block-size: 2.5rem;
+  min-block-size: layout.$spacing-09;
   padding-block: layout.$spacing-02;
-}
-
-.cds-aichat-history-panel-item[data-selected] .cds--side-nav__link {
-  background-color: var(--cds-layer-selected, #e0e0e0);
 }
 
 .cds-aichat-history-panel-item[data-selected] .cds--side-nav__link::before {
@@ -335,13 +383,16 @@
     @include type.type-style("body-01");
   }
 
+  // Equal columns, whatever each button's padding.
   .cds-aichat-history-delete-panel__actions {
-    display: flex;
+    display: grid;
     gap: layout.$spacing-03;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
     padding-block-start: layout.$spacing-06;
 
     .cds-aichat-button {
-      flex: 1;
+      inline-size: 100%;
     }
   }
 }

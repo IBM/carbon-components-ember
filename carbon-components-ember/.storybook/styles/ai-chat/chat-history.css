@@ -2,3 +2,8 @@
   block-size: 36rem;
   inline-size: 350px;
 }
+
+/* The element the story renders in, for the shell to fill the container. */
+.ai-chat-chat-history-story__container > * {
+  block-size: 100%;
+}
