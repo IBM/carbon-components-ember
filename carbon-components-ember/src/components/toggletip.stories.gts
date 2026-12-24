@@ -9,6 +9,7 @@ import ToggletipActions from './toggletip/toggletip-actions.gts';
 import ToggletipLabel from './toggletip/toggletip-label.gts';
 import Information from './icons/information.ts';
 import { NewPopoverAlignments } from './popover.gts';
+import guide from './toggletip.guide.md?raw';
 
 import '#storybook/styles/toggletip.css';
 
@@ -30,6 +31,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   title: 'Components/Toggletip',
   component: Toggletip,
   parameters: {
+    guide,
     docs: {
       description: {
         component:

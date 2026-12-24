@@ -11,6 +11,7 @@ import DataTable from '../data-table.gts';
 import TableBody from '../table/table-body.gts';
 import TableHead from '../table/table-head.gts';
 import TableRow from '../table/table-row.gts';
+import guide from './selection.guide.md?raw';
 
 import type { TableArgs } from '#storybook/fixtures/data-table.gts';
 
@@ -30,6 +31,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   title: 'Components/DataTable/Selection',
   component: DataTable,
   parameters: {
+    guide,
     docs: {
       description: {
         component: `\`table.TableSelectAll\` and \`table.TableSelectRow @row={{row}}\` select rows, and the table keeps the selection: read it from the yielded \`table.selectedRows\`. With \`@radio={{true}}\` a row is a radio button and only one is selected; leave out \`TableSelectAll\` then. A \`TableRow\` of a selected row is marked selected. \`@onChange\` of \`TableSelectRow\` is called with whether the control is checked, its id and the \`change\` event.

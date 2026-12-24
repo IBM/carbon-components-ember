@@ -22,6 +22,7 @@ import PageHeader from './page-header.gts';
 import Header from './ui-shell/header.gts';
 import HeaderName from './ui-shell/header-name.gts';
 import TruncatedText from './truncated-text.gts';
+import guide from './page-header.guide.md?raw';
 
 import '#storybook/styles/page-header.css';
 
@@ -43,6 +44,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   title: 'Components/PageHeader',
   component: PageHeader,
   parameters: {
+    guide,
     layout: 'fullscreen',
     docs: {
       description: {

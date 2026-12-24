@@ -5,6 +5,7 @@ import preview from '#storybook/preview.ts';
 import IconButton, { IconButtonKinds } from './icon-button.gts';
 import Edit from './icons/edit.ts';
 import Notification from './icons/notification.ts';
+import guide from './icon-button.guide.md?raw';
 
 import '#storybook/styles/icon-button.css';
 
@@ -19,6 +20,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   title: 'Components/IconButton',
   component: IconButton,
   parameters: {
+    guide,
     layout: 'centered',
     docs: {
       description: {

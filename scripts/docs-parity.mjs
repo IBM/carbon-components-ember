@@ -2,11 +2,12 @@
 
 /**
  * Compares our Storybook's docs with Carbon React's, page by page: the header
- * links, a description for each story React's page shows, and one for each
- * argument. Run with --help for usage.
+ * links, a description for each story React's page shows, one for each
+ * argument, and the page's guidance. Run with --help for usage.
  */
 
-import { existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
@@ -27,6 +28,7 @@ export const KNOWN_FILE = path.join(
 );
 
 const CARBON = 'carbon-design-system/carbon';
+const ADDON = path.join(import.meta.dirname, '../carbon-components-ember');
 const OUR_SOURCE = 'https://github.com/ibm/carbon-components-ember/';
 // A link to a file or folder on this repository's main branch, and its path.
 const OUR_FILE =
@@ -39,8 +41,113 @@ export const LINKS = {
   accessibility: 'Accessibility',
 };
 
-// Whole categories of gaps that are deliberate, by page, and why.
+// Headings in Carbon React's pages that aren't guidance: the page's own parts,
+// and those about one prop, which has its description in our table.
+const NOT_GUIDANCE =
+  /^(Table of Contents|Overview|Feedback|Component API|Live demo|References|Skeleton state|.*`.*|\w+ (props?|className|as|align|id|title|onChange|labelText|onHeadingClick|defaultChecked|noTrailingSlash|isCurrentPage))$/i;
+// Fewer words than this introduce an example or point elsewhere.
+const GUIDANCE_WORDS = 14;
+
+// Why a section of React's needs none in our guide.
+const DESCRIBED = "in the page's description";
+const IN_ARGUMENTS = "in its arguments' descriptions";
+const LABELLED = 'its label names it';
+const REACT_ONLY = 'for apps moving between versions of the React component';
+
+// Categories of gaps that are deliberate, by page, and why: whole ones, or
+// for the sections, each one.
 export const ACCEPTED = {
+  'Components/AILabel': { sections: { 'AILabel anatomy': DESCRIBED } },
+  'Components/ComboBox': {
+    sections: {
+      'Combobox uses Downshift': "ours isn't built on it",
+    },
+  },
+  'Components/ComboButton': {
+    sections: { 'Menu Alignment (experimental)': DESCRIBED },
+  },
+  'Components/ComposedModal/Feature Flags': {
+    sections: { 'Enabling the flag': 'on the Feature Flags page' },
+  },
+  'Components/DataTable/Basic': {
+    sections: {
+      'Getting started': DESCRIBED,
+      'Programmatic sorting': "in the Sorting page's description",
+    },
+  },
+  'Components/DataTable/WithAILabel': {
+    sections: {
+      'AILabel anatomy': "in AILabel's description",
+      'Using as a column header': DESCRIBED,
+      'Using in a row': DESCRIBED,
+    },
+  },
+  ...Object.fromEntries(
+    [
+      'FluidComboBox',
+      'FluidDatePicker',
+      'FluidDropdown',
+      'FluidMultiSelect',
+      'FluidNumberInput',
+      'FluidPasswordInput',
+      'FluidSearch',
+      'FluidTextArea',
+      'FluidTextInput',
+      'FluidTimePicker',
+    ].map((name) => [
+      `Components/Fluid Components/${name}`,
+      { sections: { 'Accessible Name': LABELLED } },
+    ]),
+  ),
+  'Components/Fluid Components/FluidForm': {
+    sections: { 'Accessible Name': DESCRIBED },
+  },
+  'Components/Form': { sections: { 'Accessible Name': DESCRIBED } },
+  'Components/Layer': { sections: { 'Get the current layer': DESCRIBED } },
+  'Components/Modal/Feature Flags': {
+    sections: { 'Enabling the flag': 'on the Feature Flags page' },
+  },
+  'Components/MultiSelect': { sections: { 'Select all': DESCRIBED } },
+  'Components/Notifications/Actionable': {
+    sections: {
+      ActionableNotification: DESCRIBED,
+      'InlineNotification and ToastNotification':
+        "in their own pages' descriptions",
+      'Callout (previously StaticNotification)':
+        "in its own page's description",
+    },
+  },
+  'Components/Notifications/Actionable/Feature Flag': {
+    sections: { 'Experimental focus wrap without sentinels': DESCRIBED },
+  },
+  'Components/PageHeader': {
+    sections: {
+      'Migration guidance from deprecated PageHeader to preview_PageHeader':
+        REACT_ONLY,
+      'Import path': REACT_ONLY,
+      'Prop-to-component mapping': REACT_ONLY,
+    },
+  },
+  'Components/Popover': { sections: { Appearance: IN_ARGUMENTS } },
+  'Components/Tabs': {
+    sections: {
+      'Tab - tab activation modes': '"Activation modes" in our guide',
+      'Tabs and the Grid - fullWidth prop': '"Tabs and the grid" in our guide',
+      'Tabs composition': REACT_ONLY,
+      'Various updates': REACT_ONLY,
+      'Max width': REACT_ONLY,
+    },
+  },
+  'Components/Theme': {
+    sections: { 'Setting the global theme': DESCRIBED },
+  },
+  'Components/Tile/Feature Flag': {
+    sections: {
+      'Enable tile contrast': DESCRIBED,
+      'Enable tile default icons': DESCRIBED,
+      'Enable tile radio icons': DESCRIBED,
+    },
+  },
   'Elements/IBM Plex': {
     noArguments: 'a typeface, with no component to take arguments',
   },
@@ -50,8 +157,39 @@ export const ACCEPTED = {
   'Examples/EmptyState': {
     notInManifest: "a recipe the package doesn't ship, so agents can't use it",
   },
+  'Getting Started/Feature Flags': {
+    sections: {
+      'Turning on feature flags in Javascript/react': DESCRIBED,
+      'Turning on feature flags in Sass': 'in the README',
+      'FeatureFlags Prop Update': REACT_ONLY,
+    },
+  },
   'Helpers/HideAtBreakpoint': {
     noArguments: 'Sass mixins, with no component to take arguments',
+  },
+  'Preview/preview__DatePicker': {
+    sections: {
+      'API Compatibility': REACT_ONLY,
+      'Breaking Changes': REACT_ONLY,
+      'Modern implementation': DESCRIBED,
+      'State machine': DESCRIBED,
+      'Import path': REACT_ONLY,
+      'Behavioral differences': REACT_ONLY,
+      'Migration checklist': REACT_ONLY,
+    },
+  },
+  'Preview/preview__Layout': {
+    sections: { LayoutConstraint: 'on its own page' },
+  },
+  'Preview/StatusIndicators/preview__IconIndicator': {
+    sections: { Kind: DESCRIBED, 'Compact mode': IN_ARGUMENTS },
+  },
+  'Preview/StatusIndicators/preview__ShapeIndicator': {
+    sections: {
+      Kind: DESCRIBED,
+      'Text Size': IN_ARGUMENTS,
+      'Compact mode': IN_ARGUMENTS,
+    },
   },
 };
 
@@ -68,6 +206,8 @@ title, in the @carbon/react version pnpm-workspace.yaml pins:
   stories  stories React's page shows that we have without a description
   args     arguments without a description, on every page of ours, and pages
            with no table of arguments
+  sections guidance on React's page, outside its stories, with no section of
+           the same name in our page's guide (its \`.guide.md\`)
   page     React docs pages with no stories, such as a Feature Flag page's
            Flag details, that we have no page for
 
@@ -80,11 +220,12 @@ script's ACCEPTED, and React's pages in docs-parity-react.json.
   --ember <dir|url>  Our Storybook build (default: main's, deployed)
   --title <title>    Only this page, e.g. "Components/Button"
   --check            Fail on gaps that aren't listed as known, on listed ones
-                     that are fixed, and on links to files of this repository
-                     that don't exist
+                     that are fixed, on links to files of this repository
+                     that don't exist, and on guides that name an argument or
+                     link to a story we don't have
   --update           Rewrite docs-parity-known-gaps.json to match
   --update-react     Rewrite docs-parity-react.json from Carbon React's pages
-                     at the pinned version
+                     at the pinned version, and list the guidance that changed
   --json             Print the comparison as JSON
   --help             Show this message`;
 
@@ -165,6 +306,57 @@ export function parseStories(source) {
   };
 }
 
+const FENCES = /^(`{3,}|~{3,})[\s\S]*?^\1/gm;
+
+/** A Markdown text's headings below its title, outside code samples. */
+export const headings = (text) =>
+  [...text.replace(FENCES, '').matchAll(/^#{2,6} (.+)$/gm)].map((match) =>
+    match[1].trim(),
+  );
+
+/**
+ * The guidance in an MDX docs page, by heading, each with a fingerprint of
+ * its text, code included, so an upgrade shows what changed. A section that
+ * shows a story describes it, so it's left to the story's own description.
+ */
+export function guidance(source) {
+  const samples = [];
+  const text = source
+    .replace(/\{\/\*[\s\S]*?\*\/\}/g, '')
+    .replace(FENCES, (sample) => `\uE000${samples.push(sample) - 1}\uE000`);
+  const [, ...parts] = text.split(/^#{2,6} (.+)$/m);
+  const sections = {};
+
+  for (let i = 0; i < parts.length; i += 2) {
+    const heading = parts[i].trim();
+    const body = parts[i + 1];
+    // Tags and code samples match first, so their words don't count.
+    const words = (body.match(/<[^>]*>|\uE000\d+\uE000|\w+/g) ?? []).filter(
+      (match) => /^\w/.test(match),
+    );
+
+    if (
+      NOT_GUIDANCE.test(heading) ||
+      words.length < GUIDANCE_WORDS ||
+      /<(Canvas|Story)\b[^>]*\b(of|id)=/.test(body)
+    ) {
+      continue;
+    }
+
+    sections[heading] = createHash('sha256')
+      .update(
+        body
+          .replace(/\uE000(\d+)\uE000/g, (_, index) => samples[index])
+          .replace(/\s+/g, ' ')
+          .trim(),
+      )
+      .digest('hex')
+      .slice(0, 8);
+  }
+
+  return sections;
+}
+
 /**
  * What an MDX docs page declares: its own title, or the stories module it's
  * attached to; its header links; and the stories it shows, each with the
@@ -172,7 +364,7 @@ export function parseStories(source) {
  */
 export function parseMdx(source) {
   // Code samples can hold anything.
-  const text = source.replace(/^(`{3,}|~{3,})[\s\S]*?^\1/gm, '');
+  const text = source.replace(FENCES, '');
   const meta = text.match(/<Meta\b([^>]*)>/)?.[1] ?? '';
   const links = {};
 
@@ -236,13 +428,15 @@ export function parseMdx(source) {
     of: imports[meta.match(/\bof=\{\s*(\w+)\s*\}/)?.[1]] ?? null,
     links,
     shown,
+    sections: guidance(source),
   };
 }
 
 /**
  * Carbon React's docs pages, by title, from its stories and MDX sources
  * (paths relative to `packages/react/src`): each page's header links, the
- * stories it shows, and whether it's a docs page with no stories of its own.
+ * stories it shows, its guidance, and whether it's a docs page with no stories
+ * of its own.
  */
 export function reactPages(sources) {
   const stories = new Map();
@@ -320,24 +514,29 @@ export function reactPages(sources) {
       const page = (pages[title] ??= {
         links: {},
         stories: [],
+        sections: {},
+        // Notifications' pages, and DataTable's, all use one MDX file.
+        ...(titles.length > 1 ? { shares: path.posix.basename(file) } : {}),
         ...(byTitle.has(key(title)) ? {} : { docsOnly: true }),
       });
 
       page.links = { ...mdx.links, ...page.links };
       page.stories.push(...shown);
+      Object.assign(page.sections, mdx.sections);
     }
   }
 
   return Object.fromEntries(
     Object.entries(pages)
       .sort(([a], [b]) => a.localeCompare(b))
-      .map(([title, page]) => {
+      .map(([title, { sections, ...page }]) => {
         const seen = new Set();
 
         return [
           title,
           {
             ...page,
+            ...(Object.keys(sections).length ? { sections } : {}),
             stories: page.stories
               .filter(([storyTitle, story]) => {
                 const id = storyKey(storyTitle, story);
@@ -428,9 +627,9 @@ export function argumentsTable(apiDescription) {
 }
 
 /**
- * Our Storybook's pages, by title: the links in each page's description, its
- * stories and whether they have a description, and its arguments, from the
- * build's index.json and component manifest. A page with no component, such
+ * Our Storybook's pages, by title: the links in each page's description, the
+ * files it and the guide link to, the guide, its stories and whether they have a description, and its arguments,
+ * from the build's index.json and component manifest. A page with no component, such
  * as an MDX page or an example's, has no entry in the manifest.
  */
 export function emberPages(index, manifest) {
@@ -444,15 +643,22 @@ export function emberPages(index, manifest) {
 
   for (const component of Object.values(manifest.components ?? {})) {
     const title = titles.get(component.id) ?? component.id;
-    const links = [
-      ...(component.description ?? '').matchAll(/\]\(\s*<?([^)\s>]+)/g),
-    ].map((match) => match[1]);
+    // `.storybook/manifests.ts` adds it, as Storybook would an MDX page.
+    const guide = Object.values(component.docs ?? {})
+      .map((doc) => doc.content)
+      .join('\n\n');
+    const linksIn = (text = '') =>
+      [...text.matchAll(/\]\(\s*<?([^)\s>]+)/g)].map((match) => match[1]);
+    // The guide links to Carbon's pages too, but isn't the page's header.
+    const links = linksIn(component.description);
 
     pages.set(key(title), {
       title,
+      name: component.name,
+      guide,
       links: links.map(normalizeUrl),
       // As written: paths are case-sensitive on Linux, where CI runs.
-      files: links
+      files: [...links, ...linksIn(guide)]
         .map((link) => link.trim().match(OUR_FILE)?.[1])
         .filter(Boolean)
         .map((file) => decodePath(file).replace(/\/+$/, '')),
@@ -496,7 +702,7 @@ const decodePath = (file) => {
 };
 
 /**
- * The links in our pages' descriptions to files or folders on this
+ * The links in our pages' descriptions and guides to files or folders on this
  * repository's main branch that `exists` says aren't there.
  */
 export function brokenLinks(ember, exists) {
@@ -507,11 +713,97 @@ export function brokenLinks(ember, exists) {
   );
 }
 
+/**
+ * The files, relative to the addon, of the components our barrels export, by
+ * name: two for `Card`, which AI Chat has too.
+ */
+export function componentFiles(barrels) {
+  const files = new Map();
+
+  for (const [, name, file] of barrels.matchAll(
+    /export \{ default as (\w+)[^}]*\} from '\.\/([^']+)'/g,
+  )) {
+    files.set(name, [...(files.get(name) ?? []), `src/${file}`]);
+  }
+
+  return files;
+}
+
+/**
+ * What our guides get wrong: an `@argument` that neither the page's component
+ * nor one the guide names has, or a link to a story we don't have. `declared`
+ * gives the names a component's own file declares, for the parts with no page.
+ */
+export function guideProblems(ember, storyIds, declared) {
+  const byName = new Map();
+
+  for (const page of ember.values()) {
+    if (page.name) {
+      byName.set(page.name, [
+        ...(byName.get(page.name) ?? []),
+        ...(page.args ?? []).map((arg) => arg.name),
+      ]);
+    }
+  }
+
+  return [...ember.values()].flatMap(({ title, name, guide }) => {
+    if (!guide) {
+      return [];
+    }
+
+    // Not a stylesheet's, whose rules start with an @, as decorators do.
+    const code = (guide.match(/(`+)[\s\S]*?\1/g) ?? [])
+      .filter((text) => !/^`{3,}s?css\b/.test(text))
+      .map((text) => text.replace(/^[ \t]*@\w+\b(?!=)/gm, ''));
+    const names = new Set([
+      name,
+      ...code.flatMap((text) => text.match(/\b[A-Z]\w+/g) ?? []),
+    ]);
+    const args = new Set(
+      [...names].flatMap((component) => [
+        ...(byName.get(component) ?? []),
+        ...declared(component),
+      ]),
+    );
+    const used = new Set(
+      code.flatMap((text) =>
+        // Not a package's scope, such as `@carbon/styles`.
+        [...text.matchAll(/(?<![\w.])@([a-z]\w*)\b(?!\/)/g)].map(
+          (match) => match[1],
+        ),
+      ),
+    );
+    const linked = [...guide.matchAll(/\]\(#anchor--([^)]+)\)/g)].map(
+      (match) => match[1],
+    );
+
+    return [
+      ...[...used]
+        .filter((arg) => !args.has(arg))
+        .map((arg) => ({
+          title,
+          problem: `names @${arg}, which no component in it has`,
+        })),
+      ...linked
+        .filter((id) => !storyIds.has(id))
+        .map((id) => ({
+          title,
+          problem: `links to ${id}, which isn't a story`,
+        })),
+    ];
+  });
+}
+
+// React's `Tearsheet.Header` is the `Header` our `Tearsheet` yields, and
+// "Action card (onClick)" names React's prop, which can differ from ours.
+const sectionKey = (heading) =>
+  key(heading.replace(/^[A-Z]\w*\.(?=[A-Z])| \([^)]*\)$/g, ''));
+
 const skipped = (title) =>
   SKIPPED.some((skip) => !skip.name && skip.title.test(title));
 
 /**
- * Each page's gaps: the header links, story descriptions and argument
+ * Each page's gaps: the header links, guidance, story descriptions and argument
  * descriptions it lacks, and React's docs-only pages we have no page for.
  * A page React has but the manifest doesn't can't be checked, so that's its
  * gap. The `accepted` ones are listed apart, those that aren't gaps as `stale`.
@@ -530,6 +822,21 @@ export function compareDocs(react, ember, acceptedGaps = {}) {
   // The stories React's pages show, wherever they are.
   const shown = new Set();
   const reactTitles = new Set();
+  // The sections our pages have, by title, or by the MDX file React's pages
+  // share: one of ours having a section is enough, so each has its own.
+  const written = new Map();
+
+  for (const [title, page] of Object.entries(react)) {
+    const group = page.shares ?? title;
+    const sections = written.get(group) ?? new Set();
+
+    for (const heading of headings(ember.get(key(title))?.guide ?? '')) {
+      sections.add(sectionKey(heading));
+    }
+
+    written.set(group, sections);
+  }
+
   let absent = 0;
 
   for (const [title, page] of Object.entries(react)) {
@@ -576,6 +883,16 @@ export function compareDocs(react, ember, acceptedGaps = {}) {
         add(ours.title, 'links', kind);
       }
     }
+
+    const sections = written.get(page.shares ?? title);
+
+    for (const heading of Object.keys(page.sections ?? {})) {
+      if (!sections.has(sectionKey(heading))) {
+        add(ours.title, 'sections', heading);
+        // Once, on the first of the pages that share it.
+        sections.add(sectionKey(heading));
+      }
+    }
   }
 
   // On the story's own page, where its description goes: DataTable's pages
@@ -609,15 +926,32 @@ export function compareDocs(react, ember, acceptedGaps = {}) {
 
   for (const [title, categories] of Object.entries(acceptedGaps)) {
     for (const [category, reason] of Object.entries(categories)) {
-      if (!gaps[title]?.[category]) {
-        stale.push(`${title}: ${category}`);
-        continue;
+      const found = gaps[title]?.[category];
+
+      if (typeof reason === 'string') {
+        if (!found) {
+          stale.push(`${title}: ${category}`);
+          continue;
+        }
+
+        accepted.push({ title, category, reason });
+        delete gaps[title][category];
+      } else {
+        for (const [item, why] of Object.entries(reason)) {
+          if (found?.includes(item)) {
+            accepted.push({ title, category, item, reason: why });
+            found.splice(found.indexOf(item), 1);
+          } else {
+            stale.push(`${title}: ${category}: ${item}`);
+          }
+        }
+
+        if (found && !found.length) {
+          delete gaps[title][category];
+        }
       }
 
-      accepted.push({ title, category, reason });
-      delete gaps[title][category];
-
-      if (!Object.keys(gaps[title]).length) {
+      if (gaps[title] && !Object.keys(gaps[title]).length) {
         delete gaps[title];
       }
     }
@@ -667,6 +1001,32 @@ export function checkGaps(gaps, known) {
   };
 }
 
+/**
+ * The guidance whose text is new, changed or gone from one version of
+ * Carbon React's pages to another.
+ */
+export function changedGuidance(before, after) {
+  return [...new Set([...Object.keys(before), ...Object.keys(after)])]
+    .sort((a, b) => a.localeCompare(b))
+    .flatMap((title) => {
+      const was = before[title]?.sections ?? {};
+      const is = after[title]?.sections ?? {};
+
+      return [
+        ...Object.keys(is)
+          .filter((heading) => is[heading] !== was[heading])
+          .map((heading) => ({
+            title,
+            heading,
+            change: was[heading] ? 'changed' : 'new',
+          })),
+        ...Object.keys(was)
+          .filter((heading) => !is[heading])
+          .map((heading) => ({ title, heading, change: 'gone' })),
+      ];
+    });
+}
+
 /** Why docs-parity-react.json is out of date, if it is. */
 export function staleReactPages(react, pinned) {
   return react.version === pinned
@@ -688,6 +1048,7 @@ export function docsReport({
   gaps,
   accepted = [],
   brokenLinks = [],
+  guideProblems = [],
 }) {
   const pages = Object.entries(gaps);
   const lines = [
@@ -704,11 +1065,11 @@ export function docsReport({
       '',
       `### Pages with gaps (${partial.length})`,
       '',
-      '| Page | Header links | Stories without a description | Arguments without a description |',
-      '| --- | --- | --- | --- |',
+      '| Page | Header links | Missing guidance | Stories without a description | Arguments without a description |',
+      '| --- | --- | --- | --- | --- |',
       ...partial.map(
         ([title, page]) =>
-          `| ${title} | ${page.links?.join(', ') ?? ''} | ${list(page.stories ?? [])} | ${page.noArguments ? 'no table of arguments' : list((page.args ?? []).map((arg) => `@${arg}`))} |`,
+          `| ${title} | ${page.links?.join(', ') ?? ''} | ${page.sections?.join(', ') ?? ''} | ${list(page.stories ?? [])} | ${page.noArguments ? 'no table of arguments' : list((page.args ?? []).map((arg) => `@${arg}`))} |`,
       ),
     );
   }
@@ -736,7 +1097,10 @@ export function docsReport({
       '',
       `### Deliberate gaps (${accepted.length})`,
       '',
-      ...accepted.map(({ title, reason }) => `- ${title}: ${reason}`),
+      ...accepted.map(
+        ({ title, item, reason }) =>
+          `- ${title}${item ? `, "${item}"` : ''}: ${reason}`,
+      ),
     );
   }
 
@@ -749,7 +1113,51 @@ export function docsReport({
     );
   }
 
+  if (guideProblems.length) {
+    lines.push(
+      '',
+      `### Mistakes in guides (${guideProblems.length})`,
+      '',
+      ...guideProblems.map(({ title, problem }) => `- ${title}: ${problem}`),
+    );
+  }
+
   return `${lines.join('\n')}\n`;
+}
+
+/** The arguments a component's source declares, itself or in a `…Args` type. */
+export function argumentNames(source) {
+  return [
+    ...source.matchAll(/\bArgs: [^;{]*\{|\binterface \w*Args\b[^{]*\{/g),
+  ].flatMap((match) => {
+    const start = match.index + match[0].length;
+    let end = start;
+
+    for (let depth = 1; depth > 0 && end < source.length; end += 1) {
+      depth += { '{': 1, '}': -1 }[source[end]] ?? 0;
+    }
+
+    return [...source.slice(start, end).matchAll(/^ +(\w+)\??:/gm)].map(
+      ([, name]) => name,
+    );
+  });
+}
+
+/**
+ * The arguments of a component and its parts, which are in the folder named
+ * after it: `tearsheet/tearsheet-header.gts` for `Tearsheet`.
+ */
+function declaredArguments(file) {
+  const folder = file.replace(/\.gts$/, '');
+  const parts = existsSync(folder)
+    ? readdirSync(folder)
+        .filter((name) => /(?<!\.stories)\.gts$/.test(name))
+        .map((name) => path.join(folder, name))
+    : [];
+
+  return [file, ...parts].flatMap((source) =>
+    argumentNames(readFileSync(source, 'utf-8')),
+  );
 }
 
 async function writeJson(file, value) {
@@ -795,10 +1203,24 @@ async function main() {
   if (values['update-react']) {
     const pages = reactPages(await fetchReactSources(reactTag(version)));
 
+    const before = JSON.parse(await readText(REACT_FILE));
+
     await writeJson(REACT_FILE, { version, pages });
     console.log(
       `Wrote ${Object.keys(pages).length} pages of @carbon/react ${version}.`,
     );
+
+    const changes = changedGuidance(before.pages, pages);
+
+    if (changes.length) {
+      console.log(
+        `\nGuidance that changed since ${before.version}, so check our guides against it:`,
+      );
+
+      for (const { title, heading, change } of changes) {
+        console.log(`- ${title}: ${heading} (${change})`);
+      }
+    }
 
     return;
   }
@@ -824,6 +1246,19 @@ async function main() {
   const root = path.join(import.meta.dirname, '..');
   const broken = brokenLinks(ember, (file) =>
     existsSync(path.join(root, file)),
+  );
+  const files = componentFiles(
+    ['components', 'ai-chat', 'charts', 'ibm-products']
+      .map((barrel) => readFileSync(`${ADDON}/src/${barrel}.ts`, 'utf-8'))
+      .join('\n'),
+  );
+  const mistakes = guideProblems(
+    ember,
+    new Set(Object.keys(index.entries)),
+    (component) =>
+      (files.get(component) ?? []).flatMap((file) =>
+        declaredArguments(path.join(ADDON, file)),
+      ),
   );
 
   if (values.update) {
@@ -855,6 +1290,10 @@ async function main() {
       console.log(`Links to a file that doesn't exist: ${title}: ${file}`);
     }
 
+    for (const { title, problem } of mistakes) {
+      console.log(`${title}'s guide ${problem}`);
+    }
+
     if (added.length || fixed.length) {
       console.log(
         '\nFix the new gaps, or list them as known with `node scripts/docs-parity.mjs --update --ember http://localhost:6006` (a running Storybook, or a build: carbon-components-ember/storybook-static).',
@@ -865,7 +1304,8 @@ async function main() {
       added.length ||
       fixed.length ||
       comparison.stale.length ||
-      broken.length
+      broken.length ||
+      mistakes.length
     ) {
       process.exitCode = 1;
     } else {
@@ -878,6 +1318,7 @@ async function main() {
   }
 
   let brokenLinksShown = broken;
+  let mistakesShown = mistakes;
 
   if (values.title) {
     const title = Object.keys(comparison.gaps).find(
@@ -888,6 +1329,10 @@ async function main() {
       (link) => key(link.title) === key(values.title),
     );
 
+    mistakesShown = mistakes.filter(
+      (mistake) => key(mistake.title) === key(values.title),
+    );
+
     comparison.accepted = comparison.accepted.filter(
       (gap) => key(gap.title) === key(values.title),
     );
@@ -896,6 +1341,7 @@ async function main() {
       !title &&
       !comparison.accepted.length &&
       !brokenLinksShown.length &&
+      !mistakesShown.length &&
       !values.json
     ) {
       console.log(`${values.title}: no gaps.`);
@@ -906,7 +1352,11 @@ async function main() {
     comparison.gaps = title ? { [title]: comparison.gaps[title] } : {};
   }
 
-  const report = { ...comparison, brokenLinks: brokenLinksShown };
+  const report = {
+    ...comparison,
+    brokenLinks: brokenLinksShown,
+    guideProblems: mistakesShown,
+  };
 
   console.log(
     values.json

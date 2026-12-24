@@ -72,6 +72,8 @@ Compares each page of our Storybook with Carbon React's docs page of the same ti
 
 It reads our pages from a Storybook build's `index.json` and component manifest, and React's from `docs-parity-react.json`, which `--update-react` writes from Carbon React's stories and MDX at the pinned tag; it stops if that file is another version's. A page of ours with no entry in the manifest, such as an example's, can't be checked, so that's its gap. React's pages with no MDX file have no header links or text around their stories, so they add nothing to check. It includes the IBM Products components and examples Carbon React moves for v12, which its v11 Storybook leaves out, since we build those as v12 has them. Deprecated and hook pages aren't tracked, as in story parity.
 
+React's guidance is the sections of its MDX pages, except those that show a story, which the story's description covers, those named after a prop, which its argument's covers, and those of a few words. The file keeps each one's heading and a fingerprint of its text. Our page needs a section with that heading in its guide (`*.guide.md`), and `--update-react` lists the sections whose text changed, since that's when our guides can fall behind.
+
 ```bash
 node scripts/docs-parity.mjs                                  # against main's deployed Storybook
 node scripts/docs-parity.mjs --ember http://localhost:6006    # a running Storybook
@@ -80,7 +82,7 @@ node scripts/docs-parity.mjs --update --ember http://localhost:6006   # list the
 node scripts/docs-parity.mjs --update-react                   # after upgrading @carbon/react
 ```
 
-Every Storybook build (`docs.yml`) runs `--check`, which fails on gaps that `docs-parity-known-gaps.json` doesn't list, on listed ones that are fixed, and on links in a page's description to files of this repository that don't exist. On main and tags, a failure doesn't stop the deploy. A gap we mean to keep goes in the script's `ACCEPTED`, with the reason, and the check fails once it's no longer one.
+Every Storybook build (`docs.yml`) runs `--check`, which fails on gaps that `docs-parity-known-gaps.json` doesn't list, on listed ones that are fixed, on links in a page's description or guide to files of this repository that don't exist, and on guides that name an argument or link to a story we don't have. On main and tags, a failure doesn't stop the deploy. A gap we mean to keep goes in the script's `ACCEPTED`, with the reason, and the check fails once it's no longer one.
 
 `pnpm --filter scripts test` runs the tests of all three.
 

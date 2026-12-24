@@ -164,7 +164,7 @@ await selectItem('[data-test-region]', 'Europe');
 
 ## Use with AI agents
 
-The package ships an [agent skill](https://agentskills.io) for coding agents. It tells them to look each component up rather than guess, how Carbon's docs and Figma designs, written for React, carry over to Ember, and to type-check what they write with Glint. It also carries every component's import, arguments, blocks and examples. All of it comes with the version your app has installed, so it updates with the package and works offline.
+The package ships an [agent skill](https://agentskills.io) for coding agents. It tells them to look each component up rather than guess, how Carbon's docs and Figma designs, written for React, carry over to Ember, and to type-check what they write with Glint. It also carries every component's import, guidance, arguments, blocks and examples. All of it comes with the version your app has installed, so it updates with the package and works offline.
 
 Install it with one of these:
 

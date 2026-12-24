@@ -15,6 +15,7 @@ import TableCell from '../table/table-cell.gts';
 import TableHead from '../table/table-head.gts';
 import TableHeader from '../table/table-header.gts';
 import TableRow from '../table/table-row.gts';
+import guide from './toolbar.guide.md?raw';
 
 import type { TableArgs } from '#storybook/fixtures/data-table.gts';
 
@@ -37,6 +38,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   title: 'Components/DataTable/Toolbar',
   component: DataTable,
   parameters: {
+    guide,
     docs: {
       description: {
         component: `\`table.TableToolbar\` takes the table's size when it is \`xs\` or \`sm\`, and yields \`Content\`, which yields the toolbar's search and menu with that size. The search expands on focus unless it is \`@persistent\`; give it \`@onChange={{table.onInputChange}}\` to filter the table. The menu yields \`TableToolbarAction\`s, which take \`{{on "click"}}\`.

@@ -7,6 +7,7 @@ import FluidSelect from './fluid-select.gts';
 import FluidSelectSkeleton from './fluid-select-skeleton.gts';
 import Information from './icons/information.ts';
 import Toggletip from './toggletip.gts';
+import guide from './select.guide.md?raw';
 
 import '#storybook/styles/fluid-select.css';
 
@@ -25,6 +26,7 @@ const meta = preview.type<{ args: Args }>().meta({
   component: FluidSelect,
   subcomponents: { FluidSelectSkeleton },
   parameters: {
+    guide,
     docs: {
       description: {
         component:

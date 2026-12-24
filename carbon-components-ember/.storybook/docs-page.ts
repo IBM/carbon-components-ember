@@ -1,10 +1,11 @@
 // Adds what Carbon React's docs pages have to ember-storybook's: the header
-// links under the title, a table of contents beside the page, and where to
-// report a problem.
+// links under the title, a table of contents beside the page, the page's guide
+// after its first story, and where to report a problem.
 import {
   Description as StorybookDescription,
   Heading,
   Markdown,
+  Primary as StorybookPrimary,
   useOf,
 } from '@storybook/addon-docs/blocks';
 import { parameters } from 'ember-storybook/client/docs/config';
@@ -21,6 +22,8 @@ const LINKS = /\n\n(\[[^\]]+\]\([^)]+\)(?: \| \[[^\]]+\]\([^)]+\))*)\s*$/;
 
 type DocsParameters = {
   docs: { description?: { component?: string }; page: ComponentType };
+  // The page's `.guide.md`, which its stories file imports with `?raw`.
+  guide?: string;
 };
 
 const EmberStorybookPage = (parameters as DocsParameters).docs.page;
@@ -56,6 +59,19 @@ function Description(props: ComponentProps<typeof StorybookDescription>) {
   return props.of ? h(StorybookDescription, props) : h(Overview);
 }
 
+function Primary() {
+  const { preparedMeta } = useOf('meta', ['meta']);
+  const { guide } = preparedMeta.parameters as DocsParameters;
+
+  return h(
+    Fragment,
+    null,
+    h(StorybookPrimary),
+    // Without its title, which the page already has.
+    guide && h(Markdown, null, guide.replace(/^# .*\n+/, '')),
+  );
+}
+
 function DocsPage() {
   const { preparedMeta } = useOf('meta', ['meta']);
   const file = String(preparedMeta.parameters.fileName).replace(/^\.\//, '');
@@ -76,7 +92,7 @@ function DocsPage() {
 /** For the `docs` parameter. */
 export default {
   // Blocks the page renders in place of Storybook's.
-  components: { Description },
+  components: { Description, Primary },
   page: DocsPage,
   toc: { headingSelector: 'h2, h3', title: 'On this page' },
 };

@@ -31,7 +31,7 @@ function createIndexFiles() {
       continue;
     }
 
-    if (/\.stories\.[gt]?[jt]s$|\.mdx$/.test(addonFilename)) {
+    if (/\.stories\.[gt]?[jt]s$|\.mdx?$/.test(addonFilename)) {
       continue;
     }
 

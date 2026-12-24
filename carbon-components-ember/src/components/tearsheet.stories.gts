@@ -20,6 +20,7 @@ import RightPanelClose from './icons/right-panel-close.ts';
 import StackProvider from './tearsheet/stack-provider.gts';
 import Tabs from './tabs.gts';
 import Tearsheet from './tearsheet.gts';
+import guide from './tearsheet.guide.md?raw';
 
 import '#storybook/styles/tearsheet.css';
 
@@ -107,6 +108,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   title: 'Components/Tearsheet',
   component: Tearsheet,
   parameters: {
+    guide,
     docs: {
       // An open tearsheet covers the page and makes the rest of it inert, so
       // each story gets its own iframe.

@@ -6,6 +6,7 @@ import { AIExplanation } from '#storybook/fixtures/ai-label.gts';
 import preview from '#storybook/preview.ts';
 import TextInput from './text-input.gts';
 import TextInputSkeleton from './text-input-skeleton.gts';
+import guide from './text-input.guide.md?raw';
 
 import '#storybook/styles/text-input.css';
 
@@ -22,6 +23,7 @@ const meta = preview.type<{ args: Args }>().meta({
   title: 'Components/TextInput',
   component: TextInput,
   parameters: {
+    guide,
     docs: {
       description: {
         component:

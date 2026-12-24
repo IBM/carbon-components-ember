@@ -32,9 +32,13 @@ export default {
     'shuf',
     'splattributes',
     'subclassing',
+    'subgrid',
+    'subgrids',
     'teardowns',
     // Carbon's Tearsheet component.
     'tearsheet',
+    'tearsheets',
     'toggletip',
+    'toggletips',
   ],
 };

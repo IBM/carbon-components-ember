@@ -1,9 +1,9 @@
 /**
  * Writes the component references of the carbon-components-ember skill
  * from a built Storybook: `references/components.md` lists every docs page,
- * and `references/components/<name>.md` holds one page's import, arguments,
- * blocks and examples, as the components manifest has them. A page is named
- * after its component, so agents can open it without the list.
+ * and `references/components/<name>.md` holds one page's import, guide,
+ * arguments, blocks and examples, as the components manifest has them. A page
+ * is named after its component, so agents can open it without the list.
  *
  * Usage: node scripts/skill-references.mjs [storybook-static]
  */
@@ -88,6 +88,24 @@ function summary(description = '') {
   return paragraph.match(/^.+?(?<!\be\.g|\bi\.e)\.(?=\s|$)/)?.[0] ?? paragraph;
 }
 
+/**
+ * A page whose guide's links to stories go to its Examples. A heading named as
+ * an earlier one is gets a number, as on GitHub (`#alignment-1`).
+ */
+function linkExamples(markdown) {
+  const slugs = [
+    ...markdown.replace(/^```[\s\S]*?^```$/gm, '').matchAll(/^#+ (.+)$/gm),
+  ].map(([, heading]) => kebab(heading));
+
+  return markdown.replace(/\]\(#anchor--([^)]+)\)/g, (_, id) => {
+    const slug = kebab(entries[id].name);
+    const example = slugs.indexOf(slug, slugs.indexOf('examples'));
+    const earlier = slugs.slice(0, example).filter((each) => each === slug);
+
+    return `](#${slug}${earlier.length ? `-${earlier.length}` : ''})`;
+  });
+}
+
 function page(component, title) {
   const lines = [`# ${title}`, ''];
 
@@ -97,6 +115,10 @@ function page(component, title) {
 
   if (component.import) {
     lines.push('```js', component.import, '```', '');
+  }
+
+  for (const { content } of Object.values(component.docs ?? {})) {
+    lines.push(content.trim(), '');
   }
 
   if (component.apiDescription) {
@@ -124,7 +146,7 @@ function page(component, title) {
     }
   }
 
-  return lines.join('\n');
+  return linkExamples(lines.join('\n'));
 }
 
 const groups = new Map();
@@ -182,7 +204,7 @@ if (!groups.size) {
 const list = [
   '# Components',
   '',
-  "Every docs page, with the first sentence of its description. Read a page for the component's import, arguments, blocks and examples.",
+  "Every docs page, with the first sentence of its description. Read a page for the component's import, guidance, arguments, blocks and examples.",
 ];
 
 for (const [group, pages] of [...groups].sort(([a], [b]) =>

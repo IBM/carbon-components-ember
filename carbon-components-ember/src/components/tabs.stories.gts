@@ -21,6 +21,7 @@ import Notification from './icons/notification.ts';
 import Settings from './icons/settings.ts';
 import Star from './icons/star.ts';
 import UserAvatar from './icons/user-avatar.ts';
+import guide from './tabs.guide.md?raw';
 
 import '#storybook/styles/tabs.css';
 
@@ -88,6 +89,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   title: 'Components/Tabs',
   component: Tabs,
   parameters: {
+    guide,
     docs: {
       description: {
         component:

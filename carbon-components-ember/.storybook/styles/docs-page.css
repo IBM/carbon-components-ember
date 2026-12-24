@@ -25,6 +25,15 @@
   }
 }
 
+/* Carbon's reset, which the stories need, takes the markers off lists. */
+.sbdocs-content ol:not(.docs-story *) {
+  list-style: decimal;
+}
+
+.sbdocs-content ul:not(.docs-story *) {
+  list-style: disc;
+}
+
 /* The table of contents: one line beside every entry, the current one marked
    on it. Storybook draws a line, and an indent, for each nested list. */
 .sbdocs-wrapper .sbdocs-toc--custom {

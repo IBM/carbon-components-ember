@@ -14,15 +14,15 @@ export interface SelectItemSignature {
   Element: HTMLOptionElement;
   Args: {
     /**
-     * Specify the value of the <SelectItem>
+     * Specify the value of the `<SelectItem>`
      */
     value: string | number;
     /**
-     * Provide the contents of your <SelectItem>
+     * Provide the contents of your `<SelectItem>`
      */
     text: string;
     /**
-     * Specify whether the <SelectItem> should be disabled
+     * Specify whether the `<SelectItem>` should be disabled
      */
     disabled?: boolean;
     /** Bound by the `Select` that yields this item. */

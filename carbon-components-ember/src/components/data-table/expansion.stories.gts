@@ -11,6 +11,7 @@ import DataTable from '../data-table.gts';
 import TableBody from '../table/table-body.gts';
 import TableHead from '../table/table-head.gts';
 import TableRow from '../table/table-row.gts';
+import guide from './expansion.guide.md?raw';
 
 import type { TableArgs } from '#storybook/fixtures/data-table.gts';
 
@@ -26,6 +27,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   title: 'Components/DataTable/Expansion',
   component: DataTable,
   parameters: {
+    guide,
     docs: {
       description: {
         component: `A \`table.TableExpandRow @row={{row}}\` toggles its row, and the table keeps which rows are expanded. Follow it with a \`table.TableExpandedRow @row={{row}} @colSpan={{n}}\` for the details, where \`n\` is the columns plus one. \`table.TableExpandHeader\` heads the expand column, and expands every row at once with \`@enableToggle\`.

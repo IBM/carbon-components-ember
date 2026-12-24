@@ -12,6 +12,7 @@ import DataTable from '../data-table.gts';
 import TableBody from '../table/table-body.gts';
 import TableHead from '../table/table-head.gts';
 import TableRow from '../table/table-row.gts';
+import guide from './filtering.guide.md?raw';
 
 import type { TableArgs } from '#storybook/fixtures/data-table.gts';
 import type { FilterRowsFn } from '../data-table.gts';
@@ -36,6 +37,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   title: 'Components/DataTable/Filtering',
   component: DataTable,
   parameters: {
+    guide,
     docs: {
       description: {
         component: `Give a \`TableToolbarSearch\` \`@onChange={{table.onInputChange}}\` and the table shows the rows with a cell that contains the search, ignoring case. \`@filterRows\` replaces that: it gets the \`inputValue\`, the \`headers\`, the \`rowIds\` and the cells by id, and returns the ids to show.

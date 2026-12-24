@@ -8,6 +8,7 @@ import Button from './button.gts';
 import Tooltip from './tooltip.gts';
 import { PopoverAlignments } from './popover.gts';
 import OverflowMenuVertical from './icons/overflow-menu-vertical.ts';
+import guide from './tooltip.guide.md?raw';
 
 import '#storybook/styles/tooltip.css';
 
@@ -24,6 +25,7 @@ const meta = preview.meta({
   title: 'Components/Tooltip',
   component: Tooltip,
   parameters: {
+    guide,
     docs: {
       description: {
         component:

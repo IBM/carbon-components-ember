@@ -8,6 +8,7 @@ import Select from './select.gts';
 import SelectItem from './select-item.gts';
 import SelectItemGroup from './select-item-group.gts';
 import SelectSkeleton from './select-skeleton.gts';
+import guide from './select.guide.md?raw';
 
 import '#storybook/styles/select.css';
 
@@ -23,10 +24,11 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   component: Select,
   subcomponents: { SelectItem, SelectItemGroup, SelectSkeleton },
   parameters: {
+    guide,
     docs: {
       description: {
         component:
-          "`Select` is a native `<select>` styled as a Carbon field. Its options are the `SelectItem` it yields (`as |SelectItem|`), optionally grouped in `SelectItemGroup`s; the yielded one keeps `@value` selected as the options change. Attributes on the component, such as `name` or `required`, go to the `<select>`; `@className` styles the field's wrapper.\n\nCarbon recommends an empty option, selected by default: make the first `SelectItem` one with an empty `@value`. Without one, the first option is selected, or the one whose value is `@defaultValue`. Pass `@value` instead to control the selection: the select shows it, and goes back to it after a change that isn't passed back to `@value`.\n\n[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/select.gts) | [Usage guidelines](https://www.carbondesignsystem.com/components/select/usage) | [Accessibility](https://www.carbondesignsystem.com/components/select/accessibility)",
+          "`Select` is a native `<select>` styled as a Carbon field. Its options are the `SelectItem` it yields (`as |SelectItem|`), optionally grouped in `SelectItemGroup`s; the yielded one keeps `@value` selected as the options change. Attributes on the component, such as `name` or `required`, go to the `<select>`; `@className` styles the field's wrapper.\n\n`@defaultValue` sets the option selected at first. Pass `@value` instead to control the selection: the select shows it, and goes back to it after a change that isn't passed back to `@value`.\n\n[Source code](https://github.com/IBM/carbon-components-ember/blob/main/carbon-components-ember/src/components/select.gts) | [Usage guidelines](https://www.carbondesignsystem.com/components/select/usage) | [Accessibility](https://www.carbondesignsystem.com/components/select/accessibility)",
       },
     },
     controls: {

@@ -4,6 +4,7 @@ import { expect } from 'storybook/test';
 import preview from '#storybook/preview.ts';
 import DefinitionTooltip from './definition-tooltip.gts';
 import { PopoverAlignments } from './popover.gts';
+import guide from './definition-tooltip.guide.md?raw';
 
 import '#storybook/styles/definition-tooltip.css';
 
@@ -13,6 +14,7 @@ const meta = preview.type<{ args: DefinitionTooltipSignature['Args'] }>().meta({
   title: 'Components/DefinitionTooltip',
   component: DefinitionTooltip,
   parameters: {
+    guide,
     layout: 'centered',
     docs: {
       description: {

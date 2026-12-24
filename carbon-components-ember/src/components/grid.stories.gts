@@ -6,6 +6,7 @@ import Column from './grid/column.gts';
 import ColumnHang from './grid/column-hang.gts';
 import Row from './grid/row.gts';
 import GridSettings from './grid/grid-settings.gts';
+import guide from './grid.guide.md?raw';
 
 import '#storybook/styles/grid.css';
 
@@ -40,6 +41,7 @@ const meta = preview.meta({
   component: Grid,
   subcomponents: { Column, ColumnHang, Row, GridSettings },
   parameters: {
+    guide,
     layout: 'fullscreen',
     docs: {
       description: {

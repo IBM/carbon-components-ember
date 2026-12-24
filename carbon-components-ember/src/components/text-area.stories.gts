@@ -6,6 +6,7 @@ import { AIExplanation } from '#storybook/fixtures/ai-label.gts';
 import preview from '#storybook/preview.ts';
 import TextArea from './text-area.gts';
 import TextAreaSkeleton from './text-area-skeleton.gts';
+import guide from './text-area.guide.md?raw';
 
 import type { TextAreaSignature } from './text-area.gts';
 
@@ -33,6 +34,7 @@ const meta = preview.type<{ args: Args }>().meta({
   component: TextArea,
   subcomponents: { TextAreaSkeleton },
   parameters: {
+    guide,
     docs: {
       description: {
         component:

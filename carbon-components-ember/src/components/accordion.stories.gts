@@ -7,12 +7,14 @@ import Accordion from './accordion.gts';
 import AccordionSkeleton from './accordion-skeleton.gts';
 import ButtonSet from './button-set.gts';
 import Tag from './tag.gts';
+import guide from './accordion.guide.md?raw';
 import '#storybook/styles/accordion.css';
 
 const meta = preview.meta({
   title: 'Components/Accordion',
   component: Accordion,
   parameters: {
+    guide,
     docs: {
       description: {
         component:
