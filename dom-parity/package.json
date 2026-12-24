@@ -2,7 +2,7 @@
   "name": "dom-parity",
   "version": "0.0.0",
   "private": true,
-  "description": "Compares carbon-components-ember with a pinned @carbon/react release: DOM-parity fixtures for the addon's QUnit suite, and each component's arguments against React's props.",
+  "description": "Compares carbon-components-ember with a pinned @carbon/react release: DOM-parity fixtures for the addon's QUnit suite, and each component's arguments against React's props, or Carbon AI Chat's elements.",
   "type": "module",
   "scripts": {
     "args": "node ./arg-parity.mjs",

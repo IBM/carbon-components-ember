@@ -1,0 +1,50 @@
+{
+  "modules": [
+    {
+      "path": "src/panel.js",
+      "declarations": [
+        { "kind": "class", "name": "Helper" },
+        {
+          "kind": "class",
+          "name": "Panel",
+          "customElement": true,
+          "tagName": "cds-aichat-panel",
+          "members": [
+            { "kind": "field", "name": "panelID" },
+            { "kind": "field", "name": "size" },
+            { "kind": "field", "name": "open" },
+            { "kind": "field", "name": "title" },
+            { "kind": "field", "name": "old", "deprecated": "true" },
+            { "kind": "field", "name": "slot" },
+            { "kind": "field", "name": "hidden", "privacy": "private" },
+            { "kind": "field", "name": "isDragging" }
+          ],
+          "events": [{ "name": "cds-aichat-panel-toggled" }]
+        }
+      ]
+    },
+    {
+      "path": "src/chip.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "Chip",
+          "customElement": true,
+          "tagName": "cds-aichat-chip",
+          "members": [{ "kind": "field", "name": "label" }]
+        }
+      ]
+    },
+    {
+      "path": "src/stop-button.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "StopButton",
+          "customElement": true,
+          "tagName": "cds-aichat-stop-button"
+        }
+      ]
+    }
+  ]
+}
