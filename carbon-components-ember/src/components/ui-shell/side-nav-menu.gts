@@ -67,7 +67,7 @@ export default class SideNavMenu extends Component<SideNavMenuSignature> {
   get isCurrent() {
     return (
       this.args.isActive ||
-      (!this.isExpanded && this.items.some((item) => item.isActive))
+      (!this.isExpanded && this.items.some((item) => item.marksMenu))
     );
   }
 
