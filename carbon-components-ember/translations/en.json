@@ -263,6 +263,10 @@
     "defaultMessage": "Remove file",
     "description": "Names the button that removes an AI Chat file."
   },
+  "carbon.ai-chat.file-upload-item.uploaded-file": {
+    "defaultMessage": "File uploaded",
+    "description": "Names the checkmark of an AI Chat file that has been uploaded."
+  },
   "carbon.ai-chat.file-upload-item.uploading-file-label": {
     "defaultMessage": "Uploading file",
     "description": "Names the spinner of an AI Chat file while it uploads."

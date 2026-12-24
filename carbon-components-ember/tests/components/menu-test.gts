@@ -295,6 +295,33 @@ module('Integration | Component | Menu', (hooks) => {
       .hasClass('cds--menu--with-selectable-items');
   });
 
+  test('a submenu has the size of its root menu', async function (this: {
+    container: HTMLElement;
+  }, assert) {
+    const target = this.container;
+
+    await render(
+      <template>
+        <Menu
+          @label="Test menu"
+          @open={{true}}
+          @size="lg"
+          @target={{target}}
+          as |MenuItem|
+        >
+          <MenuItem @label="Share with" as |SubmenuItem|>
+            <SubmenuItem @label="Product team" />
+          </MenuItem>
+        </Menu>
+      </template>,
+    );
+
+    assert
+      .dom('.cds--menu-item .cds--menu', target)
+      .hasClass('cds--menu--lg')
+      .doesNotHaveClass('cds--menu--sm');
+  });
+
   test('MenuItemSelectable toggles its checked state on click and calls @onChange', async function (this: {
     container: HTMLElement;
   }, assert) {

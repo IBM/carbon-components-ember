@@ -139,6 +139,10 @@ module('Integration | Component | TimePicker', (hooks) => {
     assert.dom('.cds--time-picker').hasClass('cds--time-picker--invalid');
     assert.dom('.cds--time-picker__error__icon').exists();
     assert.dom('.cds--form-requirement').hasText('This field is required');
+    assert
+      .dom('input')
+      .hasAttribute('aria-invalid', 'true')
+      .hasAttribute('aria-describedby', find('.cds--form-requirement')!.id);
   });
 
   test('should show the warning state and message when not invalid', async function (assert) {
@@ -150,6 +154,31 @@ module('Integration | Component | TimePicker', (hooks) => {
 
     assert.dom('.cds--time-picker').hasClass('cds--time-picker--warning');
     assert.dom('.cds--form-requirement').hasText('Careful with this');
+    assert
+      .dom('input')
+      .hasAttribute('aria-describedby', find('.cds--form-requirement')!.id);
+  });
+
+  test('is neither invalid nor warning while disabled or read-only', async function (assert) {
+    const disabled = tracked(true);
+
+    await render(
+      <template>
+        <TimePicker
+          @disabled={{disabled.value}}
+          @readOnly={{not disabled.value}}
+          @invalid={{true}}
+          @invalidText="Invalid"
+        />
+      </template>,
+    );
+    assert.dom('.cds--form-requirement').doesNotExist();
+    assert.dom('input').doesNotHaveAttribute('aria-invalid');
+
+    disabled.value = false;
+    await settled();
+    assert.dom('.cds--form-requirement').doesNotExist();
+    assert.dom('input').doesNotHaveAttribute('aria-describedby');
   });
 
   test('should prioritize the invalid state over the warning state', async function (assert) {

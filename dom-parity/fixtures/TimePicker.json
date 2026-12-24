@@ -1,0 +1,2793 @@
+{
+  "component": "TimePicker",
+  "generatedAt": "2026-12-23T22:57:16.626Z",
+  "carbonReactVersion": "1.123.0",
+  "reactVersion": "19.3.1",
+  "variants": {
+    "default": {
+      "props": {},
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--form-item"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "label",
+            "classes": [
+              "cds--label"
+            ],
+            "attributes": {
+              "for": "#1"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "Time"
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--time-picker",
+              "cds--time-picker--md"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--time-picker__input"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "input",
+                    "classes": [
+                      "cds--text-input",
+                      "cds--time-picker__input-field"
+                    ],
+                    "attributes": {
+                      "id": "#1",
+                      "maxlength": "5",
+                      "placeholder": "hh:mm",
+                      "pattern": "(1[012]|[1-9]):[0-5][0-9](\\s)?",
+                      "type": "text"
+                    },
+                    "style": {},
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--select",
+                  "cds--time-picker__select"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "select",
+                    "classes": [
+                      "cds--select-input"
+                    ],
+                    "attributes": {
+                      "aria-label": "Clock",
+                      "id": "#2"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "option",
+                        "classes": [
+                          "cds--select-option"
+                        ],
+                        "attributes": {
+                          "value": "AM"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "AM"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "element",
+                        "tag": "option",
+                        "classes": [
+                          "cds--select-option"
+                        ],
+                        "attributes": {
+                          "value": "PM"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "PM"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "svg",
+                    "classes": [
+                      "cds--select__arrow"
+                    ],
+                    "attributes": {
+                      "focusable": "false",
+                      "preserveAspectRatio": "xMidYMid meet",
+                      "fill": "currentColor",
+                      "aria-hidden": "true",
+                      "width": "16",
+                      "height": "16",
+                      "viewBox": "0 0 16 16",
+                      "xmlns": "http://www.w3.org/2000/svg"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "path",
+                        "classes": [],
+                        "attributes": {
+                          "d": "M8 11 3 6 3.7 5.3 8 9.6 12.3 5.3 13 6z"
+                        },
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--select",
+                  "cds--time-picker__select",
+                  "custom-select"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "select",
+                    "classes": [
+                      "cds--select-input"
+                    ],
+                    "attributes": {
+                      "aria-label": "Timezone",
+                      "id": "#3"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "option",
+                        "classes": [
+                          "cds--select-option"
+                        ],
+                        "attributes": {
+                          "value": "EST"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "EST"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "svg",
+                    "classes": [
+                      "cds--select__arrow"
+                    ],
+                    "attributes": {
+                      "focusable": "false",
+                      "preserveAspectRatio": "xMidYMid meet",
+                      "fill": "currentColor",
+                      "aria-hidden": "true",
+                      "width": "16",
+                      "height": "16",
+                      "viewBox": "0 0 16 16",
+                      "xmlns": "http://www.w3.org/2000/svg"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "path",
+                        "classes": [],
+                        "attributes": {
+                          "d": "M8 11 3 6 3.7 5.3 8 9.6 12.3 5.3 13 6z"
+                        },
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "size-sm": {
+      "props": {
+        "size": "sm"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--form-item"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "label",
+            "classes": [
+              "cds--label"
+            ],
+            "attributes": {
+              "for": "#1"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "Time"
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--time-picker",
+              "cds--time-picker--sm"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--time-picker__input"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "input",
+                    "classes": [
+                      "cds--text-input",
+                      "cds--time-picker__input-field"
+                    ],
+                    "attributes": {
+                      "id": "#1",
+                      "maxlength": "5",
+                      "placeholder": "hh:mm",
+                      "pattern": "(1[012]|[1-9]):[0-5][0-9](\\s)?",
+                      "type": "text"
+                    },
+                    "style": {},
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--select",
+                  "cds--time-picker__select"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "select",
+                    "classes": [
+                      "cds--select-input"
+                    ],
+                    "attributes": {
+                      "aria-label": "Clock",
+                      "id": "#2"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "option",
+                        "classes": [
+                          "cds--select-option"
+                        ],
+                        "attributes": {
+                          "value": "AM"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "AM"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "element",
+                        "tag": "option",
+                        "classes": [
+                          "cds--select-option"
+                        ],
+                        "attributes": {
+                          "value": "PM"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "PM"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "svg",
+                    "classes": [
+                      "cds--select__arrow"
+                    ],
+                    "attributes": {
+                      "focusable": "false",
+                      "preserveAspectRatio": "xMidYMid meet",
+                      "fill": "currentColor",
+                      "aria-hidden": "true",
+                      "width": "16",
+                      "height": "16",
+                      "viewBox": "0 0 16 16",
+                      "xmlns": "http://www.w3.org/2000/svg"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "path",
+                        "classes": [],
+                        "attributes": {
+                          "d": "M8 11 3 6 3.7 5.3 8 9.6 12.3 5.3 13 6z"
+                        },
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--select",
+                  "cds--time-picker__select",
+                  "custom-select"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "select",
+                    "classes": [
+                      "cds--select-input"
+                    ],
+                    "attributes": {
+                      "aria-label": "Timezone",
+                      "id": "#3"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "option",
+                        "classes": [
+                          "cds--select-option"
+                        ],
+                        "attributes": {
+                          "value": "EST"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "EST"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "svg",
+                    "classes": [
+                      "cds--select__arrow"
+                    ],
+                    "attributes": {
+                      "focusable": "false",
+                      "preserveAspectRatio": "xMidYMid meet",
+                      "fill": "currentColor",
+                      "aria-hidden": "true",
+                      "width": "16",
+                      "height": "16",
+                      "viewBox": "0 0 16 16",
+                      "xmlns": "http://www.w3.org/2000/svg"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "path",
+                        "classes": [],
+                        "attributes": {
+                          "d": "M8 11 3 6 3.7 5.3 8 9.6 12.3 5.3 13 6z"
+                        },
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "size-lg": {
+      "props": {
+        "size": "lg"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--form-item"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "label",
+            "classes": [
+              "cds--label"
+            ],
+            "attributes": {
+              "for": "#1"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "Time"
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--time-picker",
+              "cds--time-picker--lg"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--time-picker__input"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "input",
+                    "classes": [
+                      "cds--text-input",
+                      "cds--time-picker__input-field"
+                    ],
+                    "attributes": {
+                      "id": "#1",
+                      "maxlength": "5",
+                      "placeholder": "hh:mm",
+                      "pattern": "(1[012]|[1-9]):[0-5][0-9](\\s)?",
+                      "type": "text"
+                    },
+                    "style": {},
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--select",
+                  "cds--time-picker__select"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "select",
+                    "classes": [
+                      "cds--select-input"
+                    ],
+                    "attributes": {
+                      "aria-label": "Clock",
+                      "id": "#2"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "option",
+                        "classes": [
+                          "cds--select-option"
+                        ],
+                        "attributes": {
+                          "value": "AM"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "AM"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "element",
+                        "tag": "option",
+                        "classes": [
+                          "cds--select-option"
+                        ],
+                        "attributes": {
+                          "value": "PM"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "PM"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "svg",
+                    "classes": [
+                      "cds--select__arrow"
+                    ],
+                    "attributes": {
+                      "focusable": "false",
+                      "preserveAspectRatio": "xMidYMid meet",
+                      "fill": "currentColor",
+                      "aria-hidden": "true",
+                      "width": "16",
+                      "height": "16",
+                      "viewBox": "0 0 16 16",
+                      "xmlns": "http://www.w3.org/2000/svg"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "path",
+                        "classes": [],
+                        "attributes": {
+                          "d": "M8 11 3 6 3.7 5.3 8 9.6 12.3 5.3 13 6z"
+                        },
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--select",
+                  "cds--time-picker__select",
+                  "custom-select"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "select",
+                    "classes": [
+                      "cds--select-input"
+                    ],
+                    "attributes": {
+                      "aria-label": "Timezone",
+                      "id": "#3"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "option",
+                        "classes": [
+                          "cds--select-option"
+                        ],
+                        "attributes": {
+                          "value": "EST"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "EST"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "svg",
+                    "classes": [
+                      "cds--select__arrow"
+                    ],
+                    "attributes": {
+                      "focusable": "false",
+                      "preserveAspectRatio": "xMidYMid meet",
+                      "fill": "currentColor",
+                      "aria-hidden": "true",
+                      "width": "16",
+                      "height": "16",
+                      "viewBox": "0 0 16 16",
+                      "xmlns": "http://www.w3.org/2000/svg"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "path",
+                        "classes": [],
+                        "attributes": {
+                          "d": "M8 11 3 6 3.7 5.3 8 9.6 12.3 5.3 13 6z"
+                        },
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "value": {
+      "props": {
+        "defaultValue": "10:30"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--form-item"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "label",
+            "classes": [
+              "cds--label"
+            ],
+            "attributes": {
+              "for": "#1"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "Time"
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--time-picker",
+              "cds--time-picker--md"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--time-picker__input"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "input",
+                    "classes": [
+                      "cds--text-input",
+                      "cds--time-picker__input-field"
+                    ],
+                    "attributes": {
+                      "id": "#1",
+                      "maxlength": "5",
+                      "placeholder": "hh:mm",
+                      "pattern": "(1[012]|[1-9]):[0-5][0-9](\\s)?",
+                      "type": "text",
+                      "value": "10:30"
+                    },
+                    "style": {},
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--select",
+                  "cds--time-picker__select"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "select",
+                    "classes": [
+                      "cds--select-input"
+                    ],
+                    "attributes": {
+                      "aria-label": "Clock",
+                      "id": "#2"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "option",
+                        "classes": [
+                          "cds--select-option"
+                        ],
+                        "attributes": {
+                          "value": "AM"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "AM"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "element",
+                        "tag": "option",
+                        "classes": [
+                          "cds--select-option"
+                        ],
+                        "attributes": {
+                          "value": "PM"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "PM"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "svg",
+                    "classes": [
+                      "cds--select__arrow"
+                    ],
+                    "attributes": {
+                      "focusable": "false",
+                      "preserveAspectRatio": "xMidYMid meet",
+                      "fill": "currentColor",
+                      "aria-hidden": "true",
+                      "width": "16",
+                      "height": "16",
+                      "viewBox": "0 0 16 16",
+                      "xmlns": "http://www.w3.org/2000/svg"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "path",
+                        "classes": [],
+                        "attributes": {
+                          "d": "M8 11 3 6 3.7 5.3 8 9.6 12.3 5.3 13 6z"
+                        },
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--select",
+                  "cds--time-picker__select",
+                  "custom-select"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "select",
+                    "classes": [
+                      "cds--select-input"
+                    ],
+                    "attributes": {
+                      "aria-label": "Timezone",
+                      "id": "#3"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "option",
+                        "classes": [
+                          "cds--select-option"
+                        ],
+                        "attributes": {
+                          "value": "EST"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "EST"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "svg",
+                    "classes": [
+                      "cds--select__arrow"
+                    ],
+                    "attributes": {
+                      "focusable": "false",
+                      "preserveAspectRatio": "xMidYMid meet",
+                      "fill": "currentColor",
+                      "aria-hidden": "true",
+                      "width": "16",
+                      "height": "16",
+                      "viewBox": "0 0 16 16",
+                      "xmlns": "http://www.w3.org/2000/svg"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "path",
+                        "classes": [],
+                        "attributes": {
+                          "d": "M8 11 3 6 3.7 5.3 8 9.6 12.3 5.3 13 6z"
+                        },
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "hide-label": {
+      "props": {
+        "hideLabel": true
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--form-item"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "label",
+            "classes": [
+              "cds--label",
+              "cds--visually-hidden"
+            ],
+            "attributes": {
+              "for": "#1"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "Time"
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--time-picker",
+              "cds--time-picker--md"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--time-picker__input"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "input",
+                    "classes": [
+                      "cds--text-input",
+                      "cds--time-picker__input-field"
+                    ],
+                    "attributes": {
+                      "id": "#1",
+                      "maxlength": "5",
+                      "placeholder": "hh:mm",
+                      "pattern": "(1[012]|[1-9]):[0-5][0-9](\\s)?",
+                      "type": "text"
+                    },
+                    "style": {},
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--select",
+                  "cds--time-picker__select"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "select",
+                    "classes": [
+                      "cds--select-input"
+                    ],
+                    "attributes": {
+                      "aria-label": "Clock",
+                      "id": "#2"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "option",
+                        "classes": [
+                          "cds--select-option"
+                        ],
+                        "attributes": {
+                          "value": "AM"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "AM"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "element",
+                        "tag": "option",
+                        "classes": [
+                          "cds--select-option"
+                        ],
+                        "attributes": {
+                          "value": "PM"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "PM"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "svg",
+                    "classes": [
+                      "cds--select__arrow"
+                    ],
+                    "attributes": {
+                      "focusable": "false",
+                      "preserveAspectRatio": "xMidYMid meet",
+                      "fill": "currentColor",
+                      "aria-hidden": "true",
+                      "width": "16",
+                      "height": "16",
+                      "viewBox": "0 0 16 16",
+                      "xmlns": "http://www.w3.org/2000/svg"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "path",
+                        "classes": [],
+                        "attributes": {
+                          "d": "M8 11 3 6 3.7 5.3 8 9.6 12.3 5.3 13 6z"
+                        },
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--select",
+                  "cds--time-picker__select",
+                  "custom-select"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "select",
+                    "classes": [
+                      "cds--select-input"
+                    ],
+                    "attributes": {
+                      "aria-label": "Timezone",
+                      "id": "#3"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "option",
+                        "classes": [
+                          "cds--select-option"
+                        ],
+                        "attributes": {
+                          "value": "EST"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "EST"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "svg",
+                    "classes": [
+                      "cds--select__arrow"
+                    ],
+                    "attributes": {
+                      "focusable": "false",
+                      "preserveAspectRatio": "xMidYMid meet",
+                      "fill": "currentColor",
+                      "aria-hidden": "true",
+                      "width": "16",
+                      "height": "16",
+                      "viewBox": "0 0 16 16",
+                      "xmlns": "http://www.w3.org/2000/svg"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "path",
+                        "classes": [],
+                        "attributes": {
+                          "d": "M8 11 3 6 3.7 5.3 8 9.6 12.3 5.3 13 6z"
+                        },
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "disabled": {
+      "props": {
+        "disabled": true
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--form-item"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "label",
+            "classes": [
+              "cds--label",
+              "cds--label--disabled"
+            ],
+            "attributes": {
+              "for": "#1"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "Time"
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--time-picker",
+              "cds--time-picker--md"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--time-picker__input"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "input",
+                    "classes": [
+                      "cds--text-input",
+                      "cds--time-picker__input-field"
+                    ],
+                    "attributes": {
+                      "disabled": true,
+                      "id": "#1",
+                      "maxlength": "5",
+                      "placeholder": "hh:mm",
+                      "pattern": "(1[012]|[1-9]):[0-5][0-9](\\s)?",
+                      "type": "text"
+                    },
+                    "style": {},
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--select",
+                  "cds--time-picker__select"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "select",
+                    "classes": [
+                      "cds--select-input"
+                    ],
+                    "attributes": {
+                      "aria-label": "Clock",
+                      "disabled": true,
+                      "id": "#2"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "option",
+                        "classes": [
+                          "cds--select-option"
+                        ],
+                        "attributes": {
+                          "value": "AM"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "AM"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "element",
+                        "tag": "option",
+                        "classes": [
+                          "cds--select-option"
+                        ],
+                        "attributes": {
+                          "value": "PM"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "PM"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "svg",
+                    "classes": [
+                      "cds--select__arrow"
+                    ],
+                    "attributes": {
+                      "focusable": "false",
+                      "preserveAspectRatio": "xMidYMid meet",
+                      "fill": "currentColor",
+                      "aria-hidden": "true",
+                      "width": "16",
+                      "height": "16",
+                      "viewBox": "0 0 16 16",
+                      "xmlns": "http://www.w3.org/2000/svg"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "path",
+                        "classes": [],
+                        "attributes": {
+                          "d": "M8 11 3 6 3.7 5.3 8 9.6 12.3 5.3 13 6z"
+                        },
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--select",
+                  "cds--time-picker__select",
+                  "custom-select"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "select",
+                    "classes": [
+                      "cds--select-input"
+                    ],
+                    "attributes": {
+                      "aria-label": "Timezone",
+                      "disabled": true,
+                      "id": "#3"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "option",
+                        "classes": [
+                          "cds--select-option"
+                        ],
+                        "attributes": {
+                          "value": "EST"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "EST"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "svg",
+                    "classes": [
+                      "cds--select__arrow"
+                    ],
+                    "attributes": {
+                      "focusable": "false",
+                      "preserveAspectRatio": "xMidYMid meet",
+                      "fill": "currentColor",
+                      "aria-hidden": "true",
+                      "width": "16",
+                      "height": "16",
+                      "viewBox": "0 0 16 16",
+                      "xmlns": "http://www.w3.org/2000/svg"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "path",
+                        "classes": [],
+                        "attributes": {
+                          "d": "M8 11 3 6 3.7 5.3 8 9.6 12.3 5.3 13 6z"
+                        },
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "read-only": {
+      "props": {
+        "readOnly": true
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--form-item"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "label",
+            "classes": [
+              "cds--label",
+              "cds--label--readonly"
+            ],
+            "attributes": {
+              "for": "#1"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "Time"
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--time-picker",
+              "cds--time-picker--md",
+              "cds--time-picker--readonly"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--time-picker__input"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "input",
+                    "classes": [
+                      "cds--text-input",
+                      "cds--time-picker__input-field"
+                    ],
+                    "attributes": {
+                      "id": "#1",
+                      "maxlength": "5",
+                      "placeholder": "hh:mm",
+                      "pattern": "(1[012]|[1-9]):[0-5][0-9](\\s)?",
+                      "readonly": true,
+                      "type": "text"
+                    },
+                    "style": {},
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--select",
+                  "cds--time-picker__select"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "select",
+                    "classes": [
+                      "cds--select-input"
+                    ],
+                    "attributes": {
+                      "aria-label": "Clock",
+                      "id": "#2",
+                      "readonly": true
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "option",
+                        "classes": [
+                          "cds--select-option"
+                        ],
+                        "attributes": {
+                          "value": "AM"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "AM"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "element",
+                        "tag": "option",
+                        "classes": [
+                          "cds--select-option"
+                        ],
+                        "attributes": {
+                          "value": "PM"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "PM"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "svg",
+                    "classes": [
+                      "cds--select__arrow"
+                    ],
+                    "attributes": {
+                      "focusable": "false",
+                      "preserveAspectRatio": "xMidYMid meet",
+                      "fill": "currentColor",
+                      "aria-hidden": "true",
+                      "width": "16",
+                      "height": "16",
+                      "viewBox": "0 0 16 16",
+                      "xmlns": "http://www.w3.org/2000/svg"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "path",
+                        "classes": [],
+                        "attributes": {
+                          "d": "M8 11 3 6 3.7 5.3 8 9.6 12.3 5.3 13 6z"
+                        },
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--select",
+                  "cds--time-picker__select",
+                  "custom-select"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "select",
+                    "classes": [
+                      "cds--select-input"
+                    ],
+                    "attributes": {
+                      "aria-label": "Timezone",
+                      "id": "#3",
+                      "readonly": true
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "option",
+                        "classes": [
+                          "cds--select-option"
+                        ],
+                        "attributes": {
+                          "value": "EST"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "EST"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "svg",
+                    "classes": [
+                      "cds--select__arrow"
+                    ],
+                    "attributes": {
+                      "focusable": "false",
+                      "preserveAspectRatio": "xMidYMid meet",
+                      "fill": "currentColor",
+                      "aria-hidden": "true",
+                      "width": "16",
+                      "height": "16",
+                      "viewBox": "0 0 16 16",
+                      "xmlns": "http://www.w3.org/2000/svg"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "path",
+                        "classes": [],
+                        "attributes": {
+                          "d": "M8 11 3 6 3.7 5.3 8 9.6 12.3 5.3 13 6z"
+                        },
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "invalid": {
+      "props": {
+        "invalid": true,
+        "invalidText": "Invalid time"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--form-item"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "label",
+            "classes": [
+              "cds--label"
+            ],
+            "attributes": {
+              "for": "#1"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "Time"
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--time-picker",
+              "cds--time-picker--invalid",
+              "cds--time-picker--md"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--time-picker__input"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "input",
+                    "classes": [
+                      "cds--text-input",
+                      "cds--time-picker__input-field",
+                      "cds--time-picker__input-field-error"
+                    ],
+                    "attributes": {
+                      "data-invalid": "true",
+                      "id": "#1",
+                      "maxlength": "5",
+                      "placeholder": "hh:mm",
+                      "pattern": "(1[012]|[1-9]):[0-5][0-9](\\s)?",
+                      "aria-describedby": "#4",
+                      "aria-invalid": "true",
+                      "type": "text"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "type": "element",
+                    "tag": "div",
+                    "classes": [
+                      "cds--time-picker__error__icon"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "svg",
+                        "classes": [
+                          "cds--checkbox__invalid-icon"
+                        ],
+                        "attributes": {
+                          "focusable": "false",
+                          "preserveAspectRatio": "xMidYMid meet",
+                          "fill": "currentColor",
+                          "width": "16",
+                          "height": "16",
+                          "viewBox": "0 0 16 16",
+                          "aria-hidden": "true",
+                          "xmlns": "http://www.w3.org/2000/svg"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "path",
+                            "classes": [],
+                            "attributes": {
+                              "d": "M8,1C4.2,1,1,4.2,1,8s3.2,7,7,7s7-3.1,7-7S11.9,1,8,1z M7.5,4h1v5h-1C7.5,9,7.5,4,7.5,4z M8,12.2 c-0.4,0-0.8-0.4-0.8-0.8s0.3-0.8,0.8-0.8c0.4,0,0.8,0.4,0.8,0.8S8.4,12.2,8,12.2z"
+                            },
+                            "style": {},
+                            "children": []
+                          },
+                          {
+                            "type": "element",
+                            "tag": "path",
+                            "classes": [],
+                            "attributes": {
+                              "d": "M7.5,4h1v5h-1C7.5,9,7.5,4,7.5,4z M8,12.2c-0.4,0-0.8-0.4-0.8-0.8s0.3-0.8,0.8-0.8 c0.4,0,0.8,0.4,0.8,0.8S8.4,12.2,8,12.2z",
+                              "data-icon-path": "inner-path",
+                              "opacity": "0"
+                            },
+                            "style": {},
+                            "children": []
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--select",
+                  "cds--time-picker__select"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "select",
+                    "classes": [
+                      "cds--select-input"
+                    ],
+                    "attributes": {
+                      "aria-label": "Clock",
+                      "id": "#2"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "option",
+                        "classes": [
+                          "cds--select-option"
+                        ],
+                        "attributes": {
+                          "value": "AM"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "AM"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "element",
+                        "tag": "option",
+                        "classes": [
+                          "cds--select-option"
+                        ],
+                        "attributes": {
+                          "value": "PM"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "PM"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "svg",
+                    "classes": [
+                      "cds--select__arrow"
+                    ],
+                    "attributes": {
+                      "focusable": "false",
+                      "preserveAspectRatio": "xMidYMid meet",
+                      "fill": "currentColor",
+                      "aria-hidden": "true",
+                      "width": "16",
+                      "height": "16",
+                      "viewBox": "0 0 16 16",
+                      "xmlns": "http://www.w3.org/2000/svg"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "path",
+                        "classes": [],
+                        "attributes": {
+                          "d": "M8 11 3 6 3.7 5.3 8 9.6 12.3 5.3 13 6z"
+                        },
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--select",
+                  "cds--time-picker__select",
+                  "custom-select"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "select",
+                    "classes": [
+                      "cds--select-input"
+                    ],
+                    "attributes": {
+                      "aria-label": "Timezone",
+                      "id": "#3"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "option",
+                        "classes": [
+                          "cds--select-option"
+                        ],
+                        "attributes": {
+                          "value": "EST"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "EST"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "svg",
+                    "classes": [
+                      "cds--select__arrow"
+                    ],
+                    "attributes": {
+                      "focusable": "false",
+                      "preserveAspectRatio": "xMidYMid meet",
+                      "fill": "currentColor",
+                      "aria-hidden": "true",
+                      "width": "16",
+                      "height": "16",
+                      "viewBox": "0 0 16 16",
+                      "xmlns": "http://www.w3.org/2000/svg"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "path",
+                        "classes": [],
+                        "attributes": {
+                          "d": "M8 11 3 6 3.7 5.3 8 9.6 12.3 5.3 13 6z"
+                        },
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--form-requirement"
+            ],
+            "attributes": {
+              "id": "#4",
+              "dir": "auto"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "Invalid time"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "warn": {
+      "props": {
+        "warning": true,
+        "warningText": "Warning message"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--form-item"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "label",
+            "classes": [
+              "cds--label"
+            ],
+            "attributes": {
+              "for": "#1"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "Time"
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--time-picker",
+              "cds--time-picker--md",
+              "cds--time-picker--warning"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--time-picker__input"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "input",
+                    "classes": [
+                      "cds--text-input",
+                      "cds--time-picker__input-field",
+                      "cds--time-picker__input-field-error"
+                    ],
+                    "attributes": {
+                      "id": "#1",
+                      "maxlength": "5",
+                      "placeholder": "hh:mm",
+                      "pattern": "(1[012]|[1-9]):[0-5][0-9](\\s)?",
+                      "aria-describedby": "#4",
+                      "type": "text"
+                    },
+                    "style": {},
+                    "children": []
+                  },
+                  {
+                    "type": "element",
+                    "tag": "div",
+                    "classes": [
+                      "cds--time-picker__error__icon"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "svg",
+                        "classes": [
+                          "cds--text-input__invalid-icon--warning"
+                        ],
+                        "attributes": {
+                          "focusable": "false",
+                          "preserveAspectRatio": "xMidYMid meet",
+                          "fill": "currentColor",
+                          "width": "16",
+                          "height": "16",
+                          "viewBox": "0 0 32 32",
+                          "aria-hidden": "true",
+                          "xmlns": "http://www.w3.org/2000/svg"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "path",
+                            "classes": [],
+                            "attributes": {
+                              "fill": "none",
+                              "d": "M16,26a1.5,1.5,0,1,1,1.5-1.5A1.5,1.5,0,0,1,16,26Zm-1.125-5h2.25V12h-2.25Z",
+                              "data-icon-path": "inner-path"
+                            },
+                            "style": {},
+                            "children": []
+                          },
+                          {
+                            "type": "element",
+                            "tag": "path",
+                            "classes": [],
+                            "attributes": {
+                              "d": "M16.002,6.1714h-.004L4.6487,27.9966,4.6506,28H27.3494l.0019-.0034ZM14.875,12h2.25v9h-2.25ZM16,26a1.5,1.5,0,1,1,1.5-1.5A1.5,1.5,0,0,1,16,26Z"
+                            },
+                            "style": {},
+                            "children": []
+                          },
+                          {
+                            "type": "element",
+                            "tag": "path",
+                            "classes": [],
+                            "attributes": {
+                              "d": "M29,30H3a1,1,0,0,1-.8872-1.4614l13-25a1,1,0,0,1,1.7744,0l13,25A1,1,0,0,1,29,30ZM4.6507,28H27.3493l.002-.0033L16.002,6.1714h-.004L4.6487,27.9967Z"
+                            },
+                            "style": {},
+                            "children": []
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--select",
+                  "cds--time-picker__select"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "select",
+                    "classes": [
+                      "cds--select-input"
+                    ],
+                    "attributes": {
+                      "aria-label": "Clock",
+                      "id": "#2"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "option",
+                        "classes": [
+                          "cds--select-option"
+                        ],
+                        "attributes": {
+                          "value": "AM"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "AM"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "element",
+                        "tag": "option",
+                        "classes": [
+                          "cds--select-option"
+                        ],
+                        "attributes": {
+                          "value": "PM"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "PM"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "svg",
+                    "classes": [
+                      "cds--select__arrow"
+                    ],
+                    "attributes": {
+                      "focusable": "false",
+                      "preserveAspectRatio": "xMidYMid meet",
+                      "fill": "currentColor",
+                      "aria-hidden": "true",
+                      "width": "16",
+                      "height": "16",
+                      "viewBox": "0 0 16 16",
+                      "xmlns": "http://www.w3.org/2000/svg"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "path",
+                        "classes": [],
+                        "attributes": {
+                          "d": "M8 11 3 6 3.7 5.3 8 9.6 12.3 5.3 13 6z"
+                        },
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--select",
+                  "cds--time-picker__select",
+                  "custom-select"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "select",
+                    "classes": [
+                      "cds--select-input"
+                    ],
+                    "attributes": {
+                      "aria-label": "Timezone",
+                      "id": "#3"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "option",
+                        "classes": [
+                          "cds--select-option"
+                        ],
+                        "attributes": {
+                          "value": "EST"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "EST"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "svg",
+                    "classes": [
+                      "cds--select__arrow"
+                    ],
+                    "attributes": {
+                      "focusable": "false",
+                      "preserveAspectRatio": "xMidYMid meet",
+                      "fill": "currentColor",
+                      "aria-hidden": "true",
+                      "width": "16",
+                      "height": "16",
+                      "viewBox": "0 0 16 16",
+                      "xmlns": "http://www.w3.org/2000/svg"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "path",
+                        "classes": [],
+                        "attributes": {
+                          "d": "M8 11 3 6 3.7 5.3 8 9.6 12.3 5.3 13 6z"
+                        },
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--form-requirement"
+            ],
+            "attributes": {
+              "id": "#4",
+              "dir": "auto"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "Warning message"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "light": {
+      "props": {
+        "light": true
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--form-item"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "label",
+            "classes": [
+              "cds--label"
+            ],
+            "attributes": {
+              "for": "#1"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "Time"
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--time-picker",
+              "cds--time-picker--light",
+              "cds--time-picker--md"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--time-picker__input"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "input",
+                    "classes": [
+                      "cds--text-input",
+                      "cds--text-input--light",
+                      "cds--time-picker__input-field"
+                    ],
+                    "attributes": {
+                      "id": "#1",
+                      "maxlength": "5",
+                      "placeholder": "hh:mm",
+                      "pattern": "(1[012]|[1-9]):[0-5][0-9](\\s)?",
+                      "type": "text"
+                    },
+                    "style": {},
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--select",
+                  "cds--time-picker__select"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "select",
+                    "classes": [
+                      "cds--select-input"
+                    ],
+                    "attributes": {
+                      "aria-label": "Clock",
+                      "id": "#2"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "option",
+                        "classes": [
+                          "cds--select-option"
+                        ],
+                        "attributes": {
+                          "value": "AM"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "AM"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "element",
+                        "tag": "option",
+                        "classes": [
+                          "cds--select-option"
+                        ],
+                        "attributes": {
+                          "value": "PM"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "PM"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "svg",
+                    "classes": [
+                      "cds--select__arrow"
+                    ],
+                    "attributes": {
+                      "focusable": "false",
+                      "preserveAspectRatio": "xMidYMid meet",
+                      "fill": "currentColor",
+                      "aria-hidden": "true",
+                      "width": "16",
+                      "height": "16",
+                      "viewBox": "0 0 16 16",
+                      "xmlns": "http://www.w3.org/2000/svg"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "path",
+                        "classes": [],
+                        "attributes": {
+                          "d": "M8 11 3 6 3.7 5.3 8 9.6 12.3 5.3 13 6z"
+                        },
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--select",
+                  "cds--time-picker__select",
+                  "custom-select"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "select",
+                    "classes": [
+                      "cds--select-input"
+                    ],
+                    "attributes": {
+                      "aria-label": "Timezone",
+                      "id": "#3"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "option",
+                        "classes": [
+                          "cds--select-option"
+                        ],
+                        "attributes": {
+                          "value": "EST"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "EST"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "svg",
+                    "classes": [
+                      "cds--select__arrow"
+                    ],
+                    "attributes": {
+                      "focusable": "false",
+                      "preserveAspectRatio": "xMidYMid meet",
+                      "fill": "currentColor",
+                      "aria-hidden": "true",
+                      "width": "16",
+                      "height": "16",
+                      "viewBox": "0 0 16 16",
+                      "xmlns": "http://www.w3.org/2000/svg"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "path",
+                        "classes": [],
+                        "attributes": {
+                          "d": "M8 11 3 6 3.7 5.3 8 9.6 12.3 5.3 13 6z"
+                        },
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "class-names": {
+      "props": {
+        "className": "custom-class",
+        "inputClassName": "custom-input",
+        "pickerClassName": "custom-picker"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--form-item",
+          "custom-class"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "label",
+            "classes": [
+              "cds--label"
+            ],
+            "attributes": {
+              "for": "#1"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "Time"
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--time-picker",
+              "cds--time-picker--md",
+              "custom-picker"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--time-picker__input"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "input",
+                    "classes": [
+                      "cds--text-input",
+                      "cds--time-picker__input-field",
+                      "custom-input"
+                    ],
+                    "attributes": {
+                      "id": "#1",
+                      "maxlength": "5",
+                      "placeholder": "hh:mm",
+                      "pattern": "(1[012]|[1-9]):[0-5][0-9](\\s)?",
+                      "type": "text"
+                    },
+                    "style": {},
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--select",
+                  "cds--time-picker__select"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "select",
+                    "classes": [
+                      "cds--select-input"
+                    ],
+                    "attributes": {
+                      "aria-label": "Clock",
+                      "id": "#2"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "option",
+                        "classes": [
+                          "cds--select-option"
+                        ],
+                        "attributes": {
+                          "value": "AM"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "AM"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "element",
+                        "tag": "option",
+                        "classes": [
+                          "cds--select-option"
+                        ],
+                        "attributes": {
+                          "value": "PM"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "PM"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "svg",
+                    "classes": [
+                      "cds--select__arrow"
+                    ],
+                    "attributes": {
+                      "focusable": "false",
+                      "preserveAspectRatio": "xMidYMid meet",
+                      "fill": "currentColor",
+                      "aria-hidden": "true",
+                      "width": "16",
+                      "height": "16",
+                      "viewBox": "0 0 16 16",
+                      "xmlns": "http://www.w3.org/2000/svg"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "path",
+                        "classes": [],
+                        "attributes": {
+                          "d": "M8 11 3 6 3.7 5.3 8 9.6 12.3 5.3 13 6z"
+                        },
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--select",
+                  "cds--time-picker__select",
+                  "custom-select"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "select",
+                    "classes": [
+                      "cds--select-input"
+                    ],
+                    "attributes": {
+                      "aria-label": "Timezone",
+                      "id": "#3"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "option",
+                        "classes": [
+                          "cds--select-option"
+                        ],
+                        "attributes": {
+                          "value": "EST"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "text",
+                            "text": "EST"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "element",
+                    "tag": "svg",
+                    "classes": [
+                      "cds--select__arrow"
+                    ],
+                    "attributes": {
+                      "focusable": "false",
+                      "preserveAspectRatio": "xMidYMid meet",
+                      "fill": "currentColor",
+                      "aria-hidden": "true",
+                      "width": "16",
+                      "height": "16",
+                      "viewBox": "0 0 16 16",
+                      "xmlns": "http://www.w3.org/2000/svg"
+                    },
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "path",
+                        "classes": [],
+                        "attributes": {
+                          "d": "M8 11 3 6 3.7 5.3 8 9.6 12.3 5.3 13 6z"
+                        },
+                        "style": {},
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -74,7 +74,10 @@ module('Integration | Component | ai-chat/FileUploadItem', (hooks) => {
     await render(<template><FileUploadItem @upload={{upload}} /></template>);
 
     await waitUntil(() => find('.cds--file-complete'));
-    assert.dom('.cds--file-complete').exists();
+    assert
+      .dom('svg.cds--file-complete')
+      .hasAttribute('aria-label', 'File uploaded')
+      .hasText('File uploaded');
     assert.dom('.cds--file-close').doesNotExist();
     assert.dom('.cds--file-loading').doesNotExist();
   });

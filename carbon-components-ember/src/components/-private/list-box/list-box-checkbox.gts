@@ -40,7 +40,7 @@ const ListBoxCheckbox: TOC<ListBoxCheckboxSignature> = <template>
         data-contained-checkbox-disabled={{if @disabled "true" "false"}}
         title={{@title}}
       >
-        <div class="cds--checkbox-label-text">{{yield}}</div>
+        <div class="cds--checkbox-label-text" dir="auto">{{yield}}</div>
       </div>
     </div>
   </div>

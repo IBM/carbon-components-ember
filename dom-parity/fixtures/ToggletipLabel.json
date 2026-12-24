@@ -1,0 +1,46 @@
+{
+  "component": "ToggletipLabel",
+  "generatedAt": "2026-12-23T22:57:16.127Z",
+  "carbonReactVersion": "1.123.0",
+  "reactVersion": "19.3.1",
+  "variants": {
+    "default": {
+      "props": {},
+      "dom": {
+        "type": "element",
+        "tag": "span",
+        "classes": [
+          "cds--toggletip-label"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "text",
+            "text": "Toggletip label"
+          }
+        ]
+      }
+    },
+    "as-div": {
+      "props": {
+        "as": "div"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--toggletip-label"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "text",
+            "text": "Toggletip label"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,6 +1,6 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { render, waitUntil, click, blur } from '@ember/test-helpers';
+import { render, settled, waitUntil, click, blur } from '@ember/test-helpers';
 import { concat } from '@ember/helper';
 import { waitForAnimationFrame } from '../helpers';
 import Button from '#src/components/button.gts';
@@ -62,6 +62,24 @@ import Modal from '#src/components/modal.gts';
 import ComposedModal from '#src/components/composed-modal.gts';
 import Dialog from '#src/components/dialog.gts';
 import Tearsheet from '#src/components/tearsheet.gts';
+import Popover from '#src/components/popover.gts';
+import Tooltip from '#src/components/tooltip.gts';
+import Toggletip from '#src/components/toggletip.gts';
+import ToggletipActions from '#src/components/toggletip/toggletip-actions.gts';
+import ToggletipLabel from '#src/components/toggletip/toggletip-label.gts';
+import AILabel from '#src/components/ai-label.gts';
+import Menu from '#src/components/menu.gts';
+import MenuItemDivider from '#src/components/menu/menu-item-divider.gts';
+import MenuItemGroup from '#src/components/menu/menu-item-group.gts';
+import SelectItem from '#src/components/select-item.gts';
+import TimePicker from '#src/components/time-picker.gts';
+import Dropdown from '#src/components/dropdown.gts';
+import ComboBox from '#src/components/combo-box.gts';
+import MultiSelect from '#src/components/multi-select.gts';
+import FilterableMultiSelect from '#src/components/filterable-multi-select.gts';
+import DatePicker from '#src/components/date-picker.gts';
+import DatePickerInput from '#src/components/date-picker-input.gts';
+import FileUploaderItem from '#src/components/file-uploader/file-uploader-item.gts';
 import OverflowMenu from '#src/components/overflow-menu.gts';
 import TextArea from '#src/components/text-area.gts';
 import PasswordInput from '#src/components/password-input.gts';
@@ -211,6 +229,20 @@ import modalFixture from '../../../dom-parity/fixtures/Modal.json';
 import composedModalFixture from '../../../dom-parity/fixtures/ComposedModal.json';
 import dialogFixture from '../../../dom-parity/fixtures/Dialog.json';
 import tearsheetFixture from '../../../dom-parity/fixtures/Tearsheet.json';
+import popoverFixture from '../../../dom-parity/fixtures/Popover.json';
+import tooltipFixture from '../../../dom-parity/fixtures/Tooltip.json';
+import toggletipFixture from '../../../dom-parity/fixtures/Toggletip.json';
+import toggletipLabelFixture from '../../../dom-parity/fixtures/ToggletipLabel.json';
+import aiLabelFixture from '../../../dom-parity/fixtures/AILabel.json';
+import menuFixture from '../../../dom-parity/fixtures/Menu.json';
+import timePickerFixture from '../../../dom-parity/fixtures/TimePicker.json';
+import dropdownFixture from '../../../dom-parity/fixtures/Dropdown.json';
+import comboBoxFixture from '../../../dom-parity/fixtures/ComboBox.json';
+import multiSelectFixture from '../../../dom-parity/fixtures/MultiSelect.json';
+import filterableMultiSelectFixture from '../../../dom-parity/fixtures/FilterableMultiSelect.json';
+import datePickerFixture from '../../../dom-parity/fixtures/DatePicker.json';
+import datePickerInputFixture from '../../../dom-parity/fixtures/DatePickerInput.json';
+import fileUploaderItemFixture from '../../../dom-parity/fixtures/FileUploaderItem.json';
 import overflowMenuFixture from '../../../dom-parity/fixtures/OverflowMenu.json';
 import textAreaFixture from '../../../dom-parity/fixtures/TextArea.json';
 import passwordInputFixture from '../../../dom-parity/fixtures/PasswordInput.json';
@@ -323,6 +355,18 @@ import type { FluidPasswordInputSignature } from '#src/components/fluid-password
 import type { FluidTimePickerSignature } from '#src/components/fluid-time-picker.gts';
 import type { ModalSecondaryButton } from '#src/components/modal.gts';
 import type { ModalSignature } from '#src/components/modal.gts';
+import type { FeatureFlagName } from '#src/services/feature-flags.ts';
+import type { PopoverSignature } from '#src/components/popover.gts';
+import type { TooltipSignature } from '#src/components/tooltip.gts';
+import type { ToggletipSignature } from '#src/components/toggletip.gts';
+import type { ToggletipLabelSignature } from '#src/components/toggletip/toggletip-label.gts';
+import type { AILabelSignature } from '#src/components/ai-label.gts';
+import type { MenuSignature } from '#src/components/menu.gts';
+import type { TimePickerSignature } from '#src/components/time-picker.gts';
+import type { DropdownSignature } from '#src/components/dropdown.gts';
+import type { DatePickerSignature } from '#src/components/date-picker.gts';
+import type { DatePickerInputSignature } from '#src/components/date-picker-input.gts';
+import type { FileUploaderItemSignature } from '#src/components/file-uploader/file-uploader-item.gts';
 import type { OverflowMenuSignature } from '#src/components/overflow-menu.gts';
 import type { TableBatchActionSignature } from '#src/components/table/table-batch-action.gts';
 import type { TableBatchActionsSignature } from '#src/components/table/table-batch-actions.gts';
@@ -376,6 +420,15 @@ function assertDomParity(
   const emberTree = liftTooltipAttributes(
     normalizeElement(rootElement, scope ?? rootElement),
   );
+
+  // The test page has whitespace of its own around what's portaled to it.
+  if (
+    emberTree?.type === 'element' &&
+    rootElement.parentElement === document.body
+  ) {
+    delete emberTree.whitespaceAround;
+  }
+
   const differences = diffNormalized(
     variantFixture.dom as NormalizedNode | null,
     emberTree,
@@ -437,8 +490,91 @@ async function blurFocusedElement() {
 // inside a `{{ }}` mustache in a real .gts template (see AGENTS.md).
 const noop = () => {};
 
-const fluidItems = ['Option 1', 'Option 2', 'Option 3'];
-const fluidSelection = ['Option 2'];
+const listBoxItems = ['Option 1', 'Option 2', 'Option 3'];
+const listBoxSelection = ['Option 2'];
+
+type ListBoxItem =
+  | string
+  | { id: string; label: string; disabled?: boolean; isSelectAll?: boolean };
+// The items of the variants that open a menu with more than labels in it.
+const listBoxObjects: Record<string, ListBoxItem[]> = {
+  objects: [
+    { id: 'a', label: 'Option 1' },
+    { id: 'b', label: 'Option 2', disabled: true },
+  ],
+  'select-all': [
+    { id: 'all', label: 'All', isSelectAll: true },
+    { id: 'a', label: 'Option 1' },
+    { id: 'b', label: 'Option 2' },
+  ],
+};
+
+// Dropdown's, ComboBox's, MultiSelect's and FilterableMultiSelect's variants,
+// as `listBoxVariants` in dom-parity/lib/components.mjs. `flag` is turned on
+// first, and `open` opens the menu.
+type ListBoxCase = {
+  className?: string;
+  flag?: FeatureFlagName;
+  items?: 'objects' | 'select-all';
+  open?: boolean;
+  selected?: boolean;
+  typeahead?: boolean;
+  useTitleInItem?: boolean;
+} & Pick<
+  DropdownSignature<ListBoxItem>['Args'],
+  | 'autoAlign'
+  | 'direction'
+  | 'disabled'
+  | 'helperText'
+  | 'hideLabel'
+  | 'invalid'
+  | 'invalidText'
+  | 'readOnly'
+  | 'size'
+  | 'type'
+  | 'warn'
+  | 'warnText'
+>;
+const listBoxVariants: Record<string, ListBoxCase> = {
+  default: {},
+  'size-sm': { size: 'sm' },
+  'size-lg': { size: 'lg' },
+  'helper-text': { helperText: 'Helper text' },
+  invalid: { invalid: true, invalidText: 'Invalid value' },
+  warn: { warn: true, warnText: 'Warning message' },
+  disabled: { disabled: true },
+  'read-only': { readOnly: true },
+  selected: { selected: true },
+  'direction-top': { direction: 'top' },
+  'auto-align': { autoAlign: true },
+  'floating-styles': { flag: 'enable-v12-dynamic-floating-styles' },
+  'v12-autoalign': { flag: 'enable-v12-autoalign' },
+  open: { open: true },
+  'open-selected': { open: true, selected: true },
+  'open-disabled-item': { open: true, items: 'objects' },
+};
+const inlineListBoxVariants: Record<string, ListBoxCase> = {
+  inline: { type: 'inline' },
+  'inline-invalid': {
+    type: 'inline',
+    invalid: true,
+    invalidText: 'Invalid value',
+  },
+  'hide-label': { hideLabel: true },
+};
+const multiSelectVariants: Record<string, ListBoxCase> = {
+  ...listBoxVariants,
+  ...inlineListBoxVariants,
+  'open-item-titles': { open: true, useTitleInItem: true },
+  'open-select-all': { open: true, items: 'select-all' },
+};
+
+function enableFlag(context: RenderingTestContext, flag?: FeatureFlagName) {
+  if (flag) {
+    context.owner.lookup('service:carbon.feature-flags').enable(flag);
+  }
+}
+
 const fluidInputProps = { maxlength: '10', 'data-test': 'filter' };
 
 module('DOM parity | Carbon React', function (hooks) {
@@ -1941,6 +2077,247 @@ module('DOM parity | Carbon React', function (hooks) {
         'class-names',
         'id',
       ]);
+    });
+  });
+
+  module('Popover', function () {
+    const variants: Record<
+      string,
+      Partial<PopoverSignature['Args']> & { flag?: FeatureFlagName }
+    > = {
+      closed: { open: false },
+      open: {},
+      'align-top-start': { align: 'top-start' },
+      'align-right-end': { align: 'right-end' },
+      'no-caret': { caret: false },
+      'no-drop-shadow': { dropShadow: false },
+      'high-contrast': { highContrast: true },
+      border: { border: true },
+      'background-token': { backgroundToken: 'background' },
+      'as-div': { as: 'div' },
+      'tab-tip': { isTabTip: true },
+      'tab-tip-closed': { isTabTip: true, open: false },
+      'auto-align': { autoAlign: true },
+      'v12-release': { flag: 'enable-v12-release' },
+      'floating-styles': { flag: 'enable-v12-dynamic-floating-styles' },
+    };
+
+    for (const [variant, props] of Object.entries(variants)) {
+      test(variant, async function (this: RenderingTestContext, assert) {
+        const open = props.open ?? true;
+
+        enableFlag(this, props.flag);
+        await render(
+          <template>
+            <Popover
+              @align={{props.align}}
+              @as={{props.as}}
+              @autoAlign={{props.autoAlign}}
+              @backgroundToken={{props.backgroundToken}}
+              @border={{props.border}}
+              @caret={{props.caret}}
+              @dropShadow={{props.dropShadow}}
+              @highContrast={{props.highContrast}}
+              @isTabTip={{props.isTabTip}}
+              @open={{open}}
+              as |PopoverContent trigger|
+            >
+              <button type="button" {{trigger}}>Open</button>
+              <PopoverContent class="custom-content">Popover content</PopoverContent>
+            </Popover>
+          </template>,
+        );
+        assertDomParity(
+          assert,
+          popoverFixture,
+          variant,
+          this.element.firstElementChild,
+        );
+      });
+    }
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, popoverFixture, Object.keys(variants));
+    });
+  });
+
+  module('Tooltip', function () {
+    const variants: Record<string, TooltipSignature['Args']> = {
+      label: { label: 'Tooltip label' },
+      description: { description: 'Tooltip description' },
+      open: { label: 'Tooltip label', defaultOpen: true },
+      'align-bottom': { label: 'Tooltip label', align: 'bottom' },
+      'align-left-start': { label: 'Tooltip label', align: 'left-start' },
+      'no-high-contrast': { label: 'Tooltip label', highContrast: false },
+      'drop-shadow': { label: 'Tooltip label', dropShadow: true },
+      'auto-align': { label: 'Tooltip label', autoAlign: true },
+    };
+
+    for (const [variant, props] of Object.entries(variants)) {
+      test(variant, async function (this: RenderingTestContext, assert) {
+        await render(
+          <template>
+            <Tooltip
+              @align={{props.align}}
+              @autoAlign={{props.autoAlign}}
+              @defaultOpen={{props.defaultOpen}}
+              @description={{props.description}}
+              @dropShadow={{props.dropShadow}}
+              @highContrast={{props.highContrast}}
+              @label={{props.label}}
+              as |trigger|
+            >
+              <button type="button" {{trigger}}>Trigger</button>
+            </Tooltip>
+          </template>,
+        );
+        assertDomParity(
+          assert,
+          tooltipFixture,
+          variant,
+          this.element.firstElementChild,
+        );
+      });
+    }
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, tooltipFixture, Object.keys(variants));
+    });
+  });
+
+  module('Toggletip', function () {
+    const variants: Record<
+      string,
+      ToggletipSignature['Args'] & { buttonLabel?: string }
+    > = {
+      default: {},
+      open: { defaultOpen: true },
+      'align-right': { align: 'right' },
+      'button-label': { buttonLabel: 'Additional information' },
+      'as-div': { as: 'div' },
+      'auto-align': { autoAlign: true },
+    };
+
+    for (const [variant, props] of Object.entries(variants)) {
+      test(variant, async function (this: RenderingTestContext, assert) {
+        await render(
+          <template>
+            <Toggletip
+              @align={{props.align}}
+              @as={{props.as}}
+              @autoAlign={{props.autoAlign}}
+              @defaultOpen={{props.defaultOpen}}
+              as |toggletip|
+            >
+              <toggletip.Button
+                @label={{props.buttonLabel}}
+              >Trigger</toggletip.Button>
+              <toggletip.Content>
+                <p>Toggletip content</p>
+                <ToggletipActions>
+                  <Button @size="sm">Button</Button>
+                </ToggletipActions>
+              </toggletip.Content>
+            </Toggletip>
+          </template>,
+        );
+        assertDomParity(
+          assert,
+          toggletipFixture,
+          variant,
+          this.element.firstElementChild,
+        );
+      });
+    }
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, toggletipFixture, Object.keys(variants));
+    });
+  });
+
+  module('ToggletipLabel', function () {
+    const variants: Record<string, ToggletipLabelSignature['Args']> = {
+      default: {},
+      'as-div': { as: 'div' },
+    };
+
+    for (const [variant, props] of Object.entries(variants)) {
+      test(variant, async function (this: RenderingTestContext, assert) {
+        await render(
+          <template>
+            <ToggletipLabel @as={{props.as}}>Toggletip label</ToggletipLabel>
+          </template>,
+        );
+        assertDomParity(
+          assert,
+          toggletipLabelFixture,
+          variant,
+          this.element.firstElementChild,
+        );
+      });
+    }
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, toggletipLabelFixture, Object.keys(variants));
+    });
+  });
+
+  module('AILabel', function () {
+    const variants: Record<string, AILabelSignature['Args']> = {
+      default: {},
+      open: { defaultOpen: true },
+      'size-mini': { size: 'mini' },
+      'size-2xs': { size: '2xs' },
+      'size-sm': { size: 'sm' },
+      'size-md': { size: 'md' },
+      'size-lg': { size: 'lg' },
+      'size-xl': { size: 'xl' },
+      inline: { kind: 'inline' },
+      'inline-text': { kind: 'inline', textLabel: 'Text goes here' },
+      'text-label': { textLabel: 'Text goes here' },
+      'ai-text': { aiText: 'IA' },
+      'align-bottom': { align: 'bottom' },
+      'no-auto-align': { autoAlign: false },
+      'class-name': { className: 'custom-class' },
+      revert: { revertActive: true },
+      'revert-label': { revertActive: true, revertLabel: 'Undo' },
+    };
+
+    for (const [variant, props] of Object.entries(variants)) {
+      test(variant, async function (this: RenderingTestContext, assert) {
+        await render(
+          <template>
+            <AILabel
+              @aiText={{props.aiText}}
+              @align={{props.align}}
+              @autoAlign={{props.autoAlign}}
+              @className={{props.className}}
+              @defaultOpen={{props.defaultOpen}}
+              @kind={{props.kind}}
+              @revertActive={{props.revertActive}}
+              @revertLabel={{props.revertLabel}}
+              @size={{props.size}}
+              @textLabel={{props.textLabel}}
+              as |label|
+            >
+              <label.Content>
+                <p>AI Explained</p>
+                <label.Actions><Button>View details</Button></label.Actions>
+              </label.Content>
+            </AILabel>
+          </template>,
+        );
+        assertDomParity(
+          assert,
+          aiLabelFixture,
+          variant,
+          this.element.firstElementChild,
+        );
+      });
+    }
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, aiLabelFixture, Object.keys(variants));
     });
   });
 
@@ -6280,6 +6657,86 @@ module('DOM parity | Carbon React', function (hooks) {
     });
   });
 
+  module('Menu', function () {
+    // `items` is the kind of items in the menu, as in dom-parity/lib/components.mjs.
+    const variants: Record<
+      string,
+      Partial<MenuSignature['Args']> & { items?: string }
+    > = {
+      default: {},
+      'size-xs': { size: 'xs' },
+      'size-lg': { size: 'lg' },
+      border: { border: true },
+      'background-token': { backgroundToken: 'background' },
+      icons: { items: 'icons' },
+      group: { items: 'group' },
+      selectable: { items: 'selectable' },
+      'radio-group': { items: 'radio-group' },
+      submenu: { items: 'submenu' },
+    };
+    const alignments = ['Left', 'Right'];
+
+    for (const [variant, props] of Object.entries(variants)) {
+      test(variant, async function (this: RenderingTestContext, assert) {
+        const items = props.items ?? 'items';
+
+        await render(
+          <template>
+            <Menu
+              @backgroundToken={{props.backgroundToken}}
+              @border={{props.border}}
+              @label="Menu"
+              @open={{true}}
+              @size={{props.size}}
+              as |MenuItem MenuItemSelectable MenuItemRadioGroup|
+            >
+              {{#if (eq items "items")}}
+                <MenuItem @label="Cut" />
+                <MenuItemDivider />
+                <MenuItem @label="Paste" @disabled={{true}} />
+                <MenuItem @label="Delete" @kind="danger" @shortcut="⌫" />
+              {{else if (eq items "icons")}}
+                <MenuItem @label="Add" @renderIcon={{Add}} />
+                <MenuItem @label="Paste" />
+              {{else if (eq items "group")}}
+                <MenuItemGroup @label="Clipboard">
+                  <MenuItem @label="Cut" />
+                </MenuItemGroup>
+              {{else if (eq items "selectable")}}
+                <MenuItemSelectable @label="Bold" @defaultSelected={{true}} />
+                <MenuItemSelectable @label="Italic" />
+              {{else if (eq items "radio-group")}}
+                <MenuItemRadioGroup
+                  @label="Alignment"
+                  @items={{alignments}}
+                  @defaultSelectedItem="Right"
+                />
+              {{else}}
+                <MenuItem @label="Share with" as |SubmenuItem|>
+                  <SubmenuItem @label="Everyone" />
+                </MenuItem>
+              {{/if}}
+            </Menu>
+          </template>,
+        );
+        // It's placed and shown a frame later.
+        await waitForAnimationFrame();
+        await settled();
+        assertDomParity(
+          assert,
+          menuFixture,
+          variant,
+          document.querySelector('.cds--menu'),
+          document.body,
+        );
+      });
+    }
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, menuFixture, Object.keys(variants));
+    });
+  });
+
   module('TextArea', function () {
     test('default', async function (this: RenderingTestContext, assert) {
       await render(
@@ -7267,6 +7724,76 @@ module('DOM parity | Carbon React', function (hooks) {
     });
   });
 
+  module('TimePicker', function () {
+    const variants: Record<string, Partial<TimePickerSignature['Args']>> = {
+      default: {},
+      'size-sm': { size: 'sm' },
+      'size-lg': { size: 'lg' },
+      value: { defaultValue: '10:30' },
+      'hide-label': { hideLabel: true },
+      disabled: { disabled: true },
+      'read-only': { readOnly: true },
+      invalid: { invalid: true, invalidText: 'Invalid time' },
+      warn: { warning: true, warningText: 'Warning message' },
+      light: { light: true },
+      'class-names': {
+        className: 'custom-class',
+        inputClassName: 'custom-input',
+        pickerClassName: 'custom-picker',
+      },
+    };
+
+    for (const [variant, props] of Object.entries(variants)) {
+      test(variant, async function (this: RenderingTestContext, assert) {
+        await render(
+          <template>
+            <TimePicker
+              @className={{props.className}}
+              @defaultValue={{props.defaultValue}}
+              @disabled={{props.disabled}}
+              @hideLabel={{props.hideLabel}}
+              @id="time-picker-1"
+              @inputClassName={{props.inputClassName}}
+              @invalid={{props.invalid}}
+              @invalidText={{props.invalidText}}
+              @labelText="Time"
+              {{! eslint-disable-next-line ember/template-no-deprecated -- as Carbon React's light variant }}
+              @light={{props.light}}
+              @pickerClassName={{props.pickerClassName}}
+              @readOnly={{props.readOnly}}
+              @size={{props.size}}
+              @warning={{props.warning}}
+              @warningText={{props.warningText}}
+              as |TimePickerSelect|
+            >
+              <TimePickerSelect @id="time-picker-select-1" aria-label="Clock">
+                <SelectItem @value="AM" @text="AM" />
+                <SelectItem @value="PM" @text="PM" />
+              </TimePickerSelect>
+              <TimePickerSelect
+                @className="custom-select"
+                @id="time-picker-select-2"
+                aria-label="Timezone"
+              >
+                <SelectItem @value="EST" @text="EST" />
+              </TimePickerSelect>
+            </TimePicker>
+          </template>,
+        );
+        assertDomParity(
+          assert,
+          timePickerFixture,
+          variant,
+          this.element.firstElementChild,
+        );
+      });
+    }
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, timePickerFixture, Object.keys(variants));
+    });
+  });
+
   module('FluidTimePicker', function () {
     const variants: Record<
       string,
@@ -7411,6 +7938,309 @@ module('DOM parity | Carbon React', function (hooks) {
     });
   });
 
+  module('Dropdown', function () {
+    const variants: Record<string, ListBoxCase> = {
+      ...listBoxVariants,
+      ...inlineListBoxVariants,
+    };
+
+    for (const [variant, props] of Object.entries(variants)) {
+      test(variant, async function (this: RenderingTestContext, assert) {
+        const items = props.items ? listBoxObjects[props.items]! : listBoxItems;
+        const selected = props.selected ? 'Option 2' : undefined;
+
+        enableFlag(this, props.flag);
+        await render(
+          <template>
+            <Dropdown
+              @autoAlign={{props.autoAlign}}
+              @direction={{props.direction}}
+              @disabled={{props.disabled}}
+              @helperText={{props.helperText}}
+              @id="list-box-1"
+              @invalid={{props.invalid}}
+              @invalidText={{props.invalidText}}
+              @items={{items}}
+              @readOnly={{props.readOnly}}
+              @size={{props.size}}
+              @titleText="Label"
+              @warn={{props.warn}}
+              @warnText={{props.warnText}}
+              @label="Choose an option"
+              @hideLabel={{props.hideLabel}}
+              @type={{props.type}}
+              @initialSelectedItem={{selected}}
+            />
+          </template>,
+        );
+
+        if (props.open) {
+          await click('.cds--list-box__field');
+        }
+
+        assertDomParity(
+          assert,
+          dropdownFixture,
+          variant,
+          this.element.firstElementChild,
+        );
+      });
+    }
+
+    test('decorator', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <Dropdown
+            @id="list-box-1"
+            @items={{listBoxItems}}
+            @titleText="Label"
+            @label="Choose an option"
+          >
+            <:decorator as |AILabel|><AILabel /></:decorator>
+          </Dropdown>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        dropdownFixture,
+        'decorator',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, dropdownFixture, [
+        ...Object.keys(variants),
+        'decorator',
+      ]);
+    });
+  });
+
+  module('ComboBox', function () {
+    const variants: Record<string, ListBoxCase> = {
+      ...listBoxVariants,
+      typeahead: { typeahead: true },
+      'class-name': { className: 'custom-class' },
+    };
+
+    for (const [variant, props] of Object.entries(variants)) {
+      test(variant, async function (this: RenderingTestContext, assert) {
+        const items = props.items ? listBoxObjects[props.items]! : listBoxItems;
+        const selected = props.selected ? 'Option 2' : undefined;
+
+        enableFlag(this, props.flag);
+        await render(
+          <template>
+            <ComboBox
+              @autoAlign={{props.autoAlign}}
+              @direction={{props.direction}}
+              @disabled={{props.disabled}}
+              @helperText={{props.helperText}}
+              @id="list-box-1"
+              @invalid={{props.invalid}}
+              @invalidText={{props.invalidText}}
+              @items={{items}}
+              @readOnly={{props.readOnly}}
+              @size={{props.size}}
+              @titleText="Label"
+              @warn={{props.warn}}
+              @warnText={{props.warnText}}
+              placeholder="Choose an option"
+              @className={{props.className}}
+              @typeahead={{props.typeahead}}
+              @initialSelectedItem={{selected}}
+            />
+          </template>,
+        );
+
+        if (props.open) {
+          await click('input');
+        }
+
+        assertDomParity(
+          assert,
+          comboBoxFixture,
+          variant,
+          this.element.firstElementChild,
+        );
+      });
+    }
+
+    test('decorator', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <ComboBox
+            @id="list-box-1"
+            @items={{listBoxItems}}
+            @titleText="Label"
+            placeholder="Choose an option"
+          >
+            <:decorator as |AILabel|><AILabel /></:decorator>
+          </ComboBox>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        comboBoxFixture,
+        'decorator',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, comboBoxFixture, [
+        ...Object.keys(variants),
+        'decorator',
+      ]);
+    });
+  });
+
+  module('MultiSelect', function () {
+    const variants: Record<string, ListBoxCase> = multiSelectVariants;
+
+    for (const [variant, props] of Object.entries(variants)) {
+      test(variant, async function (this: RenderingTestContext, assert) {
+        const items = props.items ? listBoxObjects[props.items]! : listBoxItems;
+        const selected = props.selected ? ['Option 2'] : undefined;
+
+        enableFlag(this, props.flag);
+        await render(
+          <template>
+            <MultiSelect
+              @autoAlign={{props.autoAlign}}
+              @direction={{props.direction}}
+              @disabled={{props.disabled}}
+              @helperText={{props.helperText}}
+              @id="list-box-1"
+              @invalid={{props.invalid}}
+              @invalidText={{props.invalidText}}
+              @items={{items}}
+              @readOnly={{props.readOnly}}
+              @size={{props.size}}
+              @titleText="Label"
+              @warn={{props.warn}}
+              @warnText={{props.warnText}}
+              @label="Choose an option"
+              @hideLabel={{props.hideLabel}}
+              @type={{props.type}}
+              @open={{props.open}}
+              @useTitleInItem={{props.useTitleInItem}}
+              @initialSelectedItems={{selected}}
+            />
+          </template>,
+        );
+
+        assertDomParity(
+          assert,
+          multiSelectFixture,
+          variant,
+          this.element.firstElementChild,
+        );
+      });
+    }
+
+    test('decorator', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <MultiSelect
+            @id="list-box-1"
+            @items={{listBoxItems}}
+            @titleText="Label"
+            @label="Choose an option"
+          >
+            <:decorator as |AILabel|><AILabel /></:decorator>
+          </MultiSelect>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        multiSelectFixture,
+        'decorator',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, multiSelectFixture, [
+        ...Object.keys(variants),
+        'decorator',
+      ]);
+    });
+  });
+
+  module('FilterableMultiSelect', function () {
+    const variants: Record<string, ListBoxCase> = multiSelectVariants;
+
+    for (const [variant, props] of Object.entries(variants)) {
+      test(variant, async function (this: RenderingTestContext, assert) {
+        const items = props.items ? listBoxObjects[props.items]! : listBoxItems;
+        const selected = props.selected ? ['Option 2'] : undefined;
+
+        enableFlag(this, props.flag);
+        await render(
+          <template>
+            <FilterableMultiSelect
+              @autoAlign={{props.autoAlign}}
+              @direction={{props.direction}}
+              @disabled={{props.disabled}}
+              @helperText={{props.helperText}}
+              @id="list-box-1"
+              @invalid={{props.invalid}}
+              @invalidText={{props.invalidText}}
+              @items={{items}}
+              @readOnly={{props.readOnly}}
+              @size={{props.size}}
+              @titleText="Label"
+              @warn={{props.warn}}
+              @warnText={{props.warnText}}
+              @placeholder="Choose an option"
+              @hideLabel={{props.hideLabel}}
+              @type={{props.type}}
+              @open={{props.open}}
+              @useTitleInItem={{props.useTitleInItem}}
+              @initialSelectedItems={{selected}}
+            />
+          </template>,
+        );
+
+        assertDomParity(
+          assert,
+          filterableMultiSelectFixture,
+          variant,
+          this.element.firstElementChild,
+        );
+      });
+    }
+
+    test('decorator', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <FilterableMultiSelect
+            @id="list-box-1"
+            @items={{listBoxItems}}
+            @titleText="Label"
+            @placeholder="Choose an option"
+          >
+            <:decorator as |AILabel|><AILabel /></:decorator>
+          </FilterableMultiSelect>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        filterableMultiSelectFixture,
+        'decorator',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, filterableMultiSelectFixture, [
+        ...Object.keys(variants),
+        'decorator',
+      ]);
+    });
+  });
+
   module('FluidDropdown', function () {
     test('default', async function (this: RenderingTestContext, assert) {
       await render(
@@ -7419,7 +8249,7 @@ module('DOM parity | Carbon React', function (hooks) {
             @id="fluid-dropdown-1"
             @titleText="Label"
             @label="Choose an option"
-            @items={{fluidItems}}
+            @items={{listBoxItems}}
           />
         </template>,
       );
@@ -7438,7 +8268,7 @@ module('DOM parity | Carbon React', function (hooks) {
             @id="fluid-dropdown-1"
             @titleText="Label"
             @label="Choose an option"
-            @items={{fluidItems}}
+            @items={{listBoxItems}}
             @isCondensed={{true}}
           />
         </template>,
@@ -7458,7 +8288,7 @@ module('DOM parity | Carbon React', function (hooks) {
             @id="fluid-dropdown-1"
             @titleText="Label"
             @label="Choose an option"
-            @items={{fluidItems}}
+            @items={{listBoxItems}}
             @invalid={{true}}
             @invalidText="Invalid value"
           />
@@ -7479,7 +8309,7 @@ module('DOM parity | Carbon React', function (hooks) {
             @id="fluid-dropdown-1"
             @titleText="Label"
             @label="Choose an option"
-            @items={{fluidItems}}
+            @items={{listBoxItems}}
             @warn={{true}}
             @warnText="Warning message"
           />
@@ -7500,7 +8330,7 @@ module('DOM parity | Carbon React', function (hooks) {
             @id="fluid-dropdown-1"
             @titleText="Label"
             @label="Choose an option"
-            @items={{fluidItems}}
+            @items={{listBoxItems}}
             @disabled={{true}}
           />
         </template>,
@@ -7520,7 +8350,7 @@ module('DOM parity | Carbon React', function (hooks) {
             @id="fluid-dropdown-1"
             @titleText="Label"
             @label="Choose an option"
-            @items={{fluidItems}}
+            @items={{listBoxItems}}
             @readOnly={{true}}
           />
         </template>,
@@ -7540,7 +8370,7 @@ module('DOM parity | Carbon React', function (hooks) {
             @id="fluid-dropdown-1"
             @titleText="Label"
             @label="Choose an option"
-            @items={{fluidItems}}
+            @items={{listBoxItems}}
             @initialSelectedItem="Option 2"
           />
         </template>,
@@ -7563,7 +8393,7 @@ module('DOM parity | Carbon React', function (hooks) {
             @id="fluid-dropdown-1"
             @titleText="Label"
             @label="Choose an option"
-            @items={{fluidItems}}
+            @items={{listBoxItems}}
           />
         </template>,
       );
@@ -7585,7 +8415,7 @@ module('DOM parity | Carbon React', function (hooks) {
             @id="fluid-dropdown-1"
             @titleText="Label"
             @label="Choose an option"
-            @items={{fluidItems}}
+            @items={{listBoxItems}}
           />
         </template>,
       );
@@ -7604,7 +8434,7 @@ module('DOM parity | Carbon React', function (hooks) {
             @id="fluid-dropdown-1"
             @titleText="Label"
             @label="Choose an option"
-            @items={{fluidItems}}
+            @items={{listBoxItems}}
             @initialSelectedItem="Option 2"
           >
             <:selectedItem as |item|><em>{{item}}</em></:selectedItem>
@@ -7658,7 +8488,7 @@ module('DOM parity | Carbon React', function (hooks) {
           <FluidComboBox
             @id="fluid-combo-box-1"
             @titleText="Label"
-            @items={{fluidItems}}
+            @items={{listBoxItems}}
           />
         </template>,
       );
@@ -7676,7 +8506,7 @@ module('DOM parity | Carbon React', function (hooks) {
           <FluidComboBox
             @id="fluid-combo-box-1"
             @titleText="Label"
-            @items={{fluidItems}}
+            @items={{listBoxItems}}
             @isCondensed={{true}}
           />
         </template>,
@@ -7695,7 +8525,7 @@ module('DOM parity | Carbon React', function (hooks) {
           <FluidComboBox
             @id="fluid-combo-box-1"
             @titleText="Label"
-            @items={{fluidItems}}
+            @items={{listBoxItems}}
             @invalid={{true}}
             @invalidText="Invalid value"
           />
@@ -7715,7 +8545,7 @@ module('DOM parity | Carbon React', function (hooks) {
           <FluidComboBox
             @id="fluid-combo-box-1"
             @titleText="Label"
-            @items={{fluidItems}}
+            @items={{listBoxItems}}
             @warn={{true}}
             @warnText="Warning message"
           />
@@ -7735,7 +8565,7 @@ module('DOM parity | Carbon React', function (hooks) {
           <FluidComboBox
             @id="fluid-combo-box-1"
             @titleText="Label"
-            @items={{fluidItems}}
+            @items={{listBoxItems}}
             @disabled={{true}}
           />
         </template>,
@@ -7754,7 +8584,7 @@ module('DOM parity | Carbon React', function (hooks) {
           <FluidComboBox
             @id="fluid-combo-box-1"
             @titleText="Label"
-            @items={{fluidItems}}
+            @items={{listBoxItems}}
             @readOnly={{true}}
           />
         </template>,
@@ -7773,7 +8603,7 @@ module('DOM parity | Carbon React', function (hooks) {
           <FluidComboBox
             @id="fluid-combo-box-1"
             @titleText="Label"
-            @items={{fluidItems}}
+            @items={{listBoxItems}}
             @initialSelectedItem="Option 2"
           />
         </template>,
@@ -7795,7 +8625,7 @@ module('DOM parity | Carbon React', function (hooks) {
           <FluidComboBox
             @id="fluid-combo-box-1"
             @titleText="Label"
-            @items={{fluidItems}}
+            @items={{listBoxItems}}
           />
         </template>,
       );
@@ -7816,7 +8646,7 @@ module('DOM parity | Carbon React', function (hooks) {
           <FluidComboBox
             @id="fluid-combo-box-1"
             @titleText="Label"
-            @items={{fluidItems}}
+            @items={{listBoxItems}}
           />
         </template>,
       );
@@ -7867,7 +8697,7 @@ module('DOM parity | Carbon React', function (hooks) {
             @id="fluid-multi-select-1"
             @titleText="Label"
             @label="Choose an option"
-            @items={{fluidItems}}
+            @items={{listBoxItems}}
           />
         </template>,
       );
@@ -7886,7 +8716,7 @@ module('DOM parity | Carbon React', function (hooks) {
             @id="fluid-multi-select-1"
             @titleText="Label"
             @label="Choose an option"
-            @items={{fluidItems}}
+            @items={{listBoxItems}}
             @isCondensed={{true}}
           />
         </template>,
@@ -7906,7 +8736,7 @@ module('DOM parity | Carbon React', function (hooks) {
             @id="fluid-multi-select-1"
             @titleText="Label"
             @label="Choose an option"
-            @items={{fluidItems}}
+            @items={{listBoxItems}}
             @invalid={{true}}
             @invalidText="Invalid value"
           />
@@ -7927,7 +8757,7 @@ module('DOM parity | Carbon React', function (hooks) {
             @id="fluid-multi-select-1"
             @titleText="Label"
             @label="Choose an option"
-            @items={{fluidItems}}
+            @items={{listBoxItems}}
             @warn={{true}}
             @warnText="Warning message"
           />
@@ -7948,7 +8778,7 @@ module('DOM parity | Carbon React', function (hooks) {
             @id="fluid-multi-select-1"
             @titleText="Label"
             @label="Choose an option"
-            @items={{fluidItems}}
+            @items={{listBoxItems}}
             @disabled={{true}}
           />
         </template>,
@@ -7968,7 +8798,7 @@ module('DOM parity | Carbon React', function (hooks) {
             @id="fluid-multi-select-1"
             @titleText="Label"
             @label="Choose an option"
-            @items={{fluidItems}}
+            @items={{listBoxItems}}
             @readOnly={{true}}
           />
         </template>,
@@ -7988,8 +8818,8 @@ module('DOM parity | Carbon React', function (hooks) {
             @id="fluid-multi-select-1"
             @titleText="Label"
             @label="Choose an option"
-            @items={{fluidItems}}
-            @initialSelectedItems={{fluidSelection}}
+            @items={{listBoxItems}}
+            @initialSelectedItems={{listBoxSelection}}
           />
         </template>,
       );
@@ -8008,7 +8838,7 @@ module('DOM parity | Carbon React', function (hooks) {
             @id="fluid-multi-select-1"
             @titleText="Label"
             @label="Choose an option"
-            @items={{fluidItems}}
+            @items={{listBoxItems}}
             @isFilterable={{true}}
           />
         </template>,
@@ -8028,7 +8858,7 @@ module('DOM parity | Carbon React', function (hooks) {
             @id="fluid-multi-select-1"
             @titleText="Label"
             @label="Choose an option"
-            @items={{fluidItems}}
+            @items={{listBoxItems}}
             @isFilterable={{true}}
             @invalid={{true}}
             @invalidText="Invalid value"
@@ -8050,7 +8880,7 @@ module('DOM parity | Carbon React', function (hooks) {
             @id="fluid-multi-select-1"
             @titleText="Label"
             @label="Choose an option"
-            @items={{fluidItems}}
+            @items={{listBoxItems}}
             @isFilterable={{true}}
             @inputProps={{fluidInputProps}}
           />
@@ -8071,9 +8901,9 @@ module('DOM parity | Carbon React', function (hooks) {
             @id="fluid-multi-select-1"
             @titleText="Label"
             @label="Choose an option"
-            @items={{fluidItems}}
+            @items={{listBoxItems}}
             @isFilterable={{true}}
-            @initialSelectedItems={{fluidSelection}}
+            @initialSelectedItems={{listBoxSelection}}
           />
         </template>,
       );
@@ -8095,7 +8925,7 @@ module('DOM parity | Carbon React', function (hooks) {
             @id="fluid-multi-select-1"
             @titleText="Label"
             @label="Choose an option"
-            @items={{fluidItems}}
+            @items={{listBoxItems}}
           />
         </template>,
       );
@@ -8117,7 +8947,7 @@ module('DOM parity | Carbon React', function (hooks) {
             @id="fluid-multi-select-1"
             @titleText="Label"
             @label="Choose an option"
-            @items={{fluidItems}}
+            @items={{listBoxItems}}
           />
         </template>,
       );
@@ -8139,7 +8969,7 @@ module('DOM parity | Carbon React', function (hooks) {
             @id="fluid-multi-select-1"
             @titleText="Label"
             @label="Choose an option"
-            @items={{fluidItems}}
+            @items={{listBoxItems}}
             @isFilterable={{true}}
           />
         </template>,
@@ -8162,7 +8992,7 @@ module('DOM parity | Carbon React', function (hooks) {
             @id="fluid-multi-select-1"
             @titleText="Label"
             @label="Choose an option"
-            @items={{fluidItems}}
+            @items={{listBoxItems}}
             @isFilterable={{true}}
           />
         </template>,
@@ -8209,6 +9039,203 @@ module('DOM parity | Carbon React', function (hooks) {
 
     test('every fixture variant is covered', function (assert) {
       assertFullCoverage(assert, fluidMultiSelectSkeletonFixture, ['default']);
+    });
+  });
+
+  module('DatePicker', function () {
+    const variants: Record<
+      string,
+      Pick<
+        DatePickerSignature['Args'],
+        'datePickerType' | 'light' | 'readOnly' | 'short' | 'value'
+      > &
+        Partial<DatePickerInputSignature['Args']>
+    > = {
+      simple: { datePickerType: 'simple' },
+      single: {},
+      range: { datePickerType: 'range' },
+      'simple-short': { datePickerType: 'simple', short: true },
+      'single-light': { light: true },
+      'single-size-sm': { size: 'sm' },
+      'single-size-lg': { size: 'lg' },
+      'single-value': { value: '01/15/2024' },
+      'single-helper-text': { helperText: 'Helper text' },
+      'single-hide-label': { hideLabel: true },
+      'single-invalid': { invalid: true, invalidText: 'Invalid date' },
+      'single-warn': { warn: true, warnText: 'Warning message' },
+      'single-disabled': { disabled: true },
+      'single-read-only': { readOnly: true },
+      'range-invalid': {
+        datePickerType: 'range',
+        invalid: true,
+        invalidText: 'Invalid date',
+      },
+      'range-disabled': { datePickerType: 'range', disabled: true },
+      'single-calendar': { value: '01/15/2024' },
+      'range-calendar': {
+        datePickerType: 'range',
+        value: ['01/15/2024', '01/18/2024'],
+      },
+    };
+
+    for (const [variant, props] of Object.entries(variants)) {
+      test(variant, async function (this: RenderingTestContext, assert) {
+        const type = props.datePickerType ?? 'single';
+        const inputs =
+          type === 'range'
+            ? [
+                { id: 'date-picker-start', label: 'Start date' },
+                { id: 'date-picker-end', label: 'End date' },
+              ]
+            : [{ id: 'date-picker-1', label: 'Date Picker label' }];
+
+        await render(
+          <template>
+            <DatePicker
+              @datePickerType={{type}}
+              {{! eslint-disable-next-line ember/template-no-deprecated -- as Carbon React's light variant }}
+              @light={{props.light}}
+              @readOnly={{props.readOnly}}
+              @short={{props.short}}
+              @value={{props.value}}
+              as |Input|
+            >
+              {{#each inputs as |input|}}
+                <Input
+                  @disabled={{props.disabled}}
+                  @helperText={{props.helperText}}
+                  @hideLabel={{props.hideLabel}}
+                  @id={{input.id}}
+                  @invalid={{props.invalid}}
+                  @invalidText={{props.invalidText}}
+                  @labelText={{input.label}}
+                  @size={{props.size}}
+                  @warn={{props.warn}}
+                  @warnText={{props.warnText}}
+                  placeholder="mm/dd/yyyy"
+                />
+              {{/each}}
+            </DatePicker>
+          </template>,
+        );
+
+        const isCalendar = variant.endsWith('-calendar');
+
+        if (isCalendar) {
+          await click('input');
+        }
+
+        assertDomParity(
+          assert,
+          datePickerFixture,
+          variant,
+          isCalendar
+            ? document.querySelector('.flatpickr-calendar')
+            : this.element.firstElementChild,
+        );
+      });
+    }
+
+    test('single-decorator', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <DatePicker @datePickerType="single" as |Input|>
+            <Input
+              @id="date-picker-1"
+              @labelText="Date Picker label"
+              placeholder="mm/dd/yyyy"
+            >
+              <:decorator as |AILabel|><AILabel /></:decorator>
+            </Input>
+          </DatePicker>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        datePickerFixture,
+        'single-decorator',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, datePickerFixture, [
+        ...Object.keys(variants),
+        'single-decorator',
+      ]);
+    });
+  });
+
+  module('DatePickerInput', function () {
+    const variants: Record<
+      string,
+      Partial<DatePickerInputSignature['Args']>
+    > = {
+      default: {},
+      simple: { datePickerType: 'simple' },
+      'size-sm': { size: 'sm' },
+      'size-lg': { size: 'lg' },
+      'helper-text': { helperText: 'Helper text' },
+      'hide-label': { hideLabel: true },
+      invalid: { invalid: true, invalidText: 'Invalid date' },
+      warn: { warn: true, warnText: 'Warning message' },
+      disabled: { disabled: true },
+    };
+
+    for (const [variant, props] of Object.entries(variants)) {
+      test(variant, async function (this: RenderingTestContext, assert) {
+        await render(
+          <template>
+            <DatePickerInput
+              @datePickerType={{props.datePickerType}}
+              @disabled={{props.disabled}}
+              @helperText={{props.helperText}}
+              @hideLabel={{props.hideLabel}}
+              @id="date-picker-input-1"
+              @invalid={{props.invalid}}
+              @invalidText={{props.invalidText}}
+              @labelText="Date picker input label"
+              @size={{props.size}}
+              @warn={{props.warn}}
+              @warnText={{props.warnText}}
+              placeholder="mm/dd/yyyy"
+            />
+          </template>,
+        );
+        assertDomParity(
+          assert,
+          datePickerInputFixture,
+          variant,
+          this.element.firstElementChild,
+        );
+      });
+    }
+
+    test('decorator', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <DatePickerInput
+            @id="date-picker-input-1"
+            @labelText="Date picker input label"
+            placeholder="mm/dd/yyyy"
+          >
+            <:decorator as |AILabel|><AILabel /></:decorator>
+          </DatePickerInput>
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        datePickerInputFixture,
+        'decorator',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(assert, datePickerInputFixture, [
+        ...Object.keys(variants),
+        'decorator',
+      ]);
     });
   });
 
@@ -9279,6 +10306,64 @@ module('DOM parity | Carbon React', function (hooks) {
         'disabled',
         'button-kind-secondary',
       ]);
+    });
+  });
+
+  module('FileUploaderItem', function () {
+    const variants: Record<string, FileUploaderItemSignature['Args']> = {
+      uploading: {},
+      edit: { status: 'edit' },
+      complete: { status: 'complete' },
+      'icon-description': { status: 'edit', iconDescription: 'Remove file' },
+      'size-sm': { status: 'edit', size: 'sm' },
+      'size-md': { status: 'edit', size: 'md' },
+      'size-lg': { status: 'edit', size: 'lg' },
+      disabled: { status: 'edit', disabled: true },
+      invalid: { status: 'edit', invalid: true },
+      'invalid-text': {
+        status: 'edit',
+        invalid: true,
+        errorSubject: 'File is too large',
+      },
+      'invalid-texts': {
+        status: 'edit',
+        invalid: true,
+        errorSubject: 'File is too large',
+        errorBody: 'It must be 500 kB or less.',
+      },
+    };
+
+    for (const [variant, props] of Object.entries(variants)) {
+      test(variant, async function (this: RenderingTestContext, assert) {
+        await render(
+          <template>
+            <FileUploaderItem
+              @disabled={{props.disabled}}
+              @errorBody={{props.errorBody}}
+              @errorSubject={{props.errorSubject}}
+              @iconDescription={{props.iconDescription}}
+              @invalid={{props.invalid}}
+              @name="a file.txt"
+              @size={{props.size}}
+              @status={{props.status}}
+            />
+          </template>,
+        );
+        assertDomParity(
+          assert,
+          fileUploaderItemFixture,
+          variant,
+          this.element.firstElementChild,
+        );
+      });
+    }
+
+    test('every fixture variant is covered', function (assert) {
+      assertFullCoverage(
+        assert,
+        fileUploaderItemFixture,
+        Object.keys(variants),
+      );
     });
   });
 

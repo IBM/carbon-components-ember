@@ -97,7 +97,9 @@ recorded per component.
    suite. An entry matches only the difference at its `path`,
    not the elements inside, which are compared even when the tags differ;
    one for an element's `classes`, `attributes` or `style` (`ul.style`)
-   matches each of them. An entry applies to every variant of the component by
+   matches each of them. For a part we render differently on purpose, such as
+   the checkbox drawn in a MultiSelect's option, `"inside": true` matches
+   everything inside the element at `path` too. An entry applies to every variant of the component by
    default; add a `variant` field (one name or a list) to scope it when the gap only
    reproduces there (e.g. a class name that embeds the variant's own arg
    value, like `cds--btn--lg`, only needs one entry per distinct value, not
@@ -112,8 +114,8 @@ recorded per component.
 
 One deliberate difference is handled in the test instead, as it's in every
 component with a tooltip: `liftTooltipAttributes` (`lib/normalize-dom.mjs`)
-moves the `id`, `role` and `aria-hidden` our Tooltip keeps on its content
-span to the `.cds--popover` span, where Carbon React puts them.
+moves the `id`, `role` and `aria-hidden` our Tooltip and Toggletip keep on
+their content span to the `.cds--popover` span, where Carbon React puts them.
 
 ## Argument parity
 

@@ -604,7 +604,7 @@ module('Integration | Component | FilterableMultiSelect', function (hooks) {
         />
       </template>,
     );
-    assert.dom(INPUT).hasAttribute('aria-expanded', 'true');
+    assert.dom(INPUT).hasAttribute('aria-expanded', 'true').isFocused();
     assert.deepEqual(onMenuChange.calls, [true]);
 
     open.value = false;
@@ -975,12 +975,13 @@ module('Integration | Component | FilterableMultiSelect', function (hooks) {
     assert.deepEqual(onChange.calls, []);
   });
 
-  test('a block renders each item', async function (assert) {
+  test('a block renders each item, and @useTitleInItem titles it', async function (assert) {
     await render(
       <template>
         <FilterableMultiSelect
           @items={{items}}
           @itemToString={{itemToString}}
+          @useTitleInItem={{true}}
           as |item|
         >
           <strong>{{item.id}}</strong>
@@ -993,7 +994,11 @@ module('Integration | Component | FilterableMultiSelect', function (hooks) {
     assert
       .dom(`${OPTION} .cds--checkbox-label-text strong`)
       .exists({ count: 4 });
+    assert
+      .dom(`${OPTION}[aria-label="Apple"] .cds--checkbox-label`)
+      .hasAttribute('title', 'Apple');
   });
+
   test('@translateWithId labels the trigger and the clear buttons', async function (assert) {
     const translate = (id: string) => `t:${id}`;
 

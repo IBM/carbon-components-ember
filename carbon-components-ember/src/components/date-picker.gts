@@ -12,8 +12,6 @@ import { modifier } from 'ember-modifier';
 import { animationFrame, task } from 'ember-concurrency';
 import flatpickr from 'flatpickr';
 import l10n from 'flatpickr/dist/l10n/index.js';
-import chevronLeft16 from '@carbon/icons/es/chevron--left/16';
-import chevronRight16 from '@carbon/icons/es/chevron--right/16';
 import DatePickerInput from './date-picker-input.gts';
 import closeOnOutsideClick from '../modifiers/close-on-outside-click.ts';
 import { appLocale, textDefaults } from '../utils/translator.ts';
@@ -258,32 +256,16 @@ function formatSimpleValue(
     : String(raw);
 }
 
-// Flatpickr's stock prev/next month arrows are a raw `viewBox='0 0 17 17'`
-// SVG string with no `width`/`height` attributes. `@carbon/styles`' own
-// `.flatpickr-prev-month`/`.flatpickr-next-month` rules only size the
-// containing 40px button, not the svg itself, so with no explicit sizing
-// the browser falls back to its default replaced-element size and the
-// arrows render huge. Carbon React swaps the arrow markup for its own 16px
-// chevron icon instead - do the same, deliberately omitting a `fill`
-// attribute (same as flatpickr's stock arrows) so the svg keeps inheriting
-// `fill` from `.flatpickr-prev-month`/`.flatpickr-next-month`'s own CSS
-// `fill` declaration, including the `.disabled` override.
-type ChevronIcon = {
-  attrs: { xmlns: string; viewBox: string; width: number; height: number };
-  content: [{ attrs: { d: string } }];
-};
-
-// Labelled as Carbon React labels them, since flatpickr's own locales don't
-// name these buttons.
-function chevronArrowSvg(icon: ChevronIcon, label: string): string {
-  const { xmlns, viewBox, width, height } = icon.attrs;
-  const path = icon.content[0].attrs.d;
+// Carbon React's month arrows, labelled as it labels them. flatpickr's own have
+// no size, which Carbon's styles don't give them either. Without a `fill` they
+// take theirs from Carbon's styles, a disabled arrow's too.
+function monthArrow(points: string, label: string): string {
   const ariaLabel = label
     .replaceAll('&', '&amp;')
     .replaceAll('"', '&quot;')
     .replaceAll('<', '&lt;');
 
-  return `<svg xmlns="${xmlns}" viewBox="${viewBox}" width="${width}" height="${height}" aria-label="${ariaLabel}" role="img"><path d="${path}" /></svg>`;
+  return `<svg aria-label="${ariaLabel}" role="img" width="16px" height="16px" viewBox="0 0 16 16"><polygon points="${points}" /></svg>`;
 }
 
 // The padding box the calendar is placed against: a positioned or
@@ -374,7 +356,7 @@ function addCarbonCalendarClasses(
   instance: FlatpickrInstance,
   isFluid: boolean,
 ) {
-  const { calendarContainer, days } = instance;
+  const { calendarContainer, days, selectedDates } = instance;
 
   if (!calendarContainer || !days) {
     return;
@@ -396,10 +378,19 @@ function addCarbonCalendarClasses(
     ?.classList.add('cds--date-picker__days');
   calendarContainer
     .querySelectorAll('.flatpickr-weekday')
-    .forEach((weekday) => weekday.classList.add('cds--date-picker__weekday'));
-  days
-    .querySelectorAll('.flatpickr-day')
-    .forEach((day) => day.classList.add('cds--date-picker__day'));
+    .forEach((weekday) => {
+      weekday.textContent = (weekday.textContent ?? '').replace(/\s+/g, '');
+      weekday.classList.add('cds--date-picker__weekday');
+    });
+  days.querySelectorAll('.flatpickr-day').forEach((day) => {
+    day.classList.add('cds--date-picker__day');
+    day.setAttribute('role', 'button');
+
+    // Today has no border once a date is picked.
+    if (day.classList.contains('today')) {
+      day.classList.toggle('no-border', selectedDates.length > 0);
+    }
+  });
 }
 
 /**
@@ -658,12 +649,12 @@ export default class DatePicker extends Component<DatePickerSignature> {
       }
 
       const appendTarget = appendTo ?? this.#pageRoot();
-      const prevMonthArrow = chevronArrowSvg(
-        chevronLeft16 as unknown as ChevronIcon,
+      const prevMonthArrow = monthArrow(
+        '5,8 10,3 10.7,3.7 6.4,8 10.7,12.3 10,13 ',
         this.#monthLabels.prev,
       );
-      const nextMonthArrow = chevronArrowSvg(
-        chevronRight16 as unknown as ChevronIcon,
+      const nextMonthArrow = monthArrow(
+        '11,8 6,13 5.3,12.3 9.6,8 5.3,3.7 6,3 ',
         this.#monthLabels.next,
       );
 
@@ -683,6 +674,8 @@ export default class DatePicker extends Component<DatePickerSignature> {
       const config: Partial<FlatpickrOptions> = {
         mode: datePickerType,
         dateFormat,
+        // A day's label, as Carbon React's.
+        ariaDateFormat: 'l, F j, Y',
         defaultDate: this.currentValue,
         allowInput,
         minDate,

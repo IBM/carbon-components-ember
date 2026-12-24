@@ -59,6 +59,9 @@ dialogPrototype.close = function () {
 globalThis.requestAnimationFrame = (callback) => setTimeout(callback, 0);
 globalThis.cancelAnimationFrame = (handle) => clearTimeout(handle);
 globalThis.getComputedStyle = dom.window.getComputedStyle.bind(dom.window);
+// downshift scrolls an open menu to its highlighted item.
+globalThis.innerWidth = dom.window.innerWidth;
+globalThis.innerHeight = dom.window.innerHeight;
 // jsdom has no ResizeObserver; ExpandableTile only uses it to re-measure
 // the above-the-fold content on resize, which this offline, one-shot
 // render never needs to react to.
@@ -162,15 +165,16 @@ for (const component of COMPONENTS) {
         `${component.name}/${variant.name}: expected exactly one rendered root element, got ${container.children.length} (define pickRoot on this variant if multiple root children are expected)`,
       );
     }
-    if (container.children.length < 1) {
-      throw new Error(
-        `${component.name}/${variant.name}: expected at least one rendered root element, got 0`,
-      );
-    }
 
     const root = variant.pickRoot
       ? variant.pickRoot(container)
       : container.firstElementChild;
+
+    if (!root) {
+      throw new Error(
+        `${component.name}/${variant.name}: pickRoot found no element`,
+      );
+    }
 
     const scope = variant.idScope ? variant.idScope(container) : root;
 

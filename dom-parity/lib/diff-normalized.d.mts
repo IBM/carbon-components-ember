@@ -11,6 +11,8 @@ export interface KnownDifference {
   path: string;
   reason: string;
   variant?: string | string[];
+  /** Matches everything inside the element at `path` too. */
+  inside?: boolean;
 }
 
 /** Returns a flat array of the differences between the two trees. */

@@ -1,475 +1,50 @@
 /**
- * Registry of components (and per-component variants) covered by the
- * DOM-parity fixtures. Each variant describes how to render the upstream
- * `@carbon/react` component (or, for entries marked `ibmProducts`, the
- * `@carbon/ibm-products` one) for one combination of args; the matching Ember
- * invocation lives alongside the comparison test in
- * carbon-components-ember/tests/components/dom-parity-test.gts and is kept in sync with
- * these props by hand - there is no codegen linking the two. `props` is
- * recorded verbatim into the generated fixture purely so a reviewer can
- * check the Ember invocation against it without re-reading this file.
+ * The components the DOM-parity fixtures cover, each with its variants. A
+ * variant renders the upstream component (`@carbon/react`'s, or
+ * `@carbon/ibm-products`' for an entry marked `ibmProducts`) with one
+ * combination of props. The matching Ember render is in
+ * carbon-components-ember/tests/components/dom-parity-test.gts, kept in sync by
+ * hand; the fixture records `props` to check it against. The README says how to
+ * add a component or variant.
  *
- * Variant coverage is scoped to args that both sides actually implement and
- * that produce comparable DOM: Ember-only args with no React counterpart
- * are out of scope for this harness - see AGENTS.md's parity-check script
- * for tracking those instead. Button covers its whole API, including
- * `renderIcon` and `hasIconOnly` (an `IconButton` in a tooltip on both
- * sides), and Link its `renderIcon`: icons render the same svg as
- * `@carbon/icons-react`'s. `onClick` is DOM-invisible behavior, out of
- * scope.
+ * Variants cover what both sides implement and shows in the DOM: Ember-only
+ * arguments and handlers such as `onClick` are out of scope. The argument check
+ * tracks the arguments themselves.
  *
- * Notification, CodeSnippet, Breadcrumb, and the Tile family were all
- * considered for the batch that added Link/UnorderedList/OrderedList/
- * ListItem and deliberately left out - see todo #836 for the follow-up
- * investigation of each. The notifications are now covered (see below); the
- * Tile family is covered in part (see below); CodeSnippet is covered, its
- * closed, never-clicked `CopyButton` included. Breadcrumb is covered too,
- * now that it takes real BreadcrumbItem children.
+ * What only renders once open is opened through a prop, not by simulating input:
+ * `open` where there is one, else `defaultOpen` or downshift's `isOpen`
+ * (`downshiftProps`). DatePicker has none, so its calendar is opened through
+ * flatpickr. Nothing shows CopyButton's "Copied!", so only its closed state is
+ * covered.
  *
- * Interaction/floating-ui-dependent DOM (todo #854 follow-up item 1,
- * resolved 2026-09-21): `generate.mjs` mounts via `react-dom/client` + `act()`
- * with no simulated user interaction, so every component whose interesting
- * DOM only exists once opened (Modal, Popover/PopoverContent, Tooltip,
- * Toggletip(+Actions/Button/Content/Label), OverflowMenu(+Item), Dropdown,
- * the Menu family, DatePicker(+Input), TimePicker(+Select), CopyButton,
- * CodeSnippet, FileUploaderItem) previously had no decided
- * way to capture that state. Decision: drive each component open through
- * whichever real prop it exposes (a fully controlled `open`/`isOpen`, or an
- * uncontrolled `defaultOpen`/`initialIsOpen` that still avoids simulating
- * anything) and fall back to a real, `act()`-wrapped simulated click on the
- * actual trigger element only when no such prop exists at all - not
- * fixturing the closed state only (needlessly weak when the open state is
- * reachable without faking interaction) and not skipping the bucket
- * permanently (jsdom does support both routes - confirmed below, no real
- * blocker). Verified per component with a throwaway jsdom + `act()` script,
- * the same pattern as the `ExpandableTile` verification above:
+ * Where a component needs a note:
  *
- * - Modal: `open` boolean prop (`ModalProps`). Portals into `document.body`
- *   (not the render container), confirmed `cds--modal-container` renders.
- * - Popover/PopoverContent: `open` isn't even optional on `PopoverBaseProps`
- *   - it's already a required, fully controlled prop.
- * - OverflowMenu(+Item): `open` boolean prop, confirmed directly.
- * - Menu family (Menu/MenuItem/MenuItemDivider/MenuItemGroup/
- *   MenuItemRadioGroup/MenuItemSelectable): `Menu`'s own `open` boolean
- *   prop, confirmed directly - the item components render as its children,
- *   no separate mechanism needed for those.
- * - Dropdown: no top-level `open` prop, but its `downshiftProps` passes
- *   straight through to `downshift`'s own `useSelect`, which accepts a
- *   controlled `isOpen` - confirmed `downshiftProps: { isOpen: true }`
- *   renders the expanded `cds--list-box--expanded` DOM.
- * - DatePicker(+Input): no `open` prop at all (flatpickr's popup is
- *   imperative, not React state), but the deprecated-yet-still-functional
- *   `inline: true` prop renders the `flatpickr-calendar` markup directly in
- *   the tree instead of the floating popup - confirmed. Caveat for whoever
- *   implements this: `inline` is flatpickr's own separate always-visible
- *   layout mode, not literally "the popup, but open" - re-verify the
- *   calendar markup it emits actually matches the popup's shape once this
- *   is built, don't just assume it.
- * - Tooltip and Toggletip(+Actions/Button/Content/Label): no controlled
- *   `open` prop by design (`ToggletipBaseProps extends
- *   Omit<PopoverBaseProps, 'open'>` in the `.d.ts`), but both expose
- *   `defaultOpen` to seed the initial, uncontrolled state open - confirmed
- *   for Toggletip directly (`cds--toggletip--open`/`aria-expanded="true"`
- *   present with no click). Tooltip shares the same underlying `Popover`
- *   machinery and the same `defaultOpen` shape, so this should carry over,
- *   but wasn't independently re-verified - do that when Tooltip is actually
- *   added.
- * - FileUploaderItem: upstream `FileUploaderItem.js` embeds `@carbon/react`'s
- *   own `Tooltip` around the filename (confirmed by reading it, matching
- *   what Ember's `file-uploader-item.gts` does too) - same `defaultOpen`
- *   route as Tooltip above, once FileUploaderItem itself is in scope.
- * - CopyButton (and by extension CodeSnippet, which only embeds it): no
- *   open/default-open prop of any kind for its post-click "Copied!"
- *   feedback state - it's local `useState` set from `onClick` inside the
- *   internal `Copy` component, no prop escape hatch. Confirmed a real,
- *   `act()`-wrapped click on the rendered `<button>` (jsdom's own `.click()`
- *   shorthand works fine, no need to hand-construct a `MouseEvent`) does
- *   flip it to the animating/"Copied!" state. This is the one component in
- *   the whole bucket with no prop route at all - simulated click is
- *   required here, not just an available fallback. One gotcha hit while
- *   verifying: its `feedbackTimeout` debounce schedules a `setTimeout`
- *   outside the click's own `act()` call, which later fires an "update not
- *   wrapped in act()" warning if the script keeps running - snapshot the
- *   DOM synchronously right after the click's `act()` returns, don't await
- *   anything first.
- * - Select(+SelectItem/SelectItemGroup) and TimePickerSelect: turn out not
- *   to belong in this bucket at all - `@carbon/react`'s `Select` renders a
- *   plain native `<select>`/`<option>` tree (`Select.d.ts` extends
- *   `ComponentPropsWithRef<'select'>` directly), so there's no floating-UI
- *   popup and no "open" DOM state for this decision to gate - a native
- *   element's own open/closed dropdown is OS-rendered chrome, invisible to
- *   the DOM tree either way. These can be added on their own schedule,
- *   independent of the rest of this bucket.
+ * - `ClickableTile`'s variants pass `href: '#'`, as Ember's test does, so
+ *   `tabIndex` is absent on both sides.
+ * - `ExpandableTile` renders React's interactive branch, a root `<div>` with a
+ *   separate chevron `<button>`. React picks it by looking for interactive
+ *   content in the DOM, so the content above the fold is a `<button>`; a
+ *   decorator forces it too.
+ * - `ClickableTile` and `RadioTile` render with v12's icon flags
+ *   (`enable-v12-tile-default-icons`, `enable-v12-tile-radio-icons`) off, their
+ *   default, except in the `default-icons*` and `radio-icons*` variants. A
+ *   `@carbon/react` upgrade that changes a default changes these fixtures.
+ * - A `RadioTile` in a disabled `TileGroup` has no variant: React relies on the
+ *   `<fieldset disabled>` alone, and ours disables the input too.
+ * - Grid is the CSS Grid (`enable-css-grid` on, as both sides default it) and
+ *   FlexGrid the flexbox one. Column's entry is the flexbox column; the CSS
+ *   Grid's is Grid's `columns` variant.
+ * - ActionableNotification renders under
+ *   `enable-focus-wrap-without-sentinels`, the focus wrap Ember always uses, so
+ *   neither side has the hidden sentinels.
  *
- * Mechanics for whoever implements any of the above: the prop route needs
- * no `generate.mjs` changes at all (it's just another prop on the variant,
- * same as every other variant already passes); the simulated-click route
- * needs a small per-variant hook to run `act()`-wrapped code against the
- * mounted container right after the initial render, since
- * `variant.createElement` alone only returns an element to mount and can't
- * run code afterward - add that hook when the first click-driven variant
- * (CopyButton/CodeSnippet) actually lands, not preemptively here. Either
- * route also needs a few more jsdom globals than `generate.mjs` currently
- * shims (`HTMLElement`/`HTMLButtonElement`/etc.): `Element`, `Node`,
- * `addEventListener`/`removeEventListener`, and
- * `requestAnimationFrame`/`cancelAnimationFrame` - `Popover`'s
- * outside-click effect and `FloatingMenu`'s portal-target resolution
- * reference these as bare globals once a component actually opens, the
- * same pattern already documented for `HTMLElement` above (confirmed by
- * reproducing the exact `ReferenceError`/`TypeError` jsdom throws without
- * each one). A *closed*, never-opened instance of any of these components
- * mounts fine without them - confirmed directly for CopyButton - so add
- * the shims alongside the first component that actually opens, not here.
+ * Some components have nothing upstream to compare with:
  *
- * Tile family (`Tile`, `ClickableTile`, `SelectableTile`, `ExpandableTile`,
- * `TileAboveTheFoldContent`, `TileBelowTheFoldContent`, `RadioTile` and
- * `TileGroup`): each maps to its own React export, with decorator variants
- * where React renders one (an `AILabel`, as for the other components).
- *
- * - `ClickableTile`'s variants pass `href: '#'`, as Ember's test passes
- *   `@href="#"`, so `tabIndex` resolves to absent on both sides.
- * - `ExpandableTile` renders React's *interactive* branch, a root `<div>`
- *   with a separate chevron `<button>`, which is safe around any content. React
- *   picks that branch by scanning the DOM for interactive content, so the
- *   fixture's above-the-fold content is a real `<button>` to force it. A
- *   decorator forces it too. The collapsed variant's inline `max-height` is
- *   a jsdom artifact: `scrollHeight` is always 0 there (see
- *   accepted-differences.json); Ember's tests measure the real clipping.
- * - `light` and `slug` are deprecated in React and not ported; the arg check
- *   doesn't count deprecated props, so accepted-arg-differences.json has no
- *   entry for them.
- *
- * `ClickableTile` renders with `enable-v12-tile-default-icons` off (no
- * default `ArrowRight`/`Error` icon) and `RadioTile` with
- * `enable-v12-tile-radio-icons` off (`CheckmarkFilled`), as both default,
- * except in their `default-icons*` and `radio-icons*` variants, which turn
- * the flag on. A `@carbon/react` bump that flips either default changes
- * what these fixtures assert.
- *
- * A `RadioTile` inside a `@disabled` `TileGroup` has no variant. React's
- * `getRadioTilesWithWrappers` never passes `disabled` to its children, so
- * its `<input>` keeps `tabIndex="0"` and relies on the surrounding
- * `<fieldset disabled>`. Ember's `RadioTile#disabled` falls back to the
- * group's, so a grouped input gets a `disabled` attribute and no `tabindex`.
- * Functionally identical, since the fieldset disables every descendant.
- *
- * Grid renders `Carbon.Grid`, which is the CSS Grid with `enable-css-grid`
- * on, as Carbon React and Ember's feature-flags service default it, and
- * FlexGrid renders `Carbon.FlexGrid`. Row, Column and ColumnHang render
- * their own exports, so Column's entry is the flexbox column; the CSS Grid
- * column is Grid's `columns` variant.
- *
- * The notifications (ToastNotification, InlineNotification,
- * ActionableNotification, Callout and their two buttons) map 1:1 to their
- * React exports. ActionableNotification renders under React's
- * `enable-focus-wrap-without-sentinels` flag, the focus wrap Ember always
- * uses, so neither side has the hidden sentinel elements.
- *
- * Coverage inventory (todo #854, 2026-09-20; recounted and corrected in a
- * review follow-up the same day - the first pass undercounted the total
- * and omitted ~20 real exports from every bucket below; updated again for
- * todo #861's Skeleton batch, again for the static-form-controls batch,
- * again for the layout/scaffolding-wrappers batch, again for the
- * indicators batch, and again for the Accordion/Tabs/StructuredList batch
- * below): this file covers
- * 53 of the ~98
- * components exported from `src/components.ts` (56
- * fixture entries above, since the Tile family's
- * `Tile`/`ClickableTile`/`SelectableTile`/`ExpandableTile` all map to just
- * the single real `Tile` export, while `RadioTile` and `TileGroup` each map
- * 1:1 to their own real export - 6 fixture entries collapse to 3 real
- * exports, `Tile`/`RadioTile`/`TileGroup`; every other fixture entry,
- * including the 6 Skeleton ones, the 13 static-form-control ones, the
- * 10 layout/scaffolding-wrapper ones, the 5 indicator ones, and the 4
- * Accordion/StructuredList/Tabs/TabContent ones, maps 1:1 to its own real
- * export) - of the remaining ~45, `TextDirection` (verified while working
- * the layout/scaffolding-wrappers batch) joins
- * `Resizer`/`Portal`/`GridSettings` (see the
- * "explicit non-goals" bullets further down) as components with no real
- * upstream DOM for this harness to ever diff against - counted here at
- * face value like the rest of that list, not subtracted, so the ~45
- * figure is a true, still-unscheduled gap using one consistent counting
- * convention throughout this paragraph, not a silent one - they were
- * never scheduled. The ~98
- * total is every
- * `default as` export from `src/components.ts`, plus the two real
- * secondary component exports on a shared line (`LayoutConstraint`,
- * `PopoverContent`); it excludes `registerIcon` (a
- * function) and the four enum/constant exports (`IconIndicatorKinds`/
- * `NewPopoverAlignments`/`PopoverAlignments`/`ShapeIndicatorKinds`) -
- * re-run `grep -E '^export' src/components.ts`
- * to recheck this count if it drifts. The `ai-chat/dom-parity-test.gts`
- * live path (see the README's "second, live path" section) is even further
- * behind: 2 of the 44 exports of `src/ai-chat.ts` (`Processing`,
- * `ReasoningSteps`) - re-run
- * `grep -E "^export" src/ai-chat.ts` to
- * recheck this count too (a review follow-up corrected this from an
- * earlier, undercounted "~28" that didn't match a real recount). Follow-up
- * todos scheduled to close this, in dependency order:
- *
- * 1. RESOLVED - see the "Interaction/floating-ui-dependent DOM" decision
- *    above (approach: drive each component open via a real prop, falling
- *    back to a real simulated click only where no prop exists). Unblocks
- *    Modal, Popover/PopoverContent, Tooltip,
- *    Toggletip(+ToggletipActions/ToggletipButton/ToggletipContent/
- *    ToggletipLabel), OverflowMenu(+Item), Dropdown, the Menu family,
- *    DatePicker(+Input), CopyButton, CodeSnippet, and FileUploaderItem
- *    (embeds a Tooltip around its filename) to
- *    be scheduled and implemented individually, each following that
- *    decision's per-component routing. `Select(+SelectItem/
- *    SelectItemGroup)` and `TimePicker(+Select)` turned out not to be
- *    gated by this at all (see that same decision's Select entry - native
- *    `<select>`, no floating UI); they were never really blocked and can be
- *    picked up under item 3 below instead.
- * 2. DONE (todo #861) - Skeletons (SkeletonIcon/SkeletonPlaceholder/
- *    SkeletonText/TextAreaSkeleton/SliderSkeleton/FileUploaderSkeleton),
- *    all static markup with no gate dependency, as expected. One real gap
- *    fixed along the way: `file-uploader-skeleton.gts` was missing the
- *    `cds--layout--size-lg` class upstream's own `Button.Skeleton` always
- *    adds (`[cds--layout--size-${size}]: size` is truthy for any size
- *    string, including the default `'lg'`) - a one-line addition, not a
- *    documented gap.
- * 3. DONE in part - Checkbox, RadioButton(+Group), Toggle, TextInput,
- *    TextArea, PasswordInput, NumberInput, FluidTextInput, Search, and
- *    FileUploader(+FileUploaderButton+FileUploaderDropContainer - the
- *    drop-target/trigger pieces, not FileUploaderItem, which needs item 1's
- *    decision's `defaultOpen`-on-its-embedded-Tooltip route instead) are
- *    covered below. Confirmed *not* gated by item 1 after all (checked
- *    directly, not assumed): Search has no dropdown/floating-UI of its own,
- *    and PasswordInput/FluidTextInput's embedded show/hide-password
- *    `Tooltip` mounts cleanly closed, same as CopyButton's already-verified
- *    case. Still open: Select(+SelectItem/SelectItemGroup) and
- *    TimePicker(+Select) - both were already confirmed not gated by item 1
- *    either (native `<select>`, no floating UI - see that decision's own
- *    Select entry), so picking them up doesn't need any further
- *    investigation, just fixturing.
- * 4. DONE in part - FormGroup, FormItem, FormLabel, Stack, Layer, Theme,
- *    Text, Layout(+LayoutConstraint), and LayoutDirection are covered
- *    below. `TextDirection` turns out not to belong in this harness at
- *    all - see the "explicit non-goals" bullets further down for why (zero
- *    rendered DOM nodes upstream). `Text`/`Layout`/`LayoutConstraint`/
- *    `LayoutDirection` are only reachable via `@carbon/react`'s
- *    `preview_`/`unstable_` prefixed aliases (`LayoutConstraint` isn't
- *    re-exported from the top level at all, under either prefix - see the
- *    `layoutConstraint` factory's own comment) - this addon treats them as
- *    stable, but upstream still marks them experimental, which is the same
- *    "a future @carbon/react bump can silently change this" caveat already
- *    recorded for Grid's feature flag.
- * 5. DONE - Indicators (ProgressBar, ProgressIndicator, IconIndicator,
- *    ShapeIndicator, Slider). None gated by item 1 - all five render
- *    inline, with no floating-ui popup in their base variants (`compact`
- *    mode on IconIndicator/ShapeIndicator does embed a tooltip, but - like
- *    PasswordInput/CopyButton before it - mounts fine closed with no
- *    special handling). `IconIndicator`/`ShapeIndicator` have no bare
- *    top-level `@carbon/react` export, only `preview__`/`unstable__`
- *    prefixed ones (double underscore, unlike `preview_Text`'s single one -
- *    confirmed via a throwaway `Object.keys` dump of the real package) -
- *    same "still marked experimental upstream" caveat as Text/Layout/
- *    LayoutConstraint/LayoutDirection above. Three real, previously-
- *    undiscovered bugs were found and fixed along the way, all cheap/safe
- *    one-line-to-few-line changes with no existing test coverage to
- *    conflict with: (1) `progress-bar.gts` declared a private helper
- *    function literally named `div`, colliding with the `<div>` tag name -
- *    invoking it as a subexpression (`(div @value this.defaultArgs.max)`)
- *    crashed the whole app's component resolution the instant
- *    `<ProgressBar>` was rendered, in test-app's real Vite/Embroider dev
- *    build (`Assertion Failed: Attempted to load a component, but there
- *    wasn't a component manager associated with the definition. The
- *    definition was: div`). Confirmed by direct A/B, not just inferred
- *    from the error string: reverting only the rename reproduced the
- *    crash (with the addon dist rebuilt and Vite's dep cache cleared each
- *    time, to rule out a stale-build artifact), and reapplying it alone
- *    fixed it - the exact mechanism inside Ember/Glimmer's resolver that
- *    special-cases a bare `div` identifier wasn't traced further, since
- *    the fix (renaming to `divide`) doesn't depend on knowing it. Whether
- *    this also affects a real production build (docs-app) wasn't checked.
- *    (2) `progress-bar.gts`'s
- *    finished/error status icons used the generic string-keyed `<Icon
- *    @icon='checkmark--filled'>`/`@icon='error--filled'` lookup
- *    (`IconMap`, populated only via `registerIcon()`) - grepping the whole
- *    repo found zero `registerIcon()` callers anywhere, so this lookup was
- *    always empty and these icons never rendered at all, in production or
- *    otherwise; switched to the same per-icon `CheckmarkFilled`/
- *    `ErrorFilled` components every other icon-using component in this
- *    addon already uses. (3) `progress-indicator.gts`'s `Incomplete`/
- *    `CheckmarkOutline`/`CircleDash` icon invocations (unlike its
- *    `Warning` one) passed no `@svgClass`, so they got `Icon`'s default
- *    margin, which is gone now that icons render bare. Two more were
- *    fixed as plain default-value/
- *    conditional-rendering bugs, not icon issues: `progress-bar.gts`
- *    defaulted `@size` to `undefined` (upstream defaults `'big'`), so a
- *    default render silently emitted a malformed empty `cds--progress-
- *    bar--` class; and its helper-text `<div>` rendered unconditionally
- *    (with an empty label + a hardcoded "Done" sentinel) even when no
- *    `@helperText` was passed at all, where upstream only renders it when
- *    truthy - both fixed to match upstream's actual defaulting/gating.
- *    `slider.gts` got two more small, verified-safe fixes (checked for
- *    conflicting test assertions first, per this file's own established
- *    practice): its label's `for` attribute is now `{{unless
- *    this.twoHandles this.id}}` instead of always-`this.id` (matching
- *    upstream, which never associates the label with a single input once
- *    there are two handles), and both `SliderTextInput` invocations now
- *    pass `@step={{this.step}}` (the getter, defaulting to `1`) instead of
- *    the raw `@step` arg, so the `step` attribute is no longer silently
- *    omitted whenever a caller doesn't pass one explicitly - this also
- *    required a real `pnpm run test:ember:update-snapshot` (the existing
- *    Slider style-snapshot fixtures had baked in the missing `step`
- *    attribute). The `two-handles` fixture variant below passes
- *    `unstable_valueUpper` (not a bare `valueUpper`) because that's
- *    upstream's real, still-`unstable_`-prefixed two-handle prop name -
- *    `@carbon/react`'s `Slider.js` destructures it literally as
- *    `unstable_valueUpper: controlledValueUpper`, so a bare `valueUpper`
- *    would land in `...other` (spread onto the DOM) and never actually
- *    enable two-handle mode. A follow-up pass (PR #898 review) then fixed
- *    the remaining component gaps instead of allowlisting them:
- *    ProgressBar now mirrors upstream's `isFinished`/`isError`/
- *    `indeterminate`/`cappedValue` logic (`aria-busy`, `aria-invalid`,
- *    `aria-value*` omitted while indeterminate, `aria-valuenow` capped to
- *    `max`/`0` once finished/errored, no stray `--active` class, the
- *    helper text linked via `aria-describedby`, and a 'Loading'/'Done'
- *    sentinel); ProgressIndicator's and Slider's `Text`-wrapped nodes carry
- *    `dir="auto"`; Slider's single text input is always classed `--upper`,
- *    both inputs carry `data-invalid`/`data-handle-position`/`--warn`, the
- *    root drops the non-upstream `cds--form-item--invalid` class, and the
- *    thumb icons gained upstream's invisible hit-box path; and both
- *    IconIndicator's and ShapeIndicator's `compact` mode now render
- *    through `DefinitionTooltip`
- *    (`components/definition-tooltip.gts`) with upstream's exact
- *    `<button class="cds--definition-term">` trigger and panel markup.
- *    The svg root `preserveAspectRatio`/`xmlns`/`aria-hidden`/
- *    `will-change` gap was fixed addon-wide in `render-svg-part.ts` (#911),
- *    so none of these five allowlist it any more. What's left for them,
- *    in `accepted-differences.json`, is upstream quirks not worth
- *    copying (ProgressStep's stray `index` attribute, Slider's stray
- *    `value` on its track div, ShapeIndicator's `size="16"` on its
- *    incomplete icon); the normalizer reads an input's live `value` and
- *    treats path whitespace alike. The `ember-element-helper`
- *    `ember-view`/id entries are gone: `element` is now Ember's built-in
- *    keyword, which renders no classic-component wrapper attributes.
- * 6. Structural content, split into four (each large/distinct enough to
- *    warrant its own review). DONE (todo #865): Accordion, Tabs(+TabContent)
- *    and StructuredList - none gated by item 1, as expected (Tabs' tablist
- *    is always-visible inline markup). Per-component notes, each verified
- *    against real `@carbon/react` source: Accordion's yielded `Item` now
- *    honours its own `@disabled` (declared, but previously never read -
- *    upstream's per-item `disabled` wins over the Accordion-level one
- *    whenever it's a boolean). StructuredList's cells now render through
- *    upstream's `Text` shape (`dir="auto"`, and a `<span>` - `Text`'s
- *    default tag - for header cells), and body rows dropped a stray
- *    `tabindex="-1"` upstream never had (it made a plain, non-selectable
- *    row mouse-focusable, so clicking one lit up its `--focused-within`
- *    style where upstream's doesn't). Upstream's `selection` is a per-Row
- *    prop, not wrapper context - see the `structuredList` factory's own
- *    comment. Tabs got the one real structural fix: upstream renders a
- *    close-button wrapper `<div>` after *every* tab, visually hidden
- *    (`cds--tabs__nav-item--close--hidden` + a `cds--visually-hidden`
- *    button) when not dismissable, and Carbon's own CSS depends on it being
- *    there - `.cds--tabs__nav-item + .cds--tabs__nav-item` (a 1px margin)
- *    only ever matched Ember's un-interleaved tabs, and contained tabs'
- *    `--selected + div + .cds--tabs__nav-item` separator rule never
- *    matched at all. Ember now always renders it too (its tab button
- *    markup was also de-duplicated into one template, with only the icon
- *    position still varying by `@dismissable`), plus `dir="auto"` on the
- *    label/secondary label, `tabindex="-1"` on the scroll buttons, and
- *    upstream's `title`/svg `aria-label` naming on the close button in
- *    place of Ember's own `aria-label="Close X tab"`. `TabContent` is
- *    compared against upstream's real, still-exported standalone
- *    `TabContent` (not `TabPanel`); the `Tabs` fixture's `selected-panel`
- *    variant separately compares Ember's yielded pane against `TabPanel`.
- *    Two former behavioural gaps now fixed: Ember's `Tabs` now selects
- *    the first enabled tab by default when neither `@isDefault` nor
- *    `@selectedTab` is set (matching upstream's `defaultSelectedIndex=0`),
- *    and unselected `TabPane` instances are now always rendered with
- *    `hidden` (matching upstream's `TabPanel` behaviour) so `aria-controls`
- *    always resolves to an existing DOM id. All remaining parity items
- *    found are recorded in `known-differences.json` or
- *    `accepted-differences.json`. Still open under this item:
- *    TreeView+Pagination+List (Pagination's item-per-page control isn't
- *    gated by the interaction/floating-ui decision above - React's own
- *    `Pagination` renders it with React's native `Select`/`SelectItem`, no
- *    floating UI involved - but it is a real, separate structural mismatch
- *    worth checking before assuming a fixture is straightforward: Ember's
- *    `pagination.gts` renders it with this addon's own `select.gts`, which
- *    is `ember-power-select`-based and implements Carbon's MultiSelect/
- *    ComboBox pattern, not a native `<select>` - same Breadcrumb-style "two
- *    genuinely different shapes" risk, confirm before fixturing rather than
- *    assuming Select's own resolution above carries over. List yields its
- *    own bound Pagination/Search the same way); DataTable gets its own
- *    todo given its size; UIShell likewise.
- * 7. Carbon AI Chat DOM-parity batches (`ai-chat/dom-parity-test.gts`),
- *    picked by how much of each upstream shadow template is its own markup
- *    vs. caller-supplied `<slot>` content (per the README's warning) rather
- *    than alphabetically: (a, #869) Card+CardFooter+CardSteps+
- *    TruncatedText+ChatButton+ChatButtonSkeleton; (b, #870) Toolbar+Table+
- *    Feedback+FeedbackButtons+ChainOfThought+ChainOfThoughtToggle+
- *    ReasoningStepsToggle; (c, #871) FileUploads+FileUploadItem, and then,
- *    in that same todo, assess the remaining 15 exports one at a time
- *    rather than leaving them unaddressed: ChatShell; the WorkspaceShell
- *    family (`WorkspaceShell`/`WorkspaceShellBody`/`WorkspaceShellHeader`/
- *    `WorkspaceShellFooter`); `PromptLineShell`/`PromptLine`/
- *    `PromptLineAutocomplete`; `AudioPlayer`/`VideoPlayer`; `Carousel`;
- *    `Markdown`; `CodeSnippet`; `Launcher`; `SessionShell`.
- *    `ChatShell`, `WorkspaceShell`, and `PromptLineShell` are flagged as
- *    likely weak/low-value candidates (slot-dominated) and
- *    `AudioPlayer`/`VideoPlayer` as likely low-value (native
- *    `<audio>`/`<video>`/iframe bodies that don't compare meaningfully in
- *    jsdom-free Playwright either) - both are starting hypotheses for
- *    whoever picks up #871 to confirm or reject per component, not a
- *    decision already made here. (d, #872) The whole ChatHistory family
- *    (`ChatHistory`/`ChatHistoryContent`/`ChatHistoryDeletePanel`/
- *    `ChatHistoryHeader`/`ChatHistoryLoading`/`ChatHistoryPanel`/
- *    `ChatHistoryPanelItem`/`ChatHistoryPanelItemInput`/
- *    `ChatHistoryPanelItems`/`ChatHistoryPanelMenu`/`ChatHistorySearchItem`/
- *    `ChatHistoryToolbar`, 12 components) gets its own todo rather than
- *    folding into #871's "assess the rest" tail, the same reasoning #867/
- *    #868 already gave DataTable/UIShell their own todos for size - per
- *    AGENTS.md's own "chat-history family" section this renders
- *    substantial real `cds--side-nav__*` markup, so it isn't a weak/slot-
- *    dominated skip candidate either; it needs real fixtures. 2 (done) + 6
- *    (a) + 7 (b) + 2 (c) + 15 (assessed in #871) + 12 (d, #872) accounts
- *    for all 44 real `./ai-chat/*` exports.
- *
- * The charts (`SimpleBarChart`/`LineChart`/`PieChart`, in their own
- * barrel, `src/charts.ts`) aren't counted either: they wrap
- * `@carbon/charts`, not `@carbon/react`, so there's no upstream React DOM
- * for this harness to diff against.
- *
- * The rest of the ~98 aren't scheduled above because they're explicit
- * non-goals for this harness, each verified against source rather than
- * assumed, matching the Breadcrumb/CodeSnippet reasoning earlier in this
- * comment:
- *
- * - `Icon`/`registerIcon` have no real upstream counterpart to compare
- *   against: `@carbon/react`'s own top-level `Icon` export is only
- *   `Icon.Skeleton` (confirmed by reading its `index.d.ts`, which is
- *   `export * from './Icon.Skeleton'` and nothing else) - real icons come
- *   from the separate `@carbon/icons-react` package, one component per
- *   icon, with no shared wrapper shaped like Ember's `Icon`.
- * - `Resizer` has no `@carbon/react` export at all (confirmed by listing
- *   its `es/components` directory) - Ember's `cds--resizer`-based
- *   component has no upstream React counterpart to diff against.
- * - `TextDirection` has a real `@carbon/react` export, but it renders zero
- *   DOM nodes of its own: reading `Text/TextDirection.js` shows it's a bare
- *   `TextDirectionContext.Provider` wrapping `children` directly, with no
- *   host element at all - confirmed mechanically too, since a throwaway
- *   render through this harness's own pipeline trips `generate.mjs`'s
- *   "expected at least one rendered root element, got 0" guard. Ember's
- *   `text-direction.gts` renders a real `<div dir>` wrapper (the same
- *   `element`-helper-driven wrapper shape as `Layer`/`Theme`/`Stack`/etc.),
- *   so there's no comparable upstream tree to diff against, not just a
- *   weak one - `LayoutDirection` (a sibling component that *does* render a
- *   real wrapper element upstream, confirmed separately) is covered below
- *   instead.
- * - `Portal` and `GridSettings` both have a real `@carbon/react`
- *   counterpart, but neither renders any DOM of its own: `Portal` only
- *   relocates its own yielded content (see `portal.gts`), and
- *   `GridSettings` only yields `Grid`/`Column`/`Row`/`ColumnHang`
- *   pre-configured (see `grid/grid-settings.gts`) - there's no
- *   wrapper markup for this harness to diff either way.
- *
- * To add a component or variant: add/extend an entry here, run
- * `pnpm generate` in this package to (re)write its fixture, then add a
- * matching Ember render case to the QUnit test.
+ * - `Icon`: `@carbon/icons-react` has one component per icon.
+ * - `Resizer`: React exports none.
+ * - `TextDirection`, `Portal` and `GridSettings` add no element of their own in
+ *   React.
+ * - The charts wrap `@carbon/charts`, not `@carbon/react`.
  */
 
 // `LayoutConstraint` has no top-level `@carbon/react` export at all, under
@@ -555,6 +130,87 @@ const definitionTooltip = (name, props) => ({
       Carbon.DefinitionTooltip,
       { definition: 'Uniform Resource Locator', ...props },
       'URL',
+    ),
+});
+
+// A tab tip's trigger is its first child, as in Carbon React's story.
+const popover = (name, props) => ({
+  name,
+  props,
+  createElement: (React, Carbon) =>
+    React.createElement(
+      Carbon.Popover,
+      { open: true, ...props },
+      React.createElement('button', { key: 'button', type: 'button' }, 'Open'),
+      React.createElement(
+        Carbon.PopoverContent,
+        { key: 'content', className: 'custom-content' },
+        'Popover content',
+      ),
+    ),
+});
+
+const tooltip = (name, props) => ({
+  name,
+  props,
+  createElement: (React, Carbon) =>
+    React.createElement(
+      Carbon.Tooltip,
+      { ...(!props.description && { label: 'Tooltip label' }), ...props },
+      React.createElement('button', { type: 'button' }, 'Trigger'),
+    ),
+});
+
+const toggletip = (name, { buttonLabel, ...props }) => ({
+  name,
+  props: { ...(buttonLabel && { buttonLabel }), ...props },
+  createElement: (React, Carbon) =>
+    React.createElement(
+      Carbon.Toggletip,
+      props,
+      React.createElement(
+        Carbon.ToggletipButton,
+        { key: 'button', ...(buttonLabel && { label: buttonLabel }) },
+        'Trigger',
+      ),
+      React.createElement(
+        Carbon.ToggletipContent,
+        { key: 'content' },
+        React.createElement('p', null, 'Toggletip content'),
+        React.createElement(
+          Carbon.ToggletipActions,
+          null,
+          React.createElement(Carbon.Button, { size: 'sm' }, 'Button'),
+        ),
+      ),
+    ),
+});
+
+const toggletipLabel = (name, props) => ({
+  name,
+  props,
+  createElement: (React, Carbon) =>
+    React.createElement(Carbon.ToggletipLabel, props, 'Toggletip label'),
+});
+
+// Its content and actions, as in Carbon React's story.
+const aiLabel = (name, props) => ({
+  name,
+  props,
+  createElement: (React, Carbon) =>
+    React.createElement(
+      Carbon.AILabel,
+      props,
+      React.createElement(
+        Carbon.AILabelContent,
+        null,
+        React.createElement('p', null, 'AI Explained'),
+        React.createElement(
+          Carbon.AILabelActions,
+          null,
+          React.createElement(Carbon.Button, null, 'View details'),
+        ),
+      ),
     ),
 });
 
@@ -1323,6 +979,75 @@ const overflowMenu = (name, props, { root = 'wrapper' } = {}) => ({
   }),
 });
 
+// An open menu, which React portals into the body, with `items` of one kind.
+const menuItems = {
+  items: (React, Carbon) => [
+    React.createElement(Carbon.MenuItem, { key: 'a', label: 'Cut' }),
+    React.createElement(Carbon.MenuItemDivider, { key: 'b' }),
+    React.createElement(Carbon.MenuItem, {
+      key: 'c',
+      label: 'Paste',
+      disabled: true,
+    }),
+    React.createElement(Carbon.MenuItem, {
+      key: 'd',
+      label: 'Delete',
+      kind: 'danger',
+      shortcut: '⌫',
+    }),
+  ],
+  icons: (React, Carbon) => [
+    React.createElement(Carbon.MenuItem, {
+      key: 'a',
+      label: 'Add',
+      renderIcon: Add,
+    }),
+    React.createElement(Carbon.MenuItem, { key: 'b', label: 'Paste' }),
+  ],
+  group: (React, Carbon) =>
+    React.createElement(
+      Carbon.MenuItemGroup,
+      { label: 'Clipboard' },
+      React.createElement(Carbon.MenuItem, { label: 'Cut' }),
+    ),
+  selectable: (React, Carbon) => [
+    React.createElement(Carbon.MenuItemSelectable, {
+      key: 'a',
+      label: 'Bold',
+      defaultSelected: true,
+    }),
+    React.createElement(Carbon.MenuItemSelectable, {
+      key: 'b',
+      label: 'Italic',
+    }),
+  ],
+  'radio-group': (React, Carbon) =>
+    React.createElement(Carbon.MenuItemRadioGroup, {
+      label: 'Alignment',
+      items: ['Left', 'Right'],
+      defaultSelectedItem: 'Right',
+    }),
+  submenu: (React, Carbon) =>
+    React.createElement(
+      Carbon.MenuItem,
+      { label: 'Share with' },
+      React.createElement(Carbon.MenuItem, { label: 'Everyone' }),
+    ),
+};
+const menu = (name, { items = 'items', ...props }) => ({
+  name,
+  props: { items, ...props },
+  createElement: (React, Carbon) =>
+    React.createElement(
+      Carbon.Menu,
+      { open: true, label: 'Menu', ...props },
+      menuItems[items](React, Carbon),
+    ),
+  pickRoot: (container) =>
+    container.ownerDocument.querySelector('.cds--menu:not(.cds--menu *)'),
+  idScope: (container) => container.ownerDocument.body,
+});
+
 const textArea = (name, props) => ({
   name,
   props,
@@ -1438,6 +1163,42 @@ const fluidNumberInput = (name, props) => ({
     }),
 });
 
+// The time field, then an AM/PM and a time zone select, as in Carbon React's
+// TimePicker story.
+const timePicker = (name, props) => ({
+  name,
+  props,
+  createElement: (React, Carbon) =>
+    React.createElement(
+      Carbon.TimePicker,
+      { id: 'time-picker-1', labelText: 'Time', ...props },
+      React.createElement(
+        Carbon.TimePickerSelect,
+        { key: 'period', id: 'time-picker-select-1', 'aria-label': 'Clock' },
+        React.createElement(Carbon.SelectItem, {
+          key: 'am',
+          value: 'AM',
+          text: 'AM',
+        }),
+        React.createElement(Carbon.SelectItem, {
+          key: 'pm',
+          value: 'PM',
+          text: 'PM',
+        }),
+      ),
+      React.createElement(
+        Carbon.TimePickerSelect,
+        {
+          key: 'zone',
+          id: 'time-picker-select-2',
+          'aria-label': 'Timezone',
+          className: 'custom-select',
+        },
+        React.createElement(Carbon.SelectItem, { value: 'EST', text: 'EST' }),
+      ),
+    ),
+});
+
 // The time field, then an AM/PM select and, unless `selects` is 1, a time
 // zone select, as in Carbon React's FluidTimePicker story.
 const fluidTimePicker = (name, { selects = 2, ...props }) => ({
@@ -1486,7 +1247,93 @@ const skeleton = (component, name = 'default', props = {}) => ({
     React.createElement(Carbon[component], props),
 });
 
-const fluidItems = ['Option 1', 'Option 2', 'Option 3'];
+const listBoxItems = ['Option 1', 'Option 2', 'Option 3'];
+
+// Dropdown, ComboBox, MultiSelect and FilterableMultiSelect. `open` opens the
+// menu, through downshift for the two that take no `open`. `items: 'objects'`
+// has a disabled item, and `'select-all'` an item that selects the others.
+const listBoxObjects = {
+  objects: [
+    { id: 'a', label: 'Option 1' },
+    { id: 'b', label: 'Option 2', disabled: true },
+  ],
+  'select-all': [
+    { id: 'all', label: 'All', isSelectAll: true },
+    { id: 'a', label: 'Option 1' },
+    { id: 'b', label: 'Option 2' },
+  ],
+};
+const listBox = (component) => (name, props) => ({
+  name,
+  props,
+  createElement: (React, Carbon) => {
+    const { decorator, items, open, ...rest } = props;
+    const hasInput =
+      component === 'ComboBox' || component === 'FilterableMultiSelect';
+    const hasOpen = component.endsWith('MultiSelect');
+
+    return React.createElement(Carbon[component], {
+      id: 'list-box-1',
+      titleText: 'Label',
+      [hasInput ? 'placeholder' : 'label']: 'Choose an option',
+      items: listBoxObjects[items] ?? listBoxItems,
+      onChange: () => {},
+      ...(decorator && { decorator: React.createElement(Carbon.AILabel) }),
+      ...(open && (hasOpen ? { open } : { downshiftProps: { isOpen: true } })),
+      ...rest,
+    });
+  },
+});
+const dropdown = listBox('Dropdown');
+const comboBox = listBox('ComboBox');
+const multiSelect = listBox('MultiSelect');
+const filterableMultiSelect = listBox('FilterableMultiSelect');
+
+const listBoxVariants = (factory, selection) => {
+  const selected = {
+    [selection]:
+      selection === 'initialSelectedItem' ? 'Option 2' : ['Option 2'],
+  };
+
+  return [
+    factory('default', {}),
+    factory('size-sm', { size: 'sm' }),
+    factory('size-lg', { size: 'lg' }),
+    factory('helper-text', { helperText: 'Helper text' }),
+    factory('invalid', { invalid: true, invalidText: 'Invalid value' }),
+    factory('warn', { warn: true, warnText: 'Warning message' }),
+    factory('disabled', { disabled: true }),
+    factory('read-only', { readOnly: true }),
+    factory('selected', selected),
+    factory('decorator', { decorator: true }),
+    factory('direction-top', { direction: 'top' }),
+    factory('auto-align', { autoAlign: true }),
+    withFlags(
+      { enableV12DynamicFloatingStyles: true },
+      factory('floating-styles', {}),
+    ),
+    withFlags({ enableV12Autoalign: true }, factory('v12-autoalign', {})),
+    factory('open', { open: true }),
+    factory('open-selected', { open: true, ...selected }),
+    factory('open-disabled-item', { open: true, items: 'objects' }),
+  ];
+};
+// The three with a visible label to hide and an inline type.
+const inlineListBoxVariants = (factory) => [
+  factory('inline', { type: 'inline' }),
+  factory('inline-invalid', {
+    type: 'inline',
+    invalid: true,
+    invalidText: 'Invalid value',
+  }),
+  factory('hide-label', { hideLabel: true }),
+];
+const multiSelectVariants = (factory) => [
+  ...listBoxVariants(factory, 'initialSelectedItems'),
+  ...inlineListBoxVariants(factory),
+  factory('open-item-titles', { open: true, useTitleInItem: true }),
+  factory('open-select-all', { open: true, items: 'select-all' }),
+];
 
 const fluidDropdown = (name, props) => ({
   name,
@@ -1496,7 +1343,7 @@ const fluidDropdown = (name, props) => ({
       id: 'fluid-dropdown-1',
       titleText: 'Label',
       label: 'Choose an option',
-      items: fluidItems,
+      items: listBoxItems,
       ...props,
     }),
 });
@@ -1509,7 +1356,7 @@ const fluidComboBox = (name, props) => ({
       id: 'fluid-combo-box-1',
       titleText: 'Label',
       label: 'Choose an option',
-      items: fluidItems,
+      items: listBoxItems,
       onChange: () => {},
       ...props,
     }),
@@ -1523,7 +1370,7 @@ const fluidMultiSelect = (name, props) => ({
       id: 'fluid-multi-select-1',
       titleText: 'Label',
       label: 'Choose an option',
-      items: fluidItems,
+      items: listBoxItems,
       ...props,
     }),
 });
@@ -1598,51 +1445,88 @@ const fluidDatePickerSkeleton = (name, props) => ({
     React.createElement(Carbon.FluidDatePickerSkeleton, props),
 });
 
-// Carbon React exports the next DatePicker only as `preview__DatePicker`, a
-// namespace of it, its input and its skeleton. As in its stories, the picker
-// takes `datePickerType`, `light`, `short`, `readOnly` (which its inputs
-// inherit) and `className`, and every other prop goes to its inputs (`range`
-// has two). A calendar opens
-// from an interaction and shows today's month, so only closed pickers are
-// compared. `decorator` puts an AILabel in each input and `inputClassName` is
-// each input's `className`. The input renders a Fragment, which Ember's
-// wrapper stands in for, so its variants are the picker's.
-const previewDatePicker = (name, datePickerType, props = {}) => ({
-  name,
-  props: { datePickerType, ...props },
-  createElement: (React, Carbon) => {
-    const { DatePicker, DatePickerInput } = Carbon.preview__DatePicker;
-    const {
-      light,
-      short,
-      readOnly,
-      className,
-      decorator,
-      inputClassName,
-      ...inputProps
-    } = props;
-    const input = (id, labelText) =>
-      React.createElement(DatePickerInput, {
-        id,
-        labelText,
-        placeholder: 'mm/dd/yyyy',
-        className: inputClassName,
-        ...(decorator && { decorator: React.createElement(Carbon.AILabel) }),
-        ...inputProps,
-      });
+// As in Carbon React's stories, the picker takes `datePickerType`, `light`,
+// `short`, `readOnly` (which its inputs inherit), `value` and `className`, and
+// every other prop goes to its inputs (`range` has two). `decorator` puts an
+// AILabel in each input and `inputClassName` is each input's `className`. The
+// input renders a Fragment, which Ember's wrapper stands in for, so most of its
+// variants are the picker's.
+const datePickerOf =
+  (components, id) =>
+  (name, datePickerType, props = {}) => ({
+    name,
+    props: { datePickerType, ...props },
+    createElement: (React, Carbon) => {
+      const { DatePicker, DatePickerInput } = components(Carbon);
+      const {
+        light,
+        short,
+        readOnly,
+        value,
+        className,
+        decorator,
+        inputClassName,
+        ...inputProps
+      } = props;
+      const input = (suffix, labelText) =>
+        React.createElement(DatePickerInput, {
+          key: suffix,
+          id: `${id}-${suffix}`,
+          labelText,
+          placeholder: 'mm/dd/yyyy',
+          className: inputClassName,
+          ...(decorator && { decorator: React.createElement(Carbon.AILabel) }),
+          ...inputProps,
+        });
 
-    return React.createElement(
-      DatePicker,
-      { datePickerType, light, short, readOnly, className },
-      datePickerType === 'range'
-        ? [
-            input('preview-date-picker-start', 'Start date'),
-            input('preview-date-picker-end', 'End date'),
-          ]
-        : input('preview-date-picker-1', 'Date Picker label'),
-    );
+      return React.createElement(
+        DatePicker,
+        { datePickerType, light, short, readOnly, value, className },
+        datePickerType === 'range'
+          ? [input('start', 'Start date'), input('end', 'End date')]
+          : input('1', 'Date Picker label'),
+      );
+    },
+  });
+
+const datePicker = datePickerOf((Carbon) => Carbon, 'date-picker');
+// The calendar flatpickr adds to the page, opened as a click does. Its month is
+// a past one, so no day is today's.
+const datePickerCalendar = (name, datePickerType, props) => ({
+  ...datePicker(name, datePickerType, props),
+  pickRoot: (container) => {
+    const { calendarContainer, open } =
+      container.querySelector('input')._flatpickr;
+
+    open();
+
+    return calendarContainer;
   },
 });
+
+const datePickerInput = (name, props) => ({
+  name,
+  props,
+  createElement: (React, Carbon) => {
+    const { decorator, ...rest } = props;
+
+    return React.createElement(Carbon.DatePickerInput, {
+      id: 'date-picker-input-1',
+      labelText: 'Date picker input label',
+      placeholder: 'mm/dd/yyyy',
+      ...(decorator && { decorator: React.createElement(Carbon.AILabel) }),
+      ...rest,
+    });
+  },
+});
+
+// Carbon React exports the next DatePicker only as `preview__DatePicker`, a
+// namespace of it, its input and its skeleton. Its calendar opens from an
+// interaction and shows today's month, so only closed pickers are compared.
+const previewDatePicker = datePickerOf(
+  (Carbon) => Carbon.preview__DatePicker,
+  'preview-date-picker',
+);
 
 const previewDatePickerSkeleton = (name, props) => ({
   name,
@@ -1682,6 +1566,18 @@ const fileUploader = (name, props) => ({
   createElement: (React, Carbon) =>
     React.createElement(Carbon.FileUploader, {
       filenameStatus: 'edit',
+      ...props,
+    }),
+});
+
+// jsdom measures nothing, so the name is never cut off, which would put it in a
+// tooltip.
+const fileUploaderItem = (name, props) => ({
+  name,
+  props,
+  createElement: (React, Carbon) =>
+    React.createElement(Carbon.FileUploaderItem, {
+      name: 'a file.txt',
       ...props,
     }),
 });
@@ -2821,6 +2717,79 @@ export const COMPONENTS = [
     ],
   },
   {
+    name: 'Popover',
+    variants: [
+      popover('closed', { open: false }),
+      popover('open', {}),
+      popover('align-top-start', { align: 'top-start' }),
+      popover('align-right-end', { align: 'right-end' }),
+      popover('no-caret', { caret: false }),
+      popover('no-drop-shadow', { dropShadow: false }),
+      popover('high-contrast', { highContrast: true }),
+      popover('border', { border: true }),
+      popover('background-token', { backgroundToken: 'background' }),
+      popover('as-div', { as: 'div' }),
+      popover('tab-tip', { isTabTip: true }),
+      popover('tab-tip-closed', { isTabTip: true, open: false }),
+      popover('auto-align', { autoAlign: true }),
+      withFlags({ enableV12Release: true }, popover('v12-release', {})),
+      withFlags(
+        { enableV12DynamicFloatingStyles: true },
+        popover('floating-styles', {}),
+      ),
+    ],
+  },
+  {
+    name: 'Tooltip',
+    variants: [
+      tooltip('label', {}),
+      tooltip('description', { description: 'Tooltip description' }),
+      tooltip('open', { defaultOpen: true }),
+      tooltip('align-bottom', { align: 'bottom' }),
+      tooltip('align-left-start', { align: 'left-start' }),
+      tooltip('no-high-contrast', { highContrast: false }),
+      tooltip('drop-shadow', { dropShadow: true }),
+      tooltip('auto-align', { autoAlign: true }),
+    ],
+  },
+  {
+    name: 'Toggletip',
+    variants: [
+      toggletip('default', {}),
+      toggletip('open', { defaultOpen: true }),
+      toggletip('align-right', { align: 'right' }),
+      toggletip('button-label', { buttonLabel: 'Additional information' }),
+      toggletip('as-div', { as: 'div' }),
+      toggletip('auto-align', { autoAlign: true }),
+    ],
+  },
+  {
+    name: 'ToggletipLabel',
+    variants: [
+      toggletipLabel('default', {}),
+      toggletipLabel('as-div', { as: 'div' }),
+    ],
+  },
+  {
+    name: 'AILabel',
+    variants: [
+      aiLabel('default', {}),
+      aiLabel('open', { defaultOpen: true }),
+      ...['mini', '2xs', 'sm', 'md', 'lg', 'xl'].map((size) =>
+        aiLabel(`size-${size}`, { size }),
+      ),
+      aiLabel('inline', { kind: 'inline' }),
+      aiLabel('inline-text', { kind: 'inline', textLabel: 'Text goes here' }),
+      aiLabel('text-label', { textLabel: 'Text goes here' }),
+      aiLabel('ai-text', { aiText: 'IA' }),
+      aiLabel('align-bottom', { align: 'bottom' }),
+      aiLabel('no-auto-align', { autoAlign: false }),
+      aiLabel('class-name', { className: 'custom-class' }),
+      aiLabel('revert', { revertActive: true }),
+      aiLabel('revert-label', { revertActive: true, revertLabel: 'Undo' }),
+    ],
+  },
+  {
     name: 'Loading',
     variants: [
       {
@@ -3670,6 +3639,21 @@ export const COMPONENTS = [
     ],
   },
   {
+    name: 'Menu',
+    variants: [
+      menu('default', {}),
+      menu('size-xs', { size: 'xs' }),
+      menu('size-lg', { size: 'lg' }),
+      menu('border', { border: true }),
+      menu('background-token', { backgroundToken: 'background' }),
+      menu('icons', { items: 'icons' }),
+      menu('group', { items: 'group' }),
+      menu('selectable', { items: 'selectable' }),
+      menu('radio-group', { items: 'radio-group' }),
+      menu('submenu', { items: 'submenu' }),
+    ],
+  },
+  {
     name: 'Modal',
     variants: [
       modal('default', {
@@ -4010,6 +3994,26 @@ export const COMPONENTS = [
     ],
   },
   {
+    name: 'TimePicker',
+    variants: [
+      timePicker('default', {}),
+      timePicker('size-sm', { size: 'sm' }),
+      timePicker('size-lg', { size: 'lg' }),
+      timePicker('value', { defaultValue: '10:30' }),
+      timePicker('hide-label', { hideLabel: true }),
+      timePicker('disabled', { disabled: true }),
+      timePicker('read-only', { readOnly: true }),
+      timePicker('invalid', { invalid: true, invalidText: 'Invalid time' }),
+      timePicker('warn', { warning: true, warningText: 'Warning message' }),
+      timePicker('light', { light: true }),
+      timePicker('class-names', {
+        className: 'custom-class',
+        inputClassName: 'custom-input',
+        pickerClassName: 'custom-picker',
+      }),
+    ],
+  },
+  {
     name: 'FluidTimePicker',
     variants: [
       fluidTimePicker('default', {}),
@@ -4049,6 +4053,29 @@ export const COMPONENTS = [
     ],
   },
   {
+    name: 'Dropdown',
+    variants: [
+      ...listBoxVariants(dropdown, 'initialSelectedItem'),
+      ...inlineListBoxVariants(dropdown),
+    ],
+  },
+  {
+    name: 'ComboBox',
+    variants: [
+      ...listBoxVariants(comboBox, 'initialSelectedItem'),
+      comboBox('typeahead', { typeahead: true }),
+      comboBox('class-name', { className: 'custom-class' }),
+    ],
+  },
+  {
+    name: 'MultiSelect',
+    variants: multiSelectVariants(multiSelect),
+  },
+  {
+    name: 'FilterableMultiSelect',
+    variants: multiSelectVariants(filterableMultiSelect),
+  },
+  {
     name: 'FluidDropdown',
     variants: [
       ...fluidListBoxVariants(fluidDropdown, 'initialSelectedItem'),
@@ -4060,7 +4087,7 @@ export const COMPONENTS = [
             id: 'fluid-dropdown-1',
             titleText: 'Label',
             label: 'Choose an option',
-            items: fluidItems,
+            items: listBoxItems,
             initialSelectedItem: 'Option 2',
             renderSelectedItem: (item) => React.createElement('em', null, item),
           }),
@@ -4130,6 +4157,59 @@ export const COMPONENTS = [
         createElement: (React, Carbon) =>
           React.createElement(Carbon.FluidMultiSelectSkeleton, {}),
       },
+    ],
+  },
+  {
+    name: 'DatePicker',
+    variants: [
+      datePicker('simple', 'simple'),
+      datePicker('single', 'single'),
+      datePicker('range', 'range'),
+      datePicker('simple-short', 'simple', { short: true }),
+      datePicker('single-light', 'single', { light: true }),
+      datePicker('single-size-sm', 'single', { size: 'sm' }),
+      datePicker('single-size-lg', 'single', { size: 'lg' }),
+      datePicker('single-value', 'single', { value: '01/15/2024' }),
+      datePicker('single-helper-text', 'single', { helperText: 'Helper text' }),
+      datePicker('single-hide-label', 'single', { hideLabel: true }),
+      datePicker('single-invalid', 'single', {
+        invalid: true,
+        invalidText: 'Invalid date',
+      }),
+      datePicker('single-warn', 'single', {
+        warn: true,
+        warnText: 'Warning message',
+      }),
+      datePicker('single-disabled', 'single', { disabled: true }),
+      datePicker('single-read-only', 'single', { readOnly: true }),
+      datePicker('single-decorator', 'single', { decorator: true }),
+      datePicker('range-invalid', 'range', {
+        invalid: true,
+        invalidText: 'Invalid date',
+      }),
+      datePicker('range-disabled', 'range', { disabled: true }),
+      datePickerCalendar('single-calendar', 'single', { value: '01/15/2024' }),
+      datePickerCalendar('range-calendar', 'range', {
+        value: ['01/15/2024', '01/18/2024'],
+      }),
+    ],
+  },
+  {
+    name: 'DatePickerInput',
+    variants: [
+      datePickerInput('default', {}),
+      datePickerInput('simple', { datePickerType: 'simple' }),
+      datePickerInput('size-sm', { size: 'sm' }),
+      datePickerInput('size-lg', { size: 'lg' }),
+      datePickerInput('helper-text', { helperText: 'Helper text' }),
+      datePickerInput('hide-label', { hideLabel: true }),
+      datePickerInput('invalid', {
+        invalid: true,
+        invalidText: 'Invalid date',
+      }),
+      datePickerInput('warn', { warn: true, warnText: 'Warning message' }),
+      datePickerInput('disabled', { disabled: true }),
+      datePickerInput('decorator', { decorator: true }),
     ],
   },
   {
@@ -4272,6 +4352,34 @@ export const COMPONENTS = [
       }),
       fileUploader('disabled', { disabled: true }),
       fileUploader('button-kind-secondary', { buttonKind: 'secondary' }),
+    ],
+  },
+  {
+    name: 'FileUploaderItem',
+    variants: [
+      fileUploaderItem('uploading', {}),
+      fileUploaderItem('edit', { status: 'edit' }),
+      fileUploaderItem('complete', { status: 'complete' }),
+      fileUploaderItem('icon-description', {
+        status: 'edit',
+        iconDescription: 'Remove file',
+      }),
+      fileUploaderItem('size-sm', { status: 'edit', size: 'sm' }),
+      fileUploaderItem('size-md', { status: 'edit', size: 'md' }),
+      fileUploaderItem('size-lg', { status: 'edit', size: 'lg' }),
+      fileUploaderItem('disabled', { status: 'edit', disabled: true }),
+      fileUploaderItem('invalid', { status: 'edit', invalid: true }),
+      fileUploaderItem('invalid-text', {
+        status: 'edit',
+        invalid: true,
+        errorSubject: 'File is too large',
+      }),
+      fileUploaderItem('invalid-texts', {
+        status: 'edit',
+        invalid: true,
+        errorSubject: 'File is too large',
+        errorBody: 'It must be 500 kB or less.',
+      }),
     ],
   },
   {

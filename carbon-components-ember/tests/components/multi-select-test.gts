@@ -700,6 +700,31 @@ module('Integration | Component | MultiSelect', function (hooks) {
     assert.deepEqual(onMenuChange.calls, [true, false, true]);
   });
 
+  test('a menu that starts open has focus, and keeps the order of its items', async function (assert) {
+    await render(
+      <template>
+        <MultiSelect
+          @label="Choose fruit"
+          @items={{items}}
+          @itemToString={{itemToString}}
+          @initialSelectedItems={{array date}}
+          @open={{true}}
+        />
+      </template>,
+    );
+
+    assert.dom(FIELD).isFocused();
+    assert.deepEqual(listed(), ['Apple', 'Banana', 'Cherry', 'Date']);
+
+    await triggerKeyEvent(FIELD, 'keydown', 'Escape');
+    await click(FIELD);
+    assert.deepEqual(
+      listed(),
+      ['Date', 'Apple', 'Banana', 'Cherry'],
+      'the selection is first once it opens again',
+    );
+  });
+
   test('a disabled field can be neither opened nor cleared', async function (assert) {
     await render(
       <template>
@@ -901,6 +926,9 @@ module('Integration | Component | MultiSelect', function (hooks) {
     assert
       .dom(`${OPTION}[aria-label="Apple"] .cds--checkbox-label`)
       .hasAttribute('title', 'Apple');
+    assert
+      .dom(`${OPTION} .cds--checkbox-label-text[dir="auto"]`)
+      .exists({ count: 4 });
   });
 
   test('@autoAlign positions the open menu as wide as the field', async function (assert) {

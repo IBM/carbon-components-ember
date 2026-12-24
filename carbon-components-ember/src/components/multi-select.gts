@@ -246,10 +246,6 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
     this.internalSelectedItems = args.initialSelectedItems ?? [];
     this.isOpen = Boolean(args.open);
     this.#lastOpenArg = this.isOpen;
-
-    if (this.isOpen) {
-      this.topItems = this.selectedItems;
-    }
   }
 
   get id() {
@@ -813,6 +809,14 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
     event.preventDefault();
   };
 
+  // As downshift does in Carbon React, so the keys of a menu that starts open
+  // work.
+  focusStartingOpen = modifier((button: HTMLButtonElement) => {
+    if (this.#lastOpenArg) {
+      return afterRender(this, () => button.focus());
+    }
+  });
+
   // Opens or closes the menu when @open changes, as Carbon React does.
   syncOpen = modifier(
     (_button: HTMLButtonElement, [open]: [open: boolean | undefined]) => {
@@ -904,6 +908,7 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
             {{on "keydown" this.handleKeydown}}
             {{on "focus" this.handleFocus}}
             {{on "blur" this.handleBlur}}
+            {{this.focusStartingOpen}}
             {{this.syncOpen @open}}
           >
             <span
@@ -949,7 +954,7 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
                   (if (this.isChecked item) "true" "false")
                 }}
                 aria-label={{this.itemToString item}}
-                aria-disabled={{if (isItemDisabled item) "true"}}
+                aria-disabled={{if (isItemDisabled item) "true" "false"}}
                 @disabled={{isItemDisabled item}}
                 @isActive={{this.isActive item}}
                 @isHighlighted={{eq index this.highlightedIndex}}

@@ -628,7 +628,6 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
         id={{@id}}
         class={{this.dropdownClasses}}
         @size={{@size}}
-        @type={{if this.isInline "inline" "default"}}
         @disabled={{@disabled}}
         @isFluid={{@isFluid}}
         @isOpen={{this.isOpen}}
@@ -710,7 +709,7 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
                 {{! eslint-disable-next-line ember/template-require-context-role -- ListBoxMenu is the role="listbox" }}
                 role="option"
                 aria-selected={{if (eq item this.selectedItem) "true" "false"}}
-                aria-disabled={{if (isItemDisabled item) "true"}}
+                aria-disabled={{if (isItemDisabled item) "true" "false"}}
                 @disabled={{isItemDisabled item}}
                 @isActive={{eq item this.selectedItem}}
                 @isHighlighted={{eq index this.highlightedIndex}}

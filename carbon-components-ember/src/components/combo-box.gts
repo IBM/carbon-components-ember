@@ -1094,6 +1094,7 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
       {{#if this.showHelperText}}
         <div
           id={{this.helperId}}
+          dir="auto"
           class="cds--form__helper-text
             {{if @disabled 'cds--form__helper-text--disabled'}}"
         >{{@helperText}}</div>

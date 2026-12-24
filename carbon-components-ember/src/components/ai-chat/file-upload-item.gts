@@ -89,6 +89,7 @@ export default class FileUploadItem extends Component<FileUploadItemSignature> {
     'open-image': 'Open image',
     'play-video': 'Play video',
     'remove-file-label': 'Remove file',
+    'uploaded-file': 'File uploaded',
     'uploading-file-label': 'Uploading file',
   });
 
@@ -168,6 +169,25 @@ export default class FileUploadItem extends Component<FileUploadItemSignature> {
         return 'complete';
       default:
         return undefined;
+    }
+  }
+
+  // Upstream names an uploaded file's checkmark after the remove button.
+  get statusLabel() {
+    const { uploadingFileLabel, removeFileNamedLabel, removeFileLabel } =
+      this.args;
+
+    switch (this.iconStatus) {
+      case 'uploading':
+        return uploadingFileLabel || this.defaultText('uploading-file-label');
+      case 'complete':
+        return this.defaultText('uploaded-file');
+      default:
+        return (
+          removeFileNamedLabel ||
+          removeFileLabel ||
+          this.defaultText('remove-file-label')
+        );
     }
   }
 
@@ -383,15 +403,7 @@ export default class FileUploadItem extends Component<FileUploadItemSignature> {
             @name={{unless @removeFileNamedLabel this.resolved.name}}
             @invalid={{this.invalid}}
             @invalidIcon={{ErrorFilled}}
-            @iconDescription={{if
-              (eq this.iconStatus "uploading")
-              (or @uploadingFileLabel (this.defaultText "uploading-file-label"))
-              (or
-                @removeFileNamedLabel
-                @removeFileLabel
-                (this.defaultText "remove-file-label")
-              )
-            }}
+            @iconDescription={{this.statusLabel}}
             @onActivate={{this.handleRemove}}
           />
         {{/if}}
