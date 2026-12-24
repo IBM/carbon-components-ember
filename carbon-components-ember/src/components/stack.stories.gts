@@ -1,10 +1,6 @@
 import preview from '#storybook/preview.ts';
 import Stack from './stack.gts';
 
-// Carbon React parity gaps: React also exports `HStack`/`VStack` shorthands
-// (a Stack with a fixed `orientation`); Ember only has `Stack`, so pass
-// `@orientation` instead.
-
 const meta = preview.meta({
   title: 'Layout/Stack',
   component: Stack,
@@ -13,7 +9,9 @@ const meta = preview.meta({
       description: {
         component: `The Stack component is a useful layout utility in a component-based model. This allows components to not use margin and instead delegate the responsibility of positioning and layout to parent components.
 
-Stack uses the spacing scale from the Design Language in order to determine how much space there should be between items rendered by the Stack component. It also supports a custom \`@gap\` argument which will allow a user to provide a custom value for the gap of the layout (a number from 1 to 13 picks a step of the spacing scale; a string sets any CSS gap value). This component supports both horizontal and vertical orientations.`,
+Stack uses the spacing scale from the Design Language in order to determine how much space there should be between items rendered by the Stack component. It also supports a custom \`@gap\` argument which will allow a user to provide a custom value for the gap of the layout (a number from 1 to 13 picks a step of the spacing scale; a string sets any CSS gap value). This component supports both horizontal and vertical orientations.
+
+\`HStack\` and \`VStack\` are a horizontal and a vertical \`Stack\`, with its other arguments.`,
       },
     },
   },

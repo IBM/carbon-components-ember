@@ -18,7 +18,7 @@ import type { LineChartSignature } from './line-chart.gts';
 // (discrete)", "Line (time series)") with comparable demo data, plus the
 // docs-app's animated sine wave (`Sinus`).
 //
-// Parity gaps: the wrapper only exposes the axis `title`, `scaleType` and
+// Parity gaps (#1706): the wrapper only exposes the axis `title`, `scaleType` and
 // `stacked` options (no `mapsTo`, `domain`, ticks, curve, points, ...), and
 // only `title`, `resizable`, `legendClickable` and `animations` of the chart
 // options.

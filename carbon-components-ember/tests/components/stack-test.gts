@@ -1,7 +1,9 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { render, rerender } from '@ember/test-helpers';
+import { find, render, rerender } from '@ember/test-helpers';
+import HStack from '#src/components/h-stack.gts';
 import Stack from '#src/components/stack.gts';
+import VStack from '#src/components/v-stack.gts';
 import * as carbonDarkStyle from '../styles/carbon-gray-90.scss?inline';
 import { tracked } from '@glimmer/tracking';
 import {
@@ -153,5 +155,22 @@ module('Integration | Component | Stack', (hooks) => {
     assert.dom('#my-stack').exists();
     assert.dom('div').hasClass('custom-class');
     assert.dom('div').hasClass('cds--stack-vertical');
+  });
+
+  test('HStack and VStack are a Stack in one direction', async function (assert) {
+    await render(
+      <template>
+        <HStack @as="ul" @gap={{4}} class="h"><li>Item</li></HStack>
+        <VStack @as="ol" @gap={{5}} class="v"><li>Item</li></VStack>
+      </template>,
+    );
+
+    assert
+      .dom('ul')
+      .hasAttribute('class', 'cds--stack-horizontal cds--stack-scale-4 h');
+    assert
+      .dom('ol')
+      .hasAttribute('class', 'cds--stack-vertical cds--stack-scale-5 v');
+    assert.strictEqual(find('ul')!.innerHTML, '<li>Item</li>');
   });
 });

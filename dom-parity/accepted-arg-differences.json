@@ -49,6 +49,11 @@
       "validate": "Carbon React's FluidNumberInput passes every prop on to its NumberInput, so it takes `validate` at runtime, though its types leave it out."
     }
   },
+  "HStack": {
+    "missing": {
+      "orientation": "Does nothing: Carbon React's HStack always sets it to `horizontal`."
+    }
+  },
   "IconButton": {
     "missing": {
       "rel": "A plain attribute, through `...attributes`, as on a native `<a>`.",
@@ -379,12 +384,6 @@
       "models": "The models for @route's dynamic segments, as LinkTo's @models (#1040).",
       "query": "Query params for @route, as LinkTo's @query (#1040).",
       "badgeIndicator": "IconTab's @badgeIndicator, which Carbon React hands its Tab through context; Ember has no context, so IconTab passes it as an argument."
-    }
-  },
-  "TabList": {
-    "missing": {
-      "leftOverflowButtonProps": "Attributes for the scroll buttons: Glimmer can't spread an object of attributes onto an element, and `...attributes` goes to the tablist, where React spreads its rest props.",
-      "rightOverflowButtonProps": "Attributes for the scroll buttons: Glimmer can't spread an object of attributes onto an element, and `...attributes` goes to the tablist, where React spreads its rest props."
     }
   },
   "TableCell": {
@@ -881,6 +880,11 @@
   "ai-chat/UserMessageContent": {
     "missing": {
       "slotPrefix": "Starts the names of upstream's slots, one for each node; the `node` block yields each node's path."
+    }
+  },
+  "VStack": {
+    "missing": {
+      "orientation": "Does nothing: Carbon React's VStack always sets it to `vertical`."
     }
   }
 }

@@ -16,9 +16,7 @@ type Args = PasswordInputSignature['Args'] & {
   onInput: (event: Event) => void;
 };
 
-// Carbon React parity: Components/PasswordInput only has a `Default`
-// story, mirrored here. Gaps: no `decorator`/`slug` or
-// `onTogglePasswordVisibility` that can cancel the toggle.
+// Mirrors Carbon React's `Components/PasswordInput`, which only has `Default`.
 
 const meta = preview.type<{ args: Args }>().meta({
   title: 'Components/PasswordInput',

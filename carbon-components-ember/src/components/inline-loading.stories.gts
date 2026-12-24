@@ -5,14 +5,12 @@ import { expect, fn as spy, waitFor } from 'storybook/test';
 
 import preview from '#storybook/preview.ts';
 import Button from './button.gts';
+import ButtonSet from './button-set.gts';
 import InlineLoading from './inline-loading.gts';
 import '#storybook/styles/inline-loading.css';
 
-// Parity notes on Carbon React's InlineLoading stories:
-// - Carbon React's ButtonSet isn't ported yet, so the examples use its
-//   `cds--btn-set` class on a div.
-// - "Without ember-concurrency" is ours: the UX example's flow with a tracked
-//   flag instead of a task.
+// Mirrors Carbon React's InlineLoading stories. "Without ember-concurrency" is
+// ours: the UX example's flow with a tracked flag instead of a task.
 
 // Stands in for a request, as Carbon React's example does with a timer.
 const SUBMIT_MS = 2000;
@@ -64,11 +62,11 @@ export const UxExample = meta.story({
     const submission = new Submission();
 
     return <template>
-      <div class="cds--btn-set inline-loading-story__btn-set">
-        <Button
+      <ButtonSet class="inline-loading-story__btn-set" as |SetButton|>
+        <SetButton
           @kind="secondary"
           @disabled={{or submission.submit.isRunning submission.success}}
-        >Cancel</Button>
+        >Cancel</SetButton>
         {{#if (or submission.submit.isRunning submission.success)}}
           <InlineLoading
             class="inline-loading-story__status"
@@ -77,9 +75,9 @@ export const UxExample = meta.story({
             @onSuccess={{submission.reset}}
           />
         {{else}}
-          <Button {{on "click" submission.submit.perform}}>Submit</Button>
+          <SetButton {{on "click" submission.submit.perform}}>Submit</SetButton>
         {{/if}}
-      </div>
+      </ButtonSet>
     </template>;
   },
 });
