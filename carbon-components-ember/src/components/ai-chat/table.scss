@@ -16,6 +16,28 @@
     grid-template-columns: minmax(max-content, 1fr);
   }
 
+  .cds-aichat-table__header {
+    display: grid;
+    block-size: 100%;
+
+    > * {
+      grid-area: 1 / 1;
+    }
+  }
+
+  // Over the button, which gets the clicks a link in the label doesn't.
+  .cds-aichat-table__header-label {
+    position: relative;
+    z-index: 1;
+    place-self: center start;
+    padding-inline: 1rem 2.25rem;
+    pointer-events: none;
+
+    a {
+      pointer-events: auto;
+    }
+  }
+
   a {
     color: var(--cds-link-primary, #0f62fe);
     text-decoration: none;

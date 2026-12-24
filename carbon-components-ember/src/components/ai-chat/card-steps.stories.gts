@@ -3,7 +3,9 @@ import { registerDestructor } from '@ember/destroyable';
 import { trackedObject } from '@ember/reactive/collections';
 import { expect, fn } from 'storybook/test';
 
+import { PoweredByWatsonx } from '#storybook/fixtures/ai-chat.gts';
 import preview from '#storybook/preview.ts';
+import AILabel from '../ai-label.gts';
 import { IconIndicatorKinds } from '../icon-indicator.gts';
 import Download from '../icons/download.ts';
 import Maximize from '../icons/maximize.ts';
@@ -27,12 +29,6 @@ import type { ToolbarAction } from './toolbar.gts';
 // Mirrors `@carbon/ai-chat-components`' `Components/Card/Preview Card`
 // stories (card/__stories__/preview-card.stories.js), which is where upstream
 // documents `cds-aichat-card-steps` (its `CardSteps` and `WithSteps` stories).
-//
-// Parity gaps:
-// - Upstream's `aiLabel` control renders a Carbon `cds-ai-label` in the
-//   card's/toolbar's `decorator` slot. This addon has no AILabel component,
-//   so the decorator is omitted.
-// - `CardFooter` has no `size` arg (upstream passes `size="md"`).
 
 const MAX_WIDTHS = {
   unset: 'none',
@@ -40,6 +36,9 @@ const MAX_WIDTHS = {
   md: '438px',
   lg: '535px',
 } as const;
+
+// Upstream's stories give every action the same payload.
+const payload = { test: 'value' };
 
 // upstream card/__stories__/story-data.js `previewCardFooterPresets`.
 const PREVIEW_FOOTER_PRESETS: Record<string, CardFooterAction[] | undefined> = {
@@ -50,6 +49,7 @@ const PREVIEW_FOOTER_PRESETS: Record<string, CardFooterAction[] | undefined> = {
       kind: 'ghost',
       tooltipText: 'Download',
       icon: Download,
+      payload,
     },
     {
       id: 'ghost 2',
@@ -57,10 +57,17 @@ const PREVIEW_FOOTER_PRESETS: Record<string, CardFooterAction[] | undefined> = {
       kind: 'ghost',
       tooltipText: 'Maximize',
       icon: Maximize,
+      payload,
     },
   ],
   '1 ghost button with icon': [
-    { id: 'docs', label: 'View details', kind: 'ghost', icon: Maximize },
+    {
+      id: 'docs',
+      label: 'View details',
+      kind: 'ghost',
+      icon: Maximize,
+      payload,
+    },
   ],
   '1 ghost button with disabled state': [
     {
@@ -69,6 +76,7 @@ const PREVIEW_FOOTER_PRESETS: Record<string, CardFooterAction[] | undefined> = {
       kind: 'ghost',
       icon: Maximize,
       disabled: true,
+      payload,
     },
   ],
   '1 ghost button with viewing state': [
@@ -78,6 +86,7 @@ const PREVIEW_FOOTER_PRESETS: Record<string, CardFooterAction[] | undefined> = {
       kind: 'ghost',
       icon: View,
       isViewing: true,
+      payload,
     },
   ],
   none: undefined,
@@ -92,6 +101,8 @@ type StoryArgs = CardStepsSignature['Args'] & {
   maxWidth?: keyof typeof MAX_WIDTHS;
   /** Story-only: preset footer actions. */
   footerActions?: string;
+  /** Story-only: renders an AI label in the card's or toolbar's `decorator` block. */
+  aiLabel?: boolean;
   /** Story-only: called with the clicked footer action. */
   onAction?: (action: CardFooterAction) => void;
   /** Story-only: called with the clicked toolbar action's text. */
@@ -167,6 +178,7 @@ The other stories here mirror upstream's preview-card compositions of
     isFlush: true,
     maxWidth: 'sm',
     footerActions: '2 ghost icon buttons',
+    aiLabel: true,
     onAction: fn(),
     onToolbarAction: fn(),
   },
@@ -178,10 +190,18 @@ The other stories here mirror upstream's preview-card compositions of
         </:body>
         <:footer>
           <CardFooter
+            @size="md"
             @actions={{footerFor args.footerActions}}
             @onAction={{args.onAction}}
           />
         </:footer>
+        <:decorator>
+          {{~#if args.aiLabel~}}
+            <AILabel @size="mini" @align="bottom-end" as |label|>
+              <label.Content><PoweredByWatsonx /></label.Content>
+            </AILabel>
+          {{~/if~}}
+        </:decorator>
       </Card>
     </div>
   </template>,
@@ -206,10 +226,18 @@ export const Default = meta.story({
         <:body><div class="ai-chat-card-steps-story__placeholder"></div></:body>
         <:footer>
           <CardFooter
+            @size="md"
             @actions={{footerFor args.footerActions}}
             @onAction={{args.onAction}}
           />
         </:footer>
+        <:decorator>
+          {{~#if args.aiLabel~}}
+            <AILabel @size="mini" @align="bottom-end" as |label|>
+              <label.Content><PoweredByWatsonx /></label.Content>
+            </AILabel>
+          {{~/if~}}
+        </:decorator>
       </Card>
     </div>
   </template>,
@@ -233,11 +261,19 @@ export const WithToolbar = meta.story({
               <h4 class="ai-chat-card-steps-story__heading-flush">Resource
                 consumption</h4>
             </:title>
+            <:decorator>
+              {{~#if args.aiLabel~}}
+                <AILabel @size="2xs" @align="bottom" as |label|>
+                  <label.Content><PoweredByWatsonx /></label.Content>
+                </AILabel>
+              {{~/if~}}
+            </:decorator>
           </Toolbar>
         </:header>
         <:body><div class="ai-chat-card-steps-story__placeholder"></div></:body>
         <:footer>
           <CardFooter
+            @size="md"
             @actions={{footerFor args.footerActions}}
             @onAction={{args.onAction}}
           />
@@ -334,6 +370,13 @@ export const WithSteps = meta.story({
                   </p>
                 </div>
               </:title>
+              <:decorator>
+                {{~#if args.aiLabel~}}
+                  <AILabel @size="mini" @align="bottom" as |label|>
+                    <label.Content><PoweredByWatsonx /></label.Content>
+                  </AILabel>
+                {{~/if~}}
+              </:decorator>
             </Toolbar>
           </:header>
           <:body>
@@ -343,6 +386,7 @@ export const WithSteps = meta.story({
           </:body>
           <:footer>
             <CardFooter
+              @size="md"
               @actions={{footerFor args.footerActions}}
               @onAction={{args.onAction}}
             />

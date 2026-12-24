@@ -98,6 +98,12 @@ export interface CodeSnippetSignature {
     /** Fires with the new content on every edit. Only meaningful with `@editable={{true}}` - a read-only snippet never changes its own doc. */
     onChange?: (content: string) => void;
   };
+  Blocks: {
+    /** Header actions that always stay visible, after the others. */
+    fixedActions: [];
+    /** An AI label, before the header's actions. */
+    decorator: [];
+  };
 }
 
 /**
@@ -784,6 +790,12 @@ export default class CodeSnippet extends Component<CodeSnippetSignature> {
                 {{/if}}
               </div>
             </:title>
+            <:fixedActions>
+              {{~yield to="fixedActions"~}}
+            </:fixedActions>
+            <:decorator>
+              {{~yield to="decorator"~}}
+            </:decorator>
           </AiChatToolbar>
         {{/unless}}
 

@@ -2,6 +2,7 @@ import { trackedObject } from '@ember/reactive/collections';
 import { expect, fn } from 'storybook/test';
 
 import preview from '#storybook/preview.ts';
+import AILabel from '../ai-label.gts';
 import Button from '../button.gts';
 import InlineNotification from '../notification/inline-notification.gts';
 import Tag from '../tag.gts';
@@ -30,15 +31,11 @@ import type { WorkspaceShellFooterAction } from './workspace-shell-footer.gts';
 // Carbon's theme classes instead.
 //
 // Parity gaps (not faked):
-// - Upstream's toolbar carries a `cds-ai-label` in its `decorator` slot; this
-//   addon has no AILabel component, so the decorator block is left empty.
 // - The "long" body content uses `CodeSnippet` like upstream, with a
 //   shortened version of upstream's TypeScript showcase snippet. Upstream's
 //   `cds-table` (a full `@carbon/web-components` data table with toolbar
 //   search) isn't reproduced here - the Ember port's `WorkspaceShellBody`
 //   takes arbitrary content, so it has no bearing on the component itself.
-// - `size="2xl"` footer buttons aren't available (`Button` tops out at
-//   `xl`), see `WorkspaceShellFooter`'s class doc.
 
 type ToolbarPreset = 'Advanced list' | 'Basic list' | 'Close only' | 'None';
 type FooterPreset = keyof typeof FOOTER_ACTION_LIST;
@@ -265,7 +262,19 @@ export const Default = meta.story({
               @titleText={{args.toolbarTitle}}
               @overflow={{args.toolbarOverflow}}
               @actions={{toolbarActions}}
-            />
+            >
+              <:decorator>
+                <AILabel @size="2xs" as |label|>
+                  <label.Content>
+                    <p class="cds--type-body-compact-01">
+                      Lorem ipsum dolor sit amet, di os consectetur adipiscing
+                      elit, sed do eiusmod tempor incididunt ut fsil labore et
+                      dolore magna aliqua.
+                    </p>
+                  </label.Content>
+                </AILabel>
+              </:decorator>
+            </Toolbar>
           </:toolbar>
           <:notification>
             <InlineNotification

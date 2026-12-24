@@ -29,4 +29,17 @@ module('Integration | Component | ai-chat/ChatHistory', (hooks) => {
     await render(<template><ChatHistory /></template>);
     assert.dom('.cds-aichat-history-shell').exists();
   });
+
+  test("a default block comes after the content, as upstream's default slot", async function (assert) {
+    await render(
+      <template>
+        <ChatHistory>
+          <:content><div class="my-content">Content</div></:content>
+          <:default><div class="my-extra">Extra</div></:default>
+        </ChatHistory>
+      </template>,
+    );
+
+    assert.dom('.cds-aichat-history-shell > .my-content + .my-extra').exists();
+  });
 });

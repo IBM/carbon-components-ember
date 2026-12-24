@@ -20,10 +20,6 @@ import type {
 // clicked` event is the `@onClick` callback here. Upstream's
 // `carbonTheme`-style theming isn't ported: the Storybook toolbar's theme
 // switcher applies Carbon's theme classes instead.
-//
-// Parity gaps (not faked):
-// - Upstream renders `size="2xl"` buttons; this addon's `Button` tops out at
-//   `xl` (see `WorkspaceShellFooter`'s class doc).
 
 const payload = { test: 'value' };
 

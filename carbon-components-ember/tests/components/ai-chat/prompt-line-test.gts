@@ -8,6 +8,7 @@ import {
   click,
   settled,
   clearRender,
+  waitUntil,
 } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
 import Component from '@glimmer/component';
@@ -226,6 +227,53 @@ module('Integration | Component | ai-chat/PromptLine', (hooks) => {
     find('.toggle')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     await settled();
     assert.strictEqual(document.activeElement, field);
+  });
+
+  test('@onTyping says when the user starts and stops typing, in both modes', async function (assert) {
+    // The pause that ends it is five seconds.
+    // eslint-disable-next-line @typescript-eslint/unbound-method -- put back below
+    const { setTimeout } = window;
+
+    window.setTimeout = ((run: () => void, ms?: number) =>
+      setTimeout(run, ms === 5000 ? 50 : ms)) as typeof window.setTimeout;
+
+    try {
+      const calls: boolean[] = [];
+      const onTyping = (isTyping: boolean) => calls.push(isTyping);
+      let api!: PromptLineApi;
+      const onReady = (value: PromptLineApi) => (api = value);
+
+      await render(
+        <template>
+          <PromptLine @onTyping={{onTyping}} @onReady={{onReady}} />
+        </template>,
+      );
+
+      api.insertContent('from the app');
+      api.clearContent();
+      assert.deepEqual(calls, [], "what the app writes isn't typing");
+
+      await fillIn('.cds-aichat-prompt-line__field', 'a');
+      await fillIn('.cds-aichat-prompt-line__field', 'ab');
+      assert.deepEqual(calls, [true], 'once, as typing starts');
+
+      await waitUntil(() => calls.length === 2);
+      assert.deepEqual(calls, [true, false]);
+
+      const editor = await api.ensureEditor();
+
+      calls.length = 0;
+      api.insertContent('from the app');
+      api.clearContent();
+      assert.deepEqual(calls, []);
+
+      editor.commands.insertContent('a');
+      editor.commands.insertContent('b');
+      await waitUntil(() => calls.length === 2);
+      assert.deepEqual(calls, [true, false]);
+    } finally {
+      window.setTimeout = setTimeout;
+    }
   });
 
   test('@onReady runs once, though it reads state that changes', async function (assert) {

@@ -12,10 +12,6 @@ import '#storybook/styles/ai-chat/truncated-text.css';
 // docs-app coverage: its single demo rendered the tooltip (default) and
 // expand modes, both clamped to 2 lines in a 20rem column - covered by
 // `Default` and `Expand`.
-//
-// Parity gaps: upstream picks the layered toggle style by sniffing for a
-// `cds-layer` ancestor; the Ember port exposes it as the `@isLayered` arg
-// instead.
 
 const meta = preview.meta({
   title: 'AI Chat/Truncated text',
@@ -55,7 +51,6 @@ const meta = preview.meta({
       @lines={{args.lines}}
       @type={{args.type}}
       @value={{args.value}}
-      @isLayered={{args.isLayered}}
     />
   </template>,
 });
@@ -110,10 +105,7 @@ Expand.test(
     await userEvent.click(showMore);
     const showLess = await canvas.findByRole('button', { name: 'Show less' });
 
-    // Component bug: the toggle binds a raw boolean to aria-expanded, which
-    // renders as aria-expanded="" when expanded (and no attribute when
-    // collapsed) rather than "true"/"false" - so assert the expanded state
-    // through the content instead.
+    await expect(showLess).toHaveAttribute('aria-expanded', 'true');
     await expect(
       canvasElement.querySelector('#truncated-text-expand'),
     ).toHaveClass('cds-aichat-truncated-text__content--expanded');

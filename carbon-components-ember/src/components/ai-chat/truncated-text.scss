@@ -11,6 +11,11 @@
 // styles`' compiled `--cds-*` custom properties rather than its Sass theme
 // module.
 
+.cds-aichat-truncated-text {
+  display: block;
+  inline-size: 100%;
+}
+
 .cds-aichat-truncated-text__content {
   display: -webkit-box;
   overflow: hidden;
@@ -20,12 +25,19 @@
   white-space: normal;
 }
 
-.cds-aichat-truncated-text__content--expanded {
+.cds-aichat-truncated-text__content--expanded,
+.cds-aichat-truncated-text__content--closing {
   -webkit-line-clamp: unset;
 }
 
 .cds-aichat-truncated-text__content--expand-type {
   max-block-size: var(--max-height-value, none);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cds-aichat-truncated-text__content--animated {
+    transition: max-height 110ms cubic-bezier(0.2, 0, 0.38, 0.9);
+  }
 }
 
 .cds-aichat-truncated-text__toggle {
@@ -35,12 +47,8 @@
   cursor: pointer;
 }
 
-.cds-aichat-truncated-text__toggle--layered {
+.cds-aichat-truncated-text__toggle--expand.cds-aichat-truncated-text__toggle--layered {
   background-color: var(--cds-layer, #f4f4f4);
-}
-
-.cds-aichat-truncated-text__toggle:hover {
-  color: var(--cds-link-primary-hover, #0043ce);
 }
 
 // Upstream includes `@include focus-outline('outline')` here (a 2px inset

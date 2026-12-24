@@ -9,23 +9,18 @@ import Component from '@glimmer/component';
 import Button from '../button.gts';
 import './card.scss';
 
+import type { ButtonSignature } from '../button.gts';
 import type { IconComponent } from '../icon.gts';
-
-/**
- * Subset of Carbon's `BUTTON_KIND` this addon's own `Button` component can
- * actually render (it has no `danger--ghost`/`danger--tertiary` etc.
- * equivalents).
- */
-export type CardFooterActionKind =
-  'primary' | 'secondary' | 'tertiary' | 'ghost' | 'danger';
 
 export type CardFooterAction = {
   label: string;
   id: string;
-  kind?: CardFooterActionKind;
+  kind?: ButtonSignature['Args']['kind'];
   disabled?: boolean;
   icon?: IconComponent;
   onClick?: () => void;
+  /** Anything the action carries, for `@onAction` to read. */
+  payload?: unknown;
   tooltipText?: string;
   /**
    * When `true`, the action is disabled and rendered in a visually reversed
@@ -42,6 +37,8 @@ export interface CardFooterSignature {
     actions?: CardFooterAction[];
     /** Called with the action when its button is clicked, after the action's own `onClick`. */
     onAction?: (action: CardFooterAction) => void;
+    /** The buttons' size. Defaults to `lg`. */
+    size?: ButtonSignature['Args']['size'];
   };
 }
 
@@ -63,6 +60,10 @@ export interface CardFooterSignature {
 export default class CardFooter extends Component<CardFooterSignature> {
   get actions() {
     return this.args.actions ?? [];
+  }
+
+  get size() {
+    return this.args.size ?? 'lg';
   }
 
   get isIconButton() {
@@ -90,6 +91,7 @@ export default class CardFooter extends Component<CardFooterSignature> {
           {{#each this.actions as |cardAction|}}
             <Button
               @kind={{or cardAction.kind "ghost"}}
+              @size={{this.size}}
               @hasIconOnly={{true}}
               @iconDescription={{cardAction.tooltipText}}
               @disabled={{cardAction.disabled}}
@@ -116,6 +118,7 @@ export default class CardFooter extends Component<CardFooterSignature> {
           {{#each this.actions as |cardAction|}}
             <Button
               @kind={{or cardAction.kind "secondary"}}
+              @size={{this.size}}
               @disabled={{or cardAction.disabled cardAction.isViewing}}
               class={{if
                 cardAction.isViewing

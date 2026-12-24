@@ -171,6 +171,27 @@ module('Integration | Component | ai-chat/CodeSnippet', (hooks) => {
       .exists({ count: 2 });
   });
 
+  test('fixedActions come after the actions, and a decorator before them', async function (assert) {
+    await render(
+      <template>
+        <CodeSnippet @code="x">
+          <:fixedActions>
+            <button type="button" data-test-fixed>Run</button>
+          </:fixedActions>
+          <:decorator><span data-test-decorator>AI</span></:decorator>
+        </CodeSnippet>
+      </template>,
+    );
+    await waitForEditor();
+
+    const copy = find('.cds-aichat-toolbar__actions-container button')!;
+    const isBefore = (a: Element, b: Element) =>
+      Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+
+    assert.true(isBefore(find('[data-test-decorator]')!, copy));
+    assert.true(isBefore(copy, find('[data-test-fixed]')!));
+  });
+
   test('@disabled applies the disabled modifier class', async function (assert) {
     await render(
       <template><CodeSnippet @code="x" @disabled={{true}} /></template>,

@@ -36,8 +36,6 @@ export interface ChatButtonSignature {
     isSelected?: boolean;
     /** `true` to disable the button. */
     disabled?: boolean;
-    /** Called when the button is clicked. A selected quick action doesn't call it. */
-    onClick?: () => void;
     /**
      * An icon after the text, upstream's `icon` slot. Without a block, the
      * button shows only the icon, named by `@tooltipText`.
@@ -104,10 +102,6 @@ const blockProgrammaticClickWhenSelected = modifier(
  * shows one only when it's icon-only, so this port does too.
  */
 export default class ChatButton extends Component<ChatButtonSignature> {
-  handleClick = () => {
-    this.args.onClick?.();
-  };
-
   get isBlocked() {
     return Boolean(this.args.isQuickAction && this.args.isSelected);
   }
@@ -152,7 +146,6 @@ export default class ChatButton extends Component<ChatButtonSignature> {
       data-is-selected={{if @isSelected ""}}
       {{blockProgrammaticClickWhenSelected this.isBlocked}}
       ...attributes
-      {{on "click" this.handleClick}}
     >
       {{~yield~}}
     </Button>

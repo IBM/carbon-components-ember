@@ -27,6 +27,7 @@ const meta = preview.meta({
   args: {
     value: 'Trip planning',
     labelText: 'Chat name',
+    tooltipAlignment: 'top',
     onChange: fn(),
     onSave: fn(),
     onCancel: fn(),
@@ -52,6 +53,7 @@ const meta = preview.meta({
           @placeholder={{args.placeholder}}
           @invalid={{args.invalid}}
           @invalidMessage={{args.invalidMessage}}
+          @tooltipAlignment={{args.tooltipAlignment}}
           @onChange={{args.onChange}}
           @onSave={{handleSave}}
           @onCancel={{handleCancel}}

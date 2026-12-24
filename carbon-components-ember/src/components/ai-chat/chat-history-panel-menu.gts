@@ -37,6 +37,8 @@ export interface ChatHistoryPanelMenuSignature {
         'showActions' | 'parentMenuExpanded'
       >,
     ];
+    /** An icon before the title. */
+    titleIcon: [];
   };
 }
 
@@ -95,6 +97,9 @@ export default class ChatHistoryPanelMenu extends Component<ChatHistoryPanelMenu
         class="cds--side-nav__submenu"
         {{on "click" this.toggle}}
       >
+        {{#if (has-block "titleIcon")}}
+          <div class="cds--side-nav__icon">{{yield to="titleIcon"}}</div>
+        {{/if}}
         <span class="cds--side-nav__submenu-title">{{@title}}</span>
         <div
           class="cds--side-nav__icon cds--side-nav__icon--small cds--side-nav__submenu-chevron"

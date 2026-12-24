@@ -67,7 +67,7 @@ module('Integration | Component | ai-chat/ChatButton', (hooks) => {
         <ChatButton
           @isQuickAction={{true}}
           @isSelected={{true}}
-          @onClick={{onClick}}
+          {{on "click" onClick}}
         >Option</ChatButton>
       </template>,
     );
@@ -85,7 +85,7 @@ module('Integration | Component | ai-chat/ChatButton', (hooks) => {
 
     await render(
       <template>
-        <ChatButton @isSelected={{true}} @onClick={{onClick}}>Go</ChatButton>
+        <ChatButton @isSelected={{true}} {{on "click" onClick}}>Go</ChatButton>
       </template>,
     );
 
@@ -163,7 +163,7 @@ module('Integration | Component | ai-chat/ChatButton', (hooks) => {
           @renderIcon={{Add}}
           @tooltipText="Add"
           @isSelected={{true}}
-          @onClick={{onClick}}
+          {{on "click" onClick}}
         />
       </template>,
     );

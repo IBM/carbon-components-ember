@@ -1,6 +1,6 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { find, findAll, render, settled } from '@ember/test-helpers';
+import { click, find, findAll, render, settled } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
 import UserMessageContent from '#src/components/ai-chat/user-message-content.gts';
 import { splitRunBreaks } from '#src/components/ai-chat/-split-run-breaks.ts';
@@ -8,6 +8,10 @@ import { nonce } from '../../helpers';
 
 import type { RenderingTestContext } from '@ember/test-helpers';
 import type { JSONContent } from '@tiptap/core';
+import type {
+  MarkdownCustomRenderers,
+  MarkdownItPlugin,
+} from '#src/components/ai-chat/markdown.gts';
 
 const doc = (...content: JSONContent[]): JSONContent => ({
   type: 'doc',
@@ -423,6 +427,81 @@ module('Integration | Component | ai-chat/UserMessageContent', (hooks) => {
 
     assert.strictEqual(paragraphStyle.margin, '0px');
     assert.strictEqual(paragraphStyle.padding, '0px');
+  });
+
+  test('@customRenderers and @markdownItPlugins reach the text, beside a chip too', async function (assert) {
+    const clicks: string[] = [];
+    const customRenderers: MarkdownCustomRenderers = {
+      link: ({ href }) => ({
+        href: `${href}?from=chat`,
+        onClick: (event) => {
+          event.preventDefault();
+          clicks.push(href);
+        },
+      }),
+    };
+
+    const shout: MarkdownItPlugin = (md) => {
+      md.renderer.rules.text = (tokens, index) =>
+        md.utils.escapeHtml(tokens[index]!.content.toUpperCase());
+    };
+
+    const plugins = [shout];
+    const link = text('see [docs](https://ibm.com)');
+    const plain = doc(paragraph(link));
+    const withChip = doc(paragraph(link, mention('Ann')));
+
+    await render(
+      <template>
+        <UserMessageContent
+          @content={{plain}}
+          @customRenderers={{customRenderers}}
+          @markdownItPlugins={{plugins}}
+          data-test-plain
+        />
+        <UserMessageContent
+          @content={{withChip}}
+          @customRenderers={{customRenderers}}
+          @markdownItPlugins={{plugins}}
+          data-test-chip
+        />
+      </template>,
+    );
+
+    for (const root of ['[data-test-plain]', '[data-test-chip]']) {
+      assert
+        .dom(`${root} a`)
+        .hasText('DOCS')
+        .hasAttribute('href', 'https://ibm.com?from=chat');
+      await click(`${root} a`);
+    }
+
+    assert.deepEqual(clicks, ['https://ibm.com', 'https://ibm.com']);
+  });
+
+  test('table and codeBlock blocks render what Markdown finds', async function (assert) {
+    const content = doc(
+      paragraph(text('| A |\n| --- |\n| 1 |\n\n```js\nlet x;\n```')),
+    );
+
+    await render(
+      <template>
+        <UserMessageContent @content={{content}} data-test-own>
+          <:table as |table|>
+            <p data-test-table>{{table.rows.length}} row</p>
+          </:table>
+          <:codeBlock as |codeBlock|>
+            <p data-test-code>{{codeBlock.language}}</p>
+          </:codeBlock>
+        </UserMessageContent>
+        <UserMessageContent @content={{content}} data-test-default />
+      </template>,
+    );
+
+    assert.dom('[data-test-table]').hasText('1 row');
+    assert.dom('[data-test-code]').hasText('js');
+    assert.dom('[data-test-default] .cds-aichat-table-container').exists();
+    assert.dom('[data-test-default] .cds-aichat-code-snippet').exists();
   });
 
   test('...attributes land on the root', async function (assert) {

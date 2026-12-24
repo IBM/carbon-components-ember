@@ -11,6 +11,8 @@ import { modifier } from 'ember-modifier';
 import Search from '../search.gts';
 import Pagination from '../pagination.gts';
 import IconButton from '../icon-button.gts';
+import ArrowUp from '../icons/arrow-up.ts';
+import ArrowsVertical from '../icons/arrows-vertical.ts';
 import Download from '../icons/download.ts';
 import { stringifyCSV } from './-csv.ts';
 import { afterRender } from '../../utils/after-render.ts';
@@ -242,15 +244,23 @@ export default class Table extends Component<TableSignature> {
     };
   };
 
+  // Ascending, then descending, then the rows' own order.
   sortBy = (index: number) => {
-    if (this.sortColumnIndex === index) {
-      this.sortDirection =
-        this.sortDirection === 'ascending' ? 'descending' : 'ascending';
-    } else {
+    if (this.sortColumnIndex !== index) {
       this.sortColumnIndex = index;
       this.sortDirection = 'ascending';
+    } else if (this.sortDirection === 'ascending') {
+      this.sortDirection = 'descending';
+    } else {
+      this.sortColumnIndex = null;
     }
+
+    this.currentSlice = firstPage(this.currentSlice.itemsPerPage);
   };
+
+  isSortedBy = (index: number, direction?: 'descending') =>
+    this.sortColumnIndex === index &&
+    (direction === undefined || this.sortDirection === direction);
 
   setRtl = () => {
     this.isRtl = true;
@@ -390,24 +400,49 @@ export default class Table extends Component<TableSignature> {
                   {{#each this.headers as |header index|}}
                     <th
                       aria-sort={{if
-                        (eq this.sortColumnIndex index)
+                        (this.isSortedBy index)
                         this.sortDirection
                         "none"
                       }}
                     >
-                      <button
-                        type="button"
-                        class="cds--table-sort"
-                        {{on "click" (fn this.sortBy index)}}
-                      >
-                        <span class="cds--table-sort__flex">
-                          {{#if header.component}}
+                      <div class="cds-aichat-table__header">
+                        {{#if header.component}}
+                          {{! Beside the button, which can't hold a link. }}
+                          <span
+                            class="cds--table-header-label cds-aichat-table__header-label"
+                          >
                             <header.component @cell={{header}} />
-                          {{else}}
-                            {{header.text}}
-                          {{/if}}
-                        </span>
-                      </button>
+                          </span>
+                        {{/if}}
+                        <button
+                          type="button"
+                          class="cds--table-sort
+                            {{if
+                              (this.isSortedBy index)
+                              'cds--table-sort--active'
+                            }}
+                            {{if
+                              (this.isSortedBy index 'descending')
+                              'cds--table-sort--descending'
+                            }}"
+                          aria-label={{if header.component header.text}}
+                          {{on "click" (fn this.sortBy index)}}
+                        >
+                          <span class="cds--table-sort__flex">
+                            <span class="cds--table-header-label">
+                              {{~unless header.component header.text~}}
+                            </span>
+                            <ArrowUp
+                              @size="20"
+                              @svgClass="cds--table-sort__icon"
+                            />
+                            <ArrowsVertical
+                              @size="20"
+                              @svgClass="cds--table-sort__icon-unsorted"
+                            />
+                          </span>
+                        </button>
+                      </div>
                     </th>
                   {{/each}}
                 </tr>

@@ -8,6 +8,8 @@
 import Component from '@glimmer/component';
 import { cached } from '@glimmer/tracking';
 import { trustHTML } from '@ember/template';
+import { modifier } from 'ember-modifier';
+import { MarkdownLinks } from './-markdown-links.ts';
 import {
   InlineMarkdownError,
   renderInlineMarkdown,
@@ -24,7 +26,9 @@ import type { TOC } from '@ember/component/template-only';
 import type { TrustedHTML } from '@ember/template';
 import type { WithBoundArgs } from '@glint/template';
 import type { JSONContent } from '@tiptap/core';
+import type { MarkdownInlineResult } from './-markdown-render.ts';
 import type { TokenChipAttrs } from './-prompt-line/tiptap/token-chip.ts';
+import type { MarkdownSignature } from './markdown.gts';
 
 /** Node types that carry only text, so the whole document is plain markdown. */
 const TEXTUAL_NODE_TYPES = new Set(['doc', 'paragraph', 'text', 'hardBreak']);
@@ -46,6 +50,7 @@ interface NodeView {
 interface RunView {
   leading: unknown[];
   html?: TrustedHTML;
+  links?: MarkdownInlineResult['links'];
   /** The run as text, when it can't render inline. */
   plain?: string;
   trailing: unknown[];
@@ -78,13 +83,36 @@ const NodeFallback: TOC<{ Args: { node: NodeView } }> = <template>
   {{~/if~}}
 </template>;
 
+const applyLinks = modifier(
+  (element: HTMLElement, [links]: [RunView['links']]) => {
+    if (links) {
+      new MarkdownLinks().apply(element, links);
+    }
+  },
+);
+
 export interface UserMessageContentSignature {
   Element: HTMLDivElement;
   Args: {
     /** The sent user message to render, as a document of text and other nodes. */
     content?: JSONContent;
+    /**
+     * Changes how the text's links, images and task list checkboxes render, as
+     * `Markdown`'s. Upstream's `table` and `codeBlock` are the blocks of the
+     * same names.
+     */
+    customRenderers?: MarkdownSignature['Args']['customRenderers'];
+    /**
+     * markdown-it plugins for the text, as `Markdown`'s. Keep the same array
+     * between renders: a new one makes a new markdown-it instance.
+     */
+    markdownItPlugins?: MarkdownSignature['Args']['markdownItPlugins'];
   };
   Blocks: {
+    /** Renders each table of a document with only text, as `Markdown`'s. */
+    table: MarkdownSignature['Blocks']['table'];
+    /** Renders each code block of a document with only text, as `Markdown`'s. */
+    codeBlock: MarkdownSignature['Blocks']['codeBlock'];
     /**
      * Content for a node that isn't text, such as a mention, command or
      * host-owned custom node, in document order. `path` is the node's place:
@@ -135,9 +163,76 @@ export default class UserMessageContent extends Component<UserMessageContentSign
   get blocks(): Block[] {
     return (this.args.content?.content ?? []).map((block, blockIndex) =>
       block.type === 'paragraph'
-        ? { parts: paragraphParts(block, blockIndex) }
+        ? { parts: this.#paragraphParts(block, blockIndex) }
         : { node: nodeView(block, `${blockIndex}`) },
     );
+  }
+
+  #paragraphParts(paragraph: JSONContent, blockIndex: number): Part[] {
+    const parts: Part[] = [];
+    let run = '';
+    let runKey = '';
+
+    const flush = (isLast: boolean) => {
+      if (run) {
+        parts.push({
+          key: runKey,
+          run: this.#runView(run, parts.length === 0, isLast),
+        });
+        run = '';
+      }
+    };
+
+    (paragraph.content ?? []).forEach((node, inlineIndex) => {
+      const path = `${blockIndex}.${inlineIndex}`;
+
+      if (node.type === 'text' && typeof node.text === 'string') {
+        runKey = run ? runKey : path;
+        run += node.text;
+      } else if (node.type === 'hardBreak') {
+        runKey = run ? runKey : path;
+        run += '\n';
+      } else {
+        flush(false);
+        parts.push({ key: path, node: nodeView(node, path) });
+      }
+    });
+    flush(true);
+
+    return parts;
+  }
+
+  // The inline renderer drops newlines at the edge of a run, so they come back as breaks.
+  #runView(run: string, isFirst: boolean, isLast: boolean): RunView {
+    const { leading, body, trailing } = splitRunBreaks(run, isFirst, isLast);
+
+    const view: RunView = {
+      leading: Array.from(leading),
+      trailing: Array.from(trailing),
+    };
+
+    if (body) {
+      // A run the renderer rejects, such as one that reads as a heading, shows
+      // as plain text so none of it is lost.
+      try {
+        const { html, links } = renderInlineMarkdown(body, {
+          removeHTML: true,
+          plugins: this.args.markdownItPlugins,
+          customRenderers: this.args.customRenderers,
+        });
+
+        view.html = trustHTML(html);
+        view.links = links;
+      } catch (error) {
+        if (!(error instanceof InlineMarkdownError)) {
+          throw error;
+        }
+
+        view.plain = body;
+      }
+    }
+
+    return view;
   }
 
   <template>
@@ -150,11 +245,41 @@ export default class UserMessageContent extends Component<UserMessageContentSign
         >
           <div role="heading" aria-level="2">
             {{~#if this.isPureText~}}
-              <Markdown
-                @markdown={{this.markdown}}
-                @sanitizeHTML={{true}}
-                @removeHTML={{true}}
-              />
+              {{~#if (has-block "codeBlock")~}}
+                <Markdown
+                  @markdown={{this.markdown}}
+                  @removeHTML={{true}}
+                  @markdownItPlugins={{@markdownItPlugins}}
+                  @customRenderers={{@customRenderers}}
+                >
+                  <:table as |table Default|>
+                    {{~#if (has-block "table")~}}
+                      {{~yield table Default to="table"~}}
+                    {{~else~}}
+                      <Default />
+                    {{~/if~}}
+                  </:table>
+                  <:codeBlock as |codeBlock Default|>
+                    {{~yield codeBlock Default to="codeBlock"~}}
+                  </:codeBlock>
+                </Markdown>
+              {{~else~}}
+                {{~! Without a "codeBlock" block, so a plugin's "fence" rule applies. ~}}
+                <Markdown
+                  @markdown={{this.markdown}}
+                  @removeHTML={{true}}
+                  @markdownItPlugins={{@markdownItPlugins}}
+                  @customRenderers={{@customRenderers}}
+                >
+                  <:table as |table Default|>
+                    {{~#if (has-block "table")~}}
+                      {{~yield table Default to="table"~}}
+                    {{~else~}}
+                      <Default />
+                    {{~/if~}}
+                  </:table>
+                </Markdown>
+              {{~/if~}}
             {{~else~}}
               <div class="cds-aichat-user-message-content__content">
                 {{#each this.blocks key="@index" as |block|}}
@@ -166,6 +291,7 @@ export default class UserMessageContent extends Component<UserMessageContentSign
                           {{~#if part.run.html~}}
                             <span
                               class="cds-aichat-inline-markdown"
+                              {{applyLinks part.run.links}}
                             >{{~part.run.html~}}</span>
                           {{~else if part.run.plain~}}
                             <span
@@ -215,66 +341,6 @@ export default class UserMessageContent extends Component<UserMessageContentSign
       </div>
     {{/if}}
   </template>
-}
-
-function paragraphParts(paragraph: JSONContent, blockIndex: number): Part[] {
-  const parts: Part[] = [];
-  let run = '';
-  let runKey = '';
-
-  const flush = (isLast: boolean) => {
-    if (run) {
-      parts.push({
-        key: runKey,
-        run: runView(run, parts.length === 0, isLast),
-      });
-      run = '';
-    }
-  };
-
-  (paragraph.content ?? []).forEach((node, inlineIndex) => {
-    const path = `${blockIndex}.${inlineIndex}`;
-
-    if (node.type === 'text' && typeof node.text === 'string') {
-      runKey = run ? runKey : path;
-      run += node.text;
-    } else if (node.type === 'hardBreak') {
-      runKey = run ? runKey : path;
-      run += '\n';
-    } else {
-      flush(false);
-      parts.push({ key: path, node: nodeView(node, path) });
-    }
-  });
-  flush(true);
-
-  return parts;
-}
-
-// The inline renderer drops newlines at the edge of a run, so they come back as breaks.
-function runView(run: string, isFirst: boolean, isLast: boolean): RunView {
-  const { leading, body, trailing } = splitRunBreaks(run, isFirst, isLast);
-
-  const view: RunView = {
-    leading: Array.from(leading),
-    trailing: Array.from(trailing),
-  };
-
-  if (body) {
-    // A run the renderer rejects, such as one that reads as a heading, shows
-    // as plain text so none of it is lost.
-    try {
-      view.html = trustHTML(renderInlineMarkdown(body, true));
-    } catch (error) {
-      if (!(error instanceof InlineMarkdownError)) {
-        throw error;
-      }
-
-      view.plain = body;
-    }
-  }
-
-  return view;
 }
 
 function nodeView(node: JSONContent, path: string): NodeView {

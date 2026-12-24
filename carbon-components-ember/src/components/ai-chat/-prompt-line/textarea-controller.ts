@@ -25,12 +25,12 @@ export class TextareaController implements EditingSurfaceController {
   private wrap: HTMLDivElement | null = null;
   private textarea: HTMLTextAreaElement | null = null;
   private mirror: HTMLDivElement | null = null;
-  private onChange: (value: string) => void = () => {};
+  private onChange: EditingSurfaceInit['onChange'] = () => {};
   private onSendIntent: () => void = () => {};
 
   private handleInput = () => {
     this.syncMirror();
-    this.onChange(this.getValue());
+    this.onChange(this.getValue(), true);
   };
 
   private handleKeydown = (event: KeyboardEvent) => {
@@ -138,7 +138,7 @@ export class TextareaController implements EditingSurfaceController {
     ta.value = nextValue;
     this.syncMirror();
     ta.setSelectionRange(caret, caret);
-    this.onChange(nextValue);
+    this.onChange(nextValue, false);
   }
 
   clearContent() {
@@ -148,7 +148,7 @@ export class TextareaController implements EditingSurfaceController {
 
     this.textarea.value = '';
     this.syncMirror();
-    this.onChange('');
+    this.onChange('', false);
   }
 
   getEditor(): Editor | null {

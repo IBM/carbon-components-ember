@@ -2,6 +2,7 @@ import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
 import { render, click, settled } from '@ember/test-helpers';
 import ChatHistoryPanelMenu from '#src/components/ai-chat/chat-history-panel-menu.gts';
+import Pin from '#src/components/icons/pin.ts';
 import { tracked } from '@glimmer/tracking';
 
 module('Integration | Component | ai-chat/ChatHistoryPanelMenu', (hooks) => {
@@ -85,5 +86,24 @@ module('Integration | Component | ai-chat/ChatHistoryPanelMenu', (hooks) => {
     assert
       .dom('.cds-aichat-history-panel-item')
       .doesNotHaveAttribute('data-parent-menu-expanded');
+  });
+
+  test('a titleIcon block renders before the title', async function (assert) {
+    await render(
+      <template>
+        <ChatHistoryPanelMenu @title="Pinned">
+          <:titleIcon><Pin /></:titleIcon>
+          <:default as |Item|><Item @name="Chat 1" /></:default>
+        </ChatHistoryPanelMenu>
+        <ChatHistoryPanelMenu @title="Plain" data-test-plain />
+      </template>,
+    );
+
+    assert.dom('.cds--side-nav__submenu > :first-child svg').exists();
+    assert
+      .dom(
+        '[data-test-plain] .cds--side-nav__icon:not(.cds--side-nav__submenu-chevron)',
+      )
+      .doesNotExist();
   });
 });

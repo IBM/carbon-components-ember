@@ -279,7 +279,7 @@ export interface MarkdownRenderOptions {
   hasCodeBlock?: boolean;
 }
 
-/** A line of markdown in a table's cell. */
+/** A line of markdown, as in a table's cell. */
 export interface MarkdownInlineResult {
   /** The sanitized HTML. */
   html: string;
@@ -532,12 +532,8 @@ function createMarkdownIt(
       (tokens[index]!.meta as { name: string }).name,
     )}"></div>\n`;
 
-  // Upstream's task-lists plugin (`-markdown-it-task-lists.ts`) stamps
-  // `task_checkbox_open`/`task_checkbox_close` tokens with tag
-  // `cds-checkbox` for its own Lit custom element. This port renders a plain
-  // `<input type="checkbox">`, read-only unless `customRenderers.checklist`
-  // lets the user check it, instead of letting markdown-it's generic
-  // tag-based fallback emit an unstyled `<cds-checkbox>` element.
+  // Carbon's checkbox, for the `cds-checkbox` element upstream renders. It's
+  // read-only unless `customRenderers.checklist` lets the user check it.
   md.renderer.rules['task_checkbox_open'] = (
     tokens,
     index,
@@ -560,12 +556,14 @@ function createMarkdownIt(
       env.decided?.add(id);
     }
 
-    // The open/close tokens bracket the item's text, so wrapping it in a
-    // `<label>` names the checkbox.
-    return `<label><input type="checkbox" class="cds-aichat-markdown__checkbox" data-cds-aichat-checklist-id="${md.utils.escapeHtml(id)}"${checked ? ' checked' : ''}${checklist ? '' : ' disabled'}>`;
+    const escapedId = md.utils.escapeHtml(id);
+    const inputId = `${env.key}-task-${escapedId}`;
+
+    // The open and close tokens are around the item's text, which the label takes.
+    return `<input type="checkbox" id="${inputId}" class="cds--checkbox cds-aichat-markdown__checkbox" data-cds-aichat-checklist-id="${escapedId}"${checked ? ' checked' : ''}${checklist ? '' : ' disabled'}><label for="${inputId}" class="cds--checkbox-label"><span class="cds--checkbox-label-text">`;
   };
 
-  md.renderer.rules['task_checkbox_close'] = () => '</label>';
+  md.renderer.rules['task_checkbox_close'] = () => '</span></label>';
 
   const renderToken: RenderRule = (tokens, index, options, _env, self) =>
     self.renderToken(tokens, index, options);
@@ -784,6 +782,7 @@ function isInlineOutput(html: string): boolean {
 /**
  * As `renderMarkdown`, for text that sits in a line: no wrapping paragraph,
  * and no newlines at its edges, which the caller restores as it needs them.
+ * The caller also applies the link overrides once it's in the page.
  *
  * As upstream's, it accepts one inline paragraph. Source with blocks (a
  * heading, list, quote or code fence, or a blank line between paragraphs) or
@@ -791,11 +790,19 @@ function isInlineOutput(html: string): boolean {
  */
 export function renderInlineMarkdown(
   markdown: string,
-  removeHTML: boolean,
-): string {
+  options: Pick<
+    MarkdownRenderOptions,
+    'removeHTML' | 'plugins' | 'customRenderers'
+  >,
+): MarkdownInlineResult {
   const source = markdown.replace(/^[\r\n]+|[\r\n]+$/g, '');
-  const md = getMarkdownIt(removeHTML);
-  const env = {};
+  const md = getMarkdownIt(options.removeHTML, options.plugins);
+  const links = new Map<string, MarkdownLinkOverride>();
+  const env: RenderEnv = {
+    key: randomKey(),
+    customRenderers: options.customRenderers,
+    links,
+  };
   const tokens = md.parse(source, env);
 
   if (tokens.length === 0) {
@@ -803,7 +810,7 @@ export function renderInlineMarkdown(
       throw new InlineMarkdownError('Source with no content to render inline.');
     }
 
-    return source.replace(/[\r\n]/g, '');
+    return { html: source.replace(/[\r\n]/g, ''), links };
   }
 
   if (
@@ -823,5 +830,8 @@ export function renderInlineMarkdown(
     throw new InlineMarkdownError('The output is not phrasing content.');
   }
 
-  return `${/^[\t ]*/.exec(source)![0]}${html}${/[\t ]*$/.exec(source)![0]}`;
+  return {
+    html: `${/^[\t ]*/.exec(source)![0]}${html}${/[\t ]*$/.exec(source)![0]}`,
+    links,
+  };
 }

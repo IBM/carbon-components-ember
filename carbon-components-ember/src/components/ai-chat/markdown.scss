@@ -168,72 +168,67 @@
     }
 
     li {
-      padding-inline-start: layout.$spacing-02;
-    }
-
-    li + li {
-      margin-block-start: layout.$spacing-03;
-    }
-
-    ul {
-      margin-inline-start: layout.$spacing-05;
-    }
-
-    ul > li {
       position: relative;
       color: var(--cds-text-primary, #161616);
 
       &::before {
         position: absolute;
-        content: "\002013";
         inset-inline-start: calc(-1 * #{layout.$spacing-05});
       }
+    }
+
+    ul,
+    ol {
+      margin-inline-start: layout.$spacing-05;
+    }
+
+    ul > li::before {
+      content: "\002013";
     }
 
     ol {
       counter-reset: item;
-      margin-inline-start: layout.$spacing-05;
     }
 
-    ol > li {
-      position: relative;
-      color: var(--cds-text-primary, #161616);
-
-      &::before {
-        position: absolute;
-        content: counter(item) ".";
-        counter-increment: item;
-        inset-inline-start: calc(-1 * #{layout.$spacing-05});
-      }
+    ol > li::before {
+      content: counter(item) ".";
+      counter-increment: item;
     }
 
-    ul ul,
-    ol ol,
-    ul ol,
-    ol ul {
-      margin-block-start: layout.$spacing-03;
+    li ul,
+    li ol {
       margin-inline-start: layout.$spacing-07;
     }
 
-    ul ul > li::before {
+    li li,
+    .task-list-item {
+      padding-inline-start: layout.$spacing-02;
+    }
+
+    li ul > li::before {
       content: "\0025AA";
       inset-inline-start: calc(-1 * #{layout.$spacing-04});
     }
 
-    ol ol {
+    // The browser's own marker, as Carbon's nested ordered list has.
+    li ol {
       list-style-type: lower-latin;
+
+      > li::before {
+        content: none;
+      }
     }
 
-    ol ol > li::before {
-      content: counter(item, lower-latin) ".";
+    // Only a task list's items are apart, as they are upstream.
+    li + .task-list-item,
+    li > :is(ul, ol):has(> .task-list-item) {
+      margin-block-start: layout.$spacing-03;
     }
 
-    // GFM task-list checkboxes (`- [ ] foo`) - upstream renders an
-    // interactive `cds-checkbox` custom element here; this port renders a
-    // plain, read-only `<input type="checkbox">` instead (see
-    // `-markdown-render.ts`), styled to at least align with the task text.
-    .cds-aichat-markdown__checkbox {
-      margin-inline-end: layout.$spacing-03;
+    // A read-only task still reads as text.
+    .cds-aichat-markdown__checkbox:disabled + .cds--checkbox-label {
+      color: inherit;
+      cursor: default;
     }
   }
 }

@@ -10,15 +10,13 @@ import style from 'ember-style-modifier';
 import '#storybook/styles/ai-chat/card.css';
 
 import type { CardSignature } from './card.gts';
-import type { CardFooterAction } from './card-footer.gts';
+import type { CardFooterAction, CardFooterSignature } from './card-footer.gts';
 
 // Mirrors `@carbon/ai-chat-components`' `Components/Card` stories
 // (card/__stories__/card.stories.js). `CardFooter` has its own page too, with
 // every preset and the states upstream's story doesn't show.
 //
 // Parity gaps:
-// - `CardFooter` has no `size` arg (upstream's `footerSize`
-//   `md`/`lg`), and actions carry no `payload`.
 // - Upstream's media slot sets `data-rounded`; `Card` doesn't
 //   implement externally-set rounding (see its class doc).
 // - Upstream uses a bundled `placeholder.png`; an inline SVG data URI stands
@@ -26,33 +24,73 @@ import type { CardFooterAction } from './card-footer.gts';
 // - `WithAudio` and `OnlyVideo` embed SoundCloud/YouTube iframes from the
 //   network, so they're excluded from the test run (`!test` tag).
 
-// upstream card/__stories__/story-data.js `cardFooterPresets`, minus the
-// `payload` field `CardFooterAction` doesn't have.
+// Upstream's stories give every action the same payload.
+const payload = { test: 'value' };
+
+// upstream card/__stories__/story-data.js `cardFooterPresets`.
 const CARD_FOOTER_PRESETS: Record<string, CardFooterAction[]> = {
   'primary danger buttons': [
-    { id: 'primary', label: 'Primary', kind: 'primary' },
-    { id: 'danger', label: 'Danger', kind: 'danger' },
+    { id: 'primary', label: 'Primary', kind: 'primary', payload },
+    { id: 'danger', label: 'Danger', kind: 'danger', payload },
   ],
   'ghost button with icon': [
-    { id: 'docs', label: 'View carbon docs', kind: 'ghost', icon: Launch },
+    {
+      id: 'docs',
+      label: 'View carbon docs',
+      kind: 'ghost',
+      icon: Launch,
+      payload,
+    },
   ],
   'secondary button': [
-    { id: 'secondary', label: 'Secondary', kind: 'secondary', icon: Launch },
+    {
+      id: 'secondary',
+      label: 'Secondary',
+      kind: 'secondary',
+      icon: Launch,
+      payload,
+    },
   ],
   '3 ghost buttons vertical': [
-    { id: 'docs1', label: 'View Carbon Docs 1', kind: 'ghost', icon: Launch },
-    { id: 'docs2', label: 'View Carbon Docs 2', kind: 'ghost', icon: Launch },
-    { id: 'docs3', label: 'View Carbon Docs 3', kind: 'ghost', icon: Launch },
+    {
+      id: 'docs1',
+      label: 'View Carbon Docs 1',
+      kind: 'ghost',
+      icon: Launch,
+      payload,
+    },
+    {
+      id: 'docs2',
+      label: 'View Carbon Docs 2',
+      kind: 'ghost',
+      icon: Launch,
+      payload,
+    },
+    {
+      id: 'docs3',
+      label: 'View Carbon Docs 3',
+      kind: 'ghost',
+      icon: Launch,
+      payload,
+    },
   ],
-  'primary button': [{ id: 'primary', label: 'Primary', kind: 'primary' }],
+  'primary button': [
+    { id: 'primary', label: 'Primary', kind: 'primary', payload },
+  ],
   'primary button with icon': [
-    { id: 'primary-icon', label: 'Primary', kind: 'primary', icon: ArrowRight },
+    {
+      id: 'primary-icon',
+      label: 'Primary',
+      kind: 'primary',
+      icon: ArrowRight,
+      payload,
+    },
   ],
-  'danger button': [{ id: 'danger', label: 'Danger', kind: 'danger' }],
-  'ghost button': [{ id: 'ghost', label: 'Ghost', kind: 'ghost' }],
+  'danger button': [{ id: 'danger', label: 'Danger', kind: 'danger', payload }],
+  'ghost button': [{ id: 'ghost', label: 'Ghost', kind: 'ghost', payload }],
   'secondary primary buttons': [
-    { id: 'secondary', label: 'Secondary', kind: 'secondary' },
-    { id: 'primary', label: 'Primary', kind: 'primary' },
+    { id: 'secondary', label: 'Secondary', kind: 'secondary', payload },
+    { id: 'primary', label: 'Primary', kind: 'primary', payload },
   ],
 };
 
@@ -73,6 +111,8 @@ type StoryArgs = CardSignature['Args'] & {
   maxWidth?: keyof typeof MAX_WIDTHS;
   /** Story-only: preset actions shown in a `CardFooter`. */
   footerActions?: string;
+  /** Story-only: the `CardFooter`'s size. */
+  footerSize?: CardFooterSignature['Args']['size'];
   /** Story-only: called with the clicked footer action. */
   onAction?: (action: CardFooterAction) => void;
   /** Story-only: URL of the image in the media block. */
@@ -125,6 +165,7 @@ Content is supplied through \`<:header>\`, \`<:media>\`, \`<:body>\`, \`<:footer
       control: 'select',
       options: Object.keys(CARD_FOOTER_PRESETS),
     },
+    footerSize: { control: 'radio', options: ['md', 'lg'] },
   },
   args: {
     isLayered: false,
@@ -146,6 +187,7 @@ export const Default = meta.story();
 export const WithActions = meta.story({
   args: {
     footerActions: 'primary danger buttons',
+    footerSize: 'lg',
   },
   render: (args) => <template>
     <div {{style (maxWidthStyle args.maxWidth)}}>
@@ -153,6 +195,7 @@ export const WithActions = meta.story({
         <:body><CardContent /></:body>
         <:footer>
           <CardFooter
+            @size={{args.footerSize}}
             @actions={{footerActionsFor args.footerActions}}
             @onAction={{args.onAction}}
           />
@@ -165,6 +208,7 @@ export const WithActions = meta.story({
 export const WithImage = meta.story({
   args: {
     footerActions: 'primary danger buttons',
+    footerSize: 'lg',
     image: PLACEHOLDER_IMAGE,
   },
   render: (args) => <template>
@@ -182,6 +226,7 @@ export const WithImage = meta.story({
         <:body><CardContent /></:body>
         <:footer>
           <CardFooter
+            @size={{args.footerSize}}
             @actions={{footerActionsFor args.footerActions}}
             @onAction={{args.onAction}}
           />
@@ -276,7 +321,7 @@ export const OnlyVideo = meta.story({
 export const CardFooterStory = meta.story({
   name: 'Card Footer',
   parameters: {
-    controls: { include: ['footerActions', 'maxWidth'] },
+    controls: { include: ['footerActions', 'footerSize', 'maxWidth'] },
     docs: {
       description: {
         story:
@@ -286,10 +331,12 @@ export const CardFooterStory = meta.story({
   },
   args: {
     footerActions: 'primary danger buttons',
+    footerSize: 'lg',
   },
   render: (args) => <template>
     <div {{style (maxWidthStyle args.maxWidth)}}>
       <CardFooter
+        @size={{args.footerSize}}
         @actions={{footerActionsFor args.footerActions}}
         @onAction={{args.onAction}}
       />

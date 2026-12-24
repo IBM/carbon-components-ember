@@ -18,12 +18,15 @@ export interface ChatHistorySignature {
     toolbar: [];
     /** Typically a `ChatHistoryContent` wrapping a `ChatHistoryPanel` (or a `ChatHistoryLoading`). */
     content: [];
+    /** Anything after the content. */
+    default: [];
   };
 }
 
 /**
  * Entry-point shell for the chat history feature: three stacked named
- * blocks (header, toolbar, content), matching upstream's three slots.
+ * blocks (header, toolbar, content), then the default one, matching
+ * upstream's slots.
  *
  * Ember port of `@carbon/ai-chat-components`'
  * [`cds-aichat-history-shell`](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/packages/ai-chat-components/src/components/chat-history).
@@ -54,6 +57,7 @@ const ChatHistory: TOC<ChatHistorySignature> = <template>
     {{yield to="header"}}
     {{yield to="toolbar"}}
     {{yield to="content"}}
+    {{yield}}
   </div>
 </template>;
 

@@ -8,7 +8,7 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { modifier } from 'ember-modifier';
-import Button from '../button.gts';
+import IconButton from '../icon-button.gts';
 import Checkmark from '../icons/checkmark.ts';
 import Close from '../icons/close.ts';
 import WarningFilled from '../icons/warning-filled.ts';
@@ -17,6 +17,7 @@ import { textDefaults } from '../../utils/translator.ts';
 import './chat-history.scss';
 
 import type Owner from '@ember/owner';
+import type { IconButtonSignature } from '../icon-button.gts';
 
 export interface ChatHistoryPanelItemInputSignature {
   Element: HTMLDivElement;
@@ -31,6 +32,8 @@ export interface ChatHistoryPanelItemInputSignature {
     cancelLabel?: string;
     /** Defaults to `'Save'`. */
     saveLabel?: string;
+    /** How the cancel and save buttons' tooltips line up with them. Defaults to `top`. */
+    tooltipAlignment?: IconButtonSignature['Args']['align'];
     /** `true` to mark the field invalid, showing `@invalidMessage`. */
     invalid?: boolean;
     /** The text shown under the field while `@invalid` is `true`. */
@@ -61,10 +64,6 @@ export interface ChatHistoryPanelItemInputSignature {
  *
  * Ember port of `@carbon/ai-chat-components`'
  * [`cds-aichat-history-panel-item-input`](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/packages/ai-chat-components/src/components/chat-history).
- * Doesn't reproduce upstream's `tooltipAlignment` prop - this addon's
- * `Tooltip` already auto-aligns via a fixed `@align`, and every other
- * icon-button-plus-tooltip in this port (e.g. `ChatHistoryHeader`'s close
- * button) hardcodes its own alignment the same way.
  */
 export default class ChatHistoryPanelItemInput extends Component<ChatHistoryPanelItemInputSignature> {
   defaultText = textDefaults(this, 'ai-chat.chat-history-panel-item-input', {
@@ -186,30 +185,27 @@ export default class ChatHistoryPanelItemInput extends Component<ChatHistoryPane
           {{this.focusAndSelect}}
         />
         <div class="cds-aichat-history-panel-item-input__actions">
-          <Button
+          <IconButton
             @kind="ghost"
-            @hasIconOnly={{true}}
-            @iconDescription={{or
-              @cancelLabel
-              (this.defaultText "cancel-label")
-            }}
+            @label={{or @cancelLabel (this.defaultText "cancel-label")}}
+            @align={{or @tooltipAlignment "top"}}
             @size="sm"
             class="cds-aichat-history-panel-item-input__cancel"
             {{on "click" this.handleCancel}}
           >
             <Close @size="16" />
-          </Button>
-          <Button
+          </IconButton>
+          <IconButton
             @kind="ghost"
-            @hasIconOnly={{true}}
-            @iconDescription={{or @saveLabel (this.defaultText "save-label")}}
+            @label={{or @saveLabel (this.defaultText "save-label")}}
+            @align={{or @tooltipAlignment "top"}}
             @size="sm"
             @disabled={{not this.canSave}}
             class="cds-aichat-history-panel-item-input__save"
             {{on "click" this.handleSave}}
           >
             <Checkmark @size="16" />
-          </Button>
+          </IconButton>
         </div>
       </div>
       {{#if (and @invalid @invalidMessage)}}

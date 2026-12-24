@@ -5,6 +5,7 @@ import {
   click,
   waitUntil,
   find,
+  findAll,
   triggerEvent,
 } from '@ember/test-helpers';
 import CardFooter from '#src/components/ai-chat/card-footer.gts';
@@ -44,6 +45,30 @@ module('Integration | Component | ai-chat/CardFooter', (hooks) => {
 
     await click('.cds-aichat-card-footer__actions button:first-child');
     assert.deepEqual(calls, ['a']);
+  });
+
+  test("its buttons are lg, as upstream's, unless @size says otherwise", async function (assert) {
+    const labeled: CardFooterAction[] = [{ id: 'a', label: 'Accept' }];
+    const icons: CardFooterAction[] = [
+      { id: 'b', label: '', icon: Checkmark, tooltipText: 'Reject' },
+    ];
+
+    await render(
+      <template>
+        <CardFooter @actions={{labeled}} />
+        <CardFooter @actions={{labeled}} @size="sm" />
+        <CardFooter @actions={{icons}} />
+        <CardFooter @actions={{icons}} @size="sm" />
+      </template>,
+    );
+
+    const sizes = findAll('button').map((button) =>
+      ['lg', 'sm'].find((size) =>
+        button.classList.contains(`cds--layout--size-${size}`),
+      ),
+    );
+
+    assert.deepEqual(sizes, ['lg', 'sm', 'lg', 'sm']);
   });
 
   test('it switches to icon-only buttons when every action lacks a label', async function (assert) {

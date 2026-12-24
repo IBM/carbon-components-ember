@@ -139,7 +139,7 @@ function textOf(element: Changeable): string {
   const text =
     element instanceof HTMLDetailsElement
       ? element.querySelector(':scope > summary')
-      : element.closest('label');
+      : element.labels?.[0];
 
   return text?.textContent?.trim() ?? '';
 }

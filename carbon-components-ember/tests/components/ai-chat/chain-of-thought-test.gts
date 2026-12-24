@@ -78,6 +78,30 @@ module('Integration | Component | ai-chat/ChainOfThought', (hooks) => {
       .hasText('Custom label');
   });
 
+  test("a title block replaces a step's title", async function (assert) {
+    await render(
+      <template>
+        <ChainOfThought @open={{true}} as |Step|>
+          <Step @title="Plain">
+            <:title>Read <code>a.ts</code></:title>
+          </Step>
+          <Step @title="Plain">
+            <:title>Read <code>b.ts</code></:title>
+            <:default>Body content</:default>
+          </Step>
+        </ChainOfThought>
+      </template>,
+    );
+
+    assert
+      .dom('.cds-aichat-chain-of-thought-step__static')
+      .includesText('Read a.ts')
+      .doesNotIncludeText('Plain');
+    assert
+      .dom('.cds-aichat-chain-of-thought-step [aria-expanded] code')
+      .hasText('b.ts');
+  });
+
   test('an uncontrolled step toggles itself on click and calls @onToggle', async function (assert) {
     const calls: boolean[] = [];
     const onToggle = (open: boolean) => calls.push(open);

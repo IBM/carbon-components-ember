@@ -4,7 +4,11 @@ import { RenderStory } from 'ember-storybook';
 import { expect, fn as spy, waitFor, within } from 'storybook/test';
 
 import preview from '#storybook/preview.ts';
+import Delete from '../icons/delete.ts';
 import Edit from '../icons/edit.ts';
+import PinFilled from '../icons/pin-filled.ts';
+import Search from '../icons/search.ts';
+import Time from '../icons/time.ts';
 import TrashCan from '../icons/trash-can.ts';
 import ChatHistory from './chat-history.gts';
 import ChatHistoryContent from './chat-history-content.gts';
@@ -23,15 +27,6 @@ import type { ChatHistoryItemAction } from './chat-history-panel-item.gts';
 // (chat-history/__stories__/chat-history.stories.js). Every sub-component
 // also has its own `AI Chat/Chat history/<Name>` stories file next to it,
 // carrying the docs-app page for that component.
-//
-// Parity gaps:
-// - `ChatHistoryPanelMenu` has no `title-icon` slot, so upstream's Pinned/
-//   Time/Search section icons aren't shown.
-// - `ChatHistoryToolbar` has no `autofocus` arg; upstream's
-//   `searchAttributes` use camelCase keys here (`labelText`, ...).
-// - Upstream's `Delete` action carries a TrashCan icon from story data;
-//   `ChatHistoryItemAction` icons are components, so the same icon is
-//   passed as a component.
 
 type Chat = {
   id: string;
@@ -47,13 +42,13 @@ type Section = { section: string; chats: Chat[] };
 const HISTORY_ITEM_ACTIONS: ChatHistoryItemAction[] = [
   { text: 'Pin to top' },
   { text: 'Rename' },
-  { text: 'Delete', delete: true, divider: true, icon: TrashCan },
+  { text: 'Delete', delete: true, divider: true, icon: Delete },
 ];
 
 const PINNED_HISTORY_ITEM_ACTIONS: ChatHistoryItemAction[] = [
   { text: 'Unpin' },
   { text: 'Rename' },
-  { text: 'Delete', delete: true, divider: true, icon: TrashCan },
+  { text: 'Delete', delete: true, divider: true, icon: Delete },
 ];
 
 const NAMES = [
@@ -159,6 +154,7 @@ interface DemoSignature {
   Args: {
     headerTitle?: string;
     searchOff?: boolean;
+    autofocus?: boolean;
     overflowMenuLabel?: string;
     showCloseAction?: boolean;
     showActions?: boolean;
@@ -329,6 +325,7 @@ class ChatHistoryDemo extends Component<DemoSignature> {
       <:toolbar>
         <ChatHistoryToolbar
           @searchOff={{@searchOff}}
+          @autofocus={{@autofocus}}
           @searchAttributes={{SEARCH_ATTRIBUTES}}
           @onSearch={{this.search}}
         />
@@ -346,60 +343,69 @@ class ChatHistoryDemo extends Component<DemoSignature> {
             <Items as |_Item Menu|>
               {{#if this.searchValue}}
                 <Menu @title="Search results" @expanded={{true}}>
-                  {{#each this.searchResults as |result|}}
-                    <ChatHistorySearchItem
-                      @id={{result.id}}
-                      @name={{result.name}}
-                      @date={{result.lastUpdated}}
-                      @onSelect={{this.select}}
-                    />
-                  {{else}}
-                    <ChatHistorySearchItem @disabled={{true}}>
-                      No available chats
-                    </ChatHistorySearchItem>
-                  {{/each}}
+                  <:titleIcon><Search /></:titleIcon>
+                  <:default>
+                    {{#each this.searchResults as |result|}}
+                      <ChatHistorySearchItem
+                        @id={{result.id}}
+                        @name={{result.name}}
+                        @date={{result.lastUpdated}}
+                        @onSelect={{this.select}}
+                      />
+                    {{else}}
+                      <ChatHistorySearchItem @disabled={{true}}>
+                        No available chats
+                      </ChatHistorySearchItem>
+                    {{/each}}
+                  </:default>
                 </Menu>
               {{else}}
                 {{#if this.pinnedItems.length}}
-                  <Menu @title="Pinned" as |Item|>
-                    {{#each this.pinnedItems as |chat|}}
-                      <Item
-                        @id={{chat.id}}
-                        @name={{chat.name}}
-                        @selected={{eq chat.id this.selectedId}}
-                        @rename={{eq chat.id this.renamingId}}
-                        @renameInvalid={{chat.renameInvalid}}
-                        @renameInvalidMessage={{chat.renameInvalidMessage}}
-                        @overflowMenuLabel={{@overflowMenuLabel}}
-                        @actions={{this.pinnedActions}}
-                        @onSelect={{this.select}}
-                        @onMenuAction={{this.handleMenuAction}}
-                        @onRenameChange={{fn this.renameChange chat.id}}
-                        @onRenameSave={{fn this.renameSave chat.id}}
-                        @onRenameCancel={{this.renameCancel}}
-                      />
-                    {{/each}}
+                  <Menu @title="Pinned">
+                    <:titleIcon><PinFilled /></:titleIcon>
+                    <:default as |Item|>
+                      {{#each this.pinnedItems as |chat|}}
+                        <Item
+                          @id={{chat.id}}
+                          @name={{chat.name}}
+                          @selected={{eq chat.id this.selectedId}}
+                          @rename={{eq chat.id this.renamingId}}
+                          @renameInvalid={{chat.renameInvalid}}
+                          @renameInvalidMessage={{chat.renameInvalidMessage}}
+                          @overflowMenuLabel={{@overflowMenuLabel}}
+                          @actions={{this.pinnedActions}}
+                          @onSelect={{this.select}}
+                          @onMenuAction={{this.handleMenuAction}}
+                          @onRenameChange={{fn this.renameChange chat.id}}
+                          @onRenameSave={{fn this.renameSave chat.id}}
+                          @onRenameCancel={{this.renameCancel}}
+                        />
+                      {{/each}}
+                    </:default>
                   </Menu>
                 {{/if}}
                 {{#each this.visibleSections as |section|}}
-                  <Menu @title={{section.section}} as |Item|>
-                    {{#each section.chats as |chat|}}
-                      <Item
-                        @id={{chat.id}}
-                        @name={{chat.name}}
-                        @selected={{eq chat.id this.selectedId}}
-                        @rename={{eq chat.id this.renamingId}}
-                        @renameInvalid={{chat.renameInvalid}}
-                        @renameInvalidMessage={{chat.renameInvalidMessage}}
-                        @overflowMenuLabel={{@overflowMenuLabel}}
-                        @actions={{this.historyActions}}
-                        @onSelect={{this.select}}
-                        @onMenuAction={{this.handleMenuAction}}
-                        @onRenameChange={{fn this.renameChange chat.id}}
-                        @onRenameSave={{fn this.renameSave chat.id}}
-                        @onRenameCancel={{this.renameCancel}}
-                      />
-                    {{/each}}
+                  <Menu @title={{section.section}}>
+                    <:titleIcon><Time /></:titleIcon>
+                    <:default as |Item|>
+                      {{#each section.chats as |chat|}}
+                        <Item
+                          @id={{chat.id}}
+                          @name={{chat.name}}
+                          @selected={{eq chat.id this.selectedId}}
+                          @rename={{eq chat.id this.renamingId}}
+                          @renameInvalid={{chat.renameInvalid}}
+                          @renameInvalidMessage={{chat.renameInvalidMessage}}
+                          @overflowMenuLabel={{@overflowMenuLabel}}
+                          @actions={{this.historyActions}}
+                          @onSelect={{this.select}}
+                          @onMenuAction={{this.handleMenuAction}}
+                          @onRenameChange={{fn this.renameChange chat.id}}
+                          @onRenameSave={{fn this.renameSave chat.id}}
+                          @onRenameCancel={{this.renameCancel}}
+                        />
+                      {{/each}}
+                    </:default>
                   </Menu>
                 {{/each}}
               {{/if}}
@@ -448,6 +454,7 @@ overlay. \`ChatHistorySearchItem\` renders search results and
   args: {
     headerTitle: 'Chats',
     searchOff: false,
+    autofocus: false,
     overflowMenuLabel: 'Options',
     showCloseAction: true,
     showActions: false,
@@ -457,6 +464,7 @@ overlay. \`ChatHistorySearchItem\` renders search results and
     <ChatHistoryDemo
       @headerTitle={{args.headerTitle}}
       @searchOff={{args.searchOff}}
+      @autofocus={{args.autofocus}}
       @overflowMenuLabel={{args.overflowMenuLabel}}
       @showCloseAction={{args.showCloseAction}}
       @showActions={{args.showActions}}
@@ -492,11 +500,14 @@ export const SearchResults = meta.story({
           <ChatHistoryPanel aria-label="Search results" as |Items|>
             <Items as |_Item Menu|>
               <Menu @title="Search results" @expanded={{true}}>
-                {{#each SEARCH_RESULTS as |result|}}
-                  <ChatHistorySearchItem @date="Monday, 12:04 PM">
-                    {{result}}
-                  </ChatHistorySearchItem>
-                {{/each}}
+                <:titleIcon><Search /></:titleIcon>
+                <:default>
+                  {{#each SEARCH_RESULTS as |result|}}
+                    <ChatHistorySearchItem @date="Monday, 12:04 PM">
+                      {{result}}
+                    </ChatHistorySearchItem>
+                  {{/each}}
+                </:default>
               </Menu>
             </Items>
           </ChatHistoryPanel>
@@ -537,25 +548,31 @@ export const DeleteFlow = meta.story({
         <ChatHistoryContent>
           <ChatHistoryPanel as |Items|>
             <Items as |_Item Menu|>
-              <Menu @title="Pinned" @expanded={{true}} as |Item|>
-                {{#each PINNED_HISTORY_ITEMS as |chat|}}
-                  <Item
-                    @id={{chat.id}}
-                    @name={{chat.name}}
-                    @selected={{chat.selected}}
-                    @actions={{PINNED_HISTORY_ITEM_ACTIONS}}
-                  />
-                {{/each}}
-              </Menu>
-              {{#each HISTORY_ITEMS as |section|}}
-                <Menu @title={{section.section}} @expanded={{true}} as |Item|>
-                  {{#each section.chats as |chat|}}
+              <Menu @title="Pinned" @expanded={{true}}>
+                <:titleIcon><PinFilled /></:titleIcon>
+                <:default as |Item|>
+                  {{#each PINNED_HISTORY_ITEMS as |chat|}}
                     <Item
                       @id={{chat.id}}
                       @name={{chat.name}}
-                      @actions={{HISTORY_ITEM_ACTIONS}}
+                      @selected={{chat.selected}}
+                      @actions={{PINNED_HISTORY_ITEM_ACTIONS}}
                     />
                   {{/each}}
+                </:default>
+              </Menu>
+              {{#each HISTORY_ITEMS as |section|}}
+                <Menu @title={{section.section}} @expanded={{true}}>
+                  <:titleIcon><Time /></:titleIcon>
+                  <:default as |Item|>
+                    {{#each section.chats as |chat|}}
+                      <Item
+                        @id={{chat.id}}
+                        @name={{chat.name}}
+                        @actions={{HISTORY_ITEM_ACTIONS}}
+                      />
+                    {{/each}}
+                  </:default>
                 </Menu>
               {{/each}}
             </Items>
