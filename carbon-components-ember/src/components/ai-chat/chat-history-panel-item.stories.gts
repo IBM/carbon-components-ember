@@ -4,6 +4,7 @@ import { expect, fn, within } from 'storybook/test';
 import preview from '#storybook/preview.ts';
 import Edit from '../icons/edit.ts';
 import TrashCan from '../icons/trash-can.ts';
+import IconButton from '../icon-button.gts';
 import ChatHistoryPanelItem from './chat-history-panel-item.gts';
 
 import '#storybook/styles/ai-chat/chat-history-panel-item.css';
@@ -112,3 +113,56 @@ export const RenameInvalid = meta.story({
     renameInvalidMessage: 'Title cannot exceed 75 characters.',
   },
 });
+
+export const CustomActions = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The `actions` block replaces the overflow menu, and is always shown.',
+      },
+    },
+  },
+  render: (args: ChatHistoryPanelItemSignature['Args']) => {
+    const rename = () =>
+      args.onMenuAction?.({
+        action: 'Rename',
+        itemId: args.id,
+        itemName: args.name,
+      });
+
+    return <template>
+      <ul class="ai-chat-chat-history-panel-item-story__list">
+        <ChatHistoryPanelItem
+          @id={{args.id}}
+          @name={{args.name}}
+          @selected={{args.selected}}
+          @onSelect={{args.onSelect}}
+        >
+          <:actions>
+            <IconButton
+              @kind="ghost"
+              @size="sm"
+              @label="Rename"
+              @align="left"
+              {{on "click" rename}}
+            >
+              <Edit />
+            </IconButton>
+          </:actions>
+        </ChatHistoryPanelItem>
+      </ul>
+    </template>;
+  },
+});
+
+CustomActions.test(
+  'runs the custom action without selecting the item',
+  async ({ canvas, userEvent, args }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Rename' }));
+    await expect(args.onMenuAction).toHaveBeenCalledWith(
+      expect.objectContaining({ action: 'Rename', itemId: 'chat-1' }),
+    );
+    await expect(args.onSelect).not.toHaveBeenCalled();
+  },
+);

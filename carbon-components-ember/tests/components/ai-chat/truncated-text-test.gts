@@ -1,8 +1,17 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { render, click, triggerKeyEvent, waitUntil } from '@ember/test-helpers';
+import {
+  render,
+  click,
+  find,
+  findAll,
+  settled,
+  triggerKeyEvent,
+  waitUntil,
+} from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
 import TruncatedText from '#src/components/ai-chat/truncated-text.gts';
+import Layer from '#src/components/layer.gts';
 import { waitForAnimationFrame } from '../../helpers';
 import style from 'ember-style-modifier';
 
@@ -103,6 +112,72 @@ module('Integration | Component | ai-chat/TruncatedText', (hooks) => {
       'Enter',
     );
     assert.dom('.cds-aichat-truncated-text__toggle').hasText('Show more');
+  });
+
+  test('its toggle has the background of the layer it is in', async function (assert) {
+    const longValue = Array.from({ length: 40 }, () => 'word').join(' ');
+
+    await render(
+      <template>
+        <div {{style width="100px"}}>
+          <TruncatedText
+            @value={{longValue}}
+            @lines={{1}}
+            @type="expand"
+            @expandLabel="Show more"
+            data-test-outside
+          />
+          <Layer>
+            <TruncatedText
+              @value={{longValue}}
+              @lines={{1}}
+              @type="expand"
+              @expandLabel="Show more"
+              data-test-inside
+            />
+          </Layer>
+        </div>
+      </template>,
+    );
+    await waitUntil(
+      () => findAll('.cds-aichat-truncated-text__toggle').length === 2,
+    );
+
+    const layered = 'cds-aichat-truncated-text__toggle--layered';
+
+    assert.dom('[data-test-outside] [role="button"]').doesNotHaveClass(layered);
+    assert.dom('[data-test-inside] [role="button"]').hasClass(layered);
+  });
+
+  test('its height animates once it has been toggled', async function (assert) {
+    const longValue = Array.from({ length: 40 }, () => 'word').join(' ');
+    const content = '.cds-aichat-truncated-text__content';
+
+    await render(
+      <template>
+        <div {{style width="100px"}}>
+          <TruncatedText
+            @value={{longValue}}
+            @lines={{1}}
+            @type="expand"
+            @expandLabel="Show more"
+            @collapseLabel="Show less"
+          />
+        </div>
+      </template>,
+    );
+    await waitUntil(() => find('[role="button"]'));
+    assert.dom(content).doesNotHaveClass(`${content.slice(1)}--animated`);
+
+    await click('[role="button"]');
+    assert.dom(content).hasClass(`${content.slice(1)}--animated`);
+
+    void click('[role="button"]');
+    await waitUntil(() => find(`${content}--closing`));
+    assert.dom(content).hasStyle({ webkitLineClamp: 'none' });
+
+    await settled();
+    assert.dom(content).hasStyle({ webkitLineClamp: '1' });
   });
 
   test('it renders default block content instead of @value when passed', async function (assert) {

@@ -6,6 +6,7 @@
  */
 
 import type { Editor, Extension } from '@tiptap/core';
+import type { FocusOrigin } from './focus-origin.ts';
 import type { SuggestionItem } from './tiptap/types.ts';
 
 /**
@@ -26,7 +27,9 @@ export interface EditingSurfaceInit {
   testId?: string;
   /** Ignored by `TextareaController`; installed by `RichController` only. */
   extensions: Extension[];
-  onChange: (value: string) => void;
+  focusOrigin: FocusOrigin;
+  /** `byUser` is `false` for a change made through the `PromptLineApi`. */
+  onChange: (value: string, byUser: boolean) => void;
   onSendIntent: () => void;
 }
 

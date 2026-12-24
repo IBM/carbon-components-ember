@@ -3,8 +3,7 @@
 // (packages/ai-chat-components/src/components/prompt-line/src/*.scss).
 //
 // Both the default textarea surface and the rich (Tiptap) contenteditable
-// surface are styled here — see `PromptLine`'s class doc for the rest of
-// the rich-mode scope cut (no mentions/autocomplete/typing-indicator).
+// surface are styled here.
 // Upstream's rules (normally injected at runtime via a CSP-safe dynamic
 // stylesheet helper — `ensureTextareaStyleRules()`/`ensurePmContentStyleRules()`
 // in `prompt-line-controller.ts`/`tiptap/editor-styles.ts`) are reproduced
@@ -57,6 +56,29 @@
   box-shadow: 0 4px 8px 0 var(--cds-ai-drop-shadow, rgb(0 0 0 / 20%));
 }
 
+// With square corners it joins what's above it, so its edge is on that side.
+.cds-aichat-prompt-line-shell:not(
+    .cds-aichat-prompt-line-shell--rounded,
+    .cds-aichat-prompt-line-shell--disabled
+  )
+  .cds-aichat-prompt-line-shell__input-container--expanded {
+  border-block-end: none;
+
+  &:focus-within {
+    box-shadow: 0 -4px 8px 0 var(--cds-ai-drop-shadow, rgb(0 0 0 / 20%));
+  }
+}
+
+.cds-aichat-prompt-line-shell:not(
+    .cds-aichat-prompt-line-shell--rounded,
+    .cds-aichat-prompt-line-shell--disabled,
+    .cds-aichat-prompt-line-shell--has-error,
+    .cds-aichat-prompt-line-shell--has-file-uploads
+  )
+  .cds-aichat-prompt-line-shell__input-container--expanded {
+  border-block-start: 1px solid var(--cds-border-subtle, #e0e0e0);
+}
+
 .cds-aichat-prompt-line-shell__input-container:focus-within {
   box-shadow: 0 4px 8px 0 var(--cds-ai-drop-shadow, rgb(0 0 0 / 20%));
 }
@@ -70,6 +92,14 @@
 .cds-aichat-prompt-line-shell--rounded
   .cds-aichat-prompt-line-shell__input-container {
   border-radius: 0.5rem;
+}
+
+.cds-aichat-prompt-line-shell--has-file-uploads:not(
+    .cds-aichat-prompt-line-shell--rounded
+  )
+  .cds-aichat-prompt-line-shell__input-container {
+  border-start-end-radius: 0.5rem;
+  border-start-start-radius: 0.5rem;
 }
 
 // Both classes, so it stays red while the input has the focus, as upstream's.
@@ -170,6 +200,13 @@
   flex-basis: 100%;
   border-radius: 0.25rem;
   margin-block-end: 0;
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+}
+
+.cds-aichat-prompt-line-shell__input-container--expanded
+  .cds-aichat-prompt-line-shell__text-area--keyboard-focus {
+  outline-color: var(--cds-focus, #0f62fe);
 }
 
 .cds-aichat-prompt-line-shell__input-container--expanded

@@ -6,9 +6,9 @@
  */
 
 import Component from '@glimmer/component';
-import { modifier } from 'ember-modifier';
 import ChatButton from './chat-button.gts';
 import TrashCan from '../icons/trash-can.ts';
+import autofocus from '../../modifiers/autofocus.ts';
 import { textDefaults } from '../../utils/translator.ts';
 import './chat-history.scss';
 
@@ -33,10 +33,6 @@ export interface ChatHistoryDeletePanelSignature {
     description: [];
   };
 }
-
-const autofocus = modifier((element: HTMLElement) => {
-  requestAnimationFrame(() => element.focus());
-});
 
 /**
  * Confirmation overlay for deleting a chat history item.
@@ -86,7 +82,7 @@ export default class ChatHistoryDeletePanel extends Component<ChatHistoryDeleteP
           <ChatButton
             @kind="tertiary"
             @size="sm"
-            @onClick={{this.handleCancel}}
+            {{on "click" this.handleCancel}}
           >
             {{~or @cancelText (this.defaultText "cancel-text")~}}
           </ChatButton>
@@ -94,8 +90,8 @@ export default class ChatHistoryDeletePanel extends Component<ChatHistoryDeleteP
             @kind="danger"
             @size="sm"
             @renderIcon={{TrashCan}}
-            @onClick={{this.handleDelete}}
-            {{autofocus}}
+            {{on "click" this.handleDelete}}
+            {{autofocus true}}
           >
             {{~or @deleteText (this.defaultText "delete-text")~}}
           </ChatButton>

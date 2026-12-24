@@ -33,6 +33,11 @@ export interface ReasoningStepSignature {
      * invocation), not upstream's live slot-occupancy sniffing.
      */
     default: [];
+    /**
+     * Replaces `@title`. It's inside the step's button, so it can't hold a
+     * link or a control.
+     */
+    title: [];
   };
 }
 
@@ -92,7 +97,11 @@ class ReasoningStep extends Component<ReasoningStepSignature> {
             <ChevronDown @size="16" />
           </span>
           <div class="cds-aichat-reasoning-step__title">
-            {{~@title~}}
+            {{~#if (has-block "title")~}}
+              {{~yield to="title"~}}
+            {{~else~}}
+              {{~@title~}}
+            {{~/if~}}
           </div>
         </button>
       {{else}}
@@ -102,7 +111,11 @@ class ReasoningStep extends Component<ReasoningStepSignature> {
             aria-hidden="true"
           >&mdash;</span>
           <div class="cds-aichat-reasoning-step__title">
-            {{~@title~}}
+            {{~#if (has-block "title")~}}
+              {{~yield to="title"~}}
+            {{~else~}}
+              {{~@title~}}
+            {{~/if~}}
           </div>
         </div>
       {{/if}}

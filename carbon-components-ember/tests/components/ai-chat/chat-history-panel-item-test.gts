@@ -4,6 +4,7 @@ import {
   render,
   click,
   fillIn,
+  find,
   focus,
   settled,
   triggerKeyEvent,
@@ -11,6 +12,7 @@ import {
 import ChatHistoryPanelItem from '#src/components/ai-chat/chat-history-panel-item.gts';
 import { Delete } from '#src/icons.ts';
 import { tracked } from '@glimmer/tracking';
+import style from 'ember-style-modifier';
 
 import type { ChatHistoryItemAction } from '#src/components/ai-chat/chat-history-panel-item.gts';
 
@@ -46,6 +48,53 @@ module('Integration | Component | ai-chat/ChatHistoryPanelItem', (hooks) => {
     );
 
     assert.dom('li.cds-aichat-history-panel-item').exists();
+  });
+
+  test('an actions block replaces the overflow menu', async function (assert) {
+    await render(
+      <template>
+        <ChatHistoryPanelItem @name="My chat">
+          <:actions>
+            <button type="button" data-test-action>Pin</button>
+          </:actions>
+        </ChatHistoryPanelItem>
+      </template>,
+    );
+
+    assert.dom('.cds--overflow-menu').doesNotExist();
+    assert
+      .dom('[data-test-action]')
+      .isVisible("it's shown without a hover, as upstream's slot is");
+  });
+
+  test('a long name leaves room for the actions, and the whole row selects it', async function (assert) {
+    const selected: (string | undefined)[] = [];
+    const onSelect = ({ itemId }: { itemId?: string }) => selected.push(itemId);
+
+    await render(
+      <template>
+        <ul {{style inlineSize="12rem"}}>
+          <ChatHistoryPanelItem
+            @id="chat-1"
+            @name="A chat whose name is far too long for the list it's in"
+            @onSelect={{onSelect}}
+          />
+        </ul>
+      </template>,
+    );
+
+    const row = find('.cds-aichat-history-panel-item')!.getBoundingClientRect();
+    const menu = find('.cds--overflow-menu')!.getBoundingClientRect();
+
+    assert.true(menu.right <= row.right, 'the menu is inside the row');
+
+    // Beside the menu, past the button's own box.
+    const y = row.top + row.height / 2;
+    const edge = document.elementFromPoint(row.right - 4, y);
+
+    assert.dom(edge).hasClass('cds--side-nav__link');
+    await click(edge!);
+    assert.deepEqual(selected, ['chat-1']);
   });
 
   test('the rename input is named "Chat name"', async function (assert) {

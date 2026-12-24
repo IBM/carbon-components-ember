@@ -77,6 +77,10 @@ export interface ChatHistoryPanelItemSignature {
       itemName?: string;
     }) => void;
   };
+  Blocks: {
+    /** Replaces the overflow menu, and is always shown. */
+    actions: [];
+  };
 }
 
 /**
@@ -268,45 +272,54 @@ export default class ChatHistoryPanelItem extends Component<ChatHistoryPanelItem
         >
           <span class="cds--side-nav__link-text">{{@name}}</span>
         </button>
-        <span
-          {{this.watchActions @actions}}
-          {{on "focusin" this.rememberFocusedAction}}
-          class="cds-aichat-history-panel-item__actions
-            {{if
-              @showActions
-              'cds-aichat-history-panel-item__actions--always-show'
-            }}"
-        >
-          <OverflowMenu
-            @iconDescription={{or
-              @overflowMenuLabel
-              (this.defaultText "overflow-menu-label")
-            }}
-            @flipped={{true}}
-            @open={{this.menuOpen}}
-            @onOpen={{this.handleMenuOpen}}
-            @onClose={{this.handleMenuClose}}
-            as |Item|
+        {{#if (has-block "actions")}}
+          <span
+            class="cds-aichat-history-panel-item__actions cds-aichat-history-panel-item__actions--always-show"
           >
-            {{#each @actions key="@index" as |menuAction|}}
-              <Item
-                @disabled={{menuAction.disabled}}
-                @isDelete={{menuAction.delete}}
-                @hasDivider={{menuAction.divider}}
-                {{on "click" (fn this.handleMenuAction menuAction.text)}}
-              >
-                <div class="cds--overflow-menu-options__option-content">
-                  {{~menuAction.text~}}
-                </div>
-                {{#if menuAction.icon}}
-                  <span class="cds--overflow-menu-options__option-icon">
-                    <menuAction.icon @size={{16}} />
-                  </span>
-                {{/if}}
-              </Item>
-            {{/each}}
-          </OverflowMenu>
-        </span>
+            {{yield to="actions"}}
+          </span>
+        {{else}}
+          <span
+            {{this.watchActions @actions}}
+            {{on "focusin" this.rememberFocusedAction}}
+            class="cds-aichat-history-panel-item__actions
+              {{if
+                @showActions
+                'cds-aichat-history-panel-item__actions--always-show'
+              }}"
+          >
+            <OverflowMenu
+              @iconDescription={{or
+                @overflowMenuLabel
+                (this.defaultText "overflow-menu-label")
+              }}
+              @size="sm"
+              @flipped={{true}}
+              @open={{this.menuOpen}}
+              @onOpen={{this.handleMenuOpen}}
+              @onClose={{this.handleMenuClose}}
+              as |Item|
+            >
+              {{#each @actions key="@index" as |menuAction|}}
+                <Item
+                  @disabled={{menuAction.disabled}}
+                  @isDelete={{menuAction.delete}}
+                  @hasDivider={{menuAction.divider}}
+                  {{on "click" (fn this.handleMenuAction menuAction.text)}}
+                >
+                  <div class="cds--overflow-menu-options__option-content">
+                    {{~menuAction.text~}}
+                  </div>
+                  {{#if menuAction.icon}}
+                    <span class="cds--overflow-menu-options__option-icon">
+                      <menuAction.icon @size={{16}} />
+                    </span>
+                  {{/if}}
+                </Item>
+              {{/each}}
+            </OverflowMenu>
+          </span>
+        {{/if}}
       {{/if}}
     </li>
   </template>

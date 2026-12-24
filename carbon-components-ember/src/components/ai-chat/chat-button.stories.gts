@@ -27,6 +27,8 @@ type StoryArgs = ChatButtonSignature['Args'] & {
   buttonText?: string;
   /** Story-only: the icon, passed as `@renderIcon`. */
   iconSlot?: keyof typeof ICONS;
+  /** Story-only: called on click, through `{{on "click"}}`. */
+  onClick: () => void;
 };
 
 const iconFor = (name: StoryArgs['iconSlot']) => ICONS[name ?? 'None'];
@@ -69,7 +71,7 @@ with Carbon React's \`ChatButton\`, which is in
       @isExpressive={{args.isExpressive}}
       @dangerDescription={{args.dangerDescription}}
       @renderIcon={{iconFor args.iconSlot}}
-      @onClick={{args.onClick}}
+      {{on "click" args.onClick}}
     >{{args.buttonText}}</ChatButton>
   </template>,
 });
@@ -79,7 +81,7 @@ export const Default = meta.story({
   args: { kind: 'primary' },
 });
 
-Default.test('calls @onClick', async ({ canvas, userEvent, args }) => {
+Default.test('calls onClick', async ({ canvas, userEvent, args }) => {
   await userEvent.click(canvas.getByRole('button', { name: 'Button' }));
   await expect(args.onClick).toHaveBeenCalledTimes(1);
 });
@@ -117,7 +119,7 @@ const renderIconOnly = (args: StoryArgs) => <template>
     @tooltipText={{args.tooltipText}}
     @tooltipAlignment={{args.tooltipAlignment}}
     @tooltipPosition={{args.tooltipPosition}}
-    @onClick={{args.onClick}}
+    {{on "click" args.onClick}}
   />
 </template>;
 
@@ -274,15 +276,15 @@ export const SelectingQuickActions = meta.story({
 
     const select = (value: string) => {
       state.selected = value;
-      args.onClick?.();
+      args.onClick();
     };
 
     return <template>
       <div class="ai-chat-chat-button-story__actions">
-        <ChatButton @onClick={{fn select "primary"}}>Primary action</ChatButton>
+        <ChatButton {{on "click" (fn select "primary")}}>Primary action</ChatButton>
         <ChatButton
           @kind="secondary"
-          @onClick={{fn select "secondary"}}
+          {{on "click" (fn select "secondary")}}
         >Secondary action</ChatButton>
       </div>
       <div class="ai-chat-chat-button-story__colors">
@@ -290,7 +292,7 @@ export const SelectingQuickActions = meta.story({
           <ChatButton
             @isQuickAction={{true}}
             @isSelected={{eq state.selected color}}
-            @onClick={{fn select color}}
+            {{on "click" (fn select color)}}
           >{{color}}</ChatButton>
         {{/each}}
       </div>

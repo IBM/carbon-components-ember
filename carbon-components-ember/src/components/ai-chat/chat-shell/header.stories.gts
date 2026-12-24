@@ -1,5 +1,6 @@
 import { expect, fn as spy, within } from 'storybook/test';
 
+import { PoweredByWatsonx } from '#storybook/fixtures/ai-chat.gts';
 import preview from '#storybook/preview.ts';
 import AILabel from '../../ai-label.gts';
 import Button from '../../button.gts';
@@ -18,7 +19,7 @@ import type { ChatHeaderHandle, ChatHeaderSignature } from '../chat-header.gts';
 // (chat-shell/__stories__/chat-header.stories.js).
 //
 // Parity gaps:
-// - `fixedActions: 'content switcher'`: this addon has no ContentSwitcher.
+// - `fixedActions: 'content switcher'` waits for ContentSwitcher (#421).
 
 type StoryArgs = ChatHeaderSignature['Args'] & {
   /** Story-only: renders the sample actions. */
@@ -85,12 +86,7 @@ const Demo: TOC<{
         <:decorator>
           {{~#if @story.aiLabel~}}
             <AILabel @size="2xs" @align="bottom" as |label|>
-              <label.Content>
-                <h4>Powered by IBM watsonx</h4>
-                <div>IBM watsonx is powered by the latest AI models to
-                  intelligently process conversations and provide help whenever
-                  and wherever you may need it.</div>
-              </label.Content>
+              <label.Content><PoweredByWatsonx /></label.Content>
             </AILabel>
           {{~/if~}}
         </:decorator>

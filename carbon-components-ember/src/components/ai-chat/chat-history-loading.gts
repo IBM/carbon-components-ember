@@ -31,10 +31,18 @@ const ChatHistoryLoading: TOC<ChatHistoryLoadingSignature> = <template>
       <SkeletonText @width="60%" />
       <SkeletonText @width="60%" />
     </div>
-    <SkeletonText @paragraph={{true}} @lineCount={{2}} />
-    <SkeletonText @paragraph={{true}} @lineCount={{2}} />
-    <SkeletonText @paragraph={{true}} @lineCount={{2}} />
-    <SkeletonText @paragraph={{true}} @lineCount={{2}} />
+    <div class="cds-aichat-history-loading__item">
+      <SkeletonText @paragraph={{true}} @lineCount={{2}} />
+    </div>
+    <div class="cds-aichat-history-loading__item">
+      <SkeletonText @paragraph={{true}} @lineCount={{2}} />
+    </div>
+    <div class="cds-aichat-history-loading__item">
+      <SkeletonText @paragraph={{true}} @lineCount={{2}} />
+    </div>
+    <div class="cds-aichat-history-loading__item">
+      <SkeletonText @paragraph={{true}} @lineCount={{2}} />
+    </div>
   </div>
 </template>;
 

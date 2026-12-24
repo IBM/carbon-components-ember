@@ -1,6 +1,7 @@
 import { trackedObject } from '@ember/reactive/collections';
 import { expect, fn, waitFor, within } from 'storybook/test';
 
+import { PoweredByWatsonx } from '#storybook/fixtures/ai-chat.gts';
 import preview from '#storybook/preview.ts';
 import Add from '../icons/add.ts';
 import ArrowLeft from '../icons/arrow-left.ts';
@@ -16,6 +17,7 @@ import Star from '../icons/star.ts';
 import StarFilled from '../icons/star-filled.ts';
 import TrashCan from '../icons/trash-can.ts';
 import Version from '../icons/version.ts';
+import AILabel from '../ai-label.gts';
 import Button from '../button.gts';
 import OverflowMenu from '../overflow-menu.gts';
 import Toolbar from './toolbar.gts';
@@ -33,13 +35,7 @@ import type { ToolbarSignature, ToolbarAction } from './toolbar.gts';
 // overflow menu) is the `NarrowWithOverflow` story.
 //
 // Parity gaps (not faked):
-// - `aiLabel` (an AI label in the `decorator` slot): this addon has no
-//   `AILabel` component. The `decorator` block exists, but there's nothing
-//   Carbon-equivalent to put in it.
-// - `fixedActions: 'content switcher'`: this addon has no `ContentSwitcher`;
-//   only the `'custom 1'` (a plain button) option is ported.
-// - Toggle: `ToolbarAction` has no `isSelected`, so the favourite action
-//   only swaps its icon (Star / StarFilled) - there's no selected styling.
+// - `fixedActions: 'content switcher'` waits for ContentSwitcher (#421).
 // - Upstream's `carbonTheme` arg isn't ported: the Storybook toolbar's
 //   theme switcher applies Carbon's theme classes instead.
 
@@ -52,6 +48,8 @@ type StoryArgs = ToolbarSignature['Args'] & {
   navigation: 'home' | 'back' | 'custom 1' | 'custom 2' | 'none';
   /** Story-only: content of the `fixedActions` block. */
   fixedActions: 'custom 1' | 'none';
+  /** Story-only: renders an AI label in the `decorator` block. */
+  aiLabel: boolean;
   /** Story-only: sets `--cds-aichat-border-radius: 8px` on the toolbar. */
   borderRadius: boolean;
   /** Story-only: called with an action's text when it is clicked. */
@@ -94,9 +92,6 @@ function actionLists(
 
 const eq = (a: unknown, b: unknown) => a === b;
 
-// The icon buttons get no accessible name (see the a11y note on the meta), so
-// tests find them through the tooltip that labels their wrapper. Buttons in
-// the toolbar's hidden measurement row are skipped.
 // Toolbar's icon-only buttons are named by their Tooltip label. The hidden
 // measurement row isn't in the accessibility tree, so this finds the visible
 // button.
@@ -140,6 +135,7 @@ The \`navigation\`, \`title\`, \`fixedActions\` and \`decorator\` named blocks m
     actionList: 'Advanced list',
     navigation: 'home',
     fixedActions: 'none',
+    aiLabel: true,
     borderRadius: false,
     onActionClick: fn(),
   },
@@ -219,6 +215,13 @@ The \`navigation\`, \`title\`, \`fixedActions\` and \`decorator\` named blocks m
             <Button @size="md" {{on "click" fixedClick}}>test</Button>
           {{/if}}
         </:fixedActions>
+        <:decorator>
+          {{~#if args.aiLabel~}}
+            <AILabel @size="2xs" @align="bottom" as |label|>
+              <label.Content><PoweredByWatsonx /></label.Content>
+            </AILabel>
+          {{~/if~}}
+        </:decorator>
       </Toolbar>
     </template>;
   },
@@ -315,15 +318,13 @@ NarrowWithOverflow.test(
   },
 );
 
-// Upstream's "Toggleable actions": clicking the star toggles the favourite
-// action (icon only - see the parity note on `isSelected`).
 export const Toggle = meta.story({
   name: 'Toggleable actions',
   parameters: {
     docs: {
       description: {
         story:
-          'Click the star action to toggle it. Upstream also renders a selected state via `isSelected`, which this port lacks; only the icon swaps.',
+          'An action with `isSelected` is a toggle. Click the star to see it selected.',
       },
     },
   },
@@ -334,6 +335,7 @@ export const Toggle = meta.story({
         text: 'Favourite',
         icon: isOn ? StarFilled : Star,
         size: 'md',
+        isSelected: isOn,
         onClick: () => {
           state.isOn = !state.isOn;
           args.onActionClick('Favourite');
@@ -361,20 +363,29 @@ export const Toggle = meta.story({
 });
 
 Toggle.test(
-  'toggles the favourite icon',
+  'toggles the favourite action',
   async ({ canvasElement, userEvent, args }) => {
-    const iconMarkup = () =>
-      buttonLabelled(canvasElement, 'Favourite').querySelector('svg')
-        ?.innerHTML;
+    const favourite = await waitFor(() =>
+      buttonLabelled(canvasElement, 'Favourite'),
+    );
 
-    await waitFor(() => expect(iconMarkup()).toBeTruthy());
-    const before = iconMarkup();
+    await expect(favourite).toHaveAttribute('aria-pressed', 'false');
 
-    await userEvent.click(buttonLabelled(canvasElement, 'Favourite'));
+    await userEvent.click(favourite);
     await expect(args.onActionClick).toHaveBeenCalledWith('Favourite');
-    await waitFor(() => expect(iconMarkup()).not.toBe(before));
+    await waitFor(() =>
+      expect(buttonLabelled(canvasElement, 'Favourite')).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      ),
+    );
 
     await userEvent.click(buttonLabelled(canvasElement, 'Favourite'));
-    await waitFor(() => expect(iconMarkup()).toBe(before));
+    await waitFor(() =>
+      expect(buttonLabelled(canvasElement, 'Favourite')).toHaveAttribute(
+        'aria-pressed',
+        'false',
+      ),
+    );
   },
 );

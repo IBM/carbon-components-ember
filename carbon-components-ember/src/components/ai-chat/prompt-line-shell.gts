@@ -6,6 +6,7 @@
  */
 
 import Component from '@glimmer/component';
+import { tracked } from '@glimmer/tracking';
 import './prompt-line.scss';
 
 export interface PromptLineShellSignature {
@@ -55,39 +56,29 @@ export interface PromptLineShellSignature {
  * one, `editor`, is unnamed upstream's own JSDoc but is a real slot in its
  * implementation.
  *
- * Also not reproduced: upstream's keyboard-vs-pointer focus ring on the
- * expanded layout's text-area wrapper. Upstream gives that wrapper its own
- * `outline: ... solid transparent` (independent of the `__input-container`
- * box-shadow elevation both ports already share) and only colors it in when
- * a `MouseFocusController`-sourced `cds-aichat-prompt-focus` event reports
- * `{ keyboard: true }` — i.e. a mouse click on the editor gets the
- * box-shadow but not this second ring, matching the non-expanded layout's
- * plain `:focus-within` outline having no keyboard/pointer distinction at
- * all (upstream doesn't gate that one either). This port never added the
- * wrapper's outline rule in the first place, so there's currently no ring
- * to over- or under-show there in either input mode.
- *
- * A native `:has(:focus-visible)` selector on the wrapper, checked directly
- * in a real browser rather than assumed, **cannot** reproduce the
- * distinction: Chromium (and per the CSS spec's own `:focus-visible`
- * heuristic, every engine) matches `:focus-visible` on a plain mouse click
- * for both `<textarea>` and a `contenteditable` element — text-entry
- * controls are always considered focus-visible regardless of input
- * modality, unlike a `<button>`. A `:has(:focus-visible)` rule would
- * therefore show the ring on every editor focus, mouse or keyboard alike —
- * functionally identical to `:focus-within` and not upstream's behavior.
- * Reproducing this for real needs upstream's actual pointer-vs-keyboard
- * event tracking (`MouseFocusController`), which is real, non-trivial
- * event-plumbing (`pointerdown`/`mousedown`/`touchstart` tracking latched
- * across the next `focus` event, per-surface, with a priority override for
- * a programmatic `focus(keyboardFocus)` call) — out of scope here as a
- * "small CSS fix"; tracked instead as a real gap for whenever this is worth
- * the added complexity.
+ * In the expanded layout, only a keyboard focus of the editor shows a ring, as
+ * its `cds-aichat-prompt-focus` event tells it.
  */
 export default class PromptLineShell extends Component<PromptLineShellSignature> {
   get hasFileUploads() {
     return Boolean(this.args.hasFileUploads);
   }
+
+  @tracked keyboardFocus = false;
+
+  handlePromptFocus = (event: Event) => {
+    this.keyboardFocus = (
+      event as CustomEvent<{ keyboard: boolean }>
+    ).detail.keyboard;
+  };
+
+  handleFocusOut = (event: FocusEvent) => {
+    const textArea = event.currentTarget as HTMLElement;
+
+    if (!textArea.contains(event.relatedTarget as Node | null)) {
+      this.keyboardFocus = false;
+    }
+  };
 
   <template>
     <div
@@ -95,7 +86,11 @@ export default class PromptLineShell extends Component<PromptLineShellSignature>
         {{if @rounded 'cds-aichat-prompt-line-shell--rounded'}}
         {{if @expanded 'cds-aichat-prompt-line-shell--expanded'}}
         {{if @hasError 'cds-aichat-prompt-line-shell--has-error'}}
-        {{if @disabled 'cds-aichat-prompt-line-shell--disabled'}}"
+        {{if @disabled 'cds-aichat-prompt-line-shell--disabled'}}
+        {{if
+          this.hasFileUploads
+          'cds-aichat-prompt-line-shell--has-file-uploads'
+        }}"
       ...attributes
     >
       <div
@@ -134,7 +129,15 @@ export default class PromptLineShell extends Component<PromptLineShellSignature>
           <div class="cds-aichat-prompt-line-shell__message-actions">
             {{~yield to="messageActions"~}}
           </div>
-          <div class="cds-aichat-prompt-line-shell__text-area">
+          <div
+            class="cds-aichat-prompt-line-shell__text-area
+              {{if
+                this.keyboardFocus
+                'cds-aichat-prompt-line-shell__text-area--keyboard-focus'
+              }}"
+            {{on "cds-aichat-prompt-focus" this.handlePromptFocus}}
+            {{on "focusout" this.handleFocusOut}}
+          >
             {{~yield to="editor"~}}
           </div>
         </div>

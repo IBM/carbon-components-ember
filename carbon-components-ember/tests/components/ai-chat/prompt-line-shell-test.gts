@@ -1,9 +1,19 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { render, settled } from '@ember/test-helpers';
+import {
+  click,
+  find,
+  focus,
+  render,
+  settled,
+  waitUntil,
+} from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
 import Component from '@glimmer/component';
+import PromptLine from '#src/components/ai-chat/prompt-line.gts';
 import PromptLineShell from '#src/components/ai-chat/prompt-line-shell.gts';
+
+import type { PromptLineApi } from '#src/components/ai-chat/prompt-line.gts';
 
 module('Integration | Component | ai-chat/PromptLineShell', (hooks) => {
   setupRenderingTest(hooks);
@@ -129,5 +139,82 @@ module('Integration | Component | ai-chat/PromptLineShell', (hooks) => {
     assert
       .dom('.cds-aichat-prompt-line-shell')
       .hasClass('cds-aichat-prompt-line-shell--disabled');
+  });
+
+  test('the expanded text area shows a ring for a keyboard focus of the editor only', async function (assert) {
+    const disabled = tracked(false);
+    const rich = tracked(false);
+    let api!: PromptLineApi;
+    const onReady = (value: PromptLineApi) => (api = value);
+
+    await render(
+      <template>
+        <PromptLineShell @expanded={{true}}>
+          <:editor>
+            <PromptLine
+              @disabled={{disabled.value}}
+              @rich={{rich.value}}
+              @onReady={{onReady}}
+            />
+          </:editor>
+        </PromptLineShell>
+        <button type="button" data-test-other>Other</button>
+      </template>,
+    );
+
+    const field = () =>
+      find(
+        '.cds-aichat-prompt-line [role="textbox"], .cds-aichat-prompt-line textarea',
+      )!;
+    const hasRing = () =>
+      getComputedStyle(find('.cds-aichat-prompt-line-shell__text-area')!)
+        .outlineColor === 'rgb(15, 98, 254)';
+
+    await focus(field());
+    assert.true(hasRing(), 'focused from the keyboard');
+
+    disabled.value = true;
+    await settled();
+    assert.false(hasRing(), 'disabled, so without focus');
+
+    disabled.value = false;
+    await settled();
+    assert.true(hasRing(), 'given back the focus it had');
+
+    rich.value = true;
+    await settled();
+    await waitUntil(() => api.getEditor() && api.hasFocus());
+    await settled();
+    assert.true(hasRing(), 'kept through the upgrade to the rich editor');
+
+    await focus('[data-test-other]');
+    assert.false(hasRing(), 'without focus');
+
+    await click(field());
+    assert.dom(field()).isFocused();
+    assert.false(hasRing(), 'focused with the pointer');
+
+    await click(field());
+    await focus('[data-test-other]');
+    await focus(field());
+    assert.true(hasRing(), 'focused from the keyboard, after a second click');
+
+    await focus('[data-test-other]');
+    disabled.value = true;
+    await settled();
+    await click(field());
+    disabled.value = false;
+    await settled();
+    await focus(field());
+    assert.true(hasRing(), 'focused from the keyboard, after a disabled click');
+
+    await focus('[data-test-other]');
+    api.focus();
+    await waitUntil(() => api.hasFocus());
+    assert.false(hasRing(), 'focused by the app');
+
+    await focus('[data-test-other]');
+    await focus(field());
+    assert.true(hasRing(), 'focused from the keyboard again');
   });
 });

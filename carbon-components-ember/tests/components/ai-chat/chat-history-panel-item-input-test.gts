@@ -6,7 +6,9 @@ import {
   fillIn,
   triggerKeyEvent,
   blur,
+  settled,
 } from '@ember/test-helpers';
+import { tracked } from '@glimmer/tracking';
 import ChatHistoryPanelItemInput from '#src/components/ai-chat/chat-history-panel-item-input.gts';
 
 module(
@@ -23,6 +25,25 @@ module(
         .dom('.cds-aichat-history-panel-item-input input')
         .hasValue('My chat');
       assert.dom('.cds-aichat-history-panel-item-input__save').isDisabled();
+    });
+
+    test('@tooltipAlignment places the tooltips of both buttons', async function (assert) {
+      const align = tracked<'bottom' | undefined>(undefined);
+
+      await render(
+        <template>
+          <ChatHistoryPanelItemInput
+            @value="My chat"
+            @tooltipAlignment={{align.value}}
+          />
+        </template>,
+      );
+      assert.dom('.cds--popover--top').exists({ count: 2 });
+
+      align.value = 'bottom';
+      await settled();
+      assert.dom('.cds--popover--bottom').exists({ count: 2 });
+      assert.dom('.cds--popover--top').doesNotExist();
     });
 
     test('typing calls @onChange and enables save once the value differs from the seed', async function (assert) {

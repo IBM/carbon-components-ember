@@ -782,6 +782,11 @@
       "onRenameSave": "Upstream's `history-panel-item-input-save`, from the rename input the item renders."
     }
   },
+  "ai-chat/ChatHistoryPanelItemInput": {
+    "values": {
+      "tooltipAlignment": "IconButton's values, which are Carbon React's and include upstream's."
+    }
+  },
   "ai-chat/ChatHistoryPanelMenu": {
     "extra": {
       "onToggle": "`cds-side-nav-menu-toggled`, from the Carbon web component upstream's extends."
@@ -823,7 +828,8 @@
       "cds-aichat-prompt-blur": "`{{on \"focusout\"}}` on the component.",
       "cds-aichat-prompt-keydown": "`{{on \"keydown\"}}` on the component.",
       "<:editor>": "Where upstream's own editor goes, outside its shadow root.",
-      "cds-aichat-trigger-change": "Our editor sends the same DOM event, which PromptLineAutocomplete listens for."
+      "cds-aichat-trigger-change": "Our editor sends the same DOM event, which PromptLineAutocomplete listens for.",
+      "cds-aichat-prompt-focus": "Our editor sends the same DOM event, which PromptLineShell listens for."
     },
     "extra": {
       "onReady": "Hands over the methods upstream's element has."

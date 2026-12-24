@@ -48,19 +48,20 @@
   padding: 0;
 }
 
+// Upstream's `cds-button { flex: 1; }`: the buttons share the footer's width
+// equally, whatever their padding, or each takes all of it when stacked.
 .cds-aichat-card-footer__actions {
-  display: flex;
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
 }
 
 .cds-aichat-card-footer__actions--stacked {
-  flex-direction: column;
+  grid-auto-flow: row;
 }
 
-// Upstream's `cds-button { flex: 1; }`: the buttons share the footer's width,
-// or each takes all of it when stacked.
 .cds-aichat-card-footer__actions > .cds--btn {
-  flex: 1;
-  inline-size: auto;
+  inline-size: 100%;
   max-inline-size: none;
 }
 

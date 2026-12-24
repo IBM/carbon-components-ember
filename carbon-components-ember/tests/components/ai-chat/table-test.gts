@@ -4,6 +4,7 @@ import {
   render,
   click,
   fillIn,
+  find,
   findAll,
   select,
   settled,
@@ -329,6 +330,94 @@ module('Integration | Component | ai-chat/AiChatTable', (hooks) => {
     await click('thead th:first-child button');
 
     assert.dom('tbody tr:nth-child(1) td:first-child').hasText('Charlie');
+  });
+
+  test("a third click on a header brings the rows' own order back", async function (assert) {
+    const rows: AiChatTableRow[] = [
+      { cells: [{ text: 'Bob' }, { text: 'Active' }] },
+      { cells: [{ text: 'Charlie' }, { text: 'Active' }] },
+      { cells: [{ text: 'Alice' }, { text: 'Active' }] },
+    ];
+    const names = () =>
+      findAll('td:first-child').map((cell) => cell.textContent.trim());
+
+    await render(
+      <template><AiChatTable @headers={{headers}} @rows={{rows}} /></template>,
+    );
+
+    const button = find('th:first-child button')!;
+
+    assert.dom(button).doesNotHaveClass('cds--table-sort--active');
+    assert.dom('.cds--table-sort__icon-unsorted', button).exists();
+
+    await click(button);
+    assert.dom('th:first-child').hasAria('sort', 'ascending');
+    assert.dom(button).hasClass('cds--table-sort--active');
+
+    await click(button);
+    assert.dom('th:first-child').hasAria('sort', 'descending');
+    assert.dom(button).hasClass('cds--table-sort--descending');
+
+    await click(button);
+    assert.dom('th:first-child').hasAria('sort', 'none');
+    assert.dom(button).doesNotHaveClass('cds--table-sort--active');
+    assert.deepEqual(names(), ['Bob', 'Charlie', 'Alice']);
+  });
+
+  test('sorting goes back to the first page', async function (assert) {
+    const rows = rowsOf(12);
+
+    await render(
+      <template>
+        <AiChatTable
+          @headers={{headers}}
+          @rows={{rows}}
+          @defaultPageSize={{5}}
+        />
+      </template>,
+    );
+
+    await click('.cds--pagination__button--forward');
+    assert.dom('td:first-child').hasText('Row 6');
+
+    await click('th:first-child button');
+    assert.dom('td:first-child').hasText('Row 1');
+    assert.dom('.cds--pagination__button--backward').isDisabled();
+  });
+
+  test("a link in a header is beside its sort button, and doesn't sort", async function (assert) {
+    const stay = (event: Event) => event.preventDefault();
+    const Linked: TOC<{ Args: { cell: AiChatTableCell } }> = <template>
+      <a href="https://ibm.com" {{on "click" stay}}>{{@cell.text}}</a>
+    </template>;
+    const linked = [{ text: 'Name', component: Linked }, { text: 'Status' }];
+    const rows = rowsOf(2);
+
+    await render(
+      <template><AiChatTable @headers={{linked}} @rows={{rows}} /></template>,
+    );
+
+    assert.dom('th button a').doesNotExist();
+    assert.dom('th:first-child button').hasAria('label', 'Name');
+    assert
+      .dom('th:last-child button')
+      .doesNotHaveAria('label')
+      .hasText('Status');
+
+    await click('th a');
+    assert.dom('th:first-child').hasAria('sort', 'none');
+
+    // The button is what's under the label's text, outside the link.
+    const label = find('.cds-aichat-table__header-label')!;
+    const { right, top, height } = label.getBoundingClientRect();
+
+    assert.strictEqual(
+      document.elementFromPoint(right - 4, top + height / 2)?.closest('button'),
+      find('th:first-child button'),
+    );
+
+    await click('th:first-child button');
+    assert.dom('th:first-child').hasAria('sort', 'ascending');
   });
 
   test('it hides pagination when there are no more rows than the page size', async function (assert) {

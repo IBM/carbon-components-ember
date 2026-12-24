@@ -21,7 +21,7 @@ import {
   hasActiveSuggestion,
   selectActiveSuggestion,
 } from './tiptap/active-suggestion.ts';
-import { setHostOriginMeta } from './tiptap/origin-meta.ts';
+import { isHostOrigin, setHostOriginMeta } from './tiptap/origin-meta.ts';
 
 import type { JSONContent } from '@tiptap/core';
 import type { Node as ProseMirrorNode, Schema } from '@tiptap/pm/model';
@@ -30,6 +30,7 @@ import type {
   EditingSurfaceController,
   EditingSurfaceInit,
 } from './controller.ts';
+import type { FocusOrigin } from './focus-origin.ts';
 import type { SuggestionItem } from './tiptap/types.ts';
 import type { EditorState, EditorStateConfig } from '@tiptap/pm/state';
 
@@ -38,9 +39,7 @@ import type { EditorState, EditorStateConfig } from '@tiptap/pm/state';
  * reached exclusively through `PromptLine`'s dynamic `import()`, so a
  * bundler splits Tiptap into its own lazy chunk and chats that never enable
  * `@rich` never ship it. Ported from `@carbon/ai-chat-components`'
- * `prompt-line-rich-runtime.ts`, trimmed to this port's scope: no
- * typing-indicator event (nothing here consumes one — a caller can debounce
- * `@onChange` itself). `@extensions` is compared by reference, not
+ * `prompt-line-rich-runtime.ts`. `@extensions` is compared by reference, not
  * upstream's deep equivalence check — a fresh array every render rebuilds
  * the editor (resetting undo history), so memoize it.
  *
@@ -280,8 +279,9 @@ class RichController implements EditingSurfaceController {
   private ariaLabel: string | undefined;
   private testId: string | undefined;
   private disabled = false;
-  private onChange: (value: string) => void = () => {};
+  private onChange: EditingSurfaceInit['onChange'] = () => {};
   private onSendIntent: () => void = () => {};
+  private focusOrigin: FocusOrigin | null = null;
   /** Guards `setContent` (a controlled `@content` sync) from re-emitting `onChange`. */
   private suppressChange = false;
   /** Set while an IME composition is in flight (see `setComposing`). */
@@ -294,6 +294,7 @@ class RichController implements EditingSurfaceController {
     this.extensions = init.extensions;
     this.onChange = init.onChange;
     this.onSendIntent = init.onSendIntent;
+    this.focusOrigin = init.focusOrigin;
     this.placeholder = init.placeholder;
     this.ariaLabel = init.ariaLabel;
     this.testId = init.testId;
@@ -570,12 +571,12 @@ class RichController implements EditingSurfaceController {
       content,
       autofocus: false,
       injectCSS: false,
-      onUpdate: ({ editor }) => {
+      onUpdate: ({ editor, transaction }) => {
         if (this.suppressChange) {
           return;
         }
 
-        this.onChange(getRawText(editor.getJSON()));
+        this.onChange(getRawText(editor.getJSON()), !isHostOrigin(transaction));
       },
     });
   }
@@ -609,6 +610,7 @@ class RichController implements EditingSurfaceController {
     });
 
     if (wasFocused) {
+      this.focusOrigin?.expectRestored();
       this.editor.commands.focus();
     }
   }

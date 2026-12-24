@@ -9,6 +9,7 @@ import Component from '@glimmer/component';
 import Search from '../search.gts';
 import Button from '../button.gts';
 import AddComment from '../icons/add-comment.ts';
+import autofocus from '../../modifiers/autofocus.ts';
 import { ArgState } from '../../utils/arg-state.ts';
 import { textDefaults } from '../../utils/translator.ts';
 import './chat-history.scss';
@@ -30,6 +31,8 @@ export type SearchAttributes = {
 export interface ChatHistoryToolbarSignature {
   Element: HTMLDivElement;
   Args: {
+    /** `true` to focus the search field once it renders. */
+    autofocus?: boolean;
     /** Defaults to `'New chat'`. */
     newChatLabel?: string;
     /** `true` to remove the search field from the toolbar. */
@@ -102,6 +105,7 @@ export default class ChatHistoryToolbar extends Component<ChatHistoryToolbarSign
           @onClear={{@onSearchClear}}
           placeholder={{this.searchPlaceholder}}
           {{on "input" this.search}}
+          {{autofocus @autofocus}}
         />
       {{/unless}}
       {{yield to="actionsEnd"}}

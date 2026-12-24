@@ -6,7 +6,9 @@
  */
 
 import Component from '@glimmer/component';
+import { rawTimeout, task } from 'ember-concurrency';
 import { modifier } from 'ember-modifier';
+import { FocusOrigin } from './-prompt-line/focus-origin.ts';
 import {
   getRichRuntimeIfLoaded,
   loadRichRuntime,
@@ -84,6 +86,11 @@ export interface PromptLineSignature {
      */
     onSendIntent?: () => void;
     /**
+     * Fires with `true` as the user starts typing, and with `false` once they
+     * have paused for five seconds. What the app writes doesn't count.
+     */
+    onTyping?: (isTyping: boolean) => void;
+    /**
      * Selects the rich Tiptap editor. Defaults to the textarea. The element
      * lazy-loads Tiptap (a dynamic `import()`, so a chat that never sets this
      * never ships it) and upgrades the textarea to it in place — text, caret,
@@ -136,17 +143,10 @@ export interface PromptLineSignature {
  * `keydown` (see below), renders its own popup from the `{ type, query,
  * triggerOffset }` detail plus its own copy of whichever config it passed
  * to the extension factory, and completes or cancels the trigger via
- * `PromptLineApi.selectSuggestion()`/`dismissSuggestion()`. No typing-
- * indicator event either (nothing in this port consumes one; a caller can
- * debounce `@onChange` itself). Also not reproduced: the keyboard-vs-pointer
- * focus-ring distinction upstream
- * derives from a `keyboard` event detail (`MouseFocusController`, wired into
- * both controllers) — see `PromptLineShell`'s class doc for why a native
- * `:focus-visible`-based CSS fix can't close this gap either; and the
- * `cds-aichat-prompt-keydown` event — keydown already bubbles from either
- * surface up to this component's root element, which forwards
- * `...attributes`, so a consumer can listen directly on the invocation
- * (`<PromptLine {{on 'keydown' ...}} />`) instead.
+ * `PromptLineApi.selectSuggestion()`/`dismissSuggestion()`.
+ *
+ * Upstream's `cds-aichat-prompt-keydown` event is `{{on 'keydown' ...}}` on
+ * the component, since keydown bubbles to it from either surface.
  *
  * An IME composition in flight (typing e.g. Japanese/Chinese/Korean) is
  * tracked once, at this component's own editor-host element, and pushed to
@@ -192,6 +192,8 @@ export default class PromptLine extends Component<PromptLineSignature> {
   private mode: 'textarea' | 'rich' = 'textarea';
   private upgrading = false;
   private richReadyPromise: Promise<Editor> | null = null;
+  private focusOrigin = new FocusOrigin();
+  private isTyping = false;
   private resolveRichReady: ((editor: Editor) => void) | null = null;
   private rejectRichReady: ((reason: unknown) => void) | null = null;
   /** Whether an IME composition is currently in flight on the editor host. */
@@ -284,13 +286,40 @@ export default class PromptLine extends Component<PromptLineSignature> {
     const active = document.activeElement;
 
     if (restore && (!active || active === document.body)) {
+      this.focusOrigin.expectRestored();
       controller.focus(true);
     }
   }
 
-  private handleChange = (value: string) => {
+  private handleChange = (value: string, byUser: boolean) => {
+    if (byUser) {
+      if (!this.isTyping) {
+        this.isTyping = true;
+        this.args.onTyping?.(true);
+      }
+
+      void this.stopTyping.perform();
+    }
+
     this.args.onChange?.(value);
   };
+
+  // rawTimeout, so tests don't wait for it.
+  private stopTyping = task({ restartable: true }, async () => {
+    await rawTimeout(5000);
+    this.isTyping = false;
+    this.args.onTyping?.(false);
+  });
+
+  private focusSurface() {
+    // A focus that doesn't happen would leave the next one marked.
+    if (!this.controller || this.isDisabled || this.controller.hasFocus()) {
+      return;
+    }
+
+    this.focusOrigin.expectProgrammatic();
+    this.controller.focus();
+  }
 
   private handleSendIntent = () => {
     this.args.onSendIntent?.();
@@ -300,7 +329,7 @@ export default class PromptLine extends Component<PromptLineSignature> {
     getEditor: () => this.controller?.getEditor() ?? null,
     ensureEditor: () => this.ensureEditor(),
     getValue: () => this.controller?.getValue() ?? '',
-    focus: () => this.controller?.focus(),
+    focus: () => this.focusSurface(),
     blur: () => {
       this.forgetFocusBeforeDisable();
       this.controller?.blur();
@@ -405,6 +434,7 @@ export default class PromptLine extends Component<PromptLineSignature> {
         ariaLabel: this.ariaLabel,
         testId: this.args.testId,
         extensions: this.args.extensions ?? [],
+        focusOrigin: this.focusOrigin,
         onChange: this.handleChange,
         onSendIntent: this.handleSendIntent,
       });
@@ -416,6 +446,7 @@ export default class PromptLine extends Component<PromptLineSignature> {
       });
 
       if (hadFocus) {
+        this.focusOrigin.expectRestored();
         rich.focus();
       }
 
@@ -457,6 +488,7 @@ export default class PromptLine extends Component<PromptLineSignature> {
     this.editorHost = element;
     element.addEventListener('compositionstart', this.onCompositionStart);
     element.addEventListener('compositionend', this.onCompositionEnd);
+    const detachFocusOrigin = this.focusOrigin.attach(element);
 
     const warmModule = this.initialRich ? getRichRuntimeIfLoaded() : null;
     const controller = warmModule
@@ -476,6 +508,7 @@ export default class PromptLine extends Component<PromptLineSignature> {
       // when it actually swaps. Only the warm/direct-rich path needs a real
       // list up front.
       extensions: warmModule ? this.initialExtensions : [],
+      focusOrigin: this.focusOrigin,
       onChange: this.handleChange,
       onSendIntent: this.handleSendIntent,
     });
@@ -487,7 +520,7 @@ export default class PromptLine extends Component<PromptLineSignature> {
     if (this.initialAutofocus) {
       // Deferred so consumer listeners (and, if `@rich` is also set, the
       // upgrade already in flight) are attached first.
-      void Promise.resolve().then(() => this.controller?.focus());
+      void Promise.resolve().then(() => this.focusSurface());
     }
 
     return () => {
@@ -512,6 +545,7 @@ export default class PromptLine extends Component<PromptLineSignature> {
 
       this.forgetFocusBeforeDisable();
       this.controller?.destroy();
+      detachFocusOrigin();
       this.controller = null;
       this.editorHost = null;
     };

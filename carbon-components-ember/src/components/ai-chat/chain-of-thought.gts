@@ -54,6 +54,11 @@ export interface ChainOfThoughtStepSignature {
      * isn't, so the auto-close-when-emptied behavior doesn't apply here.
      */
     default: [];
+    /**
+     * Replaces the title, number included. It's inside the step's button, so
+     * it can't hold a link or a control.
+     */
+    title: [];
   };
 }
 
@@ -201,7 +206,11 @@ class ChainOfThoughtStep extends Component<ChainOfThoughtStepSignature> {
             <ChevronRight @size="16" />
           </span>
           <span class="cds-aichat-chain-of-thought-step__header-title">
-            {{~this.headerTitle~}}
+            {{~#if (has-block "title")~}}
+              {{~yield to="title"~}}
+            {{~else~}}
+              {{~this.headerTitle~}}
+            {{~/if~}}
           </span>
           <StepStatus
             @status={{this.status}}
@@ -222,7 +231,11 @@ class ChainOfThoughtStep extends Component<ChainOfThoughtStepSignature> {
             &mdash;
           </span>
           <span class="cds-aichat-chain-of-thought-step__header-title">
-            {{~this.headerTitle~}}
+            {{~#if (has-block "title")~}}
+              {{~yield to="title"~}}
+            {{~else~}}
+              {{~this.headerTitle~}}
+            {{~/if~}}
           </span>
           <StepStatus
             @status={{this.status}}

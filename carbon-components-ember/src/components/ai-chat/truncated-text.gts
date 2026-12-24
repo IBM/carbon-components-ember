@@ -8,10 +8,13 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
+import { task, timeout } from 'ember-concurrency';
 import { modifier } from 'ember-modifier';
 import style from 'ember-style-modifier';
+import { LayerContext } from '../-private/layer-context.ts';
 import { default as Tooltip } from '../tooltip.gts';
 import './truncated-text.scss';
+import { ContextConsumer } from '../../utils/context.ts';
 import { observeResize } from '../../utils/resize-observer.ts';
 import { isActivationKey } from '../../utils/keyboard.ts';
 
@@ -40,13 +43,6 @@ export interface TruncatedTextSignature {
     type?: 'tooltip' | 'expand';
     /** The string to truncate. Ignored if a default block is passed. */
     value?: string;
-    /**
-     * When `true`, renders the `'expand'` toggle button's layered
-     * background variant. Upstream derives this by sniffing for a
-     * `cds-layer` DOM ancestor at connect time; this port exposes it as a
-     * plain arg instead rather than reproducing that ancestry sniffing.
-     */
-    isLayered?: boolean;
   };
   Blocks: {
     /** Alternative to `@value` for rich/slotted content. */
@@ -70,11 +66,20 @@ export interface TruncatedTextSignature {
  * upstream's own behavior.
  */
 export default class TruncatedText extends Component<TruncatedTextSignature> {
+  layer = new ContextConsumer(LayerContext);
   @tracked isOverflowing = false;
   @tracked isExpanded = false;
+  // Only a toggle animates, not the first measurement.
+  @tracked isAnimated = false;
+  @tracked isClosing = false;
   @tracked maxHeight = 'none';
   lineHeight = 0;
   contentElement?: HTMLElement;
+
+  // Upstream's toggle has the layer's background inside any layer.
+  get isLayered() {
+    return this.layer.value !== undefined;
+  }
 
   get type() {
     return this.args.type ?? 'tooltip';
@@ -178,9 +183,27 @@ export default class TruncatedText extends Component<TruncatedTextSignature> {
   };
 
   toggleExpansion = () => {
+    this.isAnimated = true;
     this.isExpanded = !this.isExpanded;
     this.updateMaxHeight();
+
+    if (this.isExpanded) {
+      void this.close.cancelAll();
+    } else {
+      void this.close.perform();
+    }
   };
+
+  // Line clamping can't animate, so it comes back once the height has.
+  close = task({ restartable: true }, async () => {
+    this.isClosing = true;
+
+    try {
+      await timeout(100);
+    } finally {
+      this.isClosing = false;
+    }
+  });
 
   handleKeydown = (event: KeyboardEvent) => {
     if (isActivationKey(event)) {
@@ -190,7 +213,8 @@ export default class TruncatedText extends Component<TruncatedTextSignature> {
   };
 
   <template>
-    <div ...attributes>
+    {{~this.layer.marker~}}
+    <div class="cds-aichat-truncated-text" ...attributes>
       {{#if this.showTooltip}}
         <Tooltip @align={{@align}} @autoAlign={{@autoalign}}>
           <:default as |trigger|>
@@ -220,11 +244,20 @@ export default class TruncatedText extends Component<TruncatedTextSignature> {
       {{else}}
         <div
           id={{this.contentId}}
-          class="cds-aichat-truncated-text__content cds-aichat-truncated-text__content--expand-type
+          class="cds-aichat-truncated-text__content
+            {{if
+              (eq this.type 'expand')
+              'cds-aichat-truncated-text__content--expand-type'
+            }}
             {{if
               this.isExpanded
               'cds-aichat-truncated-text__content--expanded'
-            }}"
+            }}
+            {{if
+              this.isAnimated
+              'cds-aichat-truncated-text__content--animated'
+            }}
+            {{if this.isClosing 'cds-aichat-truncated-text__content--closing'}}"
           {{style this.contentStyles}}
           {{this.observeContent}}
           {{this.remeasure this.lines @value}}
@@ -245,7 +278,10 @@ export default class TruncatedText extends Component<TruncatedTextSignature> {
                 'cds-aichat-truncated-text__toggle--collapse'
                 'cds-aichat-truncated-text__toggle--expand'
               }}
-              {{if @isLayered 'cds-aichat-truncated-text__toggle--layered'}}"
+              {{if
+                this.isLayered
+                'cds-aichat-truncated-text__toggle--layered'
+              }}"
             role="button"
             tabindex="0"
             {{on "click" this.toggleExpansion}}

@@ -21,38 +21,75 @@ import type { CardFooterSignature, CardFooterAction } from './card-footer.gts';
 // the `CardFooter` story in `Components/Card` (card/__stories__/
 // card.stories.js), which the Card page mirrors. This is the component's own
 // page, with every preset and the states upstream's story doesn't show.
-//
-// Parity gaps:
-// - No `size` arg (upstream's `footerSize` `md`/`lg`) and no per-action
-//   `payload`.
+
+// Upstream's stories give every action the same payload.
+const payload = { test: 'value' };
 
 // upstream card/__stories__/story-data.js `cardFooterPresets` and
-// `previewCardFooterPresets`, minus `payload`.
+// `previewCardFooterPresets`.
 const PRESETS: Record<string, CardFooterAction[] | undefined> = {
   'primary danger buttons': [
-    { id: 'primary', label: 'Primary', kind: 'primary' },
-    { id: 'danger', label: 'Danger', kind: 'danger' },
+    { id: 'primary', label: 'Primary', kind: 'primary', payload },
+    { id: 'danger', label: 'Danger', kind: 'danger', payload },
   ],
   'ghost button with icon': [
-    { id: 'docs', label: 'View carbon docs', kind: 'ghost', icon: Launch },
+    {
+      id: 'docs',
+      label: 'View carbon docs',
+      kind: 'ghost',
+      icon: Launch,
+      payload,
+    },
   ],
   'secondary button': [
-    { id: 'secondary', label: 'Secondary', kind: 'secondary', icon: Launch },
+    {
+      id: 'secondary',
+      label: 'Secondary',
+      kind: 'secondary',
+      icon: Launch,
+      payload,
+    },
   ],
   '3 ghost buttons vertical': [
-    { id: 'docs1', label: 'View Carbon Docs 1', kind: 'ghost', icon: Launch },
-    { id: 'docs2', label: 'View Carbon Docs 2', kind: 'ghost', icon: Launch },
-    { id: 'docs3', label: 'View Carbon Docs 3', kind: 'ghost', icon: Launch },
+    {
+      id: 'docs1',
+      label: 'View Carbon Docs 1',
+      kind: 'ghost',
+      icon: Launch,
+      payload,
+    },
+    {
+      id: 'docs2',
+      label: 'View Carbon Docs 2',
+      kind: 'ghost',
+      icon: Launch,
+      payload,
+    },
+    {
+      id: 'docs3',
+      label: 'View Carbon Docs 3',
+      kind: 'ghost',
+      icon: Launch,
+      payload,
+    },
   ],
-  'primary button': [{ id: 'primary', label: 'Primary', kind: 'primary' }],
+  'primary button': [
+    { id: 'primary', label: 'Primary', kind: 'primary', payload },
+  ],
   'primary button with icon': [
-    { id: 'primary-icon', label: 'Primary', kind: 'primary', icon: ArrowRight },
+    {
+      id: 'primary-icon',
+      label: 'Primary',
+      kind: 'primary',
+      icon: ArrowRight,
+      payload,
+    },
   ],
-  'danger button': [{ id: 'danger', label: 'Danger', kind: 'danger' }],
-  'ghost button': [{ id: 'ghost', label: 'Ghost', kind: 'ghost' }],
+  'danger button': [{ id: 'danger', label: 'Danger', kind: 'danger', payload }],
+  'ghost button': [{ id: 'ghost', label: 'Ghost', kind: 'ghost', payload }],
   'secondary primary buttons': [
-    { id: 'secondary', label: 'Secondary', kind: 'secondary' },
-    { id: 'primary', label: 'Primary', kind: 'primary' },
+    { id: 'secondary', label: 'Secondary', kind: 'secondary', payload },
+    { id: 'primary', label: 'Primary', kind: 'primary', payload },
   ],
   '2 ghost icon buttons': [
     {
@@ -61,6 +98,7 @@ const PRESETS: Record<string, CardFooterAction[] | undefined> = {
       kind: 'ghost',
       tooltipText: 'Download',
       icon: Download,
+      payload,
     },
     {
       id: 'ghost 2',
@@ -68,10 +106,17 @@ const PRESETS: Record<string, CardFooterAction[] | undefined> = {
       kind: 'ghost',
       tooltipText: 'Maximize',
       icon: Maximize,
+      payload,
     },
   ],
   '1 ghost button with icon': [
-    { id: 'docs', label: 'View details', kind: 'ghost', icon: Maximize },
+    {
+      id: 'docs',
+      label: 'View details',
+      kind: 'ghost',
+      icon: Maximize,
+      payload,
+    },
   ],
   '1 ghost button with disabled state': [
     {
@@ -80,6 +125,7 @@ const PRESETS: Record<string, CardFooterAction[] | undefined> = {
       kind: 'ghost',
       icon: Maximize,
       disabled: true,
+      payload,
     },
   ],
   '1 ghost button with viewing state': [
@@ -89,6 +135,7 @@ const PRESETS: Record<string, CardFooterAction[] | undefined> = {
       kind: 'ghost',
       icon: View,
       isViewing: true,
+      payload,
     },
   ],
   none: undefined,
@@ -135,18 +182,22 @@ whenever a button is pressed.`,
   },
   argTypes: {
     footerActions: { control: 'select', options: Object.keys(PRESETS) },
+    size: { control: 'radio', options: ['md', 'lg'] },
     maxWidth: { control: 'radio', options: Object.keys(MAX_WIDTHS) },
   },
   args: {
     footerActions: 'primary danger buttons',
+    size: 'lg',
     maxWidth: 'sm',
     borderRadius: false,
     onAction: fn(),
   },
-  render: (args) => <template>
+  // Annotated: otherwise `args` has only the component's own.
+  render: (args: StoryArgs) => <template>
     <div {{style (wrapperStyle args.maxWidth)}}>
       <CardFooter
         class={{if args.borderRadius "ai-chat-card-footer-story__rounded"}}
+        @size={{args.size}}
         @actions={{presetFor args.footerActions}}
         @onAction={{args.onAction}}
       />
@@ -163,7 +214,7 @@ CardFooterStory.test(
   async ({ canvas, userEvent, args }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Primary' }));
     await expect(args.onAction).toHaveBeenCalledWith(
-      expect.objectContaining({ id: 'primary', label: 'Primary' }),
+      expect.objectContaining({ id: 'primary', payload: { test: 'value' } }),
     );
   },
 );

@@ -2,6 +2,7 @@ import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
 import { render, click, fillIn } from '@ember/test-helpers';
 import ChatHistoryToolbar from '#src/components/ai-chat/chat-history-toolbar.gts';
+import { waitForAnimationFrame } from '../../helpers';
 
 module('Integration | Component | ai-chat/ChatHistoryToolbar', (hooks) => {
   setupRenderingTest(hooks);
@@ -21,6 +22,18 @@ module('Integration | Component | ai-chat/ChatHistoryToolbar', (hooks) => {
 
     assert.dom('.cds-aichat-history-toolbar__search').doesNotExist();
     assert.dom('.cds-aichat-history-toolbar__new-chat').exists();
+  });
+
+  test('@autofocus focuses the search field', async function (assert) {
+    await render(<template><ChatHistoryToolbar /></template>);
+    await waitForAnimationFrame();
+    assert.dom('input.cds--search-input').isNotFocused();
+
+    await render(
+      <template><ChatHistoryToolbar @autofocus={{true}} /></template>,
+    );
+    await waitForAnimationFrame();
+    assert.dom('input.cds--search-input').isFocused();
   });
 
   test('the new-chat button renders with the primary (blue) button style', async function (assert) {

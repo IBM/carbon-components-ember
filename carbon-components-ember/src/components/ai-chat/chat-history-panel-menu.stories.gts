@@ -2,6 +2,7 @@ import { trackedObject } from '@ember/reactive/collections';
 import { expect, fn } from 'storybook/test';
 
 import preview from '#storybook/preview.ts';
+import Time from '../icons/time.ts';
 import ChatHistoryPanelMenu from './chat-history-panel-menu.gts';
 
 import '#storybook/styles/ai-chat/chat-history-panel-menu.css';
@@ -11,9 +12,6 @@ import type { ChatHistoryPanelMenuSignature } from './chat-history-panel-menu.gt
 // Upstream documents `cds-aichat-history-panel-menu` only inside its
 // `Components/Chat history` stories (see chat-history.stories.gts); these
 // stories carry the docs-app page for the component itself.
-//
-// Parity gap: no `title-icon` slot (upstream shows a Pinned/Time/Search
-// icon before the title).
 
 const meta = preview.meta({
   title: 'AI Chat/Chat history/Panel menu',
@@ -35,10 +33,12 @@ const meta = preview.meta({
         @title={{args.title}}
         @expanded={{args.expanded}}
         @showActions={{args.showActions}}
-        as |Item|
       >
-        <Item @id="chat-1" @name="Trip planning" />
-        <Item @id="chat-2" @name="Recipe ideas" />
+        <:titleIcon><Time /></:titleIcon>
+        <:default as |Item|>
+          <Item @id="chat-1" @name="Trip planning" />
+          <Item @id="chat-2" @name="Recipe ideas" />
+        </:default>
       </ChatHistoryPanelMenu>
     </div>
   </template>,

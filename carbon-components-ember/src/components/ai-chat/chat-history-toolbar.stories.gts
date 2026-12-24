@@ -25,6 +25,7 @@ const meta = preview.meta({
   },
   args: {
     searchOff: false,
+    autofocus: false,
     onSearch: fn(),
     onNewChat: fn(),
   },
@@ -46,6 +47,7 @@ const meta = preview.meta({
         <ChatHistoryToolbar
           @newChatLabel={{args.newChatLabel}}
           @searchOff={{args.searchOff}}
+          @autofocus={{args.autofocus}}
           @searchAttributes={{args.searchAttributes}}
           @onSearch={{handleSearch}}
           @onSearchClear={{args.onSearchClear}}
