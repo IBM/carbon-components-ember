@@ -1,6 +1,6 @@
 import { trackedObject } from '@ember/reactive/collections';
 import { modifier } from 'ember-modifier';
-import { expect } from 'storybook/test';
+import { expect, waitFor } from 'storybook/test';
 
 import markdownItKatexModule from '@vscode/markdown-it-katex';
 
@@ -34,13 +34,8 @@ import type {
 // - `WithMarkdownItPlugin` has KaTeX render MathML alone, which browsers lay
 //   out without KaTeX's stylesheet: its HTML output's style attributes break
 //   the stories' CSP.
-// - Fenced code and tables render as plain `<pre><code>`/`<table>`, not
-//   upstream's `cds-aichat-code-snippet`/`cds-aichat-table` widgets, so the
-//   `codeSnippet*`/`table*` label args (and `codeSnippetHighlight`) don't
-//   exist here.
-// - DOMPurify (which always runs) strips the `target` attribute, so
-//   `{{target=_blank}}`/`{{target=_self}}` link attributes in the source have
-//   no effect and links don't open in a new window as they do upstream.
+// - `{{target=_self}}` in the source has no effect, as upstream's when it
+//   sanitizes: DOMPurify, which always runs here, keeps only `_blank`.
 // - `@sanitizeHTML` is accepted but a no-op: this port *always* sanitizes
 //   with DOMPurify (upstream renders raw HTML unsanitized by default).
 // - Upstream's `carbonTheme` arg isn't ported: the Storybook toolbar's
@@ -207,7 +202,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   parameters: {
     docs: {
       description: {
-        component: `\`Markdown\` parses \`@markdown\` with \`markdown-it\` (CommonMark, plus tables, strikethrough, autolinking, GFM task lists, and \`==highlight==\` extended syntax) and renders it as sanitized, Carbon-styled HTML.
+        component: `\`Markdown\` parses \`@markdown\` with \`markdown-it\` (CommonMark, plus tables, strikethrough, autolinking, GFM task lists, and \`==highlight==\` extended syntax) and renders it as sanitized, Carbon-styled HTML. Tables render in AI Chat's \`Table\`, which sorts, filters, pages and downloads them, and fenced code blocks in its \`CodeSnippet\`; the \`table\` and \`codeBlock\` blocks render them another way.
 
 Unlike upstream's \`cds-aichat-markdown\`, rendered HTML is **always** run through DOMPurify before being injected, regardless of \`@sanitizeHTML\` — see the component's class doc for the full reasoning. Set \`@removeHTML={{true}}\` to strip raw HTML from the source entirely instead of just sanitizing it.`,
       },
@@ -218,6 +213,15 @@ Unlike upstream's \`cds-aichat-markdown\`, rendered HTML is **always** run throu
     streaming: false,
     sanitizeHTML: false,
     removeHTML: false,
+    codeSnippetHighlight: false,
+    codeSnippetCopyButtonTooltipContent: 'Copy code',
+    codeSnippetShowMoreText: 'Show more',
+    codeSnippetShowLessText: 'Show less',
+    tableFilterPlaceholderText: 'Filter table...',
+    tablePreviousPageText: 'Previous page',
+    tableNextPageText: 'Next page',
+    tableItemsPerPageText: 'Items per page:',
+    tableLocale: 'en',
   },
 });
 
@@ -245,6 +249,9 @@ Default.test('renders extended markdown syntax', async ({ canvas }) => {
     canvas.getByRole('link', { name: 'https://ibm.com' }),
   ).toHaveAttribute('href', 'https://ibm.com');
   await expect(canvas.getByRole('table')).toBeVisible();
+  await expect(
+    canvas.getByRole('searchbox', { name: 'Filter table...' }),
+  ).toBeVisible();
   await expect(
     canvas.getByRole('heading', { name: 'Header with custom id' }),
   ).toHaveAttribute('id', 'extended-links');
@@ -307,6 +314,7 @@ export const Streaming = meta.story({
           @streaming={{args.streaming}}
           @markdown={{state.content}}
           @removeHTML={{args.removeHTML}}
+          @codeSnippetHighlight={{args.codeSnippetHighlight}}
         />
       </div>
     </template>;
@@ -326,6 +334,7 @@ export const WithHTMLSanitization = meta.story({
   args: {
     markdown: htmlSanitizationMarkdown,
     sanitizeHTML: true,
+    codeSnippetHighlight: true,
   },
   parameters: {
     docs: {
@@ -381,6 +390,7 @@ export const WithHTMLRemoval = meta.story({
   args: {
     markdown: htmlSanitizationMarkdown,
     removeHTML: true,
+    codeSnippetHighlight: true,
   },
   parameters: {
     docs: {
@@ -414,6 +424,7 @@ WithHTMLRemoval.test(
 export const Overview = meta.story({
   args: {
     markdown: docsSample,
+    codeSnippetHighlight: true,
   },
 });
 
@@ -427,8 +438,10 @@ Overview.test(
     await expect(checkboxes[0]).toBeDisabled();
     await expect(checkboxes[1]).not.toBeChecked();
     await expect(canvas.getByRole('table')).toBeVisible();
-    await expect(canvasElement.querySelector('pre code')).toHaveTextContent(
-      'const greet',
+    await waitFor(() =>
+      expect(canvasElement.querySelector('.cm-content')).toHaveTextContent(
+        'const greet',
+      ),
     );
     await expect(canvasElement.querySelector('script')).toBeNull();
   },

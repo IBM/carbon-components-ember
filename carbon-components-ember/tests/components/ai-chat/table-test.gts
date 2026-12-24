@@ -1,9 +1,18 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { render, click, fillIn, findAll, settled } from '@ember/test-helpers';
+import {
+  render,
+  click,
+  fillIn,
+  findAll,
+  select,
+  settled,
+} from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
 import AiChatTable from '#src/components/ai-chat/table.gts';
+import { nonce } from '../../helpers';
 
+import type { TOC } from '@ember/component/template-only';
 import type {
   AiChatTableRow,
   AiChatTableCell,
@@ -47,13 +56,129 @@ module('Integration | Component | ai-chat/AiChatTable', (hooks) => {
 
     await render(
       <template>
-        <AiChatTable @headers={{headers}} @rows={{rows}} @loading={{true}} />
+        <AiChatTable
+          @headers={{headers}}
+          @rows={{rows}}
+          @loading={{true}}
+          @defaultPageSize={{5}}
+        />
       </template>,
     );
 
     assert.dom('[data-loading]').exists();
     assert.dom('tbody tr').exists({ count: 5 });
     assert.dom('.cds--search').doesNotExist();
+  });
+
+  test('a page has 10 rows where the table is wider than 400px, else 5', async function (assert) {
+    const rows = rowsOf(12);
+
+    await render(
+      <template>
+        {{! The table measures itself before a modifier here could size it. }}
+        <style nonce={{nonce}}>
+          .test-wide {
+            width: 401px;
+          }
+          .test-narrow {
+            width: 400px;
+          }
+        </style>
+        <div class="test-wide">
+          <AiChatTable class="wide" @headers={{headers}} @rows={{rows}} />
+          <AiChatTable
+            class="mine"
+            @headers={{headers}}
+            @rows={{rows}}
+            @defaultPageSize={{3}}
+          />
+        </div>
+        <div class="test-narrow">
+          <AiChatTable class="narrow" @headers={{headers}} @rows={{rows}} />
+        </div>
+      </template>,
+    );
+
+    assert.dom('.wide tbody tr').exists({ count: 10 });
+    assert.dom('.narrow tbody tr').exists({ count: 5 });
+    assert.dom('.mine tbody tr').exists({ count: 3 });
+  });
+
+  test('a table that starts out hidden gets its page size once it shows and its rows change', async function (assert) {
+    const rows = tracked(rowsOf(12));
+    const isHidden = tracked(true);
+
+    await render(
+      <template>
+        <div hidden={{isHidden.value}}>
+          <AiChatTable @headers={{headers}} @rows={{rows.value}} />
+        </div>
+      </template>,
+    );
+    assert.dom('tbody tr').exists({ count: 5 });
+
+    isHidden.value = false;
+    rows.value = rowsOf(13);
+    await settled();
+    assert.dom('tbody tr').exists({ count: 10 });
+  });
+
+  test("new rows leave the user's page size alone", async function (assert) {
+    const rows = tracked(rowsOf(12));
+
+    await render(
+      <template>
+        <AiChatTable @headers={{headers}} @rows={{rows.value}} />
+      </template>,
+    );
+    await select('.cds--pagination__left select', '5');
+    assert.dom('tbody tr').exists({ count: 5 });
+
+    rows.value = rowsOf(13);
+    await settled();
+    assert.dom('tbody tr').exists({ count: 5 });
+  });
+
+  test('its pagination texts can be formatted', async function (assert) {
+    const rows = rowsOf(8);
+    const supplementalText = ({ count }: { count: number }) => `/ ${count}`;
+    const statusText = (info: { start: number; end: number; count: number }) =>
+      `${info.start}..${info.end} (${info.count})`;
+
+    await render(
+      <template>
+        <AiChatTable
+          @headers={{headers}}
+          @rows={{rows}}
+          @defaultPageSize={{5}}
+          @getPaginationSupplementalText={{supplementalText}}
+          @getPaginationStatusText={{statusText}}
+        />
+      </template>,
+    );
+
+    assert.dom('.cds--pagination').includesText('1..5 (8)');
+    assert.dom('.cds--pagination').includesText('/ 2');
+
+    await click('.cds--pagination__button--forward');
+    assert.dom('.cds--pagination').includesText('6..8 (8)');
+  });
+
+  test("a cell's component gets the cell", async function (assert) {
+    const Bold: TOC<{ Args: { cell: AiChatTableCell } }> = <template>
+      <strong>{{@cell.text}}</strong>
+    </template>;
+    const richHeaders = [{ text: 'Name', component: Bold }];
+    const rows = [{ cells: [{ text: 'Ann', component: Bold }] }];
+
+    await render(
+      <template>
+        <AiChatTable @headers={{richHeaders}} @rows={{rows}} />
+      </template>,
+    );
+
+    assert.dom('th strong').hasText('Name');
+    assert.dom('td strong').hasText('Ann');
   });
 
   test("its search field's label and placeholder are @filterPlaceholderText, or 'Filter table...'", async function (assert) {

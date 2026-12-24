@@ -7,23 +7,21 @@ import Button from '../../button.gts';
 import Document from '../../icons/document.ts';
 import Idea from '../../icons/idea.ts';
 import Language from '../../icons/language.ts';
-import Send from '../../icons/send.ts';
 import ChatShell from '../chat-shell.gts';
+import InputSendControl from '../input-send-control.gts';
 import PromptLine from '../prompt-line.gts';
 import PromptLineShell from '../prompt-line-shell.gts';
 import '#storybook/styles/ai-chat/chat-shell/input.css';
 
 // Mirrors `@carbon/ai-chat-components`' `Preview/Chat shell/Input` stories
 // (chat-shell/__stories__/input.stories.js).
-//
-// Parity gaps:
-// - Upstream's `cds-aichat-input-send-control` isn't ported; a `Button` in
-//   PromptLineShell's `sendControl` block stands in for it.
 
 interface StoryArgs {
   /** Story-only: called when a message is sent from the input. */
   onSend?: (message: string) => void;
 }
+
+const hasText = (draft: string) => draft.trim().length > 0;
 
 const DUMMY_ACTIONS = [
   { text: 'Summarize conversation', icon: Document },
@@ -94,16 +92,10 @@ export const Default = meta.story({
           />
         </:editor>
         <:sendControl>
-          <Button
-            @kind="ghost"
-            @hasIconOnly={{true}}
-            @autoAlign={{true}}
-            @size="sm"
-            @iconDescription="Send"
-            {{on "click" send}}
-          >
-            <Send @size="16" />
-          </Button>
+          <InputSendControl
+            @hasValidInput={{hasText state.draft}}
+            @onSend={{send}}
+          />
         </:sendControl>
       </PromptLineShell>
     </template>;
@@ -152,16 +144,10 @@ export const Expanded = meta.story({
           {{/each}}
         </:messageActions>
         <:sendControl>
-          <Button
-            @kind="ghost"
-            @hasIconOnly={{true}}
-            @autoAlign={{true}}
-            @size="sm"
-            @iconDescription="Send"
-            {{on "click" send}}
-          >
-            <Send @size="16" />
-          </Button>
+          <InputSendControl
+            @hasValidInput={{hasText state.draft}}
+            @onSend={{send}}
+          />
         </:sendControl>
       </PromptLineShell>
     </template>;

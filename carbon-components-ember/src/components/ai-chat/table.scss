@@ -9,6 +9,13 @@
 // `@carbon/styles`' prebuilt CSS.
 
 .cds-aichat-table-container {
+  // As upstream's: cells keep to one line, and a table wider than the chat
+  // scrolls.
+  .cds--data-table-content {
+    display: grid;
+    grid-template-columns: minmax(max-content, 1fr);
+  }
+
   a {
     color: var(--cds-link-primary, #0f62fe);
     text-decoration: none;

@@ -863,6 +863,11 @@
       "reasoning-animation-start": "Sent as the panel starts to close, so a host can measure it first. Its `transitionstart` reaches `...attributes` here."
     }
   },
+  "ai-chat/StopStreamingButton": {
+    "missing": {
+      "onClick": "`{{on \"click\"}}` on the component."
+    }
+  },
   "ai-chat/UserMessageContent": {
     "missing": {
       "slotPrefix": "Starts the names of upstream's slots, one for each node; the `node` block yields each node's path."

@@ -4,6 +4,7 @@ import {
   click,
   find,
   findAll,
+  focus,
   render,
   rerender,
   settled,
@@ -204,6 +205,91 @@ module('Integration | Component | Tearsheet', function (hooks) {
       state.open = true;
       await settled();
       assert.true(root().open, 'open');
+
+      state.open = false;
+      await rerender();
+      assert.false(root().open, 'closed at once');
+      assert.dom(ROOT).doesNotHaveAttribute('data-tearsheet-exiting');
+
+      await settled();
+      assert.dom(ROOT).exists('and still there');
+    });
+
+    test('stays through its exit animation, and focus goes back once it goes', async function (assert) {
+      const state = trackedObject({ open: false });
+
+      await render(
+        <template>
+          <button type="button">Open</button>
+          <Tearsheet @open={{state.open}}>
+            <:body as |Body|><Body as |MainContent|>
+                <MainContent><button type="button">Inside</button></MainContent>
+              </Body></:body>
+          </Tearsheet>
+        </template>,
+      );
+
+      await focus('button');
+      state.open = true;
+      await settled();
+
+      assert.dom(ROOT).doesNotHaveAttribute('data-tearsheet-exiting');
+      assert.dom('dialog button').isFocused();
+
+      state.open = false;
+      await rerender();
+
+      assert.true(root().open, 'it stays open as it leaves');
+      assert.dom(ROOT).hasAttribute('data-tearsheet-exiting', 'true');
+      assert.deepEqual(
+        root()
+          .getAnimations({ subtree: true })
+          .map((animation) => (animation as CSSAnimation).animationName)
+          .filter((name) => name?.endsWith('__exit'))
+          .sort(),
+        [
+          'cds--tearsheet--presence-tearsheet--container__exit',
+          'cds--tearsheet--presence-tearsheet__exit',
+        ],
+        "it plays Carbon's exit animations",
+      );
+
+      await settled();
+
+      assert.dom(ROOT).doesNotExist('it goes once they end');
+      assert.dom('button').isFocused();
+    });
+
+    test('opening it again as it leaves keeps it', async function (assert) {
+      const state = trackedObject({ open: true });
+
+      await render(<template><Tearsheet @open={{state.open}} /></template>);
+
+      const element = root();
+
+      state.open = false;
+      await rerender();
+      assert.dom(ROOT).hasAttribute('data-tearsheet-exiting');
+
+      state.open = true;
+      await settled();
+
+      assert.strictEqual(root(), element);
+      assert.true(element.open);
+      assert.dom(ROOT).doesNotHaveAttribute('data-tearsheet-exiting');
+
+      state.open = false;
+      await rerender();
+      assert
+        .dom(ROOT)
+        .hasAttribute(
+          'data-tearsheet-exiting',
+          'true',
+          'the next close plays its exit',
+        );
+
+      await settled();
+      assert.dom(ROOT).doesNotExist();
     });
 
     test('renders nothing while closed, without @keepMounted', async function (assert) {
@@ -933,6 +1019,36 @@ module('Integration | Component | Tearsheet', function (hooks) {
       assert
         .dom('[data-test-first]')
         .doesNotHaveClass('cds--tearsheet--stack-activated');
+    });
+
+    test('the one behind comes forward as the last leaves', async function (assert) {
+      const state = trackedObject({ second: true });
+
+      await render(
+        <template>
+          <StackProvider>
+            <Tearsheet @open={{true}} data-test-first />
+            <Tearsheet @open={{state.second}} data-test-second />
+          </StackProvider>
+        </template>,
+      );
+
+      assert.dom('[data-test-first]').hasClass('cds--tearsheet--stacked');
+
+      state.second = false;
+      await rerender();
+      await rerender();
+
+      assert
+        .dom('[data-test-second]')
+        .hasAttribute('data-tearsheet-exiting', 'true');
+      assert
+        .dom('[data-test-first]')
+        .doesNotHaveClass('cds--tearsheet--stacked');
+
+      await settled();
+
+      assert.dom('[data-test-second]').doesNotExist();
     });
 
     test('one keeps its place while what its @open reads changes', async function (assert) {

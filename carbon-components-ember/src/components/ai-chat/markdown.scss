@@ -12,12 +12,9 @@
 // output.
 //
 // Upstream's `--#{$prefix}-border-radius-*` custom properties (set by an
-// outer shell to override this element's own corner rounding) and its
-// `cds-aichat-table--square`/`cds-aichat-code-snippet` rules aren't
-// reproduced - this port renders markdown tables/code fences as plain
-// `<table>`/`<pre><code>`, not upstream's own not-yet-ported
-// `cds-aichat-table`/`cds-aichat-code-snippet` custom elements, so there's
-// nothing for those selectors to match (see `markdown.gts`'s class doc).
+// outer shell to override this element's own corner rounding) aren't
+// reproduced: a code block's corners follow its card's (`code-snippet.scss`),
+// and tables are square, as upstream's `cds-aichat-table--square` makes them.
 // Upstream's `:host([phone])` larger-type variant is also skipped - `phone`
 // is an internal viewport flag the whole ai-chat widget sets, never a
 // public `cds-aichat-markdown` property, so there's no public arg to key it
@@ -34,8 +31,8 @@
   @include type.type-style("body-01");
 }
 
-// What a `table` or `codeBlock` block renders is the caller's, as upstream's
-// slotted elements are, so these rules stop at it. `:scope` keeps their
+// Tables and code blocks have their own styles, and what a block renders for
+// them is the caller's, so these rules stop at them. `:scope` keeps their
 // specificity what `.cds-aichat-markdown` gave them.
 @scope (.cds-aichat-markdown) to (.cds-aichat-markdown__slot > *) {
   :scope {
@@ -237,25 +234,6 @@
     // `-markdown-render.ts`), styled to at least align with the task text.
     .cds-aichat-markdown__checkbox {
       margin-inline-end: layout.$spacing-03;
-    }
-
-    table {
-      @include type.type-style("body-01");
-
-      inline-size: 100%;
-      border-collapse: collapse;
-    }
-
-    th,
-    td {
-      padding: layout.$spacing-03 layout.$spacing-05;
-      border: solid 1px var(--cds-border-subtle-00, #e0e0e0);
-      text-align: start;
-    }
-
-    th {
-      font-weight: 600;
-      background-color: var(--cds-layer-02, #f4f4f4);
     }
   }
 }

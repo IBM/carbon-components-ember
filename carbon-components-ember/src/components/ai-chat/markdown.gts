@@ -10,11 +10,15 @@ import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
 import { modifier } from 'ember-modifier';
 import { task, timeout } from 'ember-concurrency';
+import MarkdownCodeBlock from './-markdown-code-block.gts';
+import { MarkdownLinks } from './-markdown-links.ts';
 import { keepUserState, morph } from './-markdown-morph.ts';
 import { renderMarkdown } from './-markdown-render.ts';
-import './code-snippet.scss';
+import MarkdownTable from './-markdown-table.gts';
 import './markdown.scss';
 
+import type { WithBoundArgs } from '@glint/template';
+import type { MarkdownCodeSnippetArgs } from './-markdown-code-block.gts';
 import type {
   MarkdownCustomRenderers,
   MarkdownItPlugin,
@@ -22,6 +26,7 @@ import type {
   MarkdownRendererCodeBlockArgs,
   MarkdownRendererTableArgs,
 } from './-markdown-render.ts';
+import type { MarkdownTableLabelArgs } from './-markdown-table.gts';
 
 export type {
   MarkdownCustomRenderers,
@@ -44,50 +49,61 @@ const STREAM_THROTTLE_MS = 100;
 
 export interface MarkdownSignature {
   Element: HTMLDivElement;
-  Args: {
-    /** Direct markdown source input. Always-controlled, always-authoritative. */
-    markdown?: string;
-    /**
-     * Not used: the rendered HTML is always sanitized. Upstream sanitizes it
-     * only when `sanitize-html` is set.
-     */
-    sanitizeHTML?: boolean;
-    /** Strip all raw HTML from the parsed markdown. Defaults to `false`. */
-    removeHTML?: boolean;
-    /**
-     * Renders at most once every 100ms, for text that arrives a piece at a
-     * time.
-     */
-    streaming?: boolean;
-    /**
-     * markdown-it plugins, applied after the built-in ones, each a plugin or
-     * a `[plugin, options]` tuple. Their output is sanitized as the rest is.
-     * Keep the same array between renders: a new one makes a new markdown-it
-     * instance.
-     */
-    markdownItPlugins?: MarkdownItPlugin[];
-    /**
-     * Changes how links, images and task list checkboxes render, as
-     * upstream's `customRenderers`. Upstream's `table` and `codeBlock` are
-     * the blocks of the same names. `link`, `image` and `getChecked` run
-     * while the markdown renders: they mustn't change tracked state, and the
-     * markdown renders again when tracked state they read changes.
-     */
-    customRenderers?: MarkdownCustomRenderers;
-  };
+  Args: MarkdownCodeSnippetArgs &
+    MarkdownTableLabelArgs & {
+      /** Direct markdown source input. Always-controlled, always-authoritative. */
+      markdown?: string;
+      /**
+       * Not used: the rendered HTML is always sanitized. Upstream sanitizes it
+       * only when `sanitize-html` is set.
+       */
+      sanitizeHTML?: boolean;
+      /** Strip all raw HTML from the parsed markdown. Defaults to `false`. */
+      removeHTML?: boolean;
+      /**
+       * Renders at most once every 100ms, for text that arrives a piece at a
+       * time.
+       */
+      streaming?: boolean;
+      /**
+       * markdown-it plugins, applied after the built-in ones, each a plugin or
+       * a `[plugin, options]` tuple. Their output is sanitized as the rest is.
+       * Keep the same array between renders: a new one makes a new markdown-it
+       * instance.
+       */
+      markdownItPlugins?: MarkdownItPlugin[];
+      /**
+       * Changes how links, images and task list checkboxes render, as
+       * upstream's `customRenderers`. Upstream's `table` and `codeBlock` are
+       * the blocks of the same names. `link`, `image` and `getChecked` run
+       * while the markdown renders: they mustn't change tracked state, and the
+       * markdown renders again when tracked state they read changes.
+       */
+      customRenderers?: MarkdownCustomRenderers;
+    };
   Blocks: {
     /**
-     * Renders each table in place of the default `<table>`, as upstream's
+     * Renders each table in place of `Table`, as upstream's
      * `customRenderers.table`. It yields the table's cells, and stays
-     * rendered while the content streams.
+     * rendered while the content streams. `<Default />` renders the table as
+     * it would without the block, for the ones to leave as they are.
      */
-    table: [table: MarkdownRendererTableArgs];
+    table: [
+      table: MarkdownRendererTableArgs,
+      Default: WithBoundArgs<
+        typeof MarkdownTable,
+        'table' | 'renderInline' | 'options'
+      >,
+    ];
     /**
-     * Renders each fenced code block in place of the default `<pre>`, as
-     * upstream's `customRenderers.codeBlock`. It yields the code and its
-     * language.
+     * Renders each fenced code block in place of `CodeSnippet`, as upstream's
+     * `customRenderers.codeBlock`. It yields the code and its language.
+     * `<Default />` renders it as it would without the block.
      */
-    codeBlock: [codeBlock: MarkdownRendererCodeBlockArgs];
+    codeBlock: [
+      codeBlock: MarkdownRendererCodeBlockArgs,
+      Default: WithBoundArgs<typeof MarkdownCodeBlock, 'codeBlock' | 'options'>,
+    ];
   };
 }
 
@@ -144,30 +160,20 @@ interface Rendered extends MarkdownRenderResult {
  *
  * `@markdownItPlugins` and `@customRenderers` are upstream's. Upstream's
  * `table` and `codeBlock` renderers return an element (React's a node), so
- * here they're blocks: each table or code block renders in the block, in a
- * host element that stays the same while it starts on the same line, so
- * the block isn't rendered again from scratch for each streamed chunk.
- * Without the block, every table or code block renders the default way: a
- * block can't fall back for some, as upstream's renderer does by returning
- * `null`.
+ * here they're blocks. Each table or code block, the default ones too, renders
+ * in a host element that stays the same while it starts on the same line, so
+ * it isn't rendered again from scratch for each streamed chunk. Where
+ * upstream's renderer returns `null` for the default, the block renders the
+ * `<Default />` it's given.
  *
- * ### Scope cut: no embedded interactive widgets
+ * ### Task lists
  *
- * Upstream's real renderer (`markdown-renderer.ts` + `markdown-token-tree.ts`,
- * ~1,200 lines combined) builds a diffed token tree and renders fenced code
- * blocks and tables as `cds-aichat-code-snippet`/`cds-aichat-table` (with
- * copy/show-more/sort/filter/page behavior), with per-widget label args
- * (`codeSnippet*`/`table*`). Here fenced code renders as plain
- * `<pre><code>` and markdown tables as plain `<table>` (styled via
- * `markdown.scss`), and the label args aren't accepted - they'd be dead
- * public API with nothing to label. `<mark>` highlight syntax (`==text==`)
- * and GFM task-list checkboxes (`- [ ] foo`) ARE ported, since both are
- * plain markup, not widgets - checkboxes render read-only (`disabled`)
- * unless `@customRenderers.checklist` lets the user check them.
+ * Checkboxes (`- [ ] foo`) render read-only (`disabled`) unless
+ * `@customRenderers.checklist` lets the user check them.
  *
  * Upstream's fallback to light-DOM text content as the initial markdown
  * source (when `markdown` is never set as a property) isn't reproduced
- * either - this port's `@markdown` is the only source, always.
+ * - this port's `@markdown` is the only source, always.
  */
 export default class Markdown extends Component<MarkdownSignature> {
   @tracked private displayedMarkdown = this.args.markdown ?? '';
@@ -180,11 +186,7 @@ export default class Markdown extends Component<MarkdownSignature> {
   // markdown's own content.
   #allHosts = new WeakSet<Node>();
   #mounted?: Rendered;
-  #linkClicks = new WeakMap<EventTarget, (event: MouseEvent) => void>();
-
-  #onLinkClick = (event: MouseEvent) => {
-    this.#linkClicks.get(event.currentTarget!)?.(event);
-  };
+  #links = new MarkdownLinks();
 
   // Whether a block rendered `node`, as with a Markdown in a table block.
   #isInBlock(node: Node, element: HTMLElement): boolean {
@@ -214,8 +216,7 @@ export default class Markdown extends Component<MarkdownSignature> {
     plugins: MarkdownItPlugin[] | undefined,
     customRenderers: MarkdownCustomRenderers | undefined,
     streaming: boolean | undefined,
-    table: boolean,
-    codeBlock: boolean,
+    hasCodeBlock: boolean,
   ): Rendered => {
     const source = { markdown, removeHTML: removeHTML ?? false, plugins };
     const result = renderMarkdown(markdown, {
@@ -223,7 +224,8 @@ export default class Markdown extends Component<MarkdownSignature> {
       plugins,
       customRenderers,
       streaming,
-      slots: { prefix: this.#prefix, table, codeBlock },
+      slotPrefix: this.#prefix,
+      hasCodeBlock,
     });
     // A host stays the same while its slot does, so the block in it does.
     const hosts = new Map<string, HTMLElement>();
@@ -359,26 +361,7 @@ export default class Markdown extends Component<MarkdownSignature> {
         ),
     );
 
-    this.#linkClicks = new WeakMap();
-
-    for (const link of element.querySelectorAll<HTMLAnchorElement>(
-      'a[data-cds-aichat-link]',
-    )) {
-      const id = link.getAttribute('data-cds-aichat-link')!;
-      const override = rendered.links.get(id);
-
-      link.removeAttribute('data-cds-aichat-link');
-
-      if (override?.target !== undefined) {
-        link.target = override.target;
-      }
-
-      if (override?.onClick) {
-        this.#linkClicks.set(link, override.onClick);
-        // The same listener each time, so adding it again adds nothing.
-        link.addEventListener('click', this.#onLinkClick);
-      }
-    }
+    this.#links.apply(element, rendered.links);
   });
 
   // Tells `@customRenderers.checklist` when the user checks an item.
@@ -416,7 +399,6 @@ export default class Markdown extends Component<MarkdownSignature> {
         @markdownItPlugins
         @customRenderers
         @streaming
-        (has-block "table")
         (has-block "codeBlock")
       )
       as |rendered|
@@ -430,12 +412,35 @@ export default class Markdown extends Component<MarkdownSignature> {
       ></div>
       {{~#each rendered.tables key="slotName" as |slot|~}}
         {{~#in-element slot.host insertBefore=null~}}
-          {{~yield slot.data to="table"~}}
+          {{~#let
+            (component
+              MarkdownTable
+              table=slot.data
+              renderInline=rendered.renderInline
+              options=this.args
+            )
+            as |Default|
+          ~}}
+            {{~#if (has-block "table")~}}
+              {{~yield slot.data Default to="table"~}}
+            {{~else~}}
+              <Default />
+            {{~/if~}}
+          {{~/let~}}
         {{~/in-element~}}
       {{~/each~}}
       {{~#each rendered.codeBlocks key="slotName" as |slot|~}}
         {{~#in-element slot.host insertBefore=null~}}
-          {{~yield slot.data to="codeBlock"~}}
+          {{~#let
+            (component MarkdownCodeBlock codeBlock=slot.data options=this.args)
+            as |Default|
+          ~}}
+            {{~#if (has-block "codeBlock")~}}
+              {{~yield slot.data Default to="codeBlock"~}}
+            {{~else~}}
+              <Default />
+            {{~/if~}}
+          {{~/let~}}
         {{~/in-element~}}
       {{~/each~}}
     {{~/let}}

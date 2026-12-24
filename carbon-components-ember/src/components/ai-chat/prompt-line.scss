@@ -42,8 +42,8 @@
 
   // Set `--cds-aichat-prompt-border` to frame the resting input.
   border: var(--cds-aichat-prompt-border, none);
-  outline: 1px solid transparent;
-  outline-offset: -1px;
+  outline: 2px solid transparent;
+  outline-offset: -2px;
   padding-inline: 0.5rem;
 }
 
@@ -72,10 +72,11 @@
   border-radius: 0.5rem;
 }
 
-.cds-aichat-prompt-line-shell--has-error
+// Both classes, so it stays red while the input has the focus, as upstream's.
+.cds-aichat-prompt-line-shell.cds-aichat-prompt-line-shell--has-error
   .cds-aichat-prompt-line-shell__input-container {
-  outline: 2px solid var(--cds-support-error, #da1e28);
-  outline-offset: -2px;
+  outline: 1px solid var(--cds-support-error, #da1e28);
+  outline-offset: -1px;
 }
 
 .cds-aichat-prompt-line-shell__input-container--has-message-actions {

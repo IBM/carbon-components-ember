@@ -7,11 +7,13 @@
 
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
+import { modifier } from 'ember-modifier';
 import Search from '../search.gts';
 import Pagination from '../pagination.gts';
 import IconButton from '../icon-button.gts';
 import Download from '../icons/download.ts';
 import { stringifyCSV } from './-csv.ts';
+import { afterRender } from '../../utils/after-render.ts';
 import { appLocale, textDefaults } from '../../utils/translator.ts';
 import rightToLeft from '../../modifiers/right-to-left.ts';
 import './table.scss';
@@ -21,8 +23,11 @@ import type { ComponentLike } from '@glint/template';
 
 export type AiChatTableCell = {
   text: string;
-  /** Optional rich content rendered instead of `text`. */
-  component?: ComponentLike;
+  /**
+   * Rich content rendered instead of `text`, which sorting, filtering and the
+   * download still use. It gets the cell as `@cell`.
+   */
+  component?: ComponentLike<{ Args: { cell: AiChatTableCell } }>;
 };
 
 export type AiChatTableRow = {
@@ -64,14 +69,18 @@ export interface TableSignature {
     /** BCP 47 locale used for sorting column values via `Intl.Collator`. Defaults to the app's (`carbon.i18n`), else `en`. */
     locale?: string;
     /**
-     * Initial page size. Upstream calculates this from the rendered
-     * component's width (10 above ~400px, 5 below); this port skips that
-     * DOM-measurement heuristic and simply defaults to `5`.
+     * How many rows a page has at first. Defaults to `10` where the table has
+     * more than 400px, and to `5` elsewhere.
      */
     defaultPageSize?: number;
-    /** Accepted for parity; not wired: the pagination uses Carbon React's range texts. */
+    /**
+     * Formats the text after the pagination's page select, from the number of
+     * pages. Defaults to "of 2 pages".
+     */
     getPaginationSupplementalText?: (info: { count: number }) => string;
-    /** Accepted for parity; not wired: the pagination uses Carbon React's range texts. */
+    /**
+     * Formats the range of rows on the page. Defaults to "1–5 of 12 items".
+     */
     getPaginationStatusText?: (info: {
       start: number;
       end: number;
@@ -81,6 +90,16 @@ export interface TableSignature {
 }
 
 const PAGE_SIZE_OPTIONS = [5, 10, 15, 20, 50];
+const NARROW_PAGE_SIZE = 5;
+const WIDE_PAGE_SIZE = 10;
+const WIDE_TABLE = 400;
+
+const firstPage = (itemsPerPage: number): Slice => ({
+  page: 1,
+  itemsPerPage,
+  start: 0,
+  end: itemsPerPage,
+});
 
 /**
  * Sortable, filterable, paginated data table for Carbon AI Chat, with a
@@ -130,12 +149,9 @@ export default class Table extends Component<TableSignature> {
   @tracked sortColumnIndex: number | null = null;
   @tracked sortDirection: 'ascending' | 'descending' = 'ascending';
   @tracked rowsPerPageChanged = false;
-  @tracked currentSlice: Slice = {
-    page: 1,
-    itemsPerPage: this.args.defaultPageSize ?? 5,
-    start: 0,
-    end: this.args.defaultPageSize ?? 5,
-  };
+  @tracked currentSlice = firstPage(
+    this.args.defaultPageSize ?? NARROW_PAGE_SIZE,
+  );
 
   get headers() {
     return this.args.headers ?? [];
@@ -208,12 +224,7 @@ export default class Table extends Component<TableSignature> {
 
   search = (event: Event) => {
     this.filterTerm = (event.target as HTMLInputElement).value;
-    this.currentSlice = {
-      ...this.currentSlice,
-      page: 1,
-      start: 0,
-      end: this.currentSlice.itemsPerPage,
-    };
+    this.currentSlice = firstPage(this.currentSlice.itemsPerPage);
   };
 
   changePage = ({ page, pageSize }: PaginationChange) => {
@@ -244,6 +255,54 @@ export default class Table extends Component<TableSignature> {
   setRtl = () => {
     this.isRtl = true;
   };
+
+  // As upstream, measures again as the rows change until there's room for the
+  // larger page, but leaves the user's own page and page size alone.
+  fitPageSize = modifier(
+    (
+      element: HTMLElement,
+      [defaultPageSize, rows, loading]: [
+        defaultPageSize: number | undefined,
+        rows: AiChatTableRow[],
+        loading: boolean | undefined,
+      ],
+    ) => {
+      void rows;
+      void loading;
+
+      // Markdown moves a new table into the page once it has rendered.
+      return afterRender(this, () => {
+        const { page, itemsPerPage } = this.currentSlice;
+
+        if (
+          defaultPageSize === undefined &&
+          !this.rowsPerPageChanged &&
+          page === 1 &&
+          itemsPerPage === NARROW_PAGE_SIZE &&
+          element.offsetWidth > WIDE_TABLE
+        ) {
+          this.currentSlice = firstPage(WIDE_PAGE_SIZE);
+        }
+      });
+    },
+  );
+
+  get itemRangeText() {
+    const format = this.args.getPaginationStatusText;
+
+    return format
+      ? (start: number, end: number, count: number) =>
+          format({ start, end, count })
+      : undefined;
+  }
+
+  get pageRangeText() {
+    const format = this.args.getPaginationSupplementalText;
+
+    return format
+      ? (_current: number, count: number) => format({ count })
+      : undefined;
+  }
 
   download = () => {
     const table = [
@@ -277,6 +336,7 @@ export default class Table extends Component<TableSignature> {
       class="cds-aichat-table-container"
       ...attributes
       {{rightToLeft this.setRtl}}
+      {{this.fitPageSize @defaultPageSize this.rows @loading}}
     >
       {{#if @loading}}
         <div class="cds--data-table-container cds--skeleton" data-loading>
@@ -321,50 +381,54 @@ export default class Table extends Component<TableSignature> {
               </IconButton>
             </div>
           </div>
-          <table class="cds--data-table cds--data-table--sort">
-            <thead>
-              <tr>
-                {{#each this.headers as |header index|}}
-                  <th
-                    aria-sort={{if
-                      (eq this.sortColumnIndex index)
-                      this.sortDirection
-                      "none"
-                    }}
-                  >
-                    <button
-                      type="button"
-                      class="cds--table-sort"
-                      {{on "click" (fn this.sortBy index)}}
-                    >
-                      <span class="cds--table-sort__flex">
-                        {{#if header.component}}
-                          <header.component />
-                        {{else}}
-                          {{header.text}}
-                        {{/if}}
-                      </span>
-                    </button>
-                  </th>
-                {{/each}}
-              </tr>
-            </thead>
-            <tbody>
-              {{#each this.pagedRows as |row|}}
+          <div class="cds--data-table-content">
+            <table
+              class="cds--data-table cds--data-table--md cds--data-table--sort cds--data-table--zebra"
+            >
+              <thead>
                 <tr>
-                  {{#each row.cells as |cell|}}
-                    <td>
-                      {{#if cell.component}}
-                        <cell.component />
-                      {{else}}
-                        {{cell.text}}
-                      {{/if}}
-                    </td>
+                  {{#each this.headers as |header index|}}
+                    <th
+                      aria-sort={{if
+                        (eq this.sortColumnIndex index)
+                        this.sortDirection
+                        "none"
+                      }}
+                    >
+                      <button
+                        type="button"
+                        class="cds--table-sort"
+                        {{on "click" (fn this.sortBy index)}}
+                      >
+                        <span class="cds--table-sort__flex">
+                          {{#if header.component}}
+                            <header.component @cell={{header}} />
+                          {{else}}
+                            {{header.text}}
+                          {{/if}}
+                        </span>
+                      </button>
+                    </th>
                   {{/each}}
                 </tr>
-              {{/each}}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {{#each this.pagedRows as |row|}}
+                  <tr>
+                    {{#each row.cells as |cell|}}
+                      <td>
+                        {{#if cell.component}}
+                          <cell.component @cell={{cell}} />
+                        {{else}}
+                          {{cell.text}}
+                        {{/if}}
+                      </td>
+                    {{/each}}
+                  </tr>
+                {{/each}}
+              </tbody>
+            </table>
+          </div>
           {{#if this.showPagination}}
             <Pagination
               @totalItems={{this.filteredRows.length}}
@@ -375,6 +439,8 @@ export default class Table extends Component<TableSignature> {
               @itemsPerPageText={{@itemsPerPageText}}
               @backwardText={{@previousPageText}}
               @forwardText={{@nextPageText}}
+              @itemRangeText={{this.itemRangeText}}
+              @pageRangeText={{this.pageRangeText}}
             />
           {{/if}}
         </div>
