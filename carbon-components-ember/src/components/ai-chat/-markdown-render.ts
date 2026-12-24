@@ -250,7 +250,7 @@ export interface MarkdownCustomRenderers {
   checklist?: MarkdownRendererChecklist;
 }
 
-/** A table or code block that renders in a block, in place of the default. */
+/** A table or code block that a component or a block renders. */
 export type MarkdownSlot =
   | { kind: 'table'; slotName: string; data: MarkdownRendererTableArgs }
   | {
@@ -270,11 +270,21 @@ export interface MarkdownRenderOptions {
   plugins?: MarkdownItPlugin[] | undefined;
   customRenderers?: MarkdownCustomRenderers | undefined;
   streaming?: boolean | undefined;
+  /** The slots' names start with it. */
+  slotPrefix: string;
   /**
-   * Renders tables and code blocks as slots, named after `prefix`, for the
-   * blocks that replace them.
+   * Whether a block renders the code blocks, which then wins over a plugin's
+   * `fence` rule.
    */
-  slots?: { prefix: string; table: boolean; codeBlock: boolean };
+  hasCodeBlock?: boolean;
+}
+
+/** A line of markdown in a table's cell. */
+export interface MarkdownInlineResult {
+  /** The sanitized HTML. */
+  html: string;
+  /** As `MarkdownRenderResult`'s. */
+  links: Map<string, MarkdownLinkOverride>;
 }
 
 export interface MarkdownRenderResult {
@@ -289,14 +299,17 @@ export interface MarkdownRenderResult {
   links: Map<string, MarkdownLinkOverride>;
   /** The ids of the task list items `getChecked` decided. */
   decided: Set<string>;
+  /** Renders a table cell's tokens as the rest of the markdown is. */
+  renderInline: (tokens: readonly Token[]) => MarkdownInlineResult;
 }
 
 interface RenderEnv {
   key?: string;
   customRenderers?: MarkdownCustomRenderers | undefined;
   streaming?: boolean | undefined;
-  slots?: MarkdownRenderOptions['slots'];
-  slotList?: MarkdownSlot[];
+  slotPrefix?: string;
+  hasCodeBlock?: boolean | undefined;
+  slots?: MarkdownSlot[];
   links?: Map<string, MarkdownLinkOverride>;
   decided?: Set<string>;
 }
@@ -393,15 +406,17 @@ function slotToken(state: StateCore, name: string): Token {
   return token;
 }
 
-// Replaces each table and fenced code block a block renders with a slot.
-function renderSlots(state: StateCore): void {
+// Replaces each table and fenced code block with a slot. As upstream's, a
+// plugin's `fence` rule renders the code blocks, unless a block does.
+function renderSlots(state: StateCore, hasPluginFence: boolean): void {
   const env = state.env as RenderEnv;
-  const config = env.slots;
+  const { slotPrefix } = env;
 
-  if (!config || (!config.table && !config.codeBlock)) {
+  if (slotPrefix === undefined) {
     return;
   }
 
+  const hasCodeSlots = Boolean(env.hasCodeBlock) || !hasPluginFence;
   const { tokens } = state;
   const slots: MarkdownSlot[] = [];
   const result: Token[] = [];
@@ -412,14 +427,14 @@ function renderSlots(state: StateCore): void {
     // A token a plugin made may have no line.
     const line = token.map ? token.map[0] : `i${index}`;
 
-    if (token.type === 'table_open' && config.table) {
+    if (token.type === 'table_open') {
       let end = index;
 
       while (end < tokens.length - 1 && tokens[end]!.type !== 'table_close') {
         end++;
       }
 
-      const slotName = `${config.prefix}-table-${line}`;
+      const slotName = `${slotPrefix}-table-${line}`;
 
       slots.push({
         kind: 'table',
@@ -439,8 +454,8 @@ function renderSlots(state: StateCore): void {
       });
       result.push(slotToken(state, `${env.key}:${slotName}`));
       index = end;
-    } else if (token.type === 'fence' && config.codeBlock) {
-      const slotName = `${config.prefix}-codeBlock-${line}`;
+    } else if (token.type === 'fence' && hasCodeSlots) {
+      const slotName = `${slotPrefix}-codeBlock-${line}`;
 
       slots.push({
         kind: 'codeBlock',
@@ -460,7 +475,16 @@ function renderSlots(state: StateCore): void {
   }
 
   state.tokens = result;
-  env.slotList = slots;
+  env.slots = slots;
+}
+
+// A copy, as rendering a link or an image sets its attributes.
+function copyToken(token: Token): Token {
+  const copy = Object.create(Object.getPrototypeOf(token) as object) as Token;
+
+  return Object.assign(copy, token, {
+    attrs: token.attrs?.map((attribute) => [...attribute]) ?? null,
+  });
 }
 
 function attributesOf(token: Token): Record<string, string> {
@@ -482,6 +506,7 @@ function createMarkdownIt(
     .use(markdownItAttrs)
     .use(markdownItHighlight)
     .use(markdownItTaskLists);
+  const defaultFence = md.renderer.rules.fence;
 
   // As upstream's, after the built-in plugins.
   for (const plugin of plugins) {
@@ -496,7 +521,11 @@ function createMarkdownIt(
 
   // The rules below go on after the plugins', wrapping any they set, so
   // `customRenderers` and the defaults still apply.
-  md.core.ruler.push('cds_aichat_slots', renderSlots);
+  const hasPluginFence = md.renderer.rules.fence !== defaultFence;
+
+  md.core.ruler.push('cds_aichat_slots', (state) =>
+    renderSlots(state, hasPluginFence),
+  );
 
   md.renderer.rules['cds_aichat_slot'] = (tokens, index) =>
     `<div data-cds-aichat-slot="${md.utils.escapeHtml(
@@ -670,8 +699,8 @@ function randomKey(): string {
 
 /**
  * Parses `markdown` and returns sanitized HTML, safe to inject, with the
- * tables and code blocks that blocks render and the link overrides to apply
- * once it's in the page.
+ * tables and code blocks to render in their slots and the link overrides to
+ * apply once it's in the page.
  *
  * Unlike upstream, sanitization is **unconditional** - it does not depend
  * on a `sanitizeHTML`-equivalent flag. Upstream's own default
@@ -697,13 +726,30 @@ export function renderMarkdown(
     key,
     customRenderers: options.customRenderers,
     streaming: options.streaming,
-    slots: options.slots,
+    slotPrefix: options.slotPrefix,
+    hasCodeBlock: options.hasCodeBlock,
     links,
     decided,
   };
   const html = sanitize(md.render(markdown, env));
 
-  return { html, key, slots: env.slotList ?? [], links, decided };
+  return {
+    html,
+    key,
+    slots: env.slots ?? [],
+    links,
+    decided,
+    renderInline: (tokens) => {
+      const cellLinks = new Map<string, MarkdownLinkOverride>();
+      const cellHTML = md.renderer.renderInline(
+        tokens.map(copyToken),
+        md.options,
+        { ...env, links: cellLinks },
+      );
+
+      return { html: sanitize(cellHTML), links: cellLinks };
+    },
+  };
 }
 
 /** Thrown for source or output that can't sit in an inline paragraph. */

@@ -1,10 +1,20 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { click, render, rerender, settled } from '@ember/test-helpers';
+import {
+  click,
+  find,
+  findAll,
+  render,
+  rerender,
+  settled,
+  waitUntil,
+} from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
 import Component from '@glimmer/component';
 import { modifier } from 'ember-modifier';
 import Markdown from '#src/components/ai-chat/markdown.gts';
+import { resetCodeMirrorRuntimeForTests } from '#src/components/ai-chat/-code-snippet/codemirror-loader.ts';
+import { findButton } from '../../helpers';
 
 import type { RenderingTestContext } from '@ember/test-helpers';
 import type {
@@ -12,6 +22,7 @@ import type {
   MarkdownItPlugin,
   MarkdownRendererChecklistToggleArgs,
   MarkdownRendererLinkArgs,
+  MarkdownRendererTableArgs,
 } from '#src/components/ai-chat/markdown.gts';
 import type MarkdownIt from 'markdown-it';
 
@@ -46,8 +57,15 @@ function ownRulesPlugin(md: MarkdownIt) {
   md.renderer.rules.fence = () => '<pre class="plugin-fence"></pre>';
 }
 
+// The first code block in the suite loads the editor.
+async function waitForEditor() {
+  await waitUntil(() => find('.cm-content'), { timeout: 5000 });
+}
+
 module('Integration | Component | ai-chat/Markdown', (hooks) => {
   setupRenderingTest(hooks);
+
+  hooks.afterEach(() => resetCodeMirrorRuntimeForTests());
 
   test('it renders CommonMark to Carbon-styled HTML', async function (this: RenderingTestContext, assert) {
     const source =
@@ -64,22 +82,300 @@ module('Integration | Component | ai-chat/Markdown', (hooks) => {
       .hasText('link');
   });
 
-  test('it renders GFM tables', async function (this: RenderingTestContext, assert) {
-    const source = '| A | B |\n| --- | --- |\n| 1 | 2 |';
+  test('it renders a table in a Table', async function (this: RenderingTestContext, assert) {
+    const source = '| A | B |\n| --- | --- |\n| 1 | 2 |\n| 3 | 4 |';
 
     await render(<template><Markdown @markdown={{source}} /></template>);
 
+    assert
+      .dom('.cds-aichat-markdown .cds-aichat-table-container')
+      .exists({ count: 1 });
     assert.dom('.cds-aichat-markdown table th').exists({ count: 2 });
-    assert.dom('.cds-aichat-markdown table td').exists({ count: 2 });
+    assert.dom('.cds-aichat-markdown table td').exists({ count: 4 });
+
+    await click('th:first-child .cds--table-sort');
+    await click('th:first-child .cds--table-sort');
+    assert.dom('tbody tr:first-child td:first-child').hasText('3');
   });
 
-  test('it renders fenced code blocks as plain <pre><code>', async function (this: RenderingTestContext, assert) {
-    const source = '```js\nconst x = 1;\n```';
+  test("a table's cells keep their formatting and links", async function (this: RenderingTestContext, assert) {
+    const customRenderers: MarkdownCustomRenderers = {
+      link: ({ href }) => ({ href: `${href}?from=chat`, target: '_self' }),
+    };
+    const source =
+      '| **A** |\n| --- |\n| [Carbon](https://carbondesignsystem.com) and `code` |\n| <b onclick="alert(1)">raw</b> |';
+
+    await render(
+      <template>
+        <Markdown @markdown={{source}} @customRenderers={{customRenderers}} />
+      </template>,
+    );
+
+    assert.dom('th strong').hasText('A');
+    assert
+      .dom('td a')
+      .hasText('Carbon')
+      .hasAttribute('href', 'https://carbondesignsystem.com?from=chat')
+      .hasAttribute('target', '_self')
+      .doesNotHaveAttribute('data-cds-aichat-link');
+    assert.dom('td code').hasText('code');
+    assert.dom('td b').hasText('raw').doesNotHaveAttribute('onclick');
+  });
+
+  test("a cell's links follow the link renderer while the table stays the same", async function (this: RenderingTestContext, assert) {
+    const clicks: string[] = [];
+    const rendererFor = (name: string): MarkdownCustomRenderers => ({
+      link: ({ href }) => ({
+        href: `${href}/${name}`,
+        onClick: (event) => {
+          event.preventDefault();
+          clicks.push(name);
+        },
+      }),
+    });
+    const customRenderers = tracked(rendererFor('one'));
+    const source = '| A |\n| --- |\n| [Carbon](https://example.com) |';
+
+    await render(
+      <template>
+        <Markdown
+          @markdown={{source}}
+          @customRenderers={{customRenderers.value}}
+        />
+      </template>,
+    );
+
+    const link = find('td a')!;
+
+    await click(link);
+    customRenderers.value = rendererFor('two');
+    await settled();
+
+    assert.strictEqual(find('td a'), link);
+    assert.dom(link).hasAttribute('href', 'https://example.com/two');
+
+    await click(link);
+    assert.deepEqual(clicks, ['one', 'two']);
+  });
+
+  test('a table that arrives later gets the pages its width has room for', async function (this: RenderingTestContext, assert) {
+    const markdown = tracked('Intro');
+    const rows = Array.from({ length: 12 }, (_, index) => `| ${index + 1} |`);
+
+    await render(
+      <template><Markdown @markdown={{markdown.value}} /></template>,
+    );
+
+    markdown.value += `\n\n| A |\n| --- |\n${rows.join('\n')}`;
+    await settled();
+
+    assert.dom('tbody tr').exists({ count: 10 });
+  });
+
+  test("a table takes Markdown's table arguments", async function (this: RenderingTestContext, assert) {
+    const rows = Array.from({ length: 12 }, (_, index) => `| ${index + 1} |`);
+    const source = `| A |\n| --- |\n${rows.join('\n')}`;
+    const supplementalText = ({ count }: { count: number }) => `/ ${count}`;
+    const statusText = (info: { start: number; end: number; count: number }) =>
+      `${info.start}..${info.end} (${info.count})`;
+
+    await render(
+      <template>
+        <Markdown
+          @markdown={{source}}
+          @tableFilterPlaceholderText="Find"
+          @tablePreviousPageText="Back"
+          @tableNextPageText="Forward"
+          @tableItemsPerPageText="Rows:"
+          @tableDownloadLabelText="Save"
+          @tableGetPaginationSupplementalText={{supplementalText}}
+          @tableGetPaginationStatusText={{statusText}}
+        />
+      </template>,
+    );
+
+    assert
+      .dom('.cds--search input')
+      .hasAttribute('placeholder', 'Find')
+      .exists({ count: 1 });
+    assert
+      .dom('.cds--pagination__button--backward')
+      .hasAttribute('aria-label', 'Back');
+    assert
+      .dom('.cds--pagination__button--forward')
+      .hasAttribute('aria-label', 'Forward');
+    assert.dom('.cds--pagination').includesText('Rows:');
+    assert.dom('.cds--pagination').includesText('1..10 (12)');
+    assert.dom('.cds--pagination').includesText('/ 2');
+    assert.dom('.cds--toolbar-content .cds--tooltip-content').hasText('Save');
+  });
+
+  test('@tableLocale sorts the rows', async function (this: RenderingTestContext, assert) {
+    const source = '| A |\n| --- |\n| zebra |\n| äpple |';
+
+    await render(
+      <template><Markdown @markdown={{source}} @tableLocale="sv" /></template>,
+    );
+    await click('.cds--table-sort');
+
+    assert.deepEqual(
+      findAll('td').map((cell) => cell.textContent.trim()),
+      ['zebra', 'äpple'],
+    );
+  });
+
+  test("a table's rows keep their focus while the content after it streams", async function (this: RenderingTestContext, assert) {
+    const markdown = tracked(
+      '| A |\n| --- |\n| [Carbon](https://carbondesignsystem.com) |\n\nAfter',
+    );
+
+    await render(
+      <template><Markdown @markdown={{markdown.value}} /></template>,
+    );
+
+    const link = find('td a') as HTMLAnchorElement;
+
+    link.focus();
+    markdown.value += ' it';
+    await settled();
+
+    assert.dom('.cds-aichat-markdown > p:last-child').hasText('After it');
+    assert.strictEqual(find('td a'), link);
+    assert.strictEqual(document.activeElement, link);
+
+    markdown.value = markdown.value.replace('Carbon', 'Design');
+    await settled();
+    assert.dom('td a').hasText('Design', 'a changed cell renders again');
+  });
+
+  test('a table shows a skeleton while it streams', async function (this: RenderingTestContext, assert) {
+    const markdown = tracked('| A |\n| --- |\n| 1 |');
+
+    await render(
+      <template>
+        <Markdown @markdown={{markdown.value}} @streaming={{true}} />
+      </template>,
+    );
+
+    assert.dom('.cds-aichat-table-container [data-loading]').exists();
+    assert.dom('th').doesNotExist();
+
+    markdown.value += '\n\nAfter';
+    await settled();
+
+    assert.dom('.cds-aichat-table-container [data-loading]').doesNotExist();
+    assert.dom('th').hasText('A');
+    assert.dom('td').hasText('1');
+  });
+
+  test('it renders a fenced code block in a CodeSnippet', async function (this: RenderingTestContext, assert) {
+    const source = '```js\nconst x = 1;\n```\n\n    indented';
 
     await render(<template><Markdown @markdown={{source}} /></template>);
+    await waitForEditor();
 
-    assert.dom('.cds-aichat-markdown pre code').exists();
-    assert.dom('.cds-aichat-markdown pre code').includesText('const x = 1;');
+    assert
+      .dom('.cds-aichat-markdown .cds-aichat-code-snippet')
+      .exists({ count: 1 });
+    assert.dom('.cm-content').hasText('const x = 1;');
+    assert
+      .dom('.cds-aichat-markdown pre code')
+      .hasText('indented', 'an indented block stays plain, as upstream');
+  });
+
+  test("a code block takes Markdown's codeSnippet arguments", async function (this: RenderingTestContext, assert) {
+    const lines = Array.from({ length: 40 }, (_, index) => `line ${index}`);
+    const source = `\`\`\`\n${lines.join('\n')}\n\`\`\``;
+    const lineCount = ({ count }: { count: number }) => `${count} rows`;
+
+    await render(
+      <template>
+        <Markdown
+          @markdown={{source}}
+          @codeSnippetHighlight={{false}}
+          @codeSnippetShowMoreText="Expand"
+          @codeSnippetShowLessText="Collapse"
+          @codeSnippetCopyButtonTooltipContent="Copy it"
+          @codeSnippetGetLineCountText={{lineCount}}
+          @codeSnippetAriaLabelReadOnly="Code"
+        />
+      </template>,
+    );
+    await waitForEditor();
+    await waitUntil(() => findButton('Expand'), { timeout: 5000 });
+
+    assert.dom('.cds-aichat-code-snippet').includesText(' rows');
+    assert.dom('.cm-content').hasAttribute('aria-label', 'Code');
+    assert
+      .dom('.cds-aichat-toolbar__actions-container .cds--tooltip-content')
+      .hasText('Copy it');
+
+    await click(findButton('Expand'));
+    assert.dom(findButton('Collapse')).exists();
+  });
+
+  test("a code block's copy button says 'Copy code'", async function (this: RenderingTestContext, assert) {
+    const source = '```\ncode\n```';
+
+    await render(<template><Markdown @markdown={{source}} /></template>);
+    await waitForEditor();
+
+    assert
+      .dom('.cds-aichat-toolbar__actions-container .cds--tooltip-content')
+      .hasText('Copy code');
+  });
+
+  test("a plugin's own fence rule renders code blocks", async function (this: RenderingTestContext, assert) {
+    const plugins = [ownRulesPlugin];
+    const source = '```js\nconst x = 1;\n```';
+
+    await render(
+      <template>
+        <Markdown @markdown={{source}} @markdownItPlugins={{plugins}} />
+      </template>,
+    );
+
+    assert.dom('.cds-aichat-markdown pre.plugin-fence').exists({ count: 1 });
+    assert.dom('.cds-aichat-code-snippet').doesNotExist();
+  });
+
+  test('the blocks can leave some tables and code blocks as they are', async function (this: RenderingTestContext, assert) {
+    const source =
+      '| Mine |\n| --- |\n| 1 |\n\n| Yours |\n| --- |\n| 2 |\n\n```mermaid\ngraph\n```\n\n```js\nconst x = 1;\n```';
+    const isMine = (table: MarkdownRendererTableArgs) =>
+      table.headers[0]?.text === 'Mine';
+
+    await render(
+      <template>
+        <Markdown @markdown={{source}} @tableDownloadLabelText="Save">
+          <:table as |table Default|>
+            {{#if (isMine table)}}
+              <p class="mine">{{table.slotName}}</p>
+            {{else}}
+              <Default class="yours" />
+            {{/if}}
+          </:table>
+          <:codeBlock as |codeBlock Default|>
+            {{#if (eq codeBlock.language "mermaid")}}
+              <p class="diagram">{{codeBlock.code}}</p>
+            {{else}}
+              <Default />
+            {{/if}}
+          </:codeBlock>
+        </Markdown>
+      </template>,
+    );
+    await waitForEditor();
+
+    assert.dom('.mine').exists({ count: 1 });
+    assert.dom('.cds-aichat-table-container').exists({ count: 1 });
+    assert.dom('.yours th').hasText('Yours');
+    assert
+      .dom('.yours .cds--toolbar-content .cds--tooltip-content')
+      .hasText('Save', "it has Markdown's arguments");
+    assert.dom('.diagram').hasText('graph');
+    assert.dom('.cds-aichat-code-snippet').exists({ count: 1 });
+    assert.dom('.cm-content').hasText('const x = 1;');
   });
 
   test('it renders `==highlight==` as <mark>', async function (this: RenderingTestContext, assert) {

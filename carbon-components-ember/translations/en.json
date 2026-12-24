@@ -299,6 +299,10 @@
     "defaultMessage": "Stop response",
     "description": "Names AI Chat InputSendControl's button that stops the reply being written, and is its tooltip."
   },
+  "carbon.ai-chat.markdown.code-snippet-copy-button-tooltip-content": {
+    "defaultMessage": "Copy code",
+    "description": "The tooltip of the copy button of a code block in AI Chat's Markdown."
+  },
   "carbon.ai-chat.prompt-line-autocomplete.item-inserted": {
     "defaultMessage": "{label} inserted.",
     "description": "Announced when a suggestion is put in AI Chat's prompt line. label: the suggestion."

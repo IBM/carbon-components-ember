@@ -40,27 +40,6 @@
       "<:fixedActions>"
     ]
   },
-  "ai-chat/Markdown": {
-    "missing": [
-      "codeSnippetAriaLabelEditable",
-      "codeSnippetAriaLabelReadOnly",
-      "codeSnippetCopyButtonTooltipContent",
-      "codeSnippetFeedback",
-      "codeSnippetFeedbackTimeout",
-      "codeSnippetGetLineCountText",
-      "codeSnippetHighlight",
-      "codeSnippetShowLessText",
-      "codeSnippetShowMoreText",
-      "tableDownloadLabelText",
-      "tableFilterPlaceholderText",
-      "tableGetPaginationStatusText",
-      "tableGetPaginationSupplementalText",
-      "tableItemsPerPageText",
-      "tableLocale",
-      "tableNextPageText",
-      "tablePreviousPageText"
-    ]
-  },
   "ai-chat/PromptLine": {
     "missing": [
       "cds-aichat-prompt-focus",

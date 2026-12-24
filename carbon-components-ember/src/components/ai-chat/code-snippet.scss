@@ -28,6 +28,30 @@
   block-size: 100%;
 }
 
+// Upstream's `data-rounded`, for a snippet that fills a `Card`: its corners
+// follow the card's, inside the border. Clipping them would clip the tooltips.
+.cds-aichat-code-snippet[data-rounded] {
+  // Toolbar's corners take it too.
+  --cds-aichat-border-radius: calc(#{layout.$spacing-03} - 1px);
+
+  .cds-aichat-snippet {
+    border-radius: var(--cds-aichat-border-radius);
+  }
+
+  .cds-aichat-toolbar__end .cds--btn {
+    border-start-end-radius: var(--cds-aichat-border-radius);
+  }
+
+  .cds-aichat-snippet-container:last-child {
+    border-end-end-radius: var(--cds-aichat-border-radius);
+    border-end-start-radius: var(--cds-aichat-border-radius);
+  }
+
+  .cds-aichat-snippet__footer .cds--btn {
+    border-end-end-radius: var(--cds-aichat-border-radius);
+  }
+}
+
 .cds-aichat-snippet {
   display: block;
   padding: 0;
@@ -174,6 +198,7 @@
 // label is `text-primary`. Pairs with the disabled-icon rule above.
 .cds-aichat-snippet__icon {
   fill: var(--cds-icon-primary, #161616);
+  margin-inline-start: layout.$spacing-03;
 }
 
 .cds-aichat-snippet__language,
