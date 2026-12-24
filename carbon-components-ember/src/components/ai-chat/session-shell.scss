@@ -5,6 +5,12 @@
 
 @use "@carbon/layout";
 
+// The shell fills what it's in, so the history's panel, which covers it, has
+// room.
+.cds-aichat-session-shell {
+  block-size: 100%;
+}
+
 .cds-aichat-session-shell__message {
   max-inline-size: 80%;
   margin-block-end: layout.$spacing-05;

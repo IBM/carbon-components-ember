@@ -99,7 +99,13 @@ import Toggle from '#src/components/toggle.gts';
 import Toggletip from '#src/components/toggletip.gts';
 import styleModifier from 'ember-style-modifier';
 import catalog from '../../translations/en.json';
-import { findButton, nonce, setInputFiles, setupClipboard } from '../helpers';
+import {
+  findButton,
+  nonce,
+  setInputFiles,
+  setupClipboard,
+  waitForAnimationFrame,
+} from '../helpers';
 
 import type { TOC } from '@ember/component/template-only';
 import type { CardStep } from '#src/components/ai-chat/card-steps.gts';
@@ -181,6 +187,7 @@ module('Integration | i18n', function (hooks) {
     const text = tracked('abc');
     const words = tracked('one two');
     const panelOpen = tracked(false);
+    const shellWidth = tracked('700px');
 
     await render(
       <template>
@@ -539,18 +546,27 @@ module('Integration | i18n', function (hooks) {
 
     await render(
       <template>
-        <ChatShell @showHistory={{true}} @showWorkspace={{true}}>
-          <:header>
-            <ChatHeader @navigationType="back" @navigationBackIcon={{Add}} />
-          </:header>
-          <:panels><ChatPanel @open={{panelOpen.value}} /></:panels>
-        </ChatShell>
+        <div {{styleModifier inlineSize=shellWidth.value}}>
+          <ChatShell @showHistory={{true}} @showWorkspace={{panelOpen.value}}>
+            <:header>
+              <ChatHeader @navigationType="back" @navigationBackIcon={{Add}} />
+            </:header>
+            <:panels><ChatPanel @open={{panelOpen.value}} /></:panels>
+          </ChatShell>
+        </div>
       </template>,
     );
     panelOpen.value = true;
     await settled();
     panelOpen.value = false;
     await settled();
+
+    for (const width of ['300px', '700px']) {
+      shellWidth.value = width;
+      await settled();
+      await waitForAnimationFrame();
+      await settled();
+    }
 
     await render(
       <template>

@@ -14,6 +14,7 @@ import {
 } from '@ember/destroyable';
 import { waitForPromise } from '@ember/test-waiters';
 import { modifier } from 'ember-modifier';
+import { layoutLength } from './-chat-shell-layout.ts';
 import { ChatShellPanelsContext } from './-chat-shell-panels.ts';
 import './chat-panel.scss';
 import { afterRender } from '../../utils/after-render.ts';
@@ -46,9 +47,6 @@ export interface ChatPanelBodyScroll {
   isAtBottom: boolean;
   isScrollable: boolean;
 }
-
-// As upstream's fallback for --cds-aichat-messages-max-width.
-const MESSAGES_MAX_WIDTH = 672;
 
 export interface ChatPanelSignature {
   Element: HTMLDivElement;
@@ -282,25 +280,19 @@ export default class ChatPanel extends Component<ChatPanelSignature> {
     if (state === 'opening') {
       this.animationState = 'open';
       this.args.onOpenEnd?.({ isReactivation: this.#isReactivation });
-      this.shell?.opened();
+      this.shell?.opened(this);
     } else {
       this.animationState = 'closed';
       this.args.onCloseEnd?.();
-      this.shell?.closed();
+      this.shell?.closed(this);
     }
   }
 
   observeWidth = modifier((element: HTMLElement) =>
     observeResize(element, () => {
-      const value = parseFloat(
-        getComputedStyle(element).getPropertyValue(
-          '--cds-aichat-messages-max-width',
-        ),
-      );
-      const max = Number.isNaN(value) ? MESSAGES_MAX_WIDTH : value;
-
       // Not the client rect, which a transform around it would scale.
-      this.isNarrow = element.offsetWidth <= max;
+      this.isNarrow =
+        element.offsetWidth <= layoutLength(element, 'messages-max-width');
     }),
   );
 

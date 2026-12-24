@@ -14,9 +14,23 @@
   inline-size: 100%;
 }
 
+.ai-chat-chat-shell-story__shell--sidebar {
+  inline-size: 320px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ai-chat-chat-shell-story__shell--sidebar {
+    transition: inline-size 240ms cubic-bezier(0.2, 0, 0.38, 0.9);
+  }
+}
+
+.ai-chat-chat-shell-story__shell--expanded {
+  inline-size: 100%;
+}
+
 .ai-chat-chat-shell-story__frame {
   block-size: 28rem;
-  max-inline-size: 480px;
+  max-inline-size: 64rem;
   margin-block-start: 1rem;
 }
 

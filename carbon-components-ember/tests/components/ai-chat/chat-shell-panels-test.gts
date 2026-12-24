@@ -14,6 +14,7 @@ import { modifier } from 'ember-modifier';
 import ChatPanel from '#src/components/ai-chat/chat-panel.gts';
 import ChatShell from '#src/components/ai-chat/chat-shell.gts';
 import { waitForAnimationFrame } from '../../helpers';
+import style from 'ember-style-modifier';
 
 const SLOTS = [
   'header',
@@ -56,7 +57,11 @@ module('Integration | Component | ai-chat/ChatShell panels', (hooks) => {
 
     await render(
       <template>
-        <ChatShell @showHistory={{true}} @showWorkspace={{true}}>
+        <ChatShell
+          @showHistory={{true}}
+          @showWorkspace={{true}}
+          {{style (hash --cds-aichat-workspace-min-width="1px")}}
+        >
           <:header>header</:header>
           <:headerAfter>after</:headerAfter>
           <:messages>messages</:messages>

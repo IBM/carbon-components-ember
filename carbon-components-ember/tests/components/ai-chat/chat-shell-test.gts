@@ -1,9 +1,8 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { render, find } from '@ember/test-helpers';
-import { waitForAnimationFrame } from '../../helpers';
+import { render, find, settled } from '@ember/test-helpers';
+import { tracked } from '@glimmer/tracking';
 import ChatShell from '#src/components/ai-chat/chat-shell.gts';
-import style from 'ember-style-modifier';
 
 module('Integration | Component | ai-chat/ChatShell', (hooks) => {
   setupRenderingTest(hooks);
@@ -111,6 +110,56 @@ module('Integration | Component | ai-chat/ChatShell', (hooks) => {
     assert.dom('.cds-aichat-shell').doesNotHaveClass('frameless');
   });
 
+  test('each corner has its own style, over @cornerAll', async function (assert) {
+    const frame = tracked(true);
+
+    await render(
+      <template>
+        <ChatShell
+          @showFrame={{frame.value}}
+          @cornerAll="round"
+          @cornerStartEnd="square"
+          @cornerEndStart="square"
+        >
+          <:header>header</:header>
+          <:messages>messages</:messages>
+          <:footer>footer</:footer>
+        </ChatShell>
+      </template>,
+    );
+
+    const radii = (selector: string) => {
+      const styles = getComputedStyle(find(selector)!);
+
+      return [
+        styles.borderStartStartRadius,
+        styles.borderStartEndRadius,
+        styles.borderEndStartRadius,
+        styles.borderEndEndRadius,
+      ];
+    };
+
+    assert.deepEqual(radii('.cds-aichat-shell'), ['8px', '0px', '0px', '8px']);
+    assert.deepEqual(
+      radii('[data-panel-slot="header"]'),
+      ['8px', '0px', '0px', '0px'],
+      'the header has the top ones',
+    );
+    assert.deepEqual(
+      radii('[data-panel-slot="footer"]'),
+      ['0px', '0px', '0px', '8px'],
+      'the footer has the bottom ones',
+    );
+
+    frame.value = false;
+    await settled();
+    assert.deepEqual(
+      radii('.cds-aichat-shell'),
+      ['0px', '0px', '0px', '0px'],
+      'none without a frame',
+    );
+  });
+
   test('it defaults to frameless and square corners', async function (assert) {
     await render(
       <template>
@@ -166,42 +215,6 @@ module('Integration | Component | ai-chat/ChatShell', (hooks) => {
     );
 
     assert.dom('[data-test-custom-panel]').hasText('a panel');
-  });
-
-  test('the input-and-messages column shrinks instead of overflowing the shell when @showHistory is true on a narrow container', async function (assert) {
-    // `.cds-aichat-shell__history` (320px) and the default
-    // `min-inline-size` floor on `.cds-aichat-shell__input-and-messages`
-    // (also 320px) together need more width than this 480px shell has -
-    // without the `show-history` override in `chat-shell.scss`, the
-    // messages column overflows the shell's own right edge instead of
-    // shrinking. That override only comes from real `@carbon/styles` CSS,
-    // which test-app's dev-mode build doesn't reliably load for a
-    // component under test - inject it directly so this test exercises
-    // real layout instead of the browser's static default.
-    await render(
-      <template>
-        <div {{style inlineSize="480px"}}>
-          <ChatShell @showHistory={{true}}>
-            <:history>history content</:history>
-            <:messages></:messages>
-            <:input>the input</:input>
-          </ChatShell>
-        </div>
-      </template>,
-    );
-    await waitForAnimationFrame();
-
-    const shellRect = document
-      .querySelector('.cds-aichat-shell')!
-      .getBoundingClientRect();
-    const inputRect = document
-      .querySelector('[data-panel-slot="input"]')!
-      .getBoundingClientRect();
-
-    assert.ok(
-      inputRect.right <= shellRect.right + 1,
-      `input column right edge (${inputRect.right}) stays within the shell's right edge (${shellRect.right})`,
-    );
   });
 
   test('hides the panels container without a panels block', async function (assert) {

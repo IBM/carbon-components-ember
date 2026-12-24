@@ -15,7 +15,8 @@ import { tracked } from '@glimmer/tracking';
 import { registerDestructor } from '@ember/destroyable';
 import { service } from '@ember/service';
 import SessionShell from '#src/components/ai-chat/session-shell.gts';
-import { findButton } from '../../helpers';
+import { findButton, waitForAnimationFrame } from '../../helpers';
+import style from 'ember-style-modifier';
 
 import type { TestContext } from '@ember/test-helpers';
 import type Owner from '@ember/owner';
@@ -566,6 +567,127 @@ module('Integration | Component | ai-chat/SessionShell', (hooks) => {
       assert
         .dom('.cds-aichat-history-panel-item-input')
         .doesNotExist('reopening does not resurrect the stale rename input');
+    });
+
+    test('shows the history in a panel while it does not fit', async function (assert) {
+      const svc = session(this);
+      const width = tracked('400px');
+      const items = [{ id: '1', name: 'Trip planning' }];
+      const panel = '.cds-aichat-panel:not([data-internal-panel])';
+      const announced = () =>
+        findAll('.cds-aichat-shell > [aria-live]')
+          .map((region) => region.textContent)
+          .join('');
+
+      svc.open = true;
+      await render(
+        <template>
+          <div {{style inlineSize=width.value blockSize="400px"}}>
+            <SessionShell @historyItems={{items}} />
+          </div>
+        </template>,
+      );
+      assert.dom(panel).hasClass('cds-aichat-panel--closed');
+
+      await click(findButton('Chat history'));
+      assert.dom('.cds-aichat-shell__history').doesNotExist();
+      assert.dom(panel).hasClass('cds-aichat-panel--open');
+      assert
+        .dom(`${panel} [role="dialog"]`)
+        .hasAttribute('aria-label', 'Chat history');
+      assert.dom(`${panel} .cds-aichat-history-panel-item`).exists();
+      assert
+        .dom('.cds-aichat-shell')
+        .hasStyle({ height: '400px' }, 'the shell fills its frame');
+      assert
+        .dom('.cds-aichat-history-shell')
+        .hasStyle({ borderEndEndRadius: '8px', borderStartEndRadius: '0px' });
+
+      await click('.cds--overflow-menu');
+      await click('.cds--overflow-menu-options__option:last-child button');
+      assert.dom('.cds-aichat-history-delete-panel').exists();
+
+      await click('.cds-aichat-history-header__close-button');
+      assert.false(svc.showHistory);
+      assert.dom(panel).hasClass('cds-aichat-panel--closed');
+      assert.dom('.cds-aichat-history-panel-item').doesNotExist();
+
+      await click(findButton('Chat history'));
+      assert.dom('.cds-aichat-history-delete-panel').doesNotExist();
+      assert.strictEqual(announced(), 'Panel opened');
+
+      width.value = '700px';
+      await settled();
+      await waitForAnimationFrame();
+      await settled();
+      assert.dom('.cds-aichat-shell__history').exists();
+      assert.dom('.cds-aichat-history-panel-item').exists({ count: 1 });
+      assert.dom(panel).hasClass('cds-aichat-panel--closed');
+
+      width.value = '400px';
+      await settled();
+      await waitForAnimationFrame();
+      await settled();
+      assert.dom('.cds-aichat-shell__history').doesNotExist();
+      assert.dom(`${panel} .cds-aichat-history-panel-item`).exists();
+      assert.notStrictEqual(
+        announced(),
+        'Conversation history is now hidden',
+        'it still shows',
+      );
+    });
+
+    test('a history that already shows is open at once in its panel', async function (assert) {
+      const svc = session(this);
+      const panel = '.cds-aichat-panel:not([data-internal-panel])';
+      const items = [{ id: '1', name: 'Trip planning' }];
+      const announced = () =>
+        findAll('.cds-aichat-shell > [aria-live]')
+          .map((region) => region.textContent)
+          .join('');
+      const opening: string[] = [];
+      const closing: number[] = [];
+      const observer = new MutationObserver(() => {
+        const name = find(panel)?.className ?? '';
+
+        if (name.includes('--opening')) {
+          opening.push(name);
+        } else if (name.includes('--closing')) {
+          closing.push(findAll('.cds-aichat-history-panel-item').length);
+        }
+      });
+
+      observer.observe(document.querySelector('#ember-testing')!, {
+        attributeFilter: ['class'],
+        childList: true,
+        subtree: true,
+      });
+
+      svc.open = true;
+      svc.showHistory = true;
+      await render(
+        <template>
+          <div {{style inlineSize="400px" blockSize="400px"}}>
+            <SessionShell @historyItems={{items}} />
+          </div>
+        </template>,
+      );
+      assert.dom(panel).hasClass('cds-aichat-panel--open');
+      assert.dom('.cds-aichat-history-panel-item').exists({ count: 1 });
+      assert.strictEqual(announced(), '');
+
+      await click(findButton('Close chat'));
+      await click('.cds-aichat-launcher__button');
+      assert.dom(panel).hasClass('cds-aichat-panel--open');
+      assert.strictEqual(announced(), '');
+      assert.deepEqual(opening, []);
+
+      await click('.cds-aichat-history-header__close-button');
+      assert.dom(panel).hasClass('cds-aichat-panel--closed');
+      assert.dom('.cds-aichat-history-panel-item').doesNotExist();
+      assert.strictEqual(announced(), 'Panel closed');
+      assert.strictEqual(closing[0], 1, 'it slides out with its content');
+      observer.disconnect();
     });
 
     test('a <:history> block overrides the default assembly entirely', async function (assert) {
