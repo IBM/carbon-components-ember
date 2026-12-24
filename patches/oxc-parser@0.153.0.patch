@@ -1,0 +1,20 @@
+diff --git a/src-js/visit/visitor.js b/src-js/visit/visitor.js
+index efad2fe..e6371d4 100644
+--- a/src-js/visit/visitor.js
++++ b/src-js/visit/visitor.js
+@@ -132,14 +132,7 @@ const enterExitObjectCache = [];
+ let enterExitObjectCacheNextIndex = 0;
+ 
+ function getEnterExitObject() {
+-  if (enterExitObjectCacheNextIndex < enterExitObjectCache.length) {
+-    return enterExitObjectCache[enterExitObjectCacheNextIndex++];
+-  }
+-
+-  const enterExit = { enter: null, exit: null };
+-  enterExitObjectCache.push(enterExit);
+-  enterExitObjectCacheNextIndex++;
+-  return enterExit;
++  return { enter: null, exit: null };
+ }
+ 
+ // Visit function arrays cache.
