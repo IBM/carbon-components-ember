@@ -31,10 +31,9 @@ import type { TabListSignature } from './tabs/tab-list.gts';
 import type { TabListVerticalSignature } from './tabs/tab-list-vertical.gts';
 import type { IconComponent } from './icon.gts';
 
-// Parity gaps with Carbon React's Tabs stories:
-// - No TabList `left/rightOverflowButtonProps`.
-// - In right-to-left, ArrowLeft moves to the next tab (React keeps
-//   ArrowRight), as the ARIA tabs pattern recommends.
+// Parity gap with Carbon React's Tabs stories: in right-to-left, ArrowLeft
+// moves to the next tab (React keeps ArrowRight), as the ARIA tabs pattern
+// recommends.
 
 type TabDef = {
   label: string;

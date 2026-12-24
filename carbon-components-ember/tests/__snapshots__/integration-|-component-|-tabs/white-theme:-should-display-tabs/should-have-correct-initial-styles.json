@@ -39,7 +39,7 @@
     }
   ],
   [
-    "<button aria-hidden=\"true\" tabindex=\"-1\" aria-label=\"Scroll left\" class=\"cds--tab--overflow-nav-button cds--tab--overflow-nav-button--previous\n            cds--tab--overflow-nav-button--hidden\" type=\"button\" data-index=\"1\"></button>",
+    "<button aria-hidden=\"true\" tabindex=\"-1\" aria-label=\"Scroll left\" class=\"cds--tab--overflow-nav-button cds--tab--overflow-nav-button--previous\n            cds--tab--overflow-nav-button--hidden \" type=\"button\" data-index=\"1\"></button>",
     {
       "appearance": "none",
       "background": "rgb(255, 255, 255) none repeat scroll 0% 0% / auto padding-box border-box",
@@ -59,7 +59,7 @@
     }
   ],
   [
-    "<button:before aria-hidden=\"true\" tabindex=\"-1\" aria-label=\"Scroll left\" class=\"cds--tab--overflow-nav-button cds--tab--overflow-nav-button--previous\n            cds--tab--overflow-nav-button--hidden\" type=\"button\" data-index=\"1\"></button:before>",
+    "<button:before aria-hidden=\"true\" tabindex=\"-1\" aria-label=\"Scroll left\" class=\"cds--tab--overflow-nav-button cds--tab--overflow-nav-button--previous\n            cds--tab--overflow-nav-button--hidden \" type=\"button\" data-index=\"1\"></button:before>",
     {
       "background": "rgba(0, 0, 0, 0) linear-gradient(to left, rgba(255, 255, 255, 0), rgb(255, 255, 255)) repeat scroll 0% 0% / auto padding-box border-box",
       "content": "\"\"",
@@ -74,7 +74,7 @@
     }
   ],
   [
-    "<button:after aria-hidden=\"true\" tabindex=\"-1\" aria-label=\"Scroll left\" class=\"cds--tab--overflow-nav-button cds--tab--overflow-nav-button--previous\n            cds--tab--overflow-nav-button--hidden\" type=\"button\" data-index=\"1\"></button:after>",
+    "<button:after aria-hidden=\"true\" tabindex=\"-1\" aria-label=\"Scroll left\" class=\"cds--tab--overflow-nav-button cds--tab--overflow-nav-button--previous\n            cds--tab--overflow-nav-button--hidden \" type=\"button\" data-index=\"1\"></button:after>",
     {
       "cursor": "pointer",
       "font": "14px \"IBM Plex Sans\", system-ui, -apple-system, \"system-ui\", \".SFNSText-Regular\", sans-serif"
@@ -606,7 +606,7 @@
     }
   ],
   [
-    "<button aria-hidden=\"true\" tabindex=\"-1\" aria-label=\"Scroll right\" class=\"cds--tab--overflow-nav-button cds--tab--overflow-nav-button--next\n            cds--tab--overflow-nav-button--hidden\" type=\"button\" data-index=\"19\"></button>",
+    "<button aria-hidden=\"true\" tabindex=\"-1\" aria-label=\"Scroll right\" class=\"cds--tab--overflow-nav-button cds--tab--overflow-nav-button--next\n            cds--tab--overflow-nav-button--hidden \" type=\"button\" data-index=\"19\"></button>",
     {
       "appearance": "none",
       "background": "rgb(255, 255, 255) none repeat scroll 0% 0% / auto padding-box border-box",
@@ -626,7 +626,7 @@
     }
   ],
   [
-    "<button:before aria-hidden=\"true\" tabindex=\"-1\" aria-label=\"Scroll right\" class=\"cds--tab--overflow-nav-button cds--tab--overflow-nav-button--next\n            cds--tab--overflow-nav-button--hidden\" type=\"button\" data-index=\"19\"></button:before>",
+    "<button:before aria-hidden=\"true\" tabindex=\"-1\" aria-label=\"Scroll right\" class=\"cds--tab--overflow-nav-button cds--tab--overflow-nav-button--next\n            cds--tab--overflow-nav-button--hidden \" type=\"button\" data-index=\"19\"></button:before>",
     {
       "background": "rgba(0, 0, 0, 0) linear-gradient(to right, rgba(255, 255, 255, 0), rgb(255, 255, 255)) repeat scroll 0% 0% / auto padding-box border-box",
       "content": "\"\"",
@@ -641,7 +641,7 @@
     }
   ],
   [
-    "<button:after aria-hidden=\"true\" tabindex=\"-1\" aria-label=\"Scroll right\" class=\"cds--tab--overflow-nav-button cds--tab--overflow-nav-button--next\n            cds--tab--overflow-nav-button--hidden\" type=\"button\" data-index=\"19\"></button:after>",
+    "<button:after aria-hidden=\"true\" tabindex=\"-1\" aria-label=\"Scroll right\" class=\"cds--tab--overflow-nav-button cds--tab--overflow-nav-button--next\n            cds--tab--overflow-nav-button--hidden \" type=\"button\" data-index=\"19\"></button:after>",
     {
       "cursor": "pointer",
       "font": "14px \"IBM Plex Sans\", system-ui, -apple-system, \"system-ui\", \".SFNSText-Regular\", sans-serif"

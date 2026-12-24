@@ -10,7 +10,7 @@ import '#storybook/styles/charts/simple-bar-chart.css';
 // ("Simple bar (discrete)" / "Simple bar (time series)") with the same
 // demo data, as far as the Ember wrapper supports them.
 //
-// Parity gaps: the wrapper only exposes the axis `title`, `scaleType` and
+// Parity gaps (#1706): the wrapper only exposes the axis `title`, `scaleType` and
 // `stacked` options (no `mapsTo`, `domain`, ticks, ...), only `title`,
 // `resizable`, `legendClickable` and `animations` of the chart options, and only
 // `SimpleBarChart` (no grouped/stacked/floating/horizontal bar charts).

@@ -7,10 +7,10 @@ import PieChart from './pie-chart.gts';
 import '#storybook/styles/charts/pie-chart.css';
 
 // Mirrors the pie story of `@carbon/charts`' own storybook, as far as the
-// Ember wrapper supports it. Parity gaps: no donut chart, no pie `labels`/
-// `alignment`/`sortFunction` options (only `title`, `resizable`,
-// `legendClickable` and `animations`), and the wrapper only draws once both a `left` and a
-// `bottom` `Axis` are declared, even though a pie chart has no axes.
+// Ember wrapper supports it. Parity gaps (#1706): no donut chart, no pie
+// `labels`/`alignment`/`sortFunction` options (only `title`, `resizable`,
+// `legendClickable` and `animations`), and the wrapper only draws once both a
+// `left` and a `bottom` `Axis` are declared, even though a pie has no axes.
 
 const meta = preview.meta({
   title: 'Charts/PieChart',

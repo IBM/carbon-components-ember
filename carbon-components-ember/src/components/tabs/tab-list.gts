@@ -12,6 +12,7 @@ import { modifier } from 'ember-modifier';
 import { animationFrame, task, timeout } from 'ember-concurrency';
 import IconTab from './icon-tab.gts';
 import Tab from './tab.gts';
+import setAttributes from '../../modifiers/set-attributes.ts';
 import { afterRender } from '../../utils/after-render.ts';
 import { mediaQuery, minWidth } from '../../utils/media-query.ts';
 import { observeResize } from '../../utils/resize-observer.ts';
@@ -19,6 +20,7 @@ import { RovingFocus } from '../../utils/roving-focus.ts';
 import { textDefaults } from '../../utils/translator.ts';
 
 import type { WithBoundArgs } from '@glint/template';
+import type { ElementAttributes } from '../../modifiers/set-attributes.ts';
 import type TabsBase from './-tabs-base.ts';
 
 // The width of the scroll buttons, which tabs scroll clear of.
@@ -49,8 +51,16 @@ export interface TabListSignature {
     fullWidth?: boolean;
     /** With `IconTab`s, the size of their icons: `default` (16) or `lg` (20). */
     iconSize?: 'default' | 'lg';
+    /**
+     * Attributes for the button that scrolls back, such as `aria-label` or a
+     * `data-` attribute. They win over its own, and a `class` is added to its
+     * classes.
+     */
+    leftOverflowButtonProps?: ElementAttributes;
     /** Deprecated in Carbon React in favor of `Layer`. */
     light?: boolean;
+    /** The same for the button that scrolls forward. */
+    rightOverflowButtonProps?: ElementAttributes;
     /**
      * Milliseconds to wait after scrolling stops before reading the scroll
      * position the scroll buttons step from. Defaults to `200`.
@@ -113,12 +123,21 @@ export default class TabList extends Component<TabListSignature> {
   });
 
   get previousButtonLabel() {
-    return this.defaultText(this.rtl ? 'scroll-right' : 'scroll-left');
+    return (
+      this.args.leftOverflowButtonProps?.['aria-label'] ??
+      this.defaultText(this.rtl ? 'scroll-right' : 'scroll-left')
+    );
   }
 
   get nextButtonLabel() {
-    return this.defaultText(this.rtl ? 'scroll-left' : 'scroll-right');
+    return (
+      this.args.rightOverflowButtonProps?.['aria-label'] ??
+      this.defaultText(this.rtl ? 'scroll-left' : 'scroll-right')
+    );
   }
+
+  // Settled above, as the default changes with the direction.
+  ownedAttributes = ['aria-label'];
 
   get contained() {
     return !!this.args.contained;
@@ -391,8 +410,10 @@ export default class TabList extends Component<TabListSignature> {
           {{unless
             this.isPreviousVisible
             'cds--tab--overflow-nav-button--hidden'
-          }}"
+          }}
+          {{@leftOverflowButtonProps.class}}"
         type="button"
+        {{setAttributes @leftOverflowButtonProps this.ownedAttributes}}
         {{this.press "previous"}}
       >
         <svg
@@ -430,8 +451,10 @@ export default class TabList extends Component<TabListSignature> {
         tabindex="-1"
         aria-label={{this.nextButtonLabel}}
         class="cds--tab--overflow-nav-button cds--tab--overflow-nav-button--next
-          {{unless this.isNextVisible 'cds--tab--overflow-nav-button--hidden'}}"
+          {{unless this.isNextVisible 'cds--tab--overflow-nav-button--hidden'}}
+          {{@rightOverflowButtonProps.class}}"
         type="button"
+        {{setAttributes @rightOverflowButtonProps this.ownedAttributes}}
         {{this.press "next"}}
       >
         <svg

@@ -1170,6 +1170,47 @@ module('Integration | Component | Tabs', (hooks) => {
     assert.true((find('[role="tablist"]') as HTMLElement).scrollLeft > 0);
   });
 
+  test('@leftOverflowButtonProps and @rightOverflowButtonProps go on the scroll buttons', async function (assert) {
+    const left = tracked<Record<string, string> | undefined>({
+      'aria-label': 'Earlier tabs',
+      class: 'mine',
+    });
+    const right = { 'data-side': 'right' };
+    const previous = '.cds--tab--overflow-nav-button--previous';
+
+    await render(
+      <template>
+        <Tabs as |TabList|>
+          <TabList
+            aria-label="Tabs"
+            @leftOverflowButtonProps={{left.value}}
+            @rightOverflowButtonProps={{right}}
+            as |Tab|
+          >
+            <Tab>Tab 1</Tab>
+          </TabList>
+        </Tabs>
+      </template>,
+    );
+
+    assert
+      .dom(previous)
+      .hasAttribute('aria-label', 'Earlier tabs')
+      .hasClass('mine')
+      .hasClass('cds--tab--overflow-nav-button--hidden');
+    assert
+      .dom('.cds--tab--overflow-nav-button--next')
+      .hasAttribute('data-side', 'right');
+
+    left.value = undefined;
+    await settled();
+
+    assert
+      .dom(previous)
+      .hasAttribute('aria-label', 'Scroll left')
+      .doesNotHaveClass('mine');
+  });
+
   test('closing the focused last tab moves focus to the previous one', async function (assert) {
     const labels = tracked(['Tab 1', 'Tab 2', 'Tab 3']);
 
@@ -1224,6 +1265,34 @@ module('Integration | Component | Tabs', (hooks) => {
 
     await triggerEvent('.cds--tabs__nav-item--close-icon', 'mouseleave');
     assert.dom(tabs()[0]).doesNotHaveClass(hoverOff);
+  });
+
+  test("a scroll button keeps the caller's label in right-to-left", async function (assert) {
+    const left = { 'aria-label': 'Earlier tabs' };
+
+    await render(
+      <template>
+        <div dir="rtl">
+          <Tabs as |TabList|>
+            <TabList
+              aria-label="Tabs"
+              @leftOverflowButtonProps={{left}}
+              as |Tab|
+            >
+              <Tab>Tab 1</Tab>
+            </TabList>
+          </Tabs>
+        </div>
+      </template>,
+    );
+    await waitForAnimationFrame();
+
+    assert
+      .dom('.cds--tab--overflow-nav-button--previous')
+      .hasAttribute('aria-label', 'Earlier tabs');
+    assert
+      .dom('.cds--tab--overflow-nav-button--next')
+      .hasAttribute('aria-label', 'Scroll left');
   });
 
   test('in right-to-left the scroll buttons swap their labels', async function (assert) {
