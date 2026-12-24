@@ -47,7 +47,8 @@ export interface LayerSignature {
  * values associated with it (`cds--layer-one`, `cds--layer-two`,
  * `cds--layer-three`), which components like `Tile` key off of to determine
  * their own background. A `Layer` inside another is one level up, to three
- * levels deep; past that, the level stays at three.
+ * levels deep; past that, the level stays at three. `CurrentLayer`, the Ember
+ * analog of React's `useLayer` hook, yields it to a component further inside.
  *
  * ```gjs
  * import { Layer } from 'carbon-components-ember/components';
