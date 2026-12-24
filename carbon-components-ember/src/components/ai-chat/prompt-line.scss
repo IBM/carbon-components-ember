@@ -141,8 +141,12 @@
   position: absolute;
   z-index: 10;
   inline-size: calc(100% + 1.5rem);
-  inset-block-end: 100%;
+  inset-block-end: calc(100% + 0.5rem);
   inset-inline-start: -0.5rem;
+
+  &:has(.cds-aichat-autocomplete--attached) {
+    inset-block-end: 100%;
+  }
 }
 
 .cds-aichat-prompt-line-shell__text-and-actions {

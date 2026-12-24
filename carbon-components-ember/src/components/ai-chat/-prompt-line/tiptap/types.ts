@@ -12,13 +12,10 @@ import type { IconComponent } from '../../../icon.gts';
  * trimmed to the fields this slice's factories (`carbon-mention.ts`,
  * `carbon-autocomplete.ts`, `carbon-starter-trigger.ts`) and
  * `PromptLineAutocomplete` (the real, now-ported popup) actually read.
- * Still dropped: `avatar`'s React-component union (this port has no React),
- * `renderCustomList`/`renderCustomToken` (a host-rendered-popup escape hatch
- * with no clean Ember equivalent — see `token-chip.ts`'s doc comment and
- * `PromptLineAutocomplete`'s class doc for why), and `groupId`'s partner
- * React-only fields. `disableDirectSend`/`groupId`/`groupTitle` are back —
- * they're plain data `PromptLineAutocomplete` renders directly, not
- * callback hooks, now that a real popup exists to interpret them.
+ * `renderCustomList` and `renderCustomToken` are blocks of the same names, on
+ * `PromptLineAutocomplete` and `PromptLine`. Still dropped: `avatar`'s
+ * React-component union (this port has no React), and `groupId`'s partner
+ * React-only fields.
  */
 
 export interface SuggestionItem {

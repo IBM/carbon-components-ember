@@ -7,21 +7,14 @@
 
 import type { Node as PMNode } from '@tiptap/pm/model';
 import type { NodeView } from '@tiptap/pm/view';
+import type { TokenHost, TokenHosts } from './token-hosts.ts';
+import type { SuggestionItem } from './types.ts';
 
 /**
- * Ported from `@carbon/ai-chat-components`' `tiptap/token-node-view.ts` +
- * `tiptap/render-token-chip.ts`, cut to the default-chip path only. Upstream
- * also accepts a `renderCustomToken` that returns an `HTMLElement`/
- * `ReactNode`, bridged into the page's light DOM via a shadow-DOM portal
- * handshake (`render-in-light-dom.ts`) so a React-rendered chip can escape
- * the chat's shadow root and pick up the page's stylesheet. This addon
- * renders in light DOM already (no shadow root to escape), but a Tiptap
- * `NodeView`'s `dom` must exist synchronously when ProseMirror constructs
- * it — there's no way to synchronously render a Glimmer component into it,
- * so a `renderCustomToken`-equivalent needs its own `{{in-element}}`-driven
- * design, not a port of upstream's portal. Left as a documented gap, not a
- * silently-ignored arg: this port doesn't accept a custom-chip callback at
- * all.
+ * Ported from `@carbon/ai-chat-components`' `tiptap/token-node-view.ts` and
+ * `tiptap/render-token-chip.ts`. Upstream's `renderCustomToken` is
+ * `PromptLine`'s block of the same name: a chip shows its text until
+ * `PromptLine` renders the block into its element, in place of the text.
  */
 export interface TokenChipAttrs {
   /** Identifier of the item the chip came from. */
@@ -78,9 +71,23 @@ export function renderTokenChip(
 /** Tiptap's `NodeView` for inline tokens (mentions, commands). */
 export class CarbonTokenNodeView implements NodeView {
   dom: HTMLElement;
+  #hosts: TokenHosts | undefined;
+  #host: TokenHost;
 
-  constructor(node: PMNode) {
+  constructor(node: PMNode, item: SuggestionItem, hosts?: TokenHosts) {
     this.dom = renderTokenChip(node.attrs, node.type.name);
+    this.#host = {
+      element: this.dom,
+      type: node.type.name as TokenHost['type'],
+      item,
+      attrs: node.attrs,
+    };
+    this.#hosts = hosts;
+    hosts?.add(this.#host);
+  }
+
+  destroy() {
+    this.#hosts?.delete(this.#host);
   }
 
   stopEvent(): boolean {

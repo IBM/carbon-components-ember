@@ -9,20 +9,8 @@ import type { JSONContent } from '@tiptap/core';
 
 /**
  * Ported from `@carbon/ai-chat-components`' `tiptap/json-utils.ts`, trimmed
- * to the plain-text-only subset this port needs (`textToDoc` never
- * reconstructs a `mention`/`command` node from plain text — there's no
- * trigger character to parse back out of a bare string — so a rebuild that
- * round-trips a doc containing chips through `getRawText`/`textToDoc`
- * degrades them to plain text rather than preserving them as live nodes;
- * see `rich-controller.ts`'s `recreateEditor`). `getRawText`'s `default`
- * case *does* still project any atom node carrying `attrs.value`/`label`
- * (mention/command chips) to that text, matching upstream exactly — an
- * earlier version of this port dropped that case since mention/command
- * extensions weren't accepted yet, which silently lost a chip's text
- * entirely on any rebuild instead of merely flattening it. `import type`
- * only, so pulling this file in doesn't force a real `@tiptap/core` import —
- * `JSONContent` is erased at build time, keeping these functions usable
- * from the eagerly-loaded textarea controller.
+ * to what this port needs. `import type` only, so the eagerly loaded textarea
+ * controller can use these functions without a real `@tiptap/core` import.
  */
 
 /**
@@ -55,6 +43,11 @@ export function getRawText(json: JSONContent): string {
   collect(json, parts, { count: 0 });
 
   return parts.join('');
+}
+
+/** The text of `@content`, which may be a document. */
+export function toText(content: string | JSONContent): string {
+  return typeof content === 'string' ? content : getRawText(content);
 }
 
 function collect(
@@ -102,12 +95,30 @@ function collect(
 }
 
 /**
- * Map a plain-text offset into a ProseMirror position inside the doc
- * {@link textToDoc} builds from the same text — one paragraph per line, so a
- * position costs +1 for the doc/first-paragraph start plus +1 for every
- * newline before it, each of which opens another paragraph. Change
- * `textToDoc` and this has to change with it.
+ * `node` with its text in place of each node inside it that `isKnown` turns
+ * down, such as a mention in an editor without `carbonMention`.
  */
-export function textOffsetToDocPos(text: string, offset: number): number {
-  return offset + 1 + (text.slice(0, offset).split('\n').length - 1);
+export function keepKnownNodes(
+  node: JSONContent,
+  isKnown: (type: string | undefined) => boolean,
+): JSONContent {
+  if (!node.content) {
+    return node;
+  }
+
+  const content = node.content.flatMap((child) => {
+    if (isKnown(child.type)) {
+      return [keepKnownNodes(child, isKnown)];
+    }
+
+    const text = getRawText(child);
+
+    if (node.type === 'doc') {
+      return textToDoc(text).content ?? [];
+    }
+
+    return text ? [{ type: 'text', text }] : [];
+  });
+
+  return { ...node, content };
 }

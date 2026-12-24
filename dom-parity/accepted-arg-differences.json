@@ -845,7 +845,9 @@
       "cds-aichat-autocomplete-dismiss": "Goes from upstream's list to its controller, which are one component here.",
       "cds-aichat-autocomplete-navigated": "Ours sends the same DOM event, for the prompt line's send button.",
       "cds-aichat-autocomplete-select": "Goes from upstream's list to its controller, which are one component here.",
-      "cds-aichat-autocomplete-send": "Goes from upstream's list to its controller, which are one component here."
+      "cds-aichat-autocomplete-send": "Goes from upstream's list to its controller, which are one component here.",
+      "cds-aichat-custom-list-render": "Hands a React list to upstream's React wrapper. The renderCustomList block draws it here.",
+      "cds-aichat-list-navigated": "Upstream's second copy of cds-aichat-autocomplete-navigated, which ours sends."
     },
     "extra": {
       "promptLine": "The PromptLine to insert into, from its `@onReady`; upstream finds the element.",

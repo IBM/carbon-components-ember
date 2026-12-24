@@ -5,7 +5,9 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import type { Editor } from '@tiptap/core';
+import { textToDoc, toText } from './text-utils.ts';
+
+import type { Editor, JSONContent } from '@tiptap/core';
 import type {
   EditingSurfaceController,
   EditingSurfaceInit,
@@ -30,7 +32,7 @@ export class TextareaController implements EditingSurfaceController {
 
   private handleInput = () => {
     this.syncMirror();
-    this.onChange(this.getValue(), true);
+    this.reportChange(true);
   };
 
   private handleKeydown = (event: KeyboardEvent) => {
@@ -50,6 +52,12 @@ export class TextareaController implements EditingSurfaceController {
     }
   };
 
+  private reportChange(byUser: boolean) {
+    const value = this.getValue();
+
+    this.onChange(value, textToDoc(value), byUser);
+  }
+
   mount(host: HTMLElement, init: EditingSurfaceInit) {
     this.onChange = init.onChange;
     this.onSendIntent = init.onSendIntent;
@@ -65,7 +73,7 @@ export class TextareaController implements EditingSurfaceController {
     textarea.name = 'message';
     textarea.spellcheck = true;
     textarea.placeholder = init.placeholder;
-    textarea.value = init.value;
+    textarea.value = toText(init.content);
     textarea.disabled = init.disabled;
 
     if (init.ariaLabel) {
@@ -110,7 +118,9 @@ export class TextareaController implements EditingSurfaceController {
     return this.textarea?.value ?? '';
   }
 
-  setContent(value: string) {
+  setContent(content: string | JSONContent) {
+    const value = toText(content);
+
     if (!this.textarea || this.textarea.value === value) {
       return;
     }
@@ -119,13 +129,14 @@ export class TextareaController implements EditingSurfaceController {
     this.syncMirror();
   }
 
-  insertContent(text: string, opts: { at?: number } = {}) {
+  insertContent(content: string | JSONContent, opts: { at?: number } = {}) {
     const ta = this.textarea;
 
     if (!ta) {
       return;
     }
 
+    const text = toText(content);
     const value = ta.value;
     const at =
       typeof opts.at === 'number'
@@ -138,7 +149,7 @@ export class TextareaController implements EditingSurfaceController {
     ta.value = nextValue;
     this.syncMirror();
     ta.setSelectionRange(caret, caret);
-    this.onChange(nextValue, false);
+    this.reportChange(false);
   }
 
   clearContent() {
@@ -148,7 +159,7 @@ export class TextareaController implements EditingSurfaceController {
 
     this.textarea.value = '';
     this.syncMirror();
-    this.onChange('', false);
+    this.reportChange(false);
   }
 
   getEditor(): Editor | null {

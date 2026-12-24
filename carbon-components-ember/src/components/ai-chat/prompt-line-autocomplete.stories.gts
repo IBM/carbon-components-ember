@@ -40,8 +40,6 @@ import type {
 //   (`autocomplete`) config, and the text you type replaces `inputText`
 //   (upstream's typed/remainder label highlight is dead code there and is
 //   dropped here). Groups come from each item's `groupId`/`groupTitle`.
-// - Upstream's `carbonTheme` arg isn't ported: the Storybook toolbar's theme
-//   switcher applies Carbon's theme classes instead.
 
 type StoryArgs = PromptLineAutocompleteSignature['Args'] & {
   /** Story-only: the live-typeahead suggestions (filtered by the word being typed). */
@@ -157,17 +155,6 @@ class Host {
   get hasValidInput() {
     return this.content.trim().length > 0;
   }
-}
-
-/**
- * The component re-creates its option elements whenever the active option
- * changes (a keyless `{{#each}}` over freshly-built entries), including on
- * `mouseenter`. A real pointer then clicks the new element under it, but
- * user-event keeps dispatching to the element it was given — now detached.
- * Clicking without the hover step sidesteps that.
- */
-function clickOption(userEvent: UserEvent, option: HTMLElement) {
-  return userEvent.setup({ skipHover: true }).click(option);
 }
 
 async function focusRichEditor(canvasElement: HTMLElement, user: UserEvent) {
@@ -350,7 +337,7 @@ WithCategories.test(
     await expect(canvas.queryByRole('group', { name: 'Domain C' })).toBe(null);
     await expect(within(domainA).getAllByRole('option')).toHaveLength(1);
 
-    await clickOption(userEvent, within(domainB).getByRole('option'));
+    await userEvent.click(within(domainB).getByRole('option'));
     await expect(args.onItemSend).toHaveBeenCalledWith('Summarize');
   },
 );
@@ -452,10 +439,7 @@ Detached.test(
 
     await expect(getComputedStyle(list).borderEndEndRadius).toBe('8px');
 
-    await clickOption(
-      userEvent,
-      canvas.getByRole('option', { name: /sun setting/ }),
-    );
+    await userEvent.click(canvas.getByRole('option', { name: /sun setting/ }));
     await expect(args.onItemSend).toHaveBeenCalledWith(
       'When is the sun setting today?',
     );
@@ -475,6 +459,91 @@ const STARTERS: SuggestionItem[] = [
   { id: 's1', label: 'Summarize this thread' },
   { id: 's2', label: 'Draft a reply' },
 ];
+
+// This addon's own: a list drawn by the app.
+export const CustomList = meta.story({
+  name: 'Custom list',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`<:renderCustomList>` replaces the list. It yields the suggestions, the `query`, the `activeItem` the arrow keys are on, and `onSelect`, `onSend` and `onDismiss`. The keys work as in the default list, which it yields too, as `<Default />`. Type `@`.',
+      },
+    },
+  },
+  render: (args) => {
+    const host = new Host();
+    const mention: TriggerSuggestionConfig = { trigger: '@', items: PEOPLE };
+    const extensions = buildCarbonExtensions({ mention });
+
+    return <template>
+      <div class="ai-chat-prompt-line-autocomplete-story__shell">
+        <PromptLineShell @rounded={{true}}>
+          <:autocompleteContent>
+            <PromptLineAutocomplete
+              @promptLine={{host.api}}
+              @mention={{mention}}
+              @onItemSelected={{args.onItemSelected}}
+            >
+              <:renderCustomList as |list|>
+                <ul
+                  class="ai-chat-prompt-line-autocomplete-story__people"
+                  role="listbox"
+                  aria-label="People"
+                >
+                  {{#each list.items key="id" as |person|}}
+                    <li
+                      class="ai-chat-prompt-line-autocomplete-story__person"
+                      role="option"
+                      aria-selected={{if
+                        (eq person list.activeItem)
+                        "true"
+                        "false"
+                      }}
+                      {{on "click" (fn list.onSelect person)}}
+                    >
+                      {{person.label}}
+                      <span
+                        class="ai-chat-prompt-line-autocomplete-story__role"
+                      >{{person.description}}</span>
+                    </li>
+                  {{/each}}
+                </ul>
+              </:renderCustomList>
+            </PromptLineAutocomplete>
+          </:autocompleteContent>
+          <:editor>
+            <PromptLine
+              @content={{host.content}}
+              @placeholder="Type @ ..."
+              @rich={{true}}
+              @extensions={{extensions}}
+              @onChange={{host.onChange}}
+              @onReady={{host.onReady}}
+            />
+          </:editor>
+        </PromptLineShell>
+      </div>
+    </template>;
+  },
+});
+
+CustomList.test(
+  "the arrow keys and Enter work in the app's list",
+  async ({ canvas, canvasElement, userEvent, args }) => {
+    await focusRichEditor(canvasElement, userEvent);
+    await userEvent.keyboard('@');
+    await canvas.findByRole('listbox', { name: 'People' });
+
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+    await expect(activeOption(canvasElement)).toHaveTextContent('Bob');
+    await userEvent.keyboard('{Enter}');
+    await expect(args.onItemSelected).toHaveBeenCalledWith(
+      expect.objectContaining({ label: 'Bob' }),
+    );
+    await expect(canvas.queryByRole('listbox')).toBe(null);
+  },
+);
 
 // docs-app's first demo: the popup composed in a PromptLineShell with
 // mention, command and starter triggers, plus a send control.
@@ -546,8 +615,7 @@ InShell.test(
     await canvas.findByRole('option', { name: /Draft a reply/ });
 
     await userEvent.keyboard('/');
-    await clickOption(
-      userEvent,
+    await userEvent.click(
       await canvas.findByRole('option', { name: /translate/ }),
     );
     await expect(args.onItemSelected).toHaveBeenCalledWith(

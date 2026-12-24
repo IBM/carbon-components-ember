@@ -5,7 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { Editor, Extension } from '@tiptap/core';
+import { Editor, Extension, getSchema } from '@tiptap/core';
 import { closeHistory } from '@tiptap/pm/history';
 import { Plugin, TextSelection } from '@tiptap/pm/state';
 import { Fragment, Slice } from '@tiptap/pm/model';
@@ -15,13 +15,14 @@ import ParagraphNode from '@tiptap/extension-paragraph';
 import Placeholder from '@tiptap/extension-placeholder';
 import TextNode from '@tiptap/extension-text';
 import { UndoRedo } from '@tiptap/extensions';
-import { getRawText, textToDoc } from './text-utils.ts';
+import { getRawText, keepKnownNodes, textToDoc, toText } from './text-utils.ts';
 import {
   dismissActiveSuggestion,
   hasActiveSuggestion,
   selectActiveSuggestion,
 } from './tiptap/active-suggestion.ts';
 import { isHostOrigin, setHostOriginMeta } from './tiptap/origin-meta.ts';
+import { setTokenHosts } from './tiptap/token-hosts.ts';
 
 import type { JSONContent } from '@tiptap/core';
 import type { Node as ProseMirrorNode, Schema } from '@tiptap/pm/model';
@@ -31,6 +32,7 @@ import type {
   EditingSurfaceInit,
 } from './controller.ts';
 import type { FocusOrigin } from './focus-origin.ts';
+import type { TokenHosts } from './tiptap/token-hosts.ts';
 import type { SuggestionItem } from './tiptap/types.ts';
 import type { EditorState, EditorStateConfig } from '@tiptap/pm/state';
 
@@ -60,12 +62,8 @@ import type { EditorState, EditorStateConfig } from '@tiptap/pm/state';
  * `HardBreakNode`'s own unconditional binding (Mod-Enter), corrupting the
  * query text and exiting the trigger — confirmed on CI, not locally
  * reproducible (see the two functions below for the full explanation).
- * Real,
- * deliberate gap: neither key falls through to "select the highlighted
- * item" — this port doesn't ship a suggestion popup at all (see
- * `carbon-mention.ts`'s class doc), so there's no "highlighted item" to
- * select; a host wires its own popup's click/Enter handling to
- * `PromptLineApi.selectSuggestion()`.
+ * Picking the active item with Enter is `PromptLineAutocomplete`'s, whose
+ * keydown listener runs before the editor's.
  */
 
 const HISTORY_DEFAULTS = { depth: 100, newGroupDelay: 500 };
@@ -209,6 +207,59 @@ function insertPlainText(
   view.dispatch(tr);
 }
 
+/** The node `content` describes, or null when `schema` has no such node. */
+function readNode(
+  schema: Schema,
+  content: JSONContent,
+): ProseMirrorNode | null {
+  try {
+    const node = schema.nodeFromJSON(
+      keepKnownNodes(content, (type) => Boolean(type && schema.nodes[type])),
+    );
+
+    node.check();
+
+    return node;
+  } catch {
+    return null;
+  }
+}
+
+/** `content` as a document `schema` takes, or its text alone when it isn't one. */
+function readContent(
+  schema: Schema,
+  content: string | JSONContent,
+): ProseMirrorNode {
+  const node = typeof content === 'string' ? null : readNode(schema, content);
+
+  return node?.type === schema.topNodeType
+    ? node
+    : schema.nodeFromJSON(textToDoc(toText(content)));
+}
+
+/** How much of `doc`'s text, as `getRawText` gives it, is before `pos`. */
+function textOffsetAt(doc: ProseMirrorNode, pos: number): number {
+  return getRawText(doc.cut(0, pos).toJSON() as JSONContent).length;
+}
+
+/** The first position in `doc` with `offset` characters of its text before it. */
+function positionAt(doc: ProseMirrorNode, offset: number): number {
+  let low = TextSelection.atStart(doc).from;
+  let high = TextSelection.atEnd(doc).to;
+
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2);
+
+    if (textOffsetAt(doc, middle) < offset) {
+      low = middle + 1;
+    } else {
+      high = middle;
+    }
+  }
+
+  return low;
+}
+
 /** Intercepts paste/drop and inserts plain text, splitting on newlines. */
 const PlainTextPaste = Extension.create({
   name: 'carbonPlainTextPaste',
@@ -282,6 +333,7 @@ class RichController implements EditingSurfaceController {
   private onChange: EditingSurfaceInit['onChange'] = () => {};
   private onSendIntent: () => void = () => {};
   private focusOrigin: FocusOrigin | null = null;
+  private tokenHosts: TokenHosts | null = null;
   /** Guards `setContent` (a controlled `@content` sync) from re-emitting `onChange`. */
   private suppressChange = false;
   /** Set while an IME composition is in flight (see `setComposing`). */
@@ -295,11 +347,12 @@ class RichController implements EditingSurfaceController {
     this.onChange = init.onChange;
     this.onSendIntent = init.onSendIntent;
     this.focusOrigin = init.focusOrigin;
+    this.tokenHosts = init.tokenHosts;
     this.placeholder = init.placeholder;
     this.ariaLabel = init.ariaLabel;
     this.testId = init.testId;
     this.disabled = init.disabled;
-    this.editor = this.createEditor(host, textToDoc(init.value));
+    this.editor = this.createEditor(host, init.content);
     this.applyEditorChrome();
     // `emitUpdate: false` - Tiptap's `setEditable` fires an `update` event
     // (and so `onChange`) by default, even though editability alone never
@@ -319,10 +372,20 @@ class RichController implements EditingSurfaceController {
     return this.editor ? getRawText(this.editor.getJSON()) : '';
   }
 
-  setContent(value: string) {
+  setContent(content: string | JSONContent) {
     const editor = this.editor;
 
-    if (!editor || this.getValue() === value) {
+    if (!editor) {
+      return;
+    }
+
+    const next = readContent(editor.schema, content);
+    const isCurrent =
+      typeof content === 'string'
+        ? this.getValue() === content
+        : next.eq(editor.state.doc);
+
+    if (isCurrent) {
       return;
     }
 
@@ -339,7 +402,7 @@ class RichController implements EditingSurfaceController {
 
         return true;
       })
-      .setContent(textToDoc(value))
+      .setContent(next)
       .run();
     this.suppressChange = false;
   }
@@ -356,8 +419,10 @@ class RichController implements EditingSurfaceController {
    * is clamped via `clampToTextRange` (mirroring `setTextSelection`) so a
    * caller passing `0`/`doc.content.size` for a multi-line insert still
    * merges into the surrounding paragraph instead of leaving it detached.
+   * Anything but a string goes in as the node it describes, or as its text
+   * when the extensions don't define that node.
    */
-  insertContent(text: string, opts: { at?: number } = {}) {
+  insertContent(content: string | JSONContent, opts: { at?: number } = {}) {
     const editor = this.editor;
 
     if (!editor) {
@@ -372,7 +437,24 @@ class RichController implements EditingSurfaceController {
     const from = at ?? view.state.selection.from;
     const to = at ?? view.state.selection.to;
 
-    insertPlainText(view, text, from, to, /* hostOrigin */ true);
+    const node =
+      typeof content === 'string' ? null : readNode(editor.schema, content);
+
+    if (!node) {
+      insertPlainText(view, toText(content), from, to, /* hostOrigin */ true);
+
+      return;
+    }
+
+    editor
+      .chain()
+      .command(({ tr }) => {
+        setHostOriginMeta(tr);
+
+        return true;
+      })
+      .insertContentAt({ from, to }, node)
+      .run();
   }
 
   clearContent() {
@@ -426,6 +508,18 @@ class RichController implements EditingSurfaceController {
 
   setTextSelection(pos: number | { from: number; to: number }) {
     this.editor?.commands.setTextSelection(pos);
+  }
+
+  /** Selects by offsets into the text, as a textarea counts. */
+  setTextRange({ from, to }: { from: number; to: number }) {
+    const doc = this.editor?.state.doc;
+
+    if (doc) {
+      this.setTextSelection({
+        from: positionAt(doc, from),
+        to: positionAt(doc, to),
+      });
+    }
   }
 
   selectAll() {
@@ -548,8 +642,11 @@ class RichController implements EditingSurfaceController {
     return this.editor ? dismissActiveSuggestion(this.editor) : false;
   }
 
-  private createEditor(element: HTMLElement, content: JSONContent): Editor {
-    const baseExtensions = [
+  private createEditor(
+    element: HTMLElement,
+    content: string | JSONContent,
+  ): Editor {
+    const extensions = [
       DocumentNode,
       ParagraphNode,
       TextNode,
@@ -563,20 +660,36 @@ class RichController implements EditingSurfaceController {
       PlainTextPaste,
       createChatKeymap(() => this.onSendIntent()),
       createChatEnter(() => this.onSendIntent()),
+      ...this.extensions,
     ];
 
     return new Editor({
       element,
-      extensions: [...baseExtensions, ...this.extensions],
-      content,
+      extensions,
+      content: readContent(
+        getSchema(extensions),
+        content,
+      ).toJSON() as JSONContent,
       autofocus: false,
       injectCSS: false,
+      // Before the editor makes its first chips.
+      onBeforeCreate: ({ editor }) => {
+        if (this.tokenHosts) {
+          setTokenHosts(editor, this.tokenHosts);
+        }
+      },
       onUpdate: ({ editor, transaction }) => {
         if (this.suppressChange) {
           return;
         }
 
-        this.onChange(getRawText(editor.getJSON()), !isHostOrigin(transaction));
+        const document = editor.getJSON();
+
+        this.onChange(
+          getRawText(document),
+          document,
+          !isHostOrigin(transaction),
+        );
       },
     });
   }
@@ -589,12 +702,12 @@ class RichController implements EditingSurfaceController {
       return;
     }
 
-    const value = getRawText(editor.getJSON());
+    const { doc } = editor.state;
     const selection = this.getSelection();
     const wasFocused = editor.isFocused;
 
     editor.destroy();
-    this.editor = this.createEditor(host, textToDoc(value));
+    this.editor = this.createEditor(host, doc.toJSON() as JSONContent);
     this.applyEditorChrome();
     // `emitUpdate: false` - Tiptap's `setEditable` fires an `update` event
     // (and so `onChange`) by default, even though editability alone never
@@ -602,11 +715,10 @@ class RichController implements EditingSurfaceController {
     // re-report the current value on every mount/rebuild - including the
     // very first one, for a controlled `@content` seed nothing typed.
     this.editor.setEditable(!this.disabled, false);
-    const { size } = this.editor.state.doc.content;
-
-    this.editor.commands.setTextSelection({
-      from: Math.min(selection.from, size),
-      to: Math.min(selection.to, size),
+    // By its text, as a chip the new extensions don't define is now that long.
+    this.setTextRange({
+      from: textOffsetAt(doc, selection.from),
+      to: textOffsetAt(doc, selection.to),
     });
 
     if (wasFocused) {
@@ -647,6 +759,6 @@ class RichController implements EditingSurfaceController {
   }
 }
 
-export function createRichController(): EditingSurfaceController {
+export function createRichController(): RichController {
   return new RichController();
 }

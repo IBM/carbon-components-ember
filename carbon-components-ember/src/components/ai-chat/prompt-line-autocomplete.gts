@@ -17,6 +17,7 @@ import './prompt-line-autocomplete.scss';
 import './prompt-line.scss';
 
 import type { TOC } from '@ember/component/template-only';
+import type { WithBoundArgs } from '@glint/template';
 import type { IconComponent } from '../icon.gts';
 import type { PromptLineApi } from './prompt-line.gts';
 import type {
@@ -68,6 +69,29 @@ export const defaultAutocompleteI18n: AutocompleteI18n = {
   listboxLabel: 'Autocomplete options',
   nonGroupedItemsLabel: 'Non-grouped options',
 };
+
+/** What a `renderCustomList` block gets. */
+export interface PromptLineCustomListArgs {
+  /** Which suggestions these are: the config they come from. */
+  type: 'mention' | 'command' | 'autocomplete' | 'starter';
+  /** The suggestions, in the order the arrow keys go through them. */
+  items: SuggestionItem[];
+  /** The text typed after the trigger. */
+  query: string;
+  /**
+   * The suggestion the arrow keys are on, which Enter picks. The keys work as
+   * in the default list, while focus stays in the editor: mark this one as
+   * active. With `role="option"` and `aria-selected="true"`, it's also
+   * scrolled into view.
+   */
+  activeItem: SuggestionItem | undefined;
+  /** Inserts a suggestion into the editor. */
+  onSelect: (item: SuggestionItem) => void;
+  /** Sends text to the chat without the editor, through `@onItemSend`. */
+  onSend: (text: string) => void;
+  /** Closes the list. */
+  onDismiss: () => void;
+}
 
 export interface PromptLineAutocompleteSignature {
   Element: HTMLDivElement;
@@ -124,6 +148,27 @@ export interface PromptLineAutocompleteSignature {
      */
     target?: HTMLElement;
   };
+  Blocks: {
+    /**
+     * Replaces the list of suggestions, as upstream's `renderCustomList`,
+     * while there are any. `<Default />` renders the list as it would without
+     * the block, to wrap it or leave some lists as they are, and takes its own
+     * `@headerConfig` and `@attached`.
+     */
+    renderCustomList: [
+      list: PromptLineCustomListArgs,
+      Default: WithBoundArgs<
+        typeof SuggestionList,
+        | 'groups'
+        | 'hasGroups'
+        | 'activeIndex'
+        | 'activeOptionId'
+        | 'label'
+        | 'onItemClick'
+        | 'onItemMouseEnter'
+      >,
+    ];
+  };
 }
 
 interface ListEntry {
@@ -151,6 +196,7 @@ interface ItemRowSignature {
   Args: {
     entry: ListEntry;
     isActive: boolean;
+    hasHeader?: boolean;
     onItemClick: (item: SuggestionItem) => void;
     onItemMouseEnter: (index: number) => void;
   };
@@ -166,7 +212,10 @@ const ItemRow: TOC<ItemRowSignature> = <template>
     class="cds-aichat-autocomplete-item
       {{if @isActive 'cds-aichat-autocomplete-item--active'}}
       {{if @entry.isDisabled 'cds-aichat-autocomplete-item--disabled'}}
-      {{if @entry.isFirst 'cds-aichat-autocomplete-item--first'}}
+      {{if
+        (and @entry.isFirst (not @hasHeader))
+        'cds-aichat-autocomplete-item--first'
+      }}
       {{if @entry.isLast 'cds-aichat-autocomplete-item--last'}}"
     {{on "click" (fn @onItemClick @entry.item)}}
     {{on "mouseenter" (fn @onItemMouseEnter @entry.index)}}
@@ -202,6 +251,84 @@ const ItemRow: TOC<ItemRowSignature> = <template>
       </span>
     {{/if}}
   </li>
+</template>;
+
+interface SuggestionListSignature {
+  Element: HTMLDivElement;
+  Args: {
+    groups: ListGroup[];
+    hasGroups: boolean;
+    activeIndex: number;
+    activeOptionId?: string;
+    label: string;
+    headerConfig?: HeaderConfig;
+    attached?: boolean;
+    onItemClick: (item: SuggestionItem) => void;
+    onItemMouseEnter: (index: number) => void;
+  };
+}
+
+const SuggestionList: TOC<SuggestionListSignature> = <template>
+  <div
+    class="cds-aichat-autocomplete
+      {{unless (eq @attached false) 'cds-aichat-autocomplete--attached'}}"
+    ...attributes
+  >
+    {{#if @headerConfig.showHeader}}
+      <div class="cds-aichat-autocomplete__header">
+        <span
+          class="cds-aichat-autocomplete__title"
+        >{{@headerConfig.title}}</span>
+      </div>
+    {{/if}}
+    <ul
+      class="cds-aichat-autocomplete__items"
+      role="listbox"
+      tabindex="0"
+      aria-label={{@label}}
+      aria-activedescendant={{@activeOptionId}}
+    >
+      {{#each @groups key="key" as |group|}}
+        {{#if @hasGroups}}
+          <ul
+            role="group"
+            class="cds-aichat-autocomplete-item-group__items"
+            aria-label={{group.ariaLabel}}
+            aria-labelledby={{group.labelId}}
+          >
+            {{#if group.title}}
+              <li
+                role="presentation"
+                id={{group.labelId}}
+                class="cds-aichat-autocomplete-item-group__title"
+              >
+                {{~group.title~}}
+              </li>
+            {{/if}}
+            {{#each group.entries key="optionId" as |entry|}}
+              <ItemRow
+                @entry={{entry}}
+                @isActive={{eq entry.index @activeIndex}}
+                @hasHeader={{@headerConfig.showHeader}}
+                @onItemClick={{@onItemClick}}
+                @onItemMouseEnter={{@onItemMouseEnter}}
+              />
+            {{/each}}
+          </ul>
+        {{else}}
+          {{#each group.entries key="optionId" as |entry|}}
+            <ItemRow
+              @entry={{entry}}
+              @isActive={{eq entry.index @activeIndex}}
+              @hasHeader={{@headerConfig.showHeader}}
+              @onItemClick={{@onItemClick}}
+              @onItemMouseEnter={{@onItemMouseEnter}}
+            />
+          {{/each}}
+        {{/if}}
+      {{/each}}
+    </ul>
+  </div>
 </template>;
 
 /**
@@ -369,6 +496,8 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
 
   @tracked private trigger: TriggerChangeEventDetail | null = null;
   @tracked private items: SuggestionItem[] = [];
+  /** The trigger `items` are for: `trigger` is ahead of it while they load. */
+  @tracked private shown: TriggerChangeEventDetail | null = null;
   // -1 until the user moves through the list: nothing is active, and Enter
   // keeps sending the prompt.
   @tracked private focusedIndex = -1;
@@ -457,11 +586,11 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
       });
     }
 
-    const allEntries = result.flatMap((g) => g.entries);
-    const first = allEntries[0];
-    const last = allEntries[allEntries.length - 1];
+    // The first item has the list's top corners, unless a group's title does.
+    const first = items.length > 0 ? result[0]?.entries[0] : undefined;
+    const last = result.at(-1)?.entries.at(-1);
 
-    if (first && !this.args.headerConfig?.showHeader) {
+    if (first) {
       first.isFirst = true;
     }
 
@@ -484,8 +613,22 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
     return this.totalItemCount > 0;
   }
 
-  get attached(): boolean {
-    return this.args.attached ?? true;
+  get shownType() {
+    return this.shown?.type as PromptLineCustomListArgs['type'];
+  }
+
+  get shownQuery(): string {
+    return this.shown?.query ?? '';
+  }
+
+  // Cached, so moving through the list keeps the array.
+  @cached
+  get listItems(): SuggestionItem[] {
+    return this.flatEntries.map((entry) => entry.item);
+  }
+
+  get activeItem(): SuggestionItem | undefined {
+    return this.getItemAtIndex(this.activeIndex);
   }
 
   get activeOptionId(): string | undefined {
@@ -637,6 +780,12 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
       return;
     }
 
+    // Another trigger's items can't complete this one while its own load.
+    if (this.shown && this.shown.type !== detail.type) {
+      this.items = [];
+      this.openAnnounced = false;
+    }
+
     this.kickoffResolve(detail);
   }
 
@@ -651,6 +800,7 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
       }
 
       this.items = items;
+      this.shown = trigger;
       this.focusedIndex = -1;
       this.setUserHasNavigated(false);
 
@@ -708,7 +858,7 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
     }
   }
 
-  private cancel() {
+  readonly cancel = () => {
     if (!this.trigger && this.items.length === 0) {
       return;
     }
@@ -716,36 +866,37 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
     this.announce(this.i18n.suggestionsClosed);
     this.closeImmediately();
     this.args.promptLine?.dismissSuggestion();
-  }
+  };
 
   // ---------------------------------------------------------------------
   // Selection
   // ---------------------------------------------------------------------
 
-  private readonly handleItemClick = (item: SuggestionItem) => {
+  readonly handleItemClick = (item: SuggestionItem) => {
     if (item.disabled) {
       return;
     }
 
     if (!this.disableDirectSend) {
-      this.handleSend(item);
+      this.send(item.value ?? item.label, item.label);
     } else {
       this.handleSelect(item);
     }
   };
 
-  private handleSend(item: SuggestionItem) {
-    this.announce(this.i18n.itemSent(item.label));
+  readonly handleCustomSend = (text: string) => this.send(text, text);
 
+  private send(text: string, label: string) {
     if (this.args.isSendDisabled) {
       return;
     }
 
+    this.announce(this.i18n.itemSent(label));
     this.closeImmediately(true);
-    this.args.onItemSend?.(item.value ?? item.label);
+    this.args.onItemSend?.(text);
   }
 
-  private handleSelect(item: SuggestionItem) {
+  readonly handleSelect = (item: SuggestionItem) => {
     const trigger = this.trigger;
 
     if (!trigger) {
@@ -769,9 +920,9 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
     }
 
     this.args.onItemSelected?.(item);
-  }
+  };
 
-  private readonly handleItemMouseEnter = (index: number) => {
+  readonly handleItemMouseEnter = (index: number) => {
     if (this.getItemAtIndex(index)?.disabled) {
       return;
     }
@@ -846,17 +997,14 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
   }
 
   private scrollActiveItemIntoView() {
-    const index = this.focusedIndex;
-
     requestAnimationFrame(() => {
       if (this.isDestroying) {
         return;
       }
 
-      const options =
-        this.popupElement?.querySelectorAll<HTMLElement>('li[role="option"]');
-
-      options?.[index]?.scrollIntoView({ block: 'nearest' });
+      this.popupElement
+        ?.querySelector('[role="option"][aria-selected="true"]')
+        ?.scrollIntoView({ block: 'nearest' });
     });
   }
 
@@ -971,9 +1119,12 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
       target.addEventListener('focusout', this.handleEditorFocusOut);
     }
 
+    element.addEventListener('mousedown', this.preventMousedown);
     document.addEventListener('click', this.handleDocumentClick);
 
     return () => {
+      element.removeEventListener('mousedown', this.preventMousedown);
+
       if (target) {
         target.removeEventListener(
           'cds-aichat-trigger-change',
@@ -1035,66 +1186,39 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
         aria-atomic="false"
       >{{this.regionB}}</div>
       {{#if this.hasItems}}
-        {{! eslint-disable-next-line ember/template-no-invalid-interactive }}
-        <div
-          class="cds-aichat-autocomplete
-            {{if this.attached 'cds-aichat-autocomplete--attached'}}"
-          {{! eslint-disable-next-line ember/template-no-pointer-down-event-binding }}
-          {{on "mousedown" this.preventMousedown}}
-        >
-          {{#if @headerConfig.showHeader}}
-            <div class="cds-aichat-autocomplete__header">
-              <span
-                class="cds-aichat-autocomplete__title"
-              >{{@headerConfig.title}}</span>
-            </div>
+        {{#let
+          (component
+            SuggestionList
+            groups=this.listGroups
+            hasGroups=this.hasGroups
+            activeIndex=this.activeIndex
+            activeOptionId=this.activeOptionId
+            label=this.i18n.listboxLabel
+            headerConfig=@headerConfig
+            attached=@attached
+            onItemClick=this.handleItemClick
+            onItemMouseEnter=this.handleItemMouseEnter
+          )
+          as |List|
+        }}
+          {{#if (has-block "renderCustomList")}}
+            {{yield
+              (hash
+                type=this.shownType
+                items=this.listItems
+                query=this.shownQuery
+                activeItem=this.activeItem
+                onSelect=this.handleSelect
+                onSend=this.handleCustomSend
+                onDismiss=this.cancel
+              )
+              List
+              to="renderCustomList"
+            }}
+          {{else}}
+            <List />
           {{/if}}
-          <ul
-            class="cds-aichat-autocomplete__items"
-            role="listbox"
-            tabindex="0"
-            aria-label={{this.i18n.listboxLabel}}
-            aria-activedescendant={{this.activeOptionId}}
-          >
-            {{#each this.listGroups key="key" as |group|}}
-              {{#if this.hasGroups}}
-                <ul
-                  role="group"
-                  class="cds-aichat-autocomplete-item-group__items"
-                  aria-label={{group.ariaLabel}}
-                  aria-labelledby={{group.labelId}}
-                >
-                  {{#if group.title}}
-                    <li
-                      role="presentation"
-                      id={{group.labelId}}
-                      class="cds-aichat-autocomplete-item-group__title"
-                    >
-                      {{~group.title~}}
-                    </li>
-                  {{/if}}
-                  {{#each group.entries key="optionId" as |entry|}}
-                    <ItemRow
-                      @entry={{entry}}
-                      @isActive={{eq entry.index this.activeIndex}}
-                      @onItemClick={{this.handleItemClick}}
-                      @onItemMouseEnter={{this.handleItemMouseEnter}}
-                    />
-                  {{/each}}
-                </ul>
-              {{else}}
-                {{#each group.entries key="optionId" as |entry|}}
-                  <ItemRow
-                    @entry={{entry}}
-                    @isActive={{eq entry.index this.activeIndex}}
-                    @onItemClick={{this.handleItemClick}}
-                    @onItemMouseEnter={{this.handleItemMouseEnter}}
-                  />
-                {{/each}}
-              {{/if}}
-            {{/each}}
-          </ul>
-        </div>
+        {{/let}}
       {{/if}}
     </div>
   </template>

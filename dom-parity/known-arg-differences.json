@@ -1,10 +1,4 @@
 {
-  "ai-chat/PromptLineAutocomplete": {
-    "missing": [
-      "cds-aichat-custom-list-render",
-      "cds-aichat-list-navigated"
-    ]
-  },
   "Search": {
     "missing": [
       "onExpand",

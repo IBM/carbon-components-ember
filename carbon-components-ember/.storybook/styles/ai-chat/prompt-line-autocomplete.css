@@ -14,3 +14,30 @@
 .ai-chat-prompt-line-autocomplete-story__detached {
   gap: 0.5rem;
 }
+
+.ai-chat-prompt-line-autocomplete-story__people {
+  padding-block: 0.5rem;
+  background-color: var(--cds-layer);
+  border-radius: 0.5rem 0.5rem 0 0;
+}
+
+.ai-chat-prompt-line-autocomplete-story__person {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.25rem 1rem;
+  cursor: pointer;
+}
+
+.ai-chat-prompt-line-autocomplete-story__person:hover {
+  background-color: var(--cds-layer-hover);
+}
+
+.ai-chat-prompt-line-autocomplete-story__person[aria-selected="true"] {
+  background-color: var(--cds-layer-selected);
+}
+
+.ai-chat-prompt-line-autocomplete-story__role {
+  color: var(--cds-text-secondary);
+  font-size: 0.75rem;
+}

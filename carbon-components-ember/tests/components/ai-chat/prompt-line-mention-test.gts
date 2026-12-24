@@ -1,6 +1,14 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { render, triggerKeyEvent, settled } from '@ember/test-helpers';
+import {
+  fillIn,
+  find,
+  findAll,
+  render,
+  settled,
+  triggerKeyEvent,
+} from '@ember/test-helpers';
+import { tracked } from '@glimmer/tracking';
 import PromptLine from '#src/components/ai-chat/prompt-line.gts';
 import { resetRichRuntimeForTests } from '#src/components/ai-chat/-prompt-line/rich-loader.ts';
 import { buildCarbonExtensions } from '#src/components/ai-chat/-prompt-line/tiptap/build-extensions.ts';
@@ -19,6 +27,7 @@ import { Plugin } from '@tiptap/pm/state';
 import { Extension } from '@tiptap/core';
 import { waitForAnimationFrame } from '../../helpers';
 
+import type { JSONContent } from '@tiptap/core';
 import type { PromptLineApi } from '#src/components/ai-chat/prompt-line.gts';
 import type {
   SuggestionItem,
@@ -163,6 +172,265 @@ module(
       assert
         .dom('.cds-aichat--token[data-token-type="command"]')
         .hasText('/summarize');
+    });
+
+    module('the document', () => {
+      const mention = { trigger: '@', items: PEOPLE };
+      const MESSAGE: JSONContent = {
+        type: 'doc',
+        content: [
+          {
+            type: 'paragraph',
+            content: [
+              { type: 'text', text: 'Ask ' },
+              { type: 'mention', attrs: { id: '1', label: 'Alice' } },
+              { type: 'text', text: ' today' },
+            ],
+          },
+        ],
+      };
+
+      class State {
+        @tracked content: string | JSONContent | undefined;
+        @tracked extensions = buildCarbonExtensions({ mention });
+        @tracked placeholder = 'Message';
+        changes: [string, JSONContent][] = [];
+        api!: PromptLineApi;
+        onReady = (api: PromptLineApi) => (this.api = api);
+        onChange = (value: string, document: JSONContent) => {
+          this.changes.push([value, document]);
+          this.content = document;
+        };
+      }
+
+      async function renderPromptLine(state: State) {
+        await render(
+          <template>
+            <PromptLine
+              @rich={{true}}
+              @content={{state.content}}
+              @placeholder={{state.placeholder}}
+              @extensions={{state.extensions}}
+              @onChange={{state.onChange}}
+              @onReady={{state.onReady}}
+            />
+          </template>,
+        );
+        await state.api.ensureEditor();
+        await settled();
+      }
+
+      test('@onChange reports the document, with its chips', async function (assert) {
+        const state = new State();
+
+        await renderPromptLine(state);
+        state.api.getEditor()!.commands.insertContent('Ask @');
+        await settled();
+        state.api.selectSuggestion(PEOPLE[0]!);
+        await settled();
+
+        const [value, document] = state.changes.at(-1)!;
+
+        assert.true(value.startsWith('Ask Alice'));
+        assert.deepEqual(
+          document.content?.[0]?.content?.map(({ type }) => type).slice(0, 2),
+          ['text', 'mention'],
+        );
+        assert
+          .dom('.cds-aichat-prompt-line .cds-aichat--token')
+          .exists({ count: 1 }, 'handing it back as @content keeps the chip');
+      });
+
+      test('a textarea reports a document too', async function (assert) {
+        const state = new State();
+
+        await render(
+          <template><PromptLine @onChange={{state.onChange}} /></template>,
+        );
+        await fillIn('textarea', 'one\ntwo');
+
+        assert.deepEqual(state.changes, [
+          [
+            'one\ntwo',
+            {
+              type: 'doc',
+              content: [
+                { type: 'paragraph', content: [{ type: 'text', text: 'one' }] },
+                { type: 'paragraph', content: [{ type: 'text', text: 'two' }] },
+              ],
+            },
+          ],
+        ]);
+      });
+
+      test('@content takes a document, at first and when it changes', async function (assert) {
+        const state = new State();
+
+        state.content = MESSAGE;
+        await renderPromptLine(state);
+
+        assert.strictEqual(state.api.getValue(), 'Ask Alice today');
+        assert.dom('.cds-aichat--token').hasText('Alice');
+
+        state.content = 'Plain';
+        await settled();
+
+        assert.strictEqual(state.api.getValue(), 'Plain');
+        assert.dom('.cds-aichat--token').doesNotExist();
+
+        state.content = MESSAGE;
+        await settled();
+
+        assert.dom('.cds-aichat--token').hasText('Alice');
+        assert.deepEqual(state.changes, [], '@onChange is for typing');
+      });
+
+      test('a document the editor already holds leaves the caret alone', async function (assert) {
+        const state = new State();
+
+        state.content = MESSAGE;
+        await renderPromptLine(state);
+        state.api.setTextSelection(3);
+        state.content = structuredClone(MESSAGE);
+        state.placeholder = 'Another placeholder';
+        await settled();
+
+        assert.strictEqual(state.api.getEditor()!.state.selection.from, 3);
+      });
+
+      test('the caret stays where it is as the editor turns rich', async function (assert) {
+        const state = new State();
+
+        // An app without types may have null here.
+        state.content = null as unknown as undefined;
+
+        await render(
+          <template>
+            <PromptLine
+              @content={{state.content}}
+              @extensions={{state.extensions}}
+              @onChange={{state.onChange}}
+              @onReady={{state.onReady}}
+            />
+          </template>,
+        );
+        await fillIn('textarea', 'one\ntwo three');
+        (find('textarea') as HTMLTextAreaElement).setSelectionRange(5, 7);
+        await state.api.ensureEditor();
+
+        const { doc, selection } = state.api.getEditor()!.state;
+
+        assert.strictEqual(doc.textBetween(selection.from, selection.to), 'wo');
+      });
+
+      test('the caret goes after a chip it was inside as text', async function (assert) {
+        const state = new State();
+
+        state.content = MESSAGE;
+
+        await render(
+          <template>
+            <PromptLine
+              @content={{state.content}}
+              @extensions={{state.extensions}}
+              @onReady={{state.onReady}}
+            />
+          </template>,
+        );
+        assert.dom('textarea').hasValue('Ask Alice today');
+
+        (find('textarea') as HTMLTextAreaElement).setSelectionRange(6, 6);
+        await state.api.ensureEditor();
+
+        assert.dom('.cds-aichat--token').hasText('Alice');
+        assert.strictEqual(state.api.getEditor()!.state.selection.from, 6);
+      });
+
+      test('a new @extensions keeps the chips, or their text when it has no mentions', async function (assert) {
+        const state = new State();
+
+        state.content = MESSAGE;
+        await renderPromptLine(state);
+        const editor = state.api.getEditor();
+
+        state.extensions = buildCarbonExtensions({ mention });
+        await settled();
+
+        assert.notStrictEqual(state.api.getEditor(), editor);
+        assert.dom('.cds-aichat--token').exists({ count: 1 }).hasText('Alice');
+
+        // After "to", in " today".
+        state.api.setTextSelection(9);
+        state.extensions = [];
+        await settled();
+
+        assert.dom('.cds-aichat--token').doesNotExist();
+        assert.strictEqual(state.api.getValue(), 'Ask Alice today');
+        assert.strictEqual(
+          state.api.getEditor()!.state.selection.from,
+          13,
+          'the caret is still after "to"',
+        );
+      });
+
+      test('a new @extensions without commands keeps the mentions', async function (assert) {
+        const state = new State();
+
+        state.extensions = buildCarbonExtensions({
+          mention,
+          command: { trigger: '/', items: PEOPLE },
+        });
+        state.content = {
+          type: 'doc',
+          content: [
+            {
+              type: 'paragraph',
+              content: [
+                { type: 'command', attrs: { id: '2', label: 'ask' } },
+                { type: 'text', text: ' ' },
+                { type: 'mention', attrs: { id: '1', label: 'Alice' } },
+              ],
+            },
+          ],
+        };
+        await renderPromptLine(state);
+        assert.dom('.cds-aichat--token').exists({ count: 2 });
+
+        state.extensions = buildCarbonExtensions({ mention });
+        await settled();
+
+        assert.dom('.cds-aichat--token').exists({ count: 1 }).hasText('Alice');
+        assert.strictEqual(state.api.getValue(), 'ask Alice');
+      });
+
+      test('api.insertContent() takes nodes', async function (assert) {
+        const state = new State();
+
+        await renderPromptLine(state);
+        state.api.insertContent({
+          type: 'mention',
+          attrs: { id: '2', label: 'Bob' },
+        });
+        await settled();
+
+        assert.dom('.cds-aichat--token').hasText('Bob');
+
+        state.api.clearContent();
+        state.extensions = [];
+        await settled();
+        state.api.insertContent('one two');
+        state.api.setTextSelection({ from: 1, to: 4 });
+        state.api.insertContent({
+          type: 'mention',
+          attrs: { id: '2', label: 'Bob' },
+        });
+
+        assert.strictEqual(
+          state.api.getValue(),
+          'Bob two',
+          'its text, when the editor has no mentions',
+        );
+      });
     });
 
     test('api.dismissSuggestion() closes the trigger without inserting anything', async function (assert) {
@@ -736,6 +1004,144 @@ module(
       await waitForAnimationFrame();
 
       assert.strictEqual(events.length, 0);
+    });
+
+    test('renderCustomToken draws the chips, as long as they are in the editor', async function (assert) {
+      let api!: PromptLineApi;
+      const onReady = (fn: PromptLineApi) => (api = fn);
+      const status = tracked('away');
+      const shown = tracked(true);
+
+      interface Person extends SuggestionItem {
+        team: string;
+      }
+
+      const describe = (item: SuggestionItem, now: string) =>
+        `${item.label} of ${(item as Person).team}, ${now}`;
+      const configs = {
+        mention: { trigger: '@', items: PEOPLE },
+        command: { trigger: '/', items: [{ id: 'sum', label: 'summarize' }] },
+      };
+      const extensions = tracked(buildCarbonExtensions(configs));
+
+      await render(
+        <template>
+          {{#if shown.value}}
+            <PromptLine
+              @rich={{true}}
+              @extensions={{extensions.value}}
+              @onReady={{onReady}}
+            >
+              <:renderCustomToken as |item Default type|>
+                {{~#if (eq type "mention")~}}
+                  <b data-test-person>{{describe item status.value}}</b>
+                {{~else~}}
+                  <Default />
+                {{~/if~}}
+              </:renderCustomToken>
+            </PromptLine>
+          {{/if}}
+        </template>,
+      );
+      const editor = await api.ensureEditor();
+
+      const insert = async (trigger: string, item: SuggestionItem) => {
+        editor.commands.insertContent(trigger);
+        await settled();
+        api.selectSuggestion(item);
+        await settled();
+      };
+
+      const ann: Person = {
+        id: '3',
+        label: 'Ann',
+        value: 'ann@example.com',
+        description: 'Only in the list',
+        team: 'Design',
+      };
+
+      await insert('@', ann);
+      await insert('/', { id: 'sum', label: 'summarize' });
+
+      const chips = () => findAll('.cds-aichat--token');
+
+      assert.deepEqual(
+        chips().map((chip) => chip.textContent),
+        ['Ann of Design, away', '/summarize'],
+      );
+      assert.dom('b', chips()[0]).exists('the block renders inside the chip');
+      assert.strictEqual(
+        api.getValue(),
+        'ann@example.com summarize ',
+        "the text stays the chips' own",
+      );
+
+      status.value = 'online';
+      await settled();
+      assert.dom('[data-test-person]').hasText('Ann of Design, online');
+      assert.strictEqual(chips().length, 2, 'the editor leaves it alone');
+
+      editor.commands.deleteRange({ from: 1, to: 2 });
+      await settled();
+      assert.dom('[data-test-person]').doesNotExist();
+      assert.deepEqual(
+        chips().map((chip) => chip.textContent),
+        ['/summarize'],
+      );
+
+      api.undo();
+      await settled();
+      assert.dom('[data-test-person]').hasText('Ann of Design, online');
+
+      extensions.value = buildCarbonExtensions(configs);
+      await settled();
+      assert
+        .dom('[data-test-person]')
+        .exists({ count: 1 }, 'a rebuilt editor draws the chips it keeps')
+        .hasText('Ann of Design, online');
+
+      api.clearContent();
+      await settled();
+      assert.dom('[data-test-person]').doesNotExist();
+
+      const rebuilt = await api.ensureEditor();
+
+      rebuilt.commands.focus('end');
+      rebuilt.commands.insertContent('@');
+      await settled();
+      api.selectSuggestion(ann);
+      await settled();
+      assert.dom('[data-test-person]').exists();
+
+      shown.value = false;
+      await settled();
+      assert.dom('[data-test-person]').doesNotExist();
+    });
+
+    test('without renderCustomToken, a chip shows its text', async function (assert) {
+      let api!: PromptLineApi;
+      const onReady = (fn: PromptLineApi) => (api = fn);
+      const extensions = buildCarbonExtensions({
+        mention: { trigger: '@', items: PEOPLE, showTriggerInChip: true },
+      });
+
+      await render(
+        <template>
+          <PromptLine
+            @rich={{true}}
+            @extensions={{extensions}}
+            @onReady={{onReady}}
+          />
+        </template>,
+      );
+      const editor = await api.ensureEditor();
+
+      editor.commands.insertContent('@');
+      await settled();
+      api.selectSuggestion(PEOPLE[0]!);
+      await settled();
+
+      assert.strictEqual(find('.cds-aichat--token')!.textContent, '@Alice');
     });
 
     test('carbonMention and carbonCommand are exported and usable directly, not just via buildCarbonExtensions', function (assert) {

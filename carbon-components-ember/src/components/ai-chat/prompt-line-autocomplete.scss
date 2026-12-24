@@ -10,6 +10,8 @@
 // plain `--first`/`--last` modifier classes here — no boolean-attribute
 // equivalent gain in Ember over a class.
 
+@use "@carbon/styles/scss/type";
+
 .cds-aichat-autocomplete-controller {
   position: relative;
 }
@@ -23,13 +25,15 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid var(--cds-chat-prompt-border-start, #e0e0e0);
+  border: 1px solid var(--cds-chat-prompt-border-start, #f4f4f4);
   border-end-end-radius: var(--cds-aichat-border-radius-end-end);
   border-end-start-radius: var(--cds-aichat-border-radius-end-start);
   border-start-end-radius: var(--cds-aichat-border-radius-start-end);
   border-start-start-radius: var(--cds-aichat-border-radius-start-start);
   background: var(--cds-chat-prompt-background, #fff);
-  max-block-size: 20rem;
+
+  // Upstream has no limit of its own, so a long list runs off the page.
+  max-block-size: var(--cds-aichat-autocomplete-max-height, 20rem);
 }
 
 .cds-aichat-autocomplete--attached {
@@ -44,14 +48,13 @@
   justify-content: space-between;
   border-block-end: 1px solid var(--cds-border-subtle-00, #e0e0e0);
   gap: 1rem;
-  min-block-size: 2.5rem;
+  min-block-size: calc(2.5rem + 1px);
   padding-inline: 1rem;
 }
 
 .cds-aichat-autocomplete__title {
-  font-size: 0.75rem;
-  font-weight: 600;
-  line-height: 1rem;
+  @include type.type-style("heading-compact-01");
+
   color: var(--cds-text-primary, #161616);
 }
 
@@ -77,10 +80,10 @@
 }
 
 .cds-aichat-autocomplete-item-group__title {
+  @include type.type-style("label-01");
+
   padding-block: 1rem 0.25rem;
   padding-inline: 1rem;
-  font-size: 0.75rem;
-  line-height: 1rem;
   color: var(--cds-text-helper, #6f6f6f);
 }
 
@@ -191,8 +194,7 @@
 }
 
 .cds-aichat-autocomplete-item__label {
-  font-size: 0.875rem;
-  line-height: 1.25rem;
+  @include type.type-style("body-compact-01");
 }
 
 .cds-aichat-autocomplete-item__label-remainder {
@@ -200,8 +202,8 @@
 }
 
 .cds-aichat-autocomplete-item__description {
-  font-size: 0.75rem;
-  line-height: 1rem;
+  @include type.type-style("helper-text-01");
+
   color: var(--cds-text-secondary, #525252);
 }
 
@@ -216,7 +218,7 @@
   pointer-events: none;
 
   svg {
-    fill: var(--cds-link-primary, #0f62fe);
+    fill: var(--cds-interactive, #0f62fe);
   }
 }
 
