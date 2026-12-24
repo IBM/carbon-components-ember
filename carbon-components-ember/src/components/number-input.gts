@@ -22,6 +22,7 @@ import {
   parseNumberWithLocale,
   validateNumberSeparators,
 } from '../utils/number-separators.ts';
+import describedBy from '../modifiers/described-by.ts';
 import captureElement from '../modifiers/capture-element.ts';
 import controlledValue from '../modifiers/controlled-value.ts';
 import disableWheel from '../modifiers/disable-wheel.ts';
@@ -629,6 +630,7 @@ export default class NumberInput extends Component<NumberInputSignature> {
             disabled={{this.field.disabled}}
             readonly={{this.field.readOnly}}
             ...attributes
+            {{describedBy this.describedBy}}
             id={{this.id}}
             type={{if this.isText "text" "number"}}
             data-invalid={{if this.isInvalid "true"}}

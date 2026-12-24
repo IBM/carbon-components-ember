@@ -16,6 +16,7 @@ import AILabel from './ai-label.gts';
 import { fieldState } from './-private/field.gts';
 import { mergedInvalid, mergedWarn } from './-private/date-picker-state.ts';
 import { ScopedFeatureFlags } from '../utils/feature-flags.ts';
+import describedBy from '../modifiers/described-by.ts';
 
 import type { WithBoundArgs } from '@glint/template';
 import type {
@@ -188,7 +189,9 @@ export default class DatePickerInput extends Component<DatePickerInputSignature>
           <input
             type="text"
             pattern="\d{1,2}\/\d{1,2}\/\d{4}"
+            aria-describedby={{if this.hasDescription this.descriptionId}}
             ...attributes
+            {{describedBy (if this.hasDescription this.descriptionId)}}
             id={{this.id}}
             class="cds--date-picker__input
               {{concat 'cds--date-picker__input--' this.size}}
@@ -198,7 +201,6 @@ export default class DatePickerInput extends Component<DatePickerInputSignature>
             readonly={{this.isReadOnly}}
             aria-invalid={{if this.isInvalid "true"}}
             data-invalid={{if this.isInvalid "true"}}
-            aria-describedby={{if this.hasDescription this.descriptionId}}
           />
           {{#if (has-block "decorator")}}
             <div class="cds--date-picker-input-inner-wrapper--decorator">

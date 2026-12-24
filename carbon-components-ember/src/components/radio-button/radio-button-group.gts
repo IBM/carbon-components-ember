@@ -6,6 +6,7 @@ import RadioButton from '../radio-button.gts';
 import WarningAltFilled from '../icons/warning-alt-filled.ts';
 import WarningFilled from '../icons/warning-filled.ts';
 import { fieldState } from '../-private/field.gts';
+import describedBy from '../../modifiers/described-by.ts';
 import readOnlyRadios from '../../modifiers/read-only-radios.ts';
 import { ArgState } from '../../utils/arg-state.ts';
 
@@ -137,6 +138,7 @@ export default class RadioButtonGroup extends Component<RadioButtonGroupSignatur
         data-invalid={{if @invalid "true"}}
         aria-describedby={{if this.showHelper this.helperId}}
         ...attributes
+        {{describedBy (if this.showHelper this.helperId)}}
         {{readOnlyRadios @readOnly}}
       >
         {{#if (or (has-block "heading") @legendText)}}

@@ -9,6 +9,7 @@ import { FieldMessage, fieldState } from './-private/field.gts';
 import CounterAlert, {
   counterAnnouncement,
 } from './-private/counter-alert.gts';
+import describedBy from '../modifiers/described-by.ts';
 import controlledValue from '../modifiers/controlled-value.ts';
 import { translator } from '../utils/translator.ts';
 import './text-area.scss';
@@ -366,6 +367,7 @@ export default class TextArea extends Component<TextAreaSignature> {
           readonly={{this.isReadOnly}}
           placeholder=""
           ...attributes
+          {{describedBy this.describedBy}}
           id={{this.id}}
           class="cds--text-area
             {{if @light 'cds--text-area--light'}}
