@@ -167,8 +167,11 @@ import {
   diffNormalized,
   applyKnownDifferences,
   differencesFor,
+  lookExceptions,
+  withDocumentedStyles,
 } from '../../../dom-parity/lib/diff-normalized.mjs';
 import { failOnStaleDifferences } from '../helpers';
+import { lookDifferences } from '../helpers/look-parity.ts';
 import knownDifferences from '../../../dom-parity/known-differences.json';
 import acceptedDifferences from '../../../dom-parity/accepted-differences.json';
 import buttonFixture from '../../../dom-parity/fixtures/Button.json';
@@ -491,12 +494,13 @@ type ComponentFixture = {
 
 /**
  * Compares an Ember-rendered root element against one variant's fixture,
- * captured from a pinned @carbon/react release (see dom-parity/generate.mjs).
- * Differences documented in dom-parity/known-differences.json (gaps still to
- * close) and accepted-differences.json (deliberate ones), optionally scoped
- * to this exact `variant`, are filtered out before asserting - a change here
- * should either fix the component or add a new, reasoned entry to one of
- * those files, not both.
+ * captured from a pinned @carbon/react release (see dom-parity/generate.mjs):
+ * their DOM, and what each paints (path "look"). Differences documented in
+ * dom-parity/known-differences.json (gaps still to close) and
+ * accepted-differences.json (deliberate ones), optionally scoped to this exact
+ * `variant`, are filtered out before asserting - a change here should either
+ * fix the component or add a new, reasoned entry to one of those files, not
+ * both.
  */
 function assertDomParity(
   assert: Assert,
@@ -543,6 +547,32 @@ function assertDomParity(
     knownDifferences,
     acceptedDifferences,
   );
+  const react = withDocumentedStyles(
+    variantFixture.dom as NormalizedNode | null,
+    emberTree,
+    documented,
+    variant,
+  );
+
+  if (react?.type === 'element') {
+    const looks = lookDifferences(rootElement, react);
+
+    if (looks.length > 0) {
+      const without = lookExceptions(documented, variant);
+      const rest = without && lookDifferences(rootElement, react, without);
+
+      differences.push({ path: 'look', kind: 'look', detail: looks });
+
+      if (rest && rest.length > 0) {
+        differences.push({
+          path: `look without ${without}`,
+          kind: 'look',
+          detail: rest,
+        });
+      }
+    }
+  }
+
   const unexpected = applyKnownDifferences(differences, documented, variant);
 
   // As JSON: CI's TAP output prints objects as [object Object].
@@ -550,8 +580,8 @@ function assertDomParity(
     JSON.stringify(unexpected, null, 2),
     '[]',
     `${fixture.component}/${variant} should render the same tag/classes/attributes/style as ` +
-      `@carbon/react@${fixture.carbonReactVersion}, modulo the differences documented in ` +
-      `dom-parity/known-differences.json and accepted-differences.json`,
+      `@carbon/react@${fixture.carbonReactVersion}, and look the same, modulo the differences ` +
+      `documented in dom-parity/known-differences.json and accepted-differences.json`,
   );
 }
 

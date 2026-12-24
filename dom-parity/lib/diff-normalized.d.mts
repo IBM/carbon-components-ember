@@ -13,6 +13,8 @@ export interface KnownDifference {
   variant?: string | string[];
   /** Matches everything inside the element at `path` too. */
   inside?: boolean;
+  /** For the path `look`: a selector for what to leave out of both sides. */
+  without?: string;
 }
 
 /** Returns a flat array of the differences between the two trees. */
@@ -36,6 +38,20 @@ export function applyKnownDifferences(
   knownDifferences: KnownDifference[],
   variant: string,
 ): Difference[];
+
+/** Selects what the given entries leave out of how a variant looks. */
+export function lookExceptions(
+  knownDifferences: KnownDifference[],
+  variant: string,
+): string;
+
+/** React's tree with our values for the styles the given entries document. */
+export function withDocumentedStyles<Tree extends NormalizedNode | null>(
+  reactTree: Tree,
+  emberTree: NormalizedNode | null,
+  knownDifferences: KnownDifference[],
+  variant: string,
+): Tree;
 
 /**
  * The entries that document nothing, of the components `scope` compared and

@@ -1,6 +1,6 @@
 {
   "component": "Checkbox",
-  "generatedAt": "2026-12-17T17:07:21.606Z",
+  "generatedAt": "2026-12-24T05:50:22.085Z",
   "carbonReactVersion": "1.123.0",
   "reactVersion": "19.3.1",
   "variants": {
@@ -167,7 +167,8 @@
             ],
             "attributes": {
               "id": "#1",
-              "type": "checkbox"
+              "type": "checkbox",
+              "indeterminate": true
             },
             "style": {},
             "children": []

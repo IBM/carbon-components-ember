@@ -40,7 +40,7 @@ Then follow the [implement-component](.claude/skills/implement-component/SKILL.m
 | React's constructs as Ember idioms | React's `decorator` prop is a `<:decorator>` block that yields an `AILabel`. Its `as` is `@as` for another element, or `@href` or `@route` for a link, through `-private/router-link.gts` |
 | The component | [`tag.gts`](carbon-components-ember/src/components/tag.gts), with the styles Carbon doesn't provide in [`tag.scss`](carbon-components-ember/src/components/tag.scss) |
 | Its arguments against React's | `@href` and `@route`, React's `as` for a router link, are in [`accepted-arg-differences.json`](dom-parity/accepted-arg-differences.json), with the reasons |
-| Its DOM against React's | its variants in [`lib/components.mjs`](dom-parity/lib/components.mjs), the fixture they generate in [`fixtures/Tag.json`](dom-parity/fixtures/Tag.json), and the same variants in [`dom-parity-test.gts`](carbon-components-ember/tests/components/dom-parity-test.gts) |
+| Its DOM and look against React's | its variants in [`lib/components.mjs`](dom-parity/lib/components.mjs), the fixture they generate in [`fixtures/Tag.json`](dom-parity/fixtures/Tag.json), and the same variants in [`dom-parity-test.gts`](carbon-components-ember/tests/components/dom-parity-test.gts) |
 | Tests | [`tag-test.gts`](carbon-components-ember/tests/components/tag-test.gts) |
 | Stories | [`tag.stories.gts`](carbon-components-ember/src/components/tag.stories.gts), with React's stories it doesn't have (Dismissible, Operational and Selectable) listed as parity gaps at the top |
 | Its parity issue | [#825](https://github.com/IBM/carbon-components-ember/issues/825), "Update Tag component" |

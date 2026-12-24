@@ -3,7 +3,7 @@ import { nonce } from './csp.ts';
 
 const ID = 'carbon-styles';
 
-function carbonStyleElement() {
+export function carbonStyleElement() {
   const element = document.getElementById(ID);
 
   if (!(element instanceof HTMLStyleElement)) {

@@ -499,6 +499,11 @@
       "path": "div > section[1] > h2[0] > text(\"Start by adding data assets\")[0]",
       "variant": "dark-small",
       "reason": "React's own bug: it passes `title={(title = '')}`, an assignment that blanks the heading, so upstream renders an empty <h2> whatever the title; ours shows it, as the prop's docs promise."
+    },
+    {
+      "path": "look",
+      "without": "h2",
+      "reason": "The heading Carbon for IBM Products blanks, as above."
     }
   ],
   "NotFoundEmptyState": [
@@ -1063,6 +1068,18 @@
       "path": "div > div[0] > div[0] > div[0] > div[0] > div[1] > span[0] > span[1] > span[0].style.transform",
       "variant": "v12-release",
       "reason": "The close button is focused when the tearsheet opens, so its v12 floating tooltip is open in both. Ours is in the top layer (`popover=\"manual\"`) and positioned with `left` and `top`. Carbon React's `useFloating` leaves those at 0 and positions it with a `transform`, zero in jsdom, which has no layout, and Carbon writes `visibility: visible`."
+    },
+    {
+      "path": "look",
+      "variant": "hide-close-button",
+      "without": ".cds--popover",
+      "reason": "The tooltip jsdom's focus opens, as above, which no browser shows."
+    },
+    {
+      "path": "look",
+      "variant": "v12-release",
+      "without": ".cds--popover",
+      "reason": "The close button's tooltip, as above: its `left` and `top` are ours, for the top layer, and Carbon React's isn't in it, so they place its copy elsewhere."
     }
   ],
   "AiChatConversationalSearchShell": [
@@ -1677,6 +1694,12 @@
       "path": "div > table[2] > tbody[1] > tr[0] > td[4]",
       "variant": "headers",
       "reason": "With @headers, ours shows one column per header, as documented on @columnCount; Carbon React keeps its default of 5 columns and leaves the extra ones empty."
+    },
+    {
+      "path": "look",
+      "variant": "headers",
+      "without": "th:nth-child(n + 3), td:nth-child(n + 3)",
+      "reason": "The extra columns, as above."
     }
   ]
 }
