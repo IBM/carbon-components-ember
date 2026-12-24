@@ -1,0 +1,96 @@
+// Ember port of `@carbon/ai-chat-components`' error-message.scss.
+@use "@carbon/layout";
+@use "@carbon/styles/scss/theme";
+@use "@carbon/styles/scss/type";
+
+.cds-aichat-error-message {
+  position: relative;
+  display: flex;
+  box-sizing: border-box;
+  align-items: flex-start;
+  gap: layout.$spacing-03;
+  inline-size: 100%;
+  padding-inline-start: layout.$spacing-03;
+
+  // The line between the error and the input, as wide as the shell.
+  &::after {
+    position: absolute;
+    display: block;
+    background: theme.$border-subtle-00;
+    block-size: 1px;
+    content: "";
+    inline-size: calc(100% + #{layout.$spacing-05} - 2px);
+    inset-block-end: 0;
+    inset-inline-start: calc(-1 * #{layout.$spacing-03} + 1px);
+  }
+}
+
+.cds-aichat-error-message__content {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  flex: 1;
+  align-items: flex-start;
+  gap: layout.$spacing-05;
+  margin-block-start: layout.$spacing-04;
+}
+
+.cds-aichat-error-message__content--no-toggle {
+  margin-inline-end: layout.$spacing-03;
+}
+
+.cds-aichat-error-message__content--expanded::after {
+  position: absolute;
+  z-index: 1;
+  display: block;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    theme.$background 100%
+  );
+  block-size: layout.$spacing-04;
+  content: "";
+  inline-size: 100%;
+  inset-block-end: 0;
+  inset-inline-start: 0;
+  pointer-events: none;
+}
+
+.cds-aichat-error-message__icon {
+  display: flex;
+  align-items: center;
+
+  svg {
+    fill: theme.$support-error;
+  }
+}
+
+.cds-aichat-error-message__text {
+  @include type.type-style("helper-text-01");
+
+  // Upstream's shadow root keeps Carbon's `border-box` reset out.
+  overflow: hidden;
+  box-sizing: content-box;
+  flex: 1;
+  color: theme.$support-error;
+  max-block-size: layout.$spacing-05;
+  padding-block-end: layout.$spacing-04;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cds-aichat-error-message__text--expanded {
+  max-block-size: layout.$spacing-11;
+  overflow-y: auto;
+  text-overflow: clip;
+  white-space: normal;
+}
+
+.cds-aichat-error-message__toggle {
+  margin-block: layout.$spacing-02;
+
+  svg {
+    fill: theme.$icon-primary;
+    pointer-events: none;
+  }
+}

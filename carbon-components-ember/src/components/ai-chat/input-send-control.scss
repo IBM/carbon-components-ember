@@ -1,0 +1,27 @@
+// Ember port of `@carbon/ai-chat-components`' send-control.scss.
+@use "@carbon/layout";
+@use "@carbon/styles/scss/theme";
+
+.cds-aichat-input-send-control {
+  display: flex;
+  flex: 0 1;
+  align-self: flex-start;
+
+  &:dir(rtl) .cds-aichat-input-send-control__send-button svg {
+    transform: scaleX(-1);
+  }
+}
+
+.cds-aichat-input-send-control__send-button svg {
+  block-size: layout.$spacing-05;
+  cursor: inherit;
+  fill: theme.$icon-disabled;
+  inline-size: layout.$spacing-05;
+}
+
+// The parent's class outweighs Carbon's `.cds--btn--ghost:not([disabled]) svg`.
+.cds-aichat-input-send-control
+  .cds-aichat-input-send-control__send-button:not([disabled])
+  svg {
+  fill: theme.$interactive;
+}

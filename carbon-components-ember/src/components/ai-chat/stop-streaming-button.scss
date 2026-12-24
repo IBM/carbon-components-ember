@@ -1,0 +1,12 @@
+// Ember port of `@carbon/ai-chat-components`' stop-streaming-button.scss.
+@use "@carbon/styles/scss/theme";
+
+.cds-aichat-stop-streaming-button__icon svg {
+  // Upstream's shadow root keeps Carbon's `border-box` reset out.
+  box-sizing: content-box;
+  padding-block-start: 4px;
+}
+
+.cds-aichat-stop-streaming-button__icon--disabled svg {
+  fill: theme.$icon-disabled;
+}

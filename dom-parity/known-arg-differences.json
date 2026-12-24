@@ -4,21 +4,6 @@
       "size"
     ]
   },
-  "ai-chat/cds-aichat-error-message": {
-    "missing": [
-      "a component"
-    ]
-  },
-  "ai-chat/cds-aichat-input-send-control": {
-    "missing": [
-      "a component"
-    ]
-  },
-  "ai-chat/cds-aichat-stop-streaming-button": {
-    "missing": [
-      "a component"
-    ]
-  },
   "ai-chat/ChainOfThoughtStep": {
     "missing": [
       "<:title>"
@@ -53,27 +38,6 @@
     "missing": [
       "<:decorator>",
       "<:fixedActions>"
-    ]
-  },
-  "ai-chat/Markdown": {
-    "missing": [
-      "codeSnippetAriaLabelEditable",
-      "codeSnippetAriaLabelReadOnly",
-      "codeSnippetCopyButtonTooltipContent",
-      "codeSnippetFeedback",
-      "codeSnippetFeedbackTimeout",
-      "codeSnippetGetLineCountText",
-      "codeSnippetHighlight",
-      "codeSnippetShowLessText",
-      "codeSnippetShowMoreText",
-      "tableDownloadLabelText",
-      "tableFilterPlaceholderText",
-      "tableGetPaginationStatusText",
-      "tableGetPaginationSupplementalText",
-      "tableItemsPerPageText",
-      "tableLocale",
-      "tableNextPageText",
-      "tablePreviousPageText"
     ]
   },
   "ai-chat/PromptLine": {
