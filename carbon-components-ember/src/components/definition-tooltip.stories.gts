@@ -9,9 +9,6 @@ import '#storybook/styles/definition-tooltip.css';
 
 import type { DefinitionTooltipSignature } from './definition-tooltip.gts';
 
-// Parity gap with Carbon React's DefinitionTooltip stories: one `align`
-// control lists the deprecated values too, where React has a second one.
-
 const meta = preview.type<{ args: DefinitionTooltipSignature['Args'] }>().meta({
   title: 'Components/DefinitionTooltip',
   component: DefinitionTooltip,

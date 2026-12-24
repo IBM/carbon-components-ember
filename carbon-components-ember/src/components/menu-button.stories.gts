@@ -12,8 +12,6 @@ import '#storybook/styles/menu-button.css';
 import type { MenuButtonSignature } from './menu-button.gts';
 import type { MenuItemSignature } from './menu/menu-item.gts';
 
-// Mirrors Carbon React's MenuButton stories. Parity gaps: none.
-
 type StoryArgs = MenuButtonSignature['Args'] & {
   onClick: NonNullable<MenuItemSignature['Args']['onClick']>;
 };

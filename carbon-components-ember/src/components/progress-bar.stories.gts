@@ -6,9 +6,6 @@ import { withLayer } from '#storybook/decorators.gts';
 import preview from '#storybook/preview.ts';
 import ProgressBar from './progress-bar.gts';
 
-// Parity gaps with Carbon React's ProgressBar stories:
-// - `hideLabel` isn't supported by the Ember component.
-
 const meta = preview.meta({
   title: 'Components/ProgressBar',
   component: ProgressBar,
@@ -22,6 +19,7 @@ const meta = preview.meta({
   },
   args: {
     helperText: '75 MB of 100 MB',
+    hideLabel: false,
     label: 'Uploading files',
     max: 100,
     size: 'big',
@@ -30,6 +28,7 @@ const meta = preview.meta({
     value: 75,
   },
   argTypes: {
+    hideLabel: { control: 'boolean' },
     size: { control: 'select', options: ['small', 'big'] },
     status: {
       control: 'select',

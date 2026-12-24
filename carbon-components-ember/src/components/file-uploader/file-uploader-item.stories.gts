@@ -5,8 +5,7 @@ import FileUploaderItem from './file-uploader-item.gts';
 import { NewPopoverAlignments } from '../popover.gts';
 
 // Mirrors the `FileUploaderItem` story of Carbon React's
-// Components/FileUploader. Parity gap: no `filesize` arg. No `render`: it
-// takes no blocks.
+// Components/FileUploader. No `render`: it takes no blocks.
 //
 // The literal-union defaults (`align`, `size`, `status`) are set on the
 // story, not the meta: on the meta they widen to `string` and arg inference

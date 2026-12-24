@@ -6,8 +6,8 @@ import '#storybook/styles/layer.css';
 import type { LayerSignature } from './layer.gts';
 
 // Carbon React parity gaps:
-// - `useLayer` story: Ember has no `useLayer()` hook, and Layer doesn't yield
-//   its own level, so content can't read the current layer level.
+// - `useLayer` story: content can't read the level of the Layer around it
+//   (#1684).
 
 // `label` isn't one of Layer's args: it's the text rendered on each layer.
 const meta = preview

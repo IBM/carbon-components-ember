@@ -9,9 +9,6 @@ import '#storybook/styles/icon-indicator.css';
 
 import type { IconIndicatorKind } from './icon-indicator.gts';
 
-// Carbon React parity gaps: none. (React's `className` is covered by
-// Ember's `...attributes`.)
-
 // "caution-major" -> "Caution major", matching Carbon React's story labels.
 const KINDS = IconIndicatorKinds.map((kind) => {
   const words = kind.replace('-', ' ');

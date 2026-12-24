@@ -6,9 +6,6 @@ import '#storybook/styles/aspect-ratio.css';
 
 import type { AspectRatioSignature } from './aspect-ratio.gts';
 
-// Parity gaps with Carbon React's AspectRatio stories: none. React's story
-// also spreads its args onto the `Grid`; here only `@ratio` is a control.
-
 const meta = preview.type<{ args: AspectRatioSignature['Args'] }>().meta({
   title: 'Components/AspectRatio',
   component: AspectRatio,

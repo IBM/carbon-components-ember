@@ -1,9 +1,6 @@
 import preview from '#storybook/preview.ts';
 import SkeletonText from './skeleton-text.gts';
 
-// Carbon React parity gaps: none. React's `className` arg is covered by
-// Ember's `...attributes` (pass `class=` directly).
-
 // No `render`: SkeletonText takes no blocks, so every arg is passed straight
 // through as a named argument.
 const meta = preview.meta({

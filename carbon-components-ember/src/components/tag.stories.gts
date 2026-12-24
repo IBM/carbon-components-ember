@@ -17,9 +17,6 @@ import type { DismissibleTagSignature } from './dismissible-tag.gts';
 import type { OperationalTagSignature } from './operational-tag.gts';
 import type { TagSignature } from './tag.gts';
 
-// Parity gaps with Carbon React's Tag stories:
-// - No `filter` arg: Carbon React deprecates it for DismissibleTag.
-
 const TYPES: TagSignature['Args']['type'][] = [
   'red',
   'magenta',

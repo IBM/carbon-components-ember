@@ -18,9 +18,6 @@ type Args = TextInputSignature['Args'] & {
   onInput: (event: Event) => void;
 };
 
-// Carbon React parity gaps (Components/TextInput): none. PasswordInput and
-// FluidTextInput are their own components with their own stories.
-
 const meta = preview.type<{ args: Args }>().meta({
   title: 'Components/TextInput',
   component: TextInput,

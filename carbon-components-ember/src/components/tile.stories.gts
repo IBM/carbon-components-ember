@@ -28,10 +28,7 @@ import '#storybook/styles/tile.css';
 
 import type { TileStoryArgs } from '#storybook/fixtures/tile.ts';
 
-// Parity gaps with Carbon React's Tile stories:
-// - No `light` arg on any tile: it is deprecated in React.
-//
-// Its Feature Flag page is in tile/feature-flag.stories.gts.
+// Carbon React's Tile Feature Flag page is in tile/feature-flag.stories.gts.
 
 type TileEvent = MouseEvent | KeyboardEvent;
 

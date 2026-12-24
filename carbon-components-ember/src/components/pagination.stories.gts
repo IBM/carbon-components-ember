@@ -1,18 +1,30 @@
 import { RenderStory } from 'ember-storybook';
+import style from 'ember-style-modifier';
 import { expect, fn as spy, userEvent, waitFor } from 'storybook/test';
 
 import preview from '#storybook/preview.ts';
+import NumberInput from './number-input.gts';
 import Pagination from './pagination.gts';
 
 import '#storybook/styles/pagination.css';
 
+import type { NumberInputChange } from './number-input.gts';
 import type { PaginationSignature } from './pagination.gts';
 
 // Parity gaps with Carbon React's Pagination stories:
-// - `WithRenderPageSelect` is hidden upstream (`!dev`, `!autodocs`) and
-//   renders Carbon's `NumberInput`; the story here uses a plain button.
 // - `onChange`'s `ref` (the other navigation button, to focus) isn't passed:
 //   the component moves focus itself.
+
+// As wide as the page number, as Carbon React's story sizes it.
+const pageInputSize = (page: number) => ({
+  'inline-size': `calc(${String(page).length + 2}ch + 1rem)`,
+});
+
+const setPage = (
+  onSetPage: (page: number | string) => void,
+  _event: Event,
+  { value }: NumberInputChange,
+) => onSetPage(value);
 
 const meta = preview.type<{ args: PaginationSignature['Args'] }>().meta({
   title: 'Components/Pagination',
@@ -365,15 +377,19 @@ export const WithRenderPageSelect = meta.story({
       @onChange={{args.onChange}}
     >
       <:renderPageSelect as |pageSelect|>
-        <span aria-label={{pageSelect.pageSelectLabelText}}>
-          Page
-          <button
-            type="button"
-            {{on "click" (fn pageSelect.onSetPage 1)}}
-          >1</button>
-          of
-          {{pageSelect.totalPages}}
-        </span>
+        <NumberInput
+          @hideSteppers={{true}}
+          @hideLabel={{true}}
+          @label={{pageSelect.pageSelectLabelText}}
+          @size={{args.size}}
+          @disabled={{or args.disabled args.pageInputDisabled}}
+          @min={{1}}
+          @max={{pageSelect.totalPages}}
+          @value={{pageSelect.currentPage}}
+          @onChange={{fn setPage pageSelect.onSetPage}}
+          class="pagination-story__page-input"
+          {{style (pageInputSize pageSelect.currentPage)}}
+        />
       </:renderPageSelect>
     </Pagination>
   </template>,

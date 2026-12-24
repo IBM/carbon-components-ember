@@ -11,8 +11,8 @@ import '#storybook/styles/charts/simple-bar-chart.css';
 // demo data, as far as the Ember wrapper supports them.
 //
 // Parity gaps: the wrapper only exposes the axis `title`, `scaleType` and
-// `stacked` options (no `mapsTo`, `domain`, ticks, ...), only `resizable`,
-// `legendClickable` and `animations` of the chart options, and only
+// `stacked` options (no `mapsTo`, `domain`, ticks, ...), only `title`,
+// `resizable`, `legendClickable` and `animations` of the chart options, and only
 // `SimpleBarChart` (no grouped/stacked/floating/horizontal bar charts).
 
 const KEYS = ['Qty', 'More', 'Sold', 'Restocking', 'Misc'];

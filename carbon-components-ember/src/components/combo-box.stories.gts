@@ -14,10 +14,9 @@ import { listBoxSizes } from './-private/list-box/list-box.gts';
 import type { ComboBoxChange, ComboBoxSignature } from './combo-box.gts';
 
 // Carbon React parity gaps (Components/ComboBox):
-// - No `translateWithId` or `downshiftActions`, and no `downshiftProps`, as
-//   it isn't built on downshift; a block renders each item instead of
-//   `itemToElement`, and attributes on the component go to the input
-//   instead of `inputProps`.
+// - No `downshiftProps` or `downshiftActions`, as it isn't built on downshift;
+//   a block renders each item instead of `itemToElement`, and attributes on
+//   the component go to the input instead of `inputProps`.
 // - Escape on a closed field clears it, as in React, but here it also
 //   calls `@onChange`.
 

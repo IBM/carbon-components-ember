@@ -17,7 +17,7 @@ import TableRow from './table-row.gts';
 // reachable from the keyboard.
 //
 // Parity gaps: the title is always an `<h2>`, where React's follows the
-// surrounding `Section` and heading levels.
+// surrounding `Section` and heading levels (#452).
 
 type StoryArgs = {
   title: string;

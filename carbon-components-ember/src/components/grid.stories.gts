@@ -14,8 +14,7 @@ import type { TOC } from '@ember/component/template-only';
 // Mirrors Carbon React's `Elements/Grid` stories (the CSS Grid). The Flexbox
 // grid (React's `Elements/FlexGrid`) lives in `grid/flex-grid.stories.gts`.
 // Story-only extras from the docs-app page: `SubgridGutterModes` and
-// `Alignment`. No parity gaps: every React Grid/Column/ColumnHang/
-// GridSettings prop exists here.
+// `Alignment`.
 
 const Box: TOC<{ Blocks: { default: [] } }> = <template>
   <div class="grid-story__cell">

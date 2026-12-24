@@ -2,6 +2,10 @@
   max-width: 40rem;
 }
 
+.fluid-form-story__modal-body {
+  padding: 1rem;
+}
+
 .fluid-form-story__row {
   display: flex;
   flex-wrap: wrap;

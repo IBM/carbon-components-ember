@@ -14,10 +14,6 @@ import '#storybook/styles/fluid-date-picker.css';
 import type { FluidDatePickerSignature } from './fluid-date-picker.gts';
 import type { FluidDatePickerInputSignature } from './fluid-date-picker-input.gts';
 
-// Carbon React parity gaps (Components/Fluid Components/FluidDatePicker):
-// - React's `className` is the `class` attribute, and its `style` is
-//   `{{style}}`.
-
 type InputArgs = FluidDatePickerInputSignature['Args'];
 
 // The input args are story-only: they go to the inputs the picker yields.

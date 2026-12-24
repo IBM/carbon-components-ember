@@ -3,3 +3,13 @@
   align-items: center;
   gap: 0.25rem;
 }
+
+.form-label-story__wrapper {
+  padding-block-start: 3rem;
+  padding-inline-start: 10rem;
+}
+
+.form-label-story__notification {
+  margin-block-start: 7rem;
+  margin-inline-start: 10rem;
+}

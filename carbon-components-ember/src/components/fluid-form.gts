@@ -44,8 +44,8 @@ export interface FluidFormSignature {
  * Carbon React's FluidForm: a Form in the fluid style. It yields the inputs
  * Carbon React's FluidForm makes fluid, as their Fluid components:
  * `<form.TextInput>` is `FluidTextInput`, and `<form.MultiSelect
- * @isFilterable={{true}}>` stands in for FilterableMultiSelect. Ember has no
- * context to make the plain ones fluid.
+ * @isFilterable={{true}}>` stands in for FilterableMultiSelect. A plain input
+ * inside it isn't fluid.
  */
 const FluidForm: TOC<FluidFormSignature> = <template>
   <Form class="cds--form--fluid" ...attributes>

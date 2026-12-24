@@ -2,9 +2,6 @@ import preview from '#storybook/preview.ts';
 import SkeletonPlaceholder from './skeleton-placeholder.gts';
 import style from 'ember-style-modifier';
 
-// Carbon React parity gaps: none. React's `className` arg is covered by
-// Ember's `...attributes` (pass `class=` directly).
-
 const sizeStyle = (width: number, height: number) => ({
   width: `${width}px`,
   height: `${height}px`,

@@ -2,9 +2,6 @@ import preview from '#storybook/preview.ts';
 import SkeletonIcon from './skeleton-icon.gts';
 import style from 'ember-style-modifier';
 
-// Carbon React parity gaps: none. React's `className` arg is covered by
-// Ember's `...attributes` (pass `class=` directly).
-
 const sizeStyle = (size: number) => ({
   margin: '50px',
   width: `${size}px`,

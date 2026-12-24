@@ -1,6 +1,6 @@
 import { expect } from 'storybook/test';
 
-import { AIExplanation } from '#storybook/fixtures/ai-label.gts';
+import { ExplainedLabel } from '#storybook/fixtures/ai-label.gts';
 import {
   DATA_TABLE_ARGS,
   DATA_TABLE_ARG_TYPES,
@@ -25,8 +25,6 @@ import type { TableArgs } from '#storybook/fixtures/data-table.gts';
 // Parity gaps:
 // - React's empty header cells over the AI label and radio columns hold
 //   visually hidden text here, which axe requires.
-// - The AI label's content leaves out React's `AILabelActions` (icon buttons
-//   and a button), which these tables don't need.
 // - A header's AI label is a `<:decorator>` block of `table.TableHeader`
 //   in the story's template; the header data's `decorator` only marks the
 //   column, as it does in React.
@@ -117,7 +115,7 @@ export const AILabelWithSelection = meta.story({
                   <TableDecoratorRow>
                     <:decorator as |AILabel|>
                       <AILabel as |label|>
-                        <label.Content><AIExplanation /></label.Content>
+                        <ExplainedLabel @label={{label}} />
                       </AILabel>
                     </:decorator>
                   </TableDecoratorRow>
@@ -179,7 +177,7 @@ export const AILabelWithRadioSelection = meta.story({
                   <TableDecoratorRow>
                     <:decorator as |AILabel|>
                       <AILabel as |label|>
-                        <label.Content><AIExplanation /></label.Content>
+                        <ExplainedLabel @label={{label}} />
                       </AILabel>
                     </:decorator>
                   </TableDecoratorRow>
@@ -241,7 +239,7 @@ export const AILabelWithSelectionAndExpansion = meta.story({
                 <table.TableExpandRow @row={{row}}>
                   <:decorator as |AILabel|>
                     <AILabel as |label|>
-                      <label.Content><AIExplanation /></label.Content>
+                      <ExplainedLabel @label={{label}} />
                     </AILabel>
                   </:decorator>
                   <:default>
@@ -318,7 +316,7 @@ export const AILabelWithExpansion = meta.story({
                 <table.TableExpandRow @row={{row}}>
                   <:decorator as |AILabel|>
                     <AILabel as |label|>
-                      <label.Content><AIExplanation /></label.Content>
+                      <ExplainedLabel @label={{label}} />
                     </AILabel>
                   </:decorator>
                   <:default>
@@ -407,7 +405,7 @@ export const ColumnAILabelWithSelectionAndExpansion = meta.story({
                     <:default>{{header.header}}</:default>
                     <:decorator as |AILabel|>
                       <AILabel as |label|>
-                        <label.Content><AIExplanation /></label.Content>
+                        <ExplainedLabel @label={{label}} />
                       </AILabel>
                     </:decorator>
                   </table.TableHeader>
@@ -486,7 +484,7 @@ export const ColumnAILabelSort = meta.story({
                     <:default>{{header.header}}</:default>
                     <:decorator as |AILabel|>
                       <AILabel as |label|>
-                        <label.Content><AIExplanation /></label.Content>
+                        <ExplainedLabel @label={{label}} />
                       </AILabel>
                     </:decorator>
                   </table.TableHeader>
@@ -579,7 +577,7 @@ export const FullTableAI = meta.story({
         </:default>
         <:decorator>
           <AILabel as |label|>
-            <label.Content><AIExplanation /></label.Content>
+            <ExplainedLabel @label={{label}} />
           </AILabel>
         </:decorator>
       </table.TableContainer>

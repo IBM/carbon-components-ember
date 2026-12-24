@@ -2,6 +2,7 @@ import { trackedObject } from '@ember/reactive/collections';
 import { expect, fn } from 'storybook/test';
 
 import { AIExplanation } from '#storybook/fixtures/ai-label.gts';
+import { INPUT_MODES } from '#storybook/fixtures/number-input.ts';
 import preview from '#storybook/preview.ts';
 import NumberInput, { validateNumberSeparators } from './number-input.gts';
 import NumberInputSkeleton from './number-input-skeleton.gts';
@@ -13,12 +14,10 @@ import type {
   NumberInputSignature,
 } from './number-input.gts';
 
-// Carbon React parity gaps (Components/NumberInput):
-// - No `inputMode` control: it's an attribute here.
+// `inputMode` is an attribute, for the control Carbon React's stories have.
+type Args = NumberInputSignature['Args'] & { inputMode?: string };
 
-type Args = NumberInputSignature['Args'];
-
-const meta = preview.meta({
+const meta = preview.type<{ args: Args }>().meta({
   title: 'Components/NumberInput',
   component: NumberInput,
   parameters: {
@@ -32,11 +31,17 @@ const meta = preview.meta({
   argTypes: {
     // Deprecated, so hidden, as in Carbon React's stories.
     light: { table: { disable: true } },
+    inputMode: {
+      control: 'select',
+      options: INPUT_MODES,
+      description: 'The `inputmode` attribute of the `<input>`.',
+    },
     size: { control: 'inline-radio', options: ['xs', 'sm', 'md', 'lg'] },
     type: { control: 'inline-radio', options: ['number', 'text'] },
   },
   args: {
     label: 'NumberInput label',
+    inputMode: 'decimal',
     helperText: 'Optional helper text.',
     min: -100000000,
     max: 100000000,
@@ -89,6 +94,7 @@ export const Default = meta.story({
         @type={{args.type}}
         @value={{state.value}}
         @onChange={{onChange}}
+        inputmode={{args.inputMode}}
       />
       <p class="number-input-story__value">value: {{state.value}}</p>
     </template>;
@@ -277,6 +283,7 @@ export const WithAILabel = meta.story({
       @warn={{args.warn}}
       @warnText={{args.warnText}}
       @onChange={{args.onChange}}
+      inputmode={{args.inputMode}}
     >
       <:decorator as |AILabel|>
         <AILabel @align="bottom-end" as |label|>
@@ -331,6 +338,7 @@ export const WithTypeOfText = meta.story({
       @warn={{args.warn}}
       @warnText={{args.warnText}}
       @onChange={{args.onChange}}
+      inputmode={{args.inputMode}}
       @onBlur={{args.onBlur}}
     />
   </template>,
@@ -401,6 +409,7 @@ export const WithTypeOfTextControlled = meta.story({
         @warnText={{args.warnText}}
         @value={{state.value}}
         @onChange={{onChange}}
+        inputmode={{args.inputMode}}
         @onBlur={{args.onBlur}}
       />
       <button type="button" {{on "click" setTo50}}>set to 50</button>
@@ -465,6 +474,7 @@ export const WithTypeOfCustomValidation = meta.story({
         @warnText={{args.warnText}}
         @value={{state.value}}
         @onChange={{onChange}}
+        inputmode={{args.inputMode}}
       />
       <button type="button" {{on "click" setTo1000}}>set to 1000</button>
     </template>;

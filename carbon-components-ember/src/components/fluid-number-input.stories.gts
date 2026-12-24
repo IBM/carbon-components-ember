@@ -1,6 +1,7 @@
 import { RenderStory } from 'ember-storybook';
 import { expect, fn } from 'storybook/test';
 
+import { INPUT_MODES } from '#storybook/fixtures/number-input.ts';
 import preview from '#storybook/preview.ts';
 import FluidNumberInput from './fluid-number-input.gts';
 import FluidNumberInputSkeleton from './fluid-number-input-skeleton.gts';
@@ -11,17 +12,29 @@ import '#storybook/styles/fluid-number-input.css';
 
 import type { FluidNumberInputSignature } from './fluid-number-input.gts';
 
-type Args = FluidNumberInputSignature['Args'];
+// Its attributes, for the controls Carbon React's stories have.
+type Args = FluidNumberInputSignature['Args'] & {
+  inputMode?: string;
+  placeholder?: string;
+};
 
 // Carbon React parity gaps (Components/Fluid Components/FluidNumberInput):
-// - No `inputMode` or `placeholder` controls: they're attributes here.
-// Its `defaultWidth` control is the container's width here, fixed at 400px.
+// - React's `defaultWidth` control is the container's width here, fixed at 400px.
 
-const meta = preview.meta({
+const meta = preview.type<{ args: Args }>().meta({
   title: 'Components/Fluid Components/FluidNumberInput',
   component: FluidNumberInput,
   subcomponents: { FluidNumberInputSkeleton },
   argTypes: {
+    inputMode: {
+      control: 'select',
+      options: INPUT_MODES,
+      description: 'The `inputmode` attribute of the `<input>`.',
+    },
+    placeholder: {
+      control: 'text',
+      description: 'The `placeholder` attribute of the `<input>`.',
+    },
     type: { control: 'select', options: ['number', 'text'] },
     locale: { control: 'text' },
   },
@@ -41,6 +54,7 @@ const meta = preview.meta({
     disableWheel: false,
     iconDescription: 'Adjust number',
     id: 'input-default',
+    inputMode: 'decimal',
     invalid: false,
     invalidText:
       'Error message that is really long can wrap to more lines but should not be excessively long.',
@@ -48,6 +62,7 @@ const meta = preview.meta({
     locale: 'en-US',
     max: 100,
     min: 0,
+    placeholder: 'Placeholder text',
     readOnly: false,
     step: 10,
     type: 'number',
@@ -106,6 +121,8 @@ export const Default = meta.story({
       @warn={{args.warn}}
       @warnText={{args.warnText}}
       @onChange={{args.onChange}}
+      inputmode={{args.inputMode}}
+      placeholder={{args.placeholder}}
     />
   </template>,
 });

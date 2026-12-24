@@ -12,9 +12,8 @@ import '#storybook/styles/preview-date-picker.css';
 import type { PreviewDatePickerSignature } from './preview-date-picker.gts';
 import type { PreviewDatePickerInputSignature } from './preview-date-picker-input.gts';
 
-// Carbon React parity gaps (Preview/preview__DatePicker):
-// - None: every story is here. The calendar stays closed in them all, as it
-//   shows the current month, so its tests open it themselves.
+// The calendar stays closed in every story, as it shows the current month, so
+// its tests open it themselves.
 
 type InputArgs = PreviewDatePickerInputSignature['Args'];
 

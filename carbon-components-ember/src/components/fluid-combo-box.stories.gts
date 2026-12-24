@@ -16,8 +16,6 @@ import type { FluidListBoxItem } from '#storybook/fixtures/fluid-list-box.ts';
 // - No `downshiftProps`, `downshiftActions` or `inputProps`, as ComboBox isn't
 //   built on downshift; attributes go to the input, and a block renders each
 //   item instead of `itemToElement`.
-// - No `label` argument: Carbon React declares it for FluidComboBox, but its
-//   ComboBox never reads it.
 
 // FluidComboBox is generic over its item type, which signature inference
 // can't follow, so declare the story's args explicitly.

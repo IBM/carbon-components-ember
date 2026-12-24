@@ -9,7 +9,6 @@ import {
   PAGE_HEADER_ARGS,
   PAGE_HEADER_ARG_TYPES,
   StoryTabs,
-  StoryTallPanel,
   TAB_BAR_TAGS,
   breadcrumbPageActionItems,
   pageActionButtonItems,
@@ -20,6 +19,8 @@ import Grid from './grid.gts';
 import OperationalTag from './operational-tag.gts';
 import Tag from './tag.gts';
 import PageHeader from './page-header.gts';
+import Header from './ui-shell/header.gts';
+import HeaderName from './ui-shell/header-name.gts';
 import TruncatedText from './truncated-text.gts';
 
 import '#storybook/styles/page-header.css';
@@ -27,12 +28,7 @@ import '#storybook/styles/page-header.css';
 import type { PageHeaderStoryArgs } from '#storybook/fixtures/page-header.gts';
 
 // Mirrors Carbon React's PageHeader stories. Parity gaps:
-// - Tabs: this addon's Tabs renders its tab list with its panels, so the
-//   stories show a tab list of empty tabs, with the tall page content below
-//   it, where React wraps the header and its panels in one Tabs.
-// - `TabBarWithTabsAndTags` has no UI Shell header above it, as React's does.
 // - The images are gradients: React's are photographs.
-// - The page actions' `pageActionButtonItems` are this file's own buttons.
 
 type StoryArgs = PageHeaderStoryArgs & {
   onContentFullyCollapsed: (collapsed: boolean) => void;
@@ -68,52 +64,58 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
     onContentActionsClipped: { table: { category: 'story controls' } },
   },
   render: (args: StoryArgs) => <template>
-    <PageHeader
-      @fullWidthGrid={{args.fullWidthGrid}}
-      @narrowGrid={{args.narrowGrid}}
-      as |PageHeader|
-    >
-      <PageHeader.BreadcrumbBar
-        @border={{args.border}}
-        @pageActionsFlush={{args.pageActionsFlush}}
-        @contentActionsFlush={{args.contentActionsFlush}}
-        @renderIcon={{if args.renderBreadcrumbIcon BreadcrumbBeeIcon}}
+    <StoryTabs as |TabStrip|>
+      <PageHeader
+        @fullWidthGrid={{args.fullWidthGrid}}
+        @narrowGrid={{args.narrowGrid}}
+        as |PageHeader|
       >
-        <:default>
-          <PageHeader.BreadcrumbOverflow
-            @noTrailingSlash={{true}}
-            @renderOverflowBreadcrumb={{OverflowBreadcrumb}}
-            as |BreadcrumbItem TitleBreadcrumb|
-          >
-            <BreadcrumbItem @href="/#">Breadcrumb 1</BreadcrumbItem>
-            <BreadcrumbItem @href="/#">Breadcrumb 2</BreadcrumbItem>
-            <BreadcrumbItem @href="/#">Breadcrumb 3</BreadcrumbItem>
-            <TitleBreadcrumb data-fixed="true">{{args.title}}</TitleBreadcrumb>
-          </PageHeader.BreadcrumbOverflow>
-        </:default>
-        <:contentActions as |_state ContentPageActions|>
-          <ContentPageActions @menuButtonLabel="Actions" @actions={{actions}} />
-        </:contentActions>
-        <:pageActions>
-          <PageHeader.BreadcrumbPageActions @actions={{breadcrumbActions}} />
-        </:pageActions>
-      </PageHeader.BreadcrumbBar>
-      <PageHeader.Content @title={{args.title}}>
-        <:default>
-          <PageHeader.ContentText @subtitle="Subtitle">
-            {{BODY_TEXT}}
-          </PageHeader.ContentText>
-        </:default>
-        <:pageActions>
-          <PageHeader.ContentPageActions
-            @menuButtonLabel="Actions"
-            @actions={{actions}}
-          />
-        </:pageActions>
-      </PageHeader.Content>
-      <PageHeader.TabBar><StoryTabs /></PageHeader.TabBar>
-    </PageHeader>
-    <StoryTallPanel />
+        <PageHeader.BreadcrumbBar
+          @border={{args.border}}
+          @pageActionsFlush={{args.pageActionsFlush}}
+          @contentActionsFlush={{args.contentActionsFlush}}
+          @renderIcon={{if args.renderBreadcrumbIcon BreadcrumbBeeIcon}}
+        >
+          <:default>
+            <PageHeader.BreadcrumbOverflow
+              @noTrailingSlash={{true}}
+              @renderOverflowBreadcrumb={{OverflowBreadcrumb}}
+              as |BreadcrumbItem TitleBreadcrumb|
+            >
+              <BreadcrumbItem @href="/#">Breadcrumb 1</BreadcrumbItem>
+              <BreadcrumbItem @href="/#">Breadcrumb 2</BreadcrumbItem>
+              <BreadcrumbItem @href="/#">Breadcrumb 3</BreadcrumbItem>
+              <TitleBreadcrumb
+                data-fixed="true"
+              >{{args.title}}</TitleBreadcrumb>
+            </PageHeader.BreadcrumbOverflow>
+          </:default>
+          <:contentActions as |_state ContentPageActions|>
+            <ContentPageActions
+              @menuButtonLabel="Actions"
+              @actions={{actions}}
+            />
+          </:contentActions>
+          <:pageActions>
+            <PageHeader.BreadcrumbPageActions @actions={{breadcrumbActions}} />
+          </:pageActions>
+        </PageHeader.BreadcrumbBar>
+        <PageHeader.Content @title={{args.title}}>
+          <:default>
+            <PageHeader.ContentText @subtitle="Subtitle">
+              {{BODY_TEXT}}
+            </PageHeader.ContentText>
+          </:default>
+          <:pageActions>
+            <PageHeader.ContentPageActions
+              @menuButtonLabel="Actions"
+              @actions={{actions}}
+            />
+          </:pageActions>
+        </PageHeader.Content>
+        <PageHeader.TabBar><TabStrip /></PageHeader.TabBar>
+      </PageHeader>
+    </StoryTabs>
   </template>,
 });
 
@@ -293,7 +295,101 @@ export const TabBarWithTabsAndTags = meta.story({
     },
   },
   render: (args: StoryArgs) => <template>
+    <Header aria-label="Header">
+      <HeaderName @href="/">Application header</HeaderName>
+    </Header>
     <div class="page-header-story__wrapper">
+      <StoryTabs as |TabStrip|>
+        <PageHeader as |PageHeader|>
+          <PageHeader.BreadcrumbBar
+            @border={{args.border}}
+            @pageActionsFlush={{args.pageActionsFlush}}
+            @contentActionsFlush={{args.contentActionsFlush}}
+            @renderIcon={{if args.renderBreadcrumbIcon BreadcrumbBeeIcon}}
+          >
+            <:default>
+              <PageHeader.BreadcrumbOverflow
+                @noTrailingSlash={{true}}
+                @renderOverflowBreadcrumb={{OverflowBreadcrumb}}
+                as |BreadcrumbItem TitleBreadcrumb|
+              >
+                <BreadcrumbItem @href="/#">Breadcrumb 1</BreadcrumbItem>
+                <BreadcrumbItem @href="/#">Breadcrumb 2</BreadcrumbItem>
+                <BreadcrumbItem @href="/#">Breadcrumb 3</BreadcrumbItem>
+                <TitleBreadcrumb data-fixed="true">
+                  <TruncatedText
+                    @value="Virtual-Machine-DAL-really-long-title-example"
+                    @align="bottom"
+                    @lines={{1}}
+                  />
+                </TitleBreadcrumb>
+              </PageHeader.BreadcrumbOverflow>
+            </:default>
+            <:contentActions as |_state ContentPageActions|>
+              <ContentPageActions
+                @menuButtonLabel="Actions"
+                @actions={{actions}}
+              />
+            </:contentActions>
+            <:pageActions>
+              <PageHeader.BreadcrumbPageActions
+                @actions={{breadcrumbActions}}
+              />
+            </:pageActions>
+          </PageHeader.BreadcrumbBar>
+          <PageHeader.Content @title={{args.title}}>
+            <:pageActions>
+              <PageHeader.ContentPageActions
+                @menuButtonLabel="Actions"
+                @actions={{actions}}
+              />
+            </:pageActions>
+            <:default>
+              <PageHeader.ContentText @subtitle="Subtitle">
+                {{BODY_TEXT}}
+              </PageHeader.ContentText>
+            </:default>
+          </PageHeader.Content>
+          <PageHeader.TabBar>
+            <:default><TabStrip /></:default>
+            <:tags>
+              <PageHeader.TagOverflow>
+                <:default>
+                  {{#each TAB_BAR_TAGS as |tag|}}
+                    <Tag @id={{tag.id}} @type={{tag.type}}>{{tag.text}}</Tag>
+                  {{/each}}
+                </:default>
+                <:renderOverflowTag as |hidden toggle open triggerId|>
+                  <OperationalTag
+                    @id={{triggerId}}
+                    @text="+{{hidden.length}}"
+                    aria-expanded={{if open "true" "false"}}
+                    aria-label="Show {{hidden.length}} more tags"
+                    {{on "click" toggle}}
+                  />
+                </:renderOverflowTag>
+                <:renderPopoverContent as |hidden|>
+                  {{#each hidden as |element|}}
+                    {{#let (tagFor element) as |tag|}}
+                      {{#if tag}}
+                        <Tag @type={{tag.type}}>{{tag.text}}</Tag>
+                      {{/if}}
+                    {{/let}}
+                  {{/each}}
+                </:renderPopoverContent>
+              </PageHeader.TagOverflow>
+            </:tags>
+            <:scroller><PageHeader.ScrollButton /></:scroller>
+          </PageHeader.TabBar>
+        </PageHeader>
+      </StoryTabs>
+    </div>
+  </template>,
+});
+
+export const Compact = meta.story({
+  render: (args: StoryArgs) => <template>
+    <StoryTabs as |TabStrip|>
       <PageHeader as |PageHeader|>
         <PageHeader.BreadcrumbBar
           @border={{args.border}}
@@ -329,21 +425,8 @@ export const TabBarWithTabsAndTags = meta.story({
             <PageHeader.BreadcrumbPageActions @actions={{breadcrumbActions}} />
           </:pageActions>
         </PageHeader.BreadcrumbBar>
-        <PageHeader.Content @title={{args.title}}>
-          <:pageActions>
-            <PageHeader.ContentPageActions
-              @menuButtonLabel="Actions"
-              @actions={{actions}}
-            />
-          </:pageActions>
-          <:default>
-            <PageHeader.ContentText @subtitle="Subtitle">
-              {{BODY_TEXT}}
-            </PageHeader.ContentText>
-          </:default>
-        </PageHeader.Content>
         <PageHeader.TabBar>
-          <:default><StoryTabs /></:default>
+          <:default><TabStrip /></:default>
           <:tags>
             <PageHeader.TagOverflow>
               <:default>
@@ -371,80 +454,9 @@ export const TabBarWithTabsAndTags = meta.story({
               </:renderPopoverContent>
             </PageHeader.TagOverflow>
           </:tags>
-          <:scroller><PageHeader.ScrollButton /></:scroller>
         </PageHeader.TabBar>
       </PageHeader>
-      <StoryTallPanel />
-    </div>
-  </template>,
-});
-
-export const Compact = meta.story({
-  render: (args: StoryArgs) => <template>
-    <PageHeader as |PageHeader|>
-      <PageHeader.BreadcrumbBar
-        @border={{args.border}}
-        @pageActionsFlush={{args.pageActionsFlush}}
-        @contentActionsFlush={{args.contentActionsFlush}}
-        @renderIcon={{if args.renderBreadcrumbIcon BreadcrumbBeeIcon}}
-      >
-        <:default>
-          <PageHeader.BreadcrumbOverflow
-            @noTrailingSlash={{true}}
-            @renderOverflowBreadcrumb={{OverflowBreadcrumb}}
-            as |BreadcrumbItem TitleBreadcrumb|
-          >
-            <BreadcrumbItem @href="/#">Breadcrumb 1</BreadcrumbItem>
-            <BreadcrumbItem @href="/#">Breadcrumb 2</BreadcrumbItem>
-            <BreadcrumbItem @href="/#">Breadcrumb 3</BreadcrumbItem>
-            <TitleBreadcrumb data-fixed="true">
-              <TruncatedText
-                @value="Virtual-Machine-DAL-really-long-title-example"
-                @align="bottom"
-                @lines={{1}}
-              />
-            </TitleBreadcrumb>
-          </PageHeader.BreadcrumbOverflow>
-        </:default>
-        <:contentActions as |_state ContentPageActions|>
-          <ContentPageActions @menuButtonLabel="Actions" @actions={{actions}} />
-        </:contentActions>
-        <:pageActions>
-          <PageHeader.BreadcrumbPageActions @actions={{breadcrumbActions}} />
-        </:pageActions>
-      </PageHeader.BreadcrumbBar>
-      <PageHeader.TabBar>
-        <:default><StoryTabs /></:default>
-        <:tags>
-          <PageHeader.TagOverflow>
-            <:default>
-              {{#each TAB_BAR_TAGS as |tag|}}
-                <Tag @id={{tag.id}} @type={{tag.type}}>{{tag.text}}</Tag>
-              {{/each}}
-            </:default>
-            <:renderOverflowTag as |hidden toggle open triggerId|>
-              <OperationalTag
-                @id={{triggerId}}
-                @text="+{{hidden.length}}"
-                aria-expanded={{if open "true" "false"}}
-                aria-label="Show {{hidden.length}} more tags"
-                {{on "click" toggle}}
-              />
-            </:renderOverflowTag>
-            <:renderPopoverContent as |hidden|>
-              {{#each hidden as |element|}}
-                {{#let (tagFor element) as |tag|}}
-                  {{#if tag}}
-                    <Tag @type={{tag.type}}>{{tag.text}}</Tag>
-                  {{/if}}
-                {{/let}}
-              {{/each}}
-            </:renderPopoverContent>
-          </PageHeader.TagOverflow>
-        </:tags>
-      </PageHeader.TabBar>
-    </PageHeader>
-    <StoryTallPanel />
+    </StoryTabs>
   </template>,
 });
 
@@ -458,111 +470,118 @@ export const CustomRenderWithCallbacks = meta.story({
     },
   },
   render: (args: StoryArgs) => <template>
-    <PageHeader
-      @fullWidthGrid={{args.fullWidthGrid}}
-      @narrowGrid={{args.narrowGrid}}
-      @onContentFullyCollapsed={{args.onContentFullyCollapsed}}
-      @onTitleClipped={{args.onTitleClipped}}
-      @onContentActionsClipped={{args.onContentActionsClipped}}
-      as |PageHeader|
-    >
-      <PageHeader.BreadcrumbBar
-        @border={{args.border}}
-        @contentActionsFlush={{args.contentActionsFlush}}
-        @renderIcon={{if args.renderBreadcrumbIcon BreadcrumbBeeIcon}}
+    <StoryTabs as |TabStrip|>
+      <PageHeader
+        @fullWidthGrid={{args.fullWidthGrid}}
+        @narrowGrid={{args.narrowGrid}}
+        @onContentFullyCollapsed={{args.onContentFullyCollapsed}}
+        @onTitleClipped={{args.onTitleClipped}}
+        @onContentActionsClipped={{args.onContentActionsClipped}}
+        as |PageHeader|
       >
-        <:default>
-          <PageHeader.BreadcrumbOverflow
-            @noTrailingSlash={{true}}
-            @renderOverflowBreadcrumb={{OverflowBreadcrumb}}
-            as |BreadcrumbItem|
-          >
-            <BreadcrumbItem @href="/#">Breadcrumb 1</BreadcrumbItem>
-            <BreadcrumbItem @href="#">Breadcrumb 2</BreadcrumbItem>
-          </PageHeader.BreadcrumbOverflow>
-        </:default>
-        <:contentActions as |state ContentPageActions|>
-          {{#if state.contentActionsClipped}}
-            <ContentPageActions
-              @menuButtonLabel="Actions"
-              @actions={{actions}}
-            />
-          {{/if}}
-        </:contentActions>
-        <:pageActions>
-          <PageHeader.BreadcrumbPageActions @actions={{breadcrumbActions}} />
-        </:pageActions>
-      </PageHeader.BreadcrumbBar>
-      <PageHeader.Content @title={{args.title}}>
-        <:pageActions as |state|>
-          {{#unless state.fullyCollapsed}}
-            <PageHeader.ContentPageActions
-              @menuButtonLabel="Actions"
-              @actions={{actions}}
-            />
-          {{/unless}}
-        </:pageActions>
-        <:default>
-          <PageHeader.ContentText @subtitle="Subtitle">
-            {{BODY_TEXT}}
-          </PageHeader.ContentText>
-        </:default>
-      </PageHeader.Content>
-      <PageHeader.TabBar><StoryTabs /></PageHeader.TabBar>
-    </PageHeader>
-    <StoryTallPanel />
+        <PageHeader.BreadcrumbBar
+          @border={{args.border}}
+          @contentActionsFlush={{args.contentActionsFlush}}
+          @renderIcon={{if args.renderBreadcrumbIcon BreadcrumbBeeIcon}}
+        >
+          <:default>
+            <PageHeader.BreadcrumbOverflow
+              @noTrailingSlash={{true}}
+              @renderOverflowBreadcrumb={{OverflowBreadcrumb}}
+              as |BreadcrumbItem|
+            >
+              <BreadcrumbItem @href="/#">Breadcrumb 1</BreadcrumbItem>
+              <BreadcrumbItem @href="#">Breadcrumb 2</BreadcrumbItem>
+            </PageHeader.BreadcrumbOverflow>
+          </:default>
+          <:contentActions as |state ContentPageActions|>
+            {{#if state.contentActionsClipped}}
+              <ContentPageActions
+                @menuButtonLabel="Actions"
+                @actions={{actions}}
+              />
+            {{/if}}
+          </:contentActions>
+          <:pageActions>
+            <PageHeader.BreadcrumbPageActions @actions={{breadcrumbActions}} />
+          </:pageActions>
+        </PageHeader.BreadcrumbBar>
+        <PageHeader.Content @title={{args.title}}>
+          <:pageActions as |state|>
+            {{#unless state.fullyCollapsed}}
+              <PageHeader.ContentPageActions
+                @menuButtonLabel="Actions"
+                @actions={{actions}}
+              />
+            {{/unless}}
+          </:pageActions>
+          <:default>
+            <PageHeader.ContentText @subtitle="Subtitle">
+              {{BODY_TEXT}}
+            </PageHeader.ContentText>
+          </:default>
+        </PageHeader.Content>
+        <PageHeader.TabBar><TabStrip /></PageHeader.TabBar>
+      </PageHeader>
+    </StoryTabs>
   </template>,
 });
 
 export const WithDisabledStickyTabBar = meta.story({
   render: (args: StoryArgs) => <template>
-    <PageHeader
-      @fullWidthGrid={{args.fullWidthGrid}}
-      @narrowGrid={{args.narrowGrid}}
-      as |PageHeader|
-    >
-      <PageHeader.BreadcrumbBar
-        @border={{args.border}}
-        @pageActionsFlush={{args.pageActionsFlush}}
-        @contentActionsFlush={{args.contentActionsFlush}}
-        @renderIcon={{if args.renderBreadcrumbIcon BreadcrumbBeeIcon}}
+    <StoryTabs as |TabStrip|>
+      <PageHeader
+        @fullWidthGrid={{args.fullWidthGrid}}
+        @narrowGrid={{args.narrowGrid}}
+        as |PageHeader|
       >
-        <:default>
-          <PageHeader.BreadcrumbOverflow
-            @noTrailingSlash={{true}}
-            @renderOverflowBreadcrumb={{OverflowBreadcrumb}}
-            as |BreadcrumbItem TitleBreadcrumb|
-          >
-            <BreadcrumbItem @href="/#">Breadcrumb 1</BreadcrumbItem>
-            <BreadcrumbItem @href="/#">Breadcrumb 2</BreadcrumbItem>
-            <BreadcrumbItem @href="/#">Breadcrumb 3</BreadcrumbItem>
-            <TitleBreadcrumb data-fixed="true">{{args.title}}</TitleBreadcrumb>
-          </PageHeader.BreadcrumbOverflow>
-        </:default>
-        <:contentActions as |_state ContentPageActions|>
-          <ContentPageActions @menuButtonLabel="Actions" @actions={{actions}} />
-        </:contentActions>
-        <:pageActions>
-          <PageHeader.BreadcrumbPageActions @actions={{breadcrumbActions}} />
-        </:pageActions>
-      </PageHeader.BreadcrumbBar>
-      <PageHeader.Content @title={{args.title}}>
-        <:pageActions>
-          <PageHeader.ContentPageActions
-            @menuButtonLabel="Actions"
-            @actions={{actions}}
-          />
-        </:pageActions>
-        <:default>
-          <PageHeader.ContentText @subtitle="Subtitle">
-            {{BODY_TEXT}}
-          </PageHeader.ContentText>
-        </:default>
-      </PageHeader.Content>
-      <PageHeader.TabBar @disableStickyTabBar={{true}}>
-        <StoryTabs />
-      </PageHeader.TabBar>
-    </PageHeader>
-    <StoryTallPanel />
+        <PageHeader.BreadcrumbBar
+          @border={{args.border}}
+          @pageActionsFlush={{args.pageActionsFlush}}
+          @contentActionsFlush={{args.contentActionsFlush}}
+          @renderIcon={{if args.renderBreadcrumbIcon BreadcrumbBeeIcon}}
+        >
+          <:default>
+            <PageHeader.BreadcrumbOverflow
+              @noTrailingSlash={{true}}
+              @renderOverflowBreadcrumb={{OverflowBreadcrumb}}
+              as |BreadcrumbItem TitleBreadcrumb|
+            >
+              <BreadcrumbItem @href="/#">Breadcrumb 1</BreadcrumbItem>
+              <BreadcrumbItem @href="/#">Breadcrumb 2</BreadcrumbItem>
+              <BreadcrumbItem @href="/#">Breadcrumb 3</BreadcrumbItem>
+              <TitleBreadcrumb
+                data-fixed="true"
+              >{{args.title}}</TitleBreadcrumb>
+            </PageHeader.BreadcrumbOverflow>
+          </:default>
+          <:contentActions as |_state ContentPageActions|>
+            <ContentPageActions
+              @menuButtonLabel="Actions"
+              @actions={{actions}}
+            />
+          </:contentActions>
+          <:pageActions>
+            <PageHeader.BreadcrumbPageActions @actions={{breadcrumbActions}} />
+          </:pageActions>
+        </PageHeader.BreadcrumbBar>
+        <PageHeader.Content @title={{args.title}}>
+          <:pageActions>
+            <PageHeader.ContentPageActions
+              @menuButtonLabel="Actions"
+              @actions={{actions}}
+            />
+          </:pageActions>
+          <:default>
+            <PageHeader.ContentText @subtitle="Subtitle">
+              {{BODY_TEXT}}
+            </PageHeader.ContentText>
+          </:default>
+        </PageHeader.Content>
+        <PageHeader.TabBar @disableStickyTabBar={{true}}>
+          <TabStrip />
+        </PageHeader.TabBar>
+      </PageHeader>
+    </StoryTabs>
   </template>,
 });

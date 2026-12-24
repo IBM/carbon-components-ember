@@ -15,7 +15,7 @@ import type { TOC } from '@ember/component/template-only';
 
 // Parity gaps with Carbon React's TreeView stories:
 // - TreeNode has no `value` arg (selection reports node ids), and labels
-//   are plain strings.
+//   are plain strings (#1685).
 // - In `WithComplexNesting`, React's "TreeNode wrapped in a <div>" pattern
 //   isn't reproduced: a `<div>` inside the node's `role="group"` list is
 //   invalid markup; the "TreeNode rendered from another component" pattern

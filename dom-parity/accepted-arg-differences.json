@@ -481,7 +481,8 @@
       "id": "An id attribute reaches the button through ...attributes, as React's id does."
     },
     "extra": {
-      "ariaLabel": "Carbon React's HeaderGlobalAction also reads its aria-label as the tooltip's label; a component can't read a caller's aria-label attribute, so it takes @ariaLabel."
+      "ariaLabel": "Carbon React's HeaderGlobalAction also reads its aria-label as the tooltip's label; a component can't read a caller's aria-label attribute, so it takes @ariaLabel.",
+      "badgeCount": "Carbon React passes it on to its Button, as its Header stories do, though its prop types leave it out."
     }
   },
   "HeaderMenu": {

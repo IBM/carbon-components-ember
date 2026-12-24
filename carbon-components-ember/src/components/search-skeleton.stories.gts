@@ -3,7 +3,6 @@ import SearchSkeleton from './search-skeleton.gts';
 
 // Carbon React has no stories of its own for SearchSkeleton: it's the
 // `Skeleton` story of Components/Search.
-// Parity gaps: no deprecated `small`: use `@size="sm"`.
 
 const meta = preview.meta({
   title: 'Components/Search/SearchSkeleton',

@@ -35,8 +35,6 @@ import type { IconComponent } from './icon.gts';
 // - No TabList `left/rightOverflowButtonProps`.
 // - In right-to-left, ArrowLeft moves to the next tab (React keeps
 //   ArrowRight), as the ARIA tabs pattern recommends.
-// - No story for React's `scrollDebounceWait` / `scrollIntoView` controls
-//   beyond the Default story's.
 
 type TabDef = {
   label: string;

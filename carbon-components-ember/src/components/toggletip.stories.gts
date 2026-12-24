@@ -14,9 +14,6 @@ import '#storybook/styles/toggletip.css';
 
 import type { ToggletipSignature } from './toggletip.gts';
 
-// Parity gap with Carbon React's Toggletip stories: the deprecated
-// `alignDeprecated` values aren't accepted.
-
 type StoryArgs = ToggletipSignature['Args'] & {
   labelText: string;
   buttonLabel: string;

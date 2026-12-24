@@ -20,7 +20,8 @@ import type { LineChartSignature } from './line-chart.gts';
 //
 // Parity gaps: the wrapper only exposes the axis `title`, `scaleType` and
 // `stacked` options (no `mapsTo`, `domain`, ticks, curve, points, ...), and
-// only `resizable`, `legendClickable` and `animations` of the chart options.
+// only `title`, `resizable`, `legendClickable` and `animations` of the chart
+// options.
 
 const KEYS = ['Qty', 'More', 'Sold', 'Restocking', 'Misc'];
 const DATASETS = [

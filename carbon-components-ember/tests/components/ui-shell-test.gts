@@ -117,6 +117,7 @@ module('Integration | Component | UI Shell | Header', function (hooks) {
         <HeaderGlobalBar>
           <HeaderGlobalAction
             @ariaLabel="Notifications"
+            @badgeCount={{4}}
             @isActive={{true}}
             {{on "click" onClick}}
           >
@@ -134,6 +135,7 @@ module('Integration | Component | UI Shell | Header', function (hooks) {
       .hasClass('cds--btn--icon-only')
       .hasAria('label', 'Notifications');
     assert.dom('.cds--popover-content').hasText('Notifications');
+    assert.dom('.cds--header__action .cds--badge-indicator').hasText('4');
     await click('.cds--header__action');
     assert.strictEqual(clicked.value, 1);
   });

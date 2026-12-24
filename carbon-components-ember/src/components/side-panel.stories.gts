@@ -19,12 +19,10 @@ import '#storybook/styles/side-panel.css';
 import type { SidePanelSignature } from './side-panel.gts';
 
 // Parity gaps with Carbon React's SidePanel stories (Components/SidePanel):
-// - No `aiLabel` or `slug` controls: both are deprecated props, replaced by
-//   the `decorator` block (`WithAILabel`).
-// - The body leaves out the Notes character counter.
 // - `actions` and `actionToolbarButtons` are not index controls: set
 //   `actions` to a list of `{ label, kind }` objects. The toolbar's icons are
 //   components, so only `WithActionToolbar` has a toolbar.
+// - No `decorator` control: it's a named block, which `WithAILabel` shows.
 
 type StoryArgs = SidePanelSignature['Args'] & {
   /** Logs a click on an action or toolbar button. */

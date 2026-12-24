@@ -13,10 +13,6 @@ import '#storybook/styles/date-picker.css';
 import type { DatePickerSignature } from './date-picker.gts';
 import type { DatePickerInputSignature } from './date-picker-input.gts';
 
-// Carbon React parity gaps (Components/DatePicker):
-// - No `inline`, `disable`/`enable` date lists or `parseDate`/`invalidText`
-//   per-picker args.
-
 type InputArgs = DatePickerInputSignature['Args'];
 
 // The DatePickerInput args (label, placeholder, validation states, ...)

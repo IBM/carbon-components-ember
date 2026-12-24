@@ -11,9 +11,9 @@ import TextInput from './text-input.gts';
 import type { DialogSignature } from './dialog.gts';
 import type { TOC } from '@ember/component/template-only';
 
-// Carbon React parity gaps (Preview/preview__Dialog): none. React's stories
-// close the dialog from `onRequestClose`; so do these, and `{{on "close"}}`
-// keeps `open` in step when Escape closes it, which React's don't.
+// React's stories close the dialog from `onRequestClose`; so do these, and
+// `{{on "close"}}` keeps `open` in step when Escape closes it, which React's
+// don't.
 
 type StoryArgs = DialogSignature['Args'];
 

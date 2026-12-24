@@ -21,9 +21,8 @@ type Args = FluidSearchSignature['Args'] & {
 };
 
 // Carbon React parity gaps (Components/Fluid Components/FluidSearch):
-// - No `role` control: it's an attribute on the `<input>` here, and Carbon
-//   React's Search deprecates it.
-// Its `defaultWidth` control is the container's width here, fixed at 400px.
+// - No `role` control: it's an attribute on the `<input>` here.
+// - React's `defaultWidth` control is the container's width here, fixed at 400px.
 
 const meta = preview.type<{ args: Args }>().meta({
   title: 'Components/Fluid Components/FluidSearch',

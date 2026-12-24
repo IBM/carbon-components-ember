@@ -34,3 +34,20 @@
 .side-panel-story__content-subtitle {
   margin: 1rem 0 0.75rem;
 }
+
+.side-panel-story__text-area-container {
+  position: relative;
+}
+
+.side-panel-story__allowed-characters {
+  position: absolute;
+  inset-inline-end: 0;
+  color: var(--cds-text-secondary);
+  font-size: var(--cds-label-01-font-size);
+  letter-spacing: var(--cds-label-01-letter-spacing);
+  line-height: var(--cds-label-01-line-height);
+}
+
+.side-panel-story__allowed-characters--invalid {
+  color: var(--cds-support-error);
+}

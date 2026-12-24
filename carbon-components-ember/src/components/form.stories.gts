@@ -55,13 +55,8 @@ type StoryArgs = {
 
 // Mirrors Carbon React's `Components/Form` stories (`Default`, `With AI
 // Label`) and their demo form. Parity gaps:
-// - TextInput has no `xs` size, so `xs` gives it `sm`. React gives it `xs`;
-//   the list boxes get `sm`, as in React.
-// - RadioButtonGroup has no `helperText`, so "Who can see and access this
-//   project." is left out.
-// - React's `role="button"` on the FileUploader's root is left out (see below).
-// - React's `AILabel` in `Dropdown` etc. uses `align="bottom-left"`; it's
-//   `bottom-start` here, the same placement.
+// - React's `role="button"` on the FileUploader's root is left out, as it would
+//   nest the uploader's button in a button.
 
 const ITEMS = [
   {
@@ -91,8 +86,6 @@ const PASSWORD_INVALID_TEXT =
 
 // React clamps `xs`, which only TextInput, Select and Search have, to `sm`.
 const listBoxSize = (size?: Size) => (size === 'xs' ? 'sm' : size);
-// TextInput has no `xs` here yet.
-const inputSize = listBoxSize;
 
 // The AI label React's demo attaches to every control.
 const DecoratorLabel: TOC<{
@@ -112,7 +105,7 @@ const DecoratorLabel: TOC<{
 const Fields: TOC<{
   Args: { args: StoryArgs; closeModal?: () => void };
 }> = <template>
-  {{#let (listBoxSize @args.size) (inputSize @args.size) as |lbSize inSize|}}
+  {{#let (listBoxSize @args.size) as |lbSize|}}
     <Stack @gap={{5}}>
       <Search
         @id="search-members"
@@ -130,7 +123,7 @@ const Fields: TOC<{
               @labelText="Project name"
               @helperText="Short, descriptive project name."
               placeholder="e.g. Carbon Design System"
-              @size={{inSize}}
+              @size={{@args.size}}
               @disabled={{@args.disabled}}
               @readOnly={{@args.readOnly}}
               @invalid={{@args.invalid}}
@@ -151,7 +144,7 @@ const Fields: TOC<{
               @labelText="Project name"
               @helperText="Short, descriptive project name."
               placeholder="e.g. Carbon Design System"
-              @size={{inSize}}
+              @size={{@args.size}}
               @disabled={{@args.disabled}}
               @readOnly={{@args.readOnly}}
               @invalid={{@args.invalid}}
@@ -168,7 +161,7 @@ const Fields: TOC<{
               @labelText="Project ID"
               @helperText="Lowercase letters, numbers, hyphens only."
               placeholder="e.g. carbon-design-system"
-              @size={{inSize}}
+              @size={{@args.size}}
               @disabled={{@args.disabled}}
               @readOnly={{@args.readOnly}}
               @invalid={{@args.invalid}}
@@ -189,7 +182,7 @@ const Fields: TOC<{
               @labelText="Project ID"
               @helperText="Lowercase letters, numbers, hyphens only."
               placeholder="e.g. carbon-design-system"
-              @size={{inSize}}
+              @size={{@args.size}}
               @disabled={{@args.disabled}}
               @readOnly={{@args.readOnly}}
               @invalid={{@args.invalid}}
@@ -346,7 +339,7 @@ const Fields: TOC<{
                 placeholder="mm/dd/yyyy"
                 @labelText="Start date"
                 @helperText="Active work begins."
-                @size={{inSize}}
+                @size={{lbSize}}
                 @disabled={{@args.disabled}}
                 @invalid={{@args.invalid}}
                 @invalidText={{@args.invalidText}}
@@ -365,7 +358,7 @@ const Fields: TOC<{
                 placeholder="mm/dd/yyyy"
                 @labelText="End date"
                 @helperText="Active work ends."
-                @size={{inSize}}
+                @size={{lbSize}}
                 @disabled={{@args.disabled}}
                 @invalid={{@args.invalid}}
                 @invalidText={{@args.invalidText}}
@@ -385,7 +378,7 @@ const Fields: TOC<{
                 placeholder="mm/dd/yyyy"
                 @labelText="Start date"
                 @helperText="Active work begins."
-                @size={{inSize}}
+                @size={{lbSize}}
                 @disabled={{@args.disabled}}
                 @invalid={{@args.invalid}}
                 @invalidText={{@args.invalidText}}
@@ -397,7 +390,7 @@ const Fields: TOC<{
                 placeholder="mm/dd/yyyy"
                 @labelText="End date"
                 @helperText="Active work ends."
-                @size={{inSize}}
+                @size={{lbSize}}
                 @disabled={{@args.disabled}}
                 @invalid={{@args.invalid}}
                 @invalidText={{@args.invalidText}}
@@ -419,7 +412,7 @@ const Fields: TOC<{
                 placeholder="mm/dd/yyyy"
                 @labelText="Deadline"
                 @helperText="Final delivery date."
-                @size={{inSize}}
+                @size={{lbSize}}
                 @disabled={{@args.disabled}}
                 @invalid={{@args.invalid}}
                 @invalidText={{@args.invalidText}}
@@ -439,7 +432,7 @@ const Fields: TOC<{
                 placeholder="mm/dd/yyyy"
                 @labelText="Deadline"
                 @helperText="Final delivery date."
-                @size={{inSize}}
+                @size={{lbSize}}
                 @disabled={{@args.disabled}}
                 @invalid={{@args.invalid}}
                 @invalidText={{@args.invalidText}}
@@ -554,6 +547,7 @@ const Fields: TOC<{
         @name="project-visibility"
         @defaultSelected="private"
         @legendText="Visibility"
+        @helperText="Who can see and access this project."
         @disabled={{@args.disabled}}
         @readOnly={{@args.readOnly}}
         as |Radio|
@@ -708,7 +702,7 @@ const Fields: TOC<{
           @labelText="Repository URL"
           @helperText="Link to an existing Git repository."
           placeholder="https://github.com/org/repo"
-          @size={{inSize}}
+          @size={{@args.size}}
           @disabled={{@args.disabled}}
           @readOnly={{@args.readOnly}}
           @invalid={{@args.invalid}}
@@ -742,7 +736,7 @@ const Fields: TOC<{
           @labelText="Repository URL"
           @helperText="Link to an existing Git repository."
           placeholder="https://github.com/org/repo"
-          @size={{inSize}}
+          @size={{@args.size}}
           @disabled={{@args.disabled}}
           @readOnly={{@args.readOnly}}
           @invalid={{@args.invalid}}

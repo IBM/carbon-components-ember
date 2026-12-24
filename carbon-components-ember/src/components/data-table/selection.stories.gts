@@ -18,12 +18,11 @@ import type { TableArgs } from '#storybook/fixtures/data-table.gts';
 // and `WithSelectionAndSorting`.
 //
 // Parity gaps:
-// - React's `TableRow` `onClick` story arg: a row takes `{{on "click"}}`
-//   like any element, so the page has no separate spy for it.
 // - A radio button reports `true` to `@onChange`, where React's reports its
 //   empty value's `false`.
 
 type StoryArgs = TableArgs & {
+  onClick: (event: MouseEvent) => void;
   onSelectRow: (checked: boolean, name: string, event: Event) => void;
 };
 
@@ -67,6 +66,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
     radio: false,
     rows: ROWS,
     headers: HEADERS,
+    onClick: spy(),
     onSelectRow: spy(),
   },
   argTypes: {
@@ -108,7 +108,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
           </TableHead>
           <TableBody>
             {{#each table.rows key="id" as |row|}}
-              <table.TableRow @row={{row}}>
+              <table.TableRow @row={{row}} {{on "click" args.onClick}}>
                 <table.TableSelectRow
                   @row={{row}}
                   @onChange={{args.onSelectRow}}
