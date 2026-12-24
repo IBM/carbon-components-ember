@@ -1,0 +1,233 @@
+{
+  "component": "SideNavMenuItem",
+  "generatedAt": "2026-12-24T02:53:54.495Z",
+  "carbonReactVersion": "1.123.0",
+  "reactVersion": "19.3.1",
+  "variants": {
+    "default": {
+      "props": {
+        "href": "#"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "li",
+        "classes": [
+          "cds--side-nav__menu-item"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "a",
+            "classes": [
+              "cds--side-nav__link"
+            ],
+            "attributes": {
+              "href": "#"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--side-nav__link-text"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Item"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "active": {
+      "props": {
+        "href": "#",
+        "isActive": true
+      },
+      "dom": {
+        "type": "element",
+        "tag": "li",
+        "classes": [
+          "cds--side-nav__menu-item"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "a",
+            "classes": [
+              "cds--side-nav__link",
+              "cds--side-nav__link--current"
+            ],
+            "attributes": {
+              "href": "#",
+              "aria-current": "page"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--side-nav__link-text"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Item"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "li-class": {
+      "props": {
+        "href": "#",
+        "className": "custom"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "li",
+        "classes": [
+          "cds--side-nav__menu-item",
+          "custom"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "a",
+            "classes": [
+              "cds--side-nav__link"
+            ],
+            "attributes": {
+              "href": "#"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--side-nav__link-text"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Item"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "as-button": {
+      "props": {
+        "as": "button"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "li",
+        "classes": [
+          "cds--side-nav__menu-item"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "button",
+            "classes": [
+              "cds--side-nav__link"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--side-nav__link-text"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Item"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "aria-current": {
+      "props": {
+        "href": "#",
+        "aria-current": "page"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "li",
+        "classes": [
+          "cds--side-nav__menu-item"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "a",
+            "classes": [
+              "cds--side-nav__link"
+            ],
+            "attributes": {
+              "href": "#",
+              "aria-current": "page"
+            },
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "span",
+                "classes": [
+                  "cds--side-nav__link-text"
+                ],
+                "attributes": {},
+                "style": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "text": "Item"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,189 @@
+{
+  "component": "HeaderName",
+  "generatedAt": "2026-12-24T02:53:54.479Z",
+  "carbonReactVersion": "1.123.0",
+  "reactVersion": "19.3.1",
+  "variants": {
+    "default": {
+      "props": {
+        "href": "#"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "a",
+        "classes": [
+          "cds--header__name"
+        ],
+        "attributes": {
+          "href": "#"
+        },
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [
+              "cds--header__name--prefix"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "IBM"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": " "
+          },
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "Platform"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "prefix": {
+      "props": {
+        "href": "#",
+        "prefix": "Acme"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "a",
+        "classes": [
+          "cds--header__name"
+        ],
+        "attributes": {
+          "href": "#"
+        },
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [
+              "cds--header__name--prefix"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "Acme"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": " "
+          },
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "Platform"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "no-prefix": {
+      "props": {
+        "href": "#",
+        "prefix": ""
+      },
+      "dom": {
+        "type": "element",
+        "tag": "a",
+        "classes": [
+          "cds--header__name"
+        ],
+        "attributes": {
+          "href": "#"
+        },
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "Platform"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "as-button": {
+      "props": {
+        "as": "button"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "button",
+        "classes": [
+          "cds--header__name"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [
+              "cds--header__name--prefix"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "IBM"
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "text": " "
+          },
+          {
+            "type": "element",
+            "tag": "span",
+            "classes": [],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "Platform"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

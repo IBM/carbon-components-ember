@@ -1,0 +1,47 @@
+{
+  "component": "SideNavItem",
+  "generatedAt": "2026-12-24T02:53:54.498Z",
+  "carbonReactVersion": "1.123.0",
+  "reactVersion": "19.3.1",
+  "variants": {
+    "default": {
+      "props": {},
+      "dom": {
+        "type": "element",
+        "tag": "li",
+        "classes": [
+          "cds--side-nav__item"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "text",
+            "text": "Item"
+          }
+        ]
+      }
+    },
+    "large": {
+      "props": {
+        "large": true
+      },
+      "dom": {
+        "type": "element",
+        "tag": "li",
+        "classes": [
+          "cds--side-nav__item",
+          "cds--side-nav__item--large"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "text",
+            "text": "Item"
+          }
+        ]
+      }
+    }
+  }
+}

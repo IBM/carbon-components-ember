@@ -1,0 +1,46 @@
+{
+  "component": "Content",
+  "generatedAt": "2026-12-24T02:53:54.482Z",
+  "carbonReactVersion": "1.123.0",
+  "reactVersion": "19.3.1",
+  "variants": {
+    "default": {
+      "props": {},
+      "dom": {
+        "type": "element",
+        "tag": "main",
+        "classes": [
+          "cds--content"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "text",
+            "text": "Content"
+          }
+        ]
+      }
+    },
+    "tag-name": {
+      "props": {
+        "tagName": "div"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--content"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "text",
+            "text": "Content"
+          }
+        ]
+      }
+    }
+  }
+}

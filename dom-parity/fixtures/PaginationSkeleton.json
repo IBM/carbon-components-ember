@@ -1,0 +1,94 @@
+{
+  "component": "PaginationSkeleton",
+  "generatedAt": "2026-12-24T02:53:54.523Z",
+  "carbonReactVersion": "1.123.0",
+  "reactVersion": "19.3.1",
+  "variants": {
+    "default": {
+      "props": {},
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--pagination",
+          "cds--skeleton"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--pagination__left"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "p",
+                "classes": [
+                  "cds--skeleton__text"
+                ],
+                "attributes": {},
+                "style": {
+                  "width": "70px"
+                },
+                "children": []
+              },
+              {
+                "type": "element",
+                "tag": "p",
+                "classes": [
+                  "cds--skeleton__text"
+                ],
+                "attributes": {},
+                "style": {
+                  "width": "35px"
+                },
+                "children": []
+              },
+              {
+                "type": "element",
+                "tag": "p",
+                "classes": [
+                  "cds--skeleton__text"
+                ],
+                "attributes": {},
+                "style": {
+                  "width": "105px"
+                },
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "div",
+            "classes": [
+              "cds--pagination--inline",
+              "cds--pagination__right"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "p",
+                "classes": [
+                  "cds--skeleton__text"
+                ],
+                "attributes": {},
+                "style": {
+                  "width": "70px"
+                },
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

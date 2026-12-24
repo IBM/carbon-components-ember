@@ -1646,5 +1646,37 @@
       "variant": "decorator",
       "reason": "React gives the decorative calendar icon `role=\"img\"` together with `aria-hidden=\"true\"`, a pointless pair since a hidden element has no role to expose; ours is hidden from assistive technology the same way."
     }
+  ],
+  "DataTableSkeleton": [
+    {
+      "path": "div > table[2] > thead[0] > tr[0] > th[2]",
+      "variant": "headers",
+      "reason": "With @headers, ours shows one column per header, as documented on @columnCount; Carbon React keeps its default of 5 columns and leaves the extra ones empty."
+    },
+    {
+      "path": "div > table[2] > thead[0] > tr[0] > th[3]",
+      "variant": "headers",
+      "reason": "With @headers, ours shows one column per header, as documented on @columnCount; Carbon React keeps its default of 5 columns and leaves the extra ones empty."
+    },
+    {
+      "path": "div > table[2] > thead[0] > tr[0] > th[4]",
+      "variant": "headers",
+      "reason": "With @headers, ours shows one column per header, as documented on @columnCount; Carbon React keeps its default of 5 columns and leaves the extra ones empty."
+    },
+    {
+      "path": "div > table[2] > tbody[1] > tr[0] > td[2]",
+      "variant": "headers",
+      "reason": "With @headers, ours shows one column per header, as documented on @columnCount; Carbon React keeps its default of 5 columns and leaves the extra ones empty."
+    },
+    {
+      "path": "div > table[2] > tbody[1] > tr[0] > td[3]",
+      "variant": "headers",
+      "reason": "With @headers, ours shows one column per header, as documented on @columnCount; Carbon React keeps its default of 5 columns and leaves the extra ones empty."
+    },
+    {
+      "path": "div > table[2] > tbody[1] > tr[0] > td[4]",
+      "variant": "headers",
+      "reason": "With @headers, ours shows one column per header, as documented on @columnCount; Carbon React keeps its default of 5 columns and leaves the extra ones empty."
+    }
   ]
 }

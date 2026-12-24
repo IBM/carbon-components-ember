@@ -42,9 +42,11 @@
  *
  * - `Icon`: `@carbon/icons-react` has one component per icon.
  * - `Resizer`: React exports none.
- * - `TextDirection`, `Portal` and `GridSettings` add no element of their own in
- *   React.
+ * - `TextDirection`, `Portal`, `GridSettings` and `HeaderContainer` add no
+ *   element of their own in React.
  * - The charts wrap `@carbon/charts`, not `@carbon/react`.
+ *
+ * TreeView and TreeNode have no fixtures yet (#1685).
  */
 
 // `LayoutConstraint` has no top-level `@carbon/react` export at all, under
@@ -64,6 +66,14 @@ import { createRequire } from 'node:module';
 const { Activity, Add, Chat, Notification } = createRequire(
   createRequire(import.meta.url).resolve('@carbon/react'),
 )('@carbon/icons-react');
+
+// A variant of a UI shell part, skeleton or AspectRatio, put together by
+// `build` with `h`, which is `React.createElement`.
+const part = (name, props, build) => ({
+  name,
+  props,
+  createElement: (React, Carbon) => build(React.createElement, Carbon, props),
+});
 
 // The fixture records `props` as JSON, so an icon goes in by name.
 const button = (name, props) => ({
@@ -5305,5 +5315,1120 @@ export const COMPONENTS = [
         description: 'The page you requested has moved or is unavailable.',
       }),
     ),
+  },
+  // UI shell, skeletons and AspectRatio.
+  {
+    name: 'Header',
+    variants: [
+      part('default', { 'aria-label': 'Platform' }, (h, Carbon, props) =>
+        h(Carbon.Header, props, 'Header'),
+      ),
+    ],
+  },
+  {
+    name: 'HeaderGlobalAction',
+    variants: [
+      part('default', { 'aria-label': 'Notifications' }, (h, Carbon, props) =>
+        h(Carbon.HeaderGlobalAction, props, h(Notification, { size: 20 })),
+      ),
+      part(
+        'active',
+        { 'aria-label': 'Notifications', isActive: true },
+        (h, Carbon, props) =>
+          h(Carbon.HeaderGlobalAction, props, h(Notification, { size: 20 })),
+      ),
+      part(
+        'align-start',
+        { 'aria-label': 'Notifications', tooltipAlignment: 'start' },
+        (h, Carbon, props) =>
+          h(Carbon.HeaderGlobalAction, props, h(Notification, { size: 20 })),
+      ),
+      part(
+        'align-end',
+        { 'aria-label': 'Notifications', tooltipAlignment: 'end' },
+        (h, Carbon, props) =>
+          h(Carbon.HeaderGlobalAction, props, h(Notification, { size: 20 })),
+      ),
+      part(
+        'low-contrast',
+        { 'aria-label': 'Notifications', tooltipHighContrast: false },
+        (h, Carbon, props) =>
+          h(Carbon.HeaderGlobalAction, props, h(Notification, { size: 20 })),
+      ),
+      part(
+        'drop-shadow',
+        { 'aria-label': 'Notifications', tooltipDropShadow: true },
+        (h, Carbon, props) =>
+          h(Carbon.HeaderGlobalAction, props, h(Notification, { size: 20 })),
+      ),
+      part(
+        'badge-dot',
+        { 'aria-label': 'Notifications', badgeCount: 0 },
+        (h, Carbon, props) =>
+          h(Carbon.HeaderGlobalAction, props, h(Notification, { size: 20 })),
+      ),
+      part(
+        'badge-count',
+        { 'aria-label': 'Notifications', badgeCount: 4 },
+        (h, Carbon, props) =>
+          h(Carbon.HeaderGlobalAction, props, h(Notification, { size: 20 })),
+      ),
+    ],
+  },
+  {
+    name: 'HeaderGlobalBar',
+    variants: [
+      part('default', {}, (h, Carbon, props) =>
+        h(Carbon.HeaderGlobalBar, props, 'Actions'),
+      ),
+    ],
+  },
+  {
+    name: 'HeaderMenu',
+    variants: [
+      part(
+        'default',
+        { menuLinkName: 'Menu', 'aria-label': 'Products' },
+        (h, Carbon, props) =>
+          h(
+            Carbon.HeaderMenu,
+            { ...props },
+            h(Carbon.HeaderMenuItem, { href: '#' }, 'Item'),
+          ),
+      ),
+      part(
+        'labelled-by',
+        { menuLinkName: 'Menu', 'aria-labelledby': 'Products' },
+        (h, Carbon, props) =>
+          h(
+            Carbon.HeaderMenu,
+            { ...props },
+            h(Carbon.HeaderMenuItem, { href: '#' }, 'Item'),
+          ),
+      ),
+      part(
+        'active',
+        { menuLinkName: 'Menu', 'aria-label': 'Products', isActive: true },
+        (h, Carbon, props) =>
+          h(
+            Carbon.HeaderMenu,
+            { ...props },
+            h(Carbon.HeaderMenuItem, { href: '#' }, 'Item'),
+          ),
+      ),
+      part(
+        'current-item',
+        { menuLinkName: 'Menu', 'aria-label': 'Products' },
+        (h, Carbon, props) =>
+          h(
+            Carbon.HeaderMenu,
+            { ...props },
+            h(Carbon.HeaderMenuItem, { href: '#', isActive: true }, 'Item'),
+          ),
+      ),
+      part(
+        'menu-content',
+        {
+          menuLinkName: 'Menu',
+          'aria-label': 'Products',
+          renderMenuContent: 'Add',
+        },
+        (h, Carbon, props) =>
+          h(
+            Carbon.HeaderMenu,
+            { ...props, renderMenuContent: Add },
+            h(Carbon.HeaderMenuItem, { href: '#' }, 'Item'),
+          ),
+      ),
+    ],
+  },
+  {
+    name: 'HeaderMenuButton',
+    variants: [
+      part('default', { 'aria-label': 'Open menu' }, (h, Carbon, props) =>
+        h(Carbon.HeaderMenuButton, props),
+      ),
+      part(
+        'active',
+        { 'aria-label': 'Open menu', isActive: true },
+        (h, Carbon, props) => h(Carbon.HeaderMenuButton, props),
+      ),
+      part(
+        'collapsible',
+        { 'aria-label': 'Open menu', isCollapsible: true },
+        (h, Carbon, props) => h(Carbon.HeaderMenuButton, props),
+      ),
+      part(
+        'menu-icon',
+        {
+          'aria-label': 'Open menu',
+          renderMenuIcon: 'Add',
+          renderCloseIcon: 'Chat',
+        },
+        (h, Carbon, props) =>
+          h(Carbon.HeaderMenuButton, {
+            ...props,
+            renderMenuIcon: h(Add),
+            renderCloseIcon: h(Chat),
+          }),
+      ),
+      part(
+        'close-icon',
+        {
+          'aria-label': 'Open menu',
+          isActive: true,
+          renderMenuIcon: 'Add',
+          renderCloseIcon: 'Chat',
+        },
+        (h, Carbon, props) =>
+          h(Carbon.HeaderMenuButton, {
+            ...props,
+            renderMenuIcon: h(Add),
+            renderCloseIcon: h(Chat),
+          }),
+      ),
+    ],
+  },
+  {
+    name: 'HeaderMenuItem',
+    variants: [
+      part('default', { href: '#' }, (h, Carbon, props) =>
+        h(Carbon.HeaderMenuItem, props, 'Link'),
+      ),
+      part('active', { href: '#', isActive: true }, (h, Carbon, props) =>
+        h(Carbon.HeaderMenuItem, props, 'Link'),
+      ),
+      part(
+        'active-aria-current-page',
+        { href: '#', isActive: true, 'aria-current': 'page' },
+        (h, Carbon, props) => h(Carbon.HeaderMenuItem, props, 'Link'),
+      ),
+      part(
+        'li-class-and-role',
+        { href: '#', className: 'custom', role: 'none' },
+        (h, Carbon, props) => h(Carbon.HeaderMenuItem, props, 'Link'),
+      ),
+      part('as-button', { as: 'button' }, (h, Carbon, props) =>
+        h(Carbon.HeaderMenuItem, props, 'Link'),
+      ),
+    ],
+  },
+  {
+    name: 'HeaderName',
+    variants: [
+      part('default', { href: '#' }, (h, Carbon, props) =>
+        h(Carbon.HeaderName, props, 'Platform'),
+      ),
+      part('prefix', { href: '#', prefix: 'Acme' }, (h, Carbon, props) =>
+        h(Carbon.HeaderName, props, 'Platform'),
+      ),
+      part('no-prefix', { href: '#', prefix: '' }, (h, Carbon, props) =>
+        h(Carbon.HeaderName, props, 'Platform'),
+      ),
+      part('as-button', { as: 'button' }, (h, Carbon, props) =>
+        h(Carbon.HeaderName, props, 'Platform'),
+      ),
+    ],
+  },
+  {
+    name: 'HeaderNavigation',
+    variants: [
+      part('default', { 'aria-label': 'Platform' }, (h, Carbon, props) =>
+        h(
+          Carbon.HeaderNavigation,
+          props,
+          h(Carbon.HeaderMenuItem, { href: '#' }, 'Link'),
+        ),
+      ),
+    ],
+  },
+  {
+    name: 'HeaderPanel',
+    variants: [
+      part('default', {}, (h, Carbon, props) =>
+        h(Carbon.HeaderPanel, props, 'Panel'),
+      ),
+      part('expanded', { expanded: true }, (h, Carbon, props) =>
+        h(Carbon.HeaderPanel, props, 'Panel'),
+      ),
+      part('switcher-expanded', { expanded: true }, (h, Carbon, props) =>
+        h(
+          Carbon.HeaderPanel,
+          props,
+          h(
+            Carbon.Switcher,
+            { 'aria-label': 'Products', ...props },
+            h(Carbon.SwitcherItem, { 'aria-label': 'One', href: '#' }, 'One'),
+            h(Carbon.SwitcherDivider),
+            h(
+              Carbon.SwitcherItem,
+              { 'aria-label': 'Two', href: '#', isSelected: true },
+              'Two',
+            ),
+          ),
+        ),
+      ),
+    ],
+  },
+  {
+    name: 'HeaderSideNavItems',
+    variants: [
+      part('default', {}, (h, Carbon, props) =>
+        h(
+          Carbon.HeaderSideNavItems,
+          props,
+          h(Carbon.HeaderMenuItem, { href: '#' }, 'Link'),
+        ),
+      ),
+      part('divider', { hasDivider: true }, (h, Carbon, props) =>
+        h(
+          Carbon.HeaderSideNavItems,
+          props,
+          h(Carbon.HeaderMenuItem, { href: '#' }, 'Link'),
+        ),
+      ),
+    ],
+  },
+  {
+    name: 'SkipToContent',
+    variants: [
+      part('default', {}, (h, Carbon, props) => h(Carbon.SkipToContent, props)),
+      part(
+        'text-and-href',
+        { href: '#content', tabIndex: -1 },
+        (h, Carbon, props) => h(Carbon.SkipToContent, props, 'Skip'),
+      ),
+    ],
+  },
+  {
+    name: 'Content',
+    variants: [
+      part('default', {}, (h, Carbon, props) =>
+        h(Carbon.Content, props, 'Content'),
+      ),
+      part('tag-name', { tagName: 'div' }, (h, Carbon, props) =>
+        h(Carbon.Content, props, 'Content'),
+      ),
+    ],
+  },
+  {
+    name: 'Switcher',
+    variants: [
+      part('default', { 'aria-label': 'Products' }, (h, Carbon, props) =>
+        h(
+          Carbon.Switcher,
+          props,
+          h(Carbon.SwitcherItem, { 'aria-label': 'One', href: '#' }, 'One'),
+          h(Carbon.SwitcherDivider),
+          h(
+            Carbon.SwitcherItem,
+            { 'aria-label': 'Two', href: '#', isSelected: true },
+            'Two',
+          ),
+        ),
+      ),
+      part(
+        'expanded',
+        { 'aria-label': 'Products', expanded: true },
+        (h, Carbon, props) =>
+          h(
+            Carbon.Switcher,
+            props,
+            h(Carbon.SwitcherItem, { 'aria-label': 'One', href: '#' }, 'One'),
+            h(Carbon.SwitcherDivider),
+            h(
+              Carbon.SwitcherItem,
+              { 'aria-label': 'Two', href: '#', isSelected: true },
+              'Two',
+            ),
+          ),
+      ),
+    ],
+  },
+  {
+    name: 'SwitcherItem',
+    variants: [
+      part('default', { 'aria-label': 'One', href: '#' }, (h, Carbon, props) =>
+        h(Carbon.SwitcherItem, props, 'One'),
+      ),
+      part(
+        'selected',
+        { 'aria-label': 'One', href: '#', isSelected: true },
+        (h, Carbon, props) => h(Carbon.SwitcherItem, props, 'One'),
+      ),
+      part(
+        'li-class',
+        { 'aria-label': 'One', href: '#', className: 'custom' },
+        (h, Carbon, props) => h(Carbon.SwitcherItem, props, 'One'),
+      ),
+    ],
+  },
+  {
+    name: 'SwitcherDivider',
+    variants: [
+      part('default', {}, (h, Carbon, props) =>
+        h(Carbon.SwitcherDivider, props),
+      ),
+    ],
+  },
+  {
+    name: 'SideNav',
+    variants: [
+      part('default', { 'aria-label': 'Side navigation' }, (h, Carbon, props) =>
+        h(
+          'div',
+          null,
+          h(
+            Carbon.SideNav,
+            props,
+            h(
+              Carbon.SideNavItems,
+              null,
+              h(Carbon.SideNavLink, { href: '#' }, 'Link'),
+            ),
+          ),
+        ),
+      ),
+      part(
+        'expanded',
+        { 'aria-label': 'Side navigation', expanded: true },
+        (h, Carbon, props) =>
+          h(
+            'div',
+            null,
+            h(
+              Carbon.SideNav,
+              props,
+              h(
+                Carbon.SideNavItems,
+                null,
+                h(Carbon.SideNavLink, { href: '#' }, 'Link'),
+              ),
+            ),
+          ),
+      ),
+      part(
+        'default-expanded',
+        { 'aria-label': 'Side navigation', defaultExpanded: true },
+        (h, Carbon, props) =>
+          h(
+            'div',
+            null,
+            h(
+              Carbon.SideNav,
+              props,
+              h(
+                Carbon.SideNavItems,
+                null,
+                h(Carbon.SideNavLink, { href: '#' }, 'Link'),
+              ),
+            ),
+          ),
+      ),
+      part(
+        'fixed',
+        { 'aria-label': 'Side navigation', isFixedNav: true },
+        (h, Carbon, props) =>
+          h(
+            'div',
+            null,
+            h(
+              Carbon.SideNav,
+              props,
+              h(
+                Carbon.SideNavItems,
+                null,
+                h(Carbon.SideNavLink, { href: '#' }, 'Link'),
+              ),
+            ),
+          ),
+      ),
+      part(
+        'fixed-expanded',
+        { 'aria-label': 'Side navigation', isFixedNav: true, expanded: true },
+        (h, Carbon, props) =>
+          h(
+            'div',
+            null,
+            h(
+              Carbon.SideNav,
+              props,
+              h(
+                Carbon.SideNavItems,
+                null,
+                h(Carbon.SideNavLink, { href: '#' }, 'Link'),
+              ),
+            ),
+          ),
+      ),
+      part(
+        'rail',
+        { 'aria-label': 'Side navigation', isRail: true },
+        (h, Carbon, props) =>
+          h(
+            'div',
+            null,
+            h(
+              Carbon.SideNav,
+              props,
+              h(
+                Carbon.SideNavItems,
+                null,
+                h(Carbon.SideNavLink, { href: '#' }, 'Link'),
+              ),
+            ),
+          ),
+      ),
+      part(
+        'rail-expanded',
+        { 'aria-label': 'Side navigation', isRail: true, expanded: true },
+        (h, Carbon, props) =>
+          h(
+            'div',
+            null,
+            h(
+              Carbon.SideNav,
+              props,
+              h(
+                Carbon.SideNavItems,
+                null,
+                h(Carbon.SideNavLink, { href: '#' }, 'Link'),
+              ),
+            ),
+          ),
+      ),
+      part(
+        'not-child-of-header',
+        { 'aria-label': 'Side navigation', isChildOfHeader: false },
+        (h, Carbon, props) =>
+          h(
+            'div',
+            null,
+            h(
+              Carbon.SideNav,
+              props,
+              h(
+                Carbon.SideNavItems,
+                null,
+                h(Carbon.SideNavLink, { href: '#' }, 'Link'),
+              ),
+            ),
+          ),
+      ),
+      part(
+        'not-persistent',
+        { 'aria-label': 'Side navigation', isPersistent: false },
+        (h, Carbon, props) =>
+          h(
+            'div',
+            null,
+            h(
+              Carbon.SideNav,
+              props,
+              h(
+                Carbon.SideNavItems,
+                null,
+                h(Carbon.SideNavLink, { href: '#' }, 'Link'),
+              ),
+            ),
+          ),
+      ),
+    ],
+  },
+  {
+    name: 'SideNavItems',
+    variants: [
+      part('default', {}, (h, Carbon, props) =>
+        h(
+          Carbon.SideNavItems,
+          props,
+          h(Carbon.SideNavLink, { href: '#' }, 'Link'),
+        ),
+      ),
+      part('expanded', { isSideNavExpanded: true }, (h, Carbon, props) =>
+        h(
+          Carbon.SideNavItems,
+          props,
+          h(Carbon.SideNavLink, { href: '#' }, 'Link'),
+        ),
+      ),
+    ],
+  },
+  {
+    name: 'SideNavLink',
+    variants: [
+      part('default', { href: '#' }, (h, Carbon, props) =>
+        h(Carbon.SideNavLink, props, 'Link'),
+      ),
+      part(
+        'expanded',
+        { href: '#', isSideNavExpanded: true },
+        (h, Carbon, props) => h(Carbon.SideNavLink, props, 'Link'),
+      ),
+      part('active', { href: '#', isActive: true }, (h, Carbon, props) =>
+        h(Carbon.SideNavLink, props, 'Link'),
+      ),
+      part('large', { href: '#', large: true }, (h, Carbon, props) =>
+        h(Carbon.SideNavLink, props, 'Link'),
+      ),
+      part('icon', { href: '#', renderIcon: 'Add' }, (h, Carbon, props) =>
+        h(Carbon.SideNavLink, { ...props, renderIcon: Add }, 'Link'),
+      ),
+      part('as-button', { as: 'button' }, (h, Carbon, props) =>
+        h(Carbon.SideNavLink, props, 'Link'),
+      ),
+    ],
+  },
+  {
+    name: 'SideNavMenu',
+    variants: [
+      part('default', { title: 'Menu' }, (h, Carbon, props) =>
+        h(
+          Carbon.SideNavMenu,
+          { ...props },
+          h(Carbon.SideNavMenuItem, { href: '#' }, 'Item'),
+        ),
+      ),
+      part(
+        'side-nav-expanded',
+        { title: 'Menu', isSideNavExpanded: true },
+        (h, Carbon, props) =>
+          h(
+            Carbon.SideNavMenu,
+            { ...props },
+            h(Carbon.SideNavMenuItem, { href: '#' }, 'Item'),
+          ),
+      ),
+      part(
+        'open',
+        { title: 'Menu', defaultExpanded: true },
+        (h, Carbon, props) =>
+          h(
+            Carbon.SideNavMenu,
+            { ...props },
+            h(Carbon.SideNavMenuItem, { href: '#' }, 'Item'),
+          ),
+      ),
+      part('active', { title: 'Menu', isActive: true }, (h, Carbon, props) =>
+        h(
+          Carbon.SideNavMenu,
+          { ...props },
+          h(Carbon.SideNavMenuItem, { href: '#' }, 'Item'),
+        ),
+      ),
+      part('large', { title: 'Menu', large: true }, (h, Carbon, props) =>
+        h(
+          Carbon.SideNavMenu,
+          { ...props },
+          h(Carbon.SideNavMenuItem, { href: '#' }, 'Item'),
+        ),
+      ),
+      part('icon', { title: 'Menu', renderIcon: 'Add' }, (h, Carbon, props) =>
+        h(
+          Carbon.SideNavMenu,
+          { ...props, renderIcon: Add },
+          h(Carbon.SideNavMenuItem, { href: '#' }, 'Item'),
+        ),
+      ),
+      part('tab-index', { title: 'Menu', tabIndex: 0 }, (h, Carbon, props) =>
+        h(
+          Carbon.SideNavMenu,
+          { ...props },
+          h(Carbon.SideNavMenuItem, { href: '#' }, 'Item'),
+        ),
+      ),
+      part('current-item', { title: 'Menu' }, (h, Carbon, props) =>
+        h(
+          Carbon.SideNavMenu,
+          { ...props },
+          h(Carbon.SideNavMenuItem, { href: '#', isActive: true }, 'Item'),
+        ),
+      ),
+      part('aria-current-item', { title: 'Menu' }, (h, Carbon, props) =>
+        h(
+          Carbon.SideNavMenu,
+          { ...props },
+          h(
+            Carbon.SideNavMenuItem,
+            { href: '#', 'aria-current': 'page' },
+            'Item',
+          ),
+        ),
+      ),
+    ],
+  },
+  {
+    name: 'SideNavMenuItem',
+    variants: [
+      part('default', { href: '#' }, (h, Carbon, props) =>
+        h(Carbon.SideNavMenuItem, props, 'Item'),
+      ),
+      part('active', { href: '#', isActive: true }, (h, Carbon, props) =>
+        h(Carbon.SideNavMenuItem, props, 'Item'),
+      ),
+      part('li-class', { href: '#', className: 'custom' }, (h, Carbon, props) =>
+        h(Carbon.SideNavMenuItem, props, 'Item'),
+      ),
+      part('as-button', { as: 'button' }, (h, Carbon, props) =>
+        h(Carbon.SideNavMenuItem, props, 'Item'),
+      ),
+      part(
+        'aria-current',
+        { href: '#', 'aria-current': 'page' },
+        (h, Carbon, props) => h(Carbon.SideNavMenuItem, props, 'Item'),
+      ),
+    ],
+  },
+  {
+    name: 'SideNavDetails',
+    variants: [
+      part('default', { title: 'Title' }, (h, Carbon, props) =>
+        h(Carbon.SideNavDetails, props, 'Details'),
+      ),
+    ],
+  },
+  {
+    name: 'SideNavDivider',
+    variants: [
+      part('default', {}, (h, Carbon, props) =>
+        h(Carbon.SideNavDivider, props),
+      ),
+    ],
+  },
+  {
+    name: 'SideNavFooter',
+    variants: [
+      part('collapsed', { expanded: false }, (h, Carbon, props) =>
+        h(Carbon.SideNavFooter, props),
+      ),
+      part('expanded', { expanded: true }, (h, Carbon, props) =>
+        h(Carbon.SideNavFooter, props),
+      ),
+      part(
+        'assistive-text',
+        { expanded: false, assistiveText: 'Toggle navigation' },
+        (h, Carbon, props) => h(Carbon.SideNavFooter, props),
+      ),
+    ],
+  },
+  {
+    name: 'SideNavHeader',
+    variants: [
+      part('default', { renderIcon: 'Add' }, (h, Carbon) =>
+        h(Carbon.SideNavHeader, { renderIcon: Add }, 'Header'),
+      ),
+    ],
+  },
+  {
+    name: 'SideNavIcon',
+    variants: [
+      part('default', {}, (h, Carbon, props) =>
+        h(Carbon.SideNavIcon, props, h(Add)),
+      ),
+      part('small', { small: true }, (h, Carbon, props) =>
+        h(Carbon.SideNavIcon, props, h(Add)),
+      ),
+    ],
+  },
+  {
+    name: 'SideNavItem',
+    variants: [
+      part('default', {}, (h, Carbon, props) =>
+        h(Carbon.SideNavItem, props, 'Item'),
+      ),
+      part('large', { large: true }, (h, Carbon, props) =>
+        h(Carbon.SideNavItem, props, 'Item'),
+      ),
+    ],
+  },
+  {
+    name: 'SideNavLinkText',
+    variants: [
+      part('default', {}, (h, Carbon, props) =>
+        h(Carbon.SideNavLinkText, props, 'Text'),
+      ),
+    ],
+  },
+  {
+    name: 'SideNavSwitcher',
+    variants: [
+      part(
+        'default',
+        { labelText: 'Switcher', options: ['One', 'Two'] },
+        (h, Carbon, props) => h(Carbon.SideNavSwitcher, props),
+      ),
+    ],
+  },
+  {
+    name: 'AccordionSkeleton',
+    variants: [
+      part('default', {}, (h, Carbon, props) =>
+        h(Carbon.AccordionSkeleton, props),
+      ),
+      part('align-start', { align: 'start' }, (h, Carbon, props) =>
+        h(Carbon.AccordionSkeleton, props),
+      ),
+      part('flush', { isFlush: true }, (h, Carbon, props) =>
+        h(Carbon.AccordionSkeleton, props),
+      ),
+      part(
+        'flush-align-start',
+        { isFlush: true, align: 'start' },
+        (h, Carbon, props) => h(Carbon.AccordionSkeleton, props),
+      ),
+      part('closed', { open: false }, (h, Carbon, props) =>
+        h(Carbon.AccordionSkeleton, props),
+      ),
+      part('count', { count: 2 }, (h, Carbon, props) =>
+        h(Carbon.AccordionSkeleton, props),
+      ),
+      part('ordered', { ordered: true }, (h, Carbon, props) =>
+        h(Carbon.AccordionSkeleton, props),
+      ),
+    ],
+  },
+  {
+    name: 'AISkeletonIcon',
+    variants: [
+      part('default', {}, (h, Carbon, props) =>
+        h(Carbon.AISkeletonIcon, props),
+      ),
+    ],
+  },
+  {
+    name: 'AISkeletonPlaceholder',
+    variants: [
+      part('default', {}, (h, Carbon, props) =>
+        h(Carbon.AISkeletonPlaceholder, props),
+      ),
+    ],
+  },
+  {
+    name: 'AISkeletonText',
+    variants: [
+      part('default', {}, (h, Carbon, props) =>
+        h(Carbon.AISkeletonText, props),
+      ),
+      part('heading', { heading: true }, (h, Carbon, props) =>
+        h(Carbon.AISkeletonText, props),
+      ),
+      part('paragraph', { paragraph: true }, (h, Carbon, props) =>
+        h(Carbon.AISkeletonText, props),
+      ),
+      part(
+        'paragraph-line-count',
+        { paragraph: true, lineCount: 5 },
+        (h, Carbon, props) => h(Carbon.AISkeletonText, props),
+      ),
+      part('width', { width: '300px' }, (h, Carbon, props) =>
+        h(Carbon.AISkeletonText, props),
+      ),
+    ],
+  },
+  {
+    name: 'BreadcrumbSkeleton',
+    variants: [
+      part('default', {}, (h, Carbon, props) =>
+        h(Carbon.BreadcrumbSkeleton, props),
+      ),
+      part('items', { items: 2 }, (h, Carbon, props) =>
+        h(Carbon.BreadcrumbSkeleton, props),
+      ),
+      part('no-trailing-slash', { noTrailingSlash: true }, (h, Carbon, props) =>
+        h(Carbon.BreadcrumbSkeleton, props),
+      ),
+      part('size-sm', { size: 'sm' }, (h, Carbon, props) =>
+        h(Carbon.BreadcrumbSkeleton, props),
+      ),
+    ],
+  },
+  {
+    name: 'ButtonSkeleton',
+    variants: [
+      part('default', {}, (h, Carbon, props) =>
+        h(Carbon.ButtonSkeleton, props),
+      ),
+      part('size-xs', { size: 'xs' }, (h, Carbon, props) =>
+        h(Carbon.ButtonSkeleton, props),
+      ),
+      part('size-sm', { size: 'sm' }, (h, Carbon, props) =>
+        h(Carbon.ButtonSkeleton, props),
+      ),
+      part('size-md', { size: 'md' }, (h, Carbon, props) =>
+        h(Carbon.ButtonSkeleton, props),
+      ),
+      part('size-xl', { size: 'xl' }, (h, Carbon, props) =>
+        h(Carbon.ButtonSkeleton, props),
+      ),
+      part('size-2xl', { size: '2xl' }, (h, Carbon, props) =>
+        h(Carbon.ButtonSkeleton, props),
+      ),
+      part('href', { href: '#' }, (h, Carbon, props) =>
+        h(Carbon.ButtonSkeleton, props),
+      ),
+    ],
+  },
+  {
+    name: 'CheckboxSkeleton',
+    variants: [
+      part('default', {}, (h, Carbon, props) =>
+        h(Carbon.CheckboxSkeleton, props),
+      ),
+    ],
+  },
+  {
+    name: 'CodeSnippetSkeleton',
+    variants: [
+      part('default', {}, (h, Carbon, props) =>
+        h(Carbon.CodeSnippetSkeleton, props),
+      ),
+      part('multi', { type: 'multi' }, (h, Carbon, props) =>
+        h(Carbon.CodeSnippetSkeleton, props),
+      ),
+    ],
+  },
+  {
+    name: 'DataTableSkeleton',
+    variants: [
+      part('default', {}, (h, Carbon, props) =>
+        h(Carbon.DataTableSkeleton, props),
+      ),
+      part(
+        'headers',
+        { headers: [{ header: 'Name' }, { header: 'Status' }], rowCount: 1 },
+        (h, Carbon, props) => h(Carbon.DataTableSkeleton, props),
+      ),
+      part(
+        'column-and-row-count',
+        { columnCount: 2, rowCount: 3 },
+        (h, Carbon, props) => h(Carbon.DataTableSkeleton, props),
+      ),
+      part('no-header', { showHeader: false }, (h, Carbon, props) =>
+        h(Carbon.DataTableSkeleton, props),
+      ),
+      part('no-toolbar', { showToolbar: false }, (h, Carbon, props) =>
+        h(Carbon.DataTableSkeleton, props),
+      ),
+      part(
+        'toolbar-label',
+        { toolbarLabel: 'Team toolbar' },
+        (h, Carbon, props) => h(Carbon.DataTableSkeleton, props),
+      ),
+      part('size-sm', { size: 'sm' }, (h, Carbon, props) =>
+        h(Carbon.DataTableSkeleton, props),
+      ),
+      part('zebra', { zebra: true }, (h, Carbon, props) =>
+        h(Carbon.DataTableSkeleton, props),
+      ),
+    ],
+  },
+  {
+    name: 'DatePickerSkeleton',
+    variants: [
+      part('default', {}, (h, Carbon, props) =>
+        h(Carbon.DatePickerSkeleton, props),
+      ),
+      part('range', { range: true }, (h, Carbon, props) =>
+        h(Carbon.DatePickerSkeleton, props),
+      ),
+      part('hide-label', { hideLabel: true }, (h, Carbon, props) =>
+        h(Carbon.DatePickerSkeleton, props),
+      ),
+    ],
+  },
+  {
+    name: 'DropdownSkeleton',
+    variants: [
+      part('default', {}, (h, Carbon, props) =>
+        h(Carbon.DropdownSkeleton, props),
+      ),
+      part('size-sm', { size: 'sm' }, (h, Carbon, props) =>
+        h(Carbon.DropdownSkeleton, props),
+      ),
+      part('size-lg', { size: 'lg' }, (h, Carbon, props) =>
+        h(Carbon.DropdownSkeleton, props),
+      ),
+      part('hide-label', { hideLabel: true }, (h, Carbon, props) =>
+        h(Carbon.DropdownSkeleton, props),
+      ),
+    ],
+  },
+  {
+    name: 'FluidTextInputSkeleton',
+    variants: [
+      part('default', {}, (h, Carbon, props) =>
+        h(Carbon.FluidTextInputSkeleton, props),
+      ),
+    ],
+  },
+  {
+    name: 'NumberInputSkeleton',
+    variants: [
+      part('default', {}, (h, Carbon, props) =>
+        h(Carbon.NumberInputSkeleton, props),
+      ),
+      part('size-sm', { size: 'sm' }, (h, Carbon, props) =>
+        h(Carbon.NumberInputSkeleton, props),
+      ),
+      part('size-lg', { size: 'lg' }, (h, Carbon, props) =>
+        h(Carbon.NumberInputSkeleton, props),
+      ),
+      part('hide-label', { hideLabel: true }, (h, Carbon, props) =>
+        h(Carbon.NumberInputSkeleton, props),
+      ),
+    ],
+  },
+  {
+    name: 'PaginationSkeleton',
+    variants: [
+      part('default', {}, (h, Carbon, props) =>
+        h(Carbon.PaginationSkeleton, props),
+      ),
+    ],
+  },
+  {
+    name: 'ProgressIndicatorSkeleton',
+    variants: [
+      part('default', {}, (h, Carbon, props) =>
+        h(Carbon.ProgressIndicatorSkeleton, props),
+      ),
+      part('vertical', { vertical: true }, (h, Carbon, props) =>
+        h(Carbon.ProgressIndicatorSkeleton, props),
+      ),
+    ],
+  },
+  {
+    name: 'RadioButtonSkeleton',
+    variants: [
+      part('default', {}, (h, Carbon, props) =>
+        h(Carbon.RadioButtonSkeleton, props),
+      ),
+    ],
+  },
+  {
+    name: 'SearchSkeleton',
+    variants: [
+      part('default', {}, (h, Carbon, props) =>
+        h(Carbon.SearchSkeleton, props),
+      ),
+      part('size-sm', { size: 'sm' }, (h, Carbon, props) =>
+        h(Carbon.SearchSkeleton, props),
+      ),
+      part('size-md', { size: 'md' }, (h, Carbon, props) =>
+        h(Carbon.SearchSkeleton, props),
+      ),
+      part('size-lg', { size: 'lg' }, (h, Carbon, props) =>
+        h(Carbon.SearchSkeleton, props),
+      ),
+    ],
+  },
+  {
+    name: 'SelectSkeleton',
+    variants: [
+      part('default', {}, (h, Carbon, props) =>
+        h(Carbon.SelectSkeleton, props),
+      ),
+      part('hide-label', { hideLabel: true }, (h, Carbon, props) =>
+        h(Carbon.SelectSkeleton, props),
+      ),
+    ],
+  },
+  {
+    name: 'StructuredListSkeleton',
+    variants: [
+      part('default', {}, (h, Carbon, props) =>
+        h(Carbon.StructuredListSkeleton, props),
+      ),
+      part('row-count', { rowCount: 2 }, (h, Carbon, props) =>
+        h(Carbon.StructuredListSkeleton, props),
+      ),
+    ],
+  },
+  {
+    name: 'TabsSkeleton',
+    variants: [
+      part('default', {}, (h, Carbon, props) => h(Carbon.TabsSkeleton, props)),
+      part('contained', { contained: true }, (h, Carbon, props) =>
+        h(Carbon.TabsSkeleton, props),
+      ),
+    ],
+  },
+  {
+    name: 'TagSkeleton',
+    variants: [
+      part('default', {}, (h, Carbon, props) => h(Carbon.TagSkeleton, props)),
+      part('size-sm', { size: 'sm' }, (h, Carbon, props) =>
+        h(Carbon.TagSkeleton, props),
+      ),
+      part('size-md', { size: 'md' }, (h, Carbon, props) =>
+        h(Carbon.TagSkeleton, props),
+      ),
+      part('size-lg', { size: 'lg' }, (h, Carbon, props) =>
+        h(Carbon.TagSkeleton, props),
+      ),
+    ],
+  },
+  {
+    name: 'TextInputSkeleton',
+    variants: [
+      part('default', {}, (h, Carbon, props) =>
+        h(Carbon.TextInputSkeleton, props),
+      ),
+      part('size-sm', { size: 'sm' }, (h, Carbon, props) =>
+        h(Carbon.TextInputSkeleton, props),
+      ),
+      part('size-lg', { size: 'lg' }, (h, Carbon, props) =>
+        h(Carbon.TextInputSkeleton, props),
+      ),
+      part('hide-label', { hideLabel: true }, (h, Carbon, props) =>
+        h(Carbon.TextInputSkeleton, props),
+      ),
+    ],
+  },
+  {
+    name: 'ToggleSkeleton',
+    variants: [
+      part('default', {}, (h, Carbon, props) =>
+        h(Carbon.ToggleSkeleton, props),
+      ),
+    ],
+  },
+  {
+    name: 'AspectRatio',
+    variants: [
+      part('default', {}, (h, Carbon, props) =>
+        h(Carbon.AspectRatio, props, 'Content'),
+      ),
+      part('ratio-1x1', { ratio: '1x1' }, (h, Carbon, props) =>
+        h(Carbon.AspectRatio, props, 'Content'),
+      ),
+      part('ratio-2x3', { ratio: '2x3' }, (h, Carbon, props) =>
+        h(Carbon.AspectRatio, props, 'Content'),
+      ),
+      part('ratio-3x2', { ratio: '3x2' }, (h, Carbon, props) =>
+        h(Carbon.AspectRatio, props, 'Content'),
+      ),
+      part('ratio-3x4', { ratio: '3x4' }, (h, Carbon, props) =>
+        h(Carbon.AspectRatio, props, 'Content'),
+      ),
+      part('ratio-4x3', { ratio: '4x3' }, (h, Carbon, props) =>
+        h(Carbon.AspectRatio, props, 'Content'),
+      ),
+      part('ratio-1x2', { ratio: '1x2' }, (h, Carbon, props) =>
+        h(Carbon.AspectRatio, props, 'Content'),
+      ),
+      part('ratio-2x1', { ratio: '2x1' }, (h, Carbon, props) =>
+        h(Carbon.AspectRatio, props, 'Content'),
+      ),
+      part('ratio-9x16', { ratio: '9x16' }, (h, Carbon, props) =>
+        h(Carbon.AspectRatio, props, 'Content'),
+      ),
+      part('ratio-16x9', { ratio: '16x9' }, (h, Carbon, props) =>
+        h(Carbon.AspectRatio, props, 'Content'),
+      ),
+      part('as', { as: 'article' }, (h, Carbon, props) =>
+        h(Carbon.AspectRatio, props, 'Content'),
+      ),
+    ],
   },
 ];

@@ -1,0 +1,194 @@
+{
+  "component": "AISkeletonText",
+  "generatedAt": "2026-12-24T02:53:54.506Z",
+  "carbonReactVersion": "1.123.0",
+  "reactVersion": "19.3.1",
+  "variants": {
+    "default": {
+      "props": {},
+      "dom": {
+        "type": "element",
+        "tag": "p",
+        "classes": [
+          "cds--skeleton__text",
+          "cds--skeleton__text--ai"
+        ],
+        "attributes": {},
+        "style": {
+          "width": "100%"
+        },
+        "children": []
+      }
+    },
+    "heading": {
+      "props": {
+        "heading": true
+      },
+      "dom": {
+        "type": "element",
+        "tag": "p",
+        "classes": [
+          "cds--skeleton__heading",
+          "cds--skeleton__text",
+          "cds--skeleton__text--ai"
+        ],
+        "attributes": {},
+        "style": {
+          "width": "100%"
+        },
+        "children": []
+      }
+    },
+    "paragraph": {
+      "props": {
+        "paragraph": true
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "p",
+            "classes": [
+              "cds--skeleton__text",
+              "cds--skeleton__text--ai"
+            ],
+            "attributes": {},
+            "style": {
+              "width": "calc(100% - 73px)"
+            },
+            "children": []
+          },
+          {
+            "type": "element",
+            "tag": "p",
+            "classes": [
+              "cds--skeleton__text",
+              "cds--skeleton__text--ai"
+            ],
+            "attributes": {},
+            "style": {
+              "width": "calc(100% - 11px)"
+            },
+            "children": []
+          },
+          {
+            "type": "element",
+            "tag": "p",
+            "classes": [
+              "cds--skeleton__text",
+              "cds--skeleton__text--ai"
+            ],
+            "attributes": {},
+            "style": {
+              "width": "calc(100% - 43px)"
+            },
+            "children": []
+          }
+        ]
+      }
+    },
+    "paragraph-line-count": {
+      "props": {
+        "paragraph": true,
+        "lineCount": 5
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "p",
+            "classes": [
+              "cds--skeleton__text",
+              "cds--skeleton__text--ai"
+            ],
+            "attributes": {},
+            "style": {
+              "width": "calc(100% - 73px)"
+            },
+            "children": []
+          },
+          {
+            "type": "element",
+            "tag": "p",
+            "classes": [
+              "cds--skeleton__text",
+              "cds--skeleton__text--ai"
+            ],
+            "attributes": {},
+            "style": {
+              "width": "calc(100% - 11px)"
+            },
+            "children": []
+          },
+          {
+            "type": "element",
+            "tag": "p",
+            "classes": [
+              "cds--skeleton__text",
+              "cds--skeleton__text--ai"
+            ],
+            "attributes": {},
+            "style": {
+              "width": "calc(100% - 43px)"
+            },
+            "children": []
+          },
+          {
+            "type": "element",
+            "tag": "p",
+            "classes": [
+              "cds--skeleton__text",
+              "cds--skeleton__text--ai"
+            ],
+            "attributes": {},
+            "style": {
+              "width": "calc(100% - 73px)"
+            },
+            "children": []
+          },
+          {
+            "type": "element",
+            "tag": "p",
+            "classes": [
+              "cds--skeleton__text",
+              "cds--skeleton__text--ai"
+            ],
+            "attributes": {},
+            "style": {
+              "width": "calc(100% - 11px)"
+            },
+            "children": []
+          }
+        ]
+      }
+    },
+    "width": {
+      "props": {
+        "width": "300px"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "p",
+        "classes": [
+          "cds--skeleton__text",
+          "cds--skeleton__text--ai"
+        ],
+        "attributes": {},
+        "style": {
+          "width": "300px"
+        },
+        "children": []
+      }
+    }
+  }
+}

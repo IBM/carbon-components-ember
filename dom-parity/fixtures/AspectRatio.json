@@ -1,0 +1,237 @@
+{
+  "component": "AspectRatio",
+  "generatedAt": "2026-12-24T02:53:54.533Z",
+  "carbonReactVersion": "1.123.0",
+  "reactVersion": "19.3.1",
+  "variants": {
+    "default": {
+      "props": {},
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--aspect-ratio",
+          "cds--aspect-ratio--1x1"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "text",
+            "text": "Content"
+          }
+        ]
+      }
+    },
+    "ratio-1x1": {
+      "props": {
+        "ratio": "1x1"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--aspect-ratio",
+          "cds--aspect-ratio--1x1"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "text",
+            "text": "Content"
+          }
+        ]
+      }
+    },
+    "ratio-2x3": {
+      "props": {
+        "ratio": "2x3"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--aspect-ratio",
+          "cds--aspect-ratio--2x3"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "text",
+            "text": "Content"
+          }
+        ]
+      }
+    },
+    "ratio-3x2": {
+      "props": {
+        "ratio": "3x2"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--aspect-ratio",
+          "cds--aspect-ratio--3x2"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "text",
+            "text": "Content"
+          }
+        ]
+      }
+    },
+    "ratio-3x4": {
+      "props": {
+        "ratio": "3x4"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--aspect-ratio",
+          "cds--aspect-ratio--3x4"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "text",
+            "text": "Content"
+          }
+        ]
+      }
+    },
+    "ratio-4x3": {
+      "props": {
+        "ratio": "4x3"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--aspect-ratio",
+          "cds--aspect-ratio--4x3"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "text",
+            "text": "Content"
+          }
+        ]
+      }
+    },
+    "ratio-1x2": {
+      "props": {
+        "ratio": "1x2"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--aspect-ratio",
+          "cds--aspect-ratio--1x2"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "text",
+            "text": "Content"
+          }
+        ]
+      }
+    },
+    "ratio-2x1": {
+      "props": {
+        "ratio": "2x1"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--aspect-ratio",
+          "cds--aspect-ratio--2x1"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "text",
+            "text": "Content"
+          }
+        ]
+      }
+    },
+    "ratio-9x16": {
+      "props": {
+        "ratio": "9x16"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--aspect-ratio",
+          "cds--aspect-ratio--9x16"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "text",
+            "text": "Content"
+          }
+        ]
+      }
+    },
+    "ratio-16x9": {
+      "props": {
+        "ratio": "16x9"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "div",
+        "classes": [
+          "cds--aspect-ratio",
+          "cds--aspect-ratio--16x9"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "text",
+            "text": "Content"
+          }
+        ]
+      }
+    },
+    "as": {
+      "props": {
+        "as": "article"
+      },
+      "dom": {
+        "type": "element",
+        "tag": "article",
+        "classes": [
+          "cds--aspect-ratio",
+          "cds--aspect-ratio--1x1"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "text",
+            "text": "Content"
+          }
+        ]
+      }
+    }
+  }
+}
