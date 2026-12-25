@@ -19,7 +19,8 @@ export interface CloseOnOutsideClickOptions {
    */
   onWindowBlur?: boolean;
   /**
-   * Counts other nodes as inside too, such as content rendered elsewhere.
+   * Counts other nodes as inside too, such as content rendered elsewhere:
+   * asked about the node clicked and each one around it.
    */
   inside?: (node: Node) => boolean;
 }
@@ -38,26 +39,29 @@ export default modifier(
       inside,
     }: CloseOnOutsideClickOptions = {},
   ) => {
-    // The document sees an event from a shadow root as its host's.
-    const targetOf = (event: Event) => event.composedPath()[0] ?? event.target;
-    const isInside = (node: Node) =>
-      element.contains(node) || Boolean(inside?.(node));
+    // By the event's path, as it was when it started. The document sees an
+    // event from a shadow root as its host's, and Ember renders between an
+    // event's listeners, which can take its target out of the page.
+    const isInside = (event: Event) =>
+      event
+        .composedPath()
+        .some(
+          (node) =>
+            node === element || (node instanceof Node && !!inside?.(node)),
+        );
     // A drag from inside to outside (selecting text) fires its click on a
     // common ancestor, outside the element. Keyboard and programmatic clicks
     // (`detail` 0) have no press of their own, so they always count.
     let pressedInside = false;
 
     const handlePointerDown = (event: PointerEvent) => {
-      const target = targetOf(event);
-
-      pressedInside = target instanceof Node && isInside(target);
+      pressedInside = isInside(event);
     };
 
     const handleClick = (event: MouseEvent) => {
-      const target = targetOf(event);
       const dragged = pressedInside && event.detail > 0;
 
-      if (!dragged && target instanceof Node && !isInside(target)) {
+      if (!dragged && !isInside(event)) {
         onOutsideClick(event);
       }
     };

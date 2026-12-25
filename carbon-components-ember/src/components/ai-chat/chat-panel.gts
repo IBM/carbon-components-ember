@@ -19,6 +19,7 @@ import { ChatShellPanelsContext } from './-chat-shell-panels.ts';
 import './chat-panel.scss';
 import { afterRender } from '../../utils/after-render.ts';
 import { ContextConsumer } from '../../utils/context.ts';
+import { RenderedValue } from '../../utils/rendered-value.ts';
 import { observeResize } from '../../utils/resize-observer.ts';
 import { textDefaults } from '../../utils/translator.ts';
 
@@ -101,6 +102,11 @@ export interface ChatPanelSignature {
   };
 }
 
+type ChatPanelState = Pick<
+  ChatPanelSignature['Args'],
+  'open' | 'inert' | 'priority' | 'showChatHeader'
+>;
+
 /**
  * A panel that lies over an AI Chat window, with a header, a body and a
  * footer. In `ChatShell`'s `panels` block, the shell shows the open panel
@@ -129,6 +135,8 @@ export default class ChatPanel extends Component<ChatPanelSignature> {
   @tracked isNarrow = false;
 
   element?: HTMLElement;
+  // What the shell picks the active panel by.
+  state = new RenderedValue<ChatPanelState>();
   shellContext = new ContextConsumer(ChatShellPanelsContext);
 
   defaultText = textDefaults(this, 'ai-chat.chat-panel', {
@@ -155,8 +163,20 @@ export default class ChatPanel extends Component<ChatPanelSignature> {
     return Boolean(this.args.inert || this.shell?.covers(this));
   }
 
+  get currentState(): ChatPanelState {
+    const { open, inert, priority, showChatHeader } = this.args;
+
+    return { open, inert, priority, showChatHeader };
+  }
+
+  // Opens only once the shell knows, which then says what covers it: of two
+  // that open in one render, just one does.
   get shouldBeOpen() {
-    return Boolean(this.args.open) && !this.isInert;
+    const known = this.state.value ?? this.args;
+
+    return (
+      Boolean(this.args.open && known.open && !known.inert) && !this.isInert
+    );
   }
 
   get isAnimating() {
@@ -265,7 +285,12 @@ export default class ChatPanel extends Component<ChatPanelSignature> {
       void waitForPromise(
         Promise.allSettled(animations.map((animation) => animation.finished)),
       ).then(() => {
-        if (!cancelled && !isDestroying(this) && !isDestroyed(this)) {
+        if (
+          !cancelled &&
+          this.animationState === state &&
+          !isDestroying(this) &&
+          !isDestroyed(this)
+        ) {
           this.#complete(state);
         }
       });
@@ -317,6 +342,7 @@ export default class ChatPanel extends Component<ChatPanelSignature> {
       ...attributes
       inert={{this.isInert}}
       {{this.register}}
+      {{this.state.follow this.currentState}}
       {{this.sync this.shouldBeOpen @open}}
       {{this.animate this.animationState}}
       {{this.observeWidth}}

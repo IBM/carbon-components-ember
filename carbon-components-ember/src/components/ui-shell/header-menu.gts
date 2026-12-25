@@ -46,7 +46,7 @@ export default class HeaderMenu extends Component<HeaderMenuSignature> {
   get isCurrent() {
     return (
       this.args.isActive ||
-      (!this.expanded && this.items.some((item) => item.isActive))
+      (!this.expanded && this.items.some((item) => item.marksMenu.value))
     );
   }
 
@@ -66,9 +66,10 @@ export default class HeaderMenu extends Component<HeaderMenuSignature> {
     this.list = element;
   };
 
-  // A click on the button, not an item, stays on the page.
+  // A click on the button, not an item, stays on the page. By its path, as an
+  // item's own handler can have replaced what was clicked.
   toggle = (event: MouseEvent) => {
-    if (!(event.target instanceof Node && this.list?.contains(event.target))) {
+    if (!this.list || !event.composedPath().includes(this.list)) {
       event.preventDefault();
     }
 

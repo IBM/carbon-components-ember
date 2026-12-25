@@ -233,7 +233,7 @@ export default class Calendar extends Component<CalendarSignature> {
           ><ChevronRight /></button>
         </div>
         <div class="cds--date-picker__weekdays">
-          {{#each this.weekdays as |weekday|}}
+          {{#each this.weekdays key="@index" as |weekday|}}
             <div
               class="cds--date-picker__weekday"
               title={{weekday}}

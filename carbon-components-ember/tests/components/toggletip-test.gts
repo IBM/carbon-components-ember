@@ -10,6 +10,7 @@ import {
 } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
 import { modifier } from 'ember-modifier';
+import Modal from '#src/components/modal.gts';
 import Toggletip from '#src/components/toggletip.gts';
 import ToggletipLabel from '#src/components/toggletip/toggletip-label.gts';
 import { nonce } from '../helpers';
@@ -258,6 +259,32 @@ module('Integration | Component | Toggletip', (hooks) => {
     await triggerEvent('#outside', 'click', { detail: 1 });
 
     assert.dom('.cds--popover-container').hasClass('cds--popover--open');
+  });
+
+  test('stays open when a press on its text focuses the Modal around it', async function (assert) {
+    await render(
+      <template>
+        <Modal @open={{true}} @passiveModal={{true}}>
+          <Toggletip as |t|>
+            <t.Button>i</t.Button>
+            <t.Content><p>Text to select</p></t.Content>
+          </Toggletip>
+          <button type="button" data-test-other>Other</button>
+        </Modal>
+      </template>,
+    );
+    await click('.cds--toggletip-button');
+
+    // As the browser does for a press on text: the closest focusable element.
+    await triggerEvent('.cds--toggletip-content p', 'mousedown');
+    await focus('.cds--modal-container');
+    assert.dom('.cds--toggletip-button').hasAria('expanded', 'true');
+
+    // As Shift+Tab does.
+    await focus('.cds--toggletip-button');
+    await triggerKeyEvent('.cds--toggletip-button', 'keydown', 'Tab');
+    await focus('.cds--modal-container');
+    assert.dom('.cds--toggletip-button').hasAria('expanded', 'false');
   });
 
   test('@autoAlign positions the open content in the top layer', async function (assert) {

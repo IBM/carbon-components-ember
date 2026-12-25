@@ -7,6 +7,7 @@
 
 import { tracked } from '@glimmer/tracking';
 import { isDestroyed, isDestroying } from '@ember/destroyable';
+import { renderSettled } from '@ember/renderer';
 import { waitForPromise } from '@ember/test-waiters';
 import { afterRender } from '../../utils/after-render.ts';
 import { Context } from '../../utils/context.ts';
@@ -27,6 +28,10 @@ export class Presence {
 
   #owner?: object;
 
+  // Modals turned down for good, and how often one is to ask again.
+  readonly #turnedDown = new WeakSet<object>();
+  @tracked askAgain = 0;
+
   // The last `watch`, while a modal renders with it.
   #watcher?: object;
 
@@ -45,17 +50,33 @@ export class Presence {
 
   /**
    * Whether it's `owner`'s: the first modal to ask, while it lives. Carbon
-   * React's `isPresenceExclusive`.
+   * React's `isPresenceExclusive`. One turned down keeps a presence of its
+   * own, unless it took the place of the owner, which goes after it renders.
    */
   claim(owner: object): boolean {
+    void this.askAgain;
     const current = this.#owner;
 
-    if (
-      current &&
-      current !== owner &&
-      !isDestroying(current) &&
-      !isDestroyed(current)
-    ) {
+    if (current === owner) {
+      return true;
+    }
+
+    if (this.#turnedDown.has(owner)) {
+      return false;
+    }
+
+    if (current && !isDestroying(current) && !isDestroyed(current)) {
+      // Ember destroys what this render removed once it's done.
+      void waitForPromise(
+        renderSettled().then(() => {
+          if (isDestroying(current)) {
+            this.askAgain += 1;
+          } else {
+            this.#turnedDown.add(owner);
+          }
+        }),
+      );
+
       return false;
     }
 

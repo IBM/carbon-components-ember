@@ -29,7 +29,7 @@ const PreviewDatePickerSkeleton: TOC<PreviewDatePickerSkeletonSignature> =
           {{if @range 'cds--date-picker--range' 'cds--date-picker--single'}}
           {{@className}}"
       >
-        {{#each (if @range RANGE SINGLE)}}
+        {{#each (if @range RANGE SINGLE) key="@index"}}
           <div class="cds--date-picker-container">
             <span class="cds--label cds--skeleton"></span>
             <div class="cds--date-picker__input cds--skeleton"></div>

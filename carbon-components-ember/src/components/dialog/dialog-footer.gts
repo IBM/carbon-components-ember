@@ -174,7 +174,7 @@ export default class DialogFooter extends Component<DialogFooterSignature> {
             >{{this.secondaryButtonText}}</Button>
           {{~/if~}}
         {{~else~}}
-          {{~#each this.secondaryButtons as |secondary|~}}
+          {{~#each this.secondaryButtons key="@index" as |secondary|~}}
             <Button
               @kind="secondary"
               {{on "click" (fn this.handleSecondaryButtonClick secondary)}}

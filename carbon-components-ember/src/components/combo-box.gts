@@ -1081,7 +1081,7 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
           }}
         >
           {{~#if this.isOpen~}}
-            {{#each this.filteredItems as |item index|}}
+            {{#each this.filteredItems key="@identity" as |item index|}}
               <ListBoxMenuItem
                 id={{this.itemId index}}
                 {{! eslint-disable-next-line ember/template-require-context-role -- ListBoxMenu is the role="listbox" }}

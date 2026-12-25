@@ -12,6 +12,7 @@ import Link from './-link.gts';
 import SideNavLinkText from './side-nav-link-text.gts';
 import { isCurrentRoute } from '../-private/router-link.gts';
 import { afterRender } from '../../utils/after-render.ts';
+import { RenderedValue } from '../../utils/rendered-value.ts';
 
 import type Owner from '@ember/owner';
 import type { LinkSignature } from './-link.gts';
@@ -44,6 +45,9 @@ export interface SideNavMenuItemSignature {
 
 /** A link in a `SideNavMenu`. */
 export default class SideNavMenuItem extends Component<SideNavMenuItemSignature> {
+  // Its menu's: whether it marks the closed menu as active.
+  marksMenu = new RenderedValue<boolean>();
+
   constructor(owner: Owner, args: SideNavMenuItemSignature['Args']) {
     super(owner, args);
     const { menu } = args;
@@ -54,6 +58,8 @@ export default class SideNavMenuItem extends Component<SideNavMenuItemSignature>
 
     // The menu read its items during this render; register after it.
     afterRender(this, () => {
+      // The server runs no modifiers.
+      this.marksMenu.value = this.isMarked;
       menu.registerItem(this);
       registerDestructor(this, () => menu.unregisterItem(this));
     });
@@ -69,13 +75,15 @@ export default class SideNavMenuItem extends Component<SideNavMenuItemSignature>
     return this.args.ariaCurrent ?? (this.isActive ? 'page' : undefined);
   }
 
-  // Whether it marks its closed menu as active.
-  get marksMenu() {
+  get isMarked() {
     return this.isActive || Boolean(this.args.ariaCurrent);
   }
 
   <template>
-    <li class="cds--side-nav__menu-item {{@className}}">
+    <li
+      class="cds--side-nav__menu-item {{@className}}"
+      {{this.marksMenu.follow this.isMarked}}
+    >
       <Link
         @as={{@as}}
         @href={{@href}}

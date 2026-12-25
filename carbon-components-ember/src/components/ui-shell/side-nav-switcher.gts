@@ -52,7 +52,7 @@ export default class SideNavSwitcher extends Component<SideNavSwitcherSignature>
           value=""
         >{{@labelText}}</option>
         {{! Not "option", which would shadow the element. }}
-        {{#each @options as |choice|}}
+        {{#each @options key="@identity" as |choice|}}
           <option
             class="cds--side-nav__option"
             value={{choice}}

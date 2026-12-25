@@ -14,6 +14,7 @@ import { afterRender } from '../../utils/after-render.ts';
 import Checkmark from '../icons/checkmark.ts';
 import CaretRight from '../icons/caret-right.ts';
 import { isActivationKey } from '../../utils/keyboard.ts';
+import { RenderedValue } from '../../utils/rendered-value.ts';
 
 import type { IconComponent } from '../icon.gts';
 import type Menu from '../menu.gts';
@@ -93,13 +94,8 @@ export default class MenuItem
     return this.args.role ?? 'menuitem';
   }
 
-  get hasIcon() {
-    return !!this.args.renderIcon;
-  }
-
-  get isSelectable() {
-    return this.role !== 'menuitem';
-  }
+  hasIcon = new RenderedValue<boolean>();
+  isSelectable = new RenderedValue<boolean>();
 
   get hasAriaChecked() {
     return this.args.ariaChecked !== undefined;
@@ -206,6 +202,8 @@ export default class MenuItem
         {{on "keydown" (fn this.handleKeyDown hasChildren)}}
         {{on "keyup" (fn this.handleKeyUp hasChildren)}}
         {{this.registerWithMenu}}
+        {{this.hasIcon.follow (if @renderIcon true false)}}
+        {{this.isSelectable.follow (not (eq this.role "menuitem"))}}
         {{@menu.rovingFocus.item disabled=@disabled}}
         ...attributes
       >

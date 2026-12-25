@@ -288,7 +288,7 @@ export default class ChatShell extends Component<ChatShellSignature> {
   get isHeaderInert() {
     const active = this.panels.active;
 
-    return Boolean(active && !active.args.showChatHeader);
+    return Boolean(active && !active.state.value?.showChatHeader);
   }
 
   get showHistory() {

@@ -19,6 +19,7 @@ import { ScopedFeatureFlags } from '../utils/feature-flags.ts';
 import { stopKey } from '../utils/keyboard.ts';
 
 import type LayersService from '../services/layers.ts';
+import type { RenderedValue } from '../utils/rendered-value.ts';
 import type { TOC } from '@ember/component/template-only';
 import type { WithBoundArgs } from '@glint/template';
 
@@ -33,8 +34,8 @@ function range(value: number | [number, number]): [number, number] {
  * `--with-icons`/`--with-selectable-items` modifier classes.
  */
 export interface MenuItemFeatures {
-  hasIcon: boolean;
-  isSelectable: boolean;
+  hasIcon: RenderedValue<boolean>;
+  isSelectable: RenderedValue<boolean>;
 }
 
 export interface MenuSignature {
@@ -187,11 +188,11 @@ export default class Menu extends Component<MenuSignature> {
   // register with the menu they belong to, which keeps the classes reactive
   // to items being added, removed, or having their icon swapped out.
   get hasIcons() {
-    return this.items.some((item) => item.hasIcon);
+    return this.items.some((item) => item.hasIcon.value);
   }
 
   get hasSelectableItems() {
-    return this.items.some((item) => item.isSelectable);
+    return this.items.some((item) => item.isSelectable.value);
   }
 
   /**

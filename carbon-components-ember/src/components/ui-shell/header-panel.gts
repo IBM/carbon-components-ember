@@ -132,11 +132,20 @@ export default class HeaderPanel extends Component<HeaderPanelSignature> {
 
       this.#lastClicked = target;
 
+      // By the event's path: a render since it started can have replaced its
+      // target, such as an action's icon.
+      const isInPanelOrAction = event
+        .composedPath()
+        .some(
+          (node) =>
+            node instanceof Element &&
+            node.matches('.cds--header-panel--expanded, .cds--header__action'),
+        );
+
       if (
         this.hasSwitcher &&
         this.args.expanded &&
-        !target.closest('.cds--header-panel--expanded') &&
-        !target.closest('.cds--header__action') &&
+        !isInPanelOrAction &&
         !panel.classList.contains('cds--switcher')
       ) {
         this.close();

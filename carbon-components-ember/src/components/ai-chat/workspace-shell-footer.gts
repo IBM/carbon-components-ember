@@ -61,15 +61,19 @@ const watchStacked = modifier(
 export default class WorkspaceShellFooter extends Component<WorkspaceShellFooterSignature> {
   @tracked isStacked = false;
 
+  // Keyed by their place in `@actions`, so a button stays its action's as
+  // they're sorted again.
   get sortedActions() {
     const rank = (a: WorkspaceShellFooterAction) =>
       RANK[a.kind ?? 'primary'] ?? 4;
 
-    return [...(this.args.actions ?? [])].sort((a, b) => {
-      const diff = rank(a) - rank(b);
+    return (this.args.actions ?? [])
+      .map((action, index) => ({ action, index }))
+      .sort((a, b) => {
+        const diff = rank(a.action) - rank(b.action);
 
-      return this.isStacked ? -diff : diff;
-    });
+        return this.isStacked ? -diff : diff;
+      });
   }
 
   get isThreeButtons() {
@@ -96,14 +100,14 @@ export default class WorkspaceShellFooter extends Component<WorkspaceShellFooter
       ...attributes
       {{watchStacked this.setStacked}}
     >
-      {{#each this.sortedActions as |footerAction|}}
+      {{#each this.sortedActions key="index" as |sorted|}}
         <Button
-          @kind={{footerAction.kind}}
+          @kind={{sorted.action.kind}}
           @size="2xl"
-          @disabled={{footerAction.disabled}}
-          @renderIcon={{footerAction.icon}}
-          {{on "click" (fn this.handleClick footerAction)}}
-        >{{footerAction.label}}</Button>
+          @disabled={{sorted.action.disabled}}
+          @renderIcon={{sorted.action.icon}}
+          {{on "click" (fn this.handleClick sorted.action)}}
+        >{{sorted.action.label}}</Button>
       {{/each}}
     </div>
   </template>

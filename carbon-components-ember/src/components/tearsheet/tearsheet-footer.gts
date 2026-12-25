@@ -85,7 +85,7 @@ export default class TearsheetFooter extends Component<TearsheetFooterSignature>
           class="cds--tearsheet__footer-button-set"
           as |Button|
         >
-          {{~#each @actions as |action|~}}
+          {{~#each @actions key="@index" as |action|~}}
             <Button
               @kind={{action.kind}}
               @size={{this.size}}

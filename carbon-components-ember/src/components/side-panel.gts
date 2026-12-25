@@ -1022,7 +1022,7 @@ export default class SidePanel extends Component<SidePanelSignature> {
           {{/if}}
           {{#if this.hasToolbar}}
             <div class="cds--side-panel__action-toolbar">
-              {{#each this.toolbarButtons as |item|}}
+              {{#each this.toolbarButtons key="@index" as |item|}}
                 <Button
                   @kind={{item.kind}}
                   @size={{this.toolbarButtonSize}}

@@ -581,7 +581,7 @@ export default class Pagination extends Component<PaginationSignature> {
             {{on "change" this.changePageSize}}
             as |SelectItem|
           >
-            {{#each this.pageSizes as |size|}}
+            {{#each this.pageSizes key="@identity" as |size|}}
               <SelectItem @value={{size.value}} @text={{size.text}} />
             {{/each}}
           </Select>
@@ -635,7 +635,7 @@ export default class Pagination extends Component<PaginationSignature> {
               {{on "change" this.changePage}}
               as |SelectItem|
             >
-              {{#each this.pageNumbers as |number|}}
+              {{#each this.pageNumbers key="@identity" as |number|}}
                 <SelectItem @value={{number}} @text="{{number}}" />
               {{/each}}
             </Select>

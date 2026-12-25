@@ -12,6 +12,7 @@ import { modifier } from 'ember-modifier';
 import { followTextDirection } from '../-private/text-direction.ts';
 import captureElement from '../../modifiers/capture-element.ts';
 import { afterRender } from '../../utils/after-render.ts';
+import { RenderedValue } from '../../utils/rendered-value.ts';
 import { observeResize } from '../../utils/resize-observer.ts';
 import BadgeIndicator from '../-private/badge-indicator.gts';
 import RouterLink from '../-private/router-link.gts';
@@ -68,6 +69,8 @@ export default class Tab extends Component<TabSignature> {
   @tracked label = '';
   @tracked ignoreHover = false;
   @tracked isTruncated = false;
+  // Its list's, which is taller with one.
+  hasSecondaryLabel = new RenderedValue<boolean>();
 
   defaultText = textDefaults<
     'remove-title' | 'remove-label',
@@ -82,6 +85,8 @@ export default class Tab extends Component<TabSignature> {
     super(owner, args);
     // Tabs has read its tabs during this render; register after it.
     afterRender(this, () => {
+      // The server runs no modifiers.
+      this.hasSecondaryLabel.value = args.secondaryLabel !== undefined;
       args.tabs.registerTab(this);
       registerDestructor(this, () => args.tabs.unregisterTab(this));
     });
@@ -322,6 +327,7 @@ export default class Tab extends Component<TabSignature> {
           class={{this.classes}}
           tabindex={{if this.isTabStop "0" "-1"}}
           {{captureElement this.setElement}}
+          {{this.hasSecondaryLabel.follow (not (eq @secondaryLabel undefined))}}
           {{@list.rovingFocus.item}}
           {{tooltipTrigger}}
           {{on "click" this.select}}
@@ -381,6 +387,9 @@ export default class Tab extends Component<TabSignature> {
             type="button"
             href={{if @as @href}}
             {{captureElement this.setElement}}
+            {{this.hasSecondaryLabel.follow
+              (not (eq @secondaryLabel undefined))
+            }}
             {{@list.rovingFocus.item disabled=@disabled}}
             {{tooltipTrigger}}
             {{on "click" this.select}}

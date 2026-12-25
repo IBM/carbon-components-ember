@@ -97,7 +97,7 @@ export default class SkeletonText extends Component<SkeletonTextSignature> {
   <template>
     {{#if this.isMultiLine~}}
       <div>
-        {{#each this.lineWidths as |width|}}
+        {{#each this.lineWidths key="@index" as |width|}}
           <p
             class={{this.skeletonTextClass}}
             {{style width=width}}
