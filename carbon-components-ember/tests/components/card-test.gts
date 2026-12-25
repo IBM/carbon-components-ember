@@ -614,6 +614,60 @@ module('Integration | Component | Card', function (hooks) {
     assert.dom('.cds--card__actions [data-offset]').hasAttribute('data-hidden');
   });
 
+  test('a menu item stays its action as more actions are hidden', async function (assert) {
+    const state = trackedObject({ width: '640px' });
+    const labels = ['Edit', 'Download', 'Settings', 'Delete', 'Share', 'Copy'];
+    const widthStyle = (width: string) => ({ 'inline-size': width });
+
+    const resize = async (width: string) => {
+      state.width = width;
+      await rerender();
+      await waitForAnimationFrame();
+      await settled();
+    };
+
+    const items = () =>
+      new Map(
+        findAll('.cds--overflow-menu-options__btn').map((item) => [
+          item.textContent?.trim(),
+          item,
+        ]),
+      );
+
+    await render(
+      <template>
+        <div {{styleModifier (widthStyle state.width)}}>
+          <Card as |card|>
+            <card.Header>
+              <:default><card.Title>Project</card.Title></:default>
+              <:actions>
+                <card.Actions as |Action|>
+                  {{#each labels as |label|}}
+                    <Action><button type="button">{{label}}</button></Action>
+                  {{/each}}
+                </card.Actions>
+              </:actions>
+            </card.Header>
+          </Card>
+        </div>
+      </template>,
+    );
+    await resize('200px');
+    await click('.cds--card__actions [data-offset] .cds--overflow-menu');
+    const before = items();
+
+    assert.ok(before.size > 0, 'some actions are hidden');
+
+    await resize('100px');
+    const after = items();
+
+    assert.ok(after.size > before.size, 'more are');
+
+    for (const [label, item] of before) {
+      assert.strictEqual(after.get(label), item, label);
+    }
+  });
+
   test('the menu names a header action as Carbon React does, and the actions are measured again when one changes', async function (assert) {
     const state = trackedObject({ width: '640px', label: 'Edit' });
     const widthStyle = (width: string) => ({ 'inline-size': width });

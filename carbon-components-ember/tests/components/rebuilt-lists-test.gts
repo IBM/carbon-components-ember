@@ -241,6 +241,7 @@ class Items {
 
     return ['a', 'b'].map((id) => ({
       id,
+      label: id,
       marked: id === marked,
       kind: id === marked ? ('primary' as const) : ('secondary' as const),
       icon: marked === 'b' ? Checkmark : undefined,
@@ -250,6 +251,62 @@ class Items {
     }));
   }
 }
+
+const byText = (selector: string) =>
+  Object.fromEntries(
+    findAll(selector).map((el) => [el.textContent?.trim(), el]),
+  );
+
+// Keyed by position, a button would turn into another action.
+module('Integration | buttons a component sorts', (hooks) => {
+  setupRenderingTest(hooks);
+
+  test('a SidePanel moves its buttons with their actions', async function (assert) {
+    const items = new Items();
+    const button = '.cds--action-set__action-button';
+
+    await render(
+      <template>
+        <SidePanel @open={{true}} @title="Steps" @actions={{items.all}}>
+          Content
+        </SidePanel>
+      </template>,
+    );
+
+    const before = byText(button);
+
+    assert.deepEqual(Object.keys(before), ['b', 'a'], 'the primary is last');
+
+    items.marked = 'b';
+    await settled();
+
+    const after = byText(button);
+
+    assert.deepEqual(Object.keys(after), ['a', 'b']);
+    assert.strictEqual(after['a'], before['a']);
+    assert.strictEqual(after['b'], before['b']);
+  });
+
+  test('a WorkspaceShellFooter moves its buttons with their actions', async function (assert) {
+    const items = new Items();
+    const button = '.cds-aichat-workspace-shell__footer .cds--btn';
+
+    await render(
+      <template><WorkspaceShellFooter @actions={{items.all}} /></template>,
+    );
+
+    const before = byText(button);
+
+    items.marked = 'b';
+    await settled();
+
+    const after = byText(button);
+
+    assert.notDeepEqual(Object.keys(after), Object.keys(before), 'sorted');
+    assert.strictEqual(after['a'], before['a']);
+    assert.strictEqual(after['b'], before['b']);
+  });
+});
 
 const KEYS = ['x', 'y'];
 

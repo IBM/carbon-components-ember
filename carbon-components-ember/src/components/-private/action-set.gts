@@ -95,12 +95,14 @@ export default class ActionSet extends Component<ActionSetSignature> {
     );
   }
 
+  // Keyed by their place in `@actions`, so a button stays its action's as
+  // they're sorted again.
   get ordered() {
     const direction = this.stacking ? -1 : 1;
 
-    return [...this.args.actions].sort(
-      (a, b) => (order(a) - order(b)) * direction,
-    );
+    return this.args.actions
+      .map((action, index) => ({ action, index }))
+      .sort((a, b) => (order(a.action) - order(b.action)) * direction);
   }
 
   get classes() {
@@ -123,12 +125,13 @@ export default class ActionSet extends Component<ActionSetSignature> {
   }
 
   get buttons() {
-    return this.ordered.map((action) => {
+    return this.ordered.map(({ action, index }) => {
       const ghost = action.kind === 'ghost' || action.kind === 'danger--ghost';
       const expressive = action.isExpressive ?? true;
 
       return {
         action,
+        index,
         size: this.args.buttonSize ?? action.size,
         disabled: Boolean(action.disabled || action.loading),
         expressive,
@@ -151,7 +154,7 @@ export default class ActionSet extends Component<ActionSetSignature> {
 
   <template>
     <div class={{this.classes}} role="presentation" ...attributes>
-      {{#each this.buttons key="@index" as |button|}}
+      {{#each this.buttons key="index" as |button|}}
         <Button
           @kind={{button.action.kind}}
           @size={{button.size}}
