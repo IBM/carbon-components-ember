@@ -92,7 +92,6 @@ export default class ComposedModal extends Component<ComposedModalSignature> {
 
   // As in Carbon React: the ComposedModalPresence it's in, if no other modal
   // took it first, else its own, with the `enable-presence` flag on or in one.
-  // Which modal took it isn't tracked, so this keeps the one it rendered with.
   @cached
   get presence(): ComposedModalPresenceScope | undefined {
     const outer = this.presenceContext.value;
@@ -132,7 +131,7 @@ export default class ComposedModal extends Component<ComposedModalSignature> {
   // Named after its header's label, as in Carbon React, else its title,
   // which React leaves unnamed.
   get ariaLabel() {
-    return this.header?.args.label ?? this.header?.args.title;
+    return this.header?.args.label || this.header?.args.title;
   }
 
   closeModal = (event: Event) => {
@@ -184,6 +183,7 @@ export default class ComposedModal extends Component<ComposedModalSignature> {
       @onRequestClose={{this.closeModal}}
       @closesOnOutsideClick={{this.closesOnOutsideClick}}
       @focusTarget={{this.focusTarget}}
+      @focusKey={{@selectorPrimaryFocus}}
       class="{{if @danger 'cds--modal--danger'}}
         {{if (has-block 'decorator') 'cds--modal--decorator'}}"
       aria-label={{this.ariaLabel}}
