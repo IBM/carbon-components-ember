@@ -11,6 +11,7 @@ import {
   triggerKeyEvent,
 } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
+import { run } from '@ember/runloop';
 import chevronRight from '@carbon/icons/es/chevron--right/32';
 import close from '@carbon/icons/es/close/32';
 import menu from '@carbon/icons/es/menu/20';
@@ -276,6 +277,39 @@ module('Integration | Component | UI Shell | Header', function (hooks) {
       .hasClass('cds--switcher__item--divider');
   });
 
+  test("a click on a HeaderMenu's item follows its link, also when that replaces what was clicked", async function (assert) {
+    const clicked = tracked(false);
+    let prevented: boolean | undefined;
+    // Ember renders between a real click's listeners, as `run` does here.
+    // eslint-disable-next-line ember/no-runloop
+    const replace = () => run(() => (clicked.value = true));
+
+    const stay = (event: Event) => {
+      prevented = event.defaultPrevented;
+      event.preventDefault();
+    };
+
+    await render(
+      <template>
+        {{! eslint-disable-next-line ember/template-no-invalid-interactive -- it only reads the click }}
+        <div {{on "click" stay}}>
+          <HeaderMenu @menuLinkName="More" as |HeaderMenuItem|>
+            <HeaderMenuItem @href="#sub" {{on "click" replace}}>
+              {{#if clicked.value}}
+                <span>Opening</span>
+              {{else}}
+                <span data-test-label>Sub-link</span>
+              {{/if}}
+            </HeaderMenuItem>
+          </HeaderMenu>
+        </div>
+      </template>,
+    );
+
+    await click('[data-test-label]');
+    assert.false(prevented);
+  });
+
   test('HeaderContainer yields whether the side nav is open and a toggle, and Escape closes it', async function (assert) {
     await render(
       <template>
@@ -370,6 +404,43 @@ module(
       assert
         .dom('.cds--header-panel')
         .doesNotHaveClass('cds--header-panel--expanded');
+    });
+
+    test('the click on an action that opens it leaves it open when that replaces the icon', async function (assert) {
+      const expanded = tracked(false);
+      // Ember renders between a real click's listeners, as `run` does here.
+      // eslint-disable-next-line ember/no-runloop
+      const toggle = () => run(() => (expanded.value = !expanded.value));
+      const close = () => (expanded.value = false);
+
+      await render(
+        <template>
+          <HeaderGlobalAction @ariaLabel="Apps" {{on "click" toggle}}>
+            {{#if expanded.value}}
+              <span data-test-close>Close</span>
+            {{else}}
+              <span data-test-open>Open</span>
+            {{/if}}
+          </HeaderGlobalAction>
+          <HeaderPanel
+            @expanded={{expanded.value}}
+            @onHeaderPanelFocus={{close}}
+            as |Switcher|
+          >
+            <Switcher
+              aria-label="Apps"
+              @expanded={{expanded.value}}
+              as |SwitcherItem|
+            >
+              <SwitcherItem @href="#">App</SwitcherItem>
+            </Switcher>
+          </HeaderPanel>
+        </template>,
+      );
+
+      await click('[data-test-open]');
+      assert.true(expanded.value);
+      assert.dom('[data-test-close]').exists();
     });
 
     test('its toggle closes it from inside it, though focus leaves it for the toggle', async function (assert) {

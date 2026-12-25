@@ -132,7 +132,15 @@ export default class Toggletip extends Component<ToggletipSignature> {
     }
   };
 
+  #pressed = false;
+
+  onMouseDown = () => {
+    this.#pressed = true;
+  };
+
   onKeyDown = (event: KeyboardEvent) => {
+    this.#pressed = false;
+
     if (this.open && event.key === 'Escape') {
       stopKey(event);
       this.close(true);
@@ -140,11 +148,21 @@ export default class Toggletip extends Component<ToggletipSignature> {
   };
 
   onFocusOut = (event: FocusEvent) => {
-    if (this.open && event.relatedTarget === null) {
+    const next = event.relatedTarget as Node | null;
+    const pressed = this.#pressed;
+
+    this.#pressed = false;
+
+    // A press on its text focuses the closest focusable element around it,
+    // such as a Modal, or nothing.
+    if (
+      this.open &&
+      (next === null || (pressed && next.contains(this.element ?? null)))
+    ) {
       return;
     }
 
-    if (!this.element?.contains(event.relatedTarget as Node | null)) {
+    if (!this.element?.contains(next)) {
       this.open = false;
     }
   };
@@ -167,6 +185,8 @@ export default class Toggletip extends Component<ToggletipSignature> {
       @open={{this.open}}
       {{captureElement this.setElement}}
       {{closeOnOutsideClick this.onOutsideClick capture=true onWindowBlur=true}}
+      {{! eslint-disable-next-line ember/template-no-pointer-down-event-binding -- focus moves with it }}
+      {{on "mousedown" this.onMouseDown}}
       {{on "keydown" this.onKeyDown}}
       {{on "focusout" this.onFocusOut}}
       ...attributes

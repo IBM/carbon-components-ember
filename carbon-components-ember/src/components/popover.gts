@@ -16,6 +16,7 @@ import { floats, resolveAutoAlign } from '../utils/auto-align.ts';
 import { clippingBoundary, float } from '../utils/floating.ts';
 import { ScopedFeatureFlags } from '../utils/feature-flags.ts';
 import { stopKey } from '../utils/keyboard.ts';
+import { tabbables } from '../utils/tabbable.ts';
 import './popover.scss';
 
 import type { Boundary, Placement } from '@floating-ui/dom';
@@ -125,6 +126,28 @@ const caretStaticSide = {
   bottom: 'top',
   left: 'right',
 } as const;
+
+/**
+ * Keeps a class on an element whose own class can change, which Glimmer
+ * writes over it. Returns the teardown.
+ */
+function keepClass(element: Element, name: string) {
+  const sync = () => {
+    if (!element.classList.contains(name)) {
+      element.classList.add(name);
+    }
+  };
+
+  sync();
+  const observer = new MutationObserver(sync);
+
+  observer.observe(element, { attributeFilter: ['class'] });
+
+  return () => {
+    observer.disconnect();
+    element.classList.remove(name);
+  };
+}
 
 function toPixels(value: string): number | undefined {
   if (!value) {
@@ -370,12 +393,15 @@ export default class Popover extends Component<PopoverSignature> {
 
     // As in Carbon React, only the caller's own `<button>`: not a Button or
     // ToggletipButton.
-    trigger?.classList.toggle(
-      'cds--popover--tab-tip__button',
-      Boolean(this.args.isTabTip) &&
-        trigger.tagName === 'BUTTON' &&
-        !trigger.matches('.cds--btn, .cds--toggletip-button'),
-    );
+    if (
+      !this.args.isTabTip ||
+      trigger?.tagName !== 'BUTTON' ||
+      trigger.matches('.cds--btn, .cds--toggletip-button')
+    ) {
+      return;
+    }
+
+    return keepClass(trigger, 'cds--popover--tab-tip__button');
   });
 
   // Only a Popover that can ask to close needs the document listeners.
@@ -519,15 +545,15 @@ export default class Popover extends Component<PopoverSignature> {
   isInDatePicker = (node: Node) => {
     const calendar =
       node instanceof Element ? node.closest('.flatpickr-calendar') : null;
-    const inputs = this.containerElement?.querySelectorAll('input') ?? [];
 
-    return Boolean(
-      calendar &&
-      [...inputs].some(
-        (input) =>
-          (input as { _flatpickr?: { calendarContainer?: Element } })._flatpickr
-            ?.calendarContainer === calendar,
-      ),
+    if (!calendar || !this.containerElement) {
+      return false;
+    }
+
+    return [...this.containerElement.querySelectorAll('input')].some(
+      (input) =>
+        (input as { _flatpickr?: { calendarContainer?: Element } })._flatpickr
+          ?.calendarContainer === calendar,
     );
   };
 
@@ -595,9 +621,7 @@ export default class Popover extends Component<PopoverSignature> {
 
     stopKey(event);
     this.args.onRequestClose?.();
-    this.containerElement
-      .querySelector<HTMLElement>('button, [tabindex]')
-      ?.focus();
+    tabbables(this.containerElement)[0]?.focus();
   };
 
   <template>
