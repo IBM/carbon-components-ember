@@ -29,10 +29,12 @@ import {
   nextEnabledIndex,
 } from './-private/list-box/items.ts';
 import {
+  onPressElsewhere,
   positionMenu,
   scrollToHighlighted,
 } from './-private/list-box/menu-modifiers.ts';
 import setAttributes from '../modifiers/set-attributes.ts';
+import { afterBlur } from '../utils/after-blur.ts';
 import { afterRender } from '../utils/after-render.ts';
 import { appLocale, textDefaults } from '../utils/translator.ts';
 import { resolveAutoAlign } from '../utils/auto-align.ts';
@@ -509,8 +511,11 @@ export default class FilterableMultiSelect<T> extends Component<
     return undefined;
   }
 
+  // None while the highlight is past the end of the items, once they change.
   get activeDescendant() {
-    return this.isOpen && this.highlightedIndex >= 0
+    return this.isOpen &&
+      this.highlightedIndex >= 0 &&
+      this.highlightedIndex < this.sortedItems.length
       ? this.itemId(this.highlightedIndex)
       : undefined;
   }
@@ -895,10 +900,13 @@ export default class FilterableMultiSelect<T> extends Component<
     this.isFocused = true;
   };
 
-  handleBlur = () => {
-    // As in Carbon React, leaving the field closes it and clears the text
-    // typed.
+  handleBlur = (event: FocusEvent) => {
     this.isFocused = false;
+    afterBlur(this, event, this.leave);
+  };
+
+  // As in Carbon React, leaving the field closes it and clears the text typed.
+  leave = () => {
     this.#setInputValue('');
     this.#setOpen(false);
   };
@@ -941,6 +949,7 @@ export default class FilterableMultiSelect<T> extends Component<
       class="{{this.wrapperClasses}}
         {{if (has-block 'decorator') 'cds--list-box__wrapper--decorator'}}"
       ...attributes
+      {{onPressElsewhere this.isOpen this.leave}}
     >
       {{#if @titleText}}
         <label
@@ -1080,6 +1089,7 @@ export default class FilterableMultiSelect<T> extends Component<
                   (if (this.isChecked item) "true" "false")
                 }}
                 aria-label={{this.itemToString item}}
+                aria-disabled={{if (isItemDisabled item) "true"}}
                 @disabled={{isItemDisabled item}}
                 @isActive={{this.isActive item}}
                 @isHighlighted={{eq index this.highlightedIndex}}

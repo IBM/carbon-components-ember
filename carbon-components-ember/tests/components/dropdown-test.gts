@@ -7,6 +7,7 @@ import {
   triggerEvent,
   triggerKeyEvent,
   find,
+  findAll,
   settled,
 } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
@@ -1774,6 +1775,85 @@ module('Integration | Component | Dropdown', (hooks) => {
     assert
       .dom('.cds--list-box__menu-icon svg')
       .hasAttribute('aria-label', 'Close menu');
+  });
+
+  test('keeps the highlighted item in view', async function (assert) {
+    const many = Array.from({ length: 30 }, (_, index) => `Option ${index}`);
+
+    const isInView = () => {
+      const menu = find('[role="listbox"]')!.getBoundingClientRect();
+      const item = find(
+        '.cds--list-box__menu-item--highlighted',
+      )!.getBoundingClientRect();
+
+      return item.top >= menu.top - 1 && item.bottom <= menu.bottom + 1;
+    };
+
+    await render(
+      <template>
+        <Dropdown
+          @titleText="Pick"
+          @label="Pick one"
+          @items={{many}}
+          @initialSelectedItem="Option 25"
+        />
+      </template>,
+    );
+    await click('.cds--list-box__field');
+    assert.true(isInView(), 'the selected item, as the menu opens');
+
+    await triggerKeyEvent('.cds--list-box__field', 'keydown', 'Home');
+    assert.true(isInView(), 'the first item');
+
+    await triggerKeyEvent('.cds--list-box__field', 'keydown', 'End');
+    assert.true(isInView(), 'the last item');
+  });
+
+  test('aria-activedescendant names no item once @items has fewer', async function (assert) {
+    const items = tracked(['Apple', 'Banana', 'Cherry']);
+
+    await render(
+      <template>
+        <Dropdown @titleText="Pick" @label="Pick one" @items={{items.value}} />
+      </template>,
+    );
+    await focus('.cds--list-box__field');
+    await triggerKeyEvent('.cds--list-box__field', 'keydown', 'ArrowDown');
+    await triggerKeyEvent('.cds--list-box__field', 'keydown', 'End');
+    assert
+      .dom('.cds--list-box__field')
+      .hasAria('activedescendant', findAll('[role="option"]')[2]!.id);
+
+    items.value = ['Apple', 'Banana'];
+    await settled();
+    assert
+      .dom('.cds--list-box__field')
+      .doesNotHaveAttribute('aria-activedescendant');
+  });
+
+  test("a read-only field's keys don't scroll the page", async function (assert) {
+    const prevented: boolean[] = [];
+    const record = (event: Event) => prevented.push(event.defaultPrevented);
+
+    await render(
+      <template>
+        {{! eslint-disable-next-line ember/template-no-invalid-interactive }}
+        <div {{on "keydown" record}}>
+          <Dropdown
+            @titleText="Pick"
+            @label="Pick one"
+            @items={{array "Apple"}}
+            @readOnly={{true}}
+          />
+        </div>
+      </template>,
+    );
+
+    for (const key of ['ArrowDown', 'ArrowUp', ' ', 'Enter', 'Tab']) {
+      await triggerKeyEvent('.cds--list-box__field', 'keydown', key);
+    }
+
+    assert.deepEqual(prevented, [true, true, true, true, false]);
   });
 
   test("Escape closing the menu doesn't reach the page", async function (assert) {

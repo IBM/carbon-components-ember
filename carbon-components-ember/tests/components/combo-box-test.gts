@@ -5,6 +5,7 @@ import {
   click,
   fillIn,
   find,
+  findAll,
   focus,
   render,
   settled,
@@ -854,6 +855,141 @@ module('Integration | Component | ComboBox', function (hooks) {
     });
   });
 
+  module('items equal to the selection, but not the same objects', function () {
+    const copy = (item: Item) => ({ ...item });
+
+    test('@selectedItem marks the one it equals', async function (assert) {
+      const onChange = spy<ComboBoxChange<Item>>();
+      const selected = copy(cherry);
+
+      await render(
+        <template>
+          <ComboBox
+            @titleText="Fruit"
+            @items={{items}}
+            @itemToString={{itemToString}}
+            @selectedItem={{selected}}
+            @onChange={{onChange.call}}
+          />
+        </template>,
+      );
+      await focus(INPUT);
+      await triggerKeyEvent(INPUT, 'keydown', 'ArrowDown');
+
+      assert
+        .dom(option('Cherry'))
+        .hasAria('selected', 'true')
+        .hasClass('cds--list-box__menu-item--active')
+        .hasClass('cds--list-box__menu-item--highlighted');
+      assert
+        .dom('.cds--list-box__menu-item__selected-icon', option('Cherry'))
+        .exists();
+
+      await triggerKeyEvent(INPUT, 'keydown', 'Tab');
+      await blur(INPUT);
+      assert.deepEqual(onChange.calls, []);
+      assert.dom(INPUT).hasValue('Cherry');
+    });
+
+    test('@items loaded again keep the selection', async function (assert) {
+      const onChange = spy<ComboBoxChange<Item>>();
+      const loaded = tracked(items);
+
+      await render(
+        <template>
+          <ComboBox
+            @titleText="Fruit"
+            @items={{loaded.value}}
+            @itemToString={{itemToString}}
+            @initialSelectedItem={{cherry}}
+            @allowCustomValue={{true}}
+            @onChange={{onChange.call}}
+          />
+        </template>,
+      );
+      loaded.value = items.map(copy);
+      await settled();
+      await focus(INPUT);
+      await triggerKeyEvent(INPUT, 'keydown', 'ArrowDown');
+      await triggerKeyEvent(INPUT, 'keydown', 'Tab');
+      await blur(INPUT);
+
+      assert.deepEqual(onChange.calls, []);
+      assert.dom(INPUT).hasValue('Cherry');
+    });
+  });
+
+  test('removing it while open chooses nothing', async function (assert) {
+    const onChange = spy<ComboBoxChange<Item>>();
+    const isRendered = tracked(true);
+
+    await render(
+      <template>
+        {{#if isRendered.value}}
+          <ComboBox
+            @titleText="Fruit"
+            @items={{items}}
+            @itemToString={{itemToString}}
+            @onChange={{onChange.call}}
+          />
+        {{/if}}
+      </template>,
+    );
+    await focus(INPUT);
+    await fillIn(INPUT, 'a');
+    assert.dom('.cds--list-box__menu-item--highlighted').exists();
+
+    isRendered.value = false;
+    await settled();
+
+    assert.dom(INPUT).doesNotExist();
+    assert.deepEqual(onChange.calls, []);
+  });
+
+  test('aria-activedescendant names no item once there are fewer', async function (assert) {
+    const loaded = tracked(items);
+
+    const load = (text: string) => {
+      loaded.value = items.filter((item) =>
+        item.text.toLowerCase().includes(text),
+      );
+    };
+
+    await render(
+      <template>
+        <ComboBox
+          @titleText="Fruit"
+          @items={{loaded.value}}
+          @itemToString={{itemToString}}
+          @onInputChange={{load}}
+        />
+      </template>,
+    );
+    await focus(INPUT);
+    await fillIn(INPUT, 'ch');
+
+    assert.dom(OPTION).exists({ count: 1 });
+    assert.dom(INPUT).doesNotHaveAttribute('aria-activedescendant');
+  });
+
+  test('a disabled item is aria-disabled', async function (assert) {
+    await render(
+      <template>
+        <ComboBox
+          @titleText="Fruit"
+          @items={{items}}
+          @itemToString={{itemToString}}
+        />
+      </template>,
+    );
+    await click(INPUT);
+
+    assert.deepEqual(
+      findAll(OPTION).map((element) => element.ariaDisabled),
+      items.map((item) => (item.disabled ? 'true' : null)),
+    );
+  });
+
   test('a disabled field can be neither typed into nor opened', async function (assert) {
     await render(
       <template>
@@ -1015,6 +1151,27 @@ module('Integration | Component | ComboBox', function (hooks) {
       await fillIn(INPUT, 'b');
 
       assert.strictEqual((find(INPUT) as HTMLInputElement).value, 'blueberry');
+    });
+
+    test("@selectedItem changing doesn't leave the completion behind", async function (assert) {
+      const selected = tracked<Item | null>(null);
+
+      await render(
+        <template>
+          <ComboBox
+            @items={{items}}
+            @itemToString={{itemToString}}
+            @typeahead={{true}}
+            @selectedItem={{selected.value}}
+          />
+        </template>,
+      );
+      await fillIn(INPUT, 'ap');
+      assert.dom(INPUT).hasValue('apple');
+
+      selected.value = cherry;
+      await settled();
+      assert.dom(INPUT).hasValue('Cherry');
     });
 
     test("Tab after Escape doesn't complete the text", async function (assert) {

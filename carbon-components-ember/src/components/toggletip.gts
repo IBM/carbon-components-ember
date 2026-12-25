@@ -6,6 +6,7 @@ import ToggletipContentComponent from './toggletip/toggletip-content.gts';
 import captureElement from '../modifiers/capture-element.ts';
 import closeOnOutsideClick from '../modifiers/close-on-outside-click.ts';
 import Popover from './popover.gts';
+import { afterBlur } from '../utils/after-blur.ts';
 import { stopKey } from '../utils/keyboard.ts';
 
 import type Owner from '@ember/owner';
@@ -163,7 +164,9 @@ export default class Toggletip extends Component<ToggletipSignature> {
     }
 
     if (!this.element?.contains(next)) {
-      this.open = false;
+      afterBlur(this, event, () => {
+        this.open = false;
+      });
     }
   };
 

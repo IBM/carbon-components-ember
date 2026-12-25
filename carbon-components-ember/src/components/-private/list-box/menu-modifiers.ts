@@ -87,3 +87,30 @@ export const scrollToHighlighted = modifier(
       [index]?.scrollIntoView({ block: 'nearest' });
   },
 );
+
+/**
+ * While `open`, calls `onPress` for a press anywhere else on the page, as
+ * downshift does: a menu `@open` opened has no focus to lose.
+ */
+export const onPressElsewhere = modifier(
+  (
+    field: HTMLElement,
+    [open, onPress]: [open: boolean, onPress: () => void],
+  ) => {
+    if (!open) {
+      return;
+    }
+
+    const handlePress = (event: MouseEvent) => {
+      if (!event.composedPath().includes(field)) {
+        onPress();
+      }
+    };
+
+    document.addEventListener('mousedown', handlePress, true);
+
+    return () => {
+      document.removeEventListener('mousedown', handlePress, true);
+    };
+  },
+);

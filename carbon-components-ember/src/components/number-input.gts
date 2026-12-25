@@ -17,6 +17,7 @@ import WarningAltFilled from './icons/warning-alt-filled.ts';
 import AILabel from './ai-label.gts';
 import { FieldMessage, fieldState } from './-private/field.gts';
 import { NumberFormatter, NumberParser } from '@carbon/utilities';
+import { afterBlur } from '../utils/after-blur.ts';
 import { appLocale, translator } from '../utils/translator.ts';
 import {
   parseNumberWithLocale,
@@ -509,7 +510,7 @@ export default class NumberInput extends Component<NumberInputSignature> {
   };
 
   handleStepperBlur = (event: FocusEvent) => {
-    this.args.onStepperBlur?.(event);
+    afterBlur(this, event, () => this.args.onStepperBlur?.(event));
   };
 
   handleClick = (event: MouseEvent) => {
@@ -573,15 +574,11 @@ export default class NumberInput extends Component<NumberInputSignature> {
   }
 
   handleBlur = (event: FocusEvent) => {
-    if (!this.isText) {
-      this.args.onBlur?.(event, this.value);
+    afterBlur(this, event, () => {
+      const value = this.isText ? this.commitText(event) : this.value;
 
-      return;
-    }
-
-    const parsed = this.commitText(event);
-
-    this.args.onBlur?.(event, parsed);
+      this.args.onBlur?.(event, value);
+    });
   };
 
   <template>

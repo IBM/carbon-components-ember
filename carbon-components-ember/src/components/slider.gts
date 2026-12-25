@@ -11,6 +11,7 @@ import rightToLeft from '../modifiers/right-to-left.ts';
 import SliderThumb from './slider/-thumb.gts';
 import SliderTextInput from './slider/-text-input.gts';
 import { fieldState } from './-private/field.gts';
+import { afterBlur } from '../utils/after-blur.ts';
 import { afterRender } from '../utils/after-render.ts';
 import { translator } from '../utils/translator.ts';
 
@@ -686,11 +687,20 @@ export default class Slider extends Component<SliderSignature> {
   onInputBlur = (handle: HandlePosition, event: FocusEvent) => {
     const raw = (event.target as HTMLInputElement).value;
 
-    this.commitInputValue(handle, raw);
-    this.args.onBlur?.({
-      value: raw,
-      handlePosition: this.twoHandles ? handle : undefined,
-    });
+    const commit = () => {
+      this.commitInputValue(handle, raw);
+      this.args.onBlur?.({
+        value: raw,
+        handlePosition: this.twoHandles ? handle : undefined,
+      });
+    };
+
+    // A press on the track focuses its handle, then moves it from there.
+    if (this.trackElement?.contains(event.relatedTarget as Node | null)) {
+      commit();
+    } else {
+      afterBlur(this, event, commit);
+    }
   };
 
   onInputKeyUp = (event: KeyboardEvent) => this.args.onInputKeyUp?.(event);

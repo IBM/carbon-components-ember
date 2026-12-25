@@ -9,6 +9,7 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { modifier } from 'ember-modifier';
 import Switcher from './switcher.gts';
+import { afterBlur } from '../../utils/after-blur.ts';
 
 import type { WithBoundArgs } from '@glint/template';
 
@@ -91,12 +92,14 @@ export default class HeaderPanel extends Component<HeaderPanelSignature> {
       return;
     }
 
-    this.expandedState = false;
-    this.#lastClicked = null;
+    afterBlur(this, event, () => {
+      this.expandedState = false;
+      this.#lastClicked = null;
 
-    if (this.args.expanded) {
-      this.args.onHeaderPanelFocus?.();
-    }
+      if (this.args.expanded) {
+        this.args.onHeaderPanelFocus?.();
+      }
+    });
   };
 
   closeOnEscape = (event: KeyboardEvent) => {

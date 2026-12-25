@@ -300,6 +300,10 @@ Apps often build an array in a getter, so any change makes new objects. Give `{{
 
 The browser runs microtasks between the listeners of an event the user causes, so Ember can render before the event reaches yours, and a target that render removed is no longer inside anything. Look for the element in `event.composedPath()`, which is fixed when the event starts, or compare `event.target` with the element itself, instead of `contains(event.target)` or `event.target.closest()`. A test's `click()` runs no microtasks in between: render in the handler with `run()` from `@ember/runloop` to reproduce it, as `popover-test.gts` does.
 
+### ❌ Pitfall 16: Handling a Blur a Render Causes
+
+A render can move focus: Chrome blurs a focused element it removes, and a Modal it opens takes focus. A handler for focus leaving then runs in the middle of it, where writing state it read throws, and before Ember marks a removed component as destroying, so `afterRender` alone still calls the caller back for a field that's gone. Handle it in `afterBlur()` from `utils/after-blur.ts`, and add the component to `tests/components/blurred-by-a-render-test.gts`.
+
 ---
 
 ## Tests

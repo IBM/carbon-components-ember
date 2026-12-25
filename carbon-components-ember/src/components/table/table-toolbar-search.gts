@@ -9,6 +9,7 @@ import Component from '@glimmer/component';
 import { guidFor } from '@ember/object/internals';
 import { tracked } from '@glimmer/tracking';
 import Search from '../search.gts';
+import { afterBlur } from '../../utils/after-blur.ts';
 import { afterRender } from '../../utils/after-render.ts';
 import { translator } from '../../utils/translator.ts';
 
@@ -190,11 +191,13 @@ export default class TableToolbarSearch extends Component<TableToolbarSearchSign
   };
 
   handleBlur = (event: FocusEvent) => {
-    if (this.args.onBlur) {
-      this.args.onBlur(event, this.handleExpand);
-    } else if (!this.value) {
-      this.handleExpand(event, false);
-    }
+    afterBlur(this, event, () => {
+      if (this.args.onBlur) {
+        this.args.onBlur(event, this.handleExpand);
+      } else if (!this.value) {
+        this.handleExpand(event, false);
+      }
+    });
   };
 
   <template>

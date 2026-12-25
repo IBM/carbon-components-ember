@@ -13,6 +13,7 @@ import { RovingFocus } from '../utils/roving-focus.ts';
 import MenuItem from './menu/menu-item.gts';
 import MenuItemRadioGroup from './menu/menu-item-radio-group.gts';
 import MenuItemSelectable from './menu/menu-item-selectable.gts';
+import { afterBlur } from '../utils/after-blur.ts';
 import { ContextBridge } from '../utils/context.ts';
 import { ScopedFeatureFlags } from '../utils/feature-flags.ts';
 import { stopKey } from '../utils/keyboard.ts';
@@ -431,7 +432,7 @@ export default class Menu extends Component<MenuSignature> {
       return;
     }
 
-    this.close(Boolean(related));
+    afterBlur(this, event, () => this.close(Boolean(related)));
   };
 
   /**

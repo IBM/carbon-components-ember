@@ -8,6 +8,7 @@
 import Component from '@glimmer/component';
 import { guidFor } from '@ember/object/internals';
 import ChevronDown from '../icons/chevron-down.ts';
+import { afterBlur } from '../../utils/after-blur.ts';
 
 export interface SideNavSwitcherSignature {
   Element: HTMLDivElement;
@@ -31,13 +32,16 @@ export default class SideNavSwitcher extends Component<SideNavSwitcherSignature>
 
   change = (event: Event) => this.args.onChange?.(event);
 
+  handleBlur = (event: FocusEvent) =>
+    afterBlur(this, event, () => this.change(event));
+
   <template>
     <div ...attributes class="cds--side-nav__switcher">
       <label for={{this.id}} class="cds--assistive-text">{{@labelText}}</label>
       <select
         id={{this.id}}
         class="cds--side-nav__select"
-        {{on "blur" this.change}}
+        {{on "blur" this.handleBlur}}
         {{on "change" this.change}}
       >
         <option

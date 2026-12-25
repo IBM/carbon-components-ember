@@ -9,6 +9,7 @@ import {
   focus,
   render,
   settled,
+  triggerEvent,
   triggerKeyEvent,
 } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
@@ -611,6 +612,99 @@ module('Integration | Component | FilterableMultiSelect', function (hooks) {
     await settled();
     assert.dom(INPUT).hasAttribute('aria-expanded', 'false');
     assert.deepEqual(onMenuChange.calls, [true, false]);
+  });
+
+  test('a press elsewhere closes a menu @open opened, which has no focus to lose', async function (assert) {
+    const open = tracked(false);
+    const onMenuChange = spy<boolean>();
+
+    await render(
+      <template>
+        <FilterableMultiSelect
+          @titleText="Fruit"
+          @items={{items}}
+          @itemToString={{itemToString}}
+          @open={{open.value}}
+          @onMenuChange={{onMenuChange.call}}
+        />
+        <button type="button" data-test-elsewhere>Elsewhere</button>
+      </template>,
+    );
+    open.value = true;
+    await settled();
+    assert.dom(INPUT).isNotFocused();
+
+    await triggerEvent('[role="listbox"]', 'mousedown');
+    assert.dom(INPUT).hasAria('expanded', 'true');
+
+    await click('[data-test-elsewhere]');
+    assert.dom(INPUT).hasAria('expanded', 'false');
+    assert.deepEqual(onMenuChange.calls, [true, false]);
+  });
+
+  test('removing it while open reports nothing', async function (assert) {
+    const isRendered = tracked(true);
+    const onMenuChange = spy<boolean>();
+    const onInputValueChange = spy<unknown>();
+
+    await render(
+      <template>
+        {{#if isRendered.value}}
+          <FilterableMultiSelect
+            @titleText="Fruit"
+            @items={{items}}
+            @itemToString={{itemToString}}
+            @onMenuChange={{onMenuChange.call}}
+            @onInputValueChange={{onInputValueChange.call}}
+          />
+        {{/if}}
+      </template>,
+    );
+    await focus(INPUT);
+    await fillIn(INPUT, 'a');
+    isRendered.value = false;
+    await settled();
+
+    assert.dom(INPUT).doesNotExist();
+    assert.deepEqual(onMenuChange.calls, [true]);
+    assert.deepEqual(onInputValueChange.calls, [{ inputValue: 'a' }]);
+  });
+
+  test('aria-activedescendant names no item once there are fewer', async function (assert) {
+    const loaded = tracked(items);
+
+    await render(
+      <template>
+        <FilterableMultiSelect
+          @titleText="Fruit"
+          @items={{loaded.value}}
+          @itemToString={{itemToString}}
+        />
+      </template>,
+    );
+    await click(INPUT);
+    await triggerKeyEvent(INPUT, 'keydown', 'ArrowUp');
+    assert.dom(INPUT).hasAttribute('aria-activedescendant');
+
+    loaded.value = items.slice(0, 1);
+    await settled();
+    assert.dom(INPUT).doesNotHaveAttribute('aria-activedescendant');
+  });
+
+  test('a disabled item is aria-disabled', async function (assert) {
+    await render(
+      <template>
+        <FilterableMultiSelect
+          @titleText="Fruit"
+          @items={{items}}
+          @itemToString={{itemToString}}
+        />
+      </template>,
+    );
+    await click(INPUT);
+
+    assert.dom(option('Banana')).hasAria('disabled', 'true');
+    assert.dom(option('Apple')).doesNotHaveAttribute('aria-disabled');
   });
 
   module('a select-all item', function () {

@@ -26,9 +26,11 @@ import {
 import {
   defaultItemToString,
   enabledIndex,
+  isEqual,
   isItemDisabled,
   nextEnabledIndex,
 } from './-private/list-box/items.ts';
+import { afterBlur } from '../utils/after-blur.ts';
 import { afterRender } from '../utils/after-render.ts';
 import { floats, resolveAutoAlign } from '../utils/auto-align.ts';
 import { ScopedFeatureFlags } from '../utils/feature-flags.ts';
@@ -199,9 +201,8 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
   // Text the input shows instead of the selection's, until the selection
   // changes: what was typed, or what a blur kept.
   @tracked edit: { text: string; selection: T | null } | null = null;
-  // With @typeahead, the rest of the first item starting with the text
-  // typed, shown selected after it.
-  @tracked suggestion = '';
+  // With @typeahead, the rest of the first item starting with the text typed.
+  @tracked completion: { text: string; rest: string } | null = null;
 
   featureFlags = new ScopedFeatureFlags(this);
   guid = guidFor(this);
@@ -277,6 +278,15 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
       ? edit.text
       : this.label(this.selectedItem);
   }
+
+  // Shown selected after the text it completes, while the input shows that.
+  get suggestion(): string {
+    const { completion } = this;
+
+    return completion?.text === this.inputValue ? completion.rest : '';
+  }
+
+  isSelected = (item: T) => isEqual(item, this.selectedItem);
 
   @cached
   get filteredItems(): T[] {
@@ -364,8 +374,11 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
     return undefined;
   }
 
+  // None while the highlight is past the end of the items, once they change.
   get activeDescendant() {
-    return this.isOpen && this.highlightedIndex >= 0
+    return this.isOpen &&
+      this.highlightedIndex >= 0 &&
+      this.highlightedIndex < this.filteredItems.length
       ? this.itemId(this.highlightedIndex)
       : undefined;
   }
@@ -432,7 +445,7 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
     const last = items.length - 1;
 
     if (this.selectedItem !== null) {
-      this.highlightedIndex = items.indexOf(this.selectedItem);
+      this.highlightedIndex = items.findIndex(this.isSelected);
     } else if (offset < 0 && last >= 0 && !isItemDisabled(items[last])) {
       this.highlightedIndex = last;
     } else if (offset > 0 && last >= 0 && !isItemDisabled(items[0])) {
@@ -461,7 +474,7 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
   // The input shows `text` until the selection changes.
   #showText(text: string) {
     this.edit = { text, selection: this.selectedItem };
-    this.suggestion = '';
+    this.completion = null;
   }
 
   // Text kept over an earlier selection, which would show again should
@@ -483,7 +496,7 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
   // Selects `item`, or clears the selection with null, showing its text,
   // and reports the change.
   #select(item: T | null) {
-    const changed = item !== this.selectedItem;
+    const changed = !isEqual(item, this.selectedItem);
 
     this.#setSelection(item);
     this.#showText(this.label(item));
@@ -542,7 +555,7 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
     this.highlightedIndex = this.#indexToHighlight(text);
 
     if (this.args.typeahead) {
-      this.suggestion = this.#suggest(previous, text);
+      this.completion = { text, rest: this.#suggest(previous, text) };
     }
 
     if (clearsCustomValue) {
@@ -770,21 +783,22 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
 
   handleBlur = (event: FocusEvent) => {
     const leftEmpty = (event.target as HTMLInputElement).value === '';
+    // As downshift, leaving with the keyboard chooses the highlighted item; a
+    // press elsewhere, or the window losing focus, doesn't.
+    const windowBlurred =
+      event.relatedTarget === null && document.activeElement !== document.body;
+    const selectHighlighted = !this.#pointerPressed && !windowBlurred;
 
-    if (this.isOpen) {
-      // As downshift, leaving with the keyboard chooses the highlighted
-      // item; a press elsewhere, or the window losing focus, doesn't.
-      const windowBlurred =
-        event.relatedTarget === null &&
-        document.activeElement !== document.body;
+    afterBlur(this, event, () => {
+      if (this.isOpen) {
+        this.#closeOnBlur(selectHighlighted, leftEmpty);
+      }
 
-      this.#closeOnBlur(!this.#pointerPressed && !windowBlurred, leftEmpty);
-    }
-
-    // As in Carbon React, a field left empty loses its selection.
-    if (leftEmpty && this.selectedItem !== null) {
-      this.#select(null);
-    }
+      // As in Carbon React, a field left empty loses its selection.
+      if (leftEmpty && this.selectedItem !== null) {
+        this.#select(null);
+      }
+    });
   };
 
   #closeOnBlur(selectHighlighted: boolean, leftEmpty: boolean) {
@@ -799,20 +813,20 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
 
     if (this.args.allowCustomValue) {
       const { items } = this.args;
+      const isItem = (value: T) => items.some((item) => isEqual(item, value));
       const next =
         selection !== null &&
         this.label(selection) === text &&
-        items.includes(selection)
+        isItem(selection)
           ? selection
           : text === ''
             ? null
             : (items.find((item) => this.label(item) === text) ??
               (text as unknown as T));
 
-      if (next !== this.selectedItem) {
+      if (!isEqual(next, this.selectedItem)) {
         this.#setSelection(next);
-        this.#committedCustomValue =
-          next !== null && !items.includes(next) ? text : '';
+        this.#committedCustomValue = next !== null && !isItem(next) ? text : '';
         this.args.onChange?.({ selectedItem: next, inputValue: text });
       }
 
@@ -1072,9 +1086,10 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
                 id={{this.itemId index}}
                 {{! eslint-disable-next-line ember/template-require-context-role -- ListBoxMenu is the role="listbox" }}
                 role="option"
-                aria-selected={{if (eq item this.selectedItem) "true" "false"}}
+                aria-selected={{if (this.isSelected item) "true" "false"}}
+                aria-disabled={{if (isItemDisabled item) "true"}}
                 @disabled={{isItemDisabled item}}
-                @isActive={{eq item this.selectedItem}}
+                @isActive={{this.isSelected item}}
                 @isHighlighted={{eq index this.highlightedIndex}}
                 @title={{this.label item}}
                 {{on "click" (fn this.handleItemClick item)}}
@@ -1084,7 +1099,7 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
                 {{~else~}}
                   {{this.label item}}
                 {{~/if~}}
-                {{~#if (eq item this.selectedItem)~}}
+                {{~#if (this.isSelected item)~}}
                   <Checkmark
                     @size="16"
                     @svgClass="cds--list-box__menu-item__selected-icon"
