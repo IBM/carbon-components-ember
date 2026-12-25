@@ -3,10 +3,13 @@
  * each component's import at the barrel that exports it:
  * `carbon-components-ember/components`, or `/ai-chat`, `/charts` and
  * `/ibm-products`. Every component is a named export there, including those that
- * aren't their file's default export. And it adds each page's guide.
+ * aren't their file's default export. It adds each page's guide, and fills in
+ * the introduction's Carbon versions.
  */
 
 import { readFileSync } from 'node:fs';
+
+import { carbonVersions } from './carbon-versions.ts';
 
 import type { Manifests } from 'storybook/internal/types';
 
@@ -65,7 +68,35 @@ function guideOf(id: string, storiesPath: string) {
   return { [guide.id]: guide };
 }
 
+/**
+ * Agents get an MDX page's source, so the introduction's `{synced.react}` is
+ * replaced with the version the page shows.
+ */
+function fillInVersions(manifests: Manifests | undefined) {
+  const { docs = {} } = (manifests?.docs ?? {}) as {
+    docs?: Record<string, { content?: string }>;
+  };
+  const introduction = docs['introduction--docs'];
+
+  if (!introduction?.content) {
+    return;
+  }
+
+  const versions = carbonVersions(
+    readFileSync(new URL('../../pnpm-workspace.yaml', import.meta.url), 'utf8'),
+  );
+
+  for (const [name, version] of Object.entries(versions)) {
+    introduction.content = introduction.content.replace(
+      `{synced.${name}}`,
+      version,
+    );
+  }
+}
+
 export const experimental_manifests = (manifests: Manifests | undefined) => {
+  fillInVersions(manifests);
+
   const byFile = barrelExports();
 
   const components = manifests?.components?.components ?? {};

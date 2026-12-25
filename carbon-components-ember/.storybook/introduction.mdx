@@ -1,5 +1,10 @@
 import { Meta } from "@storybook/addon-docs/blocks";
 
+import workspace from "../../pnpm-workspace.yaml?raw";
+import { carbonVersions } from "./carbon-versions.ts";
+
+export const synced = carbonVersions(workspace);
+
 <Meta title="Introduction" />
 
 <picture>
@@ -14,6 +19,10 @@ import { Meta } from "@storybook/addon-docs/blocks";
 
 An Ember implementation of IBM's [Carbon Design System](https://carbondesignsystem.com),
 kept in parity with [`@carbon/react`](https://react.carbondesignsystem.com).
+
+This version is synced with `@carbon/react` {synced.react},
+`@carbon/ai-chat-components` {synced.aiChat} and `@carbon/ibm-products`
+{synced.ibmProducts}.
 
 ## Installation
 
