@@ -60,10 +60,13 @@ jobs:
           GITHUB_AUTH: ${{ secrets.GITHUB_TOKEN }}
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
       # Pushes made with GITHUB_TOKEN don't trigger workflows: run CI and
-      # the docs deploy again on main after a release.
+      # the docs deploy again on main after a release, and deploy the
+      # release's own docs, which carbon-components-ember-mcp reads.
       - name: install workflow-dispatch
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh workflow run nodejs.yml
           gh workflow run docs.yml
+          tag=$(jq -r '.solution["carbon-components-ember"] | select(.impact) | "v\(.newVersion)-carbon-components-ember"' .release-plan.json)
+          if [[ -n $tag ]]; then gh workflow run docs.yml --ref "$tag"; fi

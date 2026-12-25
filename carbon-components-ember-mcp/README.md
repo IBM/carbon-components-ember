@@ -12,12 +12,12 @@ Install it in your app, next to carbon-components-ember, so it only changes when
 pnpm add -D carbon-components-ember-mcp
 ```
 
-Then add it to your agent from your app's directory. `--no` makes npx run the installed server and never download one.
+Then add it to your agent from your app's directory. The server has to start there, to find the version you have installed. If a workspace installs the server in the root's `node_modules`, use the path to that one.
 
 **Claude Code**, in a terminal:
 
 ```sh
-claude mcp add carbon-components-ember -- npx --no carbon-components-ember-mcp
+claude mcp add carbon-components-ember -- node node_modules/carbon-components-ember-mcp/bin.mjs
 ```
 
 **VS Code** (GitHub Copilot), in `.vscode/mcp.json`:
@@ -27,8 +27,8 @@ claude mcp add carbon-components-ember -- npx --no carbon-components-ember-mcp
   "servers": {
     "carbon-components-ember": {
       "type": "stdio",
-      "command": "npx",
-      "args": ["--no", "carbon-components-ember-mcp"]
+      "command": "node",
+      "args": ["node_modules/carbon-components-ember-mcp/bin.mjs"]
     }
   }
 }
@@ -40,14 +40,14 @@ claude mcp add carbon-components-ember -- npx --no carbon-components-ember-mcp
 {
   "mcpServers": {
     "carbon-components-ember": {
-      "command": "npx",
-      "args": ["--no", "carbon-components-ember-mcp"]
+      "command": "node",
+      "args": ["node_modules/carbon-components-ember-mcp/bin.mjs"]
     }
   }
 }
 ```
 
-Other agents take the same command: `npx --no carbon-components-ember-mcp`.
+Other agents take the same command: `node node_modules/carbon-components-ember-mcp/bin.mjs`.
 
 ## Tools
 
