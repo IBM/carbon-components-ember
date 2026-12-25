@@ -11,7 +11,7 @@ import { modifier } from 'ember-modifier';
 import { rawTimeout, task } from 'ember-concurrency';
 import { arrow, flip, hide, offset } from '@floating-ui/dom';
 import closeOnOutsideClick from '../modifiers/close-on-outside-click.ts';
-import { afterRender } from '../utils/after-render.ts';
+import { afterBlur } from '../utils/after-blur.ts';
 import { floats, resolveAutoAlign } from '../utils/auto-align.ts';
 import { clippingBoundary, float } from '../utils/floating.ts';
 import { ScopedFeatureFlags } from '../utils/feature-flags.ts';
@@ -532,8 +532,7 @@ export default class Popover extends Component<PopoverSignature> {
   };
 
   // Focus leaving the popover asks it to close, as in Carbon React, unless it
-  // moves to a focusable ancestor, such as a wrapping card. The request waits
-  // for the render: Chrome moves focus out of an element a render removes.
+  // moves to a focusable ancestor, such as a wrapping card.
   handleFocusOut = (event: FocusEvent) => {
     const next = event.relatedTarget;
 
@@ -562,7 +561,7 @@ export default class Popover extends Component<PopoverSignature> {
       return;
     }
 
-    afterRender(this, () => this.args.onRequestClose?.());
+    afterBlur(this, event, () => this.args.onRequestClose?.());
   };
 
   handleOutsideClick = () => {

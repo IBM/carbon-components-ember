@@ -292,6 +292,10 @@ A caller's `{{on}}` runs before the component's own listeners on the same elemen
 
 `{{(if cond myModifier)}}` makes a new modifier whenever anything `cond` reads changes, even while it stays true, and Glimmer runs the old one's teardown after the new one has run, so the teardown undoes the new run's work. Pass the condition as an argument and return early when it's off, as `positionMenu` in `-private/list-box/menu-modifiers.ts` does.
 
+### ❌ Pitfall 16: Handling a Blur a Render Causes
+
+A render can move focus: Chrome blurs a focused element it removes, and a Modal it opens takes focus. A handler for focus leaving then runs in the middle of it, where writing state it read throws, and before Ember marks a removed component as destroying, so `afterRender` alone still calls the caller back for a field that's gone. Handle it in `afterBlur()` from `utils/after-blur.ts`, and add the component to `tests/components/blurred-by-a-render-test.gts`.
+
 ---
 
 ## Tests

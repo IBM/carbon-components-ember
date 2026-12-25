@@ -11,6 +11,7 @@ import { guidFor } from '@ember/object/internals';
 import { modifier } from 'ember-modifier';
 import { flip, hide, offset } from '@floating-ui/dom';
 import closeOnOutsideClick from '../modifiers/close-on-outside-click.ts';
+import { afterBlur } from '../utils/after-blur.ts';
 import { afterRender } from '../utils/after-render.ts';
 import { clippingBoundary, float } from '../utils/floating.ts';
 import { RovingFocus } from '../utils/roving-focus.ts';
@@ -250,7 +251,7 @@ export default class OverflowMenu extends Component<OverflowMenuSignature> {
     const next = event.relatedTarget;
 
     if (next instanceof Node && !wrapper.contains(next)) {
-      this.close({ focusTrigger: false });
+      afterBlur(this, event, () => this.close({ focusTrigger: false }));
     }
   };
 

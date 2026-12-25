@@ -10,6 +10,7 @@ import { tracked } from '@glimmer/tracking';
 import { task, timeout } from 'ember-concurrency';
 import { modifier } from 'ember-modifier';
 import SideNavItems from './side-nav-items.gts';
+import { afterBlur } from '../../utils/after-blur.ts';
 import { mediaQuery, minWidth } from '../../utils/media-query.ts';
 
 import type { WithBoundArgs } from '@glint/template';
@@ -173,13 +174,15 @@ export default class SideNav
       return;
     }
 
-    const wasExpanded = this.expanded;
+    afterBlur(this, event, () => {
+      const wasExpanded = this.expanded;
 
-    this.toggle(event, false);
+      this.toggle(event, false);
 
-    if (wasExpanded && !this.args.isFixedNav) {
-      this.args.onSideNavBlur?.();
-    }
+      if (wasExpanded && !this.args.isFixedNav) {
+        this.args.onSideNavBlur?.();
+      }
+    });
   };
 
   closeOnEscape = (event: KeyboardEvent) => {

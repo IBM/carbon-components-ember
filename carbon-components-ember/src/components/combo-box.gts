@@ -30,6 +30,7 @@ import {
   isItemDisabled,
   nextEnabledIndex,
 } from './-private/list-box/items.ts';
+import { afterBlur } from '../utils/after-blur.ts';
 import { afterRender } from '../utils/after-render.ts';
 import { floats, resolveAutoAlign } from '../utils/auto-align.ts';
 import { ScopedFeatureFlags } from '../utils/feature-flags.ts';
@@ -782,21 +783,22 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
 
   handleBlur = (event: FocusEvent) => {
     const leftEmpty = (event.target as HTMLInputElement).value === '';
+    // As downshift, leaving with the keyboard chooses the highlighted item; a
+    // press elsewhere, or the window losing focus, doesn't.
+    const windowBlurred =
+      event.relatedTarget === null && document.activeElement !== document.body;
+    const selectHighlighted = !this.#pointerPressed && !windowBlurred;
 
-    if (this.isOpen) {
-      // As downshift, leaving with the keyboard chooses the highlighted
-      // item; a press elsewhere, or the window losing focus, doesn't.
-      const windowBlurred =
-        event.relatedTarget === null &&
-        document.activeElement !== document.body;
+    afterBlur(this, event, () => {
+      if (this.isOpen) {
+        this.#closeOnBlur(selectHighlighted, leftEmpty);
+      }
 
-      this.#closeOnBlur(!this.#pointerPressed && !windowBlurred, leftEmpty);
-    }
-
-    // As in Carbon React, a field left empty loses its selection.
-    if (leftEmpty && this.selectedItem !== null) {
-      this.#select(null);
-    }
+      // As in Carbon React, a field left empty loses its selection.
+      if (leftEmpty && this.selectedItem !== null) {
+        this.#select(null);
+      }
+    });
   };
 
   #closeOnBlur(selectHighlighted: boolean, leftEmpty: boolean) {

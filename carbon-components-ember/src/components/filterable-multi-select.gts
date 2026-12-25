@@ -34,6 +34,7 @@ import {
   scrollToHighlighted,
 } from './-private/list-box/menu-modifiers.ts';
 import setAttributes from '../modifiers/set-attributes.ts';
+import { afterBlur } from '../utils/after-blur.ts';
 import { afterRender } from '../utils/after-render.ts';
 import { appLocale, textDefaults } from '../utils/translator.ts';
 import { resolveAutoAlign } from '../utils/auto-align.ts';
@@ -899,9 +900,9 @@ export default class FilterableMultiSelect<T> extends Component<
     this.isFocused = true;
   };
 
-  handleBlur = () => {
+  handleBlur = (event: FocusEvent) => {
     this.isFocused = false;
-    this.leave();
+    afterBlur(this, event, this.leave);
   };
 
   // As in Carbon React, leaving the field closes it and clears the text typed.

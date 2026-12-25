@@ -36,6 +36,7 @@ import {
   positionMenu,
   scrollToHighlighted,
 } from './-private/list-box/menu-modifiers.ts';
+import { afterBlur } from '../utils/after-blur.ts';
 import { afterRender } from '../utils/after-render.ts';
 import { appLocale, textDefaults } from '../utils/translator.ts';
 import { stopKey } from '../utils/keyboard.ts';
@@ -798,12 +799,12 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
     this.isFocused = true;
   };
 
-  handleBlur = () => {
+  handleBlur = (event: FocusEvent) => {
     this.isFocused = false;
 
     // The menu keeps focus on the field (see keepFocus), so a blur means it
     // moved somewhere else.
-    this.close();
+    afterBlur(this, event, this.close);
   };
 
   close = () => this.#setOpen(false);
