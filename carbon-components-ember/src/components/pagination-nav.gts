@@ -547,7 +547,7 @@ export default class PaginationNav extends Component<PaginationNavSignature> {
           @disableOverflow={{@disableOverflow}}
           @translate={{this.t}}
         />
-        {{~#each this.middlePages as |item|~}}
+        {{~#each this.middlePages key="@identity" as |item|~}}
           <PaginationItem
             @page={{plus item 1}}
             @translate={{this.t}}

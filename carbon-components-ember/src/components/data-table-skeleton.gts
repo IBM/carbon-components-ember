@@ -93,7 +93,7 @@ export default class DataTableSkeleton extends Component<DataTableSkeletonSignat
       <table class={{this.tableClasses}} ...attributes>
         <thead>
           <tr>
-            {{#each this.columns as |header|}}
+            {{#each this.columns key="@index" as |header|}}
               <th>
                 {{#if @headers}}
                   <div class="cds--table-header-label">{{header}}</div>
@@ -105,9 +105,9 @@ export default class DataTableSkeleton extends Component<DataTableSkeletonSignat
           </tr>
         </thead>
         <tbody>
-          {{#each this.rows}}
+          {{#each this.rows key="@index"}}
             <tr>
-              {{#each this.columns}}
+              {{#each this.columns key="@index"}}
                 <td><span></span></td>
               {{/each}}
             </tr>

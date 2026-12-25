@@ -33,7 +33,7 @@ export default class StructuredListSkeleton extends Component<StructuredListSkel
         </div>
       </div>
       <div class="cds--structured-list-tbody">
-        {{#each this.rows}}
+        {{#each this.rows key="@index"}}
           <div class="cds--structured-list-row">
             <div class="cds--structured-list-td"></div>
             <div class="cds--structured-list-td"></div>

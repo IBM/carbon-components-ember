@@ -34,6 +34,7 @@ export interface CardActionsSignature {
 }
 
 interface HiddenAction {
+  element: HTMLElement;
   label: string;
   disabled: boolean;
   control: HTMLElement | null;
@@ -100,6 +101,7 @@ export default class CardActions extends Component<CardActionsSignature> {
       );
 
       return {
+        element,
         label:
           nameOf(control ?? element) ||
           this.actionText('action', { number: index + 1 }),
@@ -254,7 +256,7 @@ export default class CardActions extends Component<CardActionsSignature> {
           @onOpen={{this.refresh}}
           as |OverflowMenuItem|
         >
-          {{#each this.hiddenActions as |action|}}
+          {{#each this.hiddenActions key="element" as |action|}}
             <OverflowMenuItem
               @itemText={{action.label}}
               @disabled={{action.disabled}}

@@ -24,7 +24,7 @@ const TabsSkeleton: TOC<TabsSkeletonSignature> = <template>
     ...attributes
   >
     <ul class="cds--tabs__nav">
-      {{#each TABS}}
+      {{#each TABS key="@index"}}
         <li class="cds--tabs__nav-item">
           <div class="cds--tabs__nav-link">
             <span></span>

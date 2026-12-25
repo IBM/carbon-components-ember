@@ -149,6 +149,81 @@ module('Integration | Component | ai-chat/ChatShell panels', (hooks) => {
     assert.dom(panel('lower')).doesNotHaveAttribute('inert');
   });
 
+  test('of two panels opened at once, only the one on top opens', async function (assert) {
+    const isOpen = tracked(false);
+    const isInert = tracked(false);
+    const step = (event: string) => () => assert.step(event);
+
+    await render(
+      <template>
+        <ChatShell>
+          <:messages></:messages>
+          <:panels>
+            <ChatPanel
+              @open={{isOpen.value}}
+              @inert={{isInert.value}}
+              @onOpenStart={{step "lower opens"}}
+              @onCloseStart={{step "lower closes"}}
+            />
+            <ChatPanel
+              @open={{isOpen.value}}
+              @inert={{isInert.value}}
+              @priority={{1}}
+              @onOpenStart={{step "top opens"}}
+              @onCloseStart={{step "top closes"}}
+            />
+          </:panels>
+        </ChatShell>
+      </template>,
+    );
+
+    isOpen.value = true;
+    await settled();
+    assert.verifySteps(['top opens']);
+
+    isInert.value = true;
+    await settled();
+    assert.verifySteps(['top closes']);
+
+    isInert.value = false;
+    await settled();
+    assert.verifySteps(['top opens']);
+  });
+
+  test('a panel added open takes over from the one it covers', async function (assert) {
+    const isAdded = tracked(false);
+    const step = (event: string) => () => assert.step(event);
+
+    await render(
+      <template>
+        <ChatShell>
+          <:messages></:messages>
+          <:panels>
+            <ChatPanel
+              @open={{true}}
+              @onCloseStart={{step "lower closes"}}
+              data-test-lower
+            />
+            {{#if isAdded.value}}
+              <ChatPanel
+                @open={{true}}
+                @priority={{1}}
+                @onCloseStart={{step "top closes"}}
+                data-test-top
+              />
+            {{/if}}
+          </:panels>
+        </ChatShell>
+      </template>,
+    );
+
+    isAdded.value = true;
+    await settled();
+    assert.verifySteps(['lower closes']);
+    assert.dom(panel('top')).hasClass('cds-aichat-panel--open');
+    assert.dom(panel('lower')).hasClass('cds-aichat-panel--closed');
+  });
+
   test('announces panels opening and closing', async function (assert) {
     const state = new State();
     const announced: string[] = [];

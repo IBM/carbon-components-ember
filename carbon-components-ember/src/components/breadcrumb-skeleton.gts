@@ -32,7 +32,7 @@ export default class BreadcrumbSkeleton extends Component<BreadcrumbSkeletonSign
         {{if (eq @size 'sm') 'cds--breadcrumb--sm'}}"
       ...attributes
     >
-      {{#each this.items}}
+      {{#each this.items key="@index"}}
         <div class="cds--breadcrumb-item">
           <span class="cds--link">&nbsp;</span>
         </div>

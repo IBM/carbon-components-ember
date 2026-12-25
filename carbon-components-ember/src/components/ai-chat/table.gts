@@ -384,7 +384,7 @@ export default class Table extends Component<TableSignature> {
             >
               <thead>
                 <tr>
-                  {{#each this.headers as |header index|}}
+                  {{#each this.headers key="@identity" as |header index|}}
                     <th
                       aria-sort={{if
                         (this.isSortedBy index)
@@ -435,9 +435,9 @@ export default class Table extends Component<TableSignature> {
                 </tr>
               </thead>
               <tbody>
-                {{#each this.pagedRows as |row|}}
+                {{#each this.pagedRows key="@identity" as |row|}}
                   <tr>
-                    {{#each row.cells as |cell|}}
+                    {{#each row.cells key="@identity" as |cell|}}
                       <td>
                         {{#if cell.component}}
                           <cell.component @cell={{cell}} />

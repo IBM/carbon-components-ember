@@ -146,7 +146,7 @@ export default class TabList extends Component<TabListSignature> {
   get hasSecondaryLabelTabs() {
     return (
       this.contained &&
-      this.args.tabs.tabs.some((tab) => tab.args.secondaryLabel !== undefined)
+      this.args.tabs.tabs.some((tab) => tab.hasSecondaryLabel.value)
     );
   }
 

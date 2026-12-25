@@ -314,7 +314,7 @@ export default class Toolbar extends Component<ToolbarSignature> {
             {{~yield to="decorator"~}}
           </div>
 
-          {{#each this.displayedVisibleActions as |toolbarAction|}}
+          {{#each this.displayedVisibleActions key="text" as |toolbarAction|}}
             <ToolbarActionButton
               @action={{toolbarAction}}
               @mirrorTooltip={{this.mirrorTooltips}}
@@ -327,7 +327,10 @@ export default class Toolbar extends Component<ToolbarSignature> {
               @flipped={{true}}
               as |Item|
             >
-              {{#each this.displayedHiddenActions as |toolbarAction|}}
+              {{#each
+                this.displayedHiddenActions key="text"
+                as |toolbarAction|
+              }}
                 <Item
                   @itemText={{toolbarAction.text}}
                   @href={{toolbarAction.href}}
@@ -362,7 +365,7 @@ export default class Toolbar extends Component<ToolbarSignature> {
 
         {{#if @overflow}}
           <div class="cds-aichat-toolbar__measure" aria-hidden="true">
-            {{#each this.sortedActions as |toolbarAction|}}
+            {{#each this.sortedActions key="text" as |toolbarAction|}}
               <ToolbarActionButton
                 @action={{toolbarAction}}
                 @mirrorTooltip={{this.mirrorTooltips}}

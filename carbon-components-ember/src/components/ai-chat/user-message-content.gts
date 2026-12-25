@@ -287,7 +287,8 @@ export default class UserMessageContent extends Component<UserMessageContentSign
                     <p>
                       {{~#each block.parts key="key" as |part|~}}
                         {{~#if part.run~}}
-                          {{~#each part.run.leading}}<br />{{/each~}}
+                          {{~#each part.run.leading key="@index"}}<br
+                            />{{/each~}}
                           {{~#if part.run.html~}}
                             <span
                               class="cds-aichat-inline-markdown"
@@ -298,7 +299,8 @@ export default class UserMessageContent extends Component<UserMessageContentSign
                               class="cds-aichat-user-message-content__plain"
                             >{{~part.run.plain~}}</span>
                           {{~/if~}}
-                          {{~#each part.run.trailing}}<br />{{/each~}}
+                          {{~#each part.run.trailing key="@index"}}<br
+                            />{{/each~}}
                         {{~else if part.node~}}
                           {{~#if (has-block "node")~}}
                             {{~yield

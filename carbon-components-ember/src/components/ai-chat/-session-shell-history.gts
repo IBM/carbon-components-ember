@@ -115,7 +115,7 @@ export default class SessionShellHistory extends Component<SessionShellHistorySi
         <ChatHistoryContent @resultsCount={{@shell.args.historyItems.length}}>
           <ChatHistoryPanel as |Items|>
             <Items as |Item|>
-              {{#each @shell.args.historyItems as |item|}}
+              {{#each @shell.args.historyItems key="id" as |item|}}
                 <Item
                   @id={{item.id}}
                   @name={{item.name}}

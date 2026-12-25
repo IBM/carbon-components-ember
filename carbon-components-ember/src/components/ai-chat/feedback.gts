@@ -203,7 +203,7 @@ export default class Feedback extends Component<FeedbackSignature> {
                   (this.defaultText "categories-label")
                 }}
               >
-                {{#each @categories as |category|}}
+                {{#each @categories key="@identity" as |category|}}
                   <SelectableTag
                     @size="md"
                     @text={{category}}
