@@ -4,7 +4,7 @@ This is a pnpm workspace. The addon is in [`carbon-components-ember/`](carbon-co
 
 The conventions the code follows are in [AGENTS.md](AGENTS.md), for people and AI agents alike: read it before your first component. Step-by-step procedures are skills in [`.claude/skills/`](.claude/skills). Agents load them, and they read as plain docs too.
 
-Before you start on an issue, check that nobody has taken it: it has no assignee and no linked pull request. Then say on it that you're taking it, or assign it to yourself if you can, so two people don't do the same work.
+Before you start on an issue, check that nobody has taken it: it has no assignee and no linked pull request. If you have write access, assign it to yourself. Otherwise, comment that you'd like it and how you use the library, and wait for a maintainer to assign it to you before you open a pull request, as some issues have to wait for a later release or other work. We close pull requests for issues that aren't assigned to their author. If there's no issue yet, open one first, unless it's a small fix such as a typo.
 
 ## Setup
 
