@@ -98,6 +98,18 @@ module('Integration | Component | ComposedModal', function (hooks) {
         .hasText('Add a custom domain');
     });
 
+    test('is named after its title when its label is empty', async function (assert) {
+      await render(
+        <template>
+          <ComposedModal @open={{true}} as |ModalHeader|>
+            <ModalHeader @label="" @title="Add a custom domain" />
+          </ComposedModal>
+        </template>,
+      );
+
+      assert.dom(DIALOG).hasAttribute('aria-label', 'Add a custom domain');
+    });
+
     test('its own aria-label wins', async function (assert) {
       await render(
         <template>
@@ -498,6 +510,30 @@ module('Integration | Component | ComposedModal', function (hooks) {
       );
 
       assert.dom('#domain').isFocused();
+    });
+
+    test('changing @selectorPrimaryFocus while open focuses its match', async function (assert) {
+      const selector = tracked('#one');
+
+      await render(
+        <template>
+          <ComposedModal
+            @open={{true}}
+            @selectorPrimaryFocus={{selector.value}}
+            as |ModalHeader ModalBody|
+          >
+            <ModalBody>
+              <input id="one" aria-label="One" />
+              <input id="two" aria-label="Two" />
+            </ModalBody>
+          </ComposedModal>
+        </template>,
+      );
+      assert.dom('#one').isFocused();
+
+      selector.value = '#two';
+      await settled();
+      assert.dom('#two').isFocused();
     });
 
     test('focuses the primary button otherwise', async function (assert) {

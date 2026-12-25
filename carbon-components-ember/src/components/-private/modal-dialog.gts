@@ -32,6 +32,8 @@ export interface ModalDialogSignature {
     closesOnOutsideClick?: boolean;
     /** The element to focus once it opens. */
     focusTarget: (dialog: HTMLDialogElement) => HTMLElement | null | undefined;
+    /** When it changes while it's open, `@focusTarget`'s element is focused. */
+    focusKey?: string;
     /**
      * Renders it only while it's present, open while it is, as Carbon React's
      * presence does. `@open` is ignored.
@@ -144,6 +146,22 @@ export default class ModalDialog extends Component<ModalDialogSignature> {
       presence?.watch(dialog),
   );
 
+  #focusKey = this.args.focusKey;
+
+  // As in Carbon React, whose effect for the initial focus runs again.
+  followFocusKey = modifier(
+    (_dialog: HTMLElement, [key]: [key: string | undefined]) => {
+      if (key !== this.#focusKey) {
+        this.#focusKey = key;
+        afterRender(this, () => {
+          if (this.stayOpen) {
+            this.focusInitial();
+          }
+        });
+      }
+    },
+  );
+
   close(dialog: HTMLDialogElement) {
     const token = waiter.beginAsync();
 
@@ -227,10 +245,13 @@ export default class ModalDialog extends Component<ModalDialogSignature> {
 
     this.pressedInside = false;
 
+    // Around the modal's box is the dialog itself. Asking whether it contains
+    // the target would take one a render has removed, such as a button that
+    // goes away as it's activated, for one outside.
     if (
       this.args.closesOnOutsideClick &&
       !pressedInside &&
-      !this.isInside(event.target)
+      event.target === event.currentTarget
     ) {
       this.args.onRequestClose?.(event);
     }
@@ -270,6 +291,7 @@ export default class ModalDialog extends Component<ModalDialogSignature> {
         data-exiting={{if @presence.presence.isExiting "true"}}
         ...attributes
         {{this.syncOpen this.open}}
+        {{this.followFocusKey @focusKey}}
         {{this.closeOnRemove}}
         {{this.watchPresence @presence.presence}}
         {{on "cancel" this.handleCancel}}

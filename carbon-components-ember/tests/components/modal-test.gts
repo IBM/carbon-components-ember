@@ -8,9 +8,13 @@ import {
   render,
   rerender,
   settled,
+  triggerEvent,
   triggerKeyEvent,
 } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
+import { trackedObject } from '@ember/reactive/collections';
+import { run } from '@ember/runloop';
+import ComboBox from '#src/components/combo-box.gts';
 import Modal from '#src/components/modal.gts';
 import Portal from '#src/components/portal.gts';
 import { pressEscape } from '../helpers';
@@ -597,6 +601,54 @@ module('Integration | Component | Modal', function (hooks) {
       assert.dom(document.activeElement).hasText('Cancel');
     });
 
+    test('turning @danger on while open focuses its secondary button', async function (assert) {
+      const danger = tracked(false);
+
+      await render(
+        <template>
+          <Modal
+            @open={{true}}
+            @danger={{danger.value}}
+            @primaryButtonText="Next"
+            @secondaryButtonText="Cancel"
+          />
+        </template>,
+      );
+      assert.dom(PRIMARY).isFocused();
+
+      danger.value = true;
+      await settled();
+      assert.dom('.cds--btn--secondary').isFocused();
+    });
+
+    test('changing @selectorPrimaryFocus while open focuses its match', async function (assert) {
+      const state = trackedObject({ selector: '#one', heading: 'Step 1' });
+
+      await render(
+        <template>
+          <Modal
+            @open={{true}}
+            @modalHeading={{state.heading}}
+            @selectorPrimaryFocus={{state.selector}}
+            @primaryButtonText="Next"
+          >
+            <input id="one" aria-label="One" />
+            <input id="two" aria-label="Two" />
+          </Modal>
+        </template>,
+      );
+      assert.dom('#one').isFocused();
+
+      await focus(PRIMARY);
+      state.heading = 'Step 2';
+      await settled();
+      assert.dom(PRIMARY).isFocused('any other change leaves focus alone');
+
+      state.selector = '#two';
+      await settled();
+      assert.dom('#two').isFocused();
+    });
+
     test('focus goes back to the launcher when it closes', async function (assert) {
       const open = tracked(false);
       const launch = () => (open.value = true);
@@ -1007,6 +1059,34 @@ module('Integration | Component | Modal', function (hooks) {
         await click('#layer');
         assert.strictEqual(onRequestClose.calls.length, 0);
       });
+
+      // Ember renders between a real click's listeners, as `run` does here.
+      test('a click on a button that goes away with it is not one', async function (assert) {
+        const onRequestClose = spy();
+        const expanded = tracked(false);
+        // eslint-disable-next-line ember/no-runloop
+        const expand = () => run(() => (expanded.value = true));
+
+        await render(
+          <template>
+            <Modal
+              @open={{true}}
+              @passiveModal={{true}}
+              @onRequestClose={{onRequestClose.call}}
+            >
+              {{#unless expanded.value}}
+                <button type="button" id="more" {{on "click" expand}}>Show more</button>
+              {{/unless}}
+            </Modal>
+          </template>,
+        );
+
+        // As by keyboard or a screen reader: no press before it.
+        (find('#more') as HTMLButtonElement).click();
+        await settled();
+        assert.dom('#more').doesNotExist();
+        assert.strictEqual(onRequestClose.calls.length, 0);
+      });
     });
 
     test('@shouldSubmitOnEnter submits on Enter', async function (assert) {
@@ -1037,6 +1117,77 @@ module('Integration | Component | Modal', function (hooks) {
         'Enter',
       );
       assert.strictEqual(onRequestSubmit.calls.length, 1);
+    });
+
+    // As a browser submits a form. Carbon React submits.
+    test('Enter does not submit while the primary button is disabled', async function (assert) {
+      const onRequestSubmit = spy();
+      const state = trackedObject<{
+        disabled: boolean;
+        loading: 'active' | 'inactive';
+      }>({ disabled: true, loading: 'inactive' });
+
+      await render(
+        <template>
+          <Modal
+            @open={{true}}
+            @primaryButtonText="Add"
+            @primaryButtonDisabled={{state.disabled}}
+            @loadingStatus={{state.loading}}
+            @shouldSubmitOnEnter={{true}}
+            @onRequestSubmit={{onRequestSubmit.call}}
+          >
+            <input aria-label="Name" />
+          </Modal>
+        </template>,
+      );
+
+      await triggerKeyEvent('input', 'keydown', 'Enter');
+      assert.strictEqual(onRequestSubmit.calls.length, 0, 'disabled');
+
+      state.disabled = false;
+      state.loading = 'active';
+      await settled();
+      await triggerKeyEvent('input', 'keydown', 'Enter');
+      assert.strictEqual(onRequestSubmit.calls.length, 0, 'loading');
+
+      state.loading = 'inactive';
+      await settled();
+      await triggerKeyEvent('input', 'keydown', 'Enter');
+      assert.strictEqual(onRequestSubmit.calls.length, 1, 'enabled again');
+    });
+
+    test('an Enter that something in it uses does not submit', async function (assert) {
+      const onRequestSubmit = spy();
+      const items = ['Apple', 'Banana'];
+
+      await render(
+        <template>
+          <Modal
+            @open={{true}}
+            @primaryButtonText="Add"
+            @shouldSubmitOnEnter={{true}}
+            @onRequestSubmit={{onRequestSubmit.call}}
+          >
+            <ComboBox @items={{items}} @titleText="Fruit" as |item|>
+              {{item}}
+            </ComboBox>
+          </Modal>
+        </template>,
+      );
+
+      await click('input');
+      await triggerKeyEvent('input', 'keydown', 'ArrowDown');
+      await triggerKeyEvent('input', 'keydown', 'Enter');
+      assert.dom('input').hasValue('Apple');
+      assert.strictEqual(onRequestSubmit.calls.length, 0, 'picking an item');
+
+      await triggerEvent('input', 'keydown', {
+        key: 'Enter',
+        isComposing: true,
+      });
+      await triggerEvent('input', 'keydown', { key: 'Enter', keyCode: 229 });
+      assert.strictEqual(onRequestSubmit.calls.length, 0, 'composing text');
     });
 
     test('Enter in a layer rendered into it does not submit', async function (assert) {

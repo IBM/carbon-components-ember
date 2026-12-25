@@ -10,6 +10,7 @@ import {
   settled,
 } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
+import { trackedObject } from '@ember/reactive/collections';
 import ComposedModal from '#src/components/composed-modal.gts';
 import ComposedModalPresence from '#src/components/composed-modal-presence.gts';
 import FeatureFlags from '#src/components/feature-flags.gts';
@@ -347,6 +348,101 @@ module('Integration | Component | ModalPresence', function (hooks) {
     assert.strictEqual(findAll(DIALOG).length, 1, 'the second goes alone');
   });
 
+  test('a Modal taking the place of another in it opens', async function (assert) {
+    const editing = tracked(false);
+
+    await render(
+      <template>
+        <ModalPresence @open={{true}}>
+          {{#if editing.value}}
+            <Modal @modalHeading="Edit" />
+          {{else}}
+            <Modal @modalHeading="Loading" @passiveModal={{true}} />
+          {{/if}}
+        </ModalPresence>
+      </template>,
+    );
+    editing.value = true;
+    await settled();
+
+    assert.dom(DIALOG).exists({ count: 1 });
+    assert.dom(DIALOG).hasAria('label', 'Edit');
+    assert.true(dialog().open);
+  });
+
+  test('a second modal in it keeps its own presence once the first is gone', async function (assert) {
+    const first = tracked(true);
+    const second = tracked(false);
+
+    await render(
+      <template>
+        <ModalPresence @open={{true}}>
+          {{#if first.value}}
+            <Modal @modalHeading="First" @passiveModal={{true}} />
+          {{/if}}
+          <Modal
+            @open={{second.value}}
+            @modalHeading="Second"
+            @passiveModal={{true}}
+          />
+        </ModalPresence>
+      </template>,
+    );
+
+    first.value = false;
+    await settled();
+    assert.dom(DIALOG).doesNotExist('its @open decides');
+
+    second.value = true;
+    await settled();
+    assert.dom(DIALOG).exists({ count: 1 }).hasAria('label', 'Second');
+  });
+
+  test('of two Modals taking the place of another in it, the first opens', async function (assert) {
+    const editing = tracked(false);
+
+    await render(
+      <template>
+        <ModalPresence @open={{true}}>
+          {{#if editing.value}}
+            <Modal @modalHeading="Edit" />
+            <Modal @modalHeading="Confirm" />
+          {{else}}
+            <Modal @modalHeading="Loading" @passiveModal={{true}} />
+          {{/if}}
+        </ModalPresence>
+      </template>,
+    );
+    editing.value = true;
+    await settled();
+
+    assert.dom(DIALOG).exists({ count: 1 }).hasAria('label', 'Edit');
+  });
+
+  test('changing @danger as it closes leaves focus alone', async function (assert) {
+    const state = trackedObject({ open: true, danger: true });
+
+    await render(
+      <template>
+        <ModalPresence @open={{state.open}}>
+          <Modal
+            @danger={{state.danger}}
+            @primaryButtonText="Delete"
+            @secondaryButtonText="Cancel"
+          />
+        </ModalPresence>
+      </template>,
+    );
+    assert.dom('.cds--btn--secondary').isFocused();
+
+    state.open = false;
+    state.danger = false;
+    await rerender();
+    assert.dom(DIALOG).hasAttribute('data-exiting');
+    assert.dom('.cds--btn--secondary').isFocused();
+    await settled();
+  });
+
   test('with the enable-presence flag, a Modal renders only while open', async function (assert) {
     const open = tracked(false);
 
@@ -547,6 +643,30 @@ module('Integration | Component | ComposedModalPresence', function (hooks) {
     await click('.cds--modal-close');
 
     assert.dom(DIALOG).doesNotExist('the second closed itself and left');
+  });
+
+  test('a ComposedModal taking the place of another in it opens', async function (assert) {
+    const editing = tracked(false);
+
+    await render(
+      <template>
+        <ComposedModalPresence @open={{true}}>
+          {{#if editing.value}}
+            <ComposedModal as |Header|><Header @title="Edit" /></ComposedModal>
+          {{else}}
+            <ComposedModal as |Header|><Header
+                @title="Loading"
+              /></ComposedModal>
+          {{/if}}
+        </ComposedModalPresence>
+      </template>,
+    );
+    editing.value = true;
+    await settled();
+
+    assert.dom(DIALOG).exists({ count: 1 });
+    assert.dom(DIALOG).hasAria('label', 'Edit');
+    assert.true(dialog().open);
   });
 
   test('@onClose returning false keeps it', async function (assert) {

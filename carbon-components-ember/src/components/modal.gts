@@ -142,7 +142,8 @@ export interface ModalSignature {
      */
     selectorPrimaryFocus?: string;
     /**
-     * Specify if Enter key should be used as "submit" action
+     * Specify if Enter key should be used as "submit" action. It isn't while
+     * the primary button is disabled or loading.
      */
     shouldSubmitOnEnter?: boolean;
     /**
@@ -180,7 +181,6 @@ export default class Modal extends Component<ModalSignature> {
 
   // As in Carbon React: the ModalPresence it's in, if no other modal took
   // it first, else its own, with the `enable-presence` flag on or in one.
-  // Which modal took it isn't tracked, so this keeps the one it rendered with.
   @cached
   get presence(): PresenceScope | undefined {
     const outer = this.presenceContext.value;
@@ -290,6 +290,25 @@ export default class Modal extends Component<ModalSignature> {
     return target?.matches(':disabled') ? container : target;
   };
 
+  get focusKey() {
+    return `${!!this.args.danger} ${this.args.selectorPrimaryFocus ?? ''}`;
+  }
+
+  // Not while its button is disabled, as a browser submits a form, nor on an
+  // Enter that something in it used or that ends an IME composition (229 in
+  // Safari). Carbon React submits on all of them.
+  submitsOn(event: KeyboardEvent) {
+    return (
+      !!this.args.shouldSubmitOnEnter &&
+      event.key === 'Enter' &&
+      !event.defaultPrevented &&
+      !event.isComposing &&
+      event.keyCode !== 229 &&
+      !this.args.primaryButtonDisabled &&
+      !this.loading
+    );
+  }
+
   handleKeyDown = (event: KeyboardEvent) => {
     const target = event.target;
     const container = (event.currentTarget as HTMLElement).querySelector(
@@ -297,8 +316,7 @@ export default class Modal extends Component<ModalSignature> {
     );
 
     if (
-      event.key === 'Enter' &&
-      this.args.shouldSubmitOnEnter &&
+      this.submitsOn(event) &&
       target instanceof Element &&
       container?.contains(target) &&
       !this.isCloseButton(target) &&
@@ -349,6 +367,7 @@ export default class Modal extends Component<ModalSignature> {
       @onRequestClose={{@onRequestClose}}
       @closesOnOutsideClick={{this.closesOnOutsideClick}}
       @focusTarget={{this.focusTarget}}
+      @focusKey={{this.focusKey}}
       id={{@id}}
       class="{{unless @passiveModal 'cds--modal-tall'}}
         {{if @danger 'cds--modal--danger'}}
