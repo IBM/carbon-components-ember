@@ -176,20 +176,20 @@ Install it with one of these:
       - .claude/skills
   ```
 
-  Commit `pnpm-workspace.yaml` and the `.gitignore` your next install adds to each folder; every install then links the skill there. Without `skills.dirs`, pnpm links only into skills folders that already exist and that of an agent running the install, so an install with neither, as in CI or a Docker build, fails. See pnpm's [Agent Skills](https://pnpm.io/agent-skills).
+  Commit `pnpm-workspace.yaml` and the `.gitignore` your next install adds to each folder; every install then links the skill there. Without `skills.dirs`, pnpm links only into skills folders that already exist and that of an agent running the install. With neither, as in CI or a Docker build, it leaves the skill out, and some 12.x versions fail the install. See pnpm's [Agent Skills](https://pnpm.io/agent-skills).
 
 - **[TanStack Intent](https://tanstack.com/intent/latest/docs/getting-started/quick-start-consumers),** with any package manager: once it's set up, agents load the skill as `carbon-components-ember#carbon-components-ember`.
-- **[skills-npm](https://github.com/antfu/skills-npm),** for npm and Yarn: it links the skill on every install.
+- **[`skills`](https://github.com/vercel-labs/skills),** for npm and Yarn: add it as a dev dependency, and `"postinstall": "skills sync -y"` to the scripts in your `package.json`. It links the skill on every install. Yarn 2 and later need `nodeLinker: node-modules`.
 - **No tool:** tell your agent, in your `AGENTS.md`, to read `node_modules/carbon-components-ember/skills/carbon-components-ember/SKILL.md` before working on the UI.
 
 [`carbon-components-ember-mcp`](https://github.com/IBM/carbon-components-ember/tree/main/carbon-components-ember-mcp#readme) serves the same docs over MCP, and gives agents the skill's instructions when they connect. Install it in your app, so it only changes when you update it, and add it from your app's directory, for example in Claude Code:
 
 ```sh
 pnpm add -D carbon-components-ember-mcp
-claude mcp add carbon-components-ember -- npx --no carbon-components-ember-mcp
+claude mcp add carbon-components-ember -- node node_modules/carbon-components-ember-mcp/bin.mjs
 ```
 
-`--no` makes npx run the installed server and never download one. The server's README covers VS Code and Cursor.
+The server's README covers VS Code and Cursor.
 
 ## Feature flags
 

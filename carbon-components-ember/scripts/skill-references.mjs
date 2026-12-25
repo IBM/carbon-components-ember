@@ -129,7 +129,7 @@ function page(component, title) {
     lines.push(
       '## Examples',
       '',
-      "Arguments written as `{{@name}}` are the story's controls; pass your own values.",
+      "`{{@name}}` and `args.name` are the story's controls: pass your own values. Its `*-story__*` classes are only for the demo.",
       '',
     );
 
