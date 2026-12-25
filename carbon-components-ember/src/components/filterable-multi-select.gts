@@ -29,6 +29,7 @@ import {
   nextEnabledIndex,
 } from './-private/list-box/items.ts';
 import {
+  onPressElsewhere,
   positionMenu,
   scrollToHighlighted,
 } from './-private/list-box/menu-modifiers.ts';
@@ -509,8 +510,11 @@ export default class FilterableMultiSelect<T> extends Component<
     return undefined;
   }
 
+  // None while the highlight is past the end of the items, once they change.
   get activeDescendant() {
-    return this.isOpen && this.highlightedIndex >= 0
+    return this.isOpen &&
+      this.highlightedIndex >= 0 &&
+      this.highlightedIndex < this.sortedItems.length
       ? this.itemId(this.highlightedIndex)
       : undefined;
   }
@@ -896,9 +900,12 @@ export default class FilterableMultiSelect<T> extends Component<
   };
 
   handleBlur = () => {
-    // As in Carbon React, leaving the field closes it and clears the text
-    // typed.
     this.isFocused = false;
+    this.leave();
+  };
+
+  // As in Carbon React, leaving the field closes it and clears the text typed.
+  leave = () => {
     this.#setInputValue('');
     this.#setOpen(false);
   };
@@ -941,6 +948,7 @@ export default class FilterableMultiSelect<T> extends Component<
       class="{{this.wrapperClasses}}
         {{if (has-block 'decorator') 'cds--list-box__wrapper--decorator'}}"
       ...attributes
+      {{onPressElsewhere this.isOpen this.leave}}
     >
       {{#if @titleText}}
         <label
@@ -1080,6 +1088,7 @@ export default class FilterableMultiSelect<T> extends Component<
                   (if (this.isChecked item) "true" "false")
                 }}
                 aria-label={{this.itemToString item}}
+                aria-disabled={{if (isItemDisabled item) "true"}}
                 @disabled={{isItemDisabled item}}
                 @isActive={{this.isActive item}}
                 @isHighlighted={{eq index this.highlightedIndex}}

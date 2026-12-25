@@ -1344,6 +1344,12 @@
       "path": "div > div[1] > ul[1].style",
       "variant": ["auto-align", "floating-styles", "v12-autoalign"],
       "reason": "The menu floats only while it's open. Carbon React's `useFloating` also writes its initial styles on the closed, empty one."
+    },
+    {
+      "variant": "open-disabled-item",
+      "path": "div > div[1] > ul[1] > li[1].attributes.aria-disabled",
+      "kind": "attributes-extra",
+      "reason": "Carbon React's ComboBox takes `aria-disabled` off its options, so screen readers read a disabled one as any other. Ours marks it disabled, as its Dropdown and MultiSelect do."
     }
   ],
   "MultiSelect": [
@@ -1604,6 +1610,12 @@
         "open-select-all"
       ],
       "reason": "An option's children can't be interactive, so its checkbox is only drawn, from Carbon's contained checkbox styles. React renders a Checkbox, with its input, label and validation message. Nothing in it is compared, so the components' own tests check its text and title."
+    },
+    {
+      "variant": "open-disabled-item",
+      "path": "div > div[1] > ul[1] > li[1].attributes.aria-disabled",
+      "kind": "attributes-extra",
+      "reason": "Carbon React's FilterableMultiSelect takes `aria-disabled` off its options, so screen readers read a disabled one as any other. Ours marks it disabled, as its Dropdown and MultiSelect do."
     }
   ],
   "DatePicker": [

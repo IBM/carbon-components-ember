@@ -32,6 +32,7 @@ import {
   withoutUndefinedValues,
 } from './-private/list-box/items.ts';
 import {
+  onPressElsewhere,
   positionMenu,
   scrollToHighlighted,
 } from './-private/list-box/menu-modifiers.ts';
@@ -439,8 +440,11 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
     return undefined;
   }
 
+  // None while the highlight is past the end of the items, once they change.
   get activeDescendant() {
-    return this.isOpen && this.highlightedIndex >= 0
+    return this.isOpen &&
+      this.highlightedIndex >= 0 &&
+      this.highlightedIndex < this.sortedItems.length
       ? this.itemId(this.highlightedIndex)
       : undefined;
   }
@@ -799,10 +803,10 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
 
     // The menu keeps focus on the field (see keepFocus), so a blur means it
     // moved somewhere else.
-    if (this.isOpen) {
-      this.#setOpen(false);
-    }
+    this.close();
   };
+
+  close = () => this.#setOpen(false);
 
   // Keeps focus on the field when an item is pressed, as downshift does.
   keepFocus = (event: MouseEvent) => {
@@ -837,6 +841,7 @@ export default class MultiSelect<T> extends Component<MultiSelectSignature<T>> {
       class="{{this.wrapperClasses}}
         {{if (has-block 'decorator') 'cds--list-box__wrapper--decorator'}}"
       ...attributes
+      {{onPressElsewhere this.isOpen this.close}}
     >
       <label
         id={{this.labelId}}

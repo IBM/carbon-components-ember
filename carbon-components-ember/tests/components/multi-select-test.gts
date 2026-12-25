@@ -700,6 +700,82 @@ module('Integration | Component | MultiSelect', function (hooks) {
     assert.deepEqual(onMenuChange.calls, [true, false, true]);
   });
 
+  test('a press elsewhere closes a menu @open opened, which has no focus to lose', async function (assert) {
+    const open = tracked(false);
+    const onMenuChange = spy<boolean>();
+
+    await render(
+      <template>
+        <MultiSelect
+          @titleText="Fruit"
+          @label="Choose fruit"
+          @items={{items}}
+          @itemToString={{itemToString}}
+          @open={{open.value}}
+          @onMenuChange={{onMenuChange.call}}
+        />
+        <button type="button" data-test-elsewhere>Elsewhere</button>
+      </template>,
+    );
+    open.value = true;
+    await settled();
+    assert.dom(FIELD).isNotFocused();
+
+    await triggerEvent('[role="listbox"]', 'mousedown');
+    assert.dom(FIELD).hasAria('expanded', 'true');
+
+    await click('[data-test-elsewhere]');
+    assert.dom(FIELD).hasAria('expanded', 'false');
+    assert.deepEqual(onMenuChange.calls, [true, false]);
+  });
+
+  test('removing it while open reports nothing', async function (assert) {
+    const isRendered = tracked(true);
+    const onMenuChange = spy<boolean>();
+
+    await render(
+      <template>
+        {{#if isRendered.value}}
+          <MultiSelect
+            @label="Choose fruit"
+            @items={{items}}
+            @itemToString={{itemToString}}
+            @onMenuChange={{onMenuChange.call}}
+          />
+        {{/if}}
+      </template>,
+    );
+    await focus(FIELD);
+    await triggerKeyEvent(FIELD, 'keydown', 'ArrowDown');
+    isRendered.value = false;
+    await settled();
+
+    assert.dom(FIELD).doesNotExist();
+    assert.deepEqual(onMenuChange.calls, [true]);
+  });
+
+  test('aria-activedescendant names no item once there are fewer', async function (assert) {
+    const loaded = tracked(items);
+
+    await render(
+      <template>
+        <MultiSelect
+          @label="Choose fruit"
+          @items={{loaded.value}}
+          @itemToString={{itemToString}}
+        />
+      </template>,
+    );
+    await focus(FIELD);
+    await triggerKeyEvent(FIELD, 'keydown', 'ArrowDown');
+    await triggerKeyEvent(FIELD, 'keydown', 'End');
+    assert.dom(FIELD).hasAttribute('aria-activedescendant');
+
+    loaded.value = items.slice(0, 1);
+    await settled();
+    assert.dom(FIELD).doesNotHaveAttribute('aria-activedescendant');
+  });
+
   test('a menu that starts open has focus, and keeps the order of its items', async function (assert) {
     await render(
       <template>

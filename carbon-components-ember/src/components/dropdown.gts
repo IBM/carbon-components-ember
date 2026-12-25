@@ -24,7 +24,10 @@ import {
   nextEnabledIndex,
   typeaheadIndex,
 } from './-private/list-box/items.ts';
-import { positionMenu } from './-private/list-box/menu-modifiers.ts';
+import {
+  positionMenu,
+  scrollToHighlighted,
+} from './-private/list-box/menu-modifiers.ts';
 import { fieldState } from './-private/field.gts';
 import { floats, resolveAutoAlign } from '../utils/auto-align.ts';
 import { ScopedFeatureFlags } from '../utils/feature-flags.ts';
@@ -246,8 +249,11 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
     return `${this.menuId}-item-${index}`;
   };
 
+  // None while the highlight is past the end of `@items`, once they change.
   get activeDescendant(): string | undefined {
-    return this.isOpen && this.highlightedIndex >= 0
+    return this.isOpen &&
+      this.highlightedIndex >= 0 &&
+      this.highlightedIndex < this.args.items.length
       ? this.itemId(this.highlightedIndex)
       : undefined;
   }
@@ -434,7 +440,16 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
   };
 
   handleTriggerKeydown = (event: KeyboardEvent) => {
-    if (this.args.disabled || this.args.readOnly) {
+    if (this.args.readOnly) {
+      // As in Carbon React, they don't scroll the page either.
+      if (['ArrowDown', 'ArrowUp', ' ', 'Enter'].includes(event.key)) {
+        event.preventDefault();
+      }
+
+      return;
+    }
+
+    if (this.args.disabled) {
       return;
     }
 
@@ -695,6 +710,7 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
           {{! eslint-disable-next-line ember/template-no-pointer-down-event-binding -- keeps focus on the field, see preventMenuMouseDown }}
           {{on "mousedown" this.preventMenuMouseDown}}
           {{on "mouseleave" this.handleMenuMouseLeave}}
+          {{scrollToHighlighted this.highlightedIndex}}
           {{positionMenu
             enabled=this.floatsMenu
             placement=this.direction
