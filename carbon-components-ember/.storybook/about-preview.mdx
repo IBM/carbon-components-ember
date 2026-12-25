@@ -1,0 +1,31 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Preview/About preview" />
+
+# About preview
+
+Carbon releases some components as previews. They're ready to use, but can
+still change while Carbon collects feedback on them. Its
+[preview code guide](https://github.com/carbon-design-system/carbon/blob/main/docs/preview-code.md)
+says how one becomes stable.
+
+## Preview components
+
+`@carbon/react` exports its previews with a `preview_` or `preview__` prefix,
+and so do the pages in this section. Here you import them without it, so your
+imports stay the same when Carbon makes one stable:
+
+```gts
+import { Card } from "carbon-components-ember/components";
+```
+
+`PreviewDatePicker` keeps the prefix, since `DatePicker` is the stable one.
+
+Ours follow Carbon's, so their arguments and markup can change in a release
+that updates Carbon.
+
+## Feature flags
+
+Carbon also previews changes to existing components behind
+[feature flags](?path=/docs/getting-started-feature-flags--docs), which your
+app turns on.

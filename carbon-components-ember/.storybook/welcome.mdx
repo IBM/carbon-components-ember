@@ -5,7 +5,7 @@ import { carbonVersions } from "./carbon-versions.ts";
 
 export const synced = carbonVersions(workspace);
 
-<Meta title="Introduction" />
+<Meta title="Getting Started/Welcome" />
 
 <picture>
   <source
@@ -23,6 +23,12 @@ kept in parity with [`@carbon/react`](https://react.carbondesignsystem.com).
 This version is synced with `@carbon/react` {synced.react},
 `@carbon/ai-chat-components` {synced.aiChat} and `@carbon/ibm-products`
 {synced.ibmProducts}.
+
+[GitHub](https://github.com/IBM/carbon-components-ember) |
+[Release notes](https://github.com/IBM/carbon-components-ember/releases) |
+[Contributing](https://github.com/IBM/carbon-components-ember/blob/main/CONTRIBUTING.md) |
+[Report a problem](https://github.com/IBM/carbon-components-ember/issues/new/choose) |
+[Security policy](https://github.com/IBM/carbon-components-ember/security/policy)
 
 ## Installation
 
@@ -51,6 +57,30 @@ Besides the components' styles, `styles.css` has Carbon's type classes, such
 as `cds--type-body-01`, and its spacing tokens on `:root`, such as
 `var(--cds-spacing-05)`, for your own markup, so your app needs no Sass for
 them.
+
+Carbon's colors come with a theme, which the `carbon.theme` service puts on
+`<html>`. Configure it in the application route:
+
+```ts
+import Route from "@ember/routing/route";
+import { service } from "@ember/service";
+
+export default class ApplicationRoute extends Route {
+  @service("carbon.theme") carbonTheme;
+
+  beforeModel() {
+    this.carbonTheme.configure({
+      light: "white",
+      dark: "g100",
+      preference: "system",
+    });
+  }
+}
+```
+
+The [README](https://github.com/IBM/carbon-components-ember#set-up) covers a
+theme switcher, an app with a single theme, and loading a dark theme without a
+flash of the light one.
 
 ## Usage
 

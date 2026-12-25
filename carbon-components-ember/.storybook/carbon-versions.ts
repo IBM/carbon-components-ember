@@ -1,7 +1,7 @@
 /**
  * The Carbon packages this version is synced with, from the text of
- * pnpm-workspace.yaml, whose `carbon` catalog pins them. The introduction page
- * shows them, in the browser and, through manifests.ts, to agents.
+ * pnpm-workspace.yaml, whose `carbon` catalog pins them. The Welcome page shows
+ * them, in the browser and, through manifests.ts, to agents.
  */
 export function carbonVersions(workspace: string) {
   const version = (name: string) => {
