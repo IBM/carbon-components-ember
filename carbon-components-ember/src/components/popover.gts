@@ -553,6 +553,13 @@ export default class Popover extends Component<PopoverSignature> {
       this.#pressedContent = false;
 
       return;
+    } else if (
+      event.target instanceof Node &&
+      this.isInDatePicker(event.target)
+    ) {
+      // A calendar in the popover removes the focused day to draw its days
+      // again. In Carbon React it's in the body, out of the popover's hearing.
+      return;
     }
 
     afterRender(this, () => this.args.onRequestClose?.());

@@ -758,7 +758,6 @@ export default class DatePicker extends Component<DatePickerSignature> {
     },
   );
 
-  // Syncs a controlled `@value` after mount without rebuilding
   labelMonthArrows = modifier(
     (_element: HTMLElement, [next, prev]: [string, string]) => {
       this.#monthLabels = { next, prev };
@@ -778,6 +777,7 @@ export default class DatePicker extends Component<DatePickerSignature> {
     },
   );
 
+  // Syncs a controlled `@value` after mount without rebuilding
   // `attachFlatpickr` (which deliberately never reads `@value` for that
   // reason - see its doc comment). For `single`/`range`, writes through the
   // live flatpickr instance. `simple` mode never has a flatpickr instance
@@ -799,8 +799,17 @@ export default class DatePicker extends Component<DatePickerSignature> {
     this.currentValue = value;
 
     if (this.calendar) {
+      const { calendarContainer } = this.calendar;
+      const focused = calendarContainer.contains(document.activeElement);
+
       this.calendar.setDate(value ?? [], false);
       updateCurrentMonth(this.calendar);
+
+      // It draws the days again, which removes the focused one. flatpickr
+      // focuses the picked day only when it's the one drawing them.
+      if (focused && !calendarContainer.contains(document.activeElement)) {
+        this.calendar.selectedDateElem?.focus();
+      }
 
       // Without `triggerChange`, flatpickr writes a range joined into the start
       // input; Carbon React's patched range plugin writes each input, as here.

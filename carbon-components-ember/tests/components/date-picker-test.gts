@@ -19,6 +19,7 @@ import { setupCarbon } from '#src/test-support.ts';
 import { pressEscape, waitForAnimationFrame } from '../helpers';
 import { tracked } from '@glimmer/tracking';
 import { trackedObject } from '@ember/reactive/collections';
+import { rawTimeout } from 'ember-concurrency';
 
 import type { RenderingTestContext } from '@ember/test-helpers';
 import type { DatePickerLocale } from '#src/components/date-picker.gts';
@@ -35,6 +36,18 @@ function flatpickrDay(date: string) {
   return document.querySelector<HTMLElement>(
     `.flatpickr-day:not(.prevMonthDay):not(.nextMonthDay)[aria-label$=", ${date}"]`,
   );
+}
+
+// `click` sends the whole press at once. A mouse takes longer, and a Popover
+// forgets a press on its content right after it.
+async function pressDay(date: string) {
+  const day = flatpickrDay(date)!;
+
+  await triggerEvent(day, 'mousedown');
+  await focus(day);
+  await rawTimeout(20);
+  await triggerEvent(day, 'mouseup');
+  await triggerEvent(day, 'click');
 }
 
 async function openCalendar() {
@@ -691,6 +704,67 @@ module('Integration | Component | DatePicker', (hooks) => {
     assert.true(nextToInput(calendar), 'next to its input');
     assert.true(onTop(calendar), 'over the popover, not under it');
   });
+
+  for (const controlled of [true, false]) {
+    test(`range: in an open popover, picking each day keeps it open, and focus in the calendar (${controlled ? '@value' : 'no @value'})`, async function (assert) {
+      const open = tracked(true);
+      const value = tracked<Date[] | undefined>(controlled ? [] : undefined);
+      const close = () => (open.value = false);
+
+      const pick = (dates: Date[]) => {
+        if (controlled) {
+          value.value = dates;
+        }
+      };
+
+      await render(
+        <template>
+          <Popover
+            @open={{open.value}}
+            @onRequestClose={{close}}
+            as |PopoverContent trigger|
+          >
+            <button type="button" {{trigger}}>Trigger</button>
+            <PopoverContent>
+              <DatePicker
+                @datePickerType="range"
+                @minDate="01/01/2024"
+                @maxDate="01/31/2024"
+                @value={{value.value}}
+                @onChange={{pick}}
+                as |Input|
+              >
+                <Input @labelText="From" />
+                <Input @labelText="To" />
+              </DatePicker>
+            </PopoverContent>
+          </Popover>
+          <button type="button" id="outside">Outside</button>
+        </template>,
+      );
+
+      await openCalendar();
+      await pressDay('January 10, 2024');
+      assert.true(open.value, 'the first day');
+      assert.strictEqual(
+        document.activeElement,
+        flatpickrDay('January 10, 2024'),
+        'focus is on the day',
+      );
+
+      await pressDay('January 15, 2024');
+      assert.true(open.value, 'the last day');
+      assert.deepEqual(
+        findAll('.cds--date-picker__input').map(
+          (input) => (input as HTMLInputElement).value,
+        ),
+        ['01/10/2024', '01/15/2024'],
+      );
+
+      await click('#outside');
+      assert.false(open.value, 'a click outside still closes it');
+    });
+  }
 
   test('single: in a Toggletip, the calendar opens in its content, so picking a day keeps it open', async function (assert) {
     await render(
