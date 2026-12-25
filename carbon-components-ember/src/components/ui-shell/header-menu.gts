@@ -46,7 +46,7 @@ export default class HeaderMenu extends Component<HeaderMenuSignature> {
   get isCurrent() {
     return (
       this.args.isActive ||
-      (!this.expanded && this.items.some((item) => item.isActive))
+      (!this.expanded && this.items.some((item) => item.marksMenu.value))
     );
   }
 

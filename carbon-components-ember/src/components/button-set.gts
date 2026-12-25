@@ -88,7 +88,7 @@ export default class ButtonSet extends Component<ButtonSetSignature> {
     return this.buttons
       .toSorted(
         (a, b) =>
-          (order(a.args.kind) - order(b.args.kind)) * direction ||
+          (order(a.kind.value) - order(b.kind.value)) * direction ||
           written(a, b),
       )
       .filter((button) => button.node);

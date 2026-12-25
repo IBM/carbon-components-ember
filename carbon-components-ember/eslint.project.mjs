@@ -206,6 +206,9 @@ export default defineConfig([
     files: ['src/**/*'],
     ignores: ['**/*.stories.{gjs,gts}'],
     rules: {
+      // Without one, a list built anew on each change draws every item again,
+      // and a focused button in it loses focus.
+      'ember/template-require-each-key': 'error',
       'no-restricted-globals': ['error', ...restrictedGlobals],
       'no-restricted-properties': [
         'error',

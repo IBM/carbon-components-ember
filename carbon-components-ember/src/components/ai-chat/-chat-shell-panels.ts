@@ -89,9 +89,10 @@ export default class ChatShellPanels {
    */
   get active(): ChatPanel | undefined {
     return this.panels
-      .filter((panel) => panel.args.open && !panel.args.inert)
+      .filter((panel) => panel.state.value?.open && !panel.state.value.inert)
       .sort((a, b) => {
-        const byPriority = (b.args.priority ?? 0) - (a.args.priority ?? 0);
+        const byPriority =
+          (b.state.value?.priority ?? 0) - (a.state.value?.priority ?? 0);
 
         if (byPriority !== 0) {
           return byPriority;
@@ -105,11 +106,19 @@ export default class ChatShellPanels {
       })[0];
   }
 
-  /** Whether another panel is over this open one. */
+  /**
+   * Whether another panel is over this open one. One that hasn't registered
+   * yet may turn out to be the one on top.
+   */
   covers(panel: ChatPanel): boolean {
     const active = this.active;
 
-    return Boolean(active && active !== panel && panel.args.open);
+    return Boolean(
+      active &&
+      active !== panel &&
+      panel.args.open &&
+      this.panels.includes(panel),
+    );
   }
 
   get isAnimating() {
@@ -150,7 +159,7 @@ export default class ChatShellPanels {
    */
   manageFocus = modifier(() => {
     const active = this.active;
-    const open = this.panels.filter((panel) => panel.args.open);
+    const open = this.panels.filter((panel) => panel.state.value?.open);
     const previous = this.#previous;
     const focused = deepActiveElement();
 

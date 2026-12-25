@@ -212,13 +212,7 @@ export default class Chart extends Component<ChartSignature> {
 
   <template>
     {{~this.parentTheme.marker~}}
-    <div
-      ...attributes
-      {{this.mountChart}}
-      {{this.syncChart this.options this.data}}
-    >
-    </div>
-
+    {{! Before the element, whose `syncChart` reads the parts. }}
     {{~yield
       (hash
         TabularData=(component TabularData chart=this)
@@ -226,6 +220,12 @@ export default class Chart extends Component<ChartSignature> {
         ColorPairing=(component ColorPairing chart=this)
         ColorScale=(component ColorScale chart=this)
       )
-    }}
+    ~}}
+    <div
+      ...attributes
+      {{this.mountChart}}
+      {{this.syncChart this.options this.data}}
+    >
+    </div>
   </template>
 }
