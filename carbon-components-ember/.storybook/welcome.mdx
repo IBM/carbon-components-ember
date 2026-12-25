@@ -1,6 +1,11 @@
 import { Meta } from "@storybook/addon-docs/blocks";
 
-<Meta title="Introduction" />
+import workspace from "../../pnpm-workspace.yaml?raw";
+import { carbonVersions } from "./carbon-versions.ts";
+
+export const synced = carbonVersions(workspace);
+
+<Meta title="Getting Started/Welcome" />
 
 <picture>
   <source
@@ -14,6 +19,16 @@ import { Meta } from "@storybook/addon-docs/blocks";
 
 An Ember implementation of IBM's [Carbon Design System](https://carbondesignsystem.com),
 kept in parity with [`@carbon/react`](https://react.carbondesignsystem.com).
+
+This version is synced with `@carbon/react` {synced.react},
+`@carbon/ai-chat-components` {synced.aiChat} and `@carbon/ibm-products`
+{synced.ibmProducts}.
+
+[GitHub](https://github.com/IBM/carbon-components-ember) |
+[Release notes](https://github.com/IBM/carbon-components-ember/releases) |
+[Contributing](https://github.com/IBM/carbon-components-ember/blob/main/CONTRIBUTING.md) |
+[Report a problem](https://github.com/IBM/carbon-components-ember/issues/new/choose) |
+[Security policy](https://github.com/IBM/carbon-components-ember/security/policy)
 
 ## Installation
 
@@ -43,6 +58,32 @@ as `cds--type-body-01`, and its spacing tokens on `:root`, such as
 `var(--cds-spacing-05)`, for your own markup, so your app needs no Sass for
 them.
 
+Carbon's colors come with a theme, which the `carbon.theme` service puts on
+`<html>`. Configure it in the application route:
+
+```ts
+import Route from "@ember/routing/route";
+import { service } from "@ember/service";
+
+import type ThemeService from "carbon-components-ember/services/theme";
+
+export default class ApplicationRoute extends Route {
+  @service("carbon.theme") declare carbonTheme: ThemeService;
+
+  beforeModel() {
+    this.carbonTheme.configure({
+      light: "white",
+      dark: "g100",
+      preference: "system",
+    });
+  }
+}
+```
+
+The [README](https://github.com/IBM/carbon-components-ember#set-up) covers a
+theme switcher, an app with a single theme, and loading a dark theme without a
+flash of the light one.
+
 ## Usage
 
 Import components straight into your `.gts` templates:
@@ -58,10 +99,13 @@ import { Button } from "carbon-components-ember/components";
 Services are namespaced under `carbon.`:
 
 ```ts
+import Component from "@glimmer/component";
 import { service } from "@ember/service";
 
-class MyComponent {
-  @service("carbon.notifications") notifications;
+import type NotificationService from "carbon-components-ember/services/notifications";
+
+class Save extends Component {
+  @service("carbon.notifications") declare notifications: NotificationService;
 
   saved = () => this.notifications.success({ title: "Saved" });
 }

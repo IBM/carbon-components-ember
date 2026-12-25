@@ -24,7 +24,7 @@ const plexFontFaces = readFileSync(
   .join('\n');
 
 export default defineMain({
-  stories: ['./introduction.mdx', '../src/**/*.stories.g(j|t)s'],
+  stories: ['./*.mdx', '../src/**/*.stories.g(j|t)s'],
 
   addons: [
     '@storybook/addon-docs',

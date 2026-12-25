@@ -47,6 +47,21 @@ export default definePreview({
   },
 
   parameters: {
+    // By title, as in Carbon React's Storybook, but for these sections.
+    options: {
+      storySort: {
+        method: 'alphabetical',
+        order: [
+          'Getting Started',
+          ['Welcome', '*'],
+          'Components',
+          'AI Chat',
+          'Preview',
+          ['About preview', '*'],
+          '*',
+        ],
+      },
+    },
     // Accessibility violations (axe) fail the story tests.
     a11y: {
       test: 'error',
