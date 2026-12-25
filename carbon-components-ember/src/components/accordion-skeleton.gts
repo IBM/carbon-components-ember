@@ -69,7 +69,7 @@ export default class AccordionSkeleton extends Component<AccordionSkeletonSignat
             </div>
           </li>
         {{/if}}
-        {{#each this.closedItems}}
+        {{#each this.closedItems key="@index"}}
           <li class="cds--accordion__item">
             <span class="cds--accordion__heading">
               <ChevronRight @size="16" @svgClass="cds--accordion__arrow" />

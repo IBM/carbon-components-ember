@@ -32,7 +32,7 @@ const DatePickerSkeleton: TOC<DatePickerSkeletonSignature> = <template>
         }}"
       ...attributes
     >
-      {{#each (if @range RANGE SINGLE)}}
+      {{#each (if @range RANGE SINGLE) key="@index"}}
         <div class="cds--date-picker-container">
           {{#unless @hideLabel}}
             <span class="cds--label"></span>

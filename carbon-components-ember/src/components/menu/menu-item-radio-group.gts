@@ -86,7 +86,7 @@ export default class MenuItemRadioGroup<Item = string> extends Component<
   <template>
     <li class="cds--menu-item-radio-group {{@className}}" role="none">
       <ul ...attributes role="group" aria-label={{@label}}>
-        {{#each this.entries as |entry|}}
+        {{#each this.entries key="@index" as |entry|}}
           <MenuItem
             @menu={{@menu}}
             @label={{entry.label}}

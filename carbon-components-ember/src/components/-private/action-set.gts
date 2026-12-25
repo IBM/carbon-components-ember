@@ -151,7 +151,7 @@ export default class ActionSet extends Component<ActionSetSignature> {
 
   <template>
     <div class={{this.classes}} role="presentation" ...attributes>
-      {{#each this.buttons as |button|}}
+      {{#each this.buttons key="@index" as |button|}}
         <Button
           @kind={{button.action.kind}}
           @size={{button.size}}

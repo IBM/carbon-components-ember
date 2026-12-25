@@ -254,7 +254,7 @@ export default class CardActions extends Component<CardActionsSignature> {
           @onOpen={{this.refresh}}
           as |OverflowMenuItem|
         >
-          {{#each this.hiddenActions as |action|}}
+          {{#each this.hiddenActions key="@index" as |action|}}
             <OverflowMenuItem
               @itemText={{action.label}}
               @disabled={{action.disabled}}

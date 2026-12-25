@@ -1068,7 +1068,7 @@ export default class FilterableMultiSelect<T> extends Component<
           }}
         >
           {{~#if this.isOpen~}}
-            {{#each this.sortedItems as |item index|}}
+            {{#each this.sortedItems key="@identity" as |item index|}}
               <ListBoxMenuItem
                 id={{this.itemId index}}
                 {{! eslint-disable-next-line ember/template-require-context-role -- ListBoxMenu is the role="listbox" }}

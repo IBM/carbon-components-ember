@@ -96,7 +96,7 @@ export default class WorkspaceShellFooter extends Component<WorkspaceShellFooter
       ...attributes
       {{watchStacked this.setStacked}}
     >
-      {{#each this.sortedActions as |footerAction|}}
+      {{#each this.sortedActions key="@index" as |footerAction|}}
         <Button
           @kind={{footerAction.kind}}
           @size="2xl"

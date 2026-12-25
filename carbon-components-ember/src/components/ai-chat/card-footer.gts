@@ -89,7 +89,7 @@ export default class CardFooter extends Component<CardFooterSignature> {
           data-stacked={{this.isStacked}}
           ...attributes
         >
-          {{#each this.actions as |cardAction|}}
+          {{#each this.actions key="id" as |cardAction|}}
             <Button
               @kind={{or cardAction.kind "ghost"}}
               @size={{this.size}}
@@ -116,7 +116,7 @@ export default class CardFooter extends Component<CardFooterSignature> {
           data-stacked={{this.isStacked}}
           ...attributes
         >
-          {{#each this.actions as |cardAction|}}
+          {{#each this.actions key="id" as |cardAction|}}
             <Button
               @kind={{or cardAction.kind "secondary"}}
               @size={{this.size}}

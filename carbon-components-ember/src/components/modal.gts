@@ -426,7 +426,7 @@ export default class Modal extends Component<ModalSignature> {
             aria-busy={{if this.loading "true" "false"}}
           >
             {{#if this.hasSecondaryButtons}}
-              {{#each this.secondaryButtons as |secondary|}}
+              {{#each this.secondaryButtons key="@index" as |secondary|}}
                 <button
                   class="cds--btn cds--btn--secondary"
                   type="button"

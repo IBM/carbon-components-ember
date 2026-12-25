@@ -49,7 +49,7 @@ export default class CardSteps extends Component<CardStepsSignature> {
 
   <template>
     <div class="cds-aichat-card-steps" ...attributes>
-      {{#each this.steps as |step|}}
+      {{#each this.steps key="title" as |step|}}
         <div class="cds-aichat-card-step">
           {{#if step.kind}}
             <div class="cds-aichat-card-step-indicator">

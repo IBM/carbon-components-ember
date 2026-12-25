@@ -73,7 +73,7 @@ export default class ToastNotificationList extends Component<ToastNotificationLi
         {{this.moveIntoModal this.layers.modal}}
       >
         {{~(this.bridge.start)~}}
-        {{~#each this.notifications.toasts as |toast|}}
+        {{~#each this.notifications.toasts key="@identity" as |toast|}}
           {{#if toast.actionButtonLabel}}
             <ActionableNotification
               @actionButtonLabel={{toast.actionButtonLabel}}

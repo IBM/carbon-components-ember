@@ -27,7 +27,7 @@ const ProgressIndicatorSkeleton: TOC<ProgressIndicatorSkeletonSignature> =
         {{if @vertical 'cds--progress--vertical'}}"
       ...attributes
     >
-      {{#each STEPS}}
+      {{#each STEPS key="@index"}}
         <li class="cds--progress-step cds--progress-step--incomplete">
           <div
             class="cds--progress-step-button cds--progress-step-button--unclickable"
