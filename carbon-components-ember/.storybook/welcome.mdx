@@ -65,8 +65,10 @@ Carbon's colors come with a theme, which the `carbon.theme` service puts on
 import Route from "@ember/routing/route";
 import { service } from "@ember/service";
 
+import type ThemeService from "carbon-components-ember/services/theme";
+
 export default class ApplicationRoute extends Route {
-  @service("carbon.theme") carbonTheme;
+  @service("carbon.theme") declare carbonTheme: ThemeService;
 
   beforeModel() {
     this.carbonTheme.configure({
@@ -97,10 +99,13 @@ import { Button } from "carbon-components-ember/components";
 Services are namespaced under `carbon.`:
 
 ```ts
+import Component from "@glimmer/component";
 import { service } from "@ember/service";
 
-class MyComponent {
-  @service("carbon.notifications") notifications;
+import type NotificationService from "carbon-components-ember/services/notifications";
+
+class Save extends Component {
+  @service("carbon.notifications") declare notifications: NotificationService;
 
   saved = () => this.notifications.success({ title: "Saved" });
 }
