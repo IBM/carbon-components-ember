@@ -11,6 +11,7 @@ import {
   getOverflowAncestors,
 } from '@floating-ui/dom';
 import { waitForPromise } from '@ember/test-waiters';
+import { showInTopLayer } from './top-layer.ts';
 
 import type {
   Boundary,
@@ -61,10 +62,7 @@ export function float(
   floating: HTMLElement,
   { topLayer = false, onUpdate, strategy = 'fixed', ...config }: FloatOptions,
 ): () => void {
-  if (topLayer) {
-    floating.popover = 'manual';
-    floating.showPopover();
-  }
+  const leaveTopLayer = topLayer ? showInTopLayer(floating) : undefined;
 
   // Floating UI measures from the element's own position, so it must be
   // the strategy's before the first one, as `useFloating`'s styles are.
@@ -109,12 +107,6 @@ export function float(
       floating.style.removeProperty(property);
     }
 
-    if (topLayer) {
-      if (floating.matches(':popover-open')) {
-        floating.hidePopover();
-      }
-
-      floating.removeAttribute('popover');
-    }
+    leaveTopLayer?.();
   };
 }

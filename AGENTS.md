@@ -270,7 +270,7 @@ Glimmer sets a `<select>`'s `value` before its options render, so `<select value
 
 ### ❌ Pitfall 8: Floating Content inside a Modal
 
-A Modal's `<dialog>` is in the top layer, out of everything around it, but Floating UI still counts the trigger's overflow ancestors outside it as clipping the trigger, so `hide()` hides what floats from inside it. With `utils/floating.ts`, give `hide()` `() => ({ boundary: clippingBoundary(reference) })`, derived so a Modal opening in the same render counts. Focus inside floating content with `{ preventScroll: true }`: until Floating UI places it, Carbon's styles can leave it at the top of the page.
+A Modal's `<dialog>` is in the top layer, out of everything around it, but Floating UI still counts the trigger's overflow ancestors outside it as clipping the trigger, so `hide()` hides what floats from inside it. What enters the top layer last is on top, and inner modifiers run first, so open a dialog with `showModal()` and float with `float()` or `showInTopLayer()` (`utils/top-layer.ts`), which put what floats from inside back on top, never with the DOM's own methods. With `utils/floating.ts`, give `hide()` `() => ({ boundary: clippingBoundary(reference) })`, derived so a Modal opening in the same render counts. Focus inside floating content with `{ preventScroll: true }`: until Floating UI places it, Carbon's styles can leave it at the top of the page.
 
 ### ❌ Pitfall 9: A Modifier That Reads Too Little, or Too Much
 
@@ -291,6 +291,10 @@ A caller's `{{on}}` runs before the component's own listeners on the same elemen
 ### ❌ Pitfall 13: Switching a Modifier On and Off with `(if)`
 
 `{{(if cond myModifier)}}` makes a new modifier whenever anything `cond` reads changes, even while it stays true, and Glimmer runs the old one's teardown after the new one has run, so the teardown undoes the new run's work. Pass the condition as an argument and return early when it's off, as `positionMenu` in `-private/list-box/menu-modifiers.ts` does.
+
+### ❌ Pitfall 15: Asking Where an Event's Target Is
+
+The browser runs microtasks between the listeners of an event the user causes, so Ember can render before the event reaches yours, and a target that render removed is no longer inside anything. Look for the element in `event.composedPath()`, which is fixed when the event starts, or compare `event.target` with the element itself, instead of `contains(event.target)` or `event.target.closest()`. A test's `click()` runs no microtasks in between: render in the handler with `run()` from `@ember/runloop` to reproduce it, as `popover-test.gts` does.
 
 ---
 

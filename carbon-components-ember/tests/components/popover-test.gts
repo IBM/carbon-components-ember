@@ -13,14 +13,26 @@ import {
 } from '@ember/test-helpers';
 import Button from '#src/components/button.gts';
 import DatePicker from '#src/components/date-picker.gts';
+import Dialog from '#src/components/dialog.gts';
 import Modal from '#src/components/modal.gts';
 import Popover from '#src/components/popover.gts';
 import Toggletip from '#src/components/toggletip.gts';
 import { tracked } from '@glimmer/tracking';
+import { run } from '@ember/runloop';
 import { modifier } from 'ember-modifier';
 import { nonce } from '../helpers';
 
 import type { PopoverSignature } from '#src/components/popover.gts';
+
+const noop = () => {};
+
+const isOnTop = (selector: string) => {
+  const element = find(selector)!;
+  const { x, y, width, height } = element.getBoundingClientRect();
+  const hit = document.elementFromPoint(x + width / 2, y + height / 2);
+
+  return element.contains(hit);
+};
 
 module('Integration | Component | Popover', (hooks) => {
   setupRenderingTest(hooks);
@@ -269,6 +281,30 @@ module('Integration | Component | Popover', (hooks) => {
       .doesNotHaveClass('cds--popover--tab-tip__button');
   });
 
+  test('a tab tip trigger keeps its styles as its own class changes', async function (assert) {
+    const name = tracked('closed');
+
+    await render(
+      <template>
+        <Popover @open={{true}} @isTabTip={{true}} as |PopoverContent trigger|>
+          <button
+            type="button"
+            class={{name.value}}
+            {{trigger}}
+          >Settings</button>
+          <PopoverContent>Content</PopoverContent>
+        </Popover>
+      </template>,
+    );
+
+    name.value = 'opened';
+    await settled();
+    assert
+      .dom('button')
+      .hasClass('opened')
+      .hasClass('cds--popover--tab-tip__button');
+  });
+
   test('@as renders a custom element type', async function (assert) {
     await render(
       <template>
@@ -359,6 +395,40 @@ module('Integration | Component | Popover', (hooks) => {
     assert.true(open.value);
   });
 
+  test('clicking a part of the trigger that opening it replaces keeps it open', async function (assert) {
+    const open = tracked(false);
+    // The browser runs microtasks between a real click's listeners, so Ember
+    // renders before the document's, as `run` does here.
+    // eslint-disable-next-line ember/no-runloop
+    const toggle = () => run(() => (open.value = !open.value));
+    const close = () => (open.value = false);
+
+    await render(
+      <template>
+        <Popover
+          @open={{open.value}}
+          @onRequestClose={{close}}
+          as |PopoverContent trigger|
+        >
+          <button type="button" {{trigger}} {{on "click" toggle}}>
+            {{#if open.value}}
+              <span data-test-up>Up</span>
+            {{else}}
+              <span data-test-down>Down</span>
+            {{/if}}
+          </button>
+          <PopoverContent>Content</PopoverContent>
+        </Popover>
+      </template>,
+    );
+
+    await click('[data-test-down]');
+    assert.true(open.value);
+
+    await click('[data-test-up]');
+    assert.false(open.value);
+  });
+
   test('a drag from the content to outside does not call onRequestClose', async function (assert) {
     const open = tracked(true);
     const onRequestClose = () => (open.value = false);
@@ -437,6 +507,41 @@ module('Integration | Component | Popover', (hooks) => {
     assert.false(open.value);
     assert.dom('button', find('.cds--popover-container')).isFocused();
     assert.verifySteps(['close'], 'focus moving to the trigger asks nothing');
+  });
+
+  test('Escape puts focus back on a link or input trigger', async function (assert) {
+    await render(
+      <template>
+        <Popover
+          @open={{true}}
+          @onRequestClose={{noop}}
+          as |PopoverContent trigger|
+        >
+          <a href="#details" {{trigger}}>Details</a>
+          <PopoverContent>
+            <button type="button" data-test-in-link>Inside</button>
+          </PopoverContent>
+        </Popover>
+        <Popover
+          @open={{true}}
+          @onRequestClose={{noop}}
+          as |PopoverContent trigger|
+        >
+          <input aria-label="Filter" {{trigger}} />
+          <PopoverContent>
+            <button type="button" data-test-in-input>Inside</button>
+          </PopoverContent>
+        </Popover>
+      </template>,
+    );
+
+    await focus('[data-test-in-link]');
+    await triggerKeyEvent('[data-test-in-link]', 'keydown', 'Escape');
+    assert.dom('a[href="#details"]').isFocused();
+
+    await focus('[data-test-in-input]');
+    await triggerKeyEvent('[data-test-in-input]', 'keydown', 'Escape');
+    assert.dom('input').isFocused();
   });
 
   test('focus leaving the popover calls onRequestClose', async function (assert) {
@@ -1053,6 +1158,140 @@ module('Integration | Component | Popover', (hooks) => {
         (find('[data-test-content]') as HTMLElement).style.visibility,
         'hidden',
       );
+    });
+
+    test('is above the Modal it is in, also one that opens after it', async function (assert) {
+      const open = tracked(true);
+
+      await render(
+        <template>
+          <Modal @open={{open.value}}>
+            <Popover
+              @open={{true}}
+              @autoAlign={{true}}
+              as |PopoverContent trigger|
+            >
+              <button type="button" {{trigger}}>Trigger</button>
+              <PopoverContent>
+                <div data-test-content>Popover content</div>
+              </PopoverContent>
+            </Popover>
+          </Modal>
+        </template>,
+      );
+      assert.true(isOnTop('[data-test-content]'), 'both open at once');
+
+      open.value = false;
+      await settled();
+      open.value = true;
+      await settled();
+      assert.true(isOnTop('[data-test-content]'), 'the Modal opened again');
+
+      // As an Escape the page can't prevent does, with @open still true.
+      (find('dialog') as HTMLDialogElement).close();
+      await waitUntil(() => find('dialog')!.matches(':modal'));
+      assert.true(
+        isOnTop('[data-test-content]'),
+        'the Modal open again after the browser closed it',
+      );
+    });
+
+    test('is above the modal Dialog it is in', async function (assert) {
+      await render(
+        <template>
+          <Dialog @open={{true}} @modal={{true}}>
+            <Popover
+              @open={{true}}
+              @autoAlign={{true}}
+              as |PopoverContent trigger|
+            >
+              <button type="button" {{trigger}}>Trigger</button>
+              <PopoverContent>
+                <div data-test-content>Popover content</div>
+              </PopoverContent>
+            </Popover>
+          </Dialog>
+        </template>,
+      );
+
+      assert.true(isOnTop('[data-test-content]'));
+    });
+
+    test("leaves an app's own popover in it alone", async function (assert) {
+      const align = tracked<PopoverSignature['Args']['align']>('bottom');
+      const states: string[] = [];
+
+      const recordToggle = (event: Event) => {
+        states.push((event as ToggleEvent).newState);
+      };
+
+      await render(
+        <template>
+          <Popover
+            @open={{true}}
+            @autoAlign={{true}}
+            @align={{align.value}}
+            as |PopoverContent trigger|
+          >
+            <button type="button" {{trigger}}>Trigger</button>
+            <PopoverContent>
+              <div
+                popover="manual"
+                data-test-own
+                {{on "beforetoggle" recordToggle}}
+              >
+                The app's
+              </div>
+            </PopoverContent>
+          </Popover>
+        </template>,
+      );
+      (find('[data-test-own]') as HTMLElement).showPopover();
+
+      align.value = 'top';
+      await settled();
+
+      assert.deepEqual(states, ['open']);
+    });
+
+    test('is above the Popover it is in when both open at once', async function (assert) {
+      await render(
+        <template>
+          <Popover
+            @open={{true}}
+            @autoAlign={{true}}
+            @align="bottom-start"
+            as |PopoverContent trigger|
+          >
+            <button type="button" {{trigger}}>Outer</button>
+            <PopoverContent>
+              <Popover
+                @open={{true}}
+                @autoAlign={{true}}
+                @align="bottom-start"
+                as |PopoverContent trigger|
+              >
+                <button type="button" data-test-inner {{trigger}}>Inner</button>
+                <PopoverContent>
+                  <div data-test-content>Inner content</div>
+                </PopoverContent>
+              </Popover>
+              <p>Text under the inner trigger.</p>
+              <p>More text under the inner trigger.</p>
+              <p>And more.</p>
+            </PopoverContent>
+          </Popover>
+        </template>,
+      );
+
+      // Floating UI follows the inner trigger as the outer content moves into
+      // place, which `settled` doesn't wait for.
+      await waitUntil(
+        () =>
+          find('[data-test-content]')!.getBoundingClientRect().top >=
+          find('[data-test-inner]')!.getBoundingClientRect().bottom,
+      );
+      assert.true(isOnTop('[data-test-content]'));
     });
 
     test('leaves the top layer when it closes', async function (assert) {

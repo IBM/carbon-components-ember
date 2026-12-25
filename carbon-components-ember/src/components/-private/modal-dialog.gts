@@ -13,6 +13,7 @@ import { afterRender } from '../../utils/after-render.ts';
 import EscapeWatch from './escape-watch.ts';
 import { LayerContext } from './layer-context.ts';
 import { ContextProvider } from '../../utils/context.ts';
+import { showModal } from '../../utils/top-layer.ts';
 import '../modal.scss';
 
 import type LayersService from '../../services/layers.ts';
@@ -111,7 +112,7 @@ export default class ModalDialog extends Component<ModalDialogSignature> {
           document.activeElement instanceof HTMLElement
             ? document.activeElement
             : undefined;
-        dialog.showModal();
+        showModal(dialog);
         afterRender(this, this.focusInitial);
       } else if (!open && dialog.open) {
         this.close(dialog);
@@ -206,7 +207,7 @@ export default class ModalDialog extends Component<ModalDialogSignature> {
     this.refocus = undefined;
 
     if (this.stayOpen && dialog.isConnected && !dialog.open) {
-      dialog.showModal();
+      showModal(dialog);
 
       if (refocus && dialog.contains(refocus)) {
         refocus.focus();

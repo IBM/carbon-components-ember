@@ -20,6 +20,7 @@ import DialogSubtitle from './dialog/dialog-subtitle.gts';
 import DialogTitle from './dialog/dialog-title.gts';
 import EscapeWatch from './-private/escape-watch.ts';
 import { afterRender } from '../utils/after-render.ts';
+import { showModal } from '../utils/top-layer.ts';
 
 import type LayersService from '../services/layers.ts';
 import type { WithBoundArgs } from '@glint/template';
@@ -129,7 +130,7 @@ export default class Dialog extends Component<DialogSignature> {
         // it and `@open` stays true.
         if (!dialog.open) {
           if (modal) {
-            dialog.showModal();
+            showModal(dialog);
           } else {
             dialog.show();
           }
