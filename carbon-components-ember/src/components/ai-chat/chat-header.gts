@@ -252,7 +252,7 @@ export default class ChatHeader extends Component<ChatHeaderSignature> {
                 {{on "click" this.handleOverflowClick}}
                 as |Item|
               >
-                {{#each @navigationOverflowItems as |item|}}
+                {{#each @navigationOverflowItems key="@index" as |item|}}
                   <Item
                     @itemText={{item.text}}
                     @href={{item.href}}

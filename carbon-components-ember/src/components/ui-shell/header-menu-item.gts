@@ -11,6 +11,7 @@ import { getOwner } from '@ember/owner';
 import Link from './-link.gts';
 import { isCurrentRoute } from '../-private/router-link.gts';
 import { afterRender } from '../../utils/after-render.ts';
+import { RenderedValue } from '../../utils/rendered-value.ts';
 
 import type Owner from '@ember/owner';
 import type { LinkSignature } from './-link.gts';
@@ -43,6 +44,9 @@ export interface HeaderMenuItemSignature {
 
 /** A link in `HeaderNavigation`, a `HeaderMenu` or `HeaderSideNavItems`. */
 export default class HeaderMenuItem extends Component<HeaderMenuItemSignature> {
+  // Its menu's: whether it marks the closed menu as current.
+  marksMenu = new RenderedValue<boolean>();
+
   constructor(owner: Owner, args: HeaderMenuItemSignature['Args']) {
     super(owner, args);
     const { menu } = args;
@@ -53,6 +57,8 @@ export default class HeaderMenuItem extends Component<HeaderMenuItemSignature> {
 
     // The menu read its items during this render; register after it.
     afterRender(this, () => {
+      // The server runs no modifiers.
+      this.marksMenu.value = this.isActive;
       menu.registerItem(this);
       registerDestructor(this, () => menu.unregisterItem(this));
     });
@@ -73,7 +79,11 @@ export default class HeaderMenuItem extends Component<HeaderMenuItemSignature> {
   }
 
   <template>
-    <li class={{@className}} role={{@role}}>
+    <li
+      class={{@className}}
+      role={{@role}}
+      {{this.marksMenu.follow this.isActive}}
+    >
       <Link
         @as={{@as}}
         @href={{@href}}

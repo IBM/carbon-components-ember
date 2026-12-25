@@ -292,6 +292,10 @@ A caller's `{{on}}` runs before the component's own listeners on the same elemen
 
 `{{(if cond myModifier)}}` makes a new modifier whenever anything `cond` reads changes, even while it stays true, and Glimmer runs the old one's teardown after the new one has run, so the teardown undoes the new run's work. Pass the condition as an argument and return early when it's off, as `positionMenu` in `-private/list-box/menu-modifiers.ts` does.
 
+### ❌ Pitfall 14: Lists Whose Objects Are Built Anew
+
+Apps often build an array in a getter, so any change makes new objects. Give `{{#each}}` a `key` that outlives them (an id, else `@index`; lint requires a `key` in `src`), or it draws every item again and a focused button in it loses focus. Never key by `@index` a list the component sorts or cuts, or a button turns into another action: key each item by its place in the caller's array, as `ActionSet` does. A keyed `{{#each}}` hands its items on only as it renders, so a parent that reads its children's arguments before its `{{yield}}` makes Ember throw in development. Have the child keep the value in a `RenderedValue` (`utils/rendered-value.ts`) and read that, as `HeaderMenu` does: it comes one render later, so don't decide something from it and from fresh arguments at once. Or read the arguments after the `{{yield}}`, as the charts do.
+
 ---
 
 ## Tests

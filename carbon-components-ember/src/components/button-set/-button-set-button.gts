@@ -12,6 +12,7 @@ import { modifier } from 'ember-modifier';
 import Button from '../button.gts';
 import { afterRender } from '../../utils/after-render.ts';
 import { ContextBridge } from '../../utils/context.ts';
+import { RenderedValue } from '../../utils/rendered-value.ts';
 
 import type Owner from '@ember/owner';
 import type ButtonSet from '../button-set.gts';
@@ -34,6 +35,7 @@ export default class ButtonSetButton extends Component<ButtonSetButtonSignature>
   // What it renders in a fluid set: the button, or an icon-only button's
   // tooltip. The set sorts the buttons by it, and moves their `nodes`.
   @tracked node?: Element;
+  kind = new RenderedValue<ButtonSignature['Args']['kind']>();
   // Where the caller wrote it: buttons of a kind keep that order. There's
   // no document to make it in on the server, where a fluid set renders none.
   readonly marker = globalThis.document?.createComment('');
@@ -120,6 +122,7 @@ export default class ButtonSetButton extends Component<ButtonSetButtonSignature>
           <SetButton
             ...attributes
             {{this.captureNode this.inner}}
+            {{this.kind.follow @kind}}
           >{{yield}}</SetButton>
           {{~(this.bridge.end)~}}
         {{~/in-element~}}

@@ -703,7 +703,7 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
           }}
         >
           {{~#if this.isOpen~}}
-            {{#each @items as |item index|}}
+            {{#each @items key="@identity" as |item index|}}
               <ListBoxMenuItem
                 id={{this.itemId index}}
                 {{! eslint-disable-next-line ember/template-require-context-role -- ListBoxMenu is the role="listbox" }}
