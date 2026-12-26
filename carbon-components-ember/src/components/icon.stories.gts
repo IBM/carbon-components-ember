@@ -20,8 +20,6 @@ import type { IconSignature } from './icon.gts';
 // `carbon-components-ember/icons`, and the base `Icon` for SVGs registered
 // by name.
 
-registerIcon('bookmark', BookmarkSvg);
-
 const ICONS = Object.entries(
   Icons as unknown as Record<string, typeof Icon>,
 ).map(([name, component]) => ({ name, component }));
@@ -118,6 +116,13 @@ WithRelativeSize.test(
 
 export const RegisteredByName = meta.story({
   args: { icon: 'bookmark' },
+  render: (args) => {
+    registerIcon('bookmark', BookmarkSvg);
+
+    return <template>
+      <Icon @icon={{args.icon}} @size={{args.size}} />
+    </template>;
+  },
   parameters: {
     docs: {
       description: {

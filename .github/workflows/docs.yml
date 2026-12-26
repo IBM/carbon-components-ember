@@ -215,6 +215,11 @@ jobs:
       - name: Write the skill's component references
         run: pnpm --filter carbon-components-ember generate:skill-references
 
+      # What the stories' "Open in StackBlitz" buttons install.
+      - name: Pack the addon with the site
+        if: github.ref == 'refs/heads/main' || github.ref_type == 'tag'
+        run: pnpm --filter carbon-components-ember build:package
+
       # The deploy below publishes this build rather than building again.
       - name: Upload the site
         if: github.ref == 'refs/heads/main' || github.ref_type == 'tag'

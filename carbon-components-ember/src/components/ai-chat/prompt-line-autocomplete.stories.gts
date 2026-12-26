@@ -1,5 +1,5 @@
 import { tracked } from '@glimmer/tracking';
-import { expect, fn, waitFor, within } from 'storybook/test';
+import { expect, fn as spy, waitFor, within } from 'storybook/test';
 
 import preview from '#storybook/preview.ts';
 import Book from '../icons/book.ts';
@@ -251,9 +251,9 @@ Use the arrow keys, Tab, Home/End and Escape from the editor; disabled items are
     disableDirectSend: false,
     isSendDisabled: false,
     hint: 'Type "when" or "sun" to see suggestions.',
-    onItemSelected: fn(),
-    onItemSend: fn(),
-    onStarterSelected: fn(),
+    onItemSelected: spy(),
+    onItemSend: spy(),
+    onStarterSelected: spy(),
   },
 });
 

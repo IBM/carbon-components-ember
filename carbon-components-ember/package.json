@@ -94,12 +94,14 @@
   ],
   "scripts": {
     "build": "rollup --config",
+    "build:package": "rollup --config && pnpm --config.ignore-scripts=true pack --out storybook-static/carbon-components-ember.tgz",
     "build:skill": "storybook build --quiet && pnpm generate:skill-references",
     "build:watch": "rollup --config --watch --no-watch.clearScreen",
     "generate": "pnpm generate:icons && pnpm generate:barrels",
     "generate:barrels": "node ./scripts/barrels.mjs",
     "generate:icons": "node ./scripts/icons.mjs",
     "generate:skill-references": "node ./scripts/skill-references.mjs",
+    "generate:stackblitz": "node ./scripts/stackblitz/write.mjs",
     "format": "prettier . --cache --write",
     "lint": "concurrently \"pnpm:lint:*(!fix)\" --names \"lint:\" --prefixColors auto",
     "lint:fix": "concurrently \"pnpm:lint:*:fix\" --names \"fix:\" --prefixColors auto && pnpm run format",
@@ -117,6 +119,7 @@
     "test:update-snapshots": "vite build --mode=development --out-dir dist-tests && UPDATE_SNAPSHOTS=true testem --file testem.cjs ci --port 0",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
+    "test:scripts": "node --test \"scripts/**/*.test.mjs\"",
     "test:storybook": "vitest run --project storybook"
   },
   "dependencies": {
@@ -192,6 +195,7 @@
     "@vscode/markdown-it-katex": "^1.1.2",
     "babel-plugin-ember-template-compilation": "^4.0.2",
     "concurrently": "^10.1.0",
+    "ember-estree": "^0.9.0",
     "ember-page-title": "^9.1.0",
     "ember-qunit": "^9.3.0",
     "ember-source": "^7.5.0",

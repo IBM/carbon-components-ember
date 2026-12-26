@@ -5,6 +5,7 @@ const macros = buildMacros();
 
 export default {
   plugins: [
+    'ember-concurrency/async-arrow-task-transform',
     [
       '@babel/plugin-transform-typescript',
       { allExtensions: true, onlyRemoveTypeImports: true },

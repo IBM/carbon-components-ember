@@ -31,6 +31,7 @@ export default {
     'runloop',
     'shuf',
     'splattributes',
+    'stackblitz',
     'subclassing',
     'subgrid',
     'subgrids',

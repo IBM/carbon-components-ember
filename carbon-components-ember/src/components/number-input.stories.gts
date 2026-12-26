@@ -43,7 +43,6 @@ const meta = preview.type<{ args: Args }>().meta({
   },
   args: {
     label: 'NumberInput label',
-    inputMode: 'decimal',
     helperText: 'Optional helper text.',
     min: -100000000,
     max: 100000000,
@@ -55,6 +54,7 @@ const meta = preview.type<{ args: Args }>().meta({
 
 export const Default = meta.story({
   args: {
+    inputMode: 'decimal',
     value: 50,
   },
   parameters: {
@@ -263,6 +263,7 @@ export const WithAILabel = meta.story({
     },
   },
   args: {
+    inputMode: 'decimal',
     defaultValue: 50,
     invalidText: 'Number is not valid',
   },
@@ -298,6 +299,7 @@ export const WithAILabel = meta.story({
 
 const textArgs = {
   formatOptions: {},
+  inputMode: 'decimal',
   locale: 'en-US',
   max: 100000000,
   min: -100000000,
