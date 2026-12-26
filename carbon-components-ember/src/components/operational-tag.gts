@@ -6,13 +6,12 @@
  */
 
 import Component from '@glimmer/component';
-import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
-import { modifier } from 'ember-modifier';
 import { followTextDirection } from './-private/text-direction.ts';
-import TagLabelTooltip from './-private/tag-label-tooltip.gts';
+import TagLabelTooltip, {
+  TagLabelTruncation,
+} from './-private/tag-label-tooltip.gts';
 import { tagClasses } from './-private/tag-classes.ts';
-import { observeTruncation } from '../utils/truncation.ts';
 
 import type { IconComponent } from './icon.gts';
 import type { TagSignature } from './tag.gts';
@@ -51,8 +50,8 @@ export interface OperationalTagSignature {
 export default class OperationalTag extends Component<OperationalTagSignature> {
   guid = guidFor(this);
 
-  // While the text is cut off, it shows whole in a tooltip.
-  @tracked truncated = false;
+  // Once the text is cut off, it shows whole in a tooltip.
+  labelTruncation = new TagLabelTruncation();
 
   get id() {
     return this.args.id ?? `tag-${this.guid}`;
@@ -69,19 +68,11 @@ export default class OperationalTag extends Component<OperationalTagSignature> {
     return Boolean(this.args.renderIcon) && this.args.size !== 'sm';
   }
 
-  watchTruncation = modifier((label: HTMLElement) =>
-    observeTruncation(label, (truncated) => {
-      if (this.truncated !== truncated) {
-        this.truncated = truncated;
-      }
-    }),
-  );
-
   <template>
     <TagLabelTooltip
       @closeOnActivation={{true}}
       @label={{@text}}
-      @show={{this.truncated}}
+      @show={{this.labelTruncation.truncated}}
     ><button
         class={{this.classes}}
         disabled={{@disabled}}
@@ -97,7 +88,7 @@ export default class OperationalTag extends Component<OperationalTagSignature> {
             title={{@text}}
             dir="auto"
             {{followTextDirection}}
-            {{this.watchTruncation}}
+            {{this.labelTruncation.watchLabel}}
           >{{@text}}</span></span></button></TagLabelTooltip>
   </template>
 }

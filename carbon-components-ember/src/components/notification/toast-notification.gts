@@ -8,7 +8,7 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { rawTimeout, task } from 'ember-concurrency';
-import { modifier } from 'ember-modifier';
+import modifierByValue from '../../modifiers/modifier-by-value.ts';
 import Text from '../text.gts';
 import NotificationButton from './notification-button.gts';
 import NotificationIcon from './-notification-icon.gts';
@@ -79,7 +79,7 @@ export default class ToastNotification extends Component<ToastNotificationSignat
   });
 
   // Counts `timeout` down while neither the pointer nor focus is on the toast.
-  countdown = modifier((element: HTMLDivElement, [timeout]: [number?]) => {
+  countdown = modifierByValue((element: HTMLDivElement, timeout?: number) => {
     if (!timeout) {
       return;
     }
@@ -87,8 +87,9 @@ export default class ToastNotification extends Component<ToastNotificationSignat
     let remaining = timeout;
     let startedAt = 0;
     let timer: TaskInstance<void> | undefined;
-    let hovered = false;
-    let focused = false;
+    // A new timeout can arrive while the toast is in use.
+    let hovered = element.matches(':hover');
+    let focused = element.contains(document.activeElement);
 
     const update = () => {
       const paused = hovered || focused;

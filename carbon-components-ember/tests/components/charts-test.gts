@@ -63,6 +63,49 @@ module('Integration | Component | Charts', function (hooks) {
     assert.strictEqual(lines().length, 1, 'the removed group is gone');
   });
 
+  test('groups keyed by @index follow the order they are sorted in', async function (assert) {
+    const groups = tracked(['Ada', 'Bo', 'Cy']);
+    const one = [1];
+    const keysOf = (name: string) => [name];
+
+    await render(
+      <template>
+        <LineChart
+          data-test-chart
+          @animations={{false}}
+          {{style height="300px" width="500px"}}
+          as |chart|
+        >
+          <chart.Axis @axis="left" @title="y" />
+          <chart.Axis @axis="bottom" @title="x" @scaleType="labels" />
+          {{#each groups.value key="@index" as |name|}}
+            <chart.TabularData
+              @group={{name}}
+              @keys={{keysOf name}}
+              @values={{one}}
+            />
+          {{/each}}
+        </LineChart>
+      </template>,
+    );
+
+    // Carbon Charts draws each label twice.
+    const ticks = () =>
+      [
+        ...new Set(
+          findAll('g.axis.bottom g.tick text').map((tick) =>
+            tick.textContent?.trim(),
+          ),
+        ),
+      ].join(' ');
+
+    await waitUntil(() => ticks() === 'Ada Bo Cy', { timeout: 5000 });
+
+    groups.value = ['Cy', 'Ada', 'Bo'];
+    await waitUntil(() => ticks() === 'Cy Ada Bo', { timeout: 5000 });
+    assert.strictEqual(ticks(), 'Cy Ada Bo');
+  });
+
   test('changing @group replaces the dataset instead of adding one', async function (assert) {
     const group = tracked('Original');
 
@@ -415,5 +458,132 @@ module('Integration | Component | Charts', function (hooks) {
       ['', '', ''],
       "the caller's objects keep their own group",
     );
+  });
+
+  for (const { removed, scale, pairing } of [
+    { removed: 'ColorScale', scale: true, pairing: false },
+    { removed: 'ColorPairing', scale: false, pairing: true },
+  ]) {
+    test(`removing a ${removed} gives the default color back`, async function (assert) {
+      const custom = tracked(false);
+
+      await render(
+        <template>
+          <LineChart
+            data-test-chart
+            @animations={{false}}
+            {{style height="300px" width="500px"}}
+            as |chart|
+          >
+            {{#if custom.value}}
+              {{#if scale}}
+                <chart.ColorScale @name="First" @color="rgb(255, 0, 0)" />
+              {{/if}}
+              {{#if pairing}}
+                <chart.ColorPairing @numberOfVariants={{1}} @option={{2}} />
+              {{/if}}
+            {{/if}}
+            <chart.Axis @axis="left" @title="y" />
+            <chart.Axis @axis="bottom" @title="x" @scaleType="labels" />
+            <chart.TabularData
+              @group="First"
+              @keys={{KEYS}}
+              @values={{FIRST}}
+            />
+          </LineChart>
+        </template>,
+      );
+      await waitUntil(() => lines().length === 1, { timeout: 5000 });
+
+      // The class names the palette's color, and a scale's color is a style.
+      const look = () => {
+        const line = lines()[0];
+
+        return `${line?.getAttribute('class')} ${line?.getAttribute('style')}`;
+      };
+
+      const before = look();
+
+      custom.value = true;
+      await settled();
+      await waitUntil(() => look() !== before, { timeout: 5000 });
+
+      custom.value = false;
+      await settled();
+      await waitUntil(() => look() === before, { timeout: 5000 });
+      assert.strictEqual(look(), before);
+    });
+  }
+
+  test("removing an axis's @scaleType gives the default scale back", async function (assert) {
+    const scaleType = tracked<'log' | undefined>(undefined);
+
+    await render(
+      <template>
+        <LineChart
+          data-test-chart
+          @animations={{false}}
+          {{style height="300px" width="500px"}}
+          as |chart|
+        >
+          <chart.Axis @axis="left" @title="y" @scaleType={{scaleType.value}} />
+          <chart.Axis @axis="bottom" @title="x" @scaleType="labels" />
+          <chart.TabularData @group="First" @keys={{KEYS}} @values={{FIRST}} />
+        </LineChart>
+      </template>,
+    );
+    await waitUntil(() => lines().length === 1, { timeout: 5000 });
+
+    const path = () => lines()[0]?.getAttribute('d');
+    const linear = path();
+
+    scaleType.value = 'log';
+    await settled();
+    await waitUntil(() => path() !== linear, { timeout: 5000 });
+
+    scaleType.value = undefined;
+    await settled();
+    await waitUntil(() => path() === linear, { timeout: 5000 });
+    assert.strictEqual(path(), linear);
+  });
+
+  test('removing @title removes the heading, and changing it keeps the chart', async function (assert) {
+    const title = tracked<string | undefined>('Quarterly sales');
+
+    await render(
+      <template>
+        <LineChart
+          data-test-chart
+          @title={{title.value}}
+          @animations={{false}}
+          {{style height="300px" width="500px"}}
+          as |chart|
+        >
+          <chart.Axis @axis="left" @title="y" />
+          <chart.Axis @axis="bottom" @title="x" @scaleType="labels" />
+          <chart.TabularData @group="First" @keys={{KEYS}} @values={{FIRST}} />
+        </LineChart>
+      </template>,
+    );
+    await waitUntil(() => chartText().includes('Quarterly sales'), {
+      timeout: 5000,
+    });
+
+    const svg = find('.cds--cc--chart-wrapper');
+
+    title.value = 'Yearly sales';
+    await settled();
+    await waitUntil(() => chartText().includes('Yearly sales'), {
+      timeout: 5000,
+    });
+    assert.strictEqual(find('.cds--cc--chart-wrapper'), svg, 'the same chart');
+
+    title.value = undefined;
+    await settled();
+    await waitUntil(
+      () => lines().length === 1 && !chartText().includes('Yearly sales'),
+      { timeout: 5000 },
+    );
+    assert.notOk(chartText().includes('Yearly sales'));
   });
 });

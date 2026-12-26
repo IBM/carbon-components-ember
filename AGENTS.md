@@ -226,7 +226,7 @@ Signatures follow the [Ember guides](https://guides.emberjs.com/release/typescri
 
 - **Referring to a component, icon or modifier by name** (`<Carbon::Tag>`, `{{component "carbon/tag"}}`) - only `services/**` is re-exported into the app tree (`appReexports` in rollup.config.mjs), so import everything else into strict-mode templates.
 - **`@ember/render-modifiers`** (`did-insert`, `did-update`) - write a real functional modifier instead.
-- **`MutationObserver`** on child DOM nodes - yield contextual components or a `ModifierLike` instead. The exception is `-private/text-direction.ts`, which hands the text a block renders to `getTextDirection`: nothing else tells when it changes.
+- **`MutationObserver`** on child DOM nodes - yield contextual components or a `ModifierLike` instead. The exceptions are for what nothing else tells: the text a block renders changing (`-private/text-direction.ts`, Tag's `title`, CodeSnippet's Show more), and a keyed `{{#each}}` moving children a parent counts (`modifiers/watch-children.ts`).
 - **A `ResizeObserver` per component** - use `observeResize` from `utils/resize-observer.ts`: one shared observer, calling back in the next animation frame, so no callback runs inside the observer's own notification. Lint enforces this.
 - **`willDestroy()` overrides** - use `registerDestructor` or modifier teardowns.
 - **`A()`, `NativeArray`, `pushObject`, `removeObject`, or `set()`** - use plain arrays/objects reassigned through `@tracked`.
@@ -274,7 +274,7 @@ A Modal's `<dialog>` is in the top layer, out of everything around it, but Float
 
 ### ❌ Pitfall 9: A Modifier That Reads Too Little, or Too Much
 
-A function modifier tracks only what its body reads before returning. An argument it ignores, or reads only after an `await` or in a callback, never re-runs it, so destructure each one (lint flags a signature's arguments the callback doesn't take). Tracked state it reads on the way, even inside a method it calls, re-runs it on every change. Where something else already handles that state, compare the arguments with the last run's and read the state only when they changed, as `PromptLineAutocomplete`'s `watchConfigs` does.
+A function modifier tracks only what its body reads before returning. An argument it ignores, or reads only after an `await` or in a callback, never re-runs it, so destructure each one (lint flags a signature's arguments the callback doesn't take). Tracked state it reads on the way, even inside a method it calls, re-runs it on every change. Where something else already handles that state, compare the arguments with the last run's and read the state only when they changed, as `PromptLineAutocomplete`'s `watchConfigs` does. It also re-runs, teardown first, when an argument is dirtied with the value it had: where that restarts a timer or drops focus, use `modifierByValue` (`modifiers/modifier-by-value.ts`).
 
 ### ❌ Pitfall 10: Whitespace a Template Renders
 

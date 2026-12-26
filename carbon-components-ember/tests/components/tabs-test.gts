@@ -13,9 +13,11 @@ import {
 } from '@ember/test-helpers';
 import styleModifier from 'ember-style-modifier';
 import Tabs from '#src/components/tabs.gts';
+import TabsVertical from '#src/components/tabs-vertical.gts';
 import { Folder } from '#src/icons.ts';
 import * as carbonDarkStyle from '../styles/carbon-gray-90.scss?inline';
 import { tracked } from '@glimmer/tracking';
+import { trackedObject } from '@ember/reactive/collections';
 import {
   getAllElementComputedStyles,
   getStylesDiff,
@@ -1315,6 +1317,144 @@ module('Integration | Component | Tabs', (hooks) => {
     assert
       .dom('.cds--tab--overflow-nav-button--next')
       .hasAttribute('aria-label', 'Scroll left');
+  });
+
+  test('after a keyed reorder, a tab is closed and clicked by its new index', async function (assert) {
+    const state = trackedObject({ items: ['a', 'b', 'c'] });
+    const closed: number[] = [];
+    const changed: number[] = [];
+    const close = (index: number) => closed.push(index);
+    const change = ({ selectedIndex }: { selectedIndex: number }) =>
+      changed.push(selectedIndex);
+
+    await render(
+      <template>
+        <Tabs
+          @dismissable={{true}}
+          @onTabCloseRequest={{close}}
+          @onChange={{change}}
+          as |TabList TabPanels|
+        >
+          <TabList aria-label="Tabs" as |Tab|>
+            {{#each state.items key="@identity" as |item|}}
+              <Tab data-item={{item}}>{{item}}</Tab>
+            {{/each}}
+          </TabList>
+          <TabPanels as |TabPanel|>
+            {{#each state.items key="@identity" as |item|}}
+              <TabPanel>panel {{item}}</TabPanel>
+            {{/each}}
+          </TabPanels>
+        </Tabs>
+      </template>,
+    );
+
+    state.items = ['c', 'a', 'b'];
+    await settled();
+    await click('.cds--tabs__nav-item--close-icon');
+    assert.deepEqual(closed, [0], '"c" comes first');
+
+    await click('[data-item="b"]');
+    assert.deepEqual(changed, [2]);
+    assert.dom('[role="tabpanel"]:not([hidden])').hasText('panel b');
+  });
+
+  test('a @selectedIndex set with a keyed reorder selects the tab now there', async function (assert) {
+    const state = trackedObject({ items: ['a', 'b', 'c'], selected: 0 });
+
+    await render(
+      <template>
+        <Tabs @selectedIndex={{state.selected}} as |TabList TabPanels|>
+          <TabList aria-label="Tabs" as |Tab|>
+            {{#each state.items key="@identity" as |item|}}
+              <Tab>{{item}}</Tab>
+            {{/each}}
+          </TabList>
+          <TabPanels as |TabPanel|>
+            {{#each state.items key="@identity" as |item|}}
+              <TabPanel>panel {{item}}</TabPanel>
+            {{/each}}
+          </TabPanels>
+        </Tabs>
+      </template>,
+    );
+
+    state.items = ['c', 'a', 'b'];
+    state.selected = 1;
+    await settled();
+
+    assert.dom('[role="tab"][aria-selected="true"]').hasText('a');
+    assert.dom('[role="tabpanel"]:not([hidden])').hasText('panel a');
+  });
+
+  for (const { name, TabsComponent } of [
+    { name: 'Tabs', TabsComponent: Tabs },
+    {
+      name: 'TabsVertical',
+      TabsComponent: TabsVertical as unknown as typeof Tabs,
+    },
+  ]) {
+    test(`${name} selects the tab a keyed reorder moves to the selected index`, async function (assert) {
+      const state = trackedObject({ items: ['a', 'b', 'c'] });
+
+      await render(
+        <template>
+          <TabsComponent as |TabList TabPanels|>
+            <TabList aria-label="Tabs" as |Tab|>
+              {{#each state.items key="@identity" as |item|}}
+                <Tab>{{item}}</Tab>
+              {{/each}}
+            </TabList>
+            <TabPanels as |TabPanel|>
+              {{#each state.items key="@identity" as |item|}}
+                <TabPanel>panel {{item}}</TabPanel>
+              {{/each}}
+            </TabPanels>
+          </TabsComponent>
+        </template>,
+      );
+
+      state.items = ['c', 'a', 'b'];
+      await settled();
+
+      assert.dom('[role="tab"][aria-selected="true"]').hasText('c');
+      assert.dom('[role="tabpanel"]:not([hidden])').hasText('panel c');
+    });
+  }
+
+  test('scroll buttons show when the tab labels grow', async function (assert) {
+    const state = trackedObject({ suffix: '' });
+    const labels = ['One', 'Two', 'Three'];
+
+    await render(
+      <template>
+        <div {{styleModifier width="400px"}}>
+          <Tabs as |TabList|>
+            <TabList aria-label="Tabs" as |Tab|>
+              {{#each labels key="@index" as |label|}}
+                <Tab>{{label}}{{state.suffix}}</Tab>
+              {{/each}}
+            </TabList>
+          </Tabs>
+        </div>
+      </template>,
+    );
+
+    const next = '.cds--tab--overflow-nav-button--next';
+
+    await waitForAnimationFrame();
+    assert.dom(next).hasClass('cds--tab--overflow-nav-button--hidden');
+
+    state.suffix = ' and a much longer label, loaded later';
+    await settled();
+
+    await waitUntil(
+      () =>
+        !find(next)!.classList.contains(
+          'cds--tab--overflow-nav-button--hidden',
+        ),
+    );
+    assert.dom(next).doesNotHaveClass('cds--tab--overflow-nav-button--hidden');
   });
 });
 

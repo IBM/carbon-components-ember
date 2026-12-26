@@ -83,6 +83,7 @@ export default class Dialog extends Component<DialogSignature> {
   @tracked subtitleId?: string;
 
   #wasOpen = !!this.args.open;
+  #removeLayer?: () => void;
 
   /** @internal Whether it's open. */
   get isOpen() {
@@ -144,33 +145,37 @@ export default class Dialog extends Component<DialogSignature> {
         dialog.close();
       }
 
-      if (!open || !dialog.matches(':modal')) {
-        return;
+      // Added once, so a modal opened after it stays on top.
+      if (open && dialog.matches(':modal')) {
+        this.#removeLayer ??= this.layers.addModal(dialog);
+      } else {
+        this.#releaseLayer();
       }
-
-      // Until it closes, by `@open` or by the browser.
-      let removeLayer: (() => void) | undefined = this.layers.addModal(dialog);
-
-      const release = () => {
-        removeLayer?.();
-        removeLayer = undefined;
-      };
-
-      // A close queued before it opened again comes late.
-      const handleClose = () => {
-        if (!dialog.open) {
-          release();
-        }
-      };
-
-      dialog.addEventListener('close', handleClose);
-
-      return () => {
-        dialog.removeEventListener('close', handleClose);
-        release();
-      };
     },
   );
+
+  #releaseLayer() {
+    this.#removeLayer?.();
+    this.#removeLayer = undefined;
+  }
+
+  // The browser closes it too. With no arguments, this one never runs again,
+  // so `@open` running `syncOpen` again keeps the layer.
+  releaseOnClose = modifier((dialog: HTMLDialogElement) => {
+    // A close queued before it opened again comes late.
+    const handleClose = () => {
+      if (!dialog.open) {
+        this.#releaseLayer();
+      }
+    };
+
+    dialog.addEventListener('close', handleClose);
+
+    return () => {
+      dialog.removeEventListener('close', handleClose);
+      this.#releaseLayer();
+    };
+  });
 
   // Once it closes, as the browser's own focus return lands first.
   returnFocus = modifier(
@@ -274,6 +279,7 @@ export default class Dialog extends Component<DialogSignature> {
       class="cds--dialog {{if @modal 'cds--dialog--modal'}}"
       ...attributes
       {{this.syncOpen @open @modal}}
+      {{this.releaseOnClose}}
       {{this.returnFocus @open}}
       {{this.nameFromTitle this.titleId}}
       {{on "keydown" this.escapes.note capture=true}}

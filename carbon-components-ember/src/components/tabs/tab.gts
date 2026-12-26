@@ -329,6 +329,7 @@ export default class Tab extends Component<TabSignature> {
           {{captureElement this.setElement}}
           {{this.hasSecondaryLabel.follow (not (eq @secondaryLabel undefined))}}
           {{@list.rovingFocus.item}}
+          {{@list.watchTab}}
           {{tooltipTrigger}}
           {{on "click" this.select}}
           {{on "keydown" this.handleKeydown}}
@@ -391,6 +392,7 @@ export default class Tab extends Component<TabSignature> {
               (not (eq @secondaryLabel undefined))
             }}
             {{@list.rovingFocus.item disabled=@disabled}}
+            {{@list.watchTab}}
             {{tooltipTrigger}}
             {{on "click" this.select}}
             {{on "keydown" this.handleKeydown}}

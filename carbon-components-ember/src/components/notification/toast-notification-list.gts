@@ -38,22 +38,25 @@ export default class ToastNotificationList extends Component<ToastNotificationLi
   // Toasts see the context around the list, wherever it is.
   bridge = new ContextBridge();
 
+  #home?: HTMLElement | null;
+
   // Moving the list, rather than rendering it into the modal, keeps its
-  // toasts' countdowns and focus. Its parent is never moved, so Glimmer can
-  // still remove it.
-  moveIntoModal = modifier(
-    (list: HTMLDivElement, [modal]: [modal: HTMLDialogElement | undefined]) => {
-      const home = list.parentElement;
+  // toasts' countdowns and focus. It moves only to go elsewhere: a toast's own
+  // modal wouldn't be modal after a move.
+  moveIntoModal = modifier((list: HTMLDivElement) => {
+    this.#home ??= list.parentElement;
+    // A toast's own modal can't hold the list.
+    const parent = this.layers.modalOutside(this.bridge.holds) ?? this.#home;
 
-      if (!modal || !home) {
-        return;
-      }
+    if (list.parentElement !== parent) {
+      parent?.append(list);
+    }
+  });
 
-      modal.append(list);
-
-      return () => home.append(list);
-    },
-  );
+  // Its parent is never moved, so Glimmer can remove the list from there.
+  returnHome = modifier((list: HTMLDivElement) => () => {
+    this.#home?.append(list);
+  });
 
   close = (toast: Toast, event?: Event) => {
     // A timeout closes the toast whatever onClose returns, as in Carbon React.
@@ -70,7 +73,8 @@ export default class ToastNotificationList extends Component<ToastNotificationLi
       <div
         class="cds--ember-toast-notification-list"
         ...attributes
-        {{this.moveIntoModal this.layers.modal}}
+        {{this.moveIntoModal}}
+        {{this.returnHome}}
       >
         {{~(this.bridge.start)~}}
         {{~#each this.notifications.toasts key="@identity" as |toast|}}

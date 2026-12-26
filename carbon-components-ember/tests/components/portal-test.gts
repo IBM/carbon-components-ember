@@ -1,7 +1,9 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { find, render, settled } from '@ember/test-helpers';
+import { click, find, render, settled } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
+import { trackedObject } from '@ember/reactive/collections';
+import { modifier } from 'ember-modifier';
 import Modal from '#src/components/modal.gts';
 import Portal from '#src/components/portal.gts';
 
@@ -109,5 +111,107 @@ module('Integration | Component | Portal', (hooks) => {
       document.querySelector('[data-test-root-portal]')?.parentElement,
       root,
     );
+  });
+
+  test('a Modal in its block opens once, where it is, as with createPortal in React', async function (assert) {
+    let inserts = 0;
+    const count = modifier(() => {
+      inserts++;
+    });
+    const open = tracked(false);
+
+    await render(
+      <template>
+        <Portal>
+          <Modal @open={{open.value}} @modalHeading="Portaled">
+            <span {{count}}>body</span>
+          </Modal>
+          <span data-test-layer>Layer</span>
+        </Portal>
+      </template>,
+    );
+    open.value = true;
+    await settled();
+
+    const dialog = document.querySelector<HTMLDialogElement>('dialog')!;
+
+    assert.true(dialog.matches(':modal'), 'the modal is open');
+    assert.strictEqual(inserts, 1, 'and rendered once');
+    assert.strictEqual(dialog.parentElement, document.body);
+    assert.strictEqual(
+      this.owner.lookup('service:carbon.layers').target,
+      dialog,
+      'other layers render into it',
+    );
+
+    open.value = false;
+    await settled();
+    assert.false(dialog.open);
+    assert.strictEqual(inserts, 1);
+  });
+
+  test('a Modal in a Portal that renders later in its block opens once too', async function (assert) {
+    let inserts = 0;
+    const count = modifier(() => {
+      inserts++;
+    });
+    const state = trackedObject({ inner: false, open: false });
+
+    await render(
+      <template>
+        <Portal>
+          <span {{count}}>outer</span>
+          {{#if state.inner}}
+            <Portal>
+              <Modal @open={{state.open}} @modalHeading="Portaled" />
+            </Portal>
+          {{/if}}
+        </Portal>
+      </template>,
+    );
+    state.inner = true;
+    await settled();
+    state.open = true;
+    await settled();
+
+    const dialog = document.querySelector<HTMLDialogElement>('dialog')!;
+
+    assert.true(dialog.matches(':modal'));
+    assert.strictEqual(dialog.parentElement, document.body);
+    assert.strictEqual(inserts, 1);
+  });
+
+  test('a Modal opened after the one in its block stays on top of it', async function (assert) {
+    let inserts = 0;
+    const count = modifier(() => {
+      inserts++;
+    });
+    const confirming = tracked(false);
+    const confirm = () => (confirming.value = true);
+
+    await render(
+      <template>
+        <Portal>
+          <Modal @open={{true}} @modalHeading="Portaled">
+            <button type="button" id="delete" {{on "click" confirm}} {{count}}>
+              Delete
+            </button>
+          </Modal>
+        </Portal>
+        <Modal @open={{confirming.value}} @modalHeading="Confirm" />
+      </template>,
+    );
+    await click(document.querySelector('#delete')!);
+
+    const [confirmation, portaled] = ['Confirm', 'Portaled'].map((heading) =>
+      [...document.querySelectorAll('dialog')].find((dialog) =>
+        dialog.textContent?.includes(heading),
+      ),
+    );
+
+    assert.false(portaled!.contains(confirmation!));
+    assert.false(confirmation!.contains(portaled!));
+    assert.true(confirmation!.matches(':modal'));
+    assert.strictEqual(inserts, 1, 'the portaled modal is not rendered again');
   });
 });

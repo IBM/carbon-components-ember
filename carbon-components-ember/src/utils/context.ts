@@ -57,6 +57,14 @@ function createMarker(): Text | undefined {
   return globalThis.document?.createTextNode('');
 }
 
+// The node before this one on the way out through what's around it: past a
+// scope that ended, and from a block rendered elsewhere to where it was invoked.
+function before(node: Node): Node | null {
+  const from = ends.get(node) ?? bridges.get(node) ?? node;
+
+  return from.previousSibling ?? from.parentNode;
+}
+
 function lookup(context: Context<unknown>, from: Node): Scope | undefined {
   const cache = resolvedNow();
   const walked: Node[] = [];
@@ -79,8 +87,7 @@ function lookup(context: Context<unknown>, from: Node): Scope | undefined {
     }
 
     walked.push(node);
-    node = ends.get(node) ?? bridges.get(node) ?? node;
-    node = node.previousSibling ?? node.parentNode;
+    node = before(node);
   }
 
   for (const node of walked) {
@@ -170,6 +177,20 @@ export class ContextBridge {
   get last(): Text | undefined {
     return this.#last;
   }
+
+  /**
+   * Whether `node` is in the block, as it's rendered now, or in one that
+   * something in it rendered elsewhere.
+   */
+  holds = (node: Node): boolean => {
+    for (let at: Node | null = node; at; at = before(at)) {
+      if (at === this.#first) {
+        return true;
+      }
+    }
+
+    return false;
+  };
 
   // New nodes each time the block renders: Glimmer clears a block rendered
   // elsewhere once its replacement has rendered, from its first node to its

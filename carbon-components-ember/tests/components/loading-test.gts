@@ -1,7 +1,14 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { focus, render, rerender, triggerKeyEvent } from '@ember/test-helpers';
+import {
+  focus,
+  render,
+  rerender,
+  settled,
+  triggerKeyEvent,
+} from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
+import { trackedObject } from '@ember/reactive/collections';
 import Loading from '#src/components/loading.gts';
 import Modal from '#src/components/modal.gts';
 
@@ -151,5 +158,26 @@ module('Integration | Component | Loading', (hooks) => {
     assert.dom('#second').isFocused('focus moves within the modal');
     await triggerKeyEvent('#second', 'keydown', 'Tab');
     assert.dom('.cds--loading-overlay > div').isNotFocused();
+  });
+
+  test('focus stays on the overlay while @active stays true', async function (assert) {
+    const state = trackedObject({ pending: 0 });
+
+    await render(
+      <template>
+        <button type="button" id="save">Save</button>
+        <Loading @active={{gt state.pending 0}} />
+      </template>,
+    );
+
+    await focus('#save');
+    state.pending = 1;
+    await settled();
+    await triggerKeyEvent('#save', 'keydown', 'Tab');
+    assert.dom('[role="dialog"]').isFocused();
+
+    state.pending = 2;
+    await settled();
+    assert.dom('[role="dialog"]').isFocused();
   });
 });

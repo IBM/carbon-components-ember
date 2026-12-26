@@ -13,6 +13,7 @@ import { animationFrame, task, timeout } from 'ember-concurrency';
 import IconTab from './icon-tab.gts';
 import Tab from './tab.gts';
 import setAttributes from '../../modifiers/set-attributes.ts';
+import watchChildren from '../../modifiers/watch-children.ts';
 import { afterRender } from '../../utils/after-render.ts';
 import { mediaQuery, minWidth } from '../../utils/media-query.ts';
 import { observeResize } from '../../utils/resize-observer.ts';
@@ -203,6 +204,11 @@ export default class TabList extends Component<TabListSignature> {
         }
       });
     },
+  );
+
+  // Longer labels overflow the list without resizing it.
+  watchTab = modifier((element: HTMLElement) =>
+    observeResize(element, this.updateOverflow),
   );
 
   updateOverflow = () => {
@@ -433,6 +439,7 @@ export default class TabList extends Component<TabListSignature> {
         ...attributes
         role="tablist"
         class="cds--tab--list"
+        {{watchChildren @tabs.reorder}}
         {{this.registerTablist
           @tabs.tabs.length
           @tabs.selectedIndex

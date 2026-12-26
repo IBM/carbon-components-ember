@@ -2,6 +2,7 @@ import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
 import {
   click,
+  fillIn,
   find,
   findAll,
   render,
@@ -17,8 +18,9 @@ import Dialog from '#src/components/dialog.gts';
 import DialogCloseButton from '#src/components/dialog/dialog-close-button.gts';
 import DialogControls from '#src/components/dialog/dialog-controls.gts';
 import DialogHeader from '#src/components/dialog/dialog-header.gts';
+import Modal from '#src/components/modal.gts';
 import Portal from '#src/components/portal.gts';
-import { nonce } from '../helpers/index.ts';
+import { nonce, waitForAnimationFrame } from '../helpers/index.ts';
 
 const DIALOG = 'dialog.cds--dialog';
 
@@ -495,6 +497,32 @@ module('Integration | Component | Dialog', function (hooks) {
       assert.strictEqual(layers.modal, dialog());
     });
 
+    test('they render into a Modal opened after it, also once @open is set again', async function (assert) {
+      const layers = this.owner.lookup('service:carbon.layers');
+      const state = new State();
+
+      state.show = false;
+      await render(
+        <template>
+          <Dialog @open={{state.open}} @modal={{true}} />
+          {{#if state.show}}
+            <Modal @open={{true}} @modalHeading="Sure?" data-test-modal />
+          {{/if}}
+        </template>,
+      );
+      state.show = true;
+      await settled();
+      assert.dom(layers.modal).hasAttribute('data-test-modal');
+
+      state.open = true;
+      await settled();
+      assert.dom(layers.modal).hasAttribute('data-test-modal');
+
+      state.show = false;
+      await settled();
+      assert.strictEqual(layers.modal, dialog());
+    });
+
     test('an Escape a component in it used leaves it open', async function (assert) {
       const onCancel = spy();
 
@@ -648,6 +676,26 @@ module('Integration | Component | Dialog', function (hooks) {
 
       assert.dom('.cds--btn--secondary').isFocused();
       assert.dom('.cds--btn--danger').hasText('Delete');
+    });
+
+    test('typing keeps focus in a field in a danger dialog whose @open depends on it', async function (assert) {
+      const state = new State();
+      const reopen = () => (state.open = true);
+
+      await render(
+        <template>
+          <Dialog @open={{state.open}} @modal={{true}} as |D|>
+            <D.Body><input id="confirm" {{on "input" reopen}} /></D.Body>
+            <D.Footer @danger={{true}} @primaryButtonText="Delete" />
+          </Dialog>
+        </template>,
+      );
+      await waitForAnimationFrame();
+      assert.dom('.cds--btn--secondary').isFocused();
+
+      await fillIn('#confirm', 'd');
+      await waitForAnimationFrame();
+      assert.dom('#confirm').isFocused();
     });
 
     test("a footer that is not for danger leaves focus on the browser's pick", async function (assert) {

@@ -358,4 +358,50 @@ module('Integration | Component | Resizer', (hooks) => {
       'default reset is suppressed',
     );
   });
+
+  test('right to left, the handle follows the pointer and the arrow keys', async function (this: RenderingTestContext, assert) {
+    const deltas: number[] = [];
+    const onResize = (_event: MouseEvent | KeyboardEvent, delta: number) =>
+      deltas.push(delta);
+
+    await render(
+      <template>
+        <div dir="rtl">
+          <div {{style width="200px"}}></div>
+          <Resizer @orientation="vertical" />
+          <div {{style width="200px"}}></div>
+          <Resizer @orientation="vertical" @onResize={{onResize}} />
+          <Resizer @orientation="horizontal" @onResize={{onResize}} />
+        </div>
+      </template>,
+    );
+
+    const [sizing, vertical, horizontal] =
+      this.element.querySelectorAll('[role="separator"]');
+    const prev = sizing!.previousElementSibling as HTMLElement;
+    // The test container is scaled, so read the width the resizer reads.
+    const width = () => prev.getBoundingClientRect().width;
+    let before = width();
+
+    sizing!.dispatchEvent(mouseEvent('mousedown', { clientX: 0 }));
+    window.dispatchEvent(mouseEvent('mousemove', { clientX: 20 }));
+    window.dispatchEvent(mouseEvent('mouseup', { clientX: 20 }));
+    assert.strictEqual(prev.style.width, `${before - 20}px`);
+    before = width();
+
+    await triggerKeyEvent(sizing!, 'keydown', 'ArrowRight');
+    assert.strictEqual(prev.style.width, `${before - 5}px`);
+
+    vertical!.dispatchEvent(mouseEvent('mousedown', { clientX: 0 }));
+    window.dispatchEvent(mouseEvent('mousemove', { clientX: 20 }));
+    window.dispatchEvent(mouseEvent('mouseup', { clientX: 20 }));
+    await triggerKeyEvent(vertical!, 'keydown', 'ArrowLeft');
+
+    horizontal!.dispatchEvent(mouseEvent('mousedown', { clientY: 0 }));
+    window.dispatchEvent(mouseEvent('mousemove', { clientY: 20 }));
+    window.dispatchEvent(mouseEvent('mouseup', { clientY: 20 }));
+    await triggerKeyEvent(horizontal!, 'keydown', 'ArrowDown');
+
+    assert.deepEqual(deltas, [-20, 5, 20, 5]);
+  });
 });

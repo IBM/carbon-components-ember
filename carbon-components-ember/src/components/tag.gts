@@ -149,20 +149,34 @@ export default class Tag extends Component<TagSignature> {
 
   // @carbon/react's Tag derives the label's `title` (the browser's own
   // tooltip) from its `children` prop or explicit `title` prop. In Ember, we set
-  // the title attribute from `@title` or fallback to the element's text content.
+  // the title attribute from `@title` or fallback to the element's text content,
+  // which only the DOM shows changing.
   syncLabelTitle = modifier(
     (element: HTMLElement, [title]: [string | undefined]) => {
-      if (title !== undefined) {
-        element.title = title;
-      } else {
-        const text = textOf(element);
+      const sync = () => {
+        const text = title ?? textOf(element);
 
-        if (text) {
+        if (title !== undefined || text) {
           element.title = text;
+        } else {
+          element.removeAttribute('title');
         }
+      };
+
+      const observer = new MutationObserver(sync);
+
+      sync();
+
+      if (title === undefined) {
+        observer.observe(element, {
+          characterData: true,
+          childList: true,
+          subtree: true,
+        });
       }
 
       return () => {
+        observer.disconnect();
         element.removeAttribute('title');
       };
     },

@@ -9,6 +9,7 @@ import {
   triggerEvent,
   waitUntil,
 } from '@ember/test-helpers';
+import { tracked } from '@glimmer/tracking';
 import ToastNotification from '#src/components/notification/toast-notification.gts';
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -169,6 +170,34 @@ module('Integration | Component | ToastNotification', (hooks) => {
     await focus('button');
     await wait(400);
     assert.dom('.cds--toast-notification').exists();
+
+    await blur('button');
+    await waitUntil(() => !find('.cds--toast-notification'));
+    assert.dom('.cds--toast-notification').doesNotExist();
+  });
+
+  test('the countdown stays paused while focus is inside and @timeout is assigned', async function (assert) {
+    // @tracked dirties on every assignment; trackedObject doesn't.
+    class State {
+      @tracked timeout = 200;
+    }
+
+    const state = new State();
+
+    await render(
+      <template>
+        <ToastNotification @title="Saved" @timeout={{state.timeout}} />
+      </template>,
+    );
+
+    await focus('button');
+    state.timeout = 200;
+    await wait(400);
+    assert.dom('.cds--toast-notification').exists('the same value');
+
+    state.timeout = 100;
+    await wait(300);
+    assert.dom('.cds--toast-notification').exists('a new value');
 
     await blur('button');
     await waitUntil(() => !find('.cds--toast-notification'));

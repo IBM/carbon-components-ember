@@ -3,7 +3,7 @@ import { setupRenderingTest } from 'ember-qunit';
 import { tracked } from '@glimmer/tracking';
 import { render, rerender, click, find, waitUntil } from '@ember/test-helpers';
 import CodeSnippet from '#src/components/code-snippet.gts';
-import { setupClipboard } from '../helpers';
+import { setupClipboard, waitForAnimationFrame } from '../helpers';
 
 import type { CodeSnippetSignature } from '#src/components/code-snippet.gts';
 
@@ -134,6 +134,57 @@ module('Integration | Component | CodeSnippet', (hooks) => {
     code.value = 'const y = 2;';
     await waitUntil(() => !find('.cds--snippet-btn--expand'));
     assert.dom('.cds--snippet--multi').doesNotHaveClass('cds--snippet--expand');
+  });
+
+  test('Show more expands code barely taller than the collapsed snippet', async function (assert) {
+    const code = longCode.split('\n').slice(0, 16).join('\n');
+
+    await render(
+      <template>
+        <CodeSnippet @type="multi">{{code}}</CodeSnippet>
+      </template>,
+    );
+    await waitUntil(() => find('.cds--snippet-btn--expand'));
+    await click('.cds--snippet-btn--expand');
+    await waitForAnimationFrame();
+
+    assert.dom('.cds--snippet').hasClass('cds--snippet--expand');
+    assert.dom('.cds--snippet-btn--text').hasText('Show less');
+  });
+
+  test('Show more appears once code grows past an already clipped snippet', async function (assert) {
+    const code = tracked(longCode.split('\n').slice(0, 14).join('\n'));
+
+    await render(
+      <template>
+        <CodeSnippet @type="multi">{{code.value}}</CodeSnippet>
+      </template>,
+    );
+    await waitForAnimationFrame();
+    assert.dom('.cds--snippet-btn--expand').doesNotExist();
+
+    code.value = longCode;
+    await rerender();
+    await waitForAnimationFrame();
+
+    assert.dom('.cds--snippet-btn--expand').exists();
+  });
+
+  test('copies the lines that <br> and block elements make, without visually hidden text', async function (assert) {
+    await render(
+      <template>
+        <CodeSnippet @type="multi">one<br />two<div>three<span
+              class="cds--visually-hidden"
+            >(hidden)</span></div>four</CodeSnippet>
+      </template>,
+    );
+    press('button.cds--copy');
+    await waitUntil(() => clipboard.copied.length > 0);
+
+    assert.deepEqual(clipboard.copied, ['one\ntwo\nthree\nfour']);
+    assert
+      .dom('.cds--visually-hidden', find('pre'))
+      .doesNotHaveAttribute('hidden');
   });
 
   test('a snippet that stops being multi-line drops Show more', async function (assert) {

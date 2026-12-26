@@ -553,6 +553,45 @@ module('Integration | Component | PageHeader', function (hooks) {
     assert.false(items[4]!.hasAttribute('data-hidden'));
   });
 
+  test('BreadcrumbOverflow shows a breadcrumb it hid once others leave it room', async function (assert) {
+    const state = trackedObject({ crumbs: ['one', 'two', 'three', 'four'] });
+
+    await render(
+      <template>
+        <style nonce={{nonce}}>
+          .narrow {
+            width: 220px;
+          }
+        </style>
+        <div class="narrow">
+          <PageHeader as |PageHeader|>
+            <PageHeader.BreadcrumbBar>
+              <PageHeader.BreadcrumbOverflow
+                @renderOverflowBreadcrumb={{Overflow}}
+                as |BreadcrumbItem TitleBreadcrumb|
+              >
+                {{#each state.crumbs key="@identity" as |crumb|}}
+                  <BreadcrumbItem @href="/x" class="crumb">Breadcrumb
+                    {{crumb}}</BreadcrumbItem>
+                {{/each}}
+                <TitleBreadcrumb>T</TitleBreadcrumb>
+              </PageHeader.BreadcrumbOverflow>
+            </PageHeader.BreadcrumbBar>
+          </PageHeader>
+        </div>
+      </template>,
+    );
+    await waitUntil(() => document.querySelector('.crumb[data-hidden]'));
+
+    // Navigating up, to one that was in the overflow.
+    state.crumbs = ['four'];
+    await settled();
+    await waitUntil(() => !document.querySelector('.crumb[data-hidden]'));
+
+    assert.dom('.crumb').exists({ count: 1 }).isVisible();
+    assert.dom('.hidden-count').hasText('0');
+  });
+
   test('BreadcrumbOverflow without enough breadcrumbs to hide leaves the overflow breadcrumb with none', async function (assert) {
     await render(
       <template>

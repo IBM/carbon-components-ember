@@ -2,6 +2,7 @@ import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
 import {
   click,
+  fillIn,
   find,
   focus,
   render,
@@ -11,6 +12,7 @@ import {
   waitUntil,
 } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
+import { trackedObject } from '@ember/reactive/collections';
 import { modifier } from 'ember-modifier';
 import Modal from '#src/components/modal.gts';
 import SidePanel from '#src/components/side-panel.gts';
@@ -494,6 +496,26 @@ module('Integration | Component | SidePanel', function (hooks) {
       await settled();
       assert.strictEqual(document.body.style.overflow, '');
     });
+
+    test('the page stays still when one open panel replaces another', async function (assert) {
+      const state = new State();
+
+      await render(
+        <template>
+          {{#if state.show}}
+            <SidePanel @open={{true}} @includeOverlay={{true}} @title="User" />
+          {{else}}
+            <SidePanel @open={{true}} @includeOverlay={{true}} @title="Group" />
+          {{/if}}
+        </template>,
+      );
+
+      state.show = false;
+      await settled();
+
+      assert.dom(PANEL).hasAttribute('aria-label', 'Group');
+      assert.strictEqual(document.body.style.overflow, 'hidden');
+    });
   });
 
   module('focus', function () {
@@ -576,6 +598,38 @@ module('Integration | Component | SidePanel', function (hooks) {
       find('#first')!.dispatchEvent(backward);
       assert.true(backward.defaultPrevented);
       assert.dom('#last').isFocused();
+    });
+
+    test('typing keeps focus in a field whose value @open depends on', async function (assert) {
+      const state = new State();
+      const reopen = () => (state.open = true);
+
+      await render(
+        <template>
+          <SidePanel
+            @open={{state.open}}
+            @title="Edit"
+            @selectorPrimaryFocus="#first"
+          >
+            <input id="first" />
+            <input id="name" {{on "input" reopen}} />
+          </SidePanel>
+        </template>,
+      );
+      await arrived();
+      await settled();
+      assert.dom('#first').isFocused();
+
+      await fillIn('#name', 'a');
+      assert.dom('#name').isFocused();
+
+      state.open = false;
+      await settled();
+      state.open = true;
+      await settled();
+      await arrived();
+      await settled();
+      assert.dom('#first').isFocused('it opened again');
     });
 
     test('focus returns to @launcherButtonRef when it closes', async function (assert) {
@@ -1029,6 +1083,117 @@ module('Integration | Component | SidePanel', function (hooks) {
         '30rem',
       );
     });
+
+    test('the page keeps its room when one open panel replaces another', async function (assert) {
+      const state = new State();
+
+      await render(
+        <template>
+          <div id="page-content">Page</div>
+          {{#if state.show}}
+            <SidePanel
+              @open={{true}}
+              @slideIn={{true}}
+              @selectorPageContent="#page-content"
+              @title="User"
+            />
+          {{else}}
+            <SidePanel
+              @open={{state.open}}
+              @slideIn={{true}}
+              @selectorPageContent="#page-content"
+              @title="Group"
+            />
+          {{/if}}
+        </template>,
+      );
+      const page = find('#page-content') as HTMLElement;
+
+      state.show = false;
+      await settled();
+      assert.dom(PANEL).hasAttribute('aria-label', 'Group');
+      assert.strictEqual(page.style.marginInlineEnd, '30rem');
+
+      state.open = false;
+      await settled();
+      assert.strictEqual(page.style.marginInlineEnd, '0px');
+    });
+
+    test('the last of two open panels to open has its room, then the other', async function (assert) {
+      const open = tracked(false);
+      const size = tracked<'sm' | 'xs'>('sm');
+
+      await render(
+        <template>
+          <div id="page-content">Page</div>
+          <SidePanel
+            @open={{true}}
+            @slideIn={{true}}
+            @size={{size.value}}
+            @selectorPageContent="#page-content"
+            @title="Filters"
+          />
+          <SidePanel
+            @open={{open.value}}
+            @slideIn={{true}}
+            @selectorPageContent="#page-content"
+            @title="Details"
+          />
+        </template>,
+      );
+      const { style } = find('#page-content') as HTMLElement;
+
+      open.value = true;
+      await settled();
+      assert.strictEqual(style.marginInlineEnd, '30rem');
+
+      size.value = 'xs';
+      await settled();
+      assert.strictEqual(style.marginInlineEnd, '30rem');
+
+      open.value = false;
+      await settled();
+      assert.strictEqual(style.marginInlineEnd, '16rem');
+    });
+
+    test('each side is its own, for two panels or one that moves', async function (assert) {
+      const state = trackedObject<{
+        open: boolean;
+        placement: 'left' | 'right';
+      }>({ open: true, placement: 'left' });
+
+      await render(
+        <template>
+          <div id="page-content">Page</div>
+          <SidePanel
+            @open={{true}}
+            @slideIn={{true}}
+            @placement={{state.placement}}
+            @size="sm"
+            @selectorPageContent="#page-content"
+            @title="Filters"
+          />
+          <SidePanel
+            @open={{state.open}}
+            @slideIn={{true}}
+            @selectorPageContent="#page-content"
+            @title="Details"
+          />
+        </template>,
+      );
+      const { style } = find('#page-content') as HTMLElement;
+      const room = () => [style.marginInlineStart, style.marginInlineEnd];
+
+      assert.deepEqual(room(), ['20rem', '30rem']);
+
+      state.open = false;
+      await settled();
+      assert.deepEqual(room(), ['20rem', '0px']);
+
+      state.placement = 'right';
+      await settled();
+      assert.deepEqual(room(), ['0px', '20rem']);
+    });
   });
 
   module('resizable', function () {
@@ -1155,6 +1320,45 @@ module('Integration | Component | SidePanel', function (hooks) {
       window.dispatchEvent(mouse('mouseup', 450));
 
       assert.strictEqual(panel.style.transition, '');
+    });
+
+    test('right to left, dragging the handle away from the panel grows it', async function (assert) {
+      await render(
+        <template>
+          <div dir="rtl">
+            <SidePanel @open={{true}} @title="Title" @resizable={{true}} />
+          </div>
+        </template>,
+      );
+
+      if (window.innerWidth <= 768) {
+        assert.expect(0);
+
+        return;
+      }
+
+      const panel = find(PANEL) as HTMLElement;
+
+      await arrived();
+      const initial = panel.clientWidth;
+      const handle = find('.cds--side-panel__resizer') as HTMLElement;
+      const mouse = (type: string, clientX: number) =>
+        new MouseEvent(type, {
+          bubbles: true,
+          cancelable: true,
+          button: 0,
+          clientX,
+        });
+
+      handle.dispatchEvent(mouse('mousedown', 500));
+      window.dispatchEvent(mouse('mousemove', 550));
+      assert.true(
+        parseFloat(
+          panel.style.getPropertyValue('--cds-side-panel-modified-size'),
+        ) > initial,
+        'a right panel is on the left, and grows as the handle moves right',
+      );
+      window.dispatchEvent(mouse('mouseup', 550));
     });
 
     test('a double click goes back to the size', async function (assert) {

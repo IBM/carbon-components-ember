@@ -40,6 +40,24 @@ export default class LayersService extends Service {
   }
 
   /**
+   * The modal to render content into when it may hold modals itself, which
+   * `holds` says: the topmost one below them, as the content can't move into
+   * its own, and moving above them would cover them.
+   */
+  modalOutside(
+    holds: (modal: HTMLDialogElement) => boolean,
+  ): HTMLDialogElement | undefined {
+    const own = this.modals.findIndex(holds);
+
+    return own < 0 ? this.modal : this.modals[own - 1];
+  }
+
+  /** `target`, for content that may hold modals itself. */
+  targetOutside(holds: (modal: HTMLDialogElement) => boolean): Element {
+    return this.modalOutside(holds) ?? this.root ?? document.body;
+  }
+
+  /**
    * Puts an open modal's dialog on top. Returns a function that takes it off.
    * Both apply after the render opening or closing it, which may read them.
    */

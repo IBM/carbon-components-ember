@@ -3,6 +3,7 @@ import { setupRenderingTest } from 'ember-qunit';
 import {
   render,
   click,
+  find,
   focus,
   settled,
   triggerKeyEvent,
@@ -1335,5 +1336,26 @@ module('Integration | Component | Menu', (hooks) => {
 
       assert.true(element.matches(':empty'), slot);
     }
+  });
+
+  test('a Modal in its block opens without the menu moving into it', async function (this: RenderingTestContext, assert) {
+    this.owner.lookup('service:carbon.layers').root = this.element as Element;
+
+    const open = tracked(false);
+
+    await render(
+      <template>
+        <Menu @label="Actions" @open={{true}} as |MenuItem|>
+          <MenuItem @label="Delete" />
+          <Modal @open={{open.value}} @modalHeading="Sure?" />
+        </Menu>
+      </template>,
+    );
+    open.value = true;
+    await settled();
+
+    assert.true(find('dialog')!.matches(':modal'));
+    assert.dom('.cds--menu').exists({ count: 1 });
+    assert.false(find('dialog')!.contains(find('.cds--menu')));
   });
 });

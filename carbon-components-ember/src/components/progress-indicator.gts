@@ -10,11 +10,13 @@ import { tracked } from '@glimmer/tracking';
 import { registerDestructor } from '@ember/destroyable';
 import { followTextDirection } from './-private/text-direction.ts';
 import { afterRender } from '../utils/after-render.ts';
+import captureElement from '../modifiers/capture-element.ts';
+import watchChildren from '../modifiers/watch-children.ts';
+import { inDocumentOrder } from '../utils/roving-focus.ts';
 import CheckmarkOutline from './icons/checkmark-outline.ts';
 import Warning from './icons/warning.ts';
 import CircleDash from './icons/circle-dash.ts';
 import Incomplete from './icons/incomplete.ts';
-import { isActivationKey } from '../utils/keyboard.ts';
 import { translator } from '../utils/translator.ts';
 
 import type Owner from '@ember/owner';
@@ -79,6 +81,8 @@ export interface ProgressStepSignature {
 }
 
 class ProgressStep extends Component<ProgressStepSignature> {
+  element?: HTMLElement;
+
   t = translator(
     this,
     'progress-step',
@@ -99,6 +103,10 @@ class ProgressStep extends Component<ProgressStepSignature> {
   get index() {
     return this.args.indicator.steps.indexOf(this);
   }
+
+  setElement = (element: HTMLElement) => {
+    this.element = element;
+  };
 
   get isComplete() {
     if (this.index < this.args.indicator.currentIndex) {
@@ -181,15 +189,11 @@ class ProgressStep extends Component<ProgressStepSignature> {
     this.args.indicator.args.onChange?.(this.index);
   };
 
-  handleKeyDown = (event: KeyboardEvent) => {
-    if (isActivationKey(event)) {
-      event.preventDefault();
-      this.handleClick();
-    }
-  };
-
   <template>
-    <li class="{{this.liClasses}} {{@className}}">
+    <li
+      class="{{this.liClasses}} {{@className}}"
+      {{captureElement this.setElement}}
+    >
       <button
         type="button"
         class={{this.buttonClasses}}
@@ -198,7 +202,6 @@ class ProgressStep extends Component<ProgressStepSignature> {
         tabindex={{if @disabled "-1" "0"}}
         title={{@label}}
         {{on "click" this.handleClick}}
-        {{on "keydown" this.handleKeyDown}}
         ...attributes
       >
         {{#if @invalid}}
@@ -295,15 +298,23 @@ export default class ProgressIndicator extends Component<ProgressIndicatorSignat
   }
 
   registerStep(step: ProgressStep) {
-    this.steps = [...this.steps, step];
+    this.steps = inDocumentOrder([...this.steps, step]);
   }
 
   unregisterStep(step: ProgressStep) {
     this.steps = this.steps.filter((s) => s !== step);
   }
 
+  reorder = () => {
+    const steps = inDocumentOrder(this.steps);
+
+    if (steps !== this.steps) {
+      this.steps = steps;
+    }
+  };
+
   <template>
-    <ul class={{this.classes}} ...attributes>
+    <ul class={{this.classes}} {{watchChildren this.reorder}} ...attributes>
       {{~yield (component ProgressStep indicator=this)~}}
     </ul>
   </template>

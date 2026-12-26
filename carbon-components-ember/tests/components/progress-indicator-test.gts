@@ -1,6 +1,7 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { render, click } from '@ember/test-helpers';
+import { render, click, find, settled } from '@ember/test-helpers';
+import { trackedObject } from '@ember/reactive/collections';
 import ProgressIndicator from '#src/components/progress-indicator.gts';
 import { tracked } from '@glimmer/tracking';
 
@@ -156,5 +157,110 @@ module('Integration | Component | ProgressIndicator', (hooks) => {
     assert
       .dom('button.cds--progress-step-button')
       .hasAttribute('data-test-step');
+  });
+
+  const currentStep = () =>
+    find(
+      '.cds--progress-step--current .cds--progress-label',
+    )?.textContent?.trim();
+
+  test('a step rendered later is counted where it is on the page', async function (assert) {
+    const state = trackedObject({ business: false });
+
+    await render(
+      <template>
+        <ProgressIndicator @currentIndex={{1}} as |Step|>
+          <Step @label="Account" />
+          {{#if state.business}}
+            <Step @label="Company" />
+          {{/if}}
+          <Step @label="Payment" />
+        </ProgressIndicator>
+      </template>,
+    );
+
+    state.business = true;
+    await settled();
+
+    assert.strictEqual(currentStep(), 'Company');
+  });
+
+  test('a step drawn again for a new object keeps its place', async function (assert) {
+    const state = trackedObject({
+      steps: [{ label: 'Account' }, { label: 'Company' }, { label: 'Payment' }],
+    });
+
+    await render(
+      <template>
+        <ProgressIndicator @currentIndex={{1}} as |Step|>
+          {{#each state.steps key="@identity" as |step|}}
+            <Step @label={{step.label}} />
+          {{/each}}
+        </ProgressIndicator>
+      </template>,
+    );
+
+    const [account, , payment] = state.steps;
+
+    state.steps = [account!, { label: 'Company' }, payment!];
+    await settled();
+
+    assert.strictEqual(currentStep(), 'Company');
+  });
+
+  test('after a keyed reorder, steps are counted by their new places', async function (assert) {
+    const state = trackedObject({
+      labels: ['Account', 'Company', 'Payment'],
+      current: 0,
+    });
+    const changed: number[] = [];
+    const onChange = (index: number) => changed.push(index);
+
+    await render(
+      <template>
+        <ProgressIndicator
+          @currentIndex={{state.current}}
+          @onChange={{onChange}}
+          as |Step|
+        >
+          {{#each state.labels key="@identity" as |label|}}
+            <Step @label={{label}} data-step={{label}} />
+          {{/each}}
+        </ProgressIndicator>
+      </template>,
+    );
+
+    state.labels = ['Payment', 'Account', 'Company'];
+    await settled();
+    assert.strictEqual(currentStep(), 'Payment');
+    await click('[data-step="Company"]');
+    assert.deepEqual(changed, [2]);
+
+    state.labels = ['Company', 'Payment', 'Account'];
+    state.current = 1;
+    await settled();
+    assert.strictEqual(currentStep(), 'Payment');
+  });
+
+  test("Enter and Space are left to the step's button, which clicks", async function (assert) {
+    await render(
+      <template>
+        <ProgressIndicator @currentIndex={{1}} as |Step|>
+          <Step @label="Account" />
+          <Step @label="Company" />
+        </ProgressIndicator>
+      </template>,
+    );
+
+    for (const key of ['Enter', ' ']) {
+      const event = new KeyboardEvent('keydown', {
+        key,
+        bubbles: true,
+        cancelable: true,
+      });
+
+      find('.cds--progress-step-button')!.dispatchEvent(event);
+      assert.false(event.defaultPrevented, `"${key}" isn't cancelled`);
+    }
   });
 });

@@ -27,6 +27,7 @@ import { mediaQuery } from '../utils/media-query.ts';
 import { tabbables } from '../utils/tabbable.ts';
 import { textDefaults } from '../utils/translator.ts';
 import { observeResize } from '../utils/resize-observer.ts';
+import modifierByValue from '../modifiers/modifier-by-value.ts';
 import setAttributes from '../modifiers/set-attributes.ts';
 import { ScopedFeatureFlags } from '../utils/feature-flags.ts';
 
@@ -65,6 +66,8 @@ export interface SidePanelToolbarButton {
 }
 
 type SidePanelSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl';
+
+type PageSide = 'marginInlineStart' | 'marginInlineEnd';
 
 export interface SidePanelSignature {
   Element: HTMLElement;
@@ -192,6 +195,18 @@ function percentOfScreen(width: number) {
   return Math.round((width / window.innerWidth) * 100);
 }
 
+// The open panels with an overlay, and those that slide in at each side of a
+// page's content with the room each takes, the last to open last. When one
+// panel replaces another, it opens before the other goes.
+const scrollLocks = new Set<SidePanel>();
+const rooms: Record<PageSide, WeakMap<HTMLElement, Map<SidePanel, string>>> = {
+  marginInlineStart: new WeakMap(),
+  marginInlineEnd: new WeakMap(),
+};
+
+const lastRoom = (open?: Map<SidePanel, string>) =>
+  [...(open?.values() ?? [])].at(-1) ?? '0';
+
 /**
  * Side panels keep users in context of a page while performing tasks like
  * navigating, editing, viewing details, or configuring something new.
@@ -228,8 +243,8 @@ export default class SidePanel extends Component<SidePanelSignature> {
 
   panel?: HTMLElement;
 
-  // The page content a slide-in panel made room by.
-  pageContent?: HTMLElement;
+  // Where a slide-in panel makes room for itself.
+  room?: { page: HTMLElement; side: PageSide };
 
   noActions: SidePanelAction[] = [];
 
@@ -271,7 +286,7 @@ export default class SidePanel extends Component<SidePanelSignature> {
 
   constructor(owner: Owner, args: SidePanelSignature['Args']) {
     super(owner, args);
-    registerDestructor(this, () => this.resetPageContent());
+    registerDestructor(this, () => this.giveBackRoom());
   }
 
   get reducedMotion() {
@@ -560,15 +575,13 @@ export default class SidePanel extends Component<SidePanelSignature> {
 
   // Focus moves into the panel once it has arrived: to the
   // `@selectorPrimaryFocus` element, else the first one that takes focus.
-  focusOnOpen = modifier(
+  focusOnOpen = modifierByValue(
     (
       panel: HTMLElement,
-      [open, complete, selector, slideIn]: [
-        boolean,
-        boolean,
-        string | undefined,
-        boolean | undefined,
-      ],
+      open: boolean,
+      complete: boolean,
+      selector: string | undefined,
+      slideIn: boolean | undefined,
     ) => {
       if (!open || !complete) {
         return;
@@ -599,10 +612,19 @@ export default class SidePanel extends Component<SidePanelSignature> {
   });
 
   lockScroll = modifier((_overlay: HTMLElement, [open]: [boolean]) => {
-    document.body.style.overflow = open ? 'hidden' : '';
+    if (!open) {
+      return;
+    }
+
+    scrollLocks.add(this);
+    document.body.style.overflow = 'hidden';
 
     return () => {
-      document.body.style.overflow = '';
+      scrollLocks.delete(this);
+
+      if (scrollLocks.size === 0) {
+        document.body.style.overflow = '';
+      }
     };
   });
 
@@ -616,7 +638,7 @@ export default class SidePanel extends Component<SidePanelSignature> {
   syncSlideIn = modifier(
     (
       _panel: HTMLElement,
-      [open, slideIn, selector, placement, size]: [
+      [isOpen, slideIn, selector, placement, size]: [
         boolean,
         boolean | undefined,
         string | undefined,
@@ -624,47 +646,53 @@ export default class SidePanel extends Component<SidePanelSignature> {
         SidePanelSize,
       ],
     ) => {
-      if (!slideIn) {
-        return;
-      }
+      const page =
+        slideIn && selector
+          ? document.querySelector<HTMLElement>(selector)
+          : null;
+      const end = placement === 'right';
+      const side = end ? 'marginInlineEnd' : 'marginInlineStart';
 
-      const page = selector
-        ? document.querySelector<HTMLElement>(selector)
-        : null;
+      if (this.room?.page !== page || this.room?.side !== side) {
+        this.giveBackRoom();
+      }
 
       if (!page) {
         return;
       }
 
-      this.pageContent = page;
-      const end = placement === 'right';
-      const side = end ? 'marginInlineEnd' : 'marginInlineStart';
+      this.room = { page, side };
 
-      page.style[end ? 'marginInlineStart' : 'marginInlineEnd'] = '';
-
-      if (!open) {
-        page.style[side] = '0';
+      if (!isOpen) {
+        this.giveBackRoom();
 
         return;
       }
 
+      const open = rooms[side].get(page) ?? new Map<SidePanel, string>();
+
+      open.set(this, SIDE_PANEL_SIZES[size]);
+      rooms[side].set(page, open);
       page.style.inlineSize = 'auto';
       page.style.transition = this.reducedMotion
         ? ''
         : `${end ? 'margin-inline-end' : 'margin-inline-start'} ${MODERATE_02}`;
-      page.style[side] = SIDE_PANEL_SIZES[size];
+      page.style[side] = lastRoom(open);
     },
   );
 
-  resetPageContent() {
-    const page = this.pageContent;
-
-    if (!page) {
+  // The panel still open there that opened last keeps its room.
+  giveBackRoom() {
+    if (!this.room) {
       return;
     }
 
-    page.style.marginInlineStart = '0';
-    page.style.marginInlineEnd = '0';
+    const { page, side } = this.room;
+    const open = rooms[side].get(page);
+
+    this.room = undefined;
+    open?.delete(this);
+    page.style[side] = lastRoom(open);
   }
 
   // A new size, or none of the user's, is the panel's own again.

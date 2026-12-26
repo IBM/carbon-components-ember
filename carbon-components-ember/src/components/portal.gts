@@ -18,7 +18,8 @@ export interface PortalSignature {
      * the topmost open `Modal`, so the content can be used over it, else the
      * `carbon.layers` service's `root`, else `document.body`. Without it, the
      * content renders again whenever a modal opens or closes; pass one to
-     * keep it in place.
+     * keep it in place. With an open modal of its own, it stays below that
+     * one.
      */
     container?: HTMLElement;
   };
@@ -41,7 +42,7 @@ export default class Portal extends Component<PortalSignature> {
   bridge = new ContextBridge();
 
   get destination() {
-    return this.args.container ?? this.layers.target;
+    return this.args.container ?? this.layers.targetOutside(this.bridge.holds);
   }
 
   // eslint-disable-next-line ember/template-require-splattributes -- renders its block elsewhere; no element of its own

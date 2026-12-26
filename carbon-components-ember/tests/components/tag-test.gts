@@ -260,6 +260,24 @@ module('Integration | Component | Tag', (hooks) => {
     assert.dom('.cds--tag__label').hasAttribute('title', 'Tag content');
   });
 
+  test("the label's title follows its text", async function (assert) {
+    const name = tracked('First name');
+
+    await render(
+      <template>
+        <Tag @type="red">{{name.value}}</Tag>
+      </template>,
+    );
+
+    name.value = 'Second name';
+    await settled();
+    assert.dom('.cds--tag__label').hasAttribute('title', 'Second name');
+
+    name.value = '';
+    await settled();
+    assert.dom('.cds--tag__label').doesNotHaveAttribute('title');
+  });
+
   test('should use provided @title when specified', async function (assert) {
     await render(
       <template>
