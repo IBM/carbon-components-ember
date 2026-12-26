@@ -113,6 +113,37 @@ module('Integration | Component | FileUploaderDropContainer', (hooks) => {
     assert.true(received[0]?.invalidFileType);
   });
 
+  test("@accept takes the browser's wildcards, in any case", async function (assert) {
+    const invalid: (boolean | undefined)[] = [];
+    const add = (
+      _event: Event,
+      { addedFiles }: { addedFiles: (File & { invalidFileType?: boolean })[] },
+    ) => invalid.push(...addedFiles.map((file) => file.invalidFileType));
+
+    await render(
+      <template>
+        <FileUploaderDropContainer
+          @accept={{array "image/*" "Application/PDF" ".TXT"}}
+          @multiple={{true}}
+          @onAddFiles={{add}}
+        />
+      </template>,
+    );
+
+    await triggerEvent('.cds--file', 'drop', {
+      dataTransfer: {
+        files: [
+          new File(['x'], 'a.png', { type: 'image/png' }),
+          new File(['x'], 'b.pdf', { type: 'application/pdf' }),
+          new File(['x'], 'c.txt'),
+          new File(['x'], 'd.mp4', { type: 'video/mp4' }),
+        ],
+      },
+    });
+
+    assert.deepEqual(invalid, [undefined, undefined, undefined, true]);
+  });
+
   test('attributes and {{on "click"}} go on the drop area, as in Carbon React', async function (assert) {
     let clicks = 0;
     const onClick = () => clicks++;

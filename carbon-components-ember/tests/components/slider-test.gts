@@ -795,6 +795,206 @@ module('Integration | Component | Slider', (hooks) => {
     assert.dom(messages).hasText('Warning');
   });
 
+  test('a value between steps stays when its input is only visited', async function (assert) {
+    const upper = tracked<number | undefined>(undefined);
+    const readOnly = tracked(false);
+    const change = () => assert.step('change');
+
+    await render(
+      <template>
+        <Slider
+          @labelText="Volume"
+          @min={{0}}
+          @max={{100}}
+          @value={{7.5}}
+          @unstable_valueUpper={{upper.value}}
+          @readOnly={{readOnly.value}}
+          @onChange={{change}}
+        />
+      </template>,
+    );
+
+    for (const state of [
+      { upper: undefined, readOnly: false },
+      { upper: undefined, readOnly: true },
+      { upper: 33.3, readOnly: false },
+      { upper: 33.3, readOnly: true },
+    ]) {
+      upper.value = state.upper;
+      readOnly.value = state.readOnly;
+      await rerender();
+
+      for (const input of findAll('input')) {
+        await focus(input);
+        await blur(input);
+      }
+    }
+
+    assert.verifySteps([]);
+  });
+
+  test('one handle takes a value between steps from its input, and two go to a step, as Carbon React', async function (assert) {
+    const value = tracked(5);
+    const upper = tracked<number | undefined>(undefined);
+    const change = (data: { value: number }) => (value.value = data.value);
+
+    await render(
+      <template>
+        <Slider
+          @labelText="Volume"
+          @min={{0}}
+          @max={{100}}
+          @value={{value.value}}
+          @unstable_valueUpper={{upper.value}}
+          @onChange={{change}}
+        />
+      </template>,
+    );
+
+    await fillIn('input', '7.5');
+    await blur('input');
+    assert.strictEqual(value.value, 7.5);
+    assert.dom('input').hasValue('7.5');
+
+    upper.value = 50;
+    await rerender();
+    await fillIn('input', '9.6');
+    assert.strictEqual(value.value, 10);
+  });
+
+  test('arrow keys take a value between steps to one, as Carbon React', async function (assert) {
+    const value = tracked(7);
+    const change = (data: { value: number }) => (value.value = data.value);
+
+    await render(
+      <template>
+        <Slider
+          @labelText="Volume"
+          @min={{0}}
+          @max={{100}}
+          @step={{5}}
+          @value={{value.value}}
+          @onChange={{change}}
+        />
+      </template>,
+    );
+
+    await triggerKeyEvent('[role="slider"]', 'keydown', 'ArrowRight');
+    assert.strictEqual(value.value, 10);
+
+    value.value = 7;
+    await rerender();
+    await triggerKeyEvent('[role="slider"]', 'keydown', 'ArrowLeft');
+    assert.strictEqual(value.value, 0);
+  });
+
+  test('fractional steps are all reached, by the keys and by dragging', async function (assert) {
+    const value = tracked(0);
+    const change = (data: { value: number }) => (value.value = data.value);
+
+    await render(
+      <template>
+        <Slider
+          @labelText="Ratio"
+          @min={{0}}
+          @max={{0.7}}
+          @step={{0.1}}
+          @value={{value.value}}
+          @onChange={{change}}
+        />
+      </template>,
+    );
+
+    const steps = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7];
+    const reached: number[] = [];
+
+    while (reached.length < steps.length) {
+      await triggerKeyEvent('[role="slider"]', 'keydown', 'ArrowRight');
+      reached.push(value.value);
+    }
+
+    assert.deepEqual(reached, steps);
+
+    const track = find('.cds--slider')!.getBoundingClientRect();
+
+    await triggerEvent('.cds--slider', 'mousedown', {
+      clientX: track.left + track.width * (0.6 / 0.7),
+    });
+    await triggerEvent(document, 'mouseup');
+    assert.strictEqual(value.value, 0.6);
+  });
+
+  for (const [min, max, step, up, down] of [
+    [0, 10, 3, [3, 6, 9, 10], [6, 3, 0]],
+    [-5, 25, 10, [5, 15, 25], [15, 5, -5]],
+    [0.5, 3.2, 1, [1.5, 2.5, 3.2], [2.5, 1.5, 0.5]],
+    [0, 3.2, 1, [1, 2, 3, 3.2], [2, 1, 0]],
+  ] as const) {
+    test(`steps count from @min and end at @max: ${min} to ${max} by ${step}`, async function (assert) {
+      const value = tracked<number>(min);
+      const change = (data: { value: number }) => (value.value = data.value);
+
+      await render(
+        <template>
+          <Slider
+            @labelText="Volume"
+            @min={{min}}
+            @max={{max}}
+            @step={{step}}
+            @value={{value.value}}
+            @onChange={{change}}
+          />
+        </template>,
+      );
+
+      const { left, width } = find('.cds--slider')!.getBoundingClientRect();
+
+      const press = async (key: string, times: number) => {
+        const reached: number[] = [];
+
+        while (reached.length < times) {
+          await triggerKeyEvent('[role="slider"]', 'keydown', key);
+          reached.push(value.value);
+        }
+
+        return reached;
+      };
+
+      assert.deepEqual(await press('ArrowRight', up.length), [...up]);
+      await triggerKeyEvent('[role="slider"]', 'keydown', 'ArrowRight');
+      assert.strictEqual(value.value, max, 'it goes no further');
+      assert.deepEqual(await press('ArrowLeft', down.length), [...down]);
+
+      for (const target of up) {
+        await triggerEvent('.cds--slider', 'mousedown', {
+          clientX: left + (width * (target - min)) / (max - min),
+        });
+        await triggerEvent(document, 'mouseup');
+        assert.strictEqual(value.value, target, 'dragged');
+      }
+    });
+  }
+
+  // Chrome sends `change` after the Enter that commits a typed value.
+  test('the message about a value Enter commits stays after the change event', async function (assert) {
+    await render(
+      <template>
+        <Slider @labelText="Volume" @min={{0}} @max={{100}} @value={{50}} />
+      </template>,
+    );
+
+    await fillIn('input', '200');
+    await triggerKeyEvent('input', 'keydown', 'Enter');
+    await triggerEvent('input', 'change');
+    assert.dom('input').hasValue('100');
+    assert.dom('.cds--slider__status-msg').exists();
+
+    await fillIn('input', '');
+    await triggerKeyEvent('input', 'keydown', 'Enter');
+    await triggerEvent('input', 'change');
+    assert.dom('input').hasAria('invalid', 'true');
+  });
+
   test('@hideTextInput hides the number input', async function (assert) {
     await render(
       <template>
@@ -809,6 +1009,73 @@ module('Integration | Component | Slider', (hooks) => {
     );
 
     assert.dom('input.cds--slider-text-input').hasAttribute('type', 'hidden');
+  });
+
+  test('@hideTextInput shows the value in a tooltip on each handle, which keeps its name', async function (assert) {
+    const upper = tracked<number | undefined>(undefined);
+    const format = (value: number) => `${value}%`;
+
+    await render(
+      <template>
+        <Slider
+          @id="volume"
+          @labelText="Volume"
+          @min={{0}}
+          @max={{100}}
+          @value={{40}}
+          @unstable_valueUpper={{upper.value}}
+          @ariaLabelInput="From"
+          @unstable_ariaLabelInputUpper="To"
+          @hideTextInput={{true}}
+          @formatLabel={{format}}
+        />
+      </template>,
+    );
+
+    assert
+      .dom('[role="slider"]')
+      .hasAttribute('aria-labelledby', 'volume-label');
+    await focus('[role="slider"]');
+    assert.dom('.cds--popover--open [role="tooltip"]').hasText('40%');
+    await triggerKeyEvent('[role="slider"]', 'keydown', 'ArrowRight');
+    assert.dom('.cds--popover--open [role="tooltip"]').hasText('41%');
+
+    upper.value = 75;
+    await rerender();
+
+    for (const [index, name, value] of [
+      [0, 'From', '40%'],
+      [1, 'To', '75%'],
+    ] as const) {
+      const handle = findAll('[role="slider"]')[index]!;
+      const tooltip = findAll('[role="tooltip"]')[index]!;
+
+      assert.dom(handle).hasAria('label', name);
+      assert.dom(handle).doesNotHaveAria('labelledby');
+      assert.dom(handle).hasAria('describedby', tooltip.id);
+      assert.dom(tooltip).hasText(value);
+    }
+  });
+
+  test('@hideTextInput keeps the handle, and its focus, when @formatLabel has nothing for a value', async function (assert) {
+    const format = (value: number) => (value > 1 ? `${value}%` : '');
+
+    await render(
+      <template>
+        <Slider
+          @labelText="Volume"
+          @min={{0}}
+          @max={{100}}
+          @value={{2}}
+          @hideTextInput={{true}}
+          @formatLabel={{format}}
+        />
+      </template>,
+    );
+
+    await focus('[role="slider"]');
+    await triggerKeyEvent('[role="slider"]', 'keydown', 'ArrowLeft');
+    assert.dom('[role="slider"]').isFocused().hasAria('valuenow', '1');
   });
 
   test('@formatLabel formats the min/max range labels', async function (assert) {

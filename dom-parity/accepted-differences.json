@@ -327,8 +327,32 @@
     },
     {
       "path": "div > div[1] > div[2].attributes.value",
-      "variant": ["two-handles", "two-handles-labelled"],
+      "variant": [
+        "two-handles",
+        "two-handles-labelled",
+        "two-handles-hide-text-input"
+      ],
       "reason": "Same stray-`value`-via-`passthroughProps`-spread quirk as the single-handle `div[1].attributes.value` entry above, on the `.cds--slider` track div - shifted to index 2 once the two-handle variant's lower text-input wrapper and min-label span occupy indices 0-1."
+    },
+    {
+      "path": "div > div[1] > div[2] > span[0] > div[0] > div[0].attributes.aria-labelledby",
+      "variant": "two-handles-hide-text-input",
+      "reason": "React's Tooltip names each of two handles after its value, in place of its `aria-label`. Ours describes it instead, so it keeps the name it's given."
+    },
+    {
+      "path": "div > div[1] > div[2] > span[0] > div[0] > div[0].attributes.aria-describedby",
+      "variant": "two-handles-hide-text-input",
+      "reason": "React's Tooltip names each of two handles after its value, in place of its `aria-label`. Ours describes it instead, so it keeps the name it's given."
+    },
+    {
+      "path": "div > div[1] > div[2] > span[1] > div[0] > div[0].attributes.aria-labelledby",
+      "variant": "two-handles-hide-text-input",
+      "reason": "React's Tooltip names each of two handles after its value, in place of its `aria-label`. Ours describes it instead, so it keeps the name it's given."
+    },
+    {
+      "path": "div > div[1] > div[2] > span[1] > div[0] > div[0].attributes.aria-describedby",
+      "variant": "two-handles-hide-text-input",
+      "reason": "React's Tooltip names each of two handles after its value, in place of its `aria-label`. Ours describes it instead, so it keeps the name it's given."
     }
   ],
   "StructuredList": [

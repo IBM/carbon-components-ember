@@ -42,6 +42,17 @@ export interface FileUploaderDropContainerSignature {
   };
 }
 
+// Whether an `@accept` entry, a MIME type or an extension, takes the file.
+// Unlike Carbon React's, `image/*` does, as it does in the browser's picker.
+function accepts(entry: string, file: File, extension: string) {
+  const accepted = entry.toLowerCase();
+  const type = file.type.toLowerCase();
+
+  return accepted.endsWith('/*')
+    ? type.startsWith(accepted.slice(0, -1))
+    : accepted === type || accepted === extension.toLowerCase();
+}
+
 /**
  * A drag-and-drop target (plus a hidden file-picker fallback) for adding
  * files. Files are validated against `@maxFileSize` and `@accept`, but not
@@ -93,7 +104,6 @@ export default class FileUploaderDropContainer extends Component<FileUploaderDro
 
   validateFiles(files: File[]): FileUploaderAddedFile[] {
     const accept = this.args.accept ?? [];
-    const acceptedTypes = new Set(accept);
     const pattern = this.args.pattern ?? '.[0-9a-z]+$';
     const maxFileSize = this.args.maxFileSize;
     const extensionRegExp = new RegExp(pattern, 'i');
@@ -117,10 +127,7 @@ export default class FileUploaderDropContainer extends Component<FileUploaderDro
         continue;
       }
 
-      if (
-        acceptedTypes.has(file.type) ||
-        acceptedTypes.has(extension.toLowerCase())
-      ) {
+      if (accept.some((entry) => accepts(entry, file, extension))) {
         result.push(file);
         continue;
       }

@@ -125,7 +125,7 @@ export const SliderWithHiddenInputs = meta.story({
     docs: {
       description: {
         story:
-          '`@hideTextInput` hides the text input and leaves the handle and the track.',
+          '`@hideTextInput` hides the text input. A tooltip on the handle shows the value instead.',
       },
     },
   },
@@ -291,7 +291,7 @@ export const TwoHandleSliderWithHiddenInputs = TwoHandleSlider.extend({
     docs: {
       description: {
         story:
-          'A two-handle slider with `@hideTextInput`, so only the handles and the track show.',
+          'A two-handle slider with `@hideTextInput`, whose handles each show their value in a tooltip.',
       },
     },
   },

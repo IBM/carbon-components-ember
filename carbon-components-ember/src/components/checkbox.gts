@@ -15,6 +15,7 @@ import controlledChecked from '../modifiers/controlled-checked.ts';
 import indeterminate from '../modifiers/indeterminate.ts';
 import { fieldState } from './-private/field.gts';
 
+import type CheckboxGroup from './checkbox-group.gts';
 import type { WithBoundArgs } from '@glint/template';
 import type {
   FieldHelperArgs,
@@ -41,6 +42,11 @@ export interface CheckboxSignature {
       defaultChecked?: boolean;
       /** Specify whether the Checkbox should be disabled */
       disabled?: boolean;
+      /**
+       * The `CheckboxGroup` it belongs to. The group's yielded `Checkbox` has
+       * it set.
+       */
+      group?: CheckboxGroup;
       /** Provide an `id` to uniquely identify the Checkbox input */
       id?: string;
       /** Specify whether the Checkbox is in an indeterminate state */
@@ -79,7 +85,15 @@ export default class Checkbox extends Component<CheckboxSignature> {
   }
 
   get field() {
-    return fieldState(this.id, this.args);
+    const { args } = this;
+    const { group } = args;
+
+    return fieldState(this.id, {
+      disabled: args.disabled ?? group?.args.disabled,
+      readOnly: args.readOnly ?? group?.args.readOnly,
+      invalid: args.invalid ?? group?.field.invalid,
+      warn: args.warn ?? group?.field.warn,
+    });
   }
 
   get helperId() {
@@ -98,13 +112,13 @@ export default class Checkbox extends Component<CheckboxSignature> {
 
   // A read-only checkbox doesn't toggle or report a change, as in Carbon React.
   preventToggle = (event: MouseEvent) => {
-    if (this.args.readOnly) {
+    if (this.field.readOnly) {
       event.preventDefault();
     }
   };
 
   handleChange = (event: Event) => {
-    if (this.args.readOnly) {
+    if (this.field.readOnly) {
       return;
     }
 
@@ -126,7 +140,7 @@ export default class Checkbox extends Component<CheckboxSignature> {
         {{@className}}"
     >
       <input
-        disabled={{@disabled}}
+        disabled={{this.field.disabled}}
         ...attributes
         type="checkbox"
         data-invalid={{if this.field.invalid "true"}}
