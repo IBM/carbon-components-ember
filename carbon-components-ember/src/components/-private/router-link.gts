@@ -6,11 +6,13 @@
  */
 
 import Component from '@glimmer/component';
+import { tracked } from '@glimmer/tracking';
 import { getOwner } from '@ember/owner';
 import { getEngineParent } from '@ember/engine';
 import { LinkTo } from '@ember/routing';
 
 import type EngineInstance from '@ember/engine/instance';
+import type Owner from '@ember/owner';
 import type RouterService from '@ember/routing/router-service';
 
 /** The arguments that link a component to one of the app's routes. */
@@ -65,13 +67,27 @@ interface EngineOwner {
 // LinkTo asserts that @models is an array whenever it's passed.
 const NO_MODELS: unknown[] = [];
 
-// LinkTo navigates even when a click handler called preventDefault(); as in
-// React Router, that cancels it. The caller's handlers run before this one.
-const stopIfPrevented = (event: MouseEvent) => {
-  if (event.defaultPrevented) {
-    event.stopImmediatePropagation();
-  }
-};
+// The service LinkTo links with, which engines share with the app. Unlike
+// `service:router`, it takes query params by the names the route's controller
+// gives them, as `@query` does, whatever they're called in the URL.
+interface RoutingService {
+  currentState: object | null | undefined;
+  generateURL(
+    route: string,
+    models: unknown[],
+    query: object,
+  ): string | undefined;
+  transitionTo(route: string, models: unknown[], query: object): unknown;
+  isActiveForRoute(
+    models: unknown[],
+    query: object,
+    route: string,
+    state: object,
+  ): boolean;
+}
+
+const routingService = (owner: object) =>
+  (owner as Owner).lookup('service:-routing') as unknown as RoutingService;
 
 // The application's router, which takes full route names, also from an
 // engine, where `service:router` may not exist or may name its routes
@@ -107,10 +123,6 @@ function fullRouteName(owner: object, { route, externalRoute }: RouteArgs) {
   return route === 'application' ? mountPoint : `${mountPoint}.${route}`;
 }
 
-function routeParams({ models = NO_MODELS, query }: RouteArgs): unknown[] {
-  return [...models, { queryParams: query ?? {} }];
-}
-
 // As LinkTo, a link whose models haven't loaded yet goes nowhere.
 function isLoading({ models = NO_MODELS }: RouteArgs) {
   return models.some((model) => model == null);
@@ -141,7 +153,16 @@ export function isCurrentRoute(
     return false;
   }
 
-  return router.isActive(name, ...routeParams(args));
+  // As in LinkTo, the state changes once a transition is done, so while the
+  // next route loads the link to this one stays current.
+  const { models = NO_MODELS, query = {} } = args;
+  const routing = routingService(owner);
+  const { currentState } = routing;
+
+  return (
+    !!currentState &&
+    routing.isActiveForRoute(models, query, name, currentState)
+  );
 }
 
 /**
@@ -152,16 +173,14 @@ export function isCurrentRoute(
  * link with them instead.
  */
 export default class RouterLink extends Component<RouterLinkSignature> {
-  get router(): RouterService {
-    return rootRouter(getOwner(this)!);
+  @tracked isCancelled = false;
+
+  get routing() {
+    return routingService(getOwner(this)!);
   }
 
   get routeName() {
     return fullRouteName(getOwner(this)!, this.args);
-  }
-
-  get routeParams(): unknown[] {
-    return routeParams(this.args);
   }
 
   get isLoading() {
@@ -175,9 +194,11 @@ export default class RouterLink extends Component<RouterLinkSignature> {
 
     // Reading the URL recomputes the href on navigation, as LinkTo's does: a
     // dynamic segment without a model takes the current route's.
-    void this.router.currentURL;
+    void rootRouter(getOwner(this)!).currentURL;
 
-    return this.router.urlFor(this.routeName!, ...this.routeParams);
+    const { models = NO_MODELS, query = {} } = this.args;
+
+    return this.routing.generateURL(this.routeName!, models, query);
   }
 
   get isCurrent() {
@@ -238,7 +259,19 @@ export default class RouterLink extends Component<RouterLinkSignature> {
     }
 
     event.preventDefault();
-    void this.router.transitionTo(this.routeName!, ...this.routeParams);
+
+    const { models = NO_MODELS, query = {} } = this.args;
+
+    this.routing.transitionTo(this.routeName!, models, query);
+  };
+
+  // LinkTo navigates even when a click handler called preventDefault(); as in
+  // React Router, that cancels it. This runs after the caller's handlers and
+  // before LinkTo's own, which does nothing while it's `@disabled`.
+  cancelIfPrevented = (event: MouseEvent) => {
+    if (this.isCancelled !== event.defaultPrevented) {
+      this.isCancelled = event.defaultPrevented;
+    }
   };
 
   <template>
@@ -256,10 +289,13 @@ export default class RouterLink extends Component<RouterLinkSignature> {
         @models={{if @models @models NO_MODELS}}
         @query={{@query}}
         @activeClass={{if (eq @activeClass undefined) undefined ""}}
+        @disabled={{this.isCancelled}}
+        {{! @glint-expect-error: its type leaves this argument out }}
+        @disabledClass=""
         class={{if this.isActive @activeClass}}
         aria-current={{if this.isActive @ariaCurrent}}
         ...attributes
-        {{on "click" stopIfPrevented}}
+        {{on "click" this.cancelIfPrevented}}
       >{{yield}}</LinkTo>
     {{else~}}
       <a

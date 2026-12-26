@@ -1713,5 +1713,12 @@
       "without": "th:nth-child(n + 3), td:nth-child(n + 3)",
       "reason": "The extra columns, as above."
     }
+  ],
+  "SideNav": [
+    {
+      "path": "div > nav[1] > ul[0] > li[0] > a[0].attributes.tabindex",
+      "variant": ["default", "not-child-of-header"],
+      "reason": "React's own bug: from the `lg` breakpoint up a persistent side nav shows without being expanded (outside a header, a strip of it does), but its links keep `tabindex=\"-1\"` until it's expanded, which nothing on the page does there, as Carbon hides the header's menu button. Ours are in the tab order while they show."
+    }
   ]
 }

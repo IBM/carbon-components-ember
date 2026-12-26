@@ -37,8 +37,8 @@ export interface SideNavItemsSignature {
 
 /**
  * The `SideNav`'s list. It yields `SideNavLink` and `SideNavMenu`, which
- * leave the tab order while the side nav is closed; `SideNavDivider`,
- * `SideNavItem` and `HeaderSideNavItems` go in it too.
+ * leave the tab order while the side nav is closed and doesn't show;
+ * `SideNavDivider`, `SideNavItem` and `HeaderSideNavItems` go in it too.
  */
 export default class SideNavItems
   extends Component<SideNavItemsSignature>
