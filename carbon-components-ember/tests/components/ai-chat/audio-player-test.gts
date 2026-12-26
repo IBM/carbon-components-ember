@@ -328,4 +328,59 @@ module('Integration | Component | ai-chat/AudioPlayer', (hooks) => {
     assert.dom(media).hasAttribute('aria-label', 'Wiedergabe - Bereit');
     assert.strictEqual(find('audio'), media, 'the element stays');
   });
+
+  test('@onError for an unsupported source can update tracked state that it reads', async function (assert) {
+    class Host extends Component {
+      @tracked failures: string[] = [];
+      record = ({ message }: { message: string }) =>
+        (this.failures = [...this.failures, message]);
+      <template>
+        <p data-test-log>{{this.failures.length}}</p>
+        <AudioPlayer
+          @source="https://example.com/not-audio"
+          @onError={{this.record}}
+        />
+      </template>
+    }
+
+    await render(<template><Host /></template>);
+
+    assert.dom('[data-test-log]').hasText('1');
+  });
+
+  for (const wanted of [true, false]) {
+    test(`@playing changed to ${wanted} while the audio loads applies once it is ready`, async function (assert) {
+      stubSoundCloudSDK();
+
+      const calls: string[] = [];
+      let ready: (() => void) | undefined;
+      const widget = window.SC!.Widget(document.createElement('iframe'));
+
+      widget.load = (_url, options) => (ready = options.callback);
+      widget.play = () => calls.push('play');
+      widget.pause = () => calls.push('pause');
+
+      const playing = tracked(!wanted);
+
+      await render(
+        <template>
+          <AudioPlayer
+            @source={{SOUNDCLOUD_SOURCE}}
+            @playing={{playing.value}}
+          />
+        </template>,
+      );
+      // The provider waits for its iframe, which would load soundcloud.com.
+      await waitUntil(() => find('iframe'));
+      find('iframe')?.dispatchEvent(new Event('load'));
+      await waitUntil(() => ready);
+
+      playing.value = wanted;
+      await settled();
+      ready!();
+      await settled();
+
+      assert.deepEqual(calls, [wanted ? 'play' : 'pause']);
+    });
+  }
 });

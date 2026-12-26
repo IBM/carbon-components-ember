@@ -457,4 +457,71 @@ module('Integration | Component | ai-chat/VideoPlayer', (hooks) => {
     assert.dom(media).hasAttribute('aria-label', 'Wiedergabe - Bereit');
     assert.strictEqual(find('video'), media, 'the element stays');
   });
+
+  test('@onError for an unsupported source can update tracked state that it reads', async function (assert) {
+    class Host extends Component {
+      @tracked failures: string[] = [];
+      record = ({ message }: { message: string }) =>
+        (this.failures = [...this.failures, message]);
+      <template>
+        <p data-test-log>{{this.failures.length}}</p>
+        <VideoPlayer
+          @source="https://example.com/not-a-video"
+          @onError={{this.record}}
+        />
+      </template>
+    }
+
+    await render(<template><Host /></template>);
+
+    assert.dom('[data-test-log]').hasText('1');
+  });
+
+  for (const wanted of [true, false]) {
+    test(`@playing changed to ${wanted} while the video loads applies once it is ready`, async function (assert) {
+      const calls: string[] = [];
+      let ready: (() => void) | undefined;
+
+      window.YT = {
+        Player: class {
+          constructor(container: HTMLElement, options: FakeYTPlayerOptions) {
+            container.appendChild(document.createElement('iframe'));
+            ready = options.events.onReady;
+          }
+          playVideo() {
+            calls.push('play');
+          }
+          pauseVideo() {
+            calls.push('pause');
+          }
+          loadVideoById() {}
+          destroy() {}
+        },
+        PlayerState: { PLAYING: 1, PAUSED: 2, ENDED: 0 },
+      };
+
+      const playing = tracked(!wanted);
+
+      await render(
+        <template>
+          <VideoPlayer @source={{YOUTUBE_SOURCE}} @playing={{playing.value}} />
+        </template>,
+      );
+      await waitUntil(() => ready);
+
+      playing.value = wanted;
+      await settled();
+      ready!();
+      await settled();
+
+      assert.deepEqual(calls, [wanted ? 'play' : 'pause']);
+    });
+  }
+
+  test('a media script that failed to load is fetched again', async function (assert) {
+    const url = '/missing-media-sdk.js';
+
+    await assert.rejects(ScriptLoader.load(url), 'the first load fails');
+    await assert.rejects(ScriptLoader.load(url), 'and so does the retry');
+  });
 });

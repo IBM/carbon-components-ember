@@ -1,6 +1,6 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { render, click, settled } from '@ember/test-helpers';
+import { render, click, find, settled } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
 import Component from '@glimmer/component';
 import ChainOfThought from '#src/components/ai-chat/chain-of-thought.gts';
@@ -296,5 +296,45 @@ module('Integration | Component | ai-chat/ChainOfThought', (hooks) => {
     state.open = false;
     await settled();
     assert.deepEqual(calls, [true, false]);
+  });
+
+  test('@onToggle can update tracked state that it reads', async function (assert) {
+    class Host extends Component {
+      @tracked open = false;
+      @tracked log: boolean[] = [];
+      show = () => (this.open = true);
+      record = (open: boolean) => (this.log = [...this.log, open]);
+      <template>
+        <p data-test-log>{{this.log.length}}</p>
+        <button
+          type="button"
+          class="show"
+          {{on "click" this.show}}
+        >show</button>
+        <ChainOfThought @open={{this.open}} @onToggle={{this.record}} />
+      </template>
+    }
+
+    await render(<template><Host /></template>);
+    await click('.show');
+
+    assert.dom('[data-test-log]').hasText('1');
+  });
+
+  test('a step body is a region labelled by its header', async function (assert) {
+    await render(
+      <template>
+        <ChainOfThought @open={{true}} as |Step|>
+          <Step @title="One" @open={{true}}>Body</Step>
+        </ChainOfThought>
+      </template>,
+    );
+
+    const header = find('.cds-aichat-chain-of-thought-step__header');
+
+    assert
+      .dom('.cds-aichat-chain-of-thought-step__content')
+      .hasAttribute('role', 'region')
+      .hasAttribute('aria-labelledby', header?.id ?? '');
   });
 });

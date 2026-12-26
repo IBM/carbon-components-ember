@@ -17,6 +17,7 @@ import {
 import { NativeAudioProvider } from './-audio-player/native-audio-provider.ts';
 import { SoundCloudProvider } from './-audio-player/soundcloud-provider.ts';
 import { LOADING_TIMEOUT_MS } from './-media/loading-timeout.ts';
+import { afterRender } from '../../utils/after-render.ts';
 import { textDefaults } from '../../utils/translator.ts';
 import './audio-player.scss';
 import './rounded.scss';
@@ -205,10 +206,25 @@ export default class AudioPlayer extends Component<AudioPlayerSignature> {
     this.isLoading = false;
     this.isReady = true;
     this.providerReady = true;
-    this.lastSyncedPlaying = this.args.playing ?? false;
+    // `@playing` may have changed while loading.
+    this.applyPlaying(this.args.playing ?? false);
     this.statusMessage =
       this.args.readyStatusMessage ?? this.defaultText('ready-status-message');
     this.args.onReady?.();
+  }
+
+  private applyPlaying(playing: boolean): void {
+    if (playing === this.lastSyncedPlaying) {
+      return;
+    }
+
+    this.lastSyncedPlaying = playing;
+
+    if (playing) {
+      this.provider?.play();
+    } else {
+      this.provider?.pause();
+    }
   }
 
   private handlePlay(): void {
@@ -257,7 +273,12 @@ export default class AudioPlayer extends Component<AudioPlayerSignature> {
     const provider = this.createProvider(audioSourceType);
 
     if (!provider) {
-      this.handleError();
+      // Outside the modifier, so `@onError` can update state that it reads.
+      afterRender(this, () => {
+        if (generation === this.loadGeneration) {
+          this.handleError();
+        }
+      });
 
       return;
     }
@@ -285,10 +306,12 @@ export default class AudioPlayer extends Component<AudioPlayerSignature> {
       }
     });
 
+    this.lastSyncedPlaying = this.args.playing ?? false;
+
     try {
       await provider.initialize(container, {
         ...this.labels,
-        playing: this.args.playing ?? false,
+        playing: this.lastSyncedPlaying,
       });
 
       // Teardown may have destroyed this same provider instance while the
@@ -347,19 +370,7 @@ export default class AudioPlayer extends Component<AudioPlayerSignature> {
       return;
     }
 
-    const next = playing ?? false;
-
-    if (next === this.lastSyncedPlaying) {
-      return;
-    }
-
-    this.lastSyncedPlaying = next;
-
-    if (next) {
-      this.provider.play();
-    } else {
-      this.provider.pause();
-    }
+    this.applyPlaying(playing ?? false);
   });
 
   // Labels the media element again when its text changes, as with the app's

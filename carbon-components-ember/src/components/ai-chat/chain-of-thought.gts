@@ -14,6 +14,7 @@ import ChevronRight from '../icons/chevron-right.ts';
 import ErrorFilled from '../icons/error-filled.ts';
 import { stopKey } from '../../utils/keyboard.ts';
 import { ArgState } from '../../utils/arg-state.ts';
+import { afterRender } from '../../utils/after-render.ts';
 import { textDefaults } from '../../utils/translator.ts';
 import './chain-of-thought.scss';
 
@@ -251,6 +252,8 @@ class ChainOfThoughtStep extends Component<ChainOfThoughtStepSignature> {
         class="cds-aichat-chain-of-thought-step__content"
         aria-hidden={{if this.isOpen "false" "true"}}
         hidden={{if (and (has-block) this.isOpen) false true}}
+        role={{if (has-block) "region"}}
+        aria-labelledby={{if (has-block) this.headerId}}
       >
         {{#if (has-block)}}
           <div class="cds-aichat-chain-of-thought-step__item">
@@ -327,7 +330,8 @@ export default class ChainOfThought extends Component<ChainOfThoughtSignature> {
     Args: { Positional: [boolean] };
   }>((_element, [open]) => {
     if (this.previousOpen !== undefined && this.previousOpen !== open) {
-      this.args.onToggle?.(open);
+      // Outside the modifier, so it can update state that it reads.
+      afterRender(this, () => this.args.onToggle?.(open));
     }
 
     this.previousOpen = open;
