@@ -6,10 +6,10 @@
  */
 
 import Component from '@glimmer/component';
-import { modifier } from 'ember-modifier';
 import Button from '../button.gts';
 import ButtonSet from '../button-set.gts';
 import InlineLoading from '../inline-loading.gts';
+import modifierByValue from '../../modifiers/modifier-by-value.ts';
 import { textDefaults } from '../../utils/translator.ts';
 
 import type Dialog from '../dialog.gts';
@@ -114,11 +114,8 @@ export default class DialogFooter extends Component<DialogFooterSignature> {
 
   // As in Carbon React, a danger footer's secondary button takes focus when
   // its dialog opens, as the safer choice.
-  focusSecondary = modifier(
-    (
-      footer: HTMLElement,
-      [danger, open]: [danger: boolean | undefined, open: boolean],
-    ) => {
+  focusSecondary = modifierByValue(
+    (footer: HTMLElement, danger: boolean | undefined, open: boolean) => {
       void open;
 
       if (!danger) {

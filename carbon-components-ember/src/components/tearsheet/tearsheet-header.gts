@@ -7,9 +7,9 @@
 
 import Component from '@glimmer/component';
 import { registerDestructor } from '@ember/destroyable';
-import { modifier } from 'ember-modifier';
 import TearsheetHeaderContent from './tearsheet-header-content.gts';
 import TearsheetNavigationBar from './tearsheet-navigation-bar.gts';
+import modifierByValue from '../../modifiers/modifier-by-value.ts';
 import { afterRender } from '../../utils/after-render.ts';
 
 import type Owner from '@ember/owner';
@@ -73,13 +73,11 @@ export default class TearsheetHeader extends Component<TearsheetHeaderSignature>
   }
 
   // Tells the caller where the header is, once it renders and as it changes.
-  announceCollapse = modifier(
+  announceCollapse = modifierByValue(
     (
       _element: HTMLElement,
-      [collapsed, onHeaderCollapse]: [
-        boolean,
-        ((collapsed: boolean) => void) | undefined,
-      ],
+      collapsed: boolean,
+      onHeaderCollapse: ((collapsed: boolean) => void) | undefined,
     ) => {
       return afterRender(this, () => onHeaderCollapse?.(collapsed));
     },

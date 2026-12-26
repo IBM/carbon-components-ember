@@ -58,7 +58,8 @@ export function createOverflowHandler({
   const sizes = items.map((item) => getSize(item, dimension));
   const fixedSizes = fixedItems.map((item) => getSize(item, dimension));
   const offsetSize = offset ? getSize(offset, dimension) : 0;
-  let previousHidden: HTMLElement[] = [];
+  // None at first, so a handler that replaces another shows what it hid.
+  let previousHidden: HTMLElement[] | undefined;
 
   function update() {
     const containerSize =
@@ -94,7 +95,7 @@ export function createOverflowHandler({
     }
 
     if (
-      previousHidden.length === hidden.length &&
+      previousHidden?.length === hidden.length &&
       previousHidden.every((item, index) => item === hidden[index])
     ) {
       return;

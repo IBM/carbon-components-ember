@@ -805,11 +805,14 @@ module('Integration | Component | Tearsheet', function (hooks) {
         .dom('.cds--tearsheet__header')
         .doesNotHaveClass('cds--tearsheet__header-collapsed');
 
+      // One flick of the wheel is many events.
+      await triggerEvent('[data-test-main]', 'wheel', { deltaY: 100 });
       await triggerEvent('[data-test-main]', 'wheel', { deltaY: 100 });
       assert
         .dom('.cds--tearsheet__header')
         .hasClass('cds--tearsheet__header-collapsed');
 
+      await triggerEvent('[data-test-main]', 'wheel', { deltaY: -100 });
       await triggerEvent('[data-test-main]', 'wheel', { deltaY: -100 });
       assert
         .dom('.cds--tearsheet__header')
