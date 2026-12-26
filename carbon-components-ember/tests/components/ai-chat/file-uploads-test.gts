@@ -1,11 +1,12 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { render, click, focus, settled } from '@ember/test-helpers';
+import { render, click, focus, settled, find } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
 import Component from '@glimmer/component';
 import FileUploads, {
   FileStatusValue,
 } from '#src/components/ai-chat/file-uploads.gts';
+import { waitForAnimationFrame } from '../../helpers';
 
 import type Owner from '@ember/owner';
 import type { FileUpload } from '#src/components/ai-chat/file-uploads.gts';
@@ -304,6 +305,46 @@ module('Integration | Component | ai-chat/FileUploads', (hooks) => {
     assert
       .dom('[aria-live="assertive"]:not(:empty)')
       .hasProperty('textContent', 'Too large');
+  });
+
+  test('the overflow fade follows files being added and removed', async function (assert) {
+    const file = (name: string) => ({
+      id: name,
+      file: new File(['x'], `${name}.txt`, { type: 'text/plain' }),
+      status: FileStatusValue.EDIT,
+    });
+    const uploads = tracked([file('a')]);
+    const overflow = 'cds-aichat-file-uploads__gradient-wrapper--overflow';
+
+    // A ResizeObserver reports in one frame and observeResize calls in the next.
+    const measured = async () => {
+      await waitForAnimationFrame();
+      await waitForAnimationFrame();
+      await waitForAnimationFrame();
+      await settled();
+    };
+
+    await render(
+      <template>
+        <div data-test-box><FileUploads @uploads={{uploads.value}} /></div>
+      </template>,
+    );
+    (find('[data-test-box]') as HTMLElement).style.width = '320px';
+    await measured();
+
+    uploads.value = [...uploads.value, file('b'), file('c'), file('d')];
+    await settled();
+    await measured();
+
+    assert.dom('.cds-aichat-file-uploads__gradient-wrapper').hasClass(overflow);
+
+    uploads.value = [file('a')];
+    await settled();
+    await measured();
+
+    assert
+      .dom('.cds-aichat-file-uploads__gradient-wrapper')
+      .doesNotHaveClass(overflow);
   });
 
   module('focus after a reorder', function () {

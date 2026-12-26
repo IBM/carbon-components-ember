@@ -37,6 +37,7 @@ import { waitForAnimationFrame } from '../helpers/index.ts';
 import type { TOC } from '@ember/component/template-only';
 
 const items = ['Apple', 'Apricot', 'Banana'];
+const range = ['01/10/2024', '01/20/2024'];
 
 // A Menu renders outside the test's element.
 const focusMenuItem = () =>
@@ -271,6 +272,38 @@ const cases: Case[] = [
     },
   },
   {
+    name: 'DatePicker with a range',
+    Case: <template>
+      <DatePicker
+        @datePickerType="range"
+        @value={{range}}
+        @onChange={{@report "change"}}
+        as |Input|
+      >
+        <Input @labelText="Start" />
+        <Input @labelText="End" />
+      </DatePicker>
+    </template>,
+    use: () => focus('input'),
+  },
+  {
+    name: 'DatePicker with a typed date',
+    Case: <template>
+      <DatePicker
+        @datePickerType="range"
+        @onChange={{@report "change"}}
+        as |Input|
+      >
+        <Input @labelText="Start" />
+        <Input @labelText="End" />
+      </DatePicker>
+    </template>,
+    use: async () => {
+      await focus('input');
+      await fillIn('input', '01/15/2024');
+    },
+  },
+  {
     name: 'PreviewDatePicker',
     Case: <template>
       <PreviewDatePicker
@@ -286,6 +319,19 @@ const cases: Case[] = [
       await focus('input');
       await click('input');
     },
+  },
+  {
+    name: 'PreviewDatePicker without a calendar',
+    Case: <template>
+      <PreviewDatePicker
+        @datePickerType="simple"
+        @onChange={{@report "change"}}
+        as |Input|
+      >
+        <Input @labelText="Date" />
+      </PreviewDatePicker>
+    </template>,
+    use: () => focus('input'),
   },
   {
     name: 'ChatHistoryPanelItemInput',
@@ -389,11 +435,13 @@ module('Integration | blurred by a render', function (hooks) {
     // As a Modal does as it opens.
     test(`${name}, as something rendered takes focus`, async function (assert) {
       const isRendered = tracked(false);
-
-      const report = () => () => {};
+      const calls = tracked(0);
+      // As an app does that renders what it's told.
+      const report = () => () => void calls.value++;
 
       await render(
         <template>
+          <p>{{calls.value}}</p>
           <Case @report={{report}} />
           {{#if isRendered.value}}
             <textarea aria-label="Other" {{focusOnRender}}></textarea>

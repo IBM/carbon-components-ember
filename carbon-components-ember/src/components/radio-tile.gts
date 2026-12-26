@@ -107,6 +107,14 @@ export default class RadioTile extends Component<RadioTileSignature> {
     this.args.onChange?.(this.args.value, this.name, event);
   };
 
+  // As Carbon React's, Enter selects it too, and doesn't submit its form.
+  handleKeyDown = (event: KeyboardEvent) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      (event.currentTarget as HTMLInputElement).click();
+    }
+  };
+
   // As Carbon React's: the radio is hidden, so it brings its tile into view.
   revealTile = (event: FocusEvent) => {
     (event.currentTarget as HTMLElement).nextElementSibling?.scrollIntoView({
@@ -137,6 +145,7 @@ export default class RadioTile extends Component<RadioTileSignature> {
         aria-describedby={{@aria-describedby}}
         aria-labelledby={{@aria-labelledby}}
         {{on "change" this.handleChange}}
+        {{on "keydown" this.handleKeyDown}}
         {{on "focus" this.revealTile}}
       />
       <label

@@ -1,7 +1,18 @@
 import { module, test } from 'qunit';
 import { setupApplicationTest, setupRenderingTest } from 'ember-qunit';
-import { render, click } from '@ember/test-helpers';
+import Controller from '@ember/controller';
+import Route from '@ember/routing/route';
+import {
+  render,
+  click,
+  currentURL,
+  find,
+  settled,
+  waitFor,
+} from '@ember/test-helpers';
+import { tracked } from '@glimmer/tracking';
 import Link from '#src/components/link.gts';
+import HeaderMenuItem from '#src/components/ui-shell/header-menu-item.gts';
 import { Add } from '#src/icons.ts';
 import { setupRoutes, SizeProbe, visitWith } from '../helpers';
 
@@ -266,6 +277,130 @@ module('Integration | Component | Link > with @route', function (hooks) {
     const router = this.owner.lookup('service:router');
 
     assert.notStrictEqual(router.currentRouteName, 'settings');
+  });
+
+  test('what holds a link hears a click that cancels its navigation', async function (assert) {
+    const heard: (string | null)[] = [];
+
+    const hear = (event: MouseEvent) =>
+      heard.push((event.target as Element).textContent);
+
+    const isCancelled = tracked(true);
+
+    const cancel = (event: MouseEvent) => {
+      if (isCancelled.value) {
+        event.preventDefault();
+      }
+    };
+
+    await visitWith(
+      this,
+      <template>
+        {{! eslint-disable-next-line ember/template-no-invalid-interactive -- it only listens }}
+        <div {{on "click" hear}}>
+          <Link @route="settings" id="route" {{on "click" cancel}}>Route</Link>
+          <Link
+            @externalRoute="settings"
+            id="external"
+            {{on "click" cancel}}
+          >External</Link>
+        </div>
+      </template>,
+    );
+    await click('#route');
+    await click('#external');
+    assert.deepEqual(heard, ['Route', 'External']);
+    assert.strictEqual(currentURL(), '/');
+    assert.dom('#route').doesNotHaveClass('disabled');
+
+    isCancelled.value = false;
+    await click('#route');
+    assert.strictEqual(currentURL(), '/settings', 'the next click navigates');
+  });
+
+  test("@query takes the query params' names in the controller, on either kind of link", async function (assert) {
+    class SettingsController extends Controller {
+      queryParams = [{ page: 'p' }, 'sort', 'tags'];
+      page = 1;
+      sort = 'name';
+      tags: string[] = [];
+    }
+    this.owner.register('controller:settings', SettingsController);
+
+    const page = { page: 2 };
+    const all = { page: 1, sort: 'name', tags: ['a', 'b'] };
+
+    await visitWith(
+      this,
+      <template>
+        <HeaderMenuItem @route="settings" @query={{page}} data-test-item>
+          Page 2
+        </HeaderMenuItem>
+        <Link @route="settings" @query={{page}} id="route">Page 2</Link>
+        <Link @externalRoute="settings" @query={{page}} id="external">
+          Page 2
+        </Link>
+        <Link @route="settings" @query={{all}} id="route-all">All</Link>
+        <Link @externalRoute="settings" @query={{all}} id="external-all">
+          All
+        </Link>
+      </template>,
+    );
+
+    const href = (id: string) => find(`#${id}`)!.getAttribute('href');
+
+    assert.strictEqual(href('route'), '/settings?p=2');
+    assert.strictEqual(href('external'), href('route'));
+    assert.strictEqual(href('external-all'), href('route-all'));
+
+    await click('#external');
+    assert.strictEqual(currentURL(), '/settings?p=2');
+    assert.dom('#external').hasClass('active');
+    assert.dom('#external-all').doesNotHaveClass('active');
+    assert.dom('[data-test-item]').hasClass('cds--header__menu-item--current');
+  });
+
+  test('the link to the route stays current while the next one loads', async function (assert) {
+    let finish: (() => void) | undefined;
+
+    class SettingsRoute extends Route {
+      model() {
+        return new Promise<void>((resolve) => (finish = resolve));
+      }
+    }
+    this.owner.register('route:settings', SettingsRoute);
+    this.owner.register(
+      'template:loading',
+      <template>
+        <p data-test-loading>Loading</p>
+      </template>,
+    );
+
+    await visitWith(
+      this,
+      <template>
+        <HeaderMenuItem @route="docs.guides" data-test-guides>
+          Guides
+        </HeaderMenuItem>
+        <HeaderMenuItem @route="settings" data-test-settings>
+          Settings
+        </HeaderMenuItem>
+        {{outlet}}
+      </template>,
+    );
+    await click('[data-test-guides]');
+
+    const current = 'cds--header__menu-item--current';
+
+    void click('[data-test-settings]');
+    await waitFor('[data-test-loading]');
+    assert.dom('[data-test-guides]').hasClass(current);
+    assert.dom('[data-test-settings]').doesNotHaveClass(current);
+
+    finish!();
+    await settled();
+    assert.dom('[data-test-guides]').doesNotHaveClass(current);
+    assert.dom('[data-test-settings]').hasClass(current);
   });
 
   test('a disabled one is no link', async function (assert) {

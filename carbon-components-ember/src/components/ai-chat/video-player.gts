@@ -20,6 +20,7 @@ import { YouTubeProvider } from './-video-player/youtube-provider.ts';
 import { VimeoProvider } from './-video-player/vimeo-provider.ts';
 import { KalturaProvider } from './-video-player/kaltura-provider.ts';
 import { LOADING_TIMEOUT_MS } from './-media/loading-timeout.ts';
+import { afterRender } from '../../utils/after-render.ts';
 import { textDefaults } from '../../utils/translator.ts';
 import './rounded.scss';
 import './video-player.scss';
@@ -204,10 +205,25 @@ export default class VideoPlayer extends Component<VideoPlayerSignature> {
     this.isLoading = false;
     this.isReady = true;
     this.providerReady = true;
-    this.lastSyncedPlaying = this.args.playing ?? false;
+    // `@playing` may have changed while loading.
+    this.applyPlaying(this.args.playing ?? false);
     this.statusMessage =
       this.args.readyStatusMessage ?? this.defaultText('ready-status-message');
     this.args.onReady?.();
+  }
+
+  private applyPlaying(playing: boolean): void {
+    if (playing === this.lastSyncedPlaying) {
+      return;
+    }
+
+    this.lastSyncedPlaying = playing;
+
+    if (playing) {
+      this.provider?.play();
+    } else {
+      this.provider?.pause();
+    }
   }
 
   private handlePlay(): void {
@@ -255,7 +271,12 @@ export default class VideoPlayer extends Component<VideoPlayerSignature> {
     const provider = this.createProvider(videoSourceType);
 
     if (!provider) {
-      this.handleError();
+      // Outside the modifier, so `@onError` can update state that it reads.
+      afterRender(this, () => {
+        if (generation === this.loadGeneration) {
+          this.handleError();
+        }
+      });
 
       return;
     }
@@ -283,10 +304,12 @@ export default class VideoPlayer extends Component<VideoPlayerSignature> {
       }
     });
 
+    this.lastSyncedPlaying = this.args.playing ?? false;
+
     try {
       await provider.initialize(container, {
         ...this.labels,
-        playing: this.args.playing ?? false,
+        playing: this.lastSyncedPlaying,
         subtitleTracks: this.args.subtitleTracks,
       });
 
@@ -327,19 +350,7 @@ export default class VideoPlayer extends Component<VideoPlayerSignature> {
       return;
     }
 
-    const next = playing ?? false;
-
-    if (next === this.lastSyncedPlaying) {
-      return;
-    }
-
-    this.lastSyncedPlaying = next;
-
-    if (next) {
-      this.provider.play();
-    } else {
-      this.provider.pause();
-    }
+    this.applyPlaying(playing ?? false);
   });
 
   // Labels the media element again when its text changes, as with the app's

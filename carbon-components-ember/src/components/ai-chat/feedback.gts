@@ -91,6 +91,8 @@ export default class Feedback extends Component<FeedbackSignature> {
   @tracked disclaimerChecked = false;
 
   guid = guidFor(this);
+  // The `@initialValues` last applied.
+  private appliedValues?: FeedbackDetails | null;
 
   get id() {
     return this.args.id ?? `cds-aichat-feedback-${this.guid}`;
@@ -120,9 +122,13 @@ export default class Feedback extends Component<FeedbackSignature> {
     Element: HTMLDivElement;
     Args: { Positional: [FeedbackDetails | null | undefined] };
   }>((_element, [initialValues]) => {
-    // Destructuring it re-runs the modifier when it changes;
-    // applyInitialValues() reads it from this.args.
-    void initialValues;
+    // It also re-runs when the same object is set again, which keeps what was
+    // typed.
+    if (initialValues === this.appliedValues) {
+      return;
+    }
+
+    this.appliedValues = initialValues;
     this.applyInitialValues();
   });
 

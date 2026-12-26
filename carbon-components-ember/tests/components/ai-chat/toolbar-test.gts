@@ -17,7 +17,7 @@ import Card from '#src/components/ai-chat/card.gts';
 import Toolbar from '#src/components/ai-chat/toolbar.gts';
 import { Add, Settings } from '#src/icons.ts';
 import style from 'ember-style-modifier';
-import { setupRoutes, visitWith } from '../../helpers';
+import { setupRoutes, visitWith, waitForAnimationFrame } from '../../helpers';
 
 import type { ToolbarAction } from '#src/components/ai-chat/toolbar.gts';
 
@@ -59,6 +59,63 @@ module('Integration | Component | ai-chat/Toolbar', (hooks) => {
     hasFixed.value = true;
     await settled();
     assert.deepEqual(radii(), ['0px', '0px', '7px']);
+  });
+
+  test('@overflow measures again when the actions change', async function (assert) {
+    const close: ToolbarAction = { text: 'Close', icon: Add, fixed: true };
+    const actions = tracked<ToolbarAction[]>([close]);
+
+    await render(
+      <template>
+        <div {{style inlineSize="640px"}}>
+          <Toolbar @overflow={{true}} @actions={{actions.value}} />
+        </div>
+      </template>,
+    );
+    const shown = '.cds-aichat-toolbar__actions-container button';
+
+    // The first measurement, which adds no element to wait for.
+    await waitForAnimationFrame();
+    await waitForAnimationFrame();
+    await settled();
+
+    actions.value = [
+      { text: 'New chat', icon: Add },
+      { text: 'Settings', icon: Settings },
+      close,
+    ];
+    await waitUntil(() => findAll(shown).length === 3);
+
+    assert
+      .dom('.cds-aichat-toolbar__actions-container .cds--overflow-menu')
+      .doesNotExist();
+  });
+
+  test('a link action keeps its target and test id in the overflow menu', async function (assert) {
+    const actions = [
+      {
+        text: 'Docs',
+        icon: Add,
+        href: 'https://example.com/',
+        target: '_blank',
+        testId: 'docs',
+      },
+      { text: 'Settings', icon: Settings },
+    ];
+
+    await render(
+      <template>
+        <div {{style maxInlineSize="40px"}}>
+          <Toolbar @overflow={{true}} @actions={{actions}} />
+        </div>
+      </template>,
+    );
+    await waitUntil(() => find('.cds-aichat-toolbar .cds--overflow-menu'));
+    await click('.cds-aichat-toolbar .cds--overflow-menu');
+
+    assert
+      .dom('.cds--overflow-menu-options [data-testid="docs"]')
+      .hasAttribute('target', '_blank');
   });
 
   test('renders @titleText/@nameText and all actions when @overflow is not set', async function (assert) {

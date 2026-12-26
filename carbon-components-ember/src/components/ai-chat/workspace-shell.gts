@@ -10,6 +10,7 @@ import { tracked } from '@glimmer/tracking';
 import { modifier } from 'ember-modifier';
 import WorkspaceShellHeader from './workspace-shell-header.gts';
 import './workspace-shell.scss';
+import { afterRender } from '../../utils/after-render.ts';
 import { observeResize } from '../../utils/resize-observer.ts';
 
 import type { WithBoundArgs } from '@glint/template';
@@ -36,7 +37,7 @@ export interface WorkspaceShellSignature {
     header: [
       WorkspaceShellHeader: WithBoundArgs<
         typeof WorkspaceShellHeader,
-        'collapsible'
+        'collapsible' | 'onInsert'
       >,
     ];
     body: [];
@@ -102,17 +103,37 @@ class CollapseTracker {
  */
 export default class WorkspaceShell extends Component<WorkspaceShellSignature> {
   @tracked shouldCollapseHeader = false;
-  private tracker = new CollapseTracker();
+  // One per header: it remembers the expanded header's height.
+  @tracked private tracker = new CollapseTracker();
 
   observeCollapse = modifier((element: HTMLElement) => {
+    // Read here, so that a new one measures again.
+    const { tracker } = this;
+
     if (!this.args.autoCollapsibleHeader) {
       return undefined;
     }
 
     return observeResize(element, () => {
-      this.shouldCollapseHeader = this.tracker.measure(element);
+      this.shouldCollapseHeader = tracker.measure(element);
     });
   });
+
+  #hasHadHeader = false;
+
+  // Expands a header that replaces another, to measure its own height.
+  measureAnew = (): void => {
+    if (!this.#hasHadHeader) {
+      this.#hasHadHeader = true;
+
+      return;
+    }
+
+    afterRender(this, () => {
+      this.tracker = new CollapseTracker();
+      this.shouldCollapseHeader = false;
+    });
+  };
 
   <template>
     <div
@@ -130,6 +151,7 @@ export default class WorkspaceShell extends Component<WorkspaceShellSignature> {
         (component
           WorkspaceShellHeader
           collapsible=(if @autoCollapsibleHeader this.shouldCollapseHeader)
+          onInsert=this.measureAnew
         )
         to="header"
       }}

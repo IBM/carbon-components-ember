@@ -82,7 +82,6 @@ const SliderTextInput: TOC<SliderTextInputSignature> = <template>
       data-handle-position={{@dataHandlePosition}}
       aria-invalid={{if @invalid "true"}}
       {{formReset (fn same @value)}}
-      {{on "change" (fn @onChange @handle)}}
       {{on "input" (fn @onChange @handle)}}
       {{on "blur" (fn @onBlur @handle)}}
       {{on "keydown" (fn @onKeyDown @handle)}}

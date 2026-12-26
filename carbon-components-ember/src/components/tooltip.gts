@@ -241,10 +241,22 @@ export default class Tooltip extends Component<TooltipSignature> {
   );
 
   onMouseEnter = () => {
+    this.#leftWhilePressed = false;
     void this.setOpen.perform(true, this.args.enterDelayMs ?? 100);
   };
 
-  onMouseLeave = () => {
+  // As in Carbon React, a drag that takes the pointer off the trigger, as a
+  // Slider's handle does, leaves it open until the press ends.
+  #leftWhilePressed = false;
+
+  onMouseLeave = (event: MouseEvent) => {
+    if (event.buttons === 1) {
+      this.#leftWhilePressed = true;
+      this.#awaitEndOfPress();
+
+      return;
+    }
+
     void this.setOpen.perform(false, this.args.leaveDelayMs ?? 300);
   };
 
@@ -260,14 +272,23 @@ export default class Tooltip extends Component<TooltipSignature> {
     this.#focusByMouse = true;
     // Unlike React, also once the press ends: a press that doesn't focus the
     // trigger (Safari's) would otherwise keep the next keyboard focus out.
+    this.#awaitEndOfPress();
+  };
+
+  #awaitEndOfPress() {
     document.addEventListener('mouseup', this.#endPress, {
       capture: true,
       once: true,
     });
-  };
+  }
 
   #endPress = () => {
     this.#focusByMouse = false;
+
+    if (this.#leftWhilePressed) {
+      this.#leftWhilePressed = false;
+      void this.setOpen.perform(false, this.args.leaveDelayMs ?? 300);
+    }
   };
 
   onFocusIn = () => {

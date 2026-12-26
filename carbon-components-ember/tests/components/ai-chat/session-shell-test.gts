@@ -9,6 +9,8 @@ import {
   triggerKeyEvent,
   settled,
   clearRender,
+  waitUntil,
+  focus,
 } from '@ember/test-helpers';
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
@@ -342,7 +344,136 @@ module('Integration | Component | ai-chat/SessionShell', (hooks) => {
     assert.strictEqual(svc.messages[0]?.text, 'no instance id');
   });
 
+  test('opening and closing the chat keep the focus in it', async function (assert) {
+    await render(<template><SessionShell /></template>);
+
+    await focus('.cds-aichat-launcher__button');
+    await click('.cds-aichat-launcher__button');
+
+    assert.dom('.cds-aichat-prompt-line__field').isFocused();
+
+    await click(findButton('Close chat'));
+
+    assert.dom('.cds-aichat-launcher__button').isFocused();
+  });
+
+  test('a read-only chat that opens focuses the history button', async function (assert) {
+    session(this).isReadonly = true;
+    await render(<template><SessionShell /></template>);
+
+    await focus('.cds-aichat-launcher__button');
+    await click('.cds-aichat-launcher__button');
+
+    assert.dom(findButton('Chat history')).isFocused();
+  });
+
+  test('opening or closing the chat from outside it leaves the focus alone', async function (assert) {
+    await render(
+      <template>
+        <button type="button" data-test-outside>Outside</button>
+        <SessionShell />
+      </template>,
+    );
+    await focus('[data-test-outside]');
+
+    session(this).toggleOpen();
+    await settled();
+
+    assert.dom('[data-test-outside]').isFocused('as it opens');
+
+    session(this).toggleOpen();
+    await settled();
+
+    assert.dom('[data-test-outside]').isFocused('as it closes');
+  });
+
   module('<:history> integration', () => {
+    test('closing the history beside the messages focuses its button', async function (assert) {
+      session(this).open = true;
+      session(this).showHistory = true;
+      await render(
+        <template>
+          <div {{style inlineSize="900px" blockSize="500px"}}>
+            <SessionShell />
+          </div>
+        </template>,
+      );
+
+      for (const name of ['Close chat history', 'New chat']) {
+        if (!session(this).showHistory) {
+          await click(findButton('Chat history'));
+        }
+
+        await waitUntil(() => find('.cds-aichat-history-shell'));
+        await click(findButton(name));
+
+        assert.dom(findButton('Chat history')).isFocused(name);
+      }
+    });
+
+    test('cancelling or confirming a delete keeps the focus in the history', async function (assert) {
+      const items = tracked([
+        { id: '1', name: 'One' },
+        { id: '2', name: 'Two' },
+        { id: '3', name: 'Three' },
+      ]);
+
+      const onDelete = (id: string) => {
+        items.value = items.value.filter((item) => item.id !== id);
+      };
+
+      session(this).open = true;
+      session(this).showHistory = true;
+      await render(
+        <template>
+          <div {{style inlineSize="900px" blockSize="500px"}}>
+            <SessionShell
+              @historyItems={{items.value}}
+              @onHistoryItemDelete={{onDelete}}
+            />
+          </div>
+        </template>,
+      );
+      await waitUntil(() => find('.cds-aichat-history-shell'));
+
+      const panel = '.cds-aichat-history-delete-panel';
+
+      const askToDelete = async (name: string) => {
+        const row = findAll('.cds--side-nav__link-text')
+          .find((text) => text.textContent?.trim() === name)!
+          .closest('li')!;
+
+        await click(row.querySelector('.cds--overflow-menu')!);
+        await click('.cds--overflow-menu-options__option:last-child button');
+      };
+
+      await askToDelete('Two');
+      await click(`${panel} button:first-child`);
+
+      assert.strictEqual(
+        document.activeElement,
+        findAll('.cds--overflow-menu')[1],
+        'Cancel goes back to the menu button',
+      );
+
+      for (const [name, next] of [
+        ['Two', 'Three'],
+        ['Three', 'One'],
+      ] as const) {
+        await askToDelete(name);
+        await click(`${panel} button:last-child`);
+
+        assert.dom(document.activeElement).hasText(next, `after ${name}`);
+      }
+
+      await askToDelete('One');
+      await click(`${panel} button:last-child`);
+
+      assert
+        .dom('.cds-aichat-history-toolbar__new-chat')
+        .isFocused('with none left');
+    });
+
     test('the header history button toggles the panel open and closed', async function (assert) {
       session(this).open = true;
       await render(<template><SessionShell /></template>);

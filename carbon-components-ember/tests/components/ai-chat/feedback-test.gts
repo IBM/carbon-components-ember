@@ -210,4 +210,31 @@ module('Integration | Component | ai-chat/Feedback', (hooks) => {
 
     assert.dom('.cds-aichat-feedback__text-area').hasValue('seed');
   });
+
+  test('keeps what was typed when the same @initialValues object is set again', async function (assert) {
+    const values = { text: 'saved' };
+    // As a list of messages that's rebuilt while another one streams.
+    const messages = tracked([{ feedback: values }]);
+    const stream = () => (messages.value = [...messages.value]);
+    const feedback = () => messages.value[0]!.feedback;
+
+    await render(
+      <template>
+        <Feedback
+          @isOpen={{true}}
+          @showTextArea={{true}}
+          @initialValues={{(feedback)}}
+        />
+        <button
+          type="button"
+          class="stream"
+          {{on "click" stream}}
+        >stream</button>
+      </template>,
+    );
+    await fillIn('textarea', 'half a sentence');
+    await click('.stream');
+
+    assert.dom('textarea').hasValue('half a sentence');
+  });
 });

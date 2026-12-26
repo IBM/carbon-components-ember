@@ -196,4 +196,42 @@ module('Integration | Component | ai-chat/TruncatedText', (hooks) => {
       .dom('.cds-aichat-truncated-text__content strong')
       .hasText('Rich content');
   });
+
+  test('@lines={{0}} removes the clamp in expand mode, for @value and for block content', async function (assert) {
+    const lines = tracked(2);
+    const value = Array.from({ length: 60 }, () => 'word').join(' ');
+
+    await render(
+      <template>
+        <div {{style width="200px"}}>
+          <TruncatedText
+            @value={{value}}
+            @lines={{lines.value}}
+            @type="expand"
+            @expandLabel="Show more"
+          />
+          <TruncatedText
+            @lines={{lines.value}}
+            @type="expand"
+            @expandLabel="Show more"
+          >{{value}}</TruncatedText>
+        </div>
+      </template>,
+    );
+    await waitUntil(() => findAll('[role="button"]').length === 2);
+
+    lines.value = 0;
+    await settled();
+    await waitForAnimationFrame();
+
+    for (const content of findAll('.cds-aichat-truncated-text__content')) {
+      // Within the 2px the glyphs overhang the last line.
+      assert.true(
+        content.clientHeight >= content.scrollHeight - 2,
+        `all of the text shows: ${content.clientHeight} of ${content.scrollHeight}px`,
+      );
+    }
+
+    assert.dom('[role="button"]').doesNotExist();
+  });
 });

@@ -12318,6 +12318,51 @@ module('DOM parity | Carbon React', function (hooks) {
       );
     });
 
+    test('hide-text-input', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <Slider
+            @id="slider-1"
+            @labelText="Slider label"
+            @min={{0}}
+            @max={{100}}
+            @value={{50}}
+            @hideTextInput={{true}}
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        sliderFixture,
+        'hide-text-input',
+        this.element.firstElementChild,
+      );
+    });
+
+    test('two-handles-hide-text-input', async function (this: RenderingTestContext, assert) {
+      await render(
+        <template>
+          <Slider
+            @id="slider-1"
+            @labelText="Slider label"
+            @min={{0}}
+            @max={{100}}
+            @value={{50}}
+            @unstable_valueUpper={{75}}
+            @hideTextInput={{true}}
+            @ariaLabelInput="Lower bound"
+            @unstable_ariaLabelInputUpper="Upper bound"
+          />
+        </template>,
+      );
+      assertDomParity(
+        assert,
+        sliderFixture,
+        'two-handles-hide-text-input',
+        this.element.firstElementChild,
+      );
+    });
+
     test('every fixture variant is covered', function (assert) {
       assertFullCoverage(assert, sliderFixture, [
         'default',
@@ -12329,6 +12374,8 @@ module('DOM parity | Carbon React', function (hooks) {
         'two-handles',
         'two-handles-labelled',
         'input-type-text',
+        'hide-text-input',
+        'two-handles-hide-text-input',
       ]);
     });
   });

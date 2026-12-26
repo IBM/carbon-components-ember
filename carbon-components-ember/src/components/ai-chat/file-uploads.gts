@@ -260,13 +260,17 @@ export default class FileUploads extends Component<FileUploadsSignature> {
     );
   }
 
-  watchOverflow = modifier((element: HTMLElement) => {
-    const check = () => {
-      this.hasOverflow = element.scrollWidth > element.clientWidth;
-    };
+  // Re-observes on new uploads, which check again: they change the scroll
+  // width, not the box's size.
+  watchOverflow = modifier(
+    (element: HTMLElement, [uploads]: [readonly FileUpload[]]) => {
+      void uploads;
 
-    return observeResize(element, check);
-  });
+      return observeResize(element, () => {
+        this.hasOverflow = element.scrollWidth > element.clientWidth;
+      });
+    },
+  );
 
   // Fires on install (seeds `snapshots` from the already-rendered set, so
   // it doesn't produce a burst of "added" announcements on first paint -
@@ -415,7 +419,7 @@ export default class FileUploads extends Component<FileUploadsSignature> {
         >
           <div
             class="cds-aichat-file-uploads__container"
-            {{this.watchOverflow}}
+            {{this.watchOverflow this.sortedUploads}}
           >
             {{#each this.sortedUploads key="id" as |upload|}}
               <FileUploadItem

@@ -1495,4 +1495,14 @@ module('Integration | Component | ai-chat/Markdown', (hooks) => {
     assert.dom('.code').hasText('const x = 1;');
     assert.strictEqual(this.element.querySelector('.code'), code);
   });
+
+  test('it removes <style> elements, which would style the whole page', async function (this: RenderingTestContext, assert) {
+    const source =
+      'Hello\n\n<style>.outside { visibility: hidden }</style>\n\n<svg><style>.outside {}</style></svg>';
+
+    await render(<template><Markdown @markdown={{source}} /></template>);
+
+    assert.dom('.cds-aichat-markdown svg').exists();
+    assert.dom('.cds-aichat-markdown style').doesNotExist();
+  });
 });

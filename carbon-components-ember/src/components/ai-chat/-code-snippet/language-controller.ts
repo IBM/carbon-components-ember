@@ -158,17 +158,7 @@ export class LanguageController {
         if (langDesc && !this.pendingLanguageLoad) {
           this.pendingLanguageLoad = loadLanguageSupport(langDesc)
             .then((support) => {
-              const view = this.config.getEditorView();
-
-              if (!view) {
-                return;
-              }
-
-              view.dispatch({
-                effects: this.config
-                  .getLanguageCompartment()
-                  .reconfigure([support]),
-              });
+              this.applyDetectedLanguage(support);
             })
             .catch(() => {
               console.warn(`Failed to load language support for "${detected}"`);
@@ -188,6 +178,19 @@ export class LanguageController {
     } else {
       void this.languageDetection.perform();
     }
+  }
+
+  // A grammar detected before `@language` was set may load after it.
+  private applyDetectedLanguage(support: LanguageSupport) {
+    const view = this.config.getEditorView();
+
+    if (!view || this.config.getLanguageAttribute()) {
+      return;
+    }
+
+    view.dispatch({
+      effects: this.config.getLanguageCompartment().reconfigure([support]),
+    });
   }
 
   detectLanguageForEditable(content: string) {
@@ -248,17 +251,7 @@ export class LanguageController {
         if (this.config.isHighlightEnabled() && !this.pendingLanguageLoad) {
           this.pendingLanguageLoad = loadLanguageSupport(langDesc)
             .then((support) => {
-              const view = this.config.getEditorView();
-
-              if (!view) {
-                return;
-              }
-
-              view.dispatch({
-                effects: this.config
-                  .getLanguageCompartment()
-                  .reconfigure([support]),
-              });
+              this.applyDetectedLanguage(support);
             })
             .catch(() => {
               console.warn(`Failed to load language support for "${detected}"`);

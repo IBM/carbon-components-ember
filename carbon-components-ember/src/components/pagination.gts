@@ -445,6 +445,11 @@ export default class Pagination extends Component<PaginationSignature> {
       }
 
       afterRender(this, () => {
+        const shown = resolvePageSize(
+          seen.sizes,
+          this.pageSizeChoice ?? seen.pageSize,
+        );
+
         if (seen.page !== page) {
           this.pageChoice = undefined;
         }
@@ -454,16 +459,13 @@ export default class Pagination extends Component<PaginationSignature> {
         }
 
         if (seen.sizesKey !== sizesKey) {
-          this.sizesChanged(seen.sizes, sizes);
+          this.sizesChanged(shown, sizes);
         }
       });
     },
   );
 
-  sizesChanged(
-    previous: PaginationPageSize[] | undefined,
-    sizes: PaginationPageSize[] | undefined,
-  ) {
+  sizesChanged(before: number, sizes: PaginationPageSize[] | undefined) {
     // As in Carbon React, no sizes means `@pageSize` or 10 again.
     if (!sizes) {
       this.pageSizeChoice = undefined;
@@ -472,10 +474,6 @@ export default class Pagination extends Component<PaginationSignature> {
     }
 
     const { pageSize: argPageSize } = this.args;
-    const before = resolvePageSize(
-      previous,
-      this.pageSizeChoice ?? argPageSize,
-    );
     const page = this.page;
     const hadSize = sizes.some((size) => size.value === before);
     const nextPage = hadSize ? page : 1;
@@ -485,9 +483,8 @@ export default class Pagination extends Component<PaginationSignature> {
       this.setPage(nextPage);
     }
 
-    if (nextPageSize !== before) {
-      this.setPageSize(nextPageSize);
-    }
+    // One that stays is kept too, or the first of the new sizes would show.
+    this.setPageSize(nextPageSize);
 
     const controlled =
       argPageSize !== undefined &&

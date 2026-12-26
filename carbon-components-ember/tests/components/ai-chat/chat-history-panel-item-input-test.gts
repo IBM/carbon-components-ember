@@ -4,6 +4,7 @@ import {
   render,
   click,
   fillIn,
+  find,
   findAll,
   triggerKeyEvent,
   blur,
@@ -206,6 +207,60 @@ module(
       await fillIn('.cds-aichat-history-panel-item-input input', 'New name');
       await blur('.cds-aichat-history-panel-item-input input');
       assert.deepEqual(saveCalls, ['New name']);
+    });
+
+    test('the keys of an IME composition neither save nor cancel', async function (assert) {
+      const save = () => assert.step('save');
+      const cancel = () => assert.step('cancel');
+
+      await render(
+        <template>
+          <ChatHistoryPanelItemInput
+            @value="One"
+            @onSave={{save}}
+            @onCancel={{cancel}}
+          />
+        </template>,
+      );
+      await fillIn('input', 'にほん');
+      const escaped: Event[] = [];
+      const collect = (event: Event) => escaped.push(event);
+
+      document.addEventListener('keydown', collect);
+
+      try {
+        // Firefox marks the keydown as composing; Safari's only has keyCode 229.
+        const inits: KeyboardEventInit[] = [
+          { isComposing: true },
+          { keyCode: 229 },
+        ];
+
+        for (const init of inits) {
+          find('input')!.dispatchEvent(
+            new KeyboardEvent('keydown', {
+              key: 'Enter',
+              bubbles: true,
+              ...init,
+            }),
+          );
+          await settled();
+
+          const escape = new KeyboardEvent('keydown', {
+            key: 'Escape',
+            bubbles: true,
+            cancelable: true,
+            ...init,
+          });
+
+          find('input')!.dispatchEvent(escape);
+          assert.true(escape.defaultPrevented, 'a dialog gets no cancel');
+          assert.false(escaped.includes(escape), 'nor what is around it');
+        }
+      } finally {
+        document.removeEventListener('keydown', collect);
+      }
+
+      assert.verifySteps([]);
     });
 
     test('@invalid disables save and shows @invalidMessage', async function (assert) {

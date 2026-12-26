@@ -10,6 +10,7 @@ import {
 } from '@ember/test-helpers';
 import PromptLine from '#src/components/ai-chat/prompt-line.gts';
 import PromptLineAutocomplete from '#src/components/ai-chat/prompt-line-autocomplete.gts';
+import PromptLineShell from '#src/components/ai-chat/prompt-line-shell.gts';
 import { resetRichRuntimeForTests } from '#src/components/ai-chat/-prompt-line/rich-loader.ts';
 import { buildCarbonExtensions } from '#src/ai-chat/prompt-line.ts';
 import { waitForAnimationFrame } from '../../helpers';
@@ -894,6 +895,235 @@ module('Integration | Component | ai-chat/PromptLineAutocomplete', (hooks) => {
     assert
       .dom('.cds-aichat-autocomplete')
       .doesNotExist('typing more does not reopen the dismissed trigger');
+  });
+
+  module('keys and focus', () => {
+    const pm = () => find('.cds-aichat-prompt-line__pm-content') as HTMLElement;
+    const WIDGETS: SuggestionItem[] = [{ id: 'w', label: 'widget report' }];
+    const isMac = /Mac|iP(hone|[oa]d)/.test(navigator.platform);
+    const mod = isMac ? { metaKey: true } : { ctrlKey: true };
+
+    async function setup(
+      configs: Parameters<typeof buildCarbonExtensions>[0],
+      state: { disabled?: boolean; open?: boolean; key?: unknown } = {},
+    ) {
+      const { handle: api, onReady } = apiHandle();
+      const sends: string[] = [];
+      const itemSends: string[] = [];
+      const onSendIntent = () => sends.push(api.value!.getValue());
+      const onItemSend = (text: string) => itemSends.push(text);
+      const view = tracked({
+        disabled: false,
+        open: true,
+        extensions: buildCarbonExtensions(configs),
+        ...state,
+      });
+
+      await render(
+        <template>
+          {{#if view.value.open}}
+            <PromptLineShell>
+              <:autocompleteContent>
+                <PromptLineAutocomplete
+                  @promptLine={{api.value}}
+                  @mention={{configs.mention}}
+                  @autocomplete={{configs.autocomplete}}
+                  @starters={{configs.starters}}
+                  @onItemSend={{onItemSend}}
+                />
+              </:autocompleteContent>
+              <:editor>
+                <PromptLine
+                  @rich={{true}}
+                  @extensions={{view.value.extensions}}
+                  @disabled={{view.value.disabled}}
+                  @onReady={{onReady}}
+                  @onSendIntent={{onSendIntent}}
+                />
+              </:editor>
+            </PromptLineShell>
+          {{/if}}
+        </template>,
+      );
+      await api.value!.ensureEditor();
+      api.value!.focus();
+      await waitForAnimationFrame();
+      await settled();
+
+      const type = async (text: string) => {
+        api.value!.getEditor()!.commands.insertContent(text);
+        await settled();
+      };
+
+      const change = async (next: Partial<typeof view.value>) => {
+        view.value = { ...view.value, ...next };
+        await settled();
+      };
+
+      return { api, sends, itemSends, type, change };
+    }
+
+    const mention = { trigger: '@', items: PEOPLE };
+    const starters = { items: [{ id: 's', label: 'Get started' }] };
+
+    for (const [name, modifiers] of [
+      ['Enter', {}],
+      ['Mod-Enter', mod],
+    ] as const) {
+      test(`${name} sends after a mention query that matches nobody`, async function (assert) {
+        const { sends, type } = await setup({ mention });
+
+        await type('ping @zed');
+        await triggerKeyEvent(pm(), 'keydown', 'Enter', modifiers);
+
+        assert.deepEqual(sends, ['ping @zed']);
+      });
+    }
+
+    test('Enter sends while the query is under minQueryLength', async function (assert) {
+      const { sends, type } = await setup({
+        autocomplete: { items: WIDGETS, minQueryLength: 3 },
+      });
+
+      await type('hi');
+      await triggerKeyEvent(pm(), 'keydown', 'Enter');
+
+      assert.deepEqual(sends, ['hi']);
+    });
+
+    test('Enter sends the text a suggestion inserted', async function (assert) {
+      const { sends, type } = await setup({
+        autocomplete: { items: WIDGETS, disableDirectSend: true },
+      });
+
+      await type('wid');
+      await triggerKeyEvent(pm(), 'keydown', 'ArrowDown');
+      await triggerKeyEvent(pm(), 'keydown', 'Enter');
+      await triggerKeyEvent(pm(), 'keydown', 'Enter');
+
+      assert.deepEqual(sends, ['widget report']);
+    });
+
+    test('Enter sends the draft after a suggestion was sent directly', async function (assert) {
+      const { sends, itemSends, type } = await setup({
+        autocomplete: { items: WIDGETS },
+      });
+
+      await type('wid');
+      await click('.cds-aichat-autocomplete-item');
+      await triggerKeyEvent(pm(), 'keydown', 'Enter');
+
+      assert.deepEqual(itemSends, ['widget report']);
+      assert.deepEqual(sends, ['wid']);
+    });
+
+    test('the keys of an IME composition are left to the IME', async function (assert) {
+      const { itemSends, type } = await setup({
+        autocomplete: { items: WIDGETS },
+      });
+
+      await type('wid');
+
+      const press = async (key: string, init: KeyboardEventInit) => {
+        const event = new KeyboardEvent('keydown', {
+          key,
+          bubbles: true,
+          cancelable: true,
+          ...init,
+        });
+
+        pm().dispatchEvent(event);
+        await settled();
+
+        return event.defaultPrevented;
+      };
+
+      assert.false(await press('ArrowDown', { isComposing: true }));
+      assert.false(await press('Escape', { isComposing: true }));
+      // Safari's keydown after compositionend has only the key code.
+      assert.false(await press('ArrowDown', { keyCode: 229 }));
+      assert.dom('.cds-aichat-autocomplete-item').exists('the list stays');
+      assert.dom('.cds-aichat-autocomplete-item--active').doesNotExist();
+      assert.deepEqual(itemSends, []);
+    });
+
+    test('Shift+Tab closes the list and is left to move focus back', async function (assert) {
+      await setup({ starters });
+      assert.dom('.cds-aichat-autocomplete-item').exists('starters show');
+
+      const event = new KeyboardEvent('keydown', {
+        key: 'Tab',
+        shiftKey: true,
+        bubbles: true,
+        cancelable: true,
+      });
+
+      pm().dispatchEvent(event);
+
+      // Before the list is gone, or the browser would focus it.
+      assert.dom('.cds-aichat-autocomplete').matchesSelector('[inert]');
+      assert.false(event.defaultPrevented);
+
+      await settled();
+
+      assert.dom('.cds-aichat-autocomplete').doesNotExist();
+    });
+
+    test('disabling the input closes an open list', async function (assert) {
+      const { change } = await setup({ starters });
+
+      assert.dom('.cds-aichat-autocomplete-item').exists('starters show');
+
+      await change({ disabled: true });
+
+      assert.dom('.cds-aichat-autocomplete-item').doesNotExist();
+    });
+
+    test('new @extensions close an open list', async function (assert) {
+      const { api, type, change } = await setup({ mention });
+
+      await type('@');
+      await change({ extensions: buildCarbonExtensions({ mention }) });
+      await waitForAnimationFrame();
+      await settled();
+
+      assert.dom('.cds-aichat-autocomplete-item').doesNotExist();
+      assert.strictEqual(api.value!.getValue(), '@');
+    });
+
+    test('the editor can be removed while the list is open', async function (assert) {
+      const { type, change } = await setup({ mention });
+
+      await type('@');
+      await change({ open: false });
+
+      assert.dom('.cds-aichat-prompt-line-shell').doesNotExist();
+    });
+
+    test('a group whose id has a space is named by its title', async function (assert) {
+      const { type } = await setup({
+        mention: {
+          trigger: '@',
+          items: [
+            {
+              id: '1',
+              label: 'Alice',
+              groupId: 'design team',
+              groupTitle: 'Design team',
+            },
+          ],
+        },
+      });
+
+      await type('@');
+
+      const group = find('[role="group"]') as HTMLElement;
+      const title = document.getElementById(
+        group.getAttribute('aria-labelledby')!,
+      );
+
+      assert.dom(title).hasText('Design team');
+    });
   });
 
   module('renderCustomList', () => {

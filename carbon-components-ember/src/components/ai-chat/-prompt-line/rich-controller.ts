@@ -18,7 +18,7 @@ import { UndoRedo } from '@tiptap/extensions';
 import { getRawText, keepKnownNodes, textToDoc, toText } from './text-utils.ts';
 import {
   dismissActiveSuggestion,
-  hasActiveSuggestion,
+  hasSendHoldingSuggestion,
   selectActiveSuggestion,
 } from './tiptap/active-suggestion.ts';
 import { isHostOrigin, setHostOriginMeta } from './tiptap/origin-meta.ts';
@@ -54,8 +54,8 @@ import type { EditorState, EditorStateConfig } from '@tiptap/pm/state';
  * transactions host-origin (`./tiptap/origin-meta.ts`) so the mention/
  * command lifecycle plugin can tell a host-driven change from a user edit,
  * and `createChatEnter`/`createChatKeymap` swallow (not just decline)
- * plain/Mod-Enter while a trigger is active
- * (`./tiptap/active-suggestion.ts`'s `hasActiveSuggestion`), so a
+ * plain/Mod-Enter while a mention or command trigger is active
+ * (`./tiptap/active-suggestion.ts`'s `hasSendHoldingSuggestion`), so a
  * half-typed `@query` never gets sent as a message. Declining (`return
  * false`) is unsafe: with no popup consuming the keystroke, an untrapped
  * key falls through to the browser's default paragraph split (Enter) or
@@ -63,7 +63,8 @@ import type { EditorState, EditorStateConfig } from '@tiptap/pm/state';
  * query text and exiting the trigger — confirmed on CI, not locally
  * reproducible (see the two functions below for the full explanation).
  * Picking the active item with Enter is `PromptLineAutocomplete`'s, whose
- * keydown listener runs before the editor's.
+ * keydown listener runs before the editor's; with nothing to pick, it
+ * dismisses the trigger so the Enter sends.
  */
 
 const HISTORY_DEFAULTS = { depth: 100, newGroupDelay: 500 };
@@ -82,7 +83,7 @@ function createChatKeymap(onSendIntent: () => void) {
         // unconditional `Mod-Enter -> setHardBreak()` binding, inserting a
         // hard break into the query text and exiting the trigger.
         'Mod-Enter': ({ editor }) => {
-          if (hasActiveSuggestion(editor)) {
+          if (hasSendHoldingSuggestion(editor)) {
             return true;
           }
 
@@ -113,11 +114,11 @@ function createChatEnter(onSendIntent: () => void) {
           // the trigger (confirmed via a regression test: without this,
           // `getValue()` came back `"@\n"` and the trigger no longer
           // accepted a selection). A *subsequent* keydown — e.g. Mod-Enter
-          // immediately after — would then see `hasActiveSuggestion() ===
+          // immediately after — would then see `hasSendHoldingSuggestion() ===
           // false` and genuinely send, which is what actually reproduced
           // in CI as "plain Enter and Mod-Enter do not send while a
           // mention trigger is active" failing.
-          if (hasActiveSuggestion(editor)) {
+          if (hasSendHoldingSuggestion(editor)) {
             return true;
           }
 

@@ -15,6 +15,7 @@ import ChatHistoryPanel from './chat-history-panel.gts';
 import ChatHistoryToolbar from './chat-history-toolbar.gts';
 import Edit from '../icons/edit.ts';
 import TrashCan from '../icons/trash-can.ts';
+import captureElement from '../../modifiers/capture-element.ts';
 import { textDefaults } from '../../utils/translator.ts';
 
 import type { ChatHistoryItemAction } from './chat-history-panel-item.gts';
@@ -38,6 +39,22 @@ export default class SessionShellHistory extends Component<SessionShellHistorySi
     delete: 'Delete',
     rename: 'Rename',
   });
+
+  #element?: HTMLElement;
+
+  setElement = (element: HTMLElement): void => {
+    this.#element = element;
+  };
+
+  #find(selector: string) {
+    return this.#element?.querySelector<HTMLElement>(selector);
+  }
+
+  #row(id: string | null | undefined) {
+    return [
+      ...(this.#element?.querySelectorAll<HTMLElement>('[data-chat-id]') ?? []),
+    ].find((row) => row.dataset['chatId'] === id);
+  }
 
   // Cached, so every item gets the same array.
   @cached
@@ -86,22 +103,50 @@ export default class SessionShellHistory extends Component<SessionShellHistorySi
     this.renamingId = null;
   };
 
+  // The next chat gets the focus, else the one before it, else New chat.
   confirmDelete = ({ itemId }: { itemId?: string }) => {
-    this.deletingId = null;
+    const items = this.args.shell.args.historyItems ?? [];
+    const index = items.findIndex((item) => item.id === itemId);
+    const neighbor = items[index + 1] ?? items[index - 1];
 
-    if (itemId) {
-      this.args.shell.args.onHistoryItemDelete?.(itemId);
-    }
+    this.args.shell.keepFocus(
+      () => {
+        this.deletingId = null;
+
+        if (itemId) {
+          this.args.shell.args.onHistoryItemDelete?.(itemId);
+        }
+      },
+      () =>
+        this.#row(neighbor?.id)?.querySelector<HTMLElement>(
+          '.cds--side-nav__link',
+        ) ?? this.#find('.cds-aichat-history-toolbar__new-chat'),
+    );
   };
 
+  // Back to the menu button that asked.
   cancelDelete = () => {
-    this.deletingId = null;
+    const id = this.deletingId;
+
+    this.args.shell.keepFocus(
+      () => {
+        this.deletingId = null;
+      },
+      () => {
+        const row = this.#row(id);
+
+        // The menu button is hidden until the focus is in its row.
+        row?.querySelector<HTMLElement>('.cds--side-nav__link')?.focus();
+
+        return row?.querySelector<HTMLElement>('button[aria-haspopup]');
+      },
+    );
   };
 
   <template>
     {{! Only SessionShell renders this, and passes it no attributes. }}
     {{! eslint-disable-next-line ember/template-require-splattributes }}
-    <ChatHistory>
+    <ChatHistory {{captureElement this.setElement}}>
       <:header>
         <ChatHistoryHeader
           @showCloseAction={{true}}
@@ -118,6 +163,7 @@ export default class SessionShellHistory extends Component<SessionShellHistorySi
               {{#each @shell.args.historyItems key="id" as |item|}}
                 <Item
                   @id={{item.id}}
+                  data-chat-id={{item.id}}
                   @name={{item.name}}
                   @selected={{eq item.id @shell.args.selectedHistoryItemId}}
                   @rename={{eq item.id this.renamingId}}

@@ -1,6 +1,6 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { render } from '@ember/test-helpers';
+import { click, render } from '@ember/test-helpers';
 import CheckboxGroup from '#src/components/checkbox-group.gts';
 
 module('Integration | Component | CheckboxGroup', (hooks) => {
@@ -310,5 +310,30 @@ module('Integration | Component | CheckboxGroup', (hooks) => {
     assert
       .dom('.cds--checkbox-group-inner--decorator .cds--ai-label__button--mini')
       .exists();
+  });
+
+  test("a checkbox given an undefined value keeps the group's", async function (assert) {
+    await render(
+      <template>
+        <CheckboxGroup @legendText="A" @readOnly={{true}} as |Checkbox|>
+          <Checkbox @id="read-only" @labelText="A" @readOnly={{undefined}} />
+        </CheckboxGroup>
+        <CheckboxGroup @legendText="B" @invalid={{true}} as |Checkbox|>
+          <Checkbox @id="invalid" @labelText="B" @invalid={{undefined}} />
+        </CheckboxGroup>
+        <CheckboxGroup @legendText="C" @warn={{true}} as |Checkbox|>
+          <Checkbox @id="warn" @labelText="C" @warn={{undefined}} />
+        </CheckboxGroup>
+        <CheckboxGroup @legendText="D" @disabled={{true}} as |Checkbox|>
+          <Checkbox @id="disabled" @labelText="D" @disabled={{undefined}} />
+        </CheckboxGroup>
+      </template>,
+    );
+
+    await click('#read-only');
+    assert.dom('#read-only').isNotChecked().hasAria('readonly', 'true');
+    assert.dom('#invalid').hasAttribute('data-invalid', 'true');
+    assert.dom('.cds--checkbox-wrapper--warning #warn').exists();
+    assert.dom('#disabled').hasAttribute('disabled');
   });
 });

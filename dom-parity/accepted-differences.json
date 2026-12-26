@@ -327,8 +327,32 @@
     },
     {
       "path": "div > div[1] > div[2].attributes.value",
-      "variant": ["two-handles", "two-handles-labelled"],
+      "variant": [
+        "two-handles",
+        "two-handles-labelled",
+        "two-handles-hide-text-input"
+      ],
       "reason": "Same stray-`value`-via-`passthroughProps`-spread quirk as the single-handle `div[1].attributes.value` entry above, on the `.cds--slider` track div - shifted to index 2 once the two-handle variant's lower text-input wrapper and min-label span occupy indices 0-1."
+    },
+    {
+      "path": "div > div[1] > div[2] > span[0] > div[0] > div[0].attributes.aria-labelledby",
+      "variant": "two-handles-hide-text-input",
+      "reason": "React's Tooltip names each of two handles after its value, in place of its `aria-label`. Ours describes it instead, so it keeps the name it's given."
+    },
+    {
+      "path": "div > div[1] > div[2] > span[0] > div[0] > div[0].attributes.aria-describedby",
+      "variant": "two-handles-hide-text-input",
+      "reason": "React's Tooltip names each of two handles after its value, in place of its `aria-label`. Ours describes it instead, so it keeps the name it's given."
+    },
+    {
+      "path": "div > div[1] > div[2] > span[1] > div[0] > div[0].attributes.aria-labelledby",
+      "variant": "two-handles-hide-text-input",
+      "reason": "React's Tooltip names each of two handles after its value, in place of its `aria-label`. Ours describes it instead, so it keeps the name it's given."
+    },
+    {
+      "path": "div > div[1] > div[2] > span[1] > div[0] > div[0].attributes.aria-describedby",
+      "variant": "two-handles-hide-text-input",
+      "reason": "React's Tooltip names each of two handles after its value, in place of its `aria-label`. Ours describes it instead, so it keeps the name it's given."
     }
   ],
   "StructuredList": [
@@ -1726,6 +1750,13 @@
       "path": "div > div[0] > div[1] > input[0].attributes.pattern",
       "variant": "text",
       "reason": "Carbon React keeps `pattern=\"[0-9]*\"` with `type=\"text\"`, which its own formatted text (`1,000`) doesn't match, so the browser won't submit a form around it."
+    }
+  ],
+  "SideNav": [
+    {
+      "path": "div > nav[1] > ul[0] > li[0] > a[0].attributes.tabindex",
+      "variant": ["default", "not-child-of-header"],
+      "reason": "React's own bug: from the `lg` breakpoint up a persistent side nav shows without being expanded (outside a header, a strip of it does), but its links keep `tabindex=\"-1\"` until it's expanded, which nothing on the page does there, as Carbon hides the header's menu button. Ours are in the tab order while they show."
     }
   ]
 }

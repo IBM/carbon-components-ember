@@ -1187,4 +1187,77 @@ module('Integration | Component | ai-chat/PromptLine', (hooks) => {
       .dom(document.activeElement)
       .doesNotHaveClass('cds-aichat-prompt-line__pm-content');
   });
+
+  module('other args changing', () => {
+    test('typed text stays across @disabled and @placeholder', async function (assert) {
+      const disabled = tracked(false);
+      const placeholder = tracked('Ask a question');
+
+      await render(
+        <template>
+          <PromptLine
+            @disabled={{disabled.value}}
+            @placeholder={{placeholder.value}}
+          />
+        </template>,
+      );
+      await fillIn('textarea', 'a half written question');
+
+      disabled.value = true;
+      await settled();
+      disabled.value = false;
+      placeholder.value = 'Ask a follow-up';
+      await settled();
+
+      assert.dom('textarea').hasValue('a half written question');
+    });
+
+    test('typed text stays across @disabled in the rich editor', async function (assert) {
+      const disabled = tracked(false);
+      let api!: PromptLineApi;
+      const onReady = (fn: PromptLineApi) => (api = fn);
+
+      await render(
+        <template>
+          <PromptLine
+            @rich={{true}}
+            @disabled={{disabled.value}}
+            @onReady={{onReady}}
+          />
+        </template>,
+      );
+      await api.ensureEditor();
+      api.getEditor()!.commands.insertContent('a half written question');
+      await settled();
+
+      disabled.value = true;
+      await settled();
+      disabled.value = false;
+      await settled();
+
+      assert.strictEqual(api.getValue(), 'a half written question');
+    });
+  });
+
+  test("the textarea leaves an IME composition's Enter to the IME", async function (assert) {
+    let sent = 0;
+    const onSendIntent = () => sent++;
+
+    await render(
+      <template><PromptLine @onSendIntent={{onSendIntent}} /></template>,
+    );
+    await fillIn('textarea', 'ni');
+    // Safari's Enter after compositionend has only the key code.
+    find('textarea')!.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'Enter',
+        keyCode: 229,
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+    await settled();
+
+    assert.strictEqual(sent, 0);
+  });
 });

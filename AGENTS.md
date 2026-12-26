@@ -287,7 +287,7 @@ Glimmer keeps the newlines and indentation JSX trims. A `{{yield}}` or `{{@label
 
 ### ❌ Pitfall 12: Handling an Event Before the Caller Does
 
-A caller's `{{on}}` runs before the component's own listeners on the same element, wherever `...attributes` sits. To act first, such as undoing a change a read-only control mustn't make, listen in the capture phase on its parent, as `modifiers/read-only-select.ts` does.
+A caller's `{{on}}` runs before the component's own listeners on the same element, wherever `...attributes` sits, until its callback changes, which adds it again after them. To act first, such as undoing a change a read-only control mustn't make, listen in the capture phase on its parent, as `modifiers/read-only-select.ts` does.
 
 ### ❌ Pitfall 13: Switching a Modifier On and Off with `(if)`
 

@@ -14,11 +14,15 @@ import flatpickr from 'flatpickr';
 import l10n from 'flatpickr/dist/l10n/index.js';
 import DatePickerInput from './date-picker-input.gts';
 import closeOnOutsideClick from '../modifiers/close-on-outside-click.ts';
+import { onFormReset } from '../modifiers/form-reset.ts';
+import { afterBlur } from '../utils/after-blur.ts';
+import { afterRender } from '../utils/after-render.ts';
 import { appLocale, textDefaults } from '../utils/translator.ts';
 import {
   bindEvents,
   fixEventsPlugin,
   rangePlugin,
+  setDates,
 } from './-private/date-picker-events.ts';
 import {
   monthTextPlugin,
@@ -229,6 +233,35 @@ function localeData(locale: DatePickerLocale) {
     : localeFor(locale);
 }
 
+// Carbon React's parser for its default format: a month or day out of range
+// becomes 1, where flatpickr's goes on into another month or year. A date
+// without a month, a day and a year of four digits isn't one.
+function parseMonthDayYear(date: string) {
+  // A timestamp, which flatpickr takes in any format.
+  if (/(Z|GMT)$/.test(date)) {
+    return new Date(date);
+  }
+
+  const [month = NaN, day = NaN, year = NaN] = date
+    .split('/')
+    .map((part) => parseInt(part, 10));
+
+  if (!(year >= 1000)) {
+    return new Date(NaN);
+  }
+
+  const orFirst = (part: number, last: number) =>
+    part >= 1 && part <= last ? part : 1;
+  const monthIndex = orFirst(month, 12) - 1;
+  const lastDay = new Date(year, monthIndex + 1, 0).getDate();
+
+  return new Date(year, monthIndex, orFirst(day, lastDay));
+}
+
+const isSameDate = (a?: DateOption, b?: DateOption) =>
+  a === b ||
+  (a instanceof Date && b instanceof Date && a.getTime() === b.getTime());
+
 // Formats a `simple`-mode `@value` (a `Date`/timestamp accepted the same
 // way `single`/`range` accept theirs) through flatpickr's own formatter
 // against `dateFormat`. A string is assumed to already be formatted and is
@@ -431,8 +464,7 @@ export default class DatePicker extends Component<DatePickerSignature> {
   // `@value` update) - not `@tracked`, and never read from the template.
   // `attachFlatpickr` reseeds `defaultDate` from this on every rebuild, so
   // tearing the calendar down and recreating it for a change to
-  // `minDate`/`maxDate`/`allowInput`/`readOnly`/`closeOnSelect`/
-  // `datePickerType` doesn't discard whatever the user (or a controlled
+  // `allowInput`/`readOnly`/`closeOnSelect`/`datePickerType` doesn't discard whatever the user (or a controlled
   // `@value`) most recently set. `attachFlatpickr` deliberately never
   // tracks `@value` itself - see the `syncValue` doc comment.
   currentValue: DatePickerSignature['Args']['value'];
@@ -440,6 +472,8 @@ export default class DatePicker extends Component<DatePickerSignature> {
   // locale) reformats it, but never what the user typed since.
   #written = new WeakMap<HTMLInputElement, string>();
   #syncedValue: unknown = UNSYNCED;
+  // Set on the open calendar rather than rebuild it, as Carbon React does.
+  #limits: { minDate?: DateOption; maxDate?: DateOption } = {};
   // The month arrows' labels, which change on the open calendar rather than
   // rebuild it.
   #monthLabels = { next: '', prev: '' };
@@ -529,7 +563,7 @@ export default class DatePicker extends Component<DatePickerSignature> {
   );
 
   // As Carbon React, a click outside closes the calendar even when
-  // something stops it before flatpickr's own listener.
+  // something stops its press before `fixEventsPlugin` hears of it.
   closeCalendar = () => {
     if (this.calendar?.isOpen) {
       this.calendar.close();
@@ -586,8 +620,6 @@ export default class DatePicker extends Component<DatePickerSignature> {
       Named: {
         datePickerType: DatePickerType;
         dateFormat: string;
-        minDate?: DateOption;
-        maxDate?: DateOption;
         allowInput: boolean;
         readOnly: boolean;
         closeOnSelect: boolean;
@@ -603,8 +635,6 @@ export default class DatePicker extends Component<DatePickerSignature> {
       {
         datePickerType,
         dateFormat,
-        minDate,
-        maxDate,
         allowInput,
         readOnly,
         closeOnSelect,
@@ -626,20 +656,17 @@ export default class DatePicker extends Component<DatePickerSignature> {
         // need to go through flatpickr's own formatter against `dateFormat`
         // rather than a raw `String(...)` - a string is assumed to already
         // be formatted and passed through as-is.
-        const raw = Array.isArray(this.currentValue)
-          ? this.currentValue[0]
-          : this.currentValue;
-        const written = start && this.#written.get(start);
-
-        if (start && (written === undefined || written === start.value)) {
-          if (raw !== undefined && raw !== null) {
-            start.value = formatSimpleValue(raw, dateFormat, locale);
-          }
-
-          this.#written.set(start, start.value);
+        if (!start) {
+          return;
         }
 
-        return;
+        const written = this.#written.get(start);
+
+        if (written === undefined || written === start.value) {
+          this.#writeText(start, this.currentValue, dateFormat, locale);
+        }
+
+        return this.#resetWithForm(start);
       }
 
       const end = datePickerType === 'range' ? inputs[1] : undefined;
@@ -676,19 +703,22 @@ export default class DatePicker extends Component<DatePickerSignature> {
         dateFormat,
         // A day's label, as Carbon React's.
         ariaDateFormat: 'l, F j, Y',
+        parseDate: dateFormat === 'm/d/Y' ? parseMonthDayYear : undefined,
         defaultDate: this.currentValue,
-        allowInput,
-        minDate,
-        maxDate,
+        // `fixEventsPlugin` turns it on.
+        allowInput: false,
+        ...this.#limits,
         closeOnSelect,
         locale: localeData(locale),
         clickOpens: !readOnly,
         noCalendar: readOnly,
         disableMobile: true,
         appendTo: appendTarget,
-        // flatpickr's default is one array for every picker, which its range
-        // plugin adds the end input to, and which would keep it in memory.
-        ignoredFocusElements: [],
+        // flatpickr ignores focus and presses in these. `fixEventsPlugin` sees
+        // to all of them.
+        ignoredFocusElements: [
+          { contains: () => true } as unknown as HTMLElement,
+        ],
         position: positionCalendarWithinAppendTo,
         prevArrow: prevMonthArrow,
         nextArrow: nextMonthArrow,
@@ -701,9 +731,12 @@ export default class DatePicker extends Component<DatePickerSignature> {
             start,
             end,
             readOnly,
+            allowInput,
             closeAfterFrame: (calendar) => {
               void this.closeAfterFrame.perform(calendar);
             },
+            afterBlur: (event, callback) => afterBlur(this, event, callback),
+            afterRender: (callback) => afterRender(this, callback),
           }),
         ],
         onChange: (selectedDates, dateStr, instance) =>
@@ -735,10 +768,12 @@ export default class DatePicker extends Component<DatePickerSignature> {
         readOnly,
         closeOnSelect,
       });
+      const stopResetting = this.#resetWithForm(start, end);
 
       return () => {
         void this.closeAfterFrame.cancelAll();
         unbindEvents();
+        stopResetting();
 
         // The rebuild gets parsed dates, as a string `@value` may not parse in
         // a new locale, unless there are none, as for an `@value` the old
@@ -777,6 +812,91 @@ export default class DatePicker extends Component<DatePickerSignature> {
     },
   );
 
+  followLimits = modifier(
+    (
+      _element: HTMLElement,
+      [minDate, maxDate]: [DateOption | undefined, DateOption | undefined],
+    ) => {
+      const { calendar } = this;
+      const last = this.#limits;
+
+      this.#limits = { minDate, maxDate };
+
+      if (
+        calendar &&
+        !(
+          isSameDate(minDate, last.minDate) && isSameDate(maxDate, last.maxDate)
+        )
+      ) {
+        this.#setDates(calendar, this.currentValue, this.#limits);
+      }
+    },
+  );
+
+  #setDates(
+    calendar: FlatpickrInstance,
+    dates: DatePickerSignature['Args']['value'],
+    limits?: { minDate?: DateOption; maxDate?: DateOption },
+  ) {
+    const { calendarContainer } = calendar;
+    const focused = calendarContainer.contains(document.activeElement);
+
+    // It drops the dates they rule out, which new ones can allow again.
+    if (limits) {
+      calendar.set(limits);
+    }
+
+    setDates(calendar, dates);
+    updateCurrentMonth(calendar);
+
+    // It draws the days again, which removes the focused one. flatpickr
+    // focuses the picked day only when it's the one drawing them.
+    if (focused && !calendarContainer.contains(document.activeElement)) {
+      calendar.selectedDateElem?.focus();
+    }
+  }
+
+  // Writes a `simple` picker's date in its input, if it has one.
+  #writeText(
+    input: HTMLInputElement,
+    value: DatePickerSignature['Args']['value'],
+    dateFormat = this.dateFormat,
+    locale = this.locale,
+  ) {
+    const raw = Array.isArray(value) ? value[0] : value;
+
+    if (raw === undefined || raw === null) {
+      return false;
+    }
+
+    input.value = formatSimpleValue(raw, dateFormat, locale);
+    this.#written.set(input, input.value);
+
+    return true;
+  }
+
+  // A form reset goes back to `@value`. The input of a `simple` picker without
+  // one has its own default.
+  #resetWithForm(start: HTMLInputElement, end?: HTMLInputElement) {
+    return onFormReset(start, () => {
+      const { value } = this.args;
+
+      this.currentValue = value;
+
+      if (this.calendar) {
+        this.#setDates(this.calendar, value);
+      } else if (!this.#writeText(start, value)) {
+        return;
+      }
+
+      for (const input of [start, end]) {
+        if (input) {
+          input.defaultValue = input.value;
+        }
+      }
+    });
+  }
+
   // Syncs a controlled `@value` after mount without rebuilding
   // `attachFlatpickr` (which deliberately never reads `@value` for that
   // reason - see its doc comment). For `single`/`range`, writes through the
@@ -799,45 +919,8 @@ export default class DatePicker extends Component<DatePickerSignature> {
     this.currentValue = value;
 
     if (this.calendar) {
-      const { calendarContainer } = this.calendar;
-      const focused = calendarContainer.contains(document.activeElement);
+      this.#setDates(this.calendar, value);
 
-      this.calendar.setDate(value ?? [], false);
-      updateCurrentMonth(this.calendar);
-
-      // It draws the days again, which removes the focused one. flatpickr
-      // focuses the picked day only when it's the one drawing them.
-      if (focused && !calendarContainer.contains(document.activeElement)) {
-        this.calendar.selectedDateElem?.focus();
-      }
-
-      // Without `triggerChange`, flatpickr writes a range joined into the start
-      // input; Carbon React's patched range plugin writes each input, as here.
-      if (this.datePickerType === 'range') {
-        const [start, end] = element.querySelectorAll<HTMLInputElement>(
-          '.cds--date-picker__input',
-        );
-        const [startDate, endDate] = this.calendar.selectedDates;
-
-        if (start) {
-          start.value = startDate
-            ? this.calendar.formatDate(startDate, this.dateFormat)
-            : '';
-        }
-
-        if (end) {
-          end.value = endDate
-            ? this.calendar.formatDate(endDate, this.dateFormat)
-            : '';
-        }
-      }
-
-      return;
-    }
-
-    const raw = Array.isArray(value) ? value[0] : value;
-
-    if (raw === undefined || raw === null) {
       return;
     }
 
@@ -846,8 +929,7 @@ export default class DatePicker extends Component<DatePickerSignature> {
     );
 
     if (start) {
-      start.value = formatSimpleValue(raw, this.dateFormat, this.locale);
-      this.#written.set(start, start.value);
+      this.#writeText(start, value);
     }
   });
 
@@ -855,11 +937,10 @@ export default class DatePicker extends Component<DatePickerSignature> {
     <div class="cds--form-item" ...attributes>
       <div
         class={{this.datePickerClasses}}
+        {{this.followLimits @minDate @maxDate}}
         {{this.attachFlatpickr
           datePickerType=this.datePickerType
           dateFormat=this.dateFormat
-          minDate=@minDate
-          maxDate=@maxDate
           allowInput=this.allowInput
           readOnly=this.readOnly
           closeOnSelect=this.closeOnSelect
