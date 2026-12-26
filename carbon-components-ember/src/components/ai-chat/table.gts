@@ -41,8 +41,6 @@ export type AiChatTableRow = {
 type Slice = {
   page: number;
   itemsPerPage: number;
-  start: number;
-  end: number;
 };
 
 export interface TableSignature {
@@ -101,8 +99,6 @@ const WIDE_TABLE = 400;
 const firstPage = (itemsPerPage: number): Slice => ({
   page: 1,
   itemsPerPage,
-  start: 0,
-  end: itemsPerPage,
 });
 
 /**
@@ -162,14 +158,16 @@ export default class Table extends Component<TableSignature> {
     return this.args.rows ?? [];
   }
 
+  // Each row's place in `@rows` keys it, so sorting keeps it with its cells.
   get filteredRows() {
+    const rows = this.rows.map(({ cells }, id) => ({ id, cells }));
     const term = this.filterTerm.trim().toLowerCase();
 
     if (!term) {
-      return this.rows;
+      return rows;
     }
 
-    return this.rows.filter((row) =>
+    return rows.filter((row) =>
       row.cells.some((cell) => cell.text.toLowerCase().includes(term)),
     );
   }
@@ -196,18 +194,31 @@ export default class Table extends Component<TableSignature> {
     );
   }
 
+  // The user's page, or the last one where the rows no longer reach it.
+  get page() {
+    const { page, itemsPerPage } = this.currentSlice;
+    const pages = Math.ceil(this.filteredRows.length / itemsPerPage);
+
+    return Math.min(page, Math.max(pages, 1));
+  }
+
   get pagedRows() {
-    return this.sortedRows.slice(
-      this.currentSlice.start,
-      this.currentSlice.end,
-    );
+    const { itemsPerPage } = this.currentSlice;
+    const start = (this.page - 1) * itemsPerPage;
+
+    return this.sortedRows.slice(start, start + itemsPerPage);
   }
 
   get pageSizes() {
     const total = this.rows.length;
     const options = PAGE_SIZE_OPTIONS.filter((size) => size < total);
 
-    return total > 0 ? [...options, total] : options;
+    // Pagination shows its first size in place of one it doesn't have.
+    const sizes = new Set([...options, total, this.currentSlice.itemsPerPage]);
+
+    sizes.delete(0);
+
+    return [...sizes].sort((a, b) => a - b);
   }
 
   get showPagination() {
@@ -227,14 +238,7 @@ export default class Table extends Component<TableSignature> {
       this.rowsPerPageChanged = true;
     }
 
-    const start = (page - 1) * pageSize;
-
-    this.currentSlice = {
-      page,
-      itemsPerPage: pageSize,
-      start,
-      end: start + pageSize,
-    };
+    this.currentSlice = { page, itemsPerPage: pageSize };
   };
 
   // Ascending, then descending, then the rows' own order.
@@ -365,6 +369,7 @@ export default class Table extends Component<TableSignature> {
               <Search
                 @labelText={{this.filterPlaceholderText}}
                 @expandable={{false}}
+                @defaultValue={{this.filterTerm}}
                 placeholder={{this.filterPlaceholderText}}
                 {{on "input" this.search}}
               />
@@ -384,7 +389,7 @@ export default class Table extends Component<TableSignature> {
             >
               <thead>
                 <tr>
-                  {{#each this.headers key="@identity" as |header index|}}
+                  {{#each this.headers key="@index" as |header index|}}
                     <th
                       aria-sort={{if
                         (this.isSortedBy index)
@@ -435,9 +440,9 @@ export default class Table extends Component<TableSignature> {
                 </tr>
               </thead>
               <tbody>
-                {{#each this.pagedRows key="@identity" as |row|}}
+                {{#each this.pagedRows key="id" as |row|}}
                   <tr>
-                    {{#each row.cells key="@identity" as |cell|}}
+                    {{#each row.cells key="@index" as |cell|}}
                       <td>
                         {{#if cell.component}}
                           <cell.component @cell={{cell}} />
@@ -454,7 +459,7 @@ export default class Table extends Component<TableSignature> {
           {{#if this.showPagination}}
             <Pagination
               @totalItems={{this.filteredRows.length}}
-              @page={{this.currentSlice.page}}
+              @page={{this.page}}
               @pageSize={{this.currentSlice.itemsPerPage}}
               @pageSizes={{this.pageSizes}}
               @onChange={{this.changePage}}

@@ -113,7 +113,7 @@ export default class TruncatedText extends Component<TruncatedTextSignature> {
   }
 
   get showToggleButton() {
-    return this.isOverflowing || this.isExpanded;
+    return this.lines > 0 && (this.isOverflowing || this.isExpanded);
   }
 
   // Each toggle between the tooltip/expand '{{#if}}' branches tears down and
@@ -151,16 +151,23 @@ export default class TruncatedText extends Component<TruncatedTextSignature> {
   // destructuring below does for both.
   remeasure = modifier(
     (_element: HTMLElement, [lines, value]: [number, string | undefined]) => {
-      if (lines > 0 || value !== undefined) {
-        this.updateOverflowStatus();
-      }
+      // Read so a change of either re-runs this.
+      void [lines, value];
+      this.updateOverflowStatus();
     },
   );
 
   updateOverflowStatus = () => {
     const element = this.contentElement;
 
-    if (!element || this.lines <= 0) {
+    if (!element) {
+      return;
+    }
+
+    if (this.lines <= 0) {
+      this.isOverflowing = false;
+      this.maxHeight = 'none';
+
       return;
     }
 

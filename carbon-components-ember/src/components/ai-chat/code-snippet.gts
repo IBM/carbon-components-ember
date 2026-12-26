@@ -42,7 +42,10 @@ import type { CodeMirrorRuntimeModule } from './-code-snippet/codemirror-loader.
 export interface CodeSnippetSignature {
   Element: HTMLDivElement;
   Args: {
-    /** The code to display/edit. The sole content source - see the class doc. */
+    /**
+     * The code to display/edit. The sole content source - see the class doc.
+     * Setting the value it already has leaves what was typed in an editable one.
+     */
     code?: string;
     /** Language used for syntax highlighting (an exact `@codemirror/language-data` name, or a common alias/extension - see `-code-snippet/language-utils.ts`). */
     language?: string;
@@ -207,6 +210,10 @@ export default class CodeSnippet extends Component<CodeSnippetSignature> {
   /** The text the editor has now. */
   private shownText: EditorText | null = null;
   private isCreatingEditor = false;
+  // What `mountEditor` last built the editor with, and the last `@code` it got.
+  #builtWith?: string;
+  #appliedCode?: string;
+  #languageRequest = 0;
   private fontSettleScheduled = false;
   private readonly rowHeightInPixels = 16;
 
@@ -473,14 +480,31 @@ export default class CodeSnippet extends Component<CodeSnippetSignature> {
 
     this.isEditorLoading = true;
 
-    const languageSupport = await languageController.resolveLanguageSupport();
+    let language: string | undefined;
+    let highlight: boolean | undefined;
+    let languageSupport;
+
+    // `syncLanguage` has no editor to update yet, so resolve until current.
+    do {
+      ({ language, highlight } = this.args);
+      languageSupport = await languageController.resolveLanguageSupport();
+    } while (
+      language !== this.args.language ||
+      highlight !== this.args.highlight
+    );
+
+    // Removed while loading: nothing would destroy the view.
+    if (!this.container) {
+      return;
+    }
 
     try {
       container.replaceChildren();
       this.shownText = this.editorText;
+      this.#appliedCode = this.code;
       this.editorView = runtime.createEditorView({
         container,
-        doc: this.code,
+        doc: this.#appliedCode,
         languageSupport,
         languageCompartment,
         readOnlyCompartment,
@@ -589,10 +613,16 @@ export default class CodeSnippet extends Component<CodeSnippetSignature> {
       ];
     };
   }>((element, [editable, hideLineNumbers, hideFold]) => {
-    // Destructuring the args re-runs the modifier when they change;
-    // createEditor() reads them from this.args.
-    void [editable, hideLineNumbers, hideFold];
     this.editorContainer = element;
+
+    // It re-runs for a value set again too, which mustn't lose what was typed.
+    const builtWith = [!!editable, !!hideLineNumbers, !!hideFold].join();
+
+    if (builtWith === this.#builtWith) {
+      return;
+    }
+
+    this.#builtWith = builtWith;
     void waitForPromise(this.recreateEditor());
   });
 
@@ -608,10 +638,14 @@ export default class CodeSnippet extends Component<CodeSnippetSignature> {
         !ready ||
         !this.editorView ||
         !this.codemirrorRuntime ||
-        !this.languageController
+        !this.languageController ||
+        // The same `@code` again mustn't replace what was typed.
+        code === this.#appliedCode
       ) {
         return;
       }
+
+      this.#appliedCode = code;
 
       const { createContentSync } = this.codemirrorRuntime;
       const languageController = this.languageController;
@@ -643,6 +677,9 @@ export default class CodeSnippet extends Component<CodeSnippetSignature> {
     // body reads them after an await, which doesn't track them.
     void [language, highlight];
 
+    // Grammars load in any order, and only the latest applies.
+    const request = ++this.#languageRequest;
+
     void (async () => {
       const ready = await this.ensureCodeMirrorRuntime();
 
@@ -658,6 +695,10 @@ export default class CodeSnippet extends Component<CodeSnippetSignature> {
 
       const languageSupport =
         await this.languageController.resolveLanguageSupport();
+
+      if (request !== this.#languageRequest) {
+        return;
+      }
 
       this.codemirrorRuntime.applyLanguageSupport(
         this.editorView,
