@@ -4671,6 +4671,13 @@ export const COMPONENTS = [
         unstable_ariaLabelInputUpper: 'Upper bound',
       }),
       slider('input-type-text', { inputType: 'text' }),
+      slider('hide-text-input', { hideTextInput: true }),
+      slider('two-handles-hide-text-input', {
+        hideTextInput: true,
+        unstable_valueUpper: 75,
+        ariaLabelInput: 'Lower bound',
+        unstable_ariaLabelInputUpper: 'Upper bound',
+      }),
     ],
   },
   {

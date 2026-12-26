@@ -542,6 +542,34 @@ module('Integration | Component | Tooltip', (hooks) => {
     assert.dom('.cds--tooltip').doesNotHaveClass('cds--popover--open');
   });
 
+  test('stays open while a press drags the pointer off it, until the press ends', async function (assert) {
+    await render(
+      <template>
+        <Tooltip
+          @label="50"
+          @defaultOpen={{true}}
+          @enterDelayMs={{0}}
+          @leaveDelayMs={{0}}
+        >
+          <button type="button">Trigger</button>
+        </Tooltip>
+      </template>,
+    );
+
+    await triggerEvent('.cds--tooltip', 'mouseleave', { buttons: 1 });
+    assert.dom('.cds--tooltip').hasClass('cds--popover--open');
+    await triggerEvent(document, 'mouseup');
+    assert.dom('.cds--tooltip').doesNotHaveClass('cds--popover--open');
+
+    await triggerEvent('.cds--tooltip', 'mouseenter', { buttons: 1 });
+    await triggerEvent('.cds--tooltip', 'mouseleave', { buttons: 1 });
+    await triggerEvent('.cds--tooltip', 'mouseenter', { buttons: 1 });
+    await triggerEvent(document, 'mouseup');
+    assert
+      .dom('.cds--tooltip')
+      .hasClass('cds--popover--open', 'the pointer is back over it');
+  });
+
   test('closes on Escape', async function (assert) {
     await render(
       <template>

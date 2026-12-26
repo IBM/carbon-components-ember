@@ -8,6 +8,7 @@
 import Component from '@glimmer/component';
 import { concat } from '@ember/helper';
 import style from 'ember-style-modifier';
+import Tooltip from '../tooltip.gts';
 import captureElement from '../../modifiers/capture-element.ts';
 import {
   LowerHandle,
@@ -17,9 +18,10 @@ import {
 } from './-handles.gts';
 
 import type { HandlePosition } from '../slider.gts';
+import type { TOC } from '@ember/component/template-only';
 
 export interface SliderThumbSignature {
-  Element: HTMLDivElement;
+  Element: HTMLElement;
   Args: {
     position: HandlePosition;
     twoHandles: boolean;
@@ -36,10 +38,42 @@ export interface SliderThumbSignature {
     /** The handle whose icon it shows: right to left, the other one's, as in Carbon React. */
     icon: HandlePosition;
     iconLabel?: string;
+    /** Shows `@tooltip` in one, while there's no text input to show the value. */
+    hasTooltip?: boolean;
+    tooltip?: string;
     onFocus: () => void;
     registerElement: (element: HTMLElement) => void;
   };
 }
+
+interface ThumbWrapperSignature {
+  Element: HTMLElement;
+  Args: {
+    hasTooltip: SliderThumbSignature['Args']['hasTooltip'];
+    tooltip: SliderThumbSignature['Args']['tooltip'];
+    twoHandles: SliderThumbSignature['Args']['twoHandles'];
+  };
+  Blocks: { default: [] };
+}
+
+// A label would name each of two handles after its value, in place of the
+// name it's given, as Carbon React's does. One handle has the slider's label.
+const ThumbWrapper: TOC<ThumbWrapperSignature> = <template>
+  {{#if @hasTooltip}}
+    <Tooltip
+      @align="top"
+      @label={{unless @twoHandles @tooltip}}
+      @description={{if @twoHandles @tooltip}}
+      ...attributes
+    >
+      {{~yield~}}
+    </Tooltip>
+  {{else}}
+    <div ...attributes>
+      {{~yield~}}
+    </div>
+  {{/if}}
+</template>;
 
 /**
  * Renders a single slider handle (thumb), used once per handle position by
@@ -61,7 +95,10 @@ export default class SliderThumb extends Component<SliderThumbSignature> {
   }
 
   <template>
-    <div
+    <ThumbWrapper
+      @hasTooltip={{@hasTooltip}}
+      @tooltip={{@tooltip}}
+      @twoHandles={{@twoHandles}}
       class="cds--icon-tooltip cds--slider__thumb-wrapper
         {{if this.suffix (concat 'cds--slider__thumb-wrapper--' this.suffix)}}"
       {{style insetInlineStart=this.insetInlineStart}}
@@ -94,6 +131,6 @@ export default class SliderThumb extends Component<SliderThumbSignature> {
           {{/if}}
         {{/if~}}
       </div>
-    </div>
+    </ThumbWrapper>
   </template>
 }

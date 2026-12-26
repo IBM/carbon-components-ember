@@ -44,12 +44,7 @@ export interface CheckboxGroupSignature {
      * own keeps it. A disabled group's fieldset disables its checkboxes
      * whatever they are given.
      */
-    default: [
-      Checkbox: WithBoundArgs<
-        typeof Checkbox,
-        'invalid' | 'readOnly' | 'warn' | 'disabled'
-      >,
-    ];
+    default: [Checkbox: WithBoundArgs<typeof Checkbox, 'group'>];
     /**
      * **Experimental:** an AI label, or any other decorator, shown after the
      * legend. Yields an `AILabel` already set up for it.
@@ -114,15 +109,7 @@ export default class CheckboxGroup extends Component<CheckboxGroupSignature> {
           ~}}
         </div>
       {{/if}}
-      {{yield
-        (component
-          Checkbox
-          invalid=this.field.invalid
-          readOnly=@readOnly
-          warn=this.field.warn
-          disabled=@disabled
-        )
-      }}
+      {{yield (component Checkbox group=this)}}
       <div class="cds--checkbox-group__validation-msg">
         {{~#if this.field.invalid~}}
           <WarningFilled @svgClass="cds--checkbox__invalid-icon" />

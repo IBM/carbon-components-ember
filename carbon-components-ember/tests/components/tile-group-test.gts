@@ -1,6 +1,6 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { render, click, find, focus } from '@ember/test-helpers';
+import { render, click, find, focus, settled } from '@ember/test-helpers';
 import RadioTile from '#src/components/radio-tile.gts';
 import TileGroup from '#src/components/tile/tile-group.gts';
 import FeatureFlags from '#src/components/feature-flags.gts';
@@ -261,5 +261,40 @@ module('Integration | Component | TileGroup', (hooks) => {
 
     await focus('input.cds--tile-input');
     assert.deepEqual(options, { block: 'nearest', inline: 'nearest' });
+  });
+
+  test('Enter selects the focused tile, and does not submit its form', async function (assert) {
+    const change = (value: unknown) => assert.step(`change ${String(value)}`);
+
+    const submit = (event: Event) => {
+      event.preventDefault();
+      assert.step('submit');
+    };
+
+    await render(
+      <template>
+        <form {{on "submit" submit}}>
+          <TileGroup @name="plan" @onChange={{change}} as |Tile|>
+            <Tile @value="a">A</Tile>
+            <Tile @id="b" @value="b">B</Tile>
+          </TileGroup>
+          <button type="submit">Save</button>
+        </form>
+      </template>,
+    );
+
+    const event = new KeyboardEvent('keydown', {
+      key: 'Enter',
+      bubbles: true,
+      cancelable: true,
+    });
+
+    await focus('#b');
+    find('#b')!.dispatchEvent(event);
+    await settled();
+
+    assert.true(event.defaultPrevented, 'which is what submits the form');
+    assert.dom('#b').isChecked();
+    assert.verifySteps(['change b']);
   });
 });

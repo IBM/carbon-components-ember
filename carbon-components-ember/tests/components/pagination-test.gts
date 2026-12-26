@@ -775,4 +775,54 @@ module('Integration | Component | Pagination', (hooks) => {
       assert.deepEqual(changes, []);
     });
   });
+
+  test('a page size that new @pageSizes keep stays, and so does the page', async function (assert) {
+    const sizes = tracked<number[] | undefined>(undefined);
+    const change = () => assert.step('change');
+
+    await render(
+      <template>
+        <Pagination
+          @totalItems={{100}}
+          @pageSizes={{sizes.value}}
+          @onChange={{change}}
+        />
+      </template>,
+    );
+    await click(forward);
+    assert.verifySteps(['change']);
+
+    for (const next of [
+      [5, 10, 20],
+      [2, 5, 10],
+    ]) {
+      sizes.value = next;
+      await settled();
+      assert.dom(items).hasText('11–20 of 100 items');
+    }
+
+    assert.verifySteps([]);
+  });
+
+  test('new @pageSizes and @pageSize that drop the size shown go back to page 1', async function (assert) {
+    const sizes = tracked([10, 20]);
+    const size = tracked(20);
+
+    await render(
+      <template>
+        <Pagination
+          @totalItems={{200}}
+          @page={{3}}
+          @pageSizes={{sizes.value}}
+          @pageSize={{size.value}}
+        />
+      </template>,
+    );
+    assert.dom(items).hasText('41–60 of 200 items');
+
+    sizes.value = [10, 50];
+    size.value = 50;
+    await settled();
+    assert.dom(items).hasText('1–50 of 200 items');
+  });
 });

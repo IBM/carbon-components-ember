@@ -62,10 +62,14 @@ export interface SliderSignature {
       disabled?: boolean;
       /**
        * Formats the minimum and maximum labels, given the value and the label
-       * text, and the handle's `aria-valuetext`, given the value alone.
+       * text, and the handle's `aria-valuetext` and tooltip, given the value
+       * alone.
        */
       formatLabel?: (value: number, label?: string) => string;
-      /** `true` to hide the text inputs. */
+      /**
+       * `true` to hide the text inputs. A tooltip on each handle shows its value
+       * instead.
+       */
       hideTextInput?: boolean;
       /**
        * The `id` that the slider's label and parts derive from. Auto-generated
@@ -183,8 +187,13 @@ export default class Slider extends Component<SliderSignature> {
     return !!this.args.readOnly && !this.args.disabled;
   }
 
+  // Of the values the steps from `@min` reach.
   get decimals() {
-    return (this.step.toString().split('.')[1] ?? '').length;
+    return Math.max(
+      ...[this.step, this.args.min].map(
+        (value) => (value.toString().split('.')[1] ?? '').length,
+      ),
+    );
   }
 
   formatLabel = (value?: number, label?: string) => {
@@ -353,18 +362,22 @@ export default class Slider extends Component<SliderSignature> {
     return `${this.id}-label`;
   }
 
-  discreteValueForPercent(percent: number) {
+  // The step nearest to a value, counted from `@min`, or `@max` if that's
+  // nearer. Carbon React skips some when the range isn't a multiple of a step.
+  nearestStep(value: number) {
     const { min, max } = this.args;
-    const step = this.step;
-    const numSteps = Math.floor((max - min) / step) + 1;
-    const stepIndex = Math.round(percent * (numSteps - 1));
+    const step = min + Math.round((value - min) / this.step) * this.step;
 
-    return stepIndex === numSteps - 1 ? max : min + step * stepIndex;
+    return max - value < Math.abs(value - step)
+      ? max
+      : this.clampValue(this.roundToStep(step));
   }
 
   calcValueFromClientX(clientX: number) {
+    const { min, max } = this.args;
+
     if (!this.trackElement) {
-      return this.args.min;
+      return min;
     }
 
     const rect = this.trackElement.getBoundingClientRect();
@@ -377,7 +390,7 @@ export default class Slider extends Component<SliderSignature> {
     const offset = this.isRtl ? rect.right - clientX : clientX - rect.left;
     const percent = this.clamp01(offset / width);
 
-    return this.discreteValueForPercent(percent);
+    return this.nearestStep(min + percent * (max - min));
   }
 
   clientXFromEvent(event: MouseEvent | TouchEvent): number | undefined {
@@ -547,7 +560,7 @@ export default class Slider extends Component<SliderSignature> {
       return;
     }
 
-    const value = this.roundToStep(this.calcValueFromClientX(clientX));
+    const value = this.calcValueFromClientX(clientX);
 
     this.setTyped(this.activeHandle);
     this.updateValueForHandle(this.activeHandle, value);
@@ -608,7 +621,11 @@ export default class Slider extends Component<SliderSignature> {
       : 'lower';
     const current =
       handle === 'upper' ? (this.valueUpper ?? this.args.min) : this.value;
-    const newValue = this.clampValue(this.roundToStep(current + delta));
+    // As Carbon React, a value between two steps goes to one: up, the one
+    // after the nearest, and down, the nearest once it has moved.
+    const newValue = this.nearestStep(
+      (delta > 0 ? this.nearestStep(current) : current) + delta,
+    );
 
     this.setTyped(handle);
     this.updateValueForHandle(handle, newValue);
@@ -641,8 +658,18 @@ export default class Slider extends Component<SliderSignature> {
 
     this.setTyped(handle);
     this.clearCorrection();
-    this.updateValueForHandle(handle, this.roundToStep(num));
+    this.updateValueForHandle(handle, this.typedValue(handle, num));
   };
+
+  // As Carbon React, one handle takes any value typed, and two go to a step.
+  // One that isn't changed stays, where React's two handles go to a step too.
+  typedValue(handle: HandlePosition, value: number) {
+    const current = handle === 'upper' ? this.valueUpper : this.value;
+
+    return this.twoHandles && value !== current
+      ? this.roundToStep(value)
+      : value;
+  }
 
   commitInputValue(handle: HandlePosition, raw: string) {
     const num = Number.parseFloat(raw);
@@ -681,14 +708,17 @@ export default class Slider extends Component<SliderSignature> {
       this.correctedPosition = this.twoHandles ? handle : null;
     }
 
-    this.updateValueForHandle(handle, this.roundToStep(adjusted));
+    this.updateValueForHandle(handle, this.typedValue(handle, adjusted));
   }
 
   onInputBlur = (handle: HandlePosition, event: FocusEvent) => {
     const raw = (event.target as HTMLInputElement).value;
 
     const commit = () => {
-      this.commitInputValue(handle, raw);
+      if (!this.args.disabled && !this.args.readOnly) {
+        this.commitInputValue(handle, raw);
+      }
+
       this.args.onBlur?.({
         value: raw,
         handlePosition: this.twoHandles ? handle : undefined,
@@ -803,6 +833,8 @@ export default class Slider extends Component<SliderSignature> {
               @unstable_ariaLabelInputUpper
               @ariaLabelInput
             }}
+            @hasTooltip={{@hideTextInput}}
+            @tooltip={{this.formatLabel this.value}}
             @onFocus={{this.onLowerFocus}}
             @registerElement={{this.registerLowerThumb}}
           />
@@ -824,6 +856,8 @@ export default class Slider extends Component<SliderSignature> {
                 @ariaLabelInput
                 @unstable_ariaLabelInputUpper
               }}
+              @hasTooltip={{@hideTextInput}}
+              @tooltip={{this.formatLabel this.valueUpper}}
               @onFocus={{this.onUpperFocus}}
               @registerElement={{this.registerUpperThumb}}
             />
