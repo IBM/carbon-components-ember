@@ -8,7 +8,7 @@ import path from 'node:path';
 
 import { appFiles, createProjects } from './project.mjs';
 import { Module } from './source.mjs';
-import { readStories } from './story-app.mjs';
+import { readDocsStories } from './story-app.mjs';
 
 const root = path.resolve(import.meta.dirname, '../..');
 const src = path.join(root, 'src');
@@ -43,9 +43,18 @@ export function stackBlitz() {
 
       const file = path.join(src, id.slice(PREFIX.length + 1) + STORIES);
 
-      this.addWatchFile(file);
-
       return `export default ${JSON.stringify(await projectsOf(file))};`;
+    },
+
+    // Any edit can change a project: to a fixture, or the stories.
+    hotUpdate({ timestamp }) {
+      const { moduleGraph } = this.environment;
+
+      for (const [id, module] of moduleGraph.idToModuleMap) {
+        if (id.startsWith(`\0${PREFIX}`)) {
+          moduleGraph.invalidateModule(module, new Set(), timestamp, true);
+        }
+      }
     },
 
     transform(code, id) {
@@ -59,7 +68,7 @@ export function stackBlitz() {
         .relative(src, file)
         .slice(0, -STORIES.length)
         .replaceAll(path.sep, '/');
-      const names = [...readStories(new Module(file)).keys()];
+      const names = [...readDocsStories(new Module(file)).keys()];
 
       return {
         code: `${code}

@@ -20,11 +20,11 @@ const MAIN = 'app/templates/application.gts';
 // This Storybook, which has the package that its projects install. StackBlitz
 // can't reach one that runs locally, so main's stands in for it.
 function storybookUrl() {
-  const { hostname, href } = window.location;
+  const { protocol, href } = window.location;
 
-  return ['localhost', '127.0.0.1'].includes(hostname)
-    ? 'https://ibm.github.io/carbon-components-ember/versions/main/'
-    : new URL('.', href).href;
+  return protocol === 'https:'
+    ? new URL('.', href).href
+    : 'https://ibm.github.io/carbon-components-ember/versions/main/';
 }
 
 function input(name: string, value: string) {
@@ -98,7 +98,8 @@ export function addStackBlitz(
   load: Load,
 ) {
   for (const [name, { input: story }] of Object.entries(stories)) {
-    const docs = story.parameters?.['docs'] as { canvas?: object } | undefined;
+    const docs = story.parameters?.['docs'] as
+      { canvas?: { additionalActions?: object[] } } | undefined;
 
     story.parameters = {
       ...story.parameters,
@@ -107,6 +108,7 @@ export function addStackBlitz(
         canvas: {
           ...docs?.canvas,
           additionalActions: [
+            ...(docs?.canvas?.additionalActions ?? []),
             {
               title: 'Open in StackBlitz',
               onClick: () => void open(name, load),

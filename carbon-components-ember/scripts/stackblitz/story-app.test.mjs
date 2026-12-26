@@ -7,7 +7,7 @@ import { after, test } from 'node:test';
 import * as prettier from 'prettier';
 
 import { Module } from './source.mjs';
-import { readStories, storyApp } from './story-app.mjs';
+import { readDocsStories, readStories, storyApp } from './story-app.mjs';
 
 const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'stackblitz-'));
 
@@ -15,16 +15,22 @@ after(() => fs.rmSync(folder, { recursive: true }));
 
 let count = 0;
 
-/** The app's code for the story called `Story` of a stories file. */
-async function appOf(stories) {
+function read(stories) {
   const file = path.join(folder, `${(count += 1)}.stories.gts`);
 
   fs.writeFileSync(file, stories);
 
-  const module = new Module(file);
-  const { code } = storyApp(module, readStories(module).get('Story'), () => {
+  return new Module(file);
+}
+
+/** The app for the story called `Story` of a stories file. */
+const storyOf = (module) =>
+  storyApp(module, readStories(module).get('Story'), () => {
     throw new Error('it loads no other module');
   });
+
+async function appOf(stories) {
+  const { code } = storyOf(read(stories));
 
   return prettier.format(code, {
     parser: 'ember-template-tag',
@@ -229,5 +235,148 @@ const total = () => Math.max(...COUNTS);
 
 <template>{{(total)}}</template>
 `,
+  );
+});
+
+test('the whitespace around what args fill in', async () => {
+  assert.equal(
+    await appOf(`
+      const meta = preview.meta({ title: 'Components/Tag' });
+
+      export const Story = meta.story({
+        args: { text: 'Text', isOff: false, isOn: true },
+        render: (args) => <template>
+          <b>
+            {{~args.text~}}
+          </b>
+          <b>{{item.label~}}
+          </b>
+          <b>a{{#if args.isOn}} b{{/if}}</b>
+          <b>a{{#if args.isOff}} b{{/if}}c</b>
+          <b>
+            {{~#if args.isOff}}b{{/if~}}
+          </b>
+        </template>,
+      });
+    `),
+    `<template>
+  <b>Text</b>
+  <b>{{item.label~}}
+  </b>
+  <b>a b</b>
+  <b>ac</b>
+  <b></b>
+</template>
+`,
+  );
+});
+
+test("a render without args keeps its code's properties", async () => {
+  assert.equal(
+    await appOf(`
+      const meta = preview.meta({ title: 'Components/Tag', args: { size: 'lg' } });
+
+      export const Story = meta.story({
+        render: () => {
+          const rows = [...ROWS].sort();
+          const size = measure().size;
+
+          return <template><Tag @rows={{rows}} @size={{size}} /></template>;
+        },
+      });
+    `),
+    `const rows = [...ROWS].sort();
+const size = measure().size;
+
+<template><Tag @rows={{rows}} @size={{size}} /></template>
+`,
+  );
+});
+
+test('a render that returns a component', async () => {
+  assert.equal(
+    await appOf(`
+      const renderSize = (size) => (args) => <template>{{size}}{{args.text}}</template>;
+      const meta = preview.meta({ title: 'Components/Tag', args: { text: 'Text' } });
+
+      export const Story = meta.story({ render: renderSize('lg') });
+    `),
+    `const renderSize = (size) => (args) => <template>
+  {{size}}{{args.text}}
+</template>;
+
+const args = { text: 'Text' };
+
+const Story = renderSize('lg')(args);
+
+<template><Story /></template>
+`,
+  );
+});
+
+test('spies log under the name they have', async () => {
+  assert.equal(
+    await appOf(`
+      import { fn as spy } from 'storybook/test';
+
+      const press = (onPress = spy()) => onPress;
+      const meta = preview.meta({
+        title: 'Components/Tag',
+        args: { actions: [{ onClick: spy() }, spy()] },
+      });
+
+      export const Story = meta.story({
+        render: (args) => <template><Tag @actions={{args.actions}} @press={{press}} /></template>,
+      });
+    `),
+    `const press = (
+  onPress = (...values: unknown[]) => console.log('onPress', ...values),
+) => onPress;
+
+const actions = [
+  { onClick: (...values: unknown[]) => console.log('onClick', ...values) },
+  (...values: unknown[]) => console.log('actions', ...values),
+];
+
+<template><Tag @actions={{actions}} @press={{press}} /></template>
+`,
+  );
+});
+
+test("the page's parameters, under the story's own", () => {
+  const module = read(`
+    const meta = preview.meta({
+      title: 'Components/Tag',
+      parameters: { layout: 'fullscreen' },
+    });
+
+    export const Story = meta.story({
+      parameters: { docs: {} },
+      render: () => <template><Tag /></template>,
+    });
+    export const Hidden = meta.story({ tags: ['!dev', '!autodocs'] });
+  `);
+
+  assert.equal(storyOf(module).layout, 'fullscreen');
+  assert.deepEqual([...readDocsStories(module).keys()], ['Story']);
+});
+
+test('an arg that argTypes map to a value', async () => {
+  assert.equal(
+    await appOf(`
+      const ICONS = { Add: AddIcon };
+      const ICON = { icon: { control: 'select', mapping: ICONS } };
+      const meta = preview.meta({
+        title: 'Components/Tag',
+        argTypes: { ...ICON },
+        args: { icon: 'Add', size: 'lg' },
+      });
+
+      export const Story = meta.story({
+        argTypes: { icon: { control: 'radio' } },
+        render: (args) => <template><Tag @icon={{args.icon}} @size={{args.size}} /></template>,
+      });
+    `),
+    '<template><Tag @icon={{AddIcon}} @size="lg" /></template>\n',
   );
 });

@@ -24,6 +24,23 @@ import {
 
 const unset = { literal: undefined };
 
+// Marks in a template's code for the whitespace around what replaces a tag:
+// none of it, before or after; some; or as if the tag weren't there.
+const TRIM_BEFORE = '\uE000';
+const TRIM_AFTER = '\uE001';
+const SPACE = '\uE002';
+const NOTHING = '\uE003';
+
+/** Code for a tag, with the whitespace around it that the tag's `~`s trim. */
+const trimmedAs = (tag, code) =>
+  `${tag.startsWith('{{~') ? TRIM_BEFORE : ''}${code}${tag.endsWith('~}}') ? TRIM_AFTER : ''}`;
+
+const withoutMarks = (code) =>
+  code
+    .replace(/\s*\uE000\s*|\s*\uE001\s*/g, '')
+    .replace(/\s*\uE002\s*/g, '\n')
+    .replace(/(\s*)\uE003(\s*)/g, (_, before, after) => after || before);
+
 // How `{{else if …}}` starts.
 const ELSE = /^\{\{~?else\s+/;
 
@@ -81,6 +98,21 @@ const property = (object, name) =>
   object?.properties?.find(({ key }) => key && (key.name ?? key.value) === name)
     ?.value;
 
+/** What a value is called where it's written: `onClick: fn()`. */
+function nameIn(parent) {
+  switch (parent?.type) {
+    case 'Property':
+    case 'PropertyDefinition':
+      return parent.key.name ?? parent.key.value;
+    case 'VariableDeclarator':
+      return parent.id.name;
+    case 'AssignmentPattern':
+      return parent.left.name;
+    default:
+      return undefined;
+  }
+}
+
 /** An object literal, which can be a constant of the module's. */
 const objectOf = (node, module) =>
   node?.type === 'Identifier' ? unwrap(module.valueOf(node.name)) : node;
@@ -91,6 +123,18 @@ const objectOf = (node, module) =>
  */
 export function readStories(module) {
   return readPage(module).stories;
+}
+
+/** Those on the page's docs, where the button is. */
+export function readDocsStories(module) {
+  const isHidden = (object) =>
+    unwrap(property(object, 'tags'))?.elements.some(
+      ({ value }) => value === '!autodocs',
+    );
+
+  return new Map(
+    [...readStories(module)].filter(([, objects]) => !objects.some(isHidden)),
+  );
 }
 
 /** Its stories, and the type it gives their args. */
@@ -104,7 +148,10 @@ function readPage(module) {
     const call = unwrap(init);
     const { object: base, property: method } = call?.callee ?? {};
 
-    if (!['meta', 'story', 'extend'].includes(method?.name)) {
+    if (
+      !['meta', 'story', 'extend'].includes(method?.name) ||
+      (method.name === 'extend' && !stories.has(base.name))
+    ) {
       return undefined;
     }
 
@@ -253,7 +300,7 @@ export class Code {
   }
 
   /** A piece of a module's code, with its spies as functions that log. */
-  printCode(node, { module = this.module, spyName, replace } = {}) {
+  printCode(node, { module = this.module, argName, replace } = {}) {
     const isSpy = (name) => {
       const imported = module.importOf(name);
 
@@ -266,21 +313,17 @@ export class Code {
       }
     });
 
-    let named = spyName;
-
-    return module.print(node, (child) => {
-      if (child.type === 'Property') {
-        named = child.key.name ?? child.key.value;
-      }
-
+    return module.print(node, (child, parent) => {
       if (
         child.type === 'CallExpression' &&
         child.callee.type === 'Identifier' &&
         isSpy(child.callee.name)
       ) {
+        const name = nameIn(parent) ?? argName;
+
         return child.arguments.length
           ? this.printCode(child.arguments[0], { module, replace })
-          : `(...values: unknown[]) => console.log('${named}', ...values)`;
+          : `(...values: unknown[]) => console.log(${name ? `'${name}', ` : ''}...values)`;
       }
 
       return replace?.(child);
@@ -336,6 +379,50 @@ class StoryApp extends Code {
   get(name) {
     return this.objects
       .map((object) => property(object, name))
+      .findLast(Boolean);
+  }
+
+  /**
+   * What it has under a path, such as `parameters` and `layout`, with the module
+   * that has it. Storybook merges the objects.
+   */
+  setting(...path) {
+    return this.objects
+      .map((value) =>
+        path.reduce((found, name) => found && this.#lookUp(name, found), {
+          value,
+          module: this.module,
+        }),
+      )
+      .findLast(Boolean);
+  }
+
+  // What an object has under a name, which a constant or a spread can hold.
+  #lookUp(name, { value, module }) {
+    const node = unwrap(value);
+
+    if (node.type === 'Identifier') {
+      const [owner, declared] = this.#follow(node.name, module);
+      const constant = owner.valueOf(declared);
+
+      if (constant) {
+        return this.#lookUp(name, { value: constant, module: owner });
+      }
+    }
+
+    if (node.type !== 'ObjectExpression') {
+      throw new Error(`can't look up ${name} in ${module.code(node)}`);
+    }
+
+    return node.properties
+      .map((entry) =>
+        entry.type === 'SpreadElement'
+          ? this.#lookUp(name, { value: entry.argument, module })
+          : (entry.key.name ?? entry.key.value) === name && {
+              value: entry.value,
+              module,
+            },
+      )
       .findLast(Boolean);
   }
 
@@ -478,29 +565,16 @@ class StoryApp extends Code {
 
   // `argTypes` can map the option an arg names to its value.
   #mapped(name, arg) {
-    const type = unwrap(property(this.get('argTypes'), name));
-    const mapping =
-      type?.type === 'ObjectExpression' && property(type, 'mapping');
-
-    if (!mapping) {
-      return arg;
-    }
-
-    const [module, source] =
-      mapping.type === 'Identifier'
-        ? this.#follow(mapping.name, this.module)
-        : [this.module];
-    const values = unwrap(source ? module.valueOf(source) : mapping);
+    const mapping = this.setting('argTypes', name, 'mapping');
     const option = literalOf(unwrap(arg.value))?.literal;
-    const value = property(values, String(option));
 
-    return value ? { value, module } : arg;
+    return (mapping && this.#lookUp(String(option), mapping)) ?? arg;
   }
 
   #argCode(name) {
     const { value, module } = this.#mapped(name, this.args.get(name));
 
-    return this.printCode(value, { module, spyName: name });
+    return this.printCode(value, { module, argName: name });
   }
 
   /**
@@ -528,9 +602,11 @@ class StoryApp extends Code {
     }
 
     if (!params.length) {
-      return node.type === 'GlimmerMustacheStatement'
-        ? this.#reduce(callee, values)
-        : { node };
+      const value =
+        node.type === 'GlimmerMustacheStatement' &&
+        this.#reduce(callee, values);
+
+      return !value || value.node === callee ? { node } : value;
     }
 
     if (this.module.importOf(callee.original)) {
@@ -571,8 +647,11 @@ class StoryApp extends Code {
           return element(node) ?? this.#element(node, module, values, replace);
         case 'GlimmerAttrNode':
           return this.#attribute(node, values, written);
-        case 'GlimmerMustacheStatement':
-          return this.#text(node, values, written);
+        case 'GlimmerMustacheStatement': {
+          const text = this.#text(node, values, written);
+
+          return text === undefined ? text : trimmedAs(module.code(node), text);
+        }
         case 'GlimmerBlockStatement':
           return this.#blockStatement(node, module, values, replace);
         case 'GlimmerSubExpression':
@@ -667,9 +746,16 @@ class StoryApp extends Code {
 
   // `{{#if args.disabled}}` keeps the block the story shows.
   #blockStatement(node, module, values, replace) {
+    const code = module.code(node);
     const shown = this.#shownBlock(node, module, values, replace);
 
-    return shown && ELSE.test(module.code(node)) ? `{{else}}${shown}` : shown;
+    if (shown === undefined) {
+      return undefined;
+    }
+
+    return ELSE.test(code)
+      ? shown && `{{else}}${shown}`
+      : trimmedAs(code, shown || NOTHING);
   }
 
   // What's in that block, or nothing when the args don't tell which it is.
@@ -688,14 +774,33 @@ class StoryApp extends Code {
     const block = isShown ? node.program : node.inverse;
     const elseIf = elseIfOf(block);
 
-    if (!elseIf) {
-      return block ? module.print(block, replace).trim() : '';
+    if (elseIf) {
+      return (
+        this.#shownBlock(elseIf, module, values, replace) ??
+        // It starts the statement now.
+        `${module.print(elseIf, replace).replace(ELSE, '{{#')}{{/${elseIf.path.original}}}`
+      );
     }
 
+    if (!block) {
+      return '';
+    }
+
+    // Its whitespace, unless the tags around it trim that.
+    const code = module.print(block, replace);
+    const content = code.trim();
+    const isTrimmed = [
+      module.source.slice(0, block.start).trimEnd().endsWith('~}}'),
+      module.source.slice(block.end).trimStart().startsWith('{{~'),
+    ];
+
     return (
-      this.#shownBlock(elseIf, module, values, replace) ??
-      // It starts the statement now.
-      `${module.print(elseIf, replace).replace(ELSE, '{{#')}{{/${elseIf.path.original}}}`
+      content &&
+      [
+        /^\s/.test(code) && !isTrimmed[0] ? SPACE : '',
+        content,
+        /\s$/.test(code) && !isTrimmed[1] ? SPACE : '',
+      ].join('')
     );
   }
 
@@ -784,7 +889,11 @@ class StoryApp extends Code {
 
   #script = (param) => (node) => {
     const isArg = ({ type, object, computed }) =>
-      type === 'MemberExpression' && !computed && object.name === param;
+      param !== undefined &&
+      type === 'MemberExpression' &&
+      !computed &&
+      object.type === 'Identifier' &&
+      object.name === param;
     const print = (child) => this.module.print(child, this.#both(param));
 
     if (isArg(node)) {
@@ -1062,9 +1171,9 @@ class StoryApp extends Code {
         }
 
         if (kind === 'parameters') {
-          const value = property(this.get('parameters'), name);
+          const value = this.setting('parameters', name);
 
-          return value ? literalOf(unwrap(value)) : unset;
+          return value ? literalOf(unwrap(value.value)) : unset;
         }
 
         throw new Error(`a decorator reads ${node.original}`);
@@ -1130,7 +1239,9 @@ class StoryApp extends Code {
       `<template>${template}</template>`,
     ].filter((part) => part.trim());
 
-    return [...this.declarations(code.join('\n')), ...code].join('\n\n');
+    return withoutMarks(
+      [...this.declarations(code.join('\n')), ...code].join('\n\n'),
+    );
   }
 }
 
@@ -1145,6 +1256,6 @@ export function storyApp(module, objects, load) {
     code: app.write(),
     imports: app.imports,
     styles: app.styles,
-    layout: property(app.get('parameters'), 'layout')?.value,
+    layout: app.setting('parameters', 'layout')?.value.value,
   };
 }

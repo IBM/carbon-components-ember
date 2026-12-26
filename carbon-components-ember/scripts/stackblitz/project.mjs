@@ -10,7 +10,7 @@ import * as prettier from 'prettier';
 import { preprocessCSS } from 'vite';
 
 import { isUsed, Module } from './source.mjs';
-import { Code, describe, readStories, storyApp } from './story-app.mjs';
+import { Code, describe, readDocsStories, storyApp } from './story-app.mjs';
 
 const root = path.resolve(import.meta.dirname, '../..');
 const src = path.join(root, 'src');
@@ -55,6 +55,10 @@ function versionOf(name) {
 // Only the projects that have ember-concurrency get its plugin.
 const babelConfig = read(testApp, 'babel.config.mjs');
 const CONCURRENCY = "    'ember-concurrency/async-arrow-task-transform',\n";
+
+if (!babelConfig.includes(CONCURRENCY)) {
+  throw new Error("test-app's Babel config has another ember-concurrency line");
+}
 
 // What `test-app` needs to run, rather than to be tested.
 const APP_DEPENDENCIES = [
@@ -371,26 +375,31 @@ function withStorybookUrls(code, assets) {
  */
 export function createProjects(vite) {
   const barrels = readBarrels();
-  const modules = new Map();
   const assets = new Set(
     fs
       .readdirSync(path.join(storybook, 'public'), { recursive: true })
       .map((file) => file.replaceAll(path.sep, '/')),
   );
 
-  const load = (source, from) => {
-    const file = source.startsWith('#storybook/')
-      ? path.join(storybook, source.slice('#storybook/'.length))
-      : path.resolve(from ? path.dirname(from.file) : root, source);
+  // Reads the modules that a stories file uses once. It's read again with its
+  // stories, as an edit can be to any of them.
+  const loader = () => {
+    const modules = new Map();
 
-    if (!modules.has(file)) {
-      modules.set(file, new Module(file));
-    }
+    return (source, from) => {
+      const file = source.startsWith('#storybook/')
+        ? path.join(storybook, source.slice('#storybook/'.length))
+        : path.resolve(from ? path.dirname(from.file) : root, source);
 
-    return modules.get(file);
+      if (!modules.has(file)) {
+        modules.set(file, new Module(file));
+      }
+
+      return modules.get(file);
+    };
   };
 
-  async function project(module, name, objects) {
+  async function project(module, load, name, objects) {
     const { id, title } = describe(objects, name);
     const app = new Project(barrels, load, vite);
     const main = 'app/templates/application.gts';
@@ -430,11 +439,12 @@ export function createProjects(vite) {
 
   return async function projectsOf(file) {
     const module = new Module(file);
+    const load = loader();
     const projects = {};
 
-    for (const [name, objects] of readStories(module)) {
+    for (const [name, objects] of readDocsStories(module)) {
       try {
-        projects[name] = await project(module, name, objects);
+        projects[name] = await project(module, load, name, objects);
       } catch (error) {
         throw new Error(
           `The StackBlitz project of ${name} in ${path.relative(root, file)}: ${error.message}`,

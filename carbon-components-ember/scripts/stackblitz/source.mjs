@@ -331,11 +331,11 @@ export class Module {
    * A node's code. `replace` returns the code of a node, `REMOVE`, or nothing
    * to keep the node and look inside it.
    */
-  print(node, replace) {
+  print(node, replace, parent) {
     return (
-      replace(node) ??
+      replace(node, parent) ??
       this.splice(node.start, node.end, childrenOf(node), (child) =>
-        this.print(child, replace),
+        this.print(child, replace, node),
       )
     );
   }
