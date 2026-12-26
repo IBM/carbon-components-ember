@@ -4,6 +4,7 @@ import {
   click,
   find,
   findAll,
+  focus,
   render,
   settled,
   waitUntil,
@@ -294,5 +295,32 @@ module('Integration | Component | ToastNotificationList', (hooks) => {
     assert
       .dom('[data-test-page-modal] > .cds--ember-toast-notification-list')
       .exists();
+  });
+
+  test("a toast's Modal keeps the focus when the list goes back from a Modal that closes", async function (assert) {
+    const open = tracked(true);
+    const content = <template>
+      <Modal @open={{true}} data-test-confirm>
+        <input aria-label="Name" data-test-name />
+      </Modal>
+    </template>;
+
+    await render(
+      <template>
+        <ToastNotificationList />
+        <Modal @open={{open.value}} data-test-page-modal />
+      </template>,
+    );
+    this.owner
+      .lookup('service:carbon.notifications')
+      .add({ title: 'Saved', content });
+    await settled();
+    await focus('[data-test-name]');
+
+    open.value = false;
+    await settled();
+    assert.dom('[data-test-page-modal] [data-test-confirm]').doesNotExist();
+    assert.true(find('[data-test-confirm]')!.matches(':modal'));
+    assert.dom('[data-test-name]').isFocused();
   });
 });

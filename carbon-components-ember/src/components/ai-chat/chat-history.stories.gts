@@ -1,5 +1,4 @@
-import Component from '@glimmer/component';
-import { tracked } from '@glimmer/tracking';
+import { trackedObject } from '@ember/reactive/collections';
 import { RenderStory } from 'ember-storybook';
 import { expect, fn as spy, waitFor, within } from 'storybook/test';
 
@@ -150,96 +149,69 @@ const sectionFor = (timestamp: number) => {
   return 'Previous 7 days';
 };
 
-interface DemoSignature {
-  Args: {
-    headerTitle?: string;
-    searchOff?: boolean;
-    autofocus?: boolean;
-    overflowMenuLabel?: string;
-    showCloseAction?: boolean;
-    showActions?: boolean;
-    onSelect?: (itemId: string) => void;
-  };
-}
+type StoryArgs = {
+  headerTitle?: string;
+  searchOff?: boolean;
+  autofocus?: boolean;
+  overflowMenuLabel?: string;
+  showCloseAction?: boolean;
+  showActions?: boolean;
+  onSelect?: (itemId: string) => void;
+};
 
-/** Ember counterpart of upstream's `cds-aichat-history-demo` element. */
-class ChatHistoryDemo extends Component<DemoSignature> {
-  @tracked pinnedItems: Chat[] = PINNED_HISTORY_ITEMS;
-  @tracked regularItems: Section[] = HISTORY_ITEMS;
-  @tracked selectedId?: string = 'pinned-1';
-  @tracked renamingId?: string;
-  @tracked itemToDelete?: string;
-  @tracked searchValue = '';
+type History = {
+  pinnedItems: Chat[];
+  regularItems: Section[];
+  selectedId?: string;
+  renamingId?: string;
+  itemToDelete?: string;
+  searchValue: string;
+};
 
-  pinnedActions = PINNED_HISTORY_ITEM_ACTIONS;
-  historyActions = HISTORY_ITEM_ACTIONS;
+const searchResults = ({ pinnedItems, regularItems, searchValue }: History) =>
+  [...pinnedItems, ...regularItems.flatMap((section) => section.chats)].filter(
+    (chat) => chat.name.toLowerCase().includes(searchValue),
+  );
 
-  get allChats() {
-    return [
-      ...this.pinnedItems,
-      ...this.regularItems.flatMap((section) => section.chats),
-    ];
-  }
+const searchTotalCount = (history: History) =>
+  history.searchValue ? searchResults(history).length : '';
 
-  get searchResults() {
-    return this.allChats.filter((chat) =>
-      chat.name.toLowerCase().includes(this.searchValue),
-    );
-  }
+const visibleSections = (sections: Section[]) =>
+  sections.filter((section) => section.chats.length > 0);
 
-  get searchTotalCount() {
-    return this.searchValue ? this.searchResults.length : '';
-  }
+// What upstream's `cds-aichat-history-demo` element keeps and does.
+function historyState(args: StoryArgs) {
+  const state = trackedObject<History>({
+    pinnedItems: PINNED_HISTORY_ITEMS,
+    regularItems: HISTORY_ITEMS,
+    selectedId: 'pinned-1',
+    renamingId: undefined,
+    itemToDelete: undefined,
+    searchValue: '',
+  });
 
-  get visibleSections() {
-    return this.regularItems.filter((section) => section.chats.length > 0);
-  }
-
-  mapChats(change: (chats: Chat[]) => Chat[]) {
-    this.pinnedItems = change(this.pinnedItems);
-    this.regularItems = this.regularItems.map((section) => ({
+  const mapChats = (change: (chats: Chat[]) => Chat[]) => {
+    state.pinnedItems = change(state.pinnedItems);
+    state.regularItems = state.regularItems.map((section) => ({
       ...section,
       chats: change(section.chats),
     }));
-  }
-
-  search = (value: string) => {
-    this.searchValue = value.toLowerCase();
   };
 
-  select = (detail: { itemId?: string }) => {
-    this.selectedId = detail.itemId;
+  const search = (value: string) => {
+    state.searchValue = value.toLowerCase();
+  };
+
+  const select = (detail: { itemId?: string }) => {
+    state.selectedId = detail.itemId;
 
     if (detail.itemId) {
-      this.args.onSelect?.(detail.itemId);
+      args.onSelect?.(detail.itemId);
     }
   };
 
-  handleMenuAction = (detail: { action?: string; itemId?: string }) => {
-    const { itemId } = detail;
-
-    if (!itemId) {
-      return;
-    }
-
-    switch (detail.action) {
-      case 'Delete':
-        this.itemToDelete = itemId;
-        break;
-      case 'Rename':
-        this.renamingId = itemId;
-        break;
-      case 'Pin to top':
-        this.pin(itemId);
-        break;
-      case 'Unpin':
-        this.unpin(itemId);
-        break;
-    }
-  };
-
-  pin(itemId: string) {
-    const chat = this.regularItems
+  const pin = (itemId: string) => {
+    const chat = state.regularItems
       .flatMap((section) => section.chats)
       .find((c) => c.id === itemId);
 
@@ -247,25 +219,25 @@ class ChatHistoryDemo extends Component<DemoSignature> {
       return;
     }
 
-    this.regularItems = this.regularItems.map((section) => ({
+    state.regularItems = state.regularItems.map((section) => ({
       ...section,
       chats: section.chats.filter((c) => c.id !== itemId),
     }));
-    this.pinnedItems = [chat, ...this.pinnedItems];
-  }
+    state.pinnedItems = [chat, ...state.pinnedItems];
+  };
 
-  unpin(itemId: string) {
-    const chat = this.pinnedItems.find((c) => c.id === itemId);
+  const unpin = (itemId: string) => {
+    const chat = state.pinnedItems.find((c) => c.id === itemId);
 
     if (!chat) {
       return;
     }
 
-    this.pinnedItems = this.pinnedItems.filter((c) => c.id !== itemId);
+    state.pinnedItems = state.pinnedItems.filter((c) => c.id !== itemId);
     const timestamp = Date.parse(chat.lastUpdated);
     const target = sectionFor(timestamp);
 
-    this.regularItems = this.regularItems.map((section) => {
+    state.regularItems = state.regularItems.map((section) => {
       if (section.section !== target) {
         return section;
       }
@@ -279,12 +251,35 @@ class ChatHistoryDemo extends Component<DemoSignature> {
 
       return { ...section, chats };
     });
-  }
+  };
 
-  renameChange = (itemId: string, value: string) => {
+  const handleMenuAction = (detail: { action?: string; itemId?: string }) => {
+    const { itemId } = detail;
+
+    if (!itemId) {
+      return;
+    }
+
+    switch (detail.action) {
+      case 'Delete':
+        state.itemToDelete = itemId;
+        break;
+      case 'Rename':
+        state.renamingId = itemId;
+        break;
+      case 'Pin to top':
+        pin(itemId);
+        break;
+      case 'Unpin':
+        unpin(itemId);
+        break;
+    }
+  };
+
+  const renameChange = (itemId: string, value: string) => {
     const invalid = value.length > 75;
 
-    this.mapChats((chats) =>
+    mapChats((chats) =>
       updateChat(chats, itemId, {
         renameInvalid: invalid,
         renameInvalidMessage: invalid
@@ -294,137 +289,38 @@ class ChatHistoryDemo extends Component<DemoSignature> {
     );
   };
 
-  renameSave = (itemId: string, name: string) => {
-    this.mapChats((chats) => updateChat(chats, itemId, { name }));
-    this.renamingId = undefined;
+  const renameSave = (itemId: string, name: string) => {
+    mapChats((chats) => updateChat(chats, itemId, { name }));
+    state.renamingId = undefined;
   };
 
-  renameCancel = () => {
-    this.renamingId = undefined;
+  const renameCancel = () => {
+    state.renamingId = undefined;
   };
 
-  cancelDelete = () => {
-    this.itemToDelete = undefined;
+  const cancelDelete = () => {
+    state.itemToDelete = undefined;
   };
 
-  confirmDelete = () => {
-    const id = this.itemToDelete;
+  const confirmDelete = () => {
+    const id = state.itemToDelete;
 
-    this.mapChats((chats) => chats.filter((chat) => chat.id !== id));
-    this.itemToDelete = undefined;
+    mapChats((chats) => chats.filter((chat) => chat.id !== id));
+    state.itemToDelete = undefined;
   };
 
-  <template>
-    <ChatHistory>
-      <:header>
-        <ChatHistoryHeader
-          @headerTitle={{@headerTitle}}
-          @showCloseAction={{@showCloseAction}}
-        />
-      </:header>
-      <:toolbar>
-        <ChatHistoryToolbar
-          @searchOff={{@searchOff}}
-          @autofocus={{@autofocus}}
-          @searchAttributes={{SEARCH_ATTRIBUTES}}
-          @onSearch={{this.search}}
-        />
-      </:toolbar>
-      <:content>
-        <ChatHistoryContent
-          @resultsLabel="Results"
-          @resultsCount={{this.searchTotalCount}}
-        >
-          <ChatHistoryPanel
-            @showActions={{@showActions}}
-            aria-label="Chat history"
-            as |Items|
-          >
-            <Items as |_Item Menu|>
-              {{#if this.searchValue}}
-                <Menu @title="Search results" @expanded={{true}}>
-                  <:titleIcon><Search /></:titleIcon>
-                  <:default>
-                    {{#each this.searchResults as |result|}}
-                      <ChatHistorySearchItem
-                        @id={{result.id}}
-                        @name={{result.name}}
-                        @date={{result.lastUpdated}}
-                        @onSelect={{this.select}}
-                      />
-                    {{else}}
-                      <ChatHistorySearchItem @disabled={{true}}>
-                        No available chats
-                      </ChatHistorySearchItem>
-                    {{/each}}
-                  </:default>
-                </Menu>
-              {{else}}
-                {{#if this.pinnedItems.length}}
-                  <Menu @title="Pinned">
-                    <:titleIcon><PinFilled /></:titleIcon>
-                    <:default as |Item|>
-                      {{#each this.pinnedItems as |chat|}}
-                        <Item
-                          @id={{chat.id}}
-                          @name={{chat.name}}
-                          @selected={{eq chat.id this.selectedId}}
-                          @rename={{eq chat.id this.renamingId}}
-                          @renameInvalid={{chat.renameInvalid}}
-                          @renameInvalidMessage={{chat.renameInvalidMessage}}
-                          @overflowMenuLabel={{@overflowMenuLabel}}
-                          @actions={{this.pinnedActions}}
-                          @onSelect={{this.select}}
-                          @onMenuAction={{this.handleMenuAction}}
-                          @onRenameChange={{fn this.renameChange chat.id}}
-                          @onRenameSave={{fn this.renameSave chat.id}}
-                          @onRenameCancel={{this.renameCancel}}
-                        />
-                      {{/each}}
-                    </:default>
-                  </Menu>
-                {{/if}}
-                {{#each this.visibleSections as |section|}}
-                  <Menu @title={{section.section}}>
-                    <:titleIcon><Time /></:titleIcon>
-                    <:default as |Item|>
-                      {{#each section.chats as |chat|}}
-                        <Item
-                          @id={{chat.id}}
-                          @name={{chat.name}}
-                          @selected={{eq chat.id this.selectedId}}
-                          @rename={{eq chat.id this.renamingId}}
-                          @renameInvalid={{chat.renameInvalid}}
-                          @renameInvalidMessage={{chat.renameInvalidMessage}}
-                          @overflowMenuLabel={{@overflowMenuLabel}}
-                          @actions={{this.historyActions}}
-                          @onSelect={{this.select}}
-                          @onMenuAction={{this.handleMenuAction}}
-                          @onRenameChange={{fn this.renameChange chat.id}}
-                          @onRenameSave={{fn this.renameSave chat.id}}
-                          @onRenameCancel={{this.renameCancel}}
-                        />
-                      {{/each}}
-                    </:default>
-                  </Menu>
-                {{/each}}
-              {{/if}}
-            </Items>
-          </ChatHistoryPanel>
-        </ChatHistoryContent>
-        {{#if this.itemToDelete}}
-          <ChatHistoryDeletePanel
-            @itemId={{this.itemToDelete}}
-            @onCancel={{this.cancelDelete}}
-            @onConfirm={{this.confirmDelete}}
-          />
-        {{/if}}
-      </:content>
-    </ChatHistory>
-  </template>
+  return {
+    state,
+    search,
+    select,
+    handleMenuAction,
+    renameChange,
+    renameSave,
+    renameCancel,
+    cancelDelete,
+    confirmDelete,
+  };
 }
-
-type StoryArgs = DemoSignature['Args'];
 
 const meta = preview.type<{ args: StoryArgs }>().meta({
   title: 'AI Chat/Chat history',
@@ -460,17 +356,128 @@ overlay. \`ChatHistorySearchItem\` renders search results and
     showActions: false,
     onSelect: spy(),
   },
-  render: (args: StoryArgs) => <template>
-    <ChatHistoryDemo
-      @headerTitle={{args.headerTitle}}
-      @searchOff={{args.searchOff}}
-      @autofocus={{args.autofocus}}
-      @overflowMenuLabel={{args.overflowMenuLabel}}
-      @showCloseAction={{args.showCloseAction}}
-      @showActions={{args.showActions}}
-      @onSelect={{args.onSelect}}
-    />
-  </template>,
+  render: (args: StoryArgs) => {
+    const {
+      state,
+      search,
+      select,
+      handleMenuAction,
+      renameChange,
+      renameSave,
+      renameCancel,
+      cancelDelete,
+      confirmDelete,
+    } = historyState(args);
+
+    return <template>
+      <ChatHistory>
+        <:header>
+          <ChatHistoryHeader
+            @headerTitle={{args.headerTitle}}
+            @showCloseAction={{args.showCloseAction}}
+          />
+        </:header>
+        <:toolbar>
+          <ChatHistoryToolbar
+            @searchOff={{args.searchOff}}
+            @autofocus={{args.autofocus}}
+            @searchAttributes={{SEARCH_ATTRIBUTES}}
+            @onSearch={{search}}
+          />
+        </:toolbar>
+        <:content>
+          <ChatHistoryContent
+            @resultsLabel="Results"
+            @resultsCount={{searchTotalCount state}}
+          >
+            <ChatHistoryPanel
+              @showActions={{args.showActions}}
+              aria-label="Chat history"
+              as |Items|
+            >
+              <Items as |_Item Menu|>
+                {{#if state.searchValue}}
+                  <Menu @title="Search results" @expanded={{true}}>
+                    <:titleIcon><Search /></:titleIcon>
+                    <:default>
+                      {{#each (searchResults state) as |result|}}
+                        <ChatHistorySearchItem
+                          @id={{result.id}}
+                          @name={{result.name}}
+                          @date={{result.lastUpdated}}
+                          @onSelect={{select}}
+                        />
+                      {{else}}
+                        <ChatHistorySearchItem @disabled={{true}}>
+                          No available chats
+                        </ChatHistorySearchItem>
+                      {{/each}}
+                    </:default>
+                  </Menu>
+                {{else}}
+                  {{#if state.pinnedItems.length}}
+                    <Menu @title="Pinned">
+                      <:titleIcon><PinFilled /></:titleIcon>
+                      <:default as |Item|>
+                        {{#each state.pinnedItems as |chat|}}
+                          <Item
+                            @id={{chat.id}}
+                            @name={{chat.name}}
+                            @selected={{eq chat.id state.selectedId}}
+                            @rename={{eq chat.id state.renamingId}}
+                            @renameInvalid={{chat.renameInvalid}}
+                            @renameInvalidMessage={{chat.renameInvalidMessage}}
+                            @overflowMenuLabel={{args.overflowMenuLabel}}
+                            @actions={{PINNED_HISTORY_ITEM_ACTIONS}}
+                            @onSelect={{select}}
+                            @onMenuAction={{handleMenuAction}}
+                            @onRenameChange={{fn renameChange chat.id}}
+                            @onRenameSave={{fn renameSave chat.id}}
+                            @onRenameCancel={{renameCancel}}
+                          />
+                        {{/each}}
+                      </:default>
+                    </Menu>
+                  {{/if}}
+                  {{#each (visibleSections state.regularItems) as |section|}}
+                    <Menu @title={{section.section}}>
+                      <:titleIcon><Time /></:titleIcon>
+                      <:default as |Item|>
+                        {{#each section.chats as |chat|}}
+                          <Item
+                            @id={{chat.id}}
+                            @name={{chat.name}}
+                            @selected={{eq chat.id state.selectedId}}
+                            @rename={{eq chat.id state.renamingId}}
+                            @renameInvalid={{chat.renameInvalid}}
+                            @renameInvalidMessage={{chat.renameInvalidMessage}}
+                            @overflowMenuLabel={{args.overflowMenuLabel}}
+                            @actions={{HISTORY_ITEM_ACTIONS}}
+                            @onSelect={{select}}
+                            @onMenuAction={{handleMenuAction}}
+                            @onRenameChange={{fn renameChange chat.id}}
+                            @onRenameSave={{fn renameSave chat.id}}
+                            @onRenameCancel={{renameCancel}}
+                          />
+                        {{/each}}
+                      </:default>
+                    </Menu>
+                  {{/each}}
+                {{/if}}
+              </Items>
+            </ChatHistoryPanel>
+          </ChatHistoryContent>
+          {{#if state.itemToDelete}}
+            <ChatHistoryDeletePanel
+              @itemId={{state.itemToDelete}}
+              @onCancel={{cancelDelete}}
+              @onConfirm={{confirmDelete}}
+            />
+          {{/if}}
+        </:content>
+      </ChatHistory>
+    </template>;
+  },
 });
 
 export const Default = meta.story();
@@ -584,98 +591,75 @@ export const DeleteFlow = meta.story({
   </template>,
 });
 
-/** The docs-app `ChatHistory` page's demo: rename, delete and new chat. */
-class RenameAndDeleteDemo extends Component {
-  @tracked chats = [
-    { id: '1', name: 'Trip planning' },
-    { id: '2', name: 'Recipe ideas' },
-    { id: '3', name: 'Budget review' },
-  ];
-  @tracked selectedId = '1';
-  @tracked renamingId?: string;
-  @tracked deletingId?: string;
+// The docs-app `ChatHistory` page's demo: rename, delete and new chat.
+function renameAndDeleteState() {
+  const state = trackedObject<{
+    chats: { id: string; name: string }[];
+    selectedId: string;
+    renamingId?: string;
+    deletingId?: string;
+  }>({
+    chats: [
+      { id: '1', name: 'Trip planning' },
+      { id: '2', name: 'Recipe ideas' },
+      { id: '3', name: 'Budget review' },
+    ],
+    selectedId: '1',
+    renamingId: undefined,
+    deletingId: undefined,
+  });
 
-  itemActions = ITEM_ACTIONS;
-
-  select = (detail: { itemId?: string }) => {
+  const select = (detail: { itemId?: string }) => {
     if (detail.itemId) {
-      this.selectedId = detail.itemId;
+      state.selectedId = detail.itemId;
     }
   };
 
-  handleMenuAction = (detail: { action?: string; itemId?: string }) => {
+  const handleMenuAction = (detail: { action?: string; itemId?: string }) => {
     if (detail.action === 'Rename') {
-      this.renamingId = detail.itemId;
+      state.renamingId = detail.itemId;
     } else if (detail.action === 'Delete') {
-      this.deletingId = detail.itemId;
+      state.deletingId = detail.itemId;
     }
   };
 
-  saveRename = (itemId: string, newName: string) => {
-    this.chats = this.chats.map((chat) =>
+  const saveRename = (itemId: string, newName: string) => {
+    state.chats = state.chats.map((chat) =>
       chat.id === itemId ? { ...chat, name: newName } : chat,
     );
-    this.renamingId = undefined;
+    state.renamingId = undefined;
   };
 
-  cancelRename = () => {
-    this.renamingId = undefined;
+  const cancelRename = () => {
+    state.renamingId = undefined;
   };
 
-  confirmDelete = (detail: { itemId?: string }) => {
-    this.chats = this.chats.filter((chat) => chat.id !== detail.itemId);
-    this.deletingId = undefined;
+  const confirmDelete = (detail: { itemId?: string }) => {
+    state.chats = state.chats.filter((chat) => chat.id !== detail.itemId);
+    state.deletingId = undefined;
   };
 
-  cancelDelete = () => {
-    this.deletingId = undefined;
+  const cancelDelete = () => {
+    state.deletingId = undefined;
   };
 
-  newChat = () => {
+  const newChat = () => {
     const id = String(Date.now());
 
-    this.chats = [{ id, name: 'New chat' }, ...this.chats];
-    this.selectedId = id;
+    state.chats = [{ id, name: 'New chat' }, ...state.chats];
+    state.selectedId = id;
   };
 
-  <template>
-    <ChatHistory>
-      <:header>
-        <ChatHistoryHeader @headerTitle="Chats" />
-      </:header>
-      <:toolbar>
-        <ChatHistoryToolbar @onNewChat={{this.newChat}} />
-      </:toolbar>
-      <:content>
-        <ChatHistoryContent @resultsCount={{this.chats.length}}>
-          <ChatHistoryPanel as |Items|>
-            <Items as |Item|>
-              {{#each this.chats as |chat|}}
-                <Item
-                  @id={{chat.id}}
-                  @name={{chat.name}}
-                  @selected={{eq chat.id this.selectedId}}
-                  @rename={{eq chat.id this.renamingId}}
-                  @actions={{this.itemActions}}
-                  @onSelect={{this.select}}
-                  @onMenuAction={{this.handleMenuAction}}
-                  @onRenameSave={{fn this.saveRename chat.id}}
-                  @onRenameCancel={{this.cancelRename}}
-                />
-              {{/each}}
-            </Items>
-          </ChatHistoryPanel>
-        </ChatHistoryContent>
-        {{#if this.deletingId}}
-          <ChatHistoryDeletePanel
-            @itemId={{this.deletingId}}
-            @onCancel={{this.cancelDelete}}
-            @onConfirm={{this.confirmDelete}}
-          />
-        {{/if}}
-      </:content>
-    </ChatHistory>
-  </template>
+  return {
+    state,
+    select,
+    handleMenuAction,
+    saveRename,
+    cancelRename,
+    confirmDelete,
+    cancelDelete,
+    newChat,
+  };
 }
 
 export const RenameAndDelete = meta.story({
@@ -687,7 +671,57 @@ export const RenameAndDelete = meta.story({
       },
     },
   },
-  render: () => <template><RenameAndDeleteDemo /></template>,
+  render: () => {
+    const {
+      state,
+      select,
+      handleMenuAction,
+      saveRename,
+      cancelRename,
+      confirmDelete,
+      cancelDelete,
+      newChat,
+    } = renameAndDeleteState();
+
+    return <template>
+      <ChatHistory>
+        <:header>
+          <ChatHistoryHeader @headerTitle="Chats" />
+        </:header>
+        <:toolbar>
+          <ChatHistoryToolbar @onNewChat={{newChat}} />
+        </:toolbar>
+        <:content>
+          <ChatHistoryContent @resultsCount={{state.chats.length}}>
+            <ChatHistoryPanel as |Items|>
+              <Items as |Item|>
+                {{#each state.chats as |chat|}}
+                  <Item
+                    @id={{chat.id}}
+                    @name={{chat.name}}
+                    @selected={{eq chat.id state.selectedId}}
+                    @rename={{eq chat.id state.renamingId}}
+                    @actions={{ITEM_ACTIONS}}
+                    @onSelect={{select}}
+                    @onMenuAction={{handleMenuAction}}
+                    @onRenameSave={{fn saveRename chat.id}}
+                    @onRenameCancel={{cancelRename}}
+                  />
+                {{/each}}
+              </Items>
+            </ChatHistoryPanel>
+          </ChatHistoryContent>
+          {{#if state.deletingId}}
+            <ChatHistoryDeletePanel
+              @itemId={{state.deletingId}}
+              @onCancel={{cancelDelete}}
+              @onConfirm={{confirmDelete}}
+            />
+          {{/if}}
+        </:content>
+      </ChatHistory>
+    </template>;
+  },
 });
 
 RenameAndDelete.test(

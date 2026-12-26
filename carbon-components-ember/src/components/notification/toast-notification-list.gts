@@ -41,8 +41,8 @@ export default class ToastNotificationList extends Component<ToastNotificationLi
   #home?: HTMLElement | null;
 
   // Moving the list, rather than rendering it into the modal, keeps its
-  // toasts' countdowns and focus. It moves only to go elsewhere: a toast's own
-  // modal wouldn't be modal after a move.
+  // toasts' countdowns and focus. It moves only to go elsewhere: a move
+  // closes a toast's own modal and opens it again.
   moveIntoModal = modifier((list: HTMLDivElement) => {
     this.#home ??= list.parentElement;
     // A toast's own modal can't hold the list.
