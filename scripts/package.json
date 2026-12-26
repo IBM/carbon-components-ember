@@ -5,7 +5,7 @@
     "type": "git",
     "url": ""
   },
-  "license": "MIT",
+  "license": "Apache-2.0",
   "author": "",
   "type": "module",
   "scripts": {

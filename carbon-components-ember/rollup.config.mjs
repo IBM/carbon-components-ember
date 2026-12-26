@@ -151,7 +151,7 @@ export default {
       targets: [
         // The repository-level README and LICENSE are the ones published to npm.
         { src: '../README.md', dest: '.' },
-        { src: '../LICENSE.md', dest: '.' },
+        { src: '../LICENSE', dest: '.' },
       ],
     }),
 

@@ -4,7 +4,7 @@
     "type": "git",
     "url": "git@github.com:IBM/carbon-components-ember.git"
   },
-  "license": "MIT",
+  "license": "Apache-2.0",
   "author": "",
   "scripts": {
     "build": "pnpm build:carbon && pnpm build:storybook",
