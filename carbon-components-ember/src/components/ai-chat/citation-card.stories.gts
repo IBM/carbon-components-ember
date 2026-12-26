@@ -1,4 +1,4 @@
-import { expect, fn, userEvent } from 'storybook/test';
+import { expect, fn } from 'storybook/test';
 
 import preview from '#storybook/preview.ts';
 import {
@@ -96,11 +96,14 @@ export const Expandable = meta.story({
   </template>,
 });
 
-Expandable.test('expands, then selects', async ({ canvas, args }) => {
-  await userEvent.click(canvas.getByRole('button', { name: short.title }));
-  await expect(args.onExpand).toHaveBeenCalledWith({ index: 0 });
-  await expect(args.onSelect).toHaveBeenCalledWith({ index: 0 });
-});
+Expandable.test(
+  'expands, then selects',
+  async ({ canvas, userEvent, args }) => {
+    await userEvent.click(canvas.getByRole('button', { name: short.title }));
+    await expect(args.onExpand).toHaveBeenCalledWith({ index: 0 });
+    await expect(args.onSelect).toHaveBeenCalledWith({ index: 0 });
+  },
+);
 
 export const Plain = meta.story({
   args: { url: undefined, sourceLabel: 'View source' },

@@ -16,7 +16,7 @@ import { buildCarbonExtensions } from '../../ai-chat/prompt-line.ts';
 
 import '#storybook/styles/ai-chat/prompt-line-autocomplete.css';
 
-import type { userEvent as UserEventApi } from 'storybook/test';
+import type { UserEventObject } from 'storybook/test';
 import type { PromptLineApi } from './prompt-line.gts';
 import type { PromptLineAutocompleteSignature } from './prompt-line-autocomplete.gts';
 import type {
@@ -49,8 +49,6 @@ type StoryArgs = PromptLineAutocompleteSignature['Args'] & {
   /** Story-only: hint shown above the composer. */
   hint?: string;
 };
-
-type UserEvent = ReturnType<typeof UserEventApi.setup>;
 
 const FLAT_SUGGESTIONS: SuggestionItem[] = [
   { id: 'suggestion-1', label: 'When is the best time to eat?' },
@@ -157,7 +155,10 @@ class Host {
   }
 }
 
-async function focusRichEditor(canvasElement: HTMLElement, user: UserEvent) {
+async function focusRichEditor(
+  canvasElement: HTMLElement,
+  user: UserEventObject,
+) {
   // The rich (Tiptap) editor is loaded lazily, after a dynamic import.
   const editor = await waitFor(
     () => {

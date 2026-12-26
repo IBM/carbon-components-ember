@@ -1,5 +1,5 @@
 import { modifier } from 'ember-modifier';
-import { expect, userEvent as globalUserEvent, waitFor } from 'storybook/test';
+import { expect, waitFor } from 'storybook/test';
 
 import preview from '#storybook/preview.ts';
 import Button from './button.gts';
@@ -107,7 +107,7 @@ Default.test(
 
     await userEvent.click(button);
     await expect(button).toHaveAttribute('aria-expanded', 'true');
-    await globalUserEvent.click(document.body);
+    await userEvent.click(document.body);
     await waitFor(() =>
       expect(button).toHaveAttribute('aria-expanded', 'false'),
     );

@@ -1,5 +1,5 @@
 import { trackedObject } from '@ember/reactive/collections';
-import { expect, fn as spy, userEvent } from 'storybook/test';
+import { expect, fn as spy } from 'storybook/test';
 
 import { ROWS, HEADERS } from '#storybook/fixtures/data-table.gts';
 import preview from '#storybook/preview.ts';
@@ -115,7 +115,7 @@ The row's \`decorator\` block puts its AI label in the row's first cell, which C
 
 export const Default = meta.story();
 
-Default.test('expands and collapses a row', async ({ canvas }) => {
+Default.test('expands and collapses a row', async ({ canvas, userEvent }) => {
   const [first] = canvas.getAllByRole('button', {
     name: 'Expand current row',
   });
@@ -192,12 +192,15 @@ export const BatchExpansion = meta.story({
   },
 });
 
-BatchExpansion.test('expands every row at once', async ({ canvas }) => {
-  await userEvent.click(
-    canvas.getByRole('button', { name: 'Expand all rows' }),
-  );
-  await expect(canvas.getAllByText(/^Details of/)).toHaveLength(ROWS.length);
-});
+BatchExpansion.test(
+  'expands every row at once',
+  async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Expand all rows' }),
+    );
+    await expect(canvas.getAllByText(/^Details of/)).toHaveLength(ROWS.length);
+  },
+);
 
 export const AILabelWithExpansion = meta.story({
   render: (args: StoryArgs) => {

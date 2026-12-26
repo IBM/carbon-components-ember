@@ -176,7 +176,15 @@ export default defineConfig([
       'no-restricted-imports': [
         'error',
         {
-          paths: [renamedTemplateImports],
+          paths: [
+            renamedTemplateImports,
+            {
+              name: 'storybook/test',
+              importNames: ['userEvent'],
+              message:
+                "Take it from the test's arguments, whose keys are real (.storybook/real-keys.ts).",
+            },
+          ],
           patterns: [
             {
               regex:
