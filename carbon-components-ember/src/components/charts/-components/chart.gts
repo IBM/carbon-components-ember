@@ -37,6 +37,24 @@ class PointDate extends Date {
   }
 }
 
+// `model.setOptions` merges into the current options, so only a new chart
+// drops one that was taken away.
+function removesOption(from: AxisChartOptions, to: AxisChartOptions) {
+  return (
+    (from.title != null && to.title == null) ||
+    (from.color?.pairing != null && to.color?.pairing == null) ||
+    (['left', 'bottom'] as const).some(
+      (side) =>
+        from.axes?.[side]?.scaleType != null &&
+        to.axes?.[side] &&
+        to.axes[side].scaleType == null,
+    ) ||
+    Object.keys(from.color?.scale ?? {}).some(
+      (name) => !Object.hasOwn(to.color?.scale ?? {}, name),
+    )
+  );
+}
+
 /** The chart options each chart takes. */
 export interface ChartArgs {
   /**
@@ -153,12 +171,14 @@ export default class Chart extends Component<ChartSignature> {
   private appliedData?: ChartData[];
 
   // Owns the @carbon/charts instance's lifetime; `syncChart` creates it.
-  mountChart = modifier(() => () => {
+  mountChart = modifier(() => () => this.destroyChart());
+
+  private destroyChart() {
     this.chart?.destroy();
     this.chart = undefined;
     this.chartContainer?.remove();
     this.chartContainer = undefined;
-  });
+  }
 
   // Applies the derived options and data. Each argument keeps its value
   // until something it read changes, so comparing them with the ones
@@ -170,9 +190,14 @@ export default class Chart extends Component<ChartSignature> {
     ) => {
       const optionsChanged = options !== this.appliedOptions;
       const dataChanged = data !== this.appliedData;
+      const previous = this.appliedOptions;
 
       this.appliedOptions = options;
       this.appliedData = data;
+
+      if (this.chart && previous && removesOption(previous, options)) {
+        this.destroyChart();
+      }
 
       if (!this.chart) {
         // Wait for the data and both axes before creating the chart.

@@ -5,7 +5,11 @@ import type { ChartData } from '../../charts/-components/chart.gts';
 
 export interface ChartTabularDataSignature {
   Args: {
-    /** The name of the data group, which the legend shows. */
+    /**
+     * The name of the data group, which the legend shows. Groups stay in the
+     * order they first rendered, so to sort them, key their `{{#each}}` by
+     * `@index`.
+     */
     group: string;
     chart?: CarbonChart;
     /** The points' values, each with its entry in `@keys` or `@dates`. */
