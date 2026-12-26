@@ -1,6 +1,6 @@
 # Contributing
 
-This is a pnpm workspace. The addon is in [`carbon-components-ember/`](carbon-components-ember), [`dom-parity/`](dom-parity) compares it with Carbon React, [`scripts/`](scripts) holds the parity checks, and [`carbon-components-ember-mcp/`](carbon-components-ember-mcp) is the MCP server apps install.
+This is a pnpm workspace. The addon is in [`carbon-components-ember/`](carbon-components-ember), [`dom-parity/`](dom-parity) compares it with Carbon React, [`scripts/`](scripts) holds the parity checks, [`test-app/`](test-app) is a small app that uses the built addon, and [`carbon-components-ember-mcp/`](carbon-components-ember-mcp) is the MCP server apps install.
 
 The conventions the code follows are in [AGENTS.md](AGENTS.md), for people and AI agents alike: read it before your first component. Step-by-step procedures are skills in [`.claude/skills/`](.claude/skills). Agents load them, and they read as plain docs too.
 
@@ -22,7 +22,7 @@ The root `package.json` has the scripts that run from the root, such as `pnpm te
 - `pnpm --filter carbon-components-ember test:storybook src/components/tag.stories.gts` runs a story file as browser tests, with axe's accessibility checks.
 - `pnpm lint` runs every linter, type-checking included, in about a minute, and `pnpm lint:fix` fixes what it can.
 
-Locally, run the tests and stories of what you changed, and lint; CI runs everything. The full suites are `pnpm test`, in Playwright's Chromium, and `pnpm --filter carbon-components-ember test:storybook`, for every story. `pnpm --filter carbon-components-ember test:leaks` runs the tests and also fails those that leave something behind, as CI does ([Tests](AGENTS.md#tests) in AGENTS.md). `pnpm build:carbon` builds the addon into `carbon-components-ember/dist` and copies the root `README.md` over the addon's, the one npm publishes, so edit the root one. `pnpm build:storybook` builds the Storybook that's published on GitHub Pages.
+Locally, run the tests and stories of what you changed, and lint; CI runs everything. The full suites are `pnpm test`, in Playwright's Chromium, and `pnpm --filter carbon-components-ember test:storybook`, for every story. `pnpm --filter carbon-components-ember test:leaks` runs the tests and also fails those that leave something behind, as CI does ([Tests](AGENTS.md#tests) in AGENTS.md). `pnpm build:carbon` builds the addon into `carbon-components-ember/dist` and copies the root `README.md` over the addon's, the one npm publishes, so edit the root one. `pnpm --filter test-app test` then builds an app with it, as CI does. `pnpm build:storybook` builds the Storybook that's published on GitHub Pages.
 
 The style snapshots in `carbon-components-ember/tests/__snapshots__` record components' computed styles ([Tests](AGENTS.md#tests) in AGENTS.md). After a change to a component's styles, `pnpm --filter carbon-components-ember test:update-snapshots` records them again; commit the ones that changed.
 

@@ -1,0 +1,49 @@
+{
+  "name": "test-app",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A small app that uses the built carbon-components-ember, as apps do",
+  "license": "Apache-2.0",
+  "scripts": {
+    "build": "vite build",
+    "format": "prettier . --cache --write",
+    "lint": "prettier . --cache --check",
+    "lint:types": "ember-tsc --noEmit",
+    "start": "vite",
+    "test": "vite build --mode development && testem --file testem.cjs ci --port 0"
+  },
+  "devDependencies": {
+    "@babel/core": "^8.1.9",
+    "@babel/plugin-transform-typescript": "^8.1.8",
+    "@babel/runtime": "^8.1.8",
+    "@carbon/styles": "catalog:carbon",
+    "@ember/app-tsconfig": "^2.1.0",
+    "@ember/test-helpers": "^5.8.1",
+    "@embroider/core": "^4.6.11",
+    "@embroider/macros": "^1.21.4",
+    "@embroider/vite": "^1.8.6",
+    "@glimmer/component": "^2.2.1",
+    "@glint/ember-tsc": "^1.15.0",
+    "@glint/template": "^1.11.2",
+    "@rollup/plugin-babel": "^7.2.1",
+    "@types/qunit": "^2.19.14",
+    "babel-plugin-ember-template-compilation": "^4.0.2",
+    "carbon-components-ember": "workspace:*",
+    "decorator-transforms": "^2.4.0",
+    "ember-qunit": "^9.3.0",
+    "ember-source": "^7.5.0",
+    "playwright-chromium": "^1.66.1",
+    "prettier": "^3.10.3",
+    "prettier-plugin-ember-template-tag": "^2.1.9",
+    "qunit": "^3.0.0",
+    "qunit-dom": "^3.6.0",
+    "testem": "^3.21.5",
+    "typescript": "catalog:typescript",
+    "vite": "8.3.7"
+  },
+  "dependenciesMeta": {
+    "carbon-components-ember": {
+      "injected": true
+    }
+  }
+}

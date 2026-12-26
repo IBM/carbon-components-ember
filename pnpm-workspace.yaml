@@ -3,6 +3,7 @@ packages:
   - carbon-components-ember-mcp
   - dom-parity
   - scripts
+  - test-app
 
 # Dependencies we upgrade by hand (see AGENTS.md); Dependabot ignores them.
 catalogs:
@@ -64,6 +65,12 @@ allowBuilds:
   unrs-resolver: false
 
 autoDedupe: true
+
+# test-app gets the built addon as an app would: a copy of the files the
+# package publishes, with only its own dependencies, updated by each build.
+dedupeInjectedDeps: false
+syncInjectedDepsAfterScripts:
+  - build
 
 overrides:
   # Security floors for transitive dev tooling that pins a vulnerable range,

@@ -35,6 +35,10 @@ dom-parity/node_modules
 !scripts/**/*
 scripts/node_modules
 scripts/tmp
+!test-app
+!test-app/**/*
+test-app/node_modules
+test-app/dist
 !.gitconfig
 !.release-plan.json
 !.release-plan-pending.md
