@@ -9,6 +9,7 @@ import Modifier from 'ember-modifier';
 import { registerDestructor } from '@ember/destroyable';
 
 import type Owner from '@ember/owner';
+import type { ModifierLike } from '@glint/template';
 import type { ArgsFor } from 'ember-modifier';
 
 interface ByValueSignature<E extends Element, P extends unknown[]> {
@@ -24,7 +25,7 @@ interface ByValueSignature<E extends Element, P extends unknown[]> {
  */
 export default function modifierByValue<E extends Element, P extends unknown[]>(
   run: (element: E, ...positional: P) => (() => void) | void,
-) {
+): ModifierLike<{ Element: E; Args: { Positional: P } }> {
   return class extends Modifier<ByValueSignature<E, P>> {
     previous?: P;
     teardown?: (() => void) | void;
