@@ -3,6 +3,15 @@
 // fail the build.
 export default {
   scenarios: [
+    // The oldest Ember we support, as the README says.
+    {
+      name: 'ember-lts-7.4',
+      npm: {
+        devDependencies: {
+          'ember-source': 'npm:ember-source@~7.4.0',
+        },
+      },
+    },
     {
       name: 'ember-latest',
       npm: {

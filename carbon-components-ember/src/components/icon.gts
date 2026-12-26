@@ -1,6 +1,6 @@
 import Component from '@glimmer/component';
 import Loading from '../components/loading.gts';
-import renderSvgPart from '../components/icon/render-svg-part.ts';
+import renderSvgPart from '../components/icon/-render-svg-part.ts';
 import './icon.scss';
 
 import type { TrustedHTML } from '@ember/template';

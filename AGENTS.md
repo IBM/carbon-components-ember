@@ -9,7 +9,7 @@ The conventions and patterns of the carbon-components-ember codebase, for people
 - **Repository**: <https://github.com/IBM/carbon-components-ember>
 - **Carbon React Reference**: <https://github.com/carbon-design-system/carbon/tree/main/packages/react>
 - **Carbon Storybook**: <https://react.carbondesignsystem.com/>
-- **Technology**: Ember.js with Glimmer TypeScript (.gts files)
+- **Technology**: Ember.js with Glimmer TypeScript (.gts files), on Ember 7.4 (the current LTS) and later, so `src` uses no API newer than that; CI tests it (`.try.mjs`)
 - **Skills for this repo**: procedures for one kind of task live in `.claude/skills/<name>/SKILL.md`; agents that support skills load them when relevant, and any agent can read them. `implement-component` (add or align a component), `upgrade-carbon`, `port-ai-chat-component`. (The skill under `carbon-components-ember/skills/` is a different one: it ships to apps.)
 
 ---
@@ -248,6 +248,8 @@ Template keywords such as `fn`, `on`, `eq`, and `element` resolve to a same-name
 ### ❌ Pitfall 2: Naming a File Differently from Its Export
 
 File names are kebab-case, and `pnpm generate` names each export of the `carbon-components-ember/components`, `/ai-chat`, `/charts` and `/ibm-products` barrels after its file: `text-input.gts` exports `TextInput`, and a top-level `ai-` or `ui-` file spells the acronym (`AILabel`). It fails when two files would export the same name from one barrel. So name a file after its export in full: `toggletip/toggletip-button.gts`, not `toggletip/button.gts`. Two files sharing a basename (`tile/group.gts` and `radio-button/group.gts`) once made the production rollup build mis-name exports.
+
+A leading dash makes a file or folder under `components/` private (`tabs/-tabs-base.ts`): it's in no barrel, and the README tells apps not to import it. Apps can import only what `exports` in `package.json` lists, which is every component's and service's module, the barrels and a few others, so a new public module elsewhere needs an entry. After 4.0, removing one is a breaking change. Never block the private paths there with `null`: Embroider's Vite resolver overlooks those entries, and then no app builds.
 
 ### ❌ Pitfall 3: MutationObservers to inspect Child DOM Nodes
 
