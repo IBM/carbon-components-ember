@@ -85,20 +85,20 @@ export default class TearsheetFooter extends Component<TearsheetFooterSignature>
           class="cds--tearsheet__footer-button-set"
           as |Button|
         >
-          {{~#each @actions key="@index" as |action|~}}
+          {{~#each @actions key="@index" as |item|~}}
             <Button
-              @kind={{action.kind}}
+              @kind={{item.kind}}
               @size={{this.size}}
-              @disabled={{action.disabled}}
-              @isExpressive={{action.isExpressive}}
-              @href={{action.href}}
-              @renderIcon={{action.renderIcon}}
-              @iconDescription={{action.iconDescription}}
-              @dangerDescription={{action.dangerDescription}}
-              class={{classes action}}
-              {{on "click" (fn this.click action)}}
-              {{setAttributes action.attributes}}
-            >{{action.label}}</Button>
+              @disabled={{item.disabled}}
+              @isExpressive={{item.isExpressive}}
+              @href={{item.href}}
+              @renderIcon={{item.renderIcon}}
+              @iconDescription={{item.iconDescription}}
+              @dangerDescription={{item.dangerDescription}}
+              class={{classes item}}
+              {{on "click" (fn this.click item)}}
+              {{setAttributes item.attributes}}
+            >{{item.label}}</Button>
           {{~/each~}}
         </ButtonSet>
       {{~/if~}}

@@ -243,7 +243,7 @@ Signatures follow the [Ember guides](https://guides.emberjs.com/release/typescri
 
 ### ❌ Pitfall 1: Shadowing a Built-in Keyword
 
-Template keywords such as `fn`, `on`, `eq`, and `element` resolve to a same-named JavaScript binding in scope. Alias such imports when using the template keyword: import Storybook's spy as `fn as spy`. Never import `fn` or `on` from Ember (`ember/no-legacy-helper-imports`). Lowercase tags resolve the same way: importing the `{{style}}` modifier as `style` turns that file's `<style>` elements into invocations of it, so alias it there (`styleModifier`).
+Template keywords such as `fn`, `on`, `eq`, and `element` resolve to a same-named JavaScript binding in scope. Alias such imports when using the template keyword: import Storybook's spy as `fn as spy`. Never import `fn` or `on` from Ember (`ember/no-legacy-helper-imports`). Lowercase tags resolve the same way: importing the `{{style}}` modifier as `style` turns that file's `<style>` elements into invocations of it, so alias it there (`styleModifier`). Ember 7.4 still has the `action` keyword and fails to render a block param of that name passed as a value (`(fn this.click action)`), so call it something else.
 
 ### ❌ Pitfall 2: Naming a File Differently from Its Export
 
