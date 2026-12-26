@@ -12,6 +12,7 @@ import { modifier } from 'ember-modifier';
 import style from 'ember-style-modifier';
 import Tooltip from './tooltip.gts';
 import { observeResize } from '../utils/resize-observer.ts';
+import { hidesLines } from '../utils/truncation.ts';
 import { isActivationKey } from '../utils/keyboard.ts';
 
 import type { TooltipSignature } from './tooltip.gts';
@@ -96,7 +97,7 @@ export default class TruncatedText extends Component<TruncatedTextSignature> {
 
       return observeResize(element, () => {
         if (!expanded) {
-          this.truncated = element.offsetHeight < element.scrollHeight;
+          this.truncated = hidesLines(element);
         }
       });
     },

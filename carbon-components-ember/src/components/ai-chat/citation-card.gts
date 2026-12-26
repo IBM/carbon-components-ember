@@ -11,6 +11,7 @@ import { modifier } from 'ember-modifier';
 import LinkIcon from '../icons/link.ts';
 import MaximizeIcon from '../icons/maximize.ts';
 import { observeResize } from '../../utils/resize-observer.ts';
+import { hidesLines } from '../../utils/truncation.ts';
 import Card from './card.gts';
 import { citationHostname } from './-conversational-search/citation-utils.ts';
 import './citation-card.scss';
@@ -147,7 +148,7 @@ export default class CitationCard extends Component<CitationCardSignature> {
         }
       }
 
-      const overflowing = text.scrollHeight > text.clientHeight;
+      const overflowing = hidesLines(text);
 
       if (overflowing !== this.overflowing) {
         this.overflowing = overflowing;

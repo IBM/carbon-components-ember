@@ -229,6 +229,7 @@ Signatures follow the [Ember guides](https://guides.emberjs.com/release/typescri
 - **`@ember/render-modifiers`** (`did-insert`, `did-update`) - write a real functional modifier instead.
 - **`MutationObserver`** on child DOM nodes - yield contextual components or a `ModifierLike` instead. The exceptions are for what nothing else tells: the text a block renders changing (`-private/text-direction.ts`, Tag's `title`, CodeSnippet's Show more), and a keyed `{{#each}}` moving children a parent counts (`modifiers/watch-children.ts`).
 - **A `ResizeObserver` per component** - use `observeResize` from `utils/resize-observer.ts`: one shared observer, calling back in the next animation frame, so no callback runs inside the observer's own notification. Lint enforces this.
+- **Comparing `scrollHeight` with an element's height** to tell whether a clamp cuts off lines - use `hidesLines` from `utils/truncation.ts`: Firefox counts a tight line's glyphs as overflow. Clamp with `-webkit-line-clamp` alone, never the standard `line-clamp`: Safari lays nothing out past it, so nothing overflows.
 - **`willDestroy()` overrides** - use `registerDestructor` or modifier teardowns.
 - **`A()`, `NativeArray`, `pushObject`, `removeObject`, or `set()`** - use plain arrays/objects reassigned through `@tracked`.
 - **Classic `Component` + separate `.hbs`** - always use GTS files with `<template>` tags.

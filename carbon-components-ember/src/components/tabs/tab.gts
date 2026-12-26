@@ -14,6 +14,7 @@ import captureElement from '../../modifiers/capture-element.ts';
 import { afterRender } from '../../utils/after-render.ts';
 import { RenderedValue } from '../../utils/rendered-value.ts';
 import { observeResize } from '../../utils/resize-observer.ts';
+import { hidesLines } from '../../utils/truncation.ts';
 import BadgeIndicator from '../-private/badge-indicator.gts';
 import RouterLink from '../-private/router-link.gts';
 import TruncationTooltip from './-truncation-tooltip.gts';
@@ -235,7 +236,7 @@ export default class Tab extends Component<TabSignature> {
           return;
         }
 
-        const truncated = element.offsetHeight < element.scrollHeight;
+        const truncated = hidesLines(element);
 
         if (truncated && icon) {
           this.#cutOff = { width, text, icon, size };
