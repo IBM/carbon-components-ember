@@ -18,6 +18,7 @@ import { dispatchTriggerChange } from './trigger-utils.ts';
 import type { JSONContent, Range } from '@tiptap/core';
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model';
 import type { AutocompleteConfig, SuggestionItem } from './types.ts';
+import type { SuggestionProps } from '@tiptap/suggestion';
 
 /**
  * Ported from `@carbon/ai-chat-components`' `tiptap/carbon-autocomplete.ts`.
@@ -133,37 +134,48 @@ export function carbonAutocomplete(
             chain.run();
             onSelect?.(item);
           },
-          render: () => ({
-            onStart: (props) => {
-              registerSuggestionCommand(props.editor, pluginKey, props.command);
-              lastQuery = props.query;
-              dispatchTriggerChange(props.editor, {
-                type: 'autocomplete',
-                query: props.query,
-                triggerOffset: props.range.from,
-              });
-            },
-            onUpdate: (props) => {
-              registerSuggestionCommand(props.editor, pluginKey, props.command);
+          render: () => {
+            // Any text is its query, so it mustn't hold a send back.
+            const register = (props: SuggestionProps<SuggestionItem>) =>
+              registerSuggestionCommand(
+                props.editor,
+                pluginKey,
+                props.command,
+                { holdsSend: false },
+              );
 
-              if (props.query === lastQuery) {
-                return;
-              }
+            return {
+              onStart: (props) => {
+                register(props);
+                lastQuery = props.query;
+                dispatchTriggerChange(props.editor, {
+                  type: 'autocomplete',
+                  query: props.query,
+                  triggerOffset: props.range.from,
+                });
+              },
+              onUpdate: (props) => {
+                register(props);
 
-              lastQuery = props.query;
-              dispatchTriggerChange(props.editor, {
-                type: 'autocomplete',
-                query: props.query,
-                triggerOffset: props.range.from,
-              });
-            },
-            onExit: (props) => {
-              lastQuery = null;
-              unregisterSuggestionCommand(props.editor, pluginKey);
-              dispatchTriggerChange(props.editor, null, 'autocomplete');
-            },
-            onKeyDown: () => false,
-          }),
+                if (props.query === lastQuery) {
+                  return;
+                }
+
+                lastQuery = props.query;
+                dispatchTriggerChange(props.editor, {
+                  type: 'autocomplete',
+                  query: props.query,
+                  triggerOffset: props.range.from,
+                });
+              },
+              onExit: (props) => {
+                lastQuery = null;
+                unregisterSuggestionCommand(props.editor, pluginKey);
+                dispatchTriggerChange(props.editor, null, 'autocomplete');
+              },
+              onKeyDown: () => false,
+            };
+          },
         }),
       ];
     },

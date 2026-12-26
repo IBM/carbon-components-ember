@@ -23,6 +23,8 @@ import type { SuggestionItem } from './types.ts';
 interface ActiveSuggestion {
   command: (item: SuggestionItem) => void;
   pluginKey: PluginKey;
+  /** Whether a send has to wait for it, so a half-typed query isn't sent. */
+  holdsSend: boolean;
 }
 
 const activeByEditor = new WeakMap<Editor, ActiveSuggestion>();
@@ -31,8 +33,9 @@ export function registerSuggestionCommand(
   editor: Editor,
   pluginKey: PluginKey,
   command: (item: SuggestionItem) => void,
+  { holdsSend = true }: { holdsSend?: boolean } = {},
 ): void {
-  activeByEditor.set(editor, { command, pluginKey });
+  activeByEditor.set(editor, { command, pluginKey, holdsSend });
 }
 
 /** No-ops unless `pluginKey` is still the one currently registered — avoids one trigger's `onExit` clobbering another's just-started state. */
@@ -45,8 +48,8 @@ export function unregisterSuggestionCommand(
   }
 }
 
-export function hasActiveSuggestion(editor: Editor): boolean {
-  return activeByEditor.has(editor);
+export function hasSendHoldingSuggestion(editor: Editor): boolean {
+  return activeByEditor.get(editor)?.holdsSend ?? false;
 }
 
 /** Completes the active mention/command/autocomplete trigger with `item`. Returns `false` if none is active. */

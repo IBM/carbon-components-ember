@@ -13,6 +13,7 @@ import { guidFor } from '@ember/object/internals';
 import SendFilled from '../icons/send-filled.ts';
 import { resetTriggerChangeState } from './-prompt-line/tiptap/trigger-utils.ts';
 import { textDefaults } from '../../utils/translator.ts';
+import { afterRender } from '../../utils/after-render.ts';
 import './prompt-line-autocomplete.scss';
 import './prompt-line.scss';
 
@@ -577,11 +578,12 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
       });
     }
 
-    for (const group of groups) {
+    for (const [index, group] of groups.entries()) {
       result.push({
         key: group.id,
         title: group.title,
-        labelId: `${this.labelIdBase}-group-${group.id}`,
+        // Not from the group's id, which may hold spaces.
+        labelId: group.title ? `${this.labelIdBase}-group-${index}` : undefined,
         entries: group.items.map(makeEntry),
       });
     }
@@ -1008,10 +1010,40 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
     });
   }
 
+  /** Keeps the list, which goes on the next render, out of this Shift+Tab. */
+  private leaveBackwards() {
+    for (const element of this.popupElement?.querySelectorAll<HTMLElement>(
+      ':scope > :not(.cds-aichat-autocomplete__live-region)',
+    ) ?? []) {
+      element.inert = true;
+    }
+
+    this.cancel();
+  }
+
   private readonly handleEditorKeyDown = (event: KeyboardEvent) => {
+    // An IME composition's keys are the IME's. Safari's keydown after
+    // compositionend has only the key code.
+    if (event.isComposing || event.keyCode === 229) {
+      return;
+    }
+
     if (!this.trigger || this.totalItemCount === 0) {
+      // Nothing to pick, so Enter sends, which an open trigger holds back.
+      if (event.key === 'Enter' && !event.shiftKey) {
+        this.args.promptLine?.dismissSuggestion();
+      }
+
       // Escape should still close a trigger with zero resolved items yet -
       // matches upstream's own early return, which blocks Escape here too.
+      return;
+    }
+
+    if (event.key === 'Tab' && event.shiftKey) {
+      if (!this.popupElement?.contains(event.target as Node)) {
+        this.leaveBackwards();
+      }
+
       return;
     }
 
@@ -1074,7 +1106,23 @@ export default class PromptLineAutocomplete extends Component<PromptLineAutocomp
       return;
     }
 
-    this.cancel();
+    const editor = event.target as Node;
+
+    // A render can take focus away, and `cancel` writes state it has read.
+    afterRender(this, () => {
+      const root = this.popupElement?.getRootNode() as
+        Document | ShadowRoot | undefined;
+      const active = root?.activeElement;
+
+      if (
+        active === editor ||
+        (active && this.popupElement?.contains(active))
+      ) {
+        return;
+      }
+
+      this.cancel();
+    });
   };
 
   private readonly handleDocumentClick = (event: MouseEvent) => {

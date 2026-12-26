@@ -31,9 +31,7 @@ import type { SuggestionItem, TriggerSuggestionConfig } from './types.ts';
  * `id`/`label`, direct `cds-aichat-trigger-change` dispatch from the
  * suggestion-render lifecycle, and `onSelect`/`onRemove` callbacks fired when
  * a token node enters or leaves the doc by a user edit (a pick, undo, redo
- * or delete). Cut from upstream: `mentionSuggestionChar`'s
- * separate schema attr (upstream's own `trigger` attr already carries this,
- * once `showTriggerInChip` resolves it — keeping both was redundant).
+ * or delete).
  *
  * Each chat supports one mention trigger and one command trigger, because
  * Tiptap resolves extensions by name. `carbonCommand` defaults
@@ -75,6 +73,11 @@ function buildTriggerExtension(
         // HTML, where the default rendering would write "[object Object]".
         data: { default: null, renderHTML: () => ({}) },
         trigger: { default: null },
+        // What Backspace on the chip leaves behind, else Tiptap's `@`.
+        mentionSuggestionChar: {
+          ...(parent['mentionSuggestionChar'] as object),
+          default: config.trigger,
+        },
       };
     },
 

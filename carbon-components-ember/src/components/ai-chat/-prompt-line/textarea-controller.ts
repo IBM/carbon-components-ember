@@ -36,7 +36,8 @@ export class TextareaController implements EditingSurfaceController {
   };
 
   private handleKeydown = (event: KeyboardEvent) => {
-    if (event.isComposing) {
+    // Safari's keydown after compositionend has only the key code.
+    if (event.isComposing || event.keyCode === 229) {
       return;
     }
 
