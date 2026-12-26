@@ -16,7 +16,7 @@ import { default as Tooltip } from '../tooltip.gts';
 import './truncated-text.scss';
 import { ContextConsumer } from '../../utils/context.ts';
 import { observeResize } from '../../utils/resize-observer.ts';
-import { hidesLines } from '../../utils/truncation.ts';
+import { hidesLines, observeContent } from '../../utils/truncation.ts';
 import { isActivationKey } from '../../utils/keyboard.ts';
 
 import type { PopoverAlignment } from '../popover.gts';
@@ -122,14 +122,18 @@ export default class TruncatedText extends Component<TruncatedTextSignature> {
   // modifier before tearing down the old one. The RAF/observer handles are
   // therefore kept per element (closure locals), so one element's teardown
   // can never cancel the next element's setup.
-  observeContent = modifier((element: HTMLElement) => {
+  watchContent = modifier((element: HTMLElement) => {
     this.contentElement = element;
     let pendingRaf: number | undefined = requestAnimationFrame(() => {
       pendingRaf = undefined;
       this.lineHeight = parseFloat(getComputedStyle(element).lineHeight);
       this.updateOverflowStatus();
     });
-    const stopObserving = observeResize(element, () =>
+    const stopResize = observeResize(element, () =>
+      this.updateOverflowStatus(),
+    );
+    // A block's content can change without this rendering again.
+    const stopContent = observeContent(element, () =>
       this.updateOverflowStatus(),
     );
 
@@ -138,7 +142,8 @@ export default class TruncatedText extends Component<TruncatedTextSignature> {
         cancelAnimationFrame(pendingRaf);
       }
 
-      stopObserving();
+      stopResize();
+      stopContent();
 
       if (this.contentElement === element) {
         this.contentElement = undefined;
@@ -147,7 +152,7 @@ export default class TruncatedText extends Component<TruncatedTextSignature> {
   });
 
   // Re-measures whenever '@lines' or '@value' change; kept separate from
-  // 'observeContent' so those changes don't rebuild the observer. Function
+  // 'watchContent' so those changes don't rebuild the observer. Function
   // modifiers only track the args they actually read, which the positional
   // destructuring below does for both.
   remeasure = modifier(
@@ -231,7 +236,7 @@ export default class TruncatedText extends Component<TruncatedTextSignature> {
                   'cds-aichat-truncated-text__content--expanded'
                 }}"
               {{style this.contentStyles}}
-              {{this.observeContent}}
+              {{this.watchContent}}
               {{this.remeasure this.lines @value}}
               {{trigger}}
             >
@@ -264,7 +269,7 @@ export default class TruncatedText extends Component<TruncatedTextSignature> {
             }}
             {{if this.isClosing 'cds-aichat-truncated-text__content--closing'}}"
           {{style this.contentStyles}}
-          {{this.observeContent}}
+          {{this.watchContent}}
           {{this.remeasure this.lines @value}}
         >
           {{~#if (has-block)~}}

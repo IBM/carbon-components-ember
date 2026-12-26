@@ -11,7 +11,7 @@ import { modifier } from 'ember-modifier';
 import LinkIcon from '../icons/link.ts';
 import MaximizeIcon from '../icons/maximize.ts';
 import { observeResize } from '../../utils/resize-observer.ts';
-import { hidesLines } from '../../utils/truncation.ts';
+import { hidesLines, observeContent } from '../../utils/truncation.ts';
 import Card from './card.gts';
 import { citationHostname } from './-conversational-search/citation-utils.ts';
 import './citation-card.scss';
@@ -129,8 +129,9 @@ export default class CitationCard extends Component<CitationCardSignature> {
   };
 
   // The clamped text overflows when its content is taller than its box. The
-  // box stops resizing once clamped, so each check also observes the elements
-  // in it then, as upstream re-observes its slot's.
+  // box stops resizing once clamped, so this watches what's in it too, and
+  // each check observes the elements in it then, as upstream re-observes its
+  // slot's: an image can load in one.
   measure = modifier((text: HTMLElement) => {
     const stops = new Map<Element, () => void>();
 
@@ -156,9 +157,11 @@ export default class CitationCard extends Component<CitationCardSignature> {
     };
 
     const stopText = observeResize(text, check);
+    const stopContent = observeContent(text, check);
 
     return () => {
       stopText();
+      stopContent();
 
       for (const stop of stops.values()) {
         stop();

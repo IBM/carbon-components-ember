@@ -5,6 +5,7 @@ import {
   click,
   find,
   findAll,
+  rerender,
   settled,
   triggerKeyEvent,
   waitUntil,
@@ -12,6 +13,7 @@ import {
 import { tracked } from '@glimmer/tracking';
 import TruncatedText from '#src/components/ai-chat/truncated-text.gts';
 import Layer from '#src/components/layer.gts';
+import { hidesLines } from '#src/utils/truncation.ts';
 import { waitForAnimationFrame } from '../../helpers';
 import style from 'ember-style-modifier';
 
@@ -197,6 +199,36 @@ module('Integration | Component | ai-chat/TruncatedText', (hooks) => {
       .hasText('Rich content');
   });
 
+  test('it notices clamped block content growing past the last line, and shrinking back', async function (assert) {
+    const text = tracked('one two');
+
+    await render(
+      <template>
+        <div {{style width="40px"}}>
+          <TruncatedText @type="expand" @lines={{2}} @expandLabel="Show more">
+            {{text.value}}
+          </TruncatedText>
+        </div>
+      </template>,
+    );
+    await waitForAnimationFrame();
+    assert
+      .dom('.cds-aichat-truncated-text__toggle')
+      .doesNotExist('two lines fit');
+
+    text.value = 'one two three four';
+    await rerender();
+    await waitForAnimationFrame();
+    assert.dom('.cds-aichat-truncated-text__toggle').hasText('Show more');
+
+    text.value = 'one two';
+    await rerender();
+    await waitForAnimationFrame();
+    assert
+      .dom('.cds-aichat-truncated-text__toggle')
+      .doesNotExist('two lines fit again');
+  });
+
   test('@lines={{0}} removes the clamp in expand mode, for @value and for block content', async function (assert) {
     const lines = tracked(2);
     const value = Array.from({ length: 60 }, () => 'word').join(' ');
@@ -225,9 +257,8 @@ module('Integration | Component | ai-chat/TruncatedText', (hooks) => {
     await waitForAnimationFrame();
 
     for (const content of findAll('.cds-aichat-truncated-text__content')) {
-      // Within the 2px the glyphs overhang the last line.
-      assert.true(
-        content.clientHeight >= content.scrollHeight - 2,
+      assert.false(
+        hidesLines(content as HTMLElement),
         `all of the text shows: ${content.clientHeight} of ${content.scrollHeight}px`,
       );
     }

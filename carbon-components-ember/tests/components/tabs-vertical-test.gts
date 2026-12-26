@@ -638,6 +638,36 @@ module('Integration | Component | TabsVertical', (hooks) => {
     assert.dom(tab).isFocused().hasAttribute('title', LONG_LABEL);
   });
 
+  test('a label is measured again when its text changes', async function (assert) {
+    // A third line, cut off and no wider, leaves the label's size as it was.
+    const lines = tracked(['Overview', 'and logs']);
+
+    await render(
+      <template>
+        <TabsVertical as |TabListVertical|>
+          <TabListVertical aria-label="Tabs" as |Tab|>
+            <Tab>{{#each lines.value as |line|}}{{line}} <br />{{/each}}</Tab>
+          </TabListVertical>
+        </TabsVertical>
+      </template>,
+    );
+    await waitForAnimationFrame();
+    await settled();
+    assert.dom(tabs()[0]).doesNotHaveAttribute('title', 'two lines fit');
+
+    lines.value = ['Overview', 'and logs', 'too'];
+    await settled();
+    await waitForAnimationFrame();
+    await settled();
+    assert.dom(tabs()[0]).hasAttribute('title', 'Overview and logs too');
+
+    lines.value = ['Overview', 'and logs'];
+    await settled();
+    await waitForAnimationFrame();
+    await settled();
+    assert.dom(tabs()[0]).doesNotHaveAttribute('title', 'two lines fit again');
+  });
+
   test('a label that is cut off gets a tooltip', async function (assert) {
     await render(
       <template>
