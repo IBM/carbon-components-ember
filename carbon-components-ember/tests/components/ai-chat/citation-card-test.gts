@@ -4,6 +4,7 @@ import {
   find,
   findAll,
   render,
+  rerender,
   triggerEvent,
   waitUntil,
 } from '@ember/test-helpers';
@@ -205,6 +206,36 @@ module('Integration | Component | ai-chat/CitationCard', (hooks) => {
       timeoutMessage: 'five lines fit',
     });
     assert.dom('button').doesNotExist();
+  });
+
+  test('it notices its clamped text growing past the last line, and shrinking back', async function (assert) {
+    // The clamped box, and what's in it, keep their size in Chrome and
+    // Firefox, as streamed text does past the fifth line.
+    const lines = tracked(['1', '2', '3', '4', '5']);
+
+    await render(
+      <template>
+        <CitationCard>
+          <:title><div>Title</div></:title>
+          <:body>
+            <div>{{#each lines.value as |line|}}<div
+                >{{line}}</div>{{/each}}</div>
+          </:body>
+        </CitationCard>
+      </template>,
+    );
+    await waitForAnimationFrame();
+    assert.dom('button').doesNotExist('five lines fit');
+
+    lines.value = ['1', '2', '3', '4', '5', '6', '7'];
+    await rerender();
+    await waitForAnimationFrame();
+    assert.dom('button.cds-aichat-citation-card__action').exists();
+
+    lines.value = ['1', '2', '3', '4', '5'];
+    await rerender();
+    await waitForAnimationFrame();
+    assert.dom('button').doesNotExist('five lines fit again');
   });
 
   test("a footer without a label is as tall as one with it, as upstream's", async function (assert) {

@@ -10,6 +10,7 @@ import ChevronDown from './icons/chevron-down.ts';
 import copyToClipboard from '../modifiers/copy-to-clipboard.ts';
 import { renderedTextOf } from '../utils/clipboard.ts';
 import { observeResize } from '../utils/resize-observer.ts';
+import { observeContent } from '../utils/truncation.ts';
 import { textDefaults } from '../utils/translator.ts';
 import './code-snippet.scss';
 
@@ -244,17 +245,11 @@ export default class CodeSnippet extends Component<CodeSnippetSignature> {
     };
 
     const stopResize = observeResize(code.parentElement ?? code, measure);
-    const mutations = new MutationObserver(measure);
-
-    mutations.observe(code, {
-      characterData: true,
-      childList: true,
-      subtree: true,
-    });
+    const stopContent = observeContent(code, measure);
 
     return () => {
       stopResize();
-      mutations.disconnect();
+      stopContent();
     };
   });
 

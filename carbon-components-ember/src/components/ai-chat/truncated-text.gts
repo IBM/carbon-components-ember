@@ -16,7 +16,7 @@ import { default as Tooltip } from '../tooltip.gts';
 import './truncated-text.scss';
 import { ContextConsumer } from '../../utils/context.ts';
 import { observeResize } from '../../utils/resize-observer.ts';
-import { hidesLines } from '../../utils/truncation.ts';
+import { hidesLines, observeContent } from '../../utils/truncation.ts';
 import { isActivationKey } from '../../utils/keyboard.ts';
 
 import type { PopoverAlignment } from '../popover.gts';
@@ -129,7 +129,11 @@ export default class TruncatedText extends Component<TruncatedTextSignature> {
       this.lineHeight = parseFloat(getComputedStyle(element).lineHeight);
       this.updateOverflowStatus();
     });
-    const stopObserving = observeResize(element, () =>
+    const stopResize = observeResize(element, () =>
+      this.updateOverflowStatus(),
+    );
+    // A block's content can change without this rendering again.
+    const stopContent = observeContent(element, () =>
       this.updateOverflowStatus(),
     );
 
@@ -138,7 +142,8 @@ export default class TruncatedText extends Component<TruncatedTextSignature> {
         cancelAnimationFrame(pendingRaf);
       }
 
-      stopObserving();
+      stopResize();
+      stopContent();
 
       if (this.contentElement === element) {
         this.contentElement = undefined;

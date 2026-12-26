@@ -41,3 +41,23 @@ export function observeTruncation(
 ): () => void {
   return observeResize(element, () => callback(isTruncated(element)));
 }
+
+/**
+ * Calls `callback` whenever what's in `element` changes, whoever renders it. A
+ * clamped element keeps its size as its text grows past the last line, or
+ * shrinks back, so `observeResize` doesn't tell. Returns the teardown.
+ */
+export function observeContent(
+  element: HTMLElement,
+  callback: () => void,
+): () => void {
+  const observer = new MutationObserver(callback);
+
+  observer.observe(element, {
+    characterData: true,
+    childList: true,
+    subtree: true,
+  });
+
+  return () => observer.disconnect();
+}
