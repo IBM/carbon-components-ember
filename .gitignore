@@ -39,6 +39,7 @@ scripts/tmp
 !test-app/**/*
 test-app/node_modules
 test-app/dist
+test-app/stories
 !.gitconfig
 !.release-plan.json
 !.release-plan-pending.md

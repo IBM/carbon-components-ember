@@ -36,6 +36,7 @@ export default {
     'subgrids',
     'teardowns',
     // Carbon's Tearsheet component.
+    'stackblitz',
     'tearsheet',
     'tearsheets',
     'toggletip',

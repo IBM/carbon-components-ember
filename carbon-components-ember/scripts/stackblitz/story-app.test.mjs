@@ -1,0 +1,233 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { after, test } from 'node:test';
+
+import * as prettier from 'prettier';
+
+import { Module } from './source.mjs';
+import { readStories, storyApp } from './story-app.mjs';
+
+const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'stackblitz-'));
+
+after(() => fs.rmSync(folder, { recursive: true }));
+
+let count = 0;
+
+/** The app's code for the story called `Story` of a stories file. */
+async function appOf(stories) {
+  const file = path.join(folder, `${(count += 1)}.stories.gts`);
+
+  fs.writeFileSync(file, stories);
+
+  const module = new Module(file);
+  const { code } = storyApp(module, readStories(module).get('Story'), () => {
+    throw new Error('it loads no other module');
+  });
+
+  return prettier.format(code, {
+    parser: 'ember-template-tag',
+    plugins: ['prettier-plugin-ember-template-tag'],
+    singleQuote: true,
+    templateSingleQuote: false,
+  });
+}
+
+test("a component's args, without a render", async () => {
+  assert.equal(
+    await appOf(`
+      import { fn } from 'storybook/test';
+      import Tag from './tag.gts';
+
+      const meta = preview.meta({
+        title: 'Components/Tag',
+        component: Tag,
+        args: { size: 'md', filter: false, text: 'Tag', onClose: fn() },
+      });
+
+      export const Default = meta.story({ args: { text: 'Default' } });
+      export const Story = Default.extend({
+        args: { filter: true, size: undefined },
+      });
+    `),
+    `const onClose = (...values: unknown[]) => console.log('onClose', ...values);
+
+<template>
+  <Tag @filter={{true}} @text="Default" @onClose={{onClose}} />
+</template>
+`,
+  );
+});
+
+test('args go where a template uses them', async () => {
+  assert.equal(
+    await appOf(`
+      const meta = preview.meta({ title: 'Components/Tag' });
+
+      export const Story = meta.story({
+        args: { size: 'lg', disabled: false, items: ['One', 'Two'], label: 'A "tag"' },
+        render: (args) => <template>
+          <Tag
+            class={{if args.disabled "is-off" "is-on"}}
+            @size={{args.size}}
+            @type={{args.type}}
+            @disabled={{args.disabled}}
+            @label={{args.label}}
+          >
+            {{#if args.disabled}}Off{{else}}{{args.size}}{{/if}}
+            {{#each args.items as |item|}}{{item}}{{/each}}
+          </Tag>
+        </template>,
+      });
+    `),
+    `const items = ['One', 'Two'];
+
+<template>
+  <Tag class="is-on" @size="lg" @disabled={{false}} @label='A "tag"'>
+    lg
+    {{#each items as |item|}}{{item}}{{/each}}
+  </Tag>
+</template>
+`,
+  );
+});
+
+test('of blocks, those the args show', async () => {
+  assert.equal(
+    await appOf(`
+      const meta = preview.meta({ title: 'Components/Tag' });
+
+      export const Story = meta.story({
+        args: { kind: 'none', size: 'lg' },
+        render: (args) => <template>
+          {{#if (eq args.kind "a")}}A{{else if (eq args.kind "b")}}B{{/if}}
+          {{#if (eq args.kind "a")}}A{{else if (eq args.kind "none")}}None{{/if}}
+          {{#if (eq args.kind "a")}}A{{else if (isLarge)}}{{args.size}}{{/if}}
+          {{#if (isLarge)}}Large{{else if (eq args.kind "none")}}{{args.size}}{{/if}}
+          {{#if (isLarge)}}Large{{else if (eq args.kind "a")}}{{args.size}}{{/if}}
+        </template>,
+      });
+    `),
+    `<template>
+  None
+  {{#if (isLarge)}}lg{{/if}}
+  {{#if (isLarge)}}Large{{else}}lg{{/if}}
+  {{#if (isLarge)}}Large{{/if}}
+</template>
+`,
+  );
+});
+
+test('and where JavaScript does', async () => {
+  assert.equal(
+    await appOf(`
+      const meta = preview.type<{ args: StoryArgs }>().meta({
+        title: 'Components/Tag',
+      });
+
+      export const Story = meta.story({
+        args: { size: 'lg', locked: false },
+        render: (args) => {
+          const size = (args.size ?? 'md').toUpperCase();
+          const close = () => {
+            if (args.locked) {
+              return;
+            }
+
+            args.onClose?.();
+            remove(args.locked ? 'locked' : args.size, args.type);
+          };
+
+          return <template><Tag {{on "click" close}}>{{size}}</Tag></template>;
+        },
+      });
+    `),
+    `const size = 'lg'.toUpperCase();
+const close = () => {
+  remove('lg', undefined);
+};
+
+<template>
+  <Tag {{on "click" close}}>{{size}}</Tag>
+</template>
+`,
+  );
+});
+
+test('an arg whose name is taken stays in an object', async () => {
+  assert.equal(
+    await appOf(`
+      const meta = preview.meta({ title: 'Components/Tag' });
+
+      export const Story = meta.story({
+        args: { onChange: () => {}, size: 'lg' },
+        render: (args) => {
+          const onChange = (event) => args.onChange(event.target.value);
+
+          return <template>
+            <Tag @size={{args.size}} @onChange={{onChange}} />
+          </template>;
+        },
+      });
+    `),
+    `const args = { onChange: () => {} };
+
+const onChange = (event) => args.onChange(event.target.value);
+
+<template><Tag @size="lg" @onChange={{onChange}} /></template>
+`,
+  );
+});
+
+test("the story's decorators go inside the page's", async () => {
+  assert.equal(
+    await appOf(`
+      const inside = (RenderStory, context) => <template>
+        <div class={{context.parameters.side}}><RenderStory /></div>
+      </template>;
+
+      const meta = preview.meta({
+        title: 'Components/Tag',
+        decorators: [(RenderStory) => <template><main><RenderStory /></main></template>],
+      });
+
+      export const Story = meta.story({
+        decorators: [inside],
+        parameters: { side: 'left' },
+        render: () => <template><Tag /></template>,
+      });
+    `),
+    `<template>
+  <main>
+    <div class="left"><Tag /></div>
+  </main>
+</template>
+`,
+  );
+});
+
+test('only the declarations that a story needs', async () => {
+  assert.equal(
+    await appOf(`
+      const UNUSED = 1;
+      const COUNTS = [2];
+      // How many there are.
+      const total = () => Math.max(...COUNTS);
+
+      const meta = preview.meta({ title: 'Components/Tag' });
+
+      export const Other = meta.story({ args: { count: UNUSED } });
+      export const Story = meta.story({
+        render: () => <template>{{(total)}}</template>,
+      });
+    `),
+    `const COUNTS = [2];
+
+// How many there are.
+const total = () => Math.max(...COUNTS);
+
+<template>{{(total)}}</template>
+`,
+  );
+});

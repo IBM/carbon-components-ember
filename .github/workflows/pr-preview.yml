@@ -29,6 +29,10 @@ jobs:
       - name: Build Storybook
         run: pnpm build:storybook
 
+      # What the stories' "Open in StackBlitz" buttons install.
+      - name: Pack the addon with the preview
+        run: pnpm --filter carbon-components-ember build:package
+
       - name: Checkout gh-pages branch
         uses: actions/checkout@v7
         with:

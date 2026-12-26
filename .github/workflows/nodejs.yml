@@ -212,6 +212,15 @@ jobs:
         env:
           CI: true
 
+      # What the stories' "Open in StackBlitz" buttons open.
+      - name: Build the stories' StackBlitz projects
+        if: ${{ !cancelled() }}
+        run: |
+          pnpm --filter carbon-components-ember test:scripts
+          pnpm --filter carbon-components-ember generate:stackblitz
+          pnpm --filter test-app build:stories
+          pnpm --filter test-app lint:stories
+
   # Lists the try-scenarios matrix in its own job, so the scenarios run
   # alongside the Test job instead of after it. It runs even when the addon
   # didn't change: a matrix job skipped before it expands reports as

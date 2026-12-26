@@ -1,5 +1,6 @@
 import Component from '@glimmer/component';
 import { concat } from '@ember/helper';
+import { service } from '@ember/service';
 
 import Button from '../../src/components/button.gts';
 import Form from '../../src/components/form.gts';
@@ -11,7 +12,6 @@ import NumberInput from '../../src/components/number-input.gts';
 import TextInput from '../../src/components/text-input.gts';
 import TruncatedText from '../../src/components/truncated-text.gts';
 import captureElement from '../../src/modifiers/capture-element.ts';
-import { ScopedFeatureFlags } from '../../src/utils/feature-flags.ts';
 
 import './ai-label.scss';
 
@@ -24,6 +24,7 @@ import type TearsheetHeaderActionItem from '../../src/components/tearsheet/tears
 import type TearsheetHeaderActions from '../../src/components/tearsheet/tearsheet-header-actions.gts';
 import type TearsheetHeaderContent from '../../src/components/tearsheet/tearsheet-header-content.gts';
 import type { TearsheetSignature } from '../../src/components/tearsheet.gts';
+import type FeatureFlagsService from '../../src/services/feature-flags.ts';
 
 // What Carbon React's Tearsheet stories share.
 
@@ -256,7 +257,7 @@ export class StoryHeaderContent extends Component<{
     ];
   };
 }> {
-  featureFlags = new ScopedFeatureFlags(this);
+  @service('carbon.feature-flags') declare featureFlags: FeatureFlagsService;
 
   // As Carbon React's: v12 actions are `md`; v11's shrink as the header collapses.
   get actionSize() {
@@ -272,7 +273,6 @@ export class StoryHeaderContent extends Component<{
   }
 
   <template>
-    {{this.featureFlags.marker}}
     {{#if @hasTitleStart}}
       {{#if @hasTitleEnd}}
         {{#if this.hasActions}}
