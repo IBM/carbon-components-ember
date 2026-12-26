@@ -13,6 +13,8 @@ import AILabel from './ai-label.gts';
 import Calendar from './icons/calendar.ts';
 import describedBy from '../modifiers/described-by.ts';
 import captureElement from '../modifiers/capture-element.ts';
+import formReset from '../modifiers/form-reset.ts';
+import { afterBlur } from '../utils/after-blur.ts';
 import { afterRender } from '../utils/after-render.ts';
 import { textDefaults } from '../utils/translator.ts';
 
@@ -193,8 +195,17 @@ export default class PreviewDatePickerInput extends Component<PreviewDatePickerI
     this.args.picker.handleInputFocus(this.role === 'to' ? 'to' : 'from');
   };
 
-  handleBlur = () => {
-    this.args.picker.handleInputBlur();
+  handleBlur = (event: FocusEvent) => {
+    const { picker } = this.args;
+    const blur = () => picker.handleInputBlur();
+
+    // The picker hears of it before the focus of its other input. A render
+    // can be what moves focus anywhere else.
+    if (picker.inputs.some(({ element }) => element === event.relatedTarget)) {
+      blur();
+    } else {
+      afterBlur(this, event, blur);
+    }
   };
 
   handleClick = () => {
@@ -213,6 +224,12 @@ export default class PreviewDatePickerInput extends Component<PreviewDatePickerI
     }
 
     input.value = this.value;
+  };
+
+  reset = () => {
+    this.args.picker.resetDates();
+
+    return this.value;
   };
 
   handleIconClick = () => {
@@ -270,6 +287,7 @@ export default class PreviewDatePickerInput extends Component<PreviewDatePickerI
             {{on "focus" this.handleFocus}}
             {{on "blur" this.handleBlur}}
             {{on "click" this.handleClick}}
+            {{formReset this.reset}}
             {{on "change" this.handleChange}}
           />
           {{#if (has-block "decorator")}}

@@ -1458,6 +1458,104 @@ module('Integration | Component | PreviewDatePicker', (hooks) => {
       assert.dom('.cds--date-picker__calendar').doesNotExist();
     });
 
+    for (const [how, pick] of [
+      ['clicked', () => click(day('March 20, 2026'))],
+      [
+        'chosen with Enter',
+        async () => {
+          await press(input(), 'Tab');
+          await press(grid()!, 'ArrowDown');
+          await press(grid()!, 'ArrowRight');
+          await press(grid()!, 'ArrowRight');
+          await press(grid()!, 'ArrowRight');
+          await press(grid()!, 'Enter');
+        },
+      ],
+      [
+        'clicked from the end input',
+        async () => {
+          await click(inputs()[1]!);
+          await click(day('March 20, 2026'));
+        },
+      ],
+    ] as const) {
+      test(`a day ${how} after a typed start is the end`, async function (assert) {
+        const changes: string[][] = [];
+        const change = (dates: Date[]) => void changes.push(iso(dates));
+
+        await render(
+          <template>
+            <PreviewDatePicker
+              @datePickerType="range"
+              @onChange={{change}}
+              as |Input|
+            >
+              <Input @labelText="Start date" />
+              <Input @labelText="End date" />
+            </PreviewDatePicker>
+          </template>,
+        );
+
+        await click(input());
+        await fillIn(input(), '03/10/2026');
+        await pick();
+
+        assert.deepEqual(changes, [
+          ['2026-03-10'],
+          ['2026-03-10', '2026-03-20'],
+        ]);
+        assert.deepEqual(
+          inputs().map(({ value }) => value),
+          ['03/10/2026', '03/20/2026'],
+        );
+      });
+    }
+
+    test('a day picked after the start is cleared is the start', async function (assert) {
+      await render(
+        <template>
+          <PreviewDatePicker
+            @datePickerType="range"
+            @value="2026-03-01"
+            as |Input|
+          >
+            <Input @labelText="Start date" />
+            <Input @labelText="End date" />
+          </PreviewDatePicker>
+        </template>,
+      );
+
+      await click(input());
+      await click(day('March 10, 2026'));
+      await fillIn(input(), '');
+      await click(day('March 12, 2026'));
+      assert.dom(input()).hasValue('03/12/2026');
+
+      await click(day('March 15, 2026'));
+      assert.dom(inputs()[1]).hasValue('03/15/2026');
+    });
+
+    test('Enter on a month button does not pick a day', async function (assert) {
+      await render(
+        <template>
+          <PreviewDatePicker @datePickerType="range" as |Input|>
+            <Input @labelText="Start date" />
+            <Input @labelText="End date" />
+          </PreviewDatePicker>
+        </template>,
+      );
+
+      await click(input());
+      await click('.cds--date-picker__day');
+      const next = find('[aria-label="Next month"]') as HTMLElement;
+
+      await focus(next);
+      const enter = await press(next, 'Enter');
+
+      assert.false(enter.defaultPrevented, 'it clicks the button');
+      assert.dom(inputs()[1]).hasNoValue();
+    });
+
     test('@value can be a start alone, in any format', async function (assert) {
       await render(
         <template>
@@ -1797,5 +1895,58 @@ module('Integration | Component | PreviewDatePicker', (hooks) => {
       .dom('.cds--date-picker')
       .hasClass('cds--date-picker--light')
       .hasClass('cds--date-picker--short');
+  });
+
+  test('a form reset puts its inputs and its calendar back to @value, without calling @onChange', async function (assert) {
+    const changes: string[][] = [];
+    const change = (dates: Date[]) => changes.push(iso(dates));
+
+    await render(
+      <template>
+        <form aria-label="Dates">
+          <PreviewDatePicker as |Input|>
+            <Input @labelText="Empty" />
+          </PreviewDatePicker>
+          <PreviewDatePicker
+            @datePickerType="range"
+            @value="2026-01-05/2026-01-09"
+            @onChange={{change}}
+            as |Input|
+          >
+            <Input @labelText="Start" />
+            <Input @labelText="End" />
+          </PreviewDatePicker>
+          <button type="reset">Reset</button>
+        </form>
+      </template>,
+    );
+
+    const [empty, start, end] = inputs();
+    const values = () => inputs().map(({ value }) => value);
+
+    // Again once the inputs have the defaults of the first.
+    for (const resets of [1, 2]) {
+      await fillIn(empty!, '02/01/2026');
+      await fillIn(end!, '02/04/2026');
+      await fillIn(start!, '02/03/2026');
+      assert.deepEqual(changes.at(-1), ['2026-02-03', '2026-02-04']);
+      changes.length = 0;
+
+      await click('[type="reset"]');
+      assert.deepEqual(
+        values(),
+        ['', '01/05/2026', '01/09/2026'],
+        `after ${resets}`,
+      );
+      assert.deepEqual(changes, []);
+    }
+
+    await focus(start!);
+    assert.dom(day('January 5, 2026')).hasClass('selected');
+    assert.dom(day('January 9, 2026')).hasClass('selected');
+
+    // The next day picked is a new start.
+    await click(day('January 7, 2026'));
+    assert.deepEqual(changes, [['2026-01-07']]);
   });
 });

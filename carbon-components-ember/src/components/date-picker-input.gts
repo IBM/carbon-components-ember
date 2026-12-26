@@ -17,6 +17,7 @@ import { fieldState } from './-private/field.gts';
 import { mergedInvalid, mergedWarn } from './-private/date-picker-state.ts';
 import { ScopedFeatureFlags } from '../utils/feature-flags.ts';
 import describedBy from '../modifiers/described-by.ts';
+import formReset from '../modifiers/form-reset.ts';
 
 import type { WithBoundArgs } from '@glint/template';
 import type {
@@ -201,6 +202,7 @@ export default class DatePickerInput extends Component<DatePickerInputSignature>
             readonly={{this.isReadOnly}}
             aria-invalid={{if this.isInvalid "true"}}
             data-invalid={{if this.isInvalid "true"}}
+            {{formReset}}
           />
           {{#if (has-block "decorator")}}
             <div class="cds--date-picker-input-inner-wrapper--decorator">

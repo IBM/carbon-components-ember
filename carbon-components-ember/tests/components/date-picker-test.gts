@@ -2,6 +2,7 @@ import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
 import {
   render,
+  blur,
   click,
   fillIn,
   findAll,
@@ -104,6 +105,8 @@ async function focusInput(input: HTMLInputElement) {
     return day && getComputedStyle(day).visibility === 'visible';
   });
 }
+
+const RANGE = ['01/10/2024', '01/20/2024'];
 
 function mdyFor(date: Date) {
   const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -1452,6 +1455,234 @@ module('Integration | Component | DatePicker', (hooks) => {
     assert.strictEqual(clicks, 1);
   });
 
+  test('range: a start picked after @value is cleared gets no end from before', async function (assert) {
+    const today = new Date();
+    const inMonth = (day: number) =>
+      new Date(today.getFullYear(), today.getMonth(), day);
+    const value = tracked<Date[]>([inMonth(10), inMonth(20)]);
+    const changes: string[][] = [];
+    const change = (dates: Date[]) => void changes.push(dates.map(mdyFor));
+
+    await render(
+      <template>
+        <DatePicker
+          @datePickerType="range"
+          @value={{value.value}}
+          @onChange={{change}}
+          as |Input|
+        >
+          <Input @labelText="Start date" />
+          <Input @labelText="End date" />
+        </DatePicker>
+      </template>,
+    );
+
+    value.value = [];
+    await settled();
+    assert.deepEqual(
+      inputs().map((input) => input.value),
+      ['', ''],
+    );
+
+    await focusInput(inputs()[0]!);
+    await click(flatpickrDay(ariaLabelFor(inMonth(5)))!);
+    assert.deepEqual(
+      inputs().map((input) => input.value),
+      [mdyFor(inMonth(5)), ''],
+    );
+    assert.deepEqual(changes, [[mdyFor(inMonth(5))]]);
+  });
+
+  test('range: picking or typing one date of two leaves the other', async function (assert) {
+    const change = () => {};
+
+    await render(
+      <template>
+        <DatePicker
+          @datePickerType="range"
+          @value={{RANGE}}
+          @onChange={{change}}
+          as |Input|
+        >
+          <Input @labelText="Start date" />
+          <Input @labelText="End date" />
+        </DatePicker>
+      </template>,
+    );
+
+    const [start, end] = inputs();
+    const values = () => inputs().map((input) => input.value);
+
+    await focusInput(end!);
+    await click(flatpickrDay('January 25, 2024')!);
+    assert.deepEqual(values(), ['01/10/2024', '01/25/2024'], 'the end');
+
+    await focusInput(start!);
+    await click(flatpickrDay('January 12, 2024')!);
+    assert.deepEqual(values(), ['01/12/2024', '01/25/2024'], 'the start');
+
+    await focusInput(start!);
+    await fillIn(start!, '01/05/2024');
+    await focus(end!);
+    assert.deepEqual(values(), ['01/05/2024', '01/25/2024'], 'a typed start');
+
+    await focusInput(start!);
+    await fillIn(start!, '02/05/2024');
+    await focus(end!);
+    assert.deepEqual(
+      values(),
+      ['02/05/2024', '02/05/2024'],
+      'a typed start after the end takes it along',
+    );
+  });
+
+  for (const [how, commit] of [
+    ['leaving it', () => focus('#outside')],
+    [
+      'Enter',
+      () => triggerKeyEvent(document.activeElement!, 'keydown', 'Enter'),
+    ],
+  ] as const) {
+    test(`range: clearing the end with ${how} leaves the start, and clearing the start leaves nothing`, async function (assert) {
+      const changes: string[][] = [];
+      const change = (dates: Date[]) => void changes.push(dates.map(mdyFor));
+
+      await render(
+        <template>
+          <DatePicker
+            @datePickerType="range"
+            @value={{RANGE}}
+            @onChange={{change}}
+            as |Input|
+          >
+            <Input @labelText="Start date" />
+            <Input @labelText="End date" />
+          </DatePicker>
+          <button id="outside" type="button">Outside</button>
+        </template>,
+      );
+
+      const [start, end] = inputs();
+
+      await focusInput(end!);
+      await fillIn(end!, '');
+      await commit();
+      await focusInput(end!);
+      await fillIn(end!, '01/22/2024');
+      await commit();
+      await focusInput(start!);
+      await fillIn(start!, '');
+      await commit();
+
+      assert.deepEqual(changes, [
+        ['01/10/2024'],
+        ['01/10/2024', '01/22/2024'],
+        [],
+      ]);
+      assert.deepEqual(
+        inputs().map((input) => input.value),
+        ['', ''],
+      );
+    });
+  }
+
+  // Such as the longest stay from the start picked.
+  test('a changed @minDate or @maxDate applies to the open calendar', async function (assert) {
+    const today = new Date();
+    const inMonth = (day: number) =>
+      new Date(today.getFullYear(), today.getMonth(), day);
+    const limits = trackedObject<{ min?: Date; max?: Date }>({});
+
+    const change = (dates: Date[]) => {
+      if (dates.length === 1) {
+        limits.min = dates[0];
+        limits.max = inMonth(12);
+      }
+    };
+
+    await render(
+      <template>
+        <DatePicker
+          @datePickerType="range"
+          @minDate={{limits.min}}
+          @maxDate={{limits.max}}
+          @onChange={{change}}
+          as |Input|
+        >
+          <Input @labelText="Start date" />
+          <Input @labelText="End date" />
+        </DatePicker>
+      </template>,
+    );
+
+    await focusInput(inputs()[0]!);
+    const calendar = flatpickrCalendar()!;
+
+    await pressDay(ariaLabelFor(inMonth(5)));
+    await settled();
+
+    assert.strictEqual(flatpickrCalendar(), calendar, 'the same calendar');
+    assert.true(isOpen());
+    assert
+      .dom(flatpickrDay(ariaLabelFor(inMonth(4))))
+      .hasClass('flatpickr-disabled');
+    assert
+      .dom(flatpickrDay(ariaLabelFor(inMonth(13))))
+      .hasClass('flatpickr-disabled');
+    assert.true(calendar.contains(document.activeElement), 'focus stays in it');
+
+    await pressDay(ariaLabelFor(inMonth(9)));
+    assert.deepEqual(
+      inputs().map((input) => input.value),
+      [mdyFor(inMonth(5)), mdyFor(inMonth(9))],
+    );
+  });
+
+  // As Carbon React's "invalid date month/day is correctly parsed when using
+  // the default format".
+  test('a typed month or day out of range is the first, and a date without a year is none', async function (assert) {
+    await render(
+      <template>
+        <DatePicker @datePickerType="single" as |Input|>
+          <Input @labelText="Date" />
+        </DatePicker>
+      </template>,
+    );
+
+    const [input] = inputs();
+
+    await focusInput(input!);
+
+    for (const [typed, expected] of [
+      ['99/20/1989', '01/20/1989'],
+      ['01/99/1989', '01/01/1989'],
+      ['02/29/2023', '02/01/2023'],
+      ['2/29/2024', '02/29/2024'],
+      ['5/20', ''],
+      ['5/20/26', ''],
+    ] as const) {
+      await fillIn(input!, typed);
+      await triggerKeyEvent(input!, 'keydown', 'Enter');
+      assert.dom(input).hasValue(expected, typed);
+    }
+  });
+
+  test('@value can be a timestamp', async function (assert) {
+    await render(
+      <template>
+        <DatePicker
+          @datePickerType="single"
+          @value="2024-01-15T12:00:00.000Z"
+          as |Input|
+        >
+          <Input @labelText="Date" />
+        </DatePicker>
+      </template>,
+    );
+
+    assert.dom(inputs()[0]).hasValue('01/15/2024');
+  });
+
   module('keyboard', function () {
     // flatpickr reads keyCode.
     const keyCodes: Record<string, number> = {
@@ -2054,6 +2285,107 @@ module('Integration | Component | DatePicker', (hooks) => {
   });
 
   module('closing', function () {
+    // A real press: the browser takes focus from the input after the
+    // mousedown.
+    async function pressOutside() {
+      await triggerEvent('#outside', 'pointerdown');
+      await triggerEvent('#outside', 'mousedown');
+      (document.activeElement as HTMLElement).blur();
+      await settled();
+      await triggerEvent('#outside', 'mouseup');
+      await triggerEvent('#outside', 'click', { detail: 1 });
+    }
+
+    for (const [how, leave] of [
+      ['a click outside', pressOutside],
+      ['focus going elsewhere', () => focus('#outside')],
+    ] as const) {
+      test(`range: ${how} keeps the dates of @value, and changes nothing`, async function (assert) {
+        const value = tracked(['01/10/2024', '01/20/2024']);
+        const change = () => assert.step('change');
+
+        await render(
+          <template>
+            <DatePicker
+              @datePickerType="range"
+              @value={{value.value}}
+              @onChange={{change}}
+              as |Input|
+            >
+              <Input @labelText="Start date" />
+              <Input @labelText="End date" />
+            </DatePicker>
+            <button id="outside" type="button">Outside</button>
+          </template>,
+        );
+
+        for (const dates of [value.value, ['03/04/2024', '03/08/2024']]) {
+          value.value = dates;
+          await settled();
+
+          for (const input of inputs()) {
+            await focusInput(input);
+            await leave();
+            assert.false(isOpen());
+            assert.deepEqual(
+              inputs().map((each) => each.value),
+              dates,
+            );
+          }
+        }
+
+        assert.verifySteps([]);
+      });
+
+      test(`single: ${how} reports a date typed or cleared`, async function (assert) {
+        const changes: string[][] = [];
+        const change = (dates: Date[]) => void changes.push(dates.map(mdyFor));
+
+        await render(
+          <template>
+            <DatePicker
+              @datePickerType="single"
+              @onChange={{change}}
+              as |Input|
+            >
+              <Input @labelText="Date" />
+            </DatePicker>
+            <button id="outside" type="button">Outside</button>
+          </template>,
+        );
+
+        const [input] = inputs();
+
+        await focusInput(input!);
+        await fillIn(input!, '5/1/2026');
+        await leave();
+        assert.dom(input).hasValue('05/01/2026');
+
+        await focusInput(input!);
+        await fillIn(input!, '');
+        await leave();
+        assert.dom(input).hasNoValue();
+        assert.deepEqual(changes, [['05/01/2026'], []]);
+      });
+    }
+
+    test("a caller's blur listener on an input still runs", async function (assert) {
+      const blurred = () => assert.step('blur');
+
+      await render(
+        <template>
+          <DatePicker @datePickerType="single" as |Input|>
+            <Input @labelText="Date" {{on "blur" blurred}} />
+          </DatePicker>
+          <button id="outside" type="button">Outside</button>
+        </template>,
+      );
+
+      await focusInput(inputs()[0]!);
+      await focus('#outside');
+      assert.verifySteps(['blur']);
+    });
+
     test('a click outside closes the calendar, even one stopped on its way or with no press', async function (assert) {
       await render(
         <template>
@@ -2158,6 +2490,113 @@ module('Integration | Component | DatePicker', (hooks) => {
       assert.deepEqual(received.map(mdyFor), ['01/10/2024', '01/20/2024']);
     });
 
+    for (const [how, leave] of [
+      ['a press outside', () => click('#outside')],
+      [
+        'Tab through the calendar',
+        async () => {
+          const day = document.activeElement!;
+
+          // From a day, Tab goes back to the last input and closes the
+          // calendar, and the browser moves on from there.
+          await triggerKeyEvent(day, 'keydown', 'Tab');
+          await focus('#outside');
+        },
+      ],
+    ] as const) {
+      for (const [from, value] of [
+        ['an empty range', undefined],
+        ['a range with dates', RANGE],
+      ] as const) {
+        test(`range: ${how} keeps the dates typed with only the keyboard in ${from}`, async function (assert) {
+          let received: Date[] = [];
+          const handleChange = (dates: Date[]) => void (received = dates);
+
+          await render(
+            <template>
+              <DatePicker
+                @datePickerType="range"
+                @value={{value}}
+                @onChange={{handleChange}}
+                as |Input|
+              >
+                <Input @labelText="Start date" />
+                <Input @labelText="End date" />
+              </DatePicker>
+              <button type="button" id="outside">Outside</button>
+            </template>,
+          );
+          const [start, end] = inputs();
+          const texts = () => inputs().map((input) => input.value);
+
+          await focusInput(start!);
+          await fillIn(start!, '01/12/2024');
+          await triggerKeyEvent(start!, 'keydown', 'Tab');
+
+          // With both dates set, Tab goes by the calendar.
+          if (value) {
+            assert.true(
+              flatpickrCalendar()!.contains(document.activeElement),
+              'in the calendar',
+            );
+            assert.deepEqual(received.map(mdyFor), ['01/12/2024', RANGE[1]]);
+            await triggerKeyEvent(document.activeElement!, 'keydown', 'Tab');
+          }
+
+          assert.strictEqual(document.activeElement, end);
+          await fillIn(end!, '01/15/2024');
+          await triggerKeyEvent(end!, 'keydown', 'Tab');
+          await leave();
+
+          assert.deepEqual(received.map(mdyFor), ['01/12/2024', '01/15/2024']);
+          assert.deepEqual(texts(), ['01/12/2024', '01/15/2024']);
+          assert.false(isOpen());
+        });
+      }
+    }
+
+    test('range: a start and an end typed around the calendar are both set', async function (assert) {
+      let received: Date[] = [];
+      const handleChange = (dates: Date[]) => void (received = dates);
+
+      await render(
+        <template>
+          <DatePicker
+            @datePickerType="range"
+            @value={{RANGE}}
+            @onChange={{handleChange}}
+            as |Input|
+          >
+            <Input @labelText="Start date" />
+            <Input @labelText="End date" />
+          </DatePicker>
+          <button type="button" id="outside">Outside</button>
+        </template>,
+      );
+      const [start, end] = inputs();
+      const nextMonth = () =>
+        flatpickrCalendar()!.querySelector<HTMLElement>(
+          '.flatpickr-next-month',
+        )!;
+
+      // A press in the calendar takes focus there without setting the start.
+      nextMonth().tabIndex = -1;
+      await focusInput(start!);
+      await fillIn(start!, '01/12/2024');
+      await focus(nextMonth());
+      await focus(end!);
+      await click('#outside');
+      assert.deepEqual(received.map(mdyFor), ['01/12/2024', '01/20/2024']);
+
+      await focusInput(start!);
+      await fillIn(start!, '01/13/2024');
+      await focus(nextMonth());
+      await focus(end!);
+      await fillIn(end!, '01/15/2024');
+      await click('#outside');
+      assert.deepEqual(received.map(mdyFor), ['01/13/2024', '01/15/2024']);
+    });
+
     test('range: focus leaving a typed end date stays where it went', async function (assert) {
       let received: Date[] = [];
       const handleChange = (dates: Date[]) => void (received = dates);
@@ -2219,5 +2658,103 @@ module('Integration | Component | DatePicker', (hooks) => {
       assert.true(document.activeElement!.isConnected);
       assert.deepEqual(received.map(mdyFor), ['01/10/2024', '01/25/2024']);
     });
+  });
+
+  test('a form reset puts its inputs and its calendar back to @value, without calling @onChange', async function (assert) {
+    const changes: Date[][] = [];
+    const handleChange = (dates: Date[]) => void changes.push(dates);
+    const followed = trackedObject({ value: '01/05/2024' as string | Date[] });
+    const follow = (dates: Date[]) => (followed.value = dates);
+
+    await render(
+      <template>
+        <form aria-label="Dates">
+          <DatePicker @value="01/05/2024" as |Input|>
+            <Input @labelText="Simple" />
+          </DatePicker>
+          <DatePicker as |Input|>
+            <Input @labelText="Its own default" value="01/06/2024" />
+          </DatePicker>
+          <DatePicker
+            @datePickerType="single"
+            @value="01/07/2024"
+            @onChange={{handleChange}}
+            as |Input|
+          >
+            <Input @labelText="Single" />
+          </DatePicker>
+          <DatePicker @datePickerType="single" as |Input|>
+            <Input @labelText="Empty" />
+          </DatePicker>
+          <DatePicker
+            @datePickerType="single"
+            @value={{followed.value}}
+            @onChange={{follow}}
+            as |Input|
+          >
+            <Input @labelText="Controlled" />
+          </DatePicker>
+          <DatePicker
+            @datePickerType="range"
+            @value={{RANGE}}
+            @onChange={{handleChange}}
+            as |Input|
+          >
+            <Input @labelText="Start date" />
+            <Input @labelText="End date" />
+          </DatePicker>
+          <button type="reset">Reset</button>
+        </form>
+      </template>,
+    );
+
+    const fields = inputs();
+    const values = () => fields.map(({ value }) => value);
+    const initial = values();
+
+    assert.deepEqual(initial, [
+      '01/05/2024',
+      '01/06/2024',
+      '01/07/2024',
+      '',
+      '01/05/2024',
+      ...RANGE,
+    ]);
+
+    // Again once the inputs have the defaults of the first.
+    for (const resets of [1, 2]) {
+      for (const [index, field] of fields.entries()) {
+        await focus(field);
+        await fillIn(field, `02/0${index + 1}/2024`);
+      }
+
+      await blur(fields.at(-1));
+      assert.deepEqual(changes.at(-1)!.map(mdyFor), [
+        '02/06/2024',
+        '02/07/2024',
+      ]);
+      changes.length = 0;
+
+      await click('[type="reset"]');
+      assert.deepEqual(
+        values(),
+        initial.with(4, '02/05/2024'),
+        `after ${resets}`,
+      );
+    }
+
+    await focusInput(fields[2]!);
+    assert
+      .dom('.flatpickr-calendar.open .flatpickr-day.selected')
+      .hasAttribute('aria-label', 'Sunday, January 7, 2024');
+
+    await focusInput(fields[6]!);
+    assert
+      .dom('.flatpickr-calendar.open .flatpickr-day.endRange')
+      .hasAttribute('aria-label', 'Saturday, January 20, 2024');
+
+    await blur(fields[6]);
+    assert.deepEqual(values(), initial.with(4, '02/05/2024'));
+    assert.deepEqual(changes, []);
   });
 });
