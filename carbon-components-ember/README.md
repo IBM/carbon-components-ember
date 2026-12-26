@@ -10,7 +10,7 @@ An Ember implementation of IBM's [Carbon Design System](https://carbondesignsyst
 pnpm add carbon-components-ember @carbon/styles
 ```
 
-It's a v2 addon for strict-mode templates (`.gts` and `.gjs`). Embroider and Vite apps work as they are; classic ember-cli apps need `ember-auto-import` 2 and `ember-template-imports`. Tested against `ember-source` 7, and in CI against its beta and alpha channels.
+It needs Ember 7.4, the current LTS, or later. It's a v2 addon for strict-mode templates (`.gts` and `.gjs`). Embroider and Vite apps work as they are; classic ember-cli apps need `ember-auto-import` 2 and `ember-template-imports`. CI tests it against the LTS, the latest Ember, and the beta and alpha channels.
 
 pnpm 12 stops the first install at dependencies' build scripts. Carbon's packages (`@carbon/*` and `@ibm/plex*`) only send IBM's install telemetry, so deny them with [`pnpm approve`](https://pnpm.io/cli/permissions) or [`allowBuilds`](https://pnpm.io/settings/build#allowbuilds).
 
@@ -252,6 +252,10 @@ export default class ApplicationRoute extends Route {
 ```
 
 `translate` gets each message's id, such as `carbon.number-input.increment.number`, its values, such as a counter's `count`, and its English text. A text argument's default is a message too, named after the component and the argument, such as `carbon.modal.close-button-label`; an argument the caller passes still wins. Text that isn't an argument is named after what it is, such as `carbon.tab-list.scroll-left`. AI Chat's ids start with `carbon.ai-chat`, as `carbon.ai-chat.feedback.title` does. Returning `undefined` keeps the English, and returning the English pseudo-localized shows what isn't translatable yet. `carbon-components-ember/translations/en.json` lists every message with its English as an ICU message and a description, in formatjs's extracted format, to translate from. The components call both functions as they render, so they follow a change of locale. DatePicker's calendar and the order MultiSelect, FilterableMultiSelect, DataTable and AI Chat's Table sort in follow the locale too, unless their `@locale` sets one.
+
+## Versioning
+
+Releases follow [semver](https://semver.org), and [Carbon's guide](https://github.com/carbon-design-system/carbon/blob/main/docs/guides/versioning.md) says which change is which. The public API is the entry points above, each component's, icon's and service's own module, and `carbon-components-ember/modifiers/copy-to-clipboard`. A path with a part that starts with a dash, such as `components/-private`, is private and can change in any release. So can everything else in the package, which apps can't import.
 
 ## Contributing
 

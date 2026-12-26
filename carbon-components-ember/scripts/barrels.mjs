@@ -2,8 +2,8 @@
  * Writes the barrels: src/components.ts, src/ai-chat.ts, src/charts.ts,
  * src/ibm-products.ts and src/icons.ts, which apps import as
  * `carbon-components-ember/components`, `/ai-chat`, `/charts`,
- * `/ibm-products` and `/icons` (dist/*.js, via the package.json `./*`
- * export). Run it after icons.mjs, which writes the icon components;
+ * `/ibm-products` and `/icons` (dist/*.js, via package.json's
+ * `exports`). Run it after icons.mjs, which writes the icon components;
  * `pnpm generate` runs both. src/ai-chat/prompt-line.ts, whose exports need
  * Tiptap, is written by hand.
  */
@@ -37,10 +37,6 @@ function createIndexFiles() {
 
     // Components' own stylesheets, imported by the components themselves.
     if (/\.s?css$/.test(addonFilename)) {
-      continue;
-    }
-
-    if (addonFilename.includes('render-svg-part.ts')) {
       continue;
     }
 

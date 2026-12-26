@@ -1,11 +1,23 @@
 {
   "name": "carbon-components-ember",
   "version": "3.0.0",
-  "description": "Ember components for the IBM Carbon Design System",
+  "description": "IBM's Carbon Design System for Ember, in parity with Carbon React",
   "keywords": [
-    "ember-addon"
+    "ember-addon",
+    "carbon",
+    "carbon-design-system",
+    "components",
+    "design-system",
+    "glint",
+    "ibm"
   ],
-  "repository": "https://github.com/IBM/carbon-components-ember",
+  "homepage": "https://ibm.github.io/carbon-components-ember/",
+  "bugs": "https://github.com/IBM/carbon-components-ember/issues",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/IBM/carbon-components-ember",
+    "directory": "carbon-components-ember"
+  },
   "license": "MIT",
   "author": "Patrick Pircher",
   "imports": {
@@ -17,12 +29,53 @@
       "types": "./declarations/index.d.ts",
       "default": "./dist/index.js"
     },
-    "./*": {
-      "types": "./declarations/*.d.ts",
-      "default": "./dist/*.js"
+    "./ai-chat": {
+      "types": "./declarations/ai-chat.d.ts",
+      "default": "./dist/ai-chat.js"
+    },
+    "./ai-chat/prompt-line": {
+      "types": "./declarations/ai-chat/prompt-line.d.ts",
+      "default": "./dist/ai-chat/prompt-line.js"
+    },
+    "./charts": {
+      "types": "./declarations/charts.d.ts",
+      "default": "./dist/charts.js"
+    },
+    "./components": {
+      "types": "./declarations/components.d.ts",
+      "default": "./dist/components.js"
+    },
+    "./components/*": {
+      "types": "./declarations/components/*.d.ts",
+      "default": "./dist/components/*.js"
+    },
+    "./ibm-products": {
+      "types": "./declarations/ibm-products.d.ts",
+      "default": "./dist/ibm-products.js"
+    },
+    "./icons": {
+      "types": "./declarations/icons.d.ts",
+      "default": "./dist/icons.js"
+    },
+    "./modifiers/copy-to-clipboard": {
+      "types": "./declarations/modifiers/copy-to-clipboard.d.ts",
+      "default": "./dist/modifiers/copy-to-clipboard.js"
+    },
+    "./services": {
+      "types": "./declarations/services.d.ts",
+      "default": "./dist/services.js"
+    },
+    "./services/*": {
+      "types": "./declarations/services/*.d.ts",
+      "default": "./dist/services/*.js"
+    },
+    "./test-support": {
+      "types": "./declarations/test-support.d.ts",
+      "default": "./dist/test-support.js"
     },
     "./styles.css": "./dist/styles.css",
     "./translations/*.json": "./translations/*.json",
+    "./_app_/*": "./dist/_app_/*.js",
     "./addon-main.js": "./addon-main.cjs"
   },
   "files": [
