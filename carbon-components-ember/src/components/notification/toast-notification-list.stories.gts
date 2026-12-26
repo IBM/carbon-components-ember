@@ -1,5 +1,5 @@
 import Component from '@glimmer/component';
-import { tracked } from '@glimmer/tracking';
+import { trackedObject } from '@ember/reactive/collections';
 import { service } from '@ember/service';
 import { expect, waitFor, within } from 'storybook/test';
 
@@ -21,74 +21,22 @@ const TrashLink: TOC<object> = <template>
   <Link @href="#" @inline={{true}}>Open the trash</Link>
 </template>;
 
-class ToastsDemo extends Component {
+// The app's components get the service with `@service`; a story's `render`
+// has no owner to look it up in.
+class WithNotifications extends Component<{
+  Blocks: { default: [notifications: NotificationService] };
+}> {
   @service('carbon.notifications') declare notifications: NotificationService;
 
-  saved = () => {
-    this.notifications.success({
-      title: 'Changes saved',
-      subtitle: 'Your settings are up to date.',
-      attributes: { 'data-test-toast': 'saved' },
-    });
-  };
-
-  failed = () => {
-    this.notifications.error({
-      title: 'Upload failed',
-      subtitle: 'The file is larger than 10 MB.',
-    });
-  };
-
-  deleted = () => {
-    const toast = this.notifications.info({
-      title: 'Project deleted',
-      actionButtonLabel: 'Undo',
-      content: TrashLink,
-      onActionButtonClick: () => this.notifications.remove(toast),
-    });
-  };
-
-  <template>
-    <Stack @orientation="horizontal" @gap={{3}}>
-      <Button {{on "click" this.saved}}>Save</Button>
-      <Button @kind="secondary" {{on "click" this.failed}}>Upload</Button>
-      <Button @kind="tertiary" {{on "click" this.deleted}}>Delete</Button>
-    </Stack>
-    <ToastNotificationList />
-  </template>
+  <template>{{yield this.notifications}}</template>
 }
 
-class ModalDemo extends Component {
-  @service('carbon.notifications') declare notifications: NotificationService;
-
-  open = tracked(true);
-
-  show = () => (this.open.value = true);
-
-  hide = () => (this.open.value = false);
-
-  failed = () => {
-    this.notifications.error({
-      title: 'Upload failed',
-      subtitle: 'The file is larger than 10 MB.',
-    });
-  };
-
-  <template>
-    <Button {{on "click" this.show}}>Upload files</Button>
-    <Modal
-      @open={{this.open.value}}
-      @modalHeading="Upload files"
-      @primaryButtonText="Upload"
-      @secondaryButtonText="Cancel"
-      @onRequestClose={{this.hide}}
-      @onRequestSubmit={{this.failed}}
-    >
-      <p>Max file size is 10 MB.</p>
-    </Modal>
-    <ToastNotificationList />
-  </template>
-}
+const failed = (notifications: NotificationService) => {
+  notifications.error({
+    title: 'Upload failed',
+    subtitle: 'The file is larger than 10 MB.',
+  });
+};
 
 const meta = preview.meta({
   title: 'Components/Notifications/ToastNotificationList',
@@ -102,10 +50,53 @@ const meta = preview.meta({
       story: { inline: false, iframeHeight: '320px' },
     },
   },
-  render: () => <template><ToastsDemo /></template>,
+  render: () => {
+    const saved = (notifications: NotificationService) => {
+      notifications.success({
+        title: 'Changes saved',
+        subtitle: 'Your settings are up to date.',
+        attributes: { 'data-test-toast': 'saved' },
+      });
+    };
+
+    const deleted = (notifications: NotificationService) => {
+      const toast = notifications.info({
+        title: 'Project deleted',
+        actionButtonLabel: 'Undo',
+        content: TrashLink,
+        onActionButtonClick: () => notifications.remove(toast),
+      });
+    };
+
+    return <template>
+      <WithNotifications as |notifications|>
+        <Stack @orientation="horizontal" @gap={{3}}>
+          <Button {{on "click" (fn saved notifications)}}>Save</Button>
+          <Button
+            @kind="secondary"
+            {{on "click" (fn failed notifications)}}
+          >Upload</Button>
+          <Button
+            @kind="tertiary"
+            {{on "click" (fn deleted notifications)}}
+          >Delete</Button>
+        </Stack>
+      </WithNotifications>
+      <ToastNotificationList />
+    </template>;
+  },
 });
 
-export const Default = meta.story();
+export const Default = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Each button adds a toast. `WithNotifications` stands in for your component, which gets the service with `@service('carbon.notifications')`.",
+      },
+    },
+  },
+});
 
 Default.test(
   'shows toasts from the service, newest first, and closes them',
@@ -141,11 +132,38 @@ export const OverAModal = meta.story({
       story: { inline: false, iframeHeight: '640px' },
       description: {
         story:
-          'While a `Modal` is open, the list moves into it: a toast raised then shows over the modal and can be read, focused and closed. It moves back when the modal closes.',
+          'While a `Modal` is open, the list moves into it: a toast raised then shows over the modal and can be read, focused and closed. It moves back when the modal closes. `WithNotifications` stands in for your component, as in the first story.',
       },
     },
   },
-  render: () => <template><ModalDemo /></template>,
+  render: () => {
+    const state = trackedObject({ open: true });
+
+    const show = () => {
+      state.open = true;
+    };
+
+    const hide = () => {
+      state.open = false;
+    };
+
+    return <template>
+      <Button {{on "click" show}}>Upload files</Button>
+      <WithNotifications as |notifications|>
+        <Modal
+          @open={{state.open}}
+          @modalHeading="Upload files"
+          @primaryButtonText="Upload"
+          @secondaryButtonText="Cancel"
+          @onRequestClose={{hide}}
+          @onRequestSubmit={{fn failed notifications}}
+        >
+          <p>Max file size is 10 MB.</p>
+        </Modal>
+      </WithNotifications>
+      <ToastNotificationList />
+    </template>;
+  },
 });
 
 OverAModal.test(

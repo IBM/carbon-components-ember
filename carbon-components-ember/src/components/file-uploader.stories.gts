@@ -1,7 +1,7 @@
 import Component from '@glimmer/component';
-import { tracked } from '@glimmer/tracking';
+import { trackedObject } from '@ember/reactive/collections';
 import { task, timeout } from 'ember-concurrency';
-import { expect, fn, waitFor } from 'storybook/test';
+import { expect, fn as spy, waitFor } from 'storybook/test';
 
 import preview from '#storybook/preview.ts';
 import captureElement from '../modifiers/capture-element.ts';
@@ -72,23 +72,48 @@ interface UploadedFile {
 
 let nextId = 0;
 
-/**
- * Carbon React's `ExampleDropContainerApp` / `ExampleDropContainerAppSingle`:
- * a drop container plus one `FileUploaderItem` per file, each simulating its
- * own upload (`uploading` -> `complete` -> `edit`).
- */
-class ExampleDropContainerApp extends Component<{ Args: StoryArgs }> {
-  @tracked files: UploadedFile[] = [];
+/** Stands in for an app's upload: `uploading` -> `complete` -> `edit`. */
+class SimulatedUpload extends Component<{
+  Args: { onProgress: (uuid: string, changes: Partial<UploadedFile>) => void };
+  Blocks: { default: [upload: (uuid: string) => void] };
+}> {
+  // A task, so that it stops with the story. Fixed (rather than React's
+  // random) delays keep the tests predictable.
+  finishUpload = task(async (uuid: string) => {
+    await timeout(500);
+    this.args.onProgress(uuid, {
+      status: 'complete',
+      iconDescription: 'Upload complete',
+    });
+    await timeout(1000);
+    this.args.onProgress(uuid, {
+      status: 'edit',
+      iconDescription: 'Delete file',
+    });
+  });
 
-  update(uuid: string, changes: Partial<UploadedFile>) {
-    this.files = this.files.map((file) =>
+  upload = (uuid: string) => {
+    void this.finishUpload.perform(uuid);
+  };
+
+  <template>{{yield this.upload}}</template>
+}
+
+// What Carbon React's `ExampleDropContainerApp` / `ExampleDropContainerAppSingle`
+// keep and do.
+function uploadState(args: StoryArgs) {
+  const state = trackedObject<{ files: UploadedFile[] }>({ files: [] });
+  let dropArea: HTMLElement | undefined;
+
+  const update = (uuid: string, changes: Partial<UploadedFile>) => {
+    state.files = state.files.map((file) =>
       file.uuid === uuid ? { ...file, ...changes } : file,
     );
-  }
+  };
 
-  uploadFile(file: UploadedFile) {
+  const uploadFile = (file: UploadedFile, upload: (uuid: string) => void) => {
     if (file.filesize > 512000) {
-      this.update(file.uuid, {
+      update(file.uuid, {
         status: 'edit',
         iconDescription: 'Delete file',
         invalid: true,
@@ -100,7 +125,7 @@ class ExampleDropContainerApp extends Component<{ Args: StoryArgs }> {
     }
 
     if (file.invalidFileType) {
-      this.update(file.uuid, {
+      update(file.uuid, {
         status: 'edit',
         iconDescription: 'Delete file',
         invalid: true,
@@ -111,26 +136,16 @@ class ExampleDropContainerApp extends Component<{ Args: StoryArgs }> {
       return;
     }
 
-    // Fixed (rather than React's random) delays keep the tests predictable.
-    void this.finishUpload.perform(file.uuid);
-  }
+    upload(file.uuid);
+  };
 
-  finishUpload = task(async (uuid: string) => {
-    await timeout(500);
-    this.update(uuid, {
-      status: 'complete',
-      iconDescription: 'Upload complete',
-    });
-    await timeout(1000);
-    this.update(uuid, { status: 'edit', iconDescription: 'Delete file' });
-  });
-
-  onAddFiles = (
+  const addFiles = (
+    upload: (uuid: string) => void,
     event: Event,
     { addedFiles }: { addedFiles: FileUploaderAddedFile[] },
   ) => {
     event.stopPropagation();
-    this.args.onAddFiles?.(event, { addedFiles });
+    args.onAddFiles?.(event, { addedFiles });
     const newFiles: UploadedFile[] = addedFiles.map((file) => ({
       uuid: `example-file-${++nextId}`,
       name: file.name,
@@ -140,66 +155,27 @@ class ExampleDropContainerApp extends Component<{ Args: StoryArgs }> {
       invalidFileType: file.invalidFileType,
     }));
 
-    if (this.args.multiple) {
-      this.files = [...this.files, ...newFiles];
-      newFiles.forEach((file) => this.uploadFile(file));
+    if (args.multiple) {
+      state.files = [...state.files, ...newFiles];
+      newFiles.forEach((file) => uploadFile(file, upload));
     } else if (newFiles[0]) {
-      this.files = [newFiles[0]];
-      this.uploadFile(newFiles[0]);
+      state.files = [newFiles[0]];
+      uploadFile(newFiles[0], upload);
     }
   };
 
-  dropArea?: HTMLElement;
-
-  captureDropArea = (element: HTMLElement) => {
-    this.dropArea = element;
+  const captureDropArea = (element: HTMLElement) => {
+    dropArea = element;
   };
 
-  onDelete = (event: Event, { uuid }: { uuid: string }) => {
-    this.args.onDelete?.(event, { uuid });
+  const deleteFile = (event: Event, { uuid }: { uuid: string }) => {
+    args.onDelete?.(event, { uuid });
     // The deleted file's button had focus: hand it to the drop area.
-    this.dropArea?.focus();
-    this.files = this.files.filter((file) => file.uuid !== uuid);
+    dropArea?.focus();
+    state.files = state.files.filter((file) => file.uuid !== uuid);
   };
 
-  <template>
-    <FormItem>
-      <p
-        class="cds--file--label {{if @disabled 'cds--file--label--disabled'}}"
-      >Upload files</p>
-      <p
-        class="cds--label-description
-          {{if @disabled 'cds--label-description--disabled'}}"
-      >Max file size is 1 MB. Supported file types are .jpg and .png.</p>
-      <FileUploaderDropContainer
-        @accept={{@accept}}
-        @disabled={{@disabled}}
-        @labelText={{@labelText}}
-        @maxFileSize={{@maxFileSize}}
-        @multiple={{@multiple}}
-        @name={{@name}}
-        @onAddFiles={{this.onAddFiles}}
-        {{captureElement this.captureDropArea}}
-        {{on "click" @onClick}}
-      />
-      <div class="cds--file-container cds--file-container--drop">
-        {{#each this.files key="uuid" as |file|}}
-          <FileUploaderItem
-            @disabled={{@disabled}}
-            @uuid={{file.uuid}}
-            @name={{file.name}}
-            @size={{@size}}
-            @status={{file.status}}
-            @iconDescription={{file.iconDescription}}
-            @invalid={{file.invalid}}
-            @errorSubject={{file.errorSubject}}
-            @errorBody={{file.errorBody}}
-            @onDelete={{this.onDelete}}
-          />
-        {{/each}}
-      </div>
-    </FormItem>
-  </template>
+  return { state, update, addFiles, captureDropArea, deleteFile };
 }
 
 const fileUploaderArgs: DataArgs = {
@@ -282,10 +258,10 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   },
   args: {
     ...fileUploaderArgs,
-    onAddFiles: fn(),
-    onChange: fn(),
-    onClick: fn(),
-    onDelete: fn(),
+    onAddFiles: spy(),
+    onChange: spy(),
+    onClick: spy(),
+    onDelete: spy(),
   },
   argTypes: {
     align: { control: 'select', options: NewPopoverAlignments },
@@ -543,26 +519,58 @@ export const DragAndDropUploadContainerExampleApplication = meta.story({
     docs: {
       description: {
         story:
-          '`FileUploaderDropContainer` renders the drop target (with a hidden file picker fallback) and calls `@onAddFiles` with whatever files were added, without rendering the selected-file list itself — that’s left to the caller so each file’s status can progress independently, most commonly by rendering a `FileUploaderItem` per file. This example simulates a real upload: each file starts `uploading`, becomes `complete`, and then `edit` (so it can be removed) once its simulated upload finishes.',
+          '`FileUploaderDropContainer` renders the drop target (with a hidden file picker fallback) and calls `@onAddFiles` with whatever files were added, without rendering the selected-file list itself — that’s left to the caller so each file’s status can progress independently, most commonly by rendering a `FileUploaderItem` per file. This example simulates a real upload: each file starts `uploading`, becomes `complete`, and then `edit` (so it can be removed) once its simulated upload finishes. `SimulatedUpload` stands in for your upload code.',
       },
     },
   },
-  render: (args) => <template>
-    <div class="file-uploader-story__container">
-      <ExampleDropContainerApp
-        @accept={{args.accept}}
-        @disabled={{args.disabled}}
-        @labelText={{args.labelText}}
-        @maxFileSize={{args.maxFileSize}}
-        @multiple={{args.multiple}}
-        @name={{args.name}}
-        @size={{args.size}}
-        @onAddFiles={{args.onAddFiles}}
-        @onClick={{args.onClick}}
-        @onDelete={{args.onDelete}}
-      />
-    </div>
-  </template>,
+  render: (args: StoryArgs) => {
+    const { state, update, addFiles, captureDropArea, deleteFile } =
+      uploadState(args);
+
+    return <template>
+      <div class="file-uploader-story__container">
+        <SimulatedUpload @onProgress={{update}} as |upload|>
+          <FormItem>
+            <p
+              class="cds--file--label
+                {{if args.disabled 'cds--file--label--disabled'}}"
+            >Upload files</p>
+            <p
+              class="cds--label-description
+                {{if args.disabled 'cds--label-description--disabled'}}"
+            >Max file size is 1 MB. Supported file types are .jpg and .png.</p>
+            <FileUploaderDropContainer
+              @accept={{args.accept}}
+              @disabled={{args.disabled}}
+              @labelText={{args.labelText}}
+              @maxFileSize={{args.maxFileSize}}
+              @multiple={{args.multiple}}
+              @name={{args.name}}
+              @onAddFiles={{fn addFiles upload}}
+              {{captureElement captureDropArea}}
+              {{on "click" args.onClick}}
+            />
+            <div class="cds--file-container cds--file-container--drop">
+              {{#each state.files key="uuid" as |file|}}
+                <FileUploaderItem
+                  @disabled={{args.disabled}}
+                  @uuid={{file.uuid}}
+                  @name={{file.name}}
+                  @size={{args.size}}
+                  @status={{file.status}}
+                  @iconDescription={{file.iconDescription}}
+                  @invalid={{file.invalid}}
+                  @errorSubject={{file.errorSubject}}
+                  @errorBody={{file.errorBody}}
+                  @onDelete={{deleteFile}}
+                />
+              {{/each}}
+            </div>
+          </FormItem>
+        </SimulatedUpload>
+      </div>
+    </template>;
+  },
 });
 
 DragAndDropUploadContainerExampleApplication.test(
@@ -603,7 +611,7 @@ export const DragAndDropUploadSingleContainerExampleApplication =
       docs: {
         description: {
           story:
-            'The same example with `@multiple` off: a file added replaces the one before.',
+            'The same example with `@multiple` off: a file added replaces the one before. `SimulatedUpload` stands in for your upload code.',
         },
       },
     },

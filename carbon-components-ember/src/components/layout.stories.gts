@@ -8,38 +8,6 @@ import TextInput from './text-input.gts';
 
 import '#storybook/styles/layout.css';
 
-import type { TOC } from '@ember/component/template-only';
-
-// Carbon React's `Demo`: components at their default and small sizes, so the
-// effect of the surrounding layout context is visible.
-const Demo: TOC<{ Element: null }> = <template>
-  <Stack @gap={{6}}>
-    <Stack @orientation="horizontal">
-      <TextInput @labelText="<TextInput />" placeholder="Placeholder" />
-      <div class="layout-story__align-end">
-        <Button>&lt;Button /&gt;</Button>
-      </div>
-      <div class="layout-story__align-end">
-        <Tag @type="gray">&lt;Tag /&gt;</Tag>
-      </div>
-      <TextInput
-        @labelText='<TextInput size="sm" />'
-        @size="sm"
-        placeholder="Placeholder"
-      />
-      <div class="layout-story__align-end">
-        <Button @size="sm">&lt;Button size="sm" /&gt;</Button>
-      </div>
-      <div class="layout-story__align-end">
-        <Tag @type="gray" @size="sm">&lt;Tag size="sm" /&gt;</Tag>
-      </div>
-    </Stack>
-    <Accordion as |Item|>
-      <Item @title="<AccordionItem />">Content</Item>
-    </Accordion>
-  </Stack>
-</template>;
-
 const meta = preview.meta({
   title: 'Preview/preview__Layout',
   component: Layout,
@@ -73,19 +41,69 @@ All children components that support it will react to the \`@size\` and \`@densi
       options: ['xs', 'sm', 'md', 'lg', 'xl', '2xl'],
     },
   },
+  // Carbon React's `Demo`, outside and inside: components at their default and
+  // small sizes, so the effect of the surrounding layout context is visible.
   render: (args) => <template>
     <Stack @gap={{10}}>
       <h1>Layout demo</h1>
       <div>
         <h2>Outside of &lt;Layout&gt;</h2>
         <br />
-        <Demo />
+        <Stack @gap={{6}}>
+          <Stack @orientation="horizontal">
+            <TextInput @labelText="<TextInput />" placeholder="Placeholder" />
+            <div class="layout-story__align-end">
+              <Button>&lt;Button /&gt;</Button>
+            </div>
+            <div class="layout-story__align-end">
+              <Tag @type="gray">&lt;Tag /&gt;</Tag>
+            </div>
+            <TextInput
+              @labelText='<TextInput size="sm" />'
+              @size="sm"
+              placeholder="Placeholder"
+            />
+            <div class="layout-story__align-end">
+              <Button @size="sm">&lt;Button size="sm" /&gt;</Button>
+            </div>
+            <div class="layout-story__align-end">
+              <Tag @type="gray" @size="sm">&lt;Tag size="sm" /&gt;</Tag>
+            </div>
+          </Stack>
+          <Accordion as |Item|>
+            <Item @title="<AccordionItem />">Content</Item>
+          </Accordion>
+        </Stack>
       </div>
       <div>
         <h2>Inside of &lt;Layout&gt;</h2>
         <br />
         <Layout @size={{args.size}} @density={{args.density}}>
-          <Demo />
+          <Stack @gap={{6}}>
+            <Stack @orientation="horizontal">
+              <TextInput @labelText="<TextInput />" placeholder="Placeholder" />
+              <div class="layout-story__align-end">
+                <Button>&lt;Button /&gt;</Button>
+              </div>
+              <div class="layout-story__align-end">
+                <Tag @type="gray">&lt;Tag /&gt;</Tag>
+              </div>
+              <TextInput
+                @labelText='<TextInput size="sm" />'
+                @size="sm"
+                placeholder="Placeholder"
+              />
+              <div class="layout-story__align-end">
+                <Button @size="sm">&lt;Button size="sm" /&gt;</Button>
+              </div>
+              <div class="layout-story__align-end">
+                <Tag @type="gray" @size="sm">&lt;Tag size="sm" /&gt;</Tag>
+              </div>
+            </Stack>
+            <Accordion as |Item|>
+              <Item @title="<AccordionItem />">Content</Item>
+            </Accordion>
+          </Stack>
         </Layout>
       </div>
     </Stack>
