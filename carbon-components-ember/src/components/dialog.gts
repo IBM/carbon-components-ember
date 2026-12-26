@@ -21,6 +21,7 @@ import DialogTitle from './dialog/dialog-title.gts';
 import EscapeWatch from './-private/escape-watch.ts';
 import { afterRender } from '../utils/after-render.ts';
 import { showModal } from '../utils/top-layer.ts';
+import stayModal from '../modifiers/stay-modal.ts';
 
 import type LayersService from '../services/layers.ts';
 import type { WithBoundArgs } from '@glint/template';
@@ -145,8 +146,9 @@ export default class Dialog extends Component<DialogSignature> {
         dialog.close();
       }
 
-      // Added once, so a modal opened after it stays on top.
-      if (open && dialog.matches(':modal')) {
+      // Added once, so a modal opened after it stays on top, and kept while a
+      // move has taken it out of the top layer.
+      if (open && (this.#removeLayer || dialog.matches(':modal'))) {
         this.#removeLayer ??= this.layers.addModal(dialog);
       } else {
         this.#releaseLayer();
@@ -280,6 +282,7 @@ export default class Dialog extends Component<DialogSignature> {
       ...attributes
       {{this.syncOpen @open @modal}}
       {{this.releaseOnClose}}
+      {{stayModal this.layers.modal}}
       {{this.returnFocus @open}}
       {{this.nameFromTitle this.titleId}}
       {{on "keydown" this.escapes.note capture=true}}
