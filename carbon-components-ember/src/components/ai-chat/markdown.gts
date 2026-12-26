@@ -150,11 +150,12 @@ interface Rendered extends MarkdownRenderResult {
  * untrusted (user- or LLM-generated) chat content. This port always runs
  * parsed output through DOMPurify before injecting it, regardless of
  * `@sanitizeHTML`; see `-markdown-render.ts`'s `renderMarkdown` for the
- * full reasoning. `@removeHTML` is unaffected and matches upstream exactly
- * (it disables raw-HTML parsing at the markdown-it level, on top of the
- * sanitizer that always runs anyway). A plugin's output and a `link` or
- * `image` renderer's attributes are sanitized too, as upstream's are when it
- * sanitizes.
+ * full reasoning. It removes `<style>` elements too: upstream's shadow root
+ * keeps their rules inside the component, which light DOM can't. `@removeHTML`
+ * is unaffected and matches upstream exactly (it disables raw-HTML parsing at
+ * the markdown-it level, on top of the sanitizer that always runs anyway). A
+ * plugin's output and a `link` or `image` renderer's attributes are sanitized
+ * too, as upstream's are when it sanitizes.
  *
  * ### Extending it
  *

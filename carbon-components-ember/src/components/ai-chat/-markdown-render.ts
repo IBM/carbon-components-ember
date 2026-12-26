@@ -29,9 +29,10 @@ import type {
 
 // DOMPurify removes `annotation`, which holds a formula's source (a math
 // plugin's TeX): drop its text with it, rather than show it beside the
-// formula.
+// formula. A `<style>` element would style the whole page.
 const SANITIZE_OPTIONS = {
   ADD_ATTR: ['target'],
+  FORBID_TAGS: ['style'],
   ADD_FORBID_CONTENTS: ['annotation'],
 };
 

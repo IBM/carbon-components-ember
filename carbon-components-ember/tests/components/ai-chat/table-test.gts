@@ -6,6 +6,7 @@ import {
   fillIn,
   find,
   findAll,
+  focus,
   select,
   settled,
 } from '@ember/test-helpers';
@@ -543,5 +544,131 @@ module('Integration | Component | ai-chat/AiChatTable', (hooks) => {
     } finally {
       HTMLAnchorElement.prototype.click = originalClick;
     }
+  });
+
+  test('the search field keeps its term through a loading cycle', async function (assert) {
+    const loading = tracked(false);
+    const rows = rowsOf(4);
+
+    await render(
+      <template>
+        <AiChatTable
+          @headers={{headers}}
+          @rows={{rows}}
+          @loading={{loading.value}}
+        />
+      </template>,
+    );
+    await fillIn('.cds--search-input', 'Row 2');
+
+    loading.value = true;
+    await settled();
+    loading.value = false;
+    await settled();
+
+    assert.dom('.cds--search-input').hasValue('Row 2');
+    assert.dom('tbody tr').exists({ count: 1 });
+  });
+
+  test('rows that shrink while on a later page show the last page there is', async function (assert) {
+    const rows = tracked(rowsOf(12));
+
+    await render(
+      <template>
+        <AiChatTable
+          @headers={{headers}}
+          @rows={{rows.value}}
+          @defaultPageSize={{5}}
+        />
+      </template>,
+    );
+    await click('.cds--pagination__button--forward');
+    await click('.cds--pagination__button--forward');
+
+    rows.value = rowsOf(8);
+    await settled();
+    assert.dom('tbody tr').exists({ count: 3 });
+    assert.dom('.cds--pagination__items-count').hasText('6–8 of 8 items');
+
+    rows.value = rowsOf(4);
+    await settled();
+    assert.dom('tbody tr').exists({ count: 4 });
+  });
+
+  test('a @defaultPageSize that is not one of the usual sizes matches the pagination', async function (assert) {
+    const rows = rowsOf(20);
+
+    await render(
+      <template>
+        <AiChatTable
+          @headers={{headers}}
+          @rows={{rows}}
+          @defaultPageSize={{7}}
+        />
+      </template>,
+    );
+    assert.dom('.cds--pagination__items-count').hasText('1–7 of 20 items');
+
+    await click('.cds--pagination__button--forward');
+    assert.dom('tbody td').hasText('Row 8');
+  });
+
+  test('new rows keep a page size that was all of the rows', async function (assert) {
+    const rows = tracked(rowsOf(12));
+
+    await render(
+      <template>
+        <AiChatTable
+          @headers={{headers}}
+          @rows={{rows.value}}
+          @defaultPageSize={{5}}
+        />
+      </template>,
+    );
+    await select('.cds--pagination__left select', '12');
+
+    rows.value = rowsOf(13);
+    await settled();
+    assert.dom('tbody tr').exists({ count: 12 });
+  });
+
+  test('a header sort button keeps focus when the headers and rows are new objects', async function (assert) {
+    const count = tracked(0);
+    const newHeaders = (n: number) => [{ text: 'Name' }, { text: `${n}` }];
+    const newRows = (n: number) => [
+      { cells: [{ text: 'a' }, { text: `${n}` }] },
+    ];
+
+    await render(
+      <template>
+        <AiChatTable
+          @headers={{newHeaders count.value}}
+          @rows={{newRows count.value}}
+        />
+      </template>,
+    );
+    await focus('thead th button');
+    const button = find('thead th button');
+
+    count.value = 1;
+    await settled();
+    assert.strictEqual(document.activeElement, button);
+  });
+
+  test("sorting moves a cell's component with its row", async function (assert) {
+    const Named: TOC<{ Args: { cell: AiChatTableCell } }> = <template>
+      <span>{{@cell.text}}</span>
+    </template>;
+    const rows = ['b', 'a'].map((text) => ({
+      cells: [{ text, component: Named }],
+    }));
+
+    await render(
+      <template><AiChatTable @headers={{headers}} @rows={{rows}} /></template>,
+    );
+    const b = find('tbody span');
+
+    await click('thead th button');
+    assert.strictEqual(findAll('tbody span')[1], b);
   });
 });

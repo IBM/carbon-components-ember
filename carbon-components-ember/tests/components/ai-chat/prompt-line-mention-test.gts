@@ -559,6 +559,75 @@ module(
       );
     });
 
+    test('Backspace on a command chip gives its own trigger back', async function (assert) {
+      let api!: PromptLineApi;
+      const onReady = (fn: PromptLineApi) => (api = fn);
+      const extensions = buildCarbonExtensions({
+        command: { trigger: '/', items: [{ id: 'sum', label: 'summarize' }] },
+      });
+
+      await render(
+        <template>
+          <PromptLine
+            @rich={{true}}
+            @extensions={{extensions}}
+            @onReady={{onReady}}
+          />
+        </template>,
+      );
+      const editor = await api.ensureEditor();
+
+      editor.commands.insertContent('/');
+      await settled();
+      api.selectSuggestion({ id: 'sum', label: 'summarize' });
+      await settled();
+
+      // Remove the space after the chip, then Backspace into the chip.
+      const end = editor.state.selection.from;
+
+      editor.commands.deleteRange({ from: end - 1, to: end });
+      await settled();
+      await triggerKeyEvent(
+        '.cds-aichat-prompt-line__pm-content',
+        'keydown',
+        'Backspace',
+      );
+
+      assert.strictEqual(api.getValue(), '/');
+    });
+
+    test('plain Enter sends while only autocomplete is active', async function (assert) {
+      const sends: string[] = [];
+      let api!: PromptLineApi;
+      const onReady = (fn: PromptLineApi) => (api = fn);
+      const onSendIntent = () => sends.push(api.getValue());
+      const extensions = buildCarbonExtensions({
+        autocomplete: { items: [] },
+      });
+
+      await render(
+        <template>
+          <PromptLine
+            @rich={{true}}
+            @extensions={{extensions}}
+            @onReady={{onReady}}
+            @onSendIntent={{onSendIntent}}
+          />
+        </template>,
+      );
+      await api.ensureEditor();
+
+      api.getEditor()!.commands.insertContent('hello');
+      await settled();
+      await triggerKeyEvent(
+        '.cds-aichat-prompt-line__pm-content',
+        'keydown',
+        'Enter',
+      );
+
+      assert.deepEqual(sends, ['hello']);
+    });
+
     test('deleting an inserted mention chip via a user edit fires onRemove; clearContent()/a controlled @content change do not', async function (assert) {
       const removed: SuggestionItem[] = [];
       let api!: PromptLineApi;

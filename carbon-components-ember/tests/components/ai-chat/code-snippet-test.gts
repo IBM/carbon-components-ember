@@ -11,6 +11,9 @@ import {
 import { tracked } from '@glimmer/tracking';
 import { hasPendingWaiters } from '@ember/test-waiters';
 import Component from '@glimmer/component';
+import { EditorView } from '@codemirror/view';
+import { language as codeLanguage } from '@codemirror/language';
+import { languages } from '@codemirror/language-data';
 import CodeSnippet from '#src/components/ai-chat/code-snippet.gts';
 import { resetCodeMirrorRuntimeForTests } from '#src/components/ai-chat/-code-snippet/codemirror-loader.ts';
 import { Add } from '#src/icons.ts';
@@ -26,6 +29,21 @@ async function waitForEditor() {
   // instantly. A real cold fetch+parse+eval can exceed waitUntil's default
   // 1000ms timeout under CI load, so give it more headroom here.
   await waitUntil(() => find('.cm-content'), { timeout: 5000 });
+}
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// Makes a language's grammar arrive late, as over a slow network. Returns the
+// restore.
+function delayLanguage(name: string, ms: number) {
+  const description = languages.find((entry) => entry.name === name)!;
+  const load = description.load.bind(description);
+
+  description.load = () => sleep(ms).then(load);
+
+  return () => {
+    delete (description as { load?: unknown }).load;
+  };
 }
 
 module('Integration | Component | ai-chat/CodeSnippet', (hooks) => {
@@ -511,5 +529,175 @@ function b() {
       .hasAttribute('aria-label', 'zugeklappter Code')
       .hasAttribute('title', 'aufklappen');
     assert.strictEqual(find('.cm-editor'), editor, 'the editor stays');
+  });
+
+  test('arguments set again to the same values keep what was typed', async function (assert) {
+    const message = tracked({ code: 'original', editable: true });
+
+    await render(
+      <template>
+        <CodeSnippet
+          @code={{message.value.code}}
+          @editable={{message.value.editable}}
+        />
+      </template>,
+    );
+    await waitForEditor();
+
+    const editor = find('.cm-content') as HTMLElement;
+
+    editor.focus();
+    document.execCommand('insertText', false, 'typed ');
+    await settled();
+
+    message.value = { ...message.value };
+    await settled();
+
+    assert.strictEqual(document.activeElement, editor, 'the same editor');
+    assert.dom(editor).hasText('typed original');
+
+    message.value = { ...message.value, code: 'replaced' };
+    await waitUntil(() => editor.textContent === 'replaced');
+    assert.dom(editor).hasText('replaced');
+  });
+
+  test('a @language that changes while the editor loads applies', async function (assert) {
+    const show = tracked(false);
+    const language = tracked('haskell');
+    const restore = delayLanguage('Haskell', 300);
+
+    try {
+      await render(
+        <template>
+          {{#if show.value}}
+            <CodeSnippet
+              @code="x = 1"
+              @language={{language.value}}
+              @highlight={{true}}
+            />
+          {{/if}}
+        </template>,
+      );
+      show.value = true;
+      await sleep(100);
+      assert.dom('.cm-content').doesNotExist('still loading');
+
+      language.value = 'ruby';
+      await waitForEditor();
+      await settled();
+    } finally {
+      restore();
+    }
+
+    assert.dom('.cds-aichat-snippet__language').hasText('Ruby');
+  });
+
+  test('the last @language wins when an earlier one loads later', async function (assert) {
+    const language = tracked('javascript');
+
+    await render(
+      <template>
+        <CodeSnippet
+          @code="x = 1"
+          @language={{language.value}}
+          @highlight={{true}}
+        />
+      </template>,
+    );
+    await waitForEditor();
+
+    const view = EditorView.findFromDOM(find('.cm-editor') as HTMLElement)!;
+    const restore = delayLanguage('Fortran', 300);
+
+    try {
+      language.value = 'fortran';
+      await sleep(10);
+      language.value = 'javascript';
+      await sleep(600);
+      await settled();
+    } finally {
+      restore();
+    }
+
+    assert.strictEqual(view.state.facet(codeLanguage)?.name, 'javascript');
+  });
+
+  test('a detected grammar that loads late does not replace @language', async function (assert) {
+    const code = tracked('');
+    const language = tracked<string | undefined>(undefined);
+
+    await render(
+      <template>
+        <CodeSnippet
+          @code={{code.value}}
+          @language={{language.value}}
+          @highlight={{true}}
+        />
+      </template>,
+    );
+    await waitForEditor();
+
+    const view = EditorView.findFromDOM(find('.cm-editor') as HTMLElement)!;
+    const restore = delayLanguage('Python', 300);
+
+    try {
+      code.value =
+        "def add(a, b):\n    return a + b\n\nif __name__ == '__main__':\n    print(add(1, 2))";
+      await sleep(50);
+      language.value = 'javascript';
+      await sleep(600);
+      await settled();
+    } finally {
+      restore();
+    }
+
+    assert.strictEqual(view.state.facet(codeLanguage)?.name, 'javascript');
+  });
+
+  test('one removed while its language loads leaves no editor behind', async function (assert) {
+    const show = tracked(true);
+    const restore = delayLanguage('Haskell', 300);
+    // eslint-disable-next-line @typescript-eslint/unbound-method -- saved to restore after stubbing
+    const { addEventListener, removeEventListener } = window;
+    let listening = 0;
+
+    // A CodeMirror view listens for "scrollend" until it's destroyed.
+    window.addEventListener = (
+      ...args: Parameters<typeof addEventListener>
+    ) => {
+      listening += args[0] === 'scrollend' ? 1 : 0;
+      addEventListener.apply(window, args);
+    };
+
+    window.removeEventListener = (
+      ...args: Parameters<typeof removeEventListener>
+    ) => {
+      listening -= args[0] === 'scrollend' ? 1 : 0;
+      removeEventListener.apply(window, args);
+    };
+
+    try {
+      await render(
+        <template>
+          {{#if show.value}}
+            <CodeSnippet
+              @code="x = 1"
+              @language="haskell"
+              @highlight={{true}}
+            />
+          {{/if}}
+        </template>,
+      );
+      await sleep(50);
+      show.value = false;
+      await sleep(600);
+      await settled();
+    } finally {
+      restore();
+      window.addEventListener = addEventListener;
+      window.removeEventListener = removeEventListener;
+    }
+
+    assert.strictEqual(listening, 0);
   });
 });

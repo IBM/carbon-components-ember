@@ -11,6 +11,8 @@ import ChevronDown from '../icons/chevron-down.ts';
 import TruncatedText from './truncated-text.gts';
 import './workspace-shell.scss';
 
+import type Owner from '@ember/owner';
+
 export interface WorkspaceShellHeaderSignature {
   Element: HTMLDivElement | HTMLDetailsElement;
   Args: {
@@ -26,6 +28,8 @@ export interface WorkspaceShellHeaderSignature {
     collapsible?: boolean;
     /** Called with the new open state whenever a collapsible header is toggled. */
     onToggle?: (open: boolean) => void;
+    /** Called once, as the header is created. `WorkspaceShell` passes it. */
+    onInsert?: () => void;
   };
   Blocks: {
     /** Extra description content, rendered after `@subTitleText`. */
@@ -56,6 +60,11 @@ const watchToggle = modifier(
  * [`cds-aichat-workspace-shell-header`](https://github.com/carbon-design-system/carbon-ai-chat/tree/main/packages/ai-chat-components/src/components/workspace-shell).
  */
 export default class WorkspaceShellHeader extends Component<WorkspaceShellHeaderSignature> {
+  constructor(owner: Owner, args: WorkspaceShellHeaderSignature['Args']) {
+    super(owner, args);
+    args.onInsert?.();
+  }
+
   handleToggle = (open: boolean) => {
     this.args.onToggle?.(open);
   };

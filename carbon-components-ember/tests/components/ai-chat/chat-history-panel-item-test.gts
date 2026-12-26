@@ -8,6 +8,8 @@ import {
   focus,
   settled,
   triggerKeyEvent,
+  waitUntil,
+  findAll,
 } from '@ember/test-helpers';
 import ChatHistoryPanelItem from '#src/components/ai-chat/chat-history-panel-item.gts';
 import { Delete } from '#src/icons.ts';
@@ -496,5 +498,91 @@ module('Integration | Component | ai-chat/ChatHistoryPanelItem', (hooks) => {
 
     assert.dom('.cds--overflow-menu').exists();
     assert.dom('.cds--overflow-menu-options').doesNotExist();
+  });
+
+  test('ending a rename from the keyboard keeps the focus on the item', async function (assert) {
+    const rename = tracked(false);
+    const done = () => (rename.value = false);
+    const prevented: boolean[] = [];
+    const note = (event: KeyboardEvent) =>
+      prevented.push(event.defaultPrevented);
+
+    await render(
+      <template>
+        {{! eslint-disable-next-line ember/template-no-invalid-interactive -- records what reaches it }}
+        <ul {{on "keydown" note}}>
+          <ChatHistoryPanelItem
+            @name="One"
+            @rename={{rename.value}}
+            @onRenameCancel={{done}}
+            @onRenameSave={{done}}
+          />
+        </ul>
+      </template>,
+    );
+    const input = '.cds-aichat-history-panel-item input';
+
+    for (const key of ['Escape', 'Enter']) {
+      rename.value = true;
+      await settled();
+      await waitUntil(() => find(input) === document.activeElement);
+      await fillIn(input, 'Uno');
+      await triggerKeyEvent(input, 'keydown', key);
+
+      assert.dom('.cds--side-nav__link').isFocused(key);
+    }
+
+    // Or Enter would go on to click the row.
+    assert.deepEqual(prevented, [true], 'Enter is prevented');
+  });
+
+  test('a rename saved as the focus leaves leaves the focus there', async function (assert) {
+    const save = (name: string) => assert.step(name);
+
+    await render(
+      <template>
+        <ul>
+          <ChatHistoryPanelItem
+            @name="One"
+            @rename={{true}}
+            @onRenameSave={{save}}
+          />
+        </ul>
+        <button type="button" data-test-outside>Outside</button>
+      </template>,
+    );
+    const input = '.cds-aichat-history-panel-item input';
+
+    await waitUntil(() => find(input) === document.activeElement);
+    await fillIn(input, 'Uno');
+    await focus('[data-test-outside]');
+
+    assert.verifySteps(['Uno']);
+    assert.dom('[data-test-outside]').isFocused();
+  });
+
+  test('a collapsed group hides the menu buttons @showActions shows', async function (assert) {
+    await render(
+      <template>
+        <ul>
+          <ChatHistoryPanelItem
+            @name="Shown"
+            @showActions={{true}}
+            @parentMenuExpanded={{true}}
+          />
+        </ul>
+        <ul class="cds--side-nav__menu" {{style visibility="hidden"}}>
+          <ChatHistoryPanelItem
+            @name="Hidden"
+            @showActions={{true}}
+            @parentMenuExpanded={{false}}
+          />
+        </ul>
+      </template>,
+    );
+    const [shown, hidden] = findAll('.cds--overflow-menu');
+
+    assert.dom(shown).hasStyle({ visibility: 'visible' });
+    assert.dom(hidden).hasStyle({ visibility: 'hidden' });
   });
 });

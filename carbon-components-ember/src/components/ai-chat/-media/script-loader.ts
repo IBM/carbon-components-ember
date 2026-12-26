@@ -10,8 +10,8 @@
  * `shared/media-utils/script-loader.ts`, used by every third-party
  * embed provider (`SoundCloudProvider`, `YouTubeProvider`, `VimeoProvider`,
  * `KalturaProvider`) to lazily inject that provider's SDK `<script>` tag at
- * runtime - none of these SDKs are npm dependencies. Ported verbatim; this
- * is plain DOM/Promise code with nothing Lit-specific to translate.
+ * runtime - none of these SDKs are npm dependencies. Unlike upstream, a
+ * script that fails to load is removed.
  */
 export class ScriptLoader {
   private static loadedScripts = new Map<string, Promise<void>>();
@@ -47,6 +47,8 @@ export class ScriptLoader {
       };
 
       script.onerror = () => {
+        // A failed script never runs again, so the next load adds a new one.
+        script.remove();
         this.loadedScripts.delete(url);
         reject(new Error(`Failed to load script: ${url}`));
       };

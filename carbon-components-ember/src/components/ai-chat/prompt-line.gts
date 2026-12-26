@@ -81,8 +81,10 @@ export interface PromptLineSignature {
   Args: {
     /**
      * The current value: text, or the document `@onChange` reports, which
-     * keeps its mentions and commands as chips. Always controlled: typing only
-     * fires `@onChange`.
+     * keeps its mentions and commands as chips. Keep it in step from
+     * `@onChange`, as typing doesn't change it. As in Carbon AI Chat, setting
+     * the value it already has leaves what was typed; `clearContent()` on the
+     * `@onReady` handle empties the field.
      */
     content?: string | JSONContent;
     /** `true` to disable the field. */
@@ -210,6 +212,8 @@ export default class PromptLine extends Component<PromptLineSignature> {
   // small modifiers underneath, each keyed on exactly the arg it reacts to
   // (same split `DatePicker`'s `attachFlatpickr`/`syncValue` already use).
   private readonly initialContent: string | JSONContent;
+  /** The `@content` last put in the editor. */
+  private appliedContent: string | JSONContent;
   private readonly initialPlaceholder: string;
   private readonly initialDisabled: boolean;
   private readonly initialAriaLabel: string;
@@ -239,6 +243,7 @@ export default class PromptLine extends Component<PromptLineSignature> {
   constructor(owner: Owner, args: PromptLineSignature['Args']) {
     super(owner, args);
     this.initialContent = args.content ?? '';
+    this.appliedContent = this.initialContent;
     this.initialPlaceholder = args.placeholder ?? '';
     this.initialDisabled = !!args.disabled;
     this.initialAriaLabel = this.ariaLabel;
@@ -617,9 +622,8 @@ export default class PromptLine extends Component<PromptLineSignature> {
   });
 
   // Bundles every in-place (non-structural) sync into one modifier, same as
-  // `DatePicker`'s `syncValue` - each of these controller methods is
-  // idempotent, so re-calling all of them whenever any one of these named
-  // args changes is harmless.
+  // `DatePicker`'s `syncValue`. All but `setContent` are safe to call again
+  // when another arg changes: it would replace what was typed.
   syncArgs = modifier<{
     Element: HTMLDivElement;
     Args: {
@@ -643,7 +647,13 @@ export default class PromptLine extends Component<PromptLineSignature> {
         return;
       }
 
-      controller.setContent(content ?? '');
+      const nextContent = content ?? '';
+
+      if (nextContent !== this.appliedContent) {
+        this.appliedContent = nextContent;
+        controller.setContent(nextContent);
+      }
+
       this.syncEditable(controller, disabled);
       controller.setPlaceholder(placeholder);
       controller.setAriaLabel(ariaLabel);

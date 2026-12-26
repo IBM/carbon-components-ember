@@ -1,8 +1,10 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { render, waitUntil, find } from '@ember/test-helpers';
+import { render, waitUntil, find, settled } from '@ember/test-helpers';
+import { tracked } from '@glimmer/tracking';
 import WorkspaceShell from '#src/components/ai-chat/workspace-shell.gts';
 import style from 'ember-style-modifier';
+import { waitForAnimationFrame } from '../../helpers';
 
 module('Integration | Component | ai-chat/WorkspaceShell', (hooks) => {
   setupRenderingTest(hooks);
@@ -62,6 +64,41 @@ module('Integration | Component | ai-chat/WorkspaceShell', (hooks) => {
     assert
       .dom('.cds-aichat-workspace-shell__header-title')
       .containsText('Order');
+  });
+
+  test('@autoCollapsibleHeader measures a replaced header anew', async function (assert) {
+    const tall = tracked(true);
+
+    await render(
+      <template>
+        <WorkspaceShell
+          @autoCollapsibleHeader={{true}}
+          {{style blockSize="240px"}}
+        >
+          <:header as |Header|>
+            {{#if tall.value}}
+              <Header @titleText="A">
+                <:headerDescription>
+                  <div {{style blockSize="150px"}}>tall</div>
+                </:headerDescription>
+              </Header>
+            {{else}}
+              <Header @titleText="B" />
+            {{/if}}
+          </:header>
+          <:body>body</:body>
+        </WorkspaceShell>
+      </template>,
+    );
+    await waitUntil(() => find('.cds-aichat-workspace-shell__header-details'));
+
+    tall.value = false;
+    await settled();
+    await waitUntil(() => find('.cds-aichat-workspace-shell__header'));
+    await waitForAnimationFrame();
+    await settled();
+
+    assert.dom('.cds-aichat-workspace-shell__header-details').doesNotExist();
   });
 
   test('hides the toolbar and notification it has no blocks for', async function (assert) {
