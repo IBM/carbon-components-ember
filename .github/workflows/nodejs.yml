@@ -175,6 +175,43 @@ jobs:
         env:
           CI: true
 
+  # The tests above run on the addon's source; this builds the package and an
+  # app that uses it, as pnpm-workspace.yaml's injected dependency installs it.
+  app:
+    name: Test app
+    needs: changes
+    if: needs.changes.outputs.addon == 'true' || contains(needs.changes.outputs.packages, 'test-app')
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup Node and pnpm
+        uses: ./.github/actions/setup-pnpm
+
+      - name: Install dependencies
+        run: |
+          pnpm install --frozen-lockfile
+          # See the same step's comment in the `test` job above.
+          pnpm --filter test-app exec playwright install chromium
+
+      - name: Build the package
+        run: |
+          pnpm --filter carbon-components-ember generate
+          pnpm --filter carbon-components-ember build
+
+      - name: Check types
+        run: pnpm --filter test-app lint:types
+
+      - name: Build for production
+        if: ${{ !cancelled() }}
+        run: pnpm --filter test-app build
+
+      - name: Test
+        if: ${{ !cancelled() }}
+        run: pnpm --filter test-app test
+        env:
+          CI: true
+
   # Lists the try-scenarios matrix in its own job, so the scenarios run
   # alongside the Test job instead of after it. It runs even when the addon
   # didn't change: a matrix job skipped before it expands reports as

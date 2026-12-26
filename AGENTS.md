@@ -313,6 +313,7 @@ A render can move focus: Chrome blurs a focused element it removes, and a Modal 
 
 - **Carbon's stylesheet loads globally** in `tests/test-helper.ts`, ahead of the components' own stylesheets (which they import), as in an app. Never inline Carbon's CSS in a test.
 - **Style snapshots** record the diff from an unstyled baseline: call `disableCarbonStyles()` before rendering, capture the baseline, then `enableCarbonStyles()` and `waitForAnimationFrame()` (from `tests/helpers`) so Carbon's transitions finish. A global hook re-enables Carbon after every test.
+- **The built package**: the tests and stories run on `src`, so they can't tell that the published package works. `test-app/`, an app that uses each entry point the README documents, does. After changing `package.json`'s `exports`, dependencies or the rollup config, run `pnpm build:carbon && pnpm --filter test-app test`, and use a new entry point there. `build:carbon` copies the files the package publishes into the app.
 - **Leaks**: `pnpm --filter carbon-components-ember test:leaks`, as CI's Test job runs, removes what each test rendered while its app still runs, and fails the test if a listener, observer, timer or element on the page outlives it. Its last test fails for elements still in memory. A test cleans up what it sets up outside its template, such as an element it adds to `<body>`. `?leaks` on the tests page does the same, but checks memory only in a Chrome started with `--js-flags=--expose-gc`.
 
 ---
