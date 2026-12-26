@@ -98,8 +98,21 @@ export default class SideNav
     return this.args.isRail;
   }
 
-  // A rail the pointer opened is open for its links and menus too.
+  // For its links and menus, which leave the tab order otherwise. A rail the
+  // pointer opened is open too, and so is a persistent one from `lg` up,
+  // where it shows without being expanded.
   get isSideNavExpanded() {
+    const { isRail, isFixedNav, isPersistent } = this.args;
+
+    if (
+      this.#isLg.matches &&
+      !isRail &&
+      !isFixedNav &&
+      isPersistent !== false
+    ) {
+      return true;
+    }
+
     return this.#controlled
       ? this.expandedViaHoverState || this.expanded
       : this.expanded;
@@ -146,7 +159,7 @@ export default class SideNav
 
     onToggle?.(event, value);
 
-    if (this.#controlled || isRail) {
+    if (this.#controlled || isRail || !value) {
       void this.setExpandedViaHover.perform(value, enterDelayMs);
     }
   }
@@ -175,6 +188,11 @@ export default class SideNav
     }
 
     afterBlur(this, event, () => {
+      // Not when a render took the focused element away.
+      if (!(event.target as Element).isConnected) {
+        return;
+      }
+
       const wasExpanded = this.expanded;
 
       this.toggle(event, false);

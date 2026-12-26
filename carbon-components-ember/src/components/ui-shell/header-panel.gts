@@ -47,7 +47,7 @@ export default class HeaderPanel extends Component<HeaderPanelSignature> {
   #controlled = this.args.expanded !== undefined;
   // Without @expanded, it starts closed, as React's state does.
   @tracked expandedState = false;
-  hasSwitcher = false;
+  switchers = 0;
   #lastClicked: Element | null = null;
   // Safari doesn't focus a button on a click, so focus leaving the panel
   // doesn't say what took it; the last mousedown does.
@@ -93,6 +93,11 @@ export default class HeaderPanel extends Component<HeaderPanelSignature> {
     }
 
     afterBlur(this, event, () => {
+      // Not when a render took the focused element away.
+      if (!(event.target as Element).isConnected) {
+        return;
+      }
+
       this.expandedState = false;
       this.#lastClicked = null;
 
@@ -143,7 +148,7 @@ export default class HeaderPanel extends Component<HeaderPanelSignature> {
         );
 
       if (
-        this.hasSwitcher &&
+        this.switchers &&
         this.args.expanded &&
         !isInPanelOrAction &&
         !panel.classList.contains('cds--switcher')

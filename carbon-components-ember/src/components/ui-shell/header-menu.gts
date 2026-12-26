@@ -9,6 +9,7 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import ChevronDown from '../icons/chevron-down.ts';
 import captureElement from '../../modifiers/capture-element.ts';
+import { afterBlur } from '../../utils/after-blur.ts';
 import { isActivationKey } from '../../utils/keyboard.ts';
 import HeaderMenuItem from './header-menu-item.gts';
 
@@ -98,9 +99,16 @@ export default class HeaderMenu extends Component<HeaderMenuSignature> {
   };
 
   closeOnBlur = (event: FocusEvent) => {
-    if (!this.list?.contains(event.relatedTarget as Node | null)) {
-      this.expanded = false;
+    if (this.list?.contains(event.relatedTarget as Node | null)) {
+      return;
     }
+
+    afterBlur(this, event, () => {
+      // Not when a render took the focused item away.
+      if ((event.target as Element).isConnected) {
+        this.expanded = false;
+      }
+    });
   };
 
   <template>

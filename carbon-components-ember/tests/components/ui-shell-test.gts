@@ -4,6 +4,7 @@ import {
   blur,
   click,
   fillIn,
+  findAll,
   focus,
   render,
   settled,
@@ -35,7 +36,7 @@ import SkipToContent from '#src/components/ui-shell/skip-to-content.gts';
 import SwitcherDivider from '#src/components/ui-shell/switcher-divider.gts';
 import Notification from '#src/components/icons/notification.ts';
 import Fade from '#src/components/icons/fade.ts';
-import { setupRoutes, visitWith } from '../helpers';
+import { setupMatchMedia, setupRoutes, visitWith } from '../helpers';
 
 const pathOf = (icon: typeof close) => String(icon.content[0]?.attrs['d']);
 
@@ -179,6 +180,31 @@ module('Integration | Component | UI Shell | Header', function (hooks) {
     assert.dom(title).hasAria('expanded', 'true');
     await blur(title);
     assert.dom(title).hasAria('expanded', 'false');
+  });
+
+  test('a header menu stays open when a render takes its focused item away', async function (assert) {
+    const items = tracked(['A', 'B']);
+
+    await render(
+      <template>
+        <HeaderMenu @menuLinkName="More" as |Item|>
+          {{#each items.value as |label|}}
+            <Item @href="#" data-test-item={{label}}>{{label}}</Item>
+          {{/each}}
+        </HeaderMenu>
+      </template>,
+    );
+    await click('.cds--header__menu-title');
+    await focus('[data-test-item="B"]');
+
+    items.value = ['A'];
+    await settled();
+    assert.dom('[data-test-item]').exists({ count: 1 });
+    assert.dom('.cds--header__menu-title').hasAria('expanded', 'true');
+
+    await focus('[data-test-item="A"]');
+    await blur('[data-test-item="A"]');
+    assert.dom('.cds--header__menu-title').hasAria('expanded', 'false');
   });
 
   test("a link's @ariaCurrent is Carbon React's aria-current", async function (assert) {
@@ -406,6 +432,59 @@ module(
         .doesNotHaveClass('cds--header-panel--expanded');
     });
 
+    test('a panel still closes on a click outside after its switcher is replaced', async function (assert) {
+      const expanded = tracked(true);
+      const isLoading = tracked(true);
+      const close = () => (expanded.value = false);
+
+      await render(
+        <template>
+          <button type="button" data-test-outside>Outside</button>
+          <HeaderPanel
+            @expanded={{expanded.value}}
+            @onHeaderPanelFocus={{close}}
+            as |Switcher|
+          >
+            {{#if isLoading.value}}
+              <Switcher aria-label="Loading" />
+            {{else}}
+              <Switcher aria-label="Apps" />
+            {{/if}}
+          </HeaderPanel>
+        </template>,
+      );
+
+      isLoading.value = false;
+      await settled();
+      await click('[data-test-outside]');
+      assert.false(expanded.value);
+    });
+
+    test('a button in it that takes itself away leaves it open', async function (assert) {
+      const items = tracked(['one', 'two']);
+      const dismiss = () => (items.value = items.value.slice(1));
+      let calls = 0;
+      const close = () => calls++;
+
+      await render(
+        <template>
+          <HeaderPanel @expanded={{true}} @onHeaderPanelFocus={{close}}>
+            {{#each items.value as |label|}}
+              <button
+                type="button"
+                data-test-dismiss={{label}}
+                {{on "click" dismiss}}
+              >Dismiss {{label}}</button>
+            {{/each}}
+          </HeaderPanel>
+        </template>,
+      );
+      await click('[data-test-dismiss="one"]');
+      assert.dom('[data-test-dismiss]').exists({ count: 1 });
+      assert.strictEqual(calls, 0);
+      assert.dom('.cds--header-panel').hasClass('cds--header-panel--expanded');
+    });
+
     test('the click on an action that opens it leaves it open when that replaces the icon', async function (assert) {
       const expanded = tracked(false);
       // Ember renders between a real click's listeners, as `run` does here.
@@ -533,6 +612,8 @@ module(
 
 module('Integration | Component | UI Shell | SideNav', function (hooks) {
   setupRenderingTest(hooks);
+
+  const media = setupMatchMedia(hooks);
 
   test('its classes follow its args, and it has an overlay unless it is fixed', async function (assert) {
     await render(
@@ -705,7 +786,7 @@ module('Integration | Component | UI Shell | SideNav', function (hooks) {
     assert.dom('.cds--side-nav__submenu').hasAria('expanded', 'false');
   });
 
-  test('its links and menus leave the tab order while it is closed', async function (assert) {
+  test('its links and menus leave the tab order while it is closed below `lg`', async function (assert) {
     const expanded = tracked(false);
 
     await render(
@@ -740,6 +821,101 @@ module('Integration | Component | UI Shell | SideNav', function (hooks) {
     await settled();
     assert.dom('[data-test-link]').hasAttribute('tabindex', '0');
     assert.dom(menuButton).hasAttribute('tabindex', '0');
+  });
+
+  test('from `lg` up, the links and menus of one that always shows are in the tab order', async function (assert) {
+    media().matches = true;
+
+    await render(
+      <template>
+        {{#each (array undefined true false) as |isPersistent|}}
+          <SideNav
+            aria-label="Side navigation"
+            @expanded={{false}}
+            @isPersistent={{isPersistent}}
+            as |SideNavItems|
+          >
+            <SideNavItems as |SideNavLink SideNavMenu|>
+              <SideNavLink @href="#">Link</SideNavLink>
+              <SideNavMenu @title="Menu" />
+            </SideNavItems>
+          </SideNav>
+        {{/each}}
+      </template>,
+    );
+
+    const tabindexes = (selector: string) =>
+      findAll(selector).map((element) => element.getAttribute('tabindex'));
+
+    assert.deepEqual(tabindexes('.cds--side-nav__link'), ['0', '0', '-1']);
+    assert.deepEqual(tabindexes('.cds--side-nav__submenu'), ['0', '0', '-1']);
+
+    media().change(false);
+    await settled();
+    assert.deepEqual(tabindexes('.cds--side-nav__link'), ['-1', '-1', '-1']);
+  });
+
+  for (const [way, close] of [
+    ['Escape', () => triggerKeyEvent('nav a', 'keydown', 'Escape')],
+    ['focus leaving', () => focus('#after')],
+  ] as const) {
+    test(`one that starts open with @defaultExpanded closes on ${way}`, async function (assert) {
+      await render(
+        <template>
+          <SideNav
+            aria-label="Side navigation"
+            @defaultExpanded={{true}}
+            @enterDelayMs={{0}}
+          >
+            <a href="#link">Link</a>
+          </SideNav>
+          <button type="button" id="after">After</button>
+        </template>,
+      );
+      await focus('nav a');
+      assert.dom('nav').hasClass('cds--side-nav--expanded');
+
+      await close();
+      assert
+        .dom('nav')
+        .doesNotHaveClass('cds--side-nav--expanded')
+        .hasAttribute('inert');
+      assert.dom('.cds--side-nav__overlay-active').doesNotExist();
+    });
+  }
+
+  test('a button in it that takes itself away leaves it open', async function (assert) {
+    const hasMore = tracked(true);
+    const showMore = () => (hasMore.value = false);
+    const calls: string[] = [];
+    const blurred = () => calls.push('blur');
+    const toggled = () => calls.push('toggle');
+
+    await render(
+      <template>
+        <SideNav
+          aria-label="Side navigation"
+          @expanded={{true}}
+          @onSideNavBlur={{blurred}}
+          @onToggle={{toggled}}
+          as |SideNavItems|
+        >
+          <SideNavItems as |SideNavLink|>
+            {{#if hasMore.value}}
+              <SideNavLink @as="button" type="button" {{on "click" showMore}}>
+                Show more
+              </SideNavLink>
+            {{else}}
+              <SideNavLink @href="#">More</SideNavLink>
+            {{/if}}
+          </SideNavItems>
+        </SideNav>
+      </template>,
+    );
+    await click('button.cds--side-nav__link');
+    assert.dom('button.cds--side-nav__link').doesNotExist();
+    assert.deepEqual(calls, []);
+    assert.dom('nav').hasClass('cds--side-nav--expanded');
   });
 
   test('a menu opens on a click and closes on Escape, and is current while closed when one of its items is', async function (assert) {

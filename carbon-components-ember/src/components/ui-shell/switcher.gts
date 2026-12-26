@@ -42,8 +42,9 @@ export default class Switcher extends Component<SwitcherSignature> {
       return;
     }
 
-    panel.hasSwitcher = true;
-    registerDestructor(this, () => (panel.hasSwitcher = false));
+    // One that replaces another is made before that one goes.
+    panel.switchers++;
+    registerDestructor(this, () => panel.switchers--);
   }
 
   registerItem(item: SwitcherItem) {
