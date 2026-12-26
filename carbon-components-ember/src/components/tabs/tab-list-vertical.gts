@@ -11,6 +11,7 @@ import { concat } from '@ember/helper';
 import { modifier } from 'ember-modifier';
 import Tab from './tab.gts';
 import TabList from './tab-list.gts';
+import watchChildren from '../../modifiers/watch-children.ts';
 import { afterRender } from '../../utils/after-render.ts';
 import { maxWidth, mediaQuery } from '../../utils/media-query.ts';
 import { observeResize } from '../../utils/resize-observer.ts';
@@ -196,6 +197,11 @@ export default class TabListVertical extends Component<TabListVerticalSignature>
     }
   }
 
+  // A tab that grows can overflow the list without resizing it.
+  watchTab = modifier((element: HTMLElement) =>
+    observeResize(element, this.updateOverflow),
+  );
+
   updateOverflow = () => {
     const { tablist } = this;
 
@@ -249,6 +255,7 @@ export default class TabListVertical extends Component<TabListVerticalSignature>
           role="tablist"
           aria-orientation="vertical"
           class="cds--tab--list"
+          {{watchChildren @tabs.reorder}}
           {{this.registerTablist @tabs.tabs.length @tabs.selectedIndex}}
           {{this.rovingFocus.container}}
           {{on "scroll" this.updateOverflow}}

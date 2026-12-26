@@ -101,6 +101,30 @@ export function byDocumentPosition(a: Node, b: Node) {
     : 1;
 }
 
+/**
+ * Registered parts in the order of their elements on the page: `items` itself
+ * when they're in it already, else a sorted copy. Detached elements, of parts
+ * about to unregister, go last: the browser orders them against the document
+ * arbitrarily, which can scramble the rest.
+ */
+export function inDocumentOrder<T extends { element?: Element }>(
+  items: T[],
+): T[] {
+  const sorted = [...items].sort(({ element: a }, { element: b }) => {
+    if (!a || !b) {
+      return 0;
+    }
+
+    if (a.isConnected !== b.isConnected) {
+      return a.isConnected ? -1 : 1;
+    }
+
+    return byDocumentPosition(a, b);
+  });
+
+  return sorted.some((item, index) => item !== items[index]) ? sorted : items;
+}
+
 interface ItemState {
   disabled: boolean;
   hidden: boolean;

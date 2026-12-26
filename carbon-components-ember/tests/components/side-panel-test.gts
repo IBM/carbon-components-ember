@@ -1157,6 +1157,45 @@ module('Integration | Component | SidePanel', function (hooks) {
       assert.strictEqual(panel.style.transition, '');
     });
 
+    test('right to left, dragging the handle away from the panel grows it', async function (assert) {
+      await render(
+        <template>
+          <div dir="rtl">
+            <SidePanel @open={{true}} @title="Title" @resizable={{true}} />
+          </div>
+        </template>,
+      );
+
+      if (window.innerWidth <= 768) {
+        assert.expect(0);
+
+        return;
+      }
+
+      const panel = find(PANEL) as HTMLElement;
+
+      await arrived();
+      const initial = panel.clientWidth;
+      const handle = find('.cds--side-panel__resizer') as HTMLElement;
+      const mouse = (type: string, clientX: number) =>
+        new MouseEvent(type, {
+          bubbles: true,
+          cancelable: true,
+          button: 0,
+          clientX,
+        });
+
+      handle.dispatchEvent(mouse('mousedown', 500));
+      window.dispatchEvent(mouse('mousemove', 550));
+      assert.true(
+        parseFloat(
+          panel.style.getPropertyValue('--cds-side-panel-modified-size'),
+        ) > initial,
+        'a right panel is on the left, and grows as the handle moves right',
+      );
+      window.dispatchEvent(mouse('mouseup', 550));
+    });
+
     test('a double click goes back to the size', async function (assert) {
       await render(
         <template>

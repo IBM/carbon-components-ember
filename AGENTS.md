@@ -274,7 +274,7 @@ A Modal's `<dialog>` is in the top layer, out of everything around it, but Float
 
 ### ❌ Pitfall 9: A Modifier That Reads Too Little, or Too Much
 
-A function modifier tracks only what its body reads before returning. An argument it ignores, or reads only after an `await` or in a callback, never re-runs it, so destructure each one (lint flags a signature's arguments the callback doesn't take). Tracked state it reads on the way, even inside a method it calls, re-runs it on every change. Where something else already handles that state, compare the arguments with the last run's and read the state only when they changed, as `PromptLineAutocomplete`'s `watchConfigs` does.
+A function modifier tracks only what its body reads before returning. An argument it ignores, or reads only after an `await` or in a callback, never re-runs it, so destructure each one (lint flags a signature's arguments the callback doesn't take). Tracked state it reads on the way, even inside a method it calls, re-runs it on every change. Where something else already handles that state, compare the arguments with the last run's and read the state only when they changed, as `PromptLineAutocomplete`'s `watchConfigs` does. It also re-runs, teardown first, when an argument is dirtied with the value it had: where that restarts a timer or drops focus, use `modifierByValue` (`modifiers/modifier-by-value.ts`).
 
 ### ❌ Pitfall 10: Whitespace a Template Renders
 

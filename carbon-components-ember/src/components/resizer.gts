@@ -44,8 +44,10 @@ export interface ResizerSignature {
     orientation: 'horizontal' | 'vertical';
     /**
      * Called on every resize movement with the delta (px) from the
-     * drag/key start position. When provided the component becomes fully
-     * controlled — sibling sizes are NOT updated automatically, nor
+     * drag/key start position, positive when the previous sibling grows: a
+     * move down, or right (left, in right to left). When provided the
+     * component becomes fully controlled — sibling sizes are NOT updated
+     * automatically, nor
      * `aria-valuenow` if the caller sets it.
      */
     onResize?: (event: MouseEvent | KeyboardEvent, delta: number) => void;
@@ -154,6 +156,13 @@ const attachResizer = modifier<{
       .filter((sibling) => sibling !== null)
       .map((sibling) => observeResize(sibling, onPaneResize));
 
+    // -1 where the previous sibling is on the right, so moving right shrinks it.
+    const inlineSign = () =>
+      orientation === 'vertical' &&
+      getComputedStyle(element).direction === 'rtl'
+        ? -1
+        : 1;
+
     const updateSizes = (event: MouseEvent | KeyboardEvent, delta: number) => {
       if (onResize) {
         onResize(event, delta);
@@ -180,7 +189,7 @@ const attachResizer = modifier<{
       const delta =
         orientation === 'horizontal'
           ? event.clientY - startPos.y
-          : event.clientX - startPos.x;
+          : (event.clientX - startPos.x) * inlineSign();
 
       updateSizes(event, delta);
     };
@@ -278,13 +287,13 @@ const attachResizer = modifier<{
           break;
         case 'ArrowLeft':
           if (!isHorizontal) {
-            delta = -step;
+            delta = -step * inlineSign();
           }
 
           break;
         case 'ArrowRight':
           if (!isHorizontal) {
-            delta = step;
+            delta = step * inlineSign();
           }
 
           break;

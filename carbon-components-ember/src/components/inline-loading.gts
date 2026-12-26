@@ -7,7 +7,7 @@
 
 import Component from '@glimmer/component';
 import { task, timeout } from 'ember-concurrency';
-import { modifier } from 'ember-modifier';
+import modifierByValue from '../modifiers/modifier-by-value.ts';
 import Loading from './loading.gts';
 import CheckmarkFilled from './icons/checkmark-filled.ts';
 import ErrorFilled from './icons/error-filled.ts';
@@ -60,11 +60,8 @@ export default class InlineLoading extends Component<InlineLoadingSignature> {
   });
 
   // Restarts the success timer whenever the status or delay changes.
-  successTimer = modifier(
-    (
-      _element: HTMLDivElement,
-      [status, delay]: [InlineLoadingStatus, number],
-    ) => {
+  successTimer = modifierByValue(
+    (_element: HTMLDivElement, status: InlineLoadingStatus, delay: number) => {
       if (status === 'finished') {
         void this.succeed.perform(delay);
       }

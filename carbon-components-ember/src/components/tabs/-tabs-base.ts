@@ -9,7 +9,7 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
 import { afterRender } from '../../utils/after-render.ts';
-import { byDocumentPosition } from '../../utils/roving-focus.ts';
+import { inDocumentOrder } from '../../utils/roving-focus.ts';
 
 import type Tab from './tab.gts';
 import type TabPanel from './tab-panel.gts';
@@ -75,8 +75,23 @@ export default class TabsBase<
     this.args.onChange?.({ selectedIndex: index });
   };
 
+  // The list calls it as its tabs move. TabsVertical replaces them all, and
+  // the panels, at the md breakpoint.
+  reorder = () => {
+    const tabs = inDocumentOrder(this.tabs);
+    const panels = inDocumentOrder(this.panels);
+
+    if (tabs !== this.tabs) {
+      this.tabs = tabs;
+    }
+
+    if (panels !== this.panels) {
+      this.panels = panels;
+    }
+  };
+
   registerTab(tab: Tab) {
-    this.tabs = this.#inDocumentOrder([...this.tabs, tab]);
+    this.tabs = inDocumentOrder([...this.tabs, tab]);
     this.#selectFirstEnabledTab();
   }
 
@@ -103,28 +118,11 @@ export default class TabsBase<
   }
 
   registerPanel(panel: TabPanel) {
-    this.panels = this.#inDocumentOrder([...this.panels, panel]);
+    this.panels = inDocumentOrder([...this.panels, panel]);
   }
 
   unregisterPanel(panel: TabPanel) {
     this.panels = this.panels.filter((other) => other !== panel);
-  }
-
-  // Detached elements, of tabs and panels about to unregister, go last: the
-  // browser orders them against the document arbitrarily, which can scramble
-  // the rest. TabsVertical replaces them all at the md breakpoint.
-  #inDocumentOrder<T extends { element?: HTMLElement }>(items: T[]): T[] {
-    return items.sort(({ element: a }, { element: b }) => {
-      if (!a || !b) {
-        return 0;
-      }
-
-      if (a.isConnected !== b.isConnected) {
-        return a.isConnected ? -1 : 1;
-      }
-
-      return byDocumentPosition(a, b);
-    });
   }
 
   // Once, as Carbon React does on mount: when the tab selected at the start is

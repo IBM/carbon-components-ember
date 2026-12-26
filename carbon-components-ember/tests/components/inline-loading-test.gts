@@ -2,6 +2,8 @@ import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
 import { find, render, rerender, settled } from '@ember/test-helpers';
 import { trackedObject } from '@ember/reactive/collections';
+import { rawTimeout } from 'ember-concurrency';
+import { tracked } from '@glimmer/tracking';
 import InlineLoading from '#src/components/inline-loading.gts';
 
 module('Integration | Component | InlineLoading', (hooks) => {
@@ -146,5 +148,34 @@ module('Integration | Component | InlineLoading', (hooks) => {
     // would have run by now.
     await settled();
     assert.strictEqual(state.calls, 0);
+  });
+
+  test('assigning the same @status again leaves @onSuccess its delay', async function (assert) {
+    // @tracked dirties on every assignment; trackedObject doesn't.
+    class State {
+      @tracked status: 'active' | 'finished' = 'active';
+    }
+
+    const state = new State();
+    let calls = 0;
+    const onSuccess = () => calls++;
+
+    await render(
+      <template>
+        <InlineLoading
+          @status={{state.status}}
+          @successDelay={{300}}
+          @onSuccess={{onSuccess}}
+        />
+      </template>,
+    );
+
+    // As a poll does, sooner than the delay.
+    for (let i = 0; i < 6; i++) {
+      state.status = 'finished';
+      await rawTimeout(100);
+    }
+
+    assert.strictEqual(calls, 1);
   });
 });

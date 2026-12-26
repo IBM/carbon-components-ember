@@ -1,5 +1,5 @@
 import Component from '@glimmer/component';
-import { modifier } from 'ember-modifier';
+import modifierByValue from '../modifiers/modifier-by-value.ts';
 import { textDefaults } from '../utils/translator.ts';
 
 export interface LoadingSignature {
@@ -103,7 +103,7 @@ const restoreFocus = (
 
 // Carbon React's useFocusTrap: keeps focus on the active overlay, unless a
 // modal opens over it, and gives it back when the overlay goes.
-const trapFocus = modifier((overlay: HTMLElement, [active]: [boolean]) => {
+const trapFocus = modifierByValue((overlay: HTMLElement, active: boolean) => {
   if (!active) {
     return;
   }
