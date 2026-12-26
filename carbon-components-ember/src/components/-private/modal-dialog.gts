@@ -14,6 +14,7 @@ import EscapeWatch from './escape-watch.ts';
 import { LayerContext } from './layer-context.ts';
 import { ContextProvider } from '../../utils/context.ts';
 import { showModal } from '../../utils/top-layer.ts';
+import stayModal from '../../modifiers/stay-modal.ts';
 import '../modal.scss';
 
 import type LayersService from '../../services/layers.ts';
@@ -294,6 +295,7 @@ export default class ModalDialog extends Component<ModalDialogSignature> {
         {{this.syncOpen this.open}}
         {{this.followFocusKey @focusKey}}
         {{this.closeOnRemove}}
+        {{stayModal this.layers.modal}}
         {{this.watchPresence @presence.presence}}
         {{on "cancel" this.handleCancel}}
         {{on "close" this.handleClose}}
