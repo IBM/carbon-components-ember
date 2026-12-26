@@ -8,7 +8,7 @@
 import baseRangePlugin from 'flatpickr/dist/plugins/rangePlugin';
 import { stopKey } from '../../utils/keyboard.ts';
 
-import type { Hook, Plugin } from 'flatpickr/dist/types/options';
+import type { DateOption, Hook, Plugin } from 'flatpickr/dist/types/options';
 import type { Instance as FlatpickrInstance } from 'flatpickr/dist/types/instance';
 
 interface Inputs {
@@ -20,6 +20,17 @@ const typedDates = ({ start, end }: Inputs) =>
   end ? [start.value, end.value] : [start.value];
 
 const settingAsFocusLeaves = new WeakSet<FlatpickrInstance>();
+// Writes a range's selected dates in its inputs, and remembers them.
+const writeRange = new WeakMap<FlatpickrInstance, () => void>();
+
+/** Sets the dates of a calendar and its inputs, without calling `@onChange`. */
+export function setDates(
+  fp: FlatpickrInstance,
+  dates: DateOption | DateOption[] | null | undefined,
+) {
+  fp.setDate(dates ?? [], false);
+  writeRange.get(fp)?.();
+}
 
 /**
  * flatpickr's range plugin, which focuses the end input after a change
@@ -30,12 +41,52 @@ export function rangePlugin(end: HTMLInputElement): Plugin {
 
   return (fp) => {
     const plugin = factory(fp);
+    const onReady = plugin.onReady as Hook;
     const onChange = plugin.onChange as Hook;
+    let endFocused = false;
+    let range: Date[] = [];
+
+    const write = () => {
+      range = [...fp.selectedDates];
+      const [start, last] = range.map((date) =>
+        fp.formatDate(date, fp.config.dateFormat),
+      );
+
+      fp._input.value = start ?? '';
+      end.value = last ?? '';
+    };
+
+    writeRange.set(fp, write);
+
+    plugin.onReady = (...args: Parameters<Hook>) => {
+      fp._bind(fp._input, 'focus', () => (endFocused = false));
+      fp._bind(end, ['focus', 'click'], () => (endFocused = true));
+      onReady(...args);
+    };
+
+    // As flatpickr's, one date set in a range replaces the start or the end,
+    // whichever had focus last. Its own takes the other from before the last
+    // `@value`.
+    plugin.onValueUpdate = () => {
+      const [date, second] = fp.selectedDates;
+      const [start, last] = range;
+
+      if (date && !second && start && last) {
+        const [from, to] = endFocused ? [start, date] : [date, last];
+
+        fp.setDate(from > to ? [date, date] : [from, to], false);
+      }
+
+      write();
+    };
 
     plugin.onChange = (...args: Parameters<Hook>) => {
-      // Once no dates are left it still runs, to reset, and focuses the end
-      // input again.
-      if (!settingAsFocusLeaves.has(fp) || !fp.selectedDates.length) {
+      // Clearing them doesn't update the value.
+      if (!fp.selectedDates.length) {
+        write();
+      }
+
+      if (!settingAsFocusLeaves.has(fp)) {
         onChange(...args);
       }
     };
@@ -45,11 +96,11 @@ export function rangePlugin(end: HTMLInputElement): Plugin {
 }
 
 // Sets dates as focus leaves the picker, so it stays where it went.
-function setDatesAsFocusLeaves(fp: FlatpickrInstance, dates: string[]) {
+function asFocusLeaves(fp: FlatpickrInstance, set: () => void) {
   settingAsFocusLeaves.add(fp);
 
   try {
-    fp.setDate(dates, true, fp.config.dateFormat);
+    set();
   } finally {
     settingAsFocusLeaves.delete(fp);
   }
@@ -57,23 +108,41 @@ function setDatesAsFocusLeaves(fp: FlatpickrInstance, dates: string[]) {
 
 /**
  * The keyboard and blur handling of Carbon React's `fixEventsPlugin`. Its
- * listeners capture, so they run before flatpickr's own on the inputs. Its
- * outside-click handling is `closeOnOutsideClick` on the picker.
+ * keydown listener captures, so it runs before flatpickr's own on the inputs.
+ *
+ * It also stands in for two of flatpickr's own, which DatePicker's config
+ * turns off: setting the start date as it loses focus, which flatpickr does
+ * in the middle of a render that removes the input, and closing the calendar
+ * as focus or a press goes elsewhere, which drops a range's start date and
+ * sets a typed one without calling `@onChange`.
  */
 export function fixEventsPlugin({
   start,
   end,
   readOnly,
+  allowInput,
   closeAfterFrame,
+  afterBlur,
+  afterRender,
 }: Inputs & {
   readOnly: boolean;
+  allowInput: boolean;
   // Carbon React closes the calendar a frame after an Enter in the end input.
   closeAfterFrame: (calendar: FlatpickrInstance) => void;
+  // These run the callback once any render is done, which can be what moved
+  // focus. `afterBlur` doesn't if that took the input away.
+  afterBlur: (event: FocusEvent, callback: () => void) => void;
+  afterRender: (callback: () => void) => void;
 }): Plugin {
   return (fp) => {
     const parse = (value: string) => fp.parseDate(value, fp.config.dateFormat);
-    const setTypedDates = () =>
-      fp.setDate(typedDates({ start, end }), true, fp.config.dateFormat);
+
+    // Just the typed dates: without the ones set before, one of a range would
+    // bring the other back.
+    const setTypedDates = (dates = typedDates({ start, end })) => {
+      setDates(fp, []);
+      fp.setDate(dates, true, fp.config.dateFormat);
+    };
 
     const handleKeydown = (event: KeyboardEvent) => {
       if (event.target !== start && event.target !== end) {
@@ -81,12 +150,18 @@ export function fixEventsPlugin({
       }
 
       if (event.key === 'Enter') {
-        setTypedDates();
+        // Clearing the start clears the end, as when it loses focus.
+        setTypedDates(
+          event.target === start && !start.value.trim() ? [] : undefined,
+        );
         event.stopPropagation();
 
         if (event.target === end && fp.config.closeOnSelect) {
           closeAfterFrame(fp);
         }
+      } else if (event.key === 'Tab') {
+        // Before it moves into the calendar, which draws the days again.
+        setTyped();
       } else if (event.key === 'ArrowDown') {
         event.preventDefault();
 
@@ -101,56 +176,137 @@ export function fixEventsPlugin({
           event.stopPropagation();
           event.preventDefault();
         }
-      } else if (!fp.config.allowInput && event.key !== 'Tab') {
+      } else if (!fp.config.allowInput) {
         // flatpickr would clear the date on Backspace and Delete.
         event.stopPropagation();
         event.preventDefault();
       }
     };
 
-    // flatpickr doesn't apply a date typed in the end input when it loses
-    // focus.
-    const handleBlur = (event: FocusEvent) => {
-      if (!end || event.target !== end) {
+    let released = false;
+
+    // Text that isn't a date waits as typed.
+    const isEndTyped = () => {
+      const selected = fp.selectedDates[1];
+
+      if (!end) {
+        return false;
+      }
+
+      if (!end.value.trim()) {
+        return !!selected;
+      }
+
+      const typed = parse(end.value);
+
+      return (
+        !!typed &&
+        new Date(selected ?? NaN).setHours(0, 0, 0, 0) !==
+          new Date(typed).setHours(0, 0, 0, 0)
+      );
+    };
+
+    // Sets the dates typed since the last ones. A new start keeps the end, and
+    // none clears it.
+    const setTyped = () => {
+      const [selected, selectedEnd] = fp.selectedDates;
+      const written = selected
+        ? fp.formatDate(selected, fp.config.dateFormat)
+        : '';
+
+      if (!allowInput) {
         return;
       }
 
-      // Into the calendar, focus goes back to the end input, as the dates
-      // redraw the day it went to.
-      const { relatedTarget } = event;
-      const setDates =
-        relatedTarget instanceof Node &&
-        fp.calendarContainer.contains(relatedTarget)
-          ? setTypedDates
-          : () => setDatesAsFocusLeaves(fp, typedDates({ start, end }));
-      const typed = parse(end.value);
-      const selectedEnd = fp.selectedDates[1];
+      if (start.value.trimEnd() === written) {
+        if (selected && isEndTyped()) {
+          asFocusLeaves(fp, setTypedDates);
+        }
 
-      if (
-        selectedEnd &&
-        typed &&
-        new Date(selectedEnd).setHours(0, 0, 0, 0) !==
-          new Date(typed).setHours(0, 0, 0, 0)
-      ) {
-        setDates();
+        return;
       }
 
-      if (fp.selectedDates.length === 1 && typed) {
-        setDates();
+      const typed = parse(start.value);
+
+      asFocusLeaves(fp, () => {
+        if (!typed || !fp.isEnabled(typed, false)) {
+          fp.setDate([start.value], true, fp.config.dateFormat);
+        } else if (isEndTyped()) {
+          setTypedDates();
+        } else {
+          const last = selectedEnd && typed > selectedEnd ? typed : selectedEnd;
+
+          fp.setDate(last ? [typed, last] : [typed], true);
+        }
+      });
+    };
+
+    const handleBlur = (event: FocusEvent) => {
+      const { relatedTarget } = event;
+
+      // A press on a day needs it to stay, and setting the dates draws the
+      // days again. They're set once focus leaves the calendar.
+      if (
+        relatedTarget instanceof Node &&
+        fp.calendarContainer.contains(relatedTarget)
+      ) {
+        return;
+      }
+
+      // Before the other input's focus says which of the dates is edited.
+      if (relatedTarget === start || relatedTarget === end) {
+        setTyped();
+      } else {
+        afterBlur(event, () => {
+          if (!released) {
+            setTyped();
+          }
+        });
+      }
+    };
+
+    let isOutside = false;
+
+    const closeOutside = (event: Event) => {
+      const [target] = event.composedPath();
+      const parts = [start, end, fp.calendarContainer];
+
+      isOutside =
+        target instanceof Node && !parts.some((part) => part?.contains(target));
+
+      if (isOutside && fp.isOpen) {
+        afterRender(() => {
+          if (isOutside && !released && fp.isOpen) {
+            setTyped();
+            fp.close();
+          }
+        });
       }
     };
 
     const release = () => {
-      start.removeEventListener('keydown', handleKeydown, true);
-      end?.removeEventListener('keydown', handleKeydown, true);
-      end?.removeEventListener('blur', handleBlur, true);
+      released = true;
+
+      for (const input of [start, end]) {
+        input?.removeEventListener('keydown', handleKeydown, true);
+        input?.removeEventListener('blur', handleBlur);
+      }
+
+      document.removeEventListener('mousedown', closeOutside);
+      document.removeEventListener('focus', closeOutside, true);
     };
 
     const init = () => {
-      release();
-      start.addEventListener('keydown', handleKeydown, true);
-      end?.addEventListener('keydown', handleKeydown, true);
-      end?.addEventListener('blur', handleBlur, true);
+      // Off until now, so flatpickr didn't add its own blur listener.
+      fp.config.allowInput = allowInput;
+
+      for (const input of [start, end]) {
+        input?.addEventListener('keydown', handleKeydown, true);
+        input?.addEventListener('blur', handleBlur);
+      }
+
+      document.addEventListener('mousedown', closeOutside);
+      document.addEventListener('focus', closeOutside, true);
     };
 
     return { onReady: [init], onDestroy: [release] };
@@ -159,8 +315,8 @@ export function fixEventsPlugin({
 
 /**
  * Carbon React's own event handling around flatpickr: Tab and Shift+Tab
- * between the inputs and the calendar, Escape, typing a date, and keeping
- * the start date when the calendar closes. Returns the teardown.
+ * between the inputs and the calendar, Escape, and typing a date. Returns the
+ * teardown.
  */
 export function bindEvents(
   calendar: FlatpickrInstance,
@@ -311,27 +467,6 @@ export function bindEvents(
     }
   };
 
-  // A click outside a range with a typed start date makes flatpickr drop
-  // its dates; the start date it had is put back.
-  let lastStartValue = '';
-  let released = false;
-
-  const handleChange = () => {
-    lastStartValue = start.value;
-  };
-
-  const handleClose = (selectedDates: Date[]) => {
-    // flatpickr empties the start input after it closes.
-    queueMicrotask(() => {
-      if (released || !lastStartValue || !selectedDates[0] || start.value) {
-        return;
-      }
-
-      start.value = lastStartValue;
-      setDatesAsFocusLeaves(calendar, typedDates({ start, end }));
-    });
-  };
-
   // As Carbon React, for IBM's Equal Access Accessibility Checker.
   calendarContainer.setAttribute('role', 'application');
   calendarContainer.setAttribute('aria-label', 'calendar-container');
@@ -342,23 +477,15 @@ export function bindEvents(
   }
 
   start.addEventListener('input', handleInput);
-  start.addEventListener('change', handleChange);
   calendarContainer.addEventListener('keydown', handleCalendarKeydown);
-  calendar.config.onClose.push(handleClose);
 
   return () => {
-    released = true;
-
     for (const input of [start, end]) {
       input?.removeEventListener('keydown', handleInputKeydown);
       input?.removeEventListener('keypress', handleKeypress);
     }
 
     start.removeEventListener('input', handleInput);
-    start.removeEventListener('change', handleChange);
     calendarContainer.removeEventListener('keydown', handleCalendarKeydown);
-    calendar.config.onClose = calendar.config.onClose.filter(
-      (hook) => hook !== handleClose,
-    );
   };
 }

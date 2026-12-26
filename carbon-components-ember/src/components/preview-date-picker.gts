@@ -135,6 +135,7 @@ const SELECTIONS = new Set<string>([
 
 const CALENDAR_CONTAINER = '.cds--date-picker__calendar-container';
 const CALENDAR = '.cds--date-picker__calendar';
+const MONTH_BUTTON = '.cds--date-picker__month-nav';
 
 // What `@value` starts the picker with: ISO dates, or one in another form.
 function initialDates(value: string | undefined) {
@@ -197,16 +198,23 @@ export default class PreviewDatePicker extends Component<PreviewDatePickerSignat
   #appLocale = appLocale(this);
   #root?: HTMLElement;
   #exit?: HTMLElement;
+  // The dates `@value` started it with.
+  #initialDates: Temporal.PlainDate[];
   // The dates `@onChange` last got, to call it only when they change.
   #selected = '';
   // Set while focus goes back to an input, which mustn't open the calendar.
   #restoringFocus = false;
+  // Whether the start was typed, or the end cleared, so the next date picked
+  // is the end.
+  #awaitingEnd = false;
   // Set while a selection that mustn't close the calendar is made.
   #keepingOpen = false;
 
   constructor(owner: Owner, args: PreviewDatePickerSignature['Args']) {
     super(owner, args);
-    const [startDate = null, endDate = null] = initialDates(args.value);
+    this.#initialDates = initialDates(args.value);
+
+    const [startDate = null, endDate = null] = this.#initialDates;
 
     this.#machine = new DatePickerStateMachine({
       mode: this.datePickerType,
@@ -427,16 +435,30 @@ export default class PreviewDatePicker extends Component<PreviewDatePickerSignat
     }
   }
 
+  // Picks a range's start, or its end once it has a start.
+  #selectInRange(date: Temporal.PlainDate) {
+    const { startDate } = this.context;
+    const selectingEnd = this.state === DatePickerState.SELECTING_END;
+
+    // The machine takes an end only after a start it picked itself.
+    if (startDate && this.#awaitingEnd && !selectingEnd) {
+      this.#send(DatePickerEvent.RANGE_START_SELECT, { date: startDate });
+    }
+
+    const isEnd = !!startDate && (selectingEnd || this.#awaitingEnd);
+
+    this.#awaitingEnd = false;
+    this.#select(
+      isEnd
+        ? DatePickerEvent.RANGE_END_SELECT
+        : DatePickerEvent.RANGE_START_SELECT,
+      { date },
+    );
+  }
+
   selectDate = (date: Temporal.PlainDate) => {
     if (this.datePickerType === 'range') {
-      // The machine takes an end only after a start it picked itself.
-      if (this.state !== DatePickerState.SELECTING_END) {
-        this.#select(DatePickerEvent.RANGE_START_SELECT, { date });
-
-        return;
-      }
-
-      this.#select(DatePickerEvent.RANGE_END_SELECT, { date });
+      this.#selectInRange(date);
     } else {
       this.#select(DatePickerEvent.DATE_SELECT, { date });
     }
@@ -483,6 +505,18 @@ export default class PreviewDatePicker extends Component<PreviewDatePickerSignat
       return false;
     }
 
+    this.#awaitingEnd = !!start && !end;
+    this.#putDates(start, end, date);
+    this.#notifyChange();
+
+    return true;
+  }
+
+  #putDates(
+    start: Temporal.PlainDate | null,
+    end: Temporal.PlainDate | null,
+    focusedDate: Temporal.PlainDate | null,
+  ) {
     this.#machine.updateContext({
       startDate: start,
       endDate: this.datePickerType === 'range' ? end : null,
@@ -490,13 +524,19 @@ export default class PreviewDatePicker extends Component<PreviewDatePickerSignat
         .filter((part) => part !== null)
         .map((part) => part.toString())
         .join('/'),
-      viewDate: date ?? this.context.viewDate,
-      focusedDate: date,
+      viewDate: focusedDate ?? this.context.viewDate,
+      focusedDate,
     });
     this.context = this.#machine.getContext();
-    this.#notifyChange();
+  }
 
-    return true;
+  /** A form reset goes back to the dates it started with. */
+  resetDates() {
+    const [start = null, end = null] = this.#initialDates;
+
+    this.#awaitingEnd = false;
+    this.#putDates(start, end, start);
+    this.#selected = this.#selectedKey();
   }
 
   // Keys inside the picker, as Carbon React's, which listens on the document.
@@ -534,6 +574,11 @@ export default class PreviewDatePicker extends Component<PreviewDatePickerSignat
       return;
     }
 
+    // It clicks the button, where Carbon React picks the focused day.
+    if (key === 'Enter' && target.closest(MONTH_BUTTON)) {
+      return;
+    }
+
     const mapped = mapKeyboardToStateMachineEvent({
       key,
       shiftKey,
@@ -547,7 +592,9 @@ export default class PreviewDatePicker extends Component<PreviewDatePickerSignat
         event.preventDefault();
       }
 
-      if (mapped.eventType && SELECTIONS.has(mapped.eventType)) {
+      if (this.datePickerType === 'range' && focusedDate && key === 'Enter') {
+        this.#selectInRange(focusedDate);
+      } else if (mapped.eventType && SELECTIONS.has(mapped.eventType)) {
         this.#select(mapped.eventType, mapped.payload);
       } else if (mapped.eventType) {
         this.#send(mapped.eventType, mapped.payload);
