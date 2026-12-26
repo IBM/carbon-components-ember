@@ -196,7 +196,11 @@ export default defineConfig({
             connectTimeout: 180_000,
             provider: playwright({}),
             headless: true,
-            instances: [{ browser: 'chromium' }],
+            // The nightly run (.github/workflows/story-browsers.yml) is in
+            // Firefox and WebKit.
+            instances: (process.env.STORY_BROWSERS ?? 'chromium')
+              .split(',')
+              .map((browser) => ({ browser })),
             commands: { servePlexLocally },
             expect: {
               toMatchScreenshot: {

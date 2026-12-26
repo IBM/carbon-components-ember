@@ -224,7 +224,7 @@ jobs:
   # Lists the try-scenarios matrix in its own job, so the scenarios run
   # alongside the Test job instead of after it. It runs even when the addon
   # didn't change: a matrix job skipped before it expands reports as
-  # "${{ matrix.name }}", and main requires ember-latest.
+  # "${{ matrix.name }}", and main requires ember-latest and ember-lts-7.4.
   scenarios:
     name: Scenarios
     needs: changes

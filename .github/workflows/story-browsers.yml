@@ -1,0 +1,76 @@
+name: Stories in other browsers
+
+# Pull requests test the stories in Chromium only (docs.yml). This runs them in
+# the other browsers Carbon supports, once a night: on every pull request, it
+# would triple the time the stories take on runners.
+on:
+  schedule:
+    - cron: '0 7 * * *'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/story-browsers.yml
+      - carbon-components-ember/.storybook/preview.ts
+      - carbon-components-ember/.storybook/real-keys.ts
+      - carbon-components-ember/.storybook/vitest.setup.ts
+      - carbon-components-ember/package.json
+      - carbon-components-ember/vite.config.mjs
+
+concurrency:
+  group: story-browsers-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  stories:
+    name: ${{ matrix.browser }} (${{ matrix.shard }}/2)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup Node and pnpm
+        uses: ./.github/actions/setup-pnpm
+
+      - name: Install dependencies
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm --filter carbon-components-ember exec playwright install --with-deps ${{ matrix.browser }}
+          pnpm --filter carbon-components-ember generate
+
+      - name: Test stories
+        env:
+          STORY_BROWSERS: ${{ matrix.browser }}
+        run: pnpm --filter carbon-components-ember test:storybook --shard=${{ matrix.shard }}/2
+
+  # Nobody looks at a nightly run, so a failure opens an issue, or
+  # comments on the one still open.
+  report:
+    name: Report
+    needs: stories
+    if: always() && needs.stories.result != 'success' && github.event_name == 'schedule'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Open an issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          TITLE: Stories fail in Firefox or WebKit
+        run: |
+          open=$(gh issue list --state open --label tooling --limit 200 --json title,number --jq '.[] | select(.title == env.TITLE) | .number')
+          if [[ -n $open ]]; then
+            gh issue comment "$open" --body "Failed again: $RUN"
+          else
+            gh issue create --title "$TITLE" --label bug,tooling --body "The nightly run of the stories in Firefox and WebKit failed: $RUN"
+          fi

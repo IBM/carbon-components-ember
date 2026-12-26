@@ -51,7 +51,7 @@ IBMPlexSansArabic.test(
   async ({ canvasElement }) => {
     const text = getComputedStyle(canvasElement.querySelector('p')!);
 
-    await expect(text.fontFamily).toMatch(/^"IBM Plex Sans Arabic"/);
+    await expect(text.fontFamily).toMatch(/^"?IBM Plex Sans Arabic/);
     await expect(text.fontWeight).toBe('400');
     await expect(text.direction).toBe('rtl');
   },
