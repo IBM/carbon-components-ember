@@ -2,6 +2,7 @@ import { trackedObject } from '@ember/reactive/collections';
 import { expect, fn, waitFor } from 'storybook/test';
 
 import preview from '#storybook/preview.ts';
+import Button from '../button.gts';
 import Card from './card.gts';
 import Carousel from './carousel.gts';
 
@@ -25,7 +26,8 @@ const meta = preview.meta({
       description: {
         component: `\`Carousel\` is a view-stack carousel for
 [Carbon AI Chat](https://github.com/carbon-design-system/carbon-ai-chat).
-Each direct child passed to its default block becomes one view. Unlike the
+Each direct child passed to its default block becomes one view, also when it's
+added, removed or moved later. Unlike the
 rest of this addon's AI Chat components, navigation, the change event and the
 \`N / M\` index readout aren't reimplemented here — they delegate directly to
 \`@carbon/utilities\`'s \`initCarousel\`, the same view-stack engine upstream
@@ -116,5 +118,56 @@ ReactingToViewChanges.test(
     await expect(
       await canvas.findByText('Last change: view 2 of 2'),
     ).toBeVisible();
+  },
+);
+
+export const ViewsArrivingLater = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Views can be added, removed and moved after the carousel starts, as when sources stream in. The view shown stays shown.',
+      },
+    },
+  },
+  render: (args: CarouselSignature['Args']) => {
+    const views = trackedObject({ list: ['View 1', 'View 2'] });
+
+    const addView = () => {
+      views.list = [...views.list, `View ${views.list.length + 1}`];
+    };
+
+    return <template>
+      <Button
+        @kind="tertiary"
+        @size="sm"
+        class="ai-chat-carousel-story__add"
+        {{on "click" addView}}
+      >
+        Add a view
+      </Button>
+      <Carousel
+        @previousBtnText={{args.previousBtnText}}
+        @nextBtnText={{args.nextBtnText}}
+        @onChange={{args.onChange}}
+      >
+        {{#each views.list as |label|}}
+          <div class="ai-chat-carousel-story__padded">{{label}}</div>
+        {{/each}}
+      </Carousel>
+    </template>;
+  },
+});
+
+ViewsArrivingLater.test(
+  'counts a view added after it starts',
+  async ({ canvas, canvasElement, userEvent, args }) => {
+    await waitFor(() => expect(args.onChange).toHaveBeenCalled());
+    await userEvent.click(canvas.getByRole('button', { name: 'Add a view' }));
+    await waitFor(() =>
+      expect(
+        canvasElement.querySelector('.cds-aichat-carousel__indicator'),
+      ).toHaveTextContent('1 / 3'),
+    );
   },
 );
