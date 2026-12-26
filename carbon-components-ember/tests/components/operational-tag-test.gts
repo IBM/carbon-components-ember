@@ -1,8 +1,17 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { click, find, render, waitUntil } from '@ember/test-helpers';
+import {
+  click,
+  find,
+  focus,
+  render,
+  settled,
+  waitUntil,
+} from '@ember/test-helpers';
+import { tracked } from '@glimmer/tracking';
 import { Add } from '#src/icons.ts';
 import OperationalTag from '#src/components/operational-tag.gts';
+import { nonce, waitForAnimationFrame } from '../helpers';
 
 module('Integration | Component | OperationalTag', (hooks) => {
   setupRenderingTest(hooks);
@@ -96,5 +105,38 @@ module('Integration | Component | OperationalTag', (hooks) => {
     assert
       .dom('.cds--tag-label-tooltip button[data-test-tag]')
       .hasClass('extra');
+  });
+
+  test('keeps focus, and settles, when its text starts being cut off', async function (assert) {
+    const text = tracked('Short');
+
+    // In a flex row, wrapping it in the tooltip changes its layout.
+    await render(
+      <template>
+        <div class="operational-tag-test__row">
+          <OperationalTag @text={{text.value}} />
+        </div>
+        <style nonce={{nonce}}>
+          .operational-tag-test__row {
+            display: flex;
+            width: 120px;
+          }
+        </style>
+      </template>,
+    );
+    await focus('button.cds--tag');
+    text.value = 'A much longer text that certainly gets cut off in a tag';
+    await waitUntil(() => find('.cds--tag-label-tooltip'));
+    await settled();
+
+    const button = find('button.cds--tag');
+
+    assert.strictEqual(document.activeElement, button);
+
+    for (let i = 0; i < 3; i++) {
+      await waitForAnimationFrame();
+    }
+
+    assert.strictEqual(find('button.cds--tag'), button, 'not rebuilt again');
   });
 });

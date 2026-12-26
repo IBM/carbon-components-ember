@@ -1,9 +1,17 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { click, find, render, settled, waitUntil } from '@ember/test-helpers';
+import {
+  click,
+  find,
+  focus,
+  render,
+  settled,
+  waitUntil,
+} from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
 import { Add } from '#src/icons.ts';
 import SelectableTag from '#src/components/selectable-tag.gts';
+import { nonce, waitForAnimationFrame } from '../helpers';
 
 module('Integration | Component | SelectableTag', (hooks) => {
   setupRenderingTest(hooks);
@@ -145,5 +153,42 @@ module('Integration | Component | SelectableTag', (hooks) => {
 
     assert.dom('.cds--tag-label-tooltip .cds--tooltip-content').hasText(text);
     assert.dom('.cds--tag-label-tooltip button.cds--tag--selectable').exists();
+  });
+
+  test('keeps focus, and settles, when its text starts being cut off', async function (assert) {
+    const text = tracked('Short');
+
+    const change = () => {
+      text.value = 'A much longer text that certainly gets cut off in a tag';
+    };
+
+    // In a flex row, wrapping it in the tooltip changes its layout.
+    await render(
+      <template>
+        <div class="selectable-tag-test__row">
+          <SelectableTag @text={{text.value}} @onChange={{change}} />
+        </div>
+        <style nonce={{nonce}}>
+          .selectable-tag-test__row {
+            display: flex;
+            width: 100px;
+          }
+        </style>
+      </template>,
+    );
+    await focus('button.cds--tag');
+    await click('button.cds--tag');
+    await waitUntil(() => find('.cds--tag-label-tooltip'));
+    await settled();
+
+    const button = find('button.cds--tag');
+
+    assert.strictEqual(document.activeElement, button);
+
+    for (let i = 0; i < 3; i++) {
+      await waitForAnimationFrame();
+    }
+
+    assert.strictEqual(find('button.cds--tag'), button, 'not rebuilt again');
   });
 });

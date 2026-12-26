@@ -1,7 +1,7 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { click, render } from '@ember/test-helpers';
-import Modal from '#src/components/modal.gts';
+import { click, find, render } from '@ember/test-helpers';
+import Toggletip from '#src/components/toggletip.gts';
 import copyToClipboard from '#src/modifiers/copy-to-clipboard.ts';
 import { setupClipboard } from '../helpers';
 
@@ -76,10 +76,18 @@ module('Integration | Modifier | copyToClipboard', (hooks) => {
     const onSuccess = (text: string) => copied.push(text);
     // eslint-disable-next-line @typescript-eslint/unbound-method -- restored below
     const execCommand = document.execCommand;
-    let fallbackText: string | undefined;
+    const data = new DataTransfer();
+    let prevented = false;
 
+    // As the browser does, without the user gesture a test lacks.
     document.execCommand = () => {
-      fallbackText = document.querySelector('textarea')?.value;
+      const event = new ClipboardEvent('copy', {
+        bubbles: true,
+        cancelable: true,
+        clipboardData: data,
+      });
+
+      prevented = !document.body.dispatchEvent(event);
 
       return true;
     };
@@ -98,21 +106,61 @@ module('Integration | Modifier | copyToClipboard', (hooks) => {
       document.execCommand = execCommand;
     }
 
-    assert.strictEqual(fallbackText, 'hello');
+    assert.strictEqual(data.getData('text/plain'), 'hello');
+    assert.true(prevented, "instead of the page's selection");
     assert.deepEqual(copied, ['hello']);
-    assert.dom('textarea').doesNotExist('the fallback cleans up');
-    assert.dom('button').isFocused('focus goes back to the button');
   });
 
-  test('the execCommand fallback works in an open Modal', async function (assert) {
+  test('the execCommand fallback selects something for a browser that needs it, and puts the selection back', async function (assert) {
     clipboard.denied = true;
     // eslint-disable-next-line @typescript-eslint/unbound-method -- restored below
     const execCommand = document.execCommand;
-    let focused = false;
+    const selection = document.getSelection()!;
+    const data = new DataTransfer();
+
+    // As in Safari.
+    document.execCommand = () => {
+      if (!selection.isCollapsed) {
+        document.body.dispatchEvent(
+          new ClipboardEvent('copy', { bubbles: true, clipboardData: data }),
+        );
+      }
+
+      return !selection.isCollapsed;
+    };
+
+    try {
+      await render(
+        <template>
+          <button type="button" {{copyToClipboard text="hello"}}>Copy</button>
+        </template>,
+      );
+      selection.collapse(find('button'), 0);
+      await click('button');
+    } finally {
+      document.execCommand = execCommand;
+    }
+
+    assert.strictEqual(data.getData('text/plain'), 'hello');
+    assert.true(selection.isCollapsed);
+    assert.strictEqual(selection.anchorNode, find('button'));
+    assert.dom('button').isFocused();
+  });
+
+  test('the execCommand fallback leaves focus where it is, so a toggletip stays open', async function (assert) {
+    clipboard.denied = true;
+    // eslint-disable-next-line @typescript-eslint/unbound-method -- restored below
+    const execCommand = document.execCommand;
+    let blurs = 0;
+    const onBlur = () => blurs++;
 
     document.execCommand = () => {
-      // Nothing outside an open modal dialog can take focus.
-      focused = document.activeElement instanceof HTMLTextAreaElement;
+      document.body.dispatchEvent(
+        new ClipboardEvent('copy', {
+          bubbles: true,
+          clipboardData: new DataTransfer(),
+        }),
+      );
 
       return true;
     };
@@ -120,21 +168,28 @@ module('Integration | Modifier | copyToClipboard', (hooks) => {
     try {
       await render(
         <template>
-          <Modal @open={{true}}>
-            <button
-              type="button"
-              id="copy"
-              {{copyToClipboard text="hello"}}
-            >Copy</button>
-          </Modal>
+          <Toggletip as |t|>
+            <t.Button @label="info">i</t.Button>
+            <t.Content>
+              <button
+                type="button"
+                id="copy"
+                {{on "focusout" onBlur}}
+                {{copyToClipboard text="hello"}}
+              >Copy</button>
+            </t.Content>
+          </Toggletip>
         </template>,
       );
+      await click('.cds--toggletip-button');
       await click('#copy');
     } finally {
       document.execCommand = execCommand;
     }
 
-    assert.true(focused);
+    assert.strictEqual(blurs, 0);
+    assert.dom('#copy').isFocused();
+    assert.dom('.cds--toggletip').hasClass('cds--toggletip--open');
   });
 
   test('reports an error when both ways fail', async function (assert) {

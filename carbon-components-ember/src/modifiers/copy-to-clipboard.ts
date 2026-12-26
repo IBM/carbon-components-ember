@@ -46,7 +46,7 @@ export default modifier(
       }
 
       try {
-        await writeToClipboard(value, element);
+        await writeToClipboard(value);
       } catch (error) {
         onError?.(value, error);
 

@@ -226,7 +226,7 @@ export default class Menu extends Component<MenuSignature> {
   }
 
   get target() {
-    return this.args.target ?? this.layers.target;
+    return this.args.target ?? this.layers.targetOutside(this.bridge.holds);
   }
 
   get classes() {

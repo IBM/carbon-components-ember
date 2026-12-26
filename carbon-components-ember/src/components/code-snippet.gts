@@ -8,7 +8,7 @@ import Copy from './copy.gts';
 import CopyButton from './copy-button.gts';
 import ChevronDown from './icons/chevron-down.ts';
 import copyToClipboard from '../modifiers/copy-to-clipboard.ts';
-import { textOf } from '../utils/clipboard.ts';
+import { renderedTextOf } from '../utils/clipboard.ts';
 import { observeResize } from '../utils/resize-observer.ts';
 import { textDefaults } from '../utils/translator.ts';
 import './code-snippet.scss';
@@ -115,7 +115,7 @@ export default class CodeSnippet extends Component<CodeSnippetSignature> {
 
   textToCopy = () =>
     this.args.copyText ??
-    (this.codeElement ? dedent(textOf(this.codeElement)) : '');
+    (this.codeElement ? dedent(renderedTextOf(this.codeElement)) : '');
 
   toggleExpanded = () => {
     this.expanded = !this.expanded;
@@ -211,15 +211,16 @@ export default class CodeSnippet extends Component<CodeSnippetSignature> {
   }
 
   // As Carbon React: Show more only when the code is taller than the
-  // collapsed snippet, and an expanded snippet that fits its minimum
-  // collapses. The <code> is inline, so its <pre> is what resizes, and
+  // collapsed snippet. Unlike it, an expanded one collapses only once its code
+  // fits collapsed too. The <code> is inline, so its <pre> is what resizes,
+  // though not once it's clipped, so changes to the code measure too.
   // offsetHeight, unlike getBoundingClientRect, ignores transforms.
   measureCode = modifier((code: HTMLElement) => {
     if (!this.isMulti) {
       return;
     }
 
-    return observeResize(code.parentElement ?? code, () => {
+    const measure = () => {
       const height = code.offsetHeight;
       const maxCollapsed = this.maxCollapsedNumberOfRows;
       const maxExpanded = this.maxExpandedNumberOfRows;
@@ -230,14 +231,31 @@ export default class CodeSnippet extends Component<CodeSnippetSignature> {
         (maxExpanded <= 0 || maxExpanded > maxCollapsed) &&
         height > maxCollapsed * ROW_HEIGHT;
 
+      const rowsThatFit =
+        maxCollapsed > 0 ? Math.min(minExpanded, maxCollapsed) : minExpanded;
+
       if (
         this.expanded &&
-        minExpanded > 0 &&
-        height <= minExpanded * ROW_HEIGHT
+        rowsThatFit > 0 &&
+        height <= rowsThatFit * ROW_HEIGHT
       ) {
         this.expanded = false;
       }
+    };
+
+    const stopResize = observeResize(code.parentElement ?? code, measure);
+    const mutations = new MutationObserver(measure);
+
+    mutations.observe(code, {
+      characterData: true,
+      childList: true,
+      subtree: true,
     });
+
+    return () => {
+      stopResize();
+      mutations.disconnect();
+    };
   });
 
   <template>

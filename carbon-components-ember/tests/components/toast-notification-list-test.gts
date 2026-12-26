@@ -249,4 +249,50 @@ module('Integration | Component | ToastNotificationList', (hooks) => {
     await click('.cds--actionable-notification__action-button');
     assert.dom('.cds--actionable-notification').doesNotExist();
   });
+
+  test('it stays put when the open Modal is in one of its toasts', async function (assert) {
+    const content = <template><Modal @open={{true}} /></template>;
+
+    await render(<template><ToastNotificationList /></template>);
+    this.owner
+      .lookup('service:carbon.notifications')
+      .add({ title: 'Saved', content });
+    await settled();
+
+    assert.true(find('dialog')!.matches(':modal'));
+    assert.true(
+      find('.cds--ember-toast-notification-list')!.contains(find('dialog')),
+    );
+  });
+
+  test('in an open Modal, it stays put when one of its toasts opens a Modal', async function (assert) {
+    const open = tracked(false);
+    const content = <template>
+      <Modal @open={{open.value}} data-test-confirm />
+    </template>;
+
+    await render(
+      <template>
+        <ToastNotificationList />
+        <Modal @open={{true}} data-test-page-modal />
+      </template>,
+    );
+    this.owner
+      .lookup('service:carbon.notifications')
+      .add({ title: 'Saved', content });
+    await settled();
+
+    open.value = true;
+    await settled();
+    assert.true(find('[data-test-confirm]')!.matches(':modal'));
+    assert.true(
+      find('[data-test-page-modal]')!.contains(find('[data-test-confirm]')),
+    );
+
+    open.value = false;
+    await settled();
+    assert
+      .dom('[data-test-page-modal] > .cds--ember-toast-notification-list')
+      .exists();
+  });
 });
