@@ -1,4 +1,4 @@
-import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+import { expect, fn, waitFor, within } from 'storybook/test';
 
 import { skipLabelInName } from '#storybook/a11y.ts';
 import preview from '#storybook/preview.ts';
@@ -147,7 +147,7 @@ export const _useContextMenu = meta.story({
 
 _useContextMenu.test(
   'opens the menu wherever the page is right-clicked, and an item closes it',
-  async ({ canvasElement, args }) => {
+  async ({ canvasElement, userEvent, args }) => {
     const event = rightClick(canvasElement, 40, 40);
 
     await expect(event.defaultPrevented).toBe(true);
@@ -189,7 +189,7 @@ export const SpecificElement = meta.story({
 
 SpecificElement.test(
   'opens only where its element is right-clicked, and Escape closes it',
-  async ({ canvas, canvasElement }) => {
+  async ({ canvas, canvasElement, userEvent }) => {
     const outside = rightClick(canvasElement, 300, 200);
 
     await expect(outside.defaultPrevented).toBe(false);

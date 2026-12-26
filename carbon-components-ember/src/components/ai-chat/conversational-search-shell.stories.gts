@@ -1,6 +1,6 @@
 import { trackedObject } from '@ember/reactive/collections';
 import { modifier } from 'ember-modifier';
-import { expect, fn, userEvent, waitFor } from 'storybook/test';
+import { expect, fn, waitFor } from 'storybook/test';
 
 import preview from '#storybook/preview.ts';
 import {
@@ -86,7 +86,7 @@ function toggle(
 
 export const Default = meta.story();
 
-Default.test('opens the citations', async ({ canvas, args }) => {
+Default.test('opens the citations', async ({ canvas, userEvent, args }) => {
   const button = canvas.getByRole('button', { name: 'Toggle citations' });
 
   await expect(button).toHaveAttribute('aria-expanded', 'false');
@@ -218,7 +218,7 @@ export const WithCitationCards = meta.story({
 
 WithCitationCards.test(
   'selects the citation a slide change picks',
-  async ({ canvasElement, args }) => {
+  async ({ canvasElement, userEvent, args }) => {
     // The carousel starts after a short delay.
     await waitFor(() =>
       expect(canvasElement.querySelector('.carousel__view')).not.toBeNull(),

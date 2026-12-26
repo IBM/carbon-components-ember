@@ -1,13 +1,7 @@
 import { trackedObject } from '@ember/reactive/collections';
 import { modifier } from 'ember-modifier';
 import { RenderStory } from 'ember-storybook';
-import {
-  expect,
-  fn,
-  userEvent as globalUserEvent,
-  mocked,
-  waitFor,
-} from 'storybook/test';
+import { expect, fn, mocked, waitFor } from 'storybook/test';
 
 import preview from '#storybook/preview.ts';
 import Checkbox from './checkbox.gts';
@@ -150,7 +144,7 @@ Default.test(
 
     await userEvent.click(trigger);
     await expect(popover).toHaveClass('cds--popover--open');
-    await globalUserEvent.click(document.body);
+    await userEvent.click(document.body);
     await waitFor(() => expect(popover).not.toHaveClass('cds--popover--open'));
   },
 );

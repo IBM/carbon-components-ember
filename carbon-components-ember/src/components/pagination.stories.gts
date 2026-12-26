@@ -1,6 +1,6 @@
 import { RenderStory } from 'ember-storybook';
 import style from 'ember-style-modifier';
-import { expect, fn as spy, userEvent, waitFor } from 'storybook/test';
+import { expect, fn as spy, waitFor } from 'storybook/test';
 
 import preview from '#storybook/preview.ts';
 import NumberInput from './number-input.gts';
@@ -131,7 +131,7 @@ Default.test(
 // waits for its tooltip so the screenshot always has it.
 export const TooltipHover = Default.extend({
   tags: ['!dev', '!autodocs'],
-  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+  play: async ({ canvasElement, userEvent }) => {
     const forward = canvasElement.querySelector<HTMLElement>(
       '.cds--pagination__button--forward',
     )!;

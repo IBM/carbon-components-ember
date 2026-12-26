@@ -1,5 +1,5 @@
 import { trackedObject } from '@ember/reactive/collections';
-import { expect, fn, userEvent } from 'storybook/test';
+import { expect, fn } from 'storybook/test';
 
 import { LoadBalancerRows } from '#storybook/fixtures/table.gts';
 import preview from '#storybook/preview.ts';
@@ -111,7 +111,7 @@ export const Default = meta.story();
 
 Default.test(
   'counts the selection, selects all and cancels',
-  async ({ canvas, args }) => {
+  async ({ canvas, userEvent, args }) => {
     await expect(canvas.getByText('2 items selected')).toBeVisible();
     await userEvent.click(
       canvas.getByRole('button', { name: 'Select all (8)' }),

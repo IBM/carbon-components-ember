@@ -1,10 +1,11 @@
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, within } from 'storybook/test';
 
 import preview from '#storybook/preview.ts';
 import Breadcrumb from './breadcrumb.gts';
 import BreadcrumbItem from './breadcrumb/breadcrumb-item.gts';
 import BreadcrumbSkeleton from './breadcrumb-skeleton.gts';
 
+import type { UserEventObject } from 'storybook/test';
 import type { BreadcrumbSignature } from './breadcrumb.gts';
 
 const meta = preview.meta({
@@ -174,7 +175,13 @@ export const BreadcrumbWithOverflowVisualSnapshots = meta.story({
   tags: ['!dev', '!autodocs'],
   render: overflowTrail,
   // As in Carbon React: opens the menu before the screenshot.
-  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+  play: async ({
+    canvasElement,
+    userEvent,
+  }: {
+    canvasElement: HTMLElement;
+    userEvent: UserEventObject;
+  }) => {
     await userEvent.click(within(canvasElement).getByRole('button'));
   },
 });

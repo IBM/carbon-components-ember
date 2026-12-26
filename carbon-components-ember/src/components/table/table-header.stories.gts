@@ -1,5 +1,5 @@
 import { trackedObject } from '@ember/reactive/collections';
-import { expect, userEvent } from 'storybook/test';
+import { expect } from 'storybook/test';
 
 import { AIExplanation } from '#storybook/fixtures/ai-label.gts';
 
@@ -113,7 +113,7 @@ export const Sorting = meta.story();
 
 Sorting.test(
   'sorts by a header, then reverses, then clears',
-  async ({ canvas }) => {
+  async ({ canvas, userEvent }) => {
     const nameCells = () =>
       canvas
         .getAllByRole('row')

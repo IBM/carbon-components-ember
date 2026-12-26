@@ -15,6 +15,7 @@ import { createApp } from './app.ts';
 import { configureDirection, directionGlobalType } from './direction.ts';
 import docsPage from './docs-page.ts';
 import { configureLocale, localeGlobalType } from './locale.ts';
+import { useRealKeys } from './real-keys.ts';
 import theme from './theme.ts';
 
 import type Owner from '@ember/owner';
@@ -45,6 +46,8 @@ export default definePreview({
     locale: 'en',
     dir: 'ltr',
   },
+
+  beforeEach: useRealKeys,
 
   parameters: {
     // By title, as in Carbon React's Storybook, but for these sections.

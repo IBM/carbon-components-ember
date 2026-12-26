@@ -3,6 +3,7 @@ import { expect, fn as spy } from 'storybook/test';
 
 import { skipLabelInName } from '#storybook/a11y.ts';
 import preview from '#storybook/preview.ts';
+import { pressesRealKeys } from '#storybook/real-keys.ts';
 import Button from './button.gts';
 import ButtonSkeleton from './button-skeleton.gts';
 import Add from './icons/add.ts';
@@ -156,6 +157,22 @@ Default.test('calls onClick', async ({ canvas, userEvent, args }) => {
   await userEvent.click(canvas.getByRole('button', { name: 'Button' }));
   await expect(args.onClick).toHaveBeenCalledOnce();
 });
+
+Default.test(
+  'Enter and Space press it',
+  async ({ canvas, userEvent, args }) => {
+    if (!pressesRealKeys()) {
+      return;
+    }
+
+    await userEvent.tab();
+    await expect(canvas.getByRole('button', { name: 'Button' })).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    await expect(args.onClick).toHaveBeenCalledOnce();
+    await userEvent.keyboard(' ');
+    await expect(args.onClick).toHaveBeenCalledTimes(2);
+  },
+);
 
 export const Secondary = meta.story({
   args: {

@@ -1,6 +1,7 @@
 import { expect, fn } from 'storybook/test';
 
 import preview from '#storybook/preview.ts';
+import { pressesRealKeys } from '#storybook/real-keys.ts';
 import RadioButtonGroup from './radio-button-group.gts';
 
 // Carbon React has no stories of its own for RadioButtonGroup: it's a
@@ -81,6 +82,33 @@ Default.test(
     await userEvent.click(first!);
     await expect(first).toBeChecked();
     await expect(second).not.toBeChecked();
+    await expect(args.onChange).toHaveBeenLastCalledWith(
+      'radio-1',
+      'radio-button-group-default',
+      expect.anything(),
+    );
+  },
+);
+
+Default.test(
+  'Tab goes to the checked one, and the arrow keys check the others',
+  async ({ canvas, userEvent, args }) => {
+    if (!pressesRealKeys()) {
+      return;
+    }
+
+    const [first, second, third] = canvas.getAllByRole('radio');
+
+    await userEvent.tab();
+    await expect(second).toHaveFocus();
+
+    await userEvent.keyboard('{ArrowDown}');
+    await expect(third).toHaveFocus();
+    await expect(third).toBeChecked();
+
+    // Not on past the last one: Safari stays there.
+    await userEvent.keyboard('{ArrowUp}{ArrowUp}');
+    await expect(first).toBeChecked();
     await expect(args.onChange).toHaveBeenLastCalledWith(
       'radio-1',
       'radio-button-group-default',

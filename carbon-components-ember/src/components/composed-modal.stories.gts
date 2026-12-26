@@ -4,6 +4,7 @@ import { expect, fn, waitFor } from 'storybook/test';
 
 import { AIExplanation } from '#storybook/fixtures/ai-label.gts';
 import preview from '#storybook/preview.ts';
+import { pressesRealKeys } from '#storybook/real-keys.ts';
 import Button from './button.gts';
 import ComposedModal from './composed-modal.gts';
 import Dropdown from './dropdown.gts';
@@ -180,6 +181,31 @@ Default.test(
     );
     await userEvent.click(canvas.getByRole('button', { name: 'Cancel' }));
     await expect(args.onClose).toHaveBeenCalled();
+    await waitFor(() => expect(dialog).not.toHaveAttribute('open'));
+  },
+);
+
+Default.test(
+  'Tab moves on to the footer, and Escape closes it',
+  async ({ canvas, userEvent, args }) => {
+    if (!pressesRealKeys()) {
+      return;
+    }
+
+    const dialog = await canvas.findByRole('dialog', {
+      name: 'Account resources',
+    });
+
+    await waitFor(() =>
+      expect(canvas.getByLabelText('Domain name')).toHaveFocus(),
+    );
+    await userEvent.tab();
+    await expect(canvas.getByLabelText('Region')).toHaveFocus();
+    await userEvent.tab();
+    await expect(canvas.getByRole('button', { name: 'Cancel' })).toHaveFocus();
+
+    await userEvent.keyboard('{Escape}');
+    await expect(args.onClose).toHaveBeenCalledOnce();
     await waitFor(() => expect(dialog).not.toHaveAttribute('open'));
   },
 );
