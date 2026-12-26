@@ -12,6 +12,7 @@ import IconButton from '../icon-button.gts';
 import Checkmark from '../icons/checkmark.ts';
 import Close from '../icons/close.ts';
 import WarningFilled from '../icons/warning-filled.ts';
+import formReset from '../../modifiers/form-reset.ts';
 import { afterBlur } from '../../utils/after-blur.ts';
 import { stopKey } from '../../utils/keyboard.ts';
 import { textDefaults } from '../../utils/translator.ts';
@@ -93,6 +94,9 @@ export default class ChatHistoryPanelItemInput extends Component<ChatHistoryPane
     this.args.onChange?.(this.value);
   };
 
+  // A form reset leaves the name being typed.
+  reset = () => this.value;
+
   handleCancel = () => {
     this.actionTriggered = true;
     this.args.onCancel?.();
@@ -165,6 +169,7 @@ export default class ChatHistoryPanelItemInput extends Component<ChatHistoryPane
             value={{this.value}}
             aria-label={{or @labelText (this.defaultText "label-text")}}
             data-invalid={{if @invalid ""}}
+            {{formReset this.reset}}
             {{on "input" this.handleInput}}
             {{on "keydown" this.handleKeydown}}
             {{this.focusAndSelect}}

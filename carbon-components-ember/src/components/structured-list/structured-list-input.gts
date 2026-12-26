@@ -7,6 +7,7 @@
 
 import Component from '@glimmer/component';
 import { guidFor } from '@ember/object/internals';
+import formReset from '../../modifiers/form-reset.ts';
 import './structured-list-input.scss';
 
 import type StructuredListRow from './structured-list-row.gts';
@@ -34,6 +35,12 @@ export default class StructuredListInput extends Component<StructuredListInputSi
     this.args.row.args.wrapper?.selectRow(value);
   };
 
+  reset = () => {
+    this.args.row.args.wrapper?.reset();
+
+    return this.args.row.isSelected;
+  };
+
   <template>
     {{! A row may only own cells, so the hidden input sits in one; out of flow, it adds no column. ~}}
     <div
@@ -49,6 +56,7 @@ export default class StructuredListInput extends Component<StructuredListInputSi
         checked={{@row.isSelected}}
         value={{@row.rowId}}
         class="cds--structured-list-input cds--visually-hidden"
+        {{formReset this.reset}}
         {{on "change" this.select}}
       />
     </div>

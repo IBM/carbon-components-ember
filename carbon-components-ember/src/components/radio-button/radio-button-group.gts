@@ -73,15 +73,14 @@ export interface RadioButtonGroupSignature {
 export default class RadioButtonGroup extends Component<RadioButtonGroupSignature> {
   guid = guidFor(this);
 
+  #defaultSelected = this.args.defaultSelected;
+
   // As Carbon React's, a choice shows until `@valueSelected` changes.
   selection = new ArgState(() => this.args.valueSelected);
 
   constructor(owner: Owner, args: RadioButtonGroupSignature['Args']) {
     super(owner, args);
-
-    if (args.valueSelected === undefined) {
-      this.selection.value = args.defaultSelected;
-    }
+    this.reset();
   }
 
   get field() {
@@ -114,6 +113,11 @@ export default class RadioButtonGroup extends Component<RadioButtonGroupSignatur
       !this.args.disabled &&
       !!this.args.helperText
     );
+  }
+
+  // A form reset too: its radio buttons call this.
+  reset() {
+    this.selection.value = this.args.valueSelected ?? this.#defaultSelected;
   }
 
   setCurrent = (value: Value, name: string | undefined, event: Event) => {

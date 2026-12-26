@@ -10,11 +10,15 @@ import { tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
 import { modifier } from 'ember-modifier';
 import ChevronDown from '../icons/chevron-down.ts';
+import SelectItem from '../select-item.gts';
+import formReset from '../../modifiers/form-reset.ts';
 import readOnlySelect from '../../modifiers/read-only-select.ts';
+import { afterRender } from '../../utils/after-render.ts';
 import { changesOf, countChange } from '../../utils/control-changes.ts';
+import { selectValue } from '../../utils/select-value.ts';
 import { textDefaults } from '../../utils/translator.ts';
 
-import type Owner from '@ember/owner';
+import type { WithBoundArgs } from '@glint/template';
 import type TimePicker from '../time-picker.gts';
 
 export interface TimePickerSelectSignature {
@@ -51,25 +55,24 @@ export interface TimePickerSelectSignature {
   Element: HTMLSelectElement;
   Blocks: {
     /**
-     * Pass in `<option>`/`SelectItemGroup` elements
+     * Yields `SelectItem` for the options. With it, `@value` selects one that
+     * renders later too, where it can't see a plain `<option>` do so.
      */
-    default: [];
+    default: [SelectItem: WithBoundArgs<typeof SelectItem, 'select'>];
   };
 }
 
 export default class TimePickerSelect extends Component<TimePickerSelectSignature> {
-  @tracked internalValue?: string;
+  #defaultValue = this.args.defaultValue;
+
+  @tracked internalValue = this.#defaultValue;
+  @tracked optionChanges = 0;
 
   guid = guidFor(this);
 
   defaultText = textDefaults(this, 'time-picker-select', {
     'aria-label': 'open list of options',
   });
-
-  constructor(owner: Owner, args: TimePickerSelectSignature['Args']) {
-    super(owner, args);
-    this.internalValue = args.defaultValue;
-  }
 
   get id() {
     return this.args.id ?? `time-picker-select-${this.guid}`;
@@ -93,20 +96,35 @@ export default class TimePickerSelect extends Component<TimePickerSelectSignatur
 
   // Glimmer sets a <select>'s value before its options render, so a value
   // attribute would select nothing. Select it once they're in, and again when
-  // the user picks another and it stays as it was.
+  // they change, or the user picks another and it stays as it was.
   syncValue = modifier(
-    (select: HTMLSelectElement, [value]: [value: string | undefined]) => {
+    (
+      select: HTMLSelectElement,
+      [value, optionChanges]: [
+        value: string | undefined,
+        optionChanges: number,
+      ],
+    ) => {
       void changesOf(select);
+      void optionChanges;
 
       if (value !== undefined) {
-        select.value = value;
+        selectValue(select, value);
       }
     },
   );
 
+  optionsChanged = () => afterRender(this, () => void this.optionChanges++);
+
   handleChange = (event: Event) => {
     this.internalValue = (event.currentTarget as HTMLSelectElement).value;
     countChange(event);
+  };
+
+  reset = () => {
+    this.internalValue = this.#defaultValue;
+
+    return this.value;
   };
 
   <template>
@@ -121,10 +139,11 @@ export default class TimePickerSelect extends Component<TimePickerSelectSignatur
         disabled={{this.disabled}}
         aria-readonly={{if this.readOnly "true"}}
         ...attributes
-        {{this.syncValue this.value}}
+        {{this.syncValue this.value this.optionChanges}}
+        {{formReset this.reset}}
         {{on "change" this.handleChange}}
       >
-        {{~yield~}}
+        {{~yield (component SelectItem select=this)~}}
       </select>
       <ChevronDown @size="16" @svgClass="cds--select__arrow" />
     </div>

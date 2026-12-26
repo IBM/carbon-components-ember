@@ -27,6 +27,7 @@ import describedBy from '../modifiers/described-by.ts';
 import captureElement from '../modifiers/capture-element.ts';
 import controlledValue from '../modifiers/controlled-value.ts';
 import disableWheel from '../modifiers/disable-wheel.ts';
+import formReset from '../modifiers/form-reset.ts';
 import { textFor } from '../utils/text-for.ts';
 
 import type Owner from '@ember/owner';
@@ -85,7 +86,8 @@ export interface NumberInputSignature {
       /**
        * **Experimental:** `'text'` parses and formats the value with `@locale`
        * and `@formatOptions`, and `@onChange` is called on blur and on steps,
-       * not on each keystroke. Guide input with `pattern` and `inputmode`.
+       * not on each keystroke. Guide input with `inputmode` and your own
+       * `pattern`: it has none by default, as formatted text wouldn't match.
        */
       type?: 'number' | 'text';
       /**
@@ -203,30 +205,51 @@ function parserFor(locale: string, options?: NumberFormatOptions) {
   return parser;
 }
 
+interface Draft {
+  text: string;
+  base: number;
+  // Of the format it's in: `parserFor` keeps one for each.
+  parser: NumberParser;
+  stale?: boolean;
+}
+
 export default class NumberInput extends Component<NumberInputSignature> {
   // The number, uncontrolled: `type="number"`'s, and `type="text"`'s, where
   // `NaN` is empty.
-  @tracked internalValue: number | string;
-  @tracked internalNumber: number;
+  @tracked internalValue!: number | string;
+  @tracked internalNumber!: number;
   // What the user typed, or a step or blur formatted, until the number moves
-  // away from `base`: then the number formatted, for good, as Carbon React
-  // formats its text again whenever `value` changes.
-  @tracked draft: { text: string; base: number; stale?: boolean } | undefined;
+  // away from `base`, or its format changes: then the number formatted, for
+  // good, as Carbon React formats its text again whenever `value` changes.
+  @tracked draft: Draft | undefined;
   @tracked isFocused = false;
 
   guid = guidFor(this);
   #appLocale = appLocale(this);
+  #defaultValue = this.args.defaultValue;
   // The number last committed (blur or a step), when uncontrolled.
-  #committed: number;
+  #committed!: number;
   #input?: HTMLInputElement;
 
   constructor(owner: Owner, args: NumberInputSignature['Args']) {
     super(owner, args);
-    this.internalValue = args.defaultValue ?? 0;
-    this.internalNumber =
-      args.defaultValue === undefined ? NaN : this.toNumber(args.defaultValue);
-    this.#committed = this.numberValue;
+    this.#start();
   }
+
+  #start() {
+    const initial = this.#defaultValue;
+
+    this.internalValue = initial ?? 0;
+    this.internalNumber = initial === undefined ? NaN : this.toNumber(initial);
+    this.#committed = this.numberValue;
+    this.draft = undefined;
+  }
+
+  reset = () => {
+    this.#start();
+
+    return this.isText ? this.inputText : this.value;
+  };
 
   setInput = (element: HTMLElement) => {
     this.#input = element as HTMLInputElement;
@@ -281,7 +304,13 @@ export default class NumberInput extends Component<NumberInputSignature> {
     const number = this.numberValue;
 
     if (draft && !draft.stale) {
-      if (Object.is(draft.base, number)) {
+      const isSameFormat = draft.parser === this.numberParser;
+
+      // Text with no number in it stays, for the user to correct.
+      if (
+        Object.is(draft.base, number) &&
+        (isSameFormat || Number.isNaN(number))
+      ) {
         return draft.text;
       }
 
@@ -409,15 +438,25 @@ export default class NumberInput extends Component<NumberInputSignature> {
       this.internalNumber = this.numberParser.parse(text);
     }
 
-    this.draft = { text, base: this.numberValue };
+    this.setDraft(text);
+  }
+
+  setDraft(text: string) {
+    this.draft = { text, base: this.numberValue, parser: this.numberParser };
   }
 
   updateValue = (event: Event) => {
-    const raw = (event.target as HTMLInputElement).value;
+    const input = event.target as HTMLInputElement;
+    const raw = input.value;
 
     if (this.isText) {
       this.setText(raw);
 
+      return;
+    }
+
+    // Not a number yet, such as the minus sign of one, which reads as empty.
+    if (input.validity.badInput) {
       return;
     }
 
@@ -478,7 +517,7 @@ export default class NumberInput extends Component<NumberInputSignature> {
         this.internalNumber = parsed;
       }
 
-      this.draft = { text, base: this.numberValue };
+      this.setDraft(text);
       this.#committed = parsed;
       this.args.onChange?.(event, { value: newValue, direction });
     } else {
@@ -561,7 +600,7 @@ export default class NumberInput extends Component<NumberInputSignature> {
 
     // Before `@onChange`, as Carbon React sets its text: a number the caller
     // changes there replaces it.
-    this.draft = { text: isValid ? formatted : raw, base: this.numberValue };
+    this.setDraft(isValid ? formatted : raw);
 
     if (isValid && !(Number.isNaN(previous) && Number.isNaN(parsed))) {
       this.args.onChange?.(event, {
@@ -574,6 +613,13 @@ export default class NumberInput extends Component<NumberInputSignature> {
   }
 
   handleBlur = (event: FocusEvent) => {
+    const input = event.target as HTMLInputElement;
+
+    // Left without a number: back to the one it has.
+    if (input.validity.badInput) {
+      input.value = String(this.value);
+    }
+
     afterBlur(this, event, () => {
       const value = this.isText ? this.commitText(event) : this.value;
 
@@ -621,7 +667,7 @@ export default class NumberInput extends Component<NumberInputSignature> {
             }}"
         >
           <input
-            pattern="[0-9]*"
+            pattern={{unless this.isText "[0-9]*"}}
             inputmode="decimal"
             aria-describedby={{this.describedBy}}
             disabled={{this.field.disabled}}
@@ -638,6 +684,7 @@ export default class NumberInput extends Component<NumberInputSignature> {
             step={{this.step}}
             value={{this.displayValue}}
             {{controlledValue (unless this.isText this.value)}}
+            {{formReset this.reset}}
             {{captureElement this.setInput}}
             {{on "input" this.updateValue}}
             {{on "keydown" this.handleKeyDown}}

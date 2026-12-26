@@ -31,6 +31,13 @@ function wheelPrevented() {
   return event.defaultPrevented;
 }
 
+// As a keystroke does, unlike `fillIn`: a minus sign alone isn't a value.
+function insertText(text: string) {
+  document.execCommand('insertText', false, text);
+
+  return settled();
+}
+
 module('Integration | Component | NumberInput', (hooks) => {
   setupRenderingTest(hooks);
 
@@ -464,6 +471,58 @@ module('Integration | Component | NumberInput', (hooks) => {
       .hasAttribute('inputmode', 'numeric');
   });
 
+  test('text that is not a number yet stays while typing, and gives way on blur', async function (assert) {
+    const amount = tracked<number | string>(5);
+
+    const change = (_event: Event, { value }: NumberInputChange) => {
+      assert.step(`${value}`);
+      amount.value = value;
+    };
+
+    await render(
+      <template>
+        <NumberInput @id="own" @label="A" />
+        <NumberInput
+          @id="value"
+          @label="B"
+          @value={{amount.value}}
+          @onChange={{change}}
+        />
+        <NumberInput @id="empty" @label="C" @allowEmpty={{true}} />
+        <NumberInput @id="locked" @label="D" @value={{5}} />
+      </template>,
+    );
+
+    for (const id of ['own', 'value', 'empty']) {
+      const input = find(`#${id}`) as HTMLInputElement;
+
+      await focus(input);
+      input.select();
+      await insertText('-');
+      assert.true(input.validity.badInput, 'the minus sign is there');
+      await insertText('5');
+      assert.dom(input).hasValue('-5');
+
+      input.select();
+      await insertText('-');
+      await blur(input);
+      assert.false(input.validity.badInput, 'the minus sign is gone');
+      assert.dom(input).hasValue('-5');
+    }
+
+    assert.verifySteps(['-5']);
+
+    // Nothing takes this one's changes, so only text that isn't a number stays.
+    await focus('#locked');
+    (find('#locked') as HTMLInputElement).select();
+    await insertText('-');
+    await insertText('6');
+    assert.dom('#locked').hasValue('5');
+    await insertText('-');
+    await blur('#locked');
+    assert.dom('#locked').hasValue('5');
+  });
+
   test('@disableWheel stops the wheel while the input has focus', async function (assert) {
     await render(
       <template><NumberInput @label="A" @disableWheel={{true}} /></template>,
@@ -585,7 +644,7 @@ module('Integration | Component | NumberInput', (hooks) => {
   });
 
   module('type="text"', () => {
-    test('renders a text input with pattern and inputmode, formatted with the locale', async function (assert) {
+    test('renders a text input with inputmode, formatted with the locale', async function (assert) {
       await render(
         <template>
           <NumberInput
@@ -600,7 +659,7 @@ module('Integration | Component | NumberInput', (hooks) => {
       assert
         .dom('input')
         .hasAttribute('type', 'text')
-        .hasAttribute('pattern', '[0-9]*')
+        .doesNotHaveAttribute('pattern', "its own format wouldn't match it")
         .hasAttribute('inputmode', 'decimal')
         .hasValue('1.234,5');
     });
@@ -662,6 +721,98 @@ module('Integration | Component | NumberInput', (hooks) => {
       await blur('input');
       assert.dom('input').hasValue('1.234,5');
       assert.deepEqual(changes, [{ value: 1234.5, direction: 'up' }]);
+    });
+
+    test('formats its number again when @locale or @formatOptions change', async function (assert) {
+      const locale = tracked('en-US');
+      const currency = tracked<string | undefined>(undefined);
+      const amount = tracked<number | string>(1234.5);
+      const options = () =>
+        currency.value
+          ? { style: 'currency' as const, currency: currency.value }
+          : undefined;
+
+      const change = (_event: Event, { value }: NumberInputChange) => {
+        assert.step(`${value}`);
+        amount.value = value;
+      };
+
+      await render(
+        <template>
+          <NumberInput
+            @id="value"
+            @label="A"
+            @type="text"
+            @locale={{locale.value}}
+            @formatOptions={{(options)}}
+            @value={{amount.value}}
+            @onChange={{change}}
+          />
+          <NumberInput
+            @id="own"
+            @label="B"
+            @type="text"
+            @locale={{locale.value}}
+            @formatOptions={{(options)}}
+            @defaultValue={{1234.5}}
+          />
+        </template>,
+      );
+
+      const visit = async () => {
+        for (const id of ['value', 'own']) {
+          await focus(`#${id}`);
+          await blur(`#${id}`);
+        }
+      };
+
+      await visit();
+      assert.dom('#value').hasValue('1,234.5');
+
+      locale.value = 'de-DE';
+      await settled();
+      assert.dom('#value').hasValue('1.234,5');
+      assert.dom('#own').hasValue('1.234,5');
+      await visit();
+
+      locale.value = 'en-US';
+      currency.value = 'EUR';
+      await settled();
+      assert.dom('#value').hasValue('€1,234.50');
+      assert.dom('#own').hasValue('€1,234.50');
+      await visit();
+      assert.dom('#value').hasValue('€1,234.50');
+
+      // Every blur calls it, always with the same number.
+      assert.verifySteps(['1234.5', '1234.5', '1234.5']);
+    });
+
+    test('text that holds no number stays when the format changes', async function (assert) {
+      const locale = tracked('en-US');
+
+      await render(
+        <template>
+          <NumberInput @label="A" @type="text" @locale={{locale.value}} />
+        </template>,
+      );
+      await fillIn('input', 'abc');
+      locale.value = 'de-DE';
+      await settled();
+
+      assert.dom('input').hasValue('abc');
+    });
+
+    test('the text it formats is valid in a form', async function (assert) {
+      await render(
+        <template>
+          <form>
+            <NumberInput @label="A" @type="text" @defaultValue={{1000}} />
+          </form>
+        </template>,
+      );
+
+      assert.dom('input').hasValue('1,000');
+      assert.true((find('form') as HTMLFormElement).checkValidity());
     });
 
     test('formatOptions round what the field holds, and @onChange and @onBlur get the rounded number', async function (assert) {

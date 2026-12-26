@@ -16,9 +16,11 @@ import ChevronDown from './icons/chevron-down.ts';
 import WarningAltFilled from './icons/warning-alt-filled.ts';
 import WarningFilled from './icons/warning-filled.ts';
 import describedBy from '../modifiers/described-by.ts';
+import formReset from '../modifiers/form-reset.ts';
 import readOnlySelect from '../modifiers/read-only-select.ts';
 import { afterRender } from '../utils/after-render.ts';
 import { changesOf, countChange } from '../utils/control-changes.ts';
+import { optionFor, selectValue } from '../utils/select-value.ts';
 import { textDefaults } from '../utils/translator.ts';
 import { FieldMessage, fieldState } from './-private/field.gts';
 
@@ -88,34 +90,6 @@ export interface SelectSignature {
      */
     decorator: [AILabel: WithBoundArgs<typeof AILabel, 'size'>];
   };
-}
-
-// Selects a value the way React does for a single <select>: the option with
-// that value, or else the first enabled one. A default value also becomes
-// that option's default, which a form reset goes back to.
-function selectValue(
-  select: HTMLSelectElement,
-  value: string | number,
-  isDefault = false,
-) {
-  const options = Array.from(select.options);
-  const match = options.find((option) => option.value === String(value));
-
-  if (match) {
-    match.selected = true;
-
-    if (isDefault) {
-      match.defaultSelected = true;
-    }
-
-    return;
-  }
-
-  const firstEnabled = options.find((option) => !option.disabled);
-
-  if (firstEnabled) {
-    firstEnabled.selected = true;
-  }
 }
 
 // Carbon titles the select with the selected option's text, or the first
@@ -260,6 +234,15 @@ export default class Select extends Component<SelectSignature> {
 
   handleChange = (event: Event) => countChange(event);
 
+  // Uncontrolled, the options know their default.
+  reset = () => {
+    const { value } = this.args;
+
+    this.title = optionFor(this.selectElement!, value)?.text ?? '';
+
+    return value;
+  };
+
   <template>
     <div class="cds--form-item {{@className}}">
       <div
@@ -306,6 +289,7 @@ export default class Select extends Component<SelectSignature> {
                 aria-invalid={{if this.field.invalid "true"}}
                 aria-readonly={{if this.field.readOnly "true"}}
                 {{this.syncValue @value}}
+                {{formReset this.reset}}
                 {{on "change" this.handleChange}}
               >
                 {{~yield (component SelectItem select=this)~}}

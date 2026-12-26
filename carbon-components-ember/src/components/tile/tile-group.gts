@@ -36,6 +36,11 @@ export default class TileGroup extends Component<TileGroupSignature> {
     );
   }
 
+  // A form reset: its tiles call this.
+  reset() {
+    this._selectedValue = undefined;
+  }
+
   setCurrent = (
     value: Value | undefined,
     name: string | undefined,

@@ -33,6 +33,7 @@ import {
   positionMenu,
   scrollToHighlighted,
 } from './-private/list-box/menu-modifiers.ts';
+import formReset from '../modifiers/form-reset.ts';
 import setAttributes from '../modifiers/set-attributes.ts';
 import { afterBlur } from '../utils/after-blur.ts';
 import { afterRender } from '../utils/after-render.ts';
@@ -900,6 +901,9 @@ export default class FilterableMultiSelect<T> extends Component<
     this.isFocused = true;
   };
 
+  // A form reset leaves the filter, as it does the selection.
+  reset = () => this.inputValue;
+
   handleBlur = (event: FocusEvent) => {
     this.isFocused = false;
     afterBlur(this, event, this.leave);
@@ -1023,6 +1027,7 @@ export default class FilterableMultiSelect<T> extends Component<
             {{on "keydown" this.handleKeydown}}
             {{on "focus" this.handleFocus}}
             {{on "blur" this.handleBlur}}
+            {{formReset this.reset}}
             {{this.registerInput}}
             {{this.focusStartingOpen}}
             {{this.syncOpen @open}}

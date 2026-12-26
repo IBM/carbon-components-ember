@@ -449,6 +449,21 @@ const cases: Record<string, Case<unknown>> = {
       />
     </template>,
   }),
+  'PasswordInput type': define<'password' | 'text'>({
+    component: (s) => <template>
+      <PasswordInput
+        @labelText="L"
+        @type={{s.value}}
+        @onTogglePasswordVisibility={{s.onChange}}
+      />
+    </template>,
+    a: ['text', 'text'],
+    b: ['password', 'password'],
+    pick: () => click('button'),
+    picked: 'text',
+    read: attribute('input', 'type'),
+    holds: false,
+  }),
   ProgressIndicator: define<number>({
     component: (s) => <template>
       <ProgressIndicator

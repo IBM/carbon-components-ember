@@ -36,6 +36,7 @@ import { floats, resolveAutoAlign } from '../utils/auto-align.ts';
 import { ScopedFeatureFlags } from '../utils/feature-flags.ts';
 import { textDefaults } from '../utils/translator.ts';
 import describedBy from '../modifiers/described-by.ts';
+import formReset from '../modifiers/form-reset.ts';
 
 import type Owner from '@ember/owner';
 import type {
@@ -781,6 +782,9 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
     this.#select(match);
   }
 
+  // A form reset leaves the selection, so its text too.
+  reset = () => this.inputValue;
+
   handleBlur = (event: FocusEvent) => {
     const leftEmpty = (event.target as HTMLInputElement).value === '';
     // As downshift, leaving with the keyboard chooses the highlighted item; a
@@ -1028,6 +1032,7 @@ export default class ComboBox<T> extends Component<ComboBoxSignature<T>> {
             {{on "keydown" this.handleKeydown}}
             {{on "click" this.handleInputClick}}
             {{on "blur" this.handleBlur}}
+            {{formReset this.reset}}
             {{this.syncSelection @selectedItem}}
             {{this.syncInput this.inputValue this.suggestion}}
             {{(if this.isOpen this.trackPointer)}}

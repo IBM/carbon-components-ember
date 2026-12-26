@@ -15,9 +15,9 @@ import TimePickerSelect from './time-picker/time-picker-select.gts';
 import { FieldMessage, fieldState } from './-private/field.gts';
 import describedBy from '../modifiers/described-by.ts';
 import controlledValue from '../modifiers/controlled-value.ts';
+import formReset from '../modifiers/form-reset.ts';
 import { textDefaults } from '../utils/translator.ts';
 
-import type Owner from '@ember/owner';
 import type { WithBoundArgs } from '@glint/template';
 import type {
   FieldValidationArgs,
@@ -92,16 +92,13 @@ export interface TimePickerSignature {
 }
 
 export default class TimePicker extends Component<TimePickerSignature> {
-  @tracked internalValue: string;
+  #defaultValue = this.args.defaultValue ?? '';
+
+  @tracked internalValue = this.#defaultValue;
 
   guid = guidFor(this);
 
   defaultText = textDefaults(this, 'time-picker', { placeholder: 'hh:mm' });
-
-  constructor(owner: Owner, args: TimePickerSignature['Args']) {
-    super(owner, args);
-    this.internalValue = args.defaultValue ?? '';
-  }
 
   get id() {
     return this.args.id ?? `time-picker-${this.guid}`;
@@ -129,6 +126,12 @@ export default class TimePicker extends Component<TimePickerSignature> {
 
   handleChange = (event: Event) => {
     this.internalValue = (event.target as HTMLInputElement).value;
+  };
+
+  reset = () => {
+    this.internalValue = this.#defaultValue;
+
+    return this.value;
   };
 
   <template>
@@ -170,6 +173,7 @@ export default class TimePicker extends Component<TimePickerSignature> {
               {{if this.field.warn 'cds--time-picker__input-field-error'}}"
             value={{this.value}}
             {{controlledValue @value}}
+            {{formReset this.reset}}
             aria-invalid={{if this.field.invalid "true"}}
             data-invalid={{if this.field.invalid "true"}}
             {{on "input" this.handleChange}}

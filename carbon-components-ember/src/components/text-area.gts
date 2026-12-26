@@ -11,10 +11,10 @@ import CounterAlert, {
 } from './-private/counter-alert.gts';
 import describedBy from '../modifiers/described-by.ts';
 import controlledValue from '../modifiers/controlled-value.ts';
+import formReset from '../modifiers/form-reset.ts';
 import { translator } from '../utils/translator.ts';
 import './text-area.scss';
 
-import type Owner from '@ember/owner';
 import type { WithBoundArgs } from '@glint/template';
 import type {
   FieldValidationArgs,
@@ -135,14 +135,11 @@ export interface TextAreaSignature {
 }
 
 export default class TextArea extends Component<TextAreaSignature> {
-  @tracked internalValue: string;
+  #defaultValue = this.args.defaultValue ?? '';
+
+  @tracked internalValue = this.#defaultValue;
 
   guid = guidFor(this);
-
-  constructor(owner: Owner, args: TextAreaSignature['Args']) {
-    super(owner, args);
-    this.internalValue = args.defaultValue ?? '';
-  }
 
   get value() {
     return this.args.value ?? this.internalValue;
@@ -260,6 +257,12 @@ export default class TextArea extends Component<TextAreaSignature> {
     this.internalValue = (event.target as HTMLTextAreaElement).value;
   };
 
+  reset = () => {
+    this.internalValue = this.#defaultValue;
+
+    return this.value;
+  };
+
   stopAtLastWord = (event: KeyboardEvent) => {
     if (
       this.maxWords &&
@@ -375,13 +378,13 @@ export default class TextArea extends Component<TextAreaSignature> {
             {{if this.isWarn 'cds--text-area--warn'}}"
           aria-invalid={{if this.isInvalid "true" "false"}}
           aria-readonly={{if this.isReadOnly "true"}}
-          {{! Once typed in, a <textarea> no longer shows its content. }}
           value={{this.value}}
           {{controlledValue @value}}
+          {{formReset this.reset}}
           {{on "input" this.updateValue}}
           {{on "keydown" this.stopAtLastWord}}
           {{on "paste" this.cutPaste}}
-        >{{this.value}}</textarea>
+        ></textarea>
         {{#if (has-block "decorator")}}
           <div class="cds--text-area__inner-wrapper--decorator">
             {{~yield (component AILabel size="mini") to="decorator"~}}

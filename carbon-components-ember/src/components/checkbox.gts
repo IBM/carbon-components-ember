@@ -12,6 +12,7 @@ import AILabel from './ai-label.gts';
 import WarningAltFilled from './icons/warning-alt-filled.ts';
 import WarningFilled from './icons/warning-filled.ts';
 import controlledChecked from '../modifiers/controlled-checked.ts';
+import formReset from '../modifiers/form-reset.ts';
 import indeterminate from '../modifiers/indeterminate.ts';
 import { fieldState } from './-private/field.gts';
 
@@ -72,7 +73,7 @@ export interface CheckboxSignature {
 export default class Checkbox extends Component<CheckboxSignature> {
   guid = guidFor(this);
 
-  #defaultChecked = this.args.defaultChecked;
+  #defaultChecked = this.args.defaultChecked ?? false;
 
   get id() {
     return this.args.id ?? `checkbox-${this.guid}`;
@@ -95,6 +96,8 @@ export default class Checkbox extends Component<CheckboxSignature> {
   get checked() {
     return this.args.checked ?? this.#defaultChecked;
   }
+
+  reset = () => this.checked;
 
   // A read-only checkbox doesn't toggle or report a change, as in Carbon React.
   preventToggle = (event: MouseEvent) => {
@@ -135,6 +138,7 @@ export default class Checkbox extends Component<CheckboxSignature> {
         aria-readonly={{if this.field.readOnly "true"}}
         checked={{this.checked}}
         {{controlledChecked @checked}}
+        {{formReset this.reset}}
         {{indeterminate @indeterminate}}
         {{on "click" this.preventToggle}}
         {{on "change" this.handleChange}}

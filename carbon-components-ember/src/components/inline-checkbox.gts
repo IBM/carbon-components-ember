@@ -7,6 +7,7 @@
 
 import Component from '@glimmer/component';
 import controlledChecked from '../modifiers/controlled-checked.ts';
+import formReset from '../modifiers/form-reset.ts';
 import indeterminate from '../modifiers/indeterminate.ts';
 
 export interface InlineCheckboxSignature {
@@ -56,6 +57,8 @@ export default class InlineCheckbox extends Component<InlineCheckboxSignature> {
     return this.args.indeterminate ? false : (this.args.checked ?? false);
   }
 
+  reset = () => this.checked;
+
   handleChange = (event: Event) => {
     const input = event.target as HTMLInputElement;
 
@@ -84,6 +87,7 @@ export default class InlineCheckbox extends Component<InlineCheckboxSignature> {
         disabled={{@disabled}}
         checked={{this.checked}}
         {{controlledChecked this.checked}}
+        {{formReset this.reset}}
         {{indeterminate @indeterminate}}
         {{on "click" this.handleClick}}
         {{on "change" this.handleChange}}
