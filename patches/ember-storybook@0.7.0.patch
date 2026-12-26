@@ -1,5 +1,5 @@
 diff --git a/dist/provider-rWa677R9.mjs b/dist/provider-rWa677R9.mjs
-index d6d5abca9a284fc2bab8d0ccb9818b3193a74edf..32e934888446845c7a9505050d3d8143b432c199 100644
+index d6d5abca9a284fc2bab8d0ccb9818b3193a74edf..1ebef1102f0da8b723c5c0cb9f28170732506b2f 100644
 --- a/dist/provider-rWa677R9.mjs
 +++ b/dist/provider-rWa677R9.mjs
 @@ -316,9 +316,9 @@ function isStructuralObject(type) {
@@ -31,3 +31,109 @@ index d6d5abca9a284fc2bab8d0ccb9818b3193a74edf..32e934888446845c7a9505050d3d8143
  		checker: program.getTypeChecker(),
  		base,
  		knownModules: resolveKnownModules(program, program.getSourceFile(files[0] && rootName(files[0]))?.fileName ?? path.resolve(base, files[0]))
+@@ -1360,9 +1361,12 @@ function resolveLocalComponentFile(storyPath, source) {
+ 	const resolved = path.resolve(path.dirname(storyPath), source);
+ 	return existsSync(resolved) ? normalizeFilePath(resolved) : void 0;
+ }
++function isKey(node, name) {
++	return !node.computed && node.key.type === "Identifier" && node.key.name === name;
++}
+ /** Whether an object property is a `render` (`render: …` or `render() { … }`). */
+ function isRenderKey(node) {
+-	return !node.computed && node.key.type === "Identifier" && node.key.name === "render";
++	return isKey(node, "render");
+ }
+ /**
+ * The local function a `render` refers to: `render: renderX` → `renderX`,
+@@ -1446,6 +1450,7 @@ function parseStoryFile(storyPath) {
+ 	const exportedDeclarators = /* @__PURE__ */ new Map();
+ 	let metaDepth = 0;
+ 	let metaRenderDepth = 0;
++	let decoratorsDepth = 0;
+ 	let metaTemplate;
+ 	const helpers = [];
+ 	const helperTemplates = /* @__PURE__ */ new Map();
+@@ -1501,14 +1506,17 @@ function parseStoryFile(storyPath) {
+ 		},
+ 		Property(node) {
+ 			if (metaDepth > 0 && isRenderKey(node)) metaRenderDepth++;
++			if (isKey(node, "decorators")) decoratorsDepth++;
+ 		},
+ 		"Property:exit"(node) {
+ 			if (metaDepth > 0 && isRenderKey(node)) metaRenderDepth--;
++			if (isKey(node, "decorators")) decoratorsDepth--;
+ 		},
+ 		CallExpression(node) {
+ 			if (node.callee.type !== "Identifier") return;
+ 			if (!node.callee.name.startsWith("template_")) return;
+ 			if (node.arguments.length === 0) return;
++			if (decoratorsDepth > 0) return;
+ 			const firstArg = node.arguments[0];
+ 			if (firstArg.type !== "TemplateLiteral") return;
+ 			const raw = firstArg.quasis[0]?.value?.raw;
+diff --git a/dist/source-code-DyK4AV-X.mjs b/dist/source-code-DyK4AV-X.mjs
+index 0ff3ffa8580deb95b921534aacc72b64b5a46804..a6cda1d28ee5f33d59bbef529c37c224767f9c45 100644
+--- a/dist/source-code-DyK4AV-X.mjs
++++ b/dist/source-code-DyK4AV-X.mjs
+@@ -1,4 +1,3 @@
+-import { n as unwrapBlockParamsShallow } from "./block-params-BrShKA1O.mjs";
+ //#region src/client/docs/source-code.ts
+ function stringLiteral(value) {
+ 	return value.endsWith("\\") ? void 0 : `{{"${value.replaceAll("\"", String.raw`\"`)}"}}`;
+@@ -19,25 +18,6 @@ function toArgument(key, value, argTypes) {
+ 	if (written !== void 0) return `@${key}=${written}`;
+ 	return Object.hasOwn(argTypes, key) ? `@${key}={{@${key}}}` : void 0;
+ }
+-function generateBlockContent(blockInfo) {
+-	if (blockInfo.params.length === 0) return "...";
+-	return `{{yield ${unwrapBlockParamsShallow(blockInfo.params).map((p) => p.name).join(", ")}}}`;
+-}
+-function generateBlockSourceCode(sig, args, indent) {
+-	const blockNames = Object.keys(sig.blocks);
+-	if (blockNames.length === 0) return "";
+-	const blocks = [];
+-	for (const blockName of blockNames) {
+-		const blockInfo = sig.blocks[blockName];
+-		if (args[blockName] === void 0 && blockInfo.params.length === 0) continue;
+-		const params = unwrapBlockParamsShallow(blockInfo.params).map((p) => p.name).join(" ");
+-		const slotBindings = params ? ` as |${params}|` : "";
+-		const content = generateBlockContent(blockInfo);
+-		if (blockName === "default" && !slotBindings) blocks.push(content);
+-		else blocks.push(`${indent}  <:${blockName}${slotBindings}>${content}</:${blockName}>`);
+-	}
+-	return blocks.join("\n");
+-}
+ function mustacheEnd(template, start) {
+ 	const comment = template.startsWith("{{!--", start) ? "--}}" : template.startsWith("{{!", start) ? "}}" : void 0;
+ 	if (comment) {
+@@ -114,9 +94,8 @@ function resolveTemplateArgs(template, args, { omitUnset = true } = {}) {
+ 	return output;
+ }
+ function takesArg(sig, key) {
+-	if (!sig) return true;
+-	if (Object.hasOwn(sig.blocks, key)) return false;
+-	return Object.keys(sig.args).length === 0 || Object.hasOwn(sig.args, key);
++	if (!sig || Object.hasOwn(sig.args, key)) return true;
++	return Object.keys(sig.args).length === 0 && !Object.hasOwn(sig.blocks, key);
+ }
+ /**
+ * An invocation of the component with the given args, for a story without its
+@@ -124,15 +103,9 @@ function takesArg(sig, key) {
+ */
+ function componentSource(name, sig, args, argTypes) {
+ 	const propsArray = Object.entries(args).filter(([k]) => takesArg(sig, k)).map(([k, v]) => toArgument(k, v, argTypes)).filter(Boolean);
+-	const blockCode = sig ? generateBlockSourceCode(sig, args, "") : "";
+-	const propsStr = propsArray.join(" ");
+-	if (!blockCode) {
+-		if (propsArray.length === 0) return `<${name} />`;
+-		if (propsArray.length > 3) return `<${name}\n  ${propsArray.join("\n  ")}\n/>`;
+-		return `<${name} ${propsStr} />`;
+-	}
+-	if (propsArray.length === 0) return `<${name}>\n${blockCode}\n</${name}>`;
+-	return `<${name} ${propsStr}>\n${blockCode}\n</${name}>`;
++	if (propsArray.length === 0) return `<${name} />`;
++	if (propsArray.length > 3) return `<${name}\n  ${propsArray.join("\n  ")}\n/>`;
++	return `<${name} ${propsArray.join(" ")} />`;
+ }
+ //#endregion
+ export { resolveTemplateArgs as n, componentSource as t };

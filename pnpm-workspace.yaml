@@ -93,8 +93,12 @@ patchedDependencies:
   # flatpickr's and @types/react's global declarations break. So it unfolded
   # the DOM: a 131 MB preview chunk, too big for the dev server to serve. This
   # asks the program which files are lib files, and takes one declaration
-  # there as enough. Drop it once a release has
+  # there as enough. Drop that part once a release has
   # ember-integrations/ember-storybook#145 (#1060).
+  # As a story's example, ember-storybook also shows the template of a decorator
+  # of the story's, and adds blocks to one of a story without a template. The
+  # patch shows what the story renders. Drop that part once a release does
+  # (#1713).
   ember-storybook@0.7.0: patches/ember-storybook@0.7.0.patch
   # oxc-parser's Visitor keeps every handler, and all its closure holds, in a
   # pool it never clears. ember-storybook visits each stories file for the
