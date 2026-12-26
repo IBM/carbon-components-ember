@@ -1,0 +1,1 @@
+import{n as r}from"./rolldown-runtime-BnWHs9CS.js";import{b as o,x as n}from"./preview-DY5IzywT.js";var s;function t(){return(t=r(()=>{o(),s=n((r,[o])=>{o(r)})}))()}export{t as n,s as t};

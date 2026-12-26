@@ -1,0 +1,1 @@
+import{n as r}from"./rolldown-runtime-BnWHs9CS.js";import{a as t,t as n}from"./context-CrYUNoEP.js";function a(r){return`cds--layer-${s[r]}`}function o(r){return Math.min(Math.max(r+1,0),2)}var e,s;function i(){return(i=r(()=>{t(),e=new n("Layer"),s=["one","two","three"]}))()}export{o as i,i as n,a as r,e as t};

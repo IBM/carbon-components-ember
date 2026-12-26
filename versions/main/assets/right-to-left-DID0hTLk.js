@@ -1,0 +1,1 @@
+import{n as r}from"./rolldown-runtime-BnWHs9CS.js";import{b as t,f as o,p as e,x as s}from"./preview-DY5IzywT.js";var a;function n(){return(n=r(()=>{t(),e(),a=s((r,[t])=>o(r,()=>{"rtl"===getComputedStyle(r).direction&&t()}))}))()}export{a as n,n as t};

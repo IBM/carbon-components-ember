@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-BnWHs9CS.js";import{b as n,x as r}from"./preview-BeQvqkpK.js";var t;function a(){return(a=e(()=>{n(),t=r((e,[n])=>{const r=()=>{e.indeterminate=n??!1};return r(),e.addEventListener("change",r),()=>e.removeEventListener("change",r)})}))()}export{a as n,t};
