@@ -256,6 +256,9 @@ test('the whitespace around what args fill in', async () => {
           <b>
             {{~#if args.isOff}}b{{/if~}}
           </b>
+          <b>a {{~args.unset}} c</b>
+          <b>a {{args.unset~}} c</b>
+          <b>a {{#if args.isOff}} b {{~else~}} d {{/if}} c</b>
         </template>,
       });
     `),
@@ -266,6 +269,9 @@ test('the whitespace around what args fill in', async () => {
   <b>a b</b>
   <b>ac</b>
   <b></b>
+  <b>a c</b>
+  <b>a c</b>
+  <b>a d c</b>
 </template>
 `,
   );
@@ -354,11 +360,52 @@ test("the page's parameters, under the story's own", () => {
       parameters: { docs: {} },
       render: () => <template><Tag /></template>,
     });
-    export const Hidden = meta.story({ tags: ['!dev', '!autodocs'] });
   `);
 
   assert.equal(storyOf(module).layout, 'fullscreen');
-  assert.deepEqual([...readDocsStories(module).keys()], ['Story']);
+});
+
+test("stories that aren't on the docs page", () => {
+  const stories = read(`
+    const HIDDEN = ['!autodocs'];
+    const meta = preview.meta({ title: 'Components/Tag', tags: ['!autodocs'] });
+    const Base = meta.story({ tags: ['autodocs'] });
+
+    export const Hidden = meta.story({});
+    export const Shown = Base.extend({});
+    export const HiddenToo = Base.extend({ tags: HIDDEN });
+  `);
+
+  assert.deepEqual(
+    [...readStories(stories).keys()],
+    ['Hidden', 'Shown', 'HiddenToo'],
+  );
+  assert.deepEqual([...readDocsStories(stories).keys()], ['Shown']);
+});
+
+test("what it can't read fails", async () => {
+  await assert.rejects(
+    appOf(`
+      const meta = preview.meta({ title: 'Components/Tag' });
+
+      export const Story = meta.story({ ...shared });
+    `),
+    /can't read shared/,
+  );
+  await assert.rejects(
+    appOf(`
+      const meta = preview.meta({
+        title: 'Components/Tag',
+        argTypes: { icon: { mapping: icons() } },
+        args: { icon: 'Add' },
+      });
+
+      export const Story = meta.story({
+        render: (args) => <template><Tag @icon={{args.icon}} /></template>,
+      });
+    `),
+    /can't look up Add in icons\(\)/,
+  );
 });
 
 test('an arg that argTypes map to a value', async () => {
@@ -369,11 +416,11 @@ test('an arg that argTypes map to a value', async () => {
       const meta = preview.meta({
         title: 'Components/Tag',
         argTypes: { ...ICON },
-        args: { icon: 'Add', size: 'lg' },
+        args: { icon: 'Add', size: 1 },
       });
 
       export const Story = meta.story({
-        argTypes: { icon: { control: 'radio' } },
+        argTypes: { icon: { control: 'radio' }, size: { mapping: { 1: 'lg' } } },
         render: (args) => <template><Tag @icon={{args.icon}} @size={{args.size}} /></template>,
       });
     `),

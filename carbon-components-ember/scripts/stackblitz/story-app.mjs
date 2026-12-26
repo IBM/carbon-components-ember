@@ -37,7 +37,7 @@ const trimmedAs = (tag, code) =>
 
 const withoutMarks = (code) =>
   code
-    .replace(/\s*\uE000\s*|\s*\uE001\s*/g, '')
+    .replace(/\s*\uE000|\uE001\s*/g, '')
     .replace(/\s*\uE002\s*/g, '\n')
     .replace(/(\s*)\uE003(\s*)/g, (_, before, after) => after || before);
 
@@ -113,9 +113,17 @@ function nameIn(parent) {
   }
 }
 
-/** An object literal, which can be a constant of the module's. */
-const objectOf = (node, module) =>
-  node?.type === 'Identifier' ? unwrap(module.valueOf(node.name)) : node;
+/** An object or array literal, which can be a constant of the module's. */
+function literalNode(node, type, module) {
+  const literal =
+    node.type === 'Identifier' ? unwrap(module.valueOf(node.name)) : node;
+
+  if (literal?.type !== type) {
+    throw new Error(`can't read ${module.code(node)}`);
+  }
+
+  return literal;
+}
 
 /**
  * The stories a module exports, by name: the objects each is made of, those it
@@ -127,66 +135,64 @@ export function readStories(module) {
 
 /** Those on the page's docs, where the button is. */
 export function readDocsStories(module) {
-  const isHidden = (object) =>
-    unwrap(property(object, 'tags'))?.elements.some(
-      ({ value }) => value === '!autodocs',
-    );
+  // Later tags win: a story can take back its page's `!autodocs`.
+  const isHidden = (objects) =>
+    objects
+      .map((object) => unwrap(property(object, 'tags')))
+      .filter(Boolean)
+      .flatMap((tags) => literalNode(tags, 'ArrayExpression', module).elements)
+      .findLast(({ value }) => ['autodocs', '!autodocs'].includes(value))
+      ?.value === '!autodocs';
 
   return new Map(
-    [...readStories(module)].filter(([, objects]) => !objects.some(isHidden)),
+    [...readStories(module)].filter(([, objects]) => !isHidden(objects)),
   );
 }
 
 /** Its stories, and the type it gives their args. */
 function readPage(module) {
   const stories = new Map();
+  // With those it doesn't export, which others can extend.
+  const all = new Map();
   let meta;
   let argsType;
 
-  // `meta.story({…})`, `Default.extend({…})`.
-  const read = (init) => {
-    const call = unwrap(init);
-    const { object: base, property: method } = call?.callee ?? {};
-
-    if (
-      !['meta', 'story', 'extend'].includes(method?.name) ||
-      (method.name === 'extend' && !stories.has(base.name))
-    ) {
-      return undefined;
+  const objectsOf = ([input]) => {
+    if (!input) {
+      return [];
     }
 
-    const object = objectOf(call?.arguments?.[0], module);
+    const object = literalNode(unwrap(input), 'ObjectExpression', module);
+
     // What it spreads, `...hidden`, comes before its own.
-    const inputs = object
-      ? [
-          ...object.properties
-            .filter(({ type }) => type === 'SpreadElement')
-            .map(({ argument }) => objectOf(argument, module)),
-          object,
-        ]
-      : [];
-
-    switch (method?.name) {
-      case 'meta':
-        return inputs;
-      case 'story':
-        return [meta, ...inputs];
-      default:
-        return [...stories.get(base.name), ...inputs];
-    }
+    return [
+      ...object.properties
+        .filter(({ type }) => type === 'SpreadElement')
+        .map(({ argument }) =>
+          literalNode(unwrap(argument), 'ObjectExpression', module),
+        ),
+      object,
+    ];
   };
 
   for (const statement of module.statements) {
     const { declarations = [] } = statement.declaration ?? statement;
 
     for (const { id, init } of declarations) {
-      const objects = init && read(init);
+      const call = unwrap(init);
+      const { object: base, property: method } = call?.callee ?? {};
 
-      if (objects && statement.type === 'ExportNamedDeclaration') {
-        stories.set(id.name, objects);
-      } else if (objects) {
-        meta = objects.at(-1);
-        argsType = argsTypeOf(unwrap(init));
+      if (method?.name === 'meta') {
+        meta = objectsOf(call.arguments).at(-1);
+        argsType = argsTypeOf(call);
+      } else if (method?.name === 'story') {
+        all.set(id.name, [meta, ...objectsOf(call.arguments)]);
+      } else if (method?.name === 'extend' && all.has(base.name)) {
+        all.set(id.name, [...all.get(base.name), ...objectsOf(call.arguments)]);
+      }
+
+      if (statement.type === 'ExportNamedDeclaration' && all.has(id.name)) {
+        stories.set(id.name, all.get(id.name));
       }
     }
   }
@@ -418,7 +424,7 @@ class StoryApp extends Code {
       .map((entry) =>
         entry.type === 'SpreadElement'
           ? this.#lookUp(name, { value: entry.argument, module })
-          : (entry.key.name ?? entry.key.value) === name && {
+          : String(entry.key.name ?? entry.key.value) === name && {
               value: entry.value,
               module,
             },
