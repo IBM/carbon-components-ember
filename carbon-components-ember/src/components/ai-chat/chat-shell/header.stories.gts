@@ -12,7 +12,6 @@ import ChatHeader from '../chat-header.gts';
 import ChatShell from '../chat-shell.gts';
 import '#storybook/styles/ai-chat/chat-shell/header.css';
 
-import type { TOC } from '@ember/component/template-only';
 import type { ChatHeaderHandle, ChatHeaderSignature } from '../chat-header.gts';
 
 // Mirrors `@carbon/ai-chat-components`' `Preview/Chat shell/Header` stories
@@ -60,38 +59,32 @@ const overflowItems = (args: StoryArgs) =>
 const isCustomButton = (value: StoryArgs['fixedActions']) =>
   value === 'custom button';
 
-const Demo: TOC<{
-  Args: {
-    story: StoryArgs;
-    onReady?: (header: ChatHeaderHandle) => void;
-  };
-}> = <template>
+const chatShell = (args: StoryArgs) => <template>
   <ChatShell class="ai-chat-chat-shell-header-story__shell">
     <:header>
       <ChatHeader
-        @headerTitle={{@story.headerTitle}}
-        @headerName={{@story.headerName}}
-        @actions={{sampleActions @story}}
-        @overflow={{@story.overflow}}
-        @navigationType={{@story.navigationType}}
+        @headerTitle={{args.headerTitle}}
+        @headerName={{args.headerName}}
+        @actions={{sampleActions args}}
+        @overflow={{args.overflow}}
+        @navigationType={{args.navigationType}}
         @navigationBackIcon={{ChevronLeft}}
-        @navigationBackLabel={{@story.navigationBackLabel}}
-        @navigationBackOnClick={{@story.navigationBackOnClick}}
+        @navigationBackLabel={{args.navigationBackLabel}}
+        @navigationBackOnClick={{args.navigationBackOnClick}}
         @navigationOverflowIcon={{Menu}}
-        @navigationOverflowItems={{overflowItems @story}}
-        @navigationOverflowLabel={{@story.navigationOverflowLabel}}
-        @navigationOverflowAriaLabel={{@story.navigationOverflowAriaLabel}}
-        @onReady={{@onReady}}
+        @navigationOverflowItems={{overflowItems args}}
+        @navigationOverflowLabel={{args.navigationOverflowLabel}}
+        @navigationOverflowAriaLabel={{args.navigationOverflowAriaLabel}}
       >
         <:decorator>
-          {{~#if @story.aiLabel~}}
+          {{~#if args.aiLabel~}}
             <AILabel @size="2xs" @align="bottom" as |label|>
               <label.Content><PoweredByWatsonx /></label.Content>
             </AILabel>
           {{~/if~}}
         </:decorator>
         <:fixedActions>
-          {{~#if (isCustomButton @story.fixedActions)~}}
+          {{~#if (isCustomButton args.fixedActions)~}}
             <Button @size="md">Custom</Button>
           {{~/if~}}
         </:fixedActions>
@@ -149,7 +142,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
     aiLabel: false,
     onAction: spy(),
   },
-  render: (args: StoryArgs) => <template><Demo @story={{args}} /></template>,
+  render: chatShell,
 });
 
 export const Default = meta.story({});
@@ -198,6 +191,11 @@ export const WithFocusManagement = meta.story({
     navigationBackOnClick: spy(),
     onRequestFocus: spy(),
   },
+  parameters: {
+    controls: {
+      exclude: /^(aiLabel|fixedActions|navigation(Type|Overflow.*))$/,
+    },
+  },
   render: (args: StoryArgs) => {
     let header: ChatHeaderHandle | undefined;
     const ready = (value: ChatHeaderHandle) => (header = value);
@@ -211,7 +209,31 @@ export const WithFocusManagement = meta.story({
         class="ai-chat-chat-shell-header-story__request-focus"
         {{on "click" focusHeader}}
       >Request Focus on Header</Button>
-      <Demo @story={{args}} @onReady={{ready}} />
+      <ChatShell class="ai-chat-chat-shell-header-story__shell">
+        <:header>
+          <ChatHeader
+            @headerTitle={{args.headerTitle}}
+            @headerName={{args.headerName}}
+            @actions={{sampleActions args}}
+            @overflow={{args.overflow}}
+            @navigationType={{args.navigationType}}
+            @navigationBackIcon={{ChevronLeft}}
+            @navigationBackLabel={{args.navigationBackLabel}}
+            @navigationBackOnClick={{args.navigationBackOnClick}}
+            @onReady={{ready}}
+          />
+        </:header>
+        <:messages>
+          <div
+            class="ai-chat-chat-shell-header-story__sample ai-chat-chat-shell-header-story__sample--messages"
+          >Messages</div>
+        </:messages>
+        <:input>
+          <div
+            class="ai-chat-chat-shell-header-story__sample ai-chat-chat-shell-header-story__sample--input"
+          >Input</div>
+        </:input>
+      </ChatShell>
     </template>;
   },
 });

@@ -3,10 +3,11 @@ import { trackedObject } from '@ember/reactive/collections';
 import { expect } from 'storybook/test';
 
 import {
-  SelectionList,
+  SELECTION_ROWS,
   WithLayer,
 } from '#storybook/fixtures/structured-list.gts';
 import preview from '#storybook/preview.ts';
+import CheckmarkFilled from './icons/checkmark-filled.ts';
 import Pagination from './pagination.gts';
 import Search from './search.gts';
 import StructuredListBody from './structured-list/structured-list-body.gts';
@@ -105,6 +106,44 @@ export const Default = meta.story({
   },
 });
 
+const selectionList = (args: StoryArgs) => <template>
+  <StructuredListWrapper
+    @selection={{true}}
+    @isCondensed={{args.isCondensed}}
+    @selectedInitialRow={{args.selectedInitialRow}}
+    aria-label={{args.aria-label}}
+    as |StructuredListRow|
+  >
+    <StructuredListHead>
+      <StructuredListRow @head={{true}}>
+        <StructuredListCell @head={{true}}>Environment</StructuredListCell>
+        <StructuredListCell @head={{true}}>Region</StructuredListCell>
+        <StructuredListCell @head={{true}}>Purpose</StructuredListCell>
+      </StructuredListRow>
+    </StructuredListHead>
+    <StructuredListBody>
+      {{#each SELECTION_ROWS as |row index|}}
+        <StructuredListRow @id={{concat "row-" index}} as |StructuredListInput|>
+          <StructuredListCell>{{row.environment}}</StructuredListCell>
+          <StructuredListCell>{{row.region}}</StructuredListCell>
+          <StructuredListCell>{{row.purpose}}</StructuredListCell>
+          <StructuredListInput
+            title={{row.environment}}
+            name="row-0"
+            aria-label={{row.environment}}
+          />
+          <StructuredListCell>
+            <CheckmarkFilled
+              @svgClass="cds--structured-list-svg"
+              @ariaLabel="select an option"
+            />
+          </StructuredListCell>
+        </StructuredListRow>
+      {{/each}}
+    </StructuredListBody>
+  </StructuredListWrapper>
+</template>;
+
 export const Selection = meta.story({
   args: {
     'aria-label': 'Deployment environments',
@@ -112,13 +151,7 @@ export const Selection = meta.story({
   parameters: {
     controls: { include: ['aria-label', 'isCondensed'] },
   },
-  render: (args: StoryArgs) => <template>
-    <SelectionList
-      @prefix=""
-      @ariaLabel={{args.aria-label}}
-      @isCondensed={{args.isCondensed}}
-    />
-  </template>,
+  render: selectionList,
 });
 
 Selection.test('selects the clicked row', async ({ canvas, userEvent }) => {
@@ -161,14 +194,7 @@ export const InitialSelection = meta.story({
       include: ['aria-label', 'isCondensed', 'selectedInitialRow'],
     },
   },
-  render: (args: StoryArgs) => <template>
-    <SelectionList
-      @prefix=""
-      @ariaLabel={{args.aria-label}}
-      @isCondensed={{args.isCondensed}}
-      @selectedInitialRow={{args.selectedInitialRow}}
-    />
-  </template>,
+  render: selectionList,
 });
 
 InitialSelection.test('seeds the selected row', async ({ canvas }) => {
@@ -186,11 +212,43 @@ export const WithBackgroundLayer = meta.story({
   },
   render: (args: StoryArgs) => <template>
     <WithLayer as |layer|>
-      <SelectionList
-        @prefix={{concat "layer-" layer "-"}}
-        @ariaLabel={{args.aria-label}}
+      <StructuredListWrapper
+        @selection={{true}}
         @isCondensed={{args.isCondensed}}
-      />
+        aria-label={{args.aria-label}}
+        as |StructuredListRow|
+      >
+        <StructuredListHead>
+          <StructuredListRow @head={{true}}>
+            <StructuredListCell @head={{true}}>Environment</StructuredListCell>
+            <StructuredListCell @head={{true}}>Region</StructuredListCell>
+            <StructuredListCell @head={{true}}>Purpose</StructuredListCell>
+          </StructuredListRow>
+        </StructuredListHead>
+        <StructuredListBody>
+          {{#each SELECTION_ROWS as |row index|}}
+            <StructuredListRow
+              @id={{concat "layer-" layer "-row-" index}}
+              as |StructuredListInput|
+            >
+              <StructuredListCell>{{row.environment}}</StructuredListCell>
+              <StructuredListCell>{{row.region}}</StructuredListCell>
+              <StructuredListCell>{{row.purpose}}</StructuredListCell>
+              <StructuredListInput
+                title={{row.environment}}
+                name={{concat "layer-" layer "-row-0"}}
+                aria-label={{row.environment}}
+              />
+              <StructuredListCell>
+                <CheckmarkFilled
+                  @svgClass="cds--structured-list-svg"
+                  @ariaLabel="select an option"
+                />
+              </StructuredListCell>
+            </StructuredListRow>
+          {{/each}}
+        </StructuredListBody>
+      </StructuredListWrapper>
     </WithLayer>
   </template>,
 });
