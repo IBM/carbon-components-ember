@@ -16,6 +16,21 @@ export function isTruncated(element: HTMLElement): boolean {
 }
 
 /**
+ * Whether `element` cuts off some of its lines, as `-webkit-line-clamp` does.
+ * Firefox counts the glyphs that overhang a tight last line as overflow, so
+ * less than half a line doesn't count.
+ */
+export function hidesLines(element: HTMLElement): boolean {
+  const hidden = element.scrollHeight - element.offsetHeight;
+
+  return (
+    hidden > 0 &&
+    // `normal`, which leaves room for the glyphs, has no number.
+    hidden > (parseFloat(getComputedStyle(element).lineHeight) || 0) / 2
+  );
+}
+
+/**
  * Calls `callback` with whether `element`'s content is cut off, once when it
  * starts observing and whenever the element resizes, in the next animation
  * frame (see `observeResize`). Returns the teardown.

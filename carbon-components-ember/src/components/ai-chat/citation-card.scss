@@ -94,8 +94,10 @@
   overflow: hidden;
   -webkit-box-orient: vertical;
   color: theme.$text-secondary;
+
+  // Not `line-clamp` too: Safari lays nothing out past it, so nothing would
+  // overflow for the card to measure.
   -webkit-line-clamp: 5;
-  line-clamp: 5;
   white-space: normal;
 }
 

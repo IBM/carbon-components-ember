@@ -16,6 +16,7 @@ import { default as Tooltip } from '../tooltip.gts';
 import './truncated-text.scss';
 import { ContextConsumer } from '../../utils/context.ts';
 import { observeResize } from '../../utils/resize-observer.ts';
+import { hidesLines } from '../../utils/truncation.ts';
 import { isActivationKey } from '../../utils/keyboard.ts';
 
 import type { PopoverAlignment } from '../popover.gts';
@@ -172,10 +173,7 @@ export default class TruncatedText extends Component<TruncatedTextSignature> {
     }
 
     this.updateMaxHeight();
-    const { scrollHeight, clientHeight } = element;
-    const buffer = this.lineHeight / 2;
-
-    this.isOverflowing = scrollHeight > clientHeight + buffer;
+    this.isOverflowing = hidesLines(element);
   };
 
   updateMaxHeight = () => {
