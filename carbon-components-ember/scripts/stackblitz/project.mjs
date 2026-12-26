@@ -23,6 +23,9 @@ const testApp = path.join(root, '../test-app');
  */
 export const STORYBOOK = '%STORYBOOK%';
 
+// The addon, packed next to that Storybook.
+const PACKAGE = 'carbon-components-ember.tgz';
+
 const read = (...parts) => fs.readFileSync(path.join(...parts), 'utf8');
 const readJson = (...parts) => JSON.parse(read(...parts));
 
@@ -86,14 +89,21 @@ function packageJson(id, packages) {
 
   dependencies.push([
     'carbon-components-ember',
-    `${STORYBOOK}carbon-components-ember.tgz`,
+    `file:${PACKAGE}`,
   ]);
 
   return {
     name: id,
     private: true,
     type: 'module',
-    scripts: { dev: 'vite', build: 'vite build' },
+    scripts: {
+      // npm can't download it in StackBlitz: GitHub Pages refuses the preflight
+      // that the browser sends for npm's headers.
+      start: `curl -sLo ${PACKAGE} ${STORYBOOK}${PACKAGE} && npm install && vite`,
+      dev: 'vite',
+      build: 'vite build',
+    },
+    stackblitz: { installDependencies: false, startCommand: 'npm start' },
     dependencies: Object.fromEntries(dependencies.sort(byName)),
     // It works with Babel 8, but its peer range doesn't have it yet, which npm
     // refuses.
