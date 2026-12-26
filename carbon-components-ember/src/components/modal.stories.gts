@@ -4,6 +4,7 @@ import { expect, fn, waitFor } from 'storybook/test';
 
 import { AIExplanation } from '#storybook/fixtures/ai-label.gts';
 import preview from '#storybook/preview.ts';
+import { pressesRealKeys } from '#storybook/real-keys.ts';
 import Button from './button.gts';
 import CheckboxGroup from './checkbox-group.gts';
 import ComboBox from './combo-box.gts';
@@ -194,6 +195,28 @@ Default.test(
     await userEvent.click(canvas.getByRole('button', { name: 'Add' }));
     await expect(args.onRequestSubmit).toHaveBeenCalledOnce();
     await expect(dialog).toHaveAttribute('open');
+  },
+);
+
+Default.test(
+  'Tab moves between the fields, and Escape asks to close',
+  async ({ canvas, userEvent, args }) => {
+    if (!pressesRealKeys()) {
+      return;
+    }
+
+    const dialog = await canvas.findByRole('dialog', { name: 'Modal content' });
+    const domain = canvas.getByLabelText('Domain name');
+
+    await waitFor(() => expect(domain).toHaveFocus());
+    await userEvent.tab();
+    await expect(canvas.getByLabelText('Region')).toHaveFocus();
+    await userEvent.tab({ shift: true });
+    await expect(domain).toHaveFocus();
+
+    await userEvent.keyboard('{Escape}');
+    await expect(args.onRequestClose).toHaveBeenCalledOnce();
+    await waitFor(() => expect(dialog).not.toHaveAttribute('open'));
   },
 );
 

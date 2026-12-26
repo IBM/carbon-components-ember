@@ -1,6 +1,7 @@
 import { getPendingWaiterState, hasPendingWaiters } from '@ember/test-waiters';
 import { afterEach, expect, inject, vi } from 'vitest';
-import { commands, server } from 'vitest/browser';
+import { commands, server, userEvent } from 'vitest/browser';
+import { pressKeysWith } from './real-keys.ts';
 
 declare module 'vitest' {
   interface ProvidedContext {
@@ -21,6 +22,14 @@ declare module 'vitest/browser' {
     servePlexLocally: () => Promise<void>;
   }
 }
+
+// On a Mac, Safari's Tab stops at text fields alone, and Option-Tab at the rest.
+const tab =
+  server.browser === 'webkit' && server.platform === 'darwin'
+    ? '{Alt>}{Tab}{/Alt}'
+    : '{Tab}';
+
+pressKeysWith((keys) => userEvent.keyboard(keys.replaceAll('{Tab}', tab)));
 
 // Before any story loads Carbon's stylesheet (see vite.config.mjs).
 await commands.servePlexLocally();
@@ -91,8 +100,13 @@ const withScreenshots = new Set(stories);
 const { updateSnapshot } = server.config.snapshotOptions;
 
 afterEach(async ({ story, task }) => {
-  // Story tests (`.test()`) rerender their story; screenshot it once.
-  if (!story || story.tags.includes('test-fn')) {
+  // Story tests (`.test()`) rerender their story; screenshot it once. The
+  // screenshots are Chromium's.
+  if (
+    !story ||
+    story.tags.includes('test-fn') ||
+    server.browser !== 'chromium'
+  ) {
     return;
   }
 
