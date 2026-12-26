@@ -14,7 +14,7 @@ import captureElement from '../../modifiers/capture-element.ts';
 import { afterRender } from '../../utils/after-render.ts';
 import { RenderedValue } from '../../utils/rendered-value.ts';
 import { observeResize } from '../../utils/resize-observer.ts';
-import { hidesLines } from '../../utils/truncation.ts';
+import { hidesLines, observeContent } from '../../utils/truncation.ts';
 import BadgeIndicator from '../-private/badge-indicator.gts';
 import RouterLink from '../-private/router-link.gts';
 import TruncationTooltip from './-truncation-tooltip.gts';
@@ -203,7 +203,7 @@ export default class Tab extends Component<TabSignature> {
   // A vertical list clamps the label to two lines (one at `sm`); Carbon
   // React shows a clamped one in a tooltip, without the icons. Measured when
   // the label renders and as it or the list resizes, as React measures on
-  // mount and resize.
+  // mount and resize, and as its text changes.
   measureLabel = modifier(
     (
       element: HTMLElement,
@@ -250,6 +250,8 @@ export default class Tab extends Component<TabSignature> {
       const unobserve = [element, ...(list ? [list] : [])].map((observed) =>
         observeResize(observed, measure),
       );
+
+      unobserve.push(observeContent(element, measure));
 
       return () => {
         for (const stop of unobserve) {
