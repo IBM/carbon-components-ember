@@ -87,10 +87,7 @@ function packageJson(id, packages) {
     (name) => [name, versionOf(name)],
   );
 
-  dependencies.push([
-    'carbon-components-ember',
-    `file:${PACKAGE}`,
-  ]);
+  dependencies.push(['carbon-components-ember', `file:${PACKAGE}`]);
 
   return {
     name: id,
