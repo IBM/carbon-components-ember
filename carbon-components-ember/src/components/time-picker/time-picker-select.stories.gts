@@ -22,7 +22,7 @@ const meta = preview.type<{ args: Args }>().meta({
     docs: {
       description: {
         component:
-          'A compact native `<select>` rendered next to the `TimePicker` field, e.g. for AM/PM or a time zone. Render it, filled with `<option>`s, with the one `TimePicker` yields (`<TimePicker as |TimePickerSelect|>`), which takes the picker\'s `@disabled` and `@readOnly`, and name it with `aria-label` (it defaults to "open list of options"). Pass `@defaultValue` for an uncontrolled select, or `@value` to control it: the select goes back to it after a change that isn\'t passed back.',
+          'A compact native `<select>` rendered next to the `TimePicker` field, e.g. for AM/PM or a time zone. Render it with the one `TimePicker` yields (`<TimePicker as |TimePickerSelect|>`), which takes the picker\'s `@disabled` and `@readOnly`, fill it with the `SelectItem` it yields, and name it with `aria-label` (it defaults to "open list of options"). Pass `@defaultValue` for an uncontrolled select, or `@value` to control it: the select goes back to it after a change that isn\'t passed back.',
       },
     },
   },
@@ -42,13 +42,14 @@ const meta = preview.type<{ args: Args }>().meta({
         @readOnly={{args.readOnly}}
         aria-label="Period"
         {{on "change" args.onChange}}
+        as |SelectItem|
       >
-        <option value="AM">AM</option>
-        <option value="PM">PM</option>
+        <SelectItem @value="AM" @text="AM" />
+        <SelectItem @value="PM" @text="PM" />
       </TimePickerSelect>
-      <TimePickerSelect aria-label="Time zone">
-        <option value="Time zone 1">Time zone 1</option>
-        <option value="Time zone 2">Time zone 2</option>
+      <TimePickerSelect aria-label="Time zone" as |SelectItem|>
+        <SelectItem @value="Time zone 1" @text="Time zone 1" />
+        <SelectItem @value="Time zone 2" @text="Time zone 2" />
       </TimePickerSelect>
     </TimePicker>
   </template>,

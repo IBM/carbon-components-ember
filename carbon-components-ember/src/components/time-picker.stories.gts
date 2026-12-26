@@ -14,8 +14,7 @@ type Args = TimePickerSignature['Args'] & {
 };
 
 // Carbon React parity: Components/TimePicker only has a `Default` story,
-// mirrored here (React fills TimePickerSelect with SelectItems; plain
-// `<option>`s work the same). No gaps in the story's args.
+// mirrored here. No gaps in the story's args.
 
 const meta = preview.type<{ args: Args }>().meta({
   title: 'Components/TimePicker',
@@ -56,13 +55,13 @@ const meta = preview.type<{ args: Args }>().meta({
       {{on "input" args.onInput}}
       as |TimePickerSelect|
     >
-      <TimePickerSelect>
-        <option value="AM">AM</option>
-        <option value="PM">PM</option>
+      <TimePickerSelect as |SelectItem|>
+        <SelectItem @value="AM" @text="AM" />
+        <SelectItem @value="PM" @text="PM" />
       </TimePickerSelect>
-      <TimePickerSelect>
-        <option value="Time zone 1">Time zone 1</option>
-        <option value="Time zone 2">Time zone 2</option>
+      <TimePickerSelect as |SelectItem|>
+        <SelectItem @value="Time zone 1" @text="Time zone 1" />
+        <SelectItem @value="Time zone 2" @text="Time zone 2" />
       </TimePickerSelect>
     </TimePicker>
   </template>,
@@ -195,9 +194,9 @@ export const ReadOnly = meta.story({
       @value={{args.value}}
       as |TimePickerSelect|
     >
-      <TimePickerSelect aria-label="Period">
-        <option value="AM">AM</option>
-        <option value="PM">PM</option>
+      <TimePickerSelect aria-label="Period" as |SelectItem|>
+        <SelectItem @value="AM" @text="AM" />
+        <SelectItem @value="PM" @text="PM" />
       </TimePickerSelect>
     </TimePicker>
   </template>,

@@ -1738,6 +1738,20 @@
       "reason": "The extra columns, as above."
     }
   ],
+  "NumberInput": [
+    {
+      "path": "div > div[0] > div[1] > input[0].attributes.pattern",
+      "variant": ["text", "text-empty", "text-invalid"],
+      "reason": "Carbon React keeps `pattern=\"[0-9]*\"` with `type=\"text\"`, which its own formatted text (`1,000`) doesn't match, so the browser won't submit a form around it."
+    }
+  ],
+  "FluidNumberInput": [
+    {
+      "path": "div > div[0] > div[1] > input[0].attributes.pattern",
+      "variant": "text",
+      "reason": "Carbon React keeps `pattern=\"[0-9]*\"` with `type=\"text\"`, which its own formatted text (`1,000`) doesn't match, so the browser won't submit a form around it."
+    }
+  ],
   "SideNav": [
     {
       "path": "div > nav[1] > ul[0] > li[0] > a[0].attributes.tabindex",

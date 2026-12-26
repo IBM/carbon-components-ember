@@ -16,9 +16,9 @@ import CounterAlert, {
 } from './-private/counter-alert.gts';
 import describedBy from '../modifiers/described-by.ts';
 import controlledValue from '../modifiers/controlled-value.ts';
+import formReset from '../modifiers/form-reset.ts';
 import { translator } from '../utils/translator.ts';
 
-import type Owner from '@ember/owner';
 import type { WithBoundArgs } from '@glint/template';
 import type {
   FieldValidationArgs,
@@ -102,14 +102,11 @@ export interface TextInputSignature {
 }
 
 export default class TextInput extends Component<TextInputSignature> {
-  @tracked internalValue: string;
+  #defaultValue = this.args.defaultValue ?? '';
+
+  @tracked internalValue = this.#defaultValue;
 
   guid = guidFor(this);
-
-  constructor(owner: Owner, args: TextInputSignature['Args']) {
-    super(owner, args);
-    this.internalValue = args.defaultValue ?? '';
-  }
 
   get value() {
     return this.args.value ?? this.internalValue;
@@ -184,6 +181,12 @@ export default class TextInput extends Component<TextInputSignature> {
 
   updateValue = (event: Event) => {
     this.internalValue = (event.target as HTMLInputElement).value;
+  };
+
+  reset = () => {
+    this.internalValue = this.#defaultValue;
+
+    return this.value;
   };
 
   <template>
@@ -266,6 +269,7 @@ export default class TextInput extends Component<TextInputSignature> {
             data-invalid={{if this.isInvalid "true"}}
             value={{this.boundValue}}
             {{controlledValue @value}}
+            {{formReset this.reset}}
             {{on "input" this.updateValue}}
           />
           {{#if this.isInvalid}}

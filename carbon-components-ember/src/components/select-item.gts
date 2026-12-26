@@ -25,8 +25,8 @@ export interface SelectItemSignature {
      * Specify whether the `<SelectItem>` should be disabled
      */
     disabled?: boolean;
-    /** Bound by the `Select` that yields this item. */
-    select?: Select;
+    /** Bound by the `Select` or `TimePickerSelect` that yields this item. */
+    select?: Pick<Select, 'optionsChanged'>;
   };
 }
 
@@ -35,7 +35,10 @@ export interface SelectItemSignature {
 const notifySelect = modifier(
   (
     _option: HTMLOptionElement,
-    [select, value]: [select: Select | undefined, value: string | number],
+    [select, value]: [
+      select: SelectItemSignature['Args']['select'],
+      value: string | number,
+    ],
   ) => {
     // Reading the value, which destructuring it does, makes the modifier
     // re-run when it changes; nothing else here uses it.

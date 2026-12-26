@@ -370,6 +370,33 @@ module('Integration | Component | TimePicker', (hooks) => {
     assert.dom('#tp-select').hasValue('AM');
   });
 
+  test('TimePickerSelect selects its @value or @defaultValue once a SelectItem has it', async function (assert) {
+    const zones = tracked(['cet']);
+
+    await render(
+      <template>
+        <TimePickerSelect @id="tp-value" @value="utc" as |SelectItem|>
+          {{#each zones.value key="@identity" as |zone|}}
+            <SelectItem @value={{zone}} @text={{zone}} />
+          {{/each}}
+        </TimePickerSelect>
+        <TimePickerSelect @id="tp-default" @defaultValue="utc" as |SelectItem|>
+          {{#each zones.value key="@identity" as |zone|}}
+            <SelectItem @value={{zone}} @text={{zone}} />
+          {{/each}}
+        </TimePickerSelect>
+      </template>,
+    );
+
+    assert.dom('#tp-value').hasValue('cet');
+    assert.dom('#tp-default').hasValue('cet');
+
+    zones.value = ['cet', 'utc'];
+    await settled();
+    assert.dom('#tp-value').hasValue('utc');
+    assert.dom('#tp-default').hasValue('utc');
+  });
+
   test('TimePickerSelect goes back to @value after a change that is not passed back', async function (assert) {
     await render(
       <template>

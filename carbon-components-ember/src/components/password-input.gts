@@ -21,9 +21,10 @@ import {
 } from './-private/field.gts';
 import describedBy from '../modifiers/described-by.ts';
 import controlledValue from '../modifiers/controlled-value.ts';
+import formReset from '../modifiers/form-reset.ts';
+import { ArgState } from '../utils/arg-state.ts';
 import { textDefaults } from '../utils/translator.ts';
 
-import type Owner from '@ember/owner';
 import type { NewPopoverAlignment } from './popover.gts';
 import type {
   FieldValidationArgs,
@@ -42,8 +43,8 @@ export interface PasswordInputSignature {
       /** The initial value, when it isn't controlled by `@value`. */
       defaultValue?: string;
       /**
-       * Whether the password shows at first: `'text'` shows it. Defaults to
-       * `'password'`.
+       * `'text'` shows the password, and `'password'` hides it, until the
+       * toggle button switches it. Defaults to `'password'`.
        */
       type?: 'password' | 'text';
       /** The input's height. Defaults to `'md'`. */
@@ -95,8 +96,12 @@ export interface PasswordInputSignature {
 }
 
 export default class PasswordInput extends Component<PasswordInputSignature> {
-  @tracked internalValue: string;
-  @tracked passwordVisible: boolean;
+  #defaultValue = this.args.defaultValue ?? '';
+
+  @tracked internalValue = this.#defaultValue;
+
+  // `@type`, until the button switches it.
+  type = new ArgState(() => this.args.type ?? 'password');
 
   guid = guidFor(this);
 
@@ -104,12 +109,6 @@ export default class PasswordInput extends Component<PasswordInputSignature> {
     'hide-password-label': 'Hide password',
     'show-password-label': 'Show password',
   });
-
-  constructor(owner: Owner, args: PasswordInputSignature['Args']) {
-    super(owner, args);
-    this.internalValue = args.defaultValue ?? '';
-    this.passwordVisible = (args.type ?? 'password') === 'text';
-  }
 
   get value() {
     return this.args.value ?? this.internalValue;
@@ -125,8 +124,8 @@ export default class PasswordInput extends Component<PasswordInputSignature> {
     return this.args.id ?? `password-input-${this.guid}`;
   }
 
-  get inputType() {
-    return this.passwordVisible ? 'text' : 'password';
+  get passwordVisible() {
+    return this.type.value === 'text';
   }
 
   get field() {
@@ -201,8 +200,14 @@ export default class PasswordInput extends Component<PasswordInputSignature> {
     this.internalValue = (event.target as HTMLInputElement).value;
   };
 
+  reset = () => {
+    this.internalValue = this.#defaultValue;
+
+    return this.value;
+  };
+
   toggleVisibility = (event: MouseEvent) => {
-    this.passwordVisible = !this.passwordVisible;
+    this.type.value = this.passwordVisible ? 'password' : 'text';
     this.args.onTogglePasswordVisibility?.(event);
   };
 
@@ -266,7 +271,7 @@ export default class PasswordInput extends Component<PasswordInputSignature> {
             ...attributes
             {{describedBy this.describedBy}}
             id={{this.id}}
-            type={{this.inputType}}
+            type={{this.type.value}}
             class="cds--text-input cds--password-input
               {{if @size (concat 'cds--text-input--' @size)}}
               {{if @light 'cds--text-input--light'}}
@@ -281,6 +286,7 @@ export default class PasswordInput extends Component<PasswordInputSignature> {
             }}
             value={{this.boundValue}}
             {{controlledValue @value}}
+            {{formReset this.reset}}
             {{on "input" this.updateValue}}
           />
           {{#if @isFluid}}

@@ -6,6 +6,7 @@ import CheckmarkFilled from './icons/checkmark-filled.ts';
 import RadioButton from './icons/radio-button.ts';
 import RadioButtonChecked from './icons/radio-button-checked.ts';
 import controlledChecked from '../modifiers/controlled-checked.ts';
+import formReset from '../modifiers/form-reset.ts';
 import { ScopedFeatureFlags } from '../utils/feature-flags.ts';
 
 import type RadioTileGroup from './tile/tile-group.gts';
@@ -86,6 +87,12 @@ export default class RadioTile extends Component<RadioTileSignature> {
     return !!this.args.checked;
   }
 
+  reset = () => {
+    this.args.group?.reset();
+
+    return this.checked;
+  };
+
   // With `enable-v12-tile-radio-icons`, a radio button, as Carbon React's.
   get checkmark() {
     if (!this.featureFlags.enabled('enable-v12-tile-radio-icons')) {
@@ -132,6 +139,7 @@ export default class RadioTile extends Component<RadioTileSignature> {
         name={{this.name}}
         checked={{this.checked}}
         {{controlledChecked (if @group this.checked @checked)}}
+        {{formReset this.reset}}
         {{! eslint-disable-next-line ember/template-no-positive-tabindex }}
         tabindex={{this.tabIndex}}
         aria-describedby={{@aria-describedby}}

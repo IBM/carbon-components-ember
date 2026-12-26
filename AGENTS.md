@@ -185,6 +185,7 @@ Type a `renderIcon`-style arg as `IconComponent` from `icon.gts`, never `typeof 
 
 - **Case A (React `value` + `defaultValue`):** Keep both args. `@defaultValue` seeds private tracked state, and changing it later does nothing; `@value` wins whenever defined. A change the caller doesn't take is undone, so `@value` alone locks the control: put `controlledValue` or `controlledChecked` (`modifiers/`) on a native one, which the browser changes itself.
 - **Case B (React has single controllable prop):** Key on the change handler: the arg is the source of truth only when both it and the change handler are passed. Without the handler it sets the state at first and each time it changes, so the control isn't locked; without the arg, the component keeps its own state.
+- **A form reset:** put `formReset` (`modifiers/`) on every native control whose `value` or `checked` a template sets: Glimmer sets only the property, so a reset would empty it, whatever `@value` says. Add it to `tests/components/form-reset-test.gts`.
 
 Add a component that keeps state to `tests/components/arg-state-test.gts`, which runs each through both cases.
 
@@ -266,7 +267,7 @@ Glint types each element's attributes, so one HTML doesn't define for that eleme
 
 ### ❌ Pitfall 7: Binding `value` on a `<select>`
 
-Glimmer sets a `<select>`'s `value` before its options render, so `<select value={{x}}>` selects nothing on the first render. Select the value from a modifier once the options are in, and again when they change: `Select` does both, as the `SelectItem` it yields tells it when an option renders, goes or changes value.
+Glimmer sets a `<select>`'s `value` before its options render, so `<select value={{x}}>` selects nothing on the first render. Select the value from a modifier once the options are in, and again when they change: `Select` and `TimePickerSelect` do both, as the `SelectItem` they yield tells them when an option renders, goes or changes value.
 
 ### ❌ Pitfall 8: Floating Content inside a Modal
 

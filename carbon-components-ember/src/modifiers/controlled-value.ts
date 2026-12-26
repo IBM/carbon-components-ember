@@ -32,7 +32,12 @@ export default modifier(
       control.value = text;
     }
 
-    const handleInput = (event: Event) => countChange(event);
+    // Text that isn't a number yet, such as the minus sign of one, stays.
+    const handleInput = (event: Event) => {
+      if (!control.validity.badInput) {
+        countChange(event);
+      }
+    };
 
     control.addEventListener('input', handleInput);
 

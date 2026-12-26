@@ -4,6 +4,7 @@ import { followTextDirection } from './-private/text-direction.ts';
 import AILabel from './ai-label.gts';
 import { FieldMessage, fieldState } from './-private/field.gts';
 import controlledChecked from '../modifiers/controlled-checked.ts';
+import formReset from '../modifiers/form-reset.ts';
 
 import type RadioButtonGroup from './radio-button/radio-button-group.gts';
 import type { WithBoundArgs } from '@glint/template';
@@ -81,6 +82,8 @@ export interface RadioButtonSignature {
 export default class RadioButton extends Component<RadioButtonSignature> {
   guid = guidFor(this);
 
+  #defaultChecked = !!this.args.defaultChecked;
+
   get groupGuid() {
     return this.args.group ? guidFor(this.args.group) : this.guid;
   }
@@ -136,8 +139,14 @@ export default class RadioButton extends Component<RadioButtonSignature> {
       return selected === this.value;
     }
 
-    return this.args.checked ?? !!this.args.defaultChecked;
+    return this.args.checked ?? this.#defaultChecked;
   }
+
+  reset = () => {
+    this.args.group?.reset();
+
+    return this.checked;
+  };
 
   // The group hears every change, and a radio button's own `@onChange` runs
   // too, where Carbon React drops it. A read-only group takes none.
@@ -170,6 +179,7 @@ export default class RadioButton extends Component<RadioButtonSignature> {
         name={{this.name}}
         checked={{this.checked}}
         {{controlledChecked (if @group this.checked @checked)}}
+        {{formReset this.reset}}
         {{on "change" this.handleChange}}
       />
       <label for={{this.id}} class="cds--radio-button__label">

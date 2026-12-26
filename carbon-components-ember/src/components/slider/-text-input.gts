@@ -7,6 +7,7 @@
 
 import WarningFilled from '../icons/warning-filled.ts';
 import WarningAltFilled from '../icons/warning-alt-filled.ts';
+import formReset from '../../modifiers/form-reset.ts';
 
 import type { HandlePosition } from '../slider.gts';
 import type { TOC } from '@ember/component/template-only';
@@ -44,6 +45,9 @@ export interface SliderTextInputSignature {
   };
 }
 
+// A form reset leaves the slider's value, so the input shows it still.
+const same = (value: string) => value;
+
 /**
  * Renders the number input alongside a slider handle. `Slider` invokes this
  * twice (once per handle) with the differing bits — id, name, value,
@@ -77,6 +81,7 @@ const SliderTextInput: TOC<SliderTextInputSignature> = <template>
       data-invalid={{if @invalid "true"}}
       data-handle-position={{@dataHandlePosition}}
       aria-invalid={{if @invalid "true"}}
+      {{formReset (fn same @value)}}
       {{on "input" (fn @onChange @handle)}}
       {{on "blur" (fn @onBlur @handle)}}
       {{on "keydown" (fn @onKeyDown @handle)}}
