@@ -5,7 +5,6 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { waitForPromise } from '@ember/test-waiters';
 import Component from '@glimmer/component';
 import { rawTimeout, task } from 'ember-concurrency';
 import { modifier } from 'ember-modifier';
@@ -445,7 +444,7 @@ export default class PromptLine extends Component<PromptLineSignature> {
 
     try {
       const { createRichController } =
-        getRichRuntimeIfLoaded() ?? (await waitForPromise(loadRichRuntime()));
+        getRichRuntimeIfLoaded() ?? (await loadRichRuntime());
       const host = this.editorHost;
       const previous = this.controller;
 

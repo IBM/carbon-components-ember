@@ -402,6 +402,18 @@ module('Integration | Component | ai-chat/PromptLine', (hooks) => {
     );
   });
 
+  test('prompts that mount while Tiptap loads all upgrade', async function (assert) {
+    await render(
+      <template>
+        <PromptLine @rich={{true}} @content="one" />
+        <PromptLine @rich={{true}} @content="two" />
+      </template>,
+    );
+
+    assert.dom('.cds-aichat-prompt-line__pm-content').exists({ count: 2 });
+    assert.dom('.cds-aichat-prompt-line__field').doesNotExist();
+  });
+
   test('multi-line content survives the textarea -> rich upgrade without doubled newlines', async function (assert) {
     const calls: string[] = [];
 

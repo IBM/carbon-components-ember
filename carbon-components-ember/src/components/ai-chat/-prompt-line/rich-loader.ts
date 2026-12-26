@@ -15,6 +15,8 @@
  * branch — nothing else in this stack has one.
  */
 
+import { waitForPromise } from '@ember/test-waiters';
+
 type RichRuntimeModule = typeof import('./rich-controller.ts');
 
 let runtimePromise: Promise<RichRuntimeModule> | null = null;
@@ -23,11 +25,15 @@ let runtime: RichRuntimeModule | null = null;
 /** Load (once) the Tiptap runtime chunk. Concurrent callers share one `import()`. */
 export function loadRichRuntime(): Promise<RichRuntimeModule> {
   if (!runtimePromise) {
-    runtimePromise = import('./rich-controller.ts').then((module) => {
-      runtime = module;
+    // Waited for here, once: the waiter throws when given a promise again
+    // while it's pending, as a second PromptLine would.
+    runtimePromise = waitForPromise(
+      import('./rich-controller.ts').then((module) => {
+        runtime = module;
 
-      return module;
-    });
+        return module;
+      }),
+    );
     // Don't memoize a rejection - a failed load (e.g. a network blip on the
     // lazy chunk) must let the next caller reach a fresh `import()`, not
     // replay the same rejected promise forever.
