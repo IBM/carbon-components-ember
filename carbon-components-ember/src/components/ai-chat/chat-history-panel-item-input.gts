@@ -108,10 +108,24 @@ export default class ChatHistoryPanelItemInput extends Component<ChatHistoryPane
   };
 
   handleKeydown = (event: KeyboardEvent) => {
+    // These keys build or confirm an IME composition. Safari's last keydown of
+    // one is only marked by keyCode.
+    if (event.isComposing || event.keyCode === 229) {
+      // A dialog around it mustn't close for it either.
+      if (event.key === 'Escape') {
+        stopKey(event);
+      }
+
+      return;
+    }
+
     if (event.key === 'Escape') {
       stopKey(event);
       this.handleCancel();
     } else if (event.key === 'Enter') {
+      // Ending a rename focuses the row, which Enter would then click.
+      event.preventDefault();
+
       if (this.canSave) {
         this.handleSave();
       } else {

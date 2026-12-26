@@ -269,19 +269,25 @@ export default class Toolbar extends Component<ToolbarSignature> {
     this.splitIndex = idx;
   };
 
-  // Only observes the container's own width. A consumer changing the size
+  // Measures when the actions change, and when the container's own width does:
+  // actions can change without it resizing. A consumer changing the size
   // of the `fixedActions`/`decorator` blocks' *content* without the
   // container itself resizing (rare - both are typically fixed-size icon
   // slots) won't trigger a recompute; not observing them also sidesteps a
   // feedback loop `recomputeOverflow` would otherwise create by rewriting
   // `splitIndex`, whose actions render inside this same subtree.
-  observeOverflow = modifier((element: HTMLElement) => {
-    if (!this.args.overflow) {
-      return undefined;
-    }
+  observeOverflow = modifier(
+    (element: HTMLElement, [actions]: [ToolbarAction[]]) => {
+      // Only here to run this again, which measures again.
+      void actions;
 
-    return observeResize(element, () => this.recomputeOverflow(element));
-  });
+      if (!this.args.overflow) {
+        return undefined;
+      }
+
+      return observeResize(element, () => this.recomputeOverflow(element));
+    },
+  );
 
   <template>
     {{~this.featureFlags.marker~}}
@@ -307,7 +313,7 @@ export default class Toolbar extends Component<ToolbarSignature> {
       <div
         class="cds-aichat-toolbar__end"
         data-rounded="top-right"
-        {{this.observeOverflow}}
+        {{this.observeOverflow this.sortedActions}}
       >
         <div class="cds-aichat-toolbar__actions-container">
           <div class="cds-aichat-toolbar__decorator-container">
@@ -342,6 +348,15 @@ export default class Toolbar extends Component<ToolbarSignature> {
                   @isDelete={{toolbarAction.danger}}
                   @dangerDescription={{toolbarAction.dangerDescription}}
                   @hasDivider={{toolbarAction.divider}}
+                  target={{if
+                    (or
+                      toolbarAction.href
+                      toolbarAction.route
+                      toolbarAction.externalRoute
+                    )
+                    (or toolbarAction.target "_self")
+                  }}
+                  data-testid={{toolbarAction.testId}}
                   role={{if
                     (isToggle toolbarAction)
                     "menuitemcheckbox"

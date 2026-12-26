@@ -21,6 +21,8 @@ import PromptLine from './prompt-line.gts';
 import PromptLineShell from './prompt-line-shell.gts';
 import Close from '../icons/close.ts';
 import RecentlyViewed from '../icons/recently-viewed.ts';
+import captureElement from '../../modifiers/capture-element.ts';
+import { hasFocus, keepFocus } from '../../utils/keep-focus.ts';
 import { textDefaults } from '../../utils/translator.ts';
 import './session-shell.scss';
 
@@ -101,7 +103,10 @@ export default class SessionShell extends Component<SessionShellSignature> {
 
   @service('carbon.ai-chat-session') declare sessions: ChatSessionService;
 
+  #element?: HTMLElement;
   #promptLine?: PromptLineApi;
+  // Opening took the focused launcher away.
+  #focusOnReady = false;
 
   get session(): ChatSession {
     return this.sessions.for(this.args.instanceId);
@@ -146,8 +151,48 @@ export default class SessionShell extends Component<SessionShellSignature> {
     return this.session.draft.trim().length > 0;
   }
 
+  setElement = (element: HTMLElement): void => {
+    this.#element = element;
+  };
+
   setPromptLine = (promptLine: PromptLineApi): void => {
     this.#promptLine = promptLine;
+
+    if (this.#focusOnReady) {
+      this.#focusOnReady = false;
+      promptLine.focus();
+
+      // A read-only chat's editor can't take it.
+      if (!hasFocus(this.#element)) {
+        this.#historyButton?.focus();
+      }
+    }
+  };
+
+  get #historyButton() {
+    return this.#element?.querySelector<HTMLElement>(
+      '.cds-aichat-session-shell__history-button',
+    );
+  }
+
+  open = (): void => {
+    this.#focusOnReady = hasFocus(this.#element);
+    this.session.toggleOpen();
+  };
+
+  close = (): void => {
+    this.#focusOnReady = false;
+    keepFocus(this.#element, this.session.toggleOpen, () =>
+      this.#element?.querySelector<HTMLElement>('.cds-aichat-launcher__button'),
+    );
+  };
+
+  // For what the user does in the shell that removes what has the focus.
+  keepFocus = (
+    action: () => void,
+    target: () => HTMLElement | null | undefined,
+  ): void => {
+    keepFocus(this.#element, action, target);
   };
 
   // Sending and stopping both take away the button that had the focus, so it
@@ -169,7 +214,7 @@ export default class SessionShell extends Component<SessionShellSignature> {
   // Only called while the history shows, so toggling closes it. Unlike setting
   // `showHistory`, that emits the change and persists it.
   closeHistory = (): void => {
-    this.session.toggleHistory();
+    this.keepFocus(this.session.toggleHistory, () => this.#historyButton);
   };
 
   newChat = (): void => {
@@ -178,7 +223,11 @@ export default class SessionShell extends Component<SessionShellSignature> {
   };
 
   <template>
-    <div class="cds-aichat-session-shell" ...attributes>
+    <div
+      class="cds-aichat-session-shell"
+      ...attributes
+      {{captureElement this.setElement}}
+    >
       {{#if this.session.open}}
         <ChatShell
           @aiEnabled={{@aiEnabled}}
@@ -197,6 +246,7 @@ export default class SessionShell extends Component<SessionShellSignature> {
               @autoAlign={{true}}
               @size="sm"
               @iconDescription={{this.defaultText "chat-history"}}
+              class="cds-aichat-session-shell__history-button"
               {{on "click" this.session.toggleHistory}}
             >
               <RecentlyViewed @size="16" />
@@ -207,7 +257,7 @@ export default class SessionShell extends Component<SessionShellSignature> {
               @autoAlign={{true}}
               @size="sm"
               @iconDescription={{this.defaultText "close-chat"}}
-              {{on "click" this.session.toggleOpen}}
+              {{on "click" this.close}}
             >
               <Close @size="16" />
             </Button>
@@ -305,7 +355,7 @@ export default class SessionShell extends Component<SessionShellSignature> {
         <Launcher
           @aiEnabled={{@aiEnabled}}
           @closedLabel={{this.closedLabel}}
-          @onToggle={{this.session.toggleOpen}}
+          @onToggle={{this.open}}
         />
       {{/if}}
     </div>

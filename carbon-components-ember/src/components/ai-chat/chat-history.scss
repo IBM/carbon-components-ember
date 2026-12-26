@@ -241,7 +241,8 @@
 .cds-aichat-history-panel-item:hover .cds-aichat-history-panel-item__actions,
 .cds-aichat-history-panel-item:focus-within
   .cds-aichat-history-panel-item__actions,
-.cds-aichat-history-panel-item__actions--always-show,
+.cds-aichat-history-panel-item[data-parent-menu-expanded]
+  .cds-aichat-history-panel-item__actions--always-show,
 .cds-aichat-history-panel-item__actions:has(.cds--overflow-menu--open) {
   visibility: visible;
 }

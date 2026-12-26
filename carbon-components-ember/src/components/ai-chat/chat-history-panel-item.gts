@@ -10,6 +10,7 @@ import { tracked } from '@glimmer/tracking';
 import { modifier } from 'ember-modifier';
 import OverflowMenu from '../overflow-menu.gts';
 import ChatHistoryPanelItemInput from './chat-history-panel-item-input.gts';
+import { keepFocus } from '../../utils/keep-focus.ts';
 import { textDefaults } from '../../utils/translator.ts';
 import './chat-history.scss';
 
@@ -150,7 +151,8 @@ export default class ChatHistoryPanelItem extends Component<ChatHistoryPanelItem
   watchRename = modifier<{
     Element: HTMLLIElement;
     Args: { Positional: [boolean | undefined] };
-  }>((_element, [rename]) => {
+  }>((element, [rename]) => {
+    this.#element = element;
     this.internalRename = Boolean(rename);
 
     if (rename) {
@@ -161,6 +163,7 @@ export default class ChatHistoryPanelItem extends Component<ChatHistoryPanelItem
     }
   });
 
+  #element?: HTMLLIElement;
   // Plain, so the modifier below reads them without re-running on every open.
   #menuIsOpen = false;
   // The action that has focus in the open menu, by position and text.
@@ -226,14 +229,24 @@ export default class ChatHistoryPanelItem extends Component<ChatHistoryPanelItem
     this.args.onRenameChange?.(value);
   };
 
+  // Ending a rename removes the field: the row gets the focus it had.
+  #endRename(callback: () => void) {
+    keepFocus(
+      this.#element,
+      () => {
+        this.internalRename = false;
+        callback();
+      },
+      () => this.#element?.querySelector<HTMLElement>('.cds--side-nav__link'),
+    );
+  }
+
   handleRenameCancel = () => {
-    this.internalRename = false;
-    this.args.onRenameCancel?.();
+    this.#endRename(() => this.args.onRenameCancel?.());
   };
 
   handleRenameSave = (newName: string) => {
-    this.internalRename = false;
-    this.args.onRenameSave?.(newName);
+    this.#endRename(() => this.args.onRenameSave?.(newName));
   };
 
   handleMenuAction = (actionText: string | undefined) => {
