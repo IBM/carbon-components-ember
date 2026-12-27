@@ -139,6 +139,10 @@ async function run(flow, storybook) {
       document.body.prepend(start);
     });
   });
+  if (flow.init) {
+    await page.addInitScript(flow.init);
+  }
+
   page.on('response', (response) => {
     if (response.status() >= 400) {
       console.log(`  ${response.status()} ${response.url()}`);
@@ -171,7 +175,7 @@ async function run(flow, storybook) {
 
     const load = async () => {
       await page.goto(
-        `${STORYBOOKS[storybook]}/iframe.html?viewMode=story&id=${flow.story}`,
+        `${flow.base ?? STORYBOOKS[storybook]}/iframe.html?viewMode=story&id=${flow.story}`,
       );
       await page.waitForFunction(() =>
         document.querySelector('#storybook-root > *, dialog, [role=dialog]'),

@@ -36,7 +36,7 @@ jobs:
       fail-fast: false
       matrix:
         # NVDA runs once per machine.
-        shard: [1, 2, 3, 4, 5, 6]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     defaults:
       run:
         shell: bash
@@ -75,7 +75,7 @@ jobs:
         run: pnpm --filter screen-reader exec guidepup install nvda
 
       - name: Test
-        run: pnpm --filter screen-reader test --shard ${{ matrix.shard }}/6
+        run: pnpm --filter screen-reader test --shard ${{ matrix.shard }}/12
 
   # Only when asked: VoiceOver is slower here, and doesn't always start.
   voiceover:

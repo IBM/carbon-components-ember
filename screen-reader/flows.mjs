@@ -271,9 +271,48 @@ export const flows = [
   },
 ];
 
-// TEMPORARY: the fix's preview (ours) against main (React's), many times.
-const [menu] = flows.filter(({ name }) => name === 'OverflowMenu');
+// TEMPORARY: what makes NVDA read OverflowMenu's trigger as expanded?
+const OURS = 'https://ibm.github.io/carbon-components-ember/versions/main';
+const REACT = 'https://react.carbondesignsystem.com';
+const ARMS = {
+  'as it is': {},
+  react: { base: REACT },
+  'focus after removal': {
+    init: `
+      const focus = HTMLElement.prototype.focus;
+      HTMLElement.prototype.focus = function (...args) {
+        const menu = document.querySelector('.cds--overflow-menu-options');
+        if (!this.matches('.cds--overflow-menu') || !menu) return focus.apply(this, args);
+        let n = 0;
+        const wait = () => (menu.isConnected && n++ < 5000 ? queueMicrotask(wait) : focus.apply(this, args));
+        queueMicrotask(wait);
+      };`,
+  },
+  'no popover': {
+    init: `
+      HTMLElement.prototype.showPopover = function () {};
+      HTMLElement.prototype.hidePopover = function () {};`,
+  },
+  'no tooltip': {
+    init: `addEventListener('focusin', (e) => e.stopImmediatePropagation(), true);`,
+  },
+  'no aria-controls': {
+    init: `
+      const set = Element.prototype.setAttribute;
+      Element.prototype.setAttribute = function (name, value) { if (name !== 'aria-controls') set.call(this, name, value); };`,
+  },
+  menubutton: { story: 'components-menubutton--default' },
+};
 flows.length = 0;
 for (let n = 1; n <= 24; n++) {
-  flows.push({ ...menu, name: `OverflowMenu ${n}` });
+  for (const [name, arm] of Object.entries(ARMS)) {
+    flows.push({
+      name: `[${name}] ${n}`,
+      react: false,
+      base: OURS,
+      story: 'components-overflowmenu--default',
+      ...arm,
+      steps: [{ press: 'Tab' }, { press: 'Enter' }, { press: 'Escape' }],
+    });
+  }
 }
