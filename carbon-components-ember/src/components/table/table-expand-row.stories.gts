@@ -38,7 +38,7 @@ const meta = preview.meta({
       description: {
         component: `\`TableExpandRow\` is a row with a button that expands the \`TableExpandedRow\` after it, as Carbon React's \`TableExpandRow\` and \`TableExpandedRow\`. \`TableExpandHeader\` heads the button column, and with \`@enableToggle\` it adds an expand all button. They keep no state: pass \`@isExpanded\` and handle \`@onExpand\`. \`@colSpan\` on \`TableExpandedRow\` spans the table's columns, counting the button column.
 
-The row's \`decorator\` block puts its AI label in the row's first cell, which Carbon React does with a \`TableDecoratorRow\` child; it yields an \`AILabel\` set up for the cell. An empty \`<:decorator></:decorator>\`, without \`as |AILabel|\`, renders that cell empty, so a row without a label lines up with the labelled ones.
+The row's \`decorator\` block puts its AI label in the row's first cell, which Carbon React does with a \`TableDecoratorRow\` child; it yields an \`AILabel\` set up for the cell. An empty \`<:decorator></:decorator>\`, without \`as |AILabel|\`, renders that cell empty, so a row without a label lines up with the labelled ones. The header row needs a cell for the labels too, before \`TableExpandHeader\`.
 
 \`\`\`gts
 <Table>
@@ -216,6 +216,7 @@ export const AILabelWithExpansion = meta.story({
       <Table aria-label="Load balancers">
         <TableHead>
           <TableRow>
+            <th scope="col"><span class="cds--visually-hidden">AI label</span></th>
             <TableExpandHeader>
               <span class="cds--visually-hidden">Expand rows</span>
             </TableExpandHeader>
@@ -250,3 +251,12 @@ export const AILabelWithExpansion = meta.story({
     </template>;
   },
 });
+
+AILabelWithExpansion.test(
+  'gives the AI labels a header cell',
+  async ({ canvas }) => {
+    const [header, first] = canvas.getAllByRole<HTMLTableRowElement>('row');
+
+    await expect(header!.cells).toHaveLength(first!.cells.length);
+  },
+);
