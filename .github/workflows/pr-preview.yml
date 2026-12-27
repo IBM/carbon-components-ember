@@ -4,17 +4,19 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, labeled, unlabeled, closed]
 
+permissions:
+  contents: read
+
 jobs:
-  deploy-preview:
-    name: Deploy Preview
+  # Runs the pull request's code and its dependencies' with a read-only token;
+  # the deploy below can write, and runs neither.
+  build-preview:
+    name: Build Preview
     if: |
       (github.event.action == 'labeled' && github.event.label.name == 'preview') ||
       (contains(fromJSON('["opened", "synchronize", "reopened"]'), github.event.action) && contains(github.event.pull_request.labels.*.name, 'preview'))
     runs-on: ubuntu-26.04
-    permissions:
-      contents: write
-      actions: write # starts the Pages deploy
-      deployments: write # shows the preview on the pull request
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
 
@@ -33,6 +35,30 @@ jobs:
       - name: Pack the addon with the preview
         run: pnpm --filter carbon-components-ember build:package
 
+      - name: Upload the preview
+        uses: actions/upload-artifact@v7
+        with:
+          name: preview
+          path: carbon-components-ember/storybook-static
+          retention-days: 1
+          overwrite: true # when the run is repeated
+
+  deploy-preview:
+    name: Deploy Preview
+    needs: build-preview
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: write # starts the Pages deploy
+      deployments: write # shows the preview on the pull request
+    steps:
+      - name: Download the preview
+        uses: actions/download-artifact@v8
+        with:
+          name: preview
+          path: preview
+
       - name: Checkout gh-pages branch
         uses: actions/checkout@v7
         with:
@@ -49,7 +75,7 @@ jobs:
           for i in 1 2 3 4 5; do
             rm -rf pr-previews/pr-${{ github.event.pull_request.number }}
             mkdir -p pr-previews/pr-${{ github.event.pull_request.number }}
-            cp -r $GITHUB_WORKSPACE/carbon-components-ember/storybook-static/. pr-previews/pr-${{ github.event.pull_request.number }}/
+            cp -r $GITHUB_WORKSPACE/preview/. pr-previews/pr-${{ github.event.pull_request.number }}/
             git add -A .
             if git diff --staged --quiet; then
               echo "No changes to deploy"
@@ -108,6 +134,7 @@ jobs:
       github.event.action == 'closed' ||
       (github.event.action == 'unlabeled' && github.event.label.name == 'preview')
     runs-on: ubuntu-26.04
+    timeout-minutes: 10
     permissions:
       contents: write
       actions: write # starts the Pages deploy

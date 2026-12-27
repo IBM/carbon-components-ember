@@ -15,6 +15,7 @@ jobs:
   changes:
     name: Changes
     runs-on: ubuntu-26.04
+    timeout-minutes: 5
     outputs:
       addon: ${{ steps.changes.outputs.addon }}
       packages: ${{ steps.changes.outputs.packages }}
@@ -33,6 +34,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.skills == 'true'
     runs-on: ubuntu-26.04
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
 
@@ -55,6 +57,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.markdown == 'true'
     runs-on: ubuntu-26.04
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
 
@@ -80,6 +83,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.packages != ''
     runs-on: ubuntu-26.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
 
@@ -122,6 +126,7 @@ jobs:
     needs: changes
     if: contains(needs.changes.outputs.packages, 'carbon-components-ember-mcp')
     runs-on: ubuntu-26.04
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
 
@@ -139,6 +144,7 @@ jobs:
     needs: changes
     if: contains(needs.changes.outputs.packages, 'scripts')
     runs-on: ubuntu-26.04
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
 
@@ -156,6 +162,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.addon == 'true'
     runs-on: ubuntu-26.04
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
 
@@ -182,6 +189,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.addon == 'true' || contains(needs.changes.outputs.packages, 'test-app')
     runs-on: ubuntu-26.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
 
@@ -229,6 +237,7 @@ jobs:
     name: Scenarios
     needs: changes
     runs-on: ubuntu-26.04
+    timeout-minutes: 5
     outputs:
       matrix: ${{ steps.set-matrix.outputs.matrix }}
     steps:

@@ -13,6 +13,7 @@ defaults:
 jobs:
   parity-check:
     runs-on: ubuntu-26.04
+    timeout-minutes: 15
     permissions:
       contents: 'read'
       issues: 'write'

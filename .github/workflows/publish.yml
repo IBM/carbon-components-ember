@@ -1,6 +1,6 @@
-# For every push to the master branch, this checks if the release-plan was
-# updated and if it was it will publish stable npm packages based on the
-# release plan
+# For every push to the primary branch with .release-plan.json modified,
+# publishes stable npm packages based on the release plan. As in release-plan's
+# own template, other pushes don't start it, so they can't cancel a release.
 
 name: Publish Stable
 
@@ -10,6 +10,8 @@ on:
     branches:
       - main
       - master
+    paths:
+      - '.release-plan.json'
 
 concurrency:
   group: publish-${{ github.head_ref || github.ref }}
@@ -22,6 +24,7 @@ jobs:
   check-plan:
     name: "Check Release Plan"
     runs-on: ubuntu-26.04
+    timeout-minutes: 5
     outputs:
       command: ${{ steps.check-release.outputs.command }}
 
@@ -39,6 +42,7 @@ jobs:
   publish:
     name: "NPM Publish"
     runs-on: ubuntu-26.04
+    timeout-minutes: 30
     needs: check-plan
     if: needs.check-plan.outputs.command == 'release'
     permissions:
