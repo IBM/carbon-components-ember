@@ -214,6 +214,7 @@ export default class OverflowMenu extends Component<OverflowMenuSignature> {
     }
 
     this.isOpen = open;
+    this.#markOpen(open);
 
     if (!open) {
       this.placement = undefined;
@@ -235,23 +236,18 @@ export default class OverflowMenu extends Component<OverflowMenuSignature> {
     this.#setOpen(false);
 
     if (focusTrigger) {
-      this.#focusTrigger();
+      this.trigger?.focus();
     }
   };
 
-  // The render that closes the menu comes after the focus, and NVDA reads the
-  // trigger as expanded unless both say it's closed by then.
-  #focusTrigger() {
-    const menu = this.#menu;
-
-    if (menu) {
-      menu.inert = true;
-      // If the menu was opened again before the render, it stays.
-      afterRender(this, () => (menu.inert = false));
+  // The render that removes the menu comes after the trigger takes focus, and
+  // NVDA reads the trigger as expanded unless both say it's closed until then.
+  // If it's opened again before that render, the same menu stays.
+  #markOpen(open: boolean) {
+    if (this.#menu) {
+      this.#menu.inert = !open;
+      this.trigger?.setAttribute('aria-expanded', String(open));
     }
-
-    this.trigger?.setAttribute('aria-expanded', 'false');
-    this.trigger?.focus();
   }
 
   toggle = () => {

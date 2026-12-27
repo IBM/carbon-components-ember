@@ -292,13 +292,15 @@ module('Integration | Component | OverflowMenu', (hooks) => {
   });
 
   test('closes on Escape and Tab, returning focus to the trigger', async function (assert) {
-    // NVDA reads the trigger as it is then, and as expanded with a menu on
-    // the page.
-    const closedOnFocus: boolean[] = [];
+    // NVDA reads the trigger as it is just after, and as expanded with a menu
+    // on the page.
+    const closed: boolean[] = [];
     const noteClosed = () =>
-      closedOnFocus.push(
-        find(TRIGGER)!.getAttribute('aria-expanded') === 'false' &&
-          !find(`${MENU}:not([inert])`),
+      queueMicrotask(() =>
+        closed.push(
+          find(TRIGGER)!.getAttribute('aria-expanded') === 'false' &&
+            !find(`${MENU}:not([inert])`),
+        ),
       );
 
     await render(
@@ -313,13 +315,30 @@ module('Integration | Component | OverflowMenu', (hooks) => {
     await triggerKeyEvent(item('Stop app'), 'keydown', 'Escape');
     assert.dom(MENU).doesNotExist();
     assert.dom(TRIGGER).isFocused().hasAttribute('aria-expanded', 'false');
-    assert.deepEqual(closedOnFocus, [true, true], 'as it takes focus already');
+    assert.deepEqual(closed, [true, true], 'before the render already');
 
     await click(TRIGGER);
     assert.dom(TRIGGER).hasAttribute('aria-expanded', 'true');
     await triggerKeyEvent(item('Stop app'), 'keydown', 'Tab');
     assert.dom(MENU).doesNotExist();
     assert.dom(TRIGGER).isFocused();
+  });
+
+  test('stays usable when it opens again as it closes', async function (assert) {
+    const reopen = () => find(TRIGGER)!.dispatchEvent(new MouseEvent('click'));
+
+    await render(
+      <template>
+        <OverflowMenu @onClose={{reopen}} as |Item|>
+          <Item @itemText="Stop app" />
+        </OverflowMenu>
+      </template>,
+    );
+
+    await click(TRIGGER);
+    await triggerKeyEvent(item('Stop app'), 'keydown', 'Escape');
+    assert.dom(MENU).doesNotHaveAttribute('inert');
+    assert.dom(TRIGGER).hasAttribute('aria-expanded', 'true');
   });
 
   test('runs an item and closes, returning focus to the trigger', async function (assert) {
