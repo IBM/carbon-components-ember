@@ -865,6 +865,177 @@ module('Integration | Component | DataTable', (hooks) => {
     assert.dom('td.cds--table-column-decorator--active').exists({ count: 1 });
   });
 
+  test("a cell written by hand names its header, and shows its row's own data", async function (assert) {
+    // Neither has an index signature, and the region has no header.
+    interface Balancer {
+      id: string;
+      name: string;
+      port: number;
+      region: { city: string };
+    }
+
+    class State {
+      @tracked rows: Balancer[] = [
+        { id: 'a', name: 'One', port: 80, region: { city: 'Dallas' } },
+        { id: 'b', name: 'Two', port: 443, region: { city: 'Madrid' } },
+      ];
+    }
+
+    const state = new State();
+    const headers = [
+      { key: 'name', header: 'Name' },
+      { key: 'port', header: 'Port', decorator: true },
+      { key: 'actions', header: 'Actions' },
+    ];
+    const upper = (name: string) => name.toUpperCase();
+
+    await render(
+      <template>
+        <DataTable @rows={{state.rows}} @headers={{headers}} as |table|>
+          <table.Table>
+            <TableHead>
+              <TableRow>
+                {{#each table.headers key="key" as |header|}}
+                  <table.TableHeader
+                    @header={{header}}
+                  >{{header.header}}</table.TableHeader>
+                {{/each}}
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {{#each table.rows key="id" as |row|}}
+                <table.TableRow @row={{row}}>
+                  <table.TableCell @header="name">{{upper row.data.name}}
+                    in
+                    {{row.data.region.city}}</table.TableCell>
+                  <table.TableCell
+                    @header="port"
+                  >{{row.data.port}}</table.TableCell>
+                  <table.TableCell @header="actions"><button
+                      type="button"
+                    >Delete</button></table.TableCell>
+                </table.TableRow>
+              {{/each}}
+            </TableBody>
+          </table.Table>
+        </DataTable>
+      </template>,
+    );
+
+    assert.deepEqual(
+      findAll('tbody tr:first-child td').map((td) =>
+        td.getAttribute('headers'),
+      ),
+      findAll('th').map((th) => th.id),
+    );
+    assert
+      .dom('td.cds--table-cell--column-slug')
+      .exists({ count: 2 }, 'the cells of the header with an AI label');
+    assert.dom('tbody tr:first-child td').hasText('ONE in Dallas');
+
+    const cell = find('tbody tr:first-child td');
+
+    state.rows = [
+      { id: 'a', name: 'One', port: 80, region: { city: 'Toronto' } },
+      state.rows[1]!,
+    ];
+    await settled();
+
+    assert.dom(cell).hasText('ONE in Toronto', 'without a change in its cells');
+    assert.strictEqual(find('tbody tr:first-child td'), cell);
+  });
+
+  test('a cell takes its cell or the key of its header, and a row needs no data', async function (assert) {
+    const row = { id: 'a', cells: [] };
+
+    await render(
+      <template>
+        <DataTable @rows={{ROWS}} @headers={{HEADERS}} as |table|>
+          <table.Table>
+            <TableBody>
+              <table.TableRow @row={{row}}>
+                <table.TableCell @header="name" />
+              </table.TableRow>
+              {{#each table.rows key="id" as |row|}}
+                <table.TableRow @row={{row}}>
+                  {{! @glint-expect-error: a header is a string }}
+                  <table.TableCell @header={{1}} />
+                  <table.TableCell @header="name">
+                    {{! @glint-expect-error: the row has no size }}
+                    {{row.data.size}}
+                  </table.TableCell>
+                  {{#each row.cells key="id" as |cell|}}
+                    {{! @glint-expect-error: one or the other }}
+                    <table.TableCell @cell={{cell}} @header="port" />
+                  {{/each}}
+                </table.TableRow>
+              {{/each}}
+            </TableBody>
+          </table.Table>
+        </DataTable>
+      </template>,
+    );
+
+    assert
+      .dom('tbody tr:first-child td')
+      .hasAttribute('headers', /__header-name$/, "a caller's own row");
+  });
+
+  test('rows can be instances of a class', async function (assert) {
+    class Balancer {
+      @tracked port = 80;
+
+      constructor(
+        readonly id: string,
+        readonly name: string,
+      ) {}
+
+      get address() {
+        return `${this.name}:${this.port}`;
+      }
+    }
+
+    const rows = [new Balancer('a', 'one'), new Balancer('b', 'two')];
+    const selected: Balancer[][] = [];
+    const save = (table: { selectedRows: { data: Balancer }[] }) =>
+      selected.push(table.selectedRows.map((row) => row.data));
+
+    await render(
+      <template>
+        <DataTable @rows={{rows}} @headers={{HEADERS}} as |table|>
+          <table.Table>
+            <TableBody>
+              {{#each table.rows key="id" as |row|}}
+                <table.TableRow @row={{row}}>
+                  <table.TableSelectRow @row={{row}} />
+                  <table.TableCell
+                    @header="name"
+                  >{{row.data.address}}</table.TableCell>
+                </table.TableRow>
+              {{/each}}
+            </TableBody>
+          </table.Table>
+          <button
+            type="button"
+            data-test-save
+            {{on "click" (fn save table)}}
+          >Save</button>
+        </DataTable>
+      </template>,
+    );
+
+    assert.deepEqual(column(0), ['one:80', 'two:80']);
+
+    rows[1]!.port = 443;
+    await settled();
+    assert.deepEqual(column(0), ['one:80', 'two:443']);
+
+    await click('tbody tr:nth-child(2) input');
+    await click('[data-test-save]');
+    assert.deepEqual(selected, [[rows[1]!]]);
+    assert.strictEqual(selected[0]![0], rows[1]);
+  });
+
   test('a header takes its own id, and a cell its own headers', async function (assert) {
     await render(
       <template>

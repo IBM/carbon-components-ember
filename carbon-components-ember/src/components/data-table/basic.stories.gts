@@ -8,19 +8,25 @@ import {
 } from '#storybook/fixtures/data-table.gts';
 import preview from '#storybook/preview.ts';
 import DataTable from '../data-table.gts';
+import Link from '../link.gts';
 import TableBody from '../table/table-body.gts';
 import TableHead from '../table/table-head.gts';
 import TableRow from '../table/table-row.gts';
+import Tag from '../tag.gts';
 import guide from './basic.guide.md?raw';
 
-import type { TableArgs } from '#storybook/fixtures/data-table.gts';
+import type {
+  LoadBalancer,
+  TableArgs,
+} from '#storybook/fixtures/data-table.gts';
 
 // Carbon React's `DataTable/Basic` page: `Default` and `XLWithTwoLines`.
-// `ExtraSmall` and `WithoutBlock` are Ember-only.
+// `CustomCells`, `ExtraSmall` and `WithoutBlock` are Ember-only.
 //
 // Parity gaps:
 // - React's rows hold a `Link` in the status cell, and so show a disabled
-//   one. A row's value here is plain text.
+//   one. A row's value here is plain text; `CustomCells` shows a component in
+//   a cell.
 
 type StoryArgs = TableArgs;
 
@@ -162,6 +168,81 @@ export const XLWithTwoLines = meta.story({
     </DataTable>
   </template>,
 });
+
+const statusType = (status: LoadBalancer['status']) =>
+  status === 'Active' ? 'green' : status === 'Starting' ? 'blue' : 'gray';
+
+export const CustomCells = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Write a row's cells by hand to put components in them: `row.data` is the row's own object from `@rows`, with its type, and `@header` on `table.TableCell` is the key of the column the cell is in.",
+      },
+    },
+  },
+  render: (args: StoryArgs) => <template>
+    <DataTable
+      @rows={{args.rows}}
+      @headers={{args.headers}}
+      @isSortable={{args.isSortable}}
+      @locale={{args.locale}}
+      @size={{args.size}}
+      @stickyHeader={{args.stickyHeader}}
+      @useStaticWidth={{args.useStaticWidth}}
+      @useZebraStyles={{args.useZebraStyles}}
+      as |table|
+    >
+      <table.Table aria-label="sample table">
+        <TableHead>
+          <TableRow>
+            {{#each table.headers key="key" as |header|}}
+              <table.TableHeader
+                @header={{header}}
+              >{{header.header}}</table.TableHeader>
+            {{/each}}
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          {{#each table.rows key="id" as |row|}}
+            <table.TableRow @row={{row}}>
+              <table.TableCell @header="name"><Link
+                  href="#{{row.id}}"
+                >{{row.data.name}}</Link></table.TableCell>
+              <table.TableCell
+                @header="protocol"
+              >{{row.data.protocol}}</table.TableCell>
+              <table.TableCell
+                @header="port"
+              >{{row.data.port}}</table.TableCell>
+              <table.TableCell
+                @header="rule"
+              >{{row.data.rule}}</table.TableCell>
+              <table.TableCell
+                @header="attached_groups"
+              >{{row.data.attached_groups}}</table.TableCell>
+              <table.TableCell @header="status"><Tag
+                  @type={{statusType row.data.status}}
+                >{{row.data.status}}</Tag></table.TableCell>
+            </table.TableRow>
+          {{/each}}
+        </TableBody>
+      </table.Table>
+    </DataTable>
+  </template>,
+});
+
+CustomCells.test(
+  'links each cell to its column header',
+  async ({ canvas, canvasElement }) => {
+    const headers = canvas.getAllByRole('columnheader').map(({ id }) => id);
+    const cells = canvasElement.querySelectorAll('tbody tr:first-child td');
+
+    await expect(
+      [...cells].map((cell) => cell.getAttribute('headers')),
+    ).toEqual(headers);
+  },
+);
 
 export const ExtraSmall = meta.story({
   args: { size: 'xs' },
