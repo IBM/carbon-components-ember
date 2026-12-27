@@ -12,10 +12,11 @@
   .cds--tile--selectable:not(:last-child) {
     margin-block-end: 1rem;
   }
-}
 
-.tile-feature-flag-story__radio-tile {
-  margin-bottom: 0.5rem;
+  // Nested, as the styles above set the tiles' margin to 0.
+  .tile-feature-flag-story__radio-tile {
+    margin-bottom: 0.5rem;
+  }
 }
 
 .tile-feature-flag-story__container {
