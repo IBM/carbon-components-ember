@@ -292,9 +292,13 @@ module('Integration | Component | OverflowMenu', (hooks) => {
   });
 
   test('closes on Escape and Tab, returning focus to the trigger', async function (assert) {
+    let expandedOnFocus: string | null = null;
+    const noteExpanded = () =>
+      (expandedOnFocus = find(TRIGGER)!.getAttribute('aria-expanded'));
+
     await render(
       <template>
-        <OverflowMenu as |Item|>
+        <OverflowMenu {{on "focus" noteExpanded}} as |Item|>
           <Item @itemText="Stop app" />
         </OverflowMenu>
       </template>,
@@ -304,8 +308,10 @@ module('Integration | Component | OverflowMenu', (hooks) => {
     await triggerKeyEvent(item('Stop app'), 'keydown', 'Escape');
     assert.dom(MENU).doesNotExist();
     assert.dom(TRIGGER).isFocused().hasAttribute('aria-expanded', 'false');
+    assert.strictEqual(expandedOnFocus, 'false', 'as it takes focus already');
 
     await click(TRIGGER);
+    assert.dom(TRIGGER).hasAttribute('aria-expanded', 'true');
     await triggerKeyEvent(item('Stop app'), 'keydown', 'Tab');
     assert.dom(MENU).doesNotExist();
     assert.dom(TRIGGER).isFocused();

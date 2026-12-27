@@ -21,6 +21,14 @@ import type { Toast } from '../../services/notifications.ts';
 // A toast's role is `role`'s, never its attributes'.
 const TOAST_OWN = ['role'];
 
+// The list announces its toasts: a status added to the page with its text
+// already in it isn't read.
+const plainRole = (role?: string) => (role === 'status' ? undefined : role);
+
+// These are read on their own, so NVDA would read them twice.
+const liveFor = (role?: string) =>
+  role === 'alert' || role === 'alertdialog' ? 'off' : undefined;
+
 export interface ToastNotificationListSignature {
   Element: HTMLDivElement;
 }
@@ -71,6 +79,7 @@ export default class ToastNotificationList extends Component<ToastNotificationLi
     <div class="cds--ember-toast-notification-list__home">
       {{~this.bridge.outer~}}
       <div
+        aria-live="polite"
         class="cds--ember-toast-notification-list"
         ...attributes
         {{this.moveIntoModal}}
@@ -93,6 +102,7 @@ export default class ToastNotificationList extends Component<ToastNotificationLi
               @statusIconDescription={{toast.statusIconDescription}}
               @subtitle={{toast.subtitle}}
               @title={{toast.title}}
+              aria-live={{liveFor (or toast.role "alertdialog")}}
               class={{toast.attributes.class}}
               {{setAttributes toast.attributes TOAST_OWN}}
             >{{#if toast.content}}<toast.content
@@ -109,7 +119,8 @@ export default class ToastNotificationList extends Component<ToastNotificationLi
               @subtitle={{toast.subtitle}}
               @timeout={{toast.timeout}}
               @title={{toast.title}}
-              role={{or toast.role "status"}}
+              role={{plainRole toast.role}}
+              aria-live={{liveFor toast.role}}
               class={{toast.attributes.class}}
               {{setAttributes toast.attributes TOAST_OWN}}
             >{{#if toast.content}}<toast.content />{{/if}}</ToastNotification>

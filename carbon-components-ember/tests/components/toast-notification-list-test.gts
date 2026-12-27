@@ -61,7 +61,9 @@ module('Integration | Component | ToastNotificationList', (hooks) => {
     const service = this.owner.lookup('service:carbon.notifications');
 
     await render(<template><ToastNotificationList /></template>);
-    assert.dom('.cds--ember-toast-notification-list').exists();
+    assert
+      .dom('.cds--ember-toast-notification-list')
+      .hasAttribute('aria-live', 'polite', 'the list announces its toasts');
 
     service.error({
       title: 'Upload failed',
@@ -72,9 +74,15 @@ module('Integration | Component | ToastNotificationList', (hooks) => {
 
     const [quota, upload] = findAll('.cds--toast-notification');
 
-    assert.dom(quota).hasAttribute('role', 'alert');
+    assert
+      .dom(quota)
+      .hasAttribute('role', 'alert')
+      .hasAttribute('aria-live', 'off', "it's read once, as an alert");
     assert.dom('.cds--toast-notification__title', quota).hasText('Quota');
-    assert.dom(upload).hasAttribute('role', 'status');
+    assert
+      .dom(upload)
+      .doesNotHaveAttribute('role')
+      .doesNotHaveAttribute('aria-live');
     assert
       .dom('.cds--toast-notification__title', upload)
       .hasText('Upload failed');
@@ -99,6 +107,7 @@ module('Integration | Component | ToastNotificationList', (hooks) => {
     service.success({
       title: 'Changes saved',
       timeout: 0,
+      role: 'status',
       attributes: {
         id: 'saved',
         'data-test-toast': 'saved',
@@ -114,7 +123,10 @@ module('Integration | Component | ToastNotificationList', (hooks) => {
       .hasClass('cds--toast-notification', 'its own classes stay')
       .hasClass('my-toast')
       .hasAttribute('data-test-toast', 'saved')
-      .hasAttribute('role', 'status', 'its role is the toast role');
+      .doesNotHaveAttribute(
+        'role',
+        "the list announces it, whatever it's given",
+      );
     assert
       .dom('#saved .cds--toast-notification__details strong')
       .hasText('3 files');
@@ -246,7 +258,8 @@ module('Integration | Component | ToastNotificationList', (hooks) => {
     assert
       .dom('.cds--actionable-notification')
       .hasClass('cds--actionable-notification--toast')
-      .hasAttribute('role', 'alertdialog');
+      .hasAttribute('role', 'alertdialog')
+      .hasAttribute('aria-live', 'off', "it's read once, as it takes focus");
     await click('.cds--actionable-notification__action-button');
     assert.dom('.cds--actionable-notification').doesNotExist();
   });

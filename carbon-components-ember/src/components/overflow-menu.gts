@@ -234,6 +234,8 @@ export default class OverflowMenu extends Component<OverflowMenuSignature> {
     this.#setOpen(false);
 
     if (focusTrigger) {
+      // Before the render sets it, or NVDA reads the trigger as expanded.
+      this.trigger?.setAttribute('aria-expanded', 'false');
       this.trigger?.focus();
     }
   };
