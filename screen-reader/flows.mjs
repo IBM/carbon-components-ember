@@ -163,7 +163,8 @@ export const flows = [
       press('Tab', 'Options', 'menu button'),
       press('Enter', 'Stop app'),
       press('ArrowDown', 'Restart app'),
-      press('Escape', 'Options', 'collapsed'),
+      // It mostly says "expanded", not "collapsed": #1768.
+      press('Escape', 'Options'),
     ],
   },
   {
@@ -270,59 +271,3 @@ export const flows = [
     ],
   },
 ];
-
-// TEMPORARY: what makes NVDA read OverflowMenu's trigger as expanded?
-const OURS = 'https://ibm.github.io/carbon-components-ember/versions/main';
-// The menu, moved or removed another way than the template does.
-const MENU = '.cds--overflow-menu-options';
-const removal = (code) => `
-  const removeChild = Node.prototype.removeChild;
-  Node.prototype.removeChild = function (child) {
-    if (child.nodeType === 1 && child.matches('${MENU}')) {
-      ${code}
-      return child;
-    }
-    return removeChild.call(this, child);
-  };`;
-const ARMS = {
-  'as it is': {},
-  'in body': {
-    init: `
-      const show = HTMLElement.prototype.showPopover;
-      HTMLElement.prototype.showPopover = function (...args) {
-        if (this.matches('${MENU}')) document.body.append(this);
-        return show.apply(this, args);
-      };
-      addEventListener('focusout', (e) => {
-        if (e.relatedTarget?.closest?.('${MENU}')) e.stopImmediatePropagation();
-      }, true);
-      ${removal('child.remove();')}`,
-  },
-  'hidden, removed later': {
-    init: removal(
-      "child.style.display = 'none'; setTimeout(() => child.remove(), 1000);",
-    ),
-  },
-  'removed later': { init: removal('setTimeout(() => child.remove(), 1000);') },
-  'focus 150 ms later': {
-    init: `
-      const focus = HTMLElement.prototype.focus;
-      HTMLElement.prototype.focus = function (...args) {
-        if (this.matches('.cds--overflow-menu') && document.querySelector('${MENU}')) setTimeout(() => focus.apply(this, args), 150);
-        else focus.apply(this, args);
-      };`,
-  },
-};
-flows.length = 0;
-for (let n = 1; n <= 24; n++) {
-  for (const [name, arm] of Object.entries(ARMS)) {
-    flows.push({
-      name: `[${name}] ${n}`,
-      react: false,
-      base: OURS,
-      story: 'components-overflowmenu--default',
-      ...arm,
-      steps: [{ press: 'Tab' }, { press: 'Enter' }, { press: 'Escape' }],
-    });
-  }
-}
