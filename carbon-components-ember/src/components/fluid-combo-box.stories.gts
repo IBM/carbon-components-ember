@@ -1,7 +1,7 @@
 import { RenderStory } from 'ember-storybook';
 import { expect, fn } from 'storybook/test';
 
-import { AIExplanation } from '#storybook/fixtures/ai-label.gts';
+import { ExplainedLabel } from '#storybook/fixtures/ai-label.gts';
 import { items, itemToString } from '#storybook/fixtures/fluid-list-box.ts';
 import preview from '#storybook/preview.ts';
 import FluidComboBox from './fluid-combo-box.gts';
@@ -148,7 +148,7 @@ export const WithAILabel = meta.story({
     >
       <:decorator as |AILabel|>
         <AILabel @align="bottom-end" as |label|>
-          <label.Content><AIExplanation /></label.Content>
+          <ExplainedLabel @label={{label}} />
         </AILabel>
       </:decorator>
     </FluidComboBox>

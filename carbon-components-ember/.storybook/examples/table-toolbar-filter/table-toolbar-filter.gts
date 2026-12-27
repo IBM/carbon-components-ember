@@ -27,6 +27,8 @@ export interface TableToolbarFilterSignature {
     align?: PopoverSignature['Args']['align'];
     /** The checkboxes' labels. */
     options: string[];
+    /** The options that filter the table now, which the menu opens with. */
+    applied?: string[];
     /** Called with the checked options when the user applies them. */
     onApplyFilter?: (options: string[]) => void;
     /** Called when the user resets the filters. */
@@ -42,6 +44,7 @@ export default class TableToolbarFilter extends Component<TableToolbarFilterSign
 
   toggle = () => {
     this.open = !this.open;
+    this.checked = this.args.applied ?? this.checked;
   };
 
   close = () => {

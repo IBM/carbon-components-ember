@@ -3,7 +3,10 @@ import { expect, fn } from 'storybook/test';
 import { ExplainedLabel } from '#storybook/fixtures/ai-label.gts';
 import preview from '#storybook/preview.ts';
 import AILabel from './ai-label.gts';
+import Link from './link.gts';
 import { NewPopoverAlignments } from './popover.gts';
+
+import '#storybook/styles/ai-label.css';
 
 import type { AILabelSignature } from './ai-label.gts';
 
@@ -65,6 +68,27 @@ export const Default = meta.story({
       },
     },
   },
+  render: (args) => <template>
+    <AILabel
+      @aiText={{args.aiText}}
+      @textLabel={{args.textLabel}}
+      @kind={{args.kind}}
+      @size={{args.size}}
+      @align={{args.align}}
+      @autoAlign={{args.autoAlign}}
+      @revertActive={{args.revertActive}}
+      @revertLabel={{args.revertLabel}}
+      @onRevertClick={{args.onRevertClick}}
+      as |label|
+    >
+      <ExplainedLabel @label={{label}}>
+        <div class="ai-label-story__links">
+          <a href="#">normal link</a>
+          <Link @href="#">cds link</Link>
+        </div>
+      </ExplainedLabel>
+    </AILabel>
+  </template>,
 });
 
 Default.test(

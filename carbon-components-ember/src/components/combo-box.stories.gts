@@ -3,7 +3,7 @@ import { expect, fn, waitFor } from 'storybook/test';
 
 import { tracked } from '@glimmer/tracking';
 import { withLayer } from '#storybook/decorators.gts';
-import { AIExplanation } from '#storybook/fixtures/ai-label.gts';
+import { ExplainedLabel } from '#storybook/fixtures/ai-label.gts';
 import preview from '#storybook/preview.ts';
 import Button from './button.gts';
 import ComboBox from './combo-box.gts';
@@ -319,7 +319,7 @@ export const WithAILabel = meta.story({
     >
       <:decorator as |AILabel|>
         <AILabel @align="bottom-end" as |label|>
-          <label.Content><AIExplanation /></label.Content>
+          <ExplainedLabel @label={{label}} />
         </AILabel>
       </:decorator>
     </ComboBox>

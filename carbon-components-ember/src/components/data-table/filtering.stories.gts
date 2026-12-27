@@ -155,6 +155,7 @@ export const Default = meta.story({
               />
               <TableToolbarFilter
                 @options={{FILTERS}}
+                @applied={{state.options}}
                 @onApplyFilter={{applyFilter}}
                 @onResetFilter={{fn resetFilter table.onInputChange}}
               />
@@ -234,6 +235,11 @@ Default.test(
     await expect(canvas.getAllByRole('row')).toHaveLength(1);
     await userEvent.click(canvas.getByRole('button', { name: 'Clear search' }));
     await expect(canvas.getAllByRole('row')).toHaveLength(ROWS.length + 1);
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Filtering' }));
+    await expect(
+      canvas.getByRole('checkbox', { name: 'Marc' }),
+    ).not.toBeChecked();
   },
 );
 

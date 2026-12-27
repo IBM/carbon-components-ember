@@ -27,9 +27,11 @@ export const AIExplanation: TOC<object> = <template>
 // The content and actions Carbon React's AI label stories put in the label.
 export const ExplainedLabel: TOC<{
   Args: { label: AILabelSignature['Blocks']['default'][0] };
+  Blocks: { default: [] };
 }> = <template>
   <@label.Content>
     <AIExplanation />
+    {{yield}}
     <@label.Actions>
       <Button @kind="ghost" @hasIconOnly={{true}} @iconDescription="View">
         <View />

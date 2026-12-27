@@ -1,7 +1,7 @@
 import { trackedObject } from '@ember/reactive/collections';
 import { expect, fn } from 'storybook/test';
 
-import { AIExplanation } from '#storybook/fixtures/ai-label.gts';
+import { ExplainedLabel } from '#storybook/fixtures/ai-label.gts';
 import { INPUT_MODES } from '#storybook/fixtures/number-input.ts';
 import preview from '#storybook/preview.ts';
 import NumberInput, { validateNumberSeparators } from './number-input.gts';
@@ -290,7 +290,7 @@ export const WithAILabel = meta.story({
     >
       <:decorator as |AILabel|>
         <AILabel @align="bottom-end" as |label|>
-          <label.Content><AIExplanation /></label.Content>
+          <ExplainedLabel @label={{label}} />
         </AILabel>
       </:decorator>
     </NumberInput>

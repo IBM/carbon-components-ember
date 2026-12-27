@@ -2,7 +2,7 @@ import { trackedObject } from '@ember/reactive/collections';
 import { modifier } from 'ember-modifier';
 import { expect, fn, waitFor } from 'storybook/test';
 
-import { AIExplanation } from '#storybook/fixtures/ai-label.gts';
+import { ExplainedLabel } from '#storybook/fixtures/ai-label.gts';
 import preview from '#storybook/preview.ts';
 import { pressesRealKeys } from '#storybook/real-keys.ts';
 import Button from './button.gts';
@@ -549,7 +549,7 @@ export const WithAILabel = meta.story({
         </:default>
         <:decorator as |AILabel|>
           <AILabel @align="bottom-start" as |label|>
-            <label.Content><AIExplanation /></label.Content>
+            <ExplainedLabel @label={{label}} />
           </AILabel>
         </:decorator>
       </ComposedModal>

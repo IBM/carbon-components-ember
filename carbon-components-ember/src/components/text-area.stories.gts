@@ -2,7 +2,7 @@ import { trackedObject } from '@ember/reactive/collections';
 import { expect, fn } from 'storybook/test';
 
 import { withLayer } from '#storybook/decorators.gts';
-import { AIExplanation } from '#storybook/fixtures/ai-label.gts';
+import { ExplainedLabel } from '#storybook/fixtures/ai-label.gts';
 import preview from '#storybook/preview.ts';
 import TextArea from './text-area.gts';
 import TextAreaSkeleton from './text-area-skeleton.gts';
@@ -134,7 +134,7 @@ export const WithAILabel = meta.story({
     <TextArea @labelText={{args.labelText}} @helperText={{args.helperText}}>
       <:decorator as |AILabel|>
         <AILabel @align="bottom-end" as |label|>
-          <label.Content><AIExplanation /></label.Content>
+          <ExplainedLabel @label={{label}} />
         </AILabel>
       </:decorator>
     </TextArea>

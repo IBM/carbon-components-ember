@@ -2,7 +2,7 @@ import { RenderStory } from 'ember-storybook';
 import { expect, fn } from 'storybook/test';
 
 import { withLayer } from '#storybook/decorators.gts';
-import { AIExplanation } from '#storybook/fixtures/ai-label.gts';
+import { ExplainedLabel } from '#storybook/fixtures/ai-label.gts';
 import preview from '#storybook/preview.ts';
 import DatePicker from './date-picker.gts';
 import DatePickerSkeleton from './date-picker-skeleton.gts';
@@ -351,7 +351,7 @@ export const WithAILabel = meta.story({
       <Input @labelText={{args.labelText}} placeholder={{args.placeholder}}>
         <:decorator as |AILabel|>
           <AILabel @align="bottom-start" as |label|>
-            <label.Content><AIExplanation /></label.Content>
+            <ExplainedLabel @label={{label}} />
           </AILabel>
         </:decorator>
       </Input>
