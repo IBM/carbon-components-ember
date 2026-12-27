@@ -18,7 +18,9 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Setup Node and pnpm
         uses: ./.github/actions/setup-pnpm
@@ -36,7 +38,7 @@ jobs:
         run: pnpm --filter carbon-components-ember build:package
 
       - name: Upload the preview
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: preview
           path: carbon-components-ember/storybook-static
@@ -54,14 +56,15 @@ jobs:
       deployments: write # shows the preview on the pull request
     steps:
       - name: Download the preview
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: preview
           path: preview
 
       - name: Checkout gh-pages branch
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: true # pushes below
           token: ${{ secrets.GITHUB_TOKEN }}
           ref: gh-pages
           path: gh-pages
@@ -141,8 +144,9 @@ jobs:
       deployments: write # retires the preview's deployment
     steps:
       - name: Checkout gh-pages branch
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: true # pushes below
           token: ${{ secrets.GITHUB_TOKEN }}
           ref: gh-pages
           path: gh-pages

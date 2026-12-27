@@ -41,5 +41,6 @@ export default {
     'tearsheets',
     'toggletip',
     'toggletips',
+    'zizmor',
   ],
 };

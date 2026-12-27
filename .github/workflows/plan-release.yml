@@ -24,8 +24,9 @@ jobs:
       command: ${{ steps.check-release.outputs.command }}
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
           ref: "main"
       # This will only cause the `check-plan` job to have a "command" of `release`
@@ -47,10 +48,11 @@ jobs:
     if: needs.check-plan.outputs.command != 'release'
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         # We need to download lots of history so that
         # github-changelog can discover what's changed since the last release
         with:
+          persist-credentials: true # pushes below
           fetch-depth: 0
           ref: "main"
       - name: Setup Node and pnpm

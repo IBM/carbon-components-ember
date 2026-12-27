@@ -22,7 +22,7 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: actions/setup-node@v7
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
         node-version: ${{ inputs.node-version }}
         node-version-file: package.json
@@ -33,20 +33,21 @@ runs:
     - name: Enable pnpm via Corepack
       shell: bash
       # Corepack releases before 0.31 can't verify npm's current signing keys.
-      run: |
+      run: | # zizmor: ignore[adhoc-packages]
         npm install --global corepack@latest
         corepack enable
         pnpm --version
 
     - name: Get pnpm store directory
+      id: store
       if: inputs.cache == 'true'
       shell: bash
-      run: echo "STORE_PATH=$(pnpm store path --silent)" >> "$GITHUB_ENV"
+      run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
 
     - if: inputs.cache == 'true'
-      uses: actions/cache@v6
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
-        path: ${{ env.STORE_PATH }}
+        path: ${{ steps.store.outputs.path }}
         key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
         restore-keys: |
           ${{ runner.os }}-pnpm-store-

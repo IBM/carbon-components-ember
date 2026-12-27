@@ -1,0 +1,9 @@
+# https://docs.zizmor.sh/configuration/
+rules:
+  dependabot-cooldown:
+    config:
+      # As long as pnpm waits before it installs a new version.
+      days: 1
+  self-repository:
+    # Every job checks out this repository before it uses our own actions.
+    disable: true
