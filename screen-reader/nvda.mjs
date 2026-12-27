@@ -1,0 +1,211 @@
+// Runs flows.mjs with NVDA in our Storybook and Carbon React's, and writes
+// what it said in each to nvda-report.md. Fails when ours lacks something a
+// step has to say. Needs Windows; elsewhere, `--dry-run` presses the keys
+// without a screen reader, to check that the stories take the flows.
+//
+//   node nvda.mjs [--dry-run] [--only <part of a flow's name>] [--shard 1/4]
+import { writeFileSync } from 'node:fs';
+import { parseArgs } from 'node:util';
+import { nvda } from '@guidepup/guidepup';
+import { chromium } from 'playwright';
+import { flows } from './flows.mjs';
+
+const { values: options } = parseArgs({
+  options: {
+    'dry-run': { type: 'boolean' },
+    only: { type: 'string', default: '' },
+    shard: { type: 'string', default: '1/1' },
+  },
+});
+const [shard, shards] = options.shard.split('/').map(Number);
+const wanted = flows
+  .filter(({ name }) => name.toLowerCase().includes(options.only.toLowerCase()))
+  .filter((_, i) => i % shards === shard - 1);
+
+const STORYBOOKS = {
+  ours:
+    process.env.STORYBOOK_URL ??
+    'https://ibm.github.io/carbon-components-ember/versions/main',
+  react: 'https://react.carbondesignsystem.com',
+};
+
+// Everything NVDA says until it's quiet for a second.
+const EVERYTHING = { capture: true };
+
+const browser = await chromium.launch({
+  headless: Boolean(options['dry-run']),
+  args: ['--start-maximized'],
+});
+
+// Stands in for NVDA: presses the keys, and "says" what has focus.
+function dryRun(page) {
+  const said = [];
+  const sayFocus = async () => {
+    await page.waitForTimeout(300);
+    said.push(
+      await page.evaluate(() => {
+        const { activeElement: active } = document;
+        const text = active.ariaLabel || active.textContent;
+        return text.trim().replaceAll(/\s+/g, ' ').slice(0, 60);
+      }),
+    );
+  };
+
+  return {
+    capture: async (action) => {
+      await action();
+      await sayFocus();
+    },
+    press: async (key) => {
+      await page.keyboard.press(key);
+      await sayFocus();
+    },
+    type: async (text) => {
+      await page.keyboard.type(text);
+      await sayFocus();
+    },
+    spokenPhraseLog: async () => said,
+  };
+}
+
+/** Brings the browser's window to the front, as NVDA reads whichever is. */
+async function focusBrowser(page) {
+  await page.goto('data:text/html,<title>Screen reader check</title>');
+  await page.bringToFront();
+
+  for (let attempt = 0; attempt < 10; attempt++) {
+    await nvda.perform(nvda.keyboardCommands.reportTitle, EVERYTHING);
+    const title = await nvda.lastSpokenPhrase();
+    console.log(`Window in front: ${title}`);
+    if (title.includes('Screen reader check')) {
+      return;
+    }
+    await nvda.press('Alt+Escape', { capture: false });
+    await page.waitForTimeout(500);
+  }
+
+  throw new Error("Couldn't bring the browser's window to the front");
+}
+
+async function run(flow, storybook) {
+  const context = await browser.newContext({ viewport: null });
+  const page = await context.newPage();
+  const reader = options['dry-run'] ? dryRun(page) : nvda;
+  const heard = [];
+
+  try {
+    if (!options['dry-run']) {
+      await focusBrowser(page);
+    }
+
+    const listen = async (label, action, hear = []) => {
+      const before = (await reader.spokenPhraseLog()).length;
+      await action();
+      const said = (await reader.spokenPhraseLog())
+        .slice(before)
+        .filter(Boolean)
+        .join('. ');
+      const missing = hear.filter(
+        (text) => !said.toLowerCase().includes(text.toLowerCase()),
+      );
+      heard.push({ label, said, missing });
+      console.log(`  ${label}: ${said || '(nothing)'}`);
+    };
+
+    const load = async () => {
+      await page.goto(
+        `${STORYBOOKS[storybook]}/iframe.html?viewMode=story&id=${flow.story}`,
+      );
+      await page.waitForFunction(() =>
+        document.querySelector('#storybook-root > *, dialog, [role=dialog]'),
+      );
+      await page.waitForTimeout(1000);
+    };
+
+    await listen(
+      'Load the page',
+      () => reader.capture(load, EVERYTHING),
+      flow.load,
+    );
+
+    for (const { press, type, wait, hear } of flow.steps) {
+      if (type) {
+        await listen(`Type ${type}`, () => reader.type(type, EVERYTHING), hear);
+      } else if (wait) {
+        const pause = () => page.waitForTimeout(wait);
+        await listen(
+          `Wait ${wait / 1000} s`,
+          () => reader.capture(pause, EVERYTHING),
+          hear,
+        );
+      } else {
+        const keys = [press].flat();
+        for (const [i, key] of keys.entries()) {
+          await listen(
+            key,
+            () => reader.press(key, EVERYTHING),
+            i === keys.length - 1 ? hear : [],
+          );
+        }
+      }
+    }
+  } catch (error) {
+    console.error(error);
+    heard.push({ label: 'Error', said: error.message, missing: ['the rest'] });
+  } finally {
+    await context.close();
+  }
+
+  return heard;
+}
+
+const cell = (text) =>
+  (text || '*nothing*').replaceAll('|', '\\|').replaceAll('\n', ' ');
+
+const report = [];
+let failures = 0;
+
+if (!options['dry-run']) {
+  await nvda.start({
+    ...EVERYTHING,
+    // Otherwise it reads the whole page out once it loads.
+    settings: { virtualBuffers: { autoSayAllOnPageLoad: false } },
+  });
+}
+
+try {
+  for (const flow of wanted) {
+    console.log(`\n${flow.name}, ours`);
+    const ours = await run(flow, 'ours');
+    let react = [];
+    if (flow.react !== false) {
+      console.log(`${flow.name}, React's`);
+      react = await run(flow, 'react');
+    }
+
+    const missing = ours.filter((step) => step.missing.length > 0);
+    failures += missing.length;
+
+    report.push(
+      `### ${missing.length > 0 ? '❌' : '✅'} ${flow.name}\n`,
+      "| Press | Ours | Carbon React's |",
+      '| --- | --- | --- |',
+      ...ours.map(({ label, said, missing }, i) => {
+        const lacks =
+          missing.length > 0 ? `<br>❌ lacks ${cell(missing.join(', '))}` : '';
+        const reacts = flow.react === false ? '' : cell(react[i]?.said);
+        return `| ${label} | ${cell(said)}${lacks} | ${reacts} |`;
+      }),
+      '',
+    );
+  }
+} finally {
+  if (!options['dry-run']) {
+    await nvda.stop();
+  }
+  await browser.close();
+  writeFileSync('nvda-report.md', report.join('\n'));
+}
+
+console.log(`\n${failures} steps lack something they have to say`);
+process.exitCode = failures > 0 ? 1 : 0;

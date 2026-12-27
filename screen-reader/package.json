@@ -1,0 +1,26 @@
+{
+  "name": "screen-reader",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Presses keys in the deployed Storybook with NVDA running, and in Carbon React's, and reports what NVDA says in each.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "format": "prettier . --write",
+    "lint": "pnpm lint:js && pnpm lint:format",
+    "lint:fix": "eslint . --fix && prettier . --write",
+    "lint:format": "prettier . --check",
+    "lint:js": "eslint .",
+    "test": "node nvda.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@guidepup/guidepup": "0.41.1",
+    "@guidepup/setup": "0.30.0",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "globals": "^17.15.1",
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3"
+  }
+}

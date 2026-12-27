@@ -1,0 +1,57 @@
+name: Screen reader
+
+# Presses keys with NVDA running, in main's deployed Storybook and Carbon
+# React's, and reports what it says in each (screen-reader/).
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/screen-reader.yml
+      - screen-reader/**
+
+concurrency:
+  group: screen-reader-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  nvda:
+    name: NVDA (${{ matrix.shard }}/4)
+    runs-on: windows-2025
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # NVDA runs once per machine.
+        shard: [1, 2, 3, 4]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # It installs only one package, so it mustn't save the store.
+      - name: Setup Node and pnpm
+        uses: ./.github/actions/setup-pnpm
+        with:
+          cache: false
+
+      - name: Install dependencies
+        run: |
+          pnpm install --frozen-lockfile --filter screen-reader
+          pnpm --filter screen-reader exec playwright install chromium
+
+      # The version @guidepup/guidepup names, checked against its hash.
+      - name: Install NVDA
+        run: pnpm --filter screen-reader exec guidepup install nvda
+
+      - name: Test
+        run: pnpm --filter screen-reader test --shard ${{ matrix.shard }}/4
+
+      - name: Report
+        if: ${{ !cancelled() }}
+        run: cat screen-reader/nvda-report.md >> "$GITHUB_STEP_SUMMARY"
