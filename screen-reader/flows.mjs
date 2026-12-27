@@ -270,3 +270,10 @@ export const flows = [
     ],
   },
 ];
+
+// TEMPORARY: the fix's preview (ours) against main (React's), many times.
+const [menu] = flows.filter(({ name }) => name === 'OverflowMenu');
+flows.length = 0;
+for (let n = 1; n <= 24; n++) {
+  flows.push({ ...menu, name: `OverflowMenu ${n}` });
+}

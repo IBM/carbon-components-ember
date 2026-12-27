@@ -32,7 +32,7 @@ const STORYBOOKS = {
   ours:
     process.env.STORYBOOK_URL ||
     'https://ibm.github.io/carbon-components-ember/versions/main',
-  react: 'https://react.carbondesignsystem.com',
+  react: 'https://ibm.github.io/carbon-components-ember/versions/main',
 };
 
 // Everything it says until it's quiet for a second.
