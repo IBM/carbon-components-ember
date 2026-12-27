@@ -272,47 +272,94 @@ export const flows = [
   },
 ];
 
-// TEMPORARY: how are an alert's and a moved list's toasts read?
-const toast = (attributes) =>
-  `<div ${attributes}><div>Upload failed</div><div>Item N is too large</div><button>Close</button></div>`;
-const LIST = '<div id="list" aria-live="polite"></div>';
-const experiment = (name, attributes) => ({
-  name: `Experiment: ${name}`,
+// TEMPORARY: why does NVDA read OverflowMenu's trigger as expanded?
+const menu = (name, o) => ({
+  name: `Try: ${name}`,
   react: false,
-  html: `<title>Experiment</title><button id="experiment">Add</button>${LIST}<script>
-    let n = 0;
-    const list = document.querySelector('#list');
-    document.querySelector('#experiment').onclick = () => {
-      n++;
-      list.insertAdjacentHTML('afterbegin', \`${toast(attributes)}\`.replace('N', n));
+  html: `<title>Try</title><span id="wrapper"><button id="experiment" aria-haspopup="true" aria-expanded="false" ${o.tooltip ? 'aria-labelledby="tip"' : ''}>${o.tooltip ? '<svg role="img" aria-label="Options" width="16" height="16"></svg>' : 'Options'}</button>${o.tooltip ? '<span id="tip" role="tooltip" aria-hidden="true">Options</span>' : ''}</span><script>
+    const o = ${JSON.stringify(o)};
+    const b = document.querySelector('#experiment');
+    const tip = document.querySelector('#tip');
+    let ul;
+    b.onfocus = () => setTimeout(() => tip?.setAttribute('aria-hidden', 'false'), 3);
+    b.onblur = () => tip?.setAttribute('aria-hidden', 'true');
+    b.onclick = () => {
+      b.setAttribute('aria-expanded', 'true');
+      ul = document.createElement('ul');
+      ul.setAttribute('role', 'menu');
+      ul.innerHTML = '<li role="none"><button role="menuitem">Stop app</button></li><li role="none"><button role="menuitem" tabindex="-1">Restart app</button></li>';
+      (o.body ? document.body : document.querySelector('#wrapper')).append(ul);
+      if (o.popover) { ul.popover = 'manual'; ul.showPopover(); }
+      ul.querySelector('button').focus();
+      ul.onkeydown = (e) => {
+        if (e.key !== 'Escape') return;
+        const steps = { attr: () => b.setAttribute('aria-expanded', 'false'), focus: () => b.focus(), remove: () => ul.remove() };
+        for (const s of o.now) steps[s]();
+        if (o.later) setTimeout(() => { for (const s of o.later) steps[s](); }, o.gap ?? 4);
+      };
     };
   </script>`,
-  steps: [press('Tab', 'Add'), press('Enter', ' 1'), press('Enter', ' 2')],
+  steps: [
+    press('Tab', 'Options', 'collapsed'),
+    press('Enter', 'Stop app'),
+    press('Escape', 'Options', 'collapsed'),
+  ],
 });
+const story = (name, init) => ({
+  name: `Try: story, ${name}`,
+  react: false,
+  story: 'components-overflowmenu--default',
+  init,
+  steps: [
+    press('Tab', 'Options', 'collapsed'),
+    press('Enter', 'Stop app'),
+    press('Escape', 'Options', 'collapsed'),
+  ],
+});
+const ours = {
+  popover: true,
+  tooltip: true,
+  now: ['attr', 'focus'],
+  later: ['remove'],
+};
+const delayFocus = (ms) => `
+  const focus = HTMLElement.prototype.focus;
+  HTMLElement.prototype.focus = function (...args) {
+    if (this.matches('.cds--overflow-menu')) setTimeout(() => focus.apply(this, args), ${ms});
+    else focus.apply(this, args);
+  };`;
 
+flows.length = 0;
 flows.push(
-  experiment('C, plain toast', ''),
-  experiment('K, alert', 'role="alert"'),
-  experiment('L, alert with aria-live off', 'role="alert" aria-live="off"'),
-  experiment('N, assertive toast', 'aria-live="assertive"'),
-  ...[0, 100, 1000].map((delay) => ({
-    name: `Experiment: Q, a toast ${delay} ms after its Modal closed`,
-    react: false,
-    html: `<title>Experiment</title><button id="experiment">Page</button><div id="home"></div><dialog aria-label="Edit"><button id="save">Save</button>${LIST}</dialog><script>
-      const list = document.querySelector('#list');
-      const dialog = document.querySelector('dialog');
-      document.querySelector('#experiment').onclick = () => dialog.showModal();
-      const add = () => list.insertAdjacentHTML('afterbegin', \`${toast('')}\`.replace('N', 1));
-      document.querySelector('#save').onclick = () => {
-        dialog.close();
-        document.querySelector('#home').append(list);
-        ${delay} ? setTimeout(add, ${delay}) : add();
-      };
-    </script>`,
-    steps: [
-      press('Tab', 'Page'),
-      press('Enter', 'Save'),
-      { press: 'Enter', listen: 4000, hear: [' 1'] },
-    ],
-  })),
+  menu('ours', ours),
+  menu('ours, no popover', { ...ours, popover: false }),
+  menu('ours, menu in body', { ...ours, body: true }),
+  menu('ours, no tooltip', { ...ours, tooltip: false }),
+  menu('focus, then attribute and removal', {
+    ...ours,
+    now: ['focus'],
+    later: ['attr', 'remove'],
+  }),
+  menu('removal, attribute, focus', {
+    ...ours,
+    now: ['remove', 'attr', 'focus'],
+    later: null,
+  }),
+  menu("React's", {
+    popover: false,
+    body: true,
+    tooltip: true,
+    now: ['focus'],
+    later: ['attr', 'remove'],
+    gap: 1,
+  }),
+  story('as it is', ''),
+  story('focus 0 ms later', delayFocus(0)),
+  story('focus 100 ms later', delayFocus(100)),
+  story(
+    'no aria-controls',
+    `
+    const set = Element.prototype.setAttribute;
+    Element.prototype.setAttribute = function (name, value) { if (name !== 'aria-controls') set.call(this, name, value); };`,
+  ),
 );

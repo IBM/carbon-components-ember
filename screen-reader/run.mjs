@@ -26,7 +26,7 @@ const wanted = flows
 
 const STORYBOOKS = {
   ours:
-    process.env.STORYBOOK_URL ??
+    process.env.STORYBOOK_URL ||
     'https://ibm.github.io/carbon-components-ember/versions/main',
   react: 'https://react.carbondesignsystem.com',
 };
@@ -135,6 +135,9 @@ async function run(flow, storybook) {
       document.body.prepend(start);
     });
   });
+  if (flow.init) {
+    await page.addInitScript(flow.init);
+  }
   const heard = [];
 
   try {
@@ -167,9 +170,7 @@ async function run(flow, storybook) {
           : `${STORYBOOKS[storybook]}/iframe.html?viewMode=story&id=${flow.story}`,
       );
       await page.waitForFunction(() =>
-        document.querySelector(
-          '#storybook-root > *, dialog, [role=dialog], #experiment',
-        ),
+        document.querySelector('#storybook-root > *, dialog, #experiment'),
       );
       await page.waitForTimeout(1000);
     };
