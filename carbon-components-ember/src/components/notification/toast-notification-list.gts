@@ -11,7 +11,10 @@ import { modifier } from 'ember-modifier';
 import setAttributes from '../../modifiers/set-attributes.ts';
 import ActionableNotification from './actionable-notification.gts';
 import ToastNotification from './toast-notification.gts';
+import { afterRender } from '../../utils/after-render.ts';
 import { ContextBridge } from '../../utils/context.ts';
+import { hasFocus } from '../../utils/keep-focus.ts';
+import { tabbables } from '../../utils/tabbable.ts';
 import './toast-notification-list.scss';
 
 import type LayersService from '../../services/layers.ts';
@@ -28,6 +31,20 @@ const plainRole = (role?: string) => (role === 'status' ? undefined : role);
 // These are read on their own, so NVDA would read them twice.
 const liveFor = (role?: string) =>
   role === 'alert' || role === 'alertdialog' ? 'off' : undefined;
+
+const isDialog = (toast: Element) =>
+  toast.getAttribute('role') === 'alertdialog';
+
+// What takes focus in a toast: the action, if it needs an answer.
+const entryOf = (toast: HTMLElement) =>
+  isDialog(toast)
+    ? toast.querySelector<HTMLElement>(
+        '.cds--actionable-notification__action-button',
+      )
+    : tabbables(toast)[0];
+
+const isClosed = (parent: Element | null) =>
+  parent instanceof HTMLDialogElement && !(parent.isConnected && parent.open);
 
 export interface ToastNotificationListSignature {
   Element: HTMLDivElement;
@@ -48,6 +65,13 @@ export default class ToastNotificationList extends Component<ToastNotificationLi
 
   #home?: HTMLElement | null;
 
+  // The toast with focus, whether a key brought it there, and what had it
+  // before the list.
+  #focused?: HTMLElement;
+  #byKey = false;
+  #before?: HTMLElement;
+  #elements: HTMLElement[] = [];
+
   // Moving the list, rather than rendering it into the modal, keeps its
   // toasts' countdowns and focus. It moves only to go elsewhere: a move
   // closes a toast's own modal and opens it again.
@@ -56,8 +80,24 @@ export default class ToastNotificationList extends Component<ToastNotificationLi
     // A toast's own modal can't hold the list.
     const parent = this.layers.modalOutside(this.bridge.holds) ?? this.#home;
 
-    if (list.parentElement !== parent) {
-      parent?.append(list);
+    const left = list.parentElement;
+
+    if (left === parent) {
+      return;
+    }
+
+    parent?.append(list);
+
+    if (hasFocus(list)) {
+      return;
+    }
+
+    // A Modal that closes gives focus to what opened it, even if a toast that
+    // needs an answer had just taken it.
+    if (isClosed(left) && this.#focused && isDialog(this.#focused)) {
+      entryOf(this.#focused)?.focus();
+    } else {
+      this.#focused = this.#before = undefined;
     }
   });
 
@@ -65,6 +105,96 @@ export default class ToastNotificationList extends Component<ToastNotificationLi
   returnHome = modifier((list: HTMLDivElement) => () => {
     this.#home?.append(list);
   });
+
+  trackFocus = modifier((list: HTMLDivElement) => {
+    const onFocusIn = (event: FocusEvent) => {
+      const target = event.target as HTMLElement;
+      const from = event.relatedTarget as HTMLElement | null;
+
+      this.#focused = ([...list.children] as HTMLElement[]).find((toast) =>
+        toast.contains(target),
+      );
+      this.#byKey = target.matches(':focus-visible');
+
+      if (from && !list.contains(from)) {
+        this.#before = from;
+      }
+    };
+
+    // Later, as Chrome sends it for a toast that a render removes too. A
+    // Modal that closes around the list is `moveIntoModal`'s to handle.
+    const onFocusOut = () =>
+      afterRender(this, () => {
+        if (
+          this.#focused?.isConnected &&
+          !hasFocus(list) &&
+          !isClosed(list.parentElement)
+        ) {
+          this.#focused = this.#before = undefined;
+        }
+      });
+
+    list.addEventListener('focusin', onFocusIn);
+    list.addEventListener('focusout', onFocusOut);
+
+    return () => {
+      list.removeEventListener('focusin', onFocusIn);
+      list.removeEventListener('focusout', onFocusOut);
+    };
+  });
+
+  // When the toast with focus goes, focus moves to the next one, or back to
+  // where it was. It goes back at once from a toast that took focus itself, or
+  // after a click, as focus on the next toast would keep it from timing out.
+  handOnFocus = modifier(
+    (list: HTMLDivElement, [toasts]: [readonly Toast[]]) => {
+      void toasts;
+
+      const elements = this.#elements;
+      const focused = this.#focused;
+
+      this.#elements = [...list.children] as HTMLElement[];
+
+      if (!focused || focused.isConnected) {
+        // Out of the page with a Modal that a render removes, it can't have
+        // focus until the list moves.
+        if (!list.isConnected) {
+          this.#focused = this.#elements.find(
+            (toast) => isDialog(toast) && !elements.includes(toast),
+          );
+        }
+
+        return;
+      }
+
+      const at = elements.indexOf(focused);
+      const others = [
+        ...elements.slice(at + 1),
+        ...elements.slice(0, at).reverse(),
+      ].filter((toast) => toast.isConnected);
+      const next = isDialog(focused)
+        ? others.filter(isDialog)
+        : others.filter(() => this.#byKey);
+
+      // Where it was may be gone, or in a Modal that has closed.
+      for (const target of [
+        next.map(entryOf).find(Boolean),
+        this.#before,
+        this.#byKey ? others.map(entryOf).find(Boolean) : undefined,
+      ]) {
+        // Not from where something else has put it since.
+        if (document.activeElement === document.body) {
+          target?.focus();
+        }
+      }
+
+      this.#focused = this.#elements.find(hasFocus);
+
+      if (!this.#focused) {
+        this.#before = undefined;
+      }
+    },
+  );
 
   close = (toast: Toast, event?: Event) => {
     // A timeout closes the toast whatever onClose returns, as in Carbon React.
@@ -84,6 +214,8 @@ export default class ToastNotificationList extends Component<ToastNotificationLi
         ...attributes
         {{this.moveIntoModal}}
         {{this.returnHome}}
+        {{this.trackFocus}}
+        {{this.handOnFocus this.notifications.toasts}}
       >
         {{~(this.bridge.start)~}}
         {{~#each this.notifications.toasts key="@identity" as |toast|}}

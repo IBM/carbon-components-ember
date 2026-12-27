@@ -308,6 +308,10 @@ The browser runs microtasks between the listeners of an event the user causes, s
 
 A render can move focus: Chrome blurs a focused element it removes, and a Modal it opens takes focus. A handler for focus leaving then runs in the middle of it, where writing state it read throws, and before Ember marks a removed component as destroying, so `afterRender` alone still calls the caller back for a field that's gone. Handle it in `afterBlur()` from `utils/after-blur.ts`, and add the component to `tests/components/blurred-by-a-render-test.gts`.
 
+### ❌ Pitfall 17: A Live Region That Arrives with Its Text
+
+NVDA and VoiceOver say nothing of a `role="status"` or `aria-live` element added to the page with its text already in it; only `role="alert"` is read then. Render the region first, empty, and put the text or the elements to announce into it later, as `ToastNotificationList` does. Don't give what's added a role or `aria-live` of its own, or it's read twice or not at all.
+
 ---
 
 ## Tests

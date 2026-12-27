@@ -1,6 +1,7 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
 import {
+  blur,
   click,
   find,
   findAll,
@@ -53,6 +54,13 @@ module('Unit | Service | notifications', (hooks) => {
     assert.strictEqual(service.success({ timeout: 0 }).timeout, 0);
   });
 });
+
+// Whether script's focus matches :focus-visible depends on what the browser
+// was last used with, and a test can't really click.
+const focusVisible = (visible: boolean) => (element: Element) =>
+  Object.defineProperty(element, 'matches', { value: () => visible });
+const focusByKey = focusVisible(true);
+const focusByClick = focusVisible(false);
 
 module('Integration | Component | ToastNotificationList', (hooks) => {
   setupRenderingTest(hooks);
@@ -262,6 +270,216 @@ module('Integration | Component | ToastNotificationList', (hooks) => {
       .hasAttribute('aria-live', 'off', "it's read once, as it takes focus");
     await click('.cds--actionable-notification__action-button');
     assert.dom('.cds--actionable-notification').doesNotExist();
+  });
+
+  test('focus moves to the next toast when the one with it closes, and back after the last', async function (assert) {
+    const service = this.owner.lookup('service:carbon.notifications');
+
+    await render(
+      <template>
+        <button type="button" data-test-page>Save</button>
+        <ToastNotificationList />
+      </template>,
+    );
+
+    const closeButton = (title: string) =>
+      findAll('.cds--toast-notification')
+        .find((toast) => toast.textContent.includes(title))!
+        .querySelector('button')!;
+
+    for (const title of ['Oldest', 'Middle', 'Newest']) {
+      service.error({ title });
+    }
+
+    await settled();
+    findAll('.cds--toast-notification button').forEach(focusByKey);
+    await focus('[data-test-page]');
+    await focus(closeButton('Middle'));
+    await click(closeButton('Middle'));
+    assert.dom(closeButton('Oldest')).isFocused('the one below it');
+
+    await click(closeButton('Oldest'));
+    assert.dom(closeButton('Newest')).isFocused('else the one above it');
+
+    await click(closeButton('Newest'));
+    assert.dom('[data-test-page]').isFocused('else where it was before');
+  });
+
+  test("a click's focus goes back rather than to the next toast, whose countdown it would stop", async function (assert) {
+    const service = this.owner.lookup('service:carbon.notifications');
+
+    await render(
+      <template>
+        <button type="button" data-test-page>Save</button>
+        <ToastNotificationList />
+      </template>,
+    );
+    service.success({ title: 'Older' });
+    service.success({ title: 'Newer' });
+    await settled();
+
+    const close = find('.cds--toast-notification button')!;
+
+    focusByClick(close);
+    await focus('[data-test-page]');
+    await click(close);
+
+    assert.dom('.cds--toast-notification').exists({ count: 1 });
+    assert.dom('[data-test-page]').isFocused();
+  });
+
+  test('focus goes back from a toast that took it, whatever else the list shows', async function (assert) {
+    const service = this.owner.lookup('service:carbon.notifications');
+
+    await render(
+      <template>
+        <button type="button" data-test-page>Delete</button>
+        <ToastNotificationList />
+      </template>,
+    );
+    service.error({ title: 'Failed' });
+    await focus('[data-test-page]');
+
+    const first = service.info({ title: 'First', actionButtonLabel: 'Undo' });
+    const action = '.cds--actionable-notification__action-button';
+
+    await settled();
+    assert.dom(action).isFocused('it takes focus');
+
+    const second = service.info({ title: 'Second', actionButtonLabel: 'Undo' });
+
+    await settled();
+    service.remove(second);
+    await settled();
+    assert.dom(action).isFocused('one still waiting for an answer has it next');
+
+    service.remove(first);
+    await settled();
+    assert.dom('[data-test-page]').isFocused();
+  });
+
+  test('focus goes to another toast when where it was is gone', async function (assert) {
+    const service = this.owner.lookup('service:carbon.notifications');
+    const shown = tracked(true);
+
+    await render(
+      <template>
+        {{#if shown.value}}
+          <button type="button" data-test-page>Delete</button>
+        {{/if}}
+        <ToastNotificationList />
+      </template>,
+    );
+    service.error({ title: 'Failed' });
+    await focus('[data-test-page]');
+    const undo = service.info({ title: 'Deleted', actionButtonLabel: 'Undo' });
+
+    await settled();
+    focusByKey(find('.cds--actionable-notification__action-button')!);
+    await focus('[data-test-page]');
+    await focus('.cds--actionable-notification__action-button');
+    shown.value = false;
+    await settled();
+    service.remove(undo);
+    await settled();
+
+    assert.dom('.cds--toast-notification button').isFocused();
+  });
+
+  test('a toast with an action, shown as a Modal closes, has focus and gives it back to what opened the Modal', async function (assert) {
+    const service = this.owner.lookup('service:carbon.notifications');
+    const open = tracked(false);
+
+    await render(
+      <template>
+        <button type="button" data-test-page>Delete</button>
+        <Modal @open={{open.value}} @modalHeading="Delete it?" />
+        <ToastNotificationList />
+      </template>,
+    );
+    await focus('[data-test-page]');
+    open.value = true;
+    await settled();
+    assert.true(find('dialog')!.contains(document.activeElement));
+
+    open.value = false;
+
+    const undo = service.info({ title: 'Deleted', actionButtonLabel: 'Undo' });
+
+    await settled();
+    assert.dom('.cds--actionable-notification__action-button').isFocused();
+
+    service.remove(undo);
+    await settled();
+    assert.dom('[data-test-page]').isFocused();
+  });
+
+  test('a toast with an action, shown as a render removes a Modal, has focus', async function (assert) {
+    const service = this.owner.lookup('service:carbon.notifications');
+    const shown = tracked(true);
+
+    await render(
+      <template>
+        {{#if shown.value}}
+          <Modal @open={{true}} @modalHeading="Delete it?" />
+        {{/if}}
+        <ToastNotificationList />
+      </template>,
+    );
+    service.error({ title: 'Failed' });
+    await waitUntil(() => find('dialog .cds--toast-notification'));
+
+    shown.value = false;
+    service.info({ title: 'Deleted', actionButtonLabel: 'Undo' });
+    await settled();
+
+    assert.dom('.cds--actionable-notification__action-button').isFocused();
+  });
+
+  test('a toast that had focus as its Modal closed takes none later', async function (assert) {
+    const service = this.owner.lookup('service:carbon.notifications');
+    const open = tracked(true);
+
+    await render(
+      <template>
+        <Modal @open={{open.value}} @modalHeading="Edit" />
+        <ToastNotificationList />
+      </template>,
+    );
+    service.error({ title: 'Older' });
+    const newer = service.error({ title: 'Newer' });
+
+    await waitUntil(() => find('dialog .cds--toast-notification'));
+    findAll('.cds--toast-notification button').forEach(focusByKey);
+    await focus('.cds--toast-notification button');
+    open.value = false;
+    await settled();
+    service.remove(newer);
+    await settled();
+
+    assert.strictEqual(document.activeElement, document.body);
+  });
+
+  test('a toast that lost focus takes it from nowhere when it goes', async function (assert) {
+    const service = this.owner.lookup('service:carbon.notifications');
+
+    await render(
+      <template>
+        <button type="button" data-test-page>Save</button>
+        <ToastNotificationList />
+      </template>,
+    );
+
+    const failed = service.error({ title: 'Failed' });
+
+    await settled();
+    await focus('[data-test-page]');
+    await focus('.cds--toast-notification button');
+    await blur('.cds--toast-notification button');
+    service.remove(failed);
+    await settled();
+
+    assert.strictEqual(document.activeElement, document.body);
   });
 
   test('it stays put when the open Modal is in one of its toasts', async function (assert) {
