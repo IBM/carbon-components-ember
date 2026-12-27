@@ -162,10 +162,14 @@ async function run(flow, storybook) {
 
     const load = async () => {
       await page.goto(
-        `${STORYBOOKS[storybook]}/iframe.html?viewMode=story&id=${flow.story}`,
+        flow.html
+          ? `data:text/html,${encodeURIComponent(flow.html)}`
+          : `${STORYBOOKS[storybook]}/iframe.html?viewMode=story&id=${flow.story}`,
       );
       await page.waitForFunction(() =>
-        document.querySelector('#storybook-root > *, dialog, [role=dialog]'),
+        document.querySelector(
+          '#storybook-root > *, dialog, [role=dialog], #experiment',
+        ),
       );
       await page.waitForTimeout(1000);
     };

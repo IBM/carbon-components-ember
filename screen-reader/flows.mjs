@@ -271,3 +271,48 @@ export const flows = [
     ],
   },
 ];
+
+// TEMPORARY: how are an alert's and a moved list's toasts read?
+const toast = (attributes) =>
+  `<div ${attributes}><div>Upload failed</div><div>Item N is too large</div><button>Close</button></div>`;
+const LIST = '<div id="list" aria-live="polite"></div>';
+const experiment = (name, attributes) => ({
+  name: `Experiment: ${name}`,
+  react: false,
+  html: `<title>Experiment</title><button id="experiment">Add</button>${LIST}<script>
+    let n = 0;
+    const list = document.querySelector('#list');
+    document.querySelector('#experiment').onclick = () => {
+      n++;
+      list.insertAdjacentHTML('afterbegin', \`${toast(attributes)}\`.replace('N', n));
+    };
+  </script>`,
+  steps: [press('Tab', 'Add'), press('Enter', ' 1'), press('Enter', ' 2')],
+});
+
+flows.push(
+  experiment('C, plain toast', ''),
+  experiment('K, alert', 'role="alert"'),
+  experiment('L, alert with aria-live off', 'role="alert" aria-live="off"'),
+  experiment('N, assertive toast', 'aria-live="assertive"'),
+  ...[0, 100, 1000].map((delay) => ({
+    name: `Experiment: Q, a toast ${delay} ms after its Modal closed`,
+    react: false,
+    html: `<title>Experiment</title><button id="experiment">Page</button><div id="home"></div><dialog aria-label="Edit"><button id="save">Save</button>${LIST}</dialog><script>
+      const list = document.querySelector('#list');
+      const dialog = document.querySelector('dialog');
+      document.querySelector('#experiment').onclick = () => dialog.showModal();
+      const add = () => list.insertAdjacentHTML('afterbegin', \`${toast('')}\`.replace('N', 1));
+      document.querySelector('#save').onclick = () => {
+        dialog.close();
+        document.querySelector('#home').append(list);
+        ${delay} ? setTimeout(add, ${delay}) : add();
+      };
+    </script>`,
+    steps: [
+      press('Tab', 'Page'),
+      press('Enter', 'Save'),
+      { press: 'Enter', listen: 4000, hear: [' 1'] },
+    ],
+  })),
+);
