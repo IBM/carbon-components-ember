@@ -3,11 +3,28 @@ import { RenderStory } from 'ember-storybook';
 import FeatureFlags from '../src/components/feature-flags.gts';
 import Chemistry from '../src/components/icons/chemistry.ts';
 import Layer from '../src/components/layer.gts';
+import TextDirection from '../src/components/text-direction.gts';
+import { isRightToLeft } from './direction.ts';
 
 import '#storybook/styles/decorators.css';
 
 import type { TOC } from '@ember/component/template-only';
 import type { Decorator } from 'ember-storybook';
+
+const rightToLeft = () => 'rtl' as const;
+
+// Every story's. Right to left, its texts follow the toolbar too, and it starts
+// again as that changes, as components read the direction when they render:
+// Carbon React's Storybook does both.
+export const withDirection: Decorator = (Story, context) => <template>
+  {{~#if (isRightToLeft)~}}
+    <TextDirection @getTextDirection={{rightToLeft}}>
+      <RenderStory @story={{Story}} @args={{context.args}} />
+    </TextDirection>
+  {{~else~}}
+    <RenderStory @story={{Story}} @args={{context.args}} />
+  {{~/if~}}
+</template>;
 
 // Renders the story on the background and on two nested layers, like
 // Carbon React's `WithLayer` story template.

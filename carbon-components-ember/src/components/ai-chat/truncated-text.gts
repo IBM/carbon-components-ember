@@ -178,7 +178,12 @@ export default class TruncatedText extends Component<TruncatedTextSignature> {
     }
 
     this.updateMaxHeight();
-    this.isOverflowing = hidesLines(element);
+
+    // Nothing is cut off while it's open or closing, but the toggle has to
+    // stay, as it has focus. 'remeasure' runs this again once it has closed.
+    if (!this.isExpanded && !this.isClosing) {
+      this.isOverflowing = hidesLines(element);
+    }
   };
 
   updateMaxHeight = () => {

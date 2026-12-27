@@ -10,6 +10,7 @@ import {
   PAGE_HEADER_ARG_TYPES,
   StoryTabs,
   TAB_BAR_TAGS,
+  TabBarTag,
   breadcrumbPageActionItems,
   pageActionButtonItems,
   tagFor,
@@ -358,7 +359,7 @@ export const TabBarWithTabsAndTags = meta.story({
               <PageHeader.TagOverflow>
                 <:default>
                   {{#each TAB_BAR_TAGS as |tag|}}
-                    <Tag @id={{tag.id}} @type={{tag.type}}>{{tag.text}}</Tag>
+                    <TabBarTag @tag={{tag}} @id={{tag.id}} />
                   {{/each}}
                 </:default>
                 <:renderOverflowTag as |hidden toggle open triggerId|>
@@ -374,7 +375,7 @@ export const TabBarWithTabsAndTags = meta.story({
                   {{#each hidden as |element|}}
                     {{#let (tagFor element) as |tag|}}
                       {{#if tag}}
-                        <Tag @type={{tag.type}}>{{tag.text}}</Tag>
+                        <TabBarTag @tag={{tag}} />
                       {{/if}}
                     {{/let}}
                   {{/each}}
@@ -433,7 +434,7 @@ export const Compact = meta.story({
             <PageHeader.TagOverflow>
               <:default>
                 {{#each TAB_BAR_TAGS as |tag|}}
-                  <Tag @id={{tag.id}} @type={{tag.type}}>{{tag.text}}</Tag>
+                  <TabBarTag @tag={{tag}} @id={{tag.id}} />
                 {{/each}}
               </:default>
               <:renderOverflowTag as |hidden toggle open triggerId|>
@@ -449,7 +450,7 @@ export const Compact = meta.story({
                 {{#each hidden as |element|}}
                   {{#let (tagFor element) as |tag|}}
                     {{#if tag}}
-                      <Tag @type={{tag.type}}>{{tag.text}}</Tag>
+                      <TabBarTag @tag={{tag}} />
                     {{/if}}
                   {{/let}}
                 {{/each}}

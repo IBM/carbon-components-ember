@@ -5,6 +5,7 @@ import {
   click,
   find,
   findAll,
+  focus,
   rerender,
   settled,
   triggerKeyEvent,
@@ -149,6 +150,35 @@ module('Integration | Component | ai-chat/TruncatedText', (hooks) => {
 
     assert.dom('[data-test-outside] [role="button"]').doesNotHaveClass(layered);
     assert.dom('[data-test-inside] [role="button"]').hasClass(layered);
+  });
+
+  test('its toggle keeps focus as the text collapses', async function (assert) {
+    const longValue = Array.from({ length: 40 }, () => 'word').join(' ');
+
+    await render(
+      <template>
+        <div {{style width="100px"}}>
+          <TruncatedText
+            @value={{longValue}}
+            @lines={{1}}
+            @type="expand"
+            @expandLabel="Show more"
+            @collapseLabel="Show less"
+          />
+        </div>
+      </template>,
+    );
+    await waitUntil(() => find('[role="button"]'));
+    await focus('[role="button"]');
+
+    for (const label of ['Show less', 'Show more']) {
+      await triggerKeyEvent('[role="button"]', 'keydown', 'Enter');
+      // The text is measured again in the frames after it resizes.
+      await waitForAnimationFrame();
+      await waitForAnimationFrame();
+      await settled();
+      assert.dom('[role="button"]').hasText(label).isFocused();
+    }
   });
 
   test('its height animates once it has been toggled', async function (assert) {

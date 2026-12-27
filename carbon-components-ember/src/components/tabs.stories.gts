@@ -4,6 +4,7 @@ import { expect, fn, waitFor } from 'storybook/test';
 import preview from '#storybook/preview.ts';
 import Button from './button.gts';
 import Checkbox from './checkbox.gts';
+import FormGroup from './form-group.gts';
 import Layer from './layer.gts';
 import RadioButtonGroup from './radio-button/radio-button-group.gts';
 import Stack from './stack.gts';
@@ -42,6 +43,7 @@ type TabDef = {
   disabled?: boolean;
   icon?: IconComponent;
   secondaryLabel?: string;
+  form?: boolean;
 };
 
 type StoryArgs = TabsSignature['Args'] &
@@ -77,6 +79,25 @@ type VerticalStoryArgs = Pick<TabsVerticalSignature['Args'], 'height'> & {
 // Gives each tab the panel text React's stories use: "Tab Panel 1", ...
 const withPanels = (defs: Omit<TabDef, 'panel'>[]): TabDef[] =>
   defs.map((def, index) => ({ ...def, panel: `Tab Panel ${index + 1}` }));
+
+// The second panel of most of React's stories holds a form.
+const withForm = (tabs: TabDef[]) =>
+  tabs.map((tab, index) => ({ ...tab, form: index === 1 }));
+
+const ValidationForm = <template>
+  <Layer>
+    <form class="tabs-story__form" aria-label="Privacy policy">
+      <FormGroup @legendText="Validation example">
+        <Checkbox @labelText="Accept privacy policy" />
+        <Button class="tabs-story__submit">Submit</Button>
+        <TextInput
+          @labelText="Text input label"
+          @helperText="Optional help text"
+        />
+      </FormGroup>
+    </form>
+  </Layer>
+</template>;
 
 const DEFAULT_TABS = withPanels([
   { label: 'Dashboard' },
@@ -143,7 +164,9 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
       </TabList>
       <TabPanels as |TabPanel|>
         {{#each args.tabs as |tab|}}
-          <TabPanel>{{tab.panel}}</TabPanel>
+          <TabPanel>
+            {{~#if tab.form}}<ValidationForm />{{else}}{{tab.panel}}{{/if~}}
+          </TabPanel>
         {{/each}}
       </TabPanels>
     </Tabs>
@@ -380,7 +403,7 @@ export const WithIcons = meta.story({
     },
   },
   args: {
-    tabs: ICON_TABS,
+    tabs: withForm(ICON_TABS),
     activation: 'manual',
   },
 });
@@ -397,7 +420,7 @@ export const Manual = meta.story({
     },
   },
   args: {
-    tabs: ALL_TABS,
+    tabs: withForm(ALL_TABS),
     activation: 'manual',
   },
 });
@@ -575,7 +598,7 @@ export const Contained = meta.story({
     },
   },
   args: {
-    tabs: ALL_TABS,
+    tabs: withForm(ALL_TABS),
     contained: true,
   },
 });
@@ -589,7 +612,7 @@ export const ContainedWithIcons = meta.story({
     },
   },
   args: {
-    tabs: ICON_TABS,
+    tabs: withForm(ICON_TABS),
     contained: true,
   },
 });
@@ -605,7 +628,7 @@ export const ContainedWithSecondaryLabels = meta.story({
     },
   },
   args: {
-    tabs: SECONDARY_LABEL_TABS,
+    tabs: withForm(SECONDARY_LABEL_TABS),
     contained: true,
   },
 });
@@ -621,18 +644,20 @@ export const ContainedWithSecondaryLabelsAndIcons = meta.story({
   },
   args: {
     contained: true,
-    tabs: withPanels([
-      { label: 'Engage', secondaryLabel: '(21/25)', icon: Dashboard },
-      { label: 'Analyze', secondaryLabel: '(12/16)', icon: CloudMonitoring },
-      { label: 'Remediate', secondaryLabel: '(0/7)', icon: Activity },
-      { label: 'Assets', secondaryLabel: '(4/12)', icon: IbmWatsonDiscovery },
-      {
-        label: 'Monitoring',
-        secondaryLabel: '(0/10)',
-        icon: Settings,
-        disabled: true,
-      },
-    ]),
+    tabs: withForm(
+      withPanels([
+        { label: 'Engage', secondaryLabel: '(21/25)', icon: Dashboard },
+        { label: 'Analyze', secondaryLabel: '(12/16)', icon: CloudMonitoring },
+        { label: 'Remediate', secondaryLabel: '(0/7)', icon: Activity },
+        { label: 'Assets', secondaryLabel: '(4/12)', icon: IbmWatsonDiscovery },
+        {
+          label: 'Monitoring',
+          secondaryLabel: '(0/10)',
+          icon: Settings,
+          disabled: true,
+        },
+      ]),
+    ),
   },
 });
 
@@ -650,16 +675,18 @@ export const ContainedFullWidth = meta.story({
   args: {
     contained: true,
     fullWidth: true,
-    tabs: withPanels([
-      { label: 'TLS' },
-      { label: 'Origin' },
-      { label: 'Rate limiting', disabled: true },
-      { label: 'WAF' },
-      { label: 'IP Firewall' },
-      { label: 'Firewall rules' },
-      { label: 'Range' },
-      { label: 'Mutual TLS' },
-    ]),
+    tabs: withForm(
+      withPanels([
+        { label: 'TLS' },
+        { label: 'Origin' },
+        { label: 'Rate limiting', disabled: true },
+        { label: 'WAF' },
+        { label: 'IP Firewall' },
+        { label: 'Firewall rules' },
+        { label: 'Range' },
+        { label: 'Mutual TLS' },
+      ]),
+    ),
   },
 });
 
@@ -727,7 +754,7 @@ export const Vertical = meta.story({
         <TabPanel>Tab Panel 1</TabPanel>
         <TabPanel>
           <Layer>
-            <form class="tabs-story__form">
+            <form class="tabs-story__form" aria-label="Details">
               <Stack @gap={{7}}>
                 <TextInput @id="one" @labelText="First Name" />
                 <TextInput @id="three" @labelText="Middle Initial" />
