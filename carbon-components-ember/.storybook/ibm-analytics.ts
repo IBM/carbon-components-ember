@@ -5,42 +5,51 @@
 
 const IBM_COMMON_SRC = 'https://1.www.s81c.com/common/stats/ibm-common.js';
 
-// IBM's legal links, as in the other Carbon Storybooks. ibm-common.js asks
-// about cookies once, and the footer's "Cookie Preferences" asks again. It
-// stays in view under Storybook, but on a phone, where it's taller, it comes
-// after it.
+// IBM's legal links, as in the other Carbon Storybooks, in a row under
+// Storybook. ibm-common.js asks about cookies once, and the footer's "Cookie
+// Preferences" asks again.
 const FOOTER = `
   <style>
-    /* As Carbon React's, which has an older version: Gray 90, and no logo. */
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+    #root {
+      flex: 1;
+      min-height: 0;
+    }
+    #root > div {
+      height: 100%;
+    }
+    /* As Carbon React's, which has an older version: Gray 90, and no logo or
+       room for it. The line on top goes from edge to edge. */
     c4d-footer {
       background-color: #262626;
+      border-top: 1px solid #393939;
+      padding: 0;
+    }
+    c4d-legal-nav::part(legal-nav-list-container),
+    c4d-legal-nav::part(legal-nav-list) {
+      border: 0;
     }
     c4d-footer-logo {
       display: none;
     }
-    @media (width >= 672px) {
-      /* The room for the logo. */
-      c4d-legal-nav::part(legal-nav-list) {
-        padding-inline-start: 1rem;
-      }
-      body {
-        display: flex;
-        flex-direction: column;
-      }
-      #root {
-        flex: 1;
-        min-height: 0;
-      }
-      #root > div {
-        height: 100%;
-      }
+    /* On a phone too, where it would be a list a third of the screen high,
+       the links stay in a row, which scrolls. */
+    c4d-legal-nav::part(legal-nav-list) {
+      display: flex;
+      overflow-x: auto;
+      padding: 0 1rem;
+      scrollbar-width: none;
     }
-    @media (width < 672px) {
-      /* Storybook fixes it in place. */
-      html > body {
-        overflow: visible;
-        position: static;
-      }
+    c4d-legal-nav-item,
+    c4d-legal-nav-cookie-preferences-placeholder {
+      display: flex;
+      flex: none;
+      align-items: center;
+      height: 3rem;
+      padding: 0;
     }
   </style>
   <script
