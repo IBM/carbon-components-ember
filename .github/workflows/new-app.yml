@@ -1,0 +1,110 @@
+name: New app
+
+# Installs the packed addon in an app Ember's blueprint generates, following
+# the README. test-app has our lockfile, overrides and patches, and adds the
+# services itself; this app gets the newest Ember, Vite and dependencies, and
+# its services through Embroider's compat layer. Those releases can break it
+# without a change here, so main doesn't require it. Run it by hand before a
+# release.
+on:
+  schedule:
+    - cron: '0 8 * * 1'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/new-app.yml
+      - carbon-components-ember/addon-main.cjs
+      - carbon-components-ember/package.json
+      - carbon-components-ember/rollup.config.mjs
+      - pnpm-workspace.yaml # Carbon's versions
+      - test-app/app/routes/**
+      - test-app/app/templates/**
+      - test-app/tests/acceptance/**
+
+concurrency:
+  # By event too, so a manual run doesn't cancel the weekly one.
+  group: new-app-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    name: New app
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    env:
+      # pnpm 12 fails an install that skips build scripts, as Carbon's are.
+      pnpm_config_strict_dep_builds: 'false'
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup Node and pnpm
+        uses: ./.github/actions/setup-pnpm
+
+      - name: Pack the addon
+        run: |
+          pnpm install --frozen-lockfile
+          cd carbon-components-ember
+          pnpm generate
+          pnpm build
+          pnpm --config.ignore-scripts=true pack --out "$RUNNER_TEMP/carbon-components-ember.tgz"
+
+      # Outside the workspace, so nothing of ours applies to it.
+      - name: Generate the app
+        working-directory: ${{ runner.temp }}
+        run: pnpm dlx ember-cli@latest new new-app --pnpm --typescript --skip-git --skip-npm
+
+      - name: Install the addon
+        working-directory: ${{ runner.temp }}/new-app
+        run: pnpm add ../carbon-components-ember.tgz @carbon/styles
+
+      - name: Use it as test-app does
+        id: setup
+        working-directory: ${{ runner.temp }}/new-app
+        run: |
+          cp -r "$GITHUB_WORKSPACE"/test-app/app/{routes,templates} app/
+          cp -r "$GITHUB_WORKSPACE/test-app/tests/acceptance" tests/
+          sed -i \
+            -e "1i import '@carbon/styles/css/styles.css';" \
+            -e "1i import 'carbon-components-ember/styles.css';" app/app.ts
+
+      - name: Check types
+        working-directory: ${{ runner.temp }}/new-app
+        run: pnpm lint:types
+
+      - name: Build for production
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        working-directory: ${{ runner.temp }}/new-app
+        run: pnpm build
+
+      - name: Test
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        working-directory: ${{ runner.temp }}/new-app
+        run: pnpm test
+
+  # Nobody looks at a weekly run, so a failure opens an issue, or comments on
+  # the one still open.
+  report:
+    name: Report
+    needs: app
+    if: always() && needs.app.result != 'success' && github.event_name == 'schedule'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Open an issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          TITLE: The addon fails in a new Ember app
+        run: |
+          open=$(gh issue list --state open --label tooling --limit 200 --json title,number --jq '.[] | select(.title == env.TITLE) | .number')
+          if [[ -n $open ]]; then
+            gh issue comment "$open" --body "Failed again: $RUN"
+          else
+            gh issue create --title "$TITLE" --label bug,tooling --body "The weekly run that installs the packed addon in a newly generated Ember app failed: $RUN"
+          fi

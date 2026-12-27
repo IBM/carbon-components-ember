@@ -704,11 +704,10 @@ module('Integration | Component | Tile', (hooks) => {
     // render at its full, expanded content height - `overflow: hidden` has
     // nothing to clip against since nothing actually overflows the box.
     // `offsetHeight` (not `getBoundingClientRect().height`) is used
-    // throughout, since test-app's own harness applies a `transform:
-    // scale(0.5)` to `#ember-testing` (confirmed by inspecting it directly)
-    // - `getBoundingClientRect()` reports post-transform, visually-scaled
-    // coordinates, while `offsetHeight` reports the real, unscaled CSS
-    // layout size that actually matters here.
+    // throughout, since ember-qunit's styles apply a `transform: scale(0.5)`
+    // to `#ember-testing` - `getBoundingClientRect()` reports
+    // post-transform, visually-scaled coordinates, while `offsetHeight`
+    // reports the real, unscaled CSS layout size that actually matters here.
     assert.true(
       tile.style.maxHeight.length > 0 && tile.style.maxHeight !== '0px',
       'a real, non-zero inline max-height is set while collapsed',
