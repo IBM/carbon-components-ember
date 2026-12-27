@@ -16,15 +16,22 @@ const rightToLeft = () => 'rtl' as const;
 // Every story's. Right to left, its texts follow the toolbar too, and it starts
 // again as that changes, as components read the direction when they render:
 // Carbon React's Storybook does both.
-export const withDirection: Decorator = (Story, context) => <template>
-  {{~#if (isRightToLeft)~}}
-    <TextDirection @getTextDirection={{rightToLeft}}>
-      <RenderStory @story={{Story}} @args={{context.args}} />
-    </TextDirection>
-  {{~else~}}
-    <RenderStory @story={{Story}} @args={{context.args}} />
-  {{~/if~}}
-</template>;
+export const withDirection: Decorator = (Story, context) => {
+  // Run here, not by `RenderStory`: Ember tracks what runs as it renders, so a
+  // change to any state the story's `render` reads would start it again.
+  const story = Story();
+  const run = () => story;
+
+  return <template>
+    {{~#if (isRightToLeft)~}}
+      <TextDirection @getTextDirection={{rightToLeft}}>
+        <RenderStory @story={{run}} @args={{context.args}} />
+      </TextDirection>
+    {{~else~}}
+      <RenderStory @story={{run}} @args={{context.args}} />
+    {{~/if~}}
+  </template>;
+};
 
 // Renders the story on the background and on two nested layers, like
 // Carbon React's `WithLayer` story template.
