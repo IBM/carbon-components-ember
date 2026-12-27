@@ -12,8 +12,8 @@ import Component from '@glimmer/component';
 import VideoPlayer from '#src/components/ai-chat/video-player.gts';
 import { ScriptLoader } from '#src/components/ai-chat/-media/script-loader.ts';
 
-// A real, tiny (32x32, 1-frame) H.264 mp4, served by test-app's own dev
-// server from `public/test-fixtures/` - a same-origin static asset, so
+// A real, tiny (32x32, 1-frame) H.264 mp4, served with the tests from
+// `public/test-fixtures/` - a same-origin static asset, so
 // `crossOrigin='anonymous'` (set unconditionally by `NativeVideoProvider`,
 // ported faithfully from upstream) needs no CORS headers to succeed.
 // Native video detection (unlike audio's) has no `data:` URI pattern
