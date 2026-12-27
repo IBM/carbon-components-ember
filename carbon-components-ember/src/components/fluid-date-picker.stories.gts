@@ -26,6 +26,10 @@ type StoryArgs = FluidDatePickerSignature['Args'] &
 
 const widthStyle = (width: number) => ({ 'inline-size': `${width}px` });
 
+// A single date's input doesn't fill the picker by itself.
+const inputStyle = (args: StoryArgs) =>
+  args.datePickerType === 'single' ? widthStyle(args.defaultWidth) : {};
+
 const isRange = (type: string | undefined) => type === 'range';
 
 const meta = preview.type<{ args: StoryArgs }>().meta({
@@ -112,6 +116,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
         @size={{args.size}}
         @disabled={{args.disabled}}
         @helperText={{args.helperText}}
+        {{style (inputStyle args)}}
       />
       {{#if (isRange args.datePickerType)}}
         <Input

@@ -20,7 +20,7 @@ const meta = preview.type<{ args: AILabelSignature['Args'] }>().meta({
   },
   args: {
     aiText: 'AI',
-    size: 'xs',
+    size: 'md',
     kind: 'default',
     align: 'bottom',
     autoAlign: true,
@@ -73,7 +73,7 @@ Default.test(
     const button = canvas.getByRole('button', { name: 'AI Show information' });
 
     await expect(button).toHaveClass(
-      'cds--ai-label__button--xs',
+      'cds--ai-label__button--md',
       'cds--ai-label__button--default',
     );
     await userEvent.click(button);
@@ -93,7 +93,6 @@ export const Inline = meta.story({
   },
   args: {
     kind: 'inline',
-    size: 'md',
   },
 });
 
@@ -108,7 +107,6 @@ export const InlineWithContent = meta.story({
   },
   args: {
     kind: 'inline',
-    size: 'md',
     textLabel: 'Text goes here',
   },
 });
