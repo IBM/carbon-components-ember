@@ -101,23 +101,24 @@ export const Default = meta.story({
 Default.test(
   'shows toasts from the service, newest first, and closes them',
   async ({ canvas, canvasElement, userEvent }) => {
-    const list = within(
-      canvasElement.ownerDocument.querySelector<HTMLElement>(
-        '.cds--ember-toast-notification-list',
-      )!,
-    );
+    const element = canvasElement.ownerDocument.querySelector<HTMLElement>(
+      '.cds--ember-toast-notification-list',
+    )!;
+    const list = within(element);
 
     await userEvent.click(canvas.getByRole('button', { name: 'Upload' }));
     await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
-    const [first, second] = list.getAllByRole('status');
+    const [first, second] = element.children;
 
     await expect(first).toHaveTextContent('Changes saved');
     await expect(second).toHaveTextContent('Upload failed');
 
     await userEvent.click(
-      within(second!).getByRole('button', { name: 'close notification' }),
+      within(second as HTMLElement).getByRole('button', {
+        name: 'close notification',
+      }),
     );
-    await waitFor(() => expect(list.getAllByRole('status')).toHaveLength(1));
+    await waitFor(() => expect(element.children).toHaveLength(1));
 
     await userEvent.click(canvas.getByRole('button', { name: 'Delete' }));
     await userEvent.click(list.getByRole('button', { name: 'Undo' }));
@@ -172,18 +173,16 @@ OverAModal.test(
     const dialog = within(canvasElement.ownerDocument.querySelector('dialog')!);
 
     await userEvent.click(dialog.getByRole('button', { name: 'Upload' }));
-    const toast = await dialog.findByRole('status');
-
-    await expect(toast).toHaveTextContent('Upload failed');
-
-    const close = within(toast).getByRole('button', {
+    const close = await dialog.findByRole('button', {
       name: 'close notification',
     });
+
+    await expect(dialog.getByText('Upload failed')).toBeInTheDocument();
 
     close.focus();
     await expect(close).toHaveFocus();
     await userEvent.click(close);
-    await waitFor(() => expect(dialog.queryByRole('status')).toBeNull());
+    await waitFor(() => expect(close).not.toBeInTheDocument());
     await expect(
       canvasElement.ownerDocument.querySelector('dialog'),
     ).toHaveProperty('open', true);

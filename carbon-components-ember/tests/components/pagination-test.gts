@@ -508,6 +508,15 @@ module('Integration | Component | Pagination', (hooks) => {
     assert.dom(forward).isFocused('the backward button is disabled on page 1');
   });
 
+  test('focus moves to the other button with two pages, when both change', async function (assert) {
+    await render(<template><Pagination @totalItems={{20}} /></template>);
+
+    await click(forward);
+    assert.dom(back).isFocused();
+    await click(back);
+    assert.dom(forward).isFocused();
+  });
+
   module('renderPageSelect', function () {
     const Custom: TOC<{ Args: { pageSelect: PageSelect } }> = <template>
       <span
