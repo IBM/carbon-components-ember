@@ -114,6 +114,20 @@ module('Integration | Component | TextArea', (hooks) => {
     );
   });
 
+  test('with @cols, the helper text breaks a word wider than the field', async function (assert) {
+    const text = 'unbreakable'.repeat(5);
+
+    await render(
+      <template>
+        <TextArea @labelText="Notes" @cols={{20}} @helperText={{text}} />
+      </template>,
+    );
+
+    const helper = find('.cds--form__helper-text')!;
+
+    assert.strictEqual(helper.scrollWidth, helper.clientWidth);
+  });
+
   test('should default to 4 rows', async function (assert) {
     await render(<template><TextArea /></template>);
 
