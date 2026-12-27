@@ -17,6 +17,7 @@ jobs:
   changes:
     name: Changes
     runs-on: ubuntu-26.04
+    timeout-minutes: 20 # can wait 15 for main's screenshots
     permissions:
       contents: read
       actions: read # finds main's story screenshots
@@ -168,6 +169,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.addon == 'true'
     runs-on: ubuntu-26.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
 
@@ -239,6 +241,7 @@ jobs:
     # a skipped required check counts as passing.
     if: always()
     runs-on: ubuntu-26.04
+    timeout-minutes: 10
     permissions:
       contents: write # pushes the screenshots that differ to story-screenshots
       pull-requests: write # comments with the stories whose screenshots differ
@@ -446,6 +449,7 @@ jobs:
     needs: docs
     if: github.ref == 'refs/heads/main' || github.ref_type == 'tag'
     runs-on: ubuntu-26.04
+    timeout-minutes: 10
     permissions:
       contents: write # pushes the built docs to gh-pages
       actions: write # starts the Pages deploy

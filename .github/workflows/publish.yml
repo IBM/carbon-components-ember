@@ -22,6 +22,7 @@ jobs:
   check-plan:
     name: "Check Release Plan"
     runs-on: ubuntu-26.04
+    timeout-minutes: 5
     outputs:
       command: ${{ steps.check-release.outputs.command }}
 
@@ -39,6 +40,7 @@ jobs:
   publish:
     name: "NPM Publish"
     runs-on: ubuntu-26.04
+    timeout-minutes: 30
     needs: check-plan
     if: needs.check-plan.outputs.command == 'release'
     permissions:
