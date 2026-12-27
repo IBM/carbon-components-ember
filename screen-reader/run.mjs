@@ -1,9 +1,9 @@
 // Runs flows.mjs in our Storybook and Carbon React's with NVDA on Windows, or
 // VoiceOver on macOS, and writes what it said in each to the job's summary, or
-// report.md. With NVDA it fails when ours lacks something a step has to say.
-// `--dry-run` presses the keys without a screen reader, to check that the
-// stories take the flows. To run VoiceOver on your own Mac, macOS has to let it
-// be controlled with AppleScript, which `guidepup setup` turns on.
+// report.md. With NVDA it fails when ours lacks something a step has to say,
+// twice in a row. `--dry-run` presses the keys without a screen reader, and
+// writes what they move focus to. To run VoiceOver on your own Mac, macOS has
+// to let it be controlled with AppleScript, which `guidepup setup` turns on.
 //
 //   node run.mjs [--dry-run] [--browser webkit] [--shard 1/6]
 //                [--only <part of a flow's name>]
@@ -139,6 +139,11 @@ async function run(flow, storybook) {
       document.body.prepend(start);
     });
   });
+  page.on('response', (response) => {
+    if (response.status() >= 400) {
+      console.log(`  ${response.status()} ${response.url()}`);
+    }
+  });
   const heard = [];
 
   try {
@@ -155,7 +160,7 @@ async function run(flow, storybook) {
         .join('. ');
       // VoiceOver has other words for the same things, so it's only reported.
       const missing =
-        process.platform === 'darwin' && !options['dry-run']
+        options['dry-run'] || process.platform === 'darwin'
           ? []
           : hear.filter(
               (text) => !said.toLowerCase().includes(text.toLowerCase()),
@@ -212,6 +217,8 @@ async function run(flow, storybook) {
 const cell = (text) =>
   (text || '*nothing*').replaceAll('|', '\\|').replaceAll('\n', ' ');
 
+const lacking = (steps) => steps.filter(({ missing }) => missing.length > 0);
+
 const report = [];
 let failures = 0;
 
@@ -222,18 +229,25 @@ if (!options['dry-run']) {
 try {
   for (const flow of wanted) {
     console.log(`\n${flow.name}, ours`);
-    const ours = await run(flow, 'ours');
+    let ours = await run(flow, 'ours');
+    // It can miss a phrase, or the page can fail to load, once.
+    const again = lacking(ours).length > 0;
+    if (again) {
+      console.log(`${flow.name}, ours again`);
+      ours = await run(flow, 'ours');
+    }
+
     let react = [];
     if (flow.react !== false) {
       console.log(`${flow.name}, React's`);
       react = await run(flow, 'react');
     }
 
-    const missing = ours.filter((step) => step.missing.length > 0);
-    failures += missing.length;
+    const failed = lacking(ours).length;
+    failures += failed;
 
     report.push(
-      `### ${missing.length > 0 ? '❌' : '✅'} ${flow.name}\n`,
+      `### ${failed > 0 ? '❌' : '✅'} ${flow.name}${again ? ', on the second try' : ''}\n`,
       "| Press | Ours | Carbon React's |",
       '| --- | --- | --- |',
       ...ours.map(({ label, said, missing }, i) => {

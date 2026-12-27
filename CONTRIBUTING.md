@@ -1,6 +1,6 @@
 # Contributing
 
-This is a pnpm workspace. The addon is in [`carbon-components-ember/`](carbon-components-ember), [`dom-parity/`](dom-parity) compares it with Carbon React, [`scripts/`](scripts) holds the parity checks, [`test-app/`](test-app) is a small app that uses the built addon, and [`carbon-components-ember-mcp/`](carbon-components-ember-mcp) is the MCP server apps install.
+This is a pnpm workspace. The addon is in [`carbon-components-ember/`](carbon-components-ember), [`dom-parity/`](dom-parity) compares it with Carbon React, [`scripts/`](scripts) holds the parity checks, [`test-app/`](test-app) is a small app that uses the built addon, [`screen-reader/`](screen-reader) presses keys in the stories with NVDA and VoiceOver, and [`carbon-components-ember-mcp/`](carbon-components-ember-mcp) is the MCP server apps install.
 
 The conventions the code follows are in [AGENTS.md](AGENTS.md), for people and AI agents alike: read it before your first component. Step-by-step procedures are skills in [`.claude/skills/`](.claude/skills). Agents load them, and they read as plain docs too.
 

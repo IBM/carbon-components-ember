@@ -9,21 +9,23 @@ on:
   workflow_dispatch:
     inputs:
       storybook:
-        description: Another Storybook to try, such as a pull request's preview
+        # GitHub Pages can serve the one before it until then.
+        description: Another Storybook to try, such as a pull request's preview, ten minutes after it deploys
   pull_request:
     paths:
       - .github/workflows/screen-reader.yml
       - screen-reader/**
 
 concurrency:
-  group: screen-reader-${{ github.ref }}
-  cancel-in-progress: true
+  # A run asked for on main doesn't cancel the nightly one.
+  group: screen-reader-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
 
 env:
-  STORYBOOK_URL: https://ibm.github.io/carbon-components-ember/pr-previews/pr-1766
+  STORYBOOK_URL: ${{ inputs.storybook }}
 
 jobs:
   nvda:
@@ -78,13 +80,14 @@ jobs:
   # Only when asked: VoiceOver is slower here, and doesn't always start.
   voiceover:
     name: VoiceOver (${{ matrix.browser }}, ${{ matrix.shard }}/4)
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-26
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         browser: [webkit, chromium]
-        shard: [1]
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -113,7 +116,7 @@ jobs:
       - name: Test
         env:
           BROWSER: ${{ matrix.browser }}
-        run: pnpm --filter screen-reader test --browser "$BROWSER" --only toast
+        run: pnpm --filter screen-reader test --browser "$BROWSER" --shard ${{ matrix.shard }}/4
 
   # Nobody looks at a nightly run, so a failure opens an issue, or
   # comments on the one still open.
@@ -131,11 +134,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          TITLE: NVDA doesn't say what it should
+          TITLE: The nightly NVDA run fails
         run: |
           open=$(gh issue list --state open --label tooling --limit 200 --json title,number --jq '.[] | select(.title == env.TITLE) | .number')
           if [[ -n $open ]]; then
             gh issue comment "$open" --body "Failed again: $RUN"
           else
-            gh issue create --title "$TITLE" --label a11y,tooling --body "The nightly run of the stories with NVDA failed; each job's summary says what's missing: $RUN"
+            gh issue create --title "$TITLE" --label a11y,tooling --body "Each job's summary says what NVDA left out, or what went wrong: $RUN"
           fi
