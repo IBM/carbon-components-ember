@@ -1,3 +1,33 @@
+diff --git a/dist/client/docs/renderer.mjs b/dist/client/docs/renderer.mjs
+index 6ab3bcaf1e458b3e3badc971f595cc937b5837ed..a3d71b65a9c242c24c9267a5a7cd8f85393b9e81 100644
+--- a/dist/client/docs/renderer.mjs
++++ b/dist/client/docs/renderer.mjs
+@@ -19,8 +19,13 @@ var ErrorBoundary = class extends Component {
+ 		return this.state.hasError ? void 0 : this.props.children;
+ 	}
+ };
++// React would keep the last page's table of contents and error. A page's
++// context stays the same when it renders again, for a new theme for example.
++const pages = /* @__PURE__ */ new WeakMap();
++let pageCount = 0;
+ var DocsRenderer = class {
+ 	render = async (context, docsParameter, element) => {
++		if (!pages.has(context)) pages.set(context, ++pageCount);
+ 		const { MDXProvider } = await import("@mdx-js/react");
+ 		const components = {
+ 			...defaultComponents,
+@@ -35,7 +40,10 @@ var DocsRenderer = class {
+ 		const showException = (error) => {
+ 			reject(error);
+ 		};
+-		const boundary = createElement(ErrorBoundary, { showException }, provided);
++		const boundary = createElement(ErrorBoundary, {
++			key: pages.get(context),
++			showException
++		}, provided);
+ 		await Promise.race([renderElement(boundary, element), renderFailed]);
+ 	};
+ 	unmount = (element) => {
 diff --git a/dist/provider-rWa677R9.mjs b/dist/provider-rWa677R9.mjs
 index d6d5abca9a284fc2bab8d0ccb9818b3193a74edf..1ebef1102f0da8b723c5c0cb9f28170732506b2f 100644
 --- a/dist/provider-rWa677R9.mjs

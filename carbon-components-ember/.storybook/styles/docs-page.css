@@ -42,10 +42,27 @@
     width: 12rem;
   }
 
+  /* Storybook scrolls the list to the current entry, not the nav around it. */
+  & > nav {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
   & > nav > h2 {
+    flex: none;
     font-size: 14px;
     margin: 0 0 12px;
     text-transform: none;
+  }
+
+  & .toc-wrapper {
+    overflow-y: auto;
+    position: relative;
+  }
+
+  & .toc-wrapper .is-collapsed {
+    display: none;
   }
 
   & .toc-wrapper > .toc-list {
@@ -60,6 +77,7 @@
   & .toc-wrapper .toc-list-item {
     margin: 0;
     padding: 0;
+    position: static;
 
     &::before {
       content: none;
