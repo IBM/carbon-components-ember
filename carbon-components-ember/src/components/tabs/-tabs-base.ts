@@ -96,19 +96,20 @@ export default class TabsBase<
   }
 
   unregisterTab(tab: Tab) {
-    const index = this.tabs.indexOf(tab);
+    // Its place when it was closed: `reorder` puts a removed tab last.
+    const { closedAt } = tab;
 
     this.tabs = this.tabs.filter((other) => other !== tab);
 
-    if (!tab.closing) {
+    if (closedAt === undefined) {
       return;
     }
 
     // The closed tab had focus; hand it to the next enabled tab, else the previous.
     const isEnabled = (other: Tab) => !other.args.disabled;
     const next =
-      this.tabs.slice(index).find(isEnabled) ??
-      this.tabs.slice(0, index).reverse().find(isEnabled);
+      this.tabs.slice(closedAt).find(isEnabled) ??
+      this.tabs.slice(0, closedAt).reverse().find(isEnabled);
 
     afterRender(this, () => {
       if (!document.activeElement || document.activeElement === document.body) {
