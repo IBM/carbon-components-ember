@@ -1,9 +1,9 @@
 // Runs flows.mjs in our Storybook and Carbon React's with NVDA on Windows, or
 // VoiceOver on macOS, and writes what it said in each to the job's summary, or
-// report.md. With NVDA it fails when ours lacks something a step has to say,
-// twice in a row. `--dry-run` presses the keys without a screen reader, and
-// writes what they move focus to. To run VoiceOver on your own Mac, macOS has
-// to let it be controlled with AppleScript, which `guidepup setup` turns on.
+// report.md. With NVDA it fails when ours lacks something a step has to say.
+// `--dry-run` presses the keys without a screen reader, and writes what they
+// move focus to. To run VoiceOver on your own Mac, macOS has to let it be
+// controlled with AppleScript, which `guidepup setup` turns on.
 //
 //   node run.mjs [--dry-run] [--browser webkit] [--shard 1/6]
 //                [--only <part of a flow's name>]
@@ -217,8 +217,6 @@ async function run(flow, storybook) {
 const cell = (text) =>
   (text || '*nothing*').replaceAll('|', '\\|').replaceAll('\n', ' ');
 
-const lacking = (steps) => steps.filter(({ missing }) => missing.length > 0);
-
 const report = [];
 let failures = 0;
 
@@ -230,9 +228,9 @@ try {
   for (const flow of wanted) {
     console.log(`\n${flow.name}, ours`);
     let ours = await run(flow, 'ours');
-    // It can miss a phrase, or the page can fail to load, once.
-    const again = lacking(ours).length > 0;
-    if (again) {
+    // The page didn't load, say. What it lacks isn't tried again: NVDA can read
+    // what it should on one try and not the next, which users get too.
+    if (ours.some(({ label }) => label === 'Error')) {
       console.log(`${flow.name}, ours again`);
       ours = await run(flow, 'ours');
     }
@@ -243,11 +241,11 @@ try {
       react = await run(flow, 'react');
     }
 
-    const failed = lacking(ours).length;
+    const failed = ours.filter(({ missing }) => missing.length > 0).length;
     failures += failed;
 
     report.push(
-      `### ${failed > 0 ? '❌' : '✅'} ${flow.name}${again ? ', on the second try' : ''}\n`,
+      `### ${failed > 0 ? '❌' : '✅'} ${flow.name}\n`,
       "| Press | Ours | Carbon React's |",
       '| --- | --- | --- |',
       ...ours.map(({ label, said, missing }, i) => {
