@@ -453,6 +453,13 @@ export default class Dropdown<T> extends Component<DropdownSignature<T>> {
       return;
     }
 
+    // As in Carbon React, the open menu's highlight takes the outline over.
+    if (event.key === 'ArrowDown') {
+      this.isFocused = false;
+    } else if (event.key === 'Enter' && !this.isOpen) {
+      this.isFocused = true;
+    }
+
     const items = this.args.items;
 
     switch (event.key) {

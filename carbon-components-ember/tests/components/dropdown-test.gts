@@ -1748,7 +1748,15 @@ module('Integration | Component | Dropdown', (hooks) => {
     await focus('.cds--list-box__field');
     assert.dom('.cds--dropdown').hasClass('cds--dropdown--focus');
 
-    await click('.cds--list-box__field');
+    await triggerKeyEvent('.cds--list-box__field', 'keydown', 'ArrowDown');
+    assert
+      .dom('.cds--dropdown')
+      .doesNotHaveClass('cds--dropdown--focus', 'ArrowDown, as in React');
+
+    await triggerKeyEvent('.cds--list-box__field', 'keydown', 'Escape');
+    await triggerKeyEvent('.cds--list-box__field', 'keydown', 'Enter');
+    assert.dom('.cds--dropdown').hasClass('cds--dropdown--focus', 'Enter');
+
     await click('[role="option"]');
     await focus('.cds--list-box__field');
     assert.dom('.cds--dropdown').doesNotHaveClass('cds--dropdown--focus');
