@@ -4,7 +4,7 @@
 // presses the keys without a screen reader, to check that the stories take the
 // flows.
 //
-//   node nvda.mjs [--dry-run] [--only <part of a flow's name>] [--shard 1/4]
+//   node nvda.mjs [--dry-run] [--only <part of a flow's name>] [--shard 1/6]
 import { writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { nvda } from '@guidepup/guidepup';
@@ -31,7 +31,7 @@ const STORYBOOKS = {
 };
 
 // Everything NVDA says until it's quiet for a second.
-const EVERYTHING = { capture: true };
+const EVERYTHING = { capture: true, captureOptions: { initialTimeout: 2000 } };
 
 const browser = await chromium.launch({
   headless: Boolean(options['dry-run']),
@@ -92,6 +92,15 @@ async function run(flow, storybook) {
   const context = await browser.newContext({ viewport: null });
   const page = await context.newPage();
   const reader = options['dry-run'] ? dryRun(page) : nvda;
+  // NVDA starts on the first thing in the page. If that's a button, Tab goes to
+  // the one after it.
+  await page.addInitScript(() => {
+    document.addEventListener('DOMContentLoaded', () => {
+      const start = document.createElement('p');
+      start.textContent = 'Start';
+      document.body.prepend(start);
+    });
+  });
   const heard = [];
 
   try {
@@ -115,10 +124,14 @@ async function run(flow, storybook) {
 
     const load = async () => {
       await page.goto(
-        `${STORYBOOKS[storybook]}/iframe.html?viewMode=story&id=${flow.story}`,
+        flow.html
+          ? `data:text/html,${encodeURIComponent(flow.html)}`
+          : `${STORYBOOKS[storybook]}/iframe.html?viewMode=story&id=${flow.story}`,
       );
       await page.waitForFunction(() =>
-        document.querySelector('#storybook-root > *, dialog, [role=dialog]'),
+        document.querySelector(
+          '#storybook-root > *, dialog, [role=dialog], #experiment',
+        ),
       );
       await page.waitForTimeout(1000);
     };

@@ -256,3 +256,64 @@ export const flows = [
     ],
   },
 ];
+
+// TEMPORARY: which live regions does NVDA read?
+const toast = (attributes) =>
+  `<div ${attributes}><div>Upload failed</div><div>Number N is too large</div><button>Close</button></div>`;
+const experiment = (name, container, add) => ({
+  name: `Experiment: ${name}`,
+  react: false,
+  html: `<title>Experiment</title><button id="experiment">Add</button>${container}<script>
+    let n = 0;
+    document.querySelector('#experiment').onclick = () => {
+      n++;
+      const list = document.querySelector('#list');
+      ${add}
+    };
+  </script>`,
+  steps: [
+    press('Tab', 'Add'),
+    press('Enter', 'number 1'),
+    press('Enter', 'number 2'),
+  ],
+});
+const prepend = (html) =>
+  `list.insertAdjacentHTML('afterbegin', \`${html}\`.replace('N', n));`;
+
+flows.push(
+  experiment(
+    'A, status added',
+    '<div id="list"></div>',
+    prepend(toast('role="status"')),
+  ),
+  experiment(
+    'B, status added to a polite list',
+    '<div id="list" aria-live="polite"></div>',
+    prepend(toast('role="status"')),
+  ),
+  experiment(
+    'C, plain toast added to a polite list',
+    '<div id="list" aria-live="polite"></div>',
+    prepend(toast('')),
+  ),
+  experiment(
+    'D, alert added',
+    '<div id="list"></div>',
+    prepend(toast('role="alert"')),
+  ),
+  experiment(
+    'E, status added, its text a frame later',
+    '<div id="list"></div>',
+    `list.insertAdjacentHTML('afterbegin', '<div role="status"></div>'); const el = list.firstChild; requestAnimationFrame(() => requestAnimationFrame(() => { el.innerHTML = \`${toast('')}\`.replace('N', n); }));`,
+  ),
+  experiment(
+    'F, status added to a log',
+    '<div id="list" role="log"></div>',
+    prepend(toast('role="status"')),
+  ),
+  experiment(
+    'G, polite list with aria-relevant additions',
+    '<div id="list" aria-live="polite" aria-relevant="additions"></div>',
+    prepend(toast('role="status"')),
+  ),
+);
