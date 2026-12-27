@@ -1,7 +1,8 @@
 // Runs flows.mjs with NVDA in our Storybook and Carbon React's, and writes
-// what it said in each to the job's summary, or nvda-report.md. Fails when ours lacks something a
-// step has to say. Needs Windows; elsewhere, `--dry-run` presses the keys
-// without a screen reader, to check that the stories take the flows.
+// what it said in each to the job's summary, or nvda-report.md. Fails when ours
+// lacks something a step has to say. Needs Windows; elsewhere, `--dry-run`
+// presses the keys without a screen reader, to check that the stories take the
+// flows.
 //
 //   node nvda.mjs [--dry-run] [--only <part of a flow's name>] [--shard 1/4]
 import { writeFileSync } from 'node:fs';

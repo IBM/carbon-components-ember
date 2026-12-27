@@ -44,6 +44,10 @@ jobs:
             patches
             screen-reader
 
+      # Corepack brings its own, and npm won't write over these.
+      - name: Remove the runner's Yarn and pnpm
+        run: npm uninstall --global yarn pnpm
+
       # It installs only one package, so it mustn't save the store.
       - name: Setup Node and pnpm
         uses: ./.github/actions/setup-pnpm
