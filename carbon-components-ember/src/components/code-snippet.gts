@@ -12,7 +12,6 @@ import { renderedTextOf } from '../utils/clipboard.ts';
 import { observeResize } from '../utils/resize-observer.ts';
 import { observeContent } from '../utils/truncation.ts';
 import { textDefaults } from '../utils/translator.ts';
-import './code-snippet.scss';
 
 import type { CopySignature } from './copy.gts';
 import type { PopoverAlignment } from './popover.gts';
