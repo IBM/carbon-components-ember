@@ -11,13 +11,20 @@
 
 .fixtures-ui-shell-story__content {
   height: 100%;
+  padding-inline: 4rem;
 }
 
 /* React's StoryContent leaves room for the side nav with the flexbox grid's
-   offset columns, which Carbon's stylesheet leaves out. */
+   offset columns, which Carbon's stylesheet leaves out, in place of the margin
+   Carbon gives content after an open side nav. */
+.cds--side-nav
+  ~ .fixtures-ui-shell-story__content.fixtures-ui-shell-story__content--offset {
+  margin-inline-start: 0;
+}
+
 @media (width >= 66rem) {
   .fixtures-ui-shell-story__content--offset {
-    padding-left: calc(16rem + 2rem);
+    padding-inline-start: calc(16rem + 2rem);
   }
 }
 

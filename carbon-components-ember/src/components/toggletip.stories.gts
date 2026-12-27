@@ -127,6 +127,7 @@ export const Alignment = meta.story({
 // toggled or dismissed afterwards.
 export const DefaultOpen = meta.story({
   args: {
+    align: 'bottom-start',
     defaultOpen: true,
   },
 });

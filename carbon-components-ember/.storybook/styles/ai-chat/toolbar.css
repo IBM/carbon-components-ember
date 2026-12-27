@@ -18,6 +18,7 @@
 }
 
 .ai-chat-toolbar-story__bar {
+  background: var(--cds-chat-header-background);
   border-block-end: 1px solid var(--cds-border-subtle-00);
 }
 

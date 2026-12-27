@@ -7,6 +7,7 @@ import Activity from '../../src/components/icons/activity.ts';
 import AiGenerate from '../../src/components/icons/ai-generate.ts';
 import Bee from '../../src/components/icons/bee.ts';
 import CloudFoundry1 from '../../src/components/icons/cloud-foundry_1.ts';
+import OperationalTag from '../../src/components/operational-tag.gts';
 import Tabs from '../../src/components/tabs.gts';
 import Tag from '../../src/components/tag.gts';
 
@@ -205,14 +206,34 @@ export const StoryTabs: TOC<{
   </Tabs>
 </template>;
 
-export const TAB_BAR_TAGS = [
-  { id: 'example-tag-1', type: 'blue' as const, text: 'Tag 1' },
-  { id: 'example-tag-2', type: 'purple' as const, text: 'Tag 2' },
-  { id: 'example-tag-3', type: 'red' as const, text: 'Tag 3' },
-  { id: 'example-tag-4', type: 'blue' as const, text: 'Tag 4' },
-  { id: 'example-tag-5', type: 'purple' as const, text: 'Tag 5' },
-  { id: 'example-tag-6', type: 'red' as const, text: 'Tag 6' },
+interface TabBarTagArgs {
+  id: string;
+  text: string;
+  type: 'blue' | 'purple' | 'red';
+  operational?: boolean;
+}
+
+export const TAB_BAR_TAGS: TabBarTagArgs[] = [
+  { id: 'example-tag-1', type: 'blue', text: 'Tag 1' },
+  { id: 'example-tag-2', type: 'purple', text: 'Tag 2' },
+  { id: 'example-tag-3', type: 'red', text: 'Tag 3' },
+  { id: 'example-tag-4', type: 'blue', text: 'Tag 4', operational: true },
+  { id: 'example-tag-5', type: 'purple', text: 'Tag 5' },
+  { id: 'example-tag-6', type: 'red', text: 'Tag 6' },
 ];
+
+interface TabBarTagSignature {
+  Args: { tag: TabBarTagArgs; id?: string };
+}
+
+/** One of the tab bar's tags; the fourth can be clicked. */
+export const TabBarTag: TOC<TabBarTagSignature> = <template>
+  {{#if @tag.operational}}
+    <OperationalTag @id={{@id}} @type={{@tag.type}} @text={{@tag.text}} />
+  {{else}}
+    <Tag @id={{@id}} @type={{@tag.type}}>{{@tag.text}}</Tag>
+  {{/if}}
+</template>;
 
 /** The tag with this element's `id`, to show again in the popover. */
 export const tagFor = (element: HTMLElement) =>

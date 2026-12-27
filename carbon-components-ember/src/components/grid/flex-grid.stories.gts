@@ -1,3 +1,4 @@
+import { RenderStory } from 'ember-storybook';
 import { expect } from 'storybook/test';
 
 import preview from '#storybook/preview.ts';
@@ -6,7 +7,7 @@ import FlexGrid from './flex-grid.gts';
 import Row from './row.gts';
 import guide from './flex-grid.guide.md?raw';
 
-import '#storybook/styles/grid/flex-grid.css';
+import '#storybook/styles/grid/flex-grid.scss';
 
 import type { TOC } from '@ember/component/template-only';
 
@@ -26,7 +27,6 @@ const meta = preview.meta({
   subcomponents: { Row, Column },
   parameters: {
     guide,
-    layout: 'fullscreen',
     docs: {
       description: {
         component:
@@ -40,6 +40,13 @@ const meta = preview.meta({
     narrow: false,
     withRowGap: false,
   },
+  decorators: [
+    (Story, context) => <template>
+      <div class="grid-flex-grid-story__container">
+        <RenderStory @story={{Story}} @args={{context.args}} />
+      </div>
+    </template>,
+  ],
   render: (args) => <template>
     <FlexGrid
       @condensed={{args.condensed}}

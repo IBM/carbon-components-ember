@@ -244,13 +244,50 @@ Default.test(
 
 export const WithTitleText = meta.story({
   args: {
-    titleSlot: 'none',
     titleText: 'Conversation',
     nameText: 'with watsonx',
     actionList: 'Basic list',
-    navigation: 'back',
-    fixedActions: 'custom 1',
     borderRadius: true,
+  },
+  parameters: {
+    controls: {
+      include: [
+        'titleText',
+        'nameText',
+        'actionList',
+        'overflow',
+        'borderRadius',
+      ],
+    },
+  },
+  render: (args: StoryArgs) => {
+    const actions = actionLists(args.onActionClick)[args.actionList];
+    const navClick = () => args.onActionClick('navigation');
+
+    return <template>
+      <Toolbar
+        @actions={{actions}}
+        @overflow={{args.overflow}}
+        @titleText={{args.titleText}}
+        @nameText={{args.nameText}}
+        class="ai-chat-toolbar-story__bar
+          {{if args.borderRadius 'ai-chat-toolbar-story__rounded'}}"
+      >
+        <:navigation>
+          <Button
+            @kind="ghost"
+            @hasIconOnly={{true}}
+            @iconDescription="Back"
+            @tooltipPosition="bottom"
+            @tooltipAlignment="start"
+            @size="md"
+            {{on "click" navClick}}
+          >
+            <ArrowLeft @size={{16}} />
+          </Button>
+        </:navigation>
+      </Toolbar>
+    </template>;
   },
 });
 
@@ -355,7 +392,11 @@ export const Toggle = meta.story({
     ];
 
     return <template>
-      <Toolbar @overflow={{args.overflow}} @actions={{getActions state.isOn}} />
+      <Toolbar
+        class="ai-chat-toolbar-story__bar"
+        @overflow={{args.overflow}}
+        @actions={{getActions state.isOn}}
+      />
     </template>;
   },
 });

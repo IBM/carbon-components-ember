@@ -815,7 +815,7 @@ module('Integration | Component | Tabs', (hooks) => {
   });
 
   test('focus moves to the next tab when a focused tab is closed', async function (assert) {
-    const labels = tracked(['Tab 1', 'Tab 2', 'Tab 3']);
+    const labels = tracked(['Tab 1', 'Tab 2', 'Tab 3', 'Tab 4']);
 
     const onClose = (index: number) => {
       labels.value = labels.value.filter((_label, i) => i !== index);
@@ -847,9 +847,13 @@ module('Integration | Component | Tabs', (hooks) => {
 
     assert.deepEqual(
       tabs().map((tab) => tab.textContent?.trim()),
-      ['Tab 1', 'Tab 3'],
+      ['Tab 1', 'Tab 3', 'Tab 4'],
     );
     assert.dom(tabs()[1]).isFocused();
+
+    await focus(tabs()[0]!);
+    await triggerKeyEvent(tabs()[0]!, 'keydown', 'Delete');
+    assert.dom(tabs()[0]).hasText('Tab 3').isFocused('after the first tab');
   });
 
   test('@renderIcon renders the given icon inside the tab at the 16px size Carbon expects', async function (assert) {

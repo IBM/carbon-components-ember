@@ -3,7 +3,10 @@ import { expect, fn } from 'storybook/test';
 import { ExplainedLabel } from '#storybook/fixtures/ai-label.gts';
 import preview from '#storybook/preview.ts';
 import AILabel from './ai-label.gts';
+import Link from './link.gts';
 import { NewPopoverAlignments } from './popover.gts';
+
+import '#storybook/styles/ai-label.css';
 
 import type { AILabelSignature } from './ai-label.gts';
 
@@ -20,7 +23,7 @@ const meta = preview.type<{ args: AILabelSignature['Args'] }>().meta({
   },
   args: {
     aiText: 'AI',
-    size: 'xs',
+    size: 'md',
     kind: 'default',
     align: 'bottom',
     autoAlign: true,
@@ -65,6 +68,27 @@ export const Default = meta.story({
       },
     },
   },
+  render: (args) => <template>
+    <AILabel
+      @aiText={{args.aiText}}
+      @textLabel={{args.textLabel}}
+      @kind={{args.kind}}
+      @size={{args.size}}
+      @align={{args.align}}
+      @autoAlign={{args.autoAlign}}
+      @revertActive={{args.revertActive}}
+      @revertLabel={{args.revertLabel}}
+      @onRevertClick={{args.onRevertClick}}
+      as |label|
+    >
+      <ExplainedLabel @label={{label}}>
+        <div class="ai-label-story__links">
+          <a href="#">normal link</a>
+          <Link @href="#">cds link</Link>
+        </div>
+      </ExplainedLabel>
+    </AILabel>
+  </template>,
 });
 
 Default.test(
@@ -73,7 +97,7 @@ Default.test(
     const button = canvas.getByRole('button', { name: 'AI Show information' });
 
     await expect(button).toHaveClass(
-      'cds--ai-label__button--xs',
+      'cds--ai-label__button--md',
       'cds--ai-label__button--default',
     );
     await userEvent.click(button);
@@ -93,7 +117,6 @@ export const Inline = meta.story({
   },
   args: {
     kind: 'inline',
-    size: 'md',
   },
 });
 
@@ -108,7 +131,6 @@ export const InlineWithContent = meta.story({
   },
   args: {
     kind: 'inline',
-    size: 'md',
     textLabel: 'Text goes here',
   },
 });

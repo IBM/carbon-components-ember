@@ -831,6 +831,40 @@ module('Integration | Component | DataTable', (hooks) => {
     assert.dom('td.cds--table-column-decorator--active').exists({ count: 1 });
   });
 
+  test('a row takes an AI label, and lines up without one', async function (assert) {
+    await render(
+      <template>
+        <DataTable @rows={{ROWS}} @headers={{HEADERS}} as |table|>
+          <table.Table>
+            <TableBody>
+              {{#each table.rows as |row index|}}
+                {{#if (eq index 0)}}
+                  <table.TableRow @row={{row}}>
+                    <:decorator as |AILabel|><AILabel /></:decorator>
+                    <:default><TableCell>{{row.id}}</TableCell></:default>
+                  </table.TableRow>
+                {{else if (eq index 1)}}
+                  <table.TableRow @row={{row}}>
+                    <:decorator></:decorator>
+                    <:default><TableCell>{{row.id}}</TableCell></:default>
+                  </table.TableRow>
+                {{else}}
+                  <table.TableRow @row={{row}}>
+                    <TableCell>{{row.id}}</TableCell>
+                  </table.TableRow>
+                {{/if}}
+              {{/each}}
+            </TableBody>
+          </table.Table>
+        </DataTable>
+      </template>,
+    );
+
+    assert.dom('tr.cds--data-table--ai-label-row').exists({ count: 1 });
+    assert.dom('td.cds--table-column-decorator').exists({ count: 2 });
+    assert.dom('td.cds--table-column-decorator--active').exists({ count: 1 });
+  });
+
   test('a header takes its own id, and a cell its own headers', async function (assert) {
     await render(
       <template>

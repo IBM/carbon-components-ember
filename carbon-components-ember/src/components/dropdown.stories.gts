@@ -3,7 +3,7 @@ import { RenderStory } from 'ember-storybook';
 import { expect, fn, waitFor } from 'storybook/test';
 
 import { withLayer } from '#storybook/decorators.gts';
-import { AIExplanation } from '#storybook/fixtures/ai-label.gts';
+import { ExplainedLabel } from '#storybook/fixtures/ai-label.gts';
 import preview from '#storybook/preview.ts';
 import Dropdown from './dropdown.gts';
 import DropdownSkeleton from './dropdown-skeleton.gts';
@@ -197,6 +197,9 @@ export const Inline = meta.story({
   },
   args: {
     type: 'inline',
+    label: 'Option 1',
+    helperText: '',
+    initialSelectedItem: items[1],
   },
 });
 
@@ -302,17 +305,19 @@ export const WithAILabel = meta.story({
       },
     },
   },
+  args: { initialSelectedItem: items[1] },
   render: (args: StoryArgs) => <template>
     <Dropdown
       @titleText={{args.titleText}}
       @label={{args.label}}
       @items={{args.items}}
       @itemToString={{args.itemToString}}
+      @initialSelectedItem={{args.initialSelectedItem}}
       @onChange={{args.onChange}}
     >
       <:decorator as |AILabel|>
         <AILabel @align="bottom-end" as |label|>
-          <label.Content><AIExplanation /></label.Content>
+          <ExplainedLabel @label={{label}} />
         </AILabel>
       </:decorator>
     </Dropdown>
@@ -320,6 +325,7 @@ export const WithAILabel = meta.story({
 });
 
 export const WithLayer = Default.extend({
+  args: { initialSelectedItem: items[1] },
   decorators: [withLayer],
   parameters: {
     docs: {

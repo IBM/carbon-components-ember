@@ -7,6 +7,8 @@
 
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
+import { modifier } from 'ember-modifier';
+import { moveNode } from '../../utils/move-node.ts';
 import './prompt-line.scss';
 
 export interface PromptLineShellSignature {
@@ -16,9 +18,8 @@ export interface PromptLineShellSignature {
     rounded?: boolean;
     /**
      * Expanded layout: the editor fills its own full-width row, with the
-     * message actions and send control on a second row beneath it. The
-     * reflow is driven purely by a container class — the rendered DOM is
-     * identical in both modes.
+     * message actions and send control on a second row beneath it, and after it
+     * in the Tab order.
      */
     expanded?: boolean;
     /** `true` to style the shell as having an error. */
@@ -65,6 +66,32 @@ export default class PromptLineShell extends Component<PromptLineShellSignature>
   }
 
   @tracked keyboardFocus = false;
+
+  // Tab follows the order they show in. Moving the element, unlike rendering
+  // the block in two places, keeps what's in it.
+  placeActions = modifier(
+    (actions: HTMLElement, [expanded]: [boolean | undefined]) => {
+      const row = actions.parentElement;
+      const { activeElement } = document;
+
+      if (
+        !row ||
+        actions === (expanded ? row.lastElementChild : row.firstElementChild)
+      ) {
+        return;
+      }
+
+      moveNode(row, actions, expanded ? null : row.firstChild);
+
+      // Without `moveBefore`, moving it drops the focus in it.
+      if (
+        document.activeElement !== activeElement &&
+        activeElement instanceof HTMLElement
+      ) {
+        activeElement.focus({ preventScroll: true });
+      }
+    },
+  );
 
   handlePromptFocus = (event: Event) => {
     this.keyboardFocus = (
@@ -126,7 +153,10 @@ export default class PromptLineShell extends Component<PromptLineShellSignature>
           {{~yield to="fieldMessaging"~}}
         </div>
         <div class="cds-aichat-prompt-line-shell__text-and-actions">
-          <div class="cds-aichat-prompt-line-shell__message-actions">
+          <div
+            class="cds-aichat-prompt-line-shell__message-actions"
+            {{this.placeActions @expanded}}
+          >
             {{~yield to="messageActions"~}}
           </div>
           <div

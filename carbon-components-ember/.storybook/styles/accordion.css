@@ -6,6 +6,6 @@
   padding-block-end: 0.5rem;
 }
 
-.accordion-story__control {
+.accordion-story__controls .accordion-story__control {
   max-inline-size: 13.25rem;
 }

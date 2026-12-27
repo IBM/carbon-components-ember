@@ -1,26 +1,18 @@
+import { RenderStory } from 'ember-storybook';
 import { expect } from 'storybook/test';
 
 import preview from '#storybook/preview.ts';
 import GridSettings from './grid-settings.gts';
 
-import '#storybook/styles/grid/grid-settings.css';
-
-import type { TOC } from '@ember/component/template-only';
+import '#storybook/styles/grid.scss';
 
 // Carbon React's GridSettings has no stories of its own (it's the
 // `WithGridSettings` story of Elements/Grid).
-
-const Box: TOC<{ Blocks: { default: [] } }> = <template>
-  <div class="grid-grid-settings-story__cell">
-    {{yield}}
-  </div>
-</template>;
 
 const meta = preview.meta({
   title: 'Elements/Grid/GridSettings',
   component: GridSettings,
   parameters: {
-    layout: 'fullscreen',
     docs: {
       description: {
         component:
@@ -31,13 +23,20 @@ const meta = preview.meta({
   args: {
     subgrid: false,
   },
+  decorators: [
+    (Story, context) => <template>
+      <div class="grid-story__container">
+        <RenderStory @story={{Story}} @args={{context.args}} />
+      </div>
+    </template>,
+  ],
   render: (args) => <template>
     <GridSettings @mode="css-grid" @subgrid={{args.subgrid}} as |g|>
       <g.Grid>
-        <g.Column @sm={{4}} @md={{4}} @lg={{4}}><Box>Column 1</Box></g.Column>
-        <g.Column @sm={{4}} @md={{4}} @lg={{4}}><Box>Column 2</Box></g.Column>
-        <g.Column @sm={{4}} @md={{4}} @lg={{4}}><Box>Column 3</Box></g.Column>
-        <g.Column @sm={{4}} @md={{4}} @lg={{4}}><Box>Column 4</Box></g.Column>
+        <g.Column @sm={{4}} @md={{4}} @lg={{4}}><p>Column 1</p></g.Column>
+        <g.Column @sm={{4}} @md={{4}} @lg={{4}}><p>Column 2</p></g.Column>
+        <g.Column @sm={{4}} @md={{4}} @lg={{4}}><p>Column 3</p></g.Column>
+        <g.Column @sm={{4}} @md={{4}} @lg={{4}}><p>Column 4</p></g.Column>
       </g.Grid>
     </GridSettings>
   </template>,

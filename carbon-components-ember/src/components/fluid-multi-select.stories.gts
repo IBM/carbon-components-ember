@@ -2,7 +2,7 @@ import { RenderStory } from 'ember-storybook';
 import { expect, fn } from 'storybook/test';
 
 import { withLayer } from '#storybook/decorators.gts';
-import { AIExplanation } from '#storybook/fixtures/ai-label.gts';
+import { ExplainedLabel } from '#storybook/fixtures/ai-label.gts';
 import { items, itemToString } from '#storybook/fixtures/fluid-list-box.ts';
 import preview from '#storybook/preview.ts';
 import FluidMultiSelect from './fluid-multi-select.gts';
@@ -151,7 +151,11 @@ export const FilterableWithLayer = Filterable.extend({
       },
     },
   },
-  args: { label: '', titleText: 'Multiselect title' },
+  args: {
+    initialSelectedItems: [],
+    label: '',
+    titleText: 'Multiselect title',
+  },
   decorators: [withLayer],
 });
 
@@ -187,7 +191,7 @@ export const WithAILabel = meta.story({
     >
       <:decorator as |AILabel|>
         <AILabel @align="bottom-end" as |label|>
-          <label.Content><AIExplanation /></label.Content>
+          <ExplainedLabel @label={{label}} />
         </AILabel>
       </:decorator>
     </FluidMultiSelect>

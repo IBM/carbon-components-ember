@@ -82,7 +82,6 @@ export const WithToggletip = meta.story({
       @lowContrast={{true}}
       @inline={{true}}
       @title="Accessibility note"
-      @actionButtonLabel="Accessibility button note on form labels"
       class="form-label-story__notification"
       aria-label="Accessibility note on form labels"
     >

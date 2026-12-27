@@ -1,7 +1,7 @@
 import { trackedObject } from '@ember/reactive/collections';
 import { expect, fn } from 'storybook/test';
 
-import { AIExplanation } from '#storybook/fixtures/ai-label.gts';
+import { ExplainedLabel } from '#storybook/fixtures/ai-label.gts';
 import preview from '#storybook/preview.ts';
 import RadioButton from './radio-button.gts';
 import RadioButtonSkeleton from './radio-button-skeleton.gts';
@@ -296,7 +296,7 @@ export const WithAILabel = meta.story({
       >
         <:decorator as |AILabel|>
           <AILabel @align="bottom-start" as |label|>
-            <label.Content><AIExplanation /></label.Content>
+            <ExplainedLabel @label={{label}} />
           </AILabel>
         </:decorator>
         <:default as |Radio|>
@@ -315,14 +315,14 @@ export const WithAILabel = meta.story({
         <Radio @labelText="Radio button label" @value="radio-1">
           <:decorator as |AILabel|>
             <AILabel @align="bottom-start" as |label|>
-              <label.Content><AIExplanation /></label.Content>
+              <ExplainedLabel @label={{label}} />
             </AILabel>
           </:decorator>
         </Radio>
         <Radio @labelText="Radio button label" @value="radio-2">
           <:decorator as |AILabel|>
             <AILabel @align="bottom-start" as |label|>
-              <label.Content><AIExplanation /></label.Content>
+              <ExplainedLabel @label={{label}} />
             </AILabel>
           </:decorator>
         </Radio>
@@ -338,14 +338,14 @@ export const WithAILabel = meta.story({
         <Radio @labelText="Radio button label" @value="radio-1">
           <:decorator as |AILabel|>
             <AILabel @kind="inline" @size="md" @align="bottom-start" as |label|>
-              <label.Content><AIExplanation /></label.Content>
+              <ExplainedLabel @label={{label}} />
             </AILabel>
           </:decorator>
         </Radio>
         <Radio @labelText="Radio button label" @value="radio-2">
           <:decorator as |AILabel|>
             <AILabel @kind="inline" @size="md" @align="bottom-start" as |label|>
-              <label.Content><AIExplanation /></label.Content>
+              <ExplainedLabel @label={{label}} />
             </AILabel>
           </:decorator>
         </Radio>

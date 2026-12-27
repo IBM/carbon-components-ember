@@ -12,6 +12,7 @@ import { definePreview } from 'ember-storybook';
 import { configure } from 'storybook/test';
 
 import { createApp } from './app.ts';
+import { withDirection } from './decorators.gts';
 import { configureDirection, directionGlobalType } from './direction.ts';
 import docsPage from './docs-page.ts';
 import { configureLocale, localeGlobalType } from './locale.ts';
@@ -48,6 +49,8 @@ export default definePreview({
   },
 
   beforeEach: useRealKeys,
+
+  decorators: [withDirection],
 
   parameters: {
     // By title, as in Carbon React's Storybook, but for these sections.

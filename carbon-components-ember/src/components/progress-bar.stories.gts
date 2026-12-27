@@ -159,6 +159,7 @@ export const Indented = meta.story({
 });
 
 export const WithLayer = Default.extend({
+  args: { value: 42 },
   decorators: [withLayer],
   parameters: {
     docs: {

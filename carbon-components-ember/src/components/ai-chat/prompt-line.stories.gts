@@ -546,16 +546,16 @@ export const CommandsAndMentions = meta.story({
     const extensions = buildCarbonExtensions({ mention, command });
 
     return <template>
+      <p class="ai-chat-prompt-line-story__hint">
+        Type
+        <code>@</code>
+        anywhere to mention a team member. Type
+        <code>/</code>
+        at the start of the line to run a command.
+      </p>
       <div
         class="ai-chat-prompt-line-story__wrapper ai-chat-prompt-line-story__wrapper--autocomplete"
       >
-        <p class="ai-chat-prompt-line-story__hint">
-          Type
-          <code>@</code>
-          anywhere to mention a team member. Type
-          <code>/</code>
-          at the start of the line to run a command.
-        </p>
         <SentMessages @messages={{state.sent}} />
         <PromptLineShell
           @rounded={{args.rounded}}

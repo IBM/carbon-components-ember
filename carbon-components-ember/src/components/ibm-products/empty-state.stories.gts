@@ -11,6 +11,8 @@ import EmptyState from './empty-state.gts';
 import Information from '../icons/information.ts';
 import Tooltip from '../tooltip.gts';
 
+import '#storybook/styles/ibm-products/empty-state.css';
+
 import type { EmptyStateStoryArgs } from '#storybook/fixtures/empty-state.gts';
 
 // Mirrors Carbon for IBM Products' EmptyState stories.
@@ -63,7 +65,7 @@ export const WithTooltipInSubtitle = meta.story({
           <button
             {{trigger}}
             type="button"
-            class="cds--btn--ghost"
+            class="ibm-products-empty-state-story__tooltip-trigger"
             aria-label="Data"
           >
             <Information />

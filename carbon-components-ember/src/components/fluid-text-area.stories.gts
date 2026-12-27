@@ -10,6 +10,7 @@ import Toggletip from './toggletip.gts';
 
 import '#storybook/styles/fluid-text-area.css';
 
+import type { Decorator } from 'ember-storybook';
 import type { FluidTextAreaSignature } from './fluid-text-area.gts';
 
 type Args = FluidTextAreaSignature['Args'] & {
@@ -23,6 +24,12 @@ type Args = FluidTextAreaSignature['Args'] & {
 
 // Carbon React parity gaps (Components/Fluid Components/FluidTextArea):
 // Its `defaultWidth` control is the container's width here, fixed at 300px.
+
+const inContainer: Decorator = (Story, context) => <template>
+  <div class="fluid-text-area-story__container">
+    <RenderStory @story={{Story}} @args={{context.args}} />
+  </div>
+</template>;
 
 const meta = preview.type<{ args: Args }>().meta({
   title: 'Components/Fluid Components/FluidTextArea',
@@ -57,13 +64,6 @@ const meta = preview.type<{ args: Args }>().meta({
     warnText: 'This is a warning message.',
     onInput: fn(),
   },
-  decorators: [
-    (Story, context) => <template>
-      <div class="fluid-text-area-story__container">
-        <RenderStory @story={{Story}} @args={{context.args}} />
-      </div>
-    </template>,
-  ],
   render: (args: Args) => <template>
     <FluidTextArea
       @id={{args.id}}
@@ -91,6 +91,7 @@ const meta = preview.type<{ args: Args }>().meta({
 });
 
 export const Default = meta.story({
+  decorators: [inContainer],
   parameters: {
     docs: {
       description: {
@@ -118,7 +119,7 @@ export const DefaultWithLayers = meta.story({
       },
     },
   },
-  decorators: [withLayer],
+  decorators: [inContainer, withLayer],
 });
 
 export const DefaultWithToggletip = meta.story({
@@ -130,6 +131,7 @@ export const DefaultWithToggletip = meta.story({
       },
     },
   },
+  decorators: [inContainer],
   render: (args: Args) => <template>
     {{! Outside the label: interactive content is invalid in labels. }}
     <span class="fluid-text-area-story__toggletip">
@@ -171,5 +173,6 @@ export const Skeleton = meta.story({
       },
     },
   },
+  decorators: [inContainer],
   render: () => <template><FluidTextAreaSkeleton /></template>,
 });

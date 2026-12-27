@@ -1,6 +1,6 @@
 import { trackedObject } from '@ember/reactive/collections';
 import { expect, fn as spy } from 'storybook/test';
-import { AIExplanation } from '#storybook/fixtures/ai-label.gts';
+import { ExplainedLabel } from '#storybook/fixtures/ai-label.gts';
 import preview from '#storybook/preview.ts';
 import Button from './button.gts';
 import DismissibleTag from './dismissible-tag.gts';
@@ -168,7 +168,7 @@ export const AsALink = meta.story({
       <:default>{{args.label}}</:default>
       <:decorator as |AILabel|>
         <AILabel @align="bottom-start" as |label|>
-          <label.Content><AIExplanation /></label.Content>
+          <ExplainedLabel @label={{label}} />
         </AILabel>
       </:decorator>
     </Tag>
@@ -207,7 +207,7 @@ export const WithAILabel = meta.story({
         <:default>{{args.label}}</:default>
         <:decorator as |AILabel|>
           <AILabel @align="bottom-start" as |label|>
-            <label.Content><AIExplanation /></label.Content>
+            <ExplainedLabel @label={{label}} />
           </AILabel>
         </:decorator>
       </Tag>
@@ -219,7 +219,7 @@ export const WithAILabel = meta.story({
       >
         <:decorator as |AILabel|>
           <AILabel @align="bottom-start" as |label|>
-            <label.Content><AIExplanation /></label.Content>
+            <ExplainedLabel @label={{label}} />
           </AILabel>
         </:decorator>
       </DismissibleTag>
@@ -232,7 +232,7 @@ export const WithAILabel = meta.story({
         <:default>{{args.label}}</:default>
         <:decorator as |AILabel|>
           <AILabel @align="bottom-start" as |label|>
-            <label.Content><AIExplanation /></label.Content>
+            <ExplainedLabel @label={{label}} />
           </AILabel>
         </:decorator>
       </Tag>
@@ -245,7 +245,7 @@ export const WithAILabel = meta.story({
       >
         <:decorator as |AILabel|>
           <AILabel @align="bottom-start" as |label|>
-            <label.Content><AIExplanation /></label.Content>
+            <ExplainedLabel @label={{label}} />
           </AILabel>
         </:decorator>
       </DismissibleTag>

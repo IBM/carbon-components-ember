@@ -24,8 +24,9 @@ export interface TableDecoratorRowSignature {
 /**
  * The cell of a row that holds its AI label or other decorator, as Carbon
  * React's `TableDecoratorRow`. Carbon React's deprecated `TableSlugRow` has
- * no counterpart here. `TableExpandRow` renders this cell itself from its
- * own `decorator` block.
+ * no counterpart here. For an AI label, use the `decorator` block of `TableRow`
+ * or `TableExpandRow` instead: they render this cell, and take Carbon's AI row
+ * styles.
  */
 const TableDecoratorRow: TOC<TableDecoratorRowSignature> = <template>
   <td

@@ -79,7 +79,53 @@ module('Integration | Component | TextArea', (hooks) => {
     await render(<template><TextArea rows={{8}} @cols={{50}} /></template>);
 
     assert.dom('textarea.cds--text-area').hasAttribute('rows', '8');
-    assert.dom('textarea.cds--text-area').hasAttribute('cols', '50');
+    assert
+      .dom('textarea.cds--text-area')
+      .hasAttribute('cols', '50')
+      .hasStyle({ resize: 'none' }, "can't be resized, as in Carbon React");
+  });
+
+  test('with @cols, its texts wrap at the width of the field', async function (assert) {
+    const text = 'An error message that is longer than its narrow field';
+
+    await render(
+      <template>
+        <TextArea
+          @labelText="Notes"
+          @cols={{20}}
+          @invalid={{true}}
+          @invalidText={{text}}
+        />
+      </template>,
+    );
+
+    const width = (selector: string) =>
+      Math.round(find(selector)!.getBoundingClientRect().width);
+
+    assert.strictEqual(
+      width('.cds--form-requirement'),
+      width('textarea'),
+      'the message is as wide as the field',
+    );
+    assert.strictEqual(
+      width('.cds--form-item'),
+      width('textarea'),
+      'and does not widen the form item',
+    );
+  });
+
+  test('with @cols, the helper text breaks a word wider than the field', async function (assert) {
+    const text = 'unbreakable'.repeat(5);
+
+    await render(
+      <template>
+        <TextArea @labelText="Notes" @cols={{20}} @helperText={{text}} />
+      </template>,
+    );
+
+    const helper = find('.cds--form__helper-text')!;
+
+    assert.strictEqual(helper.scrollWidth, helper.clientWidth);
   });
 
   test('should default to 4 rows', async function (assert) {

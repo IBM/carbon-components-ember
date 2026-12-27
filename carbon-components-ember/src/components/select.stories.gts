@@ -2,7 +2,7 @@ import { RenderStory } from 'ember-storybook';
 import { expect, fn } from 'storybook/test';
 
 import { withLayer } from '#storybook/decorators.gts';
-import { AIExplanation } from '#storybook/fixtures/ai-label.gts';
+import { ExplainedLabel } from '#storybook/fixtures/ai-label.gts';
 import preview from '#storybook/preview.ts';
 import Select from './select.gts';
 import SelectItem from './select-item.gts';
@@ -214,7 +214,7 @@ export const WithAILabel = meta.story({
       </:default>
       <:decorator as |AILabel|>
         <AILabel @align="bottom-end" as |label|>
-          <label.Content><AIExplanation /></label.Content>
+          <ExplainedLabel @label={{label}} />
         </AILabel>
       </:decorator>
     </Select>

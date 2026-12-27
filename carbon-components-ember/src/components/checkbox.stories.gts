@@ -1,7 +1,7 @@
 import { trackedObject } from '@ember/reactive/collections';
 import { expect, fn } from 'storybook/test';
 
-import { AIExplanation } from '#storybook/fixtures/ai-label.gts';
+import { ExplainedLabel } from '#storybook/fixtures/ai-label.gts';
 import preview from '#storybook/preview.ts';
 import Checkbox from './checkbox.gts';
 import CheckboxGroup from './checkbox-group.gts';
@@ -310,7 +310,7 @@ export const WithAILabel = meta.story({
       >
         <:decorator as |AILabel|>
           <AILabel @align="bottom-start" as |label|>
-            <label.Content><AIExplanation /></label.Content>
+            <ExplainedLabel @label={{label}} />
           </AILabel>
         </:decorator>
         <:default as |Checkbox|>
@@ -334,14 +334,14 @@ export const WithAILabel = meta.story({
         <Checkbox @id="checkbox-label-4" @labelText="Checkbox label">
           <:decorator as |AILabel|>
             <AILabel @align="bottom-start" as |label|>
-              <label.Content><AIExplanation /></label.Content>
+              <ExplainedLabel @label={{label}} />
             </AILabel>
           </:decorator>
         </Checkbox>
         <Checkbox @id="checkbox-label-5" @labelText="Checkbox label">
           <:decorator as |AILabel|>
             <AILabel @align="bottom-start" as |label|>
-              <label.Content><AIExplanation /></label.Content>
+              <ExplainedLabel @label={{label}} />
             </AILabel>
           </:decorator>
         </Checkbox>
@@ -362,14 +362,14 @@ export const WithAILabel = meta.story({
         <Checkbox @id="checkbox-label-7" @labelText="Checkbox label">
           <:decorator as |AILabel|>
             <AILabel @kind="inline" @size="md" @align="bottom-start" as |label|>
-              <label.Content><AIExplanation /></label.Content>
+              <ExplainedLabel @label={{label}} />
             </AILabel>
           </:decorator>
         </Checkbox>
         <Checkbox @id="checkbox-label-8" @labelText="Checkbox label">
           <:decorator as |AILabel|>
             <AILabel @kind="inline" @size="md" @align="bottom-start" as |label|>
-              <label.Content><AIExplanation /></label.Content>
+              <ExplainedLabel @label={{label}} />
             </AILabel>
           </:decorator>
         </Checkbox>

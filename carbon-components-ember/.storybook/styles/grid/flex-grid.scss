@@ -1,0 +1,46 @@
+// Carbon React's FlexGrid.stories.scss: each gutter mode has a colour, so the
+// gutters show. For all flexbox grid stories.
+@use "@carbon/styles/scss/colors" as *;
+
+.grid-flex-grid-story__container {
+  .cds--grid [class*="cds--col"] {
+    background: $blue-20;
+    outline: 1px dashed $blue-40;
+  }
+
+  .cds--grid--narrow [class*="cds--col"],
+  .cds--row--narrow [class*="cds--col"] {
+    background: $teal-20;
+    outline: 1px dashed $teal-40;
+  }
+
+  .cds--grid--condensed,
+  .cds--row--condensed {
+    background: $warm-gray-100;
+  }
+
+  .cds--grid--condensed [class*="cds--col"],
+  .cds--row--condensed [class*="cds--col"] {
+    background: none;
+    outline: none;
+  }
+}
+
+.grid-flex-grid-story__cell {
+  height: 100%;
+  min-height: 80px;
+  background: $blue-10;
+  color: $gray-100;
+  text-align: center;
+}
+
+.cds--grid--narrow .grid-flex-grid-story__cell,
+.cds--row--narrow .grid-flex-grid-story__cell {
+  background: $teal-10;
+}
+
+.cds--grid--condensed .grid-flex-grid-story__cell,
+.cds--row--condensed .grid-flex-grid-story__cell {
+  background: $gray-80;
+  color: $gray-10;
+}

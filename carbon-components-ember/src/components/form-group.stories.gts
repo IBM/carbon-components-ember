@@ -1,11 +1,9 @@
 import { expect } from 'storybook/test';
 
 import preview from '#storybook/preview.ts';
-import Button from './button.gts';
+import Checkbox from './checkbox.gts';
 import FormGroup from './form-group.gts';
-import RadioButtonGroup from './radio-button/radio-button-group.gts';
 import Stack from './stack.gts';
-import TextInput from './text-input.gts';
 import '#storybook/styles/form-group.css';
 
 // Mirrors Carbon React's `Components/FormGroup` stories (`Default`), plus the
@@ -23,7 +21,7 @@ const meta = preview.meta({
   },
   args: {
     legendId: 'form-group-1',
-    legendText: 'FormGroup Legend',
+    legendText: 'Contact preferences',
     disabled: false,
     invalid: false,
     message: false,
@@ -39,20 +37,10 @@ const meta = preview.meta({
       @messageText={{args.messageText}}
       class="form-group-story__form-group"
     >
-      <Stack @gap={{7}}>
-        <TextInput @id="one" @labelText="First Name" />
-        <TextInput @id="two" @labelText="Last Name" />
-        <RadioButtonGroup
-          @legendText="Radio button heading"
-          @name="formgroup-default-radio-button-group"
-          @defaultSelected="radio-1"
-          as |Radio|
-        >
-          <Radio @labelText="Option 1" @value="radio-1" @id="radio-1" />
-          <Radio @labelText="Option 2" @value="radio-2" @id="radio-2" />
-          <Radio @labelText="Option 3" @value="radio-3" @id="radio-3" />
-        </RadioButtonGroup>
-        <Button>Submit</Button>
+      <Stack @gap={{3}}>
+        <Checkbox @id="form-group-email" @labelText="Email" />
+        <Checkbox @id="form-group-phone" @labelText="Phone" />
+        <Checkbox @id="form-group-text-message" @labelText="Text message" />
       </Stack>
     </FormGroup>
   </template>,
@@ -70,10 +58,10 @@ export const Default = meta.story({
 });
 
 Default.test('labels the group with its legend', async ({ canvas }) => {
-  const group = canvas.getByRole('group', { name: 'FormGroup Legend' });
+  const group = canvas.getByRole('group', { name: 'Contact preferences' });
 
   await expect(group).toBeEnabled();
-  await expect(canvas.getByRole('radio', { name: 'Option 1' })).toBeChecked();
+  await expect(canvas.getAllByRole('checkbox')).toHaveLength(3);
 });
 
 export const Disabled = meta.story({
@@ -99,10 +87,9 @@ export const Disabled = meta.story({
 });
 
 Disabled.test('disables every nested control', async ({ canvas }) => {
-  await expect(
-    canvas.getByRole('textbox', { name: 'First Name' }),
-  ).toBeDisabled();
-  await expect(canvas.getByRole('radio', { name: 'Option 2' })).toBeDisabled();
+  for (const checkbox of canvas.getAllByRole('checkbox')) {
+    await expect(checkbox).toBeDisabled();
+  }
 });
 
 export const Invalid = meta.story({

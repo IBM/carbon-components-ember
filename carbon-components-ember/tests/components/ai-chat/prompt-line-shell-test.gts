@@ -51,7 +51,7 @@ module('Integration | Component | ai-chat/PromptLineShell', (hooks) => {
       );
   });
 
-  test('@expanded reflows via a container class, not by reordering the DOM', async function (assert) {
+  test('@expanded puts the actions after the editor, for Tab too', async function (assert) {
     await render(
       <template>
         <PromptLineShell @expanded={{true}}>
@@ -61,21 +61,18 @@ module('Integration | Component | ai-chat/PromptLineShell', (hooks) => {
       </template>,
     );
 
-    // The visual reflow (editor above, actions below) is driven entirely by
-    // CSS `order` on the always-fixed DOM below, not by swapping markup —
-    // see prompt-line.scss's `--expanded` `order` rules.
     const markers = document.querySelectorAll(
       '.cds-aichat-prompt-line-shell__text-and-actions .marker',
     );
 
-    assert.strictEqual(markers[0]?.textContent, 'actions');
-    assert.strictEqual(markers[1]?.textContent, 'editor');
+    assert.strictEqual(markers[0]?.textContent, 'editor');
+    assert.strictEqual(markers[1]?.textContent, 'actions');
     assert
       .dom('.cds-aichat-prompt-line-shell__input-container')
       .hasClass('cds-aichat-prompt-line-shell__input-container--expanded');
   });
 
-  test('toggling @expanded after initial render does not destroy/recreate the yielded editor', async function (assert) {
+  test('toggling @expanded keeps the editor, the actions and their focus', async function (assert) {
     class State {
       @tracked expanded = false;
     }
@@ -101,19 +98,41 @@ module('Integration | Component | ai-chat/PromptLineShell', (hooks) => {
 
     assert.ok(editorBefore, 'precondition: editor rendered');
 
-    state.expanded = true;
-    await settled();
+    await focus('.my-action');
 
-    assert.strictEqual(
-      document.querySelector('.my-editor'),
-      editorBefore,
-      'the same editor DOM node survives an @expanded toggle',
-    );
-    assert.strictEqual(
-      document.querySelector('.my-action'),
-      actionBefore,
-      'the same message-actions DOM node survives an @expanded toggle',
-    );
+    const blurred = () => assert.step('blur');
+
+    if ('moveBefore' in document.body) {
+      actionBefore?.addEventListener('blur', blurred);
+    }
+
+    for (const expanded of [true, false, true]) {
+      state.expanded = expanded;
+      await settled();
+
+      assert.strictEqual(
+        document.querySelector('.my-editor'),
+        editorBefore,
+        'the same editor DOM node survives an @expanded toggle',
+      );
+      assert.strictEqual(
+        document.querySelector('.my-action'),
+        actionBefore,
+        'the same message-actions DOM node survives an @expanded toggle',
+      );
+      assert.dom('.my-action').isFocused();
+      assert
+        .dom(
+          expanded
+            ? '.cds-aichat-prompt-line-shell__message-actions'
+            : '.cds-aichat-prompt-line-shell__text-area',
+        )
+        .matchesSelector(':last-child');
+    }
+
+    actionBefore?.removeEventListener('blur', blurred);
+    assert.verifySteps([], 'moving them never blurs what has focus');
+
     assert
       .dom('.cds-aichat-prompt-line-shell__input-container')
       .hasClass('cds-aichat-prompt-line-shell__input-container--expanded');

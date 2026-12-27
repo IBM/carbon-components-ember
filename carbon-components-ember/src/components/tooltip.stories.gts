@@ -134,7 +134,7 @@ export const Alignment = meta.story({
   },
   render: (args: TooltipSignature['Args']) => <template>
     <Tooltip @label={{args.label}} @align={{args.align}} as |trigger|>
-      <Button {{trigger}} @kind="secondary">This button has a tooltip</Button>
+      <Button {{trigger}}>This button has a tooltip</Button>
     </Tooltip>
   </template>,
 });
@@ -153,7 +153,7 @@ export const Description = meta.story({
       @align={{args.align}}
       as |trigger|
     >
-      <Button {{trigger}} @kind="secondary">Large text</Button>
+      <Button {{trigger}}>Large text</Button>
     </Tooltip>
   </template>,
 });
@@ -171,7 +171,7 @@ export const CustomContent = meta.story({
       @dropShadow={{args.dropShadow}}
       @highContrast={{args.highContrast}}
     >
-      <:default as |trigger|><Button {{trigger}} @kind="secondary">Low contrast</Button></:default>
+      <:default as |trigger|><Button {{trigger}}>Low contrast</Button></:default>
       <:content><strong>Custom</strong> content</:content>
     </Tooltip>
   </template>,

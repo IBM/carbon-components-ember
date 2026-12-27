@@ -66,7 +66,7 @@ export interface TabSignature {
 
 export default class Tab extends Component<TabSignature> {
   element?: HTMLElement;
-  closing = false;
+  closedAt?: number;
   @tracked label = '';
   @tracked ignoreHover = false;
   @tracked isTruncated = false;
@@ -277,7 +277,7 @@ export default class Tab extends Component<TabSignature> {
       return;
     }
 
-    this.closing = true;
+    this.closedAt = this.index;
     tabs.args.onTabCloseRequest?.(this.index);
   };
 

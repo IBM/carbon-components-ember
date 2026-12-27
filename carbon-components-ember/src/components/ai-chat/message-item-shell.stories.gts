@@ -1,5 +1,4 @@
 import preview from '#storybook/preview.ts';
-import { profileImage } from '#storybook/fixtures/user-avatar.ts';
 import MessageItemShell from './message-item-shell.gts';
 import UserAvatar from './user-avatar.gts';
 
@@ -44,11 +43,7 @@ const meta = preview.type<{ args: MessageItemShellSignature['Args'] }>().meta({
           {{#if (eq args.rowType "response")}}
             <Byline @label="Assistant" @timestamp="10:42 AM">
               <:avatar>
-                <UserAvatar
-                  @image={{profileImage}}
-                  @width="28px"
-                  @height="28px"
-                />
+                <UserAvatar @width="28px" @height="28px" />
               </:avatar>
             </Byline>
           {{else}}
