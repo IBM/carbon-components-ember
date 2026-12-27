@@ -451,6 +451,7 @@ export const WithControlledExpansion = meta.story({
         @label={{args.label}}
         @size={{args.size}}
         @onSelect={{args.onSelect}}
+        @hideLabel={{args.hideLabel}}
         as |Node|
       >
         <TreeNodes
@@ -536,6 +537,7 @@ export const WithComplexNesting = meta.story({
       @multiselect={{args.multiselect}}
       @selected={{args.selected}}
       @onSelect={{args.onSelect}}
+      @size={{args.size}}
       as |Node|
     >
       <Node @id="1" @label="A.I." @isExpanded={{true}} as |Child|>

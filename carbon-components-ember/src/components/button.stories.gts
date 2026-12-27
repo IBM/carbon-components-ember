@@ -254,6 +254,9 @@ export const IconButton = meta.story({
       @iconDescription={{args.iconDescription}}
       @tooltipPosition={{args.tooltipPosition}}
       @tooltipAlignment={{args.tooltipAlignment}}
+      @autoAlign={{args.autoAlign}}
+      @isExpressive={{args.isExpressive}}
+      @tooltipDropShadow={{args.tooltipDropShadow}}
       {{on "click" args.onClick}}
     />
   </template>,
@@ -294,6 +297,13 @@ export const IconButtonWithBadge = meta.story({
       @renderIcon={{Notification}}
       @iconDescription={{args.iconDescription}}
       @badgeCount={{args.badgeCount}}
+      @autoAlign={{args.autoAlign}}
+      @disabled={{args.disabled}}
+      @isExpressive={{args.isExpressive}}
+      @isSelected={{args.isSelected}}
+      @tooltipAlignment={{args.tooltipAlignment}}
+      @tooltipDropShadow={{args.tooltipDropShadow}}
+      @tooltipPosition={{args.tooltipPosition}}
       {{on "click" args.onClick}}
     />
   </template>,

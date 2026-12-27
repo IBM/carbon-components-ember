@@ -131,7 +131,18 @@ export const WithAILabel = meta.story({
     },
   },
   render: (args: Args) => <template>
-    <TextArea @labelText={{args.labelText}} @helperText={{args.helperText}}>
+    <TextArea
+      @labelText={{args.labelText}}
+      @helperText={{args.helperText}}
+      @invalid={{args.invalid}}
+      @warn={{args.warn}}
+      @readOnly={{args.readOnly}}
+      @hideLabel={{args.hideLabel}}
+      @disabled={{args.disabled}}
+      @enableCounter={{args.enableCounter}}
+      @maxCount={{args.maxCount}}
+      @counterMode={{args.counterMode}}
+    >
       <:decorator as |AILabel|>
         <AILabel @align="bottom-end" as |label|>
           <ExplainedLabel @label={{label}} />
@@ -150,7 +161,9 @@ export const Skeleton = meta.story({
       },
     },
   },
-  render: () => <template><TextAreaSkeleton /></template>,
+  render: (args) => <template>
+    <TextAreaSkeleton @hideLabel={{args.hideLabel}} />
+  </template>,
 });
 
 export const Controlled = meta.story({

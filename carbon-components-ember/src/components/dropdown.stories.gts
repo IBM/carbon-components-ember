@@ -314,6 +314,15 @@ export const WithAILabel = meta.story({
       @itemToString={{args.itemToString}}
       @initialSelectedItem={{args.initialSelectedItem}}
       @onChange={{args.onChange}}
+      @size={{args.size}}
+      @type={{args.type}}
+      @direction={{args.direction}}
+      @autoAlign={{args.autoAlign}}
+      @invalid={{args.invalid}}
+      @warn={{args.warn}}
+      @readOnly={{args.readOnly}}
+      @hideLabel={{args.hideLabel}}
+      @disabled={{args.disabled}}
     >
       <:decorator as |AILabel|>
         <AILabel @align="bottom-end" as |label|>

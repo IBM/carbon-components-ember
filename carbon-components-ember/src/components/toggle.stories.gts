@@ -38,6 +38,7 @@ const meta = preview.meta({
       @disabled={{args.disabled}}
       @readOnly={{args.readOnly}}
       @onToggle={{args.onToggle}}
+      @toggled={{args.toggled}}
     />
   </template>,
 });

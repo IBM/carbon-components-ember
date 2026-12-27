@@ -119,6 +119,7 @@ export const Determinate = meta.story({
           @helperText={{(helperText)}}
           @size={{args.size}}
           @type={{args.type}}
+          @hideLabel={{args.hideLabel}}
         />
       </div>
     </template>;

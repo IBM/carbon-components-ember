@@ -39,6 +39,7 @@ const meta = preview.type<{ args: Args }>().meta({
   args: {
     labelText: 'Label',
     placeholder: 'Placeholder text',
+    maxCount: 10,
     onInput: fn(),
   },
   render: (args: Args) => <template>
@@ -247,6 +248,9 @@ export const WithAILabel = meta.story({
       @invalidText={{args.invalidText}}
       @warn={{args.warn}}
       @warnText={{args.warnText}}
+      @inline={{args.inline}}
+      @enableCounter={{args.enableCounter}}
+      @maxCount={{args.maxCount}}
       {{on "input" args.onInput}}
     >
       <:decorator as |AILabel|>

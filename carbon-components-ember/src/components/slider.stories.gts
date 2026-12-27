@@ -213,6 +213,13 @@ export const ControlledSlider = meta.story({
         @max={{args.max}}
         @value={{state.value}}
         @onChange={{onChange}}
+        @invalid={{args.invalid}}
+        @warn={{args.warn}}
+        @readOnly={{args.readOnly}}
+        @hideLabel={{args.hideLabel}}
+        @disabled={{args.disabled}}
+        @hideTextInput={{args.hideTextInput}}
+        @required={{args.required}}
       />
       <h1>{{state.value}}</h1>
     </template>;
@@ -341,7 +348,9 @@ export const Skeleton = meta.story({
       },
     },
   },
-  render: () => <template><SliderSkeleton /></template>,
+  render: (args) => <template>
+    <SliderSkeleton @hideLabel={{args.hideLabel}} />
+  </template>,
 });
 
 export const TwoHandleSkeleton = meta.story({
@@ -353,5 +362,7 @@ export const TwoHandleSkeleton = meta.story({
       },
     },
   },
-  render: () => <template><SliderSkeleton @twoHandles={{true}} /></template>,
+  render: (args) => <template>
+    <SliderSkeleton @twoHandles={{true}} @hideLabel={{args.hideLabel}} />
+  </template>,
 });

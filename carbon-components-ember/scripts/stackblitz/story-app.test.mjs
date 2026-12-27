@@ -7,7 +7,12 @@ import { after, test } from 'node:test';
 import * as prettier from 'prettier';
 
 import { Module } from './source.mjs';
-import { readDocsStories, readStories, storyApp } from './story-app.mjs';
+import {
+  readArgsOf,
+  readDocsStories,
+  readStories,
+  storyApp,
+} from './story-app.mjs';
 
 const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'stackblitz-'));
 
@@ -426,4 +431,58 @@ test('an arg that argTypes map to a value', async () => {
     `),
     '<template><Tag @icon={{AddIcon}} @size="lg" /></template>\n',
   );
+});
+
+test('the args a story reads', () => {
+  const module = read(`
+    import { withLayer } from '#storybook/decorators.gts';
+
+    const open = (args, isOpen = args.open) => () => args.onOpen?.(isOpen);
+    const meta = preview.meta({
+      title: 'Components/Tag',
+      decorators: [
+        (Story, context) => <template>
+          <div class={{context.args.theme}}>
+            <RenderStory @story={{Story}} @args={{context.args}} />
+          </div>
+        </template>,
+      ],
+      render: (args) => <template><Tag @size={{args.size}} @args={{1}} /></template>,
+    });
+
+    export const Page = meta.story({ decorators: [withLayer] });
+    export const Own = Page.extend({
+      render: (args) => {
+        const click = open(args);
+        return <template><Tag @text={{args.text}} {{on "click" click}} /></template>;
+      },
+    });
+    export const None = meta.story({ render: () => <template><Tag /></template> });
+    export const Whole = meta.story({
+      render: (args) => <template><TagStory @args={{args}} /></template>,
+    });
+  `);
+  const reads = Object.fromEntries(
+    [...readStories(module)].map(([name, objects]) => [
+      name,
+      readArgsOf(module, objects),
+    ]),
+  );
+
+  assert.deepEqual(reads, {
+    Page: ['size', 'theme'],
+    Own: ['open', 'onOpen', 'text', 'theme'],
+    None: ['theme'],
+    Whole: undefined,
+  });
+});
+
+test("a story without a render reads all its component's args", () => {
+  const module = read(`
+    const meta = preview.meta({ title: 'Components/Tag', component: Tag });
+
+    export const Story = meta.story();
+  `);
+
+  assert.equal(readArgsOf(module, readStories(module).get('Story')), undefined);
 });

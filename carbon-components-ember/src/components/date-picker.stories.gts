@@ -346,9 +346,17 @@ export const WithAILabel = meta.story({
     <DatePicker
       @datePickerType={{args.datePickerType}}
       @onChange={{args.onChange}}
+      @readOnly={{args.readOnly}}
+      @invalid={{args.invalid}}
+      @warn={{args.warn}}
+      @short={{args.short}}
       as |Input|
     >
-      <Input @labelText={{args.labelText}} placeholder={{args.placeholder}}>
+      <Input
+        @labelText={{args.labelText}}
+        placeholder={{args.placeholder}}
+        @size={{args.size}}
+      >
         <:decorator as |AILabel|>
           <AILabel @align="bottom-start" as |label|>
             <ExplainedLabel @label={{label}} />

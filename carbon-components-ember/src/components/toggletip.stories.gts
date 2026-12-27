@@ -58,7 +58,12 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   render: (args: StoryArgs) => <template>
     <div class="toggletip-story__row">
       <ToggletipLabel>{{args.labelText}}</ToggletipLabel>
-      <Toggletip @align={{args.align}} @defaultOpen={{args.defaultOpen}} as |t|>
+      <Toggletip
+        @align={{args.align}}
+        @defaultOpen={{args.defaultOpen}}
+        @autoAlign={{args.autoAlign}}
+        as |t|
+      >
         <t.Button @label={{args.buttonLabel}}>
           <Information />
         </t.Button>

@@ -82,6 +82,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
       @onChange={{args.onChange}}
       @onClose={{args.onClose}}
       @onOpen={{args.onOpen}}
+      @light={{args.light}}
       as |Input|
     >
       <Input
@@ -289,9 +290,16 @@ export const WithAILabel = meta.story({
         @onChange={{args.onChange}}
         @onClose={{args.onClose}}
         @onOpen={{args.onOpen}}
+        @light={{args.light}}
+        @readOnly={{args.readOnly}}
+        @short={{args.short}}
         as |Input|
       >
-        <Input @labelText={{args.labelText}} placeholder={{args.placeholder}}>
+        <Input
+          @labelText={{args.labelText}}
+          placeholder={{args.placeholder}}
+          @size={{args.size}}
+        >
           <:decorator as |AILabel|>
             <AILabel @align="bottom-start" as |label|>
               <ExplainedLabel @label={{label}} />

@@ -190,6 +190,13 @@ export const AllowCustomValue = meta.story({
         @allowCustomValue={{args.allowCustomValue}}
         @shouldFilterItem={{shouldFilterItem}}
         @onChange={{args.onChange}}
+        @size={{args.size}}
+        @direction={{args.direction}}
+        @autoAlign={{args.autoAlign}}
+        @invalid={{args.invalid}}
+        @warn={{args.warn}}
+        @readOnly={{args.readOnly}}
+        @disabled={{args.disabled}}
       />
     </template>;
   },
@@ -316,6 +323,13 @@ export const WithAILabel = meta.story({
       @items={{args.items}}
       @itemToString={{args.itemToString}}
       @onChange={{args.onChange}}
+      @size={{args.size}}
+      @direction={{args.direction}}
+      @autoAlign={{args.autoAlign}}
+      @invalid={{args.invalid}}
+      @warn={{args.warn}}
+      @readOnly={{args.readOnly}}
+      @disabled={{args.disabled}}
     >
       <:decorator as |AILabel|>
         <AILabel @align="bottom-end" as |label|>
@@ -363,6 +377,13 @@ export const Controlled = meta.story({
         @itemToString={{args.itemToString}}
         @selectedItem={{selected.value}}
         @onChange={{onChange}}
+        @size={{args.size}}
+        @direction={{args.direction}}
+        @autoAlign={{args.autoAlign}}
+        @invalid={{args.invalid}}
+        @warn={{args.warn}}
+        @readOnly={{args.readOnly}}
+        @disabled={{args.disabled}}
       />
       <div class="combo-box-story__controls">
         <Button {{on "click" (choose null)}}>Clear</Button>

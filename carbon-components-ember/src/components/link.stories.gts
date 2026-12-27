@@ -77,16 +77,27 @@ export const Inline = meta.story({
     inline: true,
   },
   render: (args) => <template>
-    <Link @href={{args.href}} @inline={{args.inline}}>Lorem ipsum dolor sit
-      amet, consectetur adipiscing elit.</Link>
+    <Link
+      @href={{args.href}}
+      @inline={{args.inline}}
+      @disabled={{args.disabled}}
+      @size={{args.size}}
+      @visited={{args.visited}}
+    >Lorem ipsum dolor sit amet, consectetur adipiscing elit.</Link>
     <p>
       Ut facilisis semper lorem in aliquet. Aliquam accumsan ante justo, vitae
       fringilla eros vehicula id. Ut at enim quis libero pharetra ullamcorper.
       Maecenas feugiat sodales arcu ut porttitor. In blandit ultricies est.
       Vivamus risus massa, cursus eu tellus sed, sagittis commodo nunc.
-      <Link @href={{args.href}} @inline={{args.inline}}>Maecenas nunc mauris,
-        consequat quis mauris sit amet</Link>, finibus suscipit nunc. Phasellus
-      ex quam, placerat quis tempus sit amet, pretium nec sem.
+      <Link
+        @href={{args.href}}
+        @inline={{args.inline}}
+        @disabled={{args.disabled}}
+        @size={{args.size}}
+        @visited={{args.visited}}
+      >Maecenas nunc mauris, consequat quis mauris sit amet</Link>, finibus
+      suscipit nunc. Phasellus ex quam, placerat quis tempus sit amet, pretium
+      nec sem.
     </p>
   </template>,
 });

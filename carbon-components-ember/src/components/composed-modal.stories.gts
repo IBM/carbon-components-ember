@@ -226,6 +226,7 @@ export const FullWidth = meta.story({
         @onClose={{close}}
         @isFullWidth={{args.isFullWidth}}
         @size={{args.size}}
+        @danger={{args.danger}}
         as |ModalHeader ModalBody ModalFooter|
       >
         <ModalHeader
@@ -265,6 +266,7 @@ export const FullWidth = meta.story({
           @primaryButtonText={{args.primaryButtonText}}
           @secondaryButtonText={{args.secondaryButtonText}}
           @primaryButtonDisabled={{args.primaryButtonDisabled}}
+          @loadingStatus={{args.loadingStatus}}
         />
       </ComposedModal>
     </template>;
@@ -340,6 +342,8 @@ export const WithStateManager = meta.story({
         @open={{state.open}}
         @onClose={{close}}
         @size={{args.size}}
+        @danger={{args.danger}}
+        @isFullWidth={{args.isFullWidth}}
         as |ModalHeader ModalBody ModalFooter|
       >
         <ModalHeader
@@ -354,6 +358,8 @@ export const WithStateManager = meta.story({
         <ModalFooter
           @primaryButtonText={{args.primaryButtonText}}
           @secondaryButtonText={{args.secondaryButtonText}}
+          @primaryButtonDisabled={{args.primaryButtonDisabled}}
+          @loadingStatus={{args.loadingStatus}}
         />
       </ComposedModal>
     </template>;
@@ -388,6 +394,8 @@ export const WithScrollingContent = meta.story({
         @open={{state.open}}
         @onClose={{close}}
         @size={{args.size}}
+        @danger={{args.danger}}
+        @isFullWidth={{args.isFullWidth}}
         as |ModalHeader ModalBody ModalFooter|
       >
         <ModalHeader
@@ -417,6 +425,8 @@ export const WithScrollingContent = meta.story({
         <ModalFooter
           @primaryButtonText={{args.primaryButtonText}}
           @secondaryButtonText={{args.secondaryButtonText}}
+          @primaryButtonDisabled={{args.primaryButtonDisabled}}
+          @loadingStatus={{args.loadingStatus}}
         />
       </ComposedModal>
     </template>;
@@ -478,6 +488,8 @@ export const WithInlineLoading = meta.story({
           @open={{state.open}}
           @onClose={{close}}
           @size={{args.size}}
+          @danger={{args.danger}}
+          @isFullWidth={{args.isFullWidth}}
           as |ModalHeader ModalBody ModalFooter|
         >
           <ModalHeader
@@ -530,6 +542,8 @@ export const WithAILabel = meta.story({
         @open={{state.open}}
         @onClose={{close}}
         @size={{args.size}}
+        @danger={{args.danger}}
+        @isFullWidth={{args.isFullWidth}}
       >
         <:default as |ModalHeader ModalBody ModalFooter|>
           <ModalHeader
@@ -545,6 +559,8 @@ export const WithAILabel = meta.story({
           <ModalFooter
             @primaryButtonText={{args.primaryButtonText}}
             @secondaryButtonText={{args.secondaryButtonText}}
+            @primaryButtonDisabled={{args.primaryButtonDisabled}}
+            @loadingStatus={{args.loadingStatus}}
           />
         </:default>
         <:decorator as |AILabel|>

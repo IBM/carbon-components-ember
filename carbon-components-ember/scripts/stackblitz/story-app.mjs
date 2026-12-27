@@ -149,6 +149,97 @@ export function readDocsStories(module) {
   );
 }
 
+/**
+ * The args a story's `render` and decorators read, as a control does nothing for
+ * any other. Undefined if it can't tell: a story without a `render` gives them
+ * all to its component, and one can hand its args on whole.
+ */
+export function readArgsOf(module, objects) {
+  const render = functionOf(
+    objects.map((object) => property(object, 'render')).findLast(Boolean),
+    module,
+  );
+
+  if (!render) {
+    return undefined;
+  }
+
+  // Imported ones, from `.storybook`, read none.
+  const decorators = objects
+    .map((object) => unwrap(property(object, 'decorators')))
+    .flatMap((node) => node?.elements ?? [])
+    .map((node) => functionOf(node, module))
+    .filter(Boolean);
+  const reads = [
+    readsOf(render, render.params[0], module),
+    ...decorators.map((node) =>
+      readsOf(node, node.params[1], module, String.raw`\.args`),
+    ),
+  ];
+
+  return reads.includes(undefined) ? undefined : [...new Set(reads.flat())];
+}
+
+function functionOf(value, module) {
+  const node = unwrap(value);
+
+  if (node?.type === 'Identifier') {
+    return (
+      module.functionOf(node.name) ??
+      (module.valueOf(node.name) &&
+        functionOf(module.valueOf(node.name), module))
+    );
+  }
+
+  return ['ArrowFunctionExpression', 'FunctionExpression'].includes(node?.type)
+    ? node
+    : undefined;
+}
+
+// The names read of a function's parameter, or of what it has under `path`.
+function readsOf({ body, params }, param, module, path = '') {
+  if (!param) {
+    return [];
+  }
+
+  if (param.type !== 'Identifier') {
+    return undefined;
+  }
+
+  const whole = String.raw`${NAME_START}${param.name}${path}(?![\w$])(?!\s*:)`;
+  const names = [];
+  // Another parameter's default can read them: `open = args.open`.
+  const code = [...params.filter((other) => other !== param), body]
+    .map((node) => module.code(node))
+    .join('\n')
+    // A decorator gives the story its args.
+    .replace(/<RenderStory\b[^>]*>/g, '')
+    // Another function of the file's gets them: `modalState(args)`.
+    .replace(
+      new RegExp(String.raw`${NAME_START}(\w+)\(${whole}(?=[,)])`, 'g'),
+      (call, name) => {
+        const node = functionOf({ type: 'Identifier', name }, module);
+        const reads = node && readsOf(node, node.params[0], module);
+
+        names.push(...(reads ?? []));
+
+        return reads ? '' : call;
+      },
+    );
+
+  for (const [, name] of code.matchAll(
+    new RegExp(String.raw`${whole}(?:\??\.([\w$]+))?`, 'g'),
+  )) {
+    if (!name) {
+      return undefined;
+    }
+
+    names.push(name);
+  }
+
+  return names;
+}
+
 /** Its stories, and the type it gives their args. */
 function readPage(module) {
   const stories = new Map();
