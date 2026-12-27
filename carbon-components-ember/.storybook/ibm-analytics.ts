@@ -5,6 +5,65 @@
 
 const IBM_COMMON_SRC = 'https://1.www.s81c.com/common/stats/ibm-common.js';
 
+// IBM's legal links, as in the other Carbon Storybooks, in a row under
+// Storybook. ibm-common.js asks about cookies once, and the footer's "Cookie
+// Preferences" asks again.
+const FOOTER = `
+  <style>
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+    #root {
+      flex: 1;
+      min-height: 0;
+    }
+    #root > div {
+      height: 100%;
+    }
+    /* As Carbon React's, which has an older version: Gray 90, and no logo or
+       room for it. The line on top goes from edge to edge. */
+    c4d-footer {
+      background-color: #262626;
+      border-top: 1px solid #393939;
+      padding: 0;
+    }
+    c4d-legal-nav::part(legal-nav-list-container),
+    c4d-legal-nav::part(legal-nav-list) {
+      border: 0;
+    }
+    c4d-footer-logo {
+      display: none;
+    }
+    /* On a phone too, where it would be a list a third of the screen high,
+       the links stay in a row, which scrolls. */
+    c4d-legal-nav::part(legal-nav-list) {
+      display: flex;
+      overflow-x: auto;
+      padding: 0 1rem;
+      scrollbar-width: none;
+    }
+    c4d-legal-nav-item,
+    c4d-legal-nav-cookie-preferences-placeholder {
+      display: flex;
+      flex: none;
+      align-items: center;
+      height: 3rem;
+      padding: 0;
+    }
+  </style>
+  <script
+    type="module"
+    src="https://1.www.s81c.com/common/carbon-for-ibm-dotcom/tag/latest/footer.min.js"
+  ></script>
+  <script type="module">
+    const footer = document.createElement('footer');
+    footer.innerHTML =
+      '<c4d-footer-container disable-locale-button="true" size="micro"></c4d-footer-container>';
+    document.body.append(footer);
+  </script>
+`;
+
 /**
  * The head markup that loads `ibm-common.js` on each page.
  *
@@ -43,6 +102,7 @@ export function getIbmAnalyticsHeads(siteName: string) {
   const managerAnalyticsHead = `
     <script type="text/javascript">${setGlobals}</script>
     <script src="${IBM_COMMON_SRC}" type="text/javascript" async="async"></script>
+    ${FOOTER}
   `;
 
   // The preview loads ibm-common.js only when opened on its own: inside the

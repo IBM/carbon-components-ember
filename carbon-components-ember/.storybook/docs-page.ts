@@ -1,11 +1,12 @@
-// Adds what Carbon React's docs pages have to ember-storybook's: the header
-// links under the title, a table of contents beside the page, the page's guide
-// after its first story, and where to report a problem.
+// Lays ember-storybook's docs pages out as Carbon React's: the header links
+// under the title, a table of contents beside the page, the page's guide after
+// its first story, the API after the stories, and where to report a problem.
 import {
   Description as StorybookDescription,
-  Heading,
+  Heading as StorybookHeading,
   Markdown,
   Primary as StorybookPrimary,
+  Stories as StorybookStories,
   useOf,
 } from '@storybook/addon-docs/blocks';
 import { parameters } from 'ember-storybook/client/docs/config';
@@ -32,6 +33,14 @@ const EmberStorybookPage = (parameters as DocsParameters).docs.page;
 // here instead of every docs page failing unnoticed.
 if (!EmberStorybookPage) {
   throw new Error('ember-storybook no longer sets a docs page to extend.');
+}
+
+function Heading(props: ComponentProps<typeof StorybookHeading>) {
+  return h(
+    StorybookHeading,
+    props,
+    props.children === 'Signature' ? 'Component API' : props.children,
+  );
 }
 
 function Overview() {
@@ -61,15 +70,25 @@ function Description(props: ComponentProps<typeof StorybookDescription>) {
 
 function Primary() {
   const { preparedMeta } = useOf('meta', ['meta']);
+  const { story } = useOf('story', ['story']);
   const { guide } = preparedMeta.parameters as DocsParameters;
 
   return h(
     Fragment,
     null,
+    // Links to the first story lead here, as it isn't repeated below.
+    h('div', { id: `anchor--${story.id}` }),
+    h(StorybookDescription, { of: 'story' }),
     h(StorybookPrimary),
     // Without its title, which the page already has.
     guide && h(Markdown, null, guide.replace(/^# .*\n+/, '')),
+    h(StorybookStories, { title: 'Stories', includePrimary: false }),
   );
+}
+
+function Stories(props: ComponentProps<typeof StorybookStories>) {
+  // The page's own, after the API, have no title: Primary has shown them.
+  return props.title ? h(StorybookStories, props) : null;
 }
 
 function DocsPage() {
@@ -92,7 +111,7 @@ function DocsPage() {
 /** For the `docs` parameter. */
 export default {
   // Blocks the page renders in place of Storybook's.
-  components: { Description, Primary },
+  components: { Description, Heading, Primary, Stories },
   page: DocsPage,
   toc: { headingSelector: 'h2, h3', title: 'On this page' },
 };
