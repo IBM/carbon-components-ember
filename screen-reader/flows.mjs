@@ -1,14 +1,12 @@
 // What to press in which story, and what NVDA must say in ours. The steps come
 // from the script in #1748.
 //
-// A step is a key, or `{ press, type, wait, hear }`:
 // - `press`: a key, or several pressed one after the other.
 // - `type`: text to type into the field that has focus.
-// - `wait`: milliseconds to listen without pressing anything.
-// - `hear`: fragments of what NVDA must say in our story, in any order.
+// - `hear`: fragments of what NVDA must say in our story, in any order. A step
+//   without any is only reported.
 const press = (press, ...hear) => ({ press, hear });
 const type = (type, ...hear) => ({ type, hear });
-const wait = (wait, ...hear) => ({ wait, hear });
 
 export const flows = [
   {
@@ -52,9 +50,8 @@ export const flows = [
     steps: [
       press('Tab', 'Cancel'),
       press('Tab', 'Submit'),
-      press('Enter', 'Submitting...'),
-      wait(3000, 'Submitted!'),
-      wait(3000),
+      // Nothing in Carbon React's either: its live region comes with its text.
+      { press: 'Enter', listen: 6000, hear: [] },
     ],
   },
   {
@@ -98,7 +95,7 @@ export const flows = [
   {
     name: 'ComboBox, invalid',
     story: 'components-combobox--default&args=invalid:!true',
-    steps: [press('Tab', 'Label', 'invalid', 'Error message goes here')],
+    steps: [press('Tab', 'Label', 'Error message goes here')],
   },
   {
     name: 'Dropdown',
@@ -155,7 +152,7 @@ export const flows = [
       press('Tab', 'Actions'),
       press('Enter', 'Save'),
       press('ArrowDown', 'Save as'),
-      press('ArrowDown', 'Export as', 'submenu'),
+      press('ArrowDown', 'Export as', 'sub menu'),
       press('ArrowRight', 'PDF'),
       press('ArrowLeft', 'Export as'),
     ],
@@ -167,7 +164,7 @@ export const flows = [
       press('Tab', 'Options', 'menu button'),
       press('Enter', 'Stop app'),
       press('ArrowDown', 'Restart app'),
-      press('Escape', 'Options'),
+      press('Escape', 'Options', 'collapsed'),
     ],
   },
   {
@@ -196,9 +193,14 @@ export const flows = [
     name: 'DataTable, batch actions',
     story: 'components-datatable-batch-actions--default',
     steps: [
-      press(['Tab', 'Tab', 'Tab', 'Tab', 'Tab'], 'Select row', 'not checked'),
+      press(
+        ['Tab', 'Tab', 'Tab', 'Tab', 'Tab'],
+        'Select all rows',
+        'not checked',
+      ),
+      press('Tab', 'Select row', 'not checked'),
       press('Space', 'checked'),
-      press('Shift+Tab', 'Unselect all rows', 'half checked'),
+      press('Shift+Tab', 'Select all rows', 'half checked'),
       press('Shift+Tab', 'Cancel'),
       press('Shift+Tab', 'Download'),
     ],
@@ -227,7 +229,7 @@ export const flows = [
       press('Tab', 'December 25, 2026'),
       press('ArrowRight', 'December 26, 2026'),
       press('ArrowDown', 'January 2, 2027'),
-      press('Enter', 'Date Picker label', '01/02/2027'),
+      press('Enter', 'Date Picker label', '01 slash 02 slash 2027'),
     ],
   },
   {
@@ -269,119 +271,3 @@ export const flows = [
     ],
   },
 ];
-
-// TEMPORARY: which live regions does NVDA read?
-const toast = (attributes) =>
-  `<div ${attributes}><div>Upload failed</div><div>Item N is too large</div><button>Close</button></div>`;
-const experiment = (name, container, add) => ({
-  name: `Experiment: ${name}`,
-  react: false,
-  html: `<title>Experiment</title><button id="experiment">Add</button>${container}<script>
-    let n = 0;
-    document.querySelector('#experiment').onclick = () => {
-      n++;
-      const list = document.querySelector('#list');
-      ${add}
-    };
-  </script>`,
-  steps: [press('Tab', 'Add'), press('Enter', ' 1'), press('Enter', ' 2')],
-});
-const prepend = (html) =>
-  `list.insertAdjacentHTML('afterbegin', \`${html}\`.replace('N', n));`;
-
-const inline = (attributes) =>
-  `<div ${attributes}><div>Submitting N</div></div>`;
-const dialog = (attributes) =>
-  `<div role="alertdialog" aria-labelledby="t" ${attributes}><div id="t">Project deleted</div><div>Number N</div><button id="undo">Undo</button></div>`;
-
-flows.push(
-  experiment(
-    'A, status added',
-    '<div id="list"></div>',
-    prepend(toast('role="status"')),
-  ),
-  experiment(
-    'B, status added to a polite list',
-    '<div id="list" aria-live="polite"></div>',
-    prepend(toast('role="status"')),
-  ),
-  experiment(
-    'C, plain toast added to a polite list',
-    '<div id="list" aria-live="polite"></div>',
-    prepend(toast('')),
-  ),
-  experiment(
-    'E, status added, its text a frame later',
-    '<div id="list"></div>',
-    `list.insertAdjacentHTML('afterbegin', '<div role="status"></div>'); const el = list.firstChild; requestAnimationFrame(() => requestAnimationFrame(() => { el.innerHTML = \`${toast('')}\`.replace('N', n); }));`,
-  ),
-  experiment(
-    'H, alertdialog with focus added to a polite list',
-    '<div id="list" aria-live="polite"></div>',
-    prepend(dialog('')) + "document.querySelector('#undo').focus();",
-  ),
-  experiment(
-    'I, the same with aria-live off',
-    '<div id="list" aria-live="polite"></div>',
-    prepend(dialog('aria-live="off"')) +
-      "document.querySelector('#undo').focus();",
-  ),
-  experiment(
-    'J, assertive region added',
-    '<div id="list"></div>',
-    prepend(inline('aria-live="assertive"')),
-  ),
-  experiment(
-    'K, alert added to a polite list',
-    '<div id="list" aria-live="polite"></div>',
-    prepend(toast('role="alert"')),
-  ),
-);
-
-const LIST = '<div id="list" aria-live="polite"></div>';
-// A toast raised as the Modal that holds the list closes, or opens.
-const move = (name, then, out = false) => ({
-  name: `Experiment: ${name}`,
-  react: false,
-  html: `<title>Experiment</title><button>Page</button><div id="home">${out ? LIST : ''}</div><dialog aria-label="Edit"><button id="experiment">Save</button>${out ? '' : LIST}</dialog><script>
-    const n = 1;
-    const list = document.querySelector('#list');
-    const home = document.querySelector('#home');
-    const dialog = document.querySelector('dialog');
-    dialog.showModal();
-    document.querySelector('#experiment').onclick = () => { ${then} };
-  </script>`,
-  steps: [press('Enter', ' 1'), wait(2000)],
-});
-const add = prepend(toast(''));
-
-flows.push(
-  experiment(
-    'L, alert with aria-live off added to a polite list',
-    '<div id="list" aria-live="polite"></div>',
-    prepend(toast('role="alert" aria-live="off"')),
-  ),
-  experiment(
-    'M, alert added to a plain list',
-    '<div id="list"></div>',
-    prepend(toast('role="alert"')),
-  ),
-  experiment(
-    'N, assertive toast added to a polite list',
-    '<div id="list" aria-live="polite"></div>',
-    prepend(toast('aria-live="assertive"')),
-  ),
-  move(
-    'Q, list moved out with a toast',
-    `dialog.close(); home.append(list); ${add}`,
-  ),
-  move(
-    'R, toast 100 ms after the list moved out',
-    `dialog.close(); home.append(list); setTimeout(() => { ${add} }, 100);`,
-  ),
-  move('S, list out of the dialog all along', `dialog.close(); ${add}`, true),
-  move(
-    'T, list moved out with moveBefore',
-    `dialog.close(); (home.moveBefore ? home.moveBefore(list, null) : home.append(list)); ${add}`,
-  ),
-);

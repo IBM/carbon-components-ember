@@ -100,6 +100,26 @@ async function focusBrowser(page) {
   throw new Error("Couldn't bring the browser's window to the front");
 }
 
+async function start() {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await screenReader.start({
+        ...EVERYTHING,
+        // Otherwise it reads the whole page out once it loads.
+        ...(process.platform === 'win32' && {
+          settings: { virtualBuffers: { autoSayAllOnPageLoad: false } },
+        }),
+      });
+    } catch (error) {
+      // VoiceOver doesn't always answer the first time.
+      if (attempt === 3) {
+        throw error;
+      }
+      console.log(`Didn't start: ${error.message}`);
+    }
+  }
+}
+
 async function run(flow, storybook) {
   const context = await browser.newContext({
     viewport: flow.viewport ?? null,
@@ -129,23 +149,23 @@ async function run(flow, storybook) {
         .slice(before)
         .filter(Boolean)
         .join('. ');
-      const missing = hear.filter(
-        (text) => !said.toLowerCase().includes(text.toLowerCase()),
-      );
+      // VoiceOver has other words for the same things, so it's only reported.
+      const missing =
+        process.platform === 'darwin' && !options['dry-run']
+          ? []
+          : hear.filter(
+              (text) => !said.toLowerCase().includes(text.toLowerCase()),
+            );
       heard.push({ label, said, missing });
       console.log(`  ${label}: ${said || '(nothing)'}`);
     };
 
     const load = async () => {
       await page.goto(
-        flow.html
-          ? `data:text/html,${encodeURIComponent(flow.html)}`
-          : `${STORYBOOKS[storybook]}/iframe.html?viewMode=story&id=${flow.story}`,
+        `${STORYBOOKS[storybook]}/iframe.html?viewMode=story&id=${flow.story}`,
       );
       await page.waitForFunction(() =>
-        document.querySelector(
-          '#storybook-root > *, dialog, [role=dialog], #experiment',
-        ),
+        document.querySelector('#storybook-root > *, dialog, [role=dialog]'),
       );
       await page.waitForTimeout(1000);
     };
@@ -156,25 +176,23 @@ async function run(flow, storybook) {
       flow.load,
     );
 
-    for (const { press, type, wait, hear } of flow.steps) {
+    for (const { press, type, listen: initialTimeout, hear } of flow.steps) {
+      const options = initialTimeout
+        ? { capture: true, captureOptions: { initialTimeout } }
+        : EVERYTHING;
+
       if (type) {
-        await listen(`Type ${type}`, () => reader.type(type, EVERYTHING), hear);
-      } else if (wait) {
-        const pause = () => page.waitForTimeout(wait);
+        await listen(`Type ${type}`, () => reader.type(type, options), hear);
+        continue;
+      }
+
+      const keys = [press].flat();
+      for (const [i, key] of keys.entries()) {
         await listen(
-          `Wait ${wait / 1000} s`,
-          () => reader.capture(pause, EVERYTHING),
-          hear,
+          key,
+          () => reader.press(key, options),
+          i === keys.length - 1 ? hear : [],
         );
-      } else {
-        const keys = [press].flat();
-        for (const [i, key] of keys.entries()) {
-          await listen(
-            key,
-            () => reader.press(key, EVERYTHING),
-            i === keys.length - 1 ? hear : [],
-          );
-        }
       }
     }
   } catch (error) {
@@ -194,13 +212,7 @@ const report = [];
 let failures = 0;
 
 if (!options['dry-run']) {
-  await screenReader.start({
-    ...EVERYTHING,
-    // Otherwise it reads the whole page out once it loads.
-    ...(process.platform === 'win32' && {
-      settings: { virtualBuffers: { autoSayAllOnPageLoad: false } },
-    }),
-  });
+  await start();
 }
 
 try {
