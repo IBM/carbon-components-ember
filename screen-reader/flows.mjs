@@ -171,6 +171,18 @@ export const flows = [
     ],
   },
   {
+    name: 'HeaderMenu',
+    story: 'components-ui-shell-header--header-w-navigation',
+    // The navigation is hidden on the runner's narrower screen.
+    viewport: { width: 1280, height: 720 },
+    steps: [
+      press(['Tab', 'Tab', 'Tab', 'Tab', 'Tab', 'Tab'], 'Link 4', 'collapsed'),
+      press('Enter', 'expanded'),
+      press('Tab', 'Sub-link 1'),
+      press('Escape', 'Link 4', 'collapsed'),
+    ],
+  },
+  {
     name: 'DataTable, sorting',
     story: 'components-datatable-sorting--default',
     steps: [
@@ -323,5 +335,53 @@ flows.push(
     'K, alert added to a polite list',
     '<div id="list" aria-live="polite"></div>',
     prepend(toast('role="alert"')),
+  ),
+);
+
+const LIST = '<div id="list" aria-live="polite"></div>';
+// A toast raised as the Modal that holds the list closes, or opens.
+const move = (name, then, out = false) => ({
+  name: `Experiment: ${name}`,
+  react: false,
+  html: `<title>Experiment</title><button>Page</button><div id="home">${out ? LIST : ''}</div><dialog aria-label="Edit"><button id="experiment">Save</button>${out ? '' : LIST}</dialog><script>
+    const n = 1;
+    const list = document.querySelector('#list');
+    const home = document.querySelector('#home');
+    const dialog = document.querySelector('dialog');
+    dialog.showModal();
+    document.querySelector('#experiment').onclick = () => { ${then} };
+  </script>`,
+  steps: [press('Enter', ' 1'), wait(2000)],
+});
+const add = prepend(toast(''));
+
+flows.push(
+  experiment(
+    'L, alert with aria-live off added to a polite list',
+    '<div id="list" aria-live="polite"></div>',
+    prepend(toast('role="alert" aria-live="off"')),
+  ),
+  experiment(
+    'M, alert added to a plain list',
+    '<div id="list"></div>',
+    prepend(toast('role="alert"')),
+  ),
+  experiment(
+    'N, assertive toast added to a polite list',
+    '<div id="list" aria-live="polite"></div>',
+    prepend(toast('aria-live="assertive"')),
+  ),
+  move(
+    'Q, list moved out with a toast',
+    `dialog.close(); home.append(list); ${add}`,
+  ),
+  move(
+    'R, toast 100 ms after the list moved out',
+    `dialog.close(); home.append(list); setTimeout(() => { ${add} }, 100);`,
+  ),
+  move('S, list out of the dialog all along', `dialog.close(); ${add}`, true),
+  move(
+    'T, list moved out with moveBefore',
+    `dialog.close(); (home.moveBefore ? home.moveBefore(list, null) : home.append(list)); ${add}`,
   ),
 );

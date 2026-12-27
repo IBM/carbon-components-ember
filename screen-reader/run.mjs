@@ -101,7 +101,9 @@ async function focusBrowser(page) {
 }
 
 async function run(flow, storybook) {
-  const context = await browser.newContext({ viewport: null });
+  const context = await browser.newContext({
+    viewport: flow.viewport ?? null,
+  });
   const page = await context.newPage();
   const reader = options['dry-run'] ? dryRun(page) : screenReader;
   // NVDA starts on the first thing in the page. If that's a button, Tab goes to
