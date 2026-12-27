@@ -293,7 +293,7 @@ const menu = (name, o) => ({
       ul.querySelector('button').focus();
       ul.onkeydown = (e) => {
         if (e.key !== 'Escape') return;
-        const steps = { attr: () => b.setAttribute('aria-expanded', 'false'), focus: () => b.focus(), remove: () => ul.remove() };
+        const steps = { attr: () => b.setAttribute('aria-expanded', 'false'), focus: () => b.focus(), remove: () => ul.remove(), hide: () => ul.hidePopover(), hidden: () => { ul.hidden = true; } };
         for (const s of o.now) steps[s]();
         if (o.later) setTimeout(() => { for (const s of o.later) steps[s](); }, o.gap ?? 4);
       };
@@ -322,6 +322,7 @@ const ours = {
   now: ['attr', 'focus'],
   later: ['remove'],
 };
+// eslint-disable-next-line no-unused-vars
 const delayFocus = (ms) => `
   const focus = HTMLElement.prototype.focus;
   HTMLElement.prototype.focus = function (...args) {
@@ -329,37 +330,30 @@ const delayFocus = (ms) => `
     else focus.apply(this, args);
   };`;
 
+const before = (code) => `
+  const focus = HTMLElement.prototype.focus;
+  HTMLElement.prototype.focus = function (...args) {
+    const menu = document.querySelector('.cds--overflow-menu-options');
+    if (this.matches('.cds--overflow-menu') && menu) { ${code} }
+    focus.apply(this, args);
+  };`;
+
 flows.length = 0;
 flows.push(
-  menu('ours', ours),
-  menu('ours, no popover', { ...ours, popover: false }),
-  menu('ours, menu in body', { ...ours, body: true }),
-  menu('ours, no tooltip', { ...ours, tooltip: false }),
-  menu('focus, then attribute and removal', {
+  menu('hide, attribute, focus, removal later', {
     ...ours,
-    now: ['focus'],
+    now: ['hide', 'attr', 'focus'],
+  }),
+  menu('hide, focus, attribute and removal later', {
+    ...ours,
+    now: ['hide', 'focus'],
     later: ['attr', 'remove'],
   }),
-  menu('removal, attribute, focus', {
+  menu('hidden, attribute, focus, removal later', {
     ...ours,
-    now: ['remove', 'attr', 'focus'],
-    later: null,
+    now: ['hidden', 'attr', 'focus'],
   }),
-  menu("React's", {
-    popover: false,
-    body: true,
-    tooltip: true,
-    now: ['focus'],
-    later: ['attr', 'remove'],
-    gap: 1,
-  }),
-  story('as it is', ''),
-  story('focus 0 ms later', delayFocus(0)),
-  story('focus 100 ms later', delayFocus(100)),
-  story(
-    'no aria-controls',
-    `
-    const set = Element.prototype.setAttribute;
-    Element.prototype.setAttribute = function (name, value) { if (name !== 'aria-controls') set.call(this, name, value); };`,
-  ),
+  story('hidePopover first', before('menu.hidePopover();')),
+  story('hidden first', before('menu.hidden = true;')),
+  story('hidePopover first, once more', before('menu.hidePopover();')),
 );
