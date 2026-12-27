@@ -1,0 +1,68 @@
+// Carbon React's Grid.stories.scss: each gutter mode has a colour, so the
+// gutters, the columns and the subgrids tell apart. For all CSS Grid stories.
+@use "@carbon/styles/scss/colors" as *;
+@use "@carbon/styles/scss/type" as *;
+
+.grid-story__container {
+  .cds--css-grid,
+  .cds--subgrid {
+    --grid-story-color: #{$blue-40};
+
+    background: $blue-20;
+    outline: 1px dashed var(--grid-story-color);
+    color: $gray-100;
+  }
+
+  .cds--subgrid {
+    position: relative;
+    padding-block: 2rem;
+    background: #eef4ff;
+    outline: 1px solid $black;
+  }
+
+  .cds--css-grid--narrow,
+  .cds--subgrid--narrow {
+    --grid-story-color: #{$teal-40};
+
+    background: #d6f9f9;
+  }
+
+  .cds--css-grid--condensed,
+  .cds--subgrid--condensed {
+    --grid-story-color: #{$purple-40};
+
+    background: $purple-10;
+  }
+
+  .cds--subgrid::before {
+    @include type-style("code-01");
+
+    position: absolute;
+    display: block;
+    padding: 0.125rem 0.25rem;
+    background: var(--grid-story-color);
+    color: $black;
+    content: "subgrid";
+    inset-block-start: 0;
+    inset-inline-start: 0;
+  }
+
+  .cds--css-grid-column {
+    min-height: 80px;
+    background: $white;
+    box-shadow: 0 0 0 1px var(--grid-story-color);
+  }
+
+  .cds--css-grid p {
+    @include type-style("code-02");
+  }
+}
+
+.grid-story__heading {
+  margin-block: 1rem 0.5rem;
+}
+
+// Wider than a grid gets, so its alignment shows.
+.grid-story__wide {
+  width: 110rem;
+}

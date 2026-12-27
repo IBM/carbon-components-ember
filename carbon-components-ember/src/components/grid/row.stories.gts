@@ -1,10 +1,11 @@
+import { RenderStory } from 'ember-storybook';
 import { expect } from 'storybook/test';
 
 import preview from '#storybook/preview.ts';
 import FlexGrid from './flex-grid.gts';
 import Row from './row.gts';
 
-import '#storybook/styles/grid/row.css';
+import '#storybook/styles/grid/flex-grid.scss';
 
 import type { TOC } from '@ember/component/template-only';
 
@@ -14,7 +15,7 @@ import type { TOC } from '@ember/component/template-only';
 // visible.
 
 const DemoContent: TOC<{ Blocks: { default: [] } }> = <template>
-  <div class="grid-row-story__cell">
+  <div class="grid-flex-grid-story__cell">
     {{yield}}
   </div>
 </template>;
@@ -23,7 +24,6 @@ const meta = preview.meta({
   title: 'Elements/Grid/Row',
   component: Row,
   parameters: {
-    layout: 'fullscreen',
     docs: {
       description: {
         component:
@@ -38,6 +38,13 @@ const meta = preview.meta({
     condensed: false,
     narrow: false,
   },
+  decorators: [
+    (Story, context) => <template>
+      <div class="grid-flex-grid-story__container">
+        <RenderStory @story={{Story}} @args={{context.args}} />
+      </div>
+    </template>,
+  ],
   render: (args) => <template>
     <FlexGrid as |g|>
       <Row
