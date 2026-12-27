@@ -46,7 +46,8 @@
 }
 
 .ai-chat-chat-shell-story__header-title {
-  padding-inline-start: 1rem;
+  display: block;
+  padding: 0.5rem 1rem;
 }
 
 .ai-chat-chat-shell-story__padded {
@@ -65,7 +66,7 @@
 
 .ai-chat-chat-shell-story__shell-frame {
   block-size: 12rem;
-  inline-size: 16rem;
+  inline-size: 20rem;
 }
 
 .ai-chat-chat-shell-story__sample {

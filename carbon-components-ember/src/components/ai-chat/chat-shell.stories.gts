@@ -384,6 +384,7 @@ export const WithPromptLine = meta.story({
       <Button @size="sm" {{on "click" toggleWorkspace}}>Toggle workspace</Button>
       <div class="ai-chat-chat-shell-story__frame">
         <ChatShell
+          @showFrame={{true}}
           @showHistory={{state.showHistory}}
           @showWorkspace={{state.showWorkspace}}
           @messagesAriaLabel={{args.messagesAriaLabel}}
@@ -466,12 +467,17 @@ own frame.`,
     <div class="ai-chat-chat-shell-story__row">
       <div class="ai-chat-chat-shell-story__shell-frame">
         <ChatShell
+          @showFrame={{true}}
           @cornerAll="round"
           @aiEnabled={{true}}
           @messagesAriaLabel="Rounded chat messages"
         >
-          <:header>Rounded, AI-themed</:header>
-          <:messages>Content</:messages>
+          <:header><strong
+              class="ai-chat-chat-shell-story__header-title"
+            >Rounded, AI-themed</strong></:header>
+          <:messages>
+            <p class="ai-chat-chat-shell-story__message">Content</p>
+          </:messages>
         </ChatShell>
       </div>
       <div class="ai-chat-chat-shell-story__shell-frame">
@@ -479,8 +485,12 @@ own frame.`,
           @showFrame={{false}}
           @messagesAriaLabel="Frameless chat messages"
         >
-          <:header>Frameless</:header>
-          <:messages>Content</:messages>
+          <:header><strong
+              class="ai-chat-chat-shell-story__header-title"
+            >Frameless</strong></:header>
+          <:messages>
+            <p class="ai-chat-chat-shell-story__message">Content</p>
+          </:messages>
         </ChatShell>
       </div>
     </div>

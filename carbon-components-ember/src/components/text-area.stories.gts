@@ -251,6 +251,6 @@ export const FixedSize = meta.story({
     labelText: 'Fixed size',
     cols: 50,
     rows: 6,
-    helperText: 'Not resizable horizontally',
+    helperText: 'Not resizable',
   },
 });

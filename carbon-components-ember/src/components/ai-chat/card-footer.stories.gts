@@ -287,9 +287,13 @@ export const InACard = meta.story({
 
     return <template>
       <div class="ai-chat-card-footer-story__row">
-        <Card class="ai-chat-card-footer-story__card">
-          <:header><h5>Confirm action</h5></:header>
-          <:body>Do you want to proceed?</:body>
+        <Card @isFlush={{true}} class="ai-chat-card-footer-story__card">
+          <:body>
+            <div class="ai-chat-card-footer-story__body">
+              <h5>Confirm action</h5>
+              Do you want to proceed?
+            </div>
+          </:body>
           <:footer>
             <CardFooter
               @actions={{labeledActions}}
@@ -297,9 +301,13 @@ export const InACard = meta.story({
             />
           </:footer>
         </Card>
-        <Card class="ai-chat-card-footer-story__card">
-          <:header><h5>Icon actions</h5></:header>
-          <:body>Actions with no label render as icon-only buttons.</:body>
+        <Card @isFlush={{true}} class="ai-chat-card-footer-story__card">
+          <:body>
+            <div class="ai-chat-card-footer-story__body">
+              <h5>Icon actions</h5>
+              Actions with no label render as icon-only buttons.
+            </div>
+          </:body>
           <:footer>
             <CardFooter @actions={{iconActions}} @onAction={{handleAction}} />
           </:footer>
