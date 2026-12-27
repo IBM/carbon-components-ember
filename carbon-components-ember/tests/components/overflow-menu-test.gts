@@ -292,23 +292,9 @@ module('Integration | Component | OverflowMenu', (hooks) => {
   });
 
   test('closes on Escape and Tab, returning focus to the trigger', async function (assert) {
-    // Before the render removes the menu, as NVDA reads the trigger then.
-    const states: unknown[] = [];
-    const noteState = () =>
-      queueMicrotask(() => {
-        const menu = find(MENU) as HTMLElement | null;
-
-        if (menu) {
-          states.push([
-            find(TRIGGER)!.getAttribute('aria-expanded'),
-            menu.inert,
-          ]);
-        }
-      });
-
     await render(
       <template>
-        <OverflowMenu {{on "focus" noteState}} as |Item|>
+        <OverflowMenu as |Item|>
           <Item @itemText="Stop app" />
         </OverflowMenu>
       </template>,
@@ -320,35 +306,9 @@ module('Integration | Component | OverflowMenu', (hooks) => {
     assert.dom(TRIGGER).isFocused().hasAttribute('aria-expanded', 'false');
 
     await click(TRIGGER);
-    assert.dom(TRIGGER).hasAttribute('aria-expanded', 'true');
     await triggerKeyEvent(item('Stop app'), 'keydown', 'Tab');
     assert.dom(MENU).doesNotExist();
     assert.dom(TRIGGER).isFocused();
-    assert.deepEqual(
-      states,
-      [
-        ['false', true],
-        ['false', true],
-      ],
-      'closed as the trigger takes focus',
-    );
-  });
-
-  test("isn't left inert when it opens again as it closes", async function (assert) {
-    const reopen = () => find(TRIGGER)!.dispatchEvent(new MouseEvent('click'));
-
-    await render(
-      <template>
-        <OverflowMenu @onClose={{reopen}} as |Item|>
-          <Item @itemText="Stop app" />
-        </OverflowMenu>
-      </template>,
-    );
-
-    await click(TRIGGER);
-    await triggerKeyEvent(item('Stop app'), 'keydown', 'Escape');
-    assert.dom(MENU).doesNotHaveAttribute('inert');
-    assert.dom(TRIGGER).hasAttribute('aria-expanded', 'true');
   });
 
   test('runs an item and closes, returning focus to the trigger', async function (assert) {
