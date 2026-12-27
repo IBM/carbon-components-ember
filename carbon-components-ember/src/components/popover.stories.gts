@@ -104,6 +104,7 @@ export const Default = meta.story({
       >
         <button
           type="button"
+          class="popover-story__trigger"
           aria-label="Checkbox"
           aria-expanded={{if state.open "true" "false"}}
           {{on "click" toggle}}
@@ -112,9 +113,12 @@ export const Default = meta.story({
           <CheckboxIcon />
         </button>
         <PopoverContent class="popover-story__content">
-          <h2 class="cds--popover-title">Available storage</h2>
-          <p>This server has 150 GB of block storage remaining.</p>
-          <button type="button">Details</button>
+          <h2
+            class="popover-story__title cds--type-heading-compact-01"
+          >Available storage</h2>
+          <p class="cds--type-body-compact-01">
+            This server has 150 GB of block storage remaining.
+          </p>
         </PopoverContent>
       </Popover>
     </template>;
@@ -122,8 +126,8 @@ export const Default = meta.story({
 });
 
 Default.test(
-  'toggles from the trigger and closes on Escape and outside clicks',
-  async ({ canvas, canvasElement, userEvent, args }) => {
+  'toggles from the trigger and closes on outside clicks',
+  async ({ canvas, canvasElement, userEvent }) => {
     const trigger = canvas.getByRole('button', { name: 'Checkbox' });
     const popover = canvasElement.querySelector('.cds--popover-container')!;
 
@@ -134,16 +138,6 @@ Default.test(
     await userEvent.click(trigger);
     await expect(popover).toHaveClass('cds--popover--open');
 
-    // Escape only closes it while focus is inside the content. (Clear the
-    // spy first: it is shared with earlier renders of this story.)
-    mocked(args.onRequestClose).mockClear();
-    canvas.getByRole('button', { name: 'Details' }).focus();
-    await userEvent.keyboard('{Escape}');
-    await waitFor(() => expect(popover).not.toHaveClass('cds--popover--open'));
-    await expect(args.onRequestClose).toHaveBeenCalledOnce();
-
-    await userEvent.click(trigger);
-    await expect(popover).toHaveClass('cds--popover--open');
     await userEvent.click(document.body);
     await waitFor(() => expect(popover).not.toHaveClass('cds--popover--open'));
   },
@@ -166,10 +160,13 @@ export const TabTip = meta.story({
     const two = openState(args, false);
 
     return <template>
-      <div class="popover-story__row">
+      <div class="popover-story__tab-tips">
         <Popover
           @open={{one.state.open}}
           @align="bottom-start"
+          @dropShadow={{args.dropShadow}}
+          @border={{args.border}}
+          @backgroundToken={{args.backgroundToken}}
           @isTabTip={{true}}
           @onRequestClose={{one.close}}
           as |PopoverContent trigger|
@@ -183,7 +180,9 @@ export const TabTip = meta.story({
           >
             <Settings />
           </button>
-          <PopoverContent class="popover-story__content">
+          <PopoverContent
+            class="popover-story__content popover-story__tab-tip-content"
+          >
             <RadioButtonGroup
               @name="radio-button-group"
               @defaultSelected="small"
@@ -195,7 +194,7 @@ export const TabTip = meta.story({
                 <Radio @value="large">Large</Radio>
               </:default>
             </RadioButtonGroup>
-            <hr />
+            <hr class="popover-story__divider" />
             <fieldset class="cds--fieldset">
               <legend class="cds--label">Edit columns</legend>
               <Checkbox @labelText="Name" @defaultChecked={{true}} />
@@ -207,6 +206,9 @@ export const TabTip = meta.story({
         <Popover
           @open={{two.state.open}}
           @align="bottom-end"
+          @dropShadow={{args.dropShadow}}
+          @border={{args.border}}
+          @backgroundToken={{args.backgroundToken}}
           @isTabTip={{true}}
           @onRequestClose={{two.close}}
           as |PopoverContent trigger|
@@ -220,7 +222,9 @@ export const TabTip = meta.story({
           >
             <Settings />
           </button>
-          <PopoverContent class="popover-story__content">
+          <PopoverContent
+            class="popover-story__content popover-story__tab-tip-content"
+          >
             <RadioButtonGroup
               @name="radio-button-group-2"
               @defaultSelected="small-2"
@@ -232,7 +236,7 @@ export const TabTip = meta.story({
                 <Radio @value="large-2">Large</Radio>
               </:default>
             </RadioButtonGroup>
-            <hr />
+            <hr class="popover-story__divider" />
             <fieldset class="cds--fieldset">
               <legend class="cds--label">Testing</legend>
               <Checkbox @labelText="Name" @defaultChecked={{true}} />
@@ -245,6 +249,20 @@ export const TabTip = meta.story({
     </template>;
   },
 });
+
+TabTip.test(
+  'closes on Escape while focus is in the content',
+  async ({ canvas, canvasElement, userEvent, args }) => {
+    const popover = canvasElement.querySelector('.cds--popover-container')!;
+
+    // The spy is shared with earlier renders of this story.
+    mocked(args.onRequestClose).mockClear();
+    canvas.getAllByRole('radio', { name: 'Small' })[0]!.focus();
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(popover).not.toHaveClass('cds--popover--open'));
+    await expect(args.onRequestClose).toHaveBeenCalledOnce();
+  },
+);
 
 // Requested to align on top; `@autoAlign` moves it to a side that fits in the
 // viewport, and keeps doing so as the page scrolls.
@@ -267,12 +285,18 @@ export const ExperimentalAutoAlign = meta.story({
           @open={{state.open}}
           @align={{if args.align args.align "top"}}
           @caret={{args.caret}}
+          @alignmentAxisOffset={{args.alignmentAxisOffset}}
+          @dropShadow={{args.dropShadow}}
+          @border={{args.border}}
+          @highContrast={{args.highContrast}}
+          @backgroundToken={{args.backgroundToken}}
           @autoAlign={{true}}
           @onRequestClose={{close}}
           as |PopoverContent trigger|
         >
           <button
             type="button"
+            class="popover-story__trigger"
             aria-label="Checkbox"
             aria-expanded={{if state.open "true" "false"}}
             {{scrollIntoView}}
@@ -282,8 +306,9 @@ export const ExperimentalAutoAlign = meta.story({
             <CheckboxIcon />
           </button>
           <PopoverContent class="popover-story__content">
-            <p class="cds--popover-title">This popover uses autoAlign</p>
-            <p>
+            <p class="popover-story__title cds--type-heading-compact-01">This
+              popover uses autoAlign</p>
+            <p class="cds--type-body-compact-01">
               Scroll the trigger towards an edge of the viewport to see it pick
               a side that fits.
             </p>
@@ -321,6 +346,11 @@ export const ExperimentalAutoAlignBoundary = meta.story({
               @open={{state.open}}
               @align={{if args.align args.align "top"}}
               @caret={{args.caret}}
+              @alignmentAxisOffset={{args.alignmentAxisOffset}}
+              @dropShadow={{args.dropShadow}}
+              @border={{args.border}}
+              @highContrast={{args.highContrast}}
+              @backgroundToken={{args.backgroundToken}}
               @autoAlign={{true}}
               @autoAlignBoundary={{boundary.element}}
               @onRequestClose={{close}}
@@ -328,6 +358,7 @@ export const ExperimentalAutoAlignBoundary = meta.story({
             >
               <button
                 type="button"
+                class="popover-story__trigger"
                 aria-label="Checkbox"
                 aria-expanded={{if state.open "true" "false"}}
                 {{scrollIntoView}}
@@ -337,8 +368,10 @@ export const ExperimentalAutoAlignBoundary = meta.story({
                 <CheckboxIcon />
               </button>
               <PopoverContent class="popover-story__content">
-                <p class="cds--popover-title">This popover uses autoAlign</p>
-                <p>
+                <p
+                  class="popover-story__title cds--type-heading-compact-01"
+                >This popover uses autoAlign</p>
+                <p class="cds--type-body-compact-01">
                   It stays within the dashed boundary while you scroll it.
                 </p>
               </PopoverContent>
@@ -368,7 +401,12 @@ export const TabTipExperimentalAutoAlign = meta.story({
       <div class="popover-story__auto-align-container">
         <Popover
           @open={{state.open}}
-          @align="bottom-end"
+          @align={{if args.align args.align "bottom-end"}}
+          @alignmentAxisOffset={{args.alignmentAxisOffset}}
+          @dropShadow={{args.dropShadow}}
+          @border={{args.border}}
+          @highContrast={{args.highContrast}}
+          @backgroundToken={{args.backgroundToken}}
           @autoAlign={{true}}
           @isTabTip={{true}}
           @onRequestClose={{close}}
@@ -376,6 +414,7 @@ export const TabTipExperimentalAutoAlign = meta.story({
         >
           <button
             type="button"
+            class="popover-story__trigger"
             aria-label="Checkbox"
             aria-expanded={{if state.open "true" "false"}}
             {{scrollIntoView}}
@@ -385,10 +424,11 @@ export const TabTipExperimentalAutoAlign = meta.story({
             <CheckboxIcon />
           </button>
           <PopoverContent class="popover-story__content">
-            <p class="cds--popover-title">
+            <p class="popover-story__title cds--type-heading-compact-01">
               This popover uses autoAlign with isTabTip
             </p>
-            <p>It picks a side that fits in the viewport.</p>
+            <p class="cds--type-body-compact-01">It picks a side that fits in
+              the viewport.</p>
           </PopoverContent>
         </Popover>
       </div>
@@ -419,6 +459,7 @@ export const AutoAlignAtTopOfPage = meta.story({
       >
         <button
           type="button"
+          class="popover-story__trigger"
           aria-label="Available storage"
           aria-expanded={{if state.open "true" "false"}}
           {{on "click" toggle}}
@@ -427,8 +468,9 @@ export const AutoAlignAtTopOfPage = meta.story({
           <CheckboxIcon />
         </button>
         <PopoverContent class="popover-story__content">
-          <p class="cds--popover-title">This popover uses autoAlign</p>
-          <p>
+          <p class="popover-story__title cds--type-heading-compact-01">This
+            popover uses autoAlign</p>
+          <p class="cds--type-body-compact-01">
             It was requested to align on top, but moves to another side when
             there isn't enough room above it in the viewport.
           </p>
