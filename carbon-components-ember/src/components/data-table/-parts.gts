@@ -44,8 +44,11 @@ import type { TableSignature } from '../table/table.gts';
 import type {
   DataTableCell as Cell,
   DataTableHeader as Header,
-  DataTableRow as Row,
+  DataTableRow as YieldedRow,
 } from './-state.ts';
+
+// What the parts take of a row: a caller's own needs no `data`.
+type Row = Omit<YieldedRow, 'data'>;
 
 // What the parts read from the DataTable that yields them, whatever its rows.
 type DataTableContext = Pick<

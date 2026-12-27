@@ -245,8 +245,8 @@ class RowFlags {
 // A row yielded to templates. It is replaced only when its `disabled` or a
 // cell changes, and selecting or expanding it updates it in place, so an
 // unkeyed `{{#each}}` keeps its elements, and their focus; `data` follows
-// `@rows` either way. Like React's plain object, it has them all as enumerable
-// own properties.
+// `@rows` either way. All of it is enumerable own properties, as on React's
+// plain object, so a row can be spread.
 class Row<T = unknown> implements DataTableRow<T> {
   readonly id: string;
   readonly disabled: boolean;

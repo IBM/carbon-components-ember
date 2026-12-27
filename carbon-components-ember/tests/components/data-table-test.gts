@@ -945,6 +945,42 @@ module('Integration | Component | DataTable', (hooks) => {
     assert.strictEqual(find('tbody tr:first-child td'), cell);
   });
 
+  test('a cell takes its cell or the key of its header, and a row needs no data', async function (assert) {
+    const row = { id: 'a', cells: [] };
+
+    await render(
+      <template>
+        <DataTable @rows={{ROWS}} @headers={{HEADERS}} as |table|>
+          <table.Table>
+            <TableBody>
+              <table.TableRow @row={{row}}>
+                <table.TableCell @header="name" />
+              </table.TableRow>
+              {{#each table.rows key="id" as |row|}}
+                <table.TableRow @row={{row}}>
+                  {{! @glint-expect-error: a header is a string }}
+                  <table.TableCell @header={{1}} />
+                  <table.TableCell @header="name">
+                    {{! @glint-expect-error: the row has no size }}
+                    {{row.data.size}}
+                  </table.TableCell>
+                  {{#each row.cells key="id" as |cell|}}
+                    {{! @glint-expect-error: one or the other }}
+                    <table.TableCell @cell={{cell}} @header="port" />
+                  {{/each}}
+                </table.TableRow>
+              {{/each}}
+            </TableBody>
+          </table.Table>
+        </DataTable>
+      </template>,
+    );
+
+    assert
+      .dom('tbody tr:first-child td')
+      .hasAttribute('headers', /__header-name$/, "a caller's own row");
+  });
+
   test('rows can be instances of a class', async function (assert) {
     class Balancer {
       @tracked port = 80;
