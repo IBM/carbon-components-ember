@@ -273,6 +273,7 @@ export const flows = [
 ];
 
 // TEMPORARY: why does NVDA read OverflowMenu's trigger as expanded?
+// eslint-disable-next-line no-unused-vars
 const menu = (name, o) => ({
   name: `Try: ${name}`,
   react: false,
@@ -316,6 +317,7 @@ const story = (name, init) => ({
     press('Escape', 'Options', 'collapsed'),
   ],
 });
+// eslint-disable-next-line no-unused-vars
 const ours = {
   popover: true,
   tooltip: true,
@@ -339,21 +341,21 @@ const before = (code) => `
   };`;
 
 flows.length = 0;
-flows.push(
-  menu('hide, attribute, focus, removal later', {
-    ...ours,
-    now: ['hide', 'attr', 'focus'],
-  }),
-  menu('hide, focus, attribute and removal later', {
-    ...ours,
-    now: ['hide', 'focus'],
-    later: ['attr', 'remove'],
-  }),
-  menu('hidden, attribute, focus, removal later', {
-    ...ours,
-    now: ['hidden', 'attr', 'focus'],
-  }),
-  story('hidePopover first', before('menu.hidePopover();')),
-  story('hidden first', before('menu.hidden = true;')),
-  story('hidePopover first, once more', before('menu.hidePopover();')),
-);
+for (const n of [1, 2]) {
+  flows.push(
+    story(`display none ${n}`, before("menu.style.display = 'none';")),
+    story(`inert ${n}`, before('menu.inert = true;')),
+    story(`hidden ${n}`, before('menu.hidden = true;')),
+    story(
+      `aria-hidden ${n}`,
+      before("menu.setAttribute('aria-hidden', 'true');"),
+    ),
+    story(
+      `display none, attribute later ${n}`,
+      before(
+        "menu.style.display = 'none'; this.setAttribute('aria-expanded', 'true');",
+      ),
+    ),
+    story(`as it is ${n}`, ''),
+  );
+}
