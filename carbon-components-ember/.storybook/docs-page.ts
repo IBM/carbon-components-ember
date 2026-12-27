@@ -113,5 +113,11 @@ export default {
   // Blocks the page renders in place of Storybook's.
   components: { Description, Heading, Primary, Stories },
   page: DocsPage,
-  toc: { headingSelector: 'h2, h3', title: 'On this page' },
+  toc: {
+    headingSelector: 'h2, h3',
+    title: 'On this page',
+    // Only the current section lists its own headings, so that all sections
+    // are in view.
+    unsafeTocbotOptions: { collapseDepth: 2 },
+  },
 };
