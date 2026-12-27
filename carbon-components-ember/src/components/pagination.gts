@@ -11,6 +11,8 @@ import { modifier } from 'ember-modifier';
 import Component from '@glimmer/component';
 import { cached, tracked } from '@glimmer/tracking';
 import { guidFor } from '@ember/object/internals';
+import { renderSettled } from '@ember/renderer';
+import { waitForPromise } from '@ember/test-waiters';
 import { afterRender } from '../utils/after-render.ts';
 import captureElement from '../modifiers/capture-element.ts';
 import CaretLeft from './icons/caret-left.ts';
@@ -350,14 +352,17 @@ export default class Pagination extends Component<PaginationSignature> {
     this.pageSizeChoice = pageSize;
   }
 
+  // With two pages, the button is disabled until the render.
   focusLater(button: 'backwardButton' | 'forwardButton') {
-    afterRender(this, () => {
-      const element = this[button];
+    void waitForPromise(
+      renderSettled().then(() => {
+        const element = this[button];
 
-      if (element && !(element as HTMLButtonElement).disabled) {
-        element.focus();
-      }
-    });
+        if (element && !(element as HTMLButtonElement).disabled) {
+          element.focus();
+        }
+      }),
+    );
   }
 
   changePageSize = (event: Event) => {

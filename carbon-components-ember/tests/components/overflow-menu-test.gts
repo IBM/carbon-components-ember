@@ -292,20 +292,23 @@ module('Integration | Component | OverflowMenu', (hooks) => {
   });
 
   test('closes on Escape and Tab, returning focus to the trigger', async function (assert) {
-    // NVDA reads the trigger as it is just after, and as expanded with a menu
-    // on the page.
-    const closed: boolean[] = [];
-    const noteClosed = () =>
-      queueMicrotask(() =>
-        closed.push(
-          find(TRIGGER)!.getAttribute('aria-expanded') === 'false' &&
-            !find(`${MENU}:not([inert])`),
-        ),
-      );
+    // Before the render removes the menu, as NVDA reads the trigger then.
+    const states: unknown[] = [];
+    const noteState = () =>
+      queueMicrotask(() => {
+        const menu = find(MENU) as HTMLElement | null;
+
+        if (menu) {
+          states.push([
+            find(TRIGGER)!.getAttribute('aria-expanded'),
+            menu.inert,
+          ]);
+        }
+      });
 
     await render(
       <template>
-        <OverflowMenu {{on "focus" noteClosed}} as |Item|>
+        <OverflowMenu {{on "focus" noteState}} as |Item|>
           <Item @itemText="Stop app" />
         </OverflowMenu>
       </template>,
@@ -315,16 +318,23 @@ module('Integration | Component | OverflowMenu', (hooks) => {
     await triggerKeyEvent(item('Stop app'), 'keydown', 'Escape');
     assert.dom(MENU).doesNotExist();
     assert.dom(TRIGGER).isFocused().hasAttribute('aria-expanded', 'false');
-    assert.deepEqual(closed, [true, true], 'before the render already');
 
     await click(TRIGGER);
     assert.dom(TRIGGER).hasAttribute('aria-expanded', 'true');
     await triggerKeyEvent(item('Stop app'), 'keydown', 'Tab');
     assert.dom(MENU).doesNotExist();
     assert.dom(TRIGGER).isFocused();
+    assert.deepEqual(
+      states,
+      [
+        ['false', true],
+        ['false', true],
+      ],
+      'closed as the trigger takes focus',
+    );
   });
 
-  test('stays usable when it opens again as it closes', async function (assert) {
+  test("isn't left inert when it opens again as it closes", async function (assert) {
     const reopen = () => find(TRIGGER)!.dispatchEvent(new MouseEvent('click'));
 
     await render(
