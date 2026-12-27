@@ -1,4 +1,4 @@
-import { expect } from 'storybook/test';
+import { expect, waitFor } from 'storybook/test';
 
 import preview from '#storybook/preview.ts';
 import ShapeIndicator, { ShapeIndicatorKinds } from './shape-indicator.gts';
@@ -157,6 +157,9 @@ Compact.test(
       'the trigger kept focus until the second Tab',
     ).toBe(trigger);
     await userEvent.tab();
-    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    // Focus leaves the page here, which Firefox can tell it of late.
+    await waitFor(() =>
+      expect(trigger).toHaveAttribute('aria-expanded', 'false'),
+    );
   },
 );
