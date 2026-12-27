@@ -99,6 +99,8 @@ export const Interactive = meta.story({
       <ProgressIndicator
         @currentIndex={{state.currentIndex}}
         @onChange={{onChange}}
+        @spaceEqually={{args.spaceEqually}}
+        @vertical={{args.vertical}}
         as |Step|
       >
         <Step @label="Click me" @description="Step 1: getting started" />

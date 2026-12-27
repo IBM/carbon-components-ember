@@ -37,6 +37,7 @@ const meta = preview.meta({
       @disabled={{args.disabled}}
       @isFlush={{args.isFlush}}
       @ordered={{args.ordered}}
+      @size={{args.size}}
       as |Item|
     >
       <Item @title="Choose your plan">
@@ -177,6 +178,7 @@ export const Controlled = meta.story({
         @disabled={{args.disabled}}
         @isFlush={{args.isFlush}}
         @ordered={{args.ordered}}
+        @size={{args.size}}
         as |Item|
       >
         <Item

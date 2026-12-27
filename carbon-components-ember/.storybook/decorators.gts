@@ -13,9 +13,9 @@ import type { Decorator } from 'ember-storybook';
 
 const rightToLeft = () => 'rtl' as const;
 
-// Every story's. Right to left, its texts follow the toolbar too, and it starts
-// again as that changes, as components read the direction when they render:
-// Carbon React's Storybook does both.
+// Every story's, as Carbon React's Storybook has. Right to left, its texts follow
+// the toolbar too, and its components render again as that changes, since they
+// read the direction when they render.
 export const withDirection: Decorator = (Story, context) => {
   // Run here, not by `RenderStory`: Ember tracks what runs as it renders, so a
   // change to any state the story's `render` reads would start it again.

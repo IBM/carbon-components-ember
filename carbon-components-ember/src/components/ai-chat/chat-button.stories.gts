@@ -117,6 +117,7 @@ const renderIconOnly = (args: StoryArgs) => <template>
     @tooltipText={{args.tooltipText}}
     @tooltipAlignment={{args.tooltipAlignment}}
     @tooltipPosition={{args.tooltipPosition}}
+    @isQuickAction={{args.isQuickAction}}
     {{on "click" args.onClick}}
   />
 </template>;

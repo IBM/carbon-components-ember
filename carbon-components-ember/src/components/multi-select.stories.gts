@@ -260,6 +260,15 @@ export const Controlled = meta.story({
         @selectedItems={{selected.value}}
         @selectionFeedback={{args.selectionFeedback}}
         @onChange={{onChange}}
+        @size={{args.size}}
+        @type={{args.type}}
+        @direction={{args.direction}}
+        @autoAlign={{args.autoAlign}}
+        @invalid={{args.invalid}}
+        @warn={{args.warn}}
+        @readOnly={{args.readOnly}}
+        @hideLabel={{args.hideLabel}}
+        @disabled={{args.disabled}}
       />
       <div class="cds--btn-set multi-select-story__controls">
         <Button {{on "click" selectAll}}>Select all</Button>
@@ -313,6 +322,15 @@ export const SelectAll = meta.story({
         @itemToString={{args.itemToString}}
         @selectionFeedback={{args.selectionFeedback}}
         @onChange={{onChange}}
+        @size={{args.size}}
+        @type={{args.type}}
+        @direction={{args.direction}}
+        @autoAlign={{args.autoAlign}}
+        @invalid={{args.invalid}}
+        @warn={{args.warn}}
+        @readOnly={{args.readOnly}}
+        @hideLabel={{args.hideLabel}}
+        @disabled={{args.disabled}}
       />
     </template>;
   },
@@ -370,6 +388,15 @@ export const SelectAllWithDynamicItems = meta.story({
         @itemToString={{args.itemToString}}
         @selectionFeedback={{args.selectionFeedback}}
         @onChange={{onChange}}
+        @size={{args.size}}
+        @type={{args.type}}
+        @direction={{args.direction}}
+        @autoAlign={{args.autoAlign}}
+        @invalid={{args.invalid}}
+        @warn={{args.warn}}
+        @readOnly={{args.readOnly}}
+        @hideLabel={{args.hideLabel}}
+        @disabled={{args.disabled}}
       />
       <Button {{on "click" addItems}}>Add 2 items to the list</Button>
     </template>;
@@ -385,6 +412,15 @@ export const WithAILabel = meta.story({
       @items={{args.items}}
       @itemToString={{args.itemToString}}
       @onChange={{args.onChange}}
+      @size={{args.size}}
+      @type={{args.type}}
+      @direction={{args.direction}}
+      @autoAlign={{args.autoAlign}}
+      @invalid={{args.invalid}}
+      @warn={{args.warn}}
+      @readOnly={{args.readOnly}}
+      @hideLabel={{args.hideLabel}}
+      @disabled={{args.disabled}}
     >
       <:decorator as |AILabel|>
         <AILabel @align="bottom-end" as |label|>
@@ -468,6 +504,7 @@ const renderFilterable = (args: StoryArgs) => <template>
     @warnText={{args.warnText}}
     @onChange={{args.onChange}}
     @onMenuChange={{args.onMenuChange}}
+    @open={{args.open}}
   />
 </template>;
 
@@ -570,6 +607,16 @@ export const FilterableWithCustomSearch = meta.story({
         @filterItems={{keepItems}}
         @onInputValueChange={{search}}
         @onChange={{args.onChange}}
+        @size={{args.size}}
+        @type={{args.type}}
+        @direction={{args.direction}}
+        @autoAlign={{args.autoAlign}}
+        @invalid={{args.invalid}}
+        @warn={{args.warn}}
+        @readOnly={{args.readOnly}}
+        @hideLabel={{args.hideLabel}}
+        @open={{args.open}}
+        @disabled={{args.disabled}}
       />
     </template>;
   },
@@ -610,6 +657,16 @@ export const FilterableWithAILabel = meta.story({
       @items={{args.items}}
       @itemToString={{args.itemToString}}
       @onChange={{args.onChange}}
+      @size={{args.size}}
+      @type={{args.type}}
+      @direction={{args.direction}}
+      @autoAlign={{args.autoAlign}}
+      @invalid={{args.invalid}}
+      @warn={{args.warn}}
+      @readOnly={{args.readOnly}}
+      @hideLabel={{args.hideLabel}}
+      @open={{args.open}}
+      @disabled={{args.disabled}}
     >
       <:decorator as |AILabel|>
         <AILabel @align="bottom-end" as |label|>

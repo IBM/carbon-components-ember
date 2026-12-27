@@ -111,6 +111,11 @@ export const Default = meta.story({
         @alert={{args.alert}}
         @size={{args.size}}
         @preventCloseOnClickOutside={{args.preventCloseOnClickOutside}}
+        @isFullWidth={{args.isFullWidth}}
+        @loadingStatus={{args.loadingStatus}}
+        @passiveModal={{args.passiveModal}}
+        @primaryButtonDisabled={{args.primaryButtonDisabled}}
+        @shouldSubmitOnEnter={{args.shouldSubmitOnEnter}}
         aria-label="Modal content"
       >
         <p class="modal-story__intro">
@@ -244,6 +249,11 @@ export const FullWidth = meta.story({
         @secondaryButtons={{args.secondaryButtons}}
         @isFullWidth={{args.isFullWidth}}
         @size={{args.size}}
+        @danger={{args.danger}}
+        @hasScrollingContent={{args.hasScrollingContent}}
+        @loadingStatus={{args.loadingStatus}}
+        @passiveModal={{args.passiveModal}}
+        @primaryButtonDisabled={{args.primaryButtonDisabled}}
       >
         <StructuredListWrapper class="modal-story__list" as |StructuredListRow|>
           <StructuredListHead>
@@ -307,6 +317,11 @@ export const DangerModal = meta.story({
         @secondaryButtonText={{args.secondaryButtonText}}
         @secondaryButtons={{args.secondaryButtons}}
         @size={{args.size}}
+        @hasScrollingContent={{args.hasScrollingContent}}
+        @isFullWidth={{args.isFullWidth}}
+        @loadingStatus={{args.loadingStatus}}
+        @passiveModal={{args.passiveModal}}
+        @primaryButtonDisabled={{args.primaryButtonDisabled}}
       >
         <p>
           Check for dependencies on the domain before deletion. For instance, if
@@ -350,6 +365,11 @@ export const WithScrollingContent = meta.story({
         @secondaryButtonText={{args.secondaryButtonText}}
         @secondaryButtons={{args.secondaryButtons}}
         @size={{args.size}}
+        @danger={{args.danger}}
+        @isFullWidth={{args.isFullWidth}}
+        @loadingStatus={{args.loadingStatus}}
+        @preventCloseOnClickOutside={{args.preventCloseOnClickOutside}}
+        @shouldSubmitOnEnter={{args.shouldSubmitOnEnter}}
       >
         <p class="modal-story__paragraph">
           Custom domains direct requests for your apps in this Cloud Foundry
@@ -438,6 +458,12 @@ export const WithStateManager = meta.story({
         @secondaryButtonText={{args.secondaryButtonText}}
         @secondaryButtons={{args.secondaryButtons}}
         @size={{args.size}}
+        @danger={{args.danger}}
+        @hasScrollingContent={{args.hasScrollingContent}}
+        @isFullWidth={{args.isFullWidth}}
+        @loadingStatus={{args.loadingStatus}}
+        @passiveModal={{args.passiveModal}}
+        @primaryButtonDisabled={{args.primaryButtonDisabled}}
       >
         <p class="modal-story__paragraph">
           Custom domains direct requests for your apps in this Cloud Foundry
@@ -566,6 +592,10 @@ export const WithInlineLoading = meta.story({
           @secondaryButtonText={{args.secondaryButtonText}}
           @secondaryButtons={{args.secondaryButtons}}
           @size={{args.size}}
+          @hasScrollingContent={{args.hasScrollingContent}}
+          @isFullWidth={{args.isFullWidth}}
+          @passiveModal={{args.passiveModal}}
+          @primaryButtonDisabled={{args.primaryButtonDisabled}}
         />
       </div>
     </template>;
@@ -606,6 +636,12 @@ export const WithAILabel = meta.story({
         @secondaryButtonText={{args.secondaryButtonText}}
         @secondaryButtons={{args.secondaryButtons}}
         @size={{args.size}}
+        @danger={{args.danger}}
+        @hasScrollingContent={{args.hasScrollingContent}}
+        @isFullWidth={{args.isFullWidth}}
+        @loadingStatus={{args.loadingStatus}}
+        @primaryButtonDisabled={{args.primaryButtonDisabled}}
+        @passiveModal={{args.passiveModal}}
       >
         <:default>
           <p class="modal-story__intro">

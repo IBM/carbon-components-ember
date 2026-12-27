@@ -100,6 +100,7 @@ export const Default = meta.story({
         @highContrast={{args.highContrast}}
         @backgroundToken={{args.backgroundToken}}
         @onRequestClose={{close}}
+        @autoAlign={{args.autoAlign}}
         as |PopoverContent trigger|
       >
         <button

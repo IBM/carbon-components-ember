@@ -38,7 +38,7 @@ const meta = preview.meta({
   },
   args: {
     label: 'Options',
-    align: 'bottom',
+    align: 'top',
   },
   // Leave room around the trigger so the popover stays inside the canvas.
   decorators: [
@@ -86,6 +86,7 @@ export const Default = meta.story({
 
 export const Open = meta.story({
   args: {
+    align: 'bottom',
     defaultOpen: true,
   },
 });
@@ -133,7 +134,12 @@ export const Alignment = meta.story({
     align: 'bottom-left',
   },
   render: (args: TooltipSignature['Args']) => <template>
-    <Tooltip @label={{args.label}} @align={{args.align}} as |trigger|>
+    <Tooltip
+      @label={{args.label}}
+      @align={{args.align}}
+      @dropShadow={{args.dropShadow}}
+      as |trigger|
+    >
       <Button {{trigger}}>This button has a tooltip</Button>
     </Tooltip>
   </template>,
@@ -198,6 +204,7 @@ export const ExperimentalAutoAlign = meta.story({
         @label={{args.label}}
         @align={{args.align}}
         @autoAlign={{args.autoAlign}}
+        @dropShadow={{args.dropShadow}}
         as |trigger|
       >
         <Button {{trigger}} {{scrollIntoView}}>This button has a tooltip</Button>
@@ -231,6 +238,7 @@ export const Duration = meta.story({
       @align={{args.align}}
       @enterDelayMs={{args.enterDelayMs}}
       @leaveDelayMs={{args.leaveDelayMs}}
+      @dropShadow={{args.dropShadow}}
       as |trigger|
     >
       <Button {{trigger}}>This button has a tooltip</Button>

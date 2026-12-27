@@ -203,7 +203,12 @@ export const WithAILabel = meta.story({
   argTypes: { type: { control: false } },
   render: (args: StoryArgs) => <template>
     <div class="tag-story__group tag-story__ai-label">
-      <Tag @size={{args.size}} @title="Clear Filter" @type="red">
+      <Tag
+        @size={{args.size}}
+        @title="Clear Filter"
+        @type="red"
+        @disabled={{args.disabled}}
+      >
         <:default>{{args.label}}</:default>
         <:decorator as |AILabel|>
           <AILabel @align="bottom-start" as |label|>
@@ -228,6 +233,7 @@ export const WithAILabel = meta.story({
         @size={{args.size}}
         @title="Clear Filter"
         @type="blue"
+        @disabled={{args.disabled}}
       >
         <:default>{{args.label}}</:default>
         <:decorator as |AILabel|>

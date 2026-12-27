@@ -1,14 +1,15 @@
 /**
  * Gives every story's docs an "Open in StackBlitz" button, as Carbon React's
  * Storybook does. A stories module gets lines at its end that add the button to
- * each story, whose project loads on a click.
+ * each story, whose project loads on a click, and that tell which args each
+ * story reads.
  */
 
 import path from 'node:path';
 
 import { appFiles, createProjects } from './project.mjs';
 import { Module } from './source.mjs';
-import { readDocsStories } from './story-app.mjs';
+import { readArgsOf, readDocsStories, readStories } from './story-app.mjs';
 
 const root = path.resolve(import.meta.dirname, '../..');
 const src = path.join(root, 'src');
@@ -68,13 +69,23 @@ export function stackBlitz() {
         .relative(src, file)
         .slice(0, -STORIES.length)
         .replaceAll(path.sep, '/');
-      const names = [...readDocsStories(new Module(file)).keys()];
+      const module = new Module(file);
+      const args = [...readStories(module)].map(([name, objects]) => [
+        name,
+        readArgsOf(module, objects),
+      ]);
+      const listOf = (stories) => [...stories.keys()].join(', ');
 
       return {
         code: `${code}
+import { tellReadArgs } from '#storybook/controls.ts';
 import { addStackBlitz } from '#storybook/stackblitz.ts';
+tellReadArgs(
+  { ${listOf(readStories(module))} },
+  ${JSON.stringify(Object.fromEntries(args))},
+);
 addStackBlitz(
-  { ${names.join(', ')} },
+  { ${listOf(readDocsStories(module))} },
   () => Promise.all([import('${APP}'), import('${PREFIX}${page}')]),
 );
 `,

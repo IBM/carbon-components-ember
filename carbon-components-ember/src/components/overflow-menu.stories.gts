@@ -145,6 +145,8 @@ export const RenderCustomIcon = meta.story({
       @open={{args.open}}
       @renderIcon={{Filter}}
       @size={{args.size}}
+      @autoAlign={{args.autoAlign}}
+      @disabled={{args.disabled}}
       as |Item|
     >
       <Item @itemText="Filter A" />
