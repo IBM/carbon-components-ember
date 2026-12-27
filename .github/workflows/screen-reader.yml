@@ -23,7 +23,7 @@ permissions:
   contents: read
 
 env:
-  STORYBOOK_URL: https://ibm.github.io/carbon-components-ember/pr-previews/pr-1766
+  STORYBOOK_URL: ${{ inputs.storybook }}
 
 jobs:
   nvda:

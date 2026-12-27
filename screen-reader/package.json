@@ -2,7 +2,7 @@
   "name": "screen-reader",
   "version": "0.0.0",
   "private": true,
-  "description": "Presses keys in the deployed Storybook with NVDA running, and in Carbon React's, and reports what NVDA says in each.",
+  "description": "Presses keys with a screen reader running, in our deployed Storybook and Carbon React's, and reports what it says in each.",
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {

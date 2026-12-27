@@ -1,10 +1,14 @@
-// Runs flows.mjs with NVDA in our Storybook and Carbon React's, and writes
-// what it said in each to the job's summary, or report.md. Fails when ours
-// lacks something a step has to say. Needs Windows; elsewhere, `--dry-run`
-// presses the keys without a screen reader, to check that the stories take the
-// flows.
+// Runs flows.mjs in our Storybook and Carbon React's with NVDA on Windows, or
+// VoiceOver on macOS, and writes what it said in each to the job's summary, or
+// report.md. With NVDA it fails when ours lacks something a step has to say.
+// `--dry-run` presses the keys without a screen reader, to check that the
+// stories take the flows. To run VoiceOver on your own Mac, macOS has to let it
+// be controlled with AppleScript, which `guidepup setup` turns on.
 //
-//   node run.mjs [--dry-run] [--only <part of a flow's name>] [--shard 1/6]
+//   node run.mjs [--dry-run] [--browser webkit] [--shard 1/6]
+//                [--only <part of a flow's name>]
+//
+// STORYBOOK_URL names another Storybook than main's.
 import { writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { macOSActivateId, nvda, screenReader } from '@guidepup/guidepup';
@@ -31,7 +35,7 @@ const STORYBOOKS = {
   react: 'https://react.carbondesignsystem.com',
 };
 
-// Everything NVDA says until it's quiet for a second.
+// Everything it says until it's quiet for a second.
 const EVERYTHING = { capture: true, captureOptions: { initialTimeout: 2000 } };
 
 const browser = await playwright[options.browser].launch({
@@ -39,7 +43,7 @@ const browser = await playwright[options.browser].launch({
   args: options.browser === 'chromium' ? ['--start-maximized'] : [],
 });
 
-// Stands in for NVDA: presses the keys, and "says" what has focus.
+// Stands in for a screen reader: presses the keys, and "says" what has focus.
 function dryRun(page) {
   const said = [];
   const sayFocus = async () => {
@@ -70,7 +74,7 @@ function dryRun(page) {
   };
 }
 
-/** Brings the browser's window to the front, as NVDA reads whichever is. */
+/** Brings the browser's window to the front, as a screen reader reads whichever is. */
 async function focusBrowser(page) {
   await page.goto('data:text/html,<title>Screen reader check</title>');
   await page.bringToFront();
@@ -135,9 +139,6 @@ async function run(flow, storybook) {
       document.body.prepend(start);
     });
   });
-  if (flow.init) {
-    await page.addInitScript(flow.init);
-  }
   const heard = [];
 
   try {
@@ -165,12 +166,10 @@ async function run(flow, storybook) {
 
     const load = async () => {
       await page.goto(
-        flow.html
-          ? `data:text/html,${encodeURIComponent(flow.html)}`
-          : `${STORYBOOKS[storybook]}/iframe.html?viewMode=story&id=${flow.story}`,
+        `${STORYBOOKS[storybook]}/iframe.html?viewMode=story&id=${flow.story}`,
       );
       await page.waitForFunction(() =>
-        document.querySelector('#storybook-root > *, dialog, #experiment'),
+        document.querySelector('#storybook-root > *, dialog, [role=dialog]'),
       );
       await page.waitForTimeout(1000);
     };

@@ -1,5 +1,4 @@
-// What to press in which story, and what NVDA must say in ours. The steps come
-// from the script in #1748.
+// What to press in which story, and what NVDA must say in ours, as #1748 has it.
 //
 // - `press`: a key, or several pressed one after the other.
 // - `type`: text to type into the field that has focus.
@@ -20,8 +19,8 @@ export const flows = [
       press('Enter', 'Upload failed', 'larger than 10 MB'),
       press('Tab', 'Delete'),
       press('Tab', 'close notification'),
-      press('Enter'),
-      press('Tab'),
+      // Focus goes to the next toast, or back to Delete.
+      press('Enter', 'button'),
     ],
   },
   {
@@ -271,91 +270,3 @@ export const flows = [
     ],
   },
 ];
-
-// TEMPORARY: why does NVDA read OverflowMenu's trigger as expanded?
-// eslint-disable-next-line no-unused-vars
-const menu = (name, o) => ({
-  name: `Try: ${name}`,
-  react: false,
-  html: `<title>Try</title><span id="wrapper"><button id="experiment" aria-haspopup="true" aria-expanded="false" ${o.tooltip ? 'aria-labelledby="tip"' : ''}>${o.tooltip ? '<svg role="img" aria-label="Options" width="16" height="16"></svg>' : 'Options'}</button>${o.tooltip ? '<span id="tip" role="tooltip" aria-hidden="true">Options</span>' : ''}</span><script>
-    const o = ${JSON.stringify(o)};
-    const b = document.querySelector('#experiment');
-    const tip = document.querySelector('#tip');
-    let ul;
-    b.onfocus = () => setTimeout(() => tip?.setAttribute('aria-hidden', 'false'), 3);
-    b.onblur = () => tip?.setAttribute('aria-hidden', 'true');
-    b.onclick = () => {
-      b.setAttribute('aria-expanded', 'true');
-      ul = document.createElement('ul');
-      ul.setAttribute('role', 'menu');
-      ul.innerHTML = '<li role="none"><button role="menuitem">Stop app</button></li><li role="none"><button role="menuitem" tabindex="-1">Restart app</button></li>';
-      (o.body ? document.body : document.querySelector('#wrapper')).append(ul);
-      if (o.popover) { ul.popover = 'manual'; ul.showPopover(); }
-      ul.querySelector('button').focus();
-      ul.onkeydown = (e) => {
-        if (e.key !== 'Escape') return;
-        const steps = { attr: () => b.setAttribute('aria-expanded', 'false'), focus: () => b.focus(), remove: () => ul.remove(), hide: () => ul.hidePopover(), hidden: () => { ul.hidden = true; } };
-        for (const s of o.now) steps[s]();
-        if (o.later) setTimeout(() => { for (const s of o.later) steps[s](); }, o.gap ?? 4);
-      };
-    };
-  </script>`,
-  steps: [
-    press('Tab', 'Options', 'collapsed'),
-    press('Enter', 'Stop app'),
-    press('Escape', 'Options', 'collapsed'),
-  ],
-});
-const story = (name, init) => ({
-  name: `Try: story, ${name}`,
-  react: false,
-  story: 'components-overflowmenu--default',
-  init,
-  steps: [
-    press('Tab', 'Options', 'collapsed'),
-    press('Enter', 'Stop app'),
-    press('Escape', 'Options', 'collapsed'),
-  ],
-});
-// eslint-disable-next-line no-unused-vars
-const ours = {
-  popover: true,
-  tooltip: true,
-  now: ['attr', 'focus'],
-  later: ['remove'],
-};
-// eslint-disable-next-line no-unused-vars
-const delayFocus = (ms) => `
-  const focus = HTMLElement.prototype.focus;
-  HTMLElement.prototype.focus = function (...args) {
-    if (this.matches('.cds--overflow-menu')) setTimeout(() => focus.apply(this, args), ${ms});
-    else focus.apply(this, args);
-  };`;
-
-const before = (code) => `
-  const focus = HTMLElement.prototype.focus;
-  HTMLElement.prototype.focus = function (...args) {
-    const menu = document.querySelector('.cds--overflow-menu-options');
-    if (this.matches('.cds--overflow-menu') && menu) { ${code} }
-    focus.apply(this, args);
-  };`;
-
-flows.length = 0;
-for (const n of [1, 2]) {
-  flows.push(
-    story(`display none ${n}`, before("menu.style.display = 'none';")),
-    story(`inert ${n}`, before('menu.inert = true;')),
-    story(`hidden ${n}`, before('menu.hidden = true;')),
-    story(
-      `aria-hidden ${n}`,
-      before("menu.setAttribute('aria-hidden', 'true');"),
-    ),
-    story(
-      `display none, attribute later ${n}`,
-      before(
-        "menu.style.display = 'none'; this.setAttribute('aria-expanded', 'true');",
-      ),
-    ),
-    story(`as it is ${n}`, ''),
-  );
-}
