@@ -21,10 +21,12 @@ interface CurrentTest {
   testName: string;
 }
 
+// Windows allows no `|` or `:` in a file's name, and git checks out nothing
+// there when one has them.
 function testUrl(moduleName: string, testName: string, name: string) {
   return `/__snapshots__/${moduleName}/${testName}/${name}.json`
     .toLowerCase()
-    .replace(/ /g, '-');
+    .replace(/[^a-z0-9/._]+/g, '-');
 }
 
 function saveSnapshot(
