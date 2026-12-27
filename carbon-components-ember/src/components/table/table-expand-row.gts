@@ -10,8 +10,7 @@ import ChevronRight from '../icons/chevron-right.ts';
 import TableCell from './table-cell.gts';
 import TableDecoratorRow from './table-decorator-row.gts';
 
-import type { WithBoundArgs } from '@glint/template';
-import type AILabel from '../ai-label.gts';
+import type { TableRowSignature } from './table-row.gts';
 
 export interface TableExpandRowSignature {
   Element: HTMLTableRowElement;
@@ -44,7 +43,7 @@ export interface TableExpandRowSignature {
      * does: `<:decorator></:decorator>` lines a row without a label up with
      * the labelled ones.
      */
-    decorator: [AILabel: WithBoundArgs<typeof AILabel, 'size'>];
+    decorator: TableRowSignature['Blocks']['decorator'];
   };
 }
 

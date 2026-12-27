@@ -13993,8 +13993,57 @@ module('DOM parity | Carbon React', function (hooks) {
         );
       });
 
+      test('ai-label', async function (this: RenderingTestContext, assert) {
+        await render(
+          <template>
+            <Table>
+              <TableBody><TableRow>
+                  <:decorator as |AILabel|><AILabel
+                      @ariaLabel="AI"
+                    /></:decorator>
+                  <:default><TableCell>Ada</TableCell><TableCell
+                    >Engineer</TableCell></:default>
+                </TableRow></TableBody>
+            </Table>
+          </template>,
+        );
+        assertDomParity(
+          assert,
+          tableRowFixture,
+          'ai-label',
+          this.element.querySelector('tbody > tr'),
+        );
+      });
+
+      test('ai-label-selected', async function (this: RenderingTestContext, assert) {
+        await render(
+          <template>
+            <Table>
+              <TableBody><TableRow @isSelected={{true}}>
+                  <:decorator as |AILabel|><AILabel
+                      @ariaLabel="AI"
+                    /></:decorator>
+                  <:default><TableCell>Ada</TableCell><TableCell
+                    >Engineer</TableCell></:default>
+                </TableRow></TableBody>
+            </Table>
+          </template>,
+        );
+        assertDomParity(
+          assert,
+          tableRowFixture,
+          'ai-label-selected',
+          this.element.querySelector('tbody > tr'),
+        );
+      });
+
       test('every fixture variant is covered', function (assert) {
-        assertFullCoverage(assert, tableRowFixture, ['default', 'selected']);
+        assertFullCoverage(assert, tableRowFixture, [
+          'default',
+          'selected',
+          'ai-label',
+          'ai-label-selected',
+        ]);
       });
     });
 

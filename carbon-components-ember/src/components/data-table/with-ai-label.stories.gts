@@ -12,8 +12,6 @@ import '#storybook/styles/data-table/with-ai-label.css';
 import AILabel from '../ai-label.gts';
 import DataTable from '../data-table.gts';
 import TableBody from '../table/table-body.gts';
-import TableCell from '../table/table-cell.gts';
-import TableDecoratorRow from '../table/table-decorator-row.gts';
 import TableHead from '../table/table-head.gts';
 import TableRow from '../table/table-row.gts';
 
@@ -44,7 +42,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
   parameters: {
     docs: {
       description: {
-        component: `A row's AI label goes in a \`TableDecoratorRow\`'s \`<:decorator>\` block, in the row's first cell. An expandable row's goes in \`table.TableExpandRow\`'s \`<:decorator>\` block, and an empty \`<:decorator></:decorator>\` gives a row without one the empty cell that lines it up. A column's goes in the \`<:decorator>\` block of its \`table.TableHeader\`; set \`decorator: true\` on that header's data so its cells take the AI column styles (\`hasAILabelHeader\`), as Carbon React's \`decorator\` and \`slug\` do. A table's goes in \`table.TableContainer\`'s \`<:decorator>\` block, with \`@aiEnabled\`.
+        component: `A row's AI label goes in the \`<:decorator>\` block of its \`table.TableRow\`, or of its \`table.TableExpandRow\` if it expands. It renders in the row's first cell, and the row takes the AI styles. An empty \`<:decorator></:decorator>\` gives a row without one the empty cell that lines it up. A column's goes in the \`<:decorator>\` block of its \`table.TableHeader\`; set \`decorator: true\` on that header's data so its cells take the AI column styles (\`hasAILabelHeader\`), as Carbon React's \`decorator\` and \`slug\` do. A table's goes in \`table.TableContainer\`'s \`<:decorator>\` block, with \`@aiEnabled\`.
 
 \`\`\`gts
 <table.TableHeader @header={{header}}>
@@ -74,7 +72,7 @@ export const AILabelWithSelection = meta.story({
     docs: {
       description: {
         story:
-          "Rows with an AI label, beside selection checkboxes. The label goes in a `TableDecoratorRow`'s `decorator` block, the row's first cell.",
+          "Rows with an AI label, beside selection checkboxes. The label goes in the row's `decorator` block and renders in its first cell. The other rows' empty `<:decorator></:decorator>` lines them up.",
       },
     },
   },
@@ -110,25 +108,35 @@ export const AILabelWithSelection = meta.story({
           </TableHead>
           <TableBody>
             {{#each table.rows key="id" as |row index|}}
-              <table.TableRow @row={{row}}>
-                {{#if (hasLabel index)}}
-                  <TableDecoratorRow>
-                    <:decorator as |AILabel|>
-                      <AILabel as |label|>
-                        <ExplainedLabel @label={{label}} />
-                      </AILabel>
-                    </:decorator>
-                  </TableDecoratorRow>
-                {{else}}
-                  <TableCell />
-                {{/if}}
-                <table.TableSelectRow @row={{row}} />
-                {{#each row.cells key="id" as |cell|}}
-                  <table.TableCell
-                    @cell={{cell}}
-                  >{{cell.value}}</table.TableCell>
-                {{/each}}
-              </table.TableRow>
+              {{#if (hasLabel index)}}
+                <table.TableRow @row={{row}}>
+                  <:decorator as |AILabel|>
+                    <AILabel as |label|>
+                      <ExplainedLabel @label={{label}} />
+                    </AILabel>
+                  </:decorator>
+                  <:default>
+                    <table.TableSelectRow @row={{row}} />
+                    {{#each row.cells key="id" as |cell|}}
+                      <table.TableCell
+                        @cell={{cell}}
+                      >{{cell.value}}</table.TableCell>
+                    {{/each}}
+                  </:default>
+                </table.TableRow>
+              {{else}}
+                <table.TableRow @row={{row}}>
+                  <:decorator></:decorator>
+                  <:default>
+                    <table.TableSelectRow @row={{row}} />
+                    {{#each row.cells key="id" as |cell|}}
+                      <table.TableCell
+                        @cell={{cell}}
+                      >{{cell.value}}</table.TableCell>
+                    {{/each}}
+                  </:default>
+                </table.TableRow>
+              {{/if}}
             {{/each}}
           </TableBody>
         </Table>
@@ -172,25 +180,35 @@ export const AILabelWithRadioSelection = meta.story({
           </TableHead>
           <TableBody>
             {{#each table.rows key="id" as |row index|}}
-              <table.TableRow @row={{row}}>
-                {{#if (hasLabel index)}}
-                  <TableDecoratorRow>
-                    <:decorator as |AILabel|>
-                      <AILabel as |label|>
-                        <ExplainedLabel @label={{label}} />
-                      </AILabel>
-                    </:decorator>
-                  </TableDecoratorRow>
-                {{else}}
-                  <TableCell />
-                {{/if}}
-                <table.TableSelectRow @row={{row}} />
-                {{#each row.cells key="id" as |cell|}}
-                  <table.TableCell
-                    @cell={{cell}}
-                  >{{cell.value}}</table.TableCell>
-                {{/each}}
-              </table.TableRow>
+              {{#if (hasLabel index)}}
+                <table.TableRow @row={{row}}>
+                  <:decorator as |AILabel|>
+                    <AILabel as |label|>
+                      <ExplainedLabel @label={{label}} />
+                    </AILabel>
+                  </:decorator>
+                  <:default>
+                    <table.TableSelectRow @row={{row}} />
+                    {{#each row.cells key="id" as |cell|}}
+                      <table.TableCell
+                        @cell={{cell}}
+                      >{{cell.value}}</table.TableCell>
+                    {{/each}}
+                  </:default>
+                </table.TableRow>
+              {{else}}
+                <table.TableRow @row={{row}}>
+                  <:decorator></:decorator>
+                  <:default>
+                    <table.TableSelectRow @row={{row}} />
+                    {{#each row.cells key="id" as |cell|}}
+                      <table.TableCell
+                        @cell={{cell}}
+                      >{{cell.value}}</table.TableCell>
+                    {{/each}}
+                  </:default>
+                </table.TableRow>
+              {{/if}}
             {{/each}}
           </TableBody>
         </Table>

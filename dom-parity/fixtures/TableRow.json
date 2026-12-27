@@ -1,6 +1,6 @@
 {
   "component": "TableRow",
-  "generatedAt": "2026-12-17T17:07:22.157Z",
+  "generatedAt": "2026-12-27T00:02:40.159Z",
   "carbonReactVersion": "1.123.0",
   "reactVersion": "19.3.1",
   "variants": {
@@ -55,6 +55,243 @@
         "attributes": {},
         "style": {},
         "children": [
+          {
+            "type": "element",
+            "tag": "td",
+            "classes": [],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "Ada"
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "td",
+            "classes": [],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "Engineer"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "ai-label": {
+      "props": {},
+      "dom": {
+        "type": "element",
+        "tag": "tr",
+        "classes": [
+          "cds--data-table--ai-label-row",
+          "cds--data-table--slug-row"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "td",
+            "classes": [
+              "cds--table-column-decorator",
+              "cds--table-column-decorator--active"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--ai-label"
+                ],
+                "attributes": {
+                  "id": "#1"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [
+                      "cds--autoalign",
+                      "cds--popover--auto-align",
+                      "cds--popover--bottom",
+                      "cds--popover--caret",
+                      "cds--popover--high-contrast",
+                      "cds--popover-container",
+                      "cds--toggletip"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "button",
+                        "classes": [
+                          "cds--ai-label__button",
+                          "cds--ai-label__button--default",
+                          "cds--ai-label__button--mini",
+                          "cds--toggletip-button"
+                        ],
+                        "attributes": {
+                          "aria-expanded": "false",
+                          "aria-controls": "#unresolved",
+                          "aria-label": "AI AI",
+                          "type": "button"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "span",
+                            "classes": [
+                              "cds--ai-label__text"
+                            ],
+                            "attributes": {},
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "text",
+                                "text": "AI"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "td",
+            "classes": [],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "Ada"
+              }
+            ]
+          },
+          {
+            "type": "element",
+            "tag": "td",
+            "classes": [],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "text",
+                "text": "Engineer"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "ai-label-selected": {
+      "props": {
+        "isSelected": true
+      },
+      "dom": {
+        "type": "element",
+        "tag": "tr",
+        "classes": [
+          "cds--data-table--ai-label-row",
+          "cds--data-table--selected",
+          "cds--data-table--slug-row"
+        ],
+        "attributes": {},
+        "style": {},
+        "children": [
+          {
+            "type": "element",
+            "tag": "td",
+            "classes": [
+              "cds--table-column-decorator",
+              "cds--table-column-decorator--active"
+            ],
+            "attributes": {},
+            "style": {},
+            "children": [
+              {
+                "type": "element",
+                "tag": "div",
+                "classes": [
+                  "cds--ai-label"
+                ],
+                "attributes": {
+                  "id": "#1"
+                },
+                "style": {},
+                "children": [
+                  {
+                    "type": "element",
+                    "tag": "span",
+                    "classes": [
+                      "cds--autoalign",
+                      "cds--popover--auto-align",
+                      "cds--popover--bottom",
+                      "cds--popover--caret",
+                      "cds--popover--high-contrast",
+                      "cds--popover-container",
+                      "cds--toggletip"
+                    ],
+                    "attributes": {},
+                    "style": {},
+                    "children": [
+                      {
+                        "type": "element",
+                        "tag": "button",
+                        "classes": [
+                          "cds--ai-label__button",
+                          "cds--ai-label__button--default",
+                          "cds--ai-label__button--mini",
+                          "cds--toggletip-button"
+                        ],
+                        "attributes": {
+                          "aria-expanded": "false",
+                          "aria-controls": "#unresolved",
+                          "aria-label": "AI AI",
+                          "type": "button"
+                        },
+                        "style": {},
+                        "children": [
+                          {
+                            "type": "element",
+                            "tag": "span",
+                            "classes": [
+                              "cds--ai-label__text"
+                            ],
+                            "attributes": {},
+                            "style": {},
+                            "children": [
+                              {
+                                "type": "text",
+                                "text": "AI"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
           {
             "type": "element",
             "tag": "td",

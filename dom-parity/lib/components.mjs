@@ -1904,7 +1904,13 @@ const structuredList = (name, props) => ({
 // header, row and cell variants render one table around the part under
 // test, and the fixture's root is that part's own element (or the table's
 // wrapper for `Table`).
-const tableBody = (React, Carbon, rowProps = {}, cellProps = {}) => [
+const tableBody = (
+  React,
+  Carbon,
+  rowProps = {},
+  cellProps = {},
+  decorator = null,
+) => [
   React.createElement(
     Carbon.TableHead,
     { key: 'head' },
@@ -1921,6 +1927,7 @@ const tableBody = (React, Carbon, rowProps = {}, cellProps = {}) => [
     React.createElement(
       Carbon.TableRow,
       rowProps,
+      decorator,
       React.createElement(Carbon.TableCell, cellProps, 'Ada'),
       React.createElement(Carbon.TableCell, null, 'Engineer'),
     ),
@@ -1932,6 +1939,12 @@ const tableBody = (React, Carbon, rowProps = {}, cellProps = {}) => [
     ),
   ),
 ];
+
+// The cell with a row's AI label.
+const tableDecorator = (React, Carbon) =>
+  React.createElement(Carbon.TableDecoratorRow, {
+    decorator: React.createElement(Carbon.AILabel, { 'aria-label': 'AI' }),
+  });
 
 const table = (name, props) => ({
   name,
@@ -1982,11 +1995,21 @@ const tableHeader = (name, props, { decorator = false } = {}) => ({
   pickRoot: (container) => container.querySelector('th'),
 });
 
-const tableRow = (name, props) => ({
+const tableRow = (name, props, { decorator = false } = {}) => ({
   name,
   props,
   createElement: (React, Carbon) =>
-    React.createElement(Carbon.Table, null, ...tableBody(React, Carbon, props)),
+    React.createElement(
+      Carbon.Table,
+      null,
+      ...tableBody(
+        React,
+        Carbon,
+        props,
+        {},
+        decorator ? tableDecorator(React, Carbon) : null,
+      ),
+    ),
   pickRoot: (container) => container.querySelector('tbody > tr'),
 });
 
@@ -2275,13 +2298,7 @@ const tableExpansion = (name, pick, { header, row, expanded, decorator }) => ({
         React.createElement(
           Carbon.TableExpandRow,
           { onExpand: () => {}, ...row },
-          decorator
-            ? React.createElement(Carbon.TableDecoratorRow, {
-                decorator: React.createElement(Carbon.AILabel, {
-                  'aria-label': 'AI',
-                }),
-              })
-            : null,
+          decorator ? tableDecorator(React, Carbon) : null,
           React.createElement(Carbon.TableCell, null, 'Ada'),
         ),
         React.createElement(
@@ -4815,6 +4832,8 @@ export const COMPONENTS = [
     variants: [
       tableRow('default', {}),
       tableRow('selected', { isSelected: true }),
+      tableRow('ai-label', {}, { decorator: true }),
+      tableRow('ai-label-selected', { isSelected: true }, { decorator: true }),
     ],
   },
   {

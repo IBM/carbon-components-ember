@@ -246,7 +246,19 @@ export interface DataTableRowSignature {
 
 /** A row, selected as its row is, as `getRowProps` sets one up. */
 export const DataTableRow: TOC<DataTableRowSignature> = <template>
-  <TableRow @isSelected={{@row.isSelected}} ...attributes>{{yield}}</TableRow>
+  {{~#if (has-block-params "decorator")~}}
+    <TableRow @isSelected={{@row.isSelected}} ...attributes>
+      <:default>{{yield}}</:default>
+      <:decorator as |AILabel|>{{yield AILabel to="decorator"}}</:decorator>
+    </TableRow>
+  {{~else if (has-block "decorator")~}}
+    <TableRow @isSelected={{@row.isSelected}} ...attributes>
+      <:default>{{yield}}</:default>
+      <:decorator></:decorator>
+    </TableRow>
+  {{~else~}}
+    <TableRow @isSelected={{@row.isSelected}} ...attributes>{{yield}}</TableRow>
+  {{~/if~}}
 </template>;
 
 export interface DataTableExpandRowSignature {

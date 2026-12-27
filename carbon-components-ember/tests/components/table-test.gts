@@ -915,6 +915,31 @@ module('Integration | Component | Table expansion', (hooks) => {
     assert.dom('[data-test-row] > td').exists({ count: 3 });
   });
 
+  test('an empty decorator block renders an empty cell in a plain row too', async function (assert) {
+    await render(
+      <template>
+        <Table>
+          <TableBody>
+            <TableRow @isSelected={{true}} data-test-row>
+              <:decorator></:decorator>
+              <:default><TableCell>Ada</TableCell></:default>
+            </TableRow>
+          </TableBody>
+        </Table>
+      </template>,
+    );
+
+    assert
+      .dom('[data-test-row]')
+      .hasAttribute('class', 'cds--data-table--selected');
+    assert
+      .dom('[data-test-row] > :first-child')
+      .hasClass('cds--table-column-decorator')
+      .doesNotHaveClass('cds--table-column-decorator--active');
+    assert.strictEqual(find('[data-test-row]')!.textContent, 'Ada');
+    assert.dom('[data-test-row] > td').exists({ count: 2 });
+  });
+
   test('a decorator row is active only with a decorator', async function (assert) {
     await render(
       <template>
