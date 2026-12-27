@@ -31,6 +31,10 @@ dom-parity/node_modules
 !PARITY_CHECK.md
 !.github
 !.github/**/*
+!screen-reader
+!screen-reader/**/*
+screen-reader/node_modules
+screen-reader/report.md
 !scripts
 !scripts/**/*
 scripts/node_modules

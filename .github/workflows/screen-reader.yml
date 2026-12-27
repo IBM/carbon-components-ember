@@ -1,0 +1,138 @@
+name: Screen reader
+
+# Presses keys with a screen reader running, in main's deployed Storybook and
+# Carbon React's, and writes what it says in each to the job's summary
+# (screen-reader/). NVDA's jobs fail when ours leaves out what it has to say.
+on:
+  schedule:
+    - cron: "0 8 * * *"
+  workflow_dispatch:
+    inputs:
+      storybook:
+        # GitHub Pages can serve the one before it until then.
+        description: Another Storybook to try, such as a pull request's preview, ten minutes after it deploys
+  pull_request:
+    paths:
+      - .github/workflows/screen-reader.yml
+      - screen-reader/**
+
+concurrency:
+  # A run asked for on main doesn't cancel the nightly one.
+  group: screen-reader-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  STORYBOOK_URL: ${{ inputs.storybook }}
+
+jobs:
+  nvda:
+    name: NVDA (${{ matrix.shard }}/6)
+    runs-on: windows-2025
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # NVDA runs once per machine.
+        shard: [1, 2, 3, 4, 5, 6]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github
+            patches
+            screen-reader
+
+      # Corepack brings its own, and npm won't write over these.
+      - name: Remove the runner's Yarn and pnpm
+        run: npm uninstall --global yarn pnpm
+
+      # It installs only one package, so it mustn't save the store.
+      - name: Setup Node and pnpm
+        uses: ./.github/actions/setup-pnpm
+        with:
+          cache: false
+
+      - name: Install dependencies
+        run: |
+          pnpm install --frozen-lockfile --filter screen-reader
+          pnpm --filter screen-reader exec playwright install chromium
+
+      # The version @guidepup/guidepup names, checked against its hash.
+      - name: Install NVDA
+        run: pnpm --filter screen-reader exec guidepup install nvda
+
+      - name: Test
+        run: pnpm --filter screen-reader test --shard ${{ matrix.shard }}/6
+
+  # Only when asked: VoiceOver is slower here, and doesn't always start.
+  voiceover:
+    name: VoiceOver (${{ matrix.browser }}, ${{ matrix.shard }}/4)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: macos-26
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [webkit, chromium]
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github
+            patches
+            screen-reader
+
+      - name: Setup Node and pnpm
+        uses: ./.github/actions/setup-pnpm
+        with:
+          cache: false
+
+      - name: Install dependencies
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: |
+          pnpm install --frozen-lockfile --filter screen-reader
+          pnpm --filter screen-reader exec playwright install "$BROWSER"
+          # Lets Tab reach buttons in WebKit.
+          defaults write -g AppleKeyboardUIMode -int 3
+          pnpm --filter screen-reader exec guidepup setup --ci
+          pnpm --filter screen-reader exec guidepup install voiceover
+
+      - name: Test
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: pnpm --filter screen-reader test --browser "$BROWSER" --shard ${{ matrix.shard }}/4
+
+  # Nobody looks at a nightly run, so a failure opens an issue, or
+  # comments on the one still open.
+  report:
+    name: Report
+    needs: nvda
+    if: always() && needs.nvda.result != 'success' && github.event_name == 'schedule'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Open an issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          TITLE: The nightly NVDA run fails
+        run: |
+          open=$(gh issue list --state open --label tooling --limit 200 --json title,number --jq '.[] | select(.title == env.TITLE) | .number')
+          if [[ -n $open ]]; then
+            gh issue comment "$open" --body "Failed again: $RUN"
+          else
+            gh issue create --title "$TITLE" --label a11y,tooling --body "Each job's summary says what NVDA left out, or what went wrong: $RUN"
+          fi
