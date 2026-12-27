@@ -1,19 +1,20 @@
 // Runs flows.mjs with NVDA in our Storybook and Carbon React's, and writes
-// what it said in each to the job's summary, or nvda-report.md. Fails when ours
+// what it said in each to the job's summary, or report.md. Fails when ours
 // lacks something a step has to say. Needs Windows; elsewhere, `--dry-run`
 // presses the keys without a screen reader, to check that the stories take the
 // flows.
 //
-//   node nvda.mjs [--dry-run] [--only <part of a flow's name>] [--shard 1/6]
+//   node run.mjs [--dry-run] [--only <part of a flow's name>] [--shard 1/6]
 import { writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
-import { nvda } from '@guidepup/guidepup';
-import { chromium } from 'playwright';
+import { macOSActivateId, nvda, screenReader } from '@guidepup/guidepup';
+import * as playwright from 'playwright';
 import { flows } from './flows.mjs';
 
 const { values: options } = parseArgs({
   options: {
     'dry-run': { type: 'boolean' },
+    browser: { type: 'string', default: 'chromium' },
     only: { type: 'string', default: '' },
     shard: { type: 'string', default: '1/1' },
   },
@@ -33,9 +34,9 @@ const STORYBOOKS = {
 // Everything NVDA says until it's quiet for a second.
 const EVERYTHING = { capture: true, captureOptions: { initialTimeout: 2000 } };
 
-const browser = await chromium.launch({
+const browser = await playwright[options.browser].launch({
   headless: Boolean(options['dry-run']),
-  args: ['--start-maximized'],
+  args: options.browser === 'chromium' ? ['--start-maximized'] : [],
 });
 
 // Stands in for NVDA: presses the keys, and "says" what has focus.
@@ -74,6 +75,17 @@ async function focusBrowser(page) {
   await page.goto('data:text/html,<title>Screen reader check</title>');
   await page.bringToFront();
 
+  if (process.platform === 'darwin') {
+    await macOSActivateId(
+      {
+        chromium: 'com.google.chrome.for.testing',
+        webkit: 'org.webkit.Playwright',
+      }[options.browser],
+    );
+    await page.waitForTimeout(1000);
+    return;
+  }
+
   for (let attempt = 0; attempt < 10; attempt++) {
     await nvda.perform(nvda.keyboardCommands.reportTitle, EVERYTHING);
     const title = await nvda.lastSpokenPhrase();
@@ -91,7 +103,7 @@ async function focusBrowser(page) {
 async function run(flow, storybook) {
   const context = await browser.newContext({ viewport: null });
   const page = await context.newPage();
-  const reader = options['dry-run'] ? dryRun(page) : nvda;
+  const reader = options['dry-run'] ? dryRun(page) : screenReader;
   // NVDA starts on the first thing in the page. If that's a button, Tab goes to
   // the one after it.
   await page.addInitScript(() => {
@@ -180,10 +192,12 @@ const report = [];
 let failures = 0;
 
 if (!options['dry-run']) {
-  await nvda.start({
+  await screenReader.start({
     ...EVERYTHING,
     // Otherwise it reads the whole page out once it loads.
-    settings: { virtualBuffers: { autoSayAllOnPageLoad: false } },
+    ...(process.platform === 'win32' && {
+      settings: { virtualBuffers: { autoSayAllOnPageLoad: false } },
+    }),
   });
 }
 
@@ -215,11 +229,11 @@ try {
   }
 } finally {
   if (!options['dry-run']) {
-    await nvda.stop();
+    await screenReader.stop();
   }
   await browser.close();
   writeFileSync(
-    process.env.GITHUB_STEP_SUMMARY ?? 'nvda-report.md',
+    process.env.GITHUB_STEP_SUMMARY ?? 'report.md',
     report.join('\n'),
   );
 }

@@ -34,7 +34,7 @@ dom-parity/node_modules
 !screen-reader
 !screen-reader/**/*
 screen-reader/node_modules
-screen-reader/nvda-report.md
+screen-reader/report.md
 !scripts
 !scripts/**/*
 scripts/node_modules
