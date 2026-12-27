@@ -138,6 +138,7 @@ export default class OverflowMenu extends Component<OverflowMenuSignature> {
     'icon-description': 'Options',
   });
   trigger?: OverflowMenuSignature['Element'];
+  #menu?: HTMLElement;
   #lastOpenArg?: boolean;
 
   constructor(owner: Owner, args: OverflowMenuSignature['Args']) {
@@ -234,11 +235,24 @@ export default class OverflowMenu extends Component<OverflowMenuSignature> {
     this.#setOpen(false);
 
     if (focusTrigger) {
-      // Before the render sets it, or NVDA reads the trigger as expanded.
-      this.trigger?.setAttribute('aria-expanded', 'false');
-      this.trigger?.focus();
+      this.#focusTrigger();
     }
   };
+
+  // The render that closes the menu comes after the focus, and NVDA reads the
+  // trigger as expanded unless both say it's closed by then.
+  #focusTrigger() {
+    const menu = this.#menu;
+
+    if (menu) {
+      menu.inert = true;
+      // If the menu was opened again before the render, it stays.
+      afterRender(this, () => (menu.inert = false));
+    }
+
+    this.trigger?.setAttribute('aria-expanded', 'false');
+    this.trigger?.focus();
+  }
 
   toggle = () => {
     this.#setOpen(!this.isOpen);
@@ -297,6 +311,8 @@ export default class OverflowMenu extends Component<OverflowMenuSignature> {
       return;
     }
 
+    this.#menu = menu;
+
     const direction = this.direction;
     const side = direction === 'top' ? 'bottom' : 'top';
     const flipped = Boolean(this.args.flipped);
@@ -348,7 +364,10 @@ export default class OverflowMenu extends Component<OverflowMenuSignature> {
 
     afterRender(this, () => this.focusInitial(menu));
 
-    return teardown;
+    return () => {
+      this.#menu = undefined;
+      teardown();
+    };
   });
 
   focusInitial(menu: HTMLElement) {
