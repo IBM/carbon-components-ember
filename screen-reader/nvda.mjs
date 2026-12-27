@@ -1,5 +1,5 @@
 // Runs flows.mjs with NVDA in our Storybook and Carbon React's, and writes
-// what it said in each to nvda-report.md. Fails when ours lacks something a
+// what it said in each to the job's summary, or nvda-report.md. Fails when ours lacks something a
 // step has to say. Needs Windows; elsewhere, `--dry-run` presses the keys
 // without a screen reader, to check that the stories take the flows.
 //
@@ -204,7 +204,10 @@ try {
     await nvda.stop();
   }
   await browser.close();
-  writeFileSync('nvda-report.md', report.join('\n'));
+  writeFileSync(
+    process.env.GITHUB_STEP_SUMMARY ?? 'nvda-report.md',
+    report.join('\n'),
+  );
 }
 
 console.log(`\n${failures} steps lack something they have to say`);

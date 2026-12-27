@@ -30,9 +30,19 @@ jobs:
       run:
         shell: bash
     steps:
+      # The QUnit snapshots' names have characters Windows doesn't allow. git
+      # refuses them even outside a sparse checkout, unless told not to.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        env:
+          GIT_CONFIG_COUNT: 1
+          GIT_CONFIG_KEY_0: core.protectNTFS
+          GIT_CONFIG_VALUE_0: false
         with:
           persist-credentials: false
+          sparse-checkout: |
+            .github
+            patches
+            screen-reader
 
       # It installs only one package, so it mustn't save the store.
       - name: Setup Node and pnpm
@@ -51,7 +61,3 @@ jobs:
 
       - name: Test
         run: pnpm --filter screen-reader test --shard ${{ matrix.shard }}/4
-
-      - name: Report
-        if: ${{ !cancelled() }}
-        run: cat screen-reader/nvda-report.md >> "$GITHUB_STEP_SUMMARY"
