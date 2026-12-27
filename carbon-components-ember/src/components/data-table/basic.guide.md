@@ -8,7 +8,7 @@ Like Carbon React's render function, the block gets everything it needs in one o
 
 | Name | What it is |
 | --- | --- |
-| `table.rows` | The rows to show, sorted and filtered, each with its `cells` |
+| `table.rows` | The rows to show, sorted and filtered, each with its `cells`, and the object from `@rows` as `data` |
 | `table.headers` | The columns |
 | `table.selectedRows` | The selected rows, leaving out disabled ones |
 | `table.batchActionProps` | Whether the batch actions show, and the number of selected and of all rows |
@@ -27,6 +27,12 @@ Like Carbon React's render function, the block gets everything it needs in one o
 ### Prop getters
 
 There are none to spread. The parts that need the table's state come connected to it instead, such as `table.TableHeader` for `getHeaderProps` and `table.TableRow` for `getRowProps`: give each one its `@header`, `@row` or `@cell`.
+
+### Cells with components
+
+Loop over `row.cells` when every cell shows its value. When a column needs a component, [write the row's cells by hand](#anchor--components-datatable-basic--custom-cells) instead: read the values from `row.data`, your own object, and give each `table.TableCell` the key of its column as `@header`. `row.data` can have values that no column shows, and `table.selectedRows` have it too, for what the batch actions do.
+
+The cells no longer follow `@headers` then, so change the two together.
 
 ## Accessible Name
 

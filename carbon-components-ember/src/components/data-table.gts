@@ -21,7 +21,7 @@ import {
   DataTableTable,
   DataTableToolbar,
 } from './data-table/-parts.gts';
-import { DataTableState } from './data-table/-state.ts';
+import { DataTableState, hasAILabel } from './data-table/-state.ts';
 import Table from './table/table.gts';
 import TableBody from './table/table-body.gts';
 import TableHead from './table/table-head.gts';
@@ -30,6 +30,7 @@ import { appLocale, translator } from '../utils/translator.ts';
 
 import type { WithBoundArgs } from '@glint/template';
 import type {
+  DataTableBaseRow,
   DataTableHeader as Header,
   DataTableInputRow,
   DataTableRow as Row,
@@ -39,6 +40,7 @@ import type {
 import type { TableSignature } from './table/table.gts';
 
 export type {
+  DataTableBaseRow,
   DataTableCell,
   DataTableHeader,
   DataTableInputRow,
@@ -91,12 +93,15 @@ export interface DataTableBatchActionProps {
  * and filtered, what changes them, and the table parts bound to them in
  * place of React's `getHeaderProps`, `getRowProps` and the rest.
  */
-export interface DataTableRenderProps<T = unknown> {
-  /** The rows to render, sorted and filtered, each with a cell per header. */
-  rows: Row<T>[];
+export interface DataTableRenderProps<T = unknown, D = unknown> {
+  /**
+   * The rows to render, sorted and filtered, each with a cell per header and
+   * its row of `@rows` as `data`.
+   */
+  rows: Row<T, D>[];
   headers: Header[];
   /** The selected rows, leaving out disabled ones. */
-  selectedRows: Row<T>[];
+  selectedRows: Row<T, D>[];
   radio: boolean | undefined;
   /** Sorts by a header's key: ascending, descending, then unsorted. */
   sortBy: (headerKey: string) => void;
@@ -130,7 +135,10 @@ export interface DataTableRenderProps<T = unknown> {
   TableSelectAll: WithBoundArgs<typeof DataTableSelectAll, 'table'>;
   /** The cell that selects a row: give it `@row` (`getSelectionProps({ row })`). */
   TableSelectRow: WithBoundArgs<typeof DataTableSelectRow, 'table'>;
-  /** A cell that names its header: give it `@cell` (`getCellProps`). */
+  /**
+   * A cell that names its header: give it `@cell` (`getCellProps`), or its
+   * column's key as `@header`.
+   */
   TableCell: WithBoundArgs<typeof DataTableCell, 'table'>;
   /** The toolbar (`getToolbarProps`). */
   TableToolbar: WithBoundArgs<typeof DataTableToolbar, 'table'>;
@@ -139,7 +147,7 @@ export interface DataTableRenderProps<T = unknown> {
 }
 
 export interface DataTableSignature<
-  R extends DataTableInputRow = DataTableInputRow,
+  R extends DataTableBaseRow = DataTableInputRow,
 > {
   Args: {
     /** The rows: each an `id`, and a value for each header's `key`. */
@@ -182,7 +190,7 @@ export interface DataTableSignature<
      * The table, built from the parts it yields. Without a block, it renders
      * the headers and a row per row.
      */
-    default: [table: DataTableRenderProps<DataTableCellValue<R>>];
+    default: [table: DataTableRenderProps<DataTableCellValue<R>, R>];
   };
 }
 
@@ -201,7 +209,7 @@ const display = (value: unknown) =>
  * table of its rows.
  */
 export default class DataTable<
-  R extends DataTableInputRow = DataTableInputRow,
+  R extends DataTableBaseRow = DataTableInputRow,
 > extends Component<DataTableSignature<R>> {
   #appLocale = appLocale(this);
 
@@ -212,11 +220,11 @@ export default class DataTable<
 
   // The state keeps any values; these are the rows' own.
   get rows() {
-    return this.state.rows as Row<DataTableCellValue<R>>[];
+    return this.state.rows as Row<DataTableCellValue<R>, R>[];
   }
 
   get selectedRows() {
-    return this.state.selectedRows as Row<DataTableCellValue<R>>[];
+    return this.state.selectedRows as Row<DataTableCellValue<R>, R>[];
   }
 
   #id = guidFor(this);
@@ -253,6 +261,11 @@ export default class DataTable<
   );
 
   headerId = (key: string) => `${this.prefix}__header-${key}`;
+
+  hasAILabel = (key: string) =>
+    this.args.headers.some(
+      (header) => header.key === key && hasAILabel(header),
+    );
 
   isSortHeader = (key: string) => this.state.sortHeaderKey === key;
 

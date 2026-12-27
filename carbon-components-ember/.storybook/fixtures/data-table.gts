@@ -6,8 +6,7 @@ import type {
 // Rows, headers and arguments the DataTable story pages share, as Carbon
 // React's `stories/shared.js`.
 
-// A type alias, not an interface, so a row is a `DataTableInputRow`.
-export type LoadBalancer = {
+export interface LoadBalancer {
   id: string;
   name: string;
   protocol: string;
@@ -15,7 +14,7 @@ export type LoadBalancer = {
   rule: string;
   attached_groups: string;
   status: string;
-};
+}
 
 export const ROWS: LoadBalancer[] = [
   {

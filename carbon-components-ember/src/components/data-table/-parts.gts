@@ -56,6 +56,7 @@ type DataTableContext = Pick<
   | 'toolbarSize'
   | 't'
   | 'headerId'
+  | 'hasAILabel'
   | 'isSortHeader'
   | 'expandedRowId'
   | 'expandHeaderId'
@@ -470,18 +471,29 @@ export class DataTableSelectRow extends Component<DataTableSelectRowSignature> {
 
 export interface DataTableCellSignature {
   Element: TableCellSignature['Element'];
-  Args: Bound & {
-    /** The cell it renders, from a row the `DataTable` yields. */
-    cell: Cell;
-  };
+  Args:
+    | (Bound & {
+        /** The cell it renders, from a row the `DataTable` yields. */
+        cell: Cell;
+        header?: undefined;
+      })
+    | (Bound & {
+        cell?: undefined;
+        /** In place of `@cell`, the key of its column's header, for a cell written by hand. */
+        header: string;
+      });
   Blocks: TableCellSignature['Blocks'];
 }
 
 /** A cell that names its column's header, as `getCellProps` sets one up. */
 export const DataTableCell: TOC<DataTableCellSignature> = <template>
   <TableCell
-    @hasAILabelHeader={{@cell.hasAILabelHeader}}
-    headers={{@table.headerId @cell.info.header}}
+    @hasAILabelHeader={{if
+      @cell
+      @cell.hasAILabelHeader
+      (@table.hasAILabel @header)
+    }}
+    headers={{@table.headerId (if @cell @cell.info.header @header)}}
     ...attributes
   >{{yield}}</TableCell>
 </template>;

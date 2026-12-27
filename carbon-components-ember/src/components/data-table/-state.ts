@@ -22,18 +22,26 @@ export interface DataTableCell<T = unknown> {
   hasAILabelHeader?: boolean;
 }
 
-/** A row `DataTable` yields, with a cell per header, as Carbon React's `DataTableRow`. */
-export interface DataTableRow<T = unknown> {
+/** What `DataTable` reads of a row besides its values: any object with an `id` is a row. */
+export interface DataTableBaseRow {
   id: string;
-  cells: DataTableCell<T>[];
   disabled?: boolean;
   isExpanded?: boolean;
   isSelected?: boolean;
 }
 
+/** A row `DataTable` yields, with a cell per header, as Carbon React's `DataTableRow`. */
+export interface DataTableRow<
+  T = unknown,
+  D = unknown,
+> extends DataTableBaseRow {
+  cells: DataTableCell<T>[];
+  /** The row of `@rows` it shows. Carbon React types its rows as having these values, but leaves them out. */
+  data: D;
+}
+
 /** A row of `DataTable`'s `@rows`: its `id`, and its value for each header's `key`. */
-export type DataTableInputRow = Omit<DataTableRow, 'cells'> &
-  Record<string, unknown>;
+export type DataTableInputRow = DataTableBaseRow & Record<string, unknown>;
 
 /** A column of `DataTable`'s `@headers`, as Carbon React's `DataTableHeader`. */
 export interface DataTableHeader {
@@ -76,6 +84,10 @@ export type FilterRowsFn = (options: {
 
 export const getCellId = (rowId: string, header: string) =>
   `${rowId}:${header}`;
+
+// A column with an AI label, whose cells take the AI column styles.
+export const hasAILabel = ({ slug, decorator }: DataTableHeader) =>
+  Boolean(slug || decorator);
 
 export const isSelectedRow = (row: {
   isSelected?: boolean;
@@ -207,7 +219,7 @@ export function getNextSortDirection(
 }
 
 export interface DataTableStateArgs {
-  rows: DataTableInputRow[];
+  rows: DataTableBaseRow[];
   headers: DataTableHeader[];
   locale?: string;
   sortRow?: SortRowFn;
@@ -215,27 +227,33 @@ export interface DataTableStateArgs {
   radio?: boolean;
 }
 
-// What users change about a row, which stays while the row stays in `@rows`.
+// What stays while a row stays in `@rows`: what users change about it, and its
+// latest object there. `data` isn't tracked, since rendering writes it: a row
+// reads it through `normalized`, which is.
 class RowFlags {
   @tracked isSelected: boolean;
   @tracked isExpanded: boolean;
+  data: DataTableBaseRow;
 
-  constructor(isSelected: boolean, isExpanded: boolean) {
-    this.isSelected = isSelected;
-    this.isExpanded = isExpanded;
+  constructor(data: DataTableBaseRow) {
+    this.isSelected = data.isSelected ?? false;
+    this.isExpanded = data.isExpanded ?? false;
+    this.data = data;
   }
 }
 
 // A row yielded to templates. It is replaced only when its `disabled` or a
 // cell changes, and selecting or expanding it updates it in place, so an
-// unkeyed `{{#each}}` keeps its elements, and their focus. Like React's plain
-// object, it has `isSelected` and `isExpanded` as enumerable own properties.
+// unkeyed `{{#each}}` keeps its elements, and their focus; `data` follows
+// `@rows` either way. Like React's plain object, it has them all as enumerable
+// own properties.
 class Row<T = unknown> implements DataTableRow<T> {
   readonly id: string;
   readonly disabled: boolean;
   readonly cells: DataTableCell<T>[];
   declare isSelected: boolean;
   declare isExpanded: boolean;
+  declare readonly data: DataTableBaseRow;
   #flags: RowFlags;
 
   constructor(
@@ -243,11 +261,13 @@ class Row<T = unknown> implements DataTableRow<T> {
     disabled: boolean,
     cells: DataTableCell<T>[],
     flags: RowFlags,
+    getData: () => DataTableBaseRow,
   ) {
     this.id = id;
     this.disabled = disabled;
     this.cells = cells;
     this.#flags = flags;
+    Object.defineProperty(this, 'data', { enumerable: true, get: getData });
 
     for (const key of ['isSelected', 'isExpanded'] as const) {
       Object.defineProperty(this, key, {
@@ -270,6 +290,7 @@ class Row<T = unknown> implements DataTableRow<T> {
       id: this.id,
       disabled: this.disabled,
       cells: this.cells,
+      data: this.data,
       isSelected: this.isSelected,
       isExpanded: this.isExpanded,
     };
@@ -326,10 +347,12 @@ export class DataTableState {
     this.#cells = new Map();
 
     for (const input of rows) {
-      const cells = headers.map(({ key, slug, decorator }) => {
+      const values = input as DataTableInputRow;
+      const cells = headers.map((header) => {
+        const { key } = header;
         const id = getCellId(input.id, key);
-        const value = input[key];
-        const hasAILabelHeader = Boolean(slug || decorator);
+        const value = values[key];
+        const hasAILabelHeader = hasAILabel(header);
         const prev = prevCells.get(id);
         const cell =
           prev &&
@@ -354,23 +377,19 @@ export class DataTableState {
       });
 
       const prev = prevRows.get(input.id);
+      const flags = prev ? Row.flagsOf(prev) : new RowFlags(input);
       const disabled = input.disabled ?? false;
+
+      flags.data = input;
+
       const row =
         prev &&
         prev.disabled === disabled &&
         prev.cells.length === cells.length &&
         prev.cells.every((cell, i) => cell === cells[i])
           ? prev
-          : new Row(
-              input.id,
-              disabled,
-              cells,
-              prev
-                ? Row.flagsOf(prev)
-                : new RowFlags(
-                    input.isSelected ?? false,
-                    input.isExpanded ?? false,
-                  ),
+          : new Row(input.id, disabled, cells, flags, () =>
+              this.#latestData(flags),
             );
 
       this.#rows.set(input.id, row);
@@ -378,6 +397,12 @@ export class DataTableState {
     }
 
     return { rowIds: rows.map((row) => row.id), rowsById, cellsById };
+  }
+
+  #latestData(flags: RowFlags) {
+    void this.normalized;
+
+    return flags.data;
   }
 
   /** Every row's id, in the sort order. */

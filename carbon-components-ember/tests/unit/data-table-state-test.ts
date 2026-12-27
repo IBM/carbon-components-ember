@@ -348,6 +348,35 @@ module('Unit | data-table state', function () {
     assert.false(row!.isSelected);
   });
 
+  test('a row and its snapshot have the object they came from as data', function (assert) {
+    const { args, state } = setup();
+    const [a] = state.rows;
+
+    state.selectRow('a');
+    assert.strictEqual(a!.data, ROWS[0]);
+    assert.strictEqual(state.selectedRows[0]!.data, ROWS[0]);
+    assert.true(Object.keys(a!).includes('data'));
+
+    // The region isn't a header, so no cell changes, and the row stays.
+    const moved = { ...ROWS[0]!, region: 'Dallas' };
+
+    args.rows = [moved, ROWS[1]!, ROWS[2]!];
+    assert.strictEqual(state.rows[0], a);
+    assert.strictEqual(a!.data, moved);
+    assert.strictEqual(state.selectedRows[0]!.data, moved);
+
+    // A row held from before a change follows it too, until its row leaves.
+    const renamed = { ...moved, name: 'Load balancer 11' };
+
+    args.rows = [renamed];
+    assert.notStrictEqual(state.rows[0], a);
+    assert.strictEqual(a!.data, renamed);
+
+    args.rows = [];
+    assert.deepEqual(state.rows, []);
+    assert.strictEqual(a!.data, renamed);
+  });
+
   test('the batch actions stay hidden when new rows leave none selected', function (assert) {
     const { args, state } = setup();
 
