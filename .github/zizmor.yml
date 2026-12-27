@@ -1,0 +1,16 @@
+# https://docs.zizmor.sh/configuration/
+rules:
+  unpinned-uses:
+    config:
+      policies:
+        # GitHub's own actions by tag, anyone else's by commit. Locking them
+        # all waits for Dependabot to update the lock file reliably (#1518).
+        'actions/*': ref-pin
+        '*': hash-pin
+  dependabot-cooldown:
+    config:
+      # As long as pnpm waits before it installs a new version.
+      days: 1
+  self-repository:
+    # Every job checks out this repository before it uses our own actions.
+    disable: true

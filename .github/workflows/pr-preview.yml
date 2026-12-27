@@ -19,6 +19,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Setup Node and pnpm
         uses: ./.github/actions/setup-pnpm
@@ -62,6 +64,7 @@ jobs:
       - name: Checkout gh-pages branch
         uses: actions/checkout@v7
         with:
+          persist-credentials: true # pushes below
           token: ${{ secrets.GITHUB_TOKEN }}
           ref: gh-pages
           path: gh-pages
@@ -143,6 +146,7 @@ jobs:
       - name: Checkout gh-pages branch
         uses: actions/checkout@v7
         with:
+          persist-credentials: true # pushes below
           token: ${{ secrets.GITHUB_TOKEN }}
           ref: gh-pages
           path: gh-pages

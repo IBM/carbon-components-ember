@@ -35,6 +35,8 @@ jobs:
         shard: [1, 2]
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Setup Node and pnpm
         uses: ./.github/actions/setup-pnpm

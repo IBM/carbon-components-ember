@@ -30,6 +30,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - id: changes
@@ -93,6 +94,8 @@ jobs:
         shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Setup Node and pnpm
         uses: ./.github/actions/setup-pnpm
@@ -121,9 +124,10 @@ jobs:
       - name: Test stories
         env:
           GH_TOKEN: ${{ github.token }}
+          SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
           STALE: ${{ needs.changes.outputs.screenshots-stale }}
         run: |
-          args=(--shard=${{ matrix.shard }}/${{ strategy.job-total }})
+          args=(--shard="$SHARD")
           if [[ $GITHUB_REF == refs/heads/main ]]; then
             args+=(--update)
           elif [[ $STALE == true ]] ||
@@ -172,6 +176,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Setup Node and pnpm
         uses: ./.github/actions/setup-pnpm
@@ -460,21 +466,23 @@ jobs:
           path: site/version
       - uses: actions/checkout@v7
         with:
+          persist-credentials: true # pushes below
           token: ${{ secrets.GITHUB_TOKEN }}
           ref: gh-pages
           path: gh-pages
       - id: push
+        env:
+          VERSION: ${{ github.ref_type == 'tag' && github.ref_name || 'main' }}
         run: |-
           cd $GITHUB_WORKSPACE/gh-pages
           git config --global user.name 'Patrick Pircher'
           git config --global user.email 'patricklx@users.noreply.github.com'
-          VERSION=${{ github.ref_type == 'tag' && github.ref_name || 'main' }}
           for i in 1 2 3 4 5; do
             # Replace the version's folder, so no files from an earlier
             # deploy (e.g. the old docs-app site) are left behind.
-            rm -rf versions/$VERSION
+            rm -rf "versions/$VERSION"
             mkdir -p versions
-            cp -r $GITHUB_WORKSPACE/site/version versions/$VERSION
+            cp -r $GITHUB_WORKSPACE/site/version "versions/$VERSION"
             git add -A .
             if git diff --staged --quiet; then
               echo "No changes to deploy"

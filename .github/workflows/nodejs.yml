@@ -24,6 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - id: changes
@@ -37,6 +38,8 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       # The specification's own validator, pinned with hashes. It reads only
       # SKILL.md and the folder's name, so this covers the packed skill too.
@@ -60,6 +63,8 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       # It installs only the root, so it mustn't save the store.
       - name: Setup Node and pnpm
@@ -86,6 +91,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Setup Node and pnpm
         uses: ./.github/actions/setup-pnpm
@@ -129,6 +136,8 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Setup Node and pnpm
         uses: ./.github/actions/setup-pnpm
@@ -147,6 +156,8 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Setup Node and pnpm
         uses: ./.github/actions/setup-pnpm
@@ -165,6 +176,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Setup Node and pnpm
         uses: ./.github/actions/setup-pnpm
@@ -192,6 +205,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Setup Node and pnpm
         uses: ./.github/actions/setup-pnpm
@@ -242,6 +257,8 @@ jobs:
       matrix: ${{ steps.set-matrix.outputs.matrix }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Setup Node and pnpm
         uses: ./.github/actions/setup-pnpm
@@ -268,6 +285,8 @@ jobs:
       - name: Checkout
         if: needs.changes.outputs.addon == 'true'
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Setup Node and pnpm
         if: needs.changes.outputs.addon == 'true'
@@ -276,7 +295,9 @@ jobs:
       - name: Apply scenario
         if: needs.changes.outputs.addon == 'true'
         working-directory: ./carbon-components-ember
-        run: pnpm dlx @embroider/try apply ${{ matrix.name }}
+        env:
+          SCENARIO: ${{ matrix.name }}
+        run: pnpm dlx @embroider/try apply "$SCENARIO"
 
       - name: Install dependencies
         if: needs.changes.outputs.addon == 'true'

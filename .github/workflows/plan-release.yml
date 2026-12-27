@@ -26,6 +26,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          persist-credentials: false
           fetch-depth: 0
           ref: "main"
       # This will only cause the `check-plan` job to have a "command" of `release`
@@ -51,6 +52,7 @@ jobs:
         # We need to download lots of history so that
         # github-changelog can discover what's changed since the last release
         with:
+          persist-credentials: true # pushes below
           fetch-depth: 0
           ref: "main"
       - name: Setup Node and pnpm
