@@ -29,8 +29,9 @@ export interface Toast {
   /** The close button's label. */
   ariaLabel?: string;
   /**
-   * `'status'` by default, or `'alertdialog'` for a toast with an action,
-   * which then takes focus.
+   * `'alertdialog'` by default for a toast with an action, which then takes
+   * focus. Others need none: `ToastNotificationList` announces them when the
+   * screen reader is idle. `'alert'` interrupts it instead.
    */
   role?: string;
   /** Called when the toast closes. Return `false` from a close button click to keep it. */
