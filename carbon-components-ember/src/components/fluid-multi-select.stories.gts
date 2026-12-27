@@ -151,7 +151,11 @@ export const FilterableWithLayer = Filterable.extend({
       },
     },
   },
-  args: { label: '', titleText: 'Multiselect title' },
+  args: {
+    initialSelectedItems: [],
+    label: '',
+    titleText: 'Multiselect title',
+  },
   decorators: [withLayer],
 });
 

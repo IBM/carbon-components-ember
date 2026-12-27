@@ -137,13 +137,11 @@ export const WithAILabel = meta.story({
       },
     },
   },
-  args: { initialSelectedItem: items[2] },
   render: (args: StoryArgs) => <template>
     <FluidComboBox
       @titleText={{args.titleText}}
       @items={{args.items}}
       @itemToString={{args.itemToString}}
-      @initialSelectedItem={{args.initialSelectedItem}}
       @onChange={{args.onChange}}
     >
       <:decorator as |AILabel|>

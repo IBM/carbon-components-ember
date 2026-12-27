@@ -305,12 +305,14 @@ export const WithAILabel = meta.story({
       },
     },
   },
+  args: { initialSelectedItem: items[1] },
   render: (args: StoryArgs) => <template>
     <Dropdown
       @titleText={{args.titleText}}
       @label={{args.label}}
       @items={{args.items}}
       @itemToString={{args.itemToString}}
+      @initialSelectedItem={{args.initialSelectedItem}}
       @onChange={{args.onChange}}
     >
       <:decorator as |AILabel|>
@@ -323,6 +325,7 @@ export const WithAILabel = meta.story({
 });
 
 export const WithLayer = Default.extend({
+  args: { initialSelectedItem: items[1] },
   decorators: [withLayer],
   parameters: {
     docs: {
