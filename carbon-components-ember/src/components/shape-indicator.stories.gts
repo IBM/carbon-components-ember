@@ -1,4 +1,4 @@
-import { expect, waitFor } from 'storybook/test';
+import { expect } from 'storybook/test';
 
 import preview from '#storybook/preview.ts';
 import ShapeIndicator, { ShapeIndicatorKinds } from './shape-indicator.gts';
@@ -150,16 +150,15 @@ Compact.test(
     await expect(trigger).toHaveFocus();
     await expect(trigger).toHaveAttribute('aria-expanded', 'true');
 
-    // If the trigger lost focus here, the next Tab would land on it again
-    // and reopen the tooltip (#1241): say so instead.
-    await expect(
-      trigger.ownerDocument.activeElement,
-      'the trigger kept focus until the second Tab',
-    ).toBe(trigger);
+    // Tab needs somewhere to go: past the last thing on the page, Firefox can
+    // come back to the trigger.
+    const next = trigger.ownerDocument.createElement('input');
+
+    canvasElement.append(next);
+
     await userEvent.tab();
-    // Focus leaves the page here, which Firefox can tell it of late.
-    await waitFor(() =>
-      expect(trigger).toHaveAttribute('aria-expanded', 'false'),
-    );
+    await expect(next).toHaveFocus();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    next.remove();
   },
 );
