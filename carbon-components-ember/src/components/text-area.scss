@@ -8,3 +8,19 @@
 .cds--text-area__wrapper:not(.cds--text-area__wrapper--cols) .cds--text-area {
   inline-size: 100%;
 }
+
+// Carbon React sets this from its script: the user can't resize a text area
+// that has a width in columns.
+.cds--text-area__wrapper--cols .cds--text-area {
+  resize: none;
+}
+
+// And it wraps the texts at the width of the field: they take no part in the
+// width of the form item, which fits its content.
+.cds--form-item:has(.cds--text-area__wrapper--cols) {
+  > .cds--form__helper-text,
+  > .cds--form-requirement {
+    inline-size: 0;
+    min-inline-size: 100%;
+  }
+}
