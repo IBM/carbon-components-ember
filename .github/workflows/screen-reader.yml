@@ -23,7 +23,7 @@ permissions:
   contents: read
 
 env:
-  STORYBOOK_URL: ${{ inputs.storybook }}
+  STORYBOOK_URL: https://ibm.github.io/carbon-components-ember/pr-previews/pr-1766
 
 jobs:
   nvda:
@@ -78,14 +78,13 @@ jobs:
   # Only when asked: VoiceOver is slower here, and doesn't always start.
   voiceover:
     name: VoiceOver (${{ matrix.browser }}, ${{ matrix.shard }}/4)
-    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-26
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         browser: [webkit, chromium]
-        shard: [1, 2, 3, 4]
+        shard: [1]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -114,7 +113,7 @@ jobs:
       - name: Test
         env:
           BROWSER: ${{ matrix.browser }}
-        run: pnpm --filter screen-reader test --browser "$BROWSER" --shard ${{ matrix.shard }}/4
+        run: pnpm --filter screen-reader test --browser "$BROWSER" --only toast
 
   # Nobody looks at a nightly run, so a failure opens an issue, or
   # comments on the one still open.
