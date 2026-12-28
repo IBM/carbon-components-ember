@@ -1,6 +1,7 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { render, click } from '@ember/test-helpers';
+import { render, click, settled } from '@ember/test-helpers';
+import { tracked } from '@glimmer/tracking';
 import FeedbackButtons from '#src/components/ai-chat/feedback-buttons.gts';
 
 module('Integration | Component | ai-chat/FeedbackButtons', (hooks) => {
@@ -66,8 +67,18 @@ module('Integration | Component | ai-chat/FeedbackButtons', (hooks) => {
       .doesNotHaveAttribute('aria-expanded');
   });
 
-  test('aria-controls is built from @panelId', async function (assert) {
-    await render(<template><FeedbackButtons @panelId="msg-1" /></template>);
+  test('aria-controls is built from @panelId, for a button with a details panel', async function (assert) {
+    const hasPositiveDetails = tracked(true);
+
+    await render(
+      <template>
+        <FeedbackButtons
+          @panelId="msg-1"
+          @hasPositiveDetails={{hasPositiveDetails.value}}
+          @hasNegativeDetails={{true}}
+        />
+      </template>,
+    );
 
     assert
       .dom('.cds-aichat-feedback-buttons__positive')
@@ -75,5 +86,11 @@ module('Integration | Component | ai-chat/FeedbackButtons', (hooks) => {
     assert
       .dom('.cds-aichat-feedback-buttons__negative')
       .hasAttribute('aria-controls', 'msg-1-feedback-negative');
+
+    hasPositiveDetails.value = false;
+    await settled();
+    assert
+      .dom('.cds-aichat-feedback-buttons__positive')
+      .doesNotHaveAttribute('aria-controls');
   });
 });
