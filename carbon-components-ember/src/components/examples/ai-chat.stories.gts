@@ -203,7 +203,7 @@ Default.test(
     await selectChat(context, 'Who owns the search service?');
     await canvas.findByText(/team does/);
     await selectChat(context, 'Why did checkout slow down on Tuesday?');
-    await canvas.findByText(/look up all the rates/);
+    await canvas.findByText(/^To release it again/);
     await userEvent.click(canvas.getByRole('button', { name: 'Bad response' }));
     await expect(
       canvas.getByRole('textbox', { name: 'What went wrong?' }),
