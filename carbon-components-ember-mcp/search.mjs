@@ -87,7 +87,7 @@ function search(entries, query, values, describe) {
 }
 
 const VALUES =
-  /#(?:[0-9a-f]{6}|[0-9a-f]{3})\b|rgba?\([^)]*\)|(?<![\w-])\d*\.?\d+(?:px|rem)\b/gi;
+  /#(?:[0-9a-f]{6}|[0-9a-f]{3})\b|rgba?\([^()]*\)|(?<![\w-])(?:\d{1,4}(?:\.\d{1,4})?|\.\d{1,4})(?:px|rem)\b/gi;
 
 /** A value as the manifest has it: `#FFF` is `#ffffff`, and `16px` is `1rem`. */
 function normalize(value) {
@@ -96,7 +96,10 @@ function normalize(value) {
     return `#${[...text.slice(1)].map((digit) => digit + digit).join('')}`;
   }
   if (text.startsWith('rgb')) {
-    return text.replace(/\s*,\s*/g, ', ');
+    return text
+      .split(',')
+      .map((part) => part.trim())
+      .join(', ');
   }
   if (/px$|rem$/.test(text)) {
     return `${Number.parseFloat(text) / (text.endsWith('px') ? 16 : 1)}rem`;
