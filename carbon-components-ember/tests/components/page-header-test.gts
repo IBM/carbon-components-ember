@@ -70,13 +70,13 @@ module('Integration | Component | PageHeader', function (hooks) {
 
   hooks.beforeEach(function () {
     original = window.IntersectionObserver;
-    FakeIntersectionObserver.instances = [];
     FakeIntersectionObserver.disconnected = 0;
     window.IntersectionObserver =
       FakeIntersectionObserver as unknown as typeof IntersectionObserver;
   });
   hooks.afterEach(function () {
     window.IntersectionObserver = original;
+    FakeIntersectionObserver.instances = [];
   });
 
   test('it sets the offsets the parts stick by, and its classes', async function (assert) {

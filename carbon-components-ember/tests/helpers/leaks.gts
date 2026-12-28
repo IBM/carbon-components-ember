@@ -386,7 +386,7 @@ export function failOnLeaks() {
  * Chrome's `--js-flags=--expose-gc`; `?leaks=gc` fails without it.
  */
 export function addLeakTests() {
-  const { filter, module, moduleId, testId } = QUnit.config;
+  const { filter, module, moduleId, testId, testFilter } = QUnit.config;
   const hasGc = 'gc' in globalThis;
   const needsGc = new URLSearchParams(location.search).get('leaks') === 'gc';
 
@@ -395,6 +395,7 @@ export function addLeakTests() {
     module: undefined,
     moduleId: undefined,
     testId: undefined,
+    testFilter: undefined,
     // Otherwise a test that failed the last time runs first.
     reorder: false,
   });
@@ -409,7 +410,7 @@ export function addLeakTests() {
       freesElements,
     );
   });
-  Object.assign(QUnit.config, { filter, module, moduleId, testId });
+  Object.assign(QUnit.config, { filter, module, moduleId, testId, testFilter });
 }
 
 const whats = (items: Held[]) => items.map(({ what }) => what);
