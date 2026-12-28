@@ -1,9 +1,11 @@
 // What to press in which story, and what NVDA must say in ours, as #1748 has it.
+// `hold` is a glob of the files that never finish loading in a flow. A step has:
 //
 // - `press`: a key, or several pressed one after the other.
 // - `type`: text to type into the field that has focus.
 // - `hear`: fragments of what NVDA must say in our story, in any order. A step
 //   without any is only reported.
+// - `listen`: how many ms to wait for it to start talking, when 2000 isn't enough.
 const press = (press, ...hear) => ({ press, hear });
 const type = (type, ...hear) => ({ type, hear });
 
@@ -163,8 +165,7 @@ export const flows = [
       press('Tab', 'Options', 'menu button'),
       press('Enter', 'Stop app'),
       press('ArrowDown', 'Restart app'),
-      // It mostly says "expanded", not "collapsed": #1768.
-      press('Escape', 'Options'),
+      press('Escape', 'Options', 'collapsed'),
     ],
   },
   {
@@ -285,6 +286,25 @@ export const flows = [
         hear: ['Assistant said', 'simulated streamed reply'],
       },
       press('Shift+Tab', 'Assistant said', 'simulated streamed reply'),
+    ],
+  },
+  {
+    name: 'AI chat, a recording that loads',
+    story: 'examples-aichat--default&args=delay:2',
+    react: false,
+    hold: '**/sample-audio.mp3',
+    steps: [
+      press(Array(8).fill('Tab'), 'Play the handover'),
+      { press: 'Enter', listen: 6000, hear: ['Audio player loading'] },
+    ],
+  },
+  {
+    name: 'AI chat, a video',
+    story: 'examples-aichat--default&args=delay:2',
+    react: false,
+    steps: [
+      press(Array(9).fill('Tab'), 'Show me how to roll back'),
+      { press: 'Enter', listen: 6000, hear: ['Video player ready'] },
     ],
   },
 ];

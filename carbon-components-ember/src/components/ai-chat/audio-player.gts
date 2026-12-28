@@ -10,6 +10,7 @@ import { cached, tracked } from '@glimmer/tracking';
 import { modifier } from 'ember-modifier';
 import { rawTimeout, task } from 'ember-concurrency';
 import { registerDestructor } from '@ember/destroyable';
+import { Announcer } from './-announcer.ts';
 import {
   detectAudioSource,
   AudioSource,
@@ -51,7 +52,7 @@ export interface AudioPlayerSignature {
      */
     errorMessage?: string;
     /**
-     * What a screen reader hears when the audio starts loading.
+     * What a screen reader hears while the audio loads, unless it's ready at once.
      * @default 'Audio player loading'
      */
     loadingStatusMessage?: string;
@@ -128,11 +129,12 @@ export default class AudioPlayer extends Component<AudioPlayerSignature> {
     'ready-status-message': 'Audio player ready',
   });
 
+  announcer = new Announcer(this, 1);
+
   @tracked isLoading = true;
   @tracked hasError = false;
   @tracked isReady = false;
   @tracked audioSourceType: AudioSource | null = null;
-  @tracked statusMessage = '';
 
   private provider: BaseProvider | null = null;
   private loadGeneration = 0;
@@ -151,7 +153,7 @@ export default class AudioPlayer extends Component<AudioPlayerSignature> {
   // ready (see `handleReady`). `syncPlaying` diffs the incoming value
   // against this rather than trusting that every modifier re-invocation
   // means `@playing` itself changed - empirically, a render triggered by
-  // unrelated tracked state (e.g. `isReady`/`statusMessage` flipping) can
+  // unrelated tracked state (e.g. `isReady` flipping) can
   // still re-run this modifier with the same `@playing` value, and upstream's
   // own `changedProperties.has('playing')` check (Lit's dirty-checking) is
   // exactly this kind of explicit before/after diff, not "was this render
@@ -234,8 +236,9 @@ export default class AudioPlayer extends Component<AudioPlayerSignature> {
     this.providerReady = true;
     // `@playing` may have changed while loading.
     this.applyPlaying(this.args.playing ?? false);
-    this.statusMessage =
-      this.args.readyStatusMessage ?? this.defaultText('ready-status-message');
+    this.announce(
+      this.args.readyStatusMessage ?? this.defaultText('ready-status-message'),
+    );
     this.args.onReady?.();
   }
 
@@ -253,6 +256,12 @@ export default class AudioPlayer extends Component<AudioPlayerSignature> {
     }
   }
 
+  // Only the latest: audio that's soon ready needn't be heard loading.
+  private announce(message: string): void {
+    this.announcer.clear();
+    this.announcer.announce(message);
+  }
+
   private handlePlay(): void {
     this.args.onPlay?.();
   }
@@ -264,7 +273,7 @@ export default class AudioPlayer extends Component<AudioPlayerSignature> {
   private handleError(): void {
     this.isLoading = false;
     this.hasError = true;
-    this.statusMessage = '';
+    this.announcer.clear();
     this.args.onError?.({ message: this.errorMessage });
   }
 
@@ -290,9 +299,10 @@ export default class AudioPlayer extends Component<AudioPlayerSignature> {
     this.isLoading = true;
     this.hasError = false;
     this.isReady = false;
-    this.statusMessage =
+    this.announce(
       this.args.loadingStatusMessage ??
-      this.defaultText('loading-status-message');
+        this.defaultText('loading-status-message'),
+    );
 
     void this.failIfStillLoading.perform();
 
@@ -365,7 +375,7 @@ export default class AudioPlayer extends Component<AudioPlayerSignature> {
   // signal: `ember-modifier` reruns a functional modifier's install/cleanup
   // pair on any render that touches this element's render node - which
   // includes renders caused by this very component's OWN tracked writes
-  // inside `loadAudio` (`isLoading`/`isReady`/`statusMessage`, all read by
+  // inside `loadAudio` (`isLoading`/`isReady`, both read by
   // the template) - not only when `[source]` differs. Relying on
   // reinvocation alone would tear down and reload the whole provider on
   // every such unrelated render, discarding playback position and
@@ -415,14 +425,14 @@ export default class AudioPlayer extends Component<AudioPlayerSignature> {
       aria-label={{this.ariaLabel}}
       ...attributes
     >
-      {{#if this.statusMessage}}
+      {{#each this.announcer.regions key="@index" as |announcement|}}
         <div
           class="cds-aichat-audio-player__status"
           role="status"
           aria-live="polite"
           aria-atomic="true"
-        >{{this.statusMessage}}</div>
-      {{/if}}
+        >{{announcement}}</div>
+      {{/each}}
       <div class={{this.containerClasses}}>
         {{#if this.hasError}}
           <div

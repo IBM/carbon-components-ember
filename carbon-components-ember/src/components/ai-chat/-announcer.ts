@@ -18,12 +18,18 @@ import { task, timeout } from 'ember-concurrency';
 export class Announcer {
   @tracked regions: string[];
 
+  #regionCount: number;
   #next = 0;
   #pending: (string | (() => string))[] = [];
 
   constructor(component: object, regionCount: number) {
     associateDestroyableChild(component, this);
-    this.regions = Array.from({ length: regionCount }, () => '');
+    this.#regionCount = regionCount;
+    this.regions = this.#empty();
+  }
+
+  #empty() {
+    return Array.from({ length: this.#regionCount }, () => '');
   }
 
   /** A function gives its text once it's time to announce it. */
@@ -34,6 +40,15 @@ export class Announcer {
 
     this.#pending.push(message);
     void this.flush.perform();
+  }
+
+  /**
+   * Takes back what was announced, or is about to be, once it no longer holds.
+   * With one region, the same message is read again only after this.
+   */
+  clear() {
+    this.#pending = [];
+    this.regions = this.#empty();
   }
 
   // 250 ms, as upstream: a focus change at the same time can drop it (NVDA).
