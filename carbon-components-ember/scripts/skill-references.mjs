@@ -20,6 +20,8 @@ const skill = path.join(
 );
 const references = path.join(skill, 'references');
 
+const DOCS = 'https://ibm.github.io/carbon-components-ember/versions/main/';
+
 const readJson = (file) =>
   JSON.parse(fs.readFileSync(path.join(storybook, file), 'utf-8'));
 
@@ -108,11 +110,21 @@ function linkExamples(markdown) {
   });
 }
 
-/** A page whose guide's links to other docs pages go to their references. */
+/**
+ * A page whose links to other docs pages go to their references, or to the
+ * published docs where a page has none, as the icon library.
+ */
 function linkPages(markdown) {
-  return markdown.replace(/\]\(\?path=\/docs\/([\w-]+)--docs\)/g, (link, id) =>
-    // One that isn't a component's page stays, and fails the check below.
-    components[id] ? `](${fileName(components[id], titles.get(id))}.md)` : link,
+  return markdown.replace(
+    /\]\((\?path=\/(?:docs|story)\/([\w-]+?)--[\w-]+)\)/g,
+    (link, query, id) => {
+      if (components[id]) {
+        return `](${fileName(components[id], titles.get(id))}.md)`;
+      }
+
+      // A page that doesn't exist fails the check below.
+      return titles.has(id) ? `](${DOCS}${query})` : link;
+    },
   );
 }
 

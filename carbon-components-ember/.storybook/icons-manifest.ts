@@ -1,6 +1,7 @@
 /**
- * The icons manifest, which the MCP server's `icons-search` tool reads: every
- * icon the package exports, with the names and aliases @carbon/icons gives it.
+ * The icons manifest, which the MCP server's `icons-search` tool and the Icon
+ * library page read: every icon the package exports, with the names and aliases
+ * @carbon/icons gives it.
  */
 
 import { readFileSync } from 'node:fs';
@@ -75,3 +76,15 @@ let manifest: ReturnType<typeof createIconsManifest> | undefined;
 
 /** Built once: @carbon/icons' metadata is 26 MB. */
 export const iconsManifest = () => (manifest ??= createIconsManifest());
+
+const MODULE = 'virtual:carbon-icons';
+
+/** Gives the Icon library page the manifest's icons. */
+export const iconsModule = () => ({
+  name: 'carbon:icons',
+  resolveId: (id: string) => (id === MODULE ? `\0${MODULE}` : undefined),
+  load: (id: string) =>
+    id === `\0${MODULE}`
+      ? `export default ${JSON.stringify(iconsManifest().icons)};`
+      : undefined,
+});
