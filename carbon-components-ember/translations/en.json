@@ -375,6 +375,10 @@
     "defaultMessage": "Hide reasoning steps",
     "description": "AI Chat ReasoningStepsToggle's text while open."
   },
+  "carbon.ai-chat.session-shell.add-files": {
+    "defaultMessage": "Add files to upload",
+    "description": "Names AI Chat SessionShell's button that adds files to a message, and is its tooltip."
+  },
   "carbon.ai-chat.session-shell.assistant-name": {
     "defaultMessage": "Assistant",
     "description": "Names who sent an answer in AI Chat SessionShell, without @assistantName."
@@ -382,6 +386,10 @@
   "carbon.ai-chat.session-shell.assistant-said": {
     "defaultMessage": "{assistantName} said",
     "description": "Announced before the text of an answer in AI Chat SessionShell. assistantName: who sent it."
+  },
+  "carbon.ai-chat.session-shell.attachments": {
+    "defaultMessage": "Attachments",
+    "description": "Names the list of files sent with a message in AI Chat SessionShell."
   },
   "carbon.ai-chat.session-shell.chat-history": {
     "defaultMessage": "Chat history",
@@ -418,6 +426,30 @@
   "carbon.ai-chat.session-shell.stopped": {
     "defaultMessage": "Response stopped",
     "description": "Follows an answer that was stopped in AI Chat SessionShell."
+  },
+  "carbon.ai-chat.session-shell.too-large": {
+    "defaultMessage": "{fileName} is larger than {maxSize}.",
+    "description": "Shown above AI Chat SessionShell's input when a file isn't added. maxSize: the limit, with its unit, such as 5 MB."
+  },
+  "carbon.ai-chat.session-shell.too-many": {
+    "defaultMessage": "You can attach at most {maxFiles, plural, one {# file} other {# files}}.",
+    "description": "Shown above AI Chat SessionShell's input when files aren't added. maxFiles: the limit."
+  },
+  "carbon.ai-chat.session-shell.unsupported-type": {
+    "defaultMessage": "{fileName} is not a supported file type.",
+    "description": "Shown above AI Chat SessionShell's input when a file isn't added."
+  },
+  "carbon.ai-chat.session-shell.upload-error": {
+    "defaultMessage": "File upload error",
+    "description": "The title above why files weren't added in AI Chat SessionShell. Also announced before why uploads failed."
+  },
+  "carbon.ai-chat.session-shell.upload-error-recovery": {
+    "defaultMessage": "Remove the attachment and try again.",
+    "description": "Follows why a file wasn't uploaded in AI Chat SessionShell."
+  },
+  "carbon.ai-chat.session-shell.upload-error-with-name": {
+    "defaultMessage": "File upload error: {fileName}",
+    "description": "The title above why a file wasn't uploaded in AI Chat SessionShell."
   },
   "carbon.ai-chat.session-shell.you": {
     "defaultMessage": "You",

@@ -6,8 +6,9 @@ import ChatButton from '../../../src/components/ai-chat/chat-button.gts';
 import SessionShell from '../../../src/components/ai-chat/session-shell.gts';
 import AddComment from '../../../src/components/icons/add-comment.ts';
 import Answer, { AnswerDetails } from './answer.gts';
-import { PROMPTS, reply } from './backend.ts';
+import { PROMPTS, reply, upload } from './backend.ts';
 import { Chat, Chats } from './chats.ts';
+import { ReportWorkspace } from './report.gts';
 
 import './ai-chat.css';
 
@@ -19,7 +20,9 @@ import type {
 } from '../../../src/services/ai-chat-session.ts';
 import type ChatSessionService from '../../../src/services/ai-chat-session.ts';
 import type { Rating } from './answer-feedback.gts';
+import type { ServerSize } from './backend.ts';
 import type { PlanProgress } from './plan-card.gts';
+import type { ReportDraft } from './report.gts';
 
 // A whole chat from the AI Chat components, with a pretend backend. Copy this
 // folder into your app, import the components from the package, answer from your
@@ -60,6 +63,14 @@ export default class AIChat extends Component<AIChatSignature> {
   session: ChatSession;
   chats: Chats;
 
+  upload = {
+    accept: 'image/*,.csv,.json,.log,.md,.pdf,.txt',
+    maxFileSizeBytes: 5 * 1024 ** 2,
+    maxFiles: 5,
+    onFileUpload: (file: File, signal: AbortSignal) =>
+      upload(file, signal, this.args.delay),
+  };
+
   constructor(owner: Owner, args: AIChatSignature['Args']) {
     super(owner, args);
     this.session = this.sessions.for(args.instanceId);
@@ -85,12 +96,17 @@ export default class AIChat extends Component<AIChatSignature> {
     return [{ text: 'New chat', icon: AddComment, onClick: this.startChat }];
   }
 
+  get openReport() {
+    return this.session.showWorkspace ? this.chats.report : undefined;
+  }
+
   detailsOf = (message: ChatMessage) =>
     this.chats.current.details.get(message.id);
 
   // Before another chat shows.
   keepMessages() {
     this.session.cancelStreaming();
+    this.closeWorkspace();
     this.chats.current.messages = this.session.messages;
   }
 
@@ -118,6 +134,29 @@ export default class AIChat extends Component<AIChatSignature> {
     }
   };
 
+  closeWorkspace() {
+    if (this.session.showWorkspace) {
+      this.session.toggleWorkspace();
+    }
+  }
+
+  showReport = (report: ReportDraft) => {
+    this.chats.report = report;
+
+    if (!this.session.showWorkspace) {
+      this.session.toggleWorkspace();
+    }
+  };
+
+  closeReport = () => {
+    this.chats.report?.focusTitle();
+    this.closeWorkspace();
+  };
+
+  choose = ({ name }: ServerSize) => {
+    this.session.send(`Use the ${name} size`);
+  };
+
   approve = (plan: PlanProgress) => void plan.run(this.args.delay);
 
   rate = (message: ChatMessage, rating: Rating) => {
@@ -130,15 +169,18 @@ export default class AIChat extends Component<AIChatSignature> {
     this.args.onFeedback?.(message, rating);
   };
 
-  answer = ({ text: prompt }: ChatMessage) => {
+  answer = (question: ChatMessage) => {
+    const { text, attachments = [] } = question;
+
     // One answer at a time: a new question stops the last one's.
     this.session.cancelStreaming();
-    this.chats.keepCurrent(prompt);
-    this.args.onSend?.(prompt);
-    void this.streamReply(prompt);
+    // Files can come without a question.
+    this.chats.keepCurrent(text || (attachments[0]?.name ?? ''));
+    this.args.onSend?.(text);
+    void this.streamReply(question);
   };
 
-  async streamReply(prompt: string) {
+  async streamReply({ text: prompt, attachments: files }: ChatMessage) {
     const { id } = this.session.receive('', { streaming: true });
     const signal = this.session.getAbortSignal(id);
     const details = new AnswerDetails();
@@ -147,6 +189,7 @@ export default class AIChat extends Component<AIChatSignature> {
 
     try {
       for await (const part of reply(prompt, {
+        files,
         signal,
         delay: this.args.delay,
       })) {
@@ -182,6 +225,7 @@ export default class AIChat extends Component<AIChatSignature> {
       @onHistoryItemRename={{this.chats.rename}}
       @onHistoryItemDelete={{this.deleteChat}}
       @onNewChat={{this.startChat}}
+      @upload={{this.upload}}
       class="ai-chat-example"
       ...attributes
     >
@@ -214,13 +258,24 @@ export default class AIChat extends Component<AIChatSignature> {
             @message={{message}}
             @details={{this.detailsOf message}}
             @Message={{Message}}
+            @openReport={{this.openReport}}
             @onApprove={{this.approve}}
+            @onChoose={{this.choose}}
+            @onOpenReport={{this.showReport}}
             @onRate={{this.rate}}
           />
         {{else}}
           <Message />
         {{/if}}
       </:message>
+      <:workspace>
+        {{#if this.chats.report}}
+          <ReportWorkspace
+            @draft={{this.chats.report}}
+            @onClose={{this.closeReport}}
+          />
+        {{/if}}
+      </:workspace>
     </SessionShell>
   </template>
 }

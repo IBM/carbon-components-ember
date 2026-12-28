@@ -15,12 +15,22 @@ import ToolCallData from '../../../src/components/ai-chat/tool-call-data.gts';
 
 import AnswerFeedback from './answer-feedback.gts';
 import PlanCard, { PlanProgress } from './plan-card.gts';
+import RecordingCard from './recording-card.gts';
+import { ReportCard, ReportDraft } from './report.gts';
+import ServerSizes from './server-sizes.gts';
 
 import type { ChainOfThoughtStepStatus } from '../../../src/components/ai-chat/chain-of-thought.gts';
 import type { SessionShellSignature } from '../../../src/components/ai-chat/session-shell.gts';
 import type { ChatMessage } from '../../../src/services/ai-chat-session.ts';
 import type { Rating } from './answer-feedback.gts';
-import type { ReplyPart, Source, Thought, ToolCall } from './backend.ts';
+import type {
+  Recording,
+  ReplyPart,
+  ServerSize,
+  Source,
+  Thought,
+  ToolCall,
+} from './backend.ts';
 
 /** What an answer has besides its text, which the chat session keeps. */
 export class AnswerDetails {
@@ -28,6 +38,9 @@ export class AnswerDetails {
   @tracked calls: ToolCall[] = [];
   @tracked sources: Source[] = [];
   @tracked plan?: PlanProgress;
+  @tracked sizes: ServerSize[] = [];
+  @tracked recording?: Recording;
+  @tracked report?: ReportDraft;
   @tracked rating?: Rating;
   @tracked failed = false;
 
@@ -38,6 +51,12 @@ export class AnswerDetails {
       this.sources = part.sources;
     } else if (part.type === 'plan') {
       this.plan = new PlanProgress(part.plan);
+    } else if (part.type === 'sizes') {
+      this.sizes = part.sizes;
+    } else if (part.type === 'recording') {
+      this.recording = part.recording;
+    } else if (part.type === 'report') {
+      this.report = new ReportDraft(part.report);
     } else {
       this.calls = [
         ...this.calls.filter((call) => call.id !== part.call.id),
@@ -59,8 +78,14 @@ export interface AnswerSignature {
     details?: AnswerDetails;
     /** What `SessionShell` draws the message with. */
     Message: SessionShellSignature['Blocks']['message'][1];
+    /** The report the workspace shows. */
+    openReport?: ReportDraft;
     /** Called when the user approves the answer's plan. */
     onApprove: (plan: PlanProgress) => void;
+    /** Called when the user chooses one of the answer's sizes. */
+    onChoose: (size: ServerSize) => void;
+    /** Called when the user opens the answer's report. */
+    onOpenReport: (report: ReportDraft) => void;
     /** Called when the user says what they think of the answer. */
     onRate: (message: ChatMessage, rating: Rating) => void;
   };
@@ -229,6 +254,19 @@ export default class Answer extends Component<AnswerSignature> {
         {{/if}}
         {{#if @details.plan}}
           <PlanCard @progress={{@details.plan}} @onApprove={{@onApprove}} />
+        {{/if}}
+        {{#if @details.sizes.length}}
+          <ServerSizes @sizes={{@details.sizes}} @onChoose={{@onChoose}} />
+        {{/if}}
+        {{#if @details.recording}}
+          <RecordingCard @recording={{@details.recording}} />
+        {{/if}}
+        {{#if @details.report}}
+          <ReportCard
+            @draft={{@details.report}}
+            @isOpen={{eq @details.report @openReport}}
+            @onOpen={{@onOpenReport}}
+          />
         {{/if}}
         {{#if @details.failed}}
           <InlineError class="ai-chat-example__failed">The assistant couldn't

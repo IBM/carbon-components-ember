@@ -120,13 +120,28 @@
   min-inline-size: 0;
 }
 
+.cds-aichat-prompt-line-shell__uploads-and-autocomplete--has-uploads::after {
+  position: absolute;
+  z-index: -1;
+  display: block;
+  background: var(--cds-border-subtle-00, #e0e0e0);
+  block-size: 1px;
+  content: "";
+  inline-size: calc(100% + 1.5rem);
+  inset-block-end: 0;
+  inset-inline-start: -0.5rem;
+}
+
 .cds-aichat-prompt-line-shell__message-actions {
   display: flex;
   align-items: center;
   gap: 0.5rem;
 }
 
-.cds-aichat-prompt-line-shell__file-uploads {
+// It takes no room while empty, or while `FileUploads` only has its live regions.
+.cds-aichat-prompt-line-shell__file-uploads:has(> *):not(
+    :has(.cds-aichat-file-uploads__live-region:last-child)
+  ) {
   display: flex;
   flex-basis: 100%;
   flex-wrap: wrap;

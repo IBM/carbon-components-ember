@@ -67,6 +67,7 @@ export default class ChatShellPanels {
   #previous?: ChatPanel;
   #focusedPanel?: ChatPanel;
   #focusPath: EventTarget[] = [];
+  #shell?: Element;
   #pending?: { panel: ChatPanel; target: Element | null | undefined };
 
   constructor(owner: object, callbacks: ChatShellPanelsCallbacks) {
@@ -125,10 +126,14 @@ export default class ChatShellPanels {
     return this.panels.some((panel) => panel.isAnimating);
   }
 
-  // The shell announces its own panel, the workspace's, in its own words.
+  // The shell announces its own panel, the workspace's, in its own words. An
+  // app doesn't know whether the workspace opened in one, which covers what had
+  // the focus, so it goes into the workspace.
   opened(panel: ChatPanel) {
     if (!isInternal(panel)) {
       this.#callbacks.opened();
+    } else if (this.#coveredFocus(deepActiveElement())) {
+      this.#focusInside(panel);
     }
   }
 
@@ -139,7 +144,9 @@ export default class ChatShellPanels {
   }
 
   /** Follows which element has focus. Put it on the shell. */
-  trackFocus = modifier(() => {
+  trackFocus = modifier((shell: Element) => {
+    this.#shell = shell;
+
     const onFocusIn = (event: FocusEvent) => {
       this.#focusPath = event.composedPath();
       this.#focusedPanel = this.panels.find((panel) =>
@@ -179,14 +186,7 @@ export default class ChatShellPanels {
       this.#scheduleRestore();
     }
 
-    // Making content inert takes focus from it: it was what had it.
-    const last = this.#focusPath[0];
-    const current =
-      focused === document.body &&
-      last instanceof Element &&
-      last.closest('[inert]')
-        ? last
-        : focused;
+    const current = this.#coveredFocus(focused) ?? focused;
 
     for (const panel of open) {
       if (!this.#returnTargets.has(panel)) {
@@ -200,6 +200,18 @@ export default class ChatShellPanels {
       }
     }
   });
+
+  // Making content inert takes focus from it: what had it, in the shell.
+  #coveredFocus(focused: Element | null) {
+    const last = this.#focusPath[0];
+
+    return focused === document.body &&
+      last instanceof Element &&
+      last.closest('[inert]') &&
+      composedContains(this.#shell, last)
+      ? last
+      : undefined;
+  }
 
   #hasLostFocus(focused: Element | null) {
     return (
@@ -270,7 +282,11 @@ export default class ChatShellPanels {
       return;
     }
 
-    for (const element of tabbables(active.element!)) {
+    this.#focusInside(active);
+  }
+
+  #focusInside(panel: ChatPanel) {
+    for (const element of tabbables(panel.element!)) {
       element.focus();
 
       if (deepActiveElement() === element) {
@@ -278,7 +294,7 @@ export default class ChatShellPanels {
       }
     }
 
-    const dialog = active.element!.querySelector<HTMLElement>(
+    const dialog = panel.element!.querySelector<HTMLElement>(
       ':scope > [role="dialog"]',
     );
 

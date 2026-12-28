@@ -7,6 +7,7 @@
 
 import Component from '@glimmer/component';
 import { cached } from '@glimmer/tracking';
+import FileUploadItem from './file-upload-item.gts';
 import Markdown from './markdown.gts';
 import MessageItemShell from './message-item-shell.gts';
 import Processing from './processing.gts';
@@ -34,7 +35,7 @@ export interface SessionShellMessageSignature {
     default: [];
     /** Beside the sender's name, such as a `ReasoningStepsToggle`. */
     reasoning: [];
-    /** Below the content, such as the files sent with it. */
+    /** Below the content, in place of the files sent with it. */
     attachment: [];
     /** Below everything else, such as `FeedbackButtons`. */
     footer: [];
@@ -44,6 +45,7 @@ export interface SessionShellMessageSignature {
 /** One of `SessionShell`'s messages, with who it's from. */
 export default class SessionShellMessage extends Component<SessionShellMessageSignature> {
   defaultText = textDefaults(this, 'ai-chat.session-shell', {
+    attachments: 'Attachments',
     stopped: 'Response stopped',
     you: 'You',
   });
@@ -107,7 +109,7 @@ export default class SessionShellMessage extends Component<SessionShellMessageSi
             {{~else if @message.streaming~}}
               <Processing @loop={{true}} @quickLoad={{true}} />
             {{~/if~}}
-          {{~else~}}
+          {{~else if @message.text~}}
             <UserMessageContent @content={{this.content}} />
           {{~/if~}}
           {{~#if @message.cancelled~}}
@@ -119,7 +121,34 @@ export default class SessionShellMessage extends Component<SessionShellMessageSi
           {{~/if~}}
         </div>
       </:default>
-      <:attachment>{{yield to="attachment"}}</:attachment>
+      <:attachment>
+        {{~#if @message.attachments.length~}}
+          {{! The message's handle is described by it, a caller's block too. }}
+          <div
+            id="{{@contentId}}-files"
+            class="cds-aichat-session-shell__files"
+          >
+            {{~#if (has-block "attachment")~}}
+              {{~yield to="attachment"~}}
+            {{~else~}}
+              {{! Safari takes a list without markers for no list. }}
+              <ul
+                role="list"
+                class="cds-aichat-session-shell__attachments"
+                aria-label={{this.defaultText "attachments"}}
+              >
+                {{#each @message.attachments key="id" as |attachment|}}
+                  <li>
+                    <FileUploadItem @upload={{attachment}} @readOnly={{true}} />
+                  </li>
+                {{/each}}
+              </ul>
+            {{~/if~}}
+          </div>
+        {{~else~}}
+          {{~yield to="attachment"~}}
+        {{~/if~}}
+      </:attachment>
       <:footer>{{yield to="footer"}}</:footer>
     </MessageItemShell>
   </template>

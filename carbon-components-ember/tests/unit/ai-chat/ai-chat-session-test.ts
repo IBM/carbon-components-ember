@@ -1,4 +1,5 @@
 import { module, test } from 'qunit';
+import { destroy } from '@ember/destroyable';
 import { settled } from '@ember/test-helpers';
 import { setupTest } from '../../helpers';
 import { DEFAULT_CHAT_SESSION_ID } from '#src/services/ai-chat-session.ts';
@@ -90,6 +91,219 @@ module('Unit | Service | ai-chat-session', function (hooks) {
     session.send('explicit text');
 
     assert.strictEqual(session.draft, 'unsent draft');
+  });
+
+  module('files', function () {
+    const file = (name: string, type = 'text/plain', content = 'content') =>
+      new File([content], name, { type });
+
+    /** An upload the test settles. */
+    function deferred() {
+      const uploads: {
+        file: File;
+        signal: AbortSignal;
+        resolve: (value?: { id?: string; url?: string }) => void;
+        reject: (reason: unknown) => void;
+      }[] = [];
+
+      return {
+        uploads,
+        onFileUpload: (file: File, signal: AbortSignal) =>
+          new Promise<{ id?: string; url?: string } | void>(
+            (resolve, reject) => {
+              uploads.push({ file, signal, resolve, reject });
+            },
+          ),
+      };
+    }
+
+    const uploaded = { onFileUpload: () => Promise.resolve() };
+
+    test('send() waits for the files, and sends what their uploads resolved with', async function (assert) {
+      const service = getService(this);
+      const { uploads, ...config } = deferred();
+      const log = file('app.log');
+
+      service.setDraft('What went wrong?');
+      service.addFiles([log], config);
+
+      assert.strictEqual(uploads[0]?.file, log);
+      assert.deepEqual(
+        service.uploads.map(({ status }) => status),
+        ['uploading'],
+      );
+      assert.false(service.canSend);
+      assert.strictEqual(service.send(), undefined);
+      assert.strictEqual(service.draft, 'What went wrong?');
+
+      uploads[0]?.resolve({ id: 'server-1', url: '/files/1' });
+      await settled();
+
+      assert.true(service.canSend);
+      assert.deepEqual(service.send()?.attachments, [
+        {
+          id: 'server-1',
+          name: 'app.log',
+          mimeType: 'text/plain',
+          file: log,
+          url: '/files/1',
+        },
+      ]);
+      assert.deepEqual(service.uploads, []);
+      assert.false(service.canSend, 'there is nothing left to send');
+    });
+
+    test('a file is enough to send, and send(text) leaves the files alone', async function (assert) {
+      const service = getService(this);
+
+      service.addFiles([file('app.log')], uploaded);
+      await settled();
+
+      assert.strictEqual(service.send('A suggestion')?.attachments, undefined);
+      assert.strictEqual(service.uploads.length, 1);
+      assert.strictEqual(service.send()?.text, '');
+      assert.deepEqual(
+        service.messages.at(-1)?.attachments?.map(({ name }) => name),
+        ['app.log'],
+      );
+    });
+
+    test('a failed upload says why, and holds back the message until it is removed', async function (assert) {
+      const service = getService(this);
+
+      service.setDraft('Here');
+      service.addFiles([file('app.log')], {
+        onFileUpload: () => Promise.reject(new Error('The disk is full.')),
+      });
+      await settled();
+
+      const [upload] = service.uploads;
+
+      assert.true(upload?.isError);
+      assert.strictEqual(upload?.errorMessage, 'The disk is full.');
+      assert.strictEqual(service.send(), undefined);
+
+      service.removeFile(upload!.id);
+
+      assert.strictEqual(service.send()?.attachments, undefined);
+    });
+
+    test('removing a file, restart() and load() abort its upload', async function (assert) {
+      const service = getService(this);
+      const { uploads, ...config } = deferred();
+
+      service.addFiles([file('a.log'), file('b.log')], config);
+      service.removeFile(service.uploads[0]!.id);
+
+      assert.true(uploads[0]?.signal.aborted);
+      assert.false(uploads[1]?.signal.aborted);
+
+      service.restart();
+
+      assert.true(uploads[1]?.signal.aborted);
+      assert.deepEqual(service.uploads, []);
+
+      service.addFiles([file('c.log')], config);
+      service.load([]);
+
+      assert.true(uploads[2]?.signal.aborted);
+
+      uploads.forEach(({ resolve }) => resolve());
+      await settled();
+
+      assert.deepEqual(service.uploads, [], 'a late result changes nothing');
+    });
+
+    test('an upload stops with the session', async function (assert) {
+      const service = getService(this);
+      const { uploads, ...config } = deferred();
+
+      service.addFiles([file('app.log')], config);
+      destroy(service);
+      await settled();
+
+      assert.true(uploads[0]?.signal.aborted);
+    });
+
+    test("files that don't fit aren't added", function (assert) {
+      const service = getService(this);
+
+      const add = (
+        files: File[],
+        config: {
+          accept?: string;
+          maxFileSizeBytes?: number;
+          maxFiles?: number;
+        },
+      ) => {
+        service.restart();
+        service.addFiles(files, { ...uploaded, ...config });
+
+        return {
+          added: service.uploads.map((upload) => upload.file.name),
+          refused: service.refusedFiles.map(({ file, reason }) => [
+            file.name,
+            reason,
+          ]),
+        };
+      };
+
+      assert.deepEqual(
+        add(
+          [
+            file('photo.png', 'image/png'),
+            file('REPORT.PDF', ''),
+            file('data.json', 'application/json'),
+            file('run.exe', 'application/octet-stream'),
+          ],
+          { accept: 'image/*, .pdf, application/json' },
+        ),
+        {
+          added: ['photo.png', 'REPORT.PDF', 'data.json'],
+          refused: [['run.exe', 'unsupported-type']],
+        },
+      );
+      assert.deepEqual(
+        add([file('a.txt', '', '1234'), file('b.txt', '', '12345')], {
+          maxFileSizeBytes: 4,
+        }),
+        { added: ['a.txt'], refused: [['b.txt', 'too-large']] },
+      );
+      assert.deepEqual(
+        add([file('a.txt'), file('b.txt'), file('c.txt')], { maxFiles: 1 }),
+        {
+          added: ['a.txt'],
+          refused: [
+            ['b.txt', 'too-many'],
+            ['c.txt', 'too-many'],
+          ],
+        },
+      );
+
+      service.removeFile(service.uploads[0]!.id);
+
+      assert.deepEqual(service.refusedFiles, [], 'until the user goes on');
+    });
+
+    test('a stored message has its files without their content', async function (assert) {
+      const storage = createFakeStorage();
+      const service = getService(this);
+
+      service.enablePersistence(storage);
+      service.addFiles([file('app.log')], {
+        onFileUpload: () => Promise.resolve({ id: 'server-1', url: '/1' }),
+      });
+      await settled();
+      service.send();
+
+      const restored = getFreshService(this);
+
+      restored.enablePersistence(storage);
+
+      assert.deepEqual(restored.messages[0]?.attachments, [
+        { id: 'server-1', name: 'app.log', mimeType: 'text/plain', url: '/1' },
+      ]);
+    });
   });
 
   test('receive()/appendChunk()/finalizeStreaming() drive a streaming assistant message', function (assert) {

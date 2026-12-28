@@ -6,6 +6,7 @@ import {
   fillIn,
   find,
   findAll,
+  triggerEvent,
   triggerKeyEvent,
   settled,
   clearRender,
@@ -750,6 +751,262 @@ module('Integration | Component | ai-chat/SessionShell', (hooks) => {
     assert.dom('[data-test-outside]').isFocused('as it closes');
   });
 
+  module('files', () => {
+    const LOG = new File(['line'], 'app.log', { type: 'text/plain' });
+
+    const addFiles = (...files: File[]) =>
+      triggerEvent('input[type="file"]', 'change', { files });
+
+    const chips = () =>
+      findAll(
+        '.cds-aichat-prompt-line-shell__file-uploads .cds--file-filename',
+      ).map((name) => name.textContent.trim());
+
+    test('there is no button for them without @upload', async function (assert) {
+      session(this).open = true;
+      await render(<template><SessionShell /></template>);
+
+      assert.dom('input[type="file"]').doesNotExist();
+      assert
+        .dom('.cds-aichat-prompt-line-shell__file-uploads')
+        .hasStyle({ marginTop: '0px' });
+    });
+
+    test('the button opens the file picker, which takes what @upload says', async function (assert) {
+      const upload = {
+        accept: '.log',
+        maxFiles: 1,
+        onFileUpload: () => Promise.resolve(),
+      };
+
+      session(this).open = true;
+      await render(<template><SessionShell @upload={{upload}} /></template>);
+
+      const picker = find('input[type="file"]') as HTMLInputElement;
+
+      picker.addEventListener('click', (event) => {
+        assert.step('open');
+        event.preventDefault();
+      });
+      await click(findButton('Add files to upload'));
+
+      assert.verifySteps(['open']);
+      assert
+        .dom(picker)
+        .hasAttribute('accept', '.log')
+        .doesNotHaveAttribute('multiple');
+
+      await addFiles(LOG);
+
+      assert.dom(findButton('Add files to upload')).isDisabled();
+      assert
+        .dom('.cds-aichat-prompt-line__field')
+        .isFocused('as the button that had it is disabled');
+    });
+
+    test('sends the files with the message, which lists them', async function (assert) {
+      let finish!: () => void;
+      const upload = {
+        onFileUpload: () =>
+          new Promise<void>((resolve) => {
+            finish = resolve;
+          }),
+      };
+
+      session(this).open = true;
+      await render(<template><SessionShell @upload={{upload}} /></template>);
+      await addFiles(LOG);
+
+      assert.deepEqual(chips(), ['app.log']);
+      assert.dom(findButton('Send')).isDisabled('it is still uploading');
+
+      finish();
+      await settled();
+      await click(findButton('Send'));
+
+      assert.deepEqual(chips(), []);
+      assert
+        .dom(
+          '.cds-aichat-session-shell__message--user [aria-label="Attachments"]',
+        )
+        .hasText('app.log');
+      assert
+        .dom(`${textOf('user')} .cds-aichat-user-message-content`)
+        .doesNotExist('it has no text');
+      assert
+        .dom('.cds-aichat-session-shell__message-handle')
+        .hasAttribute(
+          'aria-describedby',
+          new RegExp(
+            `-content ${find('[aria-label="Attachments"]')?.parentElement?.id}$`,
+          ),
+        );
+    });
+
+    test('says why a file failed, until it is removed', async function (assert) {
+      const upload = {
+        onFileUpload: () => Promise.reject(new Error('The disk is full.')),
+      };
+
+      session(this).open = true;
+      await render(<template><SessionShell @upload={{upload}} /></template>);
+      await fillIn('.cds-aichat-prompt-line__field', 'Here');
+      await addFiles(LOG);
+
+      assert
+        .dom('.cds-aichat-error-message')
+        .hasText(
+          'File upload error: app.logThe disk is full. Remove the attachment and try again.',
+        );
+      assert
+        .dom('.cds-aichat-prompt-line-shell')
+        .hasClass('cds-aichat-prompt-line-shell--has-error');
+      assert
+        .dom('.cds-aichat-prompt-line-shell__file-uploads')
+        .includesText(
+          'File upload error. The disk is full. Remove the attachment and try again.',
+          'and tells screen readers',
+        );
+      assert.dom(findButton('Send')).isDisabled();
+
+      await click(findButton('Remove app.log'));
+
+      assert.dom('.cds-aichat-error-message').doesNotExist();
+      assert.dom(findButton('Send')).isEnabled();
+      assert.dom('.cds-aichat-prompt-line__field').isFocused();
+    });
+
+    test("says which files don't fit, once, until the user goes on", async function (assert) {
+      const upload = {
+        accept: '.log',
+        maxFileSizeBytes: 2048,
+        maxFiles: 1,
+        onFileUpload: () => Promise.resolve(),
+      };
+
+      session(this).open = true;
+      await render(<template><SessionShell @upload={{upload}} /></template>);
+      await addFiles(
+        new File(['x'], 'run.exe'),
+        new File(['x'.repeat(2049)], 'large.log'),
+        LOG,
+        new File(['x'], 'b.log'),
+        new File(['x'], 'c.log'),
+      );
+
+      const refusal =
+        'run.exe is not a supported file type. large.log is larger than 2 kB. You can attach at most 1 file.';
+
+      assert.deepEqual(chips(), ['app.log']);
+      assert
+        .dom('.cds-aichat-error-message')
+        .hasText(`File upload error${refusal}`);
+      assert.true(
+        findAll('.cds-aichat-session-shell > [aria-live="assertive"]').some(
+          (region) => region.textContent === refusal,
+        ),
+        'screen readers hear it',
+      );
+
+      await click(findButton('Send'));
+
+      assert.dom('.cds-aichat-error-message').doesNotExist();
+    });
+
+    test('says what an app adds without @upload has to fit', async function (assert) {
+      const chat = session(this);
+
+      chat.open = true;
+      await render(<template><SessionShell /></template>);
+      chat.addFiles([LOG, LOG, LOG], {
+        maxFiles: 2,
+        onFileUpload: () => Promise.resolve(),
+      });
+      await settled();
+
+      assert
+        .dom('.cds-aichat-error-message')
+        .hasText('File upload errorYou can attach at most 2 files.');
+    });
+
+    test('a read-only chat takes none', async function (assert) {
+      const upload = { onFileUpload: () => Promise.resolve() };
+
+      session(this).open = true;
+      session(this).isReadonly = true;
+      await render(<template><SessionShell @upload={{upload}} /></template>);
+
+      assert.dom(findButton('Add files to upload')).isDisabled();
+    });
+
+    test('an <:attachment> block replaces them', async function (assert) {
+      const chat = session(this);
+
+      chat.open = true;
+      chat.addFiles([LOG], { onFileUpload: () => Promise.resolve() });
+      await settled();
+      chat.send();
+      await render(
+        <template>
+          <SessionShell>
+            <:message as |message Message|>
+              <Message>
+                <:attachment>
+                  <span data-test-count>{{message.attachments.length}}</span>
+                </:attachment>
+              </Message>
+            </:message>
+          </SessionShell>
+        </template>,
+      );
+
+      assert.dom('[data-test-count]').hasText('1');
+      assert
+        .dom('.cds-aichat-session-shell__message-handle')
+        .hasAttribute(
+          'aria-describedby',
+          new RegExp(
+            `-content ${find('[data-test-count]')?.parentElement?.id}$`,
+          ),
+        );
+      assert.dom('.cds-aichat-file-upload-item').doesNotExist();
+    });
+  });
+
+  test('closing the workspace over the chat focuses the input when nothing else can take it', async function (assert) {
+    const chat = session(this);
+    const showButton = tracked(true);
+
+    chat.open = true;
+    await render(
+      <template>
+        <div {{style inlineSize="400px" blockSize="500px"}}>
+          <SessionShell>
+            <:homeScreen>
+              {{#if showButton.value}}
+                <button type="button" data-test-open>Open</button>
+              {{/if}}
+            </:homeScreen>
+            <:workspace>
+              <button type="button" data-test-close>Close</button>
+            </:workspace>
+          </SessionShell>
+        </div>
+      </template>,
+    );
+    await focus('[data-test-open]');
+    chat.toggleWorkspace();
+    await settled();
+    assert.dom('[data-test-close]').isFocused();
+
+    showButton.value = false;
+    chat.toggleWorkspace();
+    await settled();
+    await waitForAnimationFrame();
+    await settled();
+    assert.dom('.cds-aichat-prompt-line__field').isFocused();
+  });
+
   module('<:history> integration', () => {
     test('there is none without past chats', async function (assert) {
       const items = tracked<typeof CHATS | undefined>(undefined);
@@ -1227,6 +1484,7 @@ module('Integration | Component | ai-chat/SessionShell', (hooks) => {
       );
 
       await waitUntil(() => find('.cds-aichat-history-shell'));
+      assert.dom('.cds-aichat-history-shell').hasStyle({ borderWidth: '1px' });
       await click('.cds--side-nav__link');
       assert.true(svc.showHistory);
 
@@ -1234,6 +1492,9 @@ module('Integration | Component | ai-chat/SessionShell', (hooks) => {
       await settled();
       await waitForAnimationFrame();
       await settled();
+      assert
+        .dom('.cds-aichat-history-shell')
+        .hasStyle({ borderWidth: '0px' }, 'the shell has one');
       await click('.cds--side-nav__link');
       assert.false(svc.showHistory);
       assert.deepEqual(calls, ['1', '1']);
