@@ -270,4 +270,21 @@ export const flows = [
       press('ArrowRight', 'expanded'),
     ],
   },
+  {
+    name: 'SessionShell',
+    story: 'ai-chat-session-shell--default',
+    react: false,
+    steps: [
+      press('Tab', 'Open chat'),
+      press('Enter', 'Message'),
+      type('Hello'),
+      // It's announced once it's done.
+      {
+        press: 'Enter',
+        listen: 6000,
+        hear: ['Assistant said', 'simulated streamed reply'],
+      },
+      press('Shift+Tab', 'Assistant said', 'simulated streamed reply'),
+    ],
+  },
 ];
