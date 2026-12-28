@@ -470,6 +470,11 @@ jobs:
           path: site/version
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
+          sparse-checkout: .github/site
+          path: repository
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
           persist-credentials: true # pushes below
           token: ${{ secrets.GITHUB_TOKEN }}
           ref: gh-pages
@@ -487,6 +492,11 @@ jobs:
             rm -rf "versions/$VERSION"
             mkdir -p versions
             cp -r $GITHUB_WORKSPACE/site/version "versions/$VERSION"
+            # The root page leads to main's docs.
+            if [[ $VERSION == main ]]; then
+              cp $GITHUB_WORKSPACE/repository/.github/site/index.html index.html
+              cp index.html iframe.html
+            fi
             git add -A .
             if git diff --staged --quiet; then
               echo "No changes to deploy"
