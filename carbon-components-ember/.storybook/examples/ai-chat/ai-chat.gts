@@ -30,7 +30,10 @@ import type ChatSessionService from '../../../src/services/ai-chat-session.ts';
 export interface AIChatSignature {
   Element: HTMLDivElement;
   Args: {
-    /** Names the chat's session, which the `carbon.ai-chat-session` service keeps. */
+    /**
+     * Names the chat's session, which the `carbon.ai-chat-session` service
+     * keeps. It's read once, so give another session another `AIChat`.
+     */
     instanceId?: string;
     /** Whether the chat has Carbon's AI theme. */
     aiEnabled?: SessionShellSignature['Args']['aiEnabled'];
@@ -60,13 +63,16 @@ export default class AIChat extends Component<AIChatSignature> {
     if (!details) {
       details = trackedMap();
       DETAILS.set(this.session, details);
+      // The example starts open. Without this, it starts as its launcher.
       this.session.open = true;
     }
 
     this.details = details;
     this.session.on('send', this.answer);
+    this.session.on('restart', this.forget);
     registerDestructor(this, () => {
       this.session.off('send', this.answer);
+      this.session.off('restart', this.forget);
       this.session.cancelStreaming();
     });
   }
@@ -82,6 +88,8 @@ export default class AIChat extends Component<AIChatSignature> {
   }
 
   detailsOf = (message: ChatMessage) => this.details.get(message.id);
+
+  forget = () => this.details.clear();
 
   answer = ({ text: prompt }: ChatMessage) => {
     // One answer at a time: a new question stops the last one's.
