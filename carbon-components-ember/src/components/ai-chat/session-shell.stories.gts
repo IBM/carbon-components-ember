@@ -195,6 +195,9 @@ class CustomContentHost extends SessionShellHost {
       @closedLabel={{@closedLabel}}
       @messagesAriaLabel={{@messagesAriaLabel}}
     >
+      <:header as |Header|>
+        <Header @headerTitle="Travel" @headerName="desk" />
+      </:header>
       <:homeScreen as |send|>
         <div class="ai-chat-session-shell-story__home-screen">
           <h2>Where to next?</h2>
@@ -236,7 +239,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
     docs: {
       description: {
         component:
-          "`SessionShell` is a whole chat: this addon's `Launcher`, `ChatShell`, `MessagesShell` and `PromptLine`, wired to the `carbon.ai-chat-session` service, which holds the messages and whether the chat is open. Give each chat an `@instanceId` when a page has more than one.\n\nYour app writes the replies, as with upstream's `customSendMessage`: listen for the session's `send` event, then call `receive()`, `appendChunk()` as text arrives, and `finalizeStreaming()`. Check `getAbortSignal()` between chunks, so the stop button also stops your reply. These stories simulate one.\n\nAn answer is Markdown. To show more in one, such as a card, reasoning steps or feedback buttons, draw the messages in the `message` block, and greet the user in the `homeScreen` block. Screen readers hear each answer once it's done, and the arrow keys move between the messages.\n\n`@historyItems` fills the chat history panel, and the `history` block replaces it. The `workspace` block is yours to fill, and the session's `toggleWorkspace()` shows it. Call the session's `enablePersistence()` to restore the conversation when the page reloads. It covers the core of `@carbon/ai-chat`'s React app shell: there are no custom panels and no handing over to a human agent.",
+          "`SessionShell` is a whole chat: this addon's `Launcher`, `ChatShell`, `MessagesShell` and `PromptLine`, wired to the `carbon.ai-chat-session` service, which holds the messages and whether the chat is open. Give each chat an `@instanceId` when a page has more than one.\n\nYour app writes the replies, as with upstream's `customSendMessage`: listen for the session's `send` event, then call `receive()`, `appendChunk()` as text arrives, and `finalizeStreaming()`. Check `getAbortSignal()` between chunks, so the stop button also stops your reply. These stories simulate one.\n\nAn answer is Markdown. To show more in one, such as a card, reasoning steps or feedback buttons, draw the messages in the `message` block. Greet the user in the `homeScreen` block, and give the chat a title in the `header` block, whose `<Header />` is a `ChatHeader` with the shell's own buttons. Screen readers hear each answer once it's done, and the arrow keys move between the messages.\n\nYour app keeps the past chats, and `@historyItems` lists them in the history, which a chat has only with it or a `history` block of your own. Show the chat a user selects with the session's `load()`, and take `@onNewChat` to keep the current one before you `restart()`. The `workspace` block is yours to fill, and the session's `toggleWorkspace()` shows it. Call the session's `enablePersistence()` to restore the conversation when the page reloads. It covers the core of `@carbon/ai-chat`'s React app shell: there are no custom panels and no handing over to a human agent.",
       },
     },
   },
@@ -404,7 +407,7 @@ export const CustomContent = meta.story({
     docs: {
       description: {
         story:
-          'The `homeScreen` block shows until the first message, and yields a function that sends a prompt. The `message` block draws each message: `<Message />` as it would be without the block, and its own blocks replace the text or add to it. Here, a finished answer gets `FeedbackButtons` in the `footer`.',
+          'The `header` block gives the chat a title, before its close button. The `homeScreen` block shows until the first message, and yields a function that sends a prompt. The `message` block draws each message: `<Message />` as it would be without the block, and its own blocks replace the text or add to it. Here, a finished answer gets `FeedbackButtons` in the `footer`.',
       },
     },
   },

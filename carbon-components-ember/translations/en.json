@@ -35,6 +35,14 @@
     "defaultMessage": "Loading",
     "description": "The spinner's title on AI Chat CardSteps' step in progress."
   },
+  "carbon.ai-chat.carousel.next-btn-text": {
+    "defaultMessage": "Go to next slide.",
+    "description": "Names AI Chat Carousel's button that shows the next slide, and is its tooltip."
+  },
+  "carbon.ai-chat.carousel.previous-btn-text": {
+    "defaultMessage": "Go to previous slide.",
+    "description": "Names AI Chat Carousel's button that shows the previous slide, and is its tooltip."
+  },
   "carbon.ai-chat.chain-of-thought-step.status-failed-label-text": {
     "defaultMessage": "Failed",
     "description": "Names the icon of AI Chat ChainOfThought's failed step."
@@ -390,6 +398,10 @@
   "carbon.ai-chat.session-shell.delete": {
     "defaultMessage": "Delete",
     "description": "Deletes a chat, in its menu in AI Chat SessionShell's history."
+  },
+  "carbon.ai-chat.session-shell.no-chats": {
+    "defaultMessage": "No available chats",
+    "description": "Shown in SessionShell's history when no chat's name has what is searched for."
   },
   "carbon.ai-chat.session-shell.placeholder": {
     "defaultMessage": "Type a message…",
