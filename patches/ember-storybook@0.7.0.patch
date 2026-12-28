@@ -29,7 +29,7 @@ index 6ab3bcaf1e458b3e3badc971f595cc937b5837ed..a3d71b65a9c242c24c9267a5a7cd8f85
  	};
  	unmount = (element) => {
 diff --git a/dist/provider-rWa677R9.mjs b/dist/provider-rWa677R9.mjs
-index d6d5abca9a284fc2bab8d0ccb9818b3193a74edf..5785462e282d3e3450c24ada0501c3cb9e0dfdad 100644
+index d6d5abca9a284fc2bab8d0ccb9818b3193a74edf..831a1bc551e0edae2f35bc9e7a8fc2325238abdc 100644
 --- a/dist/provider-rWa677R9.mjs
 +++ b/dist/provider-rWa677R9.mjs
 @@ -100,12 +100,15 @@ function createDocgenHost(host, ts) {
@@ -49,7 +49,18 @@ index d6d5abca9a284fc2bab8d0ccb9818b3193a74edf..5785462e282d3e3450c24ada0501c3cb
  		});
  		return Reflect.get(target, prop, receiver);
  	} });
-@@ -316,9 +319,9 @@ function isStructuralObject(type) {
+@@ -282,6 +285,10 @@ function wrapperReferenceNodes(declaration) {
+ function symbolDescription(symbol, ctx) {
+ 	return symbol.getDocumentationComment(ctx.checker).filter((part) => part.kind === "text").map((part) => part.text).join("").replace(/\s+/g, " ").trim();
+ }
++/** Whether a symbol is marked `@internal`: not for a component's callers. */
++function isInternal(symbol) {
++	return symbol.getJsDocTags().some((tag) => tag.name === "internal");
++}
+ /** Value of a `@default` / `@defaultValue` JSDoc tag. */
+ function symbolDefaultValue(symbol) {
+ 	for (const tag of symbol.getJsDocTags()) if (tag.name === "default" || tag.name === "defaultValue") return (tag.text ?? []).map((part) => part.text).join("").trim();
+@@ -316,9 +323,9 @@ function isStructuralObject(type) {
  	return (type.flags & ts.TypeFlags.Object) !== 0 && (type.objectFlags & STRUCTURAL_OBJECT_FLAGS) !== 0;
  }
  /** Declared only in TypeScript's own lib files (`Date`, `HTMLElement`, …): not worth unfolding. */
@@ -61,7 +72,7 @@ index d6d5abca9a284fc2bab8d0ccb9818b3193a74edf..5785462e282d3e3450c24ada0501c3cb
  }
  function buildArgTypeInfo(input, ctx, depth = 0) {
  	let type = input;
-@@ -326,7 +329,8 @@ function buildArgTypeInfo(input, ctx, depth = 0) {
+@@ -326,7 +333,8 @@ function buildArgTypeInfo(input, ctx, depth = 0) {
  		const stripped = ctx.checker.getNonNullableType(type);
  		if (stripped !== type) type = stripped;
  	}
@@ -71,7 +82,7 @@ index d6d5abca9a284fc2bab8d0ccb9818b3193a74edf..5785462e282d3e3450c24ada0501c3cb
  	if ((type.flags & ts.TypeFlags.StringLike) !== 0) return {
  		category: "string",
  		raw
-@@ -368,7 +372,7 @@ function buildArgTypeInfo(input, ctx, depth = 0) {
+@@ -368,7 +376,7 @@ function buildArgTypeInfo(input, ctx, depth = 0) {
  			}
  		};
  	}
@@ -80,7 +91,16 @@ index d6d5abca9a284fc2bab8d0ccb9818b3193a74edf..5785462e282d3e3450c24ada0501c3cb
  		const properties = {};
  		for (const prop of ctx.checker.getPropertiesOfType(type)) {
  			if ((prop.flags & ts.SymbolFlags.Method) !== 0) continue;
-@@ -864,6 +868,7 @@ async function parseSignatures(files, opts) {
+@@ -750,7 +758,7 @@ function parseStyle(styleType, ctx) {
+ function parseSignature(signatureType, ctx) {
+ 	const args = {};
+ 	const argsType = propertyType(signatureType, "Args", ctx);
+-	if (argsType) for (const prop of ctx.checker.getPropertiesOfType(argsType)) args[prop.name] = buildArgInfo(prop, ctx);
++	if (argsType) for (const prop of ctx.checker.getPropertiesOfType(argsType)) if (!isInternal(prop)) args[prop.name] = buildArgInfo(prop, ctx);
+ 	let blocks = {};
+ 	const blocksType = propertyType(signatureType, "Blocks", ctx);
+ 	if (blocksType) blocks = parseBlocks(blocksType, ctx);
+@@ -864,6 +872,7 @@ async function parseSignatures(files, opts) {
  }
  function extractSignatures(program, files, base) {
  	const ctx = {
@@ -88,7 +108,7 @@ index d6d5abca9a284fc2bab8d0ccb9818b3193a74edf..5785462e282d3e3450c24ada0501c3cb
  		checker: program.getTypeChecker(),
  		base,
  		knownModules: resolveKnownModules(program, program.getSourceFile(files[0] && rootName(files[0]))?.fileName ?? path.resolve(base, files[0]))
-@@ -1360,9 +1365,12 @@ function resolveLocalComponentFile(storyPath, source) {
+@@ -1360,9 +1369,12 @@ function resolveLocalComponentFile(storyPath, source) {
  	const resolved = path.resolve(path.dirname(storyPath), source);
  	return existsSync(resolved) ? normalizeFilePath(resolved) : void 0;
  }
@@ -102,7 +122,7 @@ index d6d5abca9a284fc2bab8d0ccb9818b3193a74edf..5785462e282d3e3450c24ada0501c3cb
  }
  /**
  * The local function a `render` refers to: `render: renderX` → `renderX`,
-@@ -1446,6 +1454,7 @@ function parseStoryFile(storyPath) {
+@@ -1446,6 +1458,7 @@ function parseStoryFile(storyPath) {
  	const exportedDeclarators = /* @__PURE__ */ new Map();
  	let metaDepth = 0;
  	let metaRenderDepth = 0;
@@ -110,7 +130,7 @@ index d6d5abca9a284fc2bab8d0ccb9818b3193a74edf..5785462e282d3e3450c24ada0501c3cb
  	let metaTemplate;
  	const helpers = [];
  	const helperTemplates = /* @__PURE__ */ new Map();
-@@ -1501,14 +1510,17 @@ function parseStoryFile(storyPath) {
+@@ -1501,14 +1514,17 @@ function parseStoryFile(storyPath) {
  		},
  		Property(node) {
  			if (metaDepth > 0 && isRenderKey(node)) metaRenderDepth++;
