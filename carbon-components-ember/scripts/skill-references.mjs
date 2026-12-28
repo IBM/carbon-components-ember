@@ -106,6 +106,14 @@ function linkExamples(markdown) {
   });
 }
 
+/** A page whose guide's links to other docs pages go to their references. */
+function linkPages(markdown) {
+  return markdown.replace(/\]\(\?path=\/docs\/([\w-]+)--docs\)/g, (link, id) =>
+    // One that isn't a component's page stays, and fails the check below.
+    components[id] ? `](${fileName(components[id], titles.get(id))}.md)` : link,
+  );
+}
+
 function page(component, title) {
   const lines = [`# ${title}`, ''];
 
@@ -146,7 +154,7 @@ function page(component, title) {
     }
   }
 
-  return linkExamples(lines.join('\n'));
+  return linkPages(linkExamples(lines.join('\n')));
 }
 
 const groups = new Map();
