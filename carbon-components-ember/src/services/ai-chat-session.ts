@@ -142,7 +142,8 @@ export class ChatSession {
    */
   #streamControllers = new Map<string, AbortController>();
   /**
-   * Response ids `cancelStreaming()`/`restart()` have already stopped.
+   * The ids of responses already stopped, by `cancelStreaming()` or because
+   * other messages took their place.
    * Equivalent of upstream's `validateChunkGeneration` guard against a
    * stale chunk resurrecting a cancelled response - kept as a permanent
    * per-id set rather than a single incrementing generation counter,
@@ -580,6 +581,10 @@ export class ChatSession {
         this.clearPersistedSession();
 
         return false;
+      }
+
+      if (!Array.isArray(persisted.messages)) {
+        throw new TypeError('The stored messages are not a list');
       }
 
       this.replaceMessages(persisted.messages);

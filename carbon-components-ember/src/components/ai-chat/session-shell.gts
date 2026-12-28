@@ -382,6 +382,12 @@ export default class SessionShell extends Component<SessionShellSignature> {
     this.keepFocus(this.session.toggleHistory, () => this.#button('history'));
   };
 
+  // For a panel the history button didn't open, such as one restored with the
+  // session.
+  focusHistoryButton = (): void => {
+    this.#button('history')?.focus();
+  };
+
   // As in upstream's demo, a panel closes to show the chat, and a history
   // beside it stays.
   selectChat = (id: string): void => {
@@ -431,6 +437,7 @@ export default class SessionShell extends Component<SessionShellSignature> {
             @messagesAriaLabel={{@messagesAriaLabel}}
             @historyShownAnnouncement=""
             @historyHiddenAnnouncement=""
+            @onPanelFocusFallback={{this.focusHistoryButton}}
             {{this.observeHistoryFit}}
           >
             <:header>
