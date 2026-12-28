@@ -32,7 +32,7 @@ async function createIconComponents() {
   // The export block is a single line: export { var1 as Name1, var2 as Name2, ... }
   const varToExport = {};
 
-  for (const m of content.matchAll(/\b(\S+?) as ([A-Za-z]\w*)/g)) {
+  for (const m of content.matchAll(/\b(\S+?) as ([A-Za-z_]\w*)/g)) {
     varToExport[m[1]] = m[2];
   }
 
