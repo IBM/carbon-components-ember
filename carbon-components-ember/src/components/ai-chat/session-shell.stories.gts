@@ -372,24 +372,28 @@ Default.test(
     await userEvent.click(
       await canvas.findByRole('button', { name: 'Recipe ideas' }),
     );
-    await expect(
-      await canvas.findByText('A leek and potato soup, or a quiche.'),
-    ).toBeVisible();
+    // The messages fade back in as the history closes.
+    await waitFor(() =>
+      expect(
+        canvas.getByText('A leek and potato soup, or a quiche.'),
+      ).toBeVisible(),
+    );
     await expect(canvas.queryByText('Hello! How can I help?')).toBeNull();
 
-    // On a narrow page, selecting a chat closed the history.
-    if (!canvas.queryByRole('button', { name: 'Plan a trip to Lisbon' })) {
-      await userEvent.click(
-        canvas.getByRole('button', { name: 'Chat history' }),
-      );
-    }
-
+    // The history covers a chat this narrow, so selecting one closed it. Its
+    // buttons stay until it has slid out.
+    await waitFor(() =>
+      expect(
+        canvas.queryByRole('button', { name: 'Plan a trip to Lisbon' }),
+      ).toBeNull(),
+    );
+    await userEvent.click(canvas.getByRole('button', { name: 'Chat history' }));
     await userEvent.click(
       await canvas.findByRole('button', { name: 'Plan a trip to Lisbon' }),
     );
-    await expect(
-      await canvas.findByText('Hello! How can I help?'),
-    ).toBeVisible();
+    await waitFor(() =>
+      expect(canvas.getByText('Hello! How can I help?')).toBeVisible(),
+    );
   },
 );
 

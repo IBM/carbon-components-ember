@@ -97,7 +97,9 @@ Default.test(
       '.cds-aichat-messages-shell__scroller',
     )!;
 
-    scroller.scrollTop = scroller.scrollHeight;
+    // The list first scrolls itself, to the last request, which would undo a
+    // scroll before it.
+    await waitFor(() => expect(scroller.scrollTop).toBeGreaterThan(0));
     await waitFor(() => expect(args.onScroll).toHaveBeenCalled());
     await waitFor(() => expect(button).toHaveAttribute('hidden'));
 
