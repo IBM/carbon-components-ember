@@ -59,7 +59,11 @@ fs.writeFileSync(
 );
 
 const components = [...list.matchAll(/\]\((components\/[^)]+)\)/g)].map(
-  ([, file]) => read(`references/${file}`).trim(),
+  ([, file]) =>
+    read(`references/${file}`)
+      .trim()
+      // Links between the pages, from the one file.
+      .replace(/\]\(([\w-]+\.md)/g, '](llms/components/$1'),
 );
 
 fs.writeFileSync(
