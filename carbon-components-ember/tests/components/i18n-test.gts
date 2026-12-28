@@ -156,6 +156,13 @@ const AUDIO =
 const STEPS: CardStep[] = [{ title: 'Searching', kind: 'in-progress' }];
 const CATEGORIES = ['Accurate'];
 const CHATS = [{ id: 'a', name: 'First chat' }];
+const LOG = new File(['log'], 'app.log');
+const UPLOAD = {
+  accept: '.log',
+  maxFileSizeBytes: 3,
+  maxFiles: 1,
+  onFileUpload: () => Promise.reject(new Error('Full')),
+};
 const SUGGESTIONS = {
   items: [
     { id: '1', label: 'Alice' },
@@ -692,6 +699,19 @@ module('Integration | i18n', function (hooks) {
     await click(findButton('Options'));
     await click('.cds--overflow-menu-options__option:last-child button');
     await fillIn('.cds-aichat-history-toolbar input', 'No such chat');
+
+    chat.addFiles([LOG], { onFileUpload: () => Promise.resolve() });
+    await settled();
+    chat.send();
+    await render(<template><SessionShell @upload={{UPLOAD}} /></template>);
+    await triggerEvent('input[type="file"]', 'change', {
+      files: [
+        new File([''], 'run.exe'),
+        new File(['large'], 'large.log'),
+        LOG,
+        LOG,
+      ],
+    });
 
     const messages = catalog as Catalog;
 

@@ -10,9 +10,11 @@ import {
 } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
 import Component from '@glimmer/component';
+import FileUploads from '#src/components/ai-chat/file-uploads.gts';
 import PromptLine from '#src/components/ai-chat/prompt-line.gts';
 import PromptLineShell from '#src/components/ai-chat/prompt-line-shell.gts';
 
+import type { FileUpload } from '#src/components/ai-chat/file-uploads.gts';
 import type { PromptLineApi } from '#src/components/ai-chat/prompt-line.gts';
 
 module('Integration | Component | ai-chat/PromptLineShell', (hooks) => {
@@ -235,5 +237,28 @@ module('Integration | Component | ai-chat/PromptLineShell', (hooks) => {
     await focus('[data-test-other]');
     await focus(field());
     assert.true(hasRing(), 'focused from the keyboard again');
+  });
+
+  test('files have room around them, which they need no argument for', async function (assert) {
+    const uploads = tracked<FileUpload[]>([]);
+
+    await render(
+      <template>
+        <PromptLineShell>
+          <:fileUploads><FileUploads
+              @uploads={{uploads.value}}
+            /></:fileUploads>
+        </PromptLineShell>
+      </template>,
+    );
+    assert
+      .dom('.cds-aichat-prompt-line-shell__file-uploads')
+      .hasStyle({ marginTop: '0px' });
+
+    uploads.value = [{ id: '1', file: new File([], 'a.log'), status: 'edit' }];
+    await settled();
+    assert
+      .dom('.cds-aichat-prompt-line-shell__file-uploads')
+      .hasStyle({ marginTop: '8px', maxHeight: '200px' });
   });
 });

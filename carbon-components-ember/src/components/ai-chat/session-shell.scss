@@ -36,6 +36,28 @@ $block-class: "cds-aichat-session-shell";
   inline-size: 1.75rem;
 }
 
+// Over the chat, the history has the shell's border and needs none of its own.
+.#{$block-class}__history-panel {
+  --history-shell-border: none;
+}
+
+// Only for its id.
+.#{$block-class}__files {
+  display: contents;
+}
+
+.#{$block-class}__attachments {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: layout.$spacing-02;
+  min-inline-size: 0;
+
+  .cds-aichat-file-upload-item {
+    max-inline-size: 100%;
+  }
+}
+
 // Below an answer, not a line between messages.
 .#{$block-class}__stopped {
   justify-content: flex-start;

@@ -7,8 +7,18 @@
 
 import Service from '@ember/service';
 import { tracked } from '@glimmer/tracking';
-import { associateDestroyableChild } from '@ember/destroyable';
+import {
+  associateDestroyableChild,
+  registerDestructor,
+} from '@ember/destroyable';
 import { task, timeout } from 'ember-concurrency';
+import { checkFiles } from '../components/ai-chat/-file-uploads/check-files.ts';
+import { FileStatusValue } from '../components/ai-chat/-file-uploads/types.ts';
+
+import type {
+  FileAttachment,
+  FileUpload,
+} from '../components/ai-chat/-file-uploads/types.ts';
 
 export type ChatMessageRole = 'user' | 'assistant';
 
@@ -20,6 +30,40 @@ export interface ChatMessage {
   streaming?: boolean;
   /** True once `cancelStreaming()` has stopped a still in-progress response. */
   cancelled?: boolean;
+  /** The files the user sent with it. */
+  attachments?: FileAttachment[];
+}
+
+/**
+ * How a chat takes files, as upstream's `upload` config. Files that don't fit
+ * aren't added.
+ */
+export interface ChatUploadConfig {
+  /**
+   * Sends a file to your server, as soon as the user adds it. What it resolves
+   * with goes on the message's attachment, such as the `id` and `url` your
+   * server gave the file. If it fails, its error's message tells the user why.
+   * `signal` aborts once the user removes the file or leaves the conversation,
+   * and as the app goes away.
+   */
+  onFileUpload: (
+    file: File,
+    signal: AbortSignal,
+  ) => Promise<Partial<FileAttachment> | void>;
+  /** The types it takes, as an `<input>`'s `accept`: `'image/*,.pdf'`. */
+  accept?: string;
+  /** How large a file can be, in bytes. */
+  maxFileSizeBytes?: number;
+  /** How many files a message can have. */
+  maxFiles?: number;
+}
+
+/** A file that wasn't added to a message, as it doesn't fit the config. */
+export interface RefusedFile {
+  file: File;
+  reason: 'too-large' | 'too-many' | 'unsupported-type';
+  /** What it doesn't fit. */
+  config: ChatUploadConfig;
 }
 
 export type ChatEventType =
@@ -43,6 +87,8 @@ function generateMessageId(): string {
 
   return `ai-chat-message-${nextMessageId}`;
 }
+
+let nextUploadId = 0;
 
 const MESSAGE_ID_PATTERN = /^ai-chat-message-(\d+)$/;
 
@@ -114,10 +160,15 @@ export class ChatSession {
 
   constructor(id: string) {
     this.id = id;
+    registerDestructor(this, () => this.abortUploads());
   }
 
   @tracked messages: ChatMessage[] = [];
   @tracked draft = '';
+  /** The files added for the next message, uploaded or not. */
+  @tracked uploads: FileUpload[] = [];
+  /** The files `addFiles()` last left out, until the user goes on. */
+  @tracked refusedFiles: RefusedFile[] = [];
   /** Mirrors upstream's `ViewState` open/closed flag (launcher vs. shell). */
   @tracked open = false;
   @tracked showHistory = false;
@@ -150,6 +201,9 @@ export class ChatSession {
    * since message ids here are never reused.
    */
   #cancelledResponses = new Set<string>();
+  #uploadControllers = new Map<string, AbortController>();
+  /** What goes on the message for each file that's uploaded. */
+  #attachments = new Map<string, FileAttachment>();
   #storage?: ChatSessionStorage;
   #storageKey = DEFAULT_STORAGE_KEY;
 
@@ -217,16 +271,108 @@ export class ChatSession {
   };
 
   /**
+   * Adds files to the next message and uploads them, except those that don't
+   * fit `config`, which `refusedFiles` has. Equivalent of upstream's
+   * `instance.messaging.addFile()`.
+   */
+  addFiles = (files: File[], config: ChatUploadConfig): void => {
+    const { accepted, refused } = checkFiles(
+      files,
+      this.uploads.length,
+      config,
+    );
+
+    this.refusedFiles = refused;
+
+    for (const file of accepted) {
+      void this.upload(file, config);
+    }
+  };
+
+  private async upload(file: File, { onFileUpload }: ChatUploadConfig) {
+    const id = `ai-chat-upload-${++nextUploadId}`;
+    const controller = new AbortController();
+    let attachment: FileAttachment | undefined;
+    let errorMessage: string | undefined;
+
+    this.#uploadControllers.set(id, controller);
+    this.uploads = [
+      ...this.uploads,
+      { id, file, status: FileStatusValue.UPLOADING },
+    ];
+
+    try {
+      attachment = {
+        id,
+        name: file.name,
+        mimeType: file.type,
+        file,
+        ...(await onFileUpload(file, controller.signal)),
+      };
+    } catch (error) {
+      errorMessage = error instanceof Error ? error.message : String(error);
+    }
+
+    // Removed in the meantime.
+    if (controller.signal.aborted) {
+      return;
+    }
+
+    if (attachment) {
+      this.#attachments.set(id, attachment);
+    }
+
+    this.#uploadControllers.delete(id);
+    this.uploads = this.uploads.map((upload) =>
+      upload.id === id
+        ? {
+            ...upload,
+            status: FileStatusValue.EDIT,
+            isError: !attachment,
+            errorMessage,
+          }
+        : upload,
+    );
+  }
+
+  /** Takes a file off the next message, and stops uploading it. */
+  removeFile = (id: string): void => {
+    this.#uploadControllers.get(id)?.abort();
+    this.#uploadControllers.delete(id);
+    this.#attachments.delete(id);
+    this.uploads = this.uploads.filter((upload) => upload.id !== id);
+    this.refusedFiles = [];
+  };
+
+  /**
+   * Whether `send()` has a draft or files to send. As upstream, it waits for a
+   * file that's still uploading, and for the user to remove one that failed.
+   */
+  get canSend(): boolean {
+    return (
+      !this.isReadonly &&
+      Boolean(this.draft.trim() || this.uploads.length) &&
+      this.uploads.every(
+        ({ status, isError }) =>
+          status !== FileStatusValue.UPLOADING && !isError,
+      )
+    );
+  }
+
+  /**
    * Equivalent of `instance.send()`. Appends a user message and emits
    * `'send'` - same boundary upstream draws: producing the assistant's
    * reply is the host application's job (upstream's `customSendMessage`),
    * not this service's. Call `receive()`/`appendChunk()` from a `'send'`
    * listener to react to it.
+   *
+   * Without `text`, it sends the draft and the files added to it.
    */
   send = (text?: string): ChatMessage | undefined => {
+    const sendsDraft = text === undefined;
     const value = (text ?? this.draft).trim();
 
-    if (!value || this.isReadonly) {
+    if (sendsDraft ? !this.canSend : !value || this.isReadonly) {
       return undefined;
     }
 
@@ -236,10 +382,17 @@ export class ChatSession {
       text: value,
     };
 
+    if (sendsDraft && this.uploads.length) {
+      message.attachments = this.uploads.map(({ id }) =>
+        this.#attachments.get(id)!,
+      );
+    }
+
     this.messages = [...this.messages, message];
 
-    if (text === undefined) {
+    if (sendsDraft) {
       this.draft = '';
+      this.clearUploads();
     }
 
     this.emit('send', message);
@@ -422,7 +575,24 @@ export class ChatSession {
 
     this.#streamControllers.clear();
     this.#unannounced.clear();
+    this.clearUploads();
     this.messages = settled;
+  }
+
+  // Without reading `uploads`, as `restart()` can run during a render.
+  private clearUploads() {
+    this.abortUploads();
+    this.#attachments.clear();
+    this.uploads = [];
+    this.refusedFiles = [];
+  }
+
+  private abortUploads() {
+    for (const controller of this.#uploadControllers.values()) {
+      controller.abort();
+    }
+
+    this.#uploadControllers.clear();
   }
 
   /**
@@ -530,7 +700,13 @@ export class ChatSession {
     };
 
     try {
-      this.#storage.setItem(this.#storageKey, JSON.stringify(snapshot));
+      this.#storage.setItem(
+        this.#storageKey,
+        // JSON makes a file an empty object.
+        JSON.stringify(snapshot, (_, value: unknown) =>
+          value instanceof File ? undefined : value,
+        ),
+      );
     } catch (error) {
       console.error('Failed to persist chat session', error);
     }

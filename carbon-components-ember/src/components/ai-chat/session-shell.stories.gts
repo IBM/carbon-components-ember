@@ -18,6 +18,7 @@ import type ChatSessionService from '../../services/ai-chat-session.ts';
 import type {
   ChatMessage,
   ChatSession,
+  ChatUploadConfig,
 } from '../../services/ai-chat-session.ts';
 import type {
   SessionShellHistoryItem,
@@ -81,6 +82,7 @@ interface HostArgs {
   aiEnabled?: boolean;
   closedLabel?: string;
   messagesAriaLabel?: string;
+  upload?: ChatUploadConfig;
   onSend?: (message: ChatMessage) => void;
 }
 
@@ -223,6 +225,7 @@ class SessionShellHost extends Component<{ Args: HostArgs }> {
         @aiEnabled={{@aiEnabled}}
         @closedLabel={{@closedLabel}}
         @messagesAriaLabel={{@messagesAriaLabel}}
+        @upload={{@upload}}
       />
     {{/if}}
   </template>
@@ -298,7 +301,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
     docs: {
       description: {
         component:
-          "`SessionShell` is a whole chat: this addon's `Launcher`, `ChatShell`, `MessagesShell` and `PromptLine`, wired to the `carbon.ai-chat-session` service, which holds the messages and whether the chat is open. Give each chat an `@instanceId` when a page has more than one.\n\nYour app writes the replies, as with upstream's `customSendMessage`: listen for the session's `send` event, then call `receive()`, `appendChunk()` as text arrives, and `finalizeStreaming()`. Check `getAbortSignal()` between chunks, so the stop button also stops your reply. These stories simulate one.\n\nAn answer is Markdown. To show more in one, such as a card, reasoning steps or feedback buttons, draw the messages in the `message` block. Greet the user in the `homeScreen` block, and give the chat a title in the `header` block, whose `<Header />` is a `ChatHeader` with the shell's own buttons. Screen readers hear each answer once it's done, and the arrow keys move between the messages.\n\nYour app keeps the past chats, and `@historyItems` lists them in the history, which a chat has only with it or a `history` block of your own. Show the chat a user selects with the session's `load()`, and take `@onNewChat` to keep the current one before you `restart()`. The `workspace` block is yours to fill, and the session's `toggleWorkspace()` shows it. Call the session's `enablePersistence()` to restore the conversation when the page reloads. It covers the core of `@carbon/ai-chat`'s React app shell: there are no custom panels and no handing over to a human agent.",
+          "`SessionShell` is a whole chat: this addon's `Launcher`, `ChatShell`, `MessagesShell` and `PromptLine`, wired to the `carbon.ai-chat-session` service, which holds the messages and whether the chat is open. Give each chat an `@instanceId` when a page has more than one.\n\nYour app writes the replies, as with upstream's `customSendMessage`: listen for the session's `send` event, then call `receive()`, `appendChunk()` as text arrives, and `finalizeStreaming()`. Check `getAbortSignal()` between chunks, so the stop button also stops your reply. These stories simulate one.\n\nAn answer is Markdown. To show more in one, such as a card, reasoning steps or feedback buttons, draw the messages in the `message` block. Greet the user in the `homeScreen` block, and give the chat a title in the `header` block, whose `<Header />` is a `ChatHeader` with the shell's own buttons. Screen readers hear each answer once it's done, and the arrow keys move between the messages.\n\nYour app keeps the past chats, and `@historyItems` lists them in the history, which a chat has only with it or a `history` block of your own. Show the chat a user selects with the session's `load()`, and take `@onNewChat` to keep the current one before you `restart()`. Pass `@upload` to let the user [send files](#anchor--ai-chat-session-shell--with-uploads). The `workspace` block is yours to fill, and the session's `toggleWorkspace()` shows it. Call the session's `enablePersistence()` to restore the conversation when the page reloads. It covers the core of `@carbon/ai-chat`'s React app shell: there are no custom panels and no handing over to a human agent.",
       },
     },
   },
@@ -312,6 +315,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
     instanceId: { control: false },
     historyItems: { control: false },
     selectedHistoryItemId: { control: false },
+    upload: { control: false },
   },
 });
 
@@ -419,6 +423,84 @@ export const WithPersistence = meta.story({
     </template>;
   },
 });
+
+/** Plays the server's part. It takes no empty files. */
+const upload: ChatUploadConfig = {
+  accept: 'image/*,.pdf',
+  maxFileSizeBytes: 1024 ** 2,
+  maxFiles: 3,
+  onFileUpload: async (file, signal) => {
+    await new Promise((resolve) => setTimeout(resolve, 600));
+
+    if (!signal.aborted && !file.size) {
+      throw new Error('The file is empty.');
+    }
+  },
+};
+
+export const WithUploads = meta.story({
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "`@upload` adds a button for files. Its `onFileUpload` sends each one to your server as soon as the user adds it. The message can be sent once they're all there, and has them in its `attachments`, with what `onFileUpload` resolved with, such as the file's `url`. If it throws, the user sees the error's message and removes the file. Files that don't fit `accept`, `maxFileSizeBytes` or `maxFiles` aren't added. This story takes three images or PDFs of up to 1 MB each.",
+      },
+    },
+  },
+  render: (args: StoryArgs) => {
+    const instanceId = uniqueId('storybook-session-shell-uploads');
+
+    return <template>
+      <div class="ai-chat-session-shell-story__frame">
+        <SessionShellHost
+          @instanceId={{instanceId}}
+          @welcome="Hello! Send me a picture or a PDF."
+          @aiEnabled={{args.aiEnabled}}
+          @closedLabel={{args.closedLabel}}
+          @messagesAriaLabel={{args.messagesAriaLabel}}
+          @upload={{upload}}
+          @onSend={{args.onSend}}
+        />
+      </div>
+    </template>;
+  },
+});
+
+WithUploads.test(
+  'sends a file, and refuses one that does not fit',
+  async ({ canvas, canvasElement, userEvent, args }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Open chat' }));
+    await canvas.findByRole('button', { name: 'Add files to upload' });
+    await userEvent.upload(
+      canvasElement.querySelector<HTMLInputElement>('input[type="file"]')!,
+      [
+        new File(['%PDF'], 'invoice.pdf', { type: 'application/pdf' }),
+        new File(['x'.repeat(1024 ** 2 + 1)], 'scan.pdf', {
+          type: 'application/pdf',
+        }),
+      ],
+    );
+    await expect(
+      await canvas.findByText(/scan\.pdf is larger than 1 MB/, {
+        selector: '.cds-aichat-error-message__text',
+      }),
+    ).toBeVisible();
+
+    const send = canvas.getByRole('button', { name: 'Send' });
+
+    await expect(send).toBeDisabled();
+    await waitFor(() => expect(send).toBeEnabled(), { timeout: 5000 });
+    await userEvent.click(send);
+    await expect(args.onSend).toHaveBeenCalledWith(
+      expect.objectContaining({
+        attachments: [expect.objectContaining({ name: 'invoice.pdf' })],
+      }),
+    );
+    await expect(
+      await canvas.findByRole('list', { name: 'Attachments' }),
+    ).toBeVisible();
+  },
+);
 
 export const MultipleInstances = meta.story({
   parameters: {

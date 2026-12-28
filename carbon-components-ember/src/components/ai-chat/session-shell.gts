@@ -17,12 +17,15 @@ import { Announcer } from './-announcer.ts';
 import { fitsHistory, observeShellWidths } from './-chat-shell-layout.ts';
 import { loadCodeMirrorRuntime } from './-code-snippet/codemirror-loader.ts';
 import SessionShellActions from './-session-shell-actions.gts';
+import SessionShellAddFiles from './-session-shell-add-files.gts';
 import SessionShellHistory from './-session-shell-history.gts';
 import SessionShellMessage from './-session-shell-message.gts';
 import { spokenText } from './-spoken-text.ts';
 import ChatHeader from './chat-header.gts';
 import ChatPanel from './chat-panel.gts';
 import ChatShell from './chat-shell.gts';
+import ErrorMessage from './error-message.gts';
+import FileUploads from './file-uploads.gts';
 import InputSendControl from './input-send-control.gts';
 import Launcher from './launcher.gts';
 import MessagesShell from './messages-shell.gts';
@@ -32,17 +35,35 @@ import captureElement from '../../modifiers/capture-element.ts';
 import { hasFocus, keepFocus } from '../../utils/keep-focus.ts';
 import { stopKey } from '../../utils/keyboard.ts';
 import { nextIndex } from '../../utils/roving-focus.ts';
-import { textDefaults } from '../../utils/translator.ts';
+import { appLocale, textDefaults } from '../../utils/translator.ts';
 import './session-shell.scss';
 
 import type { WithBoundArgs } from '@glint/template';
 import type { ChatShellSignature } from './chat-shell.gts';
+import type { FileRemoveEventDetail } from './file-uploads.gts';
 import type { PromptLineApi } from './prompt-line.gts';
 import type ChatSessionService from '../../services/ai-chat-session.ts';
 import type {
   ChatMessage,
   ChatSession,
+  ChatUploadConfig,
+  RefusedFile,
 } from '../../services/ai-chat-session.ts';
+
+const SIZE_UNITS = ['byte', 'kilobyte', 'megabyte', 'gigabyte', 'terabyte'];
+
+function formatFileSize(bytes: number, locale?: string): string {
+  const power = Math.min(
+    Math.floor(Math.log2(Math.max(bytes, 1)) / 10),
+    SIZE_UNITS.length - 1,
+  );
+
+  return new Intl.NumberFormat(locale ?? 'en', {
+    style: 'unit',
+    unit: SIZE_UNITS[power],
+    maximumFractionDigits: 1,
+  }).format(bytes / 1024 ** power);
+}
 
 export type SessionShellHistoryItem = {
   id: string;
@@ -97,6 +118,12 @@ export interface SessionShellSignature {
      * restarting the session, so the app can keep the chat first.
      */
     onNewChat?: () => void;
+    /**
+     * Lets the user send files, with a button beside the input that adds them.
+     * Its `onFileUpload` uploads each one before the message is sent, and the
+     * message's `attachments` has what it resolved with.
+     */
+    upload?: ChatUploadConfig;
   };
   Blocks: {
     /**
@@ -116,9 +143,9 @@ export interface SessionShellSignature {
     homeScreen: [send: (prompt: string) => void];
     /**
      * Draws each message. `<Message />` draws it as it would be without the
-     * block. Give it content to replace the message's text, and `reasoning`,
-     * `attachment` and `footer` blocks to add to it. Without the block, an
-     * answer is Markdown.
+     * block. Give it content to replace the message's text, an `attachment`
+     * block to replace the files sent with it, and `reasoning` and `footer`
+     * blocks to add to it. Without the block, an answer is Markdown.
      */
     message: [
       message: ChatMessage,
@@ -145,8 +172,9 @@ export interface SessionShellSignature {
  * `PromptLine` while open, wired to the session `@instanceId` names. Only this
  * component reads the `carbon.ai-chat-session` service: the ones it renders get
  * the session's state as arguments. It covers the core of `@carbon/ai-chat`'s
- * React `AppShell`: sending, streaming and stopping, history and several chats
- * on a page. There are no custom panels and no handing over to a human agent.
+ * React `AppShell`: sending text and files, streaming and stopping, history and
+ * several chats on a page. There are no custom panels and no handing over to a
+ * human agent.
  *
  * Screen readers hear each answer once it's done, also one that came while the
  * chat was closed, as it opens.
@@ -156,15 +184,48 @@ export interface SessionShellSignature {
  */
 export default class SessionShell extends Component<SessionShellSignature> {
   announcer = new Announcer(this, 3);
+  // For what goes wrong, which mustn't wait.
+  alerter = new Announcer(this, 2);
 
   defaultText = textDefaults(this, 'ai-chat.session-shell', {
+    'add-files': 'Add files to upload',
     'assistant-name': 'Assistant',
     'chat-history': 'Chat history',
     'close-chat': 'Close chat',
     'closed-label': 'Open chat',
     placeholder: 'Type a message…',
     'scroll-to-bottom': 'Scroll to bottom',
+    'upload-error': 'File upload error',
+    'upload-error-recovery': 'Remove the attachment and try again.',
   });
+
+  uploadErrorText = textDefaults<
+    'upload-error-with-name',
+    { fileName: string }
+  >(
+    this,
+    'ai-chat.session-shell',
+    (_, { fileName }) => `File upload error: ${fileName}`,
+  );
+
+  refusedText = textDefaults<
+    RefusedFile['reason'],
+    { fileName: string; maxFiles: number; maxSize: string }
+  >(
+    this,
+    'ai-chat.session-shell',
+    (reason, { fileName, maxFiles, maxSize }) => {
+      if (reason === 'too-many') {
+        return `You can attach at most ${maxFiles} ${maxFiles === 1 ? 'file' : 'files'}.`;
+      }
+
+      return reason === 'too-large'
+        ? `${fileName} is larger than ${maxSize}.`
+        : `${fileName} is not a supported file type.`;
+    },
+  );
+
+  #locale = appLocale(this);
 
   saidText = textDefaults<
     'assistant-said' | 'you-said',
@@ -254,6 +315,13 @@ export default class SessionShell extends Component<SessionShellSignature> {
       assistantName: this.assistantName,
     });
 
+  // Its text and the files sent with it.
+  contentIds = ({ id, attachments }: ChatMessage): string => {
+    const contentId = `${this.id}-${id}-content`;
+
+    return attachments?.length ? `${contentId} ${contentId}-files` : contentId;
+  };
+
   get newestMessage(): ChatMessage | undefined {
     return this.session.messages.at(-1);
   }
@@ -298,9 +366,78 @@ export default class SessionShell extends Component<SessionShellSignature> {
     );
   };
 
-  get hasDraft(): boolean {
-    return this.session.draft.trim().length > 0;
+  // A failed file alone is nothing to send, as in upstream's chat.
+  get hasInput(): boolean {
+    const { draft, uploads } = this.session;
+
+    return draft.trim().length > 0 || uploads.some((upload) => !upload.isError);
   }
+
+  /** What to say above the input about the files that aren't sent. */
+  get uploadErrors(): { id: string; title: string; description: string }[] {
+    const failed = this.session.uploads
+      .filter((upload) => upload.isError)
+      .map(({ id, file, errorMessage }) => ({
+        id,
+        title: this.uploadErrorText('upload-error-with-name', {
+          fileName: file.name,
+        }),
+        description: `${errorMessage} ${this.defaultText('upload-error-recovery')}`,
+      }));
+
+    return this.refusal
+      ? [
+          {
+            id: 'refusal',
+            title: this.defaultText('upload-error'),
+            description: this.refusal,
+          },
+          ...failed,
+        ]
+      : failed;
+  }
+
+  get hasFailedUploads(): boolean {
+    return this.session.uploads.some((upload) => upload.isError);
+  }
+
+  get refusal(): string {
+    const messages = this.session.refusedFiles.map(
+      ({ file, reason, config: { maxFiles = 0, maxFileSizeBytes = 0 } }) =>
+        this.refusedText(reason, {
+          fileName: file.name,
+          maxFiles,
+          maxSize: formatFileSize(maxFileSizeBytes, this.#locale()),
+        }),
+    );
+
+    // Once for all the files over the limit.
+    return [...new Set(messages)].join(' ');
+  }
+
+  // Upstream only announces it.
+  announceRefusal = modifier((_: HTMLElement, [refusal]: [string]) => {
+    this.alerter.announce(refusal);
+  });
+
+  uploadFailureText = ({ messages }: { messages: string[] }): string =>
+    [
+      `${this.defaultText('upload-error')}.`,
+      ...messages,
+      this.defaultText('upload-error-recovery'),
+    ].join(' ');
+
+  // Adding or removing a file can disable or take away the button that had the
+  // focus.
+  addFiles = (files: File[], upload: ChatUploadConfig): void => {
+    this.session.addFiles(files, upload);
+    this.#focusInput();
+  };
+
+  removeFile = ({ fileId }: FileRemoveEventDetail): void => {
+    this.session.removeFile(fileId);
+    this.#focusInput();
+  };
 
   setElement = (element: HTMLElement): void => {
     this.#element = element;
@@ -382,10 +519,16 @@ export default class SessionShell extends Component<SessionShellSignature> {
     this.keepFocus(this.session.toggleHistory, () => this.#button('history'));
   };
 
-  // For a panel the history button didn't open, such as one restored with the
-  // session.
-  focusHistoryButton = (): void => {
-    this.#button('history')?.focus();
+  // For a panel whose opener can't take the focus back, such as one restored
+  // with the session.
+  focusFallback = (): void => {
+    const historyButton = this.#button('history');
+
+    if (historyButton) {
+      historyButton.focus();
+    } else {
+      this.#focusInput();
+    }
   };
 
   // As in upstream's demo, a panel closes to show the chat, and a history
@@ -425,6 +568,9 @@ export default class SessionShell extends Component<SessionShellSignature> {
           aria-live="polite"
         >{{announcement}}</div>
       {{/each}}
+      {{#each this.alerter.regions key="@index" as |alert|}}
+        <div class="cds--visually-hidden" aria-live="assertive">{{alert}}</div>
+      {{/each}}
       {{#if this.session.open}}
         {{#let (or (has-block "history") this.hasHistoryItems) as |hasHistory|}}
           <ChatShell
@@ -437,7 +583,7 @@ export default class SessionShell extends Component<SessionShellSignature> {
             @messagesAriaLabel={{@messagesAriaLabel}}
             @historyShownAnnouncement=""
             @historyHiddenAnnouncement=""
-            @onPanelFocusFallback={{this.focusHistoryButton}}
+            @onPanelFocusFallback={{this.focusFallback}}
             {{this.observeHistoryFit}}
           >
             <:header>
@@ -497,7 +643,7 @@ export default class SessionShell extends Component<SessionShellSignature> {
                         class="cds-aichat-session-shell__message-handle cds--visually-hidden"
                         tabindex={{if (eq message this.newestMessage) "0" "-1"}}
                         aria-label={{this.said message}}
-                        aria-describedby="{{this.id}}-{{message.id}}-content"
+                        aria-describedby={{this.contentIds message}}
                         {{on "click" (fn this.readAloud message)}}
                         {{on "keydown" this.moveFromMessage}}
                       ></button>
@@ -523,11 +669,41 @@ export default class SessionShell extends Component<SessionShellSignature> {
               {{/if}}
             </:messages>
             <:input>
-              <div class="cds-aichat-session-shell__input">
+              <div
+                class="cds-aichat-session-shell__input"
+                {{this.announceRefusal this.refusal}}
+              >
                 <PromptLineShell
                   @rounded={{true}}
                   @disabled={{this.session.isReadonly}}
+                  @hasFileUploads={{gt this.session.uploads.length 0}}
+                  @hasError={{this.hasFailedUploads}}
                 >
+                  <:fileUploads>
+                    {{#if (or @upload this.session.uploads.length)}}
+                      <FileUploads
+                        @uploads={{this.session.uploads}}
+                        @getFileUploadFailureText={{this.uploadFailureText}}
+                        @onRemove={{this.removeFile}}
+                      />
+                    {{/if}}
+                  </:fileUploads>
+                  <:fieldMessaging>
+                    {{#each this.uploadErrors key="id" as |error|}}
+                      <ErrorMessage
+                        @title={{error.title}}
+                        @description={{error.description}}
+                      />
+                    {{/each}}
+                  </:fieldMessaging>
+                  <:messageActions>
+                    {{#if @upload}}
+                      <SessionShellAddFiles
+                        @shell={{this}}
+                        @upload={{@upload}}
+                      />
+                    {{/if}}
+                  </:messageActions>
                   <:editor>
                     <PromptLine
                       @content={{this.session.draft}}
@@ -540,8 +716,9 @@ export default class SessionShell extends Component<SessionShellSignature> {
                   </:editor>
                   <:sendControl>
                     <InputSendControl
-                      @hasValidInput={{this.hasDraft}}
+                      @hasValidInput={{this.hasInput}}
                       @disabled={{this.session.isReadonly}}
+                      @disableSend={{not this.session.canSend}}
                       @isStopStreamingButtonVisible={{this.session.isStreaming}}
                       @onSend={{this.sendMessage}}
                       @onStopStreaming={{this.stopStreaming}}
@@ -567,6 +744,7 @@ export default class SessionShell extends Component<SessionShellSignature> {
                   @panelAriaLabel={{this.defaultText "chat-history"}}
                   @onOpenStart={{this.historyPanelOpening}}
                   @onCloseEnd={{this.historyPanelClosed}}
+                  class="cds-aichat-session-shell__history-panel"
                 >
                   <:body>
                     {{#if

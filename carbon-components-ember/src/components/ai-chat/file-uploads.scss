@@ -46,11 +46,11 @@
 }
 
 .cds-aichat-file-uploads__gradient-wrapper--overflow:dir(ltr)::after {
-  @include gradient-bg(90deg, theme.$background);
+  @include gradient-bg(90deg, theme.$chat-prompt-background);
 }
 
 .cds-aichat-file-uploads__gradient-wrapper--overflow:dir(rtl)::after {
-  @include gradient-bg(270deg, theme.$background);
+  @include gradient-bg(270deg, theme.$chat-prompt-background);
 }
 
 .cds-aichat-file-uploads__container {
@@ -58,6 +58,9 @@
   flex-wrap: nowrap;
   gap: layout.$spacing-03;
   overflow: auto hidden;
+
+  // Carbon's selected file has this below it, above the prompt's line.
+  padding-block-end: layout.$spacing-03;
 }
 
 .cds-aichat-file-upload-item {
