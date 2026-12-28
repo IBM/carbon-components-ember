@@ -18,6 +18,7 @@ import { nonce, SizeProbe } from '../helpers';
 
 const TRIGGER = 'button.cds--overflow-menu';
 const MENU = 'ul.cds--overflow-menu-options';
+const WRAPPER = '.cds--overflow-menu__wrapper';
 
 const item = (name: string) =>
   [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find(
@@ -178,6 +179,7 @@ module('Integration | Component | OverflowMenu', (hooks) => {
       .hasClass('cds--overflow-menu--open')
       .hasAttribute('aria-expanded', 'true')
       .hasAria('controls', menu.id);
+    assert.dom(WRAPPER).hasAria('owns', menu.id);
     assert.dom(item('Stop app')).isFocused();
   });
 
@@ -304,6 +306,7 @@ module('Integration | Component | OverflowMenu', (hooks) => {
     await triggerKeyEvent(item('Stop app'), 'keydown', 'Escape');
     assert.dom(MENU).doesNotExist();
     assert.dom(TRIGGER).isFocused().hasAttribute('aria-expanded', 'false');
+    assert.dom(WRAPPER).doesNotHaveAria('owns');
 
     await click(TRIGGER);
     await triggerKeyEvent(item('Stop app'), 'keydown', 'Tab');
