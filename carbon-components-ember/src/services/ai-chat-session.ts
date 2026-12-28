@@ -127,6 +127,9 @@ export class ChatSession {
   /** `true` once `enablePersistence()` has restored a previously-persisted session. */
   @tracked wasRehydrated = false;
 
+  // The ids of the answers screen readers haven't heard.
+  #unannounced = new Set<string>();
+
   #listeners = new Map<ChatEventType, Set<ChatEventHandler>>();
   /**
    * One `AbortController` per still-streaming response, for
@@ -261,6 +264,7 @@ export class ChatSession {
     };
 
     this.messages = [...this.messages, message];
+    this.#unannounced.add(message.id);
 
     if (options.streaming) {
       this.#streamControllers.set(message.id, new AbortController());
@@ -271,6 +275,12 @@ export class ChatSession {
 
     return message;
   };
+
+  /**
+   * Whether screen readers haven't heard the answer yet: `true` once per
+   * answer, as `SessionShell` announces it, and never for a restored one.
+   */
+  takeUnannounced = (id: string): boolean => this.#unannounced.delete(id);
 
   /**
    * `AbortSignal` for a still-streaming response, for the host to wire into
@@ -383,6 +393,7 @@ export class ChatSession {
     }
 
     this.#streamControllers.clear();
+    this.#unannounced.clear();
     this.messages = [];
     this.draft = '';
     this.emit('restart');
@@ -560,6 +571,7 @@ export class ChatSession {
       );
 
       bumpMessageIdCounter(messages);
+      this.#unannounced.clear();
       this.messages = messages;
       this.draft = persisted.draft;
       this.open = persisted.open;

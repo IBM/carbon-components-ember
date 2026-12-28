@@ -673,6 +673,9 @@ module('Integration | i18n', function (hooks) {
 
     await render(<template><SessionShell @historyItems={{CHATS}} /></template>);
     await click('.cds-aichat-launcher__button');
+    chat.send('Hi');
+    await settled();
+    await click('.cds-aichat-session-shell__message-handle');
     chat.receive('Hel', { streaming: true });
     await settled();
     chat.cancelStreaming();

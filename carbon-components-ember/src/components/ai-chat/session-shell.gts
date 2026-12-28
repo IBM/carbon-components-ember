@@ -7,28 +7,41 @@
 
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
+import { guidFor } from '@ember/object/internals';
 import { service } from '@ember/service';
+import { waitForPromise } from '@ember/test-waiters';
 import { modifier } from 'ember-modifier';
 import Button from '../button.gts';
+import { Announcer } from './-announcer.ts';
 import { fitsHistory, observeShellWidths } from './-chat-shell-layout.ts';
+import { loadCodeMirrorRuntime } from './-code-snippet/codemirror-loader.ts';
 import SessionShellHistory from './-session-shell-history.gts';
+import SessionShellMessage from './-session-shell-message.gts';
+import { spokenText } from './-spoken-text.ts';
 import ChatPanel from './chat-panel.gts';
 import ChatShell from './chat-shell.gts';
 import InputSendControl from './input-send-control.gts';
 import Launcher from './launcher.gts';
-import Processing from './processing.gts';
+import MessagesShell from './messages-shell.gts';
 import PromptLine from './prompt-line.gts';
 import PromptLineShell from './prompt-line-shell.gts';
 import Close from '../icons/close.ts';
 import RecentlyViewed from '../icons/recently-viewed.ts';
 import captureElement from '../../modifiers/capture-element.ts';
 import { hasFocus, keepFocus } from '../../utils/keep-focus.ts';
+import { stopKey } from '../../utils/keyboard.ts';
+import { nextIndex } from '../../utils/roving-focus.ts';
 import { textDefaults } from '../../utils/translator.ts';
 import './session-shell.scss';
 
+import type { WithBoundArgs } from '@glint/template';
+import type { ChatShellSignature } from './chat-shell.gts';
 import type { PromptLineApi } from './prompt-line.gts';
 import type ChatSessionService from '../../services/ai-chat-session.ts';
-import type { ChatSession } from '../../services/ai-chat-session.ts';
+import type {
+  ChatMessage,
+  ChatSession,
+} from '../../services/ai-chat-session.ts';
 
 export type SessionShellHistoryItem = {
   id: string;
@@ -40,6 +53,17 @@ export interface SessionShellSignature {
   Args: {
     /** Enables AI-specific theming on the launcher and shell. */
     aiEnabled?: boolean;
+    /** Shows a frame border around the open chat. */
+    showFrame?: ChatShellSignature['Args']['showFrame'];
+    /** The corners of a chat with a frame. Defaults to `'square'`. */
+    cornerAll?: ChatShellSignature['Args']['cornerAll'];
+    /**
+     * Names the assistant beside its messages and to screen readers, which
+     * hear "Assistant said" before an answer. Defaults to "Assistant".
+     */
+    assistantName?: string;
+    /** The URL of the assistant's picture, a square one. Defaults to an icon. */
+    assistantAvatarUrl?: string;
     /** Aria label for the closed launcher button. */
     closedLabel?: string;
     /** Aria label for the messages region. */
@@ -68,6 +92,25 @@ export interface SessionShellSignature {
     /** Shell header content, shown only while open. */
     header: [];
     /**
+     * Shown in place of the messages while there are none, as upstream's home
+     * screen: a greeting, or prompts to start with. `send` sends one and
+     * focuses the input.
+     */
+    homeScreen: [send: (prompt: string) => void];
+    /**
+     * Draws each message. `<Message />` draws it as it would be without the
+     * block. Give it content to replace the message's text, and `reasoning`,
+     * `attachment` and `footer` blocks to add to it. Without the block, an
+     * answer is Markdown.
+     */
+    message: [
+      message: ChatMessage,
+      Message: WithBoundArgs<
+        typeof SessionShellMessage,
+        'message' | 'assistantName' | 'assistantAvatarUrl'
+      >,
+    ];
+    /**
      * Replaces the history. It's shown while the session's `showHistory` is
      * `true`: beside the messages, or in a panel while it doesn't fit there.
      */
@@ -81,27 +124,41 @@ export interface SessionShellSignature {
 }
 
 /**
- * A whole chat: `Launcher` while closed, `ChatShell`, `PromptLine` and
- * `Processing` while open, wired to the session `@instanceId` names. Only this
+ * A whole chat: `Launcher` while closed, `ChatShell`, `MessagesShell` and
+ * `PromptLine` while open, wired to the session `@instanceId` names. Only this
  * component reads the `carbon.ai-chat-session` service: the ones it renders get
  * the session's state as arguments. It covers the core of `@carbon/ai-chat`'s
  * React `AppShell`: sending, streaming and stopping, history and several chats
- * on a page. Messages are plain text, and there are no custom panels and no
- * handing over to a human agent.
+ * on a page. There are no custom panels and no handing over to a human agent.
+ *
+ * Screen readers hear each answer once it's done, also one that came while the
+ * chat was closed, as it opens.
  *
  * The session owns whether the history shows and starting a new chat; the app
  * owns the list of past chats, as with upstream's `customLoadHistory`.
  */
 export default class SessionShell extends Component<SessionShellSignature> {
+  announcer = new Announcer(this, 3);
+
   defaultText = textDefaults(this, 'ai-chat.session-shell', {
+    'assistant-name': 'Assistant',
     'chat-history': 'Chat history',
     'close-chat': 'Close chat',
     'closed-label': 'Open chat',
     placeholder: 'Type a message…',
-    stopped: '(stopped)',
+    'scroll-to-bottom': 'Scroll to bottom',
   });
 
+  saidText = textDefaults<
+    'assistant-said' | 'you-said',
+    { assistantName: string }
+  >(this, 'ai-chat.session-shell', (id, { assistantName }) =>
+    id === 'you-said' ? 'You said' : `${assistantName} said`,
+  );
+
   @service('carbon.ai-chat-session') declare sessions: ChatSessionService;
+
+  id = guidFor(this);
 
   #element?: HTMLElement;
   #promptLine?: PromptLineApi;
@@ -147,6 +204,96 @@ export default class SessionShell extends Component<SessionShellSignature> {
     this.isHistoryPanelShown = false;
   };
 
+  get assistantName(): string {
+    return this.args.assistantName ?? this.defaultText('assistant-name');
+  }
+
+  // Once per answer, when it's done.
+  announceAnswer = modifier((row: HTMLElement, [message]: [ChatMessage]) => {
+    if (!message.streaming && this.session.takeUnannounced(message.id)) {
+      void this.#announceAnswer(message, row);
+    }
+  });
+
+  async #announceAnswer(message: ChatMessage, row: HTMLElement) {
+    // Code shows once its editor has loaded.
+    if (row.querySelector('.cds-aichat-code-snippet')) {
+      await waitForPromise(loadCodeMirrorRuntime()).catch(() => null);
+    }
+
+    this.#announce(message, row);
+  }
+
+  #announce(message: ChatMessage, row: HTMLElement) {
+    this.announcer.announce(() => {
+      const text = spokenText(row);
+
+      return text && `${this.said(message)} ${text}`;
+    });
+  }
+
+  said = ({ role }: ChatMessage): string =>
+    this.saidText(role === 'user' ? 'you-said' : 'assistant-said', {
+      assistantName: this.assistantName,
+    });
+
+  get newestMessage(): ChatMessage | undefined {
+    return this.session.messages.at(-1);
+  }
+
+  // As upstream's chat: each message has a button only the keyboard finds, the
+  // arrow keys move between them, and Escape goes to the input. Not the message
+  // itself, which a screen reader would read again as anything in it gets the
+  // focus. The newest one's is a tab stop, so that any browser can scroll the
+  // messages from the keyboard.
+  moveFromMessage = (event: KeyboardEvent): void => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+      return;
+    }
+
+    if (event.key === 'Escape') {
+      stopKey(event);
+      this.#focusInput();
+
+      return;
+    }
+
+    const handles = [
+      ...(this.#element?.querySelectorAll<HTMLElement>(
+        '.cds-aichat-session-shell__message-handle',
+      ) ?? []),
+    ];
+    const current = handles.indexOf(event.currentTarget as HTMLElement);
+    const next = handles[nextIndex(event.key, current, handles.length) ?? -1];
+
+    if (next) {
+      event.preventDefault();
+      next.focus({ preventScroll: true });
+      next.parentElement?.scrollIntoView({ block: 'nearest' });
+    }
+  };
+
+  // With the message's text only while it's focused, or reading the page would
+  // give each message twice.
+  nameHandle = (message: ChatMessage, event: FocusEvent): void => {
+    const handle = event.currentTarget as HTMLElement;
+    const said = this.said(message);
+
+    handle.setAttribute(
+      'aria-label',
+      event.type === 'focus'
+        ? `${said} ${spokenText(handle.parentElement!)}`
+        : said,
+    );
+  };
+
+  readAloud = (message: ChatMessage, event: Event): void => {
+    this.#announce(
+      message,
+      (event.currentTarget as HTMLElement).parentElement!,
+    );
+  };
+
   get hasDraft(): boolean {
     return this.session.draft.trim().length > 0;
   }
@@ -160,14 +307,18 @@ export default class SessionShell extends Component<SessionShellSignature> {
 
     if (this.#focusOnReady) {
       this.#focusOnReady = false;
-      promptLine.focus();
-
-      // A read-only chat's editor can't take it.
-      if (!hasFocus(this.#element)) {
-        this.#historyButton?.focus();
-      }
+      this.#focusInput();
     }
   };
+
+  #focusInput() {
+    // A read-only chat's can't take it.
+    if (this.session.isReadonly) {
+      this.#historyButton?.focus();
+    } else {
+      this.#promptLine?.focus();
+    }
+  }
 
   get #historyButton() {
     return this.#element?.querySelector<HTMLElement>(
@@ -199,12 +350,17 @@ export default class SessionShell extends Component<SessionShellSignature> {
   // goes to the editor instead of the page.
   sendMessage = (): void => {
     this.session.send();
-    this.#promptLine?.focus();
+    this.#focusInput();
+  };
+
+  sendPrompt = (prompt: string): void => {
+    this.session.send(prompt);
+    this.#focusInput();
   };
 
   stopStreaming = (): void => {
     this.session.cancelStreaming();
-    this.#promptLine?.focus();
+    this.#focusInput();
   };
 
   get closedLabel(): string {
@@ -228,9 +384,18 @@ export default class SessionShell extends Component<SessionShellSignature> {
       ...attributes
       {{captureElement this.setElement}}
     >
+      {{#each this.announcer.regions key="@index" as |announcement|}}
+        <div
+          class="cds--visually-hidden"
+          aria-live="polite"
+        >{{announcement}}</div>
+      {{/each}}
       {{#if this.session.open}}
         <ChatShell
           @aiEnabled={{@aiEnabled}}
+          @showFrame={{@showFrame}}
+          @cornerAll={{@cornerAll}}
+          @contentMaxWidth={{true}}
           @showHistory={{this.session.showHistory}}
           @showWorkspace={{this.session.showWorkspace}}
           @messagesAriaLabel={{@messagesAriaLabel}}
@@ -239,28 +404,32 @@ export default class SessionShell extends Component<SessionShellSignature> {
           {{this.observeHistoryFit}}
         >
           <:header>
-            {{yield to="header"}}
-            <Button
-              @kind="ghost"
-              @hasIconOnly={{true}}
-              @autoAlign={{true}}
-              @size="sm"
-              @iconDescription={{this.defaultText "chat-history"}}
-              class="cds-aichat-session-shell__history-button"
-              {{on "click" this.session.toggleHistory}}
-            >
-              <RecentlyViewed @size="16" />
-            </Button>
-            <Button
-              @kind="ghost"
-              @hasIconOnly={{true}}
-              @autoAlign={{true}}
-              @size="sm"
-              @iconDescription={{this.defaultText "close-chat"}}
-              {{on "click" this.close}}
-            >
-              <Close @size="16" />
-            </Button>
+            <div class="cds-aichat-session-shell__header">
+              <div class="cds-aichat-session-shell__header-content">
+                {{~yield to="header"~}}
+              </div>
+              <Button
+                @kind="ghost"
+                @hasIconOnly={{true}}
+                @autoAlign={{true}}
+                @size="sm"
+                @iconDescription={{this.defaultText "chat-history"}}
+                class="cds-aichat-session-shell__history-button"
+                {{on "click" this.session.toggleHistory}}
+              >
+                <RecentlyViewed @size="16" />
+              </Button>
+              <Button
+                @kind="ghost"
+                @hasIconOnly={{true}}
+                @autoAlign={{true}}
+                @size="sm"
+                @iconDescription={{this.defaultText "close-chat"}}
+                {{on "click" this.close}}
+              >
+                <Close @size="16" />
+              </Button>
+            </div>
           </:header>
           <:history>
             {{#if (has-block "history")}}
@@ -271,20 +440,57 @@ export default class SessionShell extends Component<SessionShellSignature> {
           </:history>
           <:workspace>{{yield to="workspace"}}</:workspace>
           <:messages>
-            {{#each this.session.messages key="id" as |message|}}
-              <div
-                class="cds-aichat-session-shell__message cds-aichat-session-shell__message--{{message.role}}"
-              >
-                {{message.text}}
-                {{#if message.cancelled}}
-                  <span
-                    class="cds-aichat-session-shell__stopped-label"
-                  >{{this.defaultText "stopped"}}</span>
-                {{/if}}
+            {{#if
+              (and (has-block "homeScreen") (not this.session.messages.length))
+            }}
+              <div class="cds-aichat-session-shell__home-screen">
+                {{~yield this.sendPrompt to="homeScreen"~}}
               </div>
-            {{/each}}
-            {{#if this.session.isStreaming}}
-              <Processing />
+            {{else}}
+              <MessagesShell
+                @scrollDownButtonLabel={{this.defaultText "scroll-to-bottom"}}
+                as |row|
+              >
+                {{#each this.session.messages key="id" as |message|}}
+                  <div
+                    id="{{this.id}}-{{message.id}}"
+                    class="cds-aichat-session-shell__message cds-aichat-session-shell__message--{{message.role}}"
+                    {{row
+                      messageId=message.id
+                      pinnable=(eq message.role "user")
+                      response=(eq message.role "assistant")
+                      streaming=message.streaming
+                    }}
+                    {{this.announceAnswer message}}
+                  >
+                    <button
+                      type="button"
+                      class="cds-aichat-session-shell__message-handle cds--visually-hidden"
+                      tabindex={{if (eq message this.newestMessage) "0" "-1"}}
+                      aria-label={{this.said message}}
+                      {{on "focus" (fn this.nameHandle message)}}
+                      {{on "blur" (fn this.nameHandle message)}}
+                      {{on "click" (fn this.readAloud message)}}
+                      {{on "keydown" this.moveFromMessage}}
+                    ></button>
+                    {{#let
+                      (component
+                        SessionShellMessage
+                        message=message
+                        assistantName=this.assistantName
+                        assistantAvatarUrl=@assistantAvatarUrl
+                      )
+                      as |Message|
+                    }}
+                      {{#if (has-block "message")}}
+                        {{yield message Message to="message"}}
+                      {{else}}
+                        <Message />
+                      {{/if}}
+                    {{/let}}
+                  </div>
+                {{/each}}
+              </MessagesShell>
             {{/if}}
           </:messages>
           <:input>

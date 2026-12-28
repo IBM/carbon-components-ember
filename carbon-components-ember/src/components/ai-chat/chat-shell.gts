@@ -6,10 +6,10 @@
  */
 
 import Component from '@glimmer/component';
-import { cached, tracked } from '@glimmer/tracking';
+import { cached } from '@glimmer/tracking';
 import { concat } from '@ember/helper';
-import { task, timeout } from 'ember-concurrency';
 import { modifier } from 'ember-modifier';
+import { Announcer } from './-announcer.ts';
 import ChatShellLayout from './-chat-shell-layout.ts';
 import ChatShellPanels, {
   ChatShellPanelsContext,
@@ -169,11 +169,7 @@ export interface ChatShellSignature {
  * ```
  */
 export default class ChatShell extends Component<ChatShellSignature> {
-  // As upstream's announcer: two live regions, written in turn so a repeated
-  // message is read again.
-  @tracked announcements: [string, string] = ['', ''];
-  #region = 0;
-  #pending: string[] = [];
+  announcer = new Announcer(this, 2);
 
   defaultText = textDefaults(this, 'ai-chat.chat-shell', {
     'workspace-aria-label': 'Workspace panel',
@@ -189,22 +185,22 @@ export default class ChatShell extends Component<ChatShellSignature> {
 
   layout = new ChatShellLayout(this, this.args, {
     workspaceOpened: () =>
-      this.announce(
+      this.announcer.announce(
         this.args.workspaceOpenedAnnouncement ??
           this.defaultText('workspace-opened-announcement'),
       ),
     workspaceClosed: () =>
-      this.announce(
+      this.announcer.announce(
         this.args.workspaceClosedAnnouncement ??
           this.defaultText('workspace-closed-announcement'),
       ),
     historyShown: () =>
-      this.announce(
+      this.announcer.announce(
         this.args.historyShownAnnouncement ??
           this.defaultText('history-shown-announcement'),
       ),
     historyHidden: () =>
-      this.announce(
+      this.announcer.announce(
         this.args.historyHiddenAnnouncement ??
           this.defaultText('history-hidden-announcement'),
       ),
@@ -212,12 +208,12 @@ export default class ChatShell extends Component<ChatShellSignature> {
 
   panels = new ChatShellPanels(this, {
     opened: () =>
-      this.announce(
+      this.announcer.announce(
         this.args.panelOpenedAnnouncement ??
           this.defaultText('panel-opened-announcement'),
       ),
     closed: () =>
-      this.announce(
+      this.announcer.announce(
         this.args.panelClosedAnnouncement ??
           this.defaultText('panel-closed-announcement'),
       ),
@@ -249,25 +245,6 @@ export default class ChatShell extends Component<ChatShellSignature> {
       }
     },
   );
-
-  announce(message: string) {
-    if (!message) {
-      return;
-    }
-
-    this.#pending.push(message);
-    void this.flushAnnouncements.perform();
-  }
-
-  // 250 ms, as upstream: a focus change at the same time can drop it (NVDA).
-  flushAnnouncements = task({ drop: true }, async () => {
-    await timeout(250);
-    const message = this.#pending.join(' ');
-
-    this.#pending = [];
-    this.announcements = this.#region === 0 ? [message, ''] : ['', message];
-    this.#region = 1 - this.#region;
-  });
 
   // Panels with `@showChatHeader` start below the header.
   observeHeaderHeight = modifier((header: HTMLElement) => {
@@ -386,7 +363,7 @@ export default class ChatShell extends Component<ChatShellSignature> {
       {{this.layout.observe}}
       {{this.layout.syncWorkspace this.showWorkspace}}
     >
-      {{#each this.announcements key="@index" as |announcement|}}
+      {{#each this.announcer.regions key="@index" as |announcement|}}
         <div
           class="cds-aichat-shell__visually-hidden"
           aria-live="polite"
