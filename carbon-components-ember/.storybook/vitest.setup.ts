@@ -99,6 +99,20 @@ const withScreenshots = new Set(stories);
 // 'all' with --update, 'none' on CI and 'new' otherwise.
 const { updateSnapshot } = server.config.snapshotOptions;
 
+async function fontsAndImages() {
+  // A font starts loading when layout first needs it: lay the page out, so
+  // `fonts.ready` waits for every font the story uses.
+  document.documentElement.getBoundingClientRect();
+  await document.fonts.ready;
+  // Images can finish after the story renders. A broken one still counts as
+  // done; a lazy one offscreen would never load.
+  await Promise.all(
+    Array.from(document.images)
+      .filter((image) => image.loading !== 'lazy')
+      .map((image) => image.decode().catch(() => {})),
+  );
+}
+
 // The browser paints only what's in the viewport, so a taller page's screenshot
 // ends in blank space. The next story gets its own viewport back (from
 // @storybook/addon-vitest).
@@ -151,18 +165,11 @@ afterEach(async ({ story, task }) => {
 
       throw new Error(`Test waiters still pending: ${JSON.stringify(waiters)}`);
     });
+  // First, as a font that arrives later can change the page's height.
+  await fontsAndImages();
   await fitViewport();
-  // A font starts loading when layout first needs it: lay the page out, so
-  // `fonts.ready` waits for every font the story uses.
-  document.documentElement.getBoundingClientRect();
-  await document.fonts.ready;
-  // And for images, which can finish after the story renders. A broken one
-  // still counts as done; a lazy one offscreen would never load.
-  await Promise.all(
-    Array.from(document.images)
-      .filter((image) => image.loading !== 'lazy')
-      .map((image) => image.decode().catch(() => {})),
-  );
+  // And for any that the new size needed.
+  await fontsAndImages();
 
   try {
     // The whole page, for what renders outside the story's root: modals in
